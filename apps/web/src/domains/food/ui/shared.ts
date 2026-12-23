@@ -27,6 +27,9 @@ export interface FoodNav {
   edit(id: Uuid): string;
   add(params?: { date?: CivilDate; copy?: Uuid; replace?: Uuid; meal?: Uuid }): string;
   energy(date?: CivilDate): string;
+  /** SCR-116 Catalog search (RT-74) and SCR-071 Scan product (RT-75), for a day and a meal (F-038). */
+  search(params?: { date?: CivilDate; meal?: Uuid }): string;
+  scan(params?: { date?: CivilDate; meal?: Uuid }): string;
   /** SCR-066 Saved meals (RT-42), opened on a day. */
   meals(date?: CivilDate): string;
   /** SCR-068 Routine items (RT-44), opened on an item. */

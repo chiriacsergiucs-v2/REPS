@@ -11,6 +11,7 @@ import { t, type MessageKey } from '@reps/i18n';
 import { tSlot } from '@reps/i18n/w4food';
 import {
   BASIS_MEASURE,
+  catalogDraft,
   computePortionEnergy,
   draftFromEntry,
   entryDetails,
@@ -21,6 +22,7 @@ import {
   prefillCopy,
   readDecimal,
   validateFoodEntryInput,
+  type CatalogProduct,
   type EnergyOnlyDraft,
   type EntryDetailsDraft,
   type FoodEntry,
@@ -73,7 +75,10 @@ export function FoodEntryScreen({
   date,
   source,
   mealSlotId = null,
+  product,
 }: {
+  /** A catalog product a new label entry starts from (Task 251): checked and saved by the person. */
+  product?: CatalogProduct;
   /** The meal a new entry was started from (F-038). */
   mealSlotId?: Uuid | null;
   mode: 'label' | 'energy';
@@ -84,7 +89,9 @@ export function FoodEntryScreen({
   const journalDate = date ?? today;
   const navigation = useNavigation();
   const [openedAt] = useState(() => Date.now());
-  const [label, setLabel] = useState<LabelEntryDraft>(() => emptyLabel(journalDate, zone));
+  const [label, setLabel] = useState<LabelEntryDraft>(() =>
+    product ? catalogDraft(product, journalDate, zone) : emptyLabel(journalDate, zone),
+  );
   const [energy, setEnergy] = useState<EnergyOnlyDraft>({
     route: 'energy_only',
     foodName: '',
@@ -253,6 +260,13 @@ export function FoodEntryScreen({
       {sourceKind === 'replace' && loaded.kind === 'ready' ? (
         <AppText color="muted">{t('food.form.replaces', { date: shortDate(loaded.entry.journalDate, today) })}</AppText>
       ) : null}
+      {product ? (
+        <AppText color="muted">
+          {[t('food.catalog.check'), product.source === 'open_food_facts' ? t('food.catalog.attribution') : '']
+            .join(' ')
+            .trim()}
+        </AppText>
+      ) : null}
       {sourceDeleted ? <AppText color="muted">{t('food.form.sourceDeleted')}</AppText> : null}
       {loaded.kind === 'loading' ? <LoadingLine /> : null}
       {loaded.kind === 'missing' ? (
@@ -311,7 +325,11 @@ export function FoodEntryScreen({
             value={label.basis}
             options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
             disabled={locked}
-            onChange={(basis) => update({ basis })}
+            onChange={(basis) => {
+              // A product's macros are per 100 g: on another basis they would be wrong, so they are not saved.
+              const macros = product && catalogDraft(product, journalDate, zone).macros;
+              update({ basis, ...(macros ? { macros: basis === 'per_100_g' ? macros : {} } : {}) });
+            }}
             {...errorProp('basis')}
           />
           <ChoiceGroup

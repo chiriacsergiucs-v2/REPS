@@ -4,10 +4,13 @@
 // the entry points of disabled features (copy F-032, energy only F-033) are not passed (ADR-015, RV3-025).
 // This module is loaded on demand as its own route chunk (App.tsx, G-092); the context hook lives in context-food.ts so
 // the journal (RT-05, in the start chunk) does not pull these screens in.
-import { useEffect, type ComponentProps, type ComponentType, type ReactElement } from 'react';
+import { useEffect, useState, type ComponentProps, type ComponentType, type ReactElement } from 'react';
 import {
   AnalysisScreen,
+  BarcodeScanScreen,
   BudgetSection,
+  CatalogSearchScreen,
+  catalogReads,
   EnergyOnlyScreen,
   FastingSection,
   FoodDayScreen,
@@ -48,6 +51,7 @@ import {
   TargetProgress,
   TargetsSection,
   WaterSection,
+  type CatalogProduct,
   type LabelEntryMode,
   type ReportRows,
 } from '../domains/food/index.ts';
@@ -132,7 +136,12 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
     <FoodDayScreen
       {...ctx}
       date={day}
-      addItems={__FEATURE_F_033__ ? ['label', 'energyOnly'] : ['label']}
+      addItems={[
+        ...(__FEATURE_F_005__ && __FEATURE_F_014__ ? (['search'] as const) : []),
+        ...(__FEATURE_F_015__ && __FEATURE_F_005__ && __FEATURE_F_014__ ? (['scan'] as const) : []),
+        'label',
+        ...(__FEATURE_F_033__ ? (['energyOnly'] as const) : []),
+      ]}
       canCopy={__FEATURE_F_032__}
       WaterSlot={__FEATURE_F_091__ ? WaterSection : undefined}
       FastingSlot={__FEATURE_F_092__ ? FastingSection : undefined}
@@ -176,6 +185,58 @@ function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
       NutrientsSlot={__FEATURE_F_094__ ? NutrientFields : undefined}
       DetailsSlot={DetailsSlot}
       mealSlotId={__FEATURE_F_038__ && mode.kind === 'new' ? uuidParam(query.get('masa')) : null}
+    />
+  );
+}
+
+/**
+ * RT-74 SCR-116 and RT-75 SCR-071 (Tasks 251, 254): pick a product, then check and save it in the label form. The day
+ * and the meal (F-038) come from `?data=` and `?masa=` and go into the form. The picked product stays in memory only.
+ */
+function CatalogRoute({ scan }: { scan: boolean }): ReactElement | null {
+  const ctx = useFoodContext();
+  const { search } = useRouter();
+  const [product, setProduct] = useState<CatalogProduct | null>(null);
+  useEffect(() => {
+    if (product) document.querySelector<HTMLElement>('h1')?.focus();
+  }, [product]);
+  if (!ctx) return null;
+  const query = new URLSearchParams(search);
+  const date = dateParam(query.get('data')) ?? ctx.today;
+  const meal = __FEATURE_F_038__ ? uuidParam(query.get('masa')) : null;
+  if (product) {
+    return (
+      <LabelEntryScreen
+        {...ctx}
+        mode={{ kind: 'new', date }}
+        NutrientsSlot={__FEATURE_F_094__ ? NutrientFields : undefined}
+        DetailsSlot={DetailsSlot}
+        mealSlotId={meal}
+        product={product}
+      />
+    );
+  }
+  const params = { date, ...(meal ? { meal } : {}) };
+  if (__FEATURE_F_015__ && scan) {
+    return (
+      <BarcodeScanScreen
+        {...ctx}
+        reads={catalogReads}
+        date={date}
+        searchPath={ctx.nav.search(params)}
+        labelPath={ctx.nav.add(params)}
+        onPick={setProduct}
+      />
+    );
+  }
+  return (
+    <CatalogSearchScreen
+      {...ctx}
+      reads={catalogReads}
+      date={date}
+      labelPath={ctx.nav.add(params)}
+      scanPath={__FEATURE_F_015__ ? ctx.nav.scan(params) : null}
+      onPick={setProduct}
     />
   );
 }
@@ -329,6 +390,18 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
           <EnergyRoute />
         </RouteGuard>
       );
+    case 'RT-74':
+      return __FEATURE_F_005__ && __FEATURE_F_014__ ? (
+        <RouteGuard auth="signedIn" features={['F-005', 'F-014']}>
+          <CatalogRoute key="search" scan={false} />
+        </RouteGuard>
+      ) : null;
+    case 'RT-75':
+      return __FEATURE_F_015__ && __FEATURE_F_005__ && __FEATURE_F_014__ ? (
+        <RouteGuard auth="signedIn" features={['F-005', 'F-014', 'F-015']}>
+          <CatalogRoute key="scan" scan />
+        </RouteGuard>
+      ) : null;
     case 'RT-32':
       return (
         <RouteGuard auth="signedIn" features={__FEATURE_F_093__ ? ['F-093'] : ['F-095']}>

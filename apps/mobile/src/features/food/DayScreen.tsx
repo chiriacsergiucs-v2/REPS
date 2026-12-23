@@ -27,7 +27,14 @@ import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { foodRoutes } from '../routes.ts';
-import { FEATURE_F_038, FEATURE_F_103, FEATURE_F_106, FEATURE_F_124 } from '../feature-constants.ts';
+import {
+  FEATURE_F_005,
+  FEATURE_F_014,
+  FEATURE_F_038,
+  FEATURE_F_103,
+  FEATURE_F_106,
+  FEATURE_F_124,
+} from '../feature-constants.ts';
 import { MealTargetLines } from './MealTargetsSection.tsx';
 import { MealMovePanel } from './MealMovePanel.tsx';
 import { MealSlotsSection } from './MealSlotsSection.tsx';
@@ -192,6 +199,9 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
         <MealTargetLines accountId={accountId} date={shown} slots={slots} entries={day.entries} reloadKey={attempt} />
       ) : null}
       <Button label={t('food.add.label')} onPress={() => foodRoutes.addLabel(shown)} />
+      {FEATURE_F_005 && FEATURE_F_014 ? (
+        <Button variant="secondary" label={t('food.catalog.search.open')} onPress={() => foodRoutes.search(shown)} />
+      ) : null}
       <Button variant="secondary" label={t('food.add.energyOnly')} onPress={() => foodRoutes.addEnergy(shown)} />
       {FEATURE_F_038
         ? slots.map((slot) => (
@@ -200,6 +210,16 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
               variant="secondary"
               label={tSlot('food.entry.slot.add', { slot: slot.label })}
               onPress={() => foodRoutes.addLabel(shown, slot.id)}
+            />
+          ))
+        : null}
+      {FEATURE_F_038 && FEATURE_F_005 && FEATURE_F_014
+        ? slots.map((slot) => (
+            <Button
+              key={slot.id}
+              variant="secondary"
+              label={t('food.catalog.search.forMeal', { slot: slot.label })}
+              onPress={() => foodRoutes.search(shown, slot.id)}
             />
           ))
         : null}

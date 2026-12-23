@@ -165,6 +165,7 @@
 | SCR-113 | Daily coaching activity digest | `/setari/rezumat-antrenor` | coaching | F-072 | page |
 | SCR-114 | Share a day or meal as an image | `/partajare` | composition | F-137 | page |
 | SCR-115 | Membership | `/setari/abonament` | composition | F-138 | page |
+| SCR-116 | Catalog search | `/mancare/cauta` | food | F-005 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3085,6 +3086,31 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **State ownership:** the screen holds the variant, the chosen entry and the excluded fields; each change is saved.
 - **Copy:** `k:food.story.screenTitle` "Distribuie ca imagine" (Share as an image) [P]; `k:food.story.open` "Distribuie ca imagine" (Share as an image) [P]; `k:food.story.kind` "Ce distribui" (What you share) [P]; `k:food.story.kind.day` "Ziua" (The day) [P]; `k:food.story.kind.meal` "O masă" (One meal) [P]; `k:food.story.entry` "Intrarea distribuită" (The shared entry) [P]; `k:food.story.preview` "Previzualizarea imaginii: {content}" (Preview of the image) [P]; `k:food.story.fields` "Ce apare în imagine" (What the image shows) [P]; `k:food.story.field.date` "Data" (Date) [P]; `k:food.story.field.energy` "Energie" (Energy) [P]; `k:food.story.field.entry_count` "Număr de intrări" (Number of entries) [P]; `k:food.story.field.food_names` "Alimente" (Food names) [P]; `k:food.story.field.portion` "Porție" (Portion) [P]; `k:food.story.field.carbohydrate` "Carbohidrați" (Carbohydrate) [P]; `k:food.story.field.protein` "Proteine" (Protein) [P]; `k:food.story.field.fat` "Grăsimi" (Fat) [P]; `k:food.story.share` "Distribuie" (Share) [P]; `k:food.story.download` "Descarcă imaginea" (Download the image) [P]; `k:food.story.downloaded` "Imaginea a fost descărcată." (The image was downloaded) [P]; `k:food.story.shareFailed` "Imaginea nu a putut fi distribuită. O poți descărca." (The image could not be shared) [P]; `k:food.story.unavailable` "Imaginea nu poate fi creată în acest browser." (This browser cannot make the image) [P]; `k:food.story.notSaved` "Alegerea se aplică acum imaginii, dar nu a fost salvată." (The choice applies now but was not saved) [P]; `k:food.story.changed` "Alegerea a fost schimbată în altă parte. Este afișată cea salvată." (The choice was changed elsewhere) [P].
 
+## SCR-071 Scan product
+
+- **Objective:** a packaged food logged from its barcode (Task 254, PT-506).
+- **Features:** F-015, F-005 and F-014. **Route:** RT-75 (signed in). **Entry points:** the add menu and the meal groups of
+  SCR-011 (`?data=`, `?masa=`); SCR-116.
+- **Layout:** h1; the camera picture while scanning; links to the name search and the manual label; a code with no product
+  or an unreadable code opens the fallback sheet (UI-145).
+- **Components:** CMP-001, CMP-010.
+- **Data dependencies:** `lookupGtin` (C-FO-73) over the local catalog copy; a product found opens the SCR-012 form with
+  its values, the day and the meal, and nothing is saved until the person presses Save.
+- **State ownership:** local; no frame or code is stored or logged.
+- **Copy:** `k:food.scan.title` "Scanează codul de bare" (Scan the barcode) [P]; `k:food.scan.open` "Scanează codul de bare" (Scan the barcode) [P]; `k:food.scan.forMeal` "Scanează un produs pentru {slot}" (Scan a product for a meal) [P]; `k:food.scan.hint` "Ține codul de bare în fața camerei." (Hold the barcode in front of the camera) [P]; `k:food.scan.video` "Imaginea camerei" (Camera picture) [P]; `k:food.scan.looking` "Caut produsul…" (Looking for the product) [P]; `k:food.scan.again` "Scanează din nou" (Scan again) [P].
+
+## SCR-116 Catalog search
+
+- **Objective:** a food found by name in the local catalog copy (Task 251, PT-503).
+- **Features:** F-005 and F-014. **Route:** RT-74 (signed in). **Entry points:** the add menu and the meal groups of SCR-011
+  (`?data=`, `?masa=`); SCR-071.
+- **Layout:** h1; the name field and "Caută"; the results, each with its energy per 100 g and source; the Open Food Facts
+  attribution (ODbL) under results from it and on the form filled from one; links to the scan and the manual label.
+- **Components:** CMP-001, CMP-010, CMP-019, CMP-020.
+- **Data dependencies:** `searchCatalog` (C-FO-72); a choice opens the SCR-012 form with the product's values.
+- **State ownership:** local query and result; the picked product stays in memory only.
+- **Copy:** `k:food.catalog.search.title` "Caută un produs" (Search for a product) [P]; `k:food.catalog.search.label` "Numele produsului" (Product name) [P]; `k:food.catalog.search.submit` "Caută" (Search) [P]; `k:food.catalog.search.open` "Caută un produs după nume" (Search for a product by name) [P]; `k:food.catalog.search.forMeal` "Caută un produs pentru {slot}" (Search for a product for a meal) [P]; `k:food.catalog.search.results` "Rezultate" (Results) [P]; `k:food.catalog.search.none` "Niciun produs găsit." (No product found) [P]; `k:food.catalog.search.short` "Scrie cel puțin 2 litere sau cifre din numele produsului." (Write at least 2 letters or digits) [P]; `k:food.catalog.search.manyWords` "Folosește cel mult 10 cuvinte." (Use at most 10 words) [P]; `k:food.catalog.search.more` "Sunt afișate primele {count} produse. Scrie mai mult din nume." (Only the first products are shown) [P]; `k:food.catalog.search.perHundred` "{energy} la 100 g" (Energy per 100 g) [P]; `k:food.catalog.search.noEnergy` "Energie necunoscută" (Unknown energy) [P]; `k:food.catalog.source.open_food_facts` "Open Food Facts" (Open Food Facts) [P]; `k:food.catalog.source.usda_fdc` "USDA FoodData Central" (USDA FoodData Central) [P]; `k:food.catalog.source.curated` "Listă verificată" (Checked list) [P]; `k:food.catalog.attribution` "Date despre produse din Open Food Facts, sub licența ODbL." (Product data from Open Food Facts under ODbL) [P]; `k:food.catalog.check` "Verifică valorile cu eticheta produsului înainte de a salva." (Check the values against the label before saving) [P].
+
 ## Copy register
 
 Generated from the `k:` occurrences above by the validation script (`stage-report.md` › Validation evidence). Columns:
@@ -3340,6 +3366,23 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.basis.per100g` | la 100 g | per 100 g | proposed copy |
 | `food.basis.per100ml` | la 100 ml | per 100 mL | proposed copy |
 | `food.basis.perServing` | la o porție | per serving | proposed copy |
+| `food.catalog.attribution` | Date despre produse din Open Food Facts, sub licența ODbL. | Product data from Open Food Facts under ODbL | proposed copy |
+| `food.catalog.check` | Verifică valorile cu eticheta produsului înainte de a salva. | Check the values against the label before saving | proposed copy |
+| `food.catalog.search.forMeal` | Caută un produs pentru {slot} | Search for a product for a meal | proposed copy |
+| `food.catalog.search.label` | Numele produsului | Product name | proposed copy |
+| `food.catalog.search.manyWords` | Folosește cel mult 10 cuvinte. | Use at most 10 words | proposed copy |
+| `food.catalog.search.more` | Sunt afișate primele {count} produse. Scrie mai mult din nume. | Only the first products are shown | proposed copy |
+| `food.catalog.search.noEnergy` | Energie necunoscută | Unknown energy | proposed copy |
+| `food.catalog.search.none` | Niciun produs găsit. | No product found | proposed copy |
+| `food.catalog.search.open` | Caută un produs după nume | Search for a product by name | proposed copy |
+| `food.catalog.search.perHundred` | {energy} la 100 g | Energy per 100 g | proposed copy |
+| `food.catalog.search.results` | Rezultate | Results | proposed copy |
+| `food.catalog.search.short` | Scrie cel puțin 2 litere sau cifre din numele produsului. | Write at least 2 letters or digits | proposed copy |
+| `food.catalog.search.submit` | Caută | Search | proposed copy |
+| `food.catalog.search.title` | Caută un produs | Search for a product | proposed copy |
+| `food.catalog.source.curated` | Listă verificată | Checked list | proposed copy |
+| `food.catalog.source.open_food_facts` | Open Food Facts | Open Food Facts | proposed copy |
+| `food.catalog.source.usda_fdc` | USDA FoodData Central | USDA FoodData Central | proposed copy |
 | `food.day.breakdown.kj` | Procentele nu se afișează într-o zi cu intrări în kJ. | Percentages are not shown on a day with kJ entries. | proposed copy |
 | `food.day.breakdown.partial` | Procentele țin cont doar de intrările care au valori. | The percentages count only the entries that have values. | proposed copy |
 | `food.day.breakdown.share` | {percent} din energia macronutrienților | {percent} of the macro energy | proposed copy |
@@ -3472,6 +3515,13 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.route.copy` | copie | copy | proposed copy |
 | `food.route.label` | din etichetă | from a label | proposed copy |
 | `food.saved` | Intrare salvată | Entry saved | proposed copy |
+| `food.scan.again` | Scanează din nou | Scan again | proposed copy |
+| `food.scan.forMeal` | Scanează un produs pentru {slot} | Scan a product for a meal | proposed copy |
+| `food.scan.hint` | Ține codul de bare în fața camerei. | Hold the barcode in front of the camera | proposed copy |
+| `food.scan.looking` | Caut produsul… | Looking for the product | proposed copy |
+| `food.scan.open` | Scanează codul de bare | Scan the barcode | proposed copy |
+| `food.scan.title` | Scanează codul de bare | Scan the barcode | proposed copy |
+| `food.scan.video` | Imaginea camerei | Camera picture | proposed copy |
 | `food.story.changed` | Alegerea a fost schimbată în altă parte. Este afișată cea salvată. | The choice was changed elsewhere | proposed copy |
 | `food.story.download` | Descarcă imaginea | Download the image | proposed copy |
 | `food.story.downloaded` | Imaginea a fost descărcată. | The image was downloaded | proposed copy |
@@ -3864,7 +3914,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 769 keys; 688 proposed copy, 71 approved by the owner, 10 observed in the baseline.
+Total: 793 keys; 712 proposed copy, 71 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

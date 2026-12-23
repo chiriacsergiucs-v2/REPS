@@ -228,3 +228,10 @@ p > .food__energy {
   margin: 0;
   padding: 0;
 }
+
+.food__camera {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}

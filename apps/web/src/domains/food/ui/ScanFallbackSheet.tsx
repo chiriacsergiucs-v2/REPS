@@ -1,8 +1,8 @@
 // UI-145 Scan fallback sheet (Task 334, PF-097; F-015): opens when a scan finds no product, the person rejects the
 // product found, or the code cannot be read. It offers the way out, never a dead end: write the label values (F-014, the
 // manual entry always works; nothing typed so far is touched, the sheet holds no form data) or search another product by
-// name. The name search needs the catalog (F-005, Question 781), so its button shows only when the caller supplies
-// `onSearchName`; nothing supplies it yet. All text through t() (QG-07).
+// name. The scan screen (SCR-071, Task 254) supplies the name search; the button shows only when the caller does.
+// All text through t() (QG-07).
 import type { ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { BottomSheet, Button } from '../../../ui-kit/index.ts';
@@ -20,7 +20,7 @@ export interface ScanFallbackSheetProps {
   reason: ScanFallbackReason;
   /** Opens the manual label screen (SCR-012). */
   onEnterLabel: () => void;
-  /** Opens the search by name; omit while the catalog does not exist. */
+  /** Opens the search by name (SCR-116). */
   onSearchName?: () => void;
   onCancel: () => void;
 }

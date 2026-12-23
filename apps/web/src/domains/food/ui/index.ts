@@ -34,3 +34,5 @@ export { MealIdeasLink, MealIdeasScreen, type MealIdeasScreenProps } from './Mea
 export { PersonalFoodsScreen, type PersonalFoodsScreenProps } from './PersonalFoodsScreen.tsx';
 export { drawStoryPicture } from './story-picture.ts';
 export { StoryLink, StoryScreen, type StoryScreenProps } from './StoryScreen.tsx';
+export { BarcodeScanScreen, type BarcodeScanScreenProps } from './BarcodeScanScreen.tsx';
+export { CatalogSearchScreen, type CatalogSearchScreenProps } from './CatalogSearchScreen.tsx';

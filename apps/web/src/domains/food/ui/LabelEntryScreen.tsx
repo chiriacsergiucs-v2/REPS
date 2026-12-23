@@ -21,6 +21,8 @@ import type { CivilDate } from '@reps/shared/time';
 import {
   type Basis,
   BASIS_MEASURE,
+  type CatalogProduct,
+  catalogDraft,
   computePortionEnergy,
   draftFromEntry,
   type EnergyUnit,
@@ -72,6 +74,8 @@ export interface LabelEntryScreenProps extends FoodContext {
   DetailsSlot?: ComponentType<EntryDetailsFieldsProps> | undefined;
   /** The meal a new entry was started from (F-038); changeable before saving. */
   mealSlotId?: Uuid | null;
+  /** A catalog product a new entry starts from (Tasks 251, 254): filled in, checked and saved by the person. */
+  product?: CatalogProduct;
 }
 
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
@@ -154,7 +158,9 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     openedAt.current = performance.now();
   }, []);
   const initialDate = (mode.kind === 'new' || mode.kind === 'replace' ? mode.date : null) ?? today;
-  const [draft, setDraft] = useState<LabelEntryDraft>(() => emptyDraft(initialDate, zone));
+  const [draft, setDraft] = useState<LabelEntryDraft>(() =>
+    props.product ? catalogDraft(props.product, initialDate, zone) : emptyDraft(initialDate, zone),
+  );
   const [details, setDetails] = useState<EntryDetailsDraft>({ mealSlotId: props.mealSlotId ?? null, time: '' });
   const [timeError, setTimeError] = useState<string>();
   const [source, setSource] = useState<Source>(mode.kind === 'new' ? { kind: 'none' } : { kind: 'loading' });
@@ -316,6 +322,12 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       {mode.kind === 'replace' && source.kind === 'ready' ? (
         <p className="food__notice">{t('food.form.replaces', { date: shortDate(source.entry.journalDate, today) })}</p>
       ) : null}
+      {props.product ? (
+        <p className="food__notice">
+          {t('food.catalog.check')}
+          {props.product.source === 'open_food_facts' ? ` ${t('food.catalog.attribution')}` : null}
+        </p>
+      ) : null}
       {sourceDeleted ? <p className="food__notice">{t('food.form.sourceDeleted')}</p> : null}
       {sourceMissing ? (
         <p role="alert">{t(source.offline ? 'food.day.offlineNotLoaded' : 'food.detail.missing')}</p>
@@ -391,7 +403,12 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
               appearance="radios"
               value={draft.basis}
               options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
-              onChange={(basis) => !locked && update({ basis })}
+              onChange={(basis) => {
+                if (locked) return;
+                // A product's macros are per 100 g: on another basis they would be wrong, so they are not saved.
+                const macros = props.product && catalogDraft(props.product, initialDate, zone).macros;
+                update({ basis, ...(macros ? { macros: basis === 'per_100_g' ? macros : {} } : {}) });
+              }}
               {...(shown('basis') ? { error: shown('basis') as string } : {})}
             />
           </div>

@@ -48,6 +48,7 @@ import {
 } from '@reps/domain-strength/model';
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
 import { useWakeLock } from './useWakeLock.ts';
+import { prepareRestEndSound, useRestEndSignal } from './useRestEndSignal.ts';
 import type { FinishStatusParts } from './finish-status.tsx';
 import type { PreviousSetParts } from './previous-set.tsx';
 import {
@@ -200,8 +201,14 @@ export function ActiveWorkoutScreen({
     return () => window.clearInterval(id);
   }, [run, now]);
   // AC-F048-05: the screen stays awake only while the countdown is running, not after it has ended.
-  useWakeLock(
-    run !== null && !restCountdown({ startedAt: run.startedAt, durationSeconds: run.durationSeconds, now: tick }).done,
+  const countdown = run
+    ? restCountdown({ startedAt: run.startedAt, durationSeconds: run.durationSeconds, now: tick })
+    : null;
+  useWakeLock(countdown !== null && !countdown.done);
+  // Task 121 (Question 97): vibration and a short tone at the end, only while the app is open.
+  useRestEndSignal(
+    run && countdown?.done ? Date.parse(run.startedAt) + run.durationSeconds * 1000 : null,
+    Date.parse(tick),
   );
 
   const persist = useCallback(
@@ -270,6 +277,7 @@ export function ActiveWorkoutScreen({
     const group = superset?.groupOf(active, current.id);
     if (group !== undefined) next = assignGroup(next, [setId], group);
     if (features.restTimer && timer?.enabled && timer.durationSeconds) {
+      prepareRestEndSound();
       next = {
         ...next,
         restTimerRun: { exerciseId: current.id, startedAt: savedAt, durationSeconds: timer.durationSeconds },
@@ -349,9 +357,6 @@ export function ActiveWorkoutScreen({
     if (parsed.ok) await persist({ ...active, sessionDate: parsed.value });
   };
 
-  const countdown = run
-    ? restCountdown({ startedAt: run.startedAt, durationSeconds: run.durationSeconds, now: tick })
-    : null;
   const exerciseOf = (id: Uuid, name: string): Exercise =>
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
 

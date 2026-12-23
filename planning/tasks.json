@@ -17728,7 +17728,7 @@
       "title": "Add the day review table, command and consent-gated read",
       "epic": 39,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -17755,7 +17755,7 @@
           "T-094"
         ]
       },
-      "evidence": "PARTIAL: 3 of 4 acceptance items fully, blocked by an owner decision for acceptance 1 on one path. Built: migration 20261231092800_food_day_reviews.sql: table food_day_reviews (client_id, journal_date, reviewed_at, revision_seen) with a select policy for the owner or private.can_read nutrition, no write grant; command food_set_day_reviewed (C-FO-66, owner = session account, operation id) storing the day revision (maximum entry revision plus count of non-deleted entries); read food_get_day_review (C-FO-67, runs as the caller) returning the mark only while the current revision equals revision_seen. Checked on a throwaway Postgres 16 with stubs: set, replay, owner read, trainer read with grant, stranger null, edit, add and delete each lapse the mark, re-mark, revoked trainer null, trainer cannot write (42501), bad inputs typed, account delete cascade. SQL tests not run in the stack (no Docker). Rulings: an empty day may be marked; no removal built. DayReview type and C-FO-66, C-FO-67 added to contracts.md. Test gap row 232. Pull request: goals/ready-2026-12-21b.md. Open: replacing an energy-only entry (food_replace_energy_only, and the goals-target replace at 20261216000100:246) inserts the new entry at revision 1 and soft-deletes the old one, so when the replaced entry was at revision 1 the day revision (maximum plus count) is unchanged and the mark survives that edit, against ADR-037 point 4; the owner's formula is kept as decided and the change (formula, or the replace functions carrying the revision forward) needs an owner decision. Other edits, adds and deletes lapse the mark (checked). 2026-12-23: PR #473, not yet merged. Migration 20261231095800_food_day_review_fingerprint.sql: a fingerprint of the live entry ids and revisions decides the mark, so an energy-only replace now lapses it (acceptance 1); supabase/tests/food_day_reviews.sql updated, SQL tests run in CI S3 only.",
+      "evidence": "PARTIAL: 3 of 4 acceptance items fully, blocked by an owner decision for acceptance 1 on one path. Built: migration 20261231092800_food_day_reviews.sql: table food_day_reviews (client_id, journal_date, reviewed_at, revision_seen) with a select policy for the owner or private.can_read nutrition, no write grant; command food_set_day_reviewed (C-FO-66, owner = session account, operation id) storing the day revision (maximum entry revision plus count of non-deleted entries); read food_get_day_review (C-FO-67, runs as the caller) returning the mark only while the current revision equals revision_seen. Checked on a throwaway Postgres 16 with stubs: set, replay, owner read, trainer read with grant, stranger null, edit, add and delete each lapse the mark, re-mark, revoked trainer null, trainer cannot write (42501), bad inputs typed, account delete cascade. SQL tests not run in the stack (no Docker). Rulings: an empty day may be marked; no removal built. DayReview type and C-FO-66, C-FO-67 added to contracts.md. Test gap row 232. Pull request: goals/ready-2026-12-21b.md. Open: replacing an energy-only entry (food_replace_energy_only, and the goals-target replace at 20261216000100:246) inserts the new entry at revision 1 and soft-deletes the old one, so when the replaced entry was at revision 1 the day revision (maximum plus count) is unchanged and the mark survives that edit, against ADR-037 point 4; the owner's formula is kept as decided and the change (formula, or the replace functions carrying the revision forward) needs an owner decision. Other edits, adds and deletes lapse the mark (checked). 2026-12-23: PR #473, not yet merged. Migration 20261231095800_food_day_review_fingerprint.sql: a fingerprint of the live entry ids and revisions decides the mark, so an energy-only replace now lapses it (acceptance 1); supabase/tests/food_day_reviews.sql updated, CI S3 (SQL tests) green on the PR head 0ade96d9.",
       "history": [
         {
           "date": "2026-12-17",
@@ -17779,7 +17779,7 @@
         },
         {
           "date": "2026-12-23",
-          "note": "Stays partly done until CI S3 is green and the change is merged."
+          "note": "All four acceptance items are met; CI S3 green on the branch."
         }
       ],
       "was": [

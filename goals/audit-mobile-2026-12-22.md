@@ -85,17 +85,17 @@ work, and `docs/flow-07/operating-model.md` §7.2.
 
 | ID | Title | Files | Needs | Example | Flow | Checks | Agent | Mechanical | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | Audit boundaries | read-only | none | `docs/flow-04/domains.md` | Boundaries | C1 | architect-reviewer (sonnet) | no | todo |
-| T2 | Sweep map of mobile scope | read-only, ledger in scratchpad | none | `.claude/skills/cleanup-sweep/SKILL.md` | Code sweep | C1 | code-reviewer (inherit), one per area | no | todo |
-| T3 | Audit accessibility and motion | read-only | none | `packages/ui-native/src/ConfirmDialog.tsx:33` | Access and motion | C1 | a11y-architect (sonnet) | no | todo |
-| T4 | Audit interface and critique | `design-plans/` | none | `goals/design-critique-2026-12-21.md` | Interface | C1 | main session | no | todo |
-| T5 | Audit module design | read-only | none | `apps/mobile/src/features/useLoad.ts` | Module design | C1 | architect-reviewer (sonnet) | no | todo |
-| T6 | Merge one ledger and route rows | `goals/reports/audit-mobile-2026-12-22.md`, `planning/` | T1 to T5 | cleanup-sweep map mode step 5 | Code sweep | C2 | main session | no | todo |
-| T7 | Fix the UI kit and tokens rows | `packages/ui-native/**`, `packages/tokens/**` | T6 | `packages/ui-native/src/Button.tsx` | Fixes | C3, C4 | expo-react-native-expert (sonnet) | no | todo |
-| T8 | Fix food and dashboard rows | `apps/mobile/src/features/{food,dashboard,overview}/**` | T7 | `apps/mobile/src/features/food/DayScreen.tsx` | Fixes | C3, C4 | expo-react-native-expert (sonnet) | no | todo |
-| T9 | Fix strength and coaching rows | `apps/mobile/src/features/{strength,coaching}/**` | T7 | `apps/mobile/src/features/strength/SessionScreen.tsx` | Fixes | C3, C4 | expo-react-native-expert (sonnet) | no | todo |
-| T10 | Fix remaining mobile and shared rows | rest of `apps/mobile/**`, shared packages named by the ledger | T8, T9 | `apps/mobile/src/features/settings/ReminderSettingsScreen.tsx` | Fixes | C3, C4 | typescript-pro (sonnet) | no | todo |
-| T11 | Ask owner rows, close the ledger | `planning/`, ledger, `docs/goal-progress.md` | T10 | `goals/answer-questions.md` | Fixes | C5, C6 | main session | no | todo |
+| T1 | Audit boundaries | read-only | none | `docs/flow-04/domains.md` | Boundaries | C1 | architect-reviewer (sonnet) | no | done |
+| T2 | Sweep map of mobile scope | read-only, ledger in scratchpad | none | `.claude/skills/cleanup-sweep/SKILL.md` | Code sweep | C1 | code-reviewer (inherit), one per area | no | done |
+| T3 | Audit accessibility and motion | read-only | none | `packages/ui-native/src/ConfirmDialog.tsx:33` | Access and motion | C1 | a11y-architect (sonnet) | no | done |
+| T4 | Audit interface and critique | `design-plans/` | none | `goals/design-critique-2026-12-21.md` | Interface | C1 | main session | no | done |
+| T5 | Audit module design | read-only | none | `apps/mobile/src/features/useLoad.ts` | Module design | C1 | architect-reviewer (sonnet) | no | done |
+| T6 | Merge one ledger and route rows | `goals/reports/audit-mobile-2026-12-22.md`, `planning/` | T1 to T5 | cleanup-sweep map mode step 5 | Code sweep | C2 | main session | no | done |
+| T7 | Fix the UI kit and tokens rows | `packages/ui-native/**`, `packages/tokens/**` | T6 | `packages/ui-native/src/Button.tsx` | Fixes | C3, C4 | expo-react-native-expert (sonnet) | no | done |
+| T8 | Fix food and dashboard rows | `apps/mobile/src/features/{food,dashboard,overview}/**` | T7 | `apps/mobile/src/features/food/DayScreen.tsx` | Fixes | C3, C4 | expo-react-native-expert (sonnet) | no | done |
+| T9 | Fix strength and coaching rows | `apps/mobile/src/features/{strength,coaching}/**` | T7 | `apps/mobile/src/features/strength/SessionScreen.tsx` | Fixes | C3, C4 | expo-react-native-expert (sonnet) | no | done |
+| T10 | Fix remaining mobile and shared rows | rest of `apps/mobile/**`, shared packages named by the ledger | T8, T9 | `apps/mobile/src/features/settings/ReminderSettingsScreen.tsx` | Fixes | C3, C4 | typescript-pro (sonnet) | no | done |
+| T11 | Ask owner rows, close the ledger | `planning/`, ledger, `docs/goal-progress.md` | T10 | `goals/answer-questions.md` | Fixes | C5, C6 | main session | no | done |
 
 T1 to T5 run in parallel. T8 and T9 run in parallel after T7 merges. Shared files (`packages/i18n/src/ro*`, `planning/`,
 `docs/flow-04/contracts.md`) are edited by the parent only, under the conflict guard of `goals/run.md`. Each fix wave is
@@ -145,3 +145,5 @@ Max loops: 5.
 ## Log
 
 - 2026-12-22: goal file written; nothing executed.
+- 2026-12-23: T1 to T11 done (audits, ledger, fixes merged in PRs #434 and #437, ledger closed). A second pass ran
+  2026-12-23; its rows are in the ledger.

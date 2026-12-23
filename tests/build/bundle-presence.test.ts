@@ -28,6 +28,7 @@ const MARKERS: Partial<Record<FeatureId, string>> = {
   'F-054': 'strength__reassign',
   'F-020': '/conexiuni',
   'F-030': 'food-serving-title',
+  'F-125': 'food-trends',
 };
 
 describe('T-201 disabled features are absent from the bundle', () => {
@@ -61,6 +62,12 @@ describe('T-201 disabled features are absent from the bundle', () => {
     for (const marker of ['food-meal-targets-title', 'food_set_meal_target', 'food_meal_targets', 'food.mealTargets.'])
       expect(js, marker).not.toContain(marker);
     expect(js).toContain('food-goals-title');
+  });
+
+  test('T-201 a build with F-125 disabled carries no trends route or text while the food day stays', async () => {
+    const js = scripts(await buildApp({ disable: ['F-125'] }));
+    for (const marker of ['/mancare/tendinte', 'food.trends.', 'food-trends']) expect(js, marker).not.toContain(marker);
+    expect(js).toContain('food-water-title');
   });
 
   test('T-201 a build with F-055 disabled carries no exercise history while the workouts stay', async () => {
@@ -106,6 +113,7 @@ describe('T-201 disabled features are absent from the bundle', () => {
           'F-106',
           'F-108',
           'F-117',
+          'F-125',
         ],
       }),
     );

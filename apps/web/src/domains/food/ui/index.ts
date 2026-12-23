@@ -18,6 +18,7 @@ export { TargetProgress } from './TargetProgress.tsx';
 export { TargetsSection } from './TargetsSection.tsx';
 export { TrainerGoalForm, type TrainerGoalFormProps } from './TrainerGoalForm.tsx';
 export { NutritionReportScreen, type NutritionReportScreenProps, type ReportRows } from './NutritionReportScreen.tsx';
+export { TrendsLink, TrendsScreen, type TrendsScreenProps } from './TrendsScreen.tsx';
 export { AnalysisScreen, type AnalysisScreenProps } from './AnalysisScreen.tsx';
 export { NetCarbsSection, type NetCarbsSectionProps } from './NetCarbsSection.tsx';
 export { RoutineScreen, type RoutineScreenProps } from './RoutineScreen.tsx';

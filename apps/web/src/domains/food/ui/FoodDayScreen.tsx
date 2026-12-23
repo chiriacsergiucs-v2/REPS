@@ -55,6 +55,8 @@ export interface FoodDayScreenProps extends FoodContext {
    * (Task 305), each passed only when its feature is enabled. `onChanged` makes the day read again.
    */
   SaveMealSlot?: ComponentType<FoodContext & { date: CivilDate }> | undefined;
+  /** The long-term trends entry (F-125, Task 133), passed only when the feature is enabled. */
+  TrendsSlot?: ComponentType | undefined;
   /** The meal ideas entry (F-117, Task 315), passed only when the feature is enabled. */
   IdeasSlot?: ComponentType<FoodContext & { date: CivilDate }> | undefined;
   /** The share-as-image entry (F-137, Task 473), passed only when the feature is enabled. */
@@ -332,6 +334,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
         <props.SaveMealSlot {...props} />
       ) : null}
       {props.IdeasSlot ? <props.IdeasSlot {...props} /> : null}
+      {props.TrendsSlot ? <props.TrendsSlot /> : null}
       {props.ShareSlot && load.kind === 'ready' && load.day.entries.length > 0 ? <props.ShareSlot date={date} /> : null}
       {writeError ? (
         <p role="alert" className="field__error">

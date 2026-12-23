@@ -16,6 +16,7 @@ async function routeIds(off: string[]): Promise<string[]> {
 }
 
 describe.each([
+  { id: 'RT-77', screen: 'SCR-098 trends', gates: [['__FEATURE_F_125__'], ['__FEATURE_F_017__']] },
   { id: 'RT-49', screen: 'SCR-072 personal foods', gates: [['__FEATURE_F_099__']] },
   {
     id: 'RT-50',

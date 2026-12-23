@@ -27,6 +27,8 @@ export const FOOD_PATHS = {
   scan: '/mancare/scaneaza',
   /** SCR-074 compare foods (Task 261, F-101). */
   compare: '/mancare/compara',
+  /** SCR-098 long-term trends (Task 133, F-125); empty in a build without it (T-201). */
+  trends: __FEATURE_F_125__ ? '/mancare/tendinte' : '',
   /** SCR-114 share a day or meal as an image (Task 473, F-137). */
   story: '/partajare',
 } as const;
@@ -43,6 +45,9 @@ export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
   // SCR-067 reads the nutrient rows, so it is behind F-094 Nutrient values on food entries as well as the day view.
   ...(__FEATURE_F_017__ && __FEATURE_F_094__
     ? ([{ id: 'RT-43', pattern: FOOD_PATHS.analysis, auth: 'signedIn' }] as const)
+    : []),
+  ...(__FEATURE_F_125__ && __FEATURE_F_017__
+    ? ([{ id: 'RT-77', pattern: FOOD_PATHS.trends, auth: 'signedIn' }] as const)
     : []),
   // SCR-068: F-031 Scheduled food suggestions is registered but not selected, so its constant is false in every build.
   ...(__FEATURE_F_031__ && __FEATURE_F_017__

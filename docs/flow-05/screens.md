@@ -3111,6 +3111,26 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **State ownership:** local query and result; the picked product stays in memory only.
 - **Copy:** `k:food.catalog.search.title` "Caută un produs" (Search for a product) [P]; `k:food.catalog.search.label` "Numele produsului" (Product name) [P]; `k:food.catalog.search.submit` "Caută" (Search) [P]; `k:food.catalog.search.open` "Caută un produs după nume" (Search for a product by name) [P]; `k:food.catalog.search.forMeal` "Caută un produs pentru {slot}" (Search for a product for a meal) [P]; `k:food.catalog.search.results` "Rezultate" (Results) [P]; `k:food.catalog.search.none` "Niciun produs găsit." (No product found) [P]; `k:food.catalog.search.short` "Scrie cel puțin 2 litere sau cifre din numele produsului." (Write at least 2 letters or digits) [P]; `k:food.catalog.search.manyWords` "Folosește cel mult 10 cuvinte." (Use at most 10 words) [P]; `k:food.catalog.search.more` "Sunt afișate primele {count} produse. Scrie mai mult din nume." (Only the first products are shown) [P]; `k:food.catalog.search.perHundred` "{energy} la 100 g" (Energy per 100 g) [P]; `k:food.catalog.search.noEnergy` "Energie necunoscută" (Unknown energy) [P]; `k:food.catalog.source.open_food_facts` "Open Food Facts" (Open Food Facts) [P]; `k:food.catalog.source.usda_fdc` "USDA FoodData Central" (USDA FoodData Central) [P]; `k:food.catalog.source.curated` "Listă verificată" (Checked list) [P]; `k:food.catalog.attribution` "Date despre produse din Open Food Facts, sub licența ODbL." (Product data from Open Food Facts under ODbL) [P]; `k:food.catalog.check` "Verifică valorile cu eticheta produsului înainte de a salva." (Check the values against the label before saving) [P].
 
+## SCR-117 Describe a meal
+
+- **Objective:** a meal written in words becomes proposed catalog foods that the person fixes and confirms (Task 265).
+- **Features:** F-043 Draft food entries from a meal description, with F-005, F-014 and F-017. F-043 is class blocked in the
+  register and not selected, so the screen is off in every build (web and phone) and has no row in the screen index.
+- **Route:** RT-77 (signed in), `?data=`, `?masa=`; phone `/food/describe`. **Entry point:** the add screen (SCR-012, new
+  entry), which passes its date and meal. No drawing exists in the UI inventory.
+- **Layout:** h1; the description and "Propune produse"; one group per matched word: the products to choose from, then name,
+  energy per 100 g, grams and protein, fat and carbohydrate (or "necunoscut"), and remove; the words with no match, each
+  with "Adaugă manual"; date, meal and time; "Verifică înainte de salvare". The review step lists the entries, with
+  "Confirmă și salvează" and the way back.
+- **Data dependencies:** `matchFoodText` (C-FO-80); `saveFoodEntry` once per line, route `catalog` for a chosen product and
+  `manual` for a line typed by hand, each with its own operation id.
+- **State ownership:** the description and the lines stay in memory; no product and no quantity is preselected.
+- **States:** nothing is saved before "Confirmă și salvează"; offline sends nothing; an unconfirmed save locks the step and
+  retries with the same id; a partly saved meal keeps only the unsaved lines and says how many were saved.
+- **Accessibility:** on the web the step's heading takes focus after matching, adding, removing and changing step.
+- **Privacy:** the description is never in a URL, storage or log (QG-05).
+- **Copy:** `k:food.describe.title` "Descrie masa" (Describe the meal) [P]; `k:food.describe.open` "Descrie masa în cuvinte" (Describe the meal in words) [P]; `k:food.describe.label` "Ce ai mâncat?" (What did you eat?) [P]; `k:food.describe.hint` "Cuvintele sunt căutate în lista de produse. Nimic nu se salvează până nu confirmi." (The words are searched in the product list; nothing is saved until you confirm) [P]; `k:food.describe.submit` "Propune produse" (Propose products) [P]; `k:food.describe.again` "Propune din nou (înlocuiește rândurile)" (Propose again, replacing the lines) [P]; `k:food.describe.required` "Scrie ce ai mâncat." (Write what you ate) [P]; `k:food.describe.tooLong` "Folosește cel mult 500 de caractere." (Use at most 500 characters) [P]; `k:food.describe.manyWords` "Folosește cel mult 20 de cuvinte." (Use at most 20 words) [P]; `k:food.describe.lines` "Rânduri propuse" (Proposed lines) [P]; `k:food.describe.none` "Niciun rând de salvat." (No line to save) [P]; `k:food.describe.unmatched` "Cuvinte fără potrivire" (Words with no match) [P]; `k:food.describe.addManual` "Adaugă manual: {word}" (Add by hand) [P]; `k:food.describe.line` "Rândul „{word}”" (The line of a word) [P]; `k:food.describe.product` "Produsul" (The product) [P]; `k:food.describe.chooseProduct` "Alege un produs sau șterge rândul." (Choose a product or remove the line) [P]; `k:food.describe.remove` "Șterge rândul „{word}”" (Remove the line of a word) [P]; `k:food.describe.energy100` "Energie la 100 g (kcal)" (Energy per 100 g) [P]; `k:food.describe.energyUnknown` "Energie necunoscută. Scrie valoarea de pe etichetă sau șterge rândul." (Unknown energy; write the label value or remove the line) [P]; `k:food.describe.grams` "Cantitatea mâncată (g)" (Eaten amount in grams) [P]; `k:food.describe.macros` "La 100 g: proteine {protein}, grăsimi {fat}, carbohidrați {carbs}." (Protein, fat and carbohydrate per 100 g) [P]; `k:food.describe.gramsValue` "{amount} g" (An amount in grams) [P]; `k:food.describe.fix` "Completează sau șterge rândurile marcate." (Complete or remove the marked lines) [P]; `k:food.describe.review` "Verifică înainte de salvare" (Review before saving) [P]; `k:food.describe.confirmTitle` "Se salvează aceste intrări" (These entries will be saved) [P]; `k:food.describe.confirm` "Confirmă și salvează" (Confirm and save) [P]; `k:food.describe.edit` "Înapoi la rânduri" (Back to the lines) [P]; `k:food.describe.partial` "Intrări salvate: {saved}. Cele rămase sunt încă aici." (Some entries saved; the rest are still here) [P].
+
 ## Copy register
 
 Generated from the `k:` occurrences above by the validation script (`stage-report.md` › Validation evidence). Columns:
@@ -3394,6 +3414,34 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.day.totalKjOnly` | Energie înregistrată {kj} kJ · {entries} · acoperire neconfirmată | Logged energy {kj} kJ · {entries} · coverage not confirmed | proposed copy |
 | `food.delete.title` | Ștergi această intrare? | Delete this entry? | proposed copy |
 | `food.deleted` | Intrare ștearsă | Entry deleted | proposed copy |
+| `food.describe.addManual` | Adaugă manual: {word} | Add by hand | proposed copy |
+| `food.describe.again` | Propune din nou (înlocuiește rândurile) | Propose again, replacing the lines | proposed copy |
+| `food.describe.chooseProduct` | Alege un produs sau șterge rândul. | Choose a product or remove the line | proposed copy |
+| `food.describe.confirm` | Confirmă și salvează | Confirm and save | proposed copy |
+| `food.describe.confirmTitle` | Se salvează aceste intrări | These entries will be saved | proposed copy |
+| `food.describe.edit` | Înapoi la rânduri | Back to the lines | proposed copy |
+| `food.describe.energy100` | Energie la 100 g (kcal) | Energy per 100 g | proposed copy |
+| `food.describe.energyUnknown` | Energie necunoscută. Scrie valoarea de pe etichetă sau șterge rândul. | Unknown energy; write the label value or remove the line | proposed copy |
+| `food.describe.fix` | Completează sau șterge rândurile marcate. | Complete or remove the marked lines | proposed copy |
+| `food.describe.grams` | Cantitatea mâncată (g) | Eaten amount in grams | proposed copy |
+| `food.describe.gramsValue` | {amount} g | An amount in grams | proposed copy |
+| `food.describe.hint` | Cuvintele sunt căutate în lista de produse. Nimic nu se salvează până nu confirmi. | The words are searched in the product list; nothing is saved until you confirm | proposed copy |
+| `food.describe.label` | Ce ai mâncat? | What did you eat? | proposed copy |
+| `food.describe.line` | Rândul „{word}” | The line of a word | proposed copy |
+| `food.describe.lines` | Rânduri propuse | Proposed lines | proposed copy |
+| `food.describe.macros` | La 100 g: proteine {protein}, grăsimi {fat}, carbohidrați {carbs}. | Protein, fat and carbohydrate per 100 g | proposed copy |
+| `food.describe.manyWords` | Folosește cel mult 20 de cuvinte. | Use at most 20 words | proposed copy |
+| `food.describe.none` | Niciun rând de salvat. | No line to save | proposed copy |
+| `food.describe.open` | Descrie masa în cuvinte | Describe the meal in words | proposed copy |
+| `food.describe.partial` | Intrări salvate: {saved}. Cele rămase sunt încă aici. | Some entries saved; the rest are still here | proposed copy |
+| `food.describe.product` | Produsul | The product | proposed copy |
+| `food.describe.remove` | Șterge rândul „{word}” | Remove the line of a word | proposed copy |
+| `food.describe.required` | Scrie ce ai mâncat. | Write what you ate | proposed copy |
+| `food.describe.review` | Verifică înainte de salvare | Review before saving | proposed copy |
+| `food.describe.submit` | Propune produse | Propose products | proposed copy |
+| `food.describe.title` | Descrie masa | Describe the meal | proposed copy |
+| `food.describe.tooLong` | Folosește cel mult 500 de caractere. | Use at most 500 characters | proposed copy |
+| `food.describe.unmatched` | Cuvinte fără potrivire | Words with no match | proposed copy |
 | `food.detail.copiedFrom` | Copiat din | Copied from | proposed copy |
 | `food.detail.deleted` | Intrarea a fost ștearsă. | The entry was deleted. | proposed copy |
 | `food.detail.goToDay` | Mergi la ziua {date} | Go to the day {date} | proposed copy |
@@ -3914,7 +3962,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 793 keys; 712 proposed copy, 71 approved by the owner, 10 observed in the baseline.
+Total: 821 keys; 740 proposed copy, 71 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

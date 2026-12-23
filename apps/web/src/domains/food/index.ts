@@ -8,6 +8,7 @@ export {
   CatalogSearchScreen,
   CatalogSearch,
   CompareScreen,
+  DescribeMealScreen,
   EntryFavourite,
   RatingControl,
   RecentEntries,

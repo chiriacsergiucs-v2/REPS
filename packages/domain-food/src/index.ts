@@ -263,6 +263,19 @@ export {
   type ScanResult,
 } from './model/index.ts';
 export { catalogReads, toCatalogProduct, type CatalogReads } from './data/catalog.ts';
+// The described meal (Task 265, F-043): the draft lines and the text match.
+export {
+  DESCRIPTION_MAX_LENGTH,
+  chooseProduct,
+  confirmLines,
+  manualLine,
+  needsProduct,
+  proposedLines,
+  type ConfirmedLine,
+  type DraftLine,
+  type TextMatch,
+} from './model/index.ts';
+export { textMatcher, type TextMatcher, type TextMatchError } from './data/text-match.ts';
 export {
   COMPARED_FIELDS,
   compareFoods,

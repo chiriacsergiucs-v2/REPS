@@ -160,6 +160,20 @@ describe.each(WIDTHS)('Task 231 meal names at %i px', (width) => {
     expect(screen.getAllByText(tMeals(key)).length).toBeGreaterThan(0);
   });
 
+  test('an entry in a meal that no longer exists is refused and the meals are read again', async () => {
+    mealServer();
+    const list = vi.mocked(foodMealSlots.listMealSlots);
+    const food = foodWithDetails();
+    const entry = seedEntry(food, { mealSlotId: 'gone' as Uuid });
+    const { user } = open(width, food, `/mancare/intrare/${entry.id}`);
+    const save = await screen.findByRole('button', { name: tSlot('food.meals.slotSave') });
+    const reads = list.mock.calls.length;
+    await user.click(save);
+    expect(await screen.findByText(tSlot('food.meals.slotUnknown'))).toBeTruthy();
+    await waitFor(() => expect(list.mock.calls.length).toBeGreaterThan(reads));
+    expect(revisions(food)).toHaveLength(0);
+  });
+
   test('a stale set reloads the current names into the form', async () => {
     const { save } = mealServer();
     const current = [slot(S1, 'Dimineața', 1, 2), slot(S2, 'Seara', 2, 2)];

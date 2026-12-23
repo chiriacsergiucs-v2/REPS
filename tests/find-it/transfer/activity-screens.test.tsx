@@ -246,6 +246,28 @@ describe('imported activities and the preferred source', () => {
     expect(set).toHaveBeenCalledTimes(1);
   });
 
+  test('the source choice is disabled while it is saving', async () => {
+    const fake = fakeActivities(rows());
+    let finish = (): void => undefined;
+    const set = vi.fn(
+      (pref: { activityKind: string; preferredSource: string }) =>
+        new Promise<ReturnType<typeof ok<typeof pref>>>((resolve) => {
+          finish = () => resolve(ok(pref));
+        }),
+    );
+    fake.data.setPreference = set;
+    const user = userEvent.setup();
+    render(<ActivitySourceScreen ctx={context(fake.data)} />);
+    await user.click(await screen.findByRole('radio', { name: 'polar' }));
+    const garmin = screen.getByRole<HTMLInputElement>('radio', { name: 'garmin' });
+    expect(garmin.matches(':disabled') || garmin.getAttribute('aria-disabled') === 'true').toBe(true);
+    await user.click(garmin);
+    expect(set).toHaveBeenCalledTimes(1);
+    finish();
+    expect(await screen.findByText(t('activitySource.source.saved'))).toBeTruthy();
+    expect(garmin.matches(':disabled') || garmin.getAttribute('aria-disabled') === 'true').toBe(false);
+  });
+
   test('an empty list offers the import; a failed read says so', async () => {
     const view = render(<ActivitySourceScreen ctx={context(fakeActivities().data)} />);
     expect(await screen.findByText(t('activitySource.list.empty'))).toBeTruthy();

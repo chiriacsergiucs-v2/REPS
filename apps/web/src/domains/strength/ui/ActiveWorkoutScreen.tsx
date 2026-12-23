@@ -21,6 +21,7 @@ import {
   StatusTag,
   TextField,
   useToast,
+  useDocumentTitle,
 } from '../../../ui-kit/index.ts';
 import {
   addSet,
@@ -153,6 +154,7 @@ export function ActiveWorkoutScreen({
   >(null);
   const [tick, setTick] = useState(() => now());
   const [resumed, setResumed] = useState(false);
+  useDocumentTitle(t('active.title'));
 
   useEffect(() => {
     let live = true;

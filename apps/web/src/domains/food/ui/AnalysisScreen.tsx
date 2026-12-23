@@ -15,7 +15,7 @@ import {
 } from '@reps/domain-food/model';
 import type { Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { Button, EmptyState, LoadingState, TextField } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, LoadingState, TextField, useDocumentTitle } from '../../../ui-kit/index.ts';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL } from './shared.ts';
 import { rangeText, useRangeLoad } from './use-range-load.ts';
 import './food.css';
@@ -28,6 +28,7 @@ export interface AnalysisScreenProps {
 }
 
 export function AnalysisScreen({ today, load }: AnalysisScreenProps): ReactElement {
+  useDocumentTitle(t('food.analysis.title'));
   const { from, setFrom, to, setTo, view, show, problemKey } = useRangeLoad<DayNutrients[], NutrientTotal[]>({
     initialFrom: today,
     initialTo: today,

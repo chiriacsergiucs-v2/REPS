@@ -18,7 +18,7 @@ import {
 } from '@reps/domain-food/model';
 import type { Result } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { Button, EmptyState, LoadingState, TextField } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, LoadingState, TextField, useDocumentTitle } from '../../../ui-kit/index.ts';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL } from './shared.ts';
 import { rangeText, useRangeLoad } from './use-range-load.ts';
 import './food.css';
@@ -42,6 +42,7 @@ const MACRO_COL = {
 const MACRO_ORDER: ReadonlyArray<MacroKey> = ['carbohydrate', 'protein', 'fat'];
 
 export function NutritionReportScreen({ today, load, print }: NutritionReportScreenProps): ReactElement {
+  useDocumentTitle(t('food.report.title'));
   const { from, setFrom, to, setTo, view, show, problemKey } = useRangeLoad<ReportRows, NutritionReport>({
     initialFrom: addDays(today, -6),
     initialTo: today,

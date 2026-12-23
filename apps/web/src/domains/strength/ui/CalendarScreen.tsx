@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import type { CivilDate, CivilMonth } from '@reps/shared/time';
 import { civilDateAt } from '@reps/shared/time';
-import { DateStepper, EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
+import { DateStepper, EmptyState, ListRow, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
 import {
   lastDayOf,
   monthGrid,
@@ -41,6 +41,7 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
   const [chosen, setChosen] = useState<CivilDate | null>(null);
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | null>(null);
   const today = civilDateAt(now(), zone);
+  useDocumentTitle(t('calendar.title'));
 
   useEffect(() => {
     let live = true;

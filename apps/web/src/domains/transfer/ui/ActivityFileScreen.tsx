@@ -16,7 +16,7 @@ import {
   type FitError,
 } from '@reps/domain-transfer/model';
 import type { OperationId } from '@reps/shared/ids';
-import { Button, LoadingState } from '../../../ui-kit/index.ts';
+import { Button, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
 import type { ActivityContext } from './activity-context.ts';
 import { ActivityPreviewTable } from './ActivityPreviewScreen.tsx';
 import { readFileBytes } from './shared.tsx';
@@ -51,6 +51,7 @@ export function ActivityFileScreen({ ctx }: { ctx: ActivityContext }): ReactElem
   const [phase, setPhase] = useState<Phase>({ step: 'pick', problem: null });
   // The input is remounted on "Alt fișier" so the same file can be chosen again.
   const [inputKey, setInputKey] = useState(0);
+  useDocumentTitle(t('activitySource.import.title'));
   const current = useRef(0);
 
   const choose = async (event: ChangeEvent<HTMLInputElement>) => {

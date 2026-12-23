@@ -9,7 +9,7 @@ import { newOperationId, type CommandError } from '@reps/backend';
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import { tReassign } from '@reps/i18n/reassign';
-import { Button, Checkbox, ChoiceGroup, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
+import { Button, Checkbox, ChoiceGroup, EmptyState, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
 import {
   exerciseSetRows,
   previewReassign,
@@ -41,6 +41,7 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
   const [notes, setNotes] = useState<Notes>('loading');
   const [noteAttempt, setNoteAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
+  useDocumentTitle(tReassign('strength.reassign.title'));
   const heading = useRef<HTMLHeadingElement>(null);
   const sending = useRef(false);
   const today = civilDateAt(now(), zone);

@@ -16,6 +16,7 @@ import {
   LoadingState,
   TextField,
   useToast,
+  useDocumentTitle,
 } from '../../../ui-kit/index.ts';
 import {
   sessionBlocks,
@@ -75,6 +76,17 @@ export function SessionScreen({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [conflict, setConflict] = useState<{ current: WorkoutSession; mine: Edit } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  useDocumentTitle(
+    deleted
+      ? t('session.deleted')
+      : session === 'loading'
+        ? null
+        : session === 'missing'
+          ? t('session.missing')
+          : session === 'failed'
+            ? t('error.generic')
+            : t('session.title', { date: formatCivilDate(session.sessionDate) }),
+  );
 
   useEffect(() => {
     let live = true;

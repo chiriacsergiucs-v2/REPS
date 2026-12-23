@@ -9,7 +9,7 @@ import { formatDecimal, t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import { tReassign } from '@reps/i18n/reassign';
-import { Button, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
 import {
   EPLEY_MODEL,
   estimateForSet,
@@ -77,6 +77,8 @@ export function ExerciseHistoryScreen({
   const today = civilDateAt(now(), zone);
 
   const [attempt, setAttempt] = useState(0);
+  const named = Array.isArray(sessions) ? rowsOf(sessions, exerciseId)[0]?.set.exerciseName : undefined;
+  useDocumentTitle(sessions === 'loading' ? null : (named ?? t('exerciseHistory.title')));
 
   useEffect(() => {
     let live = true;

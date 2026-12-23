@@ -21,6 +21,7 @@ import {
   LoadingState,
   TextField,
   useToast,
+  useDocumentTitle,
 } from '../../../ui-kit/index.ts';
 import type { ActivityServer } from '@reps/domain-strength/data';
 import {
@@ -145,6 +146,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const [conflict, setConflict] = useState<Conflict | null>(null);
   const [confirm, setConfirm] = useState<ActivityEntry | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  useDocumentTitle(tActivity('activity.title'));
 
   const load = useCallback(
     async (day: CivilDate) => {

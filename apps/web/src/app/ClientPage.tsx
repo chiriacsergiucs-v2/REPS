@@ -21,6 +21,7 @@ import {
   useRefocus,
 } from '../ui-kit/index.ts';
 import { href } from './router.tsx';
+import { ScreenTitle } from './ScreenTitle.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { clientLabel, coachingSwitches, dayText } from './trainer-shared.ts';
 
@@ -81,9 +82,7 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
   return (
     <div className="screen client">
       <header className="client__head">
-        <h1 tabIndex={-1} className="screen__title">
-          {label}
-        </h1>
+        <ScreenTitle>{label}</ScreenTitle>
         <p>{c.clientEmail}</p>
       </header>
       <div className="client__panes">

@@ -30,3 +30,4 @@ export { useLoad, type Load } from './useLoad.ts';
 export { useRefocus } from './useRefocus.ts';
 export { ToastProvider, ToastRegion, useToast, type Toast } from './Toast.tsx';
 export { WeekStrip, type WeekDay, type WeekStripProps } from './WeekStrip.tsx';
+export { useDocumentTitle } from './useDocumentTitle.ts';

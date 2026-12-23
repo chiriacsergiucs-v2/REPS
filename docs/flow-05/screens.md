@@ -3069,6 +3069,22 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - `k:workouts.links` "Alte pagini de antrenamente" (Other workout pages) [A]
 - `k:active.setForm` "Set nou: {exercise}" (New set: {exercise}) [A]
 
+## SCR-114 Share a day or meal as an image
+
+- **Objective:** a picture of one journal date, or of one entry of it, drawn on the device from what the person chose to
+  show, and handed on by their own act (Task 473, PT-1011). Food names are left out until the person saves a choice; a
+  saved choice wins (owner decision 2026-12-23). Drawing UI-190.
+- **Features:** F-137 and F-017. **Route:** RT-73 (signed in; behind the health consent). **Entry points:** the link on
+  SCR-011 when the day has entries (`?data=`); the address.
+- **Layout:** h1; link back to the day; the choice of day or one meal; with "one meal" the list of the day's entries; the
+  preview; the checkboxes of the fields the variant can carry; "Distribuie" where the browser shares files; "Descarcă
+  imaginea". A day without entries shows one CMP-019 EmptyState.
+- **Components:** CMP-001, CMP-010, CMP-016, CMP-017, CMP-019, CMP-020.
+- **Data dependencies:** `getFoodDay` (C-FO-06), `getDayMacros` (C-FO-32), `discovery_story_settings` (own row) and
+  `discovery_save_story_settings`. No image or journal value is sent or put in a URL.
+- **State ownership:** the screen holds the variant, the chosen entry and the excluded fields; each change is saved.
+- **Copy:** `k:food.story.screenTitle` "Distribuie ca imagine" (Share as an image) [P]; `k:food.story.open` "Distribuie ca imagine" (Share as an image) [P]; `k:food.story.kind` "Ce distribui" (What you share) [P]; `k:food.story.kind.day` "Ziua" (The day) [P]; `k:food.story.kind.meal` "O masă" (One meal) [P]; `k:food.story.entry` "Intrarea distribuită" (The shared entry) [P]; `k:food.story.preview` "Previzualizarea imaginii: {content}" (Preview of the image) [P]; `k:food.story.fields` "Ce apare în imagine" (What the image shows) [P]; `k:food.story.field.date` "Data" (Date) [P]; `k:food.story.field.energy` "Energie" (Energy) [P]; `k:food.story.field.entry_count` "Număr de intrări" (Number of entries) [P]; `k:food.story.field.food_names` "Alimente" (Food names) [P]; `k:food.story.field.portion` "Porție" (Portion) [P]; `k:food.story.field.carbohydrate` "Carbohidrați" (Carbohydrate) [P]; `k:food.story.field.protein` "Proteine" (Protein) [P]; `k:food.story.field.fat` "Grăsimi" (Fat) [P]; `k:food.story.share` "Distribuie" (Share) [P]; `k:food.story.download` "Descarcă imaginea" (Download the image) [P]; `k:food.story.downloaded` "Imaginea a fost descărcată." (The image was downloaded) [P]; `k:food.story.shareFailed` "Imaginea nu a putut fi distribuită. O poți descărca." (The image could not be shared) [P]; `k:food.story.unavailable` "Imaginea nu poate fi creată în acest browser." (This browser cannot make the image) [P]; `k:food.story.notSaved` "Alegerea se aplică acum imaginii, dar nu a fost salvată." (The choice applies now but was not saved) [P]; `k:food.story.changed` "Alegerea a fost schimbată în altă parte. Este afișată cea salvată." (The choice was changed elsewhere) [P].
+
 ## Copy register
 
 Generated from the `k:` occurrences above by the validation script (`stage-report.md` › Validation evidence). Columns:
@@ -3456,6 +3472,29 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.route.copy` | copie | copy | proposed copy |
 | `food.route.label` | din etichetă | from a label | proposed copy |
 | `food.saved` | Intrare salvată | Entry saved | proposed copy |
+| `food.story.changed` | Alegerea a fost schimbată în altă parte. Este afișată cea salvată. | The choice was changed elsewhere | proposed copy |
+| `food.story.download` | Descarcă imaginea | Download the image | proposed copy |
+| `food.story.downloaded` | Imaginea a fost descărcată. | The image was downloaded | proposed copy |
+| `food.story.entry` | Intrarea distribuită | The shared entry | proposed copy |
+| `food.story.field.carbohydrate` | Carbohidrați | Carbohydrate | proposed copy |
+| `food.story.field.date` | Data | Date | proposed copy |
+| `food.story.field.energy` | Energie | Energy | proposed copy |
+| `food.story.field.entry_count` | Număr de intrări | Number of entries | proposed copy |
+| `food.story.field.fat` | Grăsimi | Fat | proposed copy |
+| `food.story.field.food_names` | Alimente | Food names | proposed copy |
+| `food.story.field.portion` | Porție | Portion | proposed copy |
+| `food.story.field.protein` | Proteine | Protein | proposed copy |
+| `food.story.fields` | Ce apare în imagine | What the image shows | proposed copy |
+| `food.story.kind` | Ce distribui | What you share | proposed copy |
+| `food.story.kind.day` | Ziua | The day | proposed copy |
+| `food.story.kind.meal` | O masă | One meal | proposed copy |
+| `food.story.notSaved` | Alegerea se aplică acum imaginii, dar nu a fost salvată. | The choice applies now but was not saved | proposed copy |
+| `food.story.open` | Distribuie ca imagine | Share as an image | proposed copy |
+| `food.story.preview` | Previzualizarea imaginii: {content} | Preview of the image | proposed copy |
+| `food.story.screenTitle` | Distribuie ca imagine | Share as an image | proposed copy |
+| `food.story.share` | Distribuie | Share | proposed copy |
+| `food.story.shareFailed` | Imaginea nu a putut fi distribuită. O poți descărca. | The image could not be shared | proposed copy |
+| `food.story.unavailable` | Imaginea nu poate fi creată în acest browser. | This browser cannot make the image | proposed copy |
 | `food.targets.add` | Adaugă ținta | Add the target | proposed copy |
 | `food.targets.amount` | Cantitate | Amount | proposed copy |
 | `food.targets.empty` | Nicio țintă stabilită | No target set | proposed copy |
@@ -3825,7 +3864,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 746 keys; 665 proposed copy, 71 approved by the owner, 10 observed in the baseline.
+Total: 769 keys; 688 proposed copy, 71 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

@@ -213,3 +213,18 @@ p > .food__energy {
 .food__entry .row__main {
   -webkit-touch-callout: none;
 }
+
+/* SCR-114: the preview keeps the picture's own proportions. */
+.food__story {
+  display: block;
+  width: 12rem;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.food__fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}

@@ -83,6 +83,7 @@ Signed in (any account)
 │   ├── /mancare/energie .................. SCR-013 Energy only (?data=)
 │   ├── /mancare/intrare/:id .............. SCR-014 Entry detail
 │   └── /mancare/intrare/:id/editeaza ..... SCR-012 Label entry (edit mode)
+├── /partajare ............................ SCR-114 Share a day or meal as an image (Task 473; ?data=)
 ├── /antrenamente ......................... SCR-020 Workouts (start/continue, history)
 │   ├── /antrenamente/activ ............... SCR-021 Active workout
 │   ├── /antrenamente/activitate .......... SCR-062 Activity (Task 88, ADR-030)
@@ -181,6 +182,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-49 | `/mancare/alimente-proprii` | SCR-072 | S | client | F-099 | food | — |
 | RT-50 | `/mancare/idei` | SCR-090 | S | client | F-117, F-017 | food | — |
 | RT-72 | `/antrenamente/program` | SCR-081 | S | client | F-108, F-018 | strength | — |
+| RT-73 | `/partajare` | SCR-114 | S | client | F-137, F-017 | food | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

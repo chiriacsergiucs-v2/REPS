@@ -56,6 +56,8 @@ export interface FoodDayScreenProps extends FoodContext {
   SaveMealSlot?: ComponentType<FoodContext & { date: CivilDate }> | undefined;
   /** The meal ideas entry (F-117, Task 315), passed only when the feature is enabled. */
   IdeasSlot?: ComponentType<FoodContext & { date: CivilDate }> | undefined;
+  /** The share-as-image entry (F-137, Task 473), passed only when the feature is enabled. */
+  ShareSlot?: ComponentType<{ date: CivilDate }> | undefined;
   SuggestionsSlot?: ComponentType<FoodContext & { date: CivilDate; reloadKey: number; onChanged(): void }> | undefined;
   NetCarbsSlot?: ComponentType<FoodContext & { date: CivilDate; entries: ReadonlyArray<FoodEntry> }> | undefined;
   /** The meal names and their rename form (Task 231), passed only when F-124 is enabled; entries show these labels. */
@@ -302,6 +304,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
         <props.SaveMealSlot {...props} />
       ) : null}
       {props.IdeasSlot ? <props.IdeasSlot {...props} /> : null}
+      {props.ShareSlot && load.kind === 'ready' && load.day.entries.length > 0 ? <props.ShareSlot date={date} /> : null}
       {writeError ? (
         <p role="alert" className="field__error">
           {writeError}

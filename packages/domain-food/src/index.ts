@@ -220,11 +220,19 @@ export {
   type UnitMismatch,
 } from './model/index.ts';
 export { mealIdeasReads, toMealIdea, type MealIdeasReads } from './data/ideas.ts';
+export {
+  foodStorySettings,
+  type FoodStorySettings,
+  type StorySettings,
+  type StorySettingsError,
+} from './data/story-settings.ts';
 // Story image content (Task 472, F-137): the chosen values of a day or a meal.
 export {
   dayStory,
   mealStory,
   STORY_FIELDS,
+  DEFAULT_EXCLUDED_FIELDS,
+  storyExclusions,
   type StoryContent,
   type StoryField,
   type StoryItem,

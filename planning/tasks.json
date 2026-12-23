@@ -28073,7 +28073,7 @@
       "title": "Build the story image model and canvas rendering on the device",
       "epic": 170,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           49
@@ -28091,11 +28091,15 @@
           "T-216"
         ]
       },
-      "evidence": "PARTIAL: PR #428. Story model and canvas drawing built, not wired to a screen (Task 473); acceptance 1 test deferred (D-729); excluded-field set awaits the owner.",
+      "evidence": "PR #428 (model, drawing); drawing wired by Task 473. Owner decision 2026-12-23: food names excluded by default, everything else shown, a saved choice wins. tests/domains/food/story.test.ts passes.",
       "history": [
         {
           "date": "2026-12-22",
           "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Default excluded fields settled by the owner."
         }
       ],
       "was": [
@@ -28113,7 +28117,7 @@
       "title": "Add the story preview screen with share and download fallback",
       "epic": 170,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -28138,8 +28142,13 @@
           "T-178"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Web: SCR-114 /partajare (RT-73), consent-gated, linked from the day view; F-137 is selected and enabled. Local checks pass; new tests deferred (test-gaps). Not pushed, merged or deployed; not tried on a device. Phone is Task 909.",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Goal finish-ready-2026-12-23 batch B."
+        }
+      ],
       "was": [
         "PT-1011"
       ],
@@ -45252,6 +45261,35 @@
         {
           "date": "2026-12-23",
           "note": "Owner decision 2026-12-23: the whole journal must be exportable without consent."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 909,
+      "title": "Story image screen on the phone",
+      "epic": 170,
+      "milestone": "v2",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          473
+        ],
+        "legal": [],
+        "acceptance": [
+          {
+            "text": "(1) The phone screen offers the same variants and fields as SCR-114 and shares the picture as a file. (2) An excluded field is not in the picture. (3) The route is behind the health consent."
+          }
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Needs a library that makes a picture (react-native-view-shot, or react-native-svg); expo-sharing and expo-file-system are already there. Add with the libraries of Tasks 896 and 897."
         }
       ],
       "was": [],

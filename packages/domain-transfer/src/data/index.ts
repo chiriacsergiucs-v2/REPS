@@ -31,6 +31,7 @@ import {
   type ImportDraft,
   type SentImport,
   type ImportSummary,
+  type JournalExport,
   type TransferError,
 } from '../model/index.ts';
 
@@ -63,6 +64,8 @@ export interface TransferData {
   exportWorkouts(): Promise<Result<ExportRow[], ReadError>>;
   /** C-TR-10: the caller's own live food entries between two civil dates and the day totals as read; no client id. */
   exportFood(from: CivilDate, to: CivilDate): Promise<Result<FoodExport, FoodExportError>>;
+  /** C-TR-18: every own journal row, open without health consent; no client id (ADR-044). */
+  exportJournal(): Promise<Result<JournalExport, ReadError>>;
 }
 
 const IMPORT: CommandName = 'transfer_import_batch';
@@ -99,5 +102,12 @@ export const transferData: TransferData = {
   // Its own chunk: only the export screen reads food, so the start bundle stays within its budget (QG-18, D-481).
   async exportFood(from, to) {
     return (await import('./export-food.ts')).readFoodExport(from, to);
+  },
+  async exportJournal() {
+    const outcome = await callFunction('transfer_export_journal', {});
+    if (outcome.kind !== 'answer') return err(readError(outcome));
+    const body = outcome.body as { ok: boolean; value?: JournalExport };
+    if (!body.ok || !body.value) return err({ kind: 'unauthenticated' });
+    return ok(body.value);
   },
 };

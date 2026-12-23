@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./activity": "./src/ro-activity.ts",
     "./export-food": "./src/ro-export-food.ts",
+    "./export-journal": "./src/ro-export-journal.ts",
     "./w1food": "./src/ro-w1food.ts",
     "./w2food": "./src/ro-w2food.ts",
     "./w2mobile": "./src/ro-w2mobile.ts",

@@ -93,3 +93,5 @@ export function formatPercent(whole: number): string {
 // The food export's copy table (SCR-055, Task 98), exported for the native export screen (Task 741). The web keeps
 // importing the file by path so its start bundle does not carry it (QG-18, D-481); a native bundle has no such split.
 export { roExportFood, tFood, type ExportFoodKey } from './ro-export-food.ts';
+// The whole-journal export's copy table (SCR-055, Task 908), exported the same way.
+export { roExportJournal, tJournal, type ExportJournalKey } from './ro-export-journal.ts';

@@ -2449,6 +2449,15 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Layout:** `h1` `k:export.title` "Exportă antrenamentele (CSV)" (Export workouts, CSV) [P]; scope paragraph; warning
   paragraph; button `k:export.download` "Descarcă fișierul" (Download the file) [P].
 - **Components:** CMP-209, CMP-010.
+- **Whole journal (Task 908, ADR-044):** below the food export, `h2` `k:exportJournal.title` "Exportă tot jurnalul
+  (JSON)" (Export the whole journal, JSON) [P]; `k:exportJournal.scope` "Fișierul conține jurnalul tău: antrenamente,
+  exerciții și program, activități introduse și importate, mâncare, alimente și rețete proprii, apă, posturi, obiective,
+  rutine și setări. Nu conține înregistrările șterse, fotografiile trimise cu sesizările și check-in-urile
+  săptămânale." (The file contains your journal: workouts, exercises and schedule, entered and imported activities,
+  food, own foods and recipes, water, fasts, goals, routines and settings. It contains no deleted records, no photos
+  sent with reports and no weekly check-ins.) [P]; button `k:exportJournal.download` "Descarcă tot jurnalul" (Download
+  the whole journal) [P]; empty `k:exportJournal.none` "Nicio înregistrare de exportat" (No records to export) [P].
+  Data: `exportJournal()` (C-TR-18), then `formatJournalExport` (C-TR-19). Open without health consent.
 - **Data dependencies:** `exportWorkouts()` (C-TR-07; the caller's own id) → `ExportRow[]`, then `formatExportCsv`
   (C-TR-08) on the device and a `Blob` download; the F-013 event is written server-side.
 - **State ownership:** local request state.
@@ -3306,6 +3315,10 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `export.preparing` | Se pregătește fișierul… | Preparing the file… | proposed copy |
 | `export.scope` | Fișierul conține doar antrenamentele tale de forță încheiate: identificatorul antrenamentului, data, exercițiul, ordinea setului, greutatea, unitatea și repetările. Nu conține notițe, comentarii sau jurnalul de mâncare. | The file contains only your finished strength workouts: workout identifier, date, exercise, set order, load, unit and repetitions. It contains no notes, comments or food journal. | proposed copy |
 | `export.title` | Exportă antrenamentele (CSV) | Export workouts, CSV | proposed copy |
+| `exportJournal.download` | Descarcă tot jurnalul | Download the whole journal | proposed copy |
+| `exportJournal.none` | Nicio înregistrare de exportat | No records to export | proposed copy |
+| `exportJournal.scope` | Fișierul conține jurnalul tău: antrenamente, exerciții și program, activități introduse și importate, mâncare, alimente și rețete proprii, apă, posturi, obiective, rutine și setări. Nu conține înregistrările șterse, fotografiile trimise cu sesizările și check-in-urile săptămânale. | The file contains your journal: workouts, exercises and schedule, entered and imported activities, food, own foods and recipes, water, fasts, goals, routines and settings. It contains no deleted records, no photos sent with reports and no weekly check-ins. | proposed copy |
+| `exportJournal.title` | Exportă tot jurnalul (JSON) | Export the whole journal, JSON | proposed copy |
 | `food.add.energyOnly` | Doar energie | Energy only | proposed copy |
 | `food.add.label` | Introdu valorile de pe etichetă | Enter label values | proposed copy |
 | `food.basis.per100g` | la 100 g | per 100 g | proposed copy |
@@ -3812,7 +3825,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 742 keys; 665 proposed copy, 67 approved by the owner, 10 observed in the baseline.
+Total: 746 keys; 669 proposed copy, 67 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

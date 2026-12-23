@@ -12,6 +12,7 @@ import { AppText, Button, Screen, StatusBanner } from '@reps/ui-native';
 import { useState } from 'react';
 import { shareCsvFile } from '../../platform/files.ts';
 import { FoodExportSection } from './food-export-section.tsx';
+import { JournalExportSection } from './journal-export-section.tsx';
 import { useTransferContext, type TransferContext } from './shared.tsx';
 
 const exportHeaders = (): ExportHeaders => ({
@@ -75,6 +76,7 @@ function ExportStep({ ctx }: { ctx: TransferContext }) {
       ) : null}
       {state === 'failed' ? <StatusBanner tone="error" message={t('export.failed')} /> : null}
       <FoodExportSection ctx={ctx} share={shareCsvFile} />
+      <JournalExportSection ctx={ctx} share={shareCsvFile} />
     </Screen>
   );
 }

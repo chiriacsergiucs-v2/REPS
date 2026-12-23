@@ -204,6 +204,8 @@ insert into tap.exposed_function values
 -- story settings (Task 471, F-137); one statement of its own.
 insert into tap.exposed_function values
   ('public.discovery_save_story_settings(uuid,text[],integer)'); -- C-DI-01 (Task 471)                    -- C-CH-20 (Task 300)                                     -- WS-24 work-package request
+insert into tap.exposed_function values
+  ('public.transfer_export_journal()');                             -- C-TR-18 (Task 908)
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,

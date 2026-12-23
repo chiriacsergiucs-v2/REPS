@@ -373,6 +373,10 @@ export function PlatesDialog(props: {
     }
   };
 
+  // Several pairs share their labels and button text: each gets its ordinal.
+  const pairName = (label: string, index: number): { accessibleName?: string } =>
+    pairs.length > 1 ? { accessibleName: t('a11y.ordinalItem', { item: label, n: String(index + 1) }) } : {};
+
   return (
     <Dialog
       title={t('plates.title')}
@@ -411,17 +415,23 @@ export function PlatesDialog(props: {
           <div className="strength__row" key={index}>
             <NumberField
               label={t('plates.pairMass')}
+              {...pairName(t('plates.pairMass'), index)}
               value={pair.mass}
               onChange={(v) => setPairs((all) => all.map((p, i) => (i === index ? { ...p, mass: v } : p)))}
               {...suffix}
             />
             <NumberField
               label={t('plates.pairCount')}
+              {...pairName(t('plates.pairCount'), index)}
               value={pair.pairs}
               integer
               onChange={(v) => setPairs((all) => all.map((p, i) => (i === index ? { ...p, pairs: v } : p)))}
             />
-            <Button variant="text" onPress={() => setPairs((all) => all.filter((_, i) => i !== index))}>
+            <Button
+              variant="text"
+              onPress={() => setPairs((all) => all.filter((_, i) => i !== index))}
+              {...pairName(t('plates.removePair'), index)}
+            >
               {t('plates.removePair')}
             </Button>
           </div>

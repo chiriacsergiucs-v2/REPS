@@ -23,6 +23,7 @@ import {
   useToast,
   useDocumentTitle,
   focusFirstInvalid,
+  uniqueNames,
 } from '../../../ui-kit/index.ts';
 import type { ActivityServer } from '@reps/domain-strength/data';
 import {
@@ -287,6 +288,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const measuresProblem = problemOf('measures');
   // "Give a duration, a distance or a step count" is written once and belongs to each of those fields.
   const measures = measuresProblem ? { invalid: true, describedBy: 'activity-measures-error' } : {};
+  const names = uniqueNames(Array.isArray(entries) ? entries.map((entry) => entry.kind) : []);
   const locked = saveState.kind === 'saving' || saveState.kind === 'unconfirmed';
 
   return (
@@ -431,17 +433,25 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       {Array.isArray(entries) && entries.length === 0 ? <EmptyState text={tActivity('activity.empty')} /> : null}
       {Array.isArray(entries) && entries.length > 0 ? (
         <ul className="strength__list">
-          {entries.map((entry) => (
+          {entries.map((entry, index) => (
             <li key={entry.id}>
               <ListRow
                 title={entry.kind}
                 meta={[measuresText(entry), entry.note ?? ''].filter(Boolean).join(' · ')}
                 trailing={
                   <>
-                    <Button variant="text" onPress={() => open(entry)}>
+                    <Button
+                      variant="text"
+                      onPress={() => open(entry)}
+                      accessibleName={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
+                    >
                       {t('action.edit')}
                     </Button>
-                    <Button variant="text" onPress={() => setConfirm(entry)}>
+                    <Button
+                      variant="text"
+                      onPress={() => setConfirm(entry)}
+                      accessibleName={t('a11y.itemAction', { action: t('action.delete'), item: names[index] ?? '' })}
+                    >
                       {t('action.delete')}
                     </Button>
                   </>

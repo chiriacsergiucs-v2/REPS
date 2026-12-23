@@ -22,6 +22,7 @@ import {
   useLeaveGuard,
   useToast,
   useLoad,
+  uniqueNames,
 } from '../../../ui-kit/index.ts';
 import type { CoachingData } from '@reps/domain-coaching/data';
 import {
@@ -322,6 +323,7 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
   const opts = () => ({ operationId: newOperationId(), accountId });
 
   const live = comments.status === 'ready' ? comments.value.filter((c) => c.deletedAt === null) : [];
+  const names = uniqueNames(live.map((c) => formatDateTime(c.createdAt)));
   return (
     <section className="coaching__section" aria-labelledby="coaching-comments">
       <h2 id="coaching-comments">{t('session.comments')}</h2>
@@ -332,7 +334,7 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
           {failure}
         </p>
       ) : null}
-      {live.map((c) => (
+      {live.map((c, index) => (
         <article key={c.id} className="coaching__item">
           <header className="coaching__meta">
             <span>{formatDateTime(c.createdAt)}</span>
@@ -342,6 +344,7 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
           <div className="coaching__actions">
             <Button
               variant="text"
+              accessibleName={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
               onPress={() => {
                 reset();
                 setText(c.body);
@@ -350,7 +353,11 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
             >
               {t('action.edit')}
             </Button>
-            <Button variant="text" onPress={() => remove(c)}>
+            <Button
+              variant="text"
+              onPress={() => remove(c)}
+              accessibleName={t('a11y.itemAction', { action: t('action.delete'), item: names[index] ?? '' })}
+            >
               {t('action.delete')}
             </Button>
           </div>
@@ -449,6 +456,7 @@ function TrainerNotes({
   const [send, go, reset] = useSender(run, done, deniedNow);
 
   const mine = notes.status === 'ready' ? notes.value.filter((n) => n.trainerId === accountId) : [];
+  const names = uniqueNames(mine.map((n) => formatDateTime(n.firstPublishedAt)));
   useEffect(() => {
     if (!focusId.current) return;
     const el = document.querySelector<HTMLElement>(`[data-note="${focusId.current}"]`);
@@ -463,7 +471,7 @@ function TrainerNotes({
       <h2 id="coaching-mine">{t('note.mine')}</h2>
       {notes.status === 'loading' ? <LoadingState rows={1} /> : null}
       {notes.status === 'error' ? <Retry onRetry={reload} error={notes.error} /> : null}
-      {mine.map((n) => (
+      {mine.map((n, index) => (
         <NoteArticle
           key={n.id}
           note={n}
@@ -471,6 +479,7 @@ function TrainerNotes({
           action={
             <Button
               variant="text"
+              accessibleName={t('a11y.itemAction', { action: t('note.editAction'), item: names[index] ?? '' })}
               onPress={() => {
                 reset();
                 setEditing(n);

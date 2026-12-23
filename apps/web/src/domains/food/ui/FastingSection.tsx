@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { LOCALE, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
-import { Button, EmptyState, MenuButton, readFailureText, TextField } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, MenuButton, readFailureText, TextField, uniqueNames } from '../../../ui-kit/index.ts';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { fastDuration, type Fast, type FastError } from '@reps/domain-food/model';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
@@ -174,9 +174,17 @@ export function FastingSection(props: FoodContext): ReactElement {
     reload();
   };
 
-  const menu = (fast: Fast) => (
+  const rowText = (fast: Fast): string =>
+    t('food.fasting.row', {
+      start: whenText(fast.startedAt, zone),
+      end: whenText(fast.endedAt as Instant, zone),
+      duration: durationText(fast, now) ?? '',
+    });
+  const finishedNames = uniqueNames(finished.map(rowText));
+
+  const menu = (fast: Fast, item: string) => (
     <MenuButton
-      label={t('food.fasting.menu')}
+      label={t('a11y.itemAction', { action: t('food.fasting.menu'), item })}
       items={[{ label: t('food.fasting.edit'), onSelect: () => setEditing(fast) }]}
     />
   );
@@ -201,7 +209,7 @@ export function FastingSection(props: FoodContext): ReactElement {
           <Button variant="primary" onPress={() => void end(open)}>
             {t('food.fasting.end')}
           </Button>
-          {menu(open)}
+          {menu(open, t('food.fasting.open', { time: whenText(open.startedAt, zone) }))}
         </div>
       ) : null}
       {fasts && !open ? (
@@ -225,16 +233,10 @@ export function FastingSection(props: FoodContext): ReactElement {
       {fasts && fasts.length === 0 ? <EmptyState text={t('food.fasting.empty')} /> : null}
       {finished.length > 0 ? (
         <ul className="food__list">
-          {finished.map((fast) => (
+          {finished.map((fast, index) => (
             <li key={fast.id} className="food__entry">
-              <span className="food__entry-text">
-                {t('food.fasting.row', {
-                  start: whenText(fast.startedAt, zone),
-                  end: whenText(fast.endedAt as Instant, zone),
-                  duration: durationText(fast, now) ?? '',
-                })}
-              </span>
-              {menu(fast)}
+              <span className="food__entry-text">{rowText(fast)}</span>
+              {menu(fast, finishedNames[index] ?? '')}
             </li>
           ))}
         </ul>

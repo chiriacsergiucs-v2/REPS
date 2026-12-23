@@ -202,6 +202,11 @@ export function SessionScreen({
 
   // Without the F-046 parts a group is not shown: every exercise keeps its own block, as before.
   const blocks = sessionBlocks(current.sets, { groups: superset !== undefined });
+  const named = (action: string, set: PerformedSet): string => {
+    const n = current.sets.filter((s) => s.exerciseId === set.exerciseId).findIndex((s) => s.id === set.id) + 1;
+    const item = t('a11y.setItem', { n: String(n), summary: setSummary(set), exercise: set.exerciseName });
+    return t('a11y.itemAction', { action, item });
+  };
   const renderSet = (s: PerformedSet, text: string): ReactElement => (
     <li key={s.id} className="strength__set">
       <span>{text}</span>
@@ -216,10 +221,11 @@ export function SessionScreen({
               problems: [],
             })
           }
+          accessibleName={named(t('active.editSet'), s)}
         >
           {t('active.editSet')}
         </Button>
-        <Button variant="text" onPress={() => removeSet(s)}>
+        <Button variant="text" onPress={() => removeSet(s)} accessibleName={named(t('active.deleteSet'), s)}>
           {t('active.deleteSet')}
         </Button>
       </span>

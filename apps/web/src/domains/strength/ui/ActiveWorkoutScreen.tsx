@@ -400,6 +400,11 @@ export function ActiveWorkoutScreen({
           ...(superset ? superset.menuItems({ draft: active, exerciseId, persist }) : []),
         ];
         const headId = 'ex-' + exerciseId;
+        const named = (action: string, set: DraftSet, index: number) =>
+          t('a11y.itemAction', {
+            action,
+            item: t('a11y.setItem', { n: String(index + 1), summary: setSummary(set), exercise: exercise.name }),
+          });
         return (
           <section key={exerciseId} className="strength__block" aria-labelledby={headId}>
             <div className="strength__block-head">
@@ -414,7 +419,7 @@ export function ActiveWorkoutScreen({
             <ol className="strength__sets">
               {active.sets
                 .filter((s) => s.exerciseId === exerciseId)
-                .map((s) => (
+                .map((s, index) => (
                   <li key={s.id} className="strength__set">
                     <span>{setSummary(s)}</span>
                     {warmup && frozen ? <warmup.Marker set={s} /> : null}
@@ -426,10 +431,15 @@ export function ActiveWorkoutScreen({
                         <Button
                           variant="text"
                           onPress={() => setDialog({ kind: 'edit', set: s, values: toForm(s), problems: [] })}
+                          accessibleName={named(t('active.editSet'), s, index)}
                         >
                           {t('active.editSet')}
                         </Button>
-                        <Button variant="text" onPress={() => void removeSet(s)}>
+                        <Button
+                          variant="text"
+                          onPress={() => void removeSet(s)}
+                          accessibleName={named(t('active.deleteSet'), s, index)}
+                        >
                           {t('active.deleteSet')}
                         </Button>
                       </span>
@@ -438,7 +448,11 @@ export function ActiveWorkoutScreen({
                 ))}
             </ol>
             {!frozen && current?.id !== exerciseId ? (
-              <Button variant="secondary" onPress={() => void choose(exercise, active)}>
+              <Button
+                variant="secondary"
+                onPress={() => void choose(exercise, active)}
+                accessibleName={t('a11y.itemAction', { action: t('active.addSet'), item: exercise.name })}
+              >
                 {t('active.addSet')}
               </Button>
             ) : null}

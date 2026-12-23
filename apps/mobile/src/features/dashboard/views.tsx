@@ -1,6 +1,5 @@
-// The native widget views of the client home and the trainer home (F-098, Task 759): the types the Expo app can draw today.
-// Each loads, empties and fails on its own (AC-F098-06). The other types of the shared registry stay in a saved layout and
-// are drawn by the web (`Host.tsx`). Texts are the web's keys.
+// The native widget views of the client home and the trainer home (F-098, Task 759): the default types here, the others in
+// `views-more.tsx` and `views-trainer.tsx`. Each loads, empties and fails on its own (AC-F098-06). Texts are the web's keys.
 import { consentData } from '@reps/domain-consent';
 import { foodData } from '@reps/domain-food';
 import { strengthData } from '@reps/domain-strength';
@@ -21,6 +20,8 @@ import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import type { NativeViews } from './Host.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
+import { MORE_HOME_VIEWS } from './views-more.tsx';
+import { TRAINER_MORE_VIEWS } from './views-trainer.tsx';
 import { isFrozen } from '../strength/finish-effect.ts';
 
 function FoodToday() {
@@ -132,6 +133,7 @@ function PendingInvitations() {
 export const CLIENT_HOME_VIEWS: NativeViews = {
   [FOOD_TODAY.type]: { title: () => t('journal.food.heading'), render: () => <FoodToday /> },
   [WORKOUT_START.type]: { title: () => t('journal.workout.heading'), render: () => <WorkoutStart /> },
+  ...MORE_HOME_VIEWS,
 };
 
 export const TRAINER_HOME_VIEWS: NativeViews = {
@@ -140,4 +142,5 @@ export const TRAINER_HOME_VIEWS: NativeViews = {
     title: () => tWidgets('trainerWidgets.pending.title'),
     render: () => <PendingInvitations />,
   },
+  ...TRAINER_MORE_VIEWS,
 };

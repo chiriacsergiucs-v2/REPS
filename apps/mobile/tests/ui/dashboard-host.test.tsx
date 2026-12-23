@@ -252,3 +252,43 @@ describe('native dashboard host saved layouts', () => {
     expect(screen.queryByRole('button', { name: t('dashboard.unknownWidget') })).toBeNull();
   });
 });
+
+describe('a widget with config (Task 759)', () => {
+  it('is chosen when added, can be configured again and is saved with its config', async () => {
+    const views: NativeViews = {
+      ...VIEWS,
+      estimated_1rm: {
+        title: () => 'estimare',
+        render: (placement) => <Text>{placement.config.exerciseId}</Text>,
+        configure: (onPick) => (
+          <>
+            <Text onPress={() => onPick({ exerciseId: ACCOUNT_ID })}>primul</Text>
+            <Text onPress={() => onPick({ exerciseId: OP_ID })}>al doilea</Text>
+          </>
+        ),
+      },
+    };
+    await renderInSession(
+      <DashboardHost
+        surface="client_home"
+        accountId={ACCOUNT_ID as AccountId}
+        registry={REGISTRY}
+        views={views}
+        enabled={ENABLED}
+        titleOf={() => 'estimare'}
+      />,
+      fakeIdentity({ restoreSession: async () => ok(session) }),
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: t('dashboard.edit') }));
+    await fireEvent.press(screen.getByRole('button', { name: tWidgets('dashboard.add') }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'estimare' }));
+    await fireEvent.press(await screen.findByText('primul'));
+    expect(screen.getByText(ACCOUNT_ID)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: action(tWidgets('dashboard.configure'), 'estimare') }));
+    await fireEvent.press(await screen.findByText('al doilea'));
+    expect(screen.getByText(OP_ID)).toBeTruthy();
+    expect(announce).toHaveBeenLastCalledWith(tWidgets('dashboard.configured', { widget: 'estimare' }));
+    await fireEvent.press(screen.getByRole('button', { name: tWidgets('dashboard.done') }));
+    await waitFor(() => expect(mockIdentity.setDashboardLayout).toHaveBeenCalled());
+  });
+});

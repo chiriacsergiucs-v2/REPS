@@ -1,14 +1,16 @@
 // The Expo app's dashboard host (F-098, ADR-033, Task 759; spec SCR-010 and SCR-069, WCAG 2.2 SC 2.5.7): the widgets of one
 // surface in list order on the same 2-column rules as the web (S half width, M and L full width, L double height), and an
 // edit mode with buttons only: move up and down, size, remove, add, reset, done and cancel. Each change goes through the
-// shared model (C-PL-06), is announced to a screen reader and is saved by C-ID-14 with the base revision. Types the app
-// knows but has no native view for stay in the layout, are not drawn and cannot be added here, so saving from the phone
-// never loses a widget added on the web (AC-F098-07).
+// shared model (C-PL-06), is announced to a screen reader and is saved by C-ID-14 with the base revision. A type with
+// config is chosen when added and can be configured again. Types the app knows but has no native view for stay in the
+// layout, are not drawn and cannot be added here, so saving from the phone never loses a widget added on the web
+// (AC-F098-07).
 import { identityData } from '@reps/domain-identity';
 import { t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import {
   addWidget,
+  configureWidget,
   MAX_WIDGETS,
   moveWidget,
   removeWidget,
@@ -29,9 +31,22 @@ import { newOperationId } from '../../platform/commands.ts';
 import { useOnline } from '../../platform/network.ts';
 import { useDashboard, type DashboardInput } from './useDashboard.ts';
 
+type Config = Readonly<Record<string, string>>;
+
 export type NativeViews = Readonly<
-  Record<string, { title: () => string; render: (placement: WidgetPlacement) => ReactNode }>
+  Record<
+    string,
+    {
+      title: () => string;
+      render: (placement: WidgetPlacement) => ReactNode;
+      /** A type with config: the chooser shown when it is added and by "Configurează"; it calls `onPick`. */
+      configure?: (onPick: (config: Config) => void) => ReactNode;
+    }
+  >
 >;
+
+/** The one sheet of edit mode: the list to add from, then a new or a placed widget's chooser. */
+type Sheet = { kind: 'add' } | { kind: 'choose'; type: string } | { kind: 'configure'; id: string; type: string };
 
 const SIZE_KEY = {
   S: 'dashboard.size.small',
@@ -68,7 +83,7 @@ export function DashboardHost({
 }: HostProps) {
   const theme = useTheme();
   const online = useOnline();
-  const [adding, setAdding] = useState(false);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
   const dashboard = useDashboard({
     surface,
     accountId,
@@ -107,11 +122,11 @@ export function DashboardHost({
   const present = new Set(layout.widgets.map((w) => w.type));
   const available = registry.filter((spec) => views[spec.type] && (!spec.singleton || !present.has(spec.type)));
   const full = layout.widgets.length >= MAX_WIDGETS;
-  const add = (type: string) => {
+  const add = (type: string, config: Config = {}) => {
     const spec = registry.find((s) => s.type === type);
-    if (!spec) return;
-    setAdding(false);
-    const next = addWidget(layout, registry, type, newWidgetId(type, spec.singleton));
+    if (!spec || dashboard.saving) return;
+    setSheet(null);
+    const next = addWidget(layout, registry, type, newWidgetId(type, spec.singleton), config);
     if (!next.ok) {
       if (next.error.kind === 'too_many_widgets') say(tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) }));
       return;
@@ -119,6 +134,29 @@ export function DashboardHost({
     dashboard.change(next.value);
     say(tWidgets('dashboard.added', { widget: titleOf(type) }));
   };
+
+  const pick = (type: string) => {
+    const spec = registry.find((s) => s.type === type);
+    if (spec?.configKeys?.length && views[type]?.configure) return setSheet({ kind: 'choose', type });
+    add(type);
+  };
+
+  const configure = (id: string, type: string, config: Config) => {
+    setSheet(null);
+    if (dashboard.saving) return;
+    apply(configureWidget(layout, registry, id, config), tWidgets('dashboard.configured', { widget: titleOf(type) }));
+  };
+
+  const sheetTitle = !sheet
+    ? ''
+    : sheet.kind === 'add'
+      ? tWidgets('dashboard.add')
+      : sheet.kind === 'choose'
+        ? titleOf(sheet.type)
+        : tWidgets('dashboard.action', {
+            action: tWidgets('dashboard.configure'),
+            widget: titleOf(sheet.type),
+          });
 
   return (
     <View style={{ gap: theme.spacing.space4 }}>
@@ -190,6 +228,14 @@ export function DashboardHost({
                             />
                           ))
                       : null}
+                    {spec?.configKeys?.length && view.configure ? (
+                      <Button
+                        label={name(tWidgets('dashboard.configure'))}
+                        variant="secondary"
+                        disabled={dashboard.saving}
+                        onPress={() => setSheet({ kind: 'configure', id: placement.id, type: placement.type })}
+                      />
+                    ) : null}
                     {spec?.removable ? (
                       <Button
                         label={name(tWidgets('dashboard.remove'))}
@@ -216,7 +262,7 @@ export function DashboardHost({
             label={tWidgets('dashboard.add')}
             variant="secondary"
             disabled={dashboard.saving}
-            onPress={() => setAdding(true)}
+            onPress={() => setSheet({ kind: 'add' })}
           />
           <Button
             label={tWidgets('dashboard.reset')}
@@ -236,12 +282,16 @@ export function DashboardHost({
             onPress={dashboard.cancel}
           />
           <BottomSheet
-            open={adding}
-            title={tWidgets('dashboard.add')}
-            onClose={() => setAdding(false)}
-            footer={<Button label={t('action.close')} variant="secondary" onPress={() => setAdding(false)} />}
+            open={sheet !== null}
+            title={sheetTitle}
+            onClose={() => setSheet(null)}
+            footer={<Button label={t('action.close')} variant="secondary" onPress={() => setSheet(null)} />}
           >
-            {full ? (
+            {sheet?.kind === 'choose' ? (
+              views[sheet.type]?.configure?.((config) => add(sheet.type, config))
+            ) : sheet?.kind === 'configure' ? (
+              views[sheet.type]?.configure?.((config) => configure(sheet.id, sheet.type, config))
+            ) : full ? (
               <AppText>{tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) })}</AppText>
             ) : (
               <View style={{ gap: theme.spacing.space2 }}>
@@ -251,7 +301,7 @@ export function DashboardHost({
                     label={titleOf(spec.type)}
                     variant="secondary"
                     disabled={dashboard.saving}
-                    onPress={() => add(spec.type)}
+                    onPress={() => pick(spec.type)}
                   />
                 ))}
               </View>

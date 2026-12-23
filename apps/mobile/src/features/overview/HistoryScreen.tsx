@@ -26,13 +26,24 @@ const RANGE_KEY = {
 
 type Point = ChartPoint & { text: string };
 
-function Series({ title, yLabel, points }: { title: string; yLabel: string; points: ReadonlyArray<Point> }) {
+/** One series: its title, axes, drawn line and values; also the dashboard's week widget. */
+export function Series({
+  title,
+  xLabel = t('charts.x'),
+  yLabel,
+  points,
+}: {
+  title: string;
+  xLabel?: string;
+  yLabel: string;
+  points: ReadonlyArray<Point>;
+}) {
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space1 }}>
       <AppText>{title}</AppText>
       <AppText variant="caption" color="muted">
-        {t('chart.axes', { y: yLabel, x: t('charts.x') })}
+        {t('chart.axes', { y: yLabel, x: xLabel })}
       </AppText>
       <LineChart points={points} />
       {points.map((p, i) => (

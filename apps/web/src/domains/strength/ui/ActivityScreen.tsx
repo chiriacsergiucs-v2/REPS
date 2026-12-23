@@ -279,6 +279,8 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
     return found ? problemText(found) : undefined;
   };
   const measuresProblem = problemOf('measures');
+  // "Give a duration, a distance or a step count" is written once and belongs to each of those fields.
+  const measures = measuresProblem ? { invalid: true, describedBy: 'activity-measures-error' } : {};
   const locked = saveState.kind === 'saving' || saveState.kind === 'unconfirmed';
 
   return (
@@ -328,6 +330,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
           />
           <TextField
             label={tActivity('activity.field.minutes')}
+            {...measures}
             inputMode="numeric"
             value={form.values.minutes}
             onChange={(v) => set({ minutes: v })}
@@ -337,6 +340,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
           />
           <TextField
             label={tActivity('activity.field.seconds')}
+            {...measures}
             inputMode="numeric"
             value={form.values.seconds}
             onChange={(v) => set({ seconds: v })}
@@ -344,6 +348,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
           />
           <TextField
             label={tActivity('activity.field.distance')}
+            {...measures}
             inputMode="decimal"
             value={form.values.distance}
             onChange={(v) => set({ distance: v })}
@@ -352,6 +357,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
           />
           <TextField
             label={tActivity('activity.field.steps')}
+            {...measures}
             inputMode="numeric"
             value={form.values.steps}
             onChange={(v) => set({ steps: v })}

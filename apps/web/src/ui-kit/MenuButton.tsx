@@ -7,9 +7,11 @@ export interface MenuButtonProps {
   /** Accessible name of the button (an icon-only row menu, the Reps design-system artifact). */
   label: string;
   items: ReadonlyArray<{ label: string; onSelect: () => void; tone?: 'danger' }>;
+  /** Sets aria-disabled and keeps the menu closed. */
+  locked?: boolean;
 }
 
-export function MenuButton({ label, items }: MenuButtonProps): ReactElement {
+export function MenuButton({ label, items, locked = false }: MenuButtonProps): ReactElement {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const menuId = useId();
@@ -57,12 +59,15 @@ export function MenuButton({ label, items }: MenuButtonProps): ReactElement {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
+        aria-disabled={locked || undefined}
         aria-label={label}
         onClick={() => {
+          if (locked) return;
           setActive(0);
           setOpen((o) => !o);
         }}
         onKeyDown={(event) => {
+          if (locked) return;
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
             setActive(event.key === 'ArrowDown' ? 0 : items.length - 1);
@@ -72,7 +77,7 @@ export function MenuButton({ label, items }: MenuButtonProps): ReactElement {
       >
         <Icon name="more-vertical" />
       </button>
-      {open ? (
+      {open && !locked ? (
         <div ref={menuRef} id={menuId} role="menu" aria-label={label} className="menu" onKeyDown={onMenuKey}>
           {items.map((item, index) => (
             <button

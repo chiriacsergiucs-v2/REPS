@@ -216,15 +216,20 @@ export function createDashboardController(
       set({ message: null, draft: snapshot.shown });
     },
     change(next, focusId) {
+      // The save in flight carries the draft as it was sent and closes edit mode: a later change would be lost.
+      if (snapshot.saving) return;
       // A changed draft is a new save: an operation id kept after a transport failure belongs to the earlier draft.
       operation = null;
       set({ draft: next, focus: focusId ? { widgetId: focusId } : null });
     },
     reset(fallback) {
+      if (snapshot.saving) return;
       operation = null;
       set({ draft: fallback });
     },
     cancel() {
+      // A sent save cannot be called back.
+      if (snapshot.saving) return;
       operation = null;
       set({ draft: null });
       const left = skipped;

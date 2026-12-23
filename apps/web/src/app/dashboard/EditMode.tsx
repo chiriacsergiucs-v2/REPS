@@ -38,6 +38,8 @@ export type EditContext = {
 };
 
 function apply(ctx: EditContext, next: Result<DashboardLayout, EditError>, announce: string, focusId: string | null) {
+  // A sheet left open over a save: the controller ignores the change, so nothing is announced either.
+  if (ctx.dashboard.saving) return null;
   if (!next.ok) return next.error;
   ctx.dashboard.change(next.value, focusId);
   return announce;
@@ -55,12 +57,12 @@ export function WidgetToolbar({
   const toast = useToast();
   const ref = useRef<HTMLDivElement>(null);
   const [configuring, setConfiguring] = useState(false);
-  const { layout } = ctx.dashboard;
+  const { layout, saving } = ctx.dashboard;
   const total = layout.widgets.length;
   const title = ctx.titleOf(placement.type);
   const spec = ctx.registry.find((s) => s.type === placement.type);
   const name = (action: string) => tWidgets('dashboard.action', { action, widget: title });
-  const say = (outcome: EditError | string) => {
+  const say = (outcome: EditError | string | null) => {
     if (typeof outcome === 'string') toast.show({ text: outcome, tone: 'info' });
   };
 
@@ -85,17 +87,18 @@ export function WidgetToolbar({
   return (
     <div ref={ref} role="toolbar" aria-label={title} tabIndex={-1} className="widget__toolbar">
       {index > 0 ? (
-        <Button variant="secondary" onPress={() => move(index - 1)}>
+        <Button variant="secondary" locked={saving} onPress={() => move(index - 1)}>
           {name(tWidgets('dashboard.moveUp'))}
         </Button>
       ) : null}
       {index < total - 1 ? (
-        <Button variant="secondary" onPress={() => move(index + 1)}>
+        <Button variant="secondary" locked={saving} onPress={() => move(index + 1)}>
           {name(tWidgets('dashboard.moveDown'))}
         </Button>
       ) : null}
       {spec && spec.sizes.length > 1 ? (
         <MenuButton
+          locked={saving}
           label={name(tWidgets('dashboard.size'))}
           items={spec.sizes.map((size) => ({
             label: tWidgets(SIZE_KEY[size]),
@@ -112,13 +115,14 @@ export function WidgetToolbar({
         />
       ) : null}
       {spec?.configKeys?.length && ctx.views[placement.type]?.configure ? (
-        <Button variant="secondary" onPress={() => setConfiguring(true)}>
+        <Button variant="secondary" locked={saving} onPress={() => setConfiguring(true)}>
           {name(tWidgets('dashboard.configure'))}
         </Button>
       ) : null}
       {spec?.removable ? (
         <Button
           variant="text"
+          locked={saving}
           onPress={() => {
             const neighbour = layout.widgets[index + 1] ?? layout.widgets[index - 1];
             say(
@@ -171,7 +175,7 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
 
   const add = (type: string, config: Readonly<Record<string, string>> = {}) => {
     const spec = registry.find((s) => s.type === type);
-    if (!spec) return;
+    if (!spec || dashboard.saving) return;
     const id = newWidgetId(type, spec.singleton);
     const next = addWidget(dashboard.layout, registry, type, id, config);
     setAdding(false);
@@ -187,16 +191,16 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
 
   return (
     <div className="dashboard__controls">
-      <Button variant="secondary" onPress={() => setAdding(true)}>
+      <Button variant="secondary" locked={dashboard.saving} onPress={() => setAdding(true)}>
         {tWidgets('dashboard.add')}
       </Button>
-      <Button variant="text" onPress={dashboard.reset}>
+      <Button variant="text" locked={dashboard.saving} onPress={dashboard.reset}>
         {tWidgets('dashboard.reset')}
       </Button>
       <Button variant="primary" busy={dashboard.saving} onPress={() => void dashboard.done()}>
         {tWidgets('dashboard.done')}
       </Button>
-      <Button variant="text" onPress={dashboard.cancel}>
+      <Button variant="text" locked={dashboard.saving} onPress={dashboard.cancel}>
         {tWidgets('dashboard.cancel')}
       </Button>
       <BottomSheet open={adding} title={tWidgets('dashboard.add')} onClose={() => setAdding(false)}>

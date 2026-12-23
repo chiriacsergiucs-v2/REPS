@@ -52,6 +52,7 @@ export {
 export {
   NUTRIENT_KEYS,
   NUTRIENT_UNIT,
+  PER_BASIS_FIELDS,
   perBasisField,
   type DayNutrientLine,
   type DayNutrients,

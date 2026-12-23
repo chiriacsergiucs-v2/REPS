@@ -22,6 +22,7 @@ export type {
 } from './model/index.ts';
 export {
   addDecimals,
+  PER_BASIS_FIELDS,
   computePortionEnergy,
   fastDuration,
   formatDayTotals,

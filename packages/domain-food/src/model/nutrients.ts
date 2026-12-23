@@ -20,7 +20,10 @@ export const NUTRIENT_UNIT: Record<NutrientKey, NutrientUnit> = {
 export type NutrientDraft = Partial<Record<NutrientKey, string>>;
 
 /** The per-basis field name of a nutrient on `FoodEntry` and `LabelEntryInput`. */
-export const perBasisField = (key: NutrientKey) => `${key}PerBasis` as const;
+export const perBasisField = <K extends string>(key: K) => `${key}PerBasis` as const;
+
+/** Every optional per-basis field of an entry: the three macros, then the nutrients of `NUTRIENT_KEYS`. */
+export const PER_BASIS_FIELDS = (['protein', 'fat', 'carbohydrate', ...NUTRIENT_KEYS] as const).map(perBasisField);
 
 export type DayNutrientLine = {
   nutrient: NutrientKey;

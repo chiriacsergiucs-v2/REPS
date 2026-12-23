@@ -75,6 +75,7 @@ export function WaterSection({
   };
 
   const restore = async (deleted: WaterEntry) => {
+    setMessage(null);
     const input = { entryId: deleted.id, baseRevision: deleted.revision, deleted: false };
     const restored = await runWithPending(
       pendingKey(accountId, 'food_set_water_deleted', deleted.id, 'undo'),

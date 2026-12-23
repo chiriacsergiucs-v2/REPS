@@ -102,6 +102,20 @@ describe('failed food reads show the error and Retry', () => {
     await retry();
     expect(await screen.findByText('Iaurt')).toBeTruthy();
   });
+  it.each(['edit', 'copy', 'replace'] as const)('entry form %s source: never "missing"', async (kind) => {
+    food.getFoodEntry = flaky(foodEntry());
+    await open(<FoodEntryScreen mode="label" date={null} source={{ kind, id: ENTRY_ID as never }} />);
+    expect(await screen.findByText(t('error.generic'))).toBeTruthy();
+    expect(screen.queryByText(t('food.detail.missing'))).toBeNull();
+    await retry();
+    // A replacement form starts empty: the read shows as the line naming the replaced entry.
+    const read =
+      kind === 'replace'
+        ? screen.findByText(t('food.form.replaces', { date: '' }).replace(/\.$/, ''), { exact: false })
+        : screen.findByDisplayValue('Iaurt');
+    expect(await read).toBeTruthy();
+    expect(screen.queryByText(t('error.generic'))).toBeNull();
+  });
   it('saved-meal day: never an empty day', async () => {
     food.getFoodDay = flaky(foodDay());
     await open(<SavedMealScreen date={DAY as never} />);

@@ -60,6 +60,20 @@ Question 173).
   notifications are used; whether that SDK sends anything without a Firebase project cannot be shown from the repo, so
   it is not added until the owner answers. Unverified on a device (Task 747).
 
+## Print, pictures and charts (Tasks 896, 897, 909)
+
+- Libraries (owner decision 2026-12-23), exact pins, MIT, no config plugin, no permission in their Android manifests, no
+  network or telemetry code found in their sources: `expo-print` 58.0.9 (newest patch inside SDK 58's `~58.0.7`) and
+  `react-native-view-shot` 6.1.1 (the version `bundledNativeModules.json` names; its optional web peer is not installed).
+  Both need a new native build.
+- `react-native-svg` was not added: it brings `mdn-data` (CC0-1.0), which is not on the licence allowlist
+  (`scripts/check-licences.mjs`). The history charts are plain views (`src/features/overview/LineChart.tsx`).
+- Print (nutrition report): the app builds the HTML (`src/features/food/report-html.ts`) and `src/platform/print.ts`
+  hands it to the system dialog; the app writes no file.
+- Pictures (weekly summary, story image `/food/share`): `src/platform/picture.ts` captures the view as base64, writes a
+  `.png` to the app cache and opens the share sheet; sign-out removes it with the exports (`src/platform/files.ts`).
+- Unverified on a device: the print dialog, the captured pictures and the drawn charts.
+
 ## Run
 
 ```text

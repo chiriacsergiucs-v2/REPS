@@ -30,13 +30,13 @@ function removeCopy(file: File): void {
 }
 
 /**
- * Removes the exported CSV and JSON files from the app's cache (at sign-out). Not done right after sharing: the receiving app may
+ * Removes the exported CSV, JSON and picture (.png, platform/picture.ts) files from the app's cache (at sign-out). Not done right after sharing: the receiving app may
  * still be reading the file when the sheet closes.
  */
 export function clearExportedCsvFiles(): void {
   try {
     for (const entry of new Directory(Paths.cache).list()) {
-      if (entry instanceof File && /\.(csv|json)$/.test(entry.name)) removeCopy(entry);
+      if (entry instanceof File && /\.(csv|json|png)$/.test(entry.name)) removeCopy(entry);
     }
   } catch {
     logUnexpected({ source: 'transfer.files', code: 'cache_list_failed' });

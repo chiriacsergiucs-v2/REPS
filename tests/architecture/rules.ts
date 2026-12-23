@@ -71,8 +71,9 @@ const PACKAGES: Record<string, RegExp> = {
   domain: /^react(?:-dom)?$/,
   // The mobile app: React, React Native and the Expo and storage libraries of its package.json, and the native date
   // picker the owner approved in Question 763 (2026-12-17).
+  // react-native-view-shot captures a screen's picture on the device (owner decision 2026-12-23, Tasks 897, 909).
   mobile:
-    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|expo(?:-[a-z-]+)?|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker)$/,
+    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|expo(?:-[a-z-]+)?|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker|react-native-view-shot)$/,
   model: /^$/,
   'domain-package': /^$/,
 };

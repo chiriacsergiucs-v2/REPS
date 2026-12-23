@@ -26,6 +26,10 @@ jest.mock('expo-haptics', () => ({
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
 }));
 
+// Tasks 896, 897, 909: the print and view-capture modules have no native side under Jest.
+jest.mock('expo-print', () => ({ printAsync: jest.fn(async () => undefined) }));
+jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn(async () => '') }));
+
 // The preset's Modal mock drops a hidden Modal without saying so; on iOS `onDismiss` then fires, and the kit's MenuButton
 // runs the chosen action from it. This mock does the same.
 jest.mock('react-native/Libraries/Modal/Modal', () => {

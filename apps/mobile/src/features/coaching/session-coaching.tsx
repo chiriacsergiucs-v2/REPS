@@ -16,7 +16,7 @@ import {
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
-import { AppText, Button, StatusBanner } from '@reps/ui-native';
+import { AppText, Button, ErrorCaption, StatusBanner } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { newOperationId, type CommandError } from '../../platform/features.ts';
@@ -162,11 +162,7 @@ function NoteCard({
           {t('note.edited')}
         </AppText>
       ) : null}
-      {note.workoutChangedAfterNote ? (
-        <AppText variant="caption" color="accent">
-          {t('note.changedAfter')}
-        </AppText>
-      ) : null}
+      {note.workoutChangedAfterNote ? <ErrorCaption text={t('note.changedAfter')} /> : null}
       <AppText>{note.body}</AppText>
       {action ? <Button label={action.label} variant="secondary" onPress={action.onPress} /> : null}
     </Card>

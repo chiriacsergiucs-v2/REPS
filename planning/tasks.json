@@ -44518,7 +44518,7 @@
       "title": "Backend: sign out without waiting on the network; load the strength calendar per month",
       "epic": 198,
       "milestone": "mvp",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44528,11 +44528,15 @@
         ],
         "tests": []
       },
-      "evidence": "PARTIAL: PR #428. Calendar loads per month. Sign-out still awaits the SDK: an early return could sign out the next user on a shared device and lose the revocation (review).",
+      "evidence": "Calendar loads per month (PR #428). Sign-out: the stored session is removed at once, the old SDK client is detached to an in-memory copy and replaced, other tabs are told SIGNED_OUT, and the wait is at most 5 s. Race checked with a throwaway script against the real SDK and a fake fetch; not run on a real backend, browser or device. Not merged, deployed or live-verified.",
       "history": [
         {
           "date": "2026-12-22",
           "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Built in goal run goal-runner-all, 2026-12-23 (hand edit of planning/tasks.json)."
         }
       ],
       "was": [],

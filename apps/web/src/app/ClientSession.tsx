@@ -14,6 +14,7 @@ import { civilDateAt, deviceZone } from '@reps/shared/time';
 import { Button, DeniedState, LoadingState, readFailureText, useRefocus } from '../ui-kit/index.ts';
 import { clientPath, useTrainerConnection } from './ClientPage.tsx';
 import { href } from './router.tsx';
+import { ScreenTitle } from './ScreenTitle.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { clientLabel, coachingSwitches, dayText, setText } from './trainer-shared.ts';
 
@@ -76,9 +77,7 @@ export function ClientSession({
   if (!online) {
     return (
       <div className="screen">
-        <h1 tabIndex={-1} className="screen__title">
-          {label}
-        </h1>
+        <ScreenTitle>{label}</ScreenTitle>
         <p>{t('client.offline')}</p>
       </div>
     );
@@ -99,9 +98,7 @@ export function ClientSession({
   const exercises = [...new Map(session.sets.map((s) => [s.exerciseId, s.exerciseName])).entries()];
   return (
     <div className="screen client">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('tsession.title', { label, date: dayText(session.sessionDate, today) })}
-      </h1>
+      <ScreenTitle>{t('tsession.title', { label, date: dayText(session.sessionDate, today) })}</ScreenTitle>
       <div className="client__session">
         <div className="client__pane">
           {(cleared ? [] : exercises).map(([exerciseId, name]) => {

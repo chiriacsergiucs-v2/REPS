@@ -4,7 +4,7 @@
 // operation id; discard is refused until an answer (UIAC-SCR021 unconfirmed state). A finish answered
 // `unauthenticated` freezes the draft the same way and opens sign-in (SM-3 row 18, D-486). Offline finishing is not
 // built: the draft stays (D-317).
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
 import type { Uuid } from '@reps/shared/ids';
@@ -21,6 +21,9 @@ import {
   StatusTag,
   TextField,
   useToast,
+  useDocumentTitle,
+  focusFirstInvalid,
+  useFocusAfterRemoval,
 } from '../../../ui-kit/index.ts';
 import {
   addSet,
@@ -45,7 +48,9 @@ import {
 } from '@reps/domain-strength/model';
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
 import { useWakeLock } from './useWakeLock.ts';
+import { prepareRestEndSound, useRestEndSignal } from './useRestEndSignal.ts';
 import type { FinishStatusParts } from './finish-status.tsx';
+import type { PlaceParts } from './places.tsx';
 import type { PreviousSetParts } from './previous-set.tsx';
 import {
   inputText,
@@ -77,8 +82,13 @@ export function SetFields(props: {
   hint?: string;
 }): ReactElement {
   const { values, problems, onChange, hint } = props;
+  const box = useRef<HTMLDivElement>(null);
+  // A refused save brings a new list of problems: the first invalid field takes focus.
+  useEffect(() => {
+    if (problems.length > 0) focusFirstInvalid(box.current);
+  }, [problems]);
   return (
-    <div className="strength__row">
+    <div ref={box} className="strength__row">
       <NumberField
         label={t('set.load')}
         value={values.load}
@@ -117,6 +127,7 @@ export function ActiveWorkoutScreen({
   warmup,
   finishStatus,
   previousSet,
+  places,
 }: {
   ctx: StrengthContext;
   /** F-046 parts, passed only by a build that enables it (T-201). */
@@ -127,6 +138,8 @@ export function ActiveWorkoutScreen({
   finishStatus?: FinishStatusParts | undefined;
   /** F-057 label (Task 201), passed only by a build that enables it (T-201). */
   previousSet?: PreviousSetParts | undefined;
+  /** F-052 place choice of the picker (Task 294), passed only by a build that enables it (T-201). */
+  places?: PlaceParts | undefined;
 }): ReactElement {
   const { data, accountId, nav, now, features } = ctx;
   const toast = useToast();
@@ -153,6 +166,15 @@ export function ActiveWorkoutScreen({
   >(null);
   const [tick, setTick] = useState(() => now());
   const [resumed, setResumed] = useState(false);
+  useDocumentTitle(t('active.title'));
+  const watchRemoval = useFocusAfterRemoval();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const formRef = useRef<HTMLElement>(null);
+  // "Add set" (or a picked exercise) opens the set form: its first field takes focus.
+  const [formOpened, setFormOpened] = useState(0);
+  useEffect(() => {
+    if (formOpened > 0) formRef.current?.querySelector('input')?.focus();
+  }, [formOpened]);
 
   useEffect(() => {
     let live = true;
@@ -183,8 +205,14 @@ export function ActiveWorkoutScreen({
     return () => window.clearInterval(id);
   }, [run, now]);
   // AC-F048-05: the screen stays awake only while the countdown is running, not after it has ended.
-  useWakeLock(
-    run !== null && !restCountdown({ startedAt: run.startedAt, durationSeconds: run.durationSeconds, now: tick }).done,
+  const countdown = run
+    ? restCountdown({ startedAt: run.startedAt, durationSeconds: run.durationSeconds, now: tick })
+    : null;
+  useWakeLock(countdown !== null && !countdown.done);
+  // Task 121 (Question 97): vibration and a short tone at the end, only while the app is open.
+  useRestEndSignal(
+    run && countdown?.done ? Date.parse(run.startedAt) + run.durationSeconds * 1000 : null,
+    Date.parse(tick),
   );
 
   const persist = useCallback(
@@ -205,6 +233,7 @@ export function ActiveWorkoutScreen({
     setCurrent({ id: exercise.id, name: exercise.name });
     setProblems([]);
     const prefill = await data.resumePrefill(exercise.id, active);
+    setFormOpened((n) => n + 1);
     if (!prefill) {
       setForm(EMPTY);
       setPrefillHint(null);
@@ -252,6 +281,7 @@ export function ActiveWorkoutScreen({
     const group = superset?.groupOf(active, current.id);
     if (group !== undefined) next = assignGroup(next, [setId], group);
     if (features.restTimer && timer?.enabled && timer.durationSeconds) {
+      prepareRestEndSound();
       next = {
         ...next,
         restTimerRun: { exerciseId: current.id, startedAt: savedAt, durationSeconds: timer.durationSeconds },
@@ -267,6 +297,7 @@ export function ActiveWorkoutScreen({
   };
 
   const removeSet = async (set: DraftSet) => {
+    watchRemoval(document.querySelector(`[data-set="${set.id}"]`), () => heading.current);
     if (!(await persist(deleteSet(active, set.id)))) return;
     toast.show({
       text: t('active.setDeleted'),
@@ -330,15 +361,12 @@ export function ActiveWorkoutScreen({
     if (parsed.ok) await persist({ ...active, sessionDate: parsed.value });
   };
 
-  const countdown = run
-    ? restCountdown({ startedAt: run.startedAt, durationSeconds: run.durationSeconds, now: tick })
-    : null;
   const exerciseOf = (id: Uuid, name: string): Exercise =>
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
 
   return (
     <section className="strength">
-      <h1 tabIndex={-1} className="screen__title">
+      <h1 ref={heading} tabIndex={-1} className="screen__title">
         {t('active.title')}
       </h1>
       {frozen ? <StatusTag tone="warn" text={t('workouts.unconfirmedCard')} /> : null}
@@ -392,6 +420,11 @@ export function ActiveWorkoutScreen({
           ...(superset ? superset.menuItems({ draft: active, exerciseId, persist }) : []),
         ];
         const headId = 'ex-' + exerciseId;
+        const named = (action: string, set: DraftSet, index: number) =>
+          t('a11y.itemAction', {
+            action,
+            item: t('a11y.setItem', { n: String(index + 1), summary: setSummary(set), exercise: exercise.name }),
+          });
         return (
           <section key={exerciseId} className="strength__block" aria-labelledby={headId}>
             <div className="strength__block-head">
@@ -406,8 +439,8 @@ export function ActiveWorkoutScreen({
             <ol className="strength__sets">
               {active.sets
                 .filter((s) => s.exerciseId === exerciseId)
-                .map((s) => (
-                  <li key={s.id} className="strength__set">
+                .map((s, index) => (
+                  <li key={s.id} data-set={s.id} className="strength__set">
                     <span>{setSummary(s)}</span>
                     {warmup && frozen ? <warmup.Marker set={s} /> : null}
                     {warmup && !frozen ? (
@@ -418,10 +451,15 @@ export function ActiveWorkoutScreen({
                         <Button
                           variant="text"
                           onPress={() => setDialog({ kind: 'edit', set: s, values: toForm(s), problems: [] })}
+                          accessibleName={named(t('active.editSet'), s, index)}
                         >
                           {t('active.editSet')}
                         </Button>
-                        <Button variant="text" onPress={() => void removeSet(s)}>
+                        <Button
+                          variant="text"
+                          onPress={() => void removeSet(s)}
+                          accessibleName={named(t('active.deleteSet'), s, index)}
+                        >
                           {t('active.deleteSet')}
                         </Button>
                       </span>
@@ -430,7 +468,11 @@ export function ActiveWorkoutScreen({
                 ))}
             </ol>
             {!frozen && current?.id !== exerciseId ? (
-              <Button variant="secondary" onPress={() => void choose(exercise, active)}>
+              <Button
+                variant="secondary"
+                onPress={() => void choose(exercise, active)}
+                accessibleName={t('a11y.itemAction', { action: t('active.addSet'), item: exercise.name })}
+              >
                 {t('active.addSet')}
               </Button>
             ) : null}
@@ -439,7 +481,7 @@ export function ActiveWorkoutScreen({
       })}
 
       {!frozen && current ? (
-        <section className="strength__form" aria-label={t('active.setForm', { exercise: current.name })}>
+        <section ref={formRef} className="strength__form" aria-label={t('active.setForm', { exercise: current.name })}>
           <h2>{current.name}</h2>
           {previousSet ? <previousSet.Label exerciseId={current.id} today={civilDateAt(now(), ctx.zone)} /> : null}
           <SetFields
@@ -489,6 +531,7 @@ export function ActiveWorkoutScreen({
         ctx={ctx}
         open={dialog?.kind === 'picker'}
         exercises={exercises}
+        places={places}
         onPick={(exercise) => void choose(exercise, active)}
         onCreated={(exercise) => {
           setExercises((all) => (all.some((e) => e.id === exercise.id) ? all : [...all, exercise]));

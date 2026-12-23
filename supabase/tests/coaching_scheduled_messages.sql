@@ -1,5 +1,6 @@
 -- Scheduled trainer messages (Task 297, PT-549, PF-128; coaching_schedule_message, coaching_edit_scheduled_message,
--- private.coaching_dispatch_due_messages; PA-005, PA-009): migrations 20261222050100 and 20261231090200 (Task 806).
+-- private.coaching_dispatch_due_messages; PA-005, PA-009): migrations 20261222050100, 20261231090200 (Task 806) and
+-- 20261231095900 (at least one shared category, owner decision 2026-12-23).
 -- Repeated dispatch calls within the 15-minute lease claim a due message once and a second call returns nothing; a claim
 -- sets claimed_at, never sent_at (Questions 848, 849); a message whose relationship is no longer accepted is not claimed; only
 -- the trainer of an accepted relationship schedules or edits it, and not once it is claimed; a client, another trainer and
@@ -9,7 +10,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(67);
+select plan(80);
 
 create function tap.sched(p_sub uuid, p_op uuid, p_rel uuid, p_body text, p_at text) returns jsonb language sql as $$
   select tap.call(p_sub, format('select public.coaching_schedule_message(%L::uuid, %L::uuid, %L, %L::timestamptz)', p_op, p_rel, p_body, p_at));
@@ -22,7 +23,9 @@ create function tap.msg_id(p_body text) returns uuid language sql as $$
   select id from public.coaching_scheduled_messages where body = p_body $$;
 create function tap.rows_of(p_trainer uuid) returns bigint language sql as $$
   select count(*) from public.coaching_scheduled_messages where trainer_id = p_trainer $$;
+-- The scheduler has no API subject.
 create function tap.dispatch(p_limit int default 50) returns jsonb language sql as $$
+  select set_config('request.jwt.claim.sub', '', true);
   select private.coaching_dispatch_due_messages(p_limit) $$;
 create function tap.ids_of(p_dispatched jsonb) returns text language sql as $$
   select coalesce(string_agg(e ->> 'body', ',' order by e ->> 'body'), '') from jsonb_array_elements(p_dispatched) e $$;
@@ -173,6 +176,30 @@ select ok(not exists (select 1 from unnest(array['anon', 'authenticated']) r
 -- T-181: nothing is logged or written to the event log (the body is trainer text).
 select is((select (count(*) - coalesce((select sum(n) from base_events), 0))::bigint from public.measurement_events), 0::bigint, 'T-181 no function wrote an event');
 select ok(not exists (select 1 from public.measurement_events where attrs::text like '%' || tap.marker(1) || '%'), 'T-181 no event carries the body');
+
+-- At least one shared category (after T-181: a grant change writes its own event). C4 shares both at first.
+create function tap.grant4(p_category text, p_state text, p_version int) returns text language sql as $$
+  select tap.call('7e000000-0000-4000-8000-0000000000c4', format('select public.consent_change_grant(gen_random_uuid(),
+    ''7e7e0000-0000-4000-8000-0000000000c4'', %L, %L, %s)', p_category, p_state, p_version)) #>> '{ok}' $$;
+select is(tap.grant4('workouts', 'not_shared', 1), 'true', 'precondition: C4 stops sharing workouts');
+select is(tap.sched(:t, '2970e000-0000-4000-8000-000000000070', :r4, 'cat-due', '2020-01-04T08:00:00Z') #>> '{ok}', 'true',
+  'one shared category is enough to schedule');
+select is(tap.sched(:t, '2970e000-0000-4000-8000-000000000071', :r4, 'cat-later', '2099-01-01T08:00:00Z') #>> '{ok}', 'true',
+  'precondition: a later message is scheduled');
+select is(tap.sedit(:t, '2970e000-0000-4000-8000-000000000072', tap.msg_id('cat-later'), 1, 'cat-later-2', '2099-01-02T08:00:00Z')
+  #>> '{value,revision}', '2', 'and enough to edit');
+select is(tap.grant4('nutrition', 'not_shared', 1), 'true', 'precondition: C4 stops sharing nutrition, so nothing is shared');
+select is(tap.sched(:t, '2970e000-0000-4000-8000-000000000073', :r4, 'cat-none', '2099-01-01T08:00:00Z') #> '{error}',
+  '{"kind": "denied"}'::jsonb, 'with nothing shared a schedule is denied');
+select is(tap.msg_id('cat-none'), null, 'and stores nothing');
+select is(tap.sedit(:t, '2970e000-0000-4000-8000-000000000074', tap.msg_id('cat-later-2'), 2, 'cat-none', '2099-01-02T08:00:00Z')
+  #> '{error}', '{"kind": "denied"}'::jsonb, 'with nothing shared an edit is denied');
+select is(tap.dispatch(), '[]'::jsonb, 'with nothing shared a due message is not dispatched');
+select is((select jsonb_build_array(revision, claimed_at, sent_at) from public.coaching_scheduled_messages where body = 'cat-due'),
+  '[1, null, null]'::jsonb, 'and stays unclaimed and unsent');
+select is(tap.grant4('nutrition', 'shared', 2), 'true', 'precondition: C4 shares nutrition again');
+select is(tap.ids_of(tap.dispatch()), 'cat-due', 'the due message is dispatched once a category is shared again');
+select is(tap.dispatch(), '[]'::jsonb, 'and only once within the lease');
 
 -- T-186 and T-199.
 select ok(not exists (select 1 from pg_proc p where p.oid in ('public.coaching_schedule_message(uuid,uuid,text,timestamptz)'::regprocedure,

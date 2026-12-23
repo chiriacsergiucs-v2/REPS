@@ -61,6 +61,8 @@ import {
   foodSuggestions,
   TargetProgress,
   TargetsSection,
+  TrendsLink,
+  TrendsScreen,
   WaterSection,
   type CatalogProduct,
   type LabelEntryMode,
@@ -112,6 +114,11 @@ const IdeasSlot:
 /** The share-as-image entry of the day view (F-137, Task 473); undefined while F-137 is off. */
 const ShareSlot: ComponentType<{ date: CivilDate }> | undefined = __FEATURE_F_137__
   ? ({ date }) => <StoryLink href={href(`${FOOD_PATHS.story}?data=${date}`)} />
+  : undefined;
+
+/** The long-term trends entry of the day view (F-125, Task 133); undefined while F-125 is off. */
+const TrendsSlot: ComponentType | undefined = __FEATURE_F_125__
+  ? () => <TrendsLink href={href(FOOD_PATHS.trends)} />
   : undefined;
 
 /** The meal names of the day view bound to their adapter (F-124, Task 231); undefined while F-124 is off. */
@@ -198,6 +205,7 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       SaveMealSlot={__FEATURE_F_014__ ? SaveMealLink : undefined}
       IdeasSlot={IdeasSlot}
       ShareSlot={ShareSlot}
+      TrendsSlot={TrendsSlot}
       SuggestionsSlot={SuggestionsSlot}
       NetCarbsSlot={__FEATURE_F_094__ ? NetCarbsSlot : undefined}
       MealsSlot={MealsSlot}
@@ -373,6 +381,13 @@ function AnalysisRoute(): ReactElement | null {
   return <AnalysisScreen today={ctx.today} load={(from, to) => foodSeriesReads.getNutrientSeries(from, to)} />;
 }
 
+/** RT-77 SCR-098 (Task 133): the owner's day totals of the last 7, 30 or 90 days; the screen sends nothing. */
+function TrendsRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return <TrendsScreen today={ctx.today} reads={foodSeriesReads} />;
+}
+
 /** RT-44 SCR-068 (Task 197): the routine editor, opened on `?rutina=` from the card's "Editează". */
 function RoutineRoute(): ReactElement | null {
   const ctx = useFoodContext();
@@ -501,6 +516,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_017__ && __FEATURE_F_094__ ? (
         <RouteGuard auth="signedIn" features={['F-017', 'F-094']}>
           <AnalysisRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-77':
+      return __FEATURE_F_125__ && __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-125']}>
+          <TrendsRoute />
         </RouteGuard>
       ) : null;
     case 'RT-44':

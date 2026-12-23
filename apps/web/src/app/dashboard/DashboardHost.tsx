@@ -3,7 +3,7 @@
 // the list. Offline, "Personalizează" is unavailable with `k:dashboard.offline` (ADR-010). The edit UI is its own chunk,
 // loaded on "Personalizează", so the start bundle stays in its budget (D-481). SCR-010 and SCR-069 differ only in the
 // registry, the views, the account's enabled features and the empty text.
-import { lazy, Suspense, useMemo, type ReactElement, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, type ReactElement, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
 import type { Surface, WidgetRegistry } from '@reps/shared/dashboard';
 import type { AccountId } from '@reps/shared/ids';
@@ -66,10 +66,23 @@ export function DashboardHost({
     () => ({ dashboard, registry, titleOf, views }),
     [dashboard, registry, titleOf, views],
   );
+  // Leaving edit mode removes the focused control: focus goes back to "Personalizează".
+  const editButton = useRef<HTMLButtonElement>(null);
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    if (wasEditing.current && !dashboard.editing && document.activeElement === document.body)
+      editButton.current?.focus();
+    wasEditing.current = dashboard.editing;
+  }, [dashboard.editing]);
   return (
     <>
       {dashboard.editing || !ready ? null : (
-        <Button variant="text" onPress={dashboard.edit} {...(online ? {} : { blockedReason: t('dashboard.offline') })}>
+        <Button
+          buttonRef={editButton}
+          variant="text"
+          onPress={dashboard.edit}
+          {...(online ? {} : { blockedReason: t('dashboard.offline') })}
+        >
           {t('dashboard.edit')}
         </Button>
       )}

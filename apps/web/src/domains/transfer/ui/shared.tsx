@@ -6,7 +6,7 @@ import { useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import type { IanaZone, Instant } from '@reps/shared/time';
-import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog, useDocumentTitle } from '../../../ui-kit/index.ts';
 import type { TransferData } from '@reps/domain-transfer/data';
 import { resetWizard, type WizardState } from '@reps/domain-transfer';
 import './transfer.css';
@@ -72,6 +72,7 @@ export function WizardPage({
   heading?: string;
   children: ReactNode;
 }): ReactElement {
+  useDocumentTitle(t('import.title'));
   return (
     <section className="import">
       <h1 tabIndex={-1} className="screen__title">

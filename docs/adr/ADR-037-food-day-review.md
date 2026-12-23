@@ -1,6 +1,7 @@
 # ADR-037: Day review: table, command and consent-gated trainer read
 
-- Status: Accepted (owner decision 2026-12-21, Question 830; decision G7, 2026-12-20, fixed the lapse rule and the revision). Nothing is built.
+- Status: Accepted (owner decision 2026-12-21, Question 830; decision G7, 2026-12-20, fixed the lapse rule and the revision). Revised
+  2026-12-23: the mark stores a fingerprint of the day's entries (see the revision section). Built: Task 232.
 - Date: 2026-12-20 · Stage: decision record; change class C4 (a new table and type, a new trainer read path)
 - Evidence: `planning/tasks.json` Task 232; `planning/questions.json` Question 7 (was OPEN-303); `planning/epics.json`
   Epic 39 (F-039); ADR-009, ADR-025.
@@ -47,7 +48,21 @@ Option A. Points 4 and 6 are the owner's decision of 2026-12-20 (G7); the rest i
 6. **The revision of a day (owner, 2026-12-20).** The day's revision is the maximum revision of its entries plus the
    count of its entries. `revision_seen` stores that number when the client sets the mark, and the mark counts only while
    the current number is equal. An edit raises the maximum, an add raises the count, a delete lowers it; the read
-   computes the number from the rows that pass the predicate, with no trigger and no stored aggregate.
+   computes the number from the rows that pass the predicate, with no trigger and no stored aggregate. **Replaced by the
+   revision of 2026-12-23.**
+
+## Revision 2026-12-23 (owner decision, Task 232)
+
+Point 6 changes; it makes point 4 hold for every edit. The mark stores a fingerprint instead of a number: the SHA-256 of
+the day's live (not deleted) entries as `id:revision`, ordered by id. The mark counts only while the current fingerprint
+is equal, still computed at read time from the rows that pass the predicate, with no trigger and no stored aggregate.
+
+- The two gaps of the number close: an edit together with a delete, and the replacement of a revision-1 energy-only
+  entry, now lapse the mark.
+- An entry added and then deleted leaves the live entries as they were when marked, so the mark counts again.
+- Existing marks have no fingerprint and have lapsed; the client marks the day again.
+- Migration `20261231095800_food_day_review_fingerprint.sql` adds `food_day_reviews.fingerprint`; `revision_seen` stays
+  in the table, nullable and unused (additive, QG-10). Test: `supabase/tests/food_day_reviews.sql`.
 
 ## Open questions
 
@@ -65,10 +80,8 @@ delete clears the mark (point 4). Answered on 2026-12-21 (Question 830): F-039 i
 
 ## Risks
 
-- The revision rule producing a mark that never lapses or lapses too often; SQL tests cover both. The sum can repeat:
-  editing the entry with the highest revision (maximum +1) and deleting another entry (count -1) in one step leaves the
-  number unchanged. The owner's formula is kept as decided; the SQL test names this vector so the owner can see it, and a
-  change to the formula is a revision of this ADR.
+- The revision rule producing a mark that never lapses or lapses too often; SQL tests cover both. The sum of point 6
+  could repeat (an edit with a delete); the fingerprint of the 2026-12-23 revision closes that.
 
 ## Reversibility
 

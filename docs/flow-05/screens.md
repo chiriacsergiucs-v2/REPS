@@ -224,6 +224,11 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Outcomes:** signed in; a new account lands on an empty journal (AC-F001-01); with `next=/invitatie` and a held invitation secret the
   invitation opens (AC-F001-04) from the secret held in session storage. A draft of the same account returns (F-001 E2); a draft of another account stays
   hidden.
+- **Sign-in link of another account (ADR-007 R-04, C-ID-21):** when the link's account is not the one on this device, CMP-013
+  opens over the current screen: `k:auth.link.title` "Schimbi contul?" (Switch account?) [P]; `k:auth.link.body` "Linkul
+  din e-mail este pentru {email}. Acum folosești contul {current}." (The link in the email is for {email}. You are now
+  using the account {current}.) [P]; `k:auth.link.switch` "Schimbă contul" (Switch account) [P] / `k:action.cancel`.
+  Cancelling keeps the current account; offline the body is `k:error.offlineAction` and nothing changes.
 - **Copy:** `k:auth.title` "Intră în cont sau creează unul" (Sign in or create an account) [P]; `k:auth.email.label`
   "Adresa de e-mail" (Email address) [P]; `k:auth.code.label` "Codul primit pe e-mail" (The code you received by email)
   [P]; `k:auth.invitationContext` "Intră în cont ca să vezi invitația." (Sign in to see the invitation.) [P].
@@ -3226,6 +3231,9 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `auth.expired` | Sesiunea a expirat. Intră din nou în cont. | Your session expired. Sign in again. | proposed copy |
 | `auth.failed` | Autentificarea a eșuat. | Sign-in failed. | proposed copy |
 | `auth.invitationContext` | Intră în cont ca să vezi invitația. | Sign in to see the invitation. | proposed copy |
+| `auth.link.body` | Linkul din e-mail este pentru {email}. Acum folosești contul {current}. | The link in the email is for {email}. You are now using the account {current}. | proposed copy |
+| `auth.link.switch` | Schimbă contul | Switch account | proposed copy |
+| `auth.link.title` | Schimbi contul? | Switch account? | proposed copy |
 | `auth.resend` | Trimite alt cod | Send another code | proposed copy |
 | `auth.sendCode` | Trimite codul | Send the code | proposed copy |
 | `auth.title` | Intră în cont sau creează unul | Sign in or create an account | proposed copy |
@@ -3914,7 +3922,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 793 keys; 712 proposed copy, 71 approved by the owner, 10 observed in the baseline.
+Total: 796 keys; 715 proposed copy, 71 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

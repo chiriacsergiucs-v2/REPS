@@ -88,7 +88,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
       if (back.ok) {
         setDeleted(null);
         setMessage(null);
-        return show(back.value);
+        return show({ ...deleted.session, ...back.value });
       }
       setMessage(back.error.kind === 'stale_revision' ? t('conflict.title') : commandText(back.error));
     };
@@ -197,7 +197,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
       if (done.error.kind === 'stale_revision') reload();
       return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : commandText(done.error));
     }
-    setDeleted({ key, session: done.value, after: load });
+    setDeleted({ key, session: { ...current, ...done.value }, after: load });
     AccessibilityInfo.announceForAccessibility(t('session.deleted'));
   };
 

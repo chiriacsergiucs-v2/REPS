@@ -11,6 +11,7 @@ import type { IanaZone, Instant } from '@reps/shared/time';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { appPath, renderStrength, resetStrength, setOnline } from './strength-render.tsx';
+import { rowName } from '../../row-name.ts';
 
 afterEach(async () => {
   setOnline(true);
@@ -33,7 +34,7 @@ describe.each(WIDTHS)('SCR-022 at %i px', (width) => {
       await screen.findByRole('heading', { level: 1, name: t('session.title', { date: '7 dec. 2026' }) }),
     ).toBeTruthy();
     expectHeadingOutline();
-    await user.click(screen.getAllByRole('button', { name: t('active.editSet') })[1] as HTMLElement);
+    await user.click(screen.getAllByRole('button', { name: rowName('active.editSet') })[1] as HTMLElement);
     const dialog = await screen.findByRole('dialog', { name: t('active.editSet') });
     const reps = within(dialog).getByRole('textbox', { name: t('set.reps') });
     await user.clear(reps);
@@ -63,7 +64,7 @@ describe.each(WIDTHS)('SCR-022 at %i px', (width) => {
     await screen.findByRole('heading', { level: 1, name: t('session.title', { date: '7 dec. 2026' }) });
     const stored = strength.sessions.get(session.id);
     if (stored) stored.revision = 5; // another device changed it
-    await user.click(screen.getAllByRole('button', { name: t('active.editSet') })[1] as HTMLElement);
+    await user.click(screen.getAllByRole('button', { name: rowName('active.editSet') })[1] as HTMLElement);
     const dialog = await screen.findByRole('dialog', { name: t('active.editSet') });
     const reps = within(dialog).getByRole('textbox', { name: t('set.reps') });
     await user.clear(reps);
@@ -84,7 +85,7 @@ describe.each(WIDTHS)('SCR-022 at %i px', (width) => {
       sets: [{ exercise: row, load: '30', unit: 'kg', reps: 8 }],
     });
     const { user } = renderStrength({ route: `/antrenamente/sesiune/${session.id}`, width, strength });
-    await user.click(await screen.findByRole('button', { name: t('active.deleteSet') }));
+    await user.click(await screen.findByRole('button', { name: rowName('active.deleteSet') }));
     expect(await screen.findByText(t('session.lastSet'))).toBeTruthy();
     expect(strength.sessions.get(session.id)?.revision).toBe(1);
     expect(screen.getByText('30 kg × 8')).toBeTruthy();

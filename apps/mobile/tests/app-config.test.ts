@@ -38,6 +38,8 @@ describe('app.config.ts', () => {
     expect(config.runtimeVersion).toBeUndefined();
     const names = (config.plugins ?? []).map((plugin) => String(Array.isArray(plugin) ? plugin[0] : plugin));
     expect(names.filter((name) => /sentry|updates|insights|analytics|bugsnag|firebase/i.test(name))).toEqual([]);
+    // Question 771: local notifications only, so no push entitlement.
+    expect(config.plugins).toContainEqual(['expo-notifications', { enableRemoteNotifications: false }]);
   });
 
   it('names the app Reps when app.json gives no name', () => {

@@ -115,8 +115,9 @@ select is(tap.save(:c, 'b0000000-0000-4000-8000-000000000020', tap.label('60', '
 select is(tap.save(:c, 'b0000000-0000-4000-8000-000000000021', tap.label('60', 'per_100_g', '150', '2026-12-07', 'kcal',
             '{"proteinPerBasis":"-1"}')) #> '{value,error}', '{"kind": "invalid", "code": "non_negative", "field": "macros"}'::jsonb,
   'T-243 a negative macro returns invalid with its field');
-select is(tap.save(:c, 'b0000000-0000-4000-8000-000000000022', tap.label('sixty', 'per_100_g', '150')) ->> 'sqlstate',
-  '22P02', 'T-243 a value that is not a number raises 22P02, mapped to Invalid by the client');
+select is(tap.save(:c, 'b0000000-0000-4000-8000-000000000022', tap.label('sixty', 'per_100_g', '150')) #> '{value,error}',
+  '{"kind": "invalid", "code": "required_non_negative", "field": "labelEnergyValue"}'::jsonb,
+  'T-243 a value that is not a number returns invalid with its field (migration 20261231095500)');
 select is(tap.save(:c, 'b0000000-0000-4000-8000-000000000023', tap.label('60', 'per_100_g', '150', '2026-02-30'))
           ->> 'sqlstate', '22008', 'T-243 an impossible journal date raises 22008, mapped to Invalid by the client');
 select is(tap.as_role('authenticated', :c, $$ select count(*)::int from public.food_entries
@@ -242,7 +243,7 @@ select is(tap.replace(:c, 'b0000000-0000-4000-8000-000000000082', (select id fro
             tap.label('480', 'per_100_g', '0', '2026-09-07')) #>> '{value,error,field}', 'portionQuantity',
   'T-130 an invalid replacement is refused');
 select is(tap.replace(:c, 'b0000000-0000-4000-8000-000000000083', (select id from t129), 1,
-            tap.label('sixty', 'per_100_g', '100', '2026-09-07')) ->> 'sqlstate', '22P02',
+            tap.label('60', 'per_100_g', '100', '2026-02-30')) ->> 'sqlstate', '22008',
   'T-130 a replacement that raises rolls back');
 select is(tap.day(:c, '2026-09-07'), '{"kcal": {"n": 1, "total": "500"}}'::jsonb,
   'T-130 after the failures the energy-only entry still counts, and no detailed entry exists');

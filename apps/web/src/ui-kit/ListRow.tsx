@@ -6,6 +6,8 @@ import { Icon } from './Icon.tsx';
 export interface ListRowProps {
   to?: string;
   onPress?: () => void;
+  /** A row that is a toggle (aria-pressed); only with `onPress`. */
+  pressed?: boolean;
   title: string;
   meta?: string;
   trailing?: ReactNode;
@@ -13,7 +15,7 @@ export interface ListRowProps {
   linkProps?: HTMLAttributes<HTMLAnchorElement>;
 }
 
-export function ListRow({ to, onPress, title, meta, trailing, linkProps }: ListRowProps): ReactElement {
+export function ListRow({ to, onPress, pressed, title, meta, trailing, linkProps }: ListRowProps): ReactElement {
   const body = (
     <>
       <span className="row__text">
@@ -35,7 +37,7 @@ export function ListRow({ to, onPress, title, meta, trailing, linkProps }: ListR
           {body}
         </a>
       ) : onPress ? (
-        <button type="button" className="row__main" onClick={onPress}>
+        <button type="button" className="row__main" aria-pressed={pressed} onClick={onPress}>
           {body}
         </button>
       ) : (

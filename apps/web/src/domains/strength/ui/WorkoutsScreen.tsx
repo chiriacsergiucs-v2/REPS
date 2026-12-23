@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { civilDateAt } from '@reps/shared/time';
-import { Button, EmptyState, ListRow, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, ListRow, LoadingState, StatusTag, useDocumentTitle } from '../../../ui-kit/index.ts';
 import { sessionExerciseNames, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength/model';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import type { FinishStatusParts } from './finish-status.tsx';
@@ -34,10 +34,13 @@ function dismissImportOffer(accountId: string): void {
 export function WorkoutsScreen({
   ctx,
   finishStatus,
+  placesLink,
 }: {
   ctx: StrengthContext;
   /** F-059 confirmation state (Task 247), passed only by a build that enables it (T-201). */
   finishStatus?: FinishStatusParts | undefined;
+  /** The link to the training places (F-052, Task 294), passed only by a build that enables it (T-201). */
+  placesLink?: ReactElement | undefined;
 }): ReactElement {
   const { data, accountId, nav, now, zone, online } = ctx;
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
@@ -51,6 +54,7 @@ export function WorkoutsScreen({
   // Task 247: set once the launch retry below is acknowledged by the server.
   const [confirmed, setConfirmed] = useState(false);
   const [offerShown, setOfferShown] = useState(() => !importOfferDismissed(accountId));
+  useDocumentTitle(t('workouts.title'));
   const historyRef = useRef<HTMLHeadingElement>(null);
   const today = civilDateAt(now(), zone);
   const unread = useUnreadNotes(ctx);
@@ -181,6 +185,7 @@ export function WorkoutsScreen({
             {t('workouts.calendar')}
           </a>
         ) : null}
+        {placesLink}
         {nav.exportPath ? (
           <a className="link link--standalone" href={nav.href(nav.exportPath)}>
             {t('workouts.export')}

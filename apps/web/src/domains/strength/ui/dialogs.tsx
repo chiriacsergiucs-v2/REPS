@@ -1,10 +1,19 @@
 // The strength dialogs: SCR-024 ExercisePicker, SCR-025 Plates, SCR-026 RestTimer, SCR-027 Reminder, SCR-028 Rename
 // (screens.md; SCR-029 ResumeOrDiscard is in ResumeOrDiscardDialog.tsx). Each one writes through one command with a fresh operation id; errors are
 // shown in place and never thrown (QG-15). No default bar mass, plate set or rest duration is offered (D-328, D-331).
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { formatDecimal, t } from '@reps/i18n';
 import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
-import { Button, Checkbox, ChoiceGroup, Dialog, NumberField, TextField, useToast } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  Checkbox,
+  ChoiceGroup,
+  Dialog,
+  NumberField,
+  TextField,
+  useToast,
+  useFocusAfterRemoval,
+} from '../../../ui-kit/index.ts';
 import {
   computePlateBreakdown,
   findSameName,
@@ -19,6 +28,7 @@ import {
   type Reminder,
   type RestTimer,
 } from '@reps/domain-strength/model';
+import type { PlaceParts } from './places.tsx';
 import { commandText, inputText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
@@ -29,15 +39,21 @@ export function ExercisePicker(props: {
   ctx: StrengthContext;
   open: boolean;
   exercises: ReadonlyArray<Exercise>;
+  /** F-052 place choice (Task 294), passed only by a build that enables it (T-201). */
+  places?: PlaceParts | undefined;
   onPick: (exercise: Exercise) => void;
   onCreated: (exercise: Exercise) => void;
   onClose: () => void;
 }): ReactElement | null {
-  const { ctx, open, exercises, onPick, onCreated, onClose } = props;
+  const { ctx, open, exercises, places, onPick, onCreated, onClose } = props;
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const matches = searchExerciseList(text, exercises);
+  // The equipment of the chosen place; null shows every exercise.
+  const [placeTags, setPlaceTags] = useState<ReadonlyArray<string> | null>(null);
+  const available = places && placeTags ? places.filter(exercises, placeTags) : exercises;
+  const hidden = exercises.length - available.length;
+  const matches = searchExerciseList(text, available);
   const same = findSameName(text, exercises);
   const typed = validateExerciseName(text);
 
@@ -54,6 +70,10 @@ export function ExercisePicker(props: {
 
   return (
     <Dialog title={t('picker.title')} open={open} onClose={onClose}>
+      {/* No screen tags exercises yet: with none tagged the choice would change nothing, so it is not offered. */}
+      {places && exercises.some((e) => e.equipmentNeeded?.length) ? (
+        <places.Choice accountId={ctx.accountId} onTags={setPlaceTags} />
+      ) : null}
       <TextField label={t('picker.search')} value={text} onChange={(v) => (setText(v), setError(null))} />
       {exercises.length === 0 && text.trim() === '' ? <p>{t('picker.empty')}</p> : null}
       {matches.length > 0 ? (
@@ -69,6 +89,7 @@ export function ExercisePicker(props: {
       ) : text.trim() !== '' ? (
         <p>{t('picker.noMatch')}</p>
       ) : null}
+      {places && hidden > 0 ? <p>{places.hiddenText(hidden)}</p> : null}
       {same ? (
         <p>{t('picker.exists', { name: same.name })}</p>
       ) : typed.ok ? (
@@ -171,15 +192,15 @@ export function ReminderDialog(props: {
       ctx.data.setReminderDeleted({ exerciseId: exercise.id, baseRevision: live.revision, deleted: true }, o),
     );
     if (!done.ok) return setError(commandText(done.error));
-    onChanged(done.value);
+    const removed: Reminder = { ...live, ...done.value };
+    onChanged(removed);
     onClose();
-    const removed = done.value;
     // The dialog is closed, so a failed Undo is reported in a toast; its retry resends the held operation id.
     const undo = async () => {
       const back = await sendOnce(ctx.accountId, 'restoreReminder', { id: exercise.id, rev: removed.revision }, (o) =>
         ctx.data.setReminderDeleted({ exerciseId: exercise.id, baseRevision: removed.revision, deleted: false }, o),
       );
-      if (back.ok) return onChanged(back.value);
+      if (back.ok) return onChanged({ ...removed, ...back.value });
       // A definitive refusal (stale revision, missing) would fail again: retry only when the answer can change.
       const retryable = ['offline', 'unconfirmed', 'unauthenticated'].includes(back.error.kind);
       toast.show({
@@ -304,6 +325,8 @@ export function PlatesDialog(props: {
   const [result, setResult] = useState<PlateResult | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [notSaved, setNotSaved] = useState(false);
+  const watchRemoval = useFocusAfterRemoval();
+  const pairList = useRef<HTMLFieldSetElement>(null);
 
   const suffix = unit ? { unitSuffix: unit } : {};
   const read = (raw: string): Decimal | null => {
@@ -373,6 +396,10 @@ export function PlatesDialog(props: {
     }
   };
 
+  // Several pairs share their labels and button text: each gets its ordinal.
+  const pairName = (label: string, index: number): { accessibleName?: string } =>
+    pairs.length > 1 ? { accessibleName: t('a11y.ordinalItem', { item: label, n: String(index + 1) }) } : {};
+
   return (
     <Dialog
       title={t('plates.title')}
@@ -405,23 +432,34 @@ export function PlatesDialog(props: {
       {collars === 'yes' ? (
         <NumberField label={t('plates.collarMass')} value={collarMass} onChange={setCollarMass} {...suffix} />
       ) : null}
-      <fieldset>
+      <fieldset ref={pairList}>
         <legend>{t('plates.pairs')}</legend>
         {pairs.map((pair, index) => (
           <div className="strength__row" key={index}>
             <NumberField
               label={t('plates.pairMass')}
+              {...pairName(t('plates.pairMass'), index)}
               value={pair.mass}
               onChange={(v) => setPairs((all) => all.map((p, i) => (i === index ? { ...p, mass: v } : p)))}
               {...suffix}
             />
             <NumberField
               label={t('plates.pairCount')}
+              {...pairName(t('plates.pairCount'), index)}
               value={pair.pairs}
               integer
               onChange={(v) => setPairs((all) => all.map((p, i) => (i === index ? { ...p, pairs: v } : p)))}
             />
-            <Button variant="text" onPress={() => setPairs((all) => all.filter((_, i) => i !== index))}>
+            <Button
+              variant="text"
+              onPress={() => {
+                // The rows are keyed by position: the last one leaves the page whichever pair is removed.
+                const rows = pairList.current?.querySelectorAll('.strength__row') ?? [];
+                watchRemoval(rows[rows.length - 1] ?? null, () => pairList.current?.querySelector('button') ?? null);
+                setPairs((all) => all.filter((_, i) => i !== index));
+              }}
+              {...pairName(t('plates.removePair'), index)}
+            >
               {t('plates.removePair')}
             </Button>
           </div>

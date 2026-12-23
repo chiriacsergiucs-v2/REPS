@@ -6,7 +6,7 @@ begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
 \ir _journal_fixture.psql
-select plan(53);
+select plan(59);
 
 select tap.new_account_without_consent('f6500000-0000-4000-8000-0000000000a1', 'consent-new@example.test');
 select tap.new_account_without_consent('f6500000-0000-4000-8000-0000000000a2', 'consent-other@example.test');
@@ -225,6 +225,29 @@ from (select q.kind, tap.call(:j, 'select ' || q.call) as answer from (values
     tap.jid(:j, 'activity'))),
   ('override', 'public.strength_remove_schedule_override(gen_random_uuid(), 9, '
     || '''{"date":"2026-12-08","action":"skip"}'')')) q(kind, call)) r;
+
+-- Its success answer leaves the record out too (migration 20261231095400): the row, its deletion time and its revision.
+select is(((r.answer -> 'value') - 'deletedAt')
+    || jsonb_build_object('deleted', jsonb_typeof(r.answer #> '{value,deletedAt}') = 'string'), r.want,
+  'T-906 withdrawn: a ' || r.kind || ' delete answers the reduced shape')
+from (select q.kind, tap.call(:j, 'select ' || q.call) as answer,
+    jsonb_build_object(q.key, q.row_id, 'revision', 2, 'deleted', true) as want
+  from (values
+    ('entry', 'id', tap.jid(:j, 'entry'),
+      format('public.food_set_entry_deleted(gen_random_uuid(), %L, 1, true)', tap.jid(:j, 'entry'))),
+    ('water', 'id', (select id from public.food_water_entries where client_id = :j),
+      format('public.food_set_water_deleted(gen_random_uuid(), %L, 1, true)',
+        (select id from public.food_water_entries where client_id = :j))),
+    ('session', 'id', tap.jid(:j, 'session'),
+      format('public.strength_set_session_deleted(gen_random_uuid(), %L, 1, true)', tap.jid(:j, 'session'))),
+    ('reminder', 'exerciseId', tap.jid(:j, 'exercise'),
+      format('public.strength_set_reminder_deleted(gen_random_uuid(), %L, 1, true)', tap.jid(:j, 'exercise'))),
+    ('activity', 'id', tap.jid(:j, 'activity'),
+      format('public.strength_set_activity_deleted(gen_random_uuid(), %L, 1, true)', tap.jid(:j, 'activity')))
+  ) q(kind, key, row_id, call)) r;
+select tap.give(:j, gen_random_uuid());
+select ok(tap.call(:j, format('select public.food_set_entry_deleted(gen_random_uuid(), %L, 2, false)',
+    tap.jid(:j, 'entry'))) -> 'value' ? 'energyValue', 'T-906 with consent the answer is the record');
 
 -- Trainer reads and the data exports do not change with the client's withdrawal (C4 gave consent again above).
 create function tap.kept() returns jsonb language sql as $$

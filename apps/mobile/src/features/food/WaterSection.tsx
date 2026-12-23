@@ -105,7 +105,7 @@ export function WaterSection({
       (operationId) => foodData.deleteWaterEntry(input, { operationId, accountId }),
     );
     if (!deleted.ok) return setMessage(waterMessage(deleted.error));
-    setUndo(deleted.value);
+    setUndo({ ...entry, ...deleted.value });
     AccessibilityInfo.announceForAccessibility(t('food.water.deleted'));
     reload();
   };

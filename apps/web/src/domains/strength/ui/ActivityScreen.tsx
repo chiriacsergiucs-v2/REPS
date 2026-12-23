@@ -4,7 +4,7 @@
 // way. Saves are one command with an operation id kept across an unconfirmed answer (BR-019), a stale revision shows the
 // conflict panel (BR-020), a delete has Undo (D-342). No calorie estimate and no activity kind list: both are open
 // (ADR-030, Question 53). The copy is in its own table (ro-activity.ts) loaded with this chunk (QG-18, D-481).
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { formatCivilDate, formatDecimal, t, type MessageKey } from '@reps/i18n';
 import { tActivity, tActivityText } from '@reps/i18n/activity';
@@ -21,6 +21,10 @@ import {
   LoadingState,
   TextField,
   useToast,
+  useDocumentTitle,
+  focusFirstInvalid,
+  uniqueNames,
+  useFocusAfterRemoval,
 } from '../../../ui-kit/index.ts';
 import type { ActivityServer } from '@reps/domain-strength/data';
 import {
@@ -145,6 +149,12 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const [conflict, setConflict] = useState<Conflict | null>(null);
   const [confirm, setConfirm] = useState<ActivityEntry | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  useDocumentTitle(tActivity('activity.title'));
+  const formRef = useRef<HTMLFormElement>(null);
+  const problems = form?.problems;
+  useEffect(() => {
+    if (problems && problems.length > 0) focusFirstInvalid(formRef.current);
+  }, [problems]);
 
   const load = useCallback(
     async (day: CivilDate) => {
@@ -168,6 +178,22 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
     // ctx is rebuilt by the shell; only the day and the server decide a reload.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [server, date]);
+
+  // Opening the form focuses its first field; closing it returns focus to the button that opened it.
+  const addButton = useRef<HTMLButtonElement>(null);
+  const watchRemoval = useFocusAfterRemoval();
+  const formFor = form ? (form.editing?.id ?? 'new') : null;
+  const openedFor = useRef<string | null>(null);
+  useEffect(() => {
+    const before = openedFor.current;
+    openedFor.current = formFor;
+    if (formFor) {
+      formRef.current?.querySelector('input')?.focus();
+    } else if (before) {
+      const edit = document.querySelector<HTMLButtonElement>(`[data-activity="${before}"] button`);
+      (edit ?? addButton.current)?.focus();
+    }
+  }, [formFor]);
 
   const open = (editing: ActivityEntry | null) => {
     setMessage(null);
@@ -231,6 +257,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   };
 
   const remove = async (entry: ActivityEntry) => {
+    watchRemoval(document.querySelector(`[data-activity="${entry.id}"]`), () => addButton.current);
     setConfirm(null);
     setMessage(null);
     const done = await runWithPending(
@@ -277,6 +304,9 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
     return found ? problemText(found) : undefined;
   };
   const measuresProblem = problemOf('measures');
+  // "Give a duration, a distance or a step count" is written once and belongs to each of those fields.
+  const measures = measuresProblem ? { invalid: true, describedBy: 'activity-measures-error' } : {};
+  const names = uniqueNames(Array.isArray(entries) ? entries.map((entry) => entry.kind) : []);
   const locked = saveState.kind === 'saving' || saveState.kind === 'unconfirmed';
 
   return (
@@ -287,7 +317,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       <p>{tActivity('activity.intro')}</p>
       <DateStepper mode="day" value={date} today={today} onChange={setDate} />
       {!form ? (
-        <Button variant="primary" onPress={() => open(null)}>
+        <Button variant="primary" onPress={() => open(null)} buttonRef={addButton}>
           {tActivity('activity.add')}
         </Button>
       ) : null}
@@ -298,6 +328,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       ) : null}
       {form ? (
         <form
+          ref={formRef}
           className="strength__card"
           aria-labelledby="activity-form-title"
           noValidate
@@ -326,6 +357,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
           />
           <TextField
             label={tActivity('activity.field.minutes')}
+            {...measures}
             inputMode="numeric"
             value={form.values.minutes}
             onChange={(v) => set({ minutes: v })}
@@ -335,6 +367,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
           />
           <TextField
             label={tActivity('activity.field.seconds')}
+            {...measures}
             inputMode="numeric"
             value={form.values.seconds}
             onChange={(v) => set({ seconds: v })}
@@ -342,6 +375,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
           />
           <TextField
             label={tActivity('activity.field.distance')}
+            {...measures}
             inputMode="decimal"
             value={form.values.distance}
             onChange={(v) => set({ distance: v })}
@@ -350,6 +384,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
           />
           <TextField
             label={tActivity('activity.field.steps')}
+            {...measures}
             inputMode="numeric"
             value={form.values.steps}
             onChange={(v) => set({ steps: v })}
@@ -416,17 +451,25 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       {Array.isArray(entries) && entries.length === 0 ? <EmptyState text={tActivity('activity.empty')} /> : null}
       {Array.isArray(entries) && entries.length > 0 ? (
         <ul className="strength__list">
-          {entries.map((entry) => (
-            <li key={entry.id}>
+          {entries.map((entry, index) => (
+            <li key={entry.id} data-activity={entry.id}>
               <ListRow
                 title={entry.kind}
                 meta={[measuresText(entry), entry.note ?? ''].filter(Boolean).join(' · ')}
                 trailing={
                   <>
-                    <Button variant="text" onPress={() => open(entry)}>
+                    <Button
+                      variant="text"
+                      onPress={() => open(entry)}
+                      accessibleName={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
+                    >
                       {t('action.edit')}
                     </Button>
-                    <Button variant="text" onPress={() => setConfirm(entry)}>
+                    <Button
+                      variant="text"
+                      onPress={() => setConfirm(entry)}
+                      accessibleName={t('a11y.itemAction', { action: t('action.delete'), item: names[index] ?? '' })}
+                    >
                       {t('action.delete')}
                     </Button>
                   </>

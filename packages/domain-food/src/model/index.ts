@@ -211,3 +211,16 @@ export {
   type ComparedField,
   type FieldDifference,
 } from './compare.ts';
+export { trendOf, type TargetDistance, type Trend, type TrendDay, type TrendPoint } from './trends.ts';
+export {
+  CARBOHYDRATE_FACTORS,
+  generatePlan,
+  MIN_MEALS_PER_DAY,
+  type DayType,
+  type DraftPlan,
+  type PlanDay,
+  type PlanDayTarget,
+  type PlanError,
+  type PlanInput,
+  type PlanRecipe,
+} from './plan-generator.ts';

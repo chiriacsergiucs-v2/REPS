@@ -48,6 +48,8 @@ export {
   TargetProgress,
   TargetsSection,
   TrainerGoalForm,
+  TrendsLink,
+  TrendsScreen,
   FoodEntryScreen,
   LabelEntryScreen,
   WaterSection,
@@ -71,4 +73,5 @@ export {
   type PersonalFoodsScreenProps,
   type ReportRows,
   type TrainerGoalFormProps,
+  type TrendsScreenProps,
 } from './ui/index.ts';

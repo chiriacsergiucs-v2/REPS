@@ -292,28 +292,40 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
   };
 
   /** Status text plus icon (never colour only) and the one action the row offers, if any. */
-  const statusOf = (row: PreviewRow): ReactNode => (
-    <>
-      <StatusTag
-        tone={STATUS_TONE[row.status]}
-        {...(row.status === 'ready' ? { icon: 'check' as const } : {})}
-        text={t(STATUS_TEXT[row.status])}
-      />
-      {busy ? null : row.status === 'needs_confirmation' ? (
-        <Button variant="text" onPress={() => setOpen(row.rowNumber)}>
-          {t('import.confirmRow')}
-        </Button>
-      ) : row.status === 'possible_duplicate' ? (
-        <Button variant="text" onPress={() => fix(row.rowNumber, { importAnyway: true })}>
-          {t('import.importAnyway')}
-        </Button>
-      ) : row.duplicateConfirmed ? (
-        <Button variant="text" onPress={() => fix(row.rowNumber, { importAnyway: false })}>
-          {t('import.leave')}
-        </Button>
-      ) : null}
-    </>
-  );
+  const statusOf = (row: PreviewRow): ReactNode => {
+    const named = (action: string) =>
+      t('a11y.itemAction', { action, item: t('import.row', { n: String(row.rowNumber) }) });
+    return (
+      <>
+        <StatusTag
+          tone={STATUS_TONE[row.status]}
+          {...(row.status === 'ready' ? { icon: 'check' as const } : {})}
+          text={t(STATUS_TEXT[row.status])}
+        />
+        {busy ? null : row.status === 'needs_confirmation' ? (
+          <Button variant="text" onPress={() => setOpen(row.rowNumber)} accessibleName={named(t('import.confirmRow'))}>
+            {t('import.confirmRow')}
+          </Button>
+        ) : row.status === 'possible_duplicate' ? (
+          <Button
+            variant="text"
+            onPress={() => fix(row.rowNumber, { importAnyway: true })}
+            accessibleName={named(t('import.importAnyway'))}
+          >
+            {t('import.importAnyway')}
+          </Button>
+        ) : row.duplicateConfirmed ? (
+          <Button
+            variant="text"
+            onPress={() => fix(row.rowNumber, { importAnyway: false })}
+            accessibleName={named(t('import.leave'))}
+          >
+            {t('import.leave')}
+          </Button>
+        ) : null}
+      </>
+    );
+  };
 
   const matching = preview ? preview.filter((r) => filter === 'all' || r.status === filter) : [];
   const shown = matching.slice(0, limit); // a long file is shown a page at a time

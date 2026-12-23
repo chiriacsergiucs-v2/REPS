@@ -1,6 +1,6 @@
 // The registries of the Expo app's two dashboard surfaces (F-098, Task 759): every type the shared specs name (so a layout
-// saved on the web validates and keeps the widgets this app cannot draw yet), and the features this app has enabled. The
-// widgets the app draws are in `views.tsx`; only those can be added here.
+// saved on the web validates), and the features this app has enabled. The widgets the app draws are in `views*.tsx`; only
+// those can be added here.
 import { MORE_SPECS } from '@reps/shared/dashboard-specs-more';
 import { WIDGET_SPECS } from '@reps/shared/dashboard-specs';
 import { TRAINER_SPECS } from '@reps/shared/dashboard-specs-trainer';

@@ -4,17 +4,29 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { webEnvironment, webSessionStore } from '../../../apps/web/src/platform/setup.ts';
 
+const NO_SESSION: { data: { session: unknown }; error: unknown } = { data: { session: null }, error: null };
 const auth = {
   signInWithOtp: vi.fn(async () => ({ error: null })),
   setSession: vi.fn(async ({ access_token }: { access_token: string }) => ({
     data: { session: { user: { id: 'acc-1', email: 'a@example.test' }, expires_at: 2_000_000_000, access_token } },
     error: null,
   })),
-  getSession: vi.fn(async () => ({ data: { session: null }, error: null })),
+  getSession: vi.fn(async () => NO_SESSION),
+  signOut: vi.fn(async () => ({ error: null })),
+  dispose: vi.fn(async () => undefined),
   stopAutoRefresh: vi.fn(async () => undefined),
 };
 
-vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({ auth }), isAuthApiError: () => false }));
+type Storage = { getItem(key: string): string | null; setItem(key: string, value: string): void };
+/** The storage each client was built with, in order. */
+const storages: Storage[] = [];
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: (_url: string, _key: string, options: { auth: { storage: Storage } }) => {
+    storages.push(options.auth.storage);
+    return { auth };
+  },
+  isAuthApiError: () => false,
+}));
 /** The backend settings of these tests (Task 704: injected into the door, no longer read from config.ts). */
 const settings = {
   url: 'https://backend.example.test',
@@ -30,8 +42,12 @@ backend.configureBackend({ settings, sessionStore: webSessionStore, environment:
 beforeEach(() => {
   vi.clearAllMocks();
   backend.resetBackendForTests();
+  storages.length = 0;
 });
-afterEach(() => window.history.replaceState(null, '', '/'));
+afterEach(() => {
+  window.history.replaceState(null, '', '/');
+  window.localStorage.clear();
+});
 
 describe('ADR-007 R-03 sign-in link', () => {
   test('the code request names the app start page as the link target', async () => {
@@ -67,5 +83,76 @@ describe('ADR-007 R-03 sign-in link', () => {
     backend.captureLaunchLink();
     expect(window.location.hash).toBe('#zi');
     expect(backend.linkTokens('#access_token=A')).toBeNull();
+  });
+});
+
+describe('ADR-007 R-04 a link never changes the account silently', () => {
+  const session = (id: string) => ({
+    user: { id, email: `${id}@example.test` },
+    expires_at: 2_000_000_000,
+    access_token: `${id}-AT`,
+    refresh_token: `${id}-RT`,
+  });
+  /** The device holds `id`'s session, and the app is opened from a link (of `acc-1`). */
+  const openLinkOver = (id: string) => {
+    window.localStorage.setItem(backend.SESSION_STORAGE_KEY, JSON.stringify(session(id)));
+    auth.getSession.mockResolvedValue({ data: { session: session(id) }, error: null });
+    window.history.replaceState(null, '', '/REPS/#access_token=AT&refresh_token=RT&type=magiclink');
+    backend.captureLaunchLink();
+  };
+  afterEach(() => auth.getSession.mockResolvedValue(NO_SESSION));
+
+  test('the stored session of another account stays and the link waits for an answer', async () => {
+    openLinkOver('acc-2');
+    const [first, second] = await Promise.all([backend.currentSession(), backend.currentSession()]);
+    expect(first).toEqual({ ok: true, value: expect.objectContaining({ accountId: 'acc-2' }) });
+    expect(second).toEqual(first);
+    expect(backend.linkedAccount()).toMatchObject({ accountId: 'acc-1', email: 'a@example.test' });
+    // Only the client that keeps its session in memory was given the link's tokens.
+    expect(auth.setSession).toHaveBeenCalledTimes(1);
+    expect(storages).toHaveLength(2);
+    storages[1]?.setItem(backend.SESSION_STORAGE_KEY, 'probe');
+    expect(backend.storedSession()?.accountId).toBe('acc-2');
+  });
+
+  test('keeping the account forgets the link', async () => {
+    openLinkOver('acc-2');
+    await backend.currentSession();
+    backend.dismissLinkedAccount();
+    expect(backend.linkedAccount()).toBeNull();
+    expect((await backend.adoptLinkedAccount()).ok).toBe(false);
+    expect(auth.setSession).toHaveBeenCalledTimes(1);
+  });
+
+  test('choosing the link account signs in to it once', async () => {
+    openLinkOver('acc-2');
+    await backend.currentSession();
+    await backend.endSession();
+    expect(await backend.adoptLinkedAccount()).toEqual({
+      ok: true,
+      value: expect.objectContaining({ accountId: 'acc-1' }),
+    });
+    expect(auth.setSession).toHaveBeenCalledTimes(2);
+    expect(backend.linkedAccount()).toBeNull();
+  });
+
+  test('a link of the same account is adopted without a question', async () => {
+    openLinkOver('acc-1');
+    expect(await backend.currentSession()).toEqual({
+      ok: true,
+      value: expect.objectContaining({ accountId: 'acc-1' }),
+    });
+    expect(backend.linkedAccount()).toBeNull();
+    expect(auth.setSession).toHaveBeenCalledTimes(2);
+  });
+
+  test('a stored session the server has ended does not hold the link back', async () => {
+    openLinkOver('acc-2');
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: { name: 'AuthApiError', status: 400 } });
+    expect(await backend.currentSession()).toEqual({
+      ok: true,
+      value: expect.objectContaining({ accountId: 'acc-1' }),
+    });
+    expect(backend.linkedAccount()).toBeNull();
   });
 });

@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import type { CivilDate, CivilMonth } from '@reps/shared/time';
 import { civilDateAt } from '@reps/shared/time';
-import { DateStepper, EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
+import { DateStepper, EmptyState, ListRow, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
 import {
   lastDayOf,
   monthGrid,
@@ -41,6 +41,7 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
   const [chosen, setChosen] = useState<CivilDate | null>(null);
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | null>(null);
   const today = civilDateAt(now(), zone);
+  useDocumentTitle(t('calendar.title'));
 
   useEffect(() => {
     let live = true;
@@ -119,6 +120,7 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
                         className={className}
                         aria-label={label}
                         aria-pressed={chosen === date}
+                        aria-current={date === today ? 'date' : undefined}
                         onClick={() => void open(date, n)}
                       >
                         {Number(date.slice(8))}
@@ -133,26 +135,29 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
         </table>
       ) : null}
       {Array.isArray(days) && !inMonth ? <EmptyState text={t('calendar.emptyMonth')} /> : null}
-      {chosen ? (
-        <section aria-live="polite">
-          <h2>{formatCivilDate(chosen, 'long')}</h2>
-          {sessions === 'loading' ? <LoadingState rows={1} /> : null}
-          {Array.isArray(sessions) && sessions.length === 0 ? <p>{t('calendar.noLogged')}</p> : null}
-          {Array.isArray(sessions) ? (
-            <ul className="strength__list">
-              {sessions.map((s) => (
-                <li key={s.id}>
-                  <ListRow
-                    to={nav.href(nav.session(s.id))}
-                    title={sessionExerciseNames(s.sets)}
-                    meta={setsText(s.sets.length)}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </section>
-      ) : null}
+      {/* Mounted before a day is chosen, so the first choice is announced too. */}
+      <section className="strength__chosen" aria-live="polite">
+        {chosen ? (
+          <>
+            <h2>{formatCivilDate(chosen, 'long')}</h2>
+            {sessions === 'loading' ? <LoadingState rows={1} /> : null}
+            {Array.isArray(sessions) && sessions.length === 0 ? <p>{t('calendar.noLogged')}</p> : null}
+            {Array.isArray(sessions) ? (
+              <ul className="strength__list">
+                {sessions.map((s) => (
+                  <li key={s.id}>
+                    <ListRow
+                      to={nav.href(nav.session(s.id))}
+                      title={sessionExerciseNames(s.sets)}
+                      meta={setsText(s.sets.length)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </>
+        ) : null}
+      </section>
     </section>
   );
 }

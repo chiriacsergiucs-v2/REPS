@@ -108,3 +108,15 @@ ADR-005, ADR-008. Used by ADR-009, ADR-016.
   template carries `{{ .Token }}` (local stack, a custom sender, ADR-008). The install/browser split of option D still
   applies to the link: opened in another browser, the session starts there. Test: `tests/ui/platform/sign-in-link.test.ts`.
   Status and confidence unchanged.
+
+## Revision 2026-12-23 (owner decision, R-04)
+
+- **A link never changes the account silently (R-04).** When the link opened at launch belongs to another account than
+  the session stored on this device, the stored session stays and the app asks first. The link's account is read from the
+  server's answer, not from the token, by a client that keeps it in memory only. Choosing the link's account signs the
+  current one out as "Ieși din cont" does, then signs in; cancelling forgets the link. With no stored session, or one
+  that the server has ended, or the same account, the link signs in at once as before (R-03).
+- **Web only.** The phone app reads no sign-in link (owner decision 2026-12-22), so nothing is asked there; the rule is in
+  `packages/backend`, so a caller that never asks keeps the stored session.
+- Contract: C-ID-21. Tests: `tests/ui/platform/sign-in-link.test.ts`, `tests/find-it/identity/link-account.test.tsx`.
+  Status and confidence unchanged.

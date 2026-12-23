@@ -146,7 +146,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
         <>
           {marked.status === 'loading' ? <LoadingState rows={3} /> : null}
           {marked.status === 'ready' && shownFavourites.length === 0 ? (
-            <EmptyState text={tFoodMarks('food.favourite.none')} />
+            <EmptyState announced text={tFoodMarks('food.favourite.none')} />
           ) : null}
           {shownFavourites.length > 0 ? results(shownFavourites, tFoodMarks('food.favourite.list')) : null}
           {attribution(shownFavourites)}
@@ -185,7 +185,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
             </div>
           ) : null}
           {load.kind === 'ready' && load.products.length === 0 ? (
-            <EmptyState text={t('food.catalog.search.none')} />
+            <EmptyState announced text={t('food.catalog.search.none')} />
           ) : null}
           {load.kind === 'ready' && load.products.length > 0 ? (
             <>

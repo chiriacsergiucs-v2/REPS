@@ -19,6 +19,8 @@
     "./w4strength": "./src/ro-w4strength.ts",
     "./w4food": "./src/ro-w4food.ts",
     "./food-marks": "./src/ro-food-marks.ts",
+    "./places": "./src/ro-places.ts",
+    "./trends": "./src/ro-trends.ts",
     "./w6food": "./src/ro-w6food.ts",
     "./audit-w3": "./src/ro-audit-w3.ts",
     "./audit-w4": "./src/ro-audit-w4.ts",

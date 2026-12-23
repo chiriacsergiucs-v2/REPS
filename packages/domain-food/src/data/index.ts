@@ -37,6 +37,12 @@ export type FoodDay = { entries: FoodEntry[]; totals: DayTotals };
 /** C-FO-34 errors: the food errors and the date list's own (`required`, `too_many` above 7, `duplicate`; BR-049). */
 export type RepeatError = FoodError | Invalid<'dates'>;
 
+/**
+ * What a delete answers without a current health consent (ADR-044): the record is a read and is left out. With a consent
+ * a delete answers the whole record, and a restore always does.
+ */
+export type DeletedRecord = Pick<FoodEntry, 'id' | 'deletedAt' | 'revision'>;
+
 export interface FoodData {
   /** C-FO-01. */
   saveFoodEntry(input: FoodEntryRevision, opts: CommandOptions): FoodCommandResult<FoodEntry>;
@@ -46,7 +52,10 @@ export interface FoodData {
     opts: CommandOptions,
   ): FoodCommandResult<FoodEntry>;
   /** C-FO-03. */
-  deleteFoodEntry(input: { entryId: Uuid; baseRevision: number }, opts: CommandOptions): FoodCommandResult<FoodEntry>;
+  deleteFoodEntry(
+    input: { entryId: Uuid; baseRevision: number },
+    opts: CommandOptions,
+  ): FoodCommandResult<FoodEntry | DeletedRecord>;
   /** C-FO-04. */
   undoDeleteFoodEntry(
     input: { entryId: Uuid; baseRevision: number },
@@ -79,7 +88,7 @@ export interface FoodData {
   deleteWaterEntry(
     input: { entryId: Uuid; baseRevision: number; deleted: boolean },
     opts: CommandOptions,
-  ): FoodCommandResult<WaterEntry, WaterError>;
+  ): FoodCommandResult<WaterEntry | DeletedRecord, WaterError>;
   /** C-FO-15: the live entries of the day, oldest first, and the owner-only total (never a trainer read, D-477). */
   getWaterDay(input: { date: CivilDate; accountId: AccountId }): Promise<Result<WaterDay, ReadError>>;
   /** C-FO-17 (F-092). */
@@ -287,12 +296,13 @@ export const foodData: FoodData = {
       : revised;
   },
   async deleteFoodEntry({ entryId, baseRevision }, opts) {
-    const done = await runCommand<FoodEntry, FoodError>(
+    const done = await runCommand<EntryRow | DeletedRecord, FoodError>(
       SET_DELETED,
       { p_entry_id: entryId, p_base_revision: baseRevision, p_deleted: true },
       opts,
     );
-    return done.ok ? ok(toEntry(done.value as EntryRow)) : done;
+    if (!done.ok) return done;
+    return ok('energyValue' in done.value ? toEntry(done.value) : done.value);
   },
   async undoDeleteFoodEntry({ entryId, baseRevision }, opts) {
     const done = await runCommand<FoodEntry, FoodError>(
@@ -353,7 +363,7 @@ export const foodData: FoodData = {
     return runCommand<WaterEntry, WaterError>(SAVE_WATER, { p_entry: input }, opts);
   },
   deleteWaterEntry({ entryId, baseRevision, deleted }, opts) {
-    return runCommand<WaterEntry, WaterError>(
+    return runCommand<WaterEntry | DeletedRecord, WaterError>(
       SET_WATER_DELETED,
       { p_entry_id: entryId, p_base_revision: baseRevision, p_deleted: deleted },
       opts,

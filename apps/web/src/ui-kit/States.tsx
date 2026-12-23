@@ -3,9 +3,18 @@ import type { ReactElement, ReactNode } from 'react';
 import { t } from '@reps/i18n';
 import { Icon, type IconName } from './Icon.tsx';
 
-export function EmptyState({ text, action }: { text: string; action?: ReactNode }): ReactElement {
+export function EmptyState({
+  text,
+  action,
+  announced = false,
+}: {
+  text: string;
+  action?: ReactNode;
+  /** The answer to something the person just did: role="status". */
+  announced?: boolean;
+}): ReactElement {
   return (
-    <div className="empty-state">
+    <div className="empty-state" role={announced ? 'status' : undefined}>
       <p className="empty-state__text">{text}</p>
       {action ?? null}
     </div>

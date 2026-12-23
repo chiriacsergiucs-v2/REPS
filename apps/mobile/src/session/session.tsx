@@ -12,6 +12,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { loadedDays } from '../features/food/loaded-days.ts';
 import { setSessionEndedHandler } from '../features/routes.ts';
 import { resendAndKeep } from '../features/transfer/resend.ts';
+import { cancelRestEndNotification } from '../platform/rest-alerts.ts';
 import { checkClientVersion } from '../platform/commands.ts';
 import { clearExportedCsvFiles } from '../platform/files.ts';
 
@@ -98,6 +99,7 @@ export function SessionProvider({
     accountRef.current = null;
     clearImportSession();
     clearExportedCsvFiles(); // the exported journal files hold the leaver's data
+    void cancelRestEndNotification();
     loadedDays.clear();
     setAccount(null);
     setExpired(true);
@@ -145,6 +147,7 @@ export function SessionProvider({
       await transferData.discardSentImport(leaver.id);
     }
     clearExportedCsvFiles(); // the exported journal files hold the leaver's data
+    await cancelRestEndNotification();
     try {
       await identity.signOut();
     } finally {

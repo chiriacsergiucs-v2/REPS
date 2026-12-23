@@ -42,6 +42,13 @@ export type RevisedSet = {
   reps: number;
 };
 
+/**
+ * What a delete answers without a current health consent (ADR-044): the record is a read and is left out. With a consent
+ * a delete answers the whole record, and a restore always does.
+ */
+export type DeletedSession = Pick<WorkoutSession, 'id' | 'deletedAt' | 'revision'>;
+export type DeletedReminder = Pick<Reminder, 'exerciseId' | 'deletedAt' | 'revision'>;
+
 export interface StrengthServer {
   listExercises(): Promise<Result<Exercise[], ReadError>>;
   /** C-ST-02: an existing name key answers the existing exercise with `created: false` (D-309). */
@@ -81,7 +88,7 @@ export interface StrengthServer {
   setSessionDeleted(
     input: { sessionId: Uuid; baseRevision: number; deleted: boolean },
     opts: CommandOptions,
-  ): StrengthCommandResult<WorkoutSession>;
+  ): StrengthCommandResult<WorkoutSession | DeletedSession>;
   /**
    * C-ST-34 (Task 244): move the named sets to another exercise; only the exercise reference and the session revision
    * change. The answer names the changed sessions that carry trainer notes (a count only, never the text).
@@ -114,7 +121,7 @@ export interface StrengthServer {
   setReminderDeleted(
     input: { exerciseId: Uuid; baseRevision: number; deleted: boolean },
     opts: CommandOptions,
-  ): StrengthCommandResult<Reminder>;
+  ): StrengthCommandResult<Reminder | DeletedReminder>;
 }
 
 // The strength commands of contracts.md §3 (members of the platform's `CommandName` union).
@@ -126,6 +133,7 @@ const SET_DELETED: CommandName = 'strength_set_session_deleted';
 const REASSIGN: CommandName = 'strength_reassign_sets';
 const SET_TIMER: CommandName = 'strength_set_rest_timer';
 const SAVE_EQUIPMENT: CommandName = 'strength_save_equipment';
+const CREATE_LOCATION: CommandName = 'strength_create_location';
 const SET_LOCATION_EQUIPMENT: CommandName = 'strength_set_location_equipment';
 const SET_EXERCISE_EQUIPMENT: CommandName = 'strength_set_exercise_equipment';
 const SAVE_REMINDER: CommandName = 'strength_save_reminder';
@@ -231,12 +239,13 @@ export const backendServer: StrengthServer = {
     return done.ok ? ok(toSession(done.value)) : done;
   },
   async setSessionDeleted({ sessionId, baseRevision, deleted }, opts) {
-    const done = await runCommand<RawSession, StrengthError>(
+    const done = await runCommand<RawSession | DeletedSession, StrengthError>(
       SET_DELETED,
       { p_session_id: sessionId, p_base_revision: baseRevision, p_deleted: deleted },
       opts,
     );
-    return done.ok ? ok(toSession(done.value)) : done;
+    if (!done.ok) return done;
+    return ok('sets' in done.value ? toSession(done.value) : done.value);
   },
   async reassignSets({ setIds, exerciseId }, opts) {
     return runCommand<ReassignAnswer, StrengthError>(REASSIGN, { p_set_ids: setIds, p_exercise_id: exerciseId }, opts);
@@ -298,6 +307,11 @@ export const backendServer: StrengthServer = {
  */
 export type EquipmentTagServer = {
   locations(): Promise<Result<StrengthLocation[], ReadError>>;
+  /** C-ST-35: an existing name answers the existing place with `created: false`. */
+  createLocation(
+    name: string,
+    opts: CommandOptions,
+  ): StrengthCommandResult<{ location: Pick<StrengthLocation, 'id' | 'name' | 'revision'>; created: boolean }>;
   setLocationEquipment(
     input: { locationId: Uuid; baseRevision: number; tags: string[] },
     opts: CommandOptions,
@@ -310,6 +324,9 @@ export type EquipmentTagServer = {
 
 export const backendEquipmentTags: EquipmentTagServer = {
   locations: () => rows<StrengthLocation>('strength_locations', 'id,name,revision,equipmentTags:equipment_tags'),
+  async createLocation(name, opts) {
+    return runCommand(CREATE_LOCATION, { p_name: name }, opts);
+  },
   async setLocationEquipment({ locationId, baseRevision, tags }, opts) {
     return runCommand(
       SET_LOCATION_EQUIPMENT,

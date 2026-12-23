@@ -7,6 +7,7 @@ import { t } from '@reps/i18n';
 import { fakeStrength } from '../fakes/strength.ts';
 import { WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, setOnline } from './strength-render.tsx';
+import { rowName } from '../../row-name.ts';
 
 afterEach(async () => {
   setOnline(true);
@@ -82,7 +83,7 @@ describe.each(WIDTHS)('SCR-060 records at %i px', (width) => {
     });
     const { user } = renderStrength({ route: `/antrenamente/sesiune/${top.id}`, width, strength });
     await screen.findByText('90 kg × 3');
-    await user.click(screen.getAllByRole('button', { name: t('active.deleteSet') })[0] as HTMLElement);
+    await user.click(screen.getAllByRole('button', { name: rowName('active.deleteSet') })[0] as HTMLElement);
     await waitFor(() => expect(screen.queryByText('90 kg × 3')).toBeNull());
     await user.click(screen.getByRole('link', { name: 'Împins la piept' }));
     const section = await recordsOf();

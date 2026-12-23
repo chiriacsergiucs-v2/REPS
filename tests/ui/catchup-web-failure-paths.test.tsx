@@ -20,6 +20,7 @@ import { ToastProvider, ToastRegion } from '../../apps/web/src/ui-kit/index.ts';
 import { fakeCoaching, type FakeCoaching } from '../find-it/fakes/coaching.ts';
 import { fakeStrength } from '../find-it/fakes/strength.ts';
 import { fakeTransfer } from '../find-it/fakes/transfer.ts';
+import { rowName } from '../row-name.ts';
 
 const ME = '0b6a1e1c-6d1f-4b8e-9a51-3f3c1a2b4c5d' as AccountId;
 const PAIR = '7e000000-0000-4000-8000-0000000000aa' as Uuid;
@@ -184,7 +185,7 @@ describe('Task 795 session comments', () => {
     const data = commented();
     data.setSessionCommentDeleted = offline;
     mount(commentsPanel(data));
-    await user.click(await screen.findByRole('button', { name: t('action.delete') }));
+    await user.click(await screen.findByRole('button', { name: rowName('action.delete') }));
     expect((await screen.findByRole('alert')).textContent).toBe(t('error.offlineWrite'));
     expect(screen.getByText('A mers greu')).toBeTruthy();
   });
@@ -195,7 +196,7 @@ describe('Task 795 session comments', () => {
     const set = data.setSessionCommentDeleted.bind(data);
     data.setSessionCommentDeleted = async (input, opts) => (input.deleted ? set(input, opts) : offline());
     mount(commentsPanel(data));
-    await user.click(await screen.findByRole('button', { name: t('action.delete') }));
+    await user.click(await screen.findByRole('button', { name: rowName('action.delete') }));
     await user.click(await screen.findByRole('button', { name: t('action.undoDelete') }));
     expect((await screen.findByRole('alert')).textContent).toBe(t('error.offlineWrite'));
   });

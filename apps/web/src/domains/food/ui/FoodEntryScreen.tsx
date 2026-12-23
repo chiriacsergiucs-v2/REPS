@@ -168,7 +168,8 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
       const opts = { operationId, accountId };
       return deleted ? data.deleteFoodEntry(input, opts) : data.undoDeleteFoodEntry(input, opts);
     });
-    if (result.ok) setLoad({ kind: 'ready', entry: result.value });
+    // Without a health consent the delete answers no record (ADR-044): the shown entry keeps its own values.
+    if (result.ok) setLoad({ kind: 'ready', entry: { ...entry, ...result.value } });
     else setMessage(commandMessage(result.error));
   };
 

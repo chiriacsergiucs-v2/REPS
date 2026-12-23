@@ -32,6 +32,7 @@ import { fakeTransfer, type FakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
 import { importLabel, toPreview } from '../transfer/transfer-render.tsx';
+import { rowName } from '../../row-name.ts';
 
 const appPath = (): string => `${window.location.pathname}${window.location.search}`;
 
@@ -337,7 +338,7 @@ describe.each(WIDTHS)('journeys at %i px', (width) => {
     expect(other.ok).toBe(true);
 
     // The second edit, on this phone, still carries revision 1: 30 × 10 becomes 30 × 8.
-    await user.click(screen.getAllByRole('button', { name: t('active.editSet') })[1] as HTMLElement);
+    await user.click(screen.getAllByRole('button', { name: rowName('active.editSet') })[1] as HTMLElement);
     const dialog = await screen.findByRole('dialog', { name: t('active.editSet') });
     const reps = within(dialog).getByRole('textbox', { name: t('set.reps') });
     await user.clear(reps);

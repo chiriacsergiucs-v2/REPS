@@ -6,7 +6,7 @@
 import { lazy, Suspense, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
-import { Button } from '../../../ui-kit/index.ts';
+import { Button, useDocumentTitle } from '../../../ui-kit/index.ts';
 import { formatExportCsv, type ExportHeaders } from '@reps/domain-transfer/model';
 import type { SaveFile, TransferContext } from './shared.tsx';
 import './transfer.css';
@@ -40,6 +40,7 @@ const browserSave: SaveFile = ({ fileName, text }) => {
 
 export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext; save?: SaveFile }): ReactElement {
   const [state, setState] = useState<'idle' | 'preparing' | 'none' | 'failed' | 'done'>('idle');
+  useDocumentTitle(t('export.title'));
 
   // UIAC-SCR055-02: the export itself answers "none". No journal read comes first: without consent it would answer empty
   // and hide the export, which stays open (ADR-044).

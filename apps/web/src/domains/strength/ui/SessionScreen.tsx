@@ -3,7 +3,7 @@
 // last set cannot be deleted alone (D-347): the session is deleted instead, with Undo until leaving (D-342). Trainer
 // notes and the client's comments arrive with WP-059 through the `coaching` slot: 390 px below the sets, 1280 px in a
 // right pane (G-057).
-import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { formatCivilDate, t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
@@ -16,6 +16,8 @@ import {
   LoadingState,
   TextField,
   useToast,
+  useDocumentTitle,
+  useFocusAfterRemoval,
 } from '../../../ui-kit/index.ts';
 import {
   sessionBlocks,
@@ -75,6 +77,19 @@ export function SessionScreen({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [conflict, setConflict] = useState<{ current: WorkoutSession; mine: Edit } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const watchRemoval = useFocusAfterRemoval();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useDocumentTitle(
+    deleted
+      ? t('session.deleted')
+      : session === 'loading'
+        ? null
+        : session === 'missing'
+          ? t('session.missing')
+          : session === 'failed'
+            ? t('error.generic')
+            : t('session.title', { date: formatCivilDate(session.sessionDate) }),
+  );
 
   useEffect(() => {
     let live = true;
@@ -129,6 +144,7 @@ export function SessionScreen({
   const removeSet = (set: PerformedSet) => {
     if (current.sets.length === 1) return setMessage(t('session.lastSet'));
     const sets = current.sets.filter((s) => s.id !== set.id).map((s, i) => ({ ...toRevised(s), position: i + 1 }));
+    watchRemoval(document.querySelector(`[data-set="${set.id}"]`), () => heading.current);
     void revise({ sets, sessionDate: current.sessionDate }, current);
   };
 
@@ -156,7 +172,7 @@ export function SessionScreen({
     );
     if (!done.ok)
       return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : commandText(done.error));
-    setDeleted(done.value);
+    setDeleted({ ...current, ...done.value });
     toast.show({
       text: t('session.deleted'),
       tone: 'info',
@@ -168,7 +184,7 @@ export function SessionScreen({
           ).then((back) => {
             if (back.ok) {
               setDeleted(null);
-              setSession(back.value);
+              setSession({ ...current, ...back.value });
             }
           }),
       },
@@ -190,8 +206,13 @@ export function SessionScreen({
 
   // Without the F-046 parts a group is not shown: every exercise keeps its own block, as before.
   const blocks = sessionBlocks(current.sets, { groups: superset !== undefined });
+  const named = (action: string, set: PerformedSet): string => {
+    const n = current.sets.filter((s) => s.exerciseId === set.exerciseId).findIndex((s) => s.id === set.id) + 1;
+    const item = t('a11y.setItem', { n: String(n), summary: setSummary(set), exercise: set.exerciseName });
+    return t('a11y.itemAction', { action, item });
+  };
   const renderSet = (s: PerformedSet, text: string): ReactElement => (
-    <li key={s.id} className="strength__set">
+    <li key={s.id} data-set={s.id} className="strength__set">
       <span>{text}</span>
       {warmup ? <warmup.Marker set={s} /> : null}
       <span className="strength__set-actions">
@@ -204,10 +225,11 @@ export function SessionScreen({
               problems: [],
             })
           }
+          accessibleName={named(t('active.editSet'), s)}
         >
           {t('active.editSet')}
         </Button>
-        <Button variant="text" onPress={() => removeSet(s)}>
+        <Button variant="text" onPress={() => removeSet(s)} accessibleName={named(t('active.deleteSet'), s)}>
           {t('active.deleteSet')}
         </Button>
       </span>
@@ -215,7 +237,7 @@ export function SessionScreen({
   );
   return (
     <section className="strength">
-      <h1 tabIndex={-1} className="screen__title">
+      <h1 ref={heading} tabIndex={-1} className="screen__title">
         {t('session.title', { date: formatCivilDate(current.sessionDate) })}
       </h1>
       <TextField label={t('active.date')} type="date" value={current.sessionDate} onChange={changeDate} />

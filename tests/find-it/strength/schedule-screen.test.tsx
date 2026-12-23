@@ -155,6 +155,27 @@ describe.each(WIDTHS)('SCR-081 at %i px', (width) => {
     expect(radioOf(MONDAY, 'hard').checked).toBe(false);
   });
 
+  test('a save that ends after a week change reloads the week on screen', async () => {
+    let finish = (): void => undefined;
+    server.saveScheduleDay.mockImplementation(
+      ({ day }) =>
+        new Promise((resolve) => {
+          finish = () => resolve(ok({ plannedRoutineId: null, ...day, revision: 1 } as ScheduleDay));
+        }),
+    );
+    const { user } = open(width);
+    await screen.findByRole('radiogroup', { name: t('schedule.dayType.legend', { day: MONDAY }) });
+    await user.click(radioOf(MONDAY, 'hard'));
+    await user.click(screen.getByRole('button', { name: t('schedule.weekNext') }));
+    await screen.findByRole('radiogroup', { name: t('schedule.dayType.legend', { day: MONDAY }) });
+    const nextWeek = server.readWeekSchedule.mock.lastCall?.[0];
+    const reads = server.readWeekSchedule.mock.calls.length;
+    finish();
+    await saved(t('schedule.saved'));
+    expect(server.readWeekSchedule.mock.calls.slice(reads).map((c) => c[0])).toEqual([nextWeek]);
+    expect(screen.getByRole('radiogroup', { name: t('schedule.dayType.legend', { day: MONDAY }) })).toBeTruthy();
+  });
+
   test('a failed week read offers a retry that loads the week', async () => {
     server.readWeekSchedule.mockImplementationOnce(async () => err({ kind: 'offline' }));
     const { user } = open(width);

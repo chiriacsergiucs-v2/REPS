@@ -5,7 +5,10 @@ import type { CatalogProduct } from './catalog.ts';
 import { validateCode } from './gtin.ts';
 
 export type ScanResult =
-  { kind: 'found'; product: CatalogProduct } | { kind: 'not_found' } | { kind: 'unreadable' } | { kind: 'failed' };
+  | { kind: 'found'; product: CatalogProduct }
+  | { kind: 'not_found' }
+  | { kind: 'unreadable' }
+  | { kind: 'failed'; error: { kind: string } };
 
 export async function resolveScannedCode(
   value: string,
@@ -15,5 +18,6 @@ export async function resolveScannedCode(
   if (!code.ok) return { kind: 'unreadable' };
   const found = await lookup(code.value);
   if (found.ok) return { kind: 'found', product: found.value };
-  return { kind: found.error.kind === 'not_found' ? 'not_found' : 'failed' };
+  if (found.error.kind === 'not_found') return { kind: 'not_found' };
+  return { kind: 'failed', error: found.error };
 }

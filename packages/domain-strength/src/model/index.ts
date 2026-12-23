@@ -9,6 +9,7 @@ export {
   sessionExerciseNames,
   validateExerciseName,
 } from './exercise-name.ts';
+export { filterByEquipment, type EquipmentTagged } from './equipment-filter.ts';
 export { exerciseSetRows, previewReassign, type ReassignPreview, type ReassignRow } from './reassign.ts';
 export {
   validateEffort,

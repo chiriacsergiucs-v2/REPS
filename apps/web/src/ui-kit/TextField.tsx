@@ -22,6 +22,11 @@ export interface TextFieldProps {
   id?: string;
   /** Text shown after the input (NumberField's unit). */
   suffix?: string;
+  /** The accessible name, only where several fields share the visible label: it starts with that label. */
+  accessibleName?: string;
+  /** Marks the field invalid when its problem is written outside it; `describedBy` is the id of that text. */
+  invalid?: boolean;
+  describedBy?: string;
 }
 
 export function TextField(props: TextFieldProps): ReactElement {
@@ -30,7 +35,12 @@ export function TextField(props: TextFieldProps): ReactElement {
   const id = props.id ?? generated;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
-  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
+  const suffixId = `${id}-suffix`;
+  const describedBy =
+    [suffix ? suffixId : null, hint ? hintId : null, error ? errorId : null, props.describedBy]
+      .filter(Boolean)
+      .join(' ') || undefined;
+  const invalid = Boolean(error) || props.invalid === true;
   const common = {
     id,
     value,
@@ -41,9 +51,10 @@ export function TextField(props: TextFieldProps): ReactElement {
     autoComplete: props.autoComplete,
     inputMode: props.inputMode,
     autoCapitalize: props.autoCapitalize,
-    'aria-invalid': error ? true : undefined,
+    'aria-invalid': invalid ? true : undefined,
+    'aria-label': props.accessibleName,
     'aria-describedby': describedBy,
-    className: `field__input${error ? ' field__input--error' : ''}`,
+    className: `field__input${invalid ? ' field__input--error' : ''}`,
   };
   return (
     <div className="field">
@@ -57,7 +68,7 @@ export function TextField(props: TextFieldProps): ReactElement {
           <input {...common} type={type} onChange={(e) => onChange(e.target.value)} />
         )}
         {suffix ? (
-          <span className="field__suffix" aria-hidden="true">
+          <span id={suffixId} className="field__suffix" aria-hidden="true">
             {suffix}
           </span>
         ) : null}

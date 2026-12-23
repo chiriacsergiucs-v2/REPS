@@ -3,7 +3,7 @@
 // then the confirmed value is refetched; a failure shows the previous confirmed state with "Modificarea nu a fost
 // aplicată — încearcă din nou"; a stale version refetches and says so, sending nothing again. The trainer's next read
 // is decided by the database at that request (private.can_read).
-import { useCallback, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { Button, ConfirmDialog, LoadingState, useLoad } from '../../../ui-kit/index.ts';
@@ -49,6 +49,12 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
   const [confirming, setConfirming] = useState<Pending | null>(null);
   const [stale, setStale] = useState(false);
   const [announce, setAnnounce] = useState('');
+  // The confirmed row loses its button while the change is pending: its group takes focus.
+  const [changing, setChanging] = useState<{ category: Category } | null>(null);
+  const groups = useRef<Partial<Record<Category, HTMLDivElement | null>>>({});
+  useEffect(() => {
+    if (changing) groups.current[changing.category]?.focus();
+  }, [changing]);
 
   if (connection.status === 'loading') {
     return (
@@ -124,7 +130,16 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
           const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';
           const state = rows[category];
           return (
-            <div key={category} role="group" aria-label={categoryName(category)} className="consent__grant">
+            <div
+              key={category}
+              ref={(el) => {
+                groups.current[category] = el;
+              }}
+              role="group"
+              aria-label={categoryName(category)}
+              tabIndex={-1}
+              className="consent__grant"
+            >
               <span className="consent__grant-name">{categoryName(category)}</span>
               <span className="consent__grant-state">
                 {state === 'requested' ? t('sharing.requested') : stateName(confirmed)}
@@ -173,7 +188,9 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
         cancelLabel={t('action.cancel')}
         tone={confirming?.to === 'not_shared' ? 'danger' : 'neutral'}
         onConfirm={() => {
-          if (confirming) void send(confirming);
+          if (!confirming) return;
+          setChanging({ category: confirming.category });
+          void send(confirming);
         }}
         onCancel={() => setConfirming(null)}
       />

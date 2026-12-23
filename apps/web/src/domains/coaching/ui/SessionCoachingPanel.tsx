@@ -22,6 +22,8 @@ import {
   useLeaveGuard,
   useToast,
   useLoad,
+  uniqueNames,
+  useFocusAfterRemoval,
 } from '../../../ui-kit/index.ts';
 import type { CoachingData } from '@reps/domain-coaching/data';
 import {
@@ -145,11 +147,17 @@ function Composer(props: {
   onCancel?: (() => void) | undefined;
   /** The upper bound in code points (OPEN-401); none for session notes (out of scope of Tasks 124 and 126). */
   maxLength?: number;
+  /** Set when the person opens the composer on a text: the field takes focus, again for another text. */
+  focusKey?: string | undefined;
 }): ReactElement {
-  const { label, hint, saveLabel, text, onText, send, onSave, onCancel, maxLength } = props;
+  const { label, hint, saveLabel, text, onText, send, onSave, onCancel, maxLength, focusKey } = props;
   const blocked = blockedTextReason(text, maxLength);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (focusKey) box.current?.querySelector('textarea')?.focus();
+  }, [focusKey]);
   return (
-    <div className="coaching__composer">
+    <div ref={box} className="coaching__composer">
       <TextField
         label={label}
         value={text}
@@ -292,7 +300,10 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
   }, [reload]);
   const [send, go, reset] = useSender(run, done);
 
+  const watchRemoval = useFocusAfterRemoval();
+  const heading = useRef<HTMLHeadingElement>(null);
   const remove = (c: SessionComment) => {
+    watchRemoval(document.querySelector(`[data-comment="${c.id}"]`), () => heading.current);
     setFailure(null);
     void data
       .setSessionCommentDeleted({ commentId: c.id, baseRevision: c.revision, deleted: true }, opts())
@@ -322,9 +333,12 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
   const opts = () => ({ operationId: newOperationId(), accountId });
 
   const live = comments.status === 'ready' ? comments.value.filter((c) => c.deletedAt === null) : [];
+  const names = uniqueNames(live.map((c) => formatDateTime(c.createdAt)));
   return (
     <section className="coaching__section" aria-labelledby="coaching-comments">
-      <h2 id="coaching-comments">{t('session.comments')}</h2>
+      <h2 ref={heading} id="coaching-comments" tabIndex={-1}>
+        {t('session.comments')}
+      </h2>
       {comments.status === 'loading' ? <LoadingState rows={1} /> : null}
       {comments.status === 'error' ? <Retry onRetry={reload} error={comments.error} /> : null}
       {failure ? (
@@ -332,8 +346,8 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
           {failure}
         </p>
       ) : null}
-      {live.map((c) => (
-        <article key={c.id} className="coaching__item">
+      {live.map((c, index) => (
+        <article key={c.id} data-comment={c.id} className="coaching__item">
           <header className="coaching__meta">
             <span>{formatDateTime(c.createdAt)}</span>
             {c.editedAt ? <StatusTag tone="neutral" text={t('note.edited')} /> : null}
@@ -342,6 +356,7 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
           <div className="coaching__actions">
             <Button
               variant="text"
+              accessibleName={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
               onPress={() => {
                 reset();
                 setText(c.body);
@@ -350,7 +365,11 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
             >
               {t('action.edit')}
             </Button>
-            <Button variant="text" onPress={() => remove(c)}>
+            <Button
+              variant="text"
+              onPress={() => remove(c)}
+              accessibleName={t('a11y.itemAction', { action: t('action.delete'), item: names[index] ?? '' })}
+            >
               {t('action.delete')}
             </Button>
           </div>
@@ -358,6 +377,7 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
       ))}
       {open ? (
         <Composer
+          focusKey={open.editing?.id ?? 'new'}
           label={t('comment.label')}
           hint={visibleTo}
           saveLabel={t('comment.save')}
@@ -449,6 +469,7 @@ function TrainerNotes({
   const [send, go, reset] = useSender(run, done, deniedNow);
 
   const mine = notes.status === 'ready' ? notes.value.filter((n) => n.trainerId === accountId) : [];
+  const names = uniqueNames(mine.map((n) => formatDateTime(n.firstPublishedAt)));
   useEffect(() => {
     if (!focusId.current) return;
     const el = document.querySelector<HTMLElement>(`[data-note="${focusId.current}"]`);
@@ -463,7 +484,7 @@ function TrainerNotes({
       <h2 id="coaching-mine">{t('note.mine')}</h2>
       {notes.status === 'loading' ? <LoadingState rows={1} /> : null}
       {notes.status === 'error' ? <Retry onRetry={reload} error={notes.error} /> : null}
-      {mine.map((n) => (
+      {mine.map((n, index) => (
         <NoteArticle
           key={n.id}
           note={n}
@@ -471,6 +492,7 @@ function TrainerNotes({
           action={
             <Button
               variant="text"
+              accessibleName={t('a11y.itemAction', { action: t('note.editAction'), item: names[index] ?? '' })}
               onPress={() => {
                 reset();
                 setEditing(n);
@@ -501,6 +523,7 @@ function TrainerNotes({
         onCancel={() => setLeaving(null)}
       />
       <Composer
+        focusKey={editing?.id}
         label={t('note.label')}
         saveLabel={editing ? t('note.saveEdit') : t('note.publish')}
         text={text}

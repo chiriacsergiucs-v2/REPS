@@ -3,7 +3,7 @@
 // revision 2026-12-20). Saves are one command each with the operation id held across an unconfirmed answer (BR-019); a
 // stale revision reloads the week and says so (BR-020). The sheet sets an override with no detail: no source defines the
 // detail payload (C-ST-44), so none is invented. Each override of a day has its own remove button.
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { tScheduleRemove } from '@reps/i18n/w2strength';
@@ -51,14 +51,20 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const [sheetProblem, setSheetProblem] = useState<string | null>(null);
   const [status, setStatus] = useState<string>('');
 
-  const load = useCallback(
-    async (week: CivilDate) => {
-      const answer = await server.readWeekSchedule(week);
-      if (!answer.ok && answer.error.kind === 'unauthenticated') ctx.sessionEnded();
-      setRead({ week, result: answer.ok ? answer.value : 'failed' });
-    },
-    [server, ctx],
-  );
+  // A save can outlive a week change, so the reload after it asks for the week on screen now, and an answer for a week
+  // the person has left is dropped.
+  const shownWeek = useRef(weekStart);
+  useEffect(() => {
+    shownWeek.current = weekStart;
+  }, [weekStart]);
+
+  const load = useCallback(async () => {
+    const week = shownWeek.current;
+    const answer = await server.readWeekSchedule(week);
+    if (!answer.ok && answer.error.kind === 'unauthenticated') ctx.sessionEnded();
+    if (week !== shownWeek.current) return;
+    setRead({ week, result: answer.ok ? answer.value : 'failed' });
+  }, [server, ctx]);
 
   useEffect(() => {
     let live = true;
@@ -77,9 +83,9 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
   /** The text of a failed save; a stale answer, an unauthenticated one and the rest each end in a typed message. */
   const failed = async (error: CommandError<ScheduleError>): Promise<string> => {
     if (error.kind === 'unauthenticated') ctx.sessionEnded();
-    if (error.kind === 'stale_revision') await load(weekStart);
+    if (error.kind === 'stale_revision') await load();
     if (error.kind === 'not_found') {
-      await load(weekStart);
+      await load();
       return tScheduleRemove('schedule.error.gone');
     }
     return t(scheduleErrorKey(error));
@@ -103,7 +109,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
     }
     // The pressed button leaves with its override: focus goes to the day's heading.
     document.getElementById(dayHeadingId(override.date))?.focus();
-    await load(weekStart);
+    await load();
     setStatus(tScheduleRemove('schedule.override.removed'));
   };
 
@@ -128,7 +134,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
       setProblem(await failed(done.error));
       return;
     }
-    await load(weekStart);
+    await load();
     setStatus(t('schedule.saved'));
   };
 
@@ -155,7 +161,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
       return;
     }
     setSheet(null);
-    await load(weekStart);
+    await load();
     setStatus(t('schedule.saved'));
   };
 
@@ -199,7 +205,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
       {schedule === 'failed' ? (
         <p role="alert">
           {t('schedule.loadFailed')}{' '}
-          <Button variant="text" onPress={() => void load(weekStart)}>
+          <Button variant="text" onPress={() => void load()}>
             {t('action.retry')}
           </Button>
         </p>

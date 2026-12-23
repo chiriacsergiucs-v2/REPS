@@ -49,8 +49,13 @@ create function tap.bucket_policies() returns boolean language plpgsql as $$
 declare v boolean;
 begin
   if to_regclass('storage.objects') is null then return true; end if;
-  execute $q$ select to_jsonb(count(*)) = 2 and bool_and(roles = '{authenticated}') from pg_policies where schemaname = 'storage'
-    and tablename = 'objects' and policyname in ('food_catalog_issue_photos_owner_insert', 'food_catalog_issue_photos_owner_select') $q$ into v;
+  -- Each names the account's own folder and its health consent (ADR-044); the delete also refuses a file a report names.
+  execute $q$ select count(*) = 3 and bool_and(roles = '{authenticated}'
+      and coalesce(qual, with_check) like '%foldername%auth.uid()%identity_health_consents%withdrawn_at%')
+      and bool_and(cmd <> 'DELETE' or qual like '%food_catalog_issue_photos%storage_path%')
+      and array_agg(cmd order by cmd) = array['DELETE', 'INSERT', 'SELECT']
+    from pg_policies where schemaname = 'storage' and tablename = 'objects'
+     and policyname like 'food\_catalog\_issue\_photos\_owner\_%' $q$ into v;
   return coalesce(v, false);
 end $$;
 
@@ -127,9 +132,13 @@ select ok(tap.leads('public.food_catalog_issue_reports', 'client_id') and tap.le
       and tap.leads('public.food_catalog_issue_photos', 'report_id'),
   'T-199 the owning client column and the report column lead an index');
 
--- Bucket (Question 54): private, with an owner insert and an owner select policy on storage.objects.
-select ok(tap.bucket_private(), 'the bucket food-catalog-issue-photos is private where storage is enabled');
-select ok(tap.bucket_policies(), 'the two owner policies on storage.objects exist where storage is enabled');
+-- Bucket (Question 54): private, with an owner insert, select and delete policy on storage.objects (migration
+-- 20261231095300).
+-- Skipped, not passed, where the storage schema is absent (the CI stack): nothing is checked there.
+select case when to_regclass('storage.buckets') is null then skip('no storage schema on this stack', 1)
+  else ok(tap.bucket_private(), 'the bucket food-catalog-issue-photos is private') end;
+select case when to_regclass('storage.objects') is null then skip('no storage schema on this stack', 1)
+  else ok(tap.bucket_policies(), 'the three owner policies on storage.objects exist') end;
 
 select * from finish();
 rollback;

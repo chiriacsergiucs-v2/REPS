@@ -1,7 +1,7 @@
 // Water section of SCR-011 (F-091; screens.md › SCR-011; D-477): the day's water total in millilitres, two quick-add
 // amounts and a typed amount, delete with Undo. Owner-only; no goal, no target, no advice. The save is confirmed
 // before the total changes, as for food entries (F-004).
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { LOCALE, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { Button, EmptyState, MenuButton, readFailureText, TextField, useToast } from '../../../ui-kit/index.ts';
@@ -40,6 +40,10 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
   const [amount, setAmount] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The typed amount was refused: the field is marked and described by the message below it.
+  const [refused, setRefused] = useState(false);
+  const messageId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const inFlight = useRef(false);
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
@@ -61,6 +65,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
   const save = async (ml: number) => {
     if (inFlight.current) return; // a double tap never sends a second command (Task 774)
     setMessage(null);
+    setRefused(false);
     if (!online) {
       setMessage(t('error.offlineWrite'));
       return;
@@ -87,6 +92,8 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
     const parsed = validateWaterAmount(amount);
     if (!parsed.ok) {
       setMessage(t('food.water.invalid'));
+      setRefused(true);
+      formRef.current?.querySelector('input')?.focus();
       return;
     }
     void save(parsed.value);
@@ -105,6 +112,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
 
   const remove = async (entry: WaterEntry) => {
     setMessage(null);
+    setRefused(false);
     if (!online) {
       setMessage(t('error.offlineWrite'));
       return;
@@ -122,7 +130,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
     toast.show({
       tone: 'info',
       text: t('food.water.deleted'),
-      action: { label: t('action.undoDelete'), onPress: () => void undo(deleted.value) },
+      action: { label: t('action.undoDelete'), onPress: () => void undo({ ...entry, ...deleted.value }) },
     });
     reload();
   };
@@ -142,14 +150,28 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
           </Button>
         ))}
       </div>
-      <div className="food__row">
-        <TextField label={t('food.water.amount')} inputMode="numeric" value={amount} onChange={setAmount} />
-        <Button variant="secondary" busy={busy} onPress={submitTyped}>
+      <form
+        ref={formRef}
+        className="food__row"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          submitTyped();
+        }}
+      >
+        <TextField
+          label={t('food.water.amount')}
+          inputMode="numeric"
+          value={amount}
+          onChange={setAmount}
+          {...(refused && message ? { invalid: true, describedBy: messageId } : {})}
+        />
+        <Button variant="secondary" type="submit" busy={busy}>
           {t('food.water.add')}
         </Button>
-      </div>
+      </form>
       {message ? (
-        <p role="alert" className="field__error">
+        <p id={messageId} role="alert" className="field__error">
           {message}
         </p>
       ) : null}

@@ -4,7 +4,7 @@
 -- the statistics and the rows are rolled back with it. Index and report only: no budget (D-604).
 begin;
 \ir _helpers.psql
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email, aud, role)
 select ('7d000000-0000-4000-8000-' || lpad(g::text, 12, '0'))::uuid, 'qp' || g || '@example.test', 'authenticated',
@@ -98,6 +98,11 @@ select is_empty($$
                     join pg_attribute a on a.attrelid = c.oid and a.attnum = i.indkey[0]
                     where c.relnamespace = 'public'::regnamespace and c.relname = t.rel and a.attname = 'client_id') $$,
   'T-199 every journal table has an index led by client_id');
+-- The self-references of food_entries (migration 20261231095700): each foreign-key check has a partial index.
+select is((select count(*)::int from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = i.indkey[0]
+            where i.indrelid = 'public.food_entries'::regclass and i.indpred is not null
+              and a.attname in ('copied_from', 'replaced_by')), 2,
+  'T-199 copied_from and replaced_by of food_entries each lead a partial index');
 -- No read path above needs a sequential scan of a journal table for one client.
 select ok(not jsonb_path_exists(tap.plan_of(:me, $$ select s.id from public.strength_sessions s
                                    where s.client_id = (select auth.uid()) and s.deleted_at is null $$),

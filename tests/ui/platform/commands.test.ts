@@ -156,6 +156,26 @@ describe('D-437 SQLSTATE map', () => {
     expect(mapSqlState('identity_update_display_name', '23505')).toEqual({ kind: 'operation_conflict' });
   });
 
+  test.each(['08006', '40001', '53300', '57014', '58030'])(
+    'D-437 %s is unconfirmed, keeps the pending record and is resent with the same id',
+    async (sqlstate) => {
+      const refused: Send = async () => ({ kind: 'sql_error', sqlstate });
+      const id = newOperationId();
+      const input = { p_display_name: 'Ana' };
+      const unconfirmed = { ok: false, error: { kind: 'unconfirmed' } };
+      expect(await runCommand('identity_update_display_name', input, opts(id, refused))).toEqual(unconfirmed);
+      expect(await retryCommand('identity_update_display_name', input, id, refused)).toEqual(unconfirmed);
+      expect(logged).toEqual([]);
+      const listed = await pendingCommands.list(A);
+      expect(listed.ok && listed.value.map((c) => c.operationId)).toEqual([id]);
+      const server = fakeServer();
+      const report = await resendPendingCommands(A, server.send);
+      expect(report.ok && [report.value.answered, report.value.stillPending]).toEqual([1, 0]);
+      expect(server.state.calls).toEqual([id]);
+      expect(await pendingCommands.list(A)).toEqual({ ok: true, value: [] });
+    },
+  );
+
   test('D-437 any other SQLSTATE maps to invalid with a payload-free log entry (QG-05)', async () => {
     const send: Send = async (): Promise<RpcOutcome> => ({ kind: 'sql_error', sqlstate: '42883' });
     const result = await runCommand(

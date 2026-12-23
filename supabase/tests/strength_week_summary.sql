@@ -4,7 +4,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(7);
+select plan(8);
 
 select tap.new_account('f9700000-0000-4000-8000-0000000000a1', 'sweek-owner@example.test');
 select tap.new_account('f9700000-0000-4000-8000-0000000000a2', 'sweek-other@example.test');
@@ -53,6 +53,13 @@ select is(tap.as_role('authenticated', :t, $$ select count(*) from public.streng
   'a trainer reads no weekly strength row');
 select is(tap.as_role('anon', null, $$ select count(*) from public.strength_week_summary $$)#>> '{sqlstate}', '42501',
   'the signed-out role cannot read the view');
+
+-- The reps of a week are a bigint (migration 20261231095500): three sets of 999,999,999 reps pass the integer maximum.
+insert into public.strength_sets (id, session_id, client_id, exercise_id, position, load_value, load_unit, reps)
+select gen_random_uuid(), 'f9700000-0000-4000-8000-000000000002', :n, 'f9700000-0000-4000-8000-0000000000e1', i, 1, 'kg',
+       999999999 from generate_series(4, 6) i;
+select is(tap.week(:n, '2026-12-07'), '{"sessions":1,"sets":5,"reps":3000000011}'::jsonb,
+  'a week total above the integer maximum is read, not raised');
 
 select * from finish();
 rollback;

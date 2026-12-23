@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { FEATURE_F_018, FEATURE_F_108 } from '../feature-constants.ts';
 import { SCHEDULE_HREF } from '../routes.ts';
+import { cancelRestEndNotification } from '../../platform/rest-alerts.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { strengthRoutes } from '../routes.ts';
@@ -47,6 +48,7 @@ export function WorkoutsScreen() {
         const outcome = await strengthData.finishDraft(found, { now: now(), online });
         if (!live) return;
         if (outcome.kind === 'finished' || outcome.kind === 'already_confirmed') {
+          void cancelRestEndNotification();
           setDraft(null);
           await loadSessions();
         } else if (outcome.kind === 'unauthenticated') strengthRoutes.signIn();
@@ -85,6 +87,7 @@ export function WorkoutsScreen() {
   const discardOther = async (other: WorkoutDraft) => {
     const done = await strengthData.discardDraft(other);
     if (!done.ok) return setMessage(t('active.unconfirmedNoDiscard'));
+    void cancelRestEndNotification();
     setDraft(null);
   };
 
@@ -125,6 +128,7 @@ export function WorkoutsScreen() {
     setBusy(false);
     const effect = finishEffect(outcome);
     if (effect.next === 'done') {
+      void cancelRestEndNotification();
       setDraft(null);
       return void strengthData
         .listSessions(null, null, readSize.current)

@@ -11,7 +11,7 @@ import { MORE_SPECS } from '@reps/shared/dashboard-specs-more';
 import { WIDGET_SPECS } from '@reps/shared/dashboard-specs';
 import type { AccountId } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { AccessibilityInfo, Text } from 'react-native';
 import type { TestInstance as ReactTestInstance } from 'test-renderer';
 import { ACCOUNT_ID, OP_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
@@ -167,6 +167,37 @@ describe('native dashboard host edit mode', () => {
     expect(input.baseRevision).toBe(4);
     expect(input.layout.widgets.map((w) => w.type)).toEqual(['workout_start', 'food_today']);
     expect(command.operationId).toBe(OP_ID);
+    await waitFor(() => expect(screen.queryByRole('button', { name: tWidgets('dashboard.done') })).toBeNull());
+  });
+
+  it('move, size, remove, add, reset and cancel do nothing until the save answers', async () => {
+    let answer!: () => void;
+    mockIdentity.setDashboardLayout.mockImplementation(
+      (input: { layout: DashboardLayout }) =>
+        new Promise((resolve) => (answer = () => resolve(ok(record(1, input.layout))))),
+    );
+    await open();
+    await fireEvent.press(await screen.findByRole('button', { name: t('dashboard.edit') }));
+    await fireEvent.press(screen.getByRole('button', { name: tWidgets('dashboard.done') }));
+
+    const locked = [
+      toolbarOf(FOOD).getByRole('button', { name: action(tWidgets('dashboard.moveDown'), FOOD) }),
+      toolbarOf(FOOD).getByRole('button', {
+        name: action(`${tWidgets('dashboard.size')}: ${tWidgets('dashboard.size.large')}`, FOOD),
+      }),
+      toolbarOf(FOOD).getByRole('button', { name: action(tWidgets('dashboard.remove'), FOOD) }),
+      screen.getByRole('button', { name: tWidgets('dashboard.add') }),
+      screen.getByRole('button', { name: tWidgets('dashboard.reset') }),
+      screen.getByRole('button', { name: tWidgets('dashboard.cancel') }),
+    ];
+    for (const button of locked) {
+      expect(button).toBeDisabled();
+      await fireEvent.press(button);
+    }
+    expect(order()).toEqual([FOOD, WORKOUT]);
+    expect(mockIdentity.setDashboardLayout).toHaveBeenCalledTimes(1);
+
+    await act(async () => answer());
     await waitFor(() => expect(screen.queryByRole('button', { name: tWidgets('dashboard.done') })).toBeNull());
   });
 

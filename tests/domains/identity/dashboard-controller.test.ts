@@ -203,3 +203,79 @@ describe('dashboard controller: saving', () => {
     expect(s.controller.getSnapshot().draft).toBeNull();
   });
 });
+
+// AC-F098-08: what an open edit or a save in flight must not lose.
+describe('dashboard controller: a newer read during an edit', () => {
+  /** A server read that answers only when told to. */
+  async function editingBeforeTheRead() {
+    const s = setup({ device: record('device', 1) });
+    let answer!: (value: DashboardLayoutRecord) => void;
+    s.getDashboardLayout.mockImplementation(
+      () => new Promise((resolve) => (answer = (value) => resolve({ ok: true, value }))),
+    );
+    s.controller.load(s.context);
+    await settle();
+    s.controller.edit();
+    s.controller.change(layout('draft'), null);
+    return { ...s, answer };
+  }
+
+  test('the save names the revision the draft was copied from, so it cannot overwrite the newer one', async () => {
+    const s = await editingBeforeTheRead();
+    s.setDashboardLayout.mockResolvedValue({
+      ok: false,
+      error: { kind: 'stale_revision', current: record('server', 2) },
+    });
+    s.answer(record('server', 2));
+    await settle();
+    expect(s.controller.getSnapshot()).toMatchObject({ shown: layout('device'), draft: layout('draft') });
+    await s.controller.done(s.context);
+    expect(s.setDashboardLayout.mock.calls[0]?.[0].baseRevision).toBe(1);
+    expect(s.controller.getSnapshot()).toMatchObject({ shown: layout('server'), draft: null });
+  });
+
+  test('cancel shows the newer layout and its revision is the base of the next save', async () => {
+    const s = await editingBeforeTheRead();
+    s.answer(record('server', 2));
+    await settle();
+    s.controller.cancel();
+    await settle();
+    expect(s.controller.getSnapshot()).toMatchObject({ shown: layout('server'), draft: null });
+    s.setDashboardLayout.mockResolvedValue({ ok: true, value: record('server', 3) });
+    s.controller.edit();
+    await s.controller.done(s.context);
+    expect(s.setDashboardLayout.mock.calls[0]?.[0].baseRevision).toBe(2);
+  });
+
+  test('a read older than what is known changes nothing', async () => {
+    const s = setup({ device: record('device', 5), server: record('old', 4) });
+    s.controller.load(s.context);
+    await settle();
+    expect(s.controller.getSnapshot().shown).toEqual(layout('device'));
+    s.setDashboardLayout.mockResolvedValue({ ok: true, value: record('device', 6) });
+    s.controller.edit();
+    await s.controller.done(s.context);
+    expect(s.setDashboardLayout.mock.calls[0]?.[0].baseRevision).toBe(5);
+  });
+});
+
+describe('dashboard controller: a save in flight', () => {
+  test.each(['change', 'reset', 'cancel'] as const)('%s is ignored until the save answers', async (action) => {
+    const s = setup();
+    let answer!: (value: unknown) => void;
+    s.setDashboardLayout.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+    s.controller.edit();
+    s.controller.change(layout('draft'), null);
+    const saving = s.controller.done(s.context);
+    if (action === 'change') s.controller.change(layout('late'), 'w1');
+    if (action === 'reset') s.controller.reset(FALLBACK);
+    if (action === 'cancel') s.controller.cancel();
+    expect(s.controller.getSnapshot()).toMatchObject({ draft: layout('draft'), saving: true, focus: null });
+    answer({ ok: false, error: { kind: 'unconfirmed' } });
+    await saving;
+    // The ignored action did not drop the operation id: the retry is the same save.
+    s.setDashboardLayout.mockResolvedValue({ ok: true, value: record('draft', 1) });
+    await s.controller.done(s.context);
+    expect(s.setDashboardLayout.mock.calls.map((c) => c[1].operationId)).toEqual(['op-1', 'op-1']);
+  });
+});

@@ -180,40 +180,85 @@ const deviceStorage = {
   },
 };
 
+/**
+ * One client's view of the device's session store. Sign-out takes it away (Task 881): supabase-js cannot cancel a
+ * `signOut` that hangs, so after `detach` this client reads and writes only a copy in memory and can never touch a
+ * session stored later (the next account's).
+ */
+function clientStorage() {
+  let kept: Map<string, string> | null = null;
+  let removed: () => void = () => undefined;
+  return {
+    adapter: {
+      getItem: (key: string): string | null => (kept ? (kept.get(key) ?? null) : deviceStorage.getItem(key)),
+      setItem: (key: string, value: string): void => {
+        if (kept) kept.set(key, value);
+        else deviceStorage.setItem(key, value);
+      },
+      removeItem: (key: string): void => {
+        if (!kept) return deviceStorage.removeItem(key);
+        kept.delete(key);
+        // A macrotask later: the SDK has by then finished its removal and told the other tabs.
+        if (key === SESSION_STORAGE_KEY) setTimeout(removed, 0);
+      },
+    },
+    /** Cuts the client off, keeping `session` for its revocation; resolves when the client removes that copy. */
+    detach(session: string | null): Promise<void> {
+      kept = new Map(session === null ? [] : [[SESSION_STORAGE_KEY, session]]);
+      return new Promise((resolve) => {
+        removed = resolve;
+      });
+    },
+  };
+}
+
+type ClientStorage = ReturnType<typeof clientStorage>;
+
+/** `client`'s storage view. */
+let clientView: ClientStorage | null = null;
+
 /** True when this build has a backend (a url and a publishable key were handed to configureBackend); otherwise nothing is ever sent. */
 export function backendConfigured(): boolean {
   return deps.settings.url !== '' && deps.settings.publishableKey !== '';
 }
 
-/** Session listeners asked for before the SDK loaded (onSessionChange); registered by the first load that succeeds. */
-const waitingListeners = new Set<(api: SupabaseClient) => void>();
+/** Session listeners (onSessionChange): each is registered on every client built, by its first successful load. */
+const sessionListeners = new Set<(api: SupabaseClient) => void>();
 
 /** The SDK client, built on first use; null without a backend. Rejects when the SDK chunk cannot be loaded. */
 async function sdk(): Promise<SupabaseClient | null> {
   if (!backendConfigured()) return null;
   const api = await sdkClient();
-  for (const register of [...waitingListeners]) {
+  for (const register of [...sessionListeners]) {
     try {
       register(api);
     } catch {
-      // A listener the SDK refused stays waiting for the next load; the SDK itself is loaded, so this call goes on.
+      // A listener the SDK refused is tried again at the next load; the SDK itself is loaded, so this call goes on.
     }
   }
   return api;
 }
 
-async function sdkClient(): Promise<SupabaseClient> {
-  const { createClient } = await loadSdk();
-  client ??= createClient(deps.settings.url, deps.settings.publishableKey, {
+function buildClient({ createClient }: Sdk, view: ClientStorage): SupabaseClient {
+  return createClient(deps.settings.url, deps.settings.publishableKey, {
     auth: {
       storageKey: SESSION_STORAGE_KEY,
-      storage: deviceStorage,
+      storage: view.adapter,
       persistSession: true,
       autoRefreshToken: true, // session refresh (WP-025): the SDK renews the access token before it expires
       detectSessionInUrl: false, // the email link's fragment is read once at load (launchLink, ADR-007 R-03)
       flowType: 'implicit',
     },
   });
+}
+
+async function sdkClient(): Promise<SupabaseClient> {
+  const loaded = await loadSdk();
+  if (!client) {
+    const view = clientStorage();
+    client = buildClient(loaded, view);
+    clientView = view;
+  }
   return client;
 }
 
@@ -395,23 +440,53 @@ export async function currentSession(): Promise<Result<BackendSession | null, Tr
   }
 }
 
+/** The longest `endSession` waits for the SDK to finish with the session it was cut off with. */
+export const SIGN_OUT_WAIT_MS = 5_000;
+
+/** Ends a retired client's timers, listeners and cross-tab channel. */
+function dispose(api: SupabaseClient): void {
+  try {
+    void api.auth.dispose().catch(() => undefined);
+  } catch {
+    // Nothing to stop.
+  }
+}
+
 /**
  * C-ID-04 transport: removes the session from this device first, then asks the server to revoke it (scope `local`:
- * this device's session only). Signing out never depends on the network (SCR-002 Offline state).
+ * this device's session only). Signing out never depends on the network (SCR-002 Offline state): the current client is
+ * cut off from the device's storage and dropped, and its revocation goes on with a copy of the session in memory. It is
+ * lost only if the app closes, or the server cannot be reached, before the request is answered.
  */
 export async function endSession(): Promise<void> {
   if (!backendConfigured()) return;
-  try {
-    const api = await sdk();
-    await api?.auth.signOut({ scope: 'local' });
-  } catch {
-    // The SDK removed the local session before sending; a lost revocation request changes nothing on this device.
-  }
-  try {
-    deps.sessionStore.remove(SESSION_STORAGE_KEY);
-  } catch {
-    // Storage unavailable: nothing was stored.
-  }
+  const session = deviceStorage.getItem(SESSION_STORAGE_KEY);
+  let api = client;
+  const view = clientView ?? clientStorage();
+  client = null;
+  clientView = null;
+  linkAdoption = null;
+  const localRemoved = view.detach(session);
+  deviceStorage.removeItem(SESSION_STORAGE_KEY);
+
+  const revoked = (async () => {
+    api ??= buildClient(await loadSdk(), view);
+    try {
+      await api.auth.signOut({ scope: 'local' });
+    } finally {
+      dispose(api); // again: an initialization that was still running starts the refresh timer when it ends
+    }
+  })().catch(() => undefined); // a lost revocation request changes nothing on this device
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const waited = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, SIGN_OUT_WAIT_MS);
+  });
+  await Promise.race([revoked, localRemoved, waited]);
+  clearTimeout(timer);
+  if (api) dispose(api);
+  // The listeners move to a new client now, not at the next request: they also report other tabs' changes.
+  if (sessionListeners.size > 0) void sdkOrNull();
 }
 
 /**
@@ -420,27 +495,32 @@ export async function endSession(): Promise<void> {
  */
 export function onSessionChange(notify: (session: BackendSession | null) => void): () => void {
   if (!backendConfigured()) return () => undefined;
-  let unsubscribe: (() => void) | null = null;
+  let registered: { api: SupabaseClient; unsubscribe: () => void } | null = null;
   let ended = false;
   const register = (api: SupabaseClient) => {
-    if (ended || unsubscribe) return;
-    const { data } = api.auth.onAuthStateChange((_event, session) => notify(toSession(session)));
-    waitingListeners.delete(register);
-    unsubscribe = () => data.subscription.unsubscribe();
+    if (ended || registered?.api === api) return;
+    const moved = registered !== null;
+    const { data } = api.auth.onAuthStateChange((event, session) => {
+      // A client built after a sign-out starts with no session: that is not a session that ended.
+      if (moved && event === 'INITIAL_SESSION' && !session) return;
+      notify(toSession(session));
+    });
+    registered?.unsubscribe();
+    registered = { api, unsubscribe: () => data.subscription.unsubscribe() };
   };
   // When this load fails, the listener waits for the next load that succeeds (any later call loads again).
-  waitingListeners.add(register);
+  sessionListeners.add(register);
   void sdkOrNull().then((api) => {
     try {
       if (api) register(api);
     } catch {
-      // Refused by the SDK: the listener stays waiting for the next load.
+      // Refused by the SDK: the listener is tried again at the next load.
     }
   });
   return () => {
     ended = true;
-    waitingListeners.delete(register);
-    unsubscribe?.();
+    sessionListeners.delete(register);
+    registered?.unsubscribe();
   };
 }
 
@@ -518,7 +598,8 @@ export type ReadFault = Unauthenticated | Transport | Truncated | SqlError;
 export function resetBackendForTests(): void {
   client?.auth.stopAutoRefresh().catch(() => undefined);
   client = null;
+  clientView = null;
   launchLink = null;
   linkAdoption = null;
-  waitingListeners.clear();
+  sessionListeners.clear();
 }

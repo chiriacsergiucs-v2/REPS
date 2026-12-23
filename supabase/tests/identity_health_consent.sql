@@ -190,7 +190,8 @@ $$;
 
 select is_empty($$ select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and p.provolatile <> 'v'
     and p.proname ~ '^(food|strength|transfer)_' and p.proname not like 'transfer\_export\_%'
-    and p.proname <> 'food_search_library' and has_function_privilege('authenticated', p.oid, 'execute')
+    -- public reference data, not the account's own rows
+    and p.proname not in ('food_search_library', 'food_search_catalog', 'food_lookup_gtin') and has_function_privilege('authenticated', p.oid, 'execute')
     and not exists (select 1 from nothing x where split_part(x.fn, '/', 1) = p.proname) $$,
   'T-906 every own-data read function is in the list below');
 select is_empty(format($q$ select rel from tap.visible(%L) where n <> 0 $q$, :j),

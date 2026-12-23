@@ -9,6 +9,7 @@ import type { IanaZone, Instant } from '@reps/shared/time';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
 import type { TransferData } from '@reps/domain-transfer/data';
 import { resetWizard, type WizardState } from '@reps/domain-transfer';
+import './transfer.css';
 
 /** In-app paths, built by src/app from its route constants (UI-D02). */
 export interface TransferNav {

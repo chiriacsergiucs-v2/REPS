@@ -9,6 +9,7 @@ import { connectionLabel, sharedCategories } from '@reps/domain-consent/model';
 import { EmptyState, ListRow, LoadingState, useLoad } from '../../../ui-kit/index.ts';
 import { RetryBlock } from './parts.tsx';
 import { sharingSummaryText } from './SharingSummary.tsx';
+import './consent.css';
 
 export interface MyClientsWidgetProps {
   data: ConsentData;

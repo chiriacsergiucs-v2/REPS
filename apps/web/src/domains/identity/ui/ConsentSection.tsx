@@ -9,6 +9,7 @@ import { civilDateAt, deviceZone, type IanaZone, type Instant } from '@reps/shar
 import { Button, ConfirmDialog, useToast } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
 import { consentStatus, type HealthConsent } from '@reps/domain-identity/model';
+import './identity.css';
 
 export interface ConsentSectionProps {
   identity: IdentityData;

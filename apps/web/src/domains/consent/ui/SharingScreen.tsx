@@ -11,6 +11,7 @@ import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/da
 import { CATEGORIES, type Category, type Connection, type GrantState } from '@reps/domain-consent/model';
 import { categoryName, formatDateTime, stateName } from './format.ts';
 import { RetryBlock, Title } from './parts.tsx';
+import './consent.css';
 
 export interface SharingScreenProps {
   data: ConsentData;

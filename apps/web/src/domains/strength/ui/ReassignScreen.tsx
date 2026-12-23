@@ -21,6 +21,7 @@ import {
 } from '@reps/domain-strength/model';
 import type { ReassignAnswer } from '@reps/domain-strength/data';
 import { commandText, pluralText, Problem, setSummary, shortDate, type StrengthContext } from './shared.tsx';
+import './strength.css';
 
 type Loaded = { sessions: WorkoutSession[]; exercises: Exercise[] };
 type Notes = 'loading' | 'failed' | ReadonlyMap<string, number>;

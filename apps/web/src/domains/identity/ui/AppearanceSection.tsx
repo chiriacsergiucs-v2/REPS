@@ -15,6 +15,7 @@ import {
 } from '../../../platform/appearance/index.ts';
 import { t } from '@reps/i18n';
 import { ChoiceGroup } from '../../../ui-kit/index.ts';
+import './identity.css';
 
 export function AppearanceSection(): ReactElement {
   const [choice, setChoice] = useState<AppearanceChoice>(() => readChoice());

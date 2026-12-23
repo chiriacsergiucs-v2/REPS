@@ -1,11 +1,49 @@
 /* Web-only additions to the Reps design tokens. The tokens themselves (four themes, type, space, radius) are generated
    into `@reps/tokens/web.css` from the design-system artifact's tokens.json (Task 714; the artifact wins on any
    difference, CLAUDE.md, Design source), and main.tsx imports that file first. This file keeps what the artifact's token
-   file does not carry: the touch target and the focus ring. Layout and motion are identical in all four themes. */
+   file does not carry: the touch target, the focus ring, the layout sizes of the drawings and mixes of the artifact's
+   colours. Layout and motion are identical in all four themes. */
 
 :root {
   --target: 44px;
   --focus-ring: 2px solid var(--focus);
+
+  /* Layout, from the artifact (radius-pill usage: the 58px nav) and the drawings UI-001 and UI-004 (phone, desktop). */
+  --topbar-height: 56px;
+  --wordmark-size: 22px;
+  --nav-height: 58px;
+  --nav-gap: calc(var(--space-2) + var(--space-1));
+  --rail-width: 240px;
+  --content-width: 720px;
+  --content-width-wide: 960px;
+
+  /* The room fixed bars take at the edges: the safe area under a notch or a home indicator, and the floating nav. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Current or chosen: a wash of brand under ink, with a check, a border or a weight beside it (WCAG 1.4.1). */
+  --brand-tint: color-mix(in srgb, var(--brand) 18%, transparent);
+  /* The artifact's sheet scrim: black at 35%. */
+  --scrim: color-mix(in srgb, var(--brand-ink) 35%, transparent);
+  /* Surfaces that lie over other content. surface-200 is translucent on glass, so it gets the page colour under it: all of
+     it for menus and toasts, part of it where the backdrop is blurred too (bars, dialogs), so text keeps its contrast. */
+  --raised: linear-gradient(var(--surface-200), var(--surface-200)), var(--surface-100);
+  --raised-glass:
+    linear-gradient(var(--surface-200), var(--surface-200)), color-mix(in srgb, var(--surface-100) 60%, transparent);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* The colour behind glass. The shares are held so low that muted, ok, warn and error text keeps 4.5:1 over it. */
+  --ambient-accent: color-mix(in srgb, var(--accent) 28%, transparent);
+  --ambient-brand: color-mix(in srgb, var(--brand) 14%, transparent);
+  --ambient-fresh: color-mix(in srgb, var(--fresh) 14%, transparent);
+}
+
+:root[data-mode='light'] {
+  --ambient-accent: color-mix(in srgb, var(--accent) 9%, transparent);
+  --ambient-brand: color-mix(in srgb, var(--brand) 24%, transparent);
+  --ambient-fresh: color-mix(in srgb, var(--fresh) 18%, transparent);
 }
 
 /* Base: the page, the focus ring and reduced motion. Components style themselves from the tokens above. */
@@ -44,9 +82,9 @@ body {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 }

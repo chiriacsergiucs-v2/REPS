@@ -11,6 +11,7 @@ import { distinctLabels, suggestExactMatches } from '@reps/domain-transfer/model
 import { pluralText, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import { rowsOf, stepReady, updateWizard } from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
+import './transfer.css';
 
 type Choice = 'suggested' | 'choose' | 'new' | 'leave';
 

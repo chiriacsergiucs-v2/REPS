@@ -9,6 +9,7 @@ import { sessionExerciseNames, type WorkoutDraft, type WorkoutSession } from '@r
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import type { FinishStatusParts } from './finish-status.tsx';
 import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
+import './strength.css';
 
 const PAGE = 20;
 

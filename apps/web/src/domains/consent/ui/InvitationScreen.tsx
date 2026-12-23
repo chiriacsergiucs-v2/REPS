@@ -14,6 +14,7 @@ import type {
   InvitationSecret,
 } from '@reps/domain-consent/model';
 import { RetryBlock, Title } from './parts.tsx';
+import './consent.css';
 
 export interface InvitationScreenProps {
   data: ConsentData;

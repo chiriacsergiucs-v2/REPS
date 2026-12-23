@@ -20,6 +20,7 @@ import {
   type RestTimer,
 } from '@reps/domain-strength/model';
 import { commandText, inputText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
+import './strength.css';
 
 const unitOptions = LOAD_UNITS.map((u) => ({ value: u, label: u }));
 

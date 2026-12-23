@@ -8,8 +8,17 @@
   max-width: 720px;
 }
 
+/* A widget is a card (drawing UI-004: each block of the home screen is one); what it renders brings no card of its own. */
 .widget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  overflow-wrap: anywhere;
 }
 
 .widget--S {

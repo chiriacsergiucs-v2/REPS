@@ -19,6 +19,7 @@ import {
 } from '@reps/domain-food';
 import { Button, EmptyState, NumberField } from '../../../ui-kit/index.ts';
 import type { FoodContext } from './shared.ts';
+import './food.css';
 
 export interface BudgetSectionProps extends FoodContext {
   budget: FoodBudgetData;

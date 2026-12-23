@@ -28,8 +28,7 @@ test('276 277 the activity import steps and the imported list: no horizontal scr
     .getByLabel('Alege fișierul de activitate (.fit)')
     .setInputFiles({ name: 'alergare.fit', mimeType: 'application/octet-stream', buffer: fitFile() });
   await expect(page.getByRole('table')).toBeVisible();
-  // Not at 320 px: the six-column preview table widens the page there (no style for `.import__scroll`).
-  problems.push(...(await screenProblems(page, 'preview', [390, 1280])));
+  problems.push(...(await screenProblems(page, 'preview', WIDTHS)));
   await page.getByRole('button', { name: 'Importă activitățile noi' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Import încheiat' })).toBeVisible();
   problems.push(...(await screenProblems(page, 'result', WIDTHS)));

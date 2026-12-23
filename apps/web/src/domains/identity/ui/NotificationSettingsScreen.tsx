@@ -4,6 +4,7 @@ import { useEffect, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tReminders } from '@reps/i18n/reminders';
 import { ListRow } from '../../../ui-kit/index.ts';
+import './identity.css';
 
 export interface NotificationSettingsScreenProps {
   /** The meal reminders path; absent while F-040 is off (ADR-015). */

@@ -6,6 +6,7 @@ import { t, type MessageKey } from '@reps/i18n';
 import { NumberField } from '../../../ui-kit/index.ts';
 import { NUTRIENT_KEYS, NUTRIENT_UNIT, type NutrientDraft, type NutrientKey } from '@reps/domain-food/model';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL } from './shared.ts';
+import './food.css';
 
 export interface NutrientFieldsProps {
   value: NutrientDraft;

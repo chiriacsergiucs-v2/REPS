@@ -15,6 +15,7 @@ import {
 } from '@reps/domain-food/model';
 import { Button, readFailureText } from '../../../ui-kit/index.ts';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, type FoodContext } from './shared.ts';
+import './food.css';
 
 const mlFormat = new Intl.NumberFormat(LOCALE);
 

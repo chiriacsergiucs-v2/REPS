@@ -28,6 +28,7 @@ import type { MealMovePanelProps } from './MealMovePanel.tsx';
 import { useLongPress } from './use-long-press.ts';
 import { MacroTotals } from './MacroTotalsLazy.tsx';
 import { commandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
+import './food.css';
 
 export interface FoodDayScreenProps extends FoodContext {
   date: CivilDate;

@@ -11,6 +11,7 @@ import { Button, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { WorkoutDraft, WorkoutSession } from '@reps/domain-strength/model';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
+import './strength.css';
 
 const READS_AT_ONCE = 6;
 

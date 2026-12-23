@@ -10,6 +10,7 @@ import type { ImportDraft } from '@reps/domain-transfer/model';
 import type { TransferContext } from './shared.tsx';
 import { draftOf, restoreWizard, stepReady, wizardState } from '@reps/domain-transfer';
 import { useSentImport, useWizard } from './wizard-hooks.ts';
+import './transfer.css';
 
 export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
   const state = useWizard(ctx.accountId);

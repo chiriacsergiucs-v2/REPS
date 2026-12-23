@@ -36,6 +36,7 @@ import {
   type SupersetParts,
   type WarmupParts,
 } from './shared.tsx';
+import './strength.css';
 
 type Edit = { sets: RevisedSet[]; sessionDate: CivilDate };
 const toRevised = (s: PerformedSet): RevisedSet => ({

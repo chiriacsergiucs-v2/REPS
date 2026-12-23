@@ -22,6 +22,7 @@ import {
 import { Button, ChoiceGroup, NumberField, readFailureText, TextField } from '../../../ui-kit/index.ts';
 import { mealTargetText } from './MealTargetLines.tsx';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
+import './food.css';
 
 export interface MealTargetsSectionProps extends FoodContext {
   mealTargets: FoodMealTargets;

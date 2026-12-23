@@ -12,6 +12,7 @@ import { servingPortion, validateServing, type ServingDraft, type ServingField }
 import type { FoodServings, PersonalFood, Serving, ServingError, ServingInput } from '@reps/domain-food';
 import { Button, NumberField, TextField } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, decimalText, energyText } from './shared.ts';
+import './food.css';
 
 export interface ServingControlsProps {
   food: PersonalFood;

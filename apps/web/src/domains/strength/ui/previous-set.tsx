@@ -8,6 +8,7 @@ import { previousSetLabel, type PreviousSet } from '@reps/domain-strength/model'
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { setSummary, shortDate } from './shared.tsx';
+import './strength.css';
 
 function PreviousSetLabel({
   exerciseId,

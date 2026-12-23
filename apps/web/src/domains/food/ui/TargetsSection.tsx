@@ -14,6 +14,7 @@ import {
   type TargetError,
 } from '@reps/domain-food/model';
 import { baseCommandMessage, AMOUNT_UNIT_KEY, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import './food.css';
 
 const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;
 

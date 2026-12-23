@@ -14,6 +14,7 @@ import {
   type WorkoutSession,
 } from '@reps/domain-strength/model';
 import { pluralText, setsText, type StrengthContext } from './shared.tsx';
+import './strength.css';
 
 /** Monday first (1 Jan 2024 is a Monday): the short name is shown, the full name is the header's name (UIAC-SCR023-04). */
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7].map((d) => {

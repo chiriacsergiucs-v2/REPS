@@ -14,6 +14,7 @@ import {
   type WaterError,
 } from '@reps/domain-food/model';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
+import './food.css';
 
 const mlFormat = new Intl.NumberFormat(LOCALE);
 

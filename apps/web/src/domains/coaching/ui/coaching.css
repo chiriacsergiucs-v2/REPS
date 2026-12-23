@@ -1,0 +1,75 @@
+/* Session notes and comments, the preparation note and the trainer's client tags (CMP-180, CMP-185, SCR-030; Task 890). */
+
+.coaching,
+.clients {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.coaching__section,
+.coaching__prep,
+.clients__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+}
+.coaching__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.coaching__item + .coaching__item {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--card-border);
+}
+.coaching__meta,
+.coaching__actions,
+.coaching__status,
+.clients__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.coaching__meta {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+.coaching__body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.coaching__hint {
+  color: var(--muted);
+}
+.coaching__composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.clients__filter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.clients__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clients__name {
+  overflow-wrap: anywhere;
+}

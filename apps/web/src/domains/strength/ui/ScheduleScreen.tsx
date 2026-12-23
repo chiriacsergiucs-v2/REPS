@@ -26,6 +26,7 @@ import {
 } from '@reps/domain-strength/model';
 import { BottomSheet, Button, ChoiceGroup, LoadingState } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, Problem, type StrengthContext } from './shared.tsx';
+import './strength.css';
 
 type Sheet = { date: CivilDate; action: OverrideAction | null };
 

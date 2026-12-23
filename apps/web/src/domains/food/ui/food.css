@@ -7,7 +7,7 @@
 .report__table th,
 .report__table td {
   border-bottom: 1px solid var(--card-border, currentColor);
-  padding: 4px 8px;
+  padding: var(--space-1) var(--space-2);
   text-align: left;
   vertical-align: top;
 }
@@ -34,6 +34,9 @@
   .report__print-only {
     display: block;
   }
+  :is(.report, .food) > article {
+    overflow: visible;
+  }
   body {
     background: #fff;
     color: #000;
@@ -41,6 +44,169 @@
   .report__table tr {
     break-inside: avoid;
   }
+}
+
+/* Screen layout (Task 890). Nested `.food` forms reuse the root stack. */
+.food,
+.report,
+.report__controls,
+:is(.report, .food) > article,
+.food__section,
+.food__suggestions,
+.food__servings,
+.food__netcarbs,
+.food__goal,
+.food__edit,
+.food__nutrients {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.food__suggestions,
+.food__servings,
+.food__netcarbs,
+.food__goal,
+.food__edit,
+.food__nutrients {
+  gap: var(--space-2);
+}
+.food--form {
+  overflow-wrap: anywhere;
+}
+.food__section,
+.food__suggestions {
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+}
+/* A dashboard widget is already a card. */
+.widget :is(.food__section, .food__suggestions) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.food__section-title {
+  overflow-wrap: anywhere;
+}
+.food__suggestions:empty {
+  display: none;
+}
+.food__row,
+.food__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+.food__row > * {
+  min-width: 0;
+}
+.food__row > div {
+  flex: 1 1 calc(var(--target) * 3);
+}
+.food__actions {
+  align-items: center;
+  gap: var(--space-2);
+}
+.food__list,
+.food__menu-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.food__list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) 0;
+  overflow-wrap: anywhere;
+}
+.food__list > li + li {
+  border-top: 1px solid var(--card-border);
+}
+.food__entry > .row {
+  flex: 1 1 calc(var(--target) * 4);
+}
+.food__entry-text {
+  flex: 1 1 calc(var(--target) * 4);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.food__menu-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+.food__meta,
+.food__marker {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.food__entry > .food__meta {
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: var(--text-caption-weight);
+}
+.food__totals {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.food__details {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  overflow-wrap: anywhere;
+}
+.food__details dt {
+  color: var(--muted);
+}
+.food__details dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.food__energy {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+p > .food__energy {
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-line);
+  font-weight: var(--text-title-weight);
+}
+.food__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+}
+.food__notice {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-md);
+}
+.food__nutrients {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:is(.report, .food) > article {
+  overflow-x: auto;
+}
+/* Unclassed sections and field groups of the food screens keep the stack. */
+.food > section,
+.food form > fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
 }
 
 /* A held press moves the entry (Task 204): iOS must not open its own link preview. */

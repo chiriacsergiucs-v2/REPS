@@ -35,6 +35,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import { ServingControls } from './ServingControls.tsx';
 import { BASIS_KEY, baseCommandMessage, energyText, UNIT_KEY, type FoodContext } from './shared.ts';
+import './food.css';
 
 export interface PersonalFoodsScreenProps extends FoodContext {
   personalFoods: FoodPersonalFoods;

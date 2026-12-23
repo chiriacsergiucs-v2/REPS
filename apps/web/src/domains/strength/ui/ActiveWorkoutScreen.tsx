@@ -58,6 +58,7 @@ import {
   type SupersetParts,
   type WarmupParts,
 } from './shared.tsx';
+import './strength.css';
 
 type FormValues = { load: string; unit: LoadUnit | null; reps: string };
 const EMPTY: FormValues = { load: '', unit: null, reps: '' };

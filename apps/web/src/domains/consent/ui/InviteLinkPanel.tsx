@@ -5,6 +5,7 @@ import { useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { Button, TextField } from '../../../ui-kit/index.ts';
 import { formatCode, invitationLink } from '@reps/domain-consent/model';
+import './consent.css';
 
 export interface InviteLinkPanelProps {
   token: string;

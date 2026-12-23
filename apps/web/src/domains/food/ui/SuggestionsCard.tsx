@@ -18,6 +18,7 @@ import {
 import type { FoodSuggestions, RoutineSources } from '@reps/domain-food';
 import { Button, LoadingState } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, energyText, type FoodContext } from './shared.ts';
+import './food.css';
 
 export interface SuggestionsCardProps extends FoodContext {
   date: CivilDate;

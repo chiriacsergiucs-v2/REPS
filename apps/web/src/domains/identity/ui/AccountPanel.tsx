@@ -2,6 +2,7 @@
 import type { ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { Button, ListRow } from '../../../ui-kit/index.ts';
+import './identity.css';
 
 export interface AccountPanelProps {
   email: string | null;

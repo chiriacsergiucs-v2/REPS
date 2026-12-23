@@ -8,6 +8,7 @@ import type { Decimal } from '@reps/shared/decimal';
 import type { CivilDate } from '@reps/shared/time';
 import { EPLEY_MODEL, type ExerciseRecords, type LoadUnit } from '@reps/domain-strength/model';
 import { shortDate } from './shared.tsx';
+import './strength.css';
 
 const load = (value: Decimal, unit: LoadUnit): string => `${formatDecimal(value)} ${unit}`;
 

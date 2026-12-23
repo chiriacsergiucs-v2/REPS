@@ -17,6 +17,7 @@ import {
 } from '@reps/domain-food';
 import { Button, EmptyState, LoadingState, readFailureText } from '../../../ui-kit/index.ts';
 import { energyText, type FoodContext } from './shared.ts';
+import './food.css';
 
 export interface MealIdeasScreenProps extends FoodContext {
   mealIdeas: MealIdeasReads;

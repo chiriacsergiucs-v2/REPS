@@ -1,0 +1,287 @@
+/* Buttons, fields, choices and menus (Task 890; CMP-010, CMP-011, CMP-014..CMP-018, CMP-022, CMP-026). Every control is at least
+   var(--target) high; the edge of an unselected control is control-border, which keeps 3:1 on both surfaces. */
+
+.btn-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--target);
+  max-width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 140ms ease-out;
+}
+.btn:active:not([aria-disabled='true']) {
+  transform: scale(0.97);
+}
+.btn__label {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.btn--primary {
+  min-height: calc(var(--target) + var(--space-2));
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 700;
+}
+.btn--secondary {
+  border-color: var(--control-border);
+}
+.btn--text {
+  color: var(--ink);
+}
+.btn--danger {
+  border-color: var(--error);
+  color: var(--error);
+}
+.btn--icon {
+  flex: none;
+  width: var(--target);
+  padding: 0;
+}
+.btn[aria-disabled='true'] {
+  cursor: default;
+}
+.btn[aria-disabled='true']:not([aria-busy='true']) {
+  opacity: 0.55;
+}
+.btn__reason {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+@media (hover: hover) {
+  .btn:is(.btn--secondary, .btn--text):hover:not([aria-disabled='true']),
+  .menu__item:hover {
+    background: var(--surface-200);
+  }
+}
+
+.spinner {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: spin 800ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.field__label {
+  padding: 0;
+  color: var(--ink);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+}
+.field__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.field__input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: calc(var(--target) + var(--space-1));
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-200);
+  color: var(--ink);
+  font: inherit;
+}
+/* The picker button inside a date field takes the focus without the field itself matching :focus-visible (A-07). */
+.field__input:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+/* Three lines at first; grows with the text to six, then scrolls. */
+textarea.field__input {
+  min-height: calc(var(--text-body-line) * 3 + var(--space-4));
+  max-height: calc(var(--text-body-line) * 6 + var(--space-4));
+  field-sizing: content;
+  resize: vertical;
+}
+.field__input--error {
+  border: 2px solid var(--error);
+}
+.field__suffix {
+  flex: none;
+  color: var(--muted);
+}
+.field__hint {
+  margin: 0;
+  color: var(--muted);
+}
+.field__error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--error);
+}
+.error-summary {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--error);
+  border-radius: var(--radius-md);
+  background: var(--surface-200);
+}
+.error-summary ul {
+  padding: 0;
+  list-style: none;
+}
+.error-summary a {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  color: var(--error);
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  cursor: pointer;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choice:disabled {
+  opacity: 0.55;
+}
+.choice__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-1);
+}
+.choice__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: var(--target);
+  max-width: 100%;
+  min-height: var(--target);
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--control-border);
+  background: var(--surface-200);
+  cursor: pointer;
+}
+.choice__option:focus-within:has(:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.choice__option--on {
+  border-color: var(--focus);
+  background: var(--brand-tint);
+  font-weight: 600;
+}
+.choice--segmented .choice__option {
+  position: relative;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+}
+/* The whole pill is the target; the check and the border show the choice. */
+.choice--segmented input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice--radios .choice__options {
+  flex-direction: column;
+}
+.choice--radios .choice__option {
+  border-radius: var(--radius-md);
+}
+.choice--radios input:focus-visible {
+  outline: none;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.stepper__value {
+  min-width: 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+.menu-button {
+  position: relative;
+  flex: none;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: calc(100vw - var(--space-6) * 2);
+  padding: var(--space-1);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  box-shadow: var(--glass-edge);
+}
+.menu__item {
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: calc(var(--radius-md) - var(--space-1));
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.menu__item--danger {
+  color: var(--error);
+}
+/* A blurred card is its own layer: the one with the open menu comes above the next cards. */
+:is(.card, .widget, .list, .banner):has(.menu) {
+  position: relative;
+  z-index: 10;
+}

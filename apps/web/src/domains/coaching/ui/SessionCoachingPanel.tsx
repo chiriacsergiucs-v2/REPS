@@ -33,6 +33,7 @@ import {
   type SessionNote,
 } from '@reps/domain-coaching/model';
 import { blockedTextReason, commandText, formatDateTime } from './shared.ts';
+import './coaching.css';
 
 export type CoachingFeatures = { notes: boolean; comments: boolean };
 

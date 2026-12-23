@@ -13,6 +13,7 @@ import type { FoodSettings, FoodSettingsData } from '@reps/domain-food';
 import { Checkbox } from '../../../ui-kit/index.ts';
 import { withoutText } from './NutrientTotals.tsx';
 import type { FoodContext } from './shared.ts';
+import './food.css';
 
 export interface NetCarbsSectionProps extends FoodContext {
   date: CivilDate;

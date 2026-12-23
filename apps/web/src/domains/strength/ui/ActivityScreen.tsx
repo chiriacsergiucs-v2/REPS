@@ -34,6 +34,7 @@ import {
   type ActivityProblem,
 } from '@reps/domain-strength/model';
 import { baseCommandMessage, inputText, type StrengthContext } from './shared.tsx';
+import './strength.css';
 
 /** The text of a problem; a too-long problem names its limit (A10-8). */
 function problemText(problem: ActivityProblem): string {

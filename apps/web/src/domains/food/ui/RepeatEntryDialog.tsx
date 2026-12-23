@@ -12,6 +12,7 @@ import { Button, Dialog, TextField } from '../../../ui-kit/index.ts';
 import type { RepeatError } from '@reps/domain-food/data';
 import { addRepeatDate, type FoodEntry, REPEAT_MAX_DATES, type RepeatDateProblem } from '@reps/domain-food/model';
 import { commandMessage, type FoodContext } from './shared.ts';
+import './food.css';
 
 export interface RepeatEntryDialogProps extends FoodContext {
   open: boolean;

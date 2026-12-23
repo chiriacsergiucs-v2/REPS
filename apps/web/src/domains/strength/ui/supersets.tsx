@@ -13,6 +13,7 @@ import {
 } from '@reps/domain-strength/model';
 import { StatusTag } from '../../../ui-kit/index.ts';
 import { newId, setSummary, type SupersetParts } from './shared.tsx';
+import './strength.css';
 
 export const supersetParts: SupersetParts = {
   menuItems({ draft, exerciseId, persist }) {

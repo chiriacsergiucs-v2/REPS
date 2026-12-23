@@ -1,0 +1,298 @@
+/* The app shell (Task 890; CMP-001..CMP-004): top bar, navigation, the shell's notices, the main column and the screen
+   stack. One DOM: the navigation floats at the bottom of a phone and is a rail at the side from 1024 px (UI-004, phone and
+   desktop). kit.css adds the blur and the edge on glass. */
+
+.shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.skip-link {
+  position: fixed;
+  top: calc(var(--safe-top) + var(--space-2));
+  left: calc(var(--safe-left) + var(--space-2));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 700;
+}
+.skip-link:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* The body keeps content out of the safe area; the bar reaches back over it, so nothing scrolls past above the bar. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: calc(var(--topbar-height) + var(--safe-top));
+  margin: calc(var(--safe-top) * -1) calc(var(--safe-right) * -1) 0 calc(var(--safe-left) * -1);
+  padding: var(--safe-top) calc(var(--space-4) + var(--safe-right)) 0 calc(var(--space-4) + var(--safe-left));
+  border-bottom: 1px solid var(--card-border);
+  background: var(--raised);
+}
+.topbar__wordmark,
+.topbar__account {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: var(--target);
+  min-height: var(--target);
+  color: var(--ink);
+  text-decoration: none;
+}
+.topbar__wordmark {
+  font-size: var(--wordmark-size);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.topbar__account {
+  font-weight: 600;
+}
+
+.nav {
+  position: fixed;
+  right: calc(var(--nav-gap) + var(--safe-right));
+  bottom: calc(var(--nav-gap) + var(--safe-bottom));
+  left: calc(var(--nav-gap) + var(--safe-left));
+  z-index: 20;
+  max-width: var(--content-width);
+  margin-inline: auto;
+  border: 1px solid var(--card-border);
+  border-radius: calc(var(--nav-height) / 2);
+  background: var(--raised);
+}
+.nav__list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav__item {
+  flex: 1;
+  min-width: 0;
+}
+.nav__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(var(--nav-height) - 2px);
+  border: 1px solid transparent;
+  border-radius: calc(var(--nav-height) / 2);
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: var(--text-caption-weight);
+  text-align: center;
+  text-decoration: none;
+}
+.nav__link--current {
+  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  background: var(--brand-tint);
+  color: var(--ink);
+  font-weight: 700;
+}
+.nav__icon {
+  display: inline-flex;
+}
+/* A label wraps and is never cut (UI-D29). */
+.nav__label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* On the narrowest phones the longest label gets the width the short ones leave, so it stays on one line. */
+@media (max-width: 359px) {
+  .nav__item {
+    flex: 1 1 auto;
+  }
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  [data-surface='glass'] :is(.topbar, .nav) {
+    background: var(--raised-glass);
+  }
+}
+
+.shell__content {
+  min-width: 0;
+}
+.shell__content > .banner,
+.shell__content > .consent-banner {
+  max-width: var(--content-width);
+  margin: var(--space-4) auto 0;
+  width: calc(100% - var(--space-4) * 2);
+}
+.banner--offline,
+.banner--expired,
+.banner--update {
+  justify-content: flex-start;
+}
+.banner--offline {
+  border-color: var(--warn);
+}
+.banner--offline .icon {
+  color: var(--warn);
+}
+.banner--expired,
+.banner--update {
+  border-color: var(--muted);
+}
+/* The empty live region of a notice that is not shown. */
+.shell__content > .banner--none {
+  position: absolute;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.consent-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--warn);
+  border-radius: var(--radius-md);
+  background: var(--surface-200);
+}
+
+.main {
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-4);
+}
+.main:focus {
+  outline: none;
+}
+.shell--nav .main {
+  padding-bottom: calc(var(--nav-height) + var(--nav-gap) + var(--space-6) + var(--safe-bottom));
+}
+
+/* A screen is one stack; its parts bring no outer margins. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.screen > * {
+  min-width: 0;
+}
+.screen > .link {
+  align-self: flex-start;
+}
+/* A text button alone in the stack starts at the text edge, not centred across the column. */
+.screen > .btn-wrap:has(> .btn--text) {
+  align-self: flex-start;
+  margin-inline-start: calc(var(--space-4) * -1);
+}
+.screen--centred {
+  align-items: center;
+  text-align: center;
+}
+.screen--centred > .link {
+  align-self: center;
+}
+main.screen {
+  padding: var(--space-6) var(--space-4);
+}
+.screen__title {
+  margin: 0;
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-line);
+  font-weight: var(--text-title-weight);
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+}
+.screen__title:focus:not(:focus-visible) {
+  outline: none;
+}
+.screen__subtitle {
+  margin: 0;
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  font-weight: 700;
+}
+.back {
+  align-self: flex-start;
+  width: fit-content;
+  margin-inline-start: calc(var(--space-4) * -1);
+}
+
+/* From 1024 px the navigation is a rail: the top bar lies over it and puts the wordmark at its head and "Cont" at its foot. */
+@media (min-width: 1024px) {
+  .shell--nav {
+    padding-inline-start: calc(var(--nav-gap) * 2 + var(--rail-width));
+  }
+  .shell--nav :is(.topbar, .nav) {
+    position: fixed;
+    top: calc(var(--nav-gap) + var(--safe-top));
+    right: auto;
+    bottom: calc(var(--nav-gap) + var(--safe-bottom));
+    left: calc(var(--nav-gap) + var(--safe-left));
+    width: var(--rail-width);
+    margin: 0;
+  }
+  .shell--nav .nav {
+    padding: calc(var(--topbar-height) + var(--space-4)) var(--nav-gap);
+    border-radius: var(--radius-lg);
+    overflow-y: auto;
+  }
+  .shell--nav .topbar {
+    z-index: 21;
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-4) calc(var(--nav-gap) + var(--space-4));
+    border: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    pointer-events: none;
+  }
+  .topbar > * {
+    pointer-events: auto;
+  }
+  .nav__list {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .nav__item {
+    flex: none;
+  }
+  .nav__link {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--nav-gap);
+    min-height: calc(var(--target) + var(--space-1));
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-line);
+    text-align: start;
+  }
+  .shell--nav .main {
+    max-width: var(--content-width-wide);
+    margin-inline: 0;
+    padding: calc(var(--space-4) * 2);
+  }
+  .shell--nav .shell__content > :is(.banner, .consent-banner) {
+    margin-inline: calc(var(--space-4) * 2);
+  }
+}

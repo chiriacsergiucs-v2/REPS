@@ -13,6 +13,8 @@ import {
   CatalogSearchScreen,
   catalogReads,
   CompareScreen,
+  DescribeMealScreen,
+  textMatcher,
   EntryFavourite,
   foodFavourites,
   foodRatings,
@@ -174,6 +176,29 @@ const RecentTab: ComponentType<{ date: CivilDate | null; meal: Uuid | null }> | 
       }
     : undefined;
 
+/** The describe-meal entry of the add screen (Task 265): it saves label entries of catalog products. */
+const describePath: ((date: CivilDate, meal: Uuid | null) => string) | undefined =
+  __FEATURE_F_043__ && __FEATURE_F_005__ && __FEATURE_F_017__
+    ? (date, meal) => `${FOOD_PATHS.describe}?data=${date}${meal ? `&masa=${meal}` : ''}`
+    : undefined;
+
+/** RT-77 SCR-117 (Task 265): the date and the meal (F-038) come from `?data=` and `?masa=`. */
+function DescribeRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  const { search } = useRouter();
+  if (!ctx) return null;
+  const query = new URLSearchParams(search);
+  return (
+    <DescribeMealScreen
+      {...ctx}
+      matcher={textMatcher}
+      date={dateParam(query.get('data')) ?? ctx.today}
+      mealSlotId={__FEATURE_F_038__ ? uuidParam(query.get('masa')) : null}
+      DetailsSlot={DetailsSlot}
+    />
+  );
+}
+
 function DayRoute({ date }: { date: string }): ReactElement | null {
   const ctx = useFoodContext();
   const day = dateParam(date);
@@ -237,6 +262,7 @@ function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
       {...ctx}
       SearchTab={SearchTab}
       RecentTab={RecentTab}
+      describePath={describePath}
       mode={mode}
       NutrientsSlot={__FEATURE_F_094__ ? NutrientFields : undefined}
       DetailsSlot={DetailsSlot}
@@ -471,6 +497,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_101__ && __FEATURE_F_005__ && __FEATURE_F_017__ ? (
         <RouteGuard auth="signedIn" features={['F-101', 'F-005', 'F-017']}>
           <CompareRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-77':
+      return __FEATURE_F_043__ && __FEATURE_F_005__ && __FEATURE_F_014__ && __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-043', 'F-005', 'F-014', 'F-017']}>
+          <DescribeRoute />
         </RouteGuard>
       ) : null;
     case 'RT-75':

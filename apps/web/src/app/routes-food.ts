@@ -27,6 +27,8 @@ export const FOOD_PATHS = {
   scan: '/mancare/scaneaza',
   /** SCR-074 compare foods (Task 261, F-101). */
   compare: '/mancare/compara',
+  /** SCR-117 describe a meal (Task 265, F-043). */
+  describe: '/mancare/descrie',
   /** SCR-114 share a day or meal as an image (Task 473, F-137). */
   story: '/partajare',
 } as const;
@@ -68,6 +70,9 @@ export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
     : []),
   ...(__FEATURE_F_015__ && __FEATURE_F_005__ && __FEATURE_F_014__
     ? ([{ id: 'RT-75', pattern: FOOD_PATHS.scan, auth: 'signedIn' }] as const)
+    : []),
+  ...(__FEATURE_F_043__ && __FEATURE_F_005__ && __FEATURE_F_014__ && __FEATURE_F_017__
+    ? ([{ id: 'RT-77', pattern: FOOD_PATHS.describe, auth: 'signedIn' }] as const)
     : []),
   ...(__FEATURE_F_101__ && __FEATURE_F_005__ && __FEATURE_F_017__
     ? ([{ id: 'RT-76', pattern: FOOD_PATHS.compare, auth: 'signedIn' }] as const)

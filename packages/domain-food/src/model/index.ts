@@ -205,6 +205,17 @@ export {
 } from './catalog.ts';
 export { resolveScannedCode, type ScanResult } from './barcode.ts';
 export {
+  DESCRIPTION_MAX_LENGTH,
+  chooseProduct,
+  confirmLines,
+  manualLine,
+  needsProduct,
+  proposedLines,
+  type ConfirmedLine,
+  type DraftLine,
+  type TextMatch,
+} from './draft.ts';
+export {
   COMPARED_FIELDS,
   compareFoods,
   type ComparableFood,

@@ -40,6 +40,7 @@ import {
 } from '@reps/domain-food/model';
 import {
   BASIS_KEY,
+  dateOr,
   elapsedSince,
   energyText,
   MEASURE_KEY,
@@ -55,6 +56,7 @@ import type { NutrientFieldsProps } from './NutrientFields.tsx';
 import { pendingKey } from '@reps/backend';
 import { tSlot } from '@reps/i18n/w4food';
 import { tFoodMarks } from '@reps/i18n/food-marks';
+import { tDescribe } from '@reps/i18n/describe';
 import { entryDetails, entryTime, type EntryDetailsDraft } from '@reps/domain-food/model';
 import type { EntryDetailsFieldsProps } from './EntryDetailsFields.tsx';
 import { focusField, useFormLeave } from './form-leave.tsx';
@@ -81,6 +83,8 @@ export interface LabelEntryScreenProps extends FoodContext {
   SearchTab?: ComponentType<{ onPick(product: CatalogProduct): void }> | undefined;
   /** `date` and `meal` are those of this screen, so the copy keeps them. */
   RecentTab?: ComponentType<{ date: CivilDate | null; meal: Uuid | null }> | undefined;
+  /** The describe-meal screen for this date and meal (Task 265, F-043); passed only when enabled (ADR-015). */
+  describePath?: ((date: CivilDate, meal: Uuid | null) => string) | undefined;
 }
 
 type AddTab = 'search' | 'recent' | 'manual';
@@ -120,7 +124,7 @@ type Source =
 const isNutrient = (field: FoodField): field is NutrientKey => (NUTRIENT_KEYS as ReadonlyArray<string>).includes(field);
 
 /** Field → message for the problems of the current draft (screens.md SCR-012 Validation). */
-function problemsOf(draft: LabelEntryDraft): Partial<Record<FoodField, MessageKey>> {
+export function problemsOf(draft: LabelEntryDraft): Partial<Record<FoodField, MessageKey>> {
   const checked = validateFoodEntryInput(draft);
   if (checked.ok) return {};
   const out: Partial<Record<FoodField, MessageKey>> = {};
@@ -345,6 +349,11 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
           options={tabs.map((value) => ({ value, label: tFoodMarks(`food.add.${value}`) }))}
           onChange={(next) => !locked && setTab(next)}
         />
+      ) : null}
+      {props.describePath && mode.kind === 'new' && !props.product ? (
+        <a className="link" href={nav.href(props.describePath(dateOr(draft.journalDate, today), details.mealSlotId))}>
+          {tDescribe('food.describe.open')}
+        </a>
       ) : null}
       {tab === 'search' && props.SearchTab ? (
         <props.SearchTab

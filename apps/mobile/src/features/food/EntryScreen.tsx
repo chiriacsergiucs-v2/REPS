@@ -41,7 +41,16 @@ import { Alert } from 'react-native';
 import { pendingKey } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { DateField } from '../DateField.tsx';
-import { FEATURE_F_005, FEATURE_F_008, FEATURE_F_038, FEATURE_F_102, FEATURE_F_103 } from '../feature-constants.ts';
+import {
+  FEATURE_F_005,
+  FEATURE_F_008,
+  FEATURE_F_017,
+  FEATURE_F_038,
+  FEATURE_F_043,
+  FEATURE_F_102,
+  FEATURE_F_103,
+} from '../feature-constants.ts';
+import { tDescribe } from '@reps/i18n/describe';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { CatalogSearch } from './CatalogSearch.tsx';
 import { RecentEntries } from './RecentEntries.tsx';
@@ -286,6 +295,13 @@ export function FoodEntryScreen({
           options={tabs.map((value) => ({ value, label: tFoodMarks(`food.add.${value}`) }))}
           disabled={locked}
           onChange={setTab}
+        />
+      ) : null}
+      {FEATURE_F_043 && FEATURE_F_005 && FEATURE_F_017 && mode === 'label' && !source && !given ? (
+        <Button
+          variant="secondary"
+          label={tDescribe('food.describe.open')}
+          onPress={() => foodRoutes.describe(dateOr(label.journalDate, today), details.mealSlotId ?? undefined)}
         />
       ) : null}
       {tab === 'search' ? (

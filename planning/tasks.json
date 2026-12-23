@@ -45153,6 +45153,31 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 906,
+      "title": "Refuse journal reads without health consent in the database",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "(1) Every read of the signed-in user journal data is refused by the database without an active health consent (QG-13). (2) Data export and account deletion still work without consent. (3) Web and phone show the consent step, not an error, for a refused read. (4) An ADR note records the rule."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Owner decision 2026-12-22: enforce health consent on reads in the database, not only in the app."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

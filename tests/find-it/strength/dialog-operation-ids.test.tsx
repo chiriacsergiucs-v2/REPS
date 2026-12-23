@@ -149,7 +149,6 @@ describe('held operation id in the workout dialogs', () => {
 
   test('SCR-027 reminder undo refused for good shows the error and offers no retry', async () => {
     const { strength } = workout();
-    const calls = watch(strength, 'setReminderDeleted');
     const { user } = renderStrength({ route: '/antrenamente/activ', strength });
     await openSheet(user, 'exercise.reminder');
     const sheet = await dialog(t('reminder.title', { exercise: NAME }));

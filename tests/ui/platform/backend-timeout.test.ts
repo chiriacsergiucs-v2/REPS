@@ -4,7 +4,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { webEnvironment, webSessionStore } from '../../../apps/web/src/platform/setup.ts';
 
-const state = { aborted: false, signal: null as AbortSignal | null, never: true };
+const state = {
+  aborted: false,
+  signal: null as AbortSignal | null,
+  never: true,
+  answer: { data: 1 as unknown, error: null as { code: string } | null, status: 200 },
+};
 const never = () => new Promise<never>(() => undefined);
 
 /** A thenable PostgREST-style builder whose request never answers; `abortSignal` is recorded. */
@@ -16,9 +21,7 @@ function rpcBuilder() {
       return b;
     },
     then(resolve: (v: unknown) => void, reject: (e: unknown) => void) {
-      return state.never
-        ? never().then(resolve, reject)
-        : Promise.resolve({ data: 1, error: null, status: 200 }).then(resolve);
+      return state.never ? never().then(resolve, reject) : Promise.resolve(state.answer).then(resolve);
     },
   };
   return b;
@@ -52,6 +55,7 @@ beforeEach(() => {
   state.aborted = false;
   state.signal = null;
   state.never = true;
+  state.answer = { data: 1, error: null, status: 200 };
   backend.resetBackendForTests();
 });
 afterEach(() => vi.useRealTimers());
@@ -77,6 +81,17 @@ describe('G-010 request timeout (D-451)', () => {
     const outcome = await backend.callFunction('food_save_entry', {});
     expect(outcome).toEqual({ kind: 'answer', body: 1 });
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test.each([
+    [503, 'PGRST000', { kind: 'unconfirmed' }],
+    [504, 'PGRST003', { kind: 'unconfirmed' }],
+    [502, 'BAD_GATEWAY', { kind: 'unconfirmed' }],
+    [400, '23514', { kind: 'sql_error', sqlstate: '23514' }],
+  ])('HTTP %i with code %s', async (status, code, expected) => {
+    state.never = false;
+    state.answer = { data: null, error: { code }, status };
+    expect(await backend.callFunction('food_save_entry', {})).toEqual(expected);
   });
 
   test('a sign-in code request and a code check that are never answered end as unconfirmed after 30 s', async () => {

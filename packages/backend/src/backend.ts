@@ -547,6 +547,9 @@ export function onSessionChange(notify: (session: BackendSession | null) => void
   };
 }
 
+const isTransportFault = (status: number, code: string): boolean =>
+  /^PGRST00[0-3]$/.test(code) || (status >= 500 && !/^[0-9A-Z]{5}$/.test(code));
+
 /** Calls one SQL function in `public` with named arguments (ADR-006: every write is one function call). */
 export async function callFunction(name: string, args: Record<string, unknown>): Promise<RpcOutcome> {
   if (!backendConfigured() || offline()) return { kind: 'offline' };
@@ -559,7 +562,9 @@ export async function callFunction(name: string, args: Record<string, unknown>):
     if (!error) return { kind: 'answer', body: data };
     // A retired client's 401 is the leaver's, not the next account's: it must not end that session (Task 881).
     if (status === 401) return { kind: api === client ? 'unauthenticated' : 'unconfirmed' };
-    if (status === 0 || !error.code) return { kind: 'unconfirmed' };
+    // A server or connection fault that carries no SQLSTATE (PGRST000-003: the database could not be reached) is not an
+    // answer about the command. Raised SQLSTATEs stay with the D-437 map.
+    if (status === 0 || !error.code || isTransportFault(status, error.code)) return { kind: 'unconfirmed' };
     return { kind: 'sql_error', sqlstate: error.code };
   } catch {
     return { kind: 'unconfirmed' };

@@ -25,6 +25,8 @@ export function useRoute(): Route {
     // Back and Forward between pushState entries fire popstate; hashchange alone is not guaranteed there.
     window.addEventListener('hashchange', onHash);
     window.addEventListener('popstate', onHash);
+    // The hash may have changed between the first render and this subscription: read it again.
+    onHash();
     return () => {
       window.removeEventListener('hashchange', onHash);
       window.removeEventListener('popstate', onHash);

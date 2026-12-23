@@ -4,7 +4,7 @@ import { t } from '@reps/i18n';
 import { tSlot } from '@reps/i18n/w4food';
 import { foodData, slotRevision, type FoodEntry, type MealSlot } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
-import { AppText, Button, StatusBanner } from '@reps/ui-native';
+import { AppText, Button, StatusBanner, useAnnounce } from '@reps/ui-native';
 import { useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { commandMessage, entryName } from './shared.ts';
@@ -21,6 +21,10 @@ export function MealMovePanel(props: {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+
+  // The panel opens under its row.
+  const heading = tSlot('food.entry.slot.moveName', { name: entryName(entry) });
+  useAnnounce(heading, { everywhere: true });
 
   const move = async (mealSlotId: Uuid | null): Promise<void> => {
     if (inFlight.current) return;
@@ -47,7 +51,7 @@ export function MealMovePanel(props: {
 
   return (
     <>
-      <AppText accessibilityRole="header">{tSlot('food.entry.slot.moveName', { name: entryName(entry) })}</AppText>
+      <AppText accessibilityRole="header">{heading}</AppText>
       {[...slots, null].map((slot) => (
         <Button
           key={slot?.id ?? 'none'}

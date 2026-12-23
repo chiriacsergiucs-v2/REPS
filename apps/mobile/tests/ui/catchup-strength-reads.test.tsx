@@ -15,10 +15,10 @@ jest.mock('../../src/platform/network.ts', () => {
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => jest.requireActual('./catchup-strength-mocks.tsx').transfer());
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
-jest.mock('../../src/platform/features.ts', () => ({ newOperationId: () => '22222222-2222-4222-8222-222222222222' }));
 const mockConsent = { getConnection: jest.fn() };
 const mockReads = { listClientSessions: jest.fn() };
 const mockStrengthSeries = { getDailySeries: jest.fn() };

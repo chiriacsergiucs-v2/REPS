@@ -7,10 +7,11 @@
 import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@reps/domain-transfer';
 import { t, tFood } from '@reps/i18n';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
-import { AppText, Button, StatusBanner } from '@reps/ui-native';
+import { AppText, Button } from '@reps/ui-native';
 import { useState } from 'react';
 import { DateField } from '../DateField.tsx';
 import type { TransferContext } from './shared.tsx';
+import { ExportStatus, useExport } from './use-export.tsx';
 
 export const foodExportHeaders = (): FoodExportHeaders =>
   Object.fromEntries(FOOD_EXPORT_COLUMNS.map((c) => [c, tFood(`exportFood.col.${c}`)])) as FoodExportHeaders;
@@ -20,7 +21,7 @@ type Share = (file: { fileName: string; text: string }) => Promise<boolean>;
 export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share: Share }) {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  const [state, setState] = useState<'idle' | 'preparing' | 'none' | 'failed' | 'done'>('idle');
+  const { state, send, reset } = useExport(share);
   const start = parseCivilDate(from);
   const end = parseCivilDate(to);
   const blocked =
@@ -30,15 +31,18 @@ export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share:
         ? tFood('exportFood.rangeInvalid')
         : undefined;
 
-  const send = async () => {
-    if (!start.ok || !end.ok) return;
-    setState('preparing');
+  const build = async () => {
+    if (!start.ok || !end.ok) return 'failed';
     const found = await ctx.data.exportFood(start.value, end.value);
-    if (!found.ok) return setState('failed');
+    if (!found.ok) return 'failed';
     // An empty range is the empty-history message and no file (AC 2).
-    if (found.value.entries.length === 0) return setState('none');
-    const shared = await share(formatFoodExportCsv(found.value, foodExportHeaders(), civilDateAt(ctx.now(), ctx.zone)));
-    setState(shared ? 'done' : 'failed');
+    if (found.value.entries.length === 0) return 'none';
+    return formatFoodExportCsv(found.value, foodExportHeaders(), civilDateAt(ctx.now(), ctx.zone));
+  };
+  // "No entries" or "failed" answered the old range.
+  const change = (set: (value: string) => void) => (value: string) => {
+    set(value);
+    reset();
   };
 
   const today = civilDateAt(ctx.now(), ctx.zone);
@@ -49,25 +53,15 @@ export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share:
         {tFood('exportFood.title')}
       </AppText>
       <AppText>{tFood('exportFood.scope')}</AppText>
-      <DateField label={tFood('exportFood.from')} initial={today} value={from} onChange={setFrom} />
-      <DateField label={tFood('exportFood.to')} initial={from || today} value={to} onChange={setTo} />
+      <DateField label={tFood('exportFood.from')} initial={today} value={from} onChange={change(setFrom)} />
+      <DateField label={tFood('exportFood.to')} initial={from || today} value={to} onChange={change(setTo)} />
       {reason ? <AppText color="muted">{reason}</AppText> : null}
       <Button
         label={tFood('exportFood.download')}
-        onPress={() => void send()}
+        onPress={() => void send(build)}
         disabled={reason !== undefined || state === 'preparing'}
       />
-      {state === 'preparing' ? (
-        <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {t('export.preparing')}
-        </AppText>
-      ) : null}
-      {state === 'none' ? (
-        <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {tFood('exportFood.none')}
-        </AppText>
-      ) : null}
-      {state === 'failed' ? <StatusBanner tone="error" message={t('export.failed')} /> : null}
+      <ExportStatus state={state} none={tFood('exportFood.none')} />
     </>
   );
 }

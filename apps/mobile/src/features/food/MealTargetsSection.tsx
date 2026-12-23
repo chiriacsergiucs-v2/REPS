@@ -3,6 +3,7 @@
 // (BR-010, nothing converted, D-302) and, on the goals screen, the form that sets a target from a date. One save per
 // intent (ADR-010). Offline the sections add no alert of their own; they keep what they loaded, or show nothing.
 import { t } from '@reps/i18n';
+import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { tSlot } from '@reps/i18n/w4food';
 import { tMealTargets } from '@reps/i18n/w6food';
 import {
@@ -14,8 +15,10 @@ import {
   mealTargetProgress,
   readOrSeedMealSlots,
   resolveMealTarget,
+  validateGoalInput,
   validateMealTargetInput,
   type FoodEntry,
+  type MealTargetField,
   type MealSlot,
   type MealTarget,
   type MealTargetDraft,
@@ -30,6 +33,7 @@ import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { readFailureText } from '../read-failure.ts';
 import { useRefocus } from '../use-refocus.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { commandMessage } from './shared.ts';
 
 /** The slot's line on a date: the total against the target, the target alone without a kcal entry, else no target. */
@@ -64,13 +68,10 @@ const macrosText = (target: MealTarget): string => {
 
 function ReadFailure({ error, onRetry }: { error: { readonly kind: string }; onRetry: () => void }) {
   return (
-    <>
-      <StatusBanner
-        tone="error"
-        message={error.kind === 'consent_required' ? t('consent.required') : readFailureText(error)}
-      />
-      <Button variant="secondary" label={t('action.retry')} onPress={onRetry} />
-    </>
+    <RetryBlock
+      onRetry={onRetry}
+      text={error.kind === 'consent_required' ? t('consent.required') : readFailureText(error)}
+    />
   );
 }
 
@@ -135,6 +136,7 @@ export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
   const [message, setMessage] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [problems, setProblems] = useState<MealTargetField[]>([]);
   const inFlight = useRef(false);
   useRefocus(() => setAttempt((n) => n + 1));
 
@@ -162,6 +164,7 @@ export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
   const update = (next: Partial<MealTargetDraft>) => {
     setSaved(false);
     setMessage(null);
+    setProblems([]);
     setDraft((d) => ({ ...d, ...next }));
   };
 
@@ -170,6 +173,12 @@ export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
     setSaved(false);
     if (!online) return setMessage(t('error.offlineWrite'));
     const checked = validateMealTargetInput(draft);
+    // The meal target check names no field, so the amounts and date are read by the goal check it is built on.
+    const fields = checked.ok ? null : validateGoalInput({ ...draft, unit: 'kcal' });
+    const named: MealTargetField[] = (fields && !fields.ok ? fields.error : []).map((problem) =>
+      problem.field === 'energy' ? 'energyKcal' : (problem.field as MealTargetField),
+    );
+    setProblems(!checked.ok && draft.mealSlotId === null ? ['mealSlotId', ...named] : named);
     if (!checked.ok) return setMessage(tMealTargets('food.mealTargets.invalid'));
     const input = checked.value;
     inFlight.current = true;
@@ -184,8 +193,10 @@ export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
     if (!done.ok) {
       const error = done.error;
       if (error.kind !== 'invalid') return setMessage(t(commandMessage(error)));
-      if (!('field' in error) || error.field !== 'mealSlotId')
+      if (!('field' in error) || error.field !== 'mealSlotId') {
+        if ('field' in error) setProblems([error.field as MealTargetField]);
         return setMessage(tMealTargets('food.mealTargets.invalid'));
+      }
       // The chosen meal is gone: read the meals again and ask for another.
       setDraft((d) => ({ ...d, mealSlotId: null }));
       setAttempt((a) => a + 1);
@@ -196,6 +207,8 @@ export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
     setAttempt((n) => n + 1);
   };
 
+  const refused = (field: MealTargetField, text: string): { errorText?: string } =>
+    problems.includes(field) ? { errorText: text } : {};
   const loaded = stored?.accountId === accountId ? stored : null;
   const readError =
     failed && online && failed.kind !== 'offline' ? (
@@ -223,6 +236,7 @@ export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
         disabled={busy}
         options={loaded.slots.map((slot) => ({ value: slot.id, label: slot.label }))}
         onChange={(mealSlotId) => update({ mealSlotId })}
+        {...refused('mealSlotId', tAuditW4('form.choiceNeeded'))}
       />
       <TextField
         label={tMealTargets('food.mealTargets.energy')}
@@ -230,27 +244,31 @@ export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
         keyboardType="decimal-pad"
         editable={!busy}
         onChangeText={(energy) => update({ energy })}
+        {...refused('energyKcal', tAuditW4('form.positive'))}
       />
       <TextField
-        label={t('food.goals.protein')}
+        label={tAuditW4('food.goals.proteinOptional')}
         value={draft.proteinG}
         keyboardType="decimal-pad"
         editable={!busy}
         onChangeText={(proteinG) => update({ proteinG })}
+        {...refused('proteinG', tAuditW4('form.zeroOrMore'))}
       />
       <TextField
-        label={t('food.goals.carbs')}
+        label={tAuditW4('food.goals.carbsOptional')}
         value={draft.carbohydrateG}
         keyboardType="decimal-pad"
         editable={!busy}
         onChangeText={(carbohydrateG) => update({ carbohydrateG })}
+        {...refused('carbohydrateG', tAuditW4('form.zeroOrMore'))}
       />
       <TextField
-        label={t('food.goals.fat')}
+        label={tAuditW4('food.goals.fatOptional')}
         value={draft.fatG}
         keyboardType="decimal-pad"
         editable={!busy}
         onChangeText={(fatG) => update({ fatG })}
+        {...refused('fatG', tAuditW4('form.zeroOrMore'))}
       />
       <DateField
         label={t('food.goals.from')}
@@ -258,6 +276,7 @@ export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
         disabled={busy}
         value={draft.effectiveFrom}
         onChange={(effectiveFrom) => update({ effectiveFrom })}
+        {...refused('effectiveFrom', tAuditW4('form.dateNeeded'))}
       />
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={tMealTargets('food.mealTargets.saved')} /> : null}

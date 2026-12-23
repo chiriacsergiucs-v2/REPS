@@ -22,13 +22,26 @@ import {
 } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, ConfirmDialog, ListRow, Screen, StatusBanner, TextField, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  ConfirmDialog,
+  ListRow,
+  Screen,
+  StatusBanner,
+  TextField,
+  useAnnounce,
+  useTheme,
+} from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
+import { uniqueNames } from '../unique-names.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
+import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { NoteField, LoadingLine } from '../ui.tsx';
 import { emptyValues, measuresText, toFormValues, typedText, valuesOf, type Values } from './activity-form.ts';
 import { ConflictPanel } from '../ConflictPanel.tsx';
@@ -98,6 +111,8 @@ export function ActivityScreen() {
   const writing = useRef(false); // one undo or delete at a time: a second tap would send the same change under a new id
   const [message, setMessage] = useState<string | null>(null);
 
+  useAnnounce(saveState.kind === 'saving' ? t('state.saving') : null);
+
   if (accountId === null) return null;
 
   const open = (editing: ActivityEntry | null) => {
@@ -106,6 +121,10 @@ export function ActivityScreen() {
     setSaveState({ kind: 'idle' });
     setConflict(null);
     setForm({ editing, values: editing ? valuesOf(editing) : emptyValues(date), problems: [] });
+    // The form opens further down the screen than the press.
+    AccessibilityInfo.announceForAccessibility(
+      tActivity(editing ? 'activity.form.editTitle' : 'activity.form.newTitle'),
+    );
   };
 
   const close = () => {
@@ -181,6 +200,7 @@ export function ActivityScreen() {
     }
     reload();
     setUndo(done.value);
+    AccessibilityInfo.announceForAccessibility(tActivity('activity.deleted'));
   };
 
   const restore = async (entry: ActivityEntry) => {
@@ -215,6 +235,7 @@ export function ActivityScreen() {
   const measuresProblem = form?.problems.find((p) => p.field === 'measures');
   const locked = saveState.kind === 'saving' || saveState.kind === 'unconfirmed';
   const list = entries.status === 'ready' ? entries.value : null;
+  const names = uniqueNames((list ?? []).map((entry) => entry.kind));
 
   return (
     <Screen scroll>
@@ -266,6 +287,9 @@ export function ActivityScreen() {
             onChangeText={(kind) => set({ kind })}
             {...problemOf('kind')}
           />
+          <AppText variant="caption" color="muted">
+            {tActivity('activity.measuresHint')}
+          </AppText>
           <TextField
             label={tActivity('activity.field.minutes')}
             value={form.values.minutes}
@@ -274,9 +298,6 @@ export function ActivityScreen() {
             onChangeText={(minutes) => set({ minutes })}
             {...problemOf('durationSeconds')}
           />
-          <AppText variant="caption" color="muted">
-            {tActivity('activity.measuresHint')}
-          </AppText>
           <TextField
             label={tActivity('activity.field.seconds')}
             value={form.values.seconds}
@@ -302,7 +323,7 @@ export function ActivityScreen() {
           />
           {measuresProblem ? <StatusBanner tone="error" message={problemMessage(measuresProblem)} /> : null}
           <NoteField
-            label={tActivity('activity.field.note')}
+            label={tAuditW4('activity.noteOptional')}
             value={form.values.note}
             editable={!locked}
             minLines={2}
@@ -347,23 +368,28 @@ export function ActivityScreen() {
       ) : null}
       <AppText accessibilityRole="header">{tActivity('activity.listTitle')}</AppText>
       {entries.status === 'loading' ? <LoadingLine /> : null}
-      {entries.status === 'error' ? (
-        <>
-          <StatusBanner tone="error" message={tActivity('activity.loadFailed')} />
-          <Button variant="secondary" label={t('action.retry')} onPress={reload} />
-        </>
-      ) : null}
+      {entries.status === 'error' ? <RetryBlock text={tActivity('activity.loadFailed')} onRetry={reload} /> : null}
       {list && list.length === 0 ? <AppText color="muted">{tActivity('activity.empty')}</AppText> : null}
       {list
-        ? list.map((entry) => (
+        ? list.map((entry, index) => (
             <ListRow
               key={entry.id}
               title={entry.kind}
               subtitle={[measuresText(entry), entry.note ?? ''].filter(Boolean).join(' · ')}
               trailing={
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
-                  <Button variant="secondary" label={t('action.edit')} onPress={() => open(entry)} />
-                  <Button variant="danger" label={t('action.delete')} onPress={() => setConfirm(entry)} />
+                  <Button
+                    variant="secondary"
+                    label={t('action.edit')}
+                    accessibilityLabel={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
+                    onPress={() => open(entry)}
+                  />
+                  <Button
+                    variant="danger"
+                    label={t('action.delete')}
+                    accessibilityLabel={t('a11y.itemAction', { action: t('action.delete'), item: names[index] ?? '' })}
+                    onPress={() => setConfirm(entry)}
+                  />
                 </View>
               }
             />

@@ -5,7 +5,7 @@ import { newOperationId as backendOperationId } from '@reps/backend';
 import type { OperationId } from '@reps/shared/ids';
 import { ensureRandomUuid } from './random-uuid.ts';
 
-export { checkClientVersion } from '@reps/backend';
+export { checkClientVersion, resendPendingCommands, type CommandError } from '@reps/backend';
 
 /**
  * A new operation id. The backend package makes it with `crypto.randomUUID`, which the phone's runtime may lack, so the

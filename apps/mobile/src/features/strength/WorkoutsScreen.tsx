@@ -158,7 +158,9 @@ export function WorkoutsScreen() {
       {FEATURE_F_018 && FEATURE_F_108 ? (
         <Button variant="secondary" label={t('schedule.title')} onPress={() => router.push(SCHEDULE_HREF)} />
       ) : null}
-      <AppText variant="body">{t('workouts.history')}</AppText>
+      <AppText variant="body" accessibilityRole="header">
+        {t('workouts.history')}
+      </AppText>
       {sessions === 'loading' ? <LoadingLine /> : null}
       {sessions === 'failed' ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
       {Array.isArray(sessions) && sessions.length === 0 ? <AppText color="muted">{t('workouts.empty')}</AppText> : null}

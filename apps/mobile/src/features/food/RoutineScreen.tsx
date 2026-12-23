@@ -16,6 +16,7 @@ import type { AccountId, Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, ListRow, Screen, TextField } from '@reps/ui-native';
 import { useCallback, useRef, useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -171,6 +172,7 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
                         onPress={() => {
                           setErrors({});
                           setForm(fromItem(item));
+                          AccessibilityInfo.announceForAccessibility(t('food.suggestions.edit', { name }));
                         }}
                       />
                     }
@@ -183,6 +185,7 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
             onPress={() => {
               setErrors({});
               setForm(EMPTY);
+              AccessibilityInfo.announceForAccessibility(t('food.routine.add'));
             }}
           />
         </>

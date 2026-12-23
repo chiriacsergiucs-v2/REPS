@@ -16,7 +16,7 @@ import { addDays, type CivilDate } from '@reps/shared/time';
 import { useState } from 'react';
 import { printHtml } from '../../platform/print.ts';
 import { MACRO_COL, MACRO_ORDER, macroText, nutrientText, reportHtml } from './report-html.ts';
-import { AppText, Button, Screen, Surface, useTheme } from '@reps/ui-native';
+import { AppText, Button, Screen, Surface, useTheme, useAnnounce } from '@reps/ui-native';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
 import { rangeText, RangeControls, useRangeLoad } from './range.tsx';
@@ -58,6 +58,7 @@ function Report({ today }: { today: CivilDate }) {
     },
   });
   const { view } = range;
+  useAnnounce(view.phase === 'empty' ? t('food.report.empty') : null);
   return (
     <Screen scroll>
       <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />

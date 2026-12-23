@@ -4,22 +4,20 @@
 import { formatJournalExport, journalIsEmpty } from '@reps/domain-transfer';
 import { t, tJournal } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
-import { AppText, Button, StatusBanner } from '@reps/ui-native';
-import { useState } from 'react';
+import { AppText, Button } from '@reps/ui-native';
 import type { TransferContext } from './shared.tsx';
+import { ExportStatus, useExport } from './use-export.tsx';
 
 type Share = (file: { fileName: string; text: string }) => Promise<boolean>;
 
 export function JournalExportSection({ ctx, share }: { ctx: TransferContext; share: Share }) {
-  const [state, setState] = useState<'idle' | 'preparing' | 'none' | 'failed' | 'done'>('idle');
+  const { state, send } = useExport(share);
 
-  const send = async () => {
-    setState('preparing');
+  const build = async () => {
     const found = await ctx.data.exportJournal();
-    if (!found.ok) return setState('failed');
-    if (journalIsEmpty(found.value)) return setState('none');
-    const shared = await share(formatJournalExport(found.value, civilDateAt(ctx.now(), ctx.zone)));
-    setState(shared ? 'done' : 'failed');
+    if (!found.ok) return 'failed';
+    if (journalIsEmpty(found.value)) return 'none';
+    return formatJournalExport(found.value, civilDateAt(ctx.now(), ctx.zone));
   };
 
   return (
@@ -31,20 +29,10 @@ export function JournalExportSection({ ctx, share }: { ctx: TransferContext; sha
       {ctx.online ? null : <AppText color="muted">{t('export.needsOnline')}</AppText>}
       <Button
         label={tJournal('exportJournal.download')}
-        onPress={() => void send()}
+        onPress={() => void send(build)}
         disabled={!ctx.online || state === 'preparing'}
       />
-      {state === 'preparing' ? (
-        <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {t('export.preparing')}
-        </AppText>
-      ) : null}
-      {state === 'none' ? (
-        <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {tJournal('exportJournal.none')}
-        </AppText>
-      ) : null}
-      {state === 'failed' ? <StatusBanner tone="error" message={t('export.failed')} /> : null}
+      <ExportStatus state={state} none={tJournal('exportJournal.none')} />
     </>
   );
 }

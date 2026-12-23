@@ -9,7 +9,7 @@ import { err, ok } from '@reps/shared/result';
 import { AppText, Button, ChoiceGroup, ListRow, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { newOperationId } from '../../platform/features.ts';
+import { newOperationId } from '../../platform/commands.ts';
 import { useOnline } from '../../platform/network.ts';
 import { strengthRoutes } from '../routes.ts';
 import { LoadingLine, useAccountGuard } from '../ui.tsx';

@@ -29,10 +29,12 @@ export function ToggleRow({ label, hint, value, onValueChange, disabled = false 
       </View>
       <Switch
         accessibilityLabel={label}
+        accessibilityHint={hint}
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
-        trackColor={{ true: theme.colors.brand, false: theme.colors.cardBorder }}
+        trackColor={{ true: theme.colors.focus, false: theme.colors.controlBorder }}
+        ios_backgroundColor={theme.colors.controlBorder}
       />
     </Surface>
   );

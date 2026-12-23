@@ -84,6 +84,9 @@ export function ServingControls(props: {
     return key ? { errorText: t(key) } : {};
   };
 
+  // One form per food: the food names its fields and button.
+  const named = (action: string) => t('a11y.itemAction', { action, item: food.name });
+
   return (
     <>
       <AppText accessibilityRole="header">{t('food.serving.title')}</AppText>
@@ -117,6 +120,7 @@ export function ServingControls(props: {
           })}
           <TextField
             label={t('food.serving.name')}
+            accessibilityLabel={named(t('food.serving.name'))}
             value={draft.name}
             editable={!unconfirmed}
             onChangeText={(name) => change({ name })}
@@ -124,6 +128,7 @@ export function ServingControls(props: {
           />
           <TextField
             label={t('food.serving.grams')}
+            accessibilityLabel={named(t('food.serving.grams'))}
             value={draft.grams}
             keyboardType="decimal-pad"
             editable={!unconfirmed}
@@ -133,6 +138,7 @@ export function ServingControls(props: {
           <NoteLine note={message} />
           <Button
             label={unconfirmed ? t('action.retry') : t('food.serving.save')}
+            accessibilityLabel={named(unconfirmed ? t('action.retry') : t('food.serving.save'))}
             disabled={busy}
             onPress={() => submit(checkedInput)}
           />

@@ -88,6 +88,7 @@ export function ClientSessionScreen() {
   if (conn.status !== 'ready' || (online && read.status === 'loading')) {
     return (
       <Screen>
+        {back}
         <LoadingLine />
       </Screen>
     );

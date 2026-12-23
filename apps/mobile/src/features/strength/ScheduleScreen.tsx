@@ -30,6 +30,7 @@ import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { commandText } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type Sheet = { date: CivilDate; action: OverrideAction | null };
 
@@ -151,12 +152,7 @@ export function ScheduleScreen() {
       {problem ? <ErrorCaption text={problem} /> : null}
       <AppText accessibilityLiveRegion="polite">{saving ? t('state.saving') : status}</AppText>
       {schedule.status === 'loading' ? <LoadingLine /> : null}
-      {schedule.status === 'error' ? (
-        <>
-          <AppText accessibilityRole="alert">{t('schedule.loadFailed')}</AppText>
-          <Button variant="secondary" label={t('action.retry')} onPress={reload} />
-        </>
-      ) : null}
+      {schedule.status === 'error' ? <RetryBlock text={t('schedule.loadFailed')} onRetry={reload} /> : null}
       {view?.map((entry) => {
         const dayName = t(weekdayKey(entry.weekday));
         const dateText = formatCivilDate(entry.date, 'dayMonth');

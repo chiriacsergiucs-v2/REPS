@@ -23,17 +23,11 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: theme.colors.surface100, borderTopColor: theme.colors.cardBorder },
       }}
     >
-      <Tabs.Screen name="journal" options={{ title: t('nav.journal'), tabBarAccessibilityLabel: t('nav.journal') }} />
-      <Tabs.Screen name="food" options={{ title: t('nav.food'), tabBarAccessibilityLabel: t('nav.food') }} />
-      <Tabs.Screen
-        name="strength"
-        options={{ title: t('nav.workouts'), tabBarAccessibilityLabel: t('nav.workouts') }}
-      />
-      <Tabs.Screen
-        name="connections"
-        options={{ title: t('nav.connections'), tabBarAccessibilityLabel: t('nav.connections') }}
-      />
-      <Tabs.Screen name="account" options={{ title: t('nav.account'), tabBarAccessibilityLabel: t('nav.account') }} />
+      <Tabs.Screen name="journal" options={{ title: t('nav.journal') }} />
+      <Tabs.Screen name="food" options={{ title: t('nav.food') }} />
+      <Tabs.Screen name="strength" options={{ title: t('nav.workouts') }} />
+      <Tabs.Screen name="connections" options={{ title: t('nav.connections') }} />
+      <Tabs.Screen name="account" options={{ title: t('nav.account') }} />
     </Tabs>
   );
 }

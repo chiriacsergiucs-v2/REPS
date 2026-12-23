@@ -23,10 +23,10 @@ jest.mock('expo-router', () => ({
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => true, isOnline: () => true }));
 let mockIds = 0;
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => `op-${++mockIds}`,
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
-jest.mock('../../src/platform/features.ts', () => ({ newOperationId: () => `op-${++mockIds}` }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
@@ -114,7 +114,7 @@ const comment = (id: string, createdAt: string) => ({
   revision: 1,
 });
 const open = (ui: React.ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
-const button = (name: string) => screen.getByRole('button', { name });
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const client = () => (
   <SessionCoaching mode="client" accountId={ACCOUNT_ID} sessionId={SID} hasConnection audience={['Dan']} />
 );
@@ -320,10 +320,10 @@ describe('editing another trainer note', () => {
     await open(trainer());
     await screen.findByText('Prima notă');
     await fireEvent.changeText(screen.getByLabelText(t('note.label')), 'text nou');
-    await fireEvent.press(button(t('note.editAction')));
+    await fireEvent.press(button(new RegExp(`^${t('note.editAction')}`)));
     await answerAlert(alert, 'cancel');
     expect(screen.getByDisplayValue('text nou')).toBeTruthy();
-    await fireEvent.press(button(t('note.editAction')));
+    await fireEvent.press(button(new RegExp(`^${t('note.editAction')}`)));
     await answerAlert(alert, 'destructive');
     expect(screen.getByDisplayValue('Prima notă')).toBeTruthy();
   });

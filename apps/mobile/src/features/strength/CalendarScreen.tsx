@@ -5,13 +5,24 @@
 import { formatCivilDate, formatMonth, LOCALE, t } from '@reps/i18n';
 import { lastDayOf, monthGrid, sessionExerciseNames, strengthData, type CalendarDay } from '@reps/domain-strength';
 import { addMonths, type CivilDate, type CivilMonth } from '@reps/shared/time';
-import { AppText, Button, CHECK_MARK, ListRow, Screen, StatusBanner, useAnnounce, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  CHECK_MARK,
+  DOT_MARK,
+  ListRow,
+  Screen,
+  StatusBanner,
+  useAnnounce,
+  useTheme,
+} from '@reps/ui-native';
 import { readFailureText } from '../read-failure.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { pluralText, setsText } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
 
@@ -91,10 +102,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
       </View>
       {days.status === 'loading' ? <LoadingLine /> : null}
       {days.status === 'error' ? (
-        <>
-          <StatusBanner tone="error" message={readFailureText(days.error, t('calendar.offlineNotLoaded'))} />
-          <Button variant="secondary" label={t('action.retry')} onPress={reloadDays} />
-        </>
+        <RetryBlock text={readFailureText(days.error, t('calendar.offlineNotLoaded'))} onRetry={reloadDays} />
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {list ? (
@@ -135,6 +143,12 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
                     }}
                   >
                     <AppText color={n > 0 ? 'focus' : 'ink'}>{String(Number(date.slice(8)))}</AppText>
+                    {/* The dot marks a day with a workout without colour; the count is in the name. */}
+                    {n > 0 ? (
+                      <AppText variant="caption" color="focus">
+                        {DOT_MARK}
+                      </AppText>
+                    ) : null}
                     {chosen === date ? (
                       <AppText variant="caption" color="focus">
                         {CHECK_MARK}

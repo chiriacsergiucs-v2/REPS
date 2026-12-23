@@ -280,6 +280,7 @@ export function ActiveWorkoutScreen() {
   if (draft === 'loading')
     return (
       <Screen>
+        <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
         <LoadingLine />
       </Screen>
     );
@@ -295,6 +296,7 @@ export function ActiveWorkoutScreen() {
   if (draft === null)
     return (
       <Screen>
+        <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
         <LoadingLine />
       </Screen>
     );
@@ -459,7 +461,7 @@ export function ActiveWorkoutScreen() {
         const reminder = reminders.find((r) => r.exerciseId === exerciseId && r.deletedAt === null);
         return (
           <View key={exerciseId} style={{ gap: theme.spacing.space2 }}>
-            <AppText>{exercise.name}</AppText>
+            <AppText accessibilityRole="header">{exercise.name}</AppText>
             {reminder ? <AppText color="muted">{t('reminder.cue', { text: reminder.body })}</AppText> : null}
             {reminder ? (
               <AppText variant="caption" color="muted">

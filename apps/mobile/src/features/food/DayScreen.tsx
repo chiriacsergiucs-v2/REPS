@@ -20,7 +20,7 @@ import {
 } from '@reps/domain-food';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, Button, ListRow, MenuButton, Screen, StatusBanner, useTheme } from '@reps/ui-native';
-import { readFailureText } from '../read-failure.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -169,9 +169,13 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   };
 
   const confirmDelete = (entry: FoodEntry) => {
+    // Offline: refused before any request (D-345, UIAC-SCR011-05). A repeat changes no state, so it is spoken here.
+    if (!online) {
+      const refused = t('error.offlineWrite');
+      if (writeError === refused) AccessibilityInfo.announceForAccessibility(refused);
+      return setWriteError(refused);
+    }
     setWriteError(null);
-    // Offline: refused before any request (D-345, UIAC-SCR011-05).
-    if (!online) return setWriteError(t('error.offlineWrite'));
     Alert.alert(t('food.delete.title'), undefined, [
       { text: t('action.cancel'), style: 'cancel' },
       { text: t('action.delete'), style: 'destructive', onPress: () => void remove(entry) },
@@ -227,12 +231,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
         />
       ) : null}
       {load.kind === 'loading' ? <LoadingLine /> : null}
-      {load.kind === 'error' ? (
-        <>
-          <StatusBanner tone="error" message={readFailureText(load.error)} />
-          <Button variant="secondary" label={t('action.retry')} onPress={reload} />
-        </>
-      ) : null}
+      {load.kind === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
       {load.kind === 'offline' ? <StatusBanner message={t('food.day.offlineNotLoaded')} /> : null}
       {day && day.entries.length === 0 ? <AppText color="muted">{t('food.day.empty')}</AppText> : null}
       {day?.entries.map((entry, index) => {

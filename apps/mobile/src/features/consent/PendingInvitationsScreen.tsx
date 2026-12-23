@@ -3,14 +3,20 @@
 // Reissue shows the new code once; a row accepted or cancelled elsewhere is removed with "Invitația nu mai este în
 // așteptare."; a stale revision refetches the list (RV3-011). The same states as
 // apps/web/src/domains/consent/ui/PendingInvitationsScreen.tsx.
-import { consentData, formatCode, type PendingInvitation } from '@reps/domain-consent';
+import {
+  consentData,
+  formatCode,
+  type InvitationChangeError,
+  type IssuedInvitation,
+  type PendingInvitation,
+} from '@reps/domain-consent';
 import { t } from '@reps/i18n';
-import type { OperationId } from '@reps/shared/ids';
-import { AppText, Button, ConfirmDialog, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import { tAuditW4 } from '@reps/i18n/audit-w4';
+import { AppText, Button, ConfirmDialog, Screen, StatusBanner, useAnnounce, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
-import { newOperationId } from '../../platform/commands.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useAccount } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
@@ -35,27 +41,30 @@ export function PendingInvitationsScreen() {
   // The row whose reissue was answered from its receipt, which carries no code (D-410).
   const [withheld, setWithheld] = useState<string | null>(null);
 
-  // One operation id per pending action (a row and what is done to it), kept until a definitive answer (BR-019).
-  const ops = useRef(new Map<string, OperationId>());
+  // The new code shows at the top, away from the button that asked for it.
+  useAnnounce(issued ? tAuditW4('a11y.codeIssued', { item: issued.label }) : null, { everywhere: true });
 
   const run = async ({ kind, row }: Ask) => {
     setAsk(null);
     setFailed(false);
     setNotice(false);
     setWithheld(null);
-    const key = `${kind}:${row.id}`;
-    const operationId = ops.current.get(key) ?? newOperationId();
-    ops.current.set(key, operationId);
-    const opts = { operationId, accountId: account.id };
     const input = { invitationId: row.id, baseRevision: row.revision };
-    const result =
-      kind === 'reissue'
-        ? await consentData.reissueInvitation(input, opts)
-        : await consentData.cancelInvitation(input, opts);
-    if (result.ok || (result.error.kind !== 'unconfirmed' && result.error.kind !== 'offline')) ops.current.delete(key);
+    // The operation id is kept until a definitive answer (`runWithPending`, BR-019).
+    const result = await runWithPending<unknown, InvitationChangeError>(
+      pendingKey(account.id, `consent_${kind}_invitation`, row.id),
+      input,
+      (operationId) => {
+        const opts = { operationId, accountId: account.id };
+        return kind === 'reissue'
+          ? consentData.reissueInvitation(input, opts)
+          : consentData.cancelInvitation(input, opts);
+      },
+    );
     if (result.ok) {
-      if (kind === 'reissue' && result.value && 'code' in result.value) {
-        setIssued({ label: row.label, code: result.value.code });
+      const reissued = kind === 'reissue' ? (result.value as IssuedInvitation) : null;
+      if (reissued && 'code' in reissued) {
+        setIssued({ label: row.label, code: reissued.code });
       } else if (kind === 'reissue') {
         setIssued(null); // the code on screen, if any, belongs to an earlier answer
         setWithheld(row.id);
@@ -115,8 +124,18 @@ export function PendingInvitationsScreen() {
               : t('pending.meta', { date: formatDay(row.issuedAt) })}
           </AppText>
           <AppText variant="caption">{statusLine(row)}</AppText>
-          <Button label={t('pending.reissue')} variant="secondary" onPress={() => setAsk({ kind: 'reissue', row })} />
-          <Button label={t('pending.cancel')} variant="danger" onPress={() => setAsk({ kind: 'cancel', row })} />
+          <Button
+            label={t('pending.reissue')}
+            accessibilityLabel={t('a11y.itemAction', { action: t('pending.reissue'), item: row.label })}
+            variant="secondary"
+            onPress={() => setAsk({ kind: 'reissue', row })}
+          />
+          <Button
+            label={t('pending.cancel')}
+            accessibilityLabel={t('a11y.itemAction', { action: t('pending.cancel'), item: row.label })}
+            variant="danger"
+            onPress={() => setAsk({ kind: 'cancel', row })}
+          />
         </View>
       ))}
       <Button label={t('conn.invite')} variant="secondary" onPress={() => router.push('/invite')} />

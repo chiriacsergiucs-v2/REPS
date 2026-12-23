@@ -36,7 +36,7 @@ function FoodToday() {
   const [day, reload] = useLoad(read);
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      {day.status === 'loading' ? <LoadingLine /> : null}
+      {day.status === 'loading' ? <LoadingLine quiet /> : null}
       {day.status === 'error' ? <RetryBlock onRetry={reload} error={day.error} /> : null}
       {day.status === 'ready' && day.value.entries.length === 0 ? <AppText>{t('journal.food.empty')}</AppText> : null}
       {day.status === 'ready' ? <DayTotalsLines totals={day.value.totals} /> : null}
@@ -53,7 +53,7 @@ function WorkoutStart() {
   const [draft, reload] = useLoad(() => strengthData.loadDraft(accountId as AccountId), { key: accountId });
   const [message, setMessage] = useState<MessageKey | null>(null);
   const starting = useRef(false); // a double press starts one workout
-  if (draft.status === 'loading') return <LoadingLine />;
+  if (draft.status === 'loading') return <LoadingLine quiet />;
   if (draft.status === 'error') return <RetryBlock onRetry={reload} error={draft.error} />;
   if (draft.value) {
     return isFrozen(draft.value) ? (
@@ -92,7 +92,7 @@ function MyClients() {
   const router = useRouter();
   const read = useCallback(() => consentData.listMyConnections(), []);
   const [connections, reload] = useLoad(read);
-  if (connections.status === 'loading') return <LoadingLine />;
+  if (connections.status === 'loading') return <LoadingLine quiet />;
   if (connections.status === 'error') return <RetryBlock onRetry={reload} error={connections.error} />;
   const clients = connections.value.filter((c) => c.myPosition === 'trainer');
   if (clients.length === 0) {
@@ -121,7 +121,7 @@ function PendingInvitations() {
   const router = useRouter();
   const read = useCallback(() => consentData.listPendingInvitations(), []);
   const [pending, reload] = useLoad(read);
-  if (pending.status === 'loading') return <LoadingLine />;
+  if (pending.status === 'loading') return <LoadingLine quiet />;
   if (pending.status === 'error') return <RetryBlock onRetry={reload} error={pending.error} />;
   if (pending.value.length === 0) return <AppText>{tWidgets('trainerWidgets.pending.none')}</AppText>;
   return (

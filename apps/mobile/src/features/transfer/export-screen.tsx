@@ -8,12 +8,12 @@ import { formatExportCsv, type ExportHeaders } from '@reps/domain-transfer';
 import { useRouter } from 'expo-router';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
-import { AppText, Button, Screen, StatusBanner } from '@reps/ui-native';
-import { useState } from 'react';
+import { AppText, Button, Screen } from '@reps/ui-native';
 import { shareCsvFile } from '../../platform/files.ts';
 import { FoodExportSection } from './food-export-section.tsx';
 import { JournalExportSection } from './journal-export-section.tsx';
 import { useTransferContext, type TransferContext } from './shared.tsx';
+import { ExportStatus, useExport } from './use-export.tsx';
 
 const exportHeaders = (): ExportHeaders => ({
   sessionId: t('export.col.sessionId'),
@@ -33,17 +33,15 @@ export function ExportScreen() {
 
 function ExportStep({ ctx }: { ctx: TransferContext }) {
   const router = useRouter();
-  const [state, setState] = useState<'idle' | 'preparing' | 'none' | 'failed' | 'done'>('idle');
+  const { state, send } = useExport(shareCsvFile);
 
   // UIAC-SCR055-02: the export itself answers "none". No journal read comes first: without consent it would answer empty
   // and hide the export, which stays open (ADR-044).
-  const send = async () => {
-    setState('preparing');
+  const build = async () => {
     const rows = await ctx.data.exportWorkouts();
-    if (!rows.ok) return setState('failed');
-    if (rows.value.length === 0) return setState('none');
-    const shared = await shareCsvFile(formatExportCsv(rows.value, exportHeaders(), civilDateAt(ctx.now(), ctx.zone)));
-    setState(shared ? 'done' : 'failed');
+    if (!rows.ok) return 'failed';
+    if (rows.value.length === 0) return 'none';
+    return formatExportCsv(rows.value, exportHeaders(), civilDateAt(ctx.now(), ctx.zone));
   };
 
   return (
@@ -59,22 +57,12 @@ function ExportStep({ ctx }: { ctx: TransferContext }) {
           {ctx.online ? null : <AppText color="muted">{t('export.needsOnline')}</AppText>}
           <Button
             label={t('export.send')}
-            onPress={() => void send()}
+            onPress={() => void send(build)}
             disabled={!ctx.online || state === 'preparing'}
           />
         </>
       )}
-      {state === 'preparing' ? (
-        <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {t('export.preparing')}
-        </AppText>
-      ) : null}
-      {state === 'none' ? (
-        <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {t('export.none')}
-        </AppText>
-      ) : null}
-      {state === 'failed' ? <StatusBanner tone="error" message={t('export.failed')} /> : null}
+      <ExportStatus state={state} none={t('export.none')} />
       <FoodExportSection ctx={ctx} share={shareCsvFile} />
       <JournalExportSection ctx={ctx} share={shareCsvFile} />
     </Screen>

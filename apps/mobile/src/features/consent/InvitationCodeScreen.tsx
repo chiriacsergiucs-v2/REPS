@@ -5,6 +5,7 @@ import { t } from '@reps/i18n';
 import { AppText, Button, Screen, TextField } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { holdFound, holdSecret } from './held.ts';
 
@@ -17,13 +18,18 @@ export function InvitationCodeScreen() {
 
   const submit = async () => {
     if (busy) return;
+    // A second press refused the same way changes no state, so it is spoken here.
+    const refuse = (text: string) => {
+      if (error === text) AccessibilityInfo.announceForAccessibility(text);
+      setError(text);
+    };
     const secret = readInvitationSecret(null, code);
     if (!secret.ok) {
-      setError(t('code.invalid'));
+      refuse(t('code.invalid'));
       return;
     }
     if (!online) {
-      setError(t('error.offlineAction'));
+      refuse(t('error.offlineAction'));
       return;
     }
     setBusy(true);

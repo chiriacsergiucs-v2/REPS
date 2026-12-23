@@ -307,6 +307,7 @@ export function PlatesPanel(props: {
         <View key={index} style={{ gap: theme.spacing.space2 }}>
           <TextField
             label={t('plates.pairMass')}
+            accessibilityLabel={t('a11y.ordinalItem', { item: t('plates.pairMass'), n: String(index + 1) })}
             value={pair.mass}
             keyboardType="decimal-pad"
             onChangeText={(v) => (
@@ -316,6 +317,7 @@ export function PlatesPanel(props: {
           />
           <TextField
             label={t('plates.pairCount')}
+            accessibilityLabel={t('a11y.ordinalItem', { item: t('plates.pairCount'), n: String(index + 1) })}
             value={pair.pairs}
             keyboardType="number-pad"
             onChangeText={(v) => (
@@ -326,6 +328,7 @@ export function PlatesPanel(props: {
           <Button
             variant="secondary"
             label={t('plates.removePair')}
+            accessibilityLabel={t('a11y.ordinalItem', { item: t('plates.removePair'), n: String(index + 1) })}
             onPress={() => (setPairs((all) => all.filter((_, i) => i !== index)), onInput())}
           />
         </View>

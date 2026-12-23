@@ -3,13 +3,12 @@
 // acordul" opens the consent step. Journal data stays (D-488); the server refuses new journal writes (D-494).
 import { formatCivilDate, t } from '@reps/i18n';
 import { consentStatus } from '@reps/domain-identity';
-import type { OperationId } from '@reps/shared/ids';
 import { civilDateAt, deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, ConfirmDialog, StatusBanner, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
-import { newOperationId } from '../../platform/commands.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useHealthConsent } from '../../session/health-consent.tsx';
 import { useAccount, useSession } from '../../session/session.tsx';
 import { LoadingLine } from '../ui.tsx';
@@ -30,9 +29,6 @@ export function ConsentSection() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [done, setDone] = useState(false);
-  // One operation id for the pending withdrawal (BR-019): a retry after an unconfirmed answer sends the same id; it is
-  // dropped only after a definitive answer.
-  const withdrawId = useRef<OperationId | null>(null);
   const latest = view.status === 'loading' || view.status === 'unknown' ? null : view.latest;
   const status = view.status === 'loading' || view.status === 'unknown' ? null : consentStatus(latest);
 
@@ -40,12 +36,13 @@ export function ConsentSection() {
     setConfirming(false);
     setBusy(true);
     setFailed(false);
-    const operationId = withdrawId.current ?? newOperationId();
-    withdrawId.current = operationId;
-    const result = await identity.withdrawHealthConsent({ operationId, accountId: account.id });
+    // The operation id is kept until a definitive answer (BR-019); the consent being withdrawn is part of the intent.
+    const result = await runWithPending(
+      pendingKey(account.id, 'identity_withdraw_consent'),
+      { givenAt: latest?.givenAt ?? null },
+      (operationId) => identity.withdrawHealthConsent({ operationId, accountId: account.id }),
+    );
     setBusy(false);
-    if (result.ok || (result.error.kind !== 'unconfirmed' && result.error.kind !== 'offline'))
-      withdrawId.current = null;
     if (!result.ok) {
       setFailed(true);
       return;
@@ -59,7 +56,7 @@ export function ConsentSection() {
       <AppText variant="body" accessibilityRole="header">
         {t('account.consent.title')}
       </AppText>
-      {view.status === 'loading' ? <LoadingLine /> : null}
+      {view.status === 'loading' ? <LoadingLine quiet /> : null}
       {view.status === 'unknown' ? <AppText accessibilityRole="alert">{t('error.generic')}</AppText> : null}
       {status === 'none' ? <AppText>{t('account.consent.none')}</AppText> : null}
       {status === 'given' && latest ? (

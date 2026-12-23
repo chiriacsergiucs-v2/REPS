@@ -34,8 +34,11 @@ export function useHeldCommand<I, E extends { kind: string }>(command: {
         setUnconfirmed(true);
         return setMessage({ tone: 'error', text: t('food.form.unconfirmed') });
       }
-      held.current = null;
-      setUnconfirmed(false);
+      // A retry refused offline sent nothing: the first send is still unanswered, so its input stays held.
+      if (done.error.kind !== 'offline' || !unconfirmed) {
+        held.current = null;
+        setUnconfirmed(false);
+      }
       return setMessage({ tone: 'error', text: t(command.failMessage(done.error)) });
     }
     held.current = null;

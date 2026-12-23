@@ -68,8 +68,11 @@ export function ServingControls(props: ServingControlsProps): ReactElement {
         setUnconfirmed(true); // Retry resends the same id and payload
         return setMessage({ tone: 'error', text: t('food.form.unconfirmed') });
       }
-      held.current = null;
-      setUnconfirmed(false);
+      // A retry refused offline sent nothing: the first send is still unanswered, so its input stays held.
+      if (done.error.kind !== 'offline' || !unconfirmed) {
+        held.current = null;
+        setUnconfirmed(false);
+      }
       return setMessage({ tone: 'error', text: t(failMessage(done.error)) });
     }
     held.current = null;

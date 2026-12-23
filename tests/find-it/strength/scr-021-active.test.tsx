@@ -15,6 +15,7 @@ import { fakeIdentity, GOOD_CODE } from '../fakes/identity.ts';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { appPath, renderStrength, resetStrength, setOnline } from './strength-render.tsx';
+import { rowName } from '../../row-name.ts';
 
 afterEach(async () => {
   setOnline(true);
@@ -162,7 +163,7 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
     expect(await screen.findByText(t('active.loadNotNegative'))).toBeTruthy();
     expect(screen.getByText(t('active.repsMin'))).toBeTruthy();
     expect(strength.draft?.sets).toHaveLength(0);
-    expect(screen.queryByRole('button', { name: t('active.editSet') })).toBeNull();
+    expect(screen.queryByRole('button', { name: rowName('active.editSet') })).toBeNull();
   });
 
   test('UIAC-SCR021-01 T-066 TV-016 the last set of 7 Dec prefills 30 kg × 8 with "din 7 dec."; UIAC-SCR021-09 T-068 leaving adds no set', async () => {
@@ -244,7 +245,7 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
       'active.deleteSet',
       'active.discard',
     ] as const) {
-      expect(screen.queryByRole('button', { name: t(gone) })).toBeNull();
+      expect(screen.queryByRole('button', { name: rowName(gone) })).toBeNull();
     }
     await user.click(screen.getByRole('button', { name: t('action.retry') }));
     expect(
@@ -400,14 +401,14 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
     strength.timerList = [{ exerciseId: row.id, enabled: true, durationSeconds: 90, revision: 1 }];
     startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);
     const { user } = renderStrength({ route: '/antrenamente/activ', width, strength });
-    await user.click(await screen.findByRole('button', { name: t('active.editSet') }));
+    await user.click(await screen.findByRole('button', { name: rowName('active.editSet') }));
     const edit = await screen.findByRole('dialog', { name: t('active.editSet') });
     await user.clear(within(edit).getByRole('textbox', { name: t('set.reps') }));
     await user.type(within(edit).getByRole('textbox', { name: t('set.reps') }), '9');
     await user.click(within(edit).getByRole('button', { name: t('action.saveChanges') }));
     await screen.findByText(t('set.summary', { load: '30', unit: 'kg', reps: '9' }));
     expect(screen.queryByRole('timer')).toBeNull();
-    await user.click(screen.getByRole('button', { name: t('active.addSet') }));
+    await user.click(screen.getByRole('button', { name: rowName('active.addSet') }));
     await logSet(user, '30', '10');
     const timer = await screen.findByRole('timer');
     expect(timer.textContent).toContain(t('timer.running', { time: '01:30' }));
@@ -421,7 +422,7 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
     withRun(strength, row.id, 60);
     const { user } = renderStrength({ route: '/antrenamente/activ', width, strength });
     expect((await screen.findByRole('timer')).textContent).toContain(t('timer.running', { time: '00:30' }));
-    await user.click(screen.getByRole('button', { name: t('active.addSet') }));
+    await user.click(screen.getByRole('button', { name: rowName('active.addSet') }));
     await logSet(user, '30', '9');
     await waitFor(() => expect(screen.getByRole('timer').textContent).toContain(t('timer.running', { time: '01:30' })));
   });
@@ -562,7 +563,7 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
     const { user } = renderStrength({ route: '/antrenamente/activ', width, strength });
     expect(await screen.findByText(t('reminder.cue', { text: 'Coate la 45°' }))).toBeTruthy();
     expect(screen.getByText(t('reminder.private'))).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: t('active.addSet') }));
+    await user.click(screen.getByRole('button', { name: rowName('active.addSet') }));
     const cue = screen.getByText(t('reminder.cue', { text: 'Coate la 45°' }));
     const load = await screen.findByRole('textbox', { name: t('set.load') });
     expect(cue.compareDocumentPosition(load) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

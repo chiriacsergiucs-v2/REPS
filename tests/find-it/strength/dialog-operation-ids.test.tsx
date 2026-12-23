@@ -13,6 +13,7 @@ import type { IanaZone, Instant } from '@reps/shared/time';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT } from '../setup.tsx';
 import { renderStrength, resetStrength } from './strength-render.tsx';
+import { rowName } from '../../row-name.ts';
 
 afterEach(resetStrength);
 
@@ -214,7 +215,7 @@ describe('held operation id in the workout dialogs', () => {
     const { strength } = workout();
     const calls = watch(strength, 'saveEquipment');
     const { user } = renderStrength({ route: '/antrenamente/activ', strength });
-    await user.click(await screen.findByRole('button', { name: t('active.addSet') }));
+    await user.click(await screen.findByRole('button', { name: rowName('active.addSet') }));
     await user.click(await screen.findByRole('button', { name: t('active.plates') }));
     const sheet = await dialog(t('plates.title'));
     await user.click(sheet.getByRole('radio', { name: 'kg' }));

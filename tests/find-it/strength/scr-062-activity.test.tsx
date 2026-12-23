@@ -14,6 +14,7 @@ import type { CivilDate, Instant } from '@reps/shared/time';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, setOnline } from './strength-render.tsx';
+import { rowName } from '../../row-name.ts';
 
 afterEach(async () => {
   setOnline(true);
@@ -130,7 +131,7 @@ describe.each(WIDTHS)('SCR-062 Activity at %i px', (width) => {
   test('T-194 edit replaces the values in the list', async () => {
     const { server } = fakeActivity([walk('2026-12-08')]);
     const { user } = open(width, server);
-    await user.click(await screen.findByRole('button', { name: t('action.edit') }));
+    await user.click(await screen.findByRole('button', { name: rowName('action.edit') }));
     expect(screen.getByRole('heading', { name: tActivity('activity.form.editTitle') })).toBeTruthy();
     const kind = screen.getByLabelText(tActivity('activity.field.kind'));
     await user.clear(kind);
@@ -144,7 +145,7 @@ describe.each(WIDTHS)('SCR-062 Activity at %i px', (width) => {
   test('T-194 delete asks to confirm, leaves the list and Undo restores it', async () => {
     const { server, state } = fakeActivity([walk('2026-12-08')]);
     const { user } = open(width, server);
-    await user.click(await screen.findByRole('button', { name: t('action.delete') }));
+    await user.click(await screen.findByRole('button', { name: rowName('action.delete') }));
     await user.click(await screen.findByRole('button', { name: tActivity('activity.deleteConfirm') }));
     expect(await screen.findByText(tActivity('activity.empty'))).toBeTruthy();
     expect(screen.getByText(tActivity('activity.deleted'))).toBeTruthy();
@@ -221,7 +222,7 @@ describe.each(WIDTHS)('SCR-062 Activity at %i px', (width) => {
   test('T-194 a stale revision shows the conflict panel with both versions', async () => {
     const { server } = fakeActivity([walk('2026-12-08', { kind: 'Alergare' })]);
     const { user } = open(width, server);
-    await user.click(await screen.findByRole('button', { name: t('action.edit') }));
+    await user.click(await screen.findByRole('button', { name: rowName('action.edit') }));
     // Another device changes the entry before this save: the base revision is stale.
     await server.reviseActivity(
       { activityId: walk('2026-12-08').id, baseRevision: 1, entry: { ...walk('2026-12-08'), kind: 'Biciclete' } },

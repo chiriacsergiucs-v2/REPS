@@ -12,6 +12,7 @@ import type { IanaZone, Instant } from '@reps/shared/time';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, setOnline } from './strength-render.tsx';
+import { rowName } from '../../row-name.ts';
 
 afterEach(async () => {
   setOnline(true);
@@ -77,7 +78,7 @@ describe.each(WIDTHS)('SCR-021 finish tags at %i px', (width) => {
     expect(strength.draft?.status).toBe('in_progress');
     expect(strength.draft?.sets).toHaveLength(1);
     for (const control of ['active.addExercise', 'active.editSet', 'active.deleteSet', 'active.discard'] as const) {
-      expect(screen.getByRole('button', { name: t(control) })).toBeTruthy();
+      expect(screen.getByRole('button', { name: rowName(control) })).toBeTruthy();
     }
     expect(screen.queryByText(t('active.unconfirmedReadOnly'))).toBeNull();
   });

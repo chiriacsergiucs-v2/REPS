@@ -8,6 +8,7 @@ import { t } from '@reps/i18n';
 import { fakeStrength } from '../fakes/strength.ts';
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, setOnline } from './strength-render.tsx';
+import { rowName } from '../../row-name.ts';
 
 afterEach(async () => {
   setOnline(true);
@@ -71,7 +72,7 @@ describe.each(WIDTHS)('SCR-060 at %i px', (width) => {
     });
     const { user } = renderStrength({ route: `/antrenamente/sesiune/${session.id}`, width, strength });
     await screen.findByText('100 kg × 5');
-    await user.click(screen.getByRole('button', { name: t('active.editSet') }));
+    await user.click(screen.getByRole('button', { name: rowName('active.editSet') }));
     const dialog = await screen.findByRole('dialog', { name: t('active.editSet') });
     const reps = within(dialog).getByRole('textbox', { name: t('set.reps') });
     await user.clear(reps);

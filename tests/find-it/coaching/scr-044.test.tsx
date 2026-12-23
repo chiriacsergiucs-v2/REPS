@@ -21,6 +21,7 @@ import {
   type Trainer,
 } from './coaching-render.tsx';
 import { sectionOf } from './coaching-render.tsx';
+import { rowName } from '../../row-name.ts';
 
 afterEach(resetCoaching);
 
@@ -44,8 +45,8 @@ describe.each(WIDTHS)('SCR-044 at %i px', (width) => {
     const world = trainerWorld();
     renderTrainer(world, { route: route(world), width });
     await screen.findByRole('heading', { level: 2, name: 'Ramat cu haltera' });
-    expect(screen.queryByRole('button', { name: t('active.editSet') })).toBeNull();
-    expect(screen.queryByRole('button', { name: t('active.deleteSet') })).toBeNull();
+    expect(screen.queryByRole('button', { name: rowName('active.editSet') })).toBeNull();
+    expect(screen.queryByRole('button', { name: rowName('active.deleteSet') })).toBeNull();
     expect(screen.queryByRole('button', { name: t('session.delete') })).toBeNull();
     const text = document.body.textContent ?? '';
     expect(text).not.toMatch(/Pauză|Memento|\d+:\d\d\b(?! )|\d+ s\b|\d+ min\b/);

@@ -13,6 +13,7 @@ import type { IanaZone, Instant } from '@reps/shared/time';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength } from './strength-render.tsx';
+import { rowName } from '../../row-name.ts';
 
 afterEach(async () => {
   await resetStrength();
@@ -135,7 +136,7 @@ describe.each(WIDTHS)('Task 237 F-046 supersets at %i px', (width) => {
     const section = (await screen.findByRole('heading', { level: 2, name: 'Genuflexiuni' })).closest(
       'section',
     ) as HTMLElement;
-    await user.click(within(section).getByRole('button', { name: t('active.addSet') }));
+    await user.click(within(section).getByRole('button', { name: rowName('active.addSet') }));
     await user.click(await screen.findByRole('button', { name: t('active.saveSet') }));
     await waitFor(() => expect(strength.draft?.sets).toHaveLength(3));
     const added = strength.draft?.sets[2];

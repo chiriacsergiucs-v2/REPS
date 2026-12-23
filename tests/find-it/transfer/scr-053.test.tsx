@@ -11,6 +11,7 @@ import type { CivilDate } from '@reps/shared/time';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { importLabel, renderTransfer, resetTransfer, setOnline, toPreview } from './transfer-render.tsx';
+import { rowName } from '../../row-name.ts';
 
 afterEach(async () => {
   setOnline(true);
@@ -60,7 +61,7 @@ describe.each(WIDTHS)('SCR-053 at %i px', (width) => {
     expect(within(row).getByText(t('import.status.confirm'))).toBeTruthy();
     expect(screen.getByRole('button', { name: importLabel(1) })).toBeTruthy();
     // The person confirms the row with a unit; it becomes ready and counts.
-    await user.click(within(row).getByRole('button', { name: t('import.confirmRow') }));
+    await user.click(within(row).getByRole('button', { name: rowName('import.confirmRow') }));
     const dialog = await screen.findByRole('dialog', { name: t('import.row', { n: '1' }) });
     expect(within(dialog).getByText('kgs?')).toBeTruthy();
     await user.click(within(dialog).getByRole('radio', { name: 'kg' }));
@@ -79,7 +80,7 @@ describe.each(WIDTHS)('SCR-053 at %i px', (width) => {
     const row = rowOf('03/04/2026');
     expect(within(row).getByText(t('import.status.possible'))).toBeTruthy();
     expect(screen.getByRole('button', { name: importLabel(1) })).toBeTruthy();
-    await user.click(within(row).getByRole('button', { name: t('import.importAnyway') }));
+    await user.click(within(row).getByRole('button', { name: rowName('import.importAnyway') }));
     expect(await screen.findByRole('button', { name: importLabel(2) })).toBeTruthy();
     await user.click(await screen.findByRole('button', { name: importLabel(2) }));
     expect(await screen.findByRole('heading', { level: 2, name: t('import.doneTitle') })).toBeTruthy();
@@ -183,7 +184,7 @@ test('WCAG 2.4.3 G-076 a focused row action removed when the width crosses 600 p
   await toPreview(user, '03/04/2026;Genuflexiuni;60;kgs?;5\n', {
     Genuflexiuni: t('import.exSuggested', { name: 'Genuflexiuni' }),
   });
-  const action = within(screen.getByRole('table')).getByRole('button', { name: t('import.confirmRow') });
+  const action = within(screen.getByRole('table')).getByRole('button', { name: rowName('import.confirmRow') });
   action.focus();
   expect(document.activeElement).toBe(action);
   act(() => {

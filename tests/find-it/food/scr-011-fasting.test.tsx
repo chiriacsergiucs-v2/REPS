@@ -8,6 +8,7 @@ import type { Uuid } from '@reps/shared/ids';
 import { wallClock, type IanaZone, type Instant } from '@reps/shared/time';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import { rowName } from '../../row-name.ts';
 
 const ROUTE = '/mancare/2026-12-08';
 const NOW = '2026-12-08T10:00:00.000Z';
@@ -91,7 +92,7 @@ describe.each(WIDTHS)('SCR-011 fasting at %i px', (width) => {
     seedFast(food, FAST_A, '2026-12-07T20:00:00.000Z', '2026-12-08T08:00:00.000Z');
     const { user } = renderApp({ route: ROUTE, width, account: CLIENT, data: { food } });
     await screen.findByText(new RegExp(`${elapsed(12, 0)}$`));
-    await user.click(screen.getByRole('button', { name: t('food.fasting.menu') }));
+    await user.click(screen.getByRole('button', { name: rowName('food.fasting.menu') }));
     await user.click(screen.getByRole('menuitem', { name: t('food.fasting.edit') }));
     fireEvent.change(screen.getByLabelText(t('food.fasting.startedAt')), {
       target: { value: localInput('2026-12-07T19:00:00.000Z') },
@@ -106,7 +107,7 @@ describe.each(WIDTHS)('SCR-011 fasting at %i px', (width) => {
     seedFast(food, FAST_A, '2026-12-07T20:00:00.000Z', '2026-12-08T08:00:00.000Z');
     const { user } = renderApp({ route: ROUTE, width, account: CLIENT, data: { food } });
     await screen.findByText(new RegExp(`${elapsed(12, 0)}$`));
-    await user.click(screen.getByRole('button', { name: t('food.fasting.menu') }));
+    await user.click(screen.getByRole('button', { name: rowName('food.fasting.menu') }));
     await user.click(screen.getByRole('menuitem', { name: t('food.fasting.edit') }));
     // Changed elsewhere while the form is open.
     const stored = food.fasts.get(FAST_A);
@@ -130,7 +131,7 @@ describe.each(WIDTHS)('SCR-011 fasting at %i px', (width) => {
     seedFast(food, FAST_A, '2026-12-07T20:00:00.000Z', '2026-12-08T08:00:00.000Z');
     const { user } = renderApp({ route: ROUTE, width, account: CLIENT, data: { food } });
     await screen.findByText(new RegExp(`${elapsed(12, 0)}$`));
-    await user.click(screen.getByRole('button', { name: t('food.fasting.menu') }));
+    await user.click(screen.getByRole('button', { name: rowName('food.fasting.menu') }));
     await user.click(screen.getByRole('menuitem', { name: t('food.fasting.edit') }));
     fireEvent.change(screen.getByLabelText(t('food.fasting.endedAt')), {
       target: { value: localInput('2026-12-07T19:00:00.000Z') },

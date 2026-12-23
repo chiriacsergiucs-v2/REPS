@@ -13,6 +13,7 @@ import { CLIENT, WIDTHS, type Width } from '../setup.tsx';
 import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
 import { resetCoaching } from './coaching-render.tsx';
 import { sectionOf } from './coaching-render.tsx';
+import { rowName } from '../../row-name.ts';
 
 afterEach(async () => {
   await resetStrength();
@@ -182,14 +183,14 @@ describe.each(WIDTHS)('SCR-022 coaching at %i px', (width) => {
     await user.type(screen.getByLabelText(t('comment.label')), 'Prima variantă');
     await user.click(screen.getByRole('button', { name: t('comment.save') }));
     const section = sectionOf(screen.getByRole('heading', { level: 2, name: t('session.comments') }));
-    await user.click(await within(section).findByRole('button', { name: t('action.edit') }));
+    await user.click(await within(section).findByRole('button', { name: rowName('action.edit') }));
     const box = screen.getByLabelText(t('comment.label'));
     await user.clear(box);
     await user.type(box, 'A doua variantă');
     await user.click(screen.getByRole('button', { name: t('comment.save') }));
     expect(await within(section).findByText('A doua variantă')).toBeTruthy();
     expect(within(section).getByText(t('note.edited'))).toBeTruthy();
-    await user.click(within(section).getByRole('button', { name: t('action.delete') }));
+    await user.click(within(section).getByRole('button', { name: rowName('action.delete') }));
     expect(await screen.findByText(t('comment.deleted'))).toBeTruthy();
     await waitFor(() => expect(within(section).queryByText('A doua variantă')).toBeNull());
     await user.click(screen.getByRole('button', { name: t('action.undoDelete') }));

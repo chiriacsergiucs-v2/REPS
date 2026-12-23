@@ -14,6 +14,8 @@ export interface ButtonProps {
   /** When set: aria-disabled, onPress is not called, onBlockedPress fires; the reason is shown next to the button. */
   blockedReason?: string;
   onBlockedPress?: () => void;
+  /** Sets aria-disabled and ignores presses, for a control that waits on work shown elsewhere. */
+  locked?: boolean;
   icon?: IconName;
 }
 
@@ -25,6 +27,7 @@ export function Button({
   busy = false,
   blockedReason,
   onBlockedPress,
+  locked = false,
   icon,
 }: ButtonProps): ReactElement {
   const reasonId = useId();
@@ -36,12 +39,12 @@ export function Button({
         type={type}
         className={className}
         aria-busy={busy || undefined}
-        aria-disabled={busy || blocked || undefined}
+        aria-disabled={busy || blocked || locked || undefined}
         aria-describedby={blocked ? reasonId : undefined}
         onClick={(event) => {
-          if (busy || blocked) {
+          if (busy || blocked || locked) {
             event.preventDefault();
-            if (!busy && blocked) onBlockedPress?.();
+            if (!busy && !locked && blocked) onBlockedPress?.();
             return;
           }
           onPress?.();

@@ -2591,6 +2591,146 @@
    "w": 390,
    "x": 5170,
    "y": 57000
+  },
+  "UI-127.dc.html": {
+   "h": 844,
+   "title": "UI-127 · Panou antrenor",
+   "w": 390,
+   "x": 0,
+   "y": 40000
+  },
+  "UI-187.dc.html": {
+   "h": 844,
+   "title": "UI-187 · Notificări",
+   "w": 390,
+   "x": 470,
+   "y": 40000
+  },
+  "UI-188.dc.html": {
+   "h": 844,
+   "title": "UI-188 · Memento pentru mese",
+   "w": 390,
+   "x": 940,
+   "y": 40000
+  },
+  "UI-189.dc.html": {
+   "h": 844,
+   "title": "UI-189 · Rezumat zilnic",
+   "w": 390,
+   "x": 1410,
+   "y": 40000
+  },
+  "UI-190.dc.html": {
+   "h": 844,
+   "title": "UI-190 · Distribuie ca imagine",
+   "w": 390,
+   "x": 1880,
+   "y": 40000
+  },
+  "UI-127-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-127 · Panou antrenor · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 45000
+  },
+  "UI-187-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-187 · Notificări · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 45000
+  },
+  "UI-188-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-188 · Memento pentru mese · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 45000
+  },
+  "UI-189-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-189 · Rezumat zilnic · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 45000
+  },
+  "UI-190-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-190 · Distribuie ca imagine · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 45000
+  },
+  "UI-127-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-127 · Panou antrenor · light glass",
+   "w": 390,
+   "x": 5640,
+   "y": 51000
+  },
+  "UI-187-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-187 · Notificări · light glass",
+   "w": 390,
+   "x": 6110,
+   "y": 51000
+  },
+  "UI-188-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-188 · Memento pentru mese · light glass",
+   "w": 390,
+   "x": 6580,
+   "y": 51000
+  },
+  "UI-189-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-189 · Rezumat zilnic · light glass",
+   "w": 390,
+   "x": 7050,
+   "y": 51000
+  },
+  "UI-190-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-190 · Distribuie ca imagine · light glass",
+   "w": 390,
+   "x": 7520,
+   "y": 51000
+  },
+  "UI-127-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-127 · Panou antrenor · light solid",
+   "w": 390,
+   "x": 5640,
+   "y": 57000
+  },
+  "UI-187-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-187 · Notificări · light solid",
+   "w": 390,
+   "x": 6110,
+   "y": 57000
+  },
+  "UI-188-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-188 · Memento pentru mese · light solid",
+   "w": 390,
+   "x": 6580,
+   "y": 57000
+  },
+  "UI-189-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-189 · Rezumat zilnic · light solid",
+   "w": 390,
+   "x": 7050,
+   "y": 57000
+  },
+  "UI-190-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-190 · Distribuie ca imagine · light solid",
+   "w": 390,
+   "x": 7520,
+   "y": 57000
   }
  },
  "createdOnFiles": {
@@ -3039,7 +3179,27 @@
   "UI-183-light-solid.dc.html",
   "UI-184-light-solid.dc.html",
   "UI-185-light-solid.dc.html",
-  "UI-186-light-solid.dc.html"
+  "UI-186-light-solid.dc.html",
+  "UI-127.dc.html",
+  "UI-187.dc.html",
+  "UI-188.dc.html",
+  "UI-189.dc.html",
+  "UI-190.dc.html",
+  "UI-127-dark-solid.dc.html",
+  "UI-187-dark-solid.dc.html",
+  "UI-188-dark-solid.dc.html",
+  "UI-189-dark-solid.dc.html",
+  "UI-190-dark-solid.dc.html",
+  "UI-127-light-glass.dc.html",
+  "UI-187-light-glass.dc.html",
+  "UI-188-light-glass.dc.html",
+  "UI-189-light-glass.dc.html",
+  "UI-190-light-glass.dc.html",
+  "UI-127-light-solid.dc.html",
+  "UI-187-light-solid.dc.html",
+  "UI-188-light-solid.dc.html",
+  "UI-189-light-solid.dc.html",
+  "UI-190-light-solid.dc.html"
  ],
  "pages": [],
  "title": "Reps UI inventory and drawings"

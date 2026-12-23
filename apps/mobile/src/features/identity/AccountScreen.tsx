@@ -15,6 +15,8 @@ import { ABOUT_HREF, ACTIVITIES_HREF, ADMIN_HREF, EXPORT_HREF, IMPORT_HREF, PRIV
 import { useLoad } from '../useLoad.ts';
 import { AppearanceSection } from './AppearanceSection.tsx';
 import { ConsentSection } from './ConsentSection.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
+import { LoadingLine } from '../ui.tsx';
 
 export function AccountScreen() {
   const { identity, signOut } = useSession();
@@ -56,13 +58,8 @@ export function AccountScreen() {
     <Screen scroll>
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <AppText variant="title">{t('account.title')}</AppText>
-      {failed ? (
-        <>
-          <AppText accessibilityRole="alert">{t('error.generic')}</AppText>
-          <Button label={t('action.retry')} variant="secondary" onPress={() => setAttempt((n) => n + 1)} />
-        </>
-      ) : null}
-      <AppText>{email === null ? t('state.loading') : t('account.signedInAs', { email })}</AppText>
+      {failed ? <RetryBlock onRetry={() => setAttempt((n) => n + 1)} /> : null}
+      {email === null ? <LoadingLine /> : <AppText>{t('account.signedInAs', { email })}</AppText>}
       <ConsentSection />
       <AppearanceSection />
       <ListRow title={t('account.import')} onPress={() => router.push(IMPORT_HREF)} />

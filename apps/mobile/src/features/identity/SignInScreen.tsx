@@ -7,6 +7,7 @@ import { validateCode, validateEmail, type SignInError } from '@reps/domain-iden
 import { AppText, Button, OfflineBanner, Screen, StatusBanner, TextField } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { PRIVACY_HREF } from '../routes.ts';
 import { useSession } from '../../session/session.tsx';
@@ -54,6 +55,8 @@ export function SignInScreen() {
     }
     setEmail(checked.value);
     then();
+    // The step changes, or a resend succeeds, with nothing else spoken.
+    AccessibilityInfo.announceForAccessibility(t('auth.codeSent', { email: checked.value }));
   };
 
   const verify = async () => {
@@ -76,10 +79,17 @@ export function SignInScreen() {
     signedIn(verified.value);
   };
 
+  const toEmail = () => {
+    setStep('email');
+    setCode('');
+    setErrorKey(null);
+    setFieldErrorKey(null);
+  };
+
   const fieldError = fieldErrorKey ? t(fieldErrorKey) : undefined;
   return (
     <Screen scroll>
-      {step === 'email' ? <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} /> : null}
+      <Button label={t('action.back')} variant="secondary" onPress={step === 'email' ? () => router.back() : toEmail} />
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       {expired ? <StatusBanner message={t('auth.expired')} /> : null}
       <AppText variant="title">{t('auth.title')}</AppText>
@@ -120,16 +130,7 @@ export function SignInScreen() {
             disabled={busy}
             onPress={() => void send(() => setCode(''))}
           />
-          <Button
-            label={t('auth.changeEmail')}
-            variant="secondary"
-            onPress={() => {
-              setStep('email');
-              setCode('');
-              setErrorKey(null);
-              setFieldErrorKey(null);
-            }}
-          />
+          <Button label={t('auth.changeEmail')} variant="secondary" onPress={toEmail} />
         </>
       )}
       <Button label={t('legal.privacyLink')} variant="secondary" onPress={() => router.push(PRIVACY_HREF)} />

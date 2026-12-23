@@ -13,6 +13,7 @@ jest.mock('../../src/platform/network.ts', () => {
 });
 let mockOperations = 0;
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => `22222222-2222-4222-8222-${String(++mockOperations).padStart(12, '0')}`,
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));

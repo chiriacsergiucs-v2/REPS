@@ -12,6 +12,7 @@ jest.mock('../../src/platform/network.ts', () => {
   return { useOnline: () => state.online, isOnline: () => state.online };
 });
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));

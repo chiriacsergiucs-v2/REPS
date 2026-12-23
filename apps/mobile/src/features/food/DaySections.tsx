@@ -1,6 +1,7 @@
 // The totals sections under the native food day (Task 745; web: MacroTotals, NutrientTotals, TargetProgress). All three are
 // owner-only reads that load and fail on their own, so the entry list stays usable when one fails. Amounts only: a nutrient
 // no entry carries is not shown and a missing value is never counted as 0 (BR-008); nothing is converted (D-302).
+import { RetryBlock } from '../RetryBlock.tsx';
 import { formatPercent, t, type MessageKey } from '@reps/i18n';
 import { tW2Mobile } from '@reps/i18n/w2mobile';
 import {
@@ -20,10 +21,9 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, StatusBanner, useTheme } from '@reps/ui-native';
+import { AppText, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { readFailureText } from '../read-failure.ts';
 import { AMOUNT_UNIT_KEY, mlText, NUTRIENT_LABEL } from './shared.ts';
 
 type Props = { date: CivilDate; accountId: AccountId; reloadKey: number };
@@ -213,12 +213,7 @@ export function TargetProgress({ date, accountId, reloadKey }: Props) {
       {lines.map((line) => (
         <AppText key={line}>{line}</AppText>
       ))}
-      {view?.error ? (
-        <>
-          <StatusBanner tone="error" message={readFailureText(view.error)} />
-          <Button variant="secondary" label={t('action.retry')} onPress={() => setAttempt((n) => n + 1)} />
-        </>
-      ) : null}
+      {view?.error ? <RetryBlock error={view.error} onRetry={() => setAttempt((n) => n + 1)} /> : null}
     </View>
   );
 }

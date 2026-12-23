@@ -15,16 +15,15 @@ import {
 } from '@reps/domain-identity';
 import { LOCALE, t } from '@reps/i18n';
 import { tReminders, tRemindersText } from '@reps/i18n/reminders';
-import type { OperationId } from '@reps/shared/ids';
 import { deviceZone } from '@reps/shared/time';
 import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, TextField, useTheme } from '@reps/ui-native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { newOperationId } from '../../platform/features.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
-import { readFailureText } from '../read-failure.ts';
 import { settingsBack } from './back.ts';
 import { LoadingLine } from '../ui.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type Status = 'saved' | 'switchedOff' | 'stale' | 'failed' | null;
 const KIND = 'meal_reminder' as const;
@@ -56,8 +55,6 @@ export function ReminderSettingsScreen() {
   const [problems, setProblems] = useState<ReadonlyArray<PreferenceProblem>>([]);
   const [status, setStatus] = useState<Status>(null);
   const [busy, setBusy] = useState(false);
-  // One operation id per intended action: a retry of an unconfirmed save resends the same id (BR-019).
-  const attempt = useRef<{ key: string; id: OperationId } | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -89,24 +86,20 @@ export function ReminderSettingsScreen() {
     }
     setProblems([]);
     const baseRevision = stored?.revision ?? 0;
-    const key = JSON.stringify([valid.value, baseRevision]);
-    if (attempt.current?.key !== key) attempt.current = { key, id: newOperationId() };
+    const input = { draft: valid.value, baseRevision };
     setBusy(true);
-    const sent = await identity.saveNotificationPreference(
-      { draft: valid.value, baseRevision },
-      { operationId: attempt.current.id, accountId },
+    // The operation id is kept until a definitive answer (`runWithPending`, BR-019).
+    const sent = await runWithPending(pendingKey(accountId, 'identity_save_preference', KIND), input, (operationId) =>
+      identity.saveNotificationPreference(input, { operationId, accountId }),
     );
     setBusy(false);
     if (sent.ok) {
-      attempt.current = null;
       setStatus(done);
       setReads((n) => n + 1);
     } else if (sent.error.kind === 'invalid' && isField(sent.error.field)) {
-      attempt.current = null;
       setProblems([{ kind: 'invalid', field: sent.error.field, code: sent.error.code }]);
       setStatus(null);
     } else if (sent.error.kind === 'stale_revision') {
-      attempt.current = null;
       setStatus('stale');
       setReads((n) => n + 1);
     } else setStatus('failed');
@@ -130,8 +123,7 @@ export function ReminderSettingsScreen() {
       <Screen scroll>
         {back}
         {title}
-        <AppText accessibilityRole="alert">{readFailureText(failed.error)}</AppText>
-        <Button variant="secondary" label={t('action.retry')} onPress={() => setReads((n) => n + 1)} />
+        <RetryBlock error={failed.error} onRetry={() => setReads((n) => n + 1)} />
       </Screen>
     );
   }

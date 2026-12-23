@@ -15,6 +15,7 @@ jest.mock('../../src/platform/network.ts', () => {
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => jest.requireActual('./catchup-strength-mocks.tsx').transfer());
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
@@ -44,7 +45,7 @@ import { finishEffect, isFrozen } from '../../src/features/strength/finish-effec
 import { WorkoutsScreen } from '../../src/features/strength/WorkoutsScreen.tsx';
 
 const open = (ui: React.ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
-const press = async (name: string) => fireEvent.press(await screen.findByRole('button', { name }));
+const press = async (name: string | RegExp) => fireEvent.press(await screen.findByRole('button', { name }));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -204,7 +205,7 @@ describe('activity: reapply, then Retry', () => {
       .mockResolvedValueOnce(err({ kind: 'unconfirmed' }))
       .mockResolvedValue(ok(entry({ revision: 6 })));
     await open(<ActivityScreen />);
-    await press(t('action.edit'));
+    await press(new RegExp(`^${t('action.edit')}`));
     await press(t('action.saveChanges'));
     await press(t('conflict.reapply'));
     expect(await screen.findByText(t('state.unconfirmed'))).toBeTruthy();

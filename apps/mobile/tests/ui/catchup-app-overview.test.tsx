@@ -28,10 +28,10 @@ jest.mock('expo-router', () => {
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => true, isOnline: () => true }));
 let mockIds = 0;
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => `op-${++mockIds}`,
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
-jest.mock('../../src/platform/features.ts', () => ({ newOperationId: () => `op-${++mockIds}` }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {

@@ -5,9 +5,9 @@
 import { distinctLabels, suggestExactMatches, rowsOf, stepReady, updateWizard } from '@reps/domain-transfer';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
-import { AppText, Button, ChoiceGroup, Card, useTheme } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, Card, useReduceMotion, useScreenPadding, useTheme } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
-import { View } from 'react-native';
+import { FlatList, Modal, View } from 'react-native';
 import { LoadingLine } from '../ui.tsx';
 import {
   pluralText,
@@ -30,7 +30,6 @@ export function ExercisesScreen() {
 }
 
 function ExercisesStep({ ctx }: { ctx: TransferContext }) {
-  const theme = useTheme();
   const state = useWizard(ctx.accountId);
   const ready = stepReady(state, 3);
   const [read, reload] = useLoad(useCallback(() => ctx.data.listExercises(), [ctx.data]));
@@ -66,84 +65,117 @@ function ExercisesStep({ ctx }: { ctx: TransferContext }) {
     else setPicking(label);
   };
 
+  const renderLabel = ({ label, rows: count }: (typeof labels)[number]) => {
+    const suggested = suggestions[label] ?? null;
+    const current = state.links[label];
+    const chosenOther = current?.kind === 'existing' && current.exerciseId !== suggested ? current : null;
+    const options: { value: Choice; label: string }[] = [
+      suggested
+        ? { value: 'suggested', label: t('import.exSuggested', { name: nameOf(suggested) }) }
+        : {
+            value: 'choose',
+            label: chosenOther ? t('import.exLinked', { name: nameOf(chosenOther.exerciseId) }) : t('import.exChoose'),
+          },
+      { value: 'new', label: t('import.exCreate', { label }) },
+      { value: 'leave', label: t('import.exLeave') },
+    ];
+    const unlinked = !current || current.kind === 'unlinked';
+    return (
+      <Card>
+        <AppText accessibilityRole="header">{label}</AppText>
+        <AppText variant="caption" color="muted">
+          {pluralText(t('import.exRows', { n: String(count) }), count)}
+        </AppText>
+        <ChoiceGroup<Choice>
+          layout="stack"
+          legend={label}
+          value={choiceOf(label)}
+          options={options}
+          onChange={(choice) => onChoice(label, choice)}
+        />
+        {unlinked ? (
+          <AppText variant="caption" color="muted">
+            {t('import.exUnlinkedNote')}
+          </AppText>
+        ) : null}
+      </Card>
+    );
+  };
+
   return (
-    <WizardPage
-      step={3}
-      heading={t('import.exTitle')}
-      back={state.phase === 'editing' ? () => ctx.nav.go(ctx.nav.columns) : undefined}
-    >
-      {exercises === 'loading' ? <LoadingLine /> : null}
-      {exercises !== 'loading' && !Array.isArray(exercises) ? (
-        <RetryBlock error={exercises.error} onRetry={reload} />
+    <>
+      <WizardPage
+        step={3}
+        heading={t('import.exTitle')}
+        back={state.phase === 'editing' ? () => ctx.nav.go(ctx.nav.columns) : undefined}
+        list={{
+          data: Array.isArray(exercises) ? labels : [],
+          keyExtractor: (item) => item.label,
+          renderItem: renderLabel,
+          footer: (
+            <WizardActions
+              ctx={ctx}
+              state={state}
+              onContinue={() => ctx.nav.go(ctx.nav.preview)}
+              {...(labels.length === 0 ? { blockedReason: t('import.exNone') } : {})}
+            />
+          ),
+        }}
+      >
+        {exercises === 'loading' ? <LoadingLine /> : null}
+        {exercises !== 'loading' && !Array.isArray(exercises) ? (
+          <RetryBlock error={exercises.error} onRetry={reload} />
+        ) : null}
+        {labels.length === 0 ? <AppText>{t('import.exNone')}</AppText> : null}
+      </WizardPage>
+      {picking !== null ? (
+        <ExercisePicker
+          exercises={list}
+          onPick={(exerciseId) => {
+            link(picking, { kind: 'existing', exerciseId });
+            setPicking(null);
+          }}
+          onClose={() => setPicking(null)}
+        />
       ) : null}
-      {labels.length === 0 ? <AppText>{t('import.exNone')}</AppText> : null}
-      {Array.isArray(exercises)
-        ? labels.map(({ label, rows: count }) => {
-            const suggested = suggestions[label] ?? null;
-            const current = state.links[label];
-            const chosenOther = current?.kind === 'existing' && current.exerciseId !== suggested ? current : null;
-            const options: { value: Choice; label: string }[] = [
-              suggested
-                ? { value: 'suggested', label: t('import.exSuggested', { name: nameOf(suggested) }) }
-                : {
-                    value: 'choose',
-                    label: chosenOther
-                      ? t('import.exLinked', { name: nameOf(chosenOther.exerciseId) })
-                      : t('import.exChoose'),
-                  },
-              { value: 'new', label: t('import.exCreate', { label }) },
-              { value: 'leave', label: t('import.exLeave') },
-            ];
-            const unlinked = !current || current.kind === 'unlinked';
-            return (
-              <Card key={label}>
-                <AppText accessibilityRole="header">{label}</AppText>
-                <AppText variant="caption" color="muted">
-                  {pluralText(t('import.exRows', { n: String(count) }), count)}
-                </AppText>
-                <ChoiceGroup<Choice>
-                  layout="stack"
-                  legend={label}
-                  value={choiceOf(label)}
-                  options={options}
-                  onChange={(choice) => onChoice(label, choice)}
-                />
-                {unlinked ? (
-                  <AppText variant="caption" color="muted">
-                    {t('import.exUnlinkedNote')}
-                  </AppText>
-                ) : null}
-                {picking === label ? (
-                  <View style={{ gap: theme.spacing.space2 }}>
-                    <AppText variant="caption" color="muted">
-                      {t('import.exChoose')}
-                    </AppText>
-                    {[...list]
-                      .sort((a, b) => a.name.localeCompare(b.name, 'ro'))
-                      .map((exercise) => (
-                        <Button
-                          key={exercise.id}
-                          label={exercise.name}
-                          variant="secondary"
-                          onPress={() => {
-                            link(label, { kind: 'existing', exerciseId: exercise.id });
-                            setPicking(null);
-                          }}
-                        />
-                      ))}
-                    <Button label={t('action.cancel')} variant="secondary" onPress={() => setPicking(null)} />
-                  </View>
-                ) : null}
-              </Card>
-            );
-          })
-        : null}
-      <WizardActions
-        ctx={ctx}
-        state={state}
-        onContinue={() => ctx.nav.go(ctx.nav.preview)}
-        {...(labels.length === 0 ? { blockedReason: t('import.exNone') } : {})}
-      />
-    </WizardPage>
+    </>
+  );
+}
+
+/** The choice of an own exercise for one label: a virtualized list in its own window (a long library stays smooth). */
+function ExercisePicker({
+  exercises,
+  onPick,
+  onClose,
+}: {
+  exercises: ReadonlyArray<{ id: Uuid; name: string }>;
+  onPick: (id: Uuid) => void;
+  onClose: () => void;
+}) {
+  const theme = useTheme();
+  const padding = useScreenPadding();
+  const reduceMotion = useReduceMotion();
+  const gap = theme.spacing.space2;
+  return (
+    <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose}>
+      <View
+        style={{ flex: 1, backgroundColor: theme.colors.surface100 }}
+        accessibilityViewIsModal
+        onAccessibilityEscape={onClose}
+      >
+        <FlatList
+          contentContainerStyle={{ ...padding, gap }}
+          data={[...exercises].sort((a, b) => a.name.localeCompare(b.name, 'ro'))}
+          keyExtractor={(exercise) => exercise.id}
+          ListHeaderComponent={
+            <View style={{ gap }}>
+              <Button label={t('action.cancel')} variant="secondary" onPress={onClose} />
+              <AppText accessibilityRole="header">{t('import.exChoose')}</AppText>
+            </View>
+          }
+          renderItem={({ item }) => <Button label={item.name} variant="secondary" onPress={() => onPick(item.id)} />}
+        />
+      </View>
+    </Modal>
   );
 }

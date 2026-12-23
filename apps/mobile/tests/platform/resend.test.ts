@@ -4,7 +4,7 @@ import { clearImportSession, sentImportFor } from '@reps/domain-transfer';
 import type { AccountId } from '@reps/shared/ids';
 
 const mockResend = jest.fn();
-jest.mock('../../src/platform/features.ts', () => ({
+jest.mock('../../src/platform/commands.ts', () => ({
   resendPendingCommands: (...args: unknown[]) => mockResend(...args),
 }));
 const mockTransfer = {

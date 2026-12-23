@@ -1,5 +1,6 @@
 // Task 715 part C (D-729 catch-up for Task 707): the consent screens (connections, sharing, invite, pending invitations,
 // invitation code). The consent data port is replaced by a fake; expected texts come from the typed keys through t().
+import { setUuidSource } from '@reps/backend';
 import type { Connection } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -18,6 +19,7 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
@@ -81,6 +83,9 @@ beforeEach(() => {
   mockConsent.getConnection.mockResolvedValue(ok(connection()));
   mockConsent.getGrantHistory.mockResolvedValue(ok([]));
 });
+
+// The screens take their ids from the backend's pending runner (`runWithPending`), not from the platform folder.
+setUuidSource(() => OP_ID);
 
 describe('ConnectionsScreen', () => {
   it('lists my trainers and my clients and opens them', async () => {
@@ -273,8 +278,10 @@ describe('PendingInvitationsScreen', () => {
     mockConsent.listPendingInvitations.mockResolvedValue(ok([row]));
     mockConsent.reissueInvitation.mockResolvedValue(ok({ invitationId: 'a', token: 'tok', code: 'ABCDEFGHJK' }));
     await open(<PendingInvitationsScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('pending.reissue') }));
-    await fireEvent.press(screen.getAllByRole('button', { name: t('pending.reissue') }).at(-1) as never);
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('pending.reissue')}`) }));
+    await fireEvent.press(
+      screen.getAllByRole('button', { name: new RegExp(`^${t('pending.reissue')}`) }).at(-1) as never,
+    );
     await waitFor(() =>
       expect(mockConsent.reissueInvitation).toHaveBeenCalledWith(
         { invitationId: 'a', baseRevision: 4 },
@@ -287,16 +294,20 @@ describe('PendingInvitationsScreen', () => {
     mockConsent.listPendingInvitations.mockResolvedValue(ok([row]));
     mockConsent.cancelInvitation.mockResolvedValue(ok(undefined));
     await open(<PendingInvitationsScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('pending.cancel') }));
-    await fireEvent.press(screen.getAllByRole('button', { name: t('pending.cancel') }).at(-1) as never);
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('pending.cancel')}`) }));
+    await fireEvent.press(
+      screen.getAllByRole('button', { name: new RegExp(`^${t('pending.cancel')}`) }).at(-1) as never,
+    );
     await waitFor(() => expect(mockConsent.cancelInvitation).toHaveBeenCalledTimes(1));
   });
   it('says the invitation is gone when the server no longer has it, and hides the row', async () => {
     mockConsent.listPendingInvitations.mockResolvedValue(ok([row]));
     mockConsent.cancelInvitation.mockResolvedValue(err({ kind: 'not_found' }));
     await open(<PendingInvitationsScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('pending.cancel') }));
-    await fireEvent.press(screen.getAllByRole('button', { name: t('pending.cancel') }).at(-1) as never);
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('pending.cancel')}`) }));
+    await fireEvent.press(
+      screen.getAllByRole('button', { name: new RegExp(`^${t('pending.cancel')}`) }).at(-1) as never,
+    );
     expect(await screen.findByText(t('pending.gone'))).toBeTruthy();
     await waitFor(() => expect(screen.queryByText('Maria')).toBeNull());
   });
@@ -304,8 +315,10 @@ describe('PendingInvitationsScreen', () => {
     mockConsent.listPendingInvitations.mockResolvedValue(ok([row]));
     mockConsent.cancelInvitation.mockResolvedValue(err({ kind: 'unconfirmed' }));
     await open(<PendingInvitationsScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('pending.cancel') }));
-    await fireEvent.press(screen.getAllByRole('button', { name: t('pending.cancel') }).at(-1) as never);
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('pending.cancel')}`) }));
+    await fireEvent.press(
+      screen.getAllByRole('button', { name: new RegExp(`^${t('pending.cancel')}`) }).at(-1) as never,
+    );
     expect(await screen.findByText(t('error.generic'))).toBeTruthy();
   });
 });

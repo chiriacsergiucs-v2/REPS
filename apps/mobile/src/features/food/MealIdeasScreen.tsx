@@ -69,12 +69,11 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
         </>
       ) : null}
       {ideas?.kind === 'refused' ? (
-        <>
+        ideas.error.kind === 'unit_mismatch' ? (
           <StatusBanner tone="error" message={t(mealIdeasMessageKey(ideas.error))} />
-          {ideas.error.kind === 'unit_mismatch' ? null : (
-            <Button variant="secondary" label={t('action.retry')} onPress={reload} />
-          )}
-        </>
+        ) : (
+          <RetryBlock text={t(mealIdeasMessageKey(ideas.error))} onRetry={reload} />
+        )
       ) : null}
       {ideas?.kind === 'ready' ? <Found result={ideas.result} /> : null}
     </Screen>

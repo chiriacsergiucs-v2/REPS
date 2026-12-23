@@ -2,7 +2,14 @@
 // nutrition grant stands (labelled as the trainer's), and the form to set the own goal. The save is confirmed before the list
 // changes (F-004). Amounts only: nothing is suggested, computed or prefilled, and no reference value is coded.
 import { t, type MessageKey } from '@reps/i18n';
-import { foodData, resolveGoal, validateGoalInput, type FoodGoal, type GoalInput } from '@reps/domain-food';
+import {
+  foodData,
+  resolveGoal,
+  validateGoalInput,
+  type FoodGoal,
+  type GoalField,
+  type GoalInput,
+} from '@reps/domain-food';
 import { AppText, Button, Screen, StatusBanner } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
@@ -38,6 +45,7 @@ export function GoalsScreen() {
   const [draft, setDraft] = useState<GoalDraft>(() => emptyGoalDraft(today));
   const [message, setMessage] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [problems, setProblems] = useState<GoalField[]>([]);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
@@ -58,6 +66,7 @@ export function GoalsScreen() {
   const update = (next: Partial<GoalDraft>) => {
     setSaved(false);
     setMessage(null);
+    setProblems([]);
     setDraft((d) => ({ ...d, ...next }));
   };
 
@@ -65,6 +74,7 @@ export function GoalsScreen() {
     setSaved(false);
     if (!online) return setMessage(t('error.offlineWrite'));
     const checked = validateGoalInput(draft);
+    setProblems(checked.ok ? [] : checked.error.map((problem) => problem.field));
     if (!checked.ok) return setMessage(t('food.goals.invalid'));
     const input: GoalInput = checked.value;
     const done = await runWithPending(
@@ -72,7 +82,11 @@ export function GoalsScreen() {
       input,
       (operationId) => foodData.saveGoal(input, { operationId, accountId }),
     );
-    if (!done.ok) return setMessage(t(goalMessage(done.error)));
+    if (!done.ok) {
+      const error = done.error;
+      if (error.kind === 'invalid' && 'field' in error) setProblems([error.field as GoalField]);
+      return setMessage(t(goalMessage(error)));
+    }
     setMessage(null);
     setSaved(true);
     reload();
@@ -92,7 +106,7 @@ export function GoalsScreen() {
       {trainer ? (
         <AppText>{t('food.goals.trainer', { energy: energyText(trainer.energy.value, trainer.energy.unit) })}</AppText>
       ) : null}
-      <GoalFields draft={draft} today={today} onChange={update} />
+      <GoalFields draft={draft} today={today} problems={problems} onChange={update} />
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={t('food.goals.saved')} /> : null}
       <Button label={t('food.goals.save')} onPress={() => void submit()} />

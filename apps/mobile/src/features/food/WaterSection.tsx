@@ -10,10 +10,11 @@ import { useCallback, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
-import { readFailureText } from '../read-failure.ts';
 import { mlText } from './shared.ts';
 import { uniqueNames } from '../unique-names.ts';
 import { useLoad } from '../useLoad.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
+import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { baseCommandMessage } from './forms.ts';
 
 function waterMessage(error: CommandError<WaterError>): MessageKey {
@@ -54,9 +55,15 @@ export function WaterSection({
     onChanged();
   }, [refetch, onChanged]);
 
+  // A second press refused the same way changes no state, so it is spoken here.
+  const refuse = (key: MessageKey) => {
+    if (message === key) AccessibilityInfo.announceForAccessibility(t(key));
+    setMessage(key);
+  };
+
   const save = async (ml: number) => {
+    if (!online) return refuse('error.offlineWrite');
     setMessage(null);
-    if (!online) return setMessage('error.offlineWrite');
     const input = { journalDate: date, amountMl: ml, entryZone: zone };
     const saved = await runWithPending(
       pendingKey(accountId, 'food_save_water', date, String(ml)),
@@ -65,12 +72,15 @@ export function WaterSection({
     );
     if (!saved.ok) return setMessage(waterMessage(saved.error));
     setAmount('');
+    AccessibilityInfo.announceForAccessibility(
+      tAuditW4('a11y.waterAdded', { item: t('food.water.row', { ml: mlText(ml) }) }),
+    );
     reload();
   };
 
   const submitTyped = () => {
     const parsed = validateWaterAmount(amount);
-    if (!parsed.ok) return setMessage('food.water.invalid');
+    if (!parsed.ok) return refuse('food.water.invalid');
     void save(parsed.value);
   };
 
@@ -114,12 +124,7 @@ export function WaterSection({
       <AppText accessibilityRole="header" color="muted">
         {t('food.water.title')}
       </AppText>
-      {failed ? (
-        <>
-          <StatusBanner tone="error" message={readFailureText(failed.error)} />
-          <Button variant="secondary" label={t('action.retry')} onPress={reload} />
-        </>
-      ) : null}
+      {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {day && day.entries.length > 0 ? <AppText>{t('food.water.total', { ml: mlText(day.totalMl) })}</AppText> : null}
       {WATER_QUICK_ML.map((ml) => (
         <Button

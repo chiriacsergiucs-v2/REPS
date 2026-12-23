@@ -3,6 +3,7 @@
 // actions. Delete keeps the screen in a deleted state with Undo until the person leaves (D-342). The save of a delete or
 // undo holds one operation id until a definitive answer (platform/journal). Offline: writes are refused before any request
 // (D-345). Native counterpart of apps/web/src/domains/food/ui/FoodEntryScreen.tsx (behaviour only; nothing imported).
+import { RetryBlock } from '../RetryBlock.tsx';
 import { t, type MessageKey } from '@reps/i18n';
 import { foodData, type FoodEntry } from '@reps/domain-food';
 import type { Decimal } from '@reps/shared/decimal';
@@ -13,7 +14,6 @@ import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
-import { readFailureText } from '../read-failure.ts';
 import { foodRoutes } from '../routes.ts';
 import { FEATURE_F_103 } from '../feature-constants.ts';
 import { MealSlotPicker } from './MealSlotPicker.tsx';
@@ -161,17 +161,16 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
     return (
       <Screen>
         <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
-        {load.kind === 'error' && load.error.kind === 'offline' ? (
-          <StatusBanner message={t('food.day.offlineNotLoaded')} />
+        {load.kind !== 'error' ? (
+          <StatusBanner tone="error" message={t('food.detail.missing')} />
+        ) : load.error.kind === 'offline' ? (
+          <>
+            <StatusBanner message={t('food.day.offlineNotLoaded')} />
+            <Button variant="secondary" label={t('action.retry')} onPress={() => setAttempt((n) => n + 1)} />
+          </>
         ) : (
-          <StatusBanner
-            tone="error"
-            message={load.kind === 'error' ? readFailureText(load.error) : t('food.detail.missing')}
-          />
+          <RetryBlock error={load.error} onRetry={() => setAttempt((n) => n + 1)} />
         )}
-        {load.kind === 'error' ? (
-          <Button variant="secondary" label={t('action.retry')} onPress={() => setAttempt((n) => n + 1)} />
-        ) : null}
         <Button variant="secondary" label={t('food.day.title')} onPress={() => foodRoutes.day(today)} />
       </Screen>
     );
@@ -220,6 +219,10 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
           <Button
             variant="secondary"
             label={shortDate(source.journalDate, today)}
+            accessibilityLabel={t('a11y.itemAction', {
+              action: t('food.detail.copiedFrom'),
+              item: shortDate(source.journalDate, today),
+            })}
             onPress={() => foodRoutes.entry(source.id)}
           />
         </>

@@ -23,6 +23,7 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
@@ -125,8 +126,8 @@ describe('plate pair count', () => {
     await fireEvent.changeText(await screen.findByLabelText(t('plates.bar')), '20');
     await fireEvent.press(screen.getByRole('radio', { name: t('plates.collarsNo') }));
     await fireEvent.press(screen.getByRole('button', { name: t('plates.addPair') }));
-    await fireEvent.changeText(screen.getByLabelText(t('plates.pairMass')), '20');
-    await fireEvent.changeText(screen.getByLabelText(t('plates.pairCount')), count);
+    await fireEvent.changeText(screen.getByLabelText(new RegExp(`^${t('plates.pairMass')}`)), '20');
+    await fireEvent.changeText(screen.getByLabelText(new RegExp(`^${t('plates.pairCount')}`)), count);
     await fireEvent.changeText(screen.getByLabelText(t('plates.target')), '100');
     await fireEvent.press(screen.getByRole('button', { name: t('plates.calculate') }));
   };

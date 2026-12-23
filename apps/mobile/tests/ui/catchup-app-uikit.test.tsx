@@ -59,7 +59,7 @@ describe('error captions use ink, marked by an accent rule', () => {
     expect(style(text).color).toBe(themes[id].colors.ink);
     expect(style(text).color).not.toBe(themes[id].colors.accent);
     const box = ancestor(text.parent, (p) => style({ props: p } as TestInstance).borderLeftWidth !== undefined);
-    expect(style(box).borderLeftColor).toBe(themes[id].colors.accent);
+    expect(style(box).borderLeftColor).toBe(themes[id].colors.error);
   });
   it.each([
     ['NoteField', <NoteField key="n" label="Notă" value="" onChangeText={jest.fn()} errorText={MESSAGE} />],
@@ -254,7 +254,7 @@ describe('selection, tone and edges without colour', () => {
 
   it('a field with an error has the error border', async () => {
     await themed(<TextField label="Kg" value="" onChangeText={jest.fn()} errorText="Greșit" />);
-    expect(style(screen.getByLabelText('Kg')).borderColor).toBe(themes['light-solid'].colors.accent);
+    expect(style(screen.getByLabelText('Kg')).borderColor).toBe(themes['light-solid'].colors.error);
   });
 });
 

@@ -1,5 +1,6 @@
 // The meal of one saved entry (Task 231; F-103; web: food/ui/MealSlotPicker.tsx): pick one of the owner's slots, or none,
 // and save with the entry revision, every stored input unchanged. Offline nothing is sent (D-345, ADR-010).
+import { RetryBlock } from '../RetryBlock.tsx';
 import { t } from '@reps/i18n';
 import { tSlot, type W4FoodKey } from '@reps/i18n/w4food';
 import {
@@ -15,7 +16,6 @@ import type { AccountId } from '@reps/shared/ids';
 import { Button, ChoiceGroup, StatusBanner } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
-import { readFailureText } from '../read-failure.ts';
 import { commandMessage } from './shared.ts';
 
 const NONE = 'none';
@@ -48,12 +48,7 @@ export function MealSlotPicker(props: {
   }, [accountId, attempt]);
 
   if (failed) {
-    return (
-      <>
-        <StatusBanner tone="error" message={readFailureText(failed)} />
-        <Button variant="secondary" label={t('action.retry')} onPress={() => setAttempt((n) => n + 1)} />
-      </>
-    );
+    return <RetryBlock error={failed} onRetry={() => setAttempt((n) => n + 1)} />;
   }
   if (!slots) return null;
 

@@ -45,6 +45,7 @@ export function ClientFoodDayScreen() {
   if (conn.status === 'loading') {
     return (
       <Screen>
+        {back}
         <LoadingLine />
       </Screen>
     );

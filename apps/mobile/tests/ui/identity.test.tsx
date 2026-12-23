@@ -1,4 +1,5 @@
 // Task 715 part C (D-729 catch-up for Task 707): the session, sign-in, account and consent screens.
+import { setUuidSource } from '@reps/backend';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ACCOUNT_ID, OP_ID, consentGiven, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
@@ -17,6 +18,7 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
@@ -53,6 +55,9 @@ beforeEach(() => {
   mockCanGoBack = true;
   mockOnline = true;
 });
+
+// The screens take their ids from the backend's pending runner (`runWithPending`), not from the platform folder.
+setUuidSource(() => OP_ID);
 
 describe('SessionProvider', () => {
   function Probe() {

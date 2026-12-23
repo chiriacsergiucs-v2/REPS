@@ -1,5 +1,6 @@
 // Task 715 part C (D-729 catch-up for Tasks 707 and 743): the invitation screen (accept or decline) and the athlete's
 // session coaching mount. The consent and coaching data ports are fakes; expected texts come from the typed keys.
+import { setUuidSource } from '@reps/backend';
 import { t } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ACCOUNT_ID, OP_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
@@ -17,6 +18,7 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
@@ -81,6 +83,9 @@ beforeEach(() => {
   for (const key of Object.keys(mockConsent)) mockConsent[key]?.mockReset();
   mockConsent.previewInvitation = jest.fn(async () => ok(preview));
 });
+
+// The screens take their ids from the backend's pending runner (`runWithPending`), not from the platform folder.
+setUuidSource(() => OP_ID);
 
 describe('InvitationScreen', () => {
   it('asks for a code when none is held', async () => {

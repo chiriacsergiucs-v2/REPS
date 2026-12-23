@@ -20,7 +20,7 @@ export function DayStepper({
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}>
         <Button variant="secondary" label={t('date.prevDay')} onPress={() => onChange(addDays(date, -1))} />
         <View style={{ flexGrow: 1, alignItems: 'center' }}>
-          <AppText>{shortDate(date, today)}</AppText>
+          <AppText accessibilityLiveRegion="polite">{shortDate(date, today)}</AppText>
         </View>
         <Button variant="secondary" label={t('date.nextDay')} onPress={() => onChange(addDays(date, 1))} />
       </View>

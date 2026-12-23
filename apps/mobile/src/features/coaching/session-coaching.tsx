@@ -16,10 +16,10 @@ import {
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
-import { AppText, Button, StatusBanner, ErrorCaption, Card } from '@reps/ui-native';
+import { AppText, Button, StatusBanner, Card, useTheme } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Alert, AppState } from 'react-native';
-import { newOperationId, type CommandError } from '../../platform/features.ts';
+import { AccessibilityInfo, Alert, AppState, View } from 'react-native';
+import { newOperationId, type CommandError } from '../../platform/commands.ts';
 import { LoadingLine, NoteField, Row, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { formatDateTime } from '../date-time.ts';
@@ -150,6 +150,7 @@ function NoteCard({
   onShown?: (id: Uuid) => void;
   action?: { label: string; onPress: () => void };
 }) {
+  const theme = useTheme();
   useEffect(() => {
     onShown?.(note.id);
   }, [note.id, onShown]);
@@ -164,9 +165,21 @@ function NoteCard({
           {t('note.edited')}
         </AppText>
       ) : null}
-      {note.workoutChangedAfterNote ? <ErrorCaption text={t('note.changedAfter')} /> : null}
+      {/* A standing fact about the note, not a new error: marked by the accent rule and not announced. */}
+      {note.workoutChangedAfterNote ? (
+        <View style={{ borderLeftWidth: 2, borderLeftColor: theme.colors.accent, paddingLeft: theme.spacing.space2 }}>
+          <AppText variant="caption">{t('note.changedAfter')}</AppText>
+        </View>
+      ) : null}
       <AppText>{note.body}</AppText>
-      {action ? <Button label={action.label} variant="secondary" onPress={action.onPress} /> : null}
+      {action ? (
+        <Button
+          label={action.label}
+          accessibilityLabel={t('a11y.itemAction', { action: action.label, item: time })}
+          variant="secondary"
+          onPress={action.onPress}
+        />
+      ) : null}
     </Card>
   );
 }
@@ -347,6 +360,7 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
               setUndo(null);
               setFailure(null);
               setOpen({ editing: null });
+              AccessibilityInfo.announceForAccessibility(t('comment.label'));
             }}
           />
           <AppText variant="caption" color="muted">
@@ -413,6 +427,7 @@ function TrainerNotes({
     setEditing(n);
     setText(n.body);
     reviewed.current = null;
+    AccessibilityInfo.announceForAccessibility(t('note.label'));
   };
   // Editing another note replaces the composer's text: ask when it holds unsent words.
   const edit = (n: SessionNote) => {

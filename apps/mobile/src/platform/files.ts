@@ -48,6 +48,7 @@ export function clearExportedCsvFiles(): void {
  * person cancels and `'unreadable'` when the file could not be read.
  */
 export async function pickCsvFile(): Promise<PickedFile | null | 'unreadable'> {
+  let copy: File | null = null;
   try {
     const picked = await DocumentPicker.getDocumentAsync({
       type: CSV_TYPES,
@@ -57,13 +58,14 @@ export async function pickCsvFile(): Promise<PickedFile | null | 'unreadable'> {
     if (picked.canceled) return null;
     const asset = picked.assets[0];
     if (!asset) return null;
-    const copy = new File(asset.uri);
+    copy = new File(asset.uri);
     const bytes = await copy.bytes();
-    removeCopy(copy); // the picker's copy of the journal file is not needed once read
     return { name: asset.name, bytes };
   } catch {
     logUnexpected({ source: 'transfer.import', code: 'file_read_failed' });
     return 'unreadable';
+  } finally {
+    if (copy) removeCopy(copy); // the picker's copy of the journal file goes, read or not
   }
 }
 

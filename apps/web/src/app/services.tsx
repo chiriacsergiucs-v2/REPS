@@ -27,10 +27,9 @@ import {
 } from '../domains/strength/index.ts';
 import {
   clearImportSession,
+  keepResentImports,
   keepSentImport,
-  parseSentImport,
   transferData,
-  type ImportSummary,
   type SaveFile,
   type TransferData,
 } from '../domains/transfer/index.ts';
@@ -81,19 +80,7 @@ export interface AppServices {
  */
 export async function resendAndKeep(accountId: AccountId, send?: Send): Promise<unknown> {
   const report = await resendPendingCommands(accountId, send);
-  if (report.ok) {
-    for (const answer of report.value.answers) {
-      if (answer.name !== 'transfer_import_batch') continue;
-      void transferData.discardImportDraft(accountId);
-      if (answer.result.ok) {
-        const summary = answer.result.value as ImportSummary;
-        keepSentImport(accountId, summary);
-        // G-133: kept on the device until seen; only a whole summary, so no record is stored that cannot be read back.
-        const sent = parseSentImport({ accountId, summary });
-        if (sent) void transferData.saveSentImport(sent);
-      }
-    }
-  }
+  if (report.ok) keepResentImports(transferData, accountId, report.value.answers);
   return report;
 }
 

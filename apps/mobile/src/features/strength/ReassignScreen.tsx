@@ -13,16 +13,16 @@ import {
 import { formatCivilDate, t } from '@reps/i18n';
 import { tReassign } from '@reps/i18n/reassign';
 import type { OperationId, Uuid } from '@reps/shared/ids';
-import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen } from '@reps/ui-native';
+import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, useAnnounce } from '@reps/ui-native';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { newOperationId } from '../../platform/features.ts';
+import { newOperationId } from '../../platform/commands.ts';
 import { useJournalContext } from '../journal-context.ts';
-import { readFailureText } from '../read-failure.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { commandText, pluralText, setSummary, shortDate } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type Notes = 'loading' | 'failed' | ReadonlyMap<string, number>;
 type Stage =
@@ -91,6 +91,8 @@ export function ReassignScreen({
     };
   }, [sessionNoteCounts, previewKey, noteAttempt]);
 
+  useAnnounce(busy ? tReassign('strength.reassign.sending') : null);
+
   if (accountId === null) return null;
 
   // The done answer stands on its own: a later read of the old exercise does not replace it.
@@ -133,14 +135,7 @@ export function ReassignScreen({
   if (loaded.status !== 'ready') {
     return (
       <Layout>
-        {loaded.status === 'loading' ? (
-          <LoadingLine />
-        ) : (
-          <>
-            <AppText accessibilityRole="alert">{readFailureText(loaded.error)}</AppText>
-            <Button variant="secondary" label={t('action.retry')} onPress={reload} />
-          </>
-        )}
+        {loaded.status === 'loading' ? <LoadingLine /> : <RetryBlock error={loaded.error} onRetry={reload} />}
       </Layout>
     );
   }
@@ -204,17 +199,13 @@ export function ReassignScreen({
         {notes === 'loading' ? (
           <LoadingLine />
         ) : notes === 'failed' ? (
-          <>
-            <AppText accessibilityRole="alert">{tReassign('strength.reassign.notesFailed')}</AppText>
-            <Button
-              variant="secondary"
-              label={t('action.retry')}
-              onPress={() => {
-                setNotes('loading');
-                setNoteAttempt((k) => k + 1);
-              }}
-            />
-          </>
+          <RetryBlock
+            text={tReassign('strength.reassign.notesFailed')}
+            onRetry={() => {
+              setNotes('loading');
+              setNoteAttempt((k) => k + 1);
+            }}
+          />
         ) : flagged.length === 0 ? (
           <AppText>{tReassign('strength.reassign.notesNone')}</AppText>
         ) : (

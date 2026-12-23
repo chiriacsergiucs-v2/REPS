@@ -3,7 +3,7 @@
 // active nutrition grant the command is denied (ADR-009, AC-F093-07). Energy above zero in kcal or kJ, optional protein,
 // carbohydrate and fat in grams, a start date; nothing is suggested, computed or prefilled, and nothing is clamped (QG-15).
 // One operation id per intended action is kept across an unconfirmed or offline retry (ADR-010).
-import { foodTrainerReads, validateGoalInput, type GoalInput } from '@reps/domain-food';
+import { foodTrainerReads, validateGoalInput, type GoalField, type GoalInput } from '@reps/domain-food';
 import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
@@ -39,15 +39,18 @@ export function TrainerGoalForm(props: {
   const [draft, setDraft] = useState<GoalDraft>(() => emptyGoalDraft(today));
   const [message, setMessage] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [problems, setProblems] = useState<GoalField[]>([]);
   const update = (next: Partial<GoalDraft>) => {
     setSaved(false);
     setMessage(null);
+    setProblems([]);
     setDraft((d) => ({ ...d, ...next }));
   };
   const submit = async () => {
     setSaved(false);
     if (!online) return setMessage(t('error.offlineWrite'));
     const checked = validateGoalInput(draft);
+    setProblems(checked.ok ? [] : checked.error.map((problem) => problem.field));
     if (!checked.ok) return setMessage(t('food.goals.invalid'));
     const input: GoalInput = checked.value;
     const done = await runWithPending(
@@ -55,13 +58,17 @@ export function TrainerGoalForm(props: {
       { clientId, input },
       (operationId) => foodTrainerReads.saveTrainerGoal({ clientId, input }, { operationId, accountId }),
     );
-    if (!done.ok) return setMessage(t(goalMessage(done.error)));
+    if (!done.ok) {
+      const error = done.error;
+      if (error.kind === 'invalid' && 'field' in error) setProblems([error.field as GoalField]);
+      return setMessage(t(goalMessage(error)));
+    }
     setMessage(null);
     setSaved(true);
   };
   return (
     <Section title={t('tfood.goal.title')}>
-      <GoalFields draft={draft} today={today} onChange={update} />
+      <GoalFields draft={draft} today={today} problems={problems} onChange={update} />
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={t('tfood.goal.saved')} /> : null}
       <Button label={t('tfood.goal.save')} onPress={() => void submit()} />

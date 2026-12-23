@@ -8,8 +8,8 @@ import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { AppText, Button, StatusBanner, Card } from '@reps/ui-native';
 import { useCallback, useRef, useState } from 'react';
-import { Alert } from 'react-native';
-import { newOperationId } from '../../platform/features.ts';
+import { AccessibilityInfo, Alert } from 'react-native';
+import { newOperationId } from '../../platform/commands.ts';
 import { LoadingLine, NoteField, Row, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { blockedTextReason, commandText } from './text.ts';
@@ -103,6 +103,7 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
     if (result.ok) {
       ops.current.delete(key);
       setAnswer(result.value);
+      if (hidden) AccessibilityInfo.announceForAccessibility(t('prep.deleted'));
       return;
     }
     const kind = result.error.kind;

@@ -116,6 +116,9 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.food_set_day_reviewed(uuid,date)'),                    -- C-FO-66 (Task 232)
   ('public.food_get_day_review(uuid,date)');                       -- C-FO-67 (Task 232)
+-- food favourites (Task 258); one statement of its own.
+insert into tap.exposed_function values
+  ('public.food_set_favourite(uuid,jsonb,boolean)');               -- C-FO-74 (Task 258)
 -- food meal labels (Task 230); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_save_meal_labels(uuid,jsonb)');                    -- C-FO-55 (Task 230)

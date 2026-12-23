@@ -12,6 +12,7 @@
 // A batch holds its claims until `release`; there is no expiry. Run from anywhere in the checkout: paths are repo-root relative.
 // The host skips `check` for its own hot-file edits.
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { isMain } from '../lib/is-main.mjs';
@@ -94,6 +95,20 @@ const parse = (t) =>
   );
 
 const lockDir = () => join(dir(), '.lock');
+/** The lock this process holds (its folder and the owner token written in it), or null. */
+let held = null;
+/** Frees the lock only while this process still owns it: a stale lock may have been reclaimed by another batch. */
+function freeLock() {
+  if (!held) return;
+  const { lock, token } = held;
+  held = null;
+  try {
+    if (readFileSync(join(lock, 'owner'), 'utf8') === token) rmSync(lock, { recursive: true, force: true });
+  } catch {
+    /* reclaimed meanwhile */
+  }
+}
+process.on('exit', freeLock); // `fail` exits the process inside the lock
 /** One mkdir lock for every write; a lock older than 30 s is a crashed holder and is reclaimed. */
 function withLock(fn) {
   for (let i = 0; ; i += 1) {
@@ -111,12 +126,12 @@ function withLock(fn) {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
     }
   }
-  const free = () => rmSync(lockDir(), { recursive: true, force: true });
-  process.on('exit', free); // `fail` exits the process inside the lock
+  held = { lock: lockDir(), token: `${process.pid} ${randomUUID()}` };
+  writeFileSync(join(held.lock, 'owner'), held.token);
   try {
     return fn();
   } finally {
-    free();
+    freeLock();
   }
 }
 

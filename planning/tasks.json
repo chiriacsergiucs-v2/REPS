@@ -44294,7 +44294,7 @@
       "title": "Mobile: clear the loaded food days on sign-out; show failed water and target reads as failed",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44304,8 +44304,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Mobile loaded food days are cleared when the account becomes null; failed targets, water and nutrient reads show as failed on web and mobile. Local verify set and unit tests green. Not merged, deployed or live-verified.",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Built in goal run goal-runner-all, 2026-12-23 (hand edit of planning/tasks.json)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44314,7 +44319,7 @@
       "title": "Mobile: export ErrorCaption and use it in NoteField and DateField",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44324,8 +44329,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "ErrorCaption is exported by ui-native and used by NoteField, NoteCard and DateField. Local verify set and unit tests green. Not merged, deployed or live-verified.",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Built in goal run goal-runner-all, 2026-12-23 (hand edit of planning/tasks.json)."
+        }
+      ],
       "was": [],
       "sources": []
     },

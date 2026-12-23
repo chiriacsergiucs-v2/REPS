@@ -19,12 +19,14 @@ export default function FoodLabelRoute() {
   const date = parsed?.ok ? parsed.value : null;
   const kinds = (['edit', 'copy', 'replace'] as const).filter((kind) => typeof params[kind] === 'string');
   const kind = kinds[0];
+  const meal = parseUuid(params.meal ?? '');
   if (kind === undefined) {
-    const meal = parseUuid(params.meal ?? '');
     return <FoodEntryScreen mode="label" date={date} mealSlotId={meal.ok ? meal.value : null} />;
   }
   const id = parseUuid(params[kind] ?? '');
   if (!id.ok) return <MissingEntry />;
   const source: EntrySource = { kind, id: id.value };
-  return <FoodEntryScreen mode="label" date={date} source={source} />;
+  // A copy from the add screen's recent tab keeps that screen's meal.
+  const mealSlotId = kind === 'copy' && meal.ok ? meal.value : null;
+  return <FoodEntryScreen mode="label" date={date} source={source} mealSlotId={mealSlotId} />;
 }

@@ -17,7 +17,7 @@ import {
   useToast,
 } from '../../../ui-kit/index.ts';
 import type { OperationId, Uuid } from '@reps/shared/ids';
-import type { CivilDate } from '@reps/shared/time';
+import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import {
   type Basis,
   BASIS_MEASURE,
@@ -54,6 +54,7 @@ import { EnergyOnlyScreen } from './EnergyOnlyScreen.tsx';
 import type { NutrientFieldsProps } from './NutrientFields.tsx';
 import { pendingKey } from '@reps/backend';
 import { tSlot } from '@reps/i18n/w4food';
+import { tFoodMarks } from '@reps/i18n/food-marks';
 import { entryDetails, entryTime, type EntryDetailsDraft } from '@reps/domain-food/model';
 import type { EntryDetailsFieldsProps } from './EntryDetailsFields.tsx';
 import { focusField, useFormLeave } from './form-leave.tsx';
@@ -63,7 +64,7 @@ import './food.css';
 export type LabelEntryMode =
   | { kind: 'new'; date: CivilDate | null }
   | { kind: 'edit'; entryId: Uuid }
-  | { kind: 'copy'; sourceId: Uuid }
+  | { kind: 'copy'; sourceId: Uuid; date?: CivilDate | null }
   | { kind: 'replace'; sourceId: Uuid; date: CivilDate | null };
 
 export interface LabelEntryScreenProps extends FoodContext {
@@ -76,7 +77,13 @@ export interface LabelEntryScreenProps extends FoodContext {
   mealSlotId?: Uuid | null;
   /** A catalog product a new entry starts from (Tasks 251, 254): filled in, checked and saved by the person. */
   product?: CatalogProduct;
+  /** The search and recent tabs of a new entry (Task 263, F-102); passed only when enabled (ADR-015). */
+  SearchTab?: ComponentType<{ onPick(product: CatalogProduct): void }> | undefined;
+  /** `date` and `meal` are those of this screen, so the copy keeps them. */
+  RecentTab?: ComponentType<{ date: CivilDate | null; meal: Uuid | null }> | undefined;
 }
+
+type AddTab = 'search' | 'recent' | 'manual';
 
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 const BASES: ReadonlyArray<Basis> = ['per_100_g', 'per_100_ml', 'per_serving'];
@@ -157,9 +164,16 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   useEffect(() => {
     openedAt.current = performance.now();
   }, []);
-  const initialDate = (mode.kind === 'new' || mode.kind === 'replace' ? mode.date : null) ?? today;
+  const initialDate = (mode.kind === 'edit' ? null : mode.date) ?? today;
+  // The catalog product the form is filled from: given by the route, or picked in the search tab.
+  const [product, setProduct] = useState(props.product);
+  const [tab, setTab] = useState<AddTab>('manual');
+  const tabs: ReadonlyArray<AddTab> =
+    mode.kind === 'new' && !props.product && (props.SearchTab || props.RecentTab)
+      ? [...(props.SearchTab ? (['search'] as const) : []), ...(props.RecentTab ? (['recent'] as const) : []), 'manual']
+      : [];
   const [draft, setDraft] = useState<LabelEntryDraft>(() =>
-    props.product ? catalogDraft(props.product, initialDate, zone) : emptyDraft(initialDate, zone),
+    product ? catalogDraft(product, initialDate, zone) : emptyDraft(initialDate, zone),
   );
   const [details, setDetails] = useState<EntryDetailsDraft>({ mealSlotId: props.mealSlotId ?? null, time: '' });
   const [timeError, setTimeError] = useState<string>();
@@ -170,6 +184,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   const [showAll, setShowAll] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [blockedNotice, setBlockedNotice] = useState<MessageKey | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const fieldRefs = useRef<Partial<Record<FoodField, HTMLDivElement | null>>>({});
 
   const sourceId = mode.kind === 'edit' ? mode.entryId : mode.kind === 'new' ? null : mode.sourceId;
@@ -192,7 +207,8 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       if (mode.kind !== 'copy') setDetails({ mealSlotId: entry.mealSlotId ?? null, time: entryTime(entry) });
       if (mode.kind === 'edit') setDraft(draftFromEntry(entry));
       if (mode.kind === 'copy') {
-        const copy = prefillCopy(entry, today);
+        // The add screen's recent tab copies to its own date; elsewhere the copy is dated today (D-340).
+        const copy = prefillCopy(entry, initialDate);
         // BR-014 exception: a deleted source keeps the copied values and clears the link (T-125).
         const deleted = entry.deletedAt !== null;
         setSourceDeleted(deleted);
@@ -316,16 +332,45 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       <button type="button" className="btn btn--text back" onClick={back}>
         <span className="btn__label">{t('action.back')}</span>
       </button>
-      <h1 tabIndex={-1} className="screen__title">
+      <h1 ref={headingRef} tabIndex={-1} className="screen__title">
         {t(TITLE[mode.kind])}
       </h1>
       {mode.kind === 'replace' && source.kind === 'ready' ? (
         <p className="food__notice">{t('food.form.replaces', { date: shortDate(source.entry.journalDate, today) })}</p>
       ) : null}
-      {props.product ? (
+      {tabs.length > 0 ? (
+        <ChoiceGroup
+          legend={tFoodMarks('food.add.legend')}
+          value={tab}
+          options={tabs.map((value) => ({ value, label: tFoodMarks(`food.add.${value}`) }))}
+          onChange={(next) => !locked && setTab(next)}
+        />
+      ) : null}
+      {tab === 'search' && props.SearchTab ? (
+        <props.SearchTab
+          onPick={(picked) => {
+            setProduct(picked);
+            setDraft((d) => ({ ...catalogDraft(picked, initialDate, zone), journalDate: d.journalDate }));
+            setTouched(new Set());
+            setShowAll(false);
+            setBlockedNotice(null);
+            setDirty(true);
+            setTab('manual');
+            // The picked result is gone: the heading takes the focus.
+            headingRef.current?.focus();
+          }}
+        />
+      ) : null}
+      {tab === 'recent' && props.RecentTab ? (
+        <props.RecentTab
+          date={((d) => (d.ok ? d.value : null))(parseCivilDate(draft.journalDate))}
+          meal={details.mealSlotId}
+        />
+      ) : null}
+      {product && tab === 'manual' ? (
         <p className="food__notice">
           {t('food.catalog.check')}
-          {props.product.source === 'open_food_facts' ? ` ${t('food.catalog.attribution')}` : null}
+          {product.source === 'open_food_facts' ? ` ${t('food.catalog.attribution')}` : null}
         </p>
       ) : null}
       {sourceDeleted ? <p className="food__notice">{t('food.form.sourceDeleted')}</p> : null}
@@ -350,7 +395,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
           />
         </div>
       ) : null}
-      {!sourceMissing ? (
+      {!sourceMissing && tab === 'manual' ? (
         <form
           className="food"
           noValidate
@@ -406,7 +451,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
               onChange={(basis) => {
                 if (locked) return;
                 // A product's macros are per 100 g: on another basis they would be wrong, so they are not saved.
-                const macros = props.product && catalogDraft(props.product, initialDate, zone).macros;
+                const macros = product && catalogDraft(product, initialDate, zone).macros;
                 update({ basis, ...(macros ? { macros: basis === 'per_100_g' ? macros : {} } : {}) });
               }}
               {...(shown('basis') ? { error: shown('basis') as string } : {})}

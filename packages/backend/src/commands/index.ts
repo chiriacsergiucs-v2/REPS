@@ -37,6 +37,9 @@ export type CommandName =
   // food meal slots (ADR-036, Tasks 202, 231)
   | 'food_save_meal_slots'
   | 'discovery_save_story_settings'
+  // food favourites and ratings (Tasks 259, 268; C-FO-74, C-FO-76)
+  | 'food_set_favourite'
+  | 'food_set_rating'
   // food meal targets (Task 208, C-FO-69; adapter Task 209)
   | 'food_set_meal_target'
   // food personal foods (Task 141, C-FO-60)

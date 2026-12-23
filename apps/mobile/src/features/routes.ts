@@ -36,6 +36,8 @@ export const ROUTE_PATHS = {
   foodShare: '/food/share',
   /** Task 251: the catalog search (web RT-74, SCR-116). The scan screen needs a camera library and is web only. */
   foodSearch: '/food/search',
+  /** Task 261: the comparison of two foods (web RT-76, SCR-074). */
+  foodCompare: '/food/compare',
   workouts: '/strength',
   activeWorkout: '/strength/active',
   // Task 746: the rest of the strength screens, pushed over the Workouts tab.
@@ -63,6 +65,7 @@ export const foodRoutes = {
     router.push({ pathname: ROUTE_PATHS.foodLabel, params: { date, ...(meal ? { meal } : {}) } }),
   search: (date: CivilDate, meal?: string) =>
     router.push({ pathname: ROUTE_PATHS.foodSearch, params: { date, ...(meal ? { meal } : {}) } }),
+  compare: () => router.push(ROUTE_PATHS.foodCompare),
   addEnergy: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodEnergy, params: { date } }),
   goals: () => router.push(ROUTE_PATHS.foodGoals),
   report: () => router.push(ROUTE_PATHS.foodReport),
@@ -75,7 +78,9 @@ export const foodRoutes = {
   // Task 745: the entry detail, its edit, copy and replace (the label route with a mode param) and the repeat.
   entry: (id: string) => router.push({ pathname: ROUTE_PATHS.foodEntry, params: { id } }),
   edit: (id: string) => router.push({ pathname: ROUTE_PATHS.foodLabel, params: { edit: id } }),
-  copy: (id: string) => router.push({ pathname: ROUTE_PATHS.foodLabel, params: { copy: id } }),
+  /** `keep` is the date and meal of the add screen's recent tab; without it the copy is dated today (D-340). */
+  copy: (id: string, keep?: { date?: string; meal?: string }) =>
+    router.push({ pathname: ROUTE_PATHS.foodLabel, params: { copy: id, ...keep } }),
   replace: (id: string, date: CivilDate) =>
     router.push({ pathname: ROUTE_PATHS.foodLabel, params: { replace: id, date } }),
   repeat: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRepeat, params: { id } }),

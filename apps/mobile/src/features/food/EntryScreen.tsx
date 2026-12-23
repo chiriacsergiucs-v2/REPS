@@ -41,7 +41,10 @@ import { Alert } from 'react-native';
 import { pendingKey } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { DateField } from '../DateField.tsx';
-import { FEATURE_F_038, FEATURE_F_103 } from '../feature-constants.ts';
+import { FEATURE_F_005, FEATURE_F_008, FEATURE_F_038, FEATURE_F_102, FEATURE_F_103 } from '../feature-constants.ts';
+import { tFoodMarks } from '@reps/i18n/food-marks';
+import { CatalogSearch } from './CatalogSearch.tsx';
+import { RecentEntries } from './RecentEntries.tsx';
 import { EntryDetailsFields } from './EntryDetailsFields.tsx';
 import { emptyLabel, energyDraftOf, problemMessages } from './entry-form.ts';
 import { useEntrySource } from './use-entry-source.ts';
@@ -75,7 +78,7 @@ export function FoodEntryScreen({
   date,
   source,
   mealSlotId = null,
-  product,
+  product: given,
 }: {
   /** A catalog product a new label entry starts from (Task 251): checked and saved by the person. */
   product?: CatalogProduct;
@@ -89,6 +92,9 @@ export function FoodEntryScreen({
   const journalDate = date ?? today;
   const navigation = useNavigation();
   const [openedAt] = useState(() => Date.now());
+  // The catalog product the form is filled from: given by the search screen, or picked in the search tab (Task 263).
+  const [product, setProduct] = useState(given);
+  const [tab, setTab] = useState<'search' | 'recent' | 'manual'>('manual');
   const [label, setLabel] = useState<LabelEntryDraft>(() =>
     product ? catalogDraft(product, journalDate, zone) : emptyLabel(journalDate, zone),
   );
@@ -127,7 +133,7 @@ export function FoodEntryScreen({
       if (entry.route === 'energy_only') setEnergy(energyDraftOf(entry));
       else setLabel(draftFromEntry(entry));
     } else if (sourceKind === 'copy') {
-      const copy = prefillCopy(entry, today);
+      const copy = prefillCopy(entry, journalDate);
       // BR-014 exception: a deleted source keeps the copied values and clears the link.
       const deleted = entry.deletedAt !== null;
       setSourceDeleted(deleted);
@@ -253,6 +259,19 @@ export function FoodEntryScreen({
           : 'food.energy.title';
   const dateProblem = parseCivilDate(draft.journalDate).ok ? undefined : t('error.generic');
   const conflict = cycle.conflict;
+  // The three ways to add a new label entry (Task 263, F-102).
+  const tabs =
+    FEATURE_F_102 && mode === 'label' && !source && !given
+      ? [...(FEATURE_F_005 ? (['search'] as const) : []), 'recent' as const, 'manual' as const]
+      : [];
+  const pickProduct = (picked: CatalogProduct) => {
+    setProduct(picked);
+    setLabel((d) => ({ ...catalogDraft(picked, journalDate, zone), journalDate: d.journalDate }));
+    setShowAll(false);
+    setBlocked(null);
+    setDirty(true);
+    setTab('manual');
+  };
   return (
     <Screen scroll>
       <Button variant="secondary" label={t('action.back')} onPress={guarded ? () => askToLeave() : foodRoutes.back} />
@@ -260,7 +279,22 @@ export function FoodEntryScreen({
       {sourceKind === 'replace' && loaded.kind === 'ready' ? (
         <AppText color="muted">{t('food.form.replaces', { date: shortDate(loaded.entry.journalDate, today) })}</AppText>
       ) : null}
-      {product ? (
+      {tabs.length > 0 ? (
+        <ChoiceGroup
+          legend={tFoodMarks('food.add.legend')}
+          value={tab}
+          options={tabs.map((value) => ({ value, label: tFoodMarks(`food.add.${value}`) }))}
+          disabled={locked}
+          onChange={setTab}
+        />
+      ) : null}
+      {tab === 'search' ? (
+        <CatalogSearch onPick={pickProduct} marks={FEATURE_F_008 ? { accountId, online } : undefined} />
+      ) : null}
+      {tab === 'recent' ? (
+        <RecentEntries today={today} date={dateOr(label.journalDate, today)} meal={details.mealSlotId} />
+      ) : null}
+      {product && tab === 'manual' ? (
         <AppText color="muted">
           {[t('food.catalog.check'), product.source === 'open_food_facts' ? t('food.catalog.attribution') : '']
             .join(' ')
@@ -296,146 +330,150 @@ export function FoodEntryScreen({
           </AppText>
         </ConflictPanel>
       ) : null}
-      <TextField
-        label={t(isLabel ? 'food.form.name' : 'food.energy.description')}
-        value={draft.foodName}
-        editable={!locked}
-        onChangeText={(foodName) => update({ foodName })}
-      />
-      <TextField
-        label={t(isLabel ? 'food.form.value' : 'food.energy.value')}
-        value={draft.labelEnergyValue}
-        keyboardType="decimal-pad"
-        editable={!locked}
-        onChangeText={(labelEnergyValue) => update({ labelEnergyValue })}
-        {...errorProp('labelEnergyValue')}
-      />
-      <ChoiceGroup
-        legend={t('food.form.unit')}
-        value={draft.energyUnit}
-        options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
-        disabled={locked}
-        onChange={(energyUnit) => update({ energyUnit })}
-        {...errorProp('energyUnit')}
-      />
-      {isLabel ? (
+      {tab === 'manual' ? (
         <>
-          <ChoiceGroup
-            legend={t('food.form.basis')}
-            value={label.basis}
-            options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
-            disabled={locked}
-            onChange={(basis) => {
-              // A product's macros are per 100 g: on another basis they would be wrong, so they are not saved.
-              const macros = product && catalogDraft(product, journalDate, zone).macros;
-              update({ basis, ...(macros ? { macros: basis === 'per_100_g' ? macros : {} } : {}) });
-            }}
-            {...errorProp('basis')}
-          />
-          <ChoiceGroup
-            legend={t('food.form.prep')}
-            value={label.preparationState}
-            options={PREPS.map((p) => ({ value: p, label: t(PREP_KEY[p]) }))}
-            disabled={locked}
-            onChange={(preparationState) =>
-              update({ preparationState, weighedPrepared: preparationState === 'as_sold' && label.weighedPrepared })
-            }
-            {...errorProp('preparationState')}
+          <TextField
+            label={t(isLabel ? 'food.form.name' : 'food.energy.description')}
+            value={draft.foodName}
+            editable={!locked}
+            onChangeText={(foodName) => update({ foodName })}
           />
           <TextField
-            label={t('food.form.portion')}
-            placeholder={t('food.form.sameState')}
-            value={label.portionQuantity}
+            label={t(isLabel ? 'food.form.value' : 'food.energy.value')}
+            value={draft.labelEnergyValue}
             keyboardType="decimal-pad"
             editable={!locked}
-            onChangeText={(portionQuantity) => update({ portionQuantity })}
-            {...errorProp('portionQuantity')}
+            onChangeText={(labelEnergyValue) => update({ labelEnergyValue })}
+            {...errorProp('labelEnergyValue')}
           />
-          {sourceKind === 'copy' && copiedFromDate ? (
-            <AppText variant="caption" color="muted">
-              {t('food.form.copiedFrom', { date: shortDate(copiedFromDate, today) })}
-            </AppText>
-          ) : null}
           <ChoiceGroup
-            legend={t('food.form.measure')}
-            value={measure}
-            options={MEASURES.map((m) => ({ value: m, label: t(MEASURE_KEY[m]) }))}
+            legend={t('food.form.unit')}
+            value={draft.energyUnit}
+            options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
             disabled={locked}
-            onChange={(portionMeasure) => update({ portionMeasure })}
+            onChange={(energyUnit) => update({ energyUnit })}
+            {...errorProp('energyUnit')}
           />
-          {label.preparationState === 'as_sold' ? (
+          {isLabel ? (
+            <>
+              <ChoiceGroup
+                legend={t('food.form.basis')}
+                value={label.basis}
+                options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
+                disabled={locked}
+                onChange={(basis) => {
+                  // A product's macros are per 100 g: on another basis they would be wrong, so they are not saved.
+                  const macros = product && catalogDraft(product, journalDate, zone).macros;
+                  update({ basis, ...(macros ? { macros: basis === 'per_100_g' ? macros : {} } : {}) });
+                }}
+                {...errorProp('basis')}
+              />
+              <ChoiceGroup
+                legend={t('food.form.prep')}
+                value={label.preparationState}
+                options={PREPS.map((p) => ({ value: p, label: t(PREP_KEY[p]) }))}
+                disabled={locked}
+                onChange={(preparationState) =>
+                  update({ preparationState, weighedPrepared: preparationState === 'as_sold' && label.weighedPrepared })
+                }
+                {...errorProp('preparationState')}
+              />
+              <TextField
+                label={t('food.form.portion')}
+                placeholder={t('food.form.sameState')}
+                value={label.portionQuantity}
+                keyboardType="decimal-pad"
+                editable={!locked}
+                onChangeText={(portionQuantity) => update({ portionQuantity })}
+                {...errorProp('portionQuantity')}
+              />
+              {sourceKind === 'copy' && copiedFromDate ? (
+                <AppText variant="caption" color="muted">
+                  {t('food.form.copiedFrom', { date: shortDate(copiedFromDate, today) })}
+                </AppText>
+              ) : null}
+              <ChoiceGroup
+                legend={t('food.form.measure')}
+                value={measure}
+                options={MEASURES.map((m) => ({ value: m, label: t(MEASURE_KEY[m]) }))}
+                disabled={locked}
+                onChange={(portionMeasure) => update({ portionMeasure })}
+              />
+              {label.preparationState === 'as_sold' ? (
+                <Checkbox
+                  label={t('food.form.weighedPrepared')}
+                  checked={label.weighedPrepared}
+                  disabled={locked}
+                  onChange={(weighedPrepared) => update({ weighedPrepared })}
+                />
+              ) : null}
+              <AppText variant="caption" color="muted">
+                {t('food.form.preview')}
+              </AppText>
+              <AppText>{preview ?? t('food.form.previewEmpty')}</AppText>
+              <AppText accessibilityRole="header" color="muted">
+                {t('food.nutrient.section')}
+              </AppText>
+              {NUTRIENT_KEYS.map((key) => (
+                <TextField
+                  key={key}
+                  label={[t(NUTRIENT_LABEL[key]), t(AMOUNT_UNIT_KEY[NUTRIENT_UNIT[key]])].join(', ')}
+                  value={label.nutrients?.[key] ?? ''}
+                  keyboardType="decimal-pad"
+                  editable={!locked}
+                  onChangeText={(raw) => update({ nutrients: { ...label.nutrients, [key]: raw } })}
+                  {...errorProp(key as NutrientKey)}
+                />
+              ))}
+            </>
+          ) : (
             <Checkbox
-              label={t('food.form.weighedPrepared')}
-              checked={label.weighedPrepared}
+              label={t('food.energy.confirm')}
+              checked={energy.wholePortionConfirmed}
               disabled={locked}
-              onChange={(weighedPrepared) => update({ weighedPrepared })}
+              onChange={(wholePortionConfirmed) => update({ wholePortionConfirmed })}
+              {...errorProp('wholePortionConfirmed')}
+            />
+          )}
+          <DateField
+            label={t('food.form.date')}
+            initial={today}
+            value={draft.journalDate}
+            disabled={locked}
+            onChange={(next) => update({ journalDate: next })}
+            {...(dateProblem && showAll ? { errorText: dateProblem } : {})}
+          />
+          {FEATURE_F_103 ? (
+            <EntryDetailsFields
+              accountId={accountId}
+              online={online}
+              value={details}
+              onChange={(next) => {
+                setDirty(true);
+                setTimeError(undefined);
+                setDetails(next);
+              }}
+              disabled={locked}
+              timeError={timeError}
             />
           ) : null}
-          <AppText variant="caption" color="muted">
-            {t('food.form.preview')}
-          </AppText>
-          <AppText>{preview ?? t('food.form.previewEmpty')}</AppText>
-          <AppText accessibilityRole="header" color="muted">
-            {t('food.nutrient.section')}
-          </AppText>
-          {NUTRIENT_KEYS.map((key) => (
-            <TextField
-              key={key}
-              label={[t(NUTRIENT_LABEL[key]), t(AMOUNT_UNIT_KEY[NUTRIENT_UNIT[key]])].join(', ')}
-              value={label.nutrients?.[key] ?? ''}
-              keyboardType="decimal-pad"
-              editable={!locked}
-              onChangeText={(raw) => update({ nutrients: { ...label.nutrients, [key]: raw } })}
-              {...errorProp(key as NutrientKey)}
+          {blocked ? <StatusBanner tone="error" message={t(blocked)} /> : null}
+          {cycle.state.kind === 'error' ? <StatusBanner tone="error" message={t(cycle.state.messageKey)} /> : null}
+          {cycle.state.kind === 'saving' ? <StatusBanner message={t('state.saving')} /> : null}
+          {cycle.state.kind === 'unconfirmed' ? (
+            <>
+              <StatusBanner message={t('food.form.unconfirmed')} />
+              <Button label={t('action.retry')} onPress={cycle.retry} />
+            </>
+          ) : (
+            <Button
+              label={t(sourceKind === 'edit' ? 'action.saveChanges' : 'food.form.save')}
+              disabled={cycle.state.kind === 'saving' || locked}
+              onPress={onSave}
             />
-          ))}
+          )}
         </>
-      ) : (
-        <Checkbox
-          label={t('food.energy.confirm')}
-          checked={energy.wholePortionConfirmed}
-          disabled={locked}
-          onChange={(wholePortionConfirmed) => update({ wholePortionConfirmed })}
-          {...errorProp('wholePortionConfirmed')}
-        />
-      )}
-      <DateField
-        label={t('food.form.date')}
-        initial={today}
-        value={draft.journalDate}
-        disabled={locked}
-        onChange={(next) => update({ journalDate: next })}
-        {...(dateProblem && showAll ? { errorText: dateProblem } : {})}
-      />
-      {FEATURE_F_103 ? (
-        <EntryDetailsFields
-          accountId={accountId}
-          online={online}
-          value={details}
-          onChange={(next) => {
-            setDirty(true);
-            setTimeError(undefined);
-            setDetails(next);
-          }}
-          disabled={locked}
-          timeError={timeError}
-        />
       ) : null}
-      {blocked ? <StatusBanner tone="error" message={t(blocked)} /> : null}
-      {cycle.state.kind === 'error' ? <StatusBanner tone="error" message={t(cycle.state.messageKey)} /> : null}
-      {cycle.state.kind === 'saving' ? <StatusBanner message={t('state.saving')} /> : null}
-      {cycle.state.kind === 'unconfirmed' ? (
-        <>
-          <StatusBanner message={t('food.form.unconfirmed')} />
-          <Button label={t('action.retry')} onPress={cycle.retry} />
-        </>
-      ) : (
-        <Button
-          label={t(sourceKind === 'edit' ? 'action.saveChanges' : 'food.form.save')}
-          disabled={cycle.state.kind === 'saving' || locked}
-          onPress={onSave}
-        />
-      )}
     </Screen>
   );
 }

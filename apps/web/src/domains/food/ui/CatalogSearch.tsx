@@ -1,0 +1,203 @@
+// The body of the catalog search (Task 251), shared by the search screen, the add screen's search tab (Task 263) and the
+// comparison pickers (Task 261). With `favourites` (Task 259, F-008) every result has a star and a filter lists only the
+// favourite products, without a search.
+import { useCallback, useRef, useState, type ReactElement } from 'react';
+import { t } from '@reps/i18n';
+import { tFoodMarks } from '@reps/i18n/food-marks';
+import {
+  CATALOG_PAGE,
+  CATALOG_QUERY_MAX_LENGTH,
+  catalogQueryProblem,
+  type CatalogProduct,
+  type CatalogReads,
+  type FoodFavourites,
+} from '@reps/domain-food';
+import type { AccountId } from '@reps/shared/ids';
+import {
+  Button,
+  Checkbox,
+  EmptyState,
+  LoadingState,
+  readFailureText,
+  TextField,
+  useLoad,
+} from '../../../ui-kit/index.ts';
+import { FavouriteStar } from './FavouriteStar.tsx';
+import { energyText } from './shared.ts';
+import './food.css';
+
+export interface CatalogFavourites {
+  favourites: FoodFavourites;
+  accountId: AccountId;
+  online: boolean;
+}
+
+export interface CatalogSearchProps {
+  reads: Pick<CatalogReads, 'searchCatalog'>;
+  onPick(product: CatalogProduct): void;
+  marks?: CatalogFavourites | undefined;
+}
+
+type Load =
+  | { kind: 'idle' }
+  | { kind: 'loading' }
+  | { kind: 'ready'; products: CatalogProduct[] }
+  | { kind: 'error'; error: { kind: string } };
+
+const NO_MARKS = async () => ({ ok: true as const, value: [] });
+
+export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): ReactElement {
+  const [query, setQuery] = useState('');
+  const [problem, setProblem] = useState<ReturnType<typeof catalogQueryProblem>>(null);
+  const [load, setLoad] = useState<Load>({ kind: 'idle' });
+  // Only the answer of the newest search is shown.
+  const newest = useRef(0);
+  const filterRef = useRef<HTMLDivElement>(null);
+  const [onlyFavourites, setOnlyFavourites] = useState(false);
+  // What this screen saved since the favourites were read: product id → marked.
+  const [changed, setChanged] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const favourites = marks?.favourites;
+  const accountId = marks?.accountId;
+  const readMarks = useCallback(
+    () => (favourites && accountId ? favourites.listFavourites({ accountId }) : NO_MARKS()),
+    [favourites, accountId],
+  );
+  const [marked, reloadMarks] = useLoad(readMarks);
+
+  const search = () => {
+    const request = ++newest.current;
+    const bad = catalogQueryProblem(query);
+    setProblem(bad);
+    if (bad) {
+      setLoad({ kind: 'idle' });
+      return;
+    }
+    setLoad({ kind: 'loading' });
+    void reads.searchCatalog(query).then((found) => {
+      if (request !== newest.current) return;
+      setLoad(found.ok ? { kind: 'ready', products: found.value } : { kind: 'error', error: found.error });
+    });
+  };
+
+  const favouriteProducts =
+    marked.status === 'ready' ? marked.value.flatMap((f) => (f.product ? [f.product] : [])) : [];
+  const isOn = (id: string) => changed.get(id) ?? favouriteProducts.some((p) => p.id === id);
+  const shownFavourites = favouriteProducts.filter((p) => isOn(p.id));
+  const results = (products: ReadonlyArray<CatalogProduct>, label: string) => (
+    <ul className="food__list" aria-label={label}>
+      {products.map((product) => (
+        <li key={product.id}>
+          <Button variant="text" onPress={() => onPick(product)}>
+            {product.name}
+          </Button>
+          {marks && marked.status === 'ready' ? (
+            <FavouriteStar
+              {...marks}
+              reference={{ catalogProductId: product.id }}
+              name={product.name}
+              on={isOn(product.id)}
+              onChange={(on) => {
+                setChanged((prev) => new Map(prev).set(product.id, on));
+                // Under the filter the row goes away with its star: the filter takes the focus.
+                if (!on && onlyFavourites) filterRef.current?.querySelector('input')?.focus();
+              }}
+            />
+          ) : null}
+          <span className="food__meta">
+            {[
+              product.energyKcalPer100g === null
+                ? t('food.catalog.search.noEnergy')
+                : t('food.catalog.search.perHundred', { energy: energyText(product.energyKcalPer100g, 'kcal') }),
+              t(`food.catalog.source.${product.source}`),
+            ].join(' · ')}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+  const attribution = (products: ReadonlyArray<CatalogProduct>) =>
+    products.some((p) => p.source === 'open_food_facts') ? (
+      <p className="food__meta">{t('food.catalog.attribution')}</p>
+    ) : null;
+  return (
+    <>
+      {marks ? (
+        <div ref={filterRef}>
+          <Checkbox
+            label={tFoodMarks('food.favourite.only')}
+            checked={onlyFavourites}
+            onChange={(next) => {
+              setOnlyFavourites(next);
+              // Reads again, so a star added from a search result is listed; this screen's own saves still win.
+              if (next) reloadMarks();
+            }}
+          />
+        </div>
+      ) : null}
+      {marks && marked.status === 'error' ? (
+        <div>
+          <p role="alert">{readFailureText(marked.error)}</p>
+          <Button variant="secondary" onPress={reloadMarks}>
+            {t('action.retry')}
+          </Button>
+        </div>
+      ) : null}
+      {onlyFavourites ? (
+        <>
+          {marked.status === 'loading' ? <LoadingState rows={3} /> : null}
+          {marked.status === 'ready' && shownFavourites.length === 0 ? (
+            <EmptyState text={tFoodMarks('food.favourite.none')} />
+          ) : null}
+          {shownFavourites.length > 0 ? results(shownFavourites, tFoodMarks('food.favourite.list')) : null}
+          {attribution(shownFavourites)}
+        </>
+      ) : (
+        <>
+          <form
+            className="food"
+            role="search"
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              search();
+            }}
+          >
+            <TextField
+              label={t('food.catalog.search.label')}
+              value={query}
+              onChange={setQuery}
+              maxLength={CATALOG_QUERY_MAX_LENGTH}
+              {...(problem
+                ? { error: t(problem === 'too_short' ? 'food.catalog.search.short' : 'food.catalog.search.manyWords') }
+                : {})}
+            />
+            <Button variant="primary" type="submit" busy={load.kind === 'loading'}>
+              {t('food.catalog.search.submit')}
+            </Button>
+          </form>
+          {load.kind === 'loading' ? <LoadingState rows={3} /> : null}
+          {load.kind === 'error' ? (
+            <div>
+              <p role="alert">{readFailureText(load.error)}</p>
+              <Button variant="secondary" onPress={search}>
+                {t('action.retry')}
+              </Button>
+            </div>
+          ) : null}
+          {load.kind === 'ready' && load.products.length === 0 ? (
+            <EmptyState text={t('food.catalog.search.none')} />
+          ) : null}
+          {load.kind === 'ready' && load.products.length > 0 ? (
+            <>
+              {results(load.products, t('food.catalog.search.results'))}
+              {load.products.length === CATALOG_PAGE ? (
+                <p role="status">{t('food.catalog.search.more', { count: String(CATALOG_PAGE) })}</p>
+              ) : null}
+              {attribution(load.products)}
+            </>
+          ) : null}
+        </>
+      )}
+    </>
+  );
+}

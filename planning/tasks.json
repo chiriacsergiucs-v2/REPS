@@ -18953,7 +18953,7 @@
       "title": "Add the favourite toggle, adapter and search filter",
       "epic": 29,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -18972,8 +18972,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Favourite toggle on search results and logged catalog entries, favourites filter, adapter. Own foods cannot be starred from any screen. Web and phone. Not tried in a browser or device; not merged, deployed or live-verified.",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Built in goal run goal-runner-all, 2026-12-23 (hand edit of planning/tasks.json)."
+        }
+      ],
       "was": [
         "PT-511"
       ],
@@ -19033,7 +19038,7 @@
       "title": "Add the comparison screen",
       "epic": 104,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -19054,11 +19059,15 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "Comparison screen (web /mancare/compara, phone /food/compare), values side by side as drawn, no difference column. Web and phone. Not tried in a browser or device; not merged, deployed or live-verified.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-101 Food and nutrition comparison selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Built in goal run goal-runner-all, 2026-12-23 (hand edit of planning/tasks.json)."
         }
       ],
       "was": [
@@ -19138,7 +19147,7 @@
       "title": "Add the search, recent and manual tabs to the entry screen",
       "epic": 105,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -19159,7 +19168,7 @@
           "T-198"
         ]
       },
-      "evidence": "",
+      "evidence": "Search, recent and manual tabs on add entry; a recent pick keeps the date and meal. Web and phone. Not tried in a browser or device; not merged, deployed or live-verified.",
       "history": [
         {
           "date": "",
@@ -19180,6 +19189,10 @@
         {
           "date": "2026-12-19",
           "note": "F-102 Search, previous-meal and manual-entry logging selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Built in goal run goal-runner-all, 2026-12-23 (hand edit of planning/tasks.json)."
         }
       ],
       "was": [
@@ -19358,7 +19371,7 @@
       "title": "Add the rating control and adapter",
       "epic": 109,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           118
@@ -19377,11 +19390,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "1 to 5 rating control and adapter on logged catalog entries. Web and phone. Not tried in a browser or device; not merged, deployed or live-verified.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-104 Food ratings selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Built in goal run goal-runner-all, 2026-12-23 (hand edit of planning/tasks.json)."
         }
       ],
       "was": [

@@ -27,7 +27,8 @@ begin
   values (p, 1, 'Pranz', 1, gen_random_uuid());
   insert into public.food_meal_targets (client_id, meal_slot_id, energy_kcal, effective_from, created_operation_id)
   values (p, slot, 500.5, '2026-12-01', gen_random_uuid());
-  insert into public.food_day_reviews (client_id, journal_date, revision_seen) values (p, '2026-12-08', 2);
+  insert into public.food_day_reviews (client_id, journal_date, fingerprint)
+  values (p, '2026-12-08', encode(sha256(convert_to(entry::text || ':1', 'UTF8')), 'hex'));
   insert into public.food_fasts (client_id, started_at, created_operation_id)
   values (p, '2026-12-07T18:00:00Z', gen_random_uuid());
   insert into public.food_water_entries (client_id, journal_date, amount_ml, entry_zone, created_operation_id)

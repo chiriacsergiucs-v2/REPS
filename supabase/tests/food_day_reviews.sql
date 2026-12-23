@@ -1,10 +1,10 @@
 -- Day review (Task 232; F-039 day review; ADR-037; C-FO-66 food_set_day_reviewed, C-FO-67 food_get_day_review),
--- migration 20261231092800. Synthetic accounts only: c3 shares nutrition with trainer T, c2 does not, c4 does and then
--- revokes. The fixture gives each client two entries (revision 1) on 2026-12-08: the day's revision is 1 + 2 = 3.
+-- migrations 20261231092800 and 20261231095800 (the fingerprint of the live entries). Synthetic accounts only: c3 shares nutrition with trainer T, c2 does not, c4 does and then
+-- revokes. The fixture gives each client two entries (revision 1) on 2026-12-08.
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(33);
+select plan(38);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'review-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -42,8 +42,10 @@ select is(tap.review(:c3, null) #>> '{error,field}', 'clientId', 'a missing clie
 
 create temp table m1 as select tap.mark(:c3, '7e232000-0000-4000-8000-000000000001') r;
 select is((select r #>> '{ok}' from m1), 'true', 'the client marks her day');
-select is((select revision_seen from public.food_day_reviews where client_id = :c3), 3::bigint,
-  'ADR-037 the stored revision is the maximum revision plus the count');
+select is((select fingerprint from public.food_day_reviews where client_id = :c3),
+  (select encode(sha256(convert_to(string_agg(id || ':' || revision, ',' order by id), 'UTF8')), 'hex')
+     from public.food_entries where client_id = :c3 and journal_date = :d and deleted_at is null),
+  'ADR-037 the stored fingerprint covers id:revision of the live entries, ordered by id');
 select ok(tap.marked(:c3, :c3), 'the mark counts while the day is unchanged');
 select is(tap.mark(:c3, '7e232000-0000-4000-8000-000000000001'), (select r from m1),
   'the same operation id answers the first result');
@@ -83,19 +85,27 @@ select tap.call(:c3, format('select public.food_revise_entry(gen_random_uuid(), 
   tap.eid(:c3, 'manual'), tap.entry('70')));
 select ok(not tap.marked(:c3, :c3), 'an edit lapses the mark');
 
--- ADR-037 risk, the sum-repeat vector: editing the highest-revision entry (maximum + 1) and deleting another (count - 1)
--- leaves the number unchanged, so the mark survives. The owner's formula is kept as decided.
+-- The vectors the earlier number (maximum revision plus count) missed: an edit with a delete, and an energy-only replace.
 select tap.mark(:c3, gen_random_uuid());
 select is(tap.call(:c3, format('select public.food_revise_entry(gen_random_uuid(), %L::uuid, 2, %L::jsonb)',
   tap.eid(:c3, 'manual'), tap.entry('80'))) #>> '{ok}', 'true', 'precondition: the highest-revision entry is edited');
 select is(tap.call(:c3, format('select public.food_set_entry_deleted(gen_random_uuid(), %L::uuid, 1, true)',
   tap.eid(:c3, 'energy_only'))) #>> '{ok}', 'true', 'precondition: the other entry is deleted');
-select ok(tap.marked(:c3, :c3), 'ADR-037 sum-repeat vector: edit plus delete keeps the number, the mark stays');
+select ok(not tap.marked(:c3, :c3), 'an edit together with a delete lapses the mark');
 
--- Known gap (owner decision open on Task 232): replacing a revision-1 energy-only entry keeps the number.
+select ok(tap.marked(:c2, :c2), 'precondition: the mark of c2 counts');
 select is(tap.call(:c2, format('select public.food_replace_energy_only(gen_random_uuid(), %L::uuid, 1, %L::jsonb)',
   tap.eid(:c2, 'energy_only'), tap.entry())) #>> '{ok}', 'true', 'precondition: the energy-only entry is replaced');
-select ok(tap.marked(:c2, :c2), 'KNOWN GAP (ADR-037): an energy-only replace of a revision-1 entry leaves the mark');
+select ok(not tap.marked(:c2, :c2), 'replacing a revision-1 energy-only entry lapses the mark');
+
+-- A day with no entries can be marked; a mark stored before the fingerprint has lapsed until the day is marked again.
+select is(tap.mark(:c2, gen_random_uuid(), '2026-12-20') #>> '{ok}', 'true', 'a day with no entries is marked');
+select is(tap.call(:c2, format('select public.food_get_day_review(%L::uuid, ''2026-12-20'')', :c2))
+  #>> '{value,journalDate}', '2026-12-20', 'and its mark counts');
+update public.food_day_reviews set fingerprint = null, revision_seen = 3 where client_id = :c2 and journal_date = :d;
+select ok(not tap.marked(:c2, :c2), 'a mark without a fingerprint has lapsed');
+select tap.mark(:c2, gen_random_uuid());
+select ok(tap.marked(:c2, :c2), 'marking the day again works');
 
 select * from finish();
 rollback;

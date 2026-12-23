@@ -24,6 +24,7 @@ import {
   useDocumentTitle,
   focusFirstInvalid,
   uniqueNames,
+  useFocusAfterRemoval,
 } from '../../../ui-kit/index.ts';
 import type { ActivityServer } from '@reps/domain-strength/data';
 import {
@@ -178,6 +179,22 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [server, date]);
 
+  // Opening the form focuses its first field; closing it returns focus to the button that opened it.
+  const addButton = useRef<HTMLButtonElement>(null);
+  const watchRemoval = useFocusAfterRemoval();
+  const formFor = form ? (form.editing?.id ?? 'new') : null;
+  const openedFor = useRef<string | null>(null);
+  useEffect(() => {
+    const before = openedFor.current;
+    openedFor.current = formFor;
+    if (formFor) {
+      formRef.current?.querySelector('input')?.focus();
+    } else if (before) {
+      const edit = document.querySelector<HTMLButtonElement>(`[data-activity="${before}"] button`);
+      (edit ?? addButton.current)?.focus();
+    }
+  }, [formFor]);
+
   const open = (editing: ActivityEntry | null) => {
     setMessage(null);
     setSaveState({ kind: 'idle' });
@@ -240,6 +257,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   };
 
   const remove = async (entry: ActivityEntry) => {
+    watchRemoval(document.querySelector(`[data-activity="${entry.id}"]`), () => addButton.current);
     setConfirm(null);
     setMessage(null);
     const done = await runWithPending(
@@ -299,7 +317,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       <p>{tActivity('activity.intro')}</p>
       <DateStepper mode="day" value={date} today={today} onChange={setDate} />
       {!form ? (
-        <Button variant="primary" onPress={() => open(null)}>
+        <Button variant="primary" onPress={() => open(null)} buttonRef={addButton}>
           {tActivity('activity.add')}
         </Button>
       ) : null}
@@ -434,7 +452,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       {Array.isArray(entries) && entries.length > 0 ? (
         <ul className="strength__list">
           {entries.map((entry, index) => (
-            <li key={entry.id}>
+            <li key={entry.id} data-activity={entry.id}>
               <ListRow
                 title={entry.kind}
                 meta={[measuresText(entry), entry.note ?? ''].filter(Boolean).join(' · ')}

@@ -68,6 +68,13 @@ export function WidgetToolbar({
 
   // After a change the toolbar of the moved (or next) widget takes focus, once React has re-rendered the list. A fixed
   // widget left alone has no button, so its toolbar itself takes focus rather than losing it to the page.
+  // Entering edit mode removes "Personalizează": the first widget's toolbar takes focus.
+  useEffect(() => {
+    if (index === 0 && document.activeElement === document.body) ref.current?.querySelector('button')?.focus();
+    // Only when the toolbar appears, never after a move.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const { focus } = ctx.dashboard;
   useEffect(() => {
     if (focus?.widgetId !== placement.id) return;
@@ -172,6 +179,14 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
   const present = new Set(dashboard.layout.widgets.map((w) => w.type));
   const available = registry.filter((spec) => !spec.singleton || !present.has(spec.type));
   const full = dashboard.layout.widgets.length >= MAX_WIDGETS;
+  // With no widget there is no toolbar: the first control here takes the focus instead.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (dashboard.layout.widgets.length === 0 && document.activeElement === document.body)
+      box.current?.querySelector('button')?.focus();
+    // Only when edit mode opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const add = (type: string, config: Readonly<Record<string, string>> = {}) => {
     const spec = registry.find((s) => s.type === type);
@@ -190,7 +205,7 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
   };
 
   return (
-    <div className="dashboard__controls">
+    <div ref={box} className="dashboard__controls">
       <Button variant="secondary" locked={dashboard.saving} onPress={() => setAdding(true)}>
         {tWidgets('dashboard.add')}
       </Button>

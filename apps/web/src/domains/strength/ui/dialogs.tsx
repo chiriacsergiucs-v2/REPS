@@ -1,10 +1,19 @@
 // The strength dialogs: SCR-024 ExercisePicker, SCR-025 Plates, SCR-026 RestTimer, SCR-027 Reminder, SCR-028 Rename
 // (screens.md; SCR-029 ResumeOrDiscard is in ResumeOrDiscardDialog.tsx). Each one writes through one command with a fresh operation id; errors are
 // shown in place and never thrown (QG-15). No default bar mass, plate set or rest duration is offered (D-328, D-331).
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { formatDecimal, t } from '@reps/i18n';
 import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
-import { Button, Checkbox, ChoiceGroup, Dialog, NumberField, TextField, useToast } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  Checkbox,
+  ChoiceGroup,
+  Dialog,
+  NumberField,
+  TextField,
+  useToast,
+  useFocusAfterRemoval,
+} from '../../../ui-kit/index.ts';
 import {
   computePlateBreakdown,
   findSameName,
@@ -304,6 +313,8 @@ export function PlatesDialog(props: {
   const [result, setResult] = useState<PlateResult | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [notSaved, setNotSaved] = useState(false);
+  const watchRemoval = useFocusAfterRemoval();
+  const pairList = useRef<HTMLFieldSetElement>(null);
 
   const suffix = unit ? { unitSuffix: unit } : {};
   const read = (raw: string): Decimal | null => {
@@ -409,7 +420,7 @@ export function PlatesDialog(props: {
       {collars === 'yes' ? (
         <NumberField label={t('plates.collarMass')} value={collarMass} onChange={setCollarMass} {...suffix} />
       ) : null}
-      <fieldset>
+      <fieldset ref={pairList}>
         <legend>{t('plates.pairs')}</legend>
         {pairs.map((pair, index) => (
           <div className="strength__row" key={index}>
@@ -429,7 +440,12 @@ export function PlatesDialog(props: {
             />
             <Button
               variant="text"
-              onPress={() => setPairs((all) => all.filter((_, i) => i !== index))}
+              onPress={() => {
+                // The rows are keyed by position: the last one leaves the page whichever pair is removed.
+                const rows = pairList.current?.querySelectorAll('.strength__row') ?? [];
+                watchRemoval(rows[rows.length - 1] ?? null, () => pairList.current?.querySelector('button') ?? null);
+                setPairs((all) => all.filter((_, i) => i !== index));
+              }}
               {...pairName(t('plates.removePair'), index)}
             >
               {t('plates.removePair')}

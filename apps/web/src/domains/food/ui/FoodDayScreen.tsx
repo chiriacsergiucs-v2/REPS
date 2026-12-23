@@ -2,7 +2,7 @@
 // ("coverage not confirmed", D-308; no combined kcal+kJ figure, D-302), delete with Undo until leaving (D-342), and the
 // add menu. The totals come from the server's owner-only view over unrounded values (BR-012, D-409) and are rounded
 // once for display (BR-006). Offline: the loaded day stays (also on a revisit, G-028), writes show the offline message (F-017 E2, D-345).
-import { useCallback, useEffect, useId, useState, type ComponentType, type ReactElement } from 'react';
+import { useCallback, useEffect, useId, useState, type ComponentType, type ReactElement, useRef } from 'react';
 import { t } from '@reps/i18n';
 import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
@@ -19,6 +19,7 @@ import {
   StatusTag,
   TextField,
   useToast,
+  useFocusAfterRemoval,
 } from '../../../ui-kit/index.ts';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { type DayTotals, entryTime, type FoodEntry, formatDayTotals } from '@reps/domain-food/model';
@@ -174,7 +175,7 @@ function EntryRow(props: {
     { label: t('action.delete'), tone: 'danger' as const, onSelect: () => onDelete(entry) },
   ];
   return (
-    <li className="food__entry">
+    <li className="food__entry" data-entry={entry.id}>
       <ListRow to={ctx.nav.href(ctx.nav.entry(entry.id))} title={name} meta={meta} linkProps={longPress} />
       {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
       <MenuButton label={t('food.entry.menu', { name })} items={items} />
@@ -206,6 +207,8 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
   }, []);
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  const watchRemoval = useFocusAfterRemoval();
+  const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -244,6 +247,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
   );
 
   const remove = async (entry: FoodEntry) => {
+    watchRemoval(document.querySelector(`[data-entry="${entry.id}"]`), () => heading.current);
     setConfirm(null);
     setWriteError(null);
     const input = { entryId: entry.id, baseRevision: entry.revision };
@@ -268,7 +272,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <h1 tabIndex={-1} className="screen__title">
+      <h1 ref={heading} tabIndex={-1} className="screen__title">
         {t('food.day.title')}
       </h1>
       <DateStepper mode="day" value={date} today={today} onChange={go} />

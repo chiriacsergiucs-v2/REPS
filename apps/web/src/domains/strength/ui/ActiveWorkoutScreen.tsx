@@ -23,6 +23,7 @@ import {
   useToast,
   useDocumentTitle,
   focusFirstInvalid,
+  useFocusAfterRemoval,
 } from '../../../ui-kit/index.ts';
 import {
   addSet,
@@ -161,6 +162,14 @@ export function ActiveWorkoutScreen({
   const [tick, setTick] = useState(() => now());
   const [resumed, setResumed] = useState(false);
   useDocumentTitle(t('active.title'));
+  const watchRemoval = useFocusAfterRemoval();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const formRef = useRef<HTMLElement>(null);
+  // "Add set" (or a picked exercise) opens the set form: its first field takes focus.
+  const [formOpened, setFormOpened] = useState(0);
+  useEffect(() => {
+    if (formOpened > 0) formRef.current?.querySelector('input')?.focus();
+  }, [formOpened]);
 
   useEffect(() => {
     let live = true;
@@ -213,6 +222,7 @@ export function ActiveWorkoutScreen({
     setCurrent({ id: exercise.id, name: exercise.name });
     setProblems([]);
     const prefill = await data.resumePrefill(exercise.id, active);
+    setFormOpened((n) => n + 1);
     if (!prefill) {
       setForm(EMPTY);
       setPrefillHint(null);
@@ -275,6 +285,7 @@ export function ActiveWorkoutScreen({
   };
 
   const removeSet = async (set: DraftSet) => {
+    watchRemoval(document.querySelector(`[data-set="${set.id}"]`), () => heading.current);
     if (!(await persist(deleteSet(active, set.id)))) return;
     toast.show({
       text: t('active.setDeleted'),
@@ -346,7 +357,7 @@ export function ActiveWorkoutScreen({
 
   return (
     <section className="strength">
-      <h1 tabIndex={-1} className="screen__title">
+      <h1 ref={heading} tabIndex={-1} className="screen__title">
         {t('active.title')}
       </h1>
       {frozen ? <StatusTag tone="warn" text={t('workouts.unconfirmedCard')} /> : null}
@@ -420,7 +431,7 @@ export function ActiveWorkoutScreen({
               {active.sets
                 .filter((s) => s.exerciseId === exerciseId)
                 .map((s, index) => (
-                  <li key={s.id} className="strength__set">
+                  <li key={s.id} data-set={s.id} className="strength__set">
                     <span>{setSummary(s)}</span>
                     {warmup && frozen ? <warmup.Marker set={s} /> : null}
                     {warmup && !frozen ? (
@@ -461,7 +472,7 @@ export function ActiveWorkoutScreen({
       })}
 
       {!frozen && current ? (
-        <section className="strength__form" aria-label={t('active.setForm', { exercise: current.name })}>
+        <section ref={formRef} className="strength__form" aria-label={t('active.setForm', { exercise: current.name })}>
           <h2>{current.name}</h2>
           {previousSet ? <previousSet.Label exerciseId={current.id} today={civilDateAt(now(), ctx.zone)} /> : null}
           <SetFields

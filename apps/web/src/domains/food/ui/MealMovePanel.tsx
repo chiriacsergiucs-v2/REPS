@@ -27,7 +27,12 @@ export function MealMovePanel(props: MealMovePanelProps): ReactElement {
   const inFlight = useRef(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    // The row's menu button opened the panel: it gets focus back when the panel closes.
+    const opener = box.current?.closest('li')?.querySelector<HTMLElement>('[aria-haspopup="menu"]');
     box.current?.querySelector('button')?.focus();
+    return () => {
+      if (document.activeElement === document.body) opener?.focus();
+    };
   }, []);
 
   const move = async (mealSlotId: Uuid | null): Promise<void> => {

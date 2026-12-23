@@ -33,7 +33,7 @@ import './food.css';
 export interface FoodDayScreenProps extends FoodContext {
   date: CivilDate;
   /** The add-menu items of the enabled features (CMP-104 reads no flag, RV3-025). */
-  addItems: ReadonlyArray<'label' | 'energyOnly'>;
+  addItems: ReadonlyArray<'search' | 'scan' | 'label' | 'energyOnly'>;
   /** Copy (F-032) is offered only when enabled. */
   canCopy: boolean;
   /**
@@ -116,6 +116,20 @@ export function AddFoodMenu(props: FoodContext & { date: CivilDate; items: FoodD
       </button>
       {open ? (
         <ul id={listId} className="food__menu-items">
+          {items.includes('search') ? (
+            <li>
+              <a className="link" href={nav.href(nav.search({ date }))}>
+                {t('food.catalog.search.open')}
+              </a>
+            </li>
+          ) : null}
+          {items.includes('scan') ? (
+            <li>
+              <a className="link" href={nav.href(nav.scan({ date }))}>
+                {t('food.scan.open')}
+              </a>
+            </li>
+          ) : null}
           {items.includes('label') ? (
             <li>
               <a className="link" href={nav.href(nav.add({ date }))}>
@@ -296,6 +310,16 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
               <a className="link" href={nav.href(nav.add({ date, meal: slot.id }))}>
                 {tSlot('food.entry.slot.add', { slot: slot.label })}
               </a>
+              {props.addItems.includes('search') ? (
+                <a className="link" href={nav.href(nav.search({ date, meal: slot.id }))}>
+                  {t('food.catalog.search.forMeal', { slot: slot.label })}
+                </a>
+              ) : null}
+              {props.addItems.includes('scan') ? (
+                <a className="link" href={nav.href(nav.scan({ date, meal: slot.id }))}>
+                  {t('food.scan.forMeal', { slot: slot.label })}
+                </a>
+              ) : null}
             </li>
           ))}
         </ul>

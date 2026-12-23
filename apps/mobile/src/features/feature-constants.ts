@@ -1,5 +1,6 @@
 // The feature constants of the native screens: the values the web build gives `__FEATURE_F_nnn__` (ENABLED_FEATURES in
 // apps/web/src/app/features.ts; the app may not import the web app). Change both together.
+export const FEATURE_F_005: boolean = true;
 export const FEATURE_F_009: boolean = true;
 export const FEATURE_F_014: boolean = true;
 export const FEATURE_F_017: boolean = true;

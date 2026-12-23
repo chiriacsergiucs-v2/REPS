@@ -18450,7 +18450,7 @@
       "title": "Add the food catalog table, read function and policies",
       "epic": 5,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           51,
@@ -18476,8 +18476,13 @@
           "T-204"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Migration 20261231094400: food_catalog_products, food_search_catalog. Scratch Postgres check: read, anon and client write denied, index used. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data.",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Goal finish-ready-2026-12-23 batch D."
+        }
+      ],
       "was": [
         "PT-500"
       ],
@@ -18493,7 +18498,7 @@
       "title": "Add the server-side catalog import job",
       "epic": 5,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           55,
@@ -18517,8 +18522,13 @@
           "T-181"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Only the idempotent upsert private.food_catalog_upsert (migration 20261231094600), no API grant. Not built: the job that reads the Open Food Facts dump, maps its field names, drops contributor columns and calls it; it waits for a hosted project (Question 33) and field names checked against the dump. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data.",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Goal finish-ready-2026-12-23 batch D."
+        }
+      ],
       "was": [
         "PT-501"
       ],
@@ -18534,7 +18544,7 @@
       "title": "Add the catalog domain model and data adapter",
       "epic": 5,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53
@@ -18553,8 +18563,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "packages/domain-food model/catalog.ts and data/catalog.ts. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data.",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Goal finish-ready-2026-12-23 batch D."
+        }
+      ],
       "was": [
         "PT-502"
       ],
@@ -18570,7 +18585,7 @@
       "title": "Add the catalog search screen and text keys",
       "epic": 5,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -18590,8 +18605,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Web SCR-116 /mancare/cauta and phone /food/search; a choice fills the label form; ODbL attribution on results and form. No catalog reference is stored on the saved entry. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data.",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Goal finish-ready-2026-12-23 batch D."
+        }
+      ],
       "was": [
         "PT-503"
       ],
@@ -18607,7 +18627,7 @@
       "title": "Add the GTIN lookup function and index",
       "epic": 15,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           51,
@@ -18629,8 +18649,13 @@
           "T-204"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Migration 20261231094500: gtin index and food_lookup_gtin. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data.",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Goal finish-ready-2026-12-23 batch D."
+        }
+      ],
       "was": [
         "PT-504"
       ],
@@ -18670,7 +18695,7 @@
           "T-201"
         ]
       },
-      "evidence": "#300: apps/web/src/platform/camera/index.ts (openCamera, CodeDecoder port, nativeDecoder, startScan; typed denied, unavailable and unsupported with Romanian messages from packages/i18n/src/ro-camera.ts; no dependency, no network, no logging). Acceptance (1), (2), (4), (5) hold by construction (no origin, no dependency added, no log call, no network API); (3) holds in the code. Not done: a library decoder (Question 782), final wording (Question 783), a consumer screen (F-015 not in scope, Question 781); tests deferred (planning/test-gaps.md).",
+      "evidence": "#300 wrapper, now used by SCR-071. Not done: the library decoder (Question 782), which needs 'wasm-unsafe-eval' in the CSP (owner decision), so browsers without BarcodeDetector cannot scan. Not tried on a device.",
       "history": [
         {
           "date": "2026-12-18",
@@ -18687,6 +18712,10 @@
         {
           "date": "2026-12-19",
           "note": "Library decoder (Question 782) NOT built in the goal run: zxing-wasm needs 'wasm-unsafe-eval' in the CSP script-src (apps/web/vite.config.ts cspContent), which tests T-178 and T-260 pin to an exact policy; widening the policy is a security decision for the owner (ADR-016, ADR-021, TH-025), not made by the agent. Also needs a consumer screen (F-015) before the chunk ships. Reopen once the CSP change is approved."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Goal finish-ready-2026-12-23 batch D."
         }
       ],
       "was": [
@@ -18704,7 +18733,7 @@
       "title": "Add the barcode model and scan screen",
       "epic": 15,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           24
@@ -18729,8 +18758,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "model/barcode.ts and web SCR-071 /mancare/scaneaza with the fallback sheet. Not built: phone scan (needs a camera library, expo-camera, not added); e2e smoke (D-729). Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data.",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Goal finish-ready-2026-12-23 batch D."
+        }
+      ],
       "was": [
         "PT-506"
       ],
@@ -45154,7 +45188,7 @@
         ],
         "tests": []
       },
-      "evidence": "Partial: Task 204 carries meal and date into the manual label path. No food search or barcode add flow exists to carry them into (checked 2026-12-22): the catalog search screen is Task 251 and the barcode scan screen Task 254, both todo.",
+      "evidence": "Meal and date carried into catalog search (web, phone) and barcode scan (web). Phone barcode logging waits for the camera library of Task 254. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data.",
       "history": [
         {
           "date": "2026-12-22",
@@ -45163,6 +45197,10 @@
         {
           "date": "2026-12-22",
           "note": "Nothing built: waits for Tasks 251 and 254."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Goal finish-ready-2026-12-23 batch D."
         }
       ],
       "was": [],

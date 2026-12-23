@@ -195,3 +195,12 @@ export {
   type StoryField,
   type StoryItem,
 } from './story.ts';
+export {
+  CATALOG_PAGE,
+  CATALOG_QUERY_MAX_LENGTH,
+  catalogQueryProblem,
+  catalogDraft,
+  type CatalogProduct,
+  type CatalogSource,
+} from './catalog.ts';
+export { resolveScannedCode, type ScanResult } from './barcode.ts';

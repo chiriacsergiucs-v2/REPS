@@ -249,3 +249,15 @@ export {
   type MealTargetInput,
 } from './model/index.ts';
 export { foodMealTargets, type FoodMealTargets } from './data/meal-targets.ts';
+// Catalog search and barcode lookup (Tasks 250 to 254, F-005, F-015): the product type, the scan result and the reads.
+export {
+  CATALOG_PAGE,
+  CATALOG_QUERY_MAX_LENGTH,
+  catalogQueryProblem,
+  catalogDraft,
+  resolveScannedCode,
+  type CatalogProduct,
+  type CatalogSource,
+  type ScanResult,
+} from './model/index.ts';
+export { catalogReads, toCatalogProduct, type CatalogReads } from './data/catalog.ts';

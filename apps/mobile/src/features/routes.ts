@@ -34,6 +34,8 @@ export const ROUTE_PATHS = {
   foodRoutines: '/food/routines',
   /** Task 909: the picture of a day or a meal (web RT-73, SCR-114). */
   foodShare: '/food/share',
+  /** Task 251: the catalog search (web RT-74, SCR-116). The scan screen needs a camera library and is web only. */
+  foodSearch: '/food/search',
   workouts: '/strength',
   activeWorkout: '/strength/active',
   // Task 746: the rest of the strength screens, pushed over the Workouts tab.
@@ -59,6 +61,8 @@ export const foodRoutes = {
   setDay: (date: CivilDate) => router.setParams({ date }),
   addLabel: (date: CivilDate, meal?: string) =>
     router.push({ pathname: ROUTE_PATHS.foodLabel, params: { date, ...(meal ? { meal } : {}) } }),
+  search: (date: CivilDate, meal?: string) =>
+    router.push({ pathname: ROUTE_PATHS.foodSearch, params: { date, ...(meal ? { meal } : {}) } }),
   addEnergy: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodEnergy, params: { date } }),
   goals: () => router.push(ROUTE_PATHS.foodGoals),
   report: () => router.push(ROUTE_PATHS.foodReport),

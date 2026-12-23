@@ -17,6 +17,7 @@ export interface TextFieldProps {
   /** The on-screen keyboard's capitalization (e.g. `characters` for invitation codes). */
   autoCapitalize?: 'off' | 'none' | 'sentences' | 'words' | 'characters';
   readOnly?: boolean;
+  maxLength?: number;
   autoFocus?: boolean;
   id?: string;
   /** Text shown after the input (NumberField's unit). */
@@ -35,6 +36,7 @@ export function TextField(props: TextFieldProps): ReactElement {
     value,
     onBlur,
     readOnly: props.readOnly,
+    maxLength: props.maxLength,
     autoFocus: props.autoFocus,
     autoComplete: props.autoComplete,
     inputMode: props.inputMode,

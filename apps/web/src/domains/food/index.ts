@@ -4,6 +4,10 @@ export * from '@reps/domain-food';
 export {
   AnalysisScreen,
   BudgetSection,
+  BarcodeScanScreen,
+  CatalogSearchScreen,
+  type BarcodeScanScreenProps,
+  type CatalogSearchScreenProps,
   NetCarbsSection,
   RoutineScreen,
   SaveMealLink,

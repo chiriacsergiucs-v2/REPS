@@ -45,7 +45,8 @@ export function catalogDraft(product: CatalogProduct, journalDate: CivilDate, en
   if (product.fatPer100g !== null) macros.fatPerBasis = product.fatPer100g;
   if (product.carbohydratePer100g !== null) macros.carbohydratePerBasis = product.carbohydratePer100g;
   return {
-    route: 'manual',
+    route: 'catalog',
+    catalogProductId: product.id,
     foodName: product.name,
     labelEnergyValue: product.energyKcalPer100g?.replace('.', ',') ?? '',
     energyUnit: 'kcal',

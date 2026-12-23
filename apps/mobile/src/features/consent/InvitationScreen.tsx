@@ -67,8 +67,9 @@ export function InvitationScreen() {
   const alreadyConnected =
     (view.kind === 'preview' && view.preview.alreadyConnected) || found?.error?.kind === 'already_connected';
 
-  // Arrived: from here "/" leads to the journal again, so an expired or used invitation is not opened a second time.
-  useEffect(clearLanding, []);
+  // Cleared on leaving, not on arrival: "/" renders again while sign-in settles and would take the journal instead. After
+  // this, "/" leads to the journal, so an expired or used invitation is not opened a second time.
+  useEffect(() => clearLanding, []);
 
   useEffect(() => {
     // The code screen already read it (no second request) unless this is a retry.

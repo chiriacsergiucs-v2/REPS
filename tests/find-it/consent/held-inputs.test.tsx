@@ -2,7 +2,7 @@
 // never resend a held operation id with a changed payload.
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
 import { err, ok } from '@reps/shared/result';
 import type { Instant } from '@reps/shared/time';
@@ -32,6 +32,32 @@ describe('SCR-032 already_connected start', () => {
     expect(link.getAttribute('href')).toBe('/partajare/1');
     expect(screen.queryByRole('button', { name: t('inv.accept') })).toBeNull();
     expect(data.calls.map((c) => c.name)).toEqual(['previewInvitation']);
+  });
+});
+
+describe('SCR-032 sharing link read (Task 885)', () => {
+  test('is read once for the trainer, not on every parent render', async () => {
+    const data = fakeConsent({ invitations: [invitation()] });
+    data.connections.push(connection(data.me));
+    const sharingHrefFor = vi.fn(async () => '/partajare/1');
+    const secret = { token: TOKEN };
+    const initial = { preview: null, error: { kind: 'already_connected' as const } };
+    const screenWith = () => (
+      <InvitationScreen
+        data={data}
+        accountId={CLIENT.id}
+        secret={secret}
+        initial={initial}
+        onAccepted={() => undefined}
+        onDeclined={() => undefined}
+        sharingHrefFor={sharingHrefFor}
+      />
+    );
+    const view = render(screenWith());
+    await screen.findByRole('link', { name: t('sharing.title', { trainer: 'Alex' }) });
+    view.rerender(screenWith());
+    view.rerender(screenWith());
+    expect(sharingHrefFor).toHaveBeenCalledTimes(1);
   });
 });
 

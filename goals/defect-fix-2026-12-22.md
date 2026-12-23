@@ -53,7 +53,7 @@ Done: each defect has a passing test that failed before the fix, Task 890 accept
 | T8  | Task 890: food screen CSS                                                                                        | `apps/web/src/domains/food/ui/*.css`                                                    | T7     | A2   | no         | verified   |
 | T9  | Task 890: strength screen CSS                                                                                    | `apps/web/src/domains/strength/ui/*.css`                                                | T7     | A2   | no         | verified   |
 | T10 | Task 890: consent, identity, coaching, transfer and measurement CSS, including the 320 px preview                | `apps/web/src/domains/{consent,identity,coaching,transfer,measurement}/ui/*.css`        | T7     | A2   | no         | verified   |
-| T11 | Browser pass at 320, 390 and 1280 px in four themes; `e2e/layout.spec.ts`; records for Tasks 890, 891, test-gaps | `e2e/**`, `planning/**`                                                                 | T8-T10 | A1-A3 | no        | todo   |
+| T11 | Browser pass at 320, 390 and 1280 px in four themes; `e2e/layout.spec.ts`; records for Tasks 890, 891, test-gaps | `e2e/**`, `planning/**`                                                                 | T8-T10 | A1-A3 | no        | verified   |
 
 Waves, one pull request each: 1 = T1-T6 (T1-T5 in parallel, T6 after); 2 = T7; 3 = T8-T10 in parallel, then T11.
 
@@ -99,3 +99,4 @@ Max loops: 5.
 
 - 2026-12-23: run approved. T4 skipped: already fixed with a test by PR #441 on main. Wave 1 started (claim batch defect1).
 - 2026-12-23: wave 1 verified: lint, format, typecheck, docs, ids, matchers, agent files, pnpm test, mobile jest (80 suites), build, SQL (99 files) passed; code-reviewer: no high finding, 1 medium and 1 low fixed.
+- 2026-12-23: wave 1 merged (PR #444). Wave 2 (PR #453) verified: full local checks, full Playwright 160 passed, 1 timeout that passed on rerun, 1 skipped; review had no high finding, its 2 medium findings fixed; CI verify green.

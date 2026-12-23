@@ -130,6 +130,21 @@ describe('export: hand over a .csv file', () => {
     });
   });
 
+  it('shares the journal export as application/json (Task 908)', async () => {
+    sharing.isAvailableAsync.mockResolvedValue(true);
+    sharing.shareAsync.mockResolvedValue(undefined);
+    const fileName = 'reps-jurnal-2026-12-18.json';
+
+    await expect(shareCsvFile({ fileName, text: '{}\n' })).resolves.toBe(true);
+
+    expect(mockWritten).toEqual([{ uri: `file:///cache/${fileName}`, created: true, content: '{}\n' }]);
+    expect(sharing.shareAsync).toHaveBeenCalledWith(`file:///cache/${fileName}`, {
+      mimeType: 'application/json',
+      UTI: 'public.json',
+      dialogTitle: fileName,
+    });
+  });
+
   it('resolves false and writes nothing when the device cannot share', async () => {
     sharing.isAvailableAsync.mockResolvedValue(false);
     await expect(shareCsvFile({ fileName: 'reps-antrenamente-2026-12-18.csv', text: 'a\r\n' })).resolves.toBe(false);

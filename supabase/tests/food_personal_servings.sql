@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(27);
+select plan(30);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'serving-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -76,6 +76,16 @@ select throws_ok(format($q$ insert into public.food_personal_servings (food_id, 
 select ok(exists (select 1 from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = i.indkey[0]
   where i.indexrelid = 'public.food_personal_servings_client'::regclass and a.attname = 'client_id'),
   'T-199 the personal servings index leads with client_id');
+
+-- Task 194 (F-030, ADR-009): mass only, so a food per 100 mL takes no serving.
+create temp table ml as select (tap.call(:c3, format('select public.food_save_personal_food(%L::uuid, %L::jsonb)',
+  gen_random_uuid(), '{"name":"Lapte","basis":"per_100_ml","energyUnit":"kcal","energyValue":"60","entryZone":"Europe/Bucharest"}'))
+  #>> '{value,id}')::uuid as id;
+select isnt((select id from ml), null, 'a food per 100 mL saves');
+select is(tap.serve(:c3, gen_random_uuid(), tap.sin((select id from ml))) #> '{error}',
+  '{"kind": "invalid", "field": "foodId", "code": "mass_only"}'::jsonb, 'Task 194 a food per 100 mL is refused');
+select is((select count(*) from public.food_personal_servings where food_id = (select id from ml)), 0::bigint,
+  'Task 194 and no serving is stored for it');
 
 select * from finish();
 rollback;

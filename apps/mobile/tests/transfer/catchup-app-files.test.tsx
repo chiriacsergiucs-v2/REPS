@@ -69,9 +69,10 @@ describe('journal files in the cache', () => {
     expect(mockCache.size).toBe(0);
   });
 
-  it('removes the exported CSV files at sign-out, and only those', async () => {
+  it('removes the exported CSV and JSON files at sign-out, and only those', async () => {
     mockCache.set('file:///cache/antrenamente.csv', bytes);
     mockCache.set('file:///cache/mancare.csv', bytes);
+    mockCache.set('file:///cache/reps-jurnal-2026-12-18.json', bytes);
     mockCache.set('file:///cache/other.bin', bytes);
     let leave: () => Promise<void> = async () => undefined;
     function Probe() {
@@ -85,7 +86,7 @@ describe('journal files in the cache', () => {
       { gate: false },
     );
     await screen.findByText('in');
-    expect(mockCache.size).toBe(3);
+    expect(mockCache.size).toBe(4);
     await act(async () => leave());
     expect([...mockCache.keys()]).toEqual(['file:///cache/other.bin']);
   });

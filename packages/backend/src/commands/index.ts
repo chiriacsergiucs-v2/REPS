@@ -34,6 +34,14 @@ export type CommandName =
   // food saved meals (Task 147, 148) and routine suggestions (Task 195, 196)
   | 'food_save_saved_meal'
   | 'food_log_saved_meal'
+  // food meal slots (ADR-036, Tasks 202, 231)
+  | 'food_save_meal_slots'
+  | 'discovery_save_story_settings'
+  // food favourites and ratings (Tasks 259, 268; C-FO-74, C-FO-76)
+  | 'food_set_favourite'
+  | 'food_set_rating'
+  // food meal targets (Task 208, C-FO-69; adapter Task 209)
+  | 'food_set_meal_target'
   // food personal foods (Task 141, C-FO-60)
   | 'food_save_personal_food'
   | 'food_save_serving'
@@ -82,6 +90,8 @@ export type CommandName =
   // strength schedule (Task 157, C-ST-43, C-ST-44)
   | 'strength_save_schedule_day'
   | 'strength_set_schedule_override'
+  // schedule override removal (Task 158)
+  | 'strength_remove_schedule_override'
   // transfer (WP-064)
   | 'transfer_import_batch'
   // transfer activity import and source preference (Tasks 274, 277; F-126, C-TR-13)

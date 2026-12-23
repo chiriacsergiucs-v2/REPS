@@ -1,7 +1,7 @@
 // Tasks 757 and 758 (D-729 gap rows): the real built stylesheet of the dashboard in a real browser. CMP-213 DashboardGrid
 // is 2 columns in list order (S one column, M both, L both and two rows, nothing reordered to fill a gap) and one 720 px
-// column at 1280 px (Question 768); the CMP-214 edit toolbar wraps on a phone without covering the widget content. The
-// 44 × 44 px size of its buttons is not asserted here: the repo carries no button style (see planning/test-gaps.md).
+// column at 1280 px (Question 768); the CMP-214 edit toolbar wraps on a phone without covering the widget content, and
+// its buttons are at least 44 × 44 px.
 // The page is the sign-in screen of the production build, which loads the same stylesheets as every screen; the widget
 // markup is the one DashboardGrid, WidgetFrame and EditMode render (same class names and kit buttons), so the spec
 // needs neither the local stack nor an account. The signed-in screens at these widths are in e2e/layout.spec.ts.
@@ -191,6 +191,12 @@ test('758 at 390 px the edit toolbar wraps and does not cover the widget content
     return out;
   });
   expect(problems).toEqual([]);
+  const short = await page
+    .locator('.widget__toolbar .btn')
+    .evaluateAll(
+      (all) => all.map((el) => el.getBoundingClientRect()).filter((r) => r.width < 44 || r.height < 44).length,
+    );
+  expect(short, 'toolbar buttons under 44 px').toBe(0);
   expect(await noSidewaysScroll(page)).toBe(true);
   await context.close();
 });

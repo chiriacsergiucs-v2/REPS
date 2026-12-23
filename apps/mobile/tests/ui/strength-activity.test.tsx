@@ -23,12 +23,15 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
   },
@@ -136,7 +139,7 @@ describe('ActivityScreen', () => {
   it('edits an activity with its revision', async () => {
     mockActivity.reviseActivity = jest.fn(async () => ok(entry({ revision: 3 })));
     await open(<ActivityScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('action.edit') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('action.edit')}`) }));
     await fireEvent.changeText(screen.getByLabelText(tActivity('activity.field.minutes')), '45');
     await fireEvent.press(screen.getByRole('button', { name: t('action.saveChanges') }));
     await waitFor(() =>
@@ -151,7 +154,7 @@ describe('ActivityScreen', () => {
       err({ kind: 'stale_revision', current: entry({ revision: 5, kind: 'Mers' }) }),
     );
     await open(<ActivityScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('action.edit') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('action.edit')}`) }));
     await fireEvent.press(screen.getByRole('button', { name: t('action.saveChanges') }));
     expect(await screen.findByText(t('conflict.current'))).toBeTruthy();
     expect(screen.getByRole('button', { name: t('conflict.reapply') })).toBeTruthy();
@@ -162,7 +165,7 @@ describe('ActivityScreen', () => {
       .mockResolvedValueOnce(ok(entry({ revision: 3, deletedAt: '2026-12-17T00:00:00.000Z' })))
       .mockResolvedValue(ok(entry({ revision: 4 })));
     await open(<ActivityScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('action.delete') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('action.delete')}`) }));
     await fireEvent.press(screen.getByRole('button', { name: tActivity('activity.deleteConfirm') }));
     await waitFor(() =>
       expect(mockActivity.setActivityDeleted).toHaveBeenCalledWith(

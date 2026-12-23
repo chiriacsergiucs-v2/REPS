@@ -14,10 +14,11 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { clientFoodHref, clientSessionHref } from '../routes.ts';
-import { LoadingLine, RetryLine, Section, useAccountGuard } from '../ui.tsx';
+import { LoadingLine, Section, useAccountGuard } from '../ui.tsx';
 import { clientLabel, dayText, sharedText, todayHere } from './format.ts';
 import { PreparationNote } from './prep-note.tsx';
 import { useTrainerConnection } from './use-trainer-connection.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type Rows =
   | { status: 'loading' }
@@ -35,6 +36,7 @@ export function ClientScreen() {
   if (conn.status === 'loading') {
     return (
       <Screen>
+        <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
         <LoadingLine />
       </Screen>
     );
@@ -42,21 +44,23 @@ export function ClientScreen() {
   if (conn.status === 'missing') {
     return (
       <Screen>
-        <StatusBanner tone="error" message={t('error.denied')} />
         <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+        <StatusBanner tone="error" message={t('error.denied')} />
       </Screen>
     );
   }
   if (conn.status === 'error') {
     return (
       <Screen>
-        <RetryLine onRetry={reload} error={conn.error} />
+        <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+        <RetryBlock onRetry={reload} error={conn.error} />
       </Screen>
     );
   }
   const c = conn.value;
   return (
     <Screen scroll>
+      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <View>
         <AppText accessibilityRole="header" variant="title">
@@ -108,6 +112,9 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
   const readSize = useRef(PAGE + 1);
   const clientId = connection.clientId;
   const today = todayHere();
+  // A "load more" answer is dropped when the list was read anew, revoked or left while it was in flight.
+  const generation = useRef(0);
+  const loadingMore = useRef(false);
 
   useEffect(() => {
     if (!shared || !online) return;
@@ -117,12 +124,18 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
     });
     return () => {
       live = false;
+      generation.current += 1;
     };
   }, [clientId, shared, online, attempt, connection]);
 
   const showMore = async () => {
+    if (loadingMore.current) return;
+    loadingMore.current = true;
+    const asked = generation.current;
     readSize.current = shown + PAGE + 1;
     const found = await strengthTrainerReads.listClientSessions(clientId, { limit: readSize.current });
+    loadingMore.current = false;
+    if (generation.current !== asked) return;
     setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
     setShown((n) => n + PAGE);
   };
@@ -138,7 +151,7 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
       ) : rows.status === 'loading' ? (
         <LoadingLine />
       ) : rows.status === 'error' ? (
-        <RetryLine
+        <RetryBlock
           error={rows.error}
           onRetry={() => {
             setRows({ status: 'loading' });

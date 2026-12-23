@@ -43,9 +43,9 @@ the owner selects V1 scope later (APF line 14).
 | F-033 | Direct energy entry | food | v1-prereq | 70.5 | 1 | F-017 | medium |
 | F-034 | Meal photo for qualitative review | food | conditional | 49.5 | 1 | F-017, F-021 | medium |
 | F-035 | Photo-backed catalog issue reports | food | blocked | 50 | 1 | F-015 | medium |
-| F-036 | Optional time on a food entry | food | conditional | 71.5 | 1 | F-017 | medium |
+| F-036 | Optional time on a food entry | food | v1-standalone | 71.5 | 1 | F-017 | medium |
 | F-037 | Date-limited printable nutrition report | food | conditional | 60 | 1 | F-017 | medium |
-| F-038 | Start logging from a meal group | food | conditional | 71.5 | 1 | F-017 | low |
+| F-038 | Start logging from a meal group | food | v1-standalone | 71.5 | 1 | F-017 | low |
 | F-039 | Mark a food journal day as reviewed | food | v1-standalone | 72 | 1 | F-017 | medium |
 | F-040 | Remind clients about an unlogged meal | food | v1-standalone | 55.5 | 1 | F-017, F-009 | medium |
 | F-041 | Start a personal recipe from a web page | food | blocked | 44.5 | 1 | F-005, F-042 | medium |
@@ -156,9 +156,9 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 9 |
-| v1-standalone | 60 |
+| v1-standalone | 62 |
 | v1-prereq | 17 |
-| conditional | 32 |
+| conditional | 30 |
 | deferred | 15 |
 | blocked | 5 |
 | **Total** | **138** |
@@ -167,7 +167,7 @@ the owner selects V1 scope later (APF line 14).
 
 | Domain | Count | foundational | v1-standalone | v1-prereq | conditional | deferred | blocked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| food | 57 | 1 | 37 | 5 | 8 | 1 | 5 |
+| food | 57 | 1 | 39 | 5 | 6 | 1 | 5 |
 | strength | 22 | 2 | 8 | 4 | 8 | 0 | 0 |
 | coaching | 17 | 0 | 4 | 4 | 9 | 0 | 0 |
 | consent | 7 | 2 | 1 | 2 | 2 | 0 | 0 |
@@ -381,9 +381,7 @@ Every deferred, blocked and conditional feature, with its reason (copied from `c
 | F-030 | Save a measured household serving for one food | Adoption remains open in the baseline (B:146) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-012 Reusable personal foods. | [B:861] |
 | F-031 | Scheduled food suggestions | Adoption remains open in the baseline (B:200) and the candidate carries a material risk or an unresolved dependency. | [B:842] |
 | F-034 | Meal photo for qualitative review | Adoption remains open in the baseline (B:224) and the candidate carries a material risk or an unresolved dependency. Private media delivery and location metadata are open [B:832], [B:834]. | [B:832], [B:834], [B:846] |
-| F-036 | Optional time on a food entry | Adoption remains open in the baseline (B:212) and the candidate carries a material risk or an unresolved dependency. Journal-day attribution is open [B:843]. | [B:843] |
 | F-037 | Date-limited printable nutrition report | Adoption remains open in the baseline (B:248) and the candidate carries a material risk or an unresolved dependency. Summary coverage and derived-summary rules are open [B:833], [B:848]. | [B:833], [B:848] |
-| F-038 | Start logging from a meal group | Adoption remains open in the baseline (B:230) and the candidate carries a material risk or an unresolved dependency. Meal groups are undefined (KA-069). | [B:843] |
 | F-039 | Mark a food journal day as reviewed | Adoption remains open in the baseline (B:242) and the candidate carries a material risk or an unresolved dependency. Coverage rules are open [B:848]. | [B:848] |
 | F-040 | Remind clients about an unlogged meal | Adoption remains open in the baseline (B:236) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-009 Notification delivery (push and email). | [B:849] |
 | F-042 | Log a personal recipe by cooked batch weight | Adoption remains open in the baseline (B:164) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-012 Reusable personal foods. | [B:851], [B:850] |
@@ -529,6 +527,8 @@ which depend on decisions still open:
 > Revision 2026-12-21 (owner decision, change class C5, food): moved F-039, *Mark a food journal day as reviewed*, from conditional to v1-standalone (score unchanged; Question 830, ADR-037 accepted). The top-10 table and the domain total row above are not recomputed.
 
 > Revision 2026-12-21 (owner decision, change class C5, food): moved F-030, *Save a measured household serving for one food*, from conditional to v1-standalone (score unchanged; owner answer in the Claude Code session, Task 194), together with its prerequisite F-012, *Reusable personal foods*, from conditional to v1-prereq (not rated, coverage 0; its table and screen are built under F-099). The top-10 table and the domain total row above are not recomputed.
+
+> Revision 2026-12-22 (owner decision, change class C5, food): moved F-036, *Optional time on a food entry*, and F-038, *Start logging from a meal group*, from conditional to v1-standalone (scores unchanged; Task 204, ADR-036). The top-10 table and the domain total row above are not recomputed.
 
 > Revision 2026-12-18 (owner instruction, change class C5 with C4): added the owner-added feature F-098, *Customizable home dashboard* (composition: `src/app` composes it, `docs/flow-04/domains.md`; v1-standalone; not rated, coverage 0; ADR-033, Question 764; covered by Epic 198 in planning/, Question 765). The top-10 table above is not recomputed.
 

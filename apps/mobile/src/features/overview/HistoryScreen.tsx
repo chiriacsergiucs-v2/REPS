@@ -1,0 +1,134 @@
+// The native history (SCR-065, F-017 and F-018; web: apps/web/src/app/routes/History.tsx): the athlete's own food and
+// workout history over 7, 30 or 90 days. The device recomputes no total. Each series is a drawn line (LineChart.tsx)
+// with the values of the web chart's text table under it. Owner-only.
+import { formatCivilDate, formatDecimal, t, type MessageKey } from '@reps/i18n';
+import { enoughFoodData, foodSeriesReads, HISTORY_RANGES, type HistoryRange, type SeriesDay } from '@reps/domain-food';
+import { strengthSeriesReads, type StrengthDay } from '@reps/domain-strength';
+import type { Decimal } from '@reps/shared/decimal';
+import { addDays, type CivilDate } from '@reps/shared/time';
+import { AppText, Button, ChoiceGroup, Screen, useTheme } from '@reps/ui-native';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { useJournalContext } from '../journal-context.ts';
+import { readFailureText } from '../read-failure.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
+import { strengthRoutes } from '../routes.ts';
+import { useLoad, type Load } from '../useLoad.ts';
+import { LineChart, type ChartPoint } from './LineChart.tsx';
+import { Part } from './Part.tsx';
+import { LoadingLine } from '../ui.tsx';
+
+const RANGE_KEY = {
+  7: 'charts.range.7',
+  30: 'charts.range.30',
+  90: 'charts.range.90',
+} as const satisfies Record<HistoryRange, MessageKey>;
+
+type Point = ChartPoint & { text: string };
+
+function Series({ title, yLabel, points }: { title: string; yLabel: string; points: ReadonlyArray<Point> }) {
+  const theme = useTheme();
+  return (
+    <View style={{ gap: theme.spacing.space1 }}>
+      <AppText>{title}</AppText>
+      <AppText variant="caption" color="muted">
+        {t('chart.axes', { y: yLabel, x: t('charts.x') })}
+      </AppText>
+      <LineChart points={points} />
+      {points.map((p, i) => (
+        <View key={i} accessible style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <AppText>{p.label}</AppText>
+          <AppText>{p.text}</AppText>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const loading = () => <LoadingLine />;
+const failed = (error: unknown, onRetry: () => void) => {
+  const read = error as { kind: string };
+  return <RetryBlock text={readFailureText(read, t('charts.loadFailed'))} onRetry={onRetry} />;
+};
+
+function FoodPart({ state, to, onRetry }: { state: Load<SeriesDay[], unknown>; to: CivilDate; onRetry: () => void }) {
+  if (state.status === 'loading') return loading();
+  if (state.status === 'error') return failed(state.error, onRetry);
+  const days = state.value;
+  const units = (['kcal', 'kJ'] as const).filter((unit) =>
+    days.some((d) => d.totals.lines.some((l) => l.unit === unit)),
+  );
+  if (units.length === 0) return <AppText color="muted">{t('charts.food.empty')}</AppText>;
+  if (!enoughFoodData(days, to)) return <AppText>{t('charts.food.notEnough')}</AppText>;
+  return units.map((unit) => (
+    <Series
+      key={unit}
+      title={t('charts.food.title')}
+      yLabel={t('charts.food.y', { unit: t(`food.unit.${unit}`) })}
+      points={days.flatMap((d) => {
+        const line = d.totals.lines.find((l) => l.unit === unit);
+        return line
+          ? [
+              {
+                label: formatCivilDate(d.totals.journalDate, 'dayMonth'),
+                value: Number(line.totalUnrounded),
+                text: formatDecimal(line.totalUnrounded, 0),
+              },
+            ]
+          : [];
+      })}
+    />
+  ));
+}
+
+function StrengthPart({ state, onRetry }: { state: Load<StrengthDay[], unknown>; onRetry: () => void }) {
+  if (state.status === 'loading') return loading();
+  if (state.status === 'error') return failed(state.error, onRetry);
+  if (state.value.length === 0) return <AppText color="muted">{t('charts.strength.empty')}</AppText>;
+  return (
+    <Series
+      title={t('charts.strength.title')}
+      yLabel={t('charts.strength.y')}
+      points={state.value.map((d) => ({
+        label: formatCivilDate(d.sessionDate, 'dayMonth'),
+        value: d.setCount,
+        text: formatDecimal(String(d.setCount) as Decimal, 0),
+      }))}
+    />
+  );
+}
+
+export function HistoryScreen() {
+  const { accountId, today } = useJournalContext();
+  const [range, setRange] = useState<HistoryRange>(7);
+  const from = addDays(today, -(range - 1));
+  const key = accountId === null ? null : `${accountId}|history-series|${from}|${today}`;
+  const options = { key, onUnauthenticated: strengthRoutes.signIn };
+  const [food, reloadFood] = useLoad(() => foodSeriesReads.getDailySeries(from, today), options);
+  const [strength, reloadStrength] = useLoad(() => strengthSeriesReads.getDailySeries(from, today), options);
+  if (accountId === null) return null;
+  return (
+    <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+      <AppText variant="title" accessibilityRole="header">
+        {t('charts.title')}
+      </AppText>
+      <AppText>{t('charts.intro')}</AppText>
+      <ChoiceGroup
+        legend={t('charts.range')}
+        value={String(range)}
+        options={HISTORY_RANGES.map((days) => ({ value: String(days), label: t(RANGE_KEY[days]) }))}
+        onChange={(value) => setRange(HISTORY_RANGES.find((days) => String(days) === value) ?? range)}
+      />
+      <AppText accessibilityLiveRegion="polite">
+        {t('charts.period', { from: formatCivilDate(from, 'short'), to: formatCivilDate(today, 'short') })}
+      </AppText>
+      <Part heading={t('charts.food.heading')}>
+        <FoodPart state={food} to={today} onRetry={reloadFood} />
+      </Part>
+      <Part heading={t('charts.strength.heading')}>
+        <StrengthPart state={strength} onRetry={reloadStrength} />
+      </Part>
+    </Screen>
+  );
+}

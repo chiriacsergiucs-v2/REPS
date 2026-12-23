@@ -4,6 +4,7 @@
 import { t } from '@reps/i18n';
 import { Checkbox, StatusTag } from '../../../ui-kit/index.ts';
 import type { WarmupParts } from './shared.tsx';
+import './strength.css';
 
 export const warmupParts: WarmupParts = {
   Toggle({ set, onChange }) {

@@ -5,6 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  plist@<5.0.1: 5.0.1
   parse5@>=7.0.0 <8.1.1: 8.1.1
 
 importers:
@@ -197,6 +198,9 @@ importers:
       expo-network:
         specifier: 58.0.3
         version: 58.0.3(expo@58.0.16)(react@19.3.0)
+      expo-print:
+        specifier: 58.0.9
+        version: 58.0.9(expo@58.0.16)(react-native@0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))
       expo-router:
         specifier: 58.0.24
         version: 58.0.24(073611855d3ad1afcd3db59cddf61a50)
@@ -227,6 +231,9 @@ importers:
       react-native-screens:
         specifier: 4.30.0
         version: 4.30.0(react-native@0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
+      react-native-view-shot:
+        specifier: 6.1.1
+        version: 6.1.1(react-native@0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
     devDependencies:
       '@react-native/jest-preset':
         specifier: 0.88.0
@@ -3118,6 +3125,12 @@ packages:
       expo: '*'
       react: '*'
 
+  expo-print@58.0.9:
+    resolution: {integrity: sha512-LkjyzbbpTd9oaxZOIx7pIiZtPRZgp1FOG1B1akTs0i+2HfT5UNyVFNKgsfQKa/7Xo+Ec9+Pr73SLwRbYEtBL9Q==}
+    peerDependencies:
+      expo: '*'
+      react-native: '*'
+
   expo-router@58.0.24:
     resolution: {integrity: sha512-k6Bb673jDAyq34W8V/XUiEmOR9jMRXIYIuBYjPDchi6tsp7MOCcD8qfjj5WMtHuKp3cGe89E3X35SJBaO3yLLw==}
     peerDependencies:
@@ -4415,9 +4428,9 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  plist@3.1.1:
-    resolution: {integrity: sha512-ZIfcLJC+7E7FBFnDxm9MPmt7D+DidyQ26lewieO75AdhA2ayMtsJSES0iWzqJQbcVRSrTufQoy0DR94xHue0oA==}
-    engines: {node: '>=10.4.0'}
+  plist@5.0.1:
+    resolution: {integrity: sha512-glEmKqNrWpLJAf7VSUxAUTCQ1eh3R4lm6uOYyiSx/eLSlzh+X/Zw59cJCB5IXVTb7AAr3QKNHo1RF+ZK58MdtA==}
+    engines: {node: '>=18'}
 
   pngjs@3.4.0:
     resolution: {integrity: sha512-NCrCHhWmnQklfH4MtJMRjZ2a8c80qXeMlQMv2uVp9ISJMTt562SbGd6n2oq0PaPgKm7Z6pL9E2UlLIhC+SHL3w==}
@@ -4547,6 +4560,19 @@ packages:
     peerDependencies:
       react: '*'
       react-native: '*'
+
+  react-native-view-shot@6.1.1:
+    resolution: {integrity: sha512-eMoNXNgADlcMT5mbquHqueE55bUuJA6vpUj650ZiresuorgdRrhDCfaxI2QGL6TN1UT+76EgQMjDO6Vx/H0ZLA==}
+    engines: {node: '>=20.19.4', npm: '>=10'}
+    peerDependencies:
+      html2canvas-pro: ^2.0.0
+      react: '>=18.0.0'
+      react-native: '>=0.80.0'
+    peerDependenciesMeta:
+      html2canvas-pro:
+        optional: true
+      react-native:
+        optional: true
 
   react-native-worklets@0.14.2:
     resolution: {integrity: sha512-BQql/FhHiL0SsbwGd9y2lU0uk5ijDiGWcyIxSCAjVgWigRY5vHIPe5QHDN6BYiS4uu9rEk8BJahVUDBZrW4Bsw==}
@@ -8453,6 +8479,11 @@ snapshots:
       expo: 58.0.16(@babel/core@7.29.17)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-router@58.0.24)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.14.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(react-native@0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@5.9.3)
       react: 19.3.0
 
+  expo-print@58.0.9(expo@58.0.16)(react-native@0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0)):
+    dependencies:
+      expo: 58.0.16(@babel/core@7.29.17)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-router@58.0.24)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.14.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(react-native@0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@5.9.3)
+      react-native: 0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0)
+
   expo-router@58.0.24(073611855d3ad1afcd3db59cddf61a50):
     dependencies:
       '@expo/log-box': 58.0.16(@expo/dom-webview@58.0.2)(expo@58.0.16)(react-native@0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
@@ -10327,10 +10358,9 @@ snapshots:
     dependencies:
       playwright-core: 1.63.0
 
-  plist@3.1.1:
+  plist@5.0.1:
     dependencies:
       '@xmldom/xmldom': 0.9.12
-      base64-js: 1.5.1
       xmlbuilder: 15.1.1
 
   pngjs@3.4.0: {}
@@ -10456,6 +10486,12 @@ snapshots:
       react-freeze: 1.0.4(react@19.3.0)
       react-native: 0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0)
       warn-once: 0.1.1
+
+  react-native-view-shot@6.1.1(react-native@0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0):
+    dependencies:
+      react: 19.3.0
+    optionalDependencies:
+      react-native: 0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0)
 
   react-native-worklets@0.14.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(react-native@0.88.0(@babel/core@7.29.17)(@react-native/metro-config@0.88.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0):
     dependencies:
@@ -10681,7 +10717,7 @@ snapshots:
     dependencies:
       bplist-creator: 0.1.0
       bplist-parser: 0.3.1
-      plist: 3.1.1
+      plist: 5.0.1
 
   sisteransi@1.0.5: {}
 

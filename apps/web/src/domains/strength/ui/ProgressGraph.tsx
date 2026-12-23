@@ -9,6 +9,7 @@ import type { Decimal } from '@reps/shared/decimal';
 import type { CivilDate } from '@reps/shared/time';
 import { convertLoad, type LoadUnit, type ProgressPoint } from '@reps/domain-strength/model';
 import { shortDate } from './shared.tsx';
+import './strength.css';
 
 const W = 320;
 const H = 160;

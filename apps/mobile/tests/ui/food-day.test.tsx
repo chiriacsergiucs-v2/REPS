@@ -21,12 +21,15 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
   },
@@ -81,6 +84,9 @@ beforeEach(() => {
   mockOnline = true;
   mockFood.getFoodDay = jest.fn(async () => ok(day()));
   mockFood.getGoals = jest.fn(async () => ok([]));
+  // The sections under the day read fine here, so the only retry on screen is the day's own.
+  mockFood.getNutrientTargets = jest.fn(async () => ok([]));
+  mockFood.getWaterDay = jest.fn(async () => ok({ date: TODAY, entries: [], totalMl: 0 }));
 });
 
 describe('FoodDayScreen', () => {
@@ -123,14 +129,15 @@ describe('FoodDayScreen', () => {
     await fireEvent.press(await screen.findByRole('button', { name: t('food.add.label') }));
     await fireEvent.press(screen.getByRole('button', { name: t('food.add.energyOnly') }));
     await fireEvent.press(screen.getByRole('button', { name: t('food.goals.link') }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Iaurt' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Iaurt, / }));
     expect(mockRouter.push).toHaveBeenCalledTimes(4);
   });
 
   describe('delete and undo', () => {
     const confirmDelete = async () => {
       const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-      await fireEvent.press(await screen.findByRole('button', { name: t('action.delete') }));
+      await fireEvent.press(await screen.findByRole('button', { name: t('a11y.itemOptions', { item: 'Iaurt' }) }));
+      await fireEvent.press(screen.getByRole('button', { name: t('action.delete') }));
       const buttons = alert.mock.calls[0]?.[2] ?? [];
       return buttons.find((b) => b.style === 'destructive');
     };
@@ -155,6 +162,7 @@ describe('FoodDayScreen', () => {
       await open();
       await screen.findByText('Iaurt');
       const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+      await fireEvent.press(screen.getByRole('button', { name: t('a11y.itemOptions', { item: 'Iaurt' }) }));
       await fireEvent.press(screen.getByRole('button', { name: t('action.delete') }));
       expect(await screen.findByText(t('error.offlineWrite'))).toBeTruthy();
       expect(alert).not.toHaveBeenCalled();

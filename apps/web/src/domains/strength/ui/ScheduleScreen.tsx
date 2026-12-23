@@ -2,15 +2,17 @@
 // with its type (hard, easy or rest) and an override sheet for one date. Owner-only: there is no trainer path (ADR-034
 // revision 2026-12-20). Saves are one command each with the operation id held across an unconfirmed answer (BR-019); a
 // stale revision reloads the week and says so (BR-020). The sheet sets an override with no detail: no source defines the
-// detail payload (C-ST-44), so none is invented. There is no command that removes an override, so the screen has no remove.
+// detail payload (C-ST-44), so none is invented. Each override of a day has its own remove button.
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
+import { tScheduleRemove } from '@reps/i18n/w2strength';
 import { civilDateAt, addDays, type CivilDate } from '@reps/shared/time';
 import type { ScheduleServer } from '@reps/domain-strength';
 import {
   DAY_TYPES,
   OVERRIDE_ACTIONS,
+  scheduleProblemKey,
   validateScheduleOverride,
   weekStartOfDate,
   weekView,
@@ -24,37 +26,16 @@ import {
 } from '@reps/domain-strength/model';
 import { BottomSheet, Button, ChoiceGroup, LoadingState } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, Problem, type StrengthContext } from './shared.tsx';
+import './strength.css';
 
 type Sheet = { date: CivilDate; action: OverrideAction | null };
 
 /** The typed message of a schedule error (every kind of C-ST-43, C-ST-44 and the common ones). */
 export function scheduleErrorKey(error: ScheduleError | CommandError<ScheduleError>): MessageKey {
-  switch (error.kind) {
-    case 'invalid':
-      if (error.code === 'no_session') return 'schedule.error.noSession';
-      switch (error.field) {
-        case 'weekday':
-          return 'schedule.error.weekday';
-        case 'dayType':
-          return 'schedule.error.dayType';
-        case 'date':
-          return 'schedule.error.date';
-        case 'action':
-          return 'schedule.error.action';
-        case 'detail':
-          return 'schedule.error.detail';
-        default:
-          return 'error.generic';
-      }
-    case 'stale_revision':
-      return 'schedule.error.stale';
-    case 'operation_conflict':
-      return 'schedule.error.conflict';
-    default:
-      return baseCommandMessage(error) ?? 'error.generic';
-  }
+  return scheduleProblemKey(error) ?? baseCommandMessage(error as CommandError<ScheduleError>) ?? 'error.generic';
 }
 
+const dayHeadingId = (date: CivilDate) => `schedule-day-${date}`;
 const weekdayKey = (weekday: number) => `schedule.weekday.${weekday}` as MessageKey;
 
 export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: ScheduleServer }): ReactElement {
@@ -97,7 +78,33 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const failed = async (error: CommandError<ScheduleError>): Promise<string> => {
     if (error.kind === 'unauthenticated') ctx.sessionEnded();
     if (error.kind === 'stale_revision') await load(weekStart);
+    if (error.kind === 'not_found') {
+      await load(weekStart);
+      return tScheduleRemove('schedule.error.gone');
+    }
     return t(scheduleErrorKey(error));
+  };
+
+  const removeOverride = async (override: ScheduleOverride) => {
+    if (saving) return;
+    setProblem(null);
+    setStatus('');
+    setSaving(true);
+    const input = { override, baseRevision: override.revision };
+    const done = await runWithPending<Pick<ScheduleOverride, 'date' | 'action'>, ScheduleError>(
+      pendingKey(accountId, 'schedule-override-remove', `${override.date}|${override.action}`),
+      { date: override.date, action: override.action, baseRevision: override.revision },
+      (operationId) => server.removeScheduleOverride(input, { operationId, accountId }),
+    );
+    setSaving(false);
+    if (!done.ok) {
+      setProblem(await failed(done.error));
+      return;
+    }
+    // The pressed button leaves with its override: focus goes to the day's heading.
+    document.getElementById(dayHeadingId(override.date))?.focus();
+    await load(weekStart);
+    setStatus(tScheduleRemove('schedule.override.removed'));
   };
 
   const saveDay = async (view: WeekViewDay, dayType: DayType) => {
@@ -204,7 +211,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
             const dateText = formatCivilDate(entry.date, 'dayMonth');
             return (
               <li key={entry.date} className="strength__card">
-                <h3>
+                <h3 id={dayHeadingId(entry.date)} tabIndex={-1}>
                   {dayName} <span className="row__meta">{dateText}</span>
                 </h3>
                 <ChoiceGroup<DayType>
@@ -214,9 +221,15 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
                   onChange={(type) => void saveDay(entry, type)}
                 />
                 {entry.overrides.map((o) => (
-                  <p key={o.action}>
-                    {t('schedule.override.on', { day: dayName, action: t(`schedule.action.${o.action}`) })}
-                  </p>
+                  <div key={o.action}>
+                    <p>{t('schedule.override.on', { day: dayName, action: t(`schedule.action.${o.action}`) })}</p>
+                    <Button variant="text" onPress={() => void removeOverride(o)}>
+                      {tScheduleRemove('schedule.override.remove', {
+                        action: t(`schedule.action.${o.action}`),
+                        day: dayName,
+                      })}
+                    </Button>
+                  </div>
                 ))}
                 <Button variant="text" onPress={() => openSheet(entry.date)}>
                   {t('schedule.changeDay', { day: dayName, date: dateText })}

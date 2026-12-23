@@ -16,13 +16,15 @@ import {
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
-import { AppText, Button, StatusBanner } from '@reps/ui-native';
+import { AppText, Button, StatusBanner, Card, useTheme } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
-import { newOperationId, type CommandError } from '../../platform/features.ts';
-import { Card, LoadingLine, NoteField, RetryLine, Row, Section } from '../ui.tsx';
+import { AccessibilityInfo, Alert, AppState, View } from 'react-native';
+import { newOperationId, type CommandError } from '../../platform/commands.ts';
+import { LoadingLine, NoteField, Row, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
-import { blockedTextReason, commandText, formatDateTime } from './text.ts';
+import { formatDateTime } from '../date-time.ts';
+import { blockedTextReason, commandText } from './text.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 export type CoachingFeatures = { notes: boolean; comments: boolean };
 
@@ -148,6 +150,7 @@ function NoteCard({
   onShown?: (id: Uuid) => void;
   action?: { label: string; onPress: () => void };
 }) {
+  const theme = useTheme();
   useEffect(() => {
     onShown?.(note.id);
   }, [note.id, onShown]);
@@ -162,13 +165,21 @@ function NoteCard({
           {t('note.edited')}
         </AppText>
       ) : null}
+      {/* A standing fact about the note, not a new error: marked by the accent rule and not announced. */}
       {note.workoutChangedAfterNote ? (
-        <AppText variant="caption" color="accent">
-          {t('note.changedAfter')}
-        </AppText>
+        <View style={{ borderLeftWidth: 2, borderLeftColor: theme.colors.accent, paddingLeft: theme.spacing.space2 }}>
+          <AppText variant="caption">{t('note.changedAfter')}</AppText>
+        </View>
       ) : null}
       <AppText>{note.body}</AppText>
-      {action ? <Button label={action.label} variant="secondary" onPress={action.onPress} /> : null}
+      {action ? (
+        <Button
+          label={action.label}
+          accessibilityLabel={t('a11y.itemAction', { action: action.label, item: time })}
+          variant="secondary"
+          onPress={action.onPress}
+        />
+      ) : null}
     </Card>
   );
 }
@@ -197,8 +208,8 @@ function ClientNotes({ sessionId, hasConnection }: Extract<SessionCoachingProps,
   if (notes.status === 'ready' && notes.value.length === 0 && !hasConnection) return null; // RV3-032
   return (
     <Section title={t('session.notes')}>
-      {notes.status === 'loading' ? <LoadingLine /> : null}
-      {notes.status === 'error' ? <RetryLine onRetry={reload} error={notes.error} /> : null}
+      {notes.status === 'loading' ? <LoadingLine quiet /> : null}
+      {notes.status === 'error' ? <RetryBlock onRetry={reload} error={notes.error} /> : null}
       {notes.status === 'ready' && notes.value.length === 0 ? <AppText>{t('session.noNotes')}</AppText> : null}
       {notes.status === 'ready'
         ? notes.value.map((n) => <NoteCard key={n.id} note={n} withAuthor onShown={record} />)
@@ -262,6 +273,7 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
     if (answer.ok) {
       ops.current.delete(key);
       setUndo(deleted ? answer.value : null);
+      if (deleted) AccessibilityInfo.announceForAccessibility(t('comment.deleted'));
     } else {
       const kind = answer.error.kind;
       if (kind !== 'unconfirmed' && kind !== 'offline') ops.current.delete(key);
@@ -275,8 +287,8 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
   const live = comments.status === 'ready' ? comments.value.filter((c) => c.deletedAt === null) : [];
   return (
     <Section title={t('session.comments')}>
-      {comments.status === 'loading' ? <LoadingLine /> : null}
-      {comments.status === 'error' ? <RetryLine onRetry={reload} error={comments.error} /> : null}
+      {comments.status === 'loading' ? <LoadingLine quiet /> : null}
+      {comments.status === 'error' ? <RetryBlock onRetry={reload} error={comments.error} /> : null}
       {live.map((c) => (
         <Card key={c.id}>
           <AppText variant="caption" color="muted">
@@ -291,14 +303,24 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
           <Row>
             <Button
               label={t('action.edit')}
+              accessibilityLabel={t('a11y.itemAction', { action: t('action.edit'), item: formatDateTime(c.createdAt) })}
               variant="secondary"
               onPress={() => {
                 reset();
                 setText(c.body);
                 setOpen({ editing: c });
+                AccessibilityInfo.announceForAccessibility(t('comment.label'));
               }}
             />
-            <Button label={t('action.delete')} variant="secondary" onPress={() => remove(c)} />
+            <Button
+              label={t('action.delete')}
+              accessibilityLabel={t('a11y.itemAction', {
+                action: t('action.delete'),
+                item: formatDateTime(c.createdAt),
+              })}
+              variant="danger"
+              onPress={() => remove(c)}
+            />
           </Row>
         </Card>
       ))}
@@ -338,6 +360,7 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
               setUndo(null);
               setFailure(null);
               setOpen({ editing: null });
+              AccessibilityInfo.announceForAccessibility(t('comment.label'));
             }}
           />
           <AppText variant="caption" color="muted">
@@ -398,25 +421,34 @@ function TrainerNotes({
   }, [onDenied, reload]);
   const [send, go, reset] = useSender(run, done, deniedNow);
 
+  const startEdit = (n: SessionNote) => {
+    reset();
+    setPublished(false);
+    setEditing(n);
+    setText(n.body);
+    reviewed.current = null;
+    AccessibilityInfo.announceForAccessibility(t('note.label'));
+  };
+  // Editing another note replaces the composer's text: ask when it holds unsent words.
+  const edit = (n: SessionNote) => {
+    if (text.trim() === '' || text === editing?.body) return startEdit(n);
+    Alert.alert(t('form.discardText'), undefined, [
+      { text: t('note.keepEditing'), style: 'cancel' },
+      { text: t('note.discardAction'), style: 'destructive', onPress: () => startEdit(n) },
+    ]);
+  };
+
   const mine = notes.status === 'ready' ? notes.value.filter((n) => n.trainerId === accountId) : [];
   return (
     <Section title={t('note.mine')}>
-      {notes.status === 'loading' ? <LoadingLine /> : null}
-      {notes.status === 'error' ? <RetryLine onRetry={reload} error={notes.error} /> : null}
+      {notes.status === 'loading' ? <LoadingLine quiet /> : null}
+      {notes.status === 'error' ? <RetryBlock onRetry={reload} error={notes.error} /> : null}
       {mine.map((n) => (
         <NoteCard
           key={n.id}
           note={n}
           withAuthor={false}
-          action={{
-            label: t('note.editAction'),
-            onPress: () => {
-              reset();
-              setPublished(false);
-              setEditing(n);
-              setText(n.body);
-            },
-          }}
+          action={{ label: t('note.editAction'), onPress: () => edit(n) }}
         />
       ))}
       {denied ? <StatusBanner tone="error" message={t('note.deniedPublish')} /> : null}
@@ -433,6 +465,7 @@ function TrainerNotes({
             ? () => {
                 setEditing(null);
                 setText('');
+                reviewed.current = null; // D-326: the next note reviews the session anew
               }
             : undefined
         }
@@ -447,8 +480,8 @@ function TrainerComments({ sessionId, clientAuthor }: Extract<SessionCoachingPro
   const live = comments.status === 'ready' ? comments.value.filter((c) => c.deletedAt === null) : [];
   return (
     <Section title={t('note.clientComments')}>
-      {comments.status === 'loading' ? <LoadingLine /> : null}
-      {comments.status === 'error' ? <RetryLine onRetry={reload} error={comments.error} /> : null}
+      {comments.status === 'loading' ? <LoadingLine quiet /> : null}
+      {comments.status === 'error' ? <RetryBlock onRetry={reload} error={comments.error} /> : null}
       {comments.status === 'ready' && live.length === 0 ? <AppText>{t('note.noComments')}</AppText> : null}
       {live.map((c) => (
         <Card key={c.id}>

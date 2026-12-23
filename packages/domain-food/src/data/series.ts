@@ -1,13 +1,14 @@
 // food range reads (Task 135 report, Task 218 history; over Task 131 `food_daily_series`, C-FO-35): per journal date in
 // a civil range, the energy totals per unit and the macro totals as the database computed them (owner-only, unrounded
-// decimal text, a macro no entry carries is null, never 0), and the nutrient rows of the range from the owner-only view
+// decimal text; a macro no entry carries comes as null, is held here as '0' with `entriesWithValue` 0, and
+// `macroSummary` reads that as unknown, never 0), and the nutrient rows of the range from the owner-only view
 // `food_day_nutrients`. The device recomputes nothing (Task 218 AC 2). Kept apart from `FoodData` so the day screens and
 // their fakes are unchanged; the screens take it as a prop. An inverted range is a typed error from the function.
 import { callFunction, query, readError, type Truncated } from '@reps/backend';
 import { canonicalDecimal as canonical } from '@reps/shared/decimal';
 import type { Invalid, Transport, Unauthenticated } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
-import type { CivilDate } from '@reps/shared/time';
+import { addDays, type CivilDate } from '@reps/shared/time';
 import type { DayNutrientLine, DayNutrients, NutrientKey } from '../model/nutrients.ts';
 import type { DayMacroLine, DayMacros, MacroKey } from '../model/totals.ts';
 import type { DayTotals, EnergyUnit } from '../model/types.ts';
@@ -24,6 +25,20 @@ export interface FoodSeriesReads {
     from: CivilDate,
     to: CivilDate,
   ): Promise<Result<DayNutrients[], Unauthenticated | Transport | Truncated>>;
+}
+
+/** The ranges of the history screen (SCR-065, Question 111), in days. */
+export const HISTORY_RANGES = [7, 30, 90] as const;
+export type HistoryRange = (typeof HISTORY_RANGES)[number];
+
+/** Food is logged on at least 5 of the last 7 days of the window (Question 111); fewer is "not enough data". */
+export const MIN_LOGGED_DAYS = 5;
+export function enoughFoodData(days: ReadonlyArray<SeriesDay>, to: CivilDate): boolean {
+  const first = addDays(to, -6);
+  const logged = new Set(days.filter((d) => d.totals.lines.length > 0).map((d) => d.totals.journalDate));
+  let count = 0;
+  for (let i = 0; i < 7; i += 1) if (logged.has(addDays(first, i))) count += 1;
+  return count >= MIN_LOGGED_DAYS;
 }
 
 type RawDay = {
@@ -44,11 +59,11 @@ export const foodSeriesReads: FoodSeriesReads = {
     const outcome = await callFunction('food_daily_series', { p_from: from, p_to: to });
     if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as
-      { ok: true; value: { days: RawDay[] } } | { ok: false; error: { kind: string; field?: string } };
+      { ok: true; value: { days: RawDay[] } } | { ok: false; error: { kind: string; code?: string } };
     if (!body.ok) {
       return err(
         body.error.kind === 'invalid'
-          ? { kind: 'invalid', field: 'range', code: 'inverted' }
+          ? { kind: 'invalid', field: 'range', code: body.error.code === 'from_after_to' ? 'inverted' : 'required' }
           : { kind: 'unauthenticated' },
       );
     }

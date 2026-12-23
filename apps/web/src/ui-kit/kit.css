@@ -267,9 +267,10 @@ button.chip {
 }
 
 /* Glass surfaces (design-system artifact: glass-blur and glass-edge). Only where the appearance resolved to glass;
-   solid and reduced-transparency devices keep flat surfaces. */
+   solid and reduced-transparency devices keep flat surfaces. The theme part has no weight of its own (`:where()`), so a
+   place that wants a flat part (a list inside a card) turns it off with one class. */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  [data-surface='glass'] :is(.card, .banner, .dialog) {
+  :where([data-surface='glass']) :is(.card, .banner, .widget, .list, .dialog, .topbar, .nav) {
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-edge);

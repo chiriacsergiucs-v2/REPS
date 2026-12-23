@@ -4,10 +4,24 @@
 // the entry points of disabled features (copy F-032, energy only F-033) are not passed (ADR-015, RV3-025).
 // This module is loaded on demand as its own route chunk (App.tsx, G-092); the context hook lives in context-food.ts so
 // the journal (RT-05, in the start chunk) does not pull these screens in.
-import { useEffect, type ComponentProps, type ComponentType, type ReactElement } from 'react';
+import { useEffect, useState, type ComponentProps, type ComponentType, type ReactElement } from 'react';
 import {
   AnalysisScreen,
+  BarcodeScanScreen,
   BudgetSection,
+  CatalogSearch,
+  CatalogSearchScreen,
+  catalogReads,
+  CompareScreen,
+  EntryFavourite,
+  foodFavourites,
+  foodRatings,
+  foodRecent,
+  RatingControl,
+  RecentEntries,
+  type CatalogFavourites,
+  type FoodContext,
+  type FoodReference,
   EnergyOnlyScreen,
   FastingSection,
   FoodDayScreen,
@@ -18,6 +32,12 @@ import {
   LabelEntryScreen,
   MealIdeasLink,
   MealIdeasScreen,
+  EntryDetailsFields,
+  MealMovePanel,
+  MealSlotPicker,
+  MealSlotsSection,
+  MealTargetLines,
+  MealTargetsSection,
   NutrientFields,
   NutrientTotals,
   NutritionReportScreen,
@@ -25,18 +45,24 @@ import {
   RoutineScreen,
   SaveMealLink,
   SavedMealScreen,
+  StoryLink,
+  StoryScreen,
   SuggestionsCard,
   foodBudget,
+  foodMealSlots,
+  foodMealTargets,
   foodPersonalFoods,
   foodServings,
   mealIdeasReads,
   foodRoutineItems,
   foodSavedMeals,
   foodSeriesReads,
+  foodStorySettings,
   foodSuggestions,
   TargetProgress,
   TargetsSection,
   WaterSection,
+  type CatalogProduct,
   type LabelEntryMode,
   type ReportRows,
 } from '../domains/food/index.ts';
@@ -47,7 +73,7 @@ import { useFoodContext } from './context-food.ts';
 import { NetCarbsSlot } from './net-carbs-slot.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
-import { useRouter } from './router.tsx';
+import { href, useRouter } from './router.tsx';
 
 const dateParam = (raw: string | null): CivilDate | null => {
   const parsed = parseCivilDate(raw ?? '');
@@ -83,6 +109,71 @@ const IdeasSlot:
     ? (props) => <MealIdeasLink {...props} path={(date) => `${FOOD_PATHS.ideas}?data=${date}`} />
     : undefined;
 
+/** The share-as-image entry of the day view (F-137, Task 473); undefined while F-137 is off. */
+const ShareSlot: ComponentType<{ date: CivilDate }> | undefined = __FEATURE_F_137__
+  ? ({ date }) => <StoryLink href={href(`${FOOD_PATHS.story}?data=${date}`)} />
+  : undefined;
+
+/** The meal names of the day view bound to their adapter (F-124, Task 231); undefined while F-124 is off. */
+const MealsSlot: ComponentType<Omit<ComponentProps<typeof MealSlotsSection>, 'mealSlots'>> | undefined =
+  __FEATURE_F_124__ ? (props) => <MealSlotsSection {...props} mealSlots={foodMealSlots} /> : undefined;
+
+/** The per-meal targets of the goals screen and the day view (F-106, Task 210); undefined while F-106 is off. */
+const MealTargetsSlot:
+  ComponentType<Omit<ComponentProps<typeof MealTargetsSection>, 'mealTargets' | 'mealSlots'>> | undefined =
+  __FEATURE_F_106__
+    ? (props) => <MealTargetsSection {...props} mealTargets={foodMealTargets} mealSlots={foodMealSlots} />
+    : undefined;
+const MealTargetSlot: ComponentType<Omit<ComponentProps<typeof MealTargetLines>, 'mealTargets'>> | undefined =
+  __FEATURE_F_106__ ? (props) => <MealTargetLines {...props} mealTargets={foodMealTargets} /> : undefined;
+
+/** The meal picker of an entry (F-103, Task 231); undefined while F-103 is off. */
+const EntryMealSlot: ComponentType<Omit<ComponentProps<typeof MealSlotPicker>, 'mealSlots'>> | undefined =
+  __FEATURE_F_103__ ? (props) => <MealSlotPicker {...props} mealSlots={foodMealSlots} /> : undefined;
+
+/** The meal and time fields of the entry forms (Task 204); the meal follows F-103, the time F-036. */
+const DetailsSlot:
+  ComponentType<Omit<ComponentProps<typeof EntryDetailsFields>, 'mealSlots' | 'showTime'>> | undefined =
+  __FEATURE_F_103__
+    ? (props) => <EntryDetailsFields {...props} mealSlots={foodMealSlots} showTime={__FEATURE_F_036__} />
+    : undefined;
+
+/** The favourite stars of the catalog search and of a logged food (Task 259); off while F-008 is off. */
+const favouritesOf = (ctx: { accountId: CatalogFavourites['accountId']; online: boolean }) =>
+  __FEATURE_F_008__ ? { favourites: foodFavourites, accountId: ctx.accountId, online: ctx.online } : undefined;
+const FavouriteSlot: ComponentType<FoodContext & { reference: FoodReference; name: string }> | undefined =
+  __FEATURE_F_008__ ? (props) => <EntryFavourite {...props} favourites={foodFavourites} /> : undefined;
+const RatingSlot: ComponentType<FoodContext & { reference: FoodReference }> | undefined = __FEATURE_F_104__
+  ? (props) => <RatingControl {...props} ratings={foodRatings} />
+  : undefined;
+
+/** The search tab of the add screen (Task 263): catalog search, so also behind F-005. */
+const SearchTab: ComponentType<{ onPick(product: CatalogProduct): void }> | undefined =
+  __FEATURE_F_102__ && __FEATURE_F_005__
+    ? function AddSearchTab({ onPick }) {
+        const ctx = useFoodContext();
+        if (!ctx) return null;
+        return <CatalogSearch reads={catalogReads} onPick={onPick} marks={favouritesOf(ctx)} />;
+      }
+    : undefined;
+/** The recent tab: a choice opens the copy form, so also behind F-032. */
+const RecentTab: ComponentType<{ date: CivilDate | null; meal: Uuid | null }> | undefined =
+  __FEATURE_F_102__ && __FEATURE_F_032__
+    ? function AddRecentTab({ date, meal }) {
+        const ctx = useFoodContext();
+        if (!ctx) return null;
+        return (
+          <RecentEntries
+            recent={foodRecent}
+            today={ctx.today}
+            onPick={(entry) =>
+              ctx.nav.go(ctx.nav.add({ copy: entry.id, ...(date ? { date } : {}), ...(meal ? { meal } : {}) }))
+            }
+          />
+        );
+      }
+    : undefined;
+
 function DayRoute({ date }: { date: string }): ReactElement | null {
   const ctx = useFoodContext();
   const day = dateParam(date);
@@ -92,7 +183,12 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
     <FoodDayScreen
       {...ctx}
       date={day}
-      addItems={__FEATURE_F_033__ ? ['label', 'energyOnly'] : ['label']}
+      addItems={[
+        ...(__FEATURE_F_005__ && __FEATURE_F_014__ ? (['search'] as const) : []),
+        ...(__FEATURE_F_015__ && __FEATURE_F_005__ && __FEATURE_F_014__ ? (['scan'] as const) : []),
+        'label',
+        ...(__FEATURE_F_033__ ? (['energyOnly'] as const) : []),
+      ]}
       canCopy={__FEATURE_F_032__}
       WaterSlot={__FEATURE_F_091__ ? WaterSection : undefined}
       FastingSlot={__FEATURE_F_092__ ? FastingSection : undefined}
@@ -101,8 +197,13 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       TargetSlot={__FEATURE_F_095__ ? TargetProgress : undefined}
       SaveMealSlot={__FEATURE_F_014__ ? SaveMealLink : undefined}
       IdeasSlot={IdeasSlot}
+      ShareSlot={ShareSlot}
       SuggestionsSlot={SuggestionsSlot}
       NetCarbsSlot={__FEATURE_F_094__ ? NetCarbsSlot : undefined}
+      MealsSlot={MealsSlot}
+      MealTargetSlot={MealTargetSlot}
+      MoveSlot={__FEATURE_F_103__ ? MealMovePanel : undefined}
+      addToMeal={__FEATURE_F_038__}
     />
   );
 }
@@ -110,6 +211,11 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
 function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
   const ctx = useFoodContext();
   const { search } = useRouter();
+  const copied = new URLSearchParams(search).get('copiaza');
+  // A recent entry picked on the add screen changes only the query, so the shell does not move the focus.
+  useEffect(() => {
+    if (copied) document.querySelector<HTMLElement>('h1')?.focus();
+  }, [copied]);
   if (!ctx) return null;
   const query = new URLSearchParams(search);
   let mode: LabelEntryMode | null;
@@ -118,13 +224,90 @@ function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
     mode = id ? { kind: 'edit', entryId: id } : null;
   } else if (__FEATURE_F_032__ && query.has('copiaza')) {
     const id = uuidParam(query.get('copiaza'));
-    mode = id ? { kind: 'copy', sourceId: id } : null;
+    mode = id ? { kind: 'copy', sourceId: id, date: dateParam(query.get('data')) } : null;
   } else if (__FEATURE_F_033__ && query.has('inlocuieste')) {
     const id = uuidParam(query.get('inlocuieste'));
     mode = id ? { kind: 'replace', sourceId: id, date: dateParam(query.get('data')) } : null;
   } else mode = { kind: 'new', date: dateParam(query.get('data')) };
   if (!mode) return <NotFound />;
-  return <LabelEntryScreen {...ctx} mode={mode} NutrientsSlot={__FEATURE_F_094__ ? NutrientFields : undefined} />;
+  return (
+    <LabelEntryScreen
+      // A recent entry picked on the add screen opens its copy form as a new screen.
+      key={mode.kind === 'copy' ? mode.sourceId : mode.kind}
+      {...ctx}
+      SearchTab={SearchTab}
+      RecentTab={RecentTab}
+      mode={mode}
+      NutrientsSlot={__FEATURE_F_094__ ? NutrientFields : undefined}
+      DetailsSlot={DetailsSlot}
+      mealSlotId={
+        __FEATURE_F_038__ && (mode.kind === 'new' || mode.kind === 'copy') ? uuidParam(query.get('masa')) : null
+      }
+    />
+  );
+}
+
+/**
+ * RT-74 SCR-116 and RT-75 SCR-071 (Tasks 251, 254): pick a product, then check and save it in the label form. The day
+ * and the meal (F-038) come from `?data=` and `?masa=` and go into the form. The picked product stays in memory only.
+ */
+function CatalogRoute({ scan }: { scan: boolean }): ReactElement | null {
+  const ctx = useFoodContext();
+  const { search } = useRouter();
+  const [product, setProduct] = useState<CatalogProduct | null>(null);
+  useEffect(() => {
+    if (product) document.querySelector<HTMLElement>('h1')?.focus();
+  }, [product]);
+  if (!ctx) return null;
+  const query = new URLSearchParams(search);
+  const date = dateParam(query.get('data')) ?? ctx.today;
+  const meal = __FEATURE_F_038__ ? uuidParam(query.get('masa')) : null;
+  if (product) {
+    return (
+      <LabelEntryScreen
+        {...ctx}
+        mode={{ kind: 'new', date }}
+        NutrientsSlot={__FEATURE_F_094__ ? NutrientFields : undefined}
+        DetailsSlot={DetailsSlot}
+        mealSlotId={meal}
+        product={product}
+      />
+    );
+  }
+  const params = { date, ...(meal ? { meal } : {}) };
+  if (__FEATURE_F_015__ && scan) {
+    return (
+      <BarcodeScanScreen
+        {...ctx}
+        reads={catalogReads}
+        date={date}
+        searchPath={ctx.nav.search(params)}
+        labelPath={ctx.nav.add(params)}
+        onPick={setProduct}
+      />
+    );
+  }
+  return (
+    <CatalogSearchScreen
+      {...ctx}
+      reads={catalogReads}
+      date={date}
+      labelPath={ctx.nav.add(params)}
+      scanPath={__FEATURE_F_015__ ? ctx.nav.scan(params) : null}
+      comparePath={__FEATURE_F_101__ && __FEATURE_F_017__ ? FOOD_PATHS.compare : null}
+      marks={favouritesOf(ctx)}
+      onPick={setProduct}
+    />
+  );
+}
+
+/** RT-76 SCR-074 (Task 261): two foods side by side; nothing is saved. */
+function CompareRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <CompareScreen {...ctx} reads={catalogReads} {...(__FEATURE_F_099__ ? { personalFoods: foodPersonalFoods } : {})} />
+  );
 }
 
 function GoalsRoute(): ReactElement | null {
@@ -136,6 +319,7 @@ function GoalsRoute(): ReactElement | null {
       GoalSlot={__FEATURE_F_093__ ? GoalSection : undefined}
       TargetsSlot={__FEATURE_F_095__ ? TargetsSection : undefined}
       BudgetSlot={BudgetSlot}
+      MealTargetsSlot={MealTargetsSlot}
     />
   );
 }
@@ -144,7 +328,8 @@ function EnergyRoute(): ReactElement | null {
   const ctx = useFoodContext();
   const { search } = useRouter();
   if (!ctx) return null;
-  return <EnergyOnlyScreen {...ctx} date={dateParam(new URLSearchParams(search).get('data'))} />;
+  const date = dateParam(new URLSearchParams(search).get('data'));
+  return <EnergyOnlyScreen {...ctx} date={date} DetailsSlot={DetailsSlot} />;
 }
 
 /** RT-40 SCR-064 (Task 135): the report reads the owner's days through the series reads; the screen sends nothing. */
@@ -219,6 +404,15 @@ function IdeasRoute(): ReactElement | null {
   return <MealIdeasScreen {...ctx} mealIdeas={mealIdeasReads} date={date} />;
 }
 
+/** RT-73 SCR-114 (Task 473): the picture of the day opened on `?data=`; only the chosen field names are saved. */
+function StoryRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  const { search } = useRouter();
+  if (!ctx) return null;
+  const date = dateParam(new URLSearchParams(search).get('data')) ?? ctx.today;
+  return <StoryScreen key={date} {...ctx} storySettings={foodStorySettings} date={date} />;
+}
+
 function EntryRoute({ id }: { id: string }): ReactElement | null {
   const ctx = useFoodContext();
   const entryId = uuidParam(id);
@@ -231,6 +425,9 @@ function EntryRoute({ id }: { id: string }): ReactElement | null {
       canCopy={__FEATURE_F_032__}
       canRepeat={__FEATURE_F_032__}
       canReplace={__FEATURE_F_033__}
+      MealSlot={EntryMealSlot}
+      FavouriteSlot={FavouriteSlot}
+      RatingSlot={RatingSlot}
     />
   );
 }
@@ -264,6 +461,24 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
           <EnergyRoute />
         </RouteGuard>
       );
+    case 'RT-74':
+      return __FEATURE_F_005__ && __FEATURE_F_014__ ? (
+        <RouteGuard auth="signedIn" features={['F-005', 'F-014']}>
+          <CatalogRoute key="search" scan={false} />
+        </RouteGuard>
+      ) : null;
+    case 'RT-76':
+      return __FEATURE_F_101__ && __FEATURE_F_005__ && __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-101', 'F-005', 'F-017']}>
+          <CompareRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-75':
+      return __FEATURE_F_015__ && __FEATURE_F_005__ && __FEATURE_F_014__ ? (
+        <RouteGuard auth="signedIn" features={['F-005', 'F-014', 'F-015']}>
+          <CatalogRoute key="scan" scan />
+        </RouteGuard>
+      ) : null;
     case 'RT-32':
       return (
         <RouteGuard auth="signedIn" features={__FEATURE_F_093__ ? ['F-093'] : ['F-095']}>
@@ -304,6 +519,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_117__ && __FEATURE_F_017__ && (__FEATURE_F_093__ || __FEATURE_F_095__) ? (
         <RouteGuard auth="signedIn" features={['F-017', 'F-117']}>
           <IdeasRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-73':
+      return __FEATURE_F_137__ && __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-137']}>
+          <StoryRoute />
         </RouteGuard>
       ) : null;
     case 'RT-10':

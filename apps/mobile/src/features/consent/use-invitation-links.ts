@@ -6,7 +6,7 @@ import type { InvitationSecret } from '@reps/domain-consent';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { onInvitationLink } from '../../platform/links.ts';
-import { clearHeldInvitation, heldSecret, holdFound, holdSecret } from './held.ts';
+import { clearHeldInvitation, heldSecret, holdFound, holdLanding, holdSecret } from './held.ts';
 
 const sameSecret = (a: InvitationSecret | null, b: InvitationSecret): boolean =>
   a !== null && JSON.stringify(a) === JSON.stringify(b);
@@ -35,7 +35,10 @@ export function useInvitationLinks(signedIn: boolean): void {
         if ('token' in secret && secret.token === '')
           holdFound({ preview: null, error: { kind: 'invitation_invalid' } });
         if (signedInRef.current) router.replace('/invitation');
-        else waiting.current = true;
+        else {
+          waiting.current = true;
+          holdLanding();
+        }
       }),
     [router],
   );

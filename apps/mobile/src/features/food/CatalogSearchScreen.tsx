@@ -1,0 +1,40 @@
+// The native catalog search (Task 251; web: SCR-116 food/ui/CatalogSearchScreen.tsx): a name, the matching products of
+// the local catalog copy, and a choice that opens the label form with the product's values. Nothing is saved here.
+import { type CatalogProduct } from '@reps/domain-food';
+import { t } from '@reps/i18n';
+import { tFoodMarks } from '@reps/i18n/food-marks';
+import type { Uuid } from '@reps/shared/ids';
+import type { CivilDate } from '@reps/shared/time';
+import { AppText, Button, Screen } from '@reps/ui-native';
+import { useState } from 'react';
+import { FEATURE_F_008, FEATURE_F_101 } from '../feature-constants.ts';
+import { useJournalContext } from '../journal-context.ts';
+import { foodRoutes } from '../routes.ts';
+import { CatalogSearch } from './CatalogSearch.tsx';
+import { FoodEntryScreen } from './EntryScreen.tsx';
+
+export function CatalogSearchScreen({ date, mealSlotId }: { date: CivilDate | null; mealSlotId: Uuid | null }) {
+  const { accountId, online, today } = useJournalContext();
+  const [product, setProduct] = useState<CatalogProduct | null>(null);
+
+  if (product) return <FoodEntryScreen mode="label" date={date} mealSlotId={mealSlotId} product={product} />;
+
+  return (
+    <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+      <AppText variant="title">{t('food.catalog.search.title')}</AppText>
+      <CatalogSearch
+        onPick={setProduct}
+        marks={FEATURE_F_008 && accountId !== null ? { accountId, online } : undefined}
+      />
+      {FEATURE_F_101 ? (
+        <Button variant="secondary" label={tFoodMarks('food.compare.title')} onPress={foodRoutes.compare} />
+      ) : null}
+      <Button
+        variant="secondary"
+        label={t('food.scan.fallback.enterLabel')}
+        onPress={() => foodRoutes.addLabel(date ?? today, mealSlotId ?? undefined)}
+      />
+    </Screen>
+  );
+}

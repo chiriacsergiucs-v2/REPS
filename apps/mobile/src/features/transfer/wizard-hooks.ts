@@ -12,9 +12,9 @@ import {
   subscribeWizard,
   wizardState,
   type WizardState,
+  type ImportSummary,
 } from '@reps/domain-transfer';
 import type { AccountId } from '@reps/shared/ids';
-import type { ImportSummary } from '@reps/domain-transfer';
 
 /** The held result of a resent import for this account, or null. */
 export function useSentImport(accountId: AccountId): ImportSummary | null {

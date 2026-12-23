@@ -144,7 +144,6 @@ export function DashboardHost({
             <View
               key={placement.id}
               accessibilityRole="summary"
-              accessibilityLabel={title}
               style={{
                 width: placement.size === 'S' ? '48.5%' : '100%',
                 minHeight: placement.size === 'L' ? 240 : undefined,
@@ -161,6 +160,7 @@ export function DashboardHost({
                       <Button
                         label={name(tWidgets('dashboard.moveUp'))}
                         variant="secondary"
+                        disabled={dashboard.saving}
                         onPress={() => move(placement, -1)}
                       />
                     ) : null}
@@ -168,6 +168,7 @@ export function DashboardHost({
                       <Button
                         label={name(tWidgets('dashboard.moveDown'))}
                         variant="secondary"
+                        disabled={dashboard.saving}
                         onPress={() => move(placement, 1)}
                       />
                     ) : null}
@@ -179,6 +180,7 @@ export function DashboardHost({
                               key={size}
                               label={name(`${tWidgets('dashboard.size')}: ${tWidgets(SIZE_KEY[size])}`)}
                               variant="secondary"
+                              disabled={dashboard.saving}
                               onPress={() =>
                                 apply(
                                   resizeWidget(layout, registry, placement.id, size),
@@ -192,6 +194,7 @@ export function DashboardHost({
                       <Button
                         label={name(tWidgets('dashboard.remove'))}
                         variant="danger"
+                        disabled={dashboard.saving}
                         onPress={() =>
                           apply(
                             removeWidget(layout, registry, placement.id),
@@ -209,15 +212,35 @@ export function DashboardHost({
       </View>
       {dashboard.editing ? (
         <View style={{ gap: theme.spacing.space2 }}>
-          <Button label={tWidgets('dashboard.add')} variant="secondary" onPress={() => setAdding(true)} />
-          <Button label={tWidgets('dashboard.reset')} variant="secondary" onPress={dashboard.reset} />
+          <Button
+            label={tWidgets('dashboard.add')}
+            variant="secondary"
+            disabled={dashboard.saving}
+            onPress={() => setAdding(true)}
+          />
+          <Button
+            label={tWidgets('dashboard.reset')}
+            variant="secondary"
+            disabled={dashboard.saving}
+            onPress={dashboard.reset}
+          />
           <Button
             label={tWidgets('dashboard.done')}
             disabled={dashboard.saving}
             onPress={() => void dashboard.done()}
           />
-          <Button label={tWidgets('dashboard.cancel')} variant="secondary" onPress={dashboard.cancel} />
-          <BottomSheet open={adding} title={tWidgets('dashboard.add')} onClose={() => setAdding(false)}>
+          <Button
+            label={tWidgets('dashboard.cancel')}
+            variant="secondary"
+            disabled={dashboard.saving}
+            onPress={dashboard.cancel}
+          />
+          <BottomSheet
+            open={adding}
+            title={tWidgets('dashboard.add')}
+            onClose={() => setAdding(false)}
+            footer={<Button label={t('action.close')} variant="secondary" onPress={() => setAdding(false)} />}
+          >
             {full ? (
               <AppText>{tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) })}</AppText>
             ) : (
@@ -227,6 +250,7 @@ export function DashboardHost({
                     key={spec.type}
                     label={titleOf(spec.type)}
                     variant="secondary"
+                    disabled={dashboard.saving}
                     onPress={() => add(spec.type)}
                   />
                 ))}

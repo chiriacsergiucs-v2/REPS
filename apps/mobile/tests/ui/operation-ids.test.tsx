@@ -19,13 +19,15 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => mockNextId(),
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
-jest.mock('../../src/platform/features.ts', () => ({ newOperationId: () => mockNextId() }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
   },
@@ -99,17 +101,20 @@ describe('InviteScreen operation ids', () => {
   });
 
   it('keeps the id of the create across an offline answer from the port', async () => {
+    // Offline sends nothing, so a held id stays (the rule of `runWithPending`).
+    mockConsent.createInvitation?.mockResolvedValueOnce(err({ kind: 'unconfirmed' }));
     mockConsent.createInvitation?.mockResolvedValueOnce(err({ kind: 'offline' }));
     mockConsent.createInvitation?.mockResolvedValue(code);
     await openInvite();
     await typeLabel();
     await fireEvent.press(screen.getByRole('button', { name: t('invite.create') }));
+    await fireEvent.press(await screen.findByRole('button', { name: t('action.retry') }));
     expect(await screen.findByText(t('error.offlineWrite'))).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: t('invite.create') }));
     await screen.findByText('ABCDE-FGHJK');
     const sent = ids(mockConsent.createInvitation);
-    expect(sent).toHaveLength(2);
-    expect(sent[1]).toBe(sent[0]);
+    expect(sent).toHaveLength(3);
+    expect(new Set(sent).size).toBe(1);
   });
 
   it('gives a fresh id after an invalid answer for the label', async () => {
@@ -181,7 +186,7 @@ describe('InviteScreen operation ids', () => {
       await openInvite();
       await typeLabel();
       await fireEvent.press(screen.getByRole('button', { name: t('invite.create') }));
-      return screen.findByRole('button', { name: t('pending.reissue') });
+      return screen.findByRole('button', { name: new RegExp(`^${t('pending.reissue')}`) });
     };
 
     it('reuses the reissue id after an unconfirmed answer and uses a fresh one after a definitive refusal', async () => {
@@ -191,11 +196,11 @@ describe('InviteScreen operation ids', () => {
       mockConsent.reissueInvitation?.mockResolvedValue(code);
       await fireEvent.press(await toWithheld());
       await waitFor(() => expect(mockConsent.reissueInvitation).toHaveBeenCalledTimes(1));
-      await fireEvent.press(await screen.findByRole('button', { name: t('pending.reissue') }));
+      await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('pending.reissue')}`) }));
       await waitFor(() => expect(mockConsent.reissueInvitation).toHaveBeenCalledTimes(2));
-      await fireEvent.press(await screen.findByRole('button', { name: t('pending.reissue') }));
+      await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('pending.reissue')}`) }));
       await waitFor(() => expect(mockConsent.reissueInvitation).toHaveBeenCalledTimes(3));
-      await fireEvent.press(await screen.findByRole('button', { name: t('pending.reissue') }));
+      await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('pending.reissue')}`) }));
       await screen.findByText('ABCDE-FGHJK');
       const sent = ids(mockConsent.reissueInvitation);
       expect(sent).toHaveLength(4);
@@ -223,7 +228,8 @@ describe('PendingInvitationsScreen operation ids', () => {
     return renderInSession(<PendingInvitationsScreen />, fakeIdentity({ restoreSession: async () => ok(session) }));
   };
   /** Presses the row's button, then the same label inside the confirmation dialog. */
-  const act = async (name: string, index = 0) => {
+  const act = async (label: string, index = 0) => {
+    const name = new RegExp(`^${label}`);
     await fireEvent.press((await screen.findAllByRole('button', { name }))[index] as never);
     await fireEvent.press((await screen.findAllByRole('button', { name })).at(-1) as never);
   };
@@ -307,7 +313,8 @@ describe('Session comments: delete and Undo operation ids', () => {
     );
     await screen.findByText(COMMENT.body);
   };
-  const del = async () => fireEvent.press(await screen.findByRole('button', { name: t('action.delete') }));
+  const del = async () =>
+    fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('action.delete')}: `) }));
   const undo = async () => fireEvent.press(await screen.findByRole('button', { name: t('action.undoDelete') }));
 
   it('reuses the delete id after unconfirmed and offline answers, with the typed messages, then a fresh one', async () => {
@@ -378,7 +385,7 @@ describe('Session comments: delete and Undo operation ids', () => {
     let settle: (value: unknown) => void = () => undefined;
     setDeleted()?.mockImplementation(() => new Promise((resolve) => (settle = resolve)));
     await openComments();
-    const button = await screen.findByRole('button', { name: t('action.delete') });
+    const button = await screen.findByRole('button', { name: new RegExp(`^${t('action.delete')}: `) });
     await fireEvent.press(button);
     await fireEvent.press(button);
     expect(setDeleted()).toHaveBeenCalledTimes(1);

@@ -1,5 +1,6 @@
 // Task 741 (F-093): the trainer's goal form on a client's food day. The consent and food read ports are fakes.
 import type { Connection } from '@reps/domain-consent';
+import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { t } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { pickDate } from './date-picker.ts';
@@ -20,13 +21,15 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
-jest.mock('../../src/platform/features.ts', () => ({ newOperationId: () => '22222222-2222-4222-8222-222222222222' }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
   },
@@ -87,7 +90,7 @@ describe('trainer goal form on the client food day', () => {
     mockFoodReads.saveTrainerGoal = jest.fn(async () => ok({}));
     await open();
     await fill('2000');
-    await fireEvent.changeText(screen.getByLabelText(t('food.goals.protein')), '120');
+    await fireEvent.changeText(screen.getByLabelText(tAuditW4('food.goals.proteinOptional')), '120');
     await pickDate(t('food.goals.from'), '2027-01-04');
     await save();
     await waitFor(() =>

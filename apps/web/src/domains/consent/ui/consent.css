@@ -1,0 +1,121 @@
+/* Connections, invitations and sharing (SCR-030..SCR-034, SCR-040, SCR-041; Task 890). */
+
+.consent {
+  overflow-wrap: break-word;
+}
+.consent--form,
+.consent--card {
+  min-width: 0;
+}
+@media (min-width: 600px) {
+  .consent--form,
+  .consent--card {
+    width: 100%;
+    max-width: calc(var(--content-width) * 2 / 3);
+    margin-inline: auto;
+  }
+}
+.consent__panes,
+.consent__section,
+.consent__form,
+.consent__panel,
+.consent__choices,
+.consent__grants,
+.consent__error {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.consent__panes {
+  gap: var(--space-6);
+}
+.consent__error {
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.consent__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.consent__link-button {
+  align-self: stretch;
+}
+.consent__identity,
+.consent__meta {
+  overflow-wrap: anywhere;
+}
+.consent__meta,
+.consent__hint,
+.consent__label {
+  color: var(--muted);
+}
+.consent__alert {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--error);
+  border-radius: var(--radius-md);
+  color: var(--error);
+}
+.consent__banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-md);
+  background: var(--surface-200);
+}
+.consent__list,
+.consent__history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.consent__list {
+  padding-inline: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+}
+.consent__history li {
+  padding-block: var(--space-2);
+}
+.consent__history li + li {
+  border-top: 1px solid var(--card-border);
+}
+/* Pending invitations: each row is its own card. */
+.consent__pending {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.consent__invitation,
+.consent__grant {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  overflow-wrap: anywhere;
+}
+.consent__grant-name {
+  font-weight: 700;
+}
+.consent__grant-state {
+  color: var(--muted);
+}
+/* In a dashboard widget the list is already inside a card. */
+.widget .consent__list {
+  padding: 0;
+  border: 0;
+  background: none;
+}

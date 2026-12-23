@@ -24,13 +24,15 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
-jest.mock('../../src/platform/features.ts', () => ({ newOperationId: () => '22222222-2222-4222-8222-222222222222' }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
   },
@@ -183,7 +185,7 @@ describe('SessionCoaching, client mode', () => {
   it('edits a comment with its revision', async () => {
     mockCoaching.editSessionComment = jest.fn(async () => ok(comment({ revision: 2 })));
     await open(client());
-    await fireEvent.press(await screen.findByRole('button', { name: t('action.edit') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('action.edit')}: `) }));
     await fireEvent.changeText(await screen.findByLabelText(t('comment.label')), 'Mă simt foarte bine');
     await fireEvent.press(screen.getByRole('button', { name: t('comment.save') }));
     await waitFor(() =>
@@ -199,7 +201,7 @@ describe('SessionCoaching, client mode', () => {
       .mockResolvedValueOnce(ok(comment({ deletedAt: '2026-12-11T00:00:00.000Z', revision: 2 })))
       .mockResolvedValue(ok(comment({ revision: 3 })));
     await open(client());
-    await fireEvent.press(await screen.findByRole('button', { name: t('action.delete') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('action.delete')}: `) }));
     await waitFor(() =>
       expect(mockCoaching.setSessionCommentDeleted).toHaveBeenCalledWith(
         { commentId: 'c1', baseRevision: 1, deleted: true },
@@ -244,7 +246,7 @@ describe('SessionCoaching, trainer mode', () => {
     mockCoaching.listSessionNotes = jest.fn(async () => ok([note()]));
     mockCoaching.editSessionNote = jest.fn(async () => ok(note({ revision: 2 })));
     await open(trainer());
-    await fireEvent.press(await screen.findByRole('button', { name: t('note.editAction') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('note.editAction')}`) }));
     await fireEvent.changeText(screen.getByLabelText(t('note.label')), 'Notiță nouă');
     await fireEvent.press(screen.getByRole('button', { name: t('note.saveEdit') }));
     await waitFor(() =>

@@ -16,6 +16,7 @@ import {
 import { ChoiceGroup, EmptyState, LoadingState, readFailureText } from '../../../ui-kit/index.ts';
 import type { ActivityContext } from './activity-context.ts';
 import { formatDuration, formatKcal, formatMetres, formatStart } from './activity-format.ts';
+import './transfer.css';
 
 type Loaded =
   | { status: 'loading' }

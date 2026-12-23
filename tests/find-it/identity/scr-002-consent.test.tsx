@@ -1,6 +1,6 @@
 // SCR-002 health consent section (screens.md; ui-tests.md §3; WP-065, AC-F001-07, D-494): T-292 at 390 and 1280 px.
 // UIAC-SCR002-03: "Retrage acordul" asks one confirmation, then shows the withdrawal date; UIAC-SCR002-04: after a
-// withdrawal the journal stays readable with the withdrawn banner and its "Dă din nou acordul" link.
+// withdrawal a journal route opens the consent step (ADR-044).
 import { screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
@@ -24,10 +24,9 @@ describe.each(WIDTHS)('SCR-002 consent at %i px', (width) => {
     expectHeadingOutline();
   });
 
-  test('UIAC-SCR002-04 after a withdrawal the journal opens with the withdrawn banner', async () => {
+  test('UIAC-SCR002-04 after a withdrawal the journal opens the consent step', async () => {
     renderApp({ route: '/jurnal', width, account: CLIENT, data: { identity: fakeIdentity({ consent: 'withdrawn' }) } });
-    expect(await screen.findByText(t('consent.withdrawnBanner'))).toBeTruthy();
-    expect(await screen.findByRole('heading', { level: 1, name: t('journal.title') })).toBeTruthy();
-    expect(screen.getByRole('link', { name: t('consent.giveAgain') }).getAttribute('href')).toBe(href('/cont/acord'));
+    expect(await screen.findByRole('heading', { level: 1, name: t('consent.title') })).toBeTruthy();
+    expect(screen.queryByRole('heading', { level: 1, name: t('journal.title') })).toBeNull();
   });
 });

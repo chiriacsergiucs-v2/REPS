@@ -6,9 +6,10 @@ import { t } from '@reps/i18n';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 
 describe.each(WIDTHS)('SCR-003 at %i px', (width) => {
-  test('UIAC-SCR003-02 an invalid food date shows "Pagina nu există."', () => {
+  test('UIAC-SCR003-02 an invalid food date shows "Pagina nu există."', async () => {
     renderApp({ route: '/mancare/2026-13-40', width, account: CLIENT });
-    expect(screen.getByRole('heading', { level: 1, name: t('notFound.title') })).toBeTruthy();
+    // A journal route waits for the consent record (ADR-044).
+    expect(await screen.findByRole('heading', { level: 1, name: t('notFound.title') })).toBeTruthy();
     expectHeadingOutline();
   });
 

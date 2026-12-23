@@ -1,4 +1,5 @@
 // @reps/ui-native (ADR-032, Task 705): the React Native kit of the mobile app, built from @reps/tokens.
+export { useAnnounce, useReduceMotion } from './a11y.ts';
 export { AppText, type AppTextProps } from './AppText.tsx';
 export { Banner, type BannerProps } from './Banner.tsx';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet.tsx';
@@ -8,11 +9,14 @@ export { Chip, type ChipProps } from './Chip.tsx';
 export { ChoiceGroup, type ChoiceGroupProps } from './ChoiceGroup.tsx';
 export { Button, type ButtonProps } from './Button.tsx';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog.tsx';
+export { ErrorCaption } from './ErrorCaption.tsx';
 export { KitStateView, READY, type KitState } from './KitState.tsx';
 export { ListRow, type ListRowProps } from './ListRow.tsx';
 export { Loading } from './Loading.tsx';
+export { CHECK_MARK, DOT_MARK } from './marks.ts';
+export { MenuButton, type MenuButtonProps, type MenuItem } from './MenuButton.tsx';
 export { drawnFraction, MacroBar, type BarTone, type MacroBarProps } from './MacroBar.tsx';
-export { Screen, type ScreenProps } from './Screen.tsx';
+export { Screen, useScreenPadding, type ScreenProps } from './Screen.tsx';
 export { OfflineBanner, StatusBanner, type StatusBannerProps } from './StatusBanner.tsx';
 export { StatTile, type StatTileProps, type Trend } from './StatTile.tsx';
 export { Surface, type SurfaceProps } from './Surface.tsx';

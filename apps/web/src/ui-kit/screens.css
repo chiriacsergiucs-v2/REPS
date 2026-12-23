@@ -1,0 +1,121 @@
+/* The screens the shell itself composes (Task 890): journal, weekly summary, history, a client's page and session, the legal
+   pages and the dashboard's messages. A domain's own screens are styled in the domain. */
+
+.journal > p {
+  margin-top: calc(var(--space-2) * -1);
+  color: var(--muted);
+}
+
+.weekly,
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.weekly__nav,
+.history__range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.weekly__range {
+  margin: 0;
+  font-weight: 700;
+}
+.weekly__section,
+.history > section,
+.client__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+}
+
+.client {
+  gap: var(--space-6);
+}
+.client__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.client__head p {
+  color: var(--muted);
+}
+.client__panes,
+.client__session,
+.client__pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+/* The rows of a list inside a section lie on the section's own surface. */
+.client__section > .list {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (min-width: 1024px) {
+  .client__panes,
+  .client__session {
+    display: grid;
+    align-items: start;
+  }
+  .client__panes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  .client__session {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.legal {
+  max-width: var(--content-width);
+}
+.legal__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.legal__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-6);
+}
+.legal__facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+.legal__fact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.legal__link {
+  margin: 0;
+}
+
+.dashboard__message {
+  margin: 0;
+  color: var(--muted);
+}
+.widget__error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}

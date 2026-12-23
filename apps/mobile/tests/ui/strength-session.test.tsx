@@ -1,6 +1,7 @@
 // Task 715 part C (D-729 catch-up for Tasks 708 and 746): the confirmed session screen. The
 // strength data port is a fake whose methods answer "offline" unless a test supplies them.
 import { t } from '@reps/i18n';
+import { Alert } from 'react-native';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { OP_ID, fakeIdentity, ok, err, renderInSession, session } from './harness.tsx';
 
@@ -23,12 +24,15 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
   },
@@ -88,12 +92,18 @@ beforeEach(() => {
   mockStrength.getSession = jest.fn(async () => ok(two()));
 });
 
+/** Deleting a set asks first: this presses the destructive button of the dialog. */
+const confirmAlerts = () =>
+  jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+    buttons?.find((b) => b.style === 'destructive')?.onPress?.();
+  });
+
 describe('SessionScreen', () => {
   it('shows the sessions exercise and sets, and opens the exercise history', async () => {
     await open(<SessionScreen sessionId={SID} />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Genuflexiuni' }));
     expect(mockRouter.push).toHaveBeenCalledTimes(1);
-    expect(screen.getAllByRole('button', { name: t('active.editSet') })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: new RegExp(`^${t('active.editSet')}`) })).toHaveLength(2);
   });
   it('renders the coaching slot', async () => {
     await open(<SessionScreen sessionId={SID} coaching={<Text>slot-coaching</Text>} />);
@@ -114,9 +124,12 @@ describe('SessionScreen', () => {
     expect(await screen.findByRole('button', { name: 'Genuflexiuni' })).toBeTruthy();
   });
   it('deletes one set with the session revision and renumbers the rest', async () => {
+    confirmAlerts();
     mockStrength.reviseSession = jest.fn(async () => ok(workout({ revision: 2 })));
     await open(<SessionScreen sessionId={SID} />);
-    await fireEvent.press((await screen.findAllByRole('button', { name: t('active.deleteSet') }))[0] as never);
+    await fireEvent.press(
+      (await screen.findAllByRole('button', { name: new RegExp(`^${t('active.deleteSet')}`) }))[0] as never,
+    );
     await waitFor(() =>
       expect(mockStrength.reviseSession).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -129,17 +142,20 @@ describe('SessionScreen', () => {
     );
   });
   it('refuses to delete the last set and says to delete the session', async () => {
+    confirmAlerts();
     mockStrength.getSession = jest.fn(async () => ok(workout()));
     mockStrength.reviseSession = jest.fn();
     await open(<SessionScreen sessionId={SID} />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('active.deleteSet') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('active.deleteSet')}`) }));
     expect(await screen.findByText(t('session.lastSet'))).toBeTruthy();
     expect(mockStrength.reviseSession).not.toHaveBeenCalled();
   });
   it('edits a set: checks the values first, then saves them', async () => {
     mockStrength.reviseSession = jest.fn(async () => ok(workout({ revision: 2 })));
     await open(<SessionScreen sessionId={SID} />);
-    await fireEvent.press((await screen.findAllByRole('button', { name: t('active.editSet') }))[0] as never);
+    await fireEvent.press(
+      (await screen.findAllByRole('button', { name: new RegExp(`^${t('active.editSet')}`) }))[0] as never,
+    );
     await fireEvent.changeText(screen.getByLabelText(t('set.reps')), '0');
     await fireEvent.press(screen.getByRole('button', { name: t('action.saveChanges') }));
     expect(mockStrength.reviseSession).not.toHaveBeenCalled();
@@ -165,21 +181,27 @@ describe('SessionScreen', () => {
     );
   });
   it('does not send a change while offline', async () => {
+    confirmAlerts();
     mockOnline = false;
     mockStrength.reviseSession = jest.fn();
     await open(<SessionScreen sessionId={SID} />);
-    await fireEvent.press((await screen.findAllByRole('button', { name: t('active.deleteSet') }))[0] as never);
+    await fireEvent.press(
+      (await screen.findAllByRole('button', { name: new RegExp(`^${t('active.deleteSet')}`) }))[0] as never,
+    );
     expect(await screen.findByText(t('error.offlineWrite'))).toBeTruthy();
     expect(mockStrength.reviseSession).not.toHaveBeenCalled();
   });
   it('shows the conflict choice when the session changed elsewhere, and reapplies on request', async () => {
+    confirmAlerts();
     const current = workout({ revision: 5, sets: [set({ id: 's1' }), set({ id: 's2', position: 2, reps: 9 })] });
     mockStrength.reviseSession = jest
       .fn()
       .mockResolvedValueOnce(err({ kind: 'stale_revision', current }))
       .mockResolvedValue(ok(workout({ revision: 6 })));
     await open(<SessionScreen sessionId={SID} />);
-    await fireEvent.press((await screen.findAllByRole('button', { name: t('active.deleteSet') }))[0] as never);
+    await fireEvent.press(
+      (await screen.findAllByRole('button', { name: new RegExp(`^${t('active.deleteSet')}`) }))[0] as never,
+    );
     expect(await screen.findByText(t('conflict.current'))).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: t('conflict.reapply') }));
     await waitFor(() =>

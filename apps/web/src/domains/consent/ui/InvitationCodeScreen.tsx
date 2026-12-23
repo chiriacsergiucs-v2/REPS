@@ -11,6 +11,7 @@ import {
   readInvitationSecret,
 } from '@reps/domain-consent/model';
 import { Title } from './parts.tsx';
+import './consent.css';
 
 export type Found = { secret: InvitationSecret; preview: InvitationPreview | null; error: InvitationError | null };
 

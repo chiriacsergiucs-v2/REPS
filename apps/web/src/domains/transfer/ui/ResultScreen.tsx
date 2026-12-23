@@ -7,6 +7,7 @@ import { WizardPage, type TransferContext } from './shared.tsx';
 import { dropSentImport, type TransferUndo } from '@reps/domain-transfer';
 import { UndoImport } from './UndoImport.tsx';
 import { useSentImport, useWizard } from './wizard-hooks.ts';
+import './transfer.css';
 
 /** `undo`: the undo action of Task 199; the app passes it only when F-023 is enabled, so without it nothing shows. */
 export function ResultScreen({ ctx, undo }: { ctx: TransferContext; undo?: TransferUndo }): ReactElement | null {

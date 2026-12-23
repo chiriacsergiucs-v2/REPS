@@ -9,6 +9,7 @@ import type { IdentityData } from '@reps/domain-identity/data';
 import { AccountPanel } from './AccountPanel.tsx';
 import { AppearanceSection } from './AppearanceSection.tsx';
 import { ConsentSection, type ConsentSectionProps } from './ConsentSection.tsx';
+import './identity.css';
 
 export interface AccountScreenProps {
   identity: IdentityData;

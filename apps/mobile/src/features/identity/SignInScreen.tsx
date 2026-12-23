@@ -1,12 +1,13 @@
 // SCR-001 Sign in (F-001, ADR-007): one step for sign-up and sign-in, the e-mail then the emailed code (the same two
 // steps and typed errors as apps/web/src/domains/identity/ui/SignInScreen.tsx). The session itself is held by the backend
-// door in the secure store, never in component state. A sign-in link from the e-mail that opened the app at launch is
-// taken by the session restore (cold start); a link arriving while the app runs is Task 712 and is not handled here.
+// door in the secure store, never in component state. The code is the only way in: a link from the e-mail signs nobody in
+// on the phone (owner decision, 2026-12-22).
 import { t, type MessageKey } from '@reps/i18n';
 import { validateCode, validateEmail, type SignInError } from '@reps/domain-identity';
 import { AppText, Button, OfflineBanner, Screen, StatusBanner, TextField } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { PRIVACY_HREF } from '../routes.ts';
 import { useSession } from '../../session/session.tsx';
@@ -54,6 +55,8 @@ export function SignInScreen() {
     }
     setEmail(checked.value);
     then();
+    // The step changes, or a resend succeeds, with nothing else spoken.
+    AccessibilityInfo.announceForAccessibility(t('auth.codeSent', { email: checked.value }));
   };
 
   const verify = async () => {
@@ -76,9 +79,17 @@ export function SignInScreen() {
     signedIn(verified.value);
   };
 
+  const toEmail = () => {
+    setStep('email');
+    setCode('');
+    setErrorKey(null);
+    setFieldErrorKey(null);
+  };
+
   const fieldError = fieldErrorKey ? t(fieldErrorKey) : undefined;
   return (
     <Screen scroll>
+      <Button label={t('action.back')} variant="secondary" onPress={step === 'email' ? () => router.back() : toEmail} />
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       {expired ? <StatusBanner message={t('auth.expired')} /> : null}
       <AppText variant="title">{t('auth.title')}</AppText>
@@ -119,20 +130,10 @@ export function SignInScreen() {
             disabled={busy}
             onPress={() => void send(() => setCode(''))}
           />
-          <Button
-            label={t('auth.changeEmail')}
-            variant="secondary"
-            onPress={() => {
-              setStep('email');
-              setCode('');
-              setErrorKey(null);
-              setFieldErrorKey(null);
-            }}
-          />
+          <Button label={t('auth.changeEmail')} variant="secondary" onPress={toEmail} />
         </>
       )}
       <Button label={t('legal.privacyLink')} variant="secondary" onPress={() => router.push(PRIVACY_HREF)} />
-      {step === 'email' ? <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} /> : null}
     </Screen>
   );
 }

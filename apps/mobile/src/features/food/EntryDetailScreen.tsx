@@ -3,6 +3,7 @@
 // actions. Delete keeps the screen in a deleted state with Undo until the person leaves (D-342). The save of a delete or
 // undo holds one operation id until a definitive answer (platform/journal). Offline: writes are refused before any request
 // (D-345). Native counterpart of apps/web/src/domains/food/ui/FoodEntryScreen.tsx (behaviour only; nothing imported).
+import { RetryBlock } from '../RetryBlock.tsx';
 import { t, type MessageKey } from '@reps/i18n';
 import { foodData, type FoodEntry } from '@reps/domain-food';
 import type { Decimal } from '@reps/shared/decimal';
@@ -14,6 +15,10 @@ import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
+import { FEATURE_F_008, FEATURE_F_103, FEATURE_F_104 } from '../feature-constants.ts';
+import { MealSlotPicker } from './MealSlotPicker.tsx';
+import { EntryFavourite } from './FavouriteStar.tsx';
+import { RatingControl } from './RatingControl.tsx';
 import {
   BASIS_KEY,
   commandMessage,
@@ -26,10 +31,12 @@ import {
   shortDate,
   UNIT_KEY,
 } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 const ROUTE_KEY: Record<FoodEntry['route'], MessageKey> = {
   manual: 'food.route.label',
   copy: 'food.route.copy',
+  catalog: 'food.route.catalog',
   energy_only: 'food.entry.energyOnly',
 };
 
@@ -74,7 +81,11 @@ function NutrientList(props: { protein: Decimal | null; fat: Decimal | null; car
   );
 }
 
-type Load = { kind: 'loading' } | { kind: 'ready'; entry: FoodEntry } | { kind: 'missing' } | { kind: 'offline' };
+type Load =
+  | { kind: 'loading' }
+  | { kind: 'ready'; entry: FoodEntry }
+  | { kind: 'missing' }
+  | { kind: 'error'; error: { readonly kind: string } };
 
 export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   const theme = useTheme();
@@ -83,6 +94,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   const [stored, setStored] = useState<{ key: string; load: Load }>({ key: '', load: { kind: 'loading' } });
   const [copiedFrom, setCopiedFrom] = useState<{ key: string; entry: FoodEntry } | null>(null);
   const [message, setMessage] = useState<MessageKey | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const viewKey = `${accountId ?? ''}:${entryId}`;
   const load: Load = stored.key === viewKey ? stored.load : { kind: 'loading' };
 
@@ -93,7 +105,10 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
     void foodData.getFoodEntry({ entryId, accountId }).then(async (found) => {
       if (!live) return;
       if (!found.ok) {
-        setStored({ key, load: found.error.kind === 'offline' ? { kind: 'offline' } : { kind: 'missing' } });
+        setStored({
+          key,
+          load: found.error.kind === 'not_found' ? { kind: 'missing' } : { kind: 'error', error: found.error },
+        });
         return;
       }
       setStored({ key, load: { kind: 'ready', entry: found.value } });
@@ -107,7 +122,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
     return () => {
       live = false;
     };
-  }, [accountId, entryId]);
+  }, [accountId, entryId, attempt]);
 
   if (accountId === null) return null;
   const entry = load.kind === 'ready' ? load.entry : null;
@@ -141,7 +156,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
     return (
       <Screen>
         <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
-        <AppText color="muted">{t('state.loading')}</AppText>
+        <LoadingLine />
       </Screen>
     );
   }
@@ -149,10 +164,16 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
     return (
       <Screen>
         <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
-        <StatusBanner
-          tone={load.kind === 'offline' ? 'info' : 'error'}
-          message={t(load.kind === 'offline' ? 'food.day.offlineNotLoaded' : 'food.detail.missing')}
-        />
+        {load.kind !== 'error' ? (
+          <StatusBanner tone="error" message={t('food.detail.missing')} />
+        ) : load.error.kind === 'offline' ? (
+          <>
+            <StatusBanner message={t('food.day.offlineNotLoaded')} />
+            <Button variant="secondary" label={t('action.retry')} onPress={() => setAttempt((n) => n + 1)} />
+          </>
+        ) : (
+          <RetryBlock error={load.error} onRetry={() => setAttempt((n) => n + 1)} />
+        )}
         <Button variant="secondary" label={t('food.day.title')} onPress={() => foodRoutes.day(today)} />
       </Screen>
     );
@@ -176,6 +197,18 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
           ? `${energyText(entry.energyValue, entry.energyUnit)} · ${t('food.entry.energyOnly')}`
           : energyText(entry.energyValue, entry.energyUnit)}
       </AppText>
+      {FEATURE_F_008 && entry.catalogProductId && !deleted ? (
+        <EntryFavourite
+          key={entry.id}
+          accountId={accountId}
+          online={online}
+          productId={entry.catalogProductId}
+          name={entryName(entry)}
+        />
+      ) : null}
+      {FEATURE_F_104 && entry.catalogProductId && !deleted ? (
+        <RatingControl key={entry.id} accountId={accountId} online={online} productId={entry.catalogProductId} />
+      ) : null}
       {deleted ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <StatusBanner message={t('food.detail.deleted')} />
@@ -201,9 +234,22 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
           <Button
             variant="secondary"
             label={shortDate(source.journalDate, today)}
+            accessibilityLabel={t('a11y.itemAction', {
+              action: t('food.detail.copiedFrom'),
+              item: shortDate(source.journalDate, today),
+            })}
             onPress={() => foodRoutes.entry(source.id)}
           />
         </>
+      ) : null}
+      {FEATURE_F_103 && !deleted ? (
+        <MealSlotPicker
+          key={entry.id}
+          accountId={accountId}
+          online={online}
+          entry={entry}
+          onEntry={(next) => setStored({ key: viewKey, load: { kind: 'ready', entry: next } })}
+        />
       ) : null}
       <NutrientList protein={entry.proteinPerBasis} fat={entry.fatPerBasis} carbs={entry.carbohydratePerBasis} />
       {message ? <StatusBanner tone="error" message={t(message)} /> : null}
@@ -219,7 +265,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
               onPress={() => foodRoutes.replace(entry.id, entry.journalDate)}
             />
           ) : null}
-          <Button variant="secondary" label={t('action.delete')} onPress={() => confirmDelete(entry)} />
+          <Button variant="danger" label={t('action.delete')} onPress={() => confirmDelete(entry)} />
         </View>
       )}
     </Screen>

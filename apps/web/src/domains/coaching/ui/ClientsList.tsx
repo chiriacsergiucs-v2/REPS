@@ -11,6 +11,7 @@ import type { AccountId, Uuid } from '@reps/shared/ids';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { connectionLabel, type Connection } from '../../consent/index.ts';
 import { Button, EmptyState, LoadingState, readFailureText, TextField } from '../../../ui-kit/index.ts';
+import './coaching.css';
 
 export interface ClientsListProps {
   clients: ReadonlyArray<Connection>;

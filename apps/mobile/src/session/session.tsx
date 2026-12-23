@@ -1,16 +1,19 @@
 // The session of the signed-in account (F-001, ADR-007, ADR-011; the native counterpart of ServicesProvider in
 // apps/web/src/app/services.tsx). At launch the device's session is restored (C-ID-03: refreshed silently; offline, the
-// stored one keeps the account, ADR-010) and the build's minimum version is checked (C-PL-05, D-450). A session that ends
-// without a sign-out from this app (expiry, revocation) drops the account and sets `expired`. No global store: the account
+// stored one keeps the account, ADR-010) and the build's minimum version is checked (C-PL-05, D-450) before any pending
+// command is resent. Another account's import records leave the device at launch (G-133, D-472). A session that ends
+// without a sign-out from this app (expiry, revocation, an `unauthenticated` answer) drops the account and sets `expired`.
+// Sign-in is by e-mail code only: no link signs anyone in (owner decision, 2026-12-22). No global store: the account
 // lives in this provider, and signing out drops it, which unmounts every screen holding server data.
 import { identityData, type IdentityData, type Session } from '@reps/domain-identity';
-import { transferData } from '@reps/domain-transfer';
+import { clearImportSession, keepSentImport, transferData } from '@reps/domain-transfer';
 import type { AccountId } from '@reps/shared/ids';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { loadedDays } from '../features/food/loaded-days.ts';
+import { setSessionEndedHandler } from '../features/routes.ts';
 import { resendAndKeep } from '../features/transfer/resend.ts';
-import { clearImportSession } from '@reps/domain-transfer';
 import { checkClientVersion } from '../platform/commands.ts';
-import { onSignInLink, setSignedInProbe } from '../platform/links.ts';
+import { clearExportedCsvFiles } from '../platform/files.ts';
 
 export type Account = { id: AccountId; email: string };
 
@@ -47,69 +50,88 @@ export function SessionProvider({
   const accountRef = useRef<Account | null>(null);
   const leaving = useRef(false);
 
-  const checkVersion = useCallback(async (): Promise<void> => {
+  /** False for a build older than the server's minimum, which sends no command (C-PL-05). */
+  const checkVersion = useCallback(async (): Promise<boolean> => {
     const checked = await checkClientVersion();
-    if (checked.ok && !checked.value.supported) setUpdateRequired(true);
+    if (!checked.ok || checked.value.supported) return true;
+    setUpdateRequired(true);
+    return false;
   }, []);
+
+  /** D-427: pending commands go out once per launch and sign-in, and only from a supported build. */
+  const resendWhenSupported = useCallback(
+    (accountId: AccountId) => {
+      void checkVersion().then((supported) => {
+        // Not for an account that left while the version check ran.
+        if (supported && accountRef.current?.id === accountId) void resendAndKeep(accountId);
+      });
+    },
+    [checkVersion],
+  );
 
   useEffect(() => {
     let live = true;
     void identity.restoreSession().then((restored) => {
       if (!live) return;
       const session = restored.ok ? restored.value : null;
-      if (accountRef.current !== null) {
-        setRestoring(false); // a sign-in link started the session while this restore ran: it stays, whatever this answers
-        return;
-      }
       accountRef.current = session ? toAccount(session) : null;
       setAccount(accountRef.current);
       setRestoring(false);
-      if (session) {
-        void checkVersion();
-        void resendAndKeep(session.accountId); // D-427: pending commands go out once per launch
-      }
+      // G-133 (D-472): import records of an account that is no longer signed in go; the signed-in account's kept result
+      // of a resent import is shown again until it has been seen.
+      void transferData.purgeImportRecordsExcept(session ? session.accountId : null);
+      // Expired while the app was closed: the exported journal files of that account leave the cache too.
+      if (restored.ok && !session) clearExportedCsvFiles();
+      if (!session) return;
+      void transferData.readSentImport(session.accountId).then((kept) => {
+        if (live && kept.ok && kept.value) keepSentImport(kept.value.accountId, kept.value.summary);
+      });
+      resendWhenSupported(session.accountId);
     });
     return () => {
       live = false;
     };
-  }, [identity, checkVersion]);
+  }, [identity, resendWhenSupported]);
+
+  /** The session ended elsewhere: the account and what was held for it go; the drafts on the device stay (D-453). */
+  const dropExpired = useCallback(() => {
+    accountRef.current = null;
+    clearImportSession();
+    clearExportedCsvFiles(); // the exported journal files hold the leaver's data
+    loadedDays.clear();
+    setAccount(null);
+    setExpired(true);
+  }, []);
 
   useEffect(
     () =>
       identity.watchSession((session) => {
-        if (session === null && accountRef.current !== null && !leaving.current) {
-          accountRef.current = null;
-          clearImportSession();
-          setAccount(null);
-          setExpired(true);
-        }
+        if (session === null && accountRef.current !== null && !leaving.current) dropExpired();
       }),
-    [identity],
+    [identity, dropExpired],
   );
+
+  // A screen met `unauthenticated` (SM-3 row 18, D-486): the stale session leaves the device, as on the web.
+  const sessionEnded = useCallback(() => {
+    if (accountRef.current === null) return;
+    leaving.current = true;
+    void identity.signOut().finally(() => {
+      leaving.current = false;
+    });
+    dropExpired();
+  }, [identity, dropExpired]);
+  useEffect(() => setSessionEndedHandler(sessionEnded), [sessionEnded]);
 
   const signedIn = useCallback(
     (session: Session) => {
       setExpired(false);
       accountRef.current = toAccount(session);
       setAccount(accountRef.current);
-      void checkVersion();
-      void resendAndKeep(session.accountId);
+      // G-133 (D-472): an account that expired earlier in this run leaves no import records to the next one.
+      void transferData.purgeImportRecordsExcept(session.accountId);
+      resendWhenSupported(session.accountId);
     },
-    [checkVersion],
-  );
-
-  // A sign-in link that arrives while the app runs (Task 712) and finds nobody signed in has started a session through the
-  // door: show it. While an account is signed in the link is ignored before its tokens are adopted (links.ts), so a link
-  // from another app can never swap the account; the person signs out first.
-  useEffect(() => setSignedInProbe(() => accountRef.current !== null), []);
-  useEffect(
-    () =>
-      onSignInLink((session) => {
-        if (accountRef.current !== null) return;
-        signedIn(session);
-        setRestoring(false);
-      }),
-    [signedIn],
+    [resendWhenSupported],
   );
 
   const signOut = useCallback(async () => {
@@ -122,12 +144,14 @@ export function SessionProvider({
       await transferData.discardImportDraft(leaver.id);
       await transferData.discardSentImport(leaver.id);
     }
+    clearExportedCsvFiles(); // the exported journal files hold the leaver's data
     try {
       await identity.signOut();
     } finally {
       leaving.current = false;
     }
     accountRef.current = null;
+    loadedDays.clear();
     setExpired(false);
     setUpdateRequired(false);
     setAccount(null);

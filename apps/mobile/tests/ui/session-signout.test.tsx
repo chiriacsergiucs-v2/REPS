@@ -10,11 +10,11 @@ const mockTransfer = {
   discardImportDraft: jest.fn(async () => undefined),
   discardSentImport: jest.fn(async () => undefined),
   saveSentImport: jest.fn(async () => undefined),
+  purgeImportRecordsExcept: jest.fn(async () => undefined),
+  readSentImport: jest.fn(async () => ({ ok: true, value: null })),
 };
-jest.mock('../../src/platform/features.ts', () => ({
-  resendPendingCommands: (...args: unknown[]) => mockResend(...args),
-}));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: (...args: unknown[]) => mockResend(...args),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));

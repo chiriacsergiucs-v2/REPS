@@ -28,15 +28,6 @@ export function formatDay(instant: string): string {
   return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' }).format(new Date(instant));
 }
 
-export function formatDateTime(instant: string): string {
-  return new Intl.DateTimeFormat(LOCALE, {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(instant));
-}
-
 export function reissueText(n: number): string {
   return plural(n, {
     one: t('pending.reissues.one', { n: String(n) }),

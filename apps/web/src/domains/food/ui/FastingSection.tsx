@@ -8,6 +8,7 @@ import { Button, EmptyState, MenuButton, readFailureText, TextField } from '../.
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { fastDuration, type Fast, type FastError } from '@reps/domain-food/model';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
+import './food.css';
 
 const HISTORY = 5;
 

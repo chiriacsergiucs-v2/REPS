@@ -1,22 +1,26 @@
 // Task 721: the native privacy notice (SCR-058), About (SCR-059), the account/welcome/sign-in
 // links to them. Texts are the web's keys, in Romanian.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AppearanceProvider } from '../../src/platform/appearance.tsx';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
 let mockCanGoBack = true;
-jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack, replace: mockReplace, push: mockPush, canGoBack: () => mockCanGoBack }),
-}));
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual('react');
+  return {
+    useRouter: () => ({ back: mockBack, replace: mockReplace, push: mockPush, canGoBack: () => mockCanGoBack }),
+    useFocusEffect: (effect: () => (() => void) | undefined) => useEffect(effect, [effect]),
+    useLocalSearchParams: () => ({}),
+  };
+});
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => true }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
@@ -30,7 +34,6 @@ import { PrivacyNoticeScreen } from '../../src/features/legal/PrivacyNoticeScree
 
 const signedOut = fakeIdentity({ restoreSession: async () => ok(null) });
 const signedIn = fakeIdentity({ restoreSession: async () => ok(session) });
-const inset = { frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -87,14 +90,8 @@ describe('About screen', () => {
 
 describe('links to the notice and About', () => {
   it('offers the privacy notice on the welcome and sign-in screens, before an account exists', async () => {
-    await render(
-      <SafeAreaProvider initialMetrics={inset}>
-        <AppearanceProvider>
-          <Welcome />
-        </AppearanceProvider>
-      </SafeAreaProvider>,
-    );
-    await fireEvent.press(screen.getByRole('button', { name: 'Informare privind confidențialitatea' }));
+    await renderInSession(<Welcome />, signedOut, { gate: false });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Informare privind confidențialitatea' }));
     expect(mockPush).toHaveBeenLastCalledWith('/privacy');
     screen.unmount();
     await renderInSession(<SignInScreen />, signedOut, { gate: false });

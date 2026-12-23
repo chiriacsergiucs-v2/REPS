@@ -9,6 +9,7 @@ import { Button, TextField } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
 import { Title } from './parts.tsx';
+import './consent.css';
 
 export interface InviteScreenProps {
   data: ConsentData;

@@ -6,7 +6,6 @@ export const roWeekly = {
   'chart.showTable': 'Vezi valorile ca tabel',
   'chart.axes': 'Axa verticală: {y}. Axa orizontală: {x}.',
   'weekly.title': 'Săptămâna',
-  'weekly.link': 'Săptămâna ta',
   'weekly.intro': 'De luni până duminică, doar datele tale. Le vezi doar tu.',
   'weekly.range': '{from} – {to}',
   'weekly.previous': 'Săptămâna dinainte',

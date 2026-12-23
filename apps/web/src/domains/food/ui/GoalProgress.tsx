@@ -7,6 +7,7 @@ import { ProgressRing } from '../../../ui-kit/index.ts';
 import type { CivilDate } from '@reps/shared/time';
 import { formatEnergy, goalProgress, resolveGoal, type DayTotals, type FoodGoal } from '@reps/domain-food/model';
 import { energyText, type FoodContext } from './shared.ts';
+import './food.css';
 
 export function GoalProgress(
   props: FoodContext & { date: CivilDate; totals: DayTotals | null; reloadKey: number },

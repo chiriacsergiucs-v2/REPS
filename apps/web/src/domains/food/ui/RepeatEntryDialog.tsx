@@ -12,6 +12,7 @@ import { Button, Dialog, TextField } from '../../../ui-kit/index.ts';
 import type { RepeatError } from '@reps/domain-food/data';
 import { addRepeatDate, type FoodEntry, REPEAT_MAX_DATES, type RepeatDateProblem } from '@reps/domain-food/model';
 import { commandMessage, type FoodContext } from './shared.ts';
+import './food.css';
 
 export interface RepeatEntryDialogProps extends FoodContext {
   open: boolean;
@@ -27,6 +28,9 @@ const PROBLEM_KEY: Record<RepeatDateProblem, MessageKey> = {
   duplicate: 'food.repeat.duplicate',
   too_many: 'food.repeat.limit',
 };
+
+const limitText = t('food.repeat.limit', { max: String(REPEAT_MAX_DATES) });
+const say = (key: MessageKey): string => (key === 'food.repeat.limit' ? limitText : t(key));
 
 function repeatMessage(error: CommandError<RepeatError>): MessageKey {
   if (error.kind === 'invalid' && error.field === 'dates') {
@@ -120,10 +124,10 @@ export function RepeatEntryDialog(props: RepeatEntryDialogProps): ReactElement |
           setPicked(value);
           setProblem(null);
         }}
-        {...(full ? { hint: t('food.repeat.limit') } : {})}
-        {...(problem ? { error: t(problem) } : {})}
+        {...(full ? { hint: limitText } : {})}
+        {...(problem ? { error: say(problem) } : {})}
       />
-      <Button variant="secondary" onPress={add} {...(full ? { blockedReason: t('food.repeat.limit') } : {})}>
+      <Button variant="secondary" onPress={add} {...(full ? { blockedReason: limitText } : {})}>
         {t('food.repeat.add')}
       </Button>
       <h3>{t('food.repeat.chosen')}</h3>
@@ -152,7 +156,7 @@ export function RepeatEntryDialog(props: RepeatEntryDialogProps): ReactElement |
       <output aria-live="polite">{dates.length === 0 ? '' : count}</output>
       {message ? (
         <p role="alert" className="field__error">
-          {t(message)}
+          {say(message)}
         </p>
       ) : null}
     </Dialog>

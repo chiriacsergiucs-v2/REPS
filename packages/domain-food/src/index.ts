@@ -8,6 +8,7 @@ export type {
   EnergyUnit,
   FoodEntry,
   FoodEntryInput,
+  FoodEntryRevision,
   FoodError,
   LabelEntryInput,
   PreparationState,
@@ -38,15 +39,18 @@ export {
   formatAmount,
   goalProgress,
   NUTRIENT_KEYS,
+  PER_BASIS_FIELDS,
   resolveGoal,
   resolveTarget,
   validateGoalInput,
   validateTargetInput,
   type DayNutrients,
   type FoodGoal,
+  type GoalField,
   type GoalInput,
   type NutrientKey,
   type NutrientTarget,
+  type TargetField,
   type TargetInput,
 } from './model/index.ts';
 // Added for the native food screens (Task 745, Task 741): the model functions the web imports from the model entry.
@@ -76,6 +80,7 @@ export {
 export { GTIN_LENGTHS, validateCode, type CodeError } from './model/index.ts';
 export { foodData, type FoodData, type FoodDay, type RepeatError } from './data/index.ts';
 export {
+  analyseNutrients,
   composeNutritionReport,
   type NutrientTotal,
   type NutritionReport,
@@ -83,10 +88,29 @@ export {
   type ReportDay,
   type ReportError,
 } from './model/index.ts';
-export { foodSeriesReads, type FoodSeriesReads, type SeriesDay, type SeriesReadError } from './data/series.ts';
+export {
+  enoughFoodData,
+  foodSeriesReads,
+  HISTORY_RANGES,
+  MIN_LOGGED_DAYS,
+  type FoodSeriesReads,
+  type HistoryRange,
+  type SeriesDay,
+  type SeriesReadError,
+} from './data/series.ts';
 export { foodWeekReads, type FoodWeekReads, type WeekTotals } from './data/week.ts';
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
 export { foodSavedMeals, type FoodSavedMeals } from './data/saved-meals.ts';
+export { entryDetails, entryTime, type EntryDetails, type EntryDetailsDraft } from './model/index.ts';
+export { slotRevision, validateMealSlot, type MealSlotList } from './model/index.ts';
+export {
+  foodMealSlots,
+  readOrSeedMealSlots,
+  type FoodMealSlots,
+  type MealSlot,
+  type MealSlotError,
+  type MealSlotSet,
+} from './data/meal-slots.ts';
 export {
   foodPersonalFoods,
   toPersonalFood,
@@ -198,3 +222,61 @@ export {
   type UnitMismatch,
 } from './model/index.ts';
 export { mealIdeasReads, toMealIdea, type MealIdeasReads } from './data/ideas.ts';
+export {
+  foodStorySettings,
+  type FoodStorySettings,
+  type StorySettings,
+  type StorySettingsError,
+} from './data/story-settings.ts';
+// Story image content (Task 472, F-137): the chosen values of a day or a meal.
+export {
+  dayStory,
+  mealStory,
+  STORY_FIELDS,
+  DEFAULT_EXCLUDED_FIELDS,
+  storyExclusions,
+  type StoryContent,
+  type StoryField,
+  type StoryItem,
+} from './model/index.ts';
+// Meal targets (Task 209, C-FO-69 to C-FO-71): the target of a slot, the slot total comparison and the owner's adapter.
+export {
+  mealTargetProgress,
+  resolveMealTarget,
+  validateMealTargetInput,
+  type MealTargetDraft,
+  type MealTarget,
+  type MealTargetError,
+  type MealTargetField,
+  type MealTargetInput,
+} from './model/index.ts';
+export { foodMealTargets, type FoodMealTargets } from './data/meal-targets.ts';
+// Catalog search and barcode lookup (Tasks 250 to 254, F-005, F-015): the product type, the scan result and the reads.
+export {
+  CATALOG_PAGE,
+  CATALOG_QUERY_MAX_LENGTH,
+  catalogQueryProblem,
+  catalogDraft,
+  resolveScannedCode,
+  type CatalogProduct,
+  type CatalogSource,
+  type ScanResult,
+} from './model/index.ts';
+export { catalogReads, toCatalogProduct, type CatalogReads } from './data/catalog.ts';
+export {
+  COMPARED_FIELDS,
+  compareFoods,
+  type ComparableFood,
+  type ComparedField,
+  type FieldDifference,
+} from './model/index.ts';
+// Favourites, ratings and the recent entries (Tasks 259, 263, 268).
+export {
+  foodFavourites,
+  type Favourite,
+  type FoodFavourites,
+  type FoodMarkError,
+  type FoodReference,
+} from './data/favourites.ts';
+export { foodRatings, RATING_VALUES, type FoodRatings, type Rating } from './data/ratings.ts';
+export { foodRecent, type FoodRecent } from './data/recent.ts';

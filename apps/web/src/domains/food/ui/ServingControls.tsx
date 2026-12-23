@@ -12,12 +12,13 @@ import { servingPortion, validateServing, type ServingDraft, type ServingField }
 import type { FoodServings, PersonalFood, Serving, ServingError, ServingInput } from '@reps/domain-food';
 import { Button, NumberField, TextField } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, decimalText, energyText } from './shared.ts';
+import './food.css';
 
 export interface ServingControlsProps {
   food: PersonalFood;
   servings: FoodServings;
-  /** The owner's servings of this food, oldest first. */
-  list: ReadonlyArray<Serving>;
+  /** The owner's servings of this food, oldest first; null until they are read. */
+  list: ReadonlyArray<Serving> | null;
   accountId: Parameters<FoodServings['listServings']>[0]['accountId'];
   online: boolean;
   /** Called after a save so the screen reads the list again. */
@@ -100,16 +101,16 @@ export function ServingControls(props: ServingControlsProps): ReactElement {
   if (food.basis !== 'per_100_g')
     return (
       <section aria-labelledby={heading} className="food__servings">
-        <h3 id={heading}>{t('food.serving.title')}</h3>
+        <h2 id={heading}>{t('food.serving.title')}</h2>
         <p className="food__meta">{t('food.serving.basis.mass_only')}</p>
       </section>
     );
 
   return (
     <section aria-labelledby={heading} className="food__servings">
-      <h3 id={heading}>{t('food.serving.title')}</h3>
-      {list.length === 0 ? <p className="food__meta">{t('food.serving.empty')}</p> : null}
-      {list.length > 0 ? (
+      <h2 id={heading}>{t('food.serving.title')}</h2>
+      {list?.length === 0 ? <p className="food__meta">{t('food.serving.empty')}</p> : null}
+      {list && list.length > 0 ? (
         <ul className="food__list">
           {list.map((serving) => {
             const portion = servingPortion(food, serving);

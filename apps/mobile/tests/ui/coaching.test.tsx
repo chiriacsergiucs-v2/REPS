@@ -24,13 +24,15 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
-jest.mock('../../src/platform/features.ts', () => ({ newOperationId: () => '22222222-2222-4222-8222-222222222222' }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
   },
@@ -106,7 +108,7 @@ describe('ClientsScreen', () => {
       ]),
     );
     await open(<ClientsScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Maria S.' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Maria S\./ }));
     expect(mockRouter.push).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('Alt antrenor')).toBeNull();
   });
@@ -122,7 +124,7 @@ describe('ClientsScreen', () => {
       .mockResolvedValue(ok([connection()]));
     await open(<ClientsScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: t('action.retry') }));
-    expect(await screen.findByRole('button', { name: 'Maria' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Maria(,|$)/ })).toBeTruthy();
   });
   it('sends a signed-out person to sign in', async () => {
     mockConsent.listMyConnections = jest.fn(async () => ok([]));
@@ -254,7 +256,7 @@ describe('PreparationNote', () => {
       mockCoaching.savePreparationNote.mock.calls[1]?.[1],
     );
   });
-  it('loads the newer note into the editor on a stale revision', async () => {
+  it('keeps the typed text on a stale revision and saves it over the newer note when chosen', async () => {
     mockCoaching.savePreparationNote = jest.fn(async () =>
       err({ kind: 'stale_revision', current: note({ body: 'Notă mai nouă', revision: 7 }) }),
     );
@@ -262,6 +264,14 @@ describe('PreparationNote', () => {
     await fireEvent.press(await screen.findByRole('button', { name: t('prep.pin') }));
     await fireEvent.changeText(await screen.findByLabelText(t('prep.text')), 'Altceva');
     await fireEvent.press(screen.getByRole('button', { name: t('action.save') }));
-    expect(await screen.findByDisplayValue('Notă mai nouă')).toBeTruthy();
+    expect(await screen.findByText('Notă mai nouă')).toBeTruthy();
+    expect(screen.getByDisplayValue('Altceva')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: t('conflict.reapply') }));
+    await waitFor(() =>
+      expect(mockCoaching.savePreparationNote).toHaveBeenLastCalledWith(
+        { relationshipId: REL, baseRevision: 7, body: 'Altceva' },
+        { operationId: OP_ID, accountId: ACCOUNT_ID },
+      ),
+    );
   });
 });

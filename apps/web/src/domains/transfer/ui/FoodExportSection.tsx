@@ -8,6 +8,7 @@ import { civilDateAt, parseCivilDate } from '@reps/shared/time';
 import { Button, TextField } from '../../../ui-kit/index.ts';
 import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@reps/domain-transfer/model';
 import type { SaveFile, TransferContext } from './shared.tsx';
+import './transfer.css';
 
 export const foodExportHeaders = (): FoodExportHeaders =>
   Object.fromEntries(FOOD_EXPORT_COLUMNS.map((c) => [c, tFood(`exportFood.col.${c}`)])) as FoodExportHeaders;

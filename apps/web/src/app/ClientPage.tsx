@@ -11,7 +11,15 @@ import { sessionExerciseNames, type WorkoutSession } from '../domains/strength/i
 import { t } from '@reps/i18n';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
-import { Button, DeniedState, EmptyState, ListRow, LoadingState, readFailureText } from '../ui-kit/index.ts';
+import {
+  Button,
+  DeniedState,
+  EmptyState,
+  ListRow,
+  LoadingState,
+  readFailureText,
+  useRefocus,
+} from '../ui-kit/index.ts';
 import { href } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { clientLabel, coachingSwitches, dayText } from './trainer-shared.ts';
@@ -43,11 +51,7 @@ export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
       live = false;
     };
   }, [data.consent, relationshipId, attempt]);
-  useEffect(() => {
-    const onFocus = () => setAttempt((n) => n + 1);
-    window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
-  }, []);
+  useRefocus(() => setAttempt((n) => n + 1));
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   return [state, reload];
 }

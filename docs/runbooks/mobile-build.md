@@ -60,6 +60,20 @@ Question 173).
   notifications are used; whether that SDK sends anything without a Firebase project cannot be shown from the repo, so
   it is not added until the owner answers. Unverified on a device (Task 747).
 
+## Print, pictures and charts (Tasks 896, 897, 909)
+
+- Libraries (owner decision 2026-12-23), exact pins, MIT, no config plugin, no permission in their Android manifests, no
+  network or telemetry code found in their sources: `expo-print` 58.0.9 (newest patch inside SDK 58's `~58.0.7`) and
+  `react-native-view-shot` 6.1.1 (the version `bundledNativeModules.json` names; its optional web peer is not installed).
+  Both need a new native build.
+- `react-native-svg` was not added: it brings `mdn-data` (CC0-1.0), which is not on the licence allowlist
+  (`scripts/check-licences.mjs`). The history charts are plain views (`src/features/overview/LineChart.tsx`).
+- Print (nutrition report): the app builds the HTML (`src/features/food/report-html.ts`) and `src/platform/print.ts`
+  hands it to the system dialog; the app writes no file.
+- Pictures (weekly summary, story image `/food/share`): `src/platform/picture.ts` captures the view as base64, writes a
+  `.png` to the app cache and opens the share sheet; sign-out removes it with the exports (`src/platform/files.ts`).
+- Unverified on a device: the print dialog, the captured pictures and the drawn charts.
+
 ## Run
 
 ```text
@@ -139,8 +153,7 @@ token and the Task 711 identifiers; none has been made.
 | `apps/mobile/eas.json` `submit.*.ios.ascAppId` | `[ASC_APP_ID]` |
 | `apps/mobile/assets/*.png` | Placeholder icon, adaptive icon, monochrome icon and splash mark generated from the token colours (a brand-green disc on the dark page colour); no artwork exists yet |
 
-Also owner decisions that are not made here: the iOS export-compliance declaration (`usesNonExemptEncryption`), the Supabase
-auth redirect URL for `reps://` (Task 712), the minimum supported OS versions (Question 171) and the native build number
+Also owner decisions that are not made here: the iOS export-compliance declaration (`usesNonExemptEncryption`), the minimum supported OS versions (Question 171) and the native build number
 against the server's minimum-version check (C-PL-05, D-450: the app sends the native build number, 0 when it is not a
 whole number).
 
@@ -149,8 +162,7 @@ whole number).
 Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check
 and the lint. Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`t()` uses `Intl.PluralRules` at load);
 `@supabase/supabase-js` in React Native (URL handling); `crypto.randomUUID` for operation ids (`newOperationId` in `@reps/backend` calls it; React Native does not define it in the installed Expo, Task 720); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); the link from the
-sign-in email opening the app (the redirect URL is not allowed in the Supabase auth settings yet; the handler for a link
-that arrives while the app is running is built, Task 712, and untested on a device); EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
+EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
 themselves.
 
 ## Coaching and transfer screens (Task 709)
@@ -165,15 +177,9 @@ The flows `welcome.yaml` and `sign-in.yaml` in `apps/mobile/.maestro` drive a de
 
 Built (code only; nothing here was run on a device):
 
-- Sign-in link while the app runs (Task 712): `src/platform/setup.ts` registers one `expo-linking` `url` listener
-  (`src/platform/links.ts`, removed by `stopLinkListener`). A `reps://` link (no host, root path) with `access_token` and
-  `refresh_token` in the fragment goes to `acceptSignInLink` in `@reps/backend`, the same adoption as the launch link
-  (`captureLaunchLink`), and the session provider shows the signed-in account. It is handled once: a second delivery of the
-  same link is ignored (a fingerprint, not the URL, is kept), the tokens live only in memory and are never logged, and a link
-  of another scheme, host or path is ignored. A link carrying an expired-link error changes nothing.
-  While an account is signed in the link is ignored before its tokens are adopted, because any app can open a `reps://`
-  address: a link must not swap the account, so the person signs out first. A link that started nothing (offline, expired)
-  may be tried again.
+- No sign-in by link (owner decision, 2026-12-22, mobile audit L-7): the app signs in by e-mail code. The backend door is
+  given no launch address and no redirect, and session tokens in a `reps://` address are not read, because any app can open
+  one and it would swap the account.
 - Invitation link (Task 722, Question 176): the invite screen shows the code and, when the build has `EXPO_PUBLIC_WEB_ORIGIN`,
   a "Trimite linkul" button that shares `<EXPO_PUBLIC_WEB_ORIGIN>/invitatie#<token>` through the system share sheet (the
   web's format). `EXPO_PUBLIC_WEB_ORIGIN` is the web app's `<origin><base>` (for example `https://example.org/REPS`, https only,
@@ -184,9 +190,8 @@ Built (code only; nothing here was run on a device):
 
 Owner actions (not done, not claimed done):
 
-1. Hosted Supabase auth settings: add the `reps://` redirect URL (the value `Linking.createURL('')` gives in a release build) to
-   the allowed redirect URLs (Authentication, URL configuration), as in `docs/runbooks/hosted-auth-settings.md`. Until then the
-   sign-in e-mail's link does not open the app and neither the cold-start nor the warm-start handler is used.
+1. Hosted Supabase auth settings (`docs/runbooks/hosted-auth-settings.md`): the mobile app needs no `reps://` redirect
+   URL; if one was added for it, it can be removed. The e-mail must carry the code.
 2. Set `EXPO_PUBLIC_WEB_ORIGIN` in the EAS profiles that should offer the link (a public value).
 3. After Question 170 (store accounts and the application ids), associate the web domain with the app so the system hands
    `<EXPO_PUBLIC_WEB_ORIGIN>/invitatie` links to it instead of the browser:

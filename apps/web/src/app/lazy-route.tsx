@@ -16,8 +16,14 @@ export function lazyRoute<P extends object>(load: () => Promise<ComponentType<P>
         throw error;
       },
     ));
+  // Once a render has suspended, React expects `use` again when it replays it; it answers a settled promise at once.
+  let suspended = false;
   function Route(props: P): ReactElement {
-    const Component = loaded ?? use(start());
+    let Component = loaded;
+    if (!Component || suspended) {
+      suspended = true;
+      Component = use(start());
+    }
     return <Component {...props} />;
   }
   return Object.assign(Route, { preload: start });

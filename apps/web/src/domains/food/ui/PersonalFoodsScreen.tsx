@@ -35,6 +35,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import { ServingControls } from './ServingControls.tsx';
 import { BASIS_KEY, baseCommandMessage, energyText, UNIT_KEY, type FoodContext } from './shared.ts';
+import './food.css';
 
 export interface PersonalFoodsScreenProps extends FoodContext {
   personalFoods: FoodPersonalFoods;
@@ -71,7 +72,9 @@ type Foods =
 
 export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactElement {
   const { personalFoods, servings, accountId, zone, online } = props;
-  const [servingRows, setServingRows] = useState<Serving[]>([]);
+  // Null until read once: a read that has not answered, or failed, is not "no servings" (QG-15).
+  const [servingRows, setServingRows] = useState<Serving[] | null>(null);
+  const [servingError, setServingError] = useState<{ readonly kind: string } | null>(null);
   const [servingAttempt, setServingAttempt] = useState(0);
   const [foods, setFoods] = useState<Foods>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -101,7 +104,9 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
     if (!__FEATURE_F_030__ || !servings) return;
     let live = true;
     void servings.listServings({ accountId }).then((result) => {
-      if (live && result.ok) setServingRows(result.value);
+      if (!live) return;
+      setServingError(result.ok ? null : result.error);
+      if (result.ok) setServingRows(result.value);
     });
     return () => {
       live = false;
@@ -180,6 +185,20 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
             </Button>
           </div>
         ) : null}
+        {servingError ? (
+          <div>
+            <p role="alert">{readFailureText(servingError)}</p>
+            <Button
+              variant="secondary"
+              onPress={() => {
+                setServingError(null);
+                setServingAttempt((n) => n + 1);
+              }}
+            >
+              {t('action.retry')}
+            </Button>
+          </div>
+        ) : null}
         {foods.kind === 'ready' && foods.foods.length === 0 ? <EmptyState text={t('food.personal.empty')} /> : null}
         {foods.kind === 'ready' && foods.foods.length > 0 ? (
           <ul className="food__list">
@@ -196,7 +215,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
                   <ServingControls
                     food={food}
                     servings={servings}
-                    list={servingRows.filter((row) => row.foodId === food.id)}
+                    list={servingRows?.filter((row) => row.foodId === food.id) ?? null}
                     accountId={accountId}
                     online={online}
                     onSaved={() => setServingAttempt((n) => n + 1)}

@@ -13,7 +13,9 @@ export type PreparationState = 'as_sold' | 'prepared' | 'not_stated';
 export type PortionMeasure = 'g' | 'mL' | 'serving';
 
 export type LabelEntryInput = {
-  route: 'manual' | 'copy';
+  route: 'manual' | 'copy' | 'catalog';
+  /** Required with route `catalog`: the product whose values the person confirmed. */
+  catalogProductId?: Uuid;
   foodName?: string;
   labelEnergyValue: Decimal;
   energyUnit: EnergyUnit;
@@ -51,10 +53,15 @@ export type EnergyOnlyInput = {
 };
 export type FoodEntryInput = LabelEntryInput | EnergyOnlyInput;
 
+/** Meal slot and entry time (ADR-036): a key left out keeps the stored value, null clears it. */
+export type FoodEntryRevision = FoodEntryInput & { mealSlotId?: Uuid | null; eatenAt?: Instant | null };
+
 export type FoodEntry = {
   id: Uuid;
   clientId: AccountId;
   route: FoodEntryInput['route'];
+  /** Present only on a `catalog` entry whose product is still in the catalog. */
+  catalogProductId?: Uuid;
   foodName: string | null;
   labelEnergyValue: Decimal;
   energyUnit: EnergyUnit;
@@ -75,6 +82,10 @@ export type FoodEntry = {
   saturatedFatPerBasis: Decimal | null;
   cholesterolPerBasis: Decimal | null;
   sodiumPerBasis: Decimal | null;
+  /** The owner's meal slot (ADR-036); null or absent = none. The trainer read does not return it. */
+  mealSlotId?: Uuid | null;
+  /** When it was eaten (ADR-036); it never changes the journal date by itself. */
+  eatenAt?: Instant | null;
   journalDate: CivilDate;
   entryZone: IanaZone;
   copiedFrom: Uuid | null;
@@ -95,6 +106,8 @@ export type FoodField =
   | 'wholePortionConfirmed'
   | 'journalDate'
   | 'entryZone'
+  | 'mealSlotId'
+  | 'eatenAt'
   | NutrientKey;
 export type FoodInvalidCode =
   | 'required'
@@ -104,6 +117,8 @@ export type FoodInvalidCode =
   | 'measure_mismatch'
   | 'prepared_value_required'
   | 'unknown_zone'
+  | 'unknown'
+  | 'bad_time'
   | 'replaced';
 export type FoodError =
   Invalid<FoodField | 'route' | 'macros' | 'baseRevision'> | NotFound | StaleRevision<FoodEntry> | CommonCommandError;

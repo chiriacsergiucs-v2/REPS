@@ -2,37 +2,29 @@
 // a typed whole number, delete with Undo until leaving. Owner-only; no goal, no advice. The save is confirmed before the
 // total changes. One operation id per amount and date, kept until a definitive answer (platform/journal).
 import { t, type MessageKey } from '@reps/i18n';
-import {
-  foodData,
-  validateWaterAmount,
-  WATER_QUICK_ML,
-  type WaterDay,
-  type WaterEntry,
-  type WaterError,
-} from '@reps/domain-food';
+import { foodData, validateWaterAmount, WATER_QUICK_ML, type WaterEntry, type WaterError } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, Button, ListRow, StatusBanner, TextField, useTheme } from '@reps/ui-native';
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { mlText } from './shared.ts';
+import { uniqueNames } from '../unique-names.ts';
+import { useLoad } from '../useLoad.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
+import { tAuditW4 } from '@reps/i18n/audit-w4';
+import { baseCommandMessage } from './forms.ts';
 
 function waterMessage(error: CommandError<WaterError>): MessageKey {
+  const shared = baseCommandMessage(error);
+  if (shared) return shared;
   switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
     case 'stale_revision':
       return 'conflict.title';
     case 'invalid':
       return error.field === 'amountMl' ? 'food.water.invalid' : 'error.generic';
-    case 'consent_required':
-      return 'consent.required';
     default:
       return 'error.generic';
   }
@@ -50,32 +42,28 @@ export function WaterSection({
 }) {
   const theme = useTheme();
   const { zone, online } = useJournalContext();
-  // The result is stored with the date and account it belongs to; another key reads as loading.
-  const [stored, setStored] = useState<{ key: string; day: WaterDay | null } | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  // The result is kept with the date and account it belongs to; another key reads as loading.
+  const [load, refetch] = useLoad(() => foodData.getWaterDay({ date, accountId }), { key: `${accountId}:${date}` });
   const [amount, setAmount] = useState('');
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [undo, setUndo] = useState<WaterEntry | null>(null);
-  const key = `${accountId}:${date}`;
-  const day = stored?.key === key ? stored.day : null;
+  const day = load.status === 'ready' ? load.value : null;
+  const names = uniqueNames((day?.entries ?? []).map((e) => t('food.water.row', { ml: mlText(e.amountMl) })));
+  const failed = load.status === 'error' ? load : null;
   const reload = useCallback(() => {
-    setAttempt((n) => n + 1);
+    refetch();
     onChanged();
-  }, [onChanged]);
+  }, [refetch, onChanged]);
 
-  useEffect(() => {
-    let live = true;
-    void foodData.getWaterDay({ date, accountId }).then((result) => {
-      if (live) setStored({ key, day: result.ok ? result.value : null });
-    });
-    return () => {
-      live = false;
-    };
-  }, [key, date, accountId, attempt]);
+  // A second press refused the same way changes no state, so it is spoken here.
+  const refuse = (key: MessageKey) => {
+    if (message === key) AccessibilityInfo.announceForAccessibility(t(key));
+    setMessage(key);
+  };
 
   const save = async (ml: number) => {
+    if (!online) return refuse('error.offlineWrite');
     setMessage(null);
-    if (!online) return setMessage('error.offlineWrite');
     const input = { journalDate: date, amountMl: ml, entryZone: zone };
     const saved = await runWithPending(
       pendingKey(accountId, 'food_save_water', date, String(ml)),
@@ -84,24 +72,28 @@ export function WaterSection({
     );
     if (!saved.ok) return setMessage(waterMessage(saved.error));
     setAmount('');
+    AccessibilityInfo.announceForAccessibility(
+      tAuditW4('a11y.waterAdded', { item: t('food.water.row', { ml: mlText(ml) }) }),
+    );
     reload();
   };
 
   const submitTyped = () => {
     const parsed = validateWaterAmount(amount);
-    if (!parsed.ok) return setMessage('food.water.invalid');
+    if (!parsed.ok) return refuse('food.water.invalid');
     void save(parsed.value);
   };
 
   const restore = async (deleted: WaterEntry) => {
+    setMessage(null);
     const input = { entryId: deleted.id, baseRevision: deleted.revision, deleted: false };
     const restored = await runWithPending(
       pendingKey(accountId, 'food_set_water_deleted', deleted.id, 'undo'),
       input,
       (operationId) => foodData.deleteWaterEntry(input, { operationId, accountId }),
     );
-    setUndo(null);
-    if (!restored.ok) setMessage(waterMessage(restored.error));
+    if (restored.ok) setUndo(null);
+    else setMessage(waterMessage(restored.error));
     reload();
   };
 
@@ -114,12 +106,13 @@ export function WaterSection({
     );
     if (!deleted.ok) return setMessage(waterMessage(deleted.error));
     setUndo(deleted.value);
+    AccessibilityInfo.announceForAccessibility(t('food.water.deleted'));
     reload();
   };
 
   const confirmDelete = (entry: WaterEntry) => {
+    if (!online) return refuse('error.offlineWrite');
     setMessage(null);
-    if (!online) return setMessage('error.offlineWrite');
     Alert.alert(t('food.water.menu', { ml: mlText(entry.amountMl) }), undefined, [
       { text: t('action.cancel'), style: 'cancel' },
       { text: t('action.delete'), style: 'destructive', onPress: () => void remove(entry) },
@@ -131,6 +124,7 @@ export function WaterSection({
       <AppText accessibilityRole="header" color="muted">
         {t('food.water.title')}
       </AppText>
+      {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {day && day.entries.length > 0 ? <AppText>{t('food.water.total', { ml: mlText(day.totalMl) })}</AppText> : null}
       {WATER_QUICK_ML.map((ml) => (
         <Button
@@ -150,11 +144,21 @@ export function WaterSection({
         />
       ) : null}
       {day && day.entries.length === 0 ? <AppText color="muted">{t('food.water.empty')}</AppText> : null}
-      {day?.entries.map((entry) => (
+      {day?.entries.map((entry, index) => (
         <ListRow
           key={entry.id}
           title={t('food.water.row', { ml: mlText(entry.amountMl) })}
-          trailing={<Button variant="secondary" label={t('action.delete')} onPress={() => confirmDelete(entry)} />}
+          trailing={
+            <Button
+              variant="danger"
+              label={t('action.delete')}
+              accessibilityLabel={t('a11y.itemAction', {
+                action: t('action.delete'),
+                item: names[index] ?? '',
+              })}
+              onPress={() => confirmDelete(entry)}
+            />
+          }
         />
       ))}
     </View>

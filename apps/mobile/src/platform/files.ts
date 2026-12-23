@@ -5,7 +5,7 @@
 // reaches the network (EN-5): expo-file-system's upload and download tasks are never called. Logs carry a code only,
 // never a file name or content (QG-05).
 import * as DocumentPicker from 'expo-document-picker';
-import { File, Paths } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { logUnexpected } from '@reps/shared/logger';
 
@@ -20,11 +20,35 @@ const CSV_TYPES = [
 
 export type PickedFile = { name: string; bytes: Uint8Array };
 
+/** Deletes a file in the app's cache; a failure leaves it for the system to clear. */
+function removeCopy(file: File): void {
+  try {
+    file.delete();
+  } catch {
+    logUnexpected({ source: 'transfer.files', code: 'cache_delete_failed' });
+  }
+}
+
+/**
+ * Removes the exported CSV, JSON and picture (.png, platform/picture.ts) files from the app's cache (at sign-out). Not done right after sharing: the receiving app may
+ * still be reading the file when the sheet closes.
+ */
+export function clearExportedCsvFiles(): void {
+  try {
+    for (const entry of new Directory(Paths.cache).list()) {
+      if (entry instanceof File && /\.(csv|json|png)$/.test(entry.name)) removeCopy(entry);
+    }
+  } catch {
+    logUnexpected({ source: 'transfer.files', code: 'cache_list_failed' });
+  }
+}
+
 /**
  * Opens the system file picker for one CSV file and reads its bytes on this device (C-TR-01). Resolves `null` when the
  * person cancels and `'unreadable'` when the file could not be read.
  */
 export async function pickCsvFile(): Promise<PickedFile | null | 'unreadable'> {
+  let copy: File | null = null;
   try {
     const picked = await DocumentPicker.getDocumentAsync({
       type: CSV_TYPES,
@@ -34,16 +58,20 @@ export async function pickCsvFile(): Promise<PickedFile | null | 'unreadable'> {
     if (picked.canceled) return null;
     const asset = picked.assets[0];
     if (!asset) return null;
-    const bytes = await new File(asset.uri).bytes();
+    copy = new File(asset.uri);
+    const bytes = await copy.bytes();
     return { name: asset.name, bytes };
   } catch {
     logUnexpected({ source: 'transfer.import', code: 'file_read_failed' });
     return 'unreadable';
+  } finally {
+    if (copy) removeCopy(copy); // the picker's copy of the journal file goes, read or not
   }
 }
 
 /**
- * Writes the CSV to a .csv file in the app's cache under the name formatExportCsv or formatFoodExportCsv chose, then
+ * Writes an export to a file in the app's cache under the name its builder chose (the CSV exports, or the JSON of
+ * formatJournalExport, Task 908), then
  * hands that file to the system share sheet (AC 2 of Task 740: a file, not text). The file is overwritten by the next
  * export of the same name; the system may clear the cache at any time. Resolves false when the sheet could not be
  * opened.
@@ -57,9 +85,10 @@ export async function shareCsvFile(file: { fileName: string; text: string }): Pr
     const out = new File(Paths.cache, file.fileName);
     out.create({ overwrite: true });
     out.writeSync(file.text);
+    const json = file.fileName.endsWith('.json');
     await Sharing.shareAsync(out.uri, {
-      mimeType: 'text/csv',
-      UTI: 'public.comma-separated-values-text',
+      mimeType: json ? 'application/json' : 'text/csv',
+      UTI: json ? 'public.json' : 'public.comma-separated-values-text',
       dialogTitle: file.fileName,
     });
     return true;

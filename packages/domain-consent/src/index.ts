@@ -7,6 +7,7 @@ export type {
   GrantChangeError,
   GrantState,
   GrantVersion,
+  InvitationChangeError,
   InvitationError,
   InvitationPreview,
   InvitationSecret,

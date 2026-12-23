@@ -1,32 +1,33 @@
-// The bottom tabs of the signed-in app (navigation.md §1; Task 707): Mâncare, Antrenamente (Task 708), Conexiuni and Cont.
+// The bottom tabs of the signed-in app (navigation.md §1; Task 707): Jurnal, Mâncare, Antrenamente (Task 708), Conexiuni
+// and Cont.
 // The pushed food and workout screens (label, energy, goals, active workout) are in app/(app)/food and strength. The role is not a switch: the connections screen shows the trainer's section once the account
 // has a client relationship or a pending invitation, as the web shell does.
 import { t } from '@reps/i18n';
 import { useTheme } from '@reps/ui-native';
 import { Tabs } from 'expo-router';
+import { consentScreenLayout } from '../../../src/features/identity/ConsentGate.tsx';
 
 export default function TabsLayout() {
   const theme = useTheme();
   return (
     <Tabs
+      screenLayout={consentScreenLayout}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.brand,
+        tabBarActiveTintColor: theme.colors.focus,
         tabBarInactiveTintColor: theme.colors.muted,
-        tabBarStyle: { backgroundColor: theme.colors.surface200, borderTopColor: theme.colors.cardBorder },
+        // Labels only until the design-system artifact supplies icons: without this every tab draws a placeholder glyph.
+        tabBarIcon: () => null,
+        tabBarIconStyle: { display: 'none' },
+        // Opaque: the glass themes' surface200 lets whatever is behind the bar through, under the labels.
+        tabBarStyle: { backgroundColor: theme.colors.surface100, borderTopColor: theme.colors.cardBorder },
       }}
     >
-      <Tabs.Screen name="journal" options={{ title: t('nav.journal'), tabBarAccessibilityLabel: t('nav.journal') }} />
-      <Tabs.Screen name="food" options={{ title: t('nav.food'), tabBarAccessibilityLabel: t('nav.food') }} />
-      <Tabs.Screen
-        name="strength"
-        options={{ title: t('nav.workouts'), tabBarAccessibilityLabel: t('nav.workouts') }}
-      />
-      <Tabs.Screen
-        name="connections"
-        options={{ title: t('nav.connections'), tabBarAccessibilityLabel: t('nav.connections') }}
-      />
-      <Tabs.Screen name="account" options={{ title: t('nav.account'), tabBarAccessibilityLabel: t('nav.account') }} />
+      <Tabs.Screen name="journal" options={{ title: t('nav.journal') }} />
+      <Tabs.Screen name="food" options={{ title: t('nav.food') }} />
+      <Tabs.Screen name="strength" options={{ title: t('nav.workouts') }} />
+      <Tabs.Screen name="connections" options={{ title: t('nav.connections') }} />
+      <Tabs.Screen name="account" options={{ title: t('nav.account') }} />
     </Tabs>
   );
 }

@@ -5,26 +5,19 @@
 // database at that request. Same states as apps/web/src/domains/consent/ui/SharingScreen.tsx.
 import { CATEGORIES, consentData, type Category, type GrantState } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
-import type { OperationId, Uuid } from '@reps/shared/ids';
-import {
-  AppText,
-  Button,
-  ConfirmDialog,
-  Loading,
-  OfflineBanner,
-  Screen,
-  StatusBanner,
-  useTheme,
-} from '@reps/ui-native';
+import type { Uuid } from '@reps/shared/ids';
+import { AppText, Button, ConfirmDialog, OfflineBanner, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
-import { newOperationId } from '../../platform/commands.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useOnline } from '../../platform/network.ts';
 import { useAccount } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
-import { categoryName, formatDateTime, stateName } from './format.ts';
+import { formatDateTime } from '../date-time.ts';
+import { categoryName, stateName } from './format.ts';
+import { LoadingLine } from '../ui.tsx';
 
 type RowState = 'idle' | 'requested' | 'failed' | 'offline';
 type Pending = { category: Category; to: GrantState };
@@ -50,28 +43,26 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
   const [rows, setRows] = useState<Record<Category, RowState>>({ workouts: 'idle', nutrition: 'idle' });
   const [confirming, setConfirming] = useState<Pending | null>(null);
   const [stale, setStale] = useState(false);
-  // One operation id per pending action (BR-019): a retry after an unconfirmed answer sends the same id; it is dropped
-  // only after a definitive answer.
-  const operationIds = useRef(new Map<string, OperationId>());
 
   const back = <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />;
 
   if (connection.status === 'loading') {
     return (
       <Screen>
-        <Loading label={t('state.loading')} />
+        {back}
+        <LoadingLine />
       </Screen>
     );
   }
   if (connection.status === 'error') {
     return (
       <Screen>
+        {back}
         {connection.error.kind === 'not_found' ? (
           <AppText variant="title">{t('notFound.title')}</AppText>
         ) : (
           <RetryBlock onRetry={reloadConnection} error={connection.error} />
         )}
-        {back}
       </Screen>
     );
   }
@@ -80,8 +71,8 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
     // Only the owning client changes grants (AC-F002-04; the server refuses the trainer anyway).
     return (
       <Screen>
-        <AppText variant="title">{t('notFound.title')}</AppText>
         {back}
+        <AppText variant="title">{t('notFound.title')}</AppText>
       </Screen>
     );
   }
@@ -95,16 +86,19 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
       return;
     }
     setRows((r) => ({ ...r, [category]: 'requested' }));
-    const actionKey = `${category}:${to}`;
-    const operationId = operationIds.current.get(actionKey) ?? newOperationId();
-    operationIds.current.set(actionKey, operationId);
-    const result = await consentData.changeGrant(
-      { relationshipId: c.relationshipId as Uuid, category, state: to, baseVersion: c.grants[category].version },
-      { operationId, accountId: account.id },
+    // The operation id is kept until a definitive answer (`runWithPending`, BR-019); the base version is part of the
+    // intent, so sharing again after a later change is a new command.
+    const input = {
+      relationshipId: c.relationshipId as Uuid,
+      category,
+      state: to,
+      baseVersion: c.grants[category].version,
+    };
+    const result = await runWithPending(
+      pendingKey(account.id, 'consent_change_grant', relationshipId, category),
+      input,
+      (operationId) => consentData.changeGrant(input, { operationId, accountId: account.id }),
     );
-    if (result.ok || (result.error.kind !== 'unconfirmed' && result.error.kind !== 'offline')) {
-      operationIds.current.delete(actionKey);
-    }
     if (result.ok) {
       setRows((r) => ({ ...r, [category]: 'idle' }));
     } else if (result.error.kind === 'stale_revision') {
@@ -119,6 +113,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
 
   return (
     <Screen scroll>
+      {back}
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <AppText variant="title">{t('sharing.title', { trainer })}</AppText>
       <AppText color="muted">{t('inv.identity', { trainer, email: c.trainerEmail })}</AppText>
@@ -131,17 +126,13 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
         const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';
         const state = rows[category];
         return (
-          <View
-            key={category}
-            accessibilityRole="summary"
-            accessibilityLabel={categoryName(category)}
-            style={{ gap: theme.spacing.space2 }}
-          >
+          <View key={category} style={{ gap: theme.spacing.space2 }}>
             <AppText>{categoryName(category)}</AppText>
             <AppText color="muted">{state === 'requested' ? t('sharing.requested') : stateName(confirmed)}</AppText>
             {state === 'requested' ? null : (
               <Button
                 label={actionLabel(to)}
+                accessibilityLabel={t('a11y.itemAction', { action: actionLabel(to), item: categoryName(category) })}
                 variant={to === 'shared' ? 'secondary' : 'danger'}
                 onPress={() => setConfirming({ category, to })}
               />
@@ -155,7 +146,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
         {t('sharing.endHint')}
       </AppText>
       <AppText accessibilityRole="header">{t('sharing.history')}</AppText>
-      {history.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
+      {history.status === 'loading' ? <LoadingLine /> : null}
       {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}
       {history.status === 'ready' && history.value.length === 0 ? <AppText>{t('sharing.noHistory')}</AppText> : null}
       {history.status === 'ready'
@@ -169,7 +160,6 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
             </AppText>
           ))
         : null}
-      {back}
       <ConfirmDialog
         open={confirming !== null}
         title={confirming ? t(CONFIRM[confirming.category][confirming.to], { trainer }) : ''}

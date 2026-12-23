@@ -6,21 +6,15 @@ export type {
   EnergyUnit,
   FoodEntry,
   FoodEntryInput,
+  FoodEntryRevision,
   FoodError,
   FoodField,
   LabelEntryInput,
   PortionMeasure,
   PreparationState,
 } from './types.ts';
-export {
-  addDecimals,
-  compareDecimals,
-  computePortionEnergy,
-  formatDayTotals,
-  formatEnergy,
-  multiplyDecimals,
-  roundHalfAwayFromZero,
-} from './energy.ts';
+export { addDecimals, compareDecimals, multiplyDecimals } from '@reps/shared/decimal';
+export { computePortionEnergy, formatDayTotals, formatEnergy, roundHalfAwayFromZero } from './energy.ts';
 export {
   BASIS_MEASURE,
   portionStateOf,
@@ -32,6 +26,8 @@ export {
 } from './validate.ts';
 export { draftFromEntry, prefillCopy, type CopyDraft } from './prefill-copy.ts';
 export { fastDuration, type Fast, type FastError } from './fasting.ts';
+export { entryDetails, entryTime, type EntryDetails, type EntryDetailsDraft } from './entry-details.ts';
+export { slotRevision, validateMealSlot, type MealSlot, type MealSlotList } from './meal-slot.ts';
 export {
   validateWaterAmount,
   WATER_QUICK_ML,
@@ -58,6 +54,7 @@ export {
   type NutrientDraft,
   type NutrientKey,
   type NutrientUnit,
+  PER_BASIS_FIELDS,
 } from './nutrients.ts';
 export {
   goalProgress,
@@ -178,3 +175,39 @@ export {
   type MealIdeasResult,
   type UnitMismatch,
 } from './ideas.ts';
+export {
+  mealTargetProgress,
+  resolveMealTarget,
+  validateMealTargetInput,
+  type MealTargetDraft,
+  type MealTarget,
+  type MealTargetError,
+  type MealTargetField,
+  type MealTargetInput,
+} from './meal-targets.ts';
+export {
+  dayStory,
+  mealStory,
+  STORY_FIELDS,
+  DEFAULT_EXCLUDED_FIELDS,
+  storyExclusions,
+  type StoryContent,
+  type StoryField,
+  type StoryItem,
+} from './story.ts';
+export {
+  CATALOG_PAGE,
+  CATALOG_QUERY_MAX_LENGTH,
+  catalogQueryProblem,
+  catalogDraft,
+  type CatalogProduct,
+  type CatalogSource,
+} from './catalog.ts';
+export { resolveScannedCode, type ScanResult } from './barcode.ts';
+export {
+  COMPARED_FIELDS,
+  compareFoods,
+  type ComparableFood,
+  type ComparedField,
+  type FieldDifference,
+} from './compare.ts';

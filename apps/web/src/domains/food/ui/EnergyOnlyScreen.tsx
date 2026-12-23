@@ -1,7 +1,7 @@
 // SCR-013 Energy only (F-033; screens.md): a number that is already the energy of the whole portion eaten. Save needs
 // the "whole portion" confirmation (D-341, BR-013); the entry's nutrients stay unknown (BR-008). Also the edit form
 // of a saved energy-only entry (C-FO-02 with its route unchanged).
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { Button, Checkbox, ChoiceGroup, NumberField, SaveStatus, TextField, useToast } from '../../../ui-kit/index.ts';
 import type { OperationId } from '@reps/shared/ids';
@@ -16,14 +16,20 @@ import {
 } from '@reps/domain-food/model';
 import { dateOr, decimalText, elapsedSince, UNIT_KEY, valueMessage, type FoodContext } from './shared.ts';
 import { pendingKey } from '@reps/backend';
+import { tSlot } from '@reps/i18n/w4food';
+import { entryDetails, entryTime, type EntryDetailsDraft } from '@reps/domain-food/model';
+import type { EntryDetailsFieldsProps } from './EntryDetailsFields.tsx';
 import { focusField, useFormLeave } from './form-leave.tsx';
 import { useSave } from './use-save.ts';
+import './food.css';
 
 export interface EnergyOnlyScreenProps extends FoodContext {
   /** `?data=`: the journal date to start from (D-306 default: today). */
   date: CivilDate | null;
   /** Edit mode: the saved energy-only entry. */
   entry?: FoodEntry;
+  /** The meal and time fields (Task 204), passed only when enabled. */
+  DetailsSlot?: ComponentType<EntryDetailsFieldsProps> | undefined;
 }
 
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
@@ -46,6 +52,11 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
     journalDate: entry?.journalDate ?? props.date ?? today,
     entryZone: entry?.entryZone ?? zone,
   }));
+  const [details, setDetails] = useState<EntryDetailsDraft>(() => ({
+    mealSlotId: entry?.mealSlotId ?? null,
+    time: entry ? entryTime(entry) : '',
+  }));
+  const [timeError, setTimeError] = useState<string>();
   const [showAll, setShowAll] = useState(false);
   const [touchedValue, setTouchedValue] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -93,7 +104,13 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
     }
     const valid = validateFoodEntryInput(draft, entry ? {} : { elapsedMs: elapsedSince(openedAt.current) });
     if (!valid.ok || valid.value.route !== 'energy_only') return;
-    const input: EnergyOnlyInput = valid.value;
+    const extra = entryDetails(details, {
+      journalDate: valid.value.journalDate,
+      zone: valid.value.entryZone,
+      saved: entry ?? null,
+    });
+    if (!extra.ok) return setTimeError(tSlot('food.entry.time.skipped'));
+    const input: EnergyOnlyInput & typeof extra.value = { ...valid.value, ...extra.value };
     const opts = (operationId: OperationId) => ({ operationId, accountId });
     if (entry) {
       const base = cycle.conflict?.revision ?? entry.revision;
@@ -191,6 +208,21 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
           readOnly={locked}
           onChange={(journalDate) => update({ journalDate })}
         />
+        {props.DetailsSlot ? (
+          <props.DetailsSlot
+            accountId={accountId}
+            online={online}
+            value={details}
+            onChange={(next) => {
+              if (locked) return;
+              setDirty(true);
+              setTimeError(undefined);
+              setDetails(next);
+            }}
+            readOnly={locked}
+            timeError={timeError}
+          />
+        ) : null}
         <SaveStatus state={cycle.state} />
         {notice ? (
           <p role="alert" className="field__error">

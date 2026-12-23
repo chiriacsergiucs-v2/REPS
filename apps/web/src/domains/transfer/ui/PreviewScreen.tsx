@@ -36,6 +36,7 @@ import { RawRowsTable } from './FileScreen.tsx';
 import { pluralText, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import { mappingOf, rowsOf, stepReady, updateWizard, wizardState } from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
+import './transfer.css';
 
 const STATUS_TEXT: Record<RowStatus, MessageKey> = {
   ready: 'import.status.ready',

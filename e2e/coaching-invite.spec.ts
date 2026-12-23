@@ -94,7 +94,7 @@ test('T-004 T-225 T-096 a trainer invites, the client accepts with nothing ticke
   // Trainer: the client is listed under "Clienții mei" with the private label and nothing shared now.
   await trainer.goto('conexiuni');
   await expect(trainer.getByRole('heading', { level: 2, name: 'Clienții mei' })).toBeVisible();
-  await expect(trainer.getByText('Ana – luni/joi')).toBeVisible();
+  await expect(trainer.getByRole('link', { name: /Ana – luni\/joi/ })).toBeVisible();
   await expect(trainer.getByText(`${clientEmail} · Nimic partajat`)).toBeVisible();
   await shot(trainer, '7-trainer-connections');
 

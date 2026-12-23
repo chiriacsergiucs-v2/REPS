@@ -23,12 +23,15 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
   },
@@ -36,7 +39,6 @@ jest.mock('@reps/domain-transfer', () => ({
 }));
 jest.mock('../../src/platform/journal.ts', () => ({
   pendingKey: (...parts: string[]) => parts.join(':'),
-  newCommandId: () => '22222222-2222-4222-8222-222222222222',
   newId: () => '99999999-9999-4999-8999-999999999999',
   runWithPending: async (_key: string, _input: unknown, run: (operationId: string) => unknown) =>
     run('22222222-2222-4222-8222-222222222222'),
@@ -53,7 +55,8 @@ import { ActiveWorkoutScreen } from '../../src/features/strength/ActiveWorkoutSc
 import { CalendarScreen } from '../../src/features/strength/CalendarScreen.tsx';
 
 const EX = '88888888-8888-4888-8888-888888888888';
-const open = (ui: React.ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
+const open = (ui: React.ReactElement) =>
+  renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session), signOut: async () => undefined }));
 const draft = {
   accountId: 'c1',
   schemaVersion: 1,
@@ -113,14 +116,18 @@ beforeEach(() => {
 describe('plate pair count', () => {
   const calculateWithCount = async (count: string) => {
     await open(<ActiveWorkoutScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('active.addSet') }));
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('active.addSet'), item: 'Genuflexiuni' }),
+      }),
+    );
     await fireEvent.press(await screen.findByRole('button', { name: t('active.plates') }));
     await fireEvent.press(screen.getAllByRole('radio', { name: 'kg' }).at(-1) as never);
     await fireEvent.changeText(await screen.findByLabelText(t('plates.bar')), '20');
     await fireEvent.press(screen.getByRole('radio', { name: t('plates.collarsNo') }));
     await fireEvent.press(screen.getByRole('button', { name: t('plates.addPair') }));
-    await fireEvent.changeText(screen.getByLabelText(t('plates.pairMass')), '20');
-    await fireEvent.changeText(screen.getByLabelText(t('plates.pairCount')), count);
+    await fireEvent.changeText(screen.getByLabelText(new RegExp(`^${t('plates.pairMass')}`)), '20');
+    await fireEvent.changeText(screen.getByLabelText(new RegExp(`^${t('plates.pairCount')}`)), count);
     await fireEvent.changeText(screen.getByLabelText(t('plates.target')), '100');
     await fireEvent.press(screen.getByRole('button', { name: t('plates.calculate') }));
   };
@@ -173,6 +180,9 @@ describe('rename panel stale revision', () => {
   it('shows the conflict text, not the generic one', async () => {
     mockStrength.renameExercise = jest.fn(async () => err({ kind: 'stale_revision' }));
     await open(<ActiveWorkoutScreen />);
+    await fireEvent.press(
+      await screen.findByRole('button', { name: t('exercise.menu', { exercise: 'Genuflexiuni' }) }),
+    );
     await fireEvent.press(await screen.findByRole('button', { name: t('exercise.rename') }));
     await fireEvent.changeText(await screen.findByLabelText(t('rename.label')), 'Altceva');
     await fireEvent.press(screen.getByRole('button', { name: t('action.save') }));

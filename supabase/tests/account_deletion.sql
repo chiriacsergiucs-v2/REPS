@@ -6,7 +6,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(35);
+select plan(38);
 
 -- Every public row that names an account under an identity column (the columns private.export_account reads), by
 -- table; the catalog is read, so a table added later is checked too.
@@ -137,6 +137,13 @@ select is((select count(*) from public.consent_invitations where trainer_id = :t
   'T-227 another trainer''s pending invitation is kept');
 select is_empty(format($q$ select rel from tap.rows_naming(%L) where rel <> 'measurement_events' $q$, :c1),
   'T-189 LEG-08 no public row names the deleted client with a pending invitation except pilot events');
+
+-- Task 906: a withdrawn health consent does not stop the deletion of an account that still has its journal.
+select is(tap.as_role('authenticated', :c2, format('select public.identity_withdraw_health_consent(%L::uuid)',
+  '7ede0000-0000-4000-8000-000000000007')) #>> '{value,ok}', 'true', 'T-189 setup: C2 withdraws the health consent');
+select is(tap.del(:c2) ->> 'ok', 'true', 'T-189 an account with a withdrawn consent is deleted');
+select is_empty(format($q$ select rel from tap.rows_naming(%L) where rel <> 'measurement_events' $q$, :c2),
+  'T-189 LEG-08 no public row names it except pilot events');
 
 select * from finish();
 rollback;

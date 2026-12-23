@@ -18,16 +18,24 @@ jest.mock('expo-router', () => {
     replace: jest.fn(),
     canGoBack: jest.fn(() => true),
   };
-  return { router, useRouter: () => router };
+  const { useEffect } = jest.requireActual('react');
+  return {
+    router,
+    useRouter: () => router,
+    useFocusEffect: (effect: () => (() => void) | undefined) => useEffect(effect, [effect]),
+  };
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
   },
@@ -137,7 +145,7 @@ describe('WaterSection', () => {
       .mockResolvedValueOnce(ok(water({ revision: 2 })))
       .mockResolvedValue(ok(water({ revision: 3 })));
     await openWater();
-    await fireEvent.press(await screen.findByRole('button', { name: t('action.delete') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('action.delete')}: `) }));
     expect(mockFood.deleteWaterEntry).not.toHaveBeenCalled();
     alert.mock.calls[0]?.[2]?.find((b) => b.style === 'destructive')?.onPress?.();
     await waitFor(() =>
@@ -201,7 +209,7 @@ describe('FastingSection', () => {
     mockFood.getFasts = jest.fn(async () => ok([fast()]));
     mockFood.reviseFast = jest.fn(async () => ok(fast({ revision: 2 })));
     await openFasting();
-    await fireEvent.press(await screen.findByRole('button', { name: t('food.fasting.edit') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('food.fasting.edit')}`) }));
     await fireEvent.press(screen.getByRole('button', { name: t('action.saveChanges') }));
     await waitFor(() =>
       expect(mockFood.reviseFast).toHaveBeenCalledWith(
@@ -214,7 +222,7 @@ describe('FastingSection', () => {
     mockFood.getFasts = jest.fn(async () => ok([fast()]));
     mockFood.reviseFast = jest.fn(async () => ok(fast({ revision: 2 })));
     await openFasting();
-    await fireEvent.press(await screen.findByRole('button', { name: t('food.fasting.edit') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('food.fasting.edit')}`) }));
     await pickDate(t('food.fasting.startedAt'), '2026-12-10T17:30');
     await fireEvent.press(screen.getByRole('button', { name: t('action.saveChanges') }));
     const startedAt = instantsAt('2026-12-10' as CivilDate, '17:30', deviceZone())[0];
@@ -231,7 +239,7 @@ describe('FastingSection', () => {
     );
     await openFasting();
     expect(await screen.findByText(/16 h/)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: t('food.fasting.edit') }));
+    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${t('food.fasting.edit')}`) }));
     expect(await screen.findByLabelText(t('food.fasting.endedAt'))).toBeTruthy();
   });
 });

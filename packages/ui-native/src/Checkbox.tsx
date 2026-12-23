@@ -21,10 +21,17 @@ export function Checkbox({ label, checked, onChange, errorText, disabled = false
       <Pressable
         accessibilityRole="checkbox"
         accessibilityLabel={label}
+        accessibilityHint={errorText}
         accessibilityState={{ checked, disabled }}
         disabled={disabled}
         onPress={() => onChange(!checked)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2, opacity: disabled ? 0.4 : 1 }}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          minHeight: 44,
+          gap: theme.spacing.space2,
+          opacity: disabled ? 0.4 : 1,
+        }}
       >
         <View
           style={{
@@ -32,7 +39,7 @@ export function Checkbox({ label, checked, onChange, errorText, disabled = false
             height: 24,
             borderRadius: theme.radius.md,
             borderWidth: 1,
-            borderColor: errorText ? theme.colors.accent : checked ? theme.colors.brand : theme.colors.cardBorder,
+            borderColor: errorText ? theme.colors.error : checked ? theme.colors.focus : theme.colors.controlBorder,
             backgroundColor: checked ? theme.colors.brand : theme.colors.surface200,
             alignItems: 'center',
             justifyContent: 'center',

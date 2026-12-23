@@ -6,13 +6,12 @@
 // on the device and finishing needs the connection (D-317). The rest timer counts from the saved set's own time, so it is
 // right after a relaunch too (`restCountdown`, the web's function).
 import { t } from '@reps/i18n';
+import { tAuditW3 } from '@reps/i18n/audit-w3';
 import {
   addSet,
   deleteSet,
   editSet,
   exerciseOrder,
-  formatCountdown,
-  restCountdown,
   restoreSet,
   strengthData,
   validateDuration,
@@ -27,16 +26,32 @@ import {
 } from '@reps/domain-strength';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
-import { AppText, Button, Checkbox, ListRow, Screen, StatusBanner, TextField } from '@reps/ui-native';
+import {
+  AppText,
+  BottomSheet,
+  Button,
+  Checkbox,
+  ListRow,
+  MenuButton,
+  Screen,
+  StatusBanner,
+  TextField,
+  useTheme,
+} from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { AccessibilityInfo, Alert, View } from 'react-native';
 import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
-import { useRestEndHaptic, useScreenAwake } from '../../platform/rest-alerts.ts';
+import { FEATURE_F_057 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './ExercisePanels.tsx';
+import { queueDraftWrite } from './draft-writes.ts';
+import { finishEffect, isFrozen } from './finish-effect.ts';
+import { PreviousSetLabel } from './PreviousSetLabel.tsx';
+import { RestCountdown } from './RestCountdown.tsx';
 import { EMPTY, SetFields, toForm, type FormValues } from './SetFields.tsx';
 import { commandText, setSummary, shortDate } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 /** C-ST-02 over the typed name: the exercises of the person, a search and the way to create one (online only). */
 function ExercisePicker(props: {
@@ -46,6 +61,7 @@ function ExercisePicker(props: {
   onCreated: (exercise: Exercise) => void;
   onClose: () => void;
 }) {
+  const theme = useTheme();
   const { exercises, online, onPick, onCreated, onClose } = props;
   const { accountId } = useJournalContext();
   const [query, setQuery] = useState('');
@@ -65,8 +81,7 @@ function ExercisePicker(props: {
   };
 
   return (
-    <View style={{ gap: 8 }}>
-      <AppText>{t('picker.title')}</AppText>
+    <View style={{ gap: theme.spacing.space2 }}>
       <TextField label={t('picker.search')} value={query} autoCapitalize="none" onChangeText={setQuery} />
       {exercises.length === 0 && typed === '' ? <AppText color="muted">{t('picker.empty')}</AppText> : null}
       {typed !== '' && matches.length === 0 ? <AppText color="muted">{t('picker.noMatch')}</AppText> : null}
@@ -87,9 +102,11 @@ function RestTimerPanel(props: {
   exercise: Exercise;
   timer: RestTimer | null;
   onChanged: (timer: RestTimer) => void;
+  onInput: () => void;
   onClose: () => void;
 }) {
-  const { exercise, timer, onChanged, onClose } = props;
+  const theme = useTheme();
+  const { exercise, timer, onChanged, onInput, onClose } = props;
   const { accountId } = useJournalContext();
   const seconds = timer?.durationSeconds ?? null;
   const [enabled, setEnabled] = useState(timer?.enabled ?? false);
@@ -122,14 +139,23 @@ function RestTimerPanel(props: {
   };
 
   return (
-    <View style={{ gap: 8 }}>
-      <AppText>{t('timer.title', { exercise: exercise.name })}</AppText>
-      <Checkbox label={t('timer.enable')} checked={enabled} onChange={setEnabled} />
+    <View style={{ gap: theme.spacing.space2 }}>
+      <Checkbox label={t('timer.enable')} checked={enabled} onChange={(v) => (setEnabled(v), onInput())} />
       <AppText variant="caption" color="muted">
         {t('timer.duration')}
       </AppText>
-      <TextField label={t('timer.minutes')} value={min} keyboardType="number-pad" onChangeText={setMin} />
-      <TextField label={t('timer.seconds')} value={sec} keyboardType="number-pad" onChangeText={setSec} />
+      <TextField
+        label={t('timer.minutes')}
+        value={min}
+        keyboardType="number-pad"
+        onChangeText={(v) => (setMin(v), onInput())}
+      />
+      <TextField
+        label={t('timer.seconds')}
+        value={sec}
+        keyboardType="number-pad"
+        onChangeText={(v) => (setSec(v), onInput())}
+      />
       {error ? <StatusBanner tone="error" message={error} /> : null}
       <Button label={t('action.save')} onPress={() => void save()} />
       <Button variant="secondary" label={t('action.close')} onPress={onClose} />
@@ -147,6 +173,7 @@ type Panel =
   | null;
 
 export function ActiveWorkoutScreen() {
+  const theme = useTheme();
   const { accountId, online, now, zone } = useJournalContext();
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
   const [exercises, setExercises] = useState<Exercise[]>([]);
@@ -163,8 +190,13 @@ export function ActiveWorkoutScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
+  const [typed, setTyped] = useState(false); // the open panel holds input that is not saved
+  const renamedNames = useRef(new Map<Uuid, string>()); // renames the draft may not have yet
   const [undo, setUndo] = useState<DraftSet | null>(null);
-  const [tick, setTick] = useState(() => now());
+  const finishing = useRef(false); // set while the finish is sent: no write to the draft starts
+  const saving = useRef(false); // a double press on "save set" saves one set
+  const [settingsFailed, setSettingsFailed] = useState(false);
+  const [settingsAttempt, setSettingsAttempt] = useState(0);
   const [resumed, setResumed] = useState(false);
 
   useEffect(() => {
@@ -178,53 +210,84 @@ export function ActiveWorkoutScreen() {
       setResumed(found.value !== null && found.value.status === 'in_progress' && found.value.sets.length > 0);
       if (found.value === null) strengthRoutes.afterFinish();
     });
-    void strengthData.listExercises().then((r) => live && r.ok && setExercises(r.value));
-    void strengthData.restTimers().then((r) => live && r.ok && setTimers(r.value));
-    void strengthData.reminders().then((r) => live && r.ok && setReminders(r.value));
-    void strengthData.equipment().then((r) => live && r.ok && setEquipment(r.value));
     return () => {
       live = false;
     };
   }, [accountId]);
 
-  const run = draft !== null && typeof draft === 'object' ? draft.restTimerRun : null;
   useEffect(() => {
-    if (!run) return;
-    const id = setInterval(() => setTick(now()), 1000);
-    return () => clearInterval(id);
-  }, [run, now]);
+    if (accountId === null) return;
+    let live = true;
+    const failed = () => live && setSettingsFailed(true);
+    void strengthData.listExercises().then((r) => (r.ok ? live && setExercises(r.value) : failed()));
+    void strengthData.restTimers().then((r) => (r.ok ? live && setTimers(r.value) : failed()));
+    void strengthData.reminders().then((r) => (r.ok ? live && setReminders(r.value) : failed()));
+    void strengthData.equipment().then((r) => (r.ok ? live && setEquipment(r.value) : failed()));
+    return () => {
+      live = false;
+    };
+  }, [accountId, settingsAttempt]);
 
-  // AC-F048-05 (Question 762): the screen stays awake only while the countdown runs, and the rest end gives one haptic
-  // while the app is in the foreground. Both hooks run before the early returns below, as the hook rules require.
-  const runCountdown = run
-    ? restCountdown({ startedAt: run.startedAt, durationSeconds: run.durationSeconds, now: tick })
-    : null;
-  useScreenAwake(runCountdown !== null && !runCountdown.done);
-  useRestEndHaptic(
-    run && runCountdown?.done ? Date.parse(run.startedAt) + run.durationSeconds * 1000 : null,
-    Date.parse(tick),
+  /**
+   * The one way the draft changes: the stored draft is read again, changed and written, one write at a time. Nothing is
+   * written while the finish is sent, or to a draft whose finish may have been sent, or to one that is gone.
+   */
+  const updateDraft = useCallback(
+    async (change: (draft: WorkoutDraft) => WorkoutDraft): Promise<boolean> => {
+      if (accountId === null || finishing.current) return false;
+      return queueDraftWrite(async () => {
+        const found = await strengthData.loadDraft(accountId);
+        if (!found.ok) {
+          setMessage(t('active.storageFailed'));
+          return false;
+        }
+        if (!found.value) {
+          strengthRoutes.afterFinish();
+          return false;
+        }
+        if (isFrozen(found.value)) {
+          setDraft(found.value);
+          return false;
+        }
+        const next = change(found.value);
+        const stored = await strengthData.saveDraft(next);
+        if (!stored.ok) {
+          setMessage(t('active.storageFailed'));
+          return false;
+        }
+        setDraft(next);
+        return true;
+      });
+    },
+    [accountId],
   );
 
-  const persist = useCallback(async (next: WorkoutDraft): Promise<boolean> => {
-    const stored = await strengthData.saveDraft(next);
-    if (!stored.ok) {
-      setMessage(t('active.storageFailed'));
-      return false;
-    }
-    setDraft(next);
-    return true;
-  }, []);
+  /** A rename answered while the finish is sent is written once the draft takes writes again. */
+  const applyRenames = useCallback(async () => {
+    if (renamedNames.current.size === 0) return;
+    await updateDraft((latest) => ({
+      ...latest,
+      sets: latest.sets.map((x) => {
+        const name = renamedNames.current.get(x.exerciseId);
+        return name === undefined ? x : { ...x, exerciseName: name };
+      }),
+    }));
+  }, [updateDraft]);
+
+  if (panel === null && typed) setTyped(false);
 
   if (accountId === null) return null;
   if (draft === 'loading')
     return (
       <Screen>
-        <AppText color="muted">{t('state.loading')}</AppText>
+        <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+        <LoadingLine />
       </Screen>
     );
   if (draft === 'unreadable') {
     return (
       <Screen>
+        <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
         <AppText variant="title">{t('active.title')}</AppText>
         <StatusBanner tone="error" message={t('workouts.draftUnreadable')} />
       </Screen>
@@ -233,15 +296,20 @@ export function ActiveWorkoutScreen() {
   if (draft === null)
     return (
       <Screen>
-        <AppText color="muted">{t('state.loading')}</AppText>
+        <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+        <LoadingLine />
       </Screen>
     );
   const active = draft;
-  const frozen = active.status === 'unconfirmed';
+  const frozen = isFrozen(active);
+  const readOnly = frozen || busy;
+  const run = active.restTimerRun;
 
   const choose = async (exercise: Exercise) => {
     setPanel(null);
     setCurrent({ id: exercise.id, name: exercise.name });
+    // The set form opens further down the screen than the press.
+    AccessibilityInfo.announceForAccessibility(t('active.setForm', { exercise: exercise.name }));
     setProblems([]);
     const seq = ++chooseSeq.current;
     const prefill = await strengthData.resumePrefill(exercise.id, active);
@@ -259,69 +327,74 @@ export function ActiveWorkoutScreen() {
   };
 
   const saveSet = async () => {
-    if (!current) return;
+    if (!current || saving.current) return;
     const valid = validateSet(form);
     if (!valid.ok) return setProblems(valid.error);
     setProblems([]);
     const timer = timers.find((x) => x.exerciseId === current.id);
     const savedAt = now();
-    let next = addSet(active, {
-      ...valid.value,
-      id: newId(),
-      exerciseId: current.id,
-      exerciseName: current.name,
-      savedAt,
+    const set = { ...valid.value, id: newId(), exerciseId: current.id, exerciseName: current.name, savedAt };
+    saving.current = true;
+    const saved = await updateDraft((latest) => {
+      const next = addSet(latest, set);
+      return timer?.enabled && timer.durationSeconds
+        ? {
+            ...next,
+            restTimerRun: { exerciseId: set.exerciseId, startedAt: savedAt, durationSeconds: timer.durationSeconds },
+          }
+        : next;
     });
-    if (timer?.enabled && timer.durationSeconds) {
-      next = {
-        ...next,
-        restTimerRun: { exerciseId: current.id, startedAt: savedAt, durationSeconds: timer.durationSeconds },
-      };
-    }
-    if (!(await persist(next))) return;
+    saving.current = false;
+    if (!saved) return;
     setMessage(null);
     setPrefillHint(null);
     setUndo(null);
   };
 
   const removeSet = async (set: DraftSet) => {
-    if (!(await persist(deleteSet(active, set.id)))) return;
+    if (!(await updateDraft((latest) => deleteSet(latest, set.id)))) return;
     setUndo(set);
+    AccessibilityInfo.announceForAccessibility(t('active.setDeleted'));
   };
 
   const restore = async (set: DraftSet) => {
-    const found = await strengthData.loadDraft(accountId);
-    if (found.ok && found.value) await persist(restoreSet(found.value, set));
-    setUndo(null);
+    const restored = await updateDraft((latest) =>
+      latest.sets.some((s) => s.id === set.id) ? latest : restoreSet(latest, set),
+    );
+    if (restored) setUndo(null);
   };
 
   const finish = async () => {
+    if (finishing.current) return;
     if (active.sets.length === 0) return setMessage(t('active.finishNeedsSet'));
+    finishing.current = true;
     setBusy(true);
-    const outcome = await strengthData.finishDraft(active, { now: now(), online });
+    // Queued behind the writes already started, and holding back later ones until the draft has its answer.
+    const outcome = await queueDraftWrite(async () => {
+      const found = await strengthData.loadDraft(accountId);
+      if (!found.ok) return { kind: 'storage_unavailable' as const };
+      return found.value ? strengthData.finishDraft(found.value, { now: now(), online }) : null;
+    });
+    // No draft: it was finished or discarded elsewhere.
+    const effect = outcome ? finishEffect(outcome) : { next: 'done' as const };
+    if (effect.next === 'done') return strengthRoutes.afterFinish();
+    finishing.current = false;
     setBusy(false);
-    switch (outcome.kind) {
-      case 'finished':
-      case 'already_confirmed':
-        return strengthRoutes.afterFinish();
-      case 'offline':
-        return setMessage(t('active.offlineFinish'));
-      case 'unconfirmed':
-        setDraft(outcome.draft);
-        return setMessage(t('active.unconfirmed'));
-      case 'unauthenticated':
-        setDraft(outcome.draft);
-        return strengthRoutes.signIn();
-      case 'rejected':
-        setDraft(outcome.draft);
-        return setMessage(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
-      case 'storage_unavailable':
-        return setMessage(t('active.storageFailed'));
-    }
+    if ('draft' in effect && effect.draft) setDraft(effect.draft);
+    if ('messageKey' in effect && effect.messageKey) setMessage(t(effect.messageKey));
+    await applyRenames();
+    if (effect.next === 'signIn') strengthRoutes.signIn();
   };
 
   const discard = async () => {
-    const done = await strengthData.discardDraft(active);
+    if (finishing.current) return;
+    const done = await queueDraftWrite(async () => {
+      const found = await strengthData.loadDraft(accountId);
+      if (!found.ok) return { ok: false as const, error: { kind: 'storage_unavailable' as const } };
+      if (!found.value) return { ok: true as const };
+      if (isFrozen(found.value)) return { ok: false as const, error: { kind: 'unconfirmed' as const } };
+      return strengthData.discardDraft(found.value);
+    });
     if (!done.ok)
       return setMessage(
         done.error.kind === 'unconfirmed' ? t('active.unconfirmedNoDiscard') : t('active.storageFailed'),
@@ -335,28 +408,50 @@ export function ActiveWorkoutScreen() {
       { text: t('active.discard'), style: 'destructive', onPress: () => void discard() },
     ]);
 
-  const countdown = runCountdown;
+  const panelTitle = (open: NonNullable<Panel>): string => {
+    switch (open.kind) {
+      case 'picker':
+        return t('picker.title');
+      case 'timer':
+        return t('timer.title', { exercise: open.exercise.name });
+      case 'reminder':
+        return t('reminder.title', { exercise: open.exercise.name });
+      case 'rename':
+        return t('rename.title');
+      case 'plates':
+        return t('plates.title');
+      case 'edit':
+        return t('active.editSet');
+    }
+  };
   const exerciseOf = (id: Uuid, name: string): Exercise =>
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
 
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{t('active.title')}</AppText>
       {frozen ? <StatusBanner message={t('workouts.unconfirmedCard')} /> : null}
       {frozen ? <AppText>{t('active.unconfirmedReadOnly')}</AppText> : null}
       {resumed ? <StatusBanner message={t('active.resumed')} /> : null}
 
-      {countdown && run ? (
-        <View accessibilityRole="timer" style={{ gap: 8 }}>
-          <AppText accessibilityLiveRegion={countdown.done ? 'polite' : 'none'}>
-            {countdown.done
-              ? t('timer.done')
-              : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
-          </AppText>
+      {run ? (
+        <RestCountdown
+          run={run}
+          now={now}
+          onStop={readOnly ? undefined : () => void updateDraft((latest) => ({ ...latest, restTimerRun: null }))}
+        />
+      ) : null}
+      {settingsFailed ? (
+        <View style={{ gap: theme.spacing.space2 }}>
+          <StatusBanner tone="error" message={tAuditW3('active.settingsFailed')} />
           <Button
             variant="secondary"
-            label={t('timer.stop')}
-            onPress={() => void persist({ ...active, restTimerRun: null })}
+            label={tAuditW3('active.settingsRetry')}
+            onPress={() => {
+              setSettingsFailed(false);
+              setSettingsAttempt((n) => n + 1);
+            }}
           />
         </View>
       ) : null}
@@ -365,8 +460,8 @@ export function ActiveWorkoutScreen() {
         const exercise = exerciseOf(exerciseId, exerciseName);
         const reminder = reminders.find((r) => r.exerciseId === exerciseId && r.deletedAt === null);
         return (
-          <View key={exerciseId} style={{ gap: 8 }}>
-            <AppText>{exercise.name}</AppText>
+          <View key={exerciseId} style={{ gap: theme.spacing.space2 }}>
+            <AppText accessibilityRole="header">{exercise.name}</AppText>
             {reminder ? <AppText color="muted">{t('reminder.cue', { text: reminder.body })}</AppText> : null}
             {reminder ? (
               <AppText variant="caption" color="muted">
@@ -375,48 +470,55 @@ export function ActiveWorkoutScreen() {
             ) : null}
             {active.sets
               .filter((s) => s.exerciseId === exerciseId)
-              .map((s) => (
+              .map((s, index) => (
                 <ListRow
                   key={s.id}
                   title={setSummary(s)}
                   trailing={
-                    frozen ? undefined : (
-                      <View style={{ flexDirection: 'row', gap: 8 }}>
-                        <Button
-                          variant="secondary"
-                          label={t('active.editSet')}
-                          onPress={() => setPanel({ kind: 'edit', set: s, values: toForm(s), problems: [] })}
-                        />
-                        <Button variant="secondary" label={t('active.deleteSet')} onPress={() => void removeSet(s)} />
-                      </View>
+                    readOnly ? undefined : (
+                      <MenuButton
+                        label={t('a11y.itemOptions', {
+                          item: t('a11y.setItem', {
+                            n: String(index + 1),
+                            summary: setSummary(s),
+                            exercise: exercise.name,
+                          }),
+                        })}
+                        closeLabel={t('action.close')}
+                        items={[
+                          {
+                            label: t('active.editSet'),
+                            onPress: () => {
+                              setMessage(null);
+                              setPanel({ kind: 'edit', set: s, values: toForm(s), problems: [] });
+                            },
+                          },
+                          { label: t('active.deleteSet'), tone: 'danger', onPress: () => void removeSet(s) },
+                        ]}
+                      />
                     )
                   }
                 />
               ))}
-            {frozen ? null : (
-              <View style={{ gap: 8 }}>
+            {readOnly ? null : (
+              <View style={{ gap: theme.spacing.space2 }}>
                 {current?.id !== exerciseId ? (
-                  <Button variant="secondary" label={t('active.addSet')} onPress={() => void choose(exercise)} />
+                  <Button
+                    variant="secondary"
+                    label={t('active.addSet')}
+                    accessibilityLabel={t('a11y.itemAction', { action: t('active.addSet'), item: exercise.name })}
+                    onPress={() => void choose(exercise)}
+                  />
                 ) : null}
-                <Button
-                  variant="secondary"
-                  label={t('exercise.restTimer')}
-                  onPress={() => setPanel({ kind: 'timer', exercise })}
-                />
-                <Button
-                  variant="secondary"
-                  label={t('exercise.reminder')}
-                  onPress={() => setPanel({ kind: 'reminder', exercise })}
-                />
-                <Button
-                  variant="secondary"
-                  label={t('exercise.rename')}
-                  onPress={() => setPanel({ kind: 'rename', exercise })}
-                />
-                <Button
-                  variant="secondary"
-                  label={t('exerciseHistory.title')}
-                  onPress={() => strengthRoutes.exerciseHistory(exercise.id)}
+                <MenuButton
+                  label={t('exercise.menu', { exercise: exercise.name })}
+                  closeLabel={t('action.close')}
+                  items={[
+                    { label: t('exercise.restTimer'), onPress: () => setPanel({ kind: 'timer', exercise }) },
+                    { label: t('exercise.reminder'), onPress: () => setPanel({ kind: 'reminder', exercise }) },
+                    { label: t('exercise.rename'), onPress: () => setPanel({ kind: 'rename', exercise }) },
+                    { label: t('exerciseHistory.title'), onPress: () => strengthRoutes.exerciseHistory(exercise.id) },
+                  ]}
                 />
               </View>
             )}
@@ -424,95 +526,113 @@ export function ActiveWorkoutScreen() {
         );
       })}
 
-      {undo ? (
+      {undo && !readOnly ? (
         <ListRow
           title={t('active.setDeleted')}
           trailing={<Button variant="secondary" label={t('action.undoDelete')} onPress={() => void restore(undo)} />}
         />
       ) : null}
 
-      {!frozen && panel?.kind === 'edit' ? (
-        <View style={{ gap: 8 }}>
-          <AppText>{t('active.editSet')}</AppText>
-          <SetFields
-            values={panel.values}
-            problems={panel.problems}
-            onChange={(values) => setPanel({ ...panel, values })}
-          />
-          <Button
-            label={t('action.saveChanges')}
-            onPress={() => {
-              const valid = validateSet(panel.values);
-              if (!valid.ok) return setPanel({ ...panel, problems: valid.error });
-              void persist(editSet(active, panel.set.id, valid.value)).then((saved) => saved && setPanel(null));
-            }}
-          />
-          <Button variant="secondary" label={t('action.cancel')} onPress={() => setPanel(null)} />
-        </View>
-      ) : null}
-
-      {!frozen && current ? (
-        <View style={{ gap: 8 }} accessibilityLabel={t('active.setForm', { exercise: current.name })}>
-          <AppText>{current.name}</AppText>
+      {!readOnly && current ? (
+        <View style={{ gap: theme.spacing.space2 }}>
+          <AppText accessibilityRole="header" accessibilityLabel={t('active.setForm', { exercise: current.name })}>
+            {current.name}
+          </AppText>
+          {FEATURE_F_057 ? <PreviousSetLabel exerciseId={current.id} today={civilDateAt(now(), zone)} /> : null}
           <SetFields values={form} problems={problems} onChange={setForm} hint={prefillHint ?? undefined} />
           <Button label={t('active.saveSet')} onPress={() => void saveSet()} />
           <Button variant="secondary" label={t('active.plates')} onPress={() => setPanel({ kind: 'plates' })} />
         </View>
       ) : null}
 
-      {!frozen && panel?.kind === 'picker' ? (
-        <ExercisePicker
-          exercises={exercises}
-          online={online}
-          onPick={(exercise) => void choose(exercise)}
-          onCreated={(exercise) => {
-            setExercises((all) => (all.some((e) => e.id === exercise.id) ? all : [...all, exercise]));
-            void choose(exercise);
-          }}
-          onClose={() => setPanel(null)}
-        />
-      ) : null}
-      {!frozen && panel?.kind === 'timer' ? (
-        <RestTimerPanel
-          exercise={panel.exercise}
-          timer={timers.find((x) => x.exerciseId === panel.exercise.id) ?? null}
-          onChanged={(timer) => setTimers((all) => [...all.filter((x) => x.exerciseId !== timer.exerciseId), timer])}
-          onClose={() => setPanel(null)}
-        />
-      ) : null}
-      {!frozen && panel?.kind === 'reminder' ? (
-        <ReminderPanel
-          exercise={panel.exercise}
-          reminder={reminders.find((r) => r.exerciseId === panel.exercise.id) ?? null}
-          onChanged={(reminder) =>
-            setReminders((all) => [...all.filter((r) => r.exerciseId !== reminder.exerciseId), reminder])
-          }
-          onRemoved={setRemovedReminder}
-          onClose={() => setPanel(null)}
-        />
-      ) : null}
-      {!frozen && panel?.kind === 'rename' ? (
-        <RenamePanel
-          exercise={panel.exercise}
-          onRenamed={(renamed) => {
-            setExercises((all) => all.map((e) => (e.id === renamed.id ? renamed : e)));
-            void persist({
-              ...active,
-              sets: active.sets.map((x) => (x.exerciseId === renamed.id ? { ...x, exerciseName: renamed.name } : x)),
-            });
-            if (current?.id === renamed.id) setCurrent({ id: renamed.id, name: renamed.name });
-            setPanel(null);
-          }}
-          onClose={() => setPanel(null)}
-        />
-      ) : null}
-      {!frozen && panel?.kind === 'plates' ? (
-        <PlatesPanel
-          equipment={equipment}
-          initialTarget={{ value: form.load, unit: form.unit }}
-          onSaved={setEquipment}
-          onClose={() => setPanel(null)}
-        />
+      {!readOnly && panel ? (
+        <BottomSheet open title={panelTitle(panel)} onClose={() => setPanel(null)} closeOnBackdrop={!typed}>
+          {panel?.kind === 'edit' ? (
+            <View style={{ gap: theme.spacing.space2 }}>
+              <SetFields
+                values={panel.values}
+                problems={panel.problems}
+                onChange={(values) => (setTyped(true), setPanel({ ...panel, values }))}
+              />
+              <Button
+                label={t('action.saveChanges')}
+                onPress={() => {
+                  const valid = validateSet(panel.values);
+                  if (!valid.ok) return setPanel({ ...panel, problems: valid.error });
+                  const id = panel.set.id;
+                  void updateDraft((latest) => editSet(latest, id, valid.value)).then(
+                    (saved) => saved && setPanel(null),
+                  );
+                }}
+              />
+              {message ? <StatusBanner tone="error" message={message} /> : null}
+              <Button variant="secondary" label={t('action.cancel')} onPress={() => setPanel(null)} />
+            </View>
+          ) : null}
+
+          {panel?.kind === 'picker' ? (
+            <ExercisePicker
+              exercises={exercises}
+              online={online}
+              onPick={(exercise) => void choose(exercise)}
+              onCreated={(exercise) => {
+                setExercises((all) => (all.some((e) => e.id === exercise.id) ? all : [...all, exercise]));
+                void choose(exercise);
+              }}
+              onClose={() => setPanel(null)}
+            />
+          ) : null}
+          {panel?.kind === 'timer' ? (
+            <RestTimerPanel
+              exercise={panel.exercise}
+              timer={timers.find((x) => x.exerciseId === panel.exercise.id) ?? null}
+              onChanged={(timer) =>
+                setTimers((all) => [...all.filter((x) => x.exerciseId !== timer.exerciseId), timer])
+              }
+              onInput={() => setTyped(true)}
+              onClose={() => setPanel(null)}
+            />
+          ) : null}
+          {panel?.kind === 'reminder' ? (
+            <ReminderPanel
+              exercise={panel.exercise}
+              reminder={reminders.find((r) => r.exerciseId === panel.exercise.id) ?? null}
+              onChanged={(reminder) =>
+                setReminders((all) => [...all.filter((r) => r.exerciseId !== reminder.exerciseId), reminder])
+              }
+              onRemoved={(reminder) => {
+                setRemovedReminder(reminder);
+                AccessibilityInfo.announceForAccessibility(t('reminder.removed'));
+              }}
+              onInput={() => setTyped(true)}
+              onClose={() => setPanel(null)}
+            />
+          ) : null}
+          {panel?.kind === 'rename' ? (
+            <RenamePanel
+              exercise={panel.exercise}
+              onInput={() => setTyped(true)}
+              onRenamed={(renamed) => {
+                setExercises((all) => all.map((e) => (e.id === renamed.id ? renamed : e)));
+                // The answer comes late: apply the name to the draft as it is now, never to the one on screen at the press.
+                renamedNames.current.set(renamed.id, renamed.name);
+                void applyRenames();
+                setCurrent((c) => (c?.id === renamed.id ? { id: renamed.id, name: renamed.name } : c));
+                setPanel(null);
+              }}
+              onClose={() => setPanel(null)}
+            />
+          ) : null}
+          {panel?.kind === 'plates' ? (
+            <PlatesPanel
+              equipment={equipment}
+              initialTarget={{ value: form.load, unit: form.unit }}
+              onSaved={setEquipment}
+              onInput={() => setTyped(true)}
+              onClose={() => setPanel(null)}
+            />
+          ) : null}
+        </BottomSheet>
       ) : null}
       {removedReminder ? (
         <ListRow
@@ -535,7 +655,7 @@ export function ActiveWorkoutScreen() {
           }
         />
       ) : null}
-      {!frozen && panel === null ? (
+      {!readOnly && panel === null ? (
         <Button variant="secondary" label={t('active.addExercise')} onPress={() => setPanel({ kind: 'picker' })} />
       ) : null}
 
@@ -546,7 +666,7 @@ export function ActiveWorkoutScreen() {
         disabled={busy || active.sets.length === 0}
         onPress={() => void finish()}
       />
-      {frozen ? null : <Button variant="secondary" label={t('active.discard')} onPress={confirmDiscard} />}
+      {readOnly ? null : <Button variant="danger" label={t('active.discard')} onPress={confirmDiscard} />}
     </Screen>
   );
 }

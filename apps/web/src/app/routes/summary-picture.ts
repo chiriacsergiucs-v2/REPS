@@ -3,6 +3,8 @@
 // offered through the Web Share API with files, or downloaded when that is not available. Nothing is uploaded, no
 // outside origin is contacted (EN-5, QG-08), and no line is logged (QG-05). Colours come from the theme tokens on the
 // page, so both themes and any later accent follow; the system colours are the fallback.
+import { canShareFile, downloadFile, pictureFile, shareFile, type SharedHow } from '../../platform/share-picture.ts';
+
 const WIDTH = 1080;
 const PAD = 72;
 const TITLE_PX = 64;
@@ -18,8 +20,7 @@ export interface SummaryPictureContent {
   fileName: string;
 }
 
-export type SavePictureResult =
-  { ok: true; how: 'shared' | 'downloaded' | 'cancelled' } | { ok: false; reason: 'unavailable' };
+export type SavePictureResult = { ok: true; how: SharedHow } | { ok: false; reason: 'unavailable' };
 
 function token(name: string, fallback: string): string {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -76,34 +77,17 @@ export function drawSummaryPicture(content: SummaryPictureContent): HTMLCanvasEl
   return canvas;
 }
 
-function toBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
-  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-}
-
 /** Shares the picture as a file where the browser allows it, otherwise downloads it. */
 export async function saveSummaryPicture(content: SummaryPictureContent): Promise<SavePictureResult> {
   const canvas = drawSummaryPicture(content);
   if (canvas === null) return { ok: false, reason: 'unavailable' };
-  const blob = await toBlob(canvas);
-  if (blob === null) return { ok: false, reason: 'unavailable' };
-  const file = new File([blob], `${content.fileName}.png`, { type: 'image/png' });
-  if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: content.title });
-      return { ok: true, how: 'shared' };
-    } catch (error) {
-      // The person closed the share sheet: nothing to save, nothing to report as a failure.
-      if (error instanceof DOMException && error.name === 'AbortError') return { ok: true, how: 'cancelled' };
-      // Any other share failure falls through to the download.
-    }
+  const file = await pictureFile(canvas, content.fileName);
+  if (file === null) return { ok: false, reason: 'unavailable' };
+  if (canShareFile(file)) {
+    const shared = await shareFile(file, content.title);
+    // Any share failure other than closing the sheet falls through to the download.
+    if (shared !== 'failed') return { ok: true, how: shared };
   }
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = file.name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  downloadFile(file);
   return { ok: true, how: 'downloaded' };
 }

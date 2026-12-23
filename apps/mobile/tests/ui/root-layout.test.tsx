@@ -14,12 +14,15 @@ import { Text } from 'react-native';
 const mockIdentity = {
   restoreSession: jest.fn(),
   watchSession: jest.fn(() => () => undefined),
-  getHealthConsents: jest.fn(async () => ({ ok: true, value: [] })),
+  // Consent given: the app home is a journal route, which the consent gate would otherwise leave for /consent.
+  getHealthConsents: jest.fn(async () => ({
+    ok: true,
+    value: [{ id: 'c', textVersion: 'v1', givenAt: '2026-12-01T10:00:00.000Z', withdrawnAt: null }],
+  })),
   signOut: jest.fn(async () => undefined),
   getAppSettings: jest.fn(async () => ({ ok: false, error: { kind: 'offline' } })),
 };
 const mockVersion = jest.fn();
-const mockAcceptSignInLink = jest.fn();
 let mockWebRoot: string | null = 'https://example.test/REPS';
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(async () => undefined),
@@ -40,14 +43,11 @@ jest.mock('../../src/platform/web-origin.ts', () => ({
   },
 }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: (...args: unknown[]) => mockVersion(...args),
 }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
-jest.mock('@reps/backend', () => ({
-  ...jest.requireActual('@reps/backend'),
-  acceptSignInLink: (location: unknown) => mockAcceptSignInLink(location),
-}));
 jest.mock('@reps/domain-identity', () => ({
   ...jest.requireActual('@reps/domain-identity'),
   identityData: new Proxy({}, { get: (_t, name: string) => (mockIdentity as Record<string, unknown>)[name] }),
@@ -57,6 +57,7 @@ import About from '../../app/about.tsx';
 import RootLayout from '../../app/_layout.tsx';
 import Privacy from '../../app/privacy.tsx';
 import AppLayout from '../../app/(app)/_layout.tsx';
+import TabsLayout from '../../app/(app)/(tabs)/_layout.tsx';
 import Welcome from '../../app/index.tsx';
 import { clearHeldInvitation, heldSecret } from '../../src/features/consent/held.ts';
 import { handleIncomingUrl, resetLinksForTests } from '../../src/platform/links.ts';
@@ -87,18 +88,29 @@ function Invitation() {
   );
 }
 
+/** A stand-in for the code sign-in: pressing it signs in through the session provider. */
+function SignIn() {
+  const { signedIn } = useSession();
+  return <Text onPress={() => signedIn(session as never)}>sign-in-page</Text>;
+}
+
 /**
- * The real layout and the real privacy, About, welcome and app-group layout; the rest are stand-ins. The app home is
- * `/home`, not `/`, so it does not share a path with the welcome screen (the real app's tabs have no index).
+ * The real layout and the real privacy, About, "/" and app-group layout; the rest are stand-ins. The app home is
+ * `/journal`, where "/" leads when signed in.
  */
 const ROUTES = {
   _layout: RootLayout,
   index: Welcome,
-  'sign-in': () => <Text>sign-in-page</Text>,
+  'sign-in': SignIn,
   privacy: Privacy,
   about: About,
   '(app)/_layout': AppLayout,
-  '(app)/home': Home,
+  '(app)/(tabs)/_layout': TabsLayout,
+  '(app)/(tabs)/journal': Home,
+  '(app)/(tabs)/food': () => null,
+  '(app)/(tabs)/strength': () => null,
+  '(app)/(tabs)/connections': () => null,
+  '(app)/(tabs)/account': () => null,
   '(app)/invitation': Invitation,
 };
 
@@ -145,7 +157,7 @@ describe('Task 721 privacy and About through the real layout', () => {
     expect(out.queryByText('home-page')).toBeNull();
     await out.unmount();
     mockIdentity.restoreSession.mockResolvedValue({ ok: true, value: session });
-    const inside = await open('/home');
+    const inside = await open('/journal');
     expect(await inside.findByText('home-page')).toBeTruthy();
     expect(inside.queryByText(t('nav.signIn'))).toBeNull();
   });
@@ -169,34 +181,31 @@ describe('Task 721 privacy and About through the real layout', () => {
 describe('Task 722 invitation links through the real layout', () => {
   it('signed in: a link opens the invitation route with the token held in memory', async () => {
     mockIdentity.restoreSession.mockResolvedValue({ ok: true, value: session });
-    const view = await open('/home');
+    const view = await open('/journal');
     await view.findByText('home-page');
     await act(async () => handleIncomingUrl(INVITATION_URL));
     expect(await view.findByText(`invitation-screen:${JSON.stringify({ token: TOKEN })}`)).toBeTruthy();
     expect(view.queryByText('home-page')).toBeNull();
   });
 
-  it('signed out: the link is held in memory and waits; after sign-in the person is in the app and the token is still held', async () => {
+  it('signed out: the link is held in memory and waits; sign-in opens the invitation screen', async () => {
     mockIdentity.restoreSession.mockResolvedValue({ ok: true, value: null });
-    mockAcceptSignInLink.mockResolvedValue({ ok: true, value: session });
     const view = await open('/');
     await view.findByText(t('nav.signIn'));
     await act(async () => handleIncomingUrl(INVITATION_URL));
     expect(heldSecret()).toEqual({ token: TOKEN });
     expect(view.queryByText(/invitation-screen/)).toBeNull();
     expect(view.getByText(t('nav.signIn'))).toBeTruthy();
-    await act(async () => handleIncomingUrl('reps://#access_token=AT&refresh_token=RT'));
-    expect(await view.findByText('home-page')).toBeTruthy();
+    await act(async () => fireEvent.press(view.getByText(t('nav.signIn'))));
+    await act(async () => fireEvent.press(await view.findByText('sign-in-page')));
+    expect(await view.findByText(`invitation-screen:${JSON.stringify({ token: TOKEN })}`)).toBeTruthy();
+    expect(view.queryByText('home-page')).toBeNull();
     expect(heldSecret()).toEqual({ token: TOKEN });
-    // Not asserted (kept in planning/test-gaps.md, Task 722): that the invitation route then opens. In this harness the
-    // hook asks the router for "/invitation" once the account exists, but the navigation ends on the first app route
-    // instead of the invitation screen (the guard change and the replace race in expo-router). Whether the real app
-    // behaves the same is unverified; it is reported as a possible product defect.
   });
 
   it('a sign-out clears the held token', async () => {
     mockIdentity.restoreSession.mockResolvedValue({ ok: true, value: session });
-    const view = await open('/home');
+    const view = await open('/journal');
     await view.findByText('home-page');
     await act(async () => handleIncomingUrl(INVITATION_URL));
     await view.findByText(/invitation-screen/);

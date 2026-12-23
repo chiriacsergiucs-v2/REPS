@@ -5,11 +5,10 @@
 // A macro or nutrient no entry carries is `unknown`, never 0 (AC-F094-02, BR-012); kcal and kJ stay separate (BR-003).
 // Out: no workouts, weight or measurements, no PDF library, no server function, no table, no trainer access. What the
 // file may contain is the owner's export-rights decision (legal item 31, OPEN-314). Pure: imports only the kernel (EN-4).
-import type { Decimal } from '@reps/shared/decimal';
+import { addDecimals, type Decimal } from '@reps/shared/decimal';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { analyseNutrients, type NutrientTotal } from './analysis.ts';
-import { addDecimals } from './energy.ts';
 import { MACRO_KEYS, type DayMacros, type MacroKey } from './totals.ts';
 import type { DayNutrients } from './nutrients.ts';
 import type { DayTotals, EnergyUnit } from './types.ts';

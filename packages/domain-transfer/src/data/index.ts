@@ -20,7 +20,7 @@ import { err, ok, type Result } from '@reps/shared/result';
 import { canonicalDecimal as canonical } from '@reps/shared/decimal';
 import type { CivilDate } from '@reps/shared/time';
 import type { FoodExportError } from './export-food.ts';
-import { backendServer, type Exercise, type WorkoutSession } from '@reps/domain-strength';
+import { backendServer, type Exercise } from '@reps/domain-strength';
 import {
   parseImportDraft,
   parseSentImport,
@@ -31,6 +31,7 @@ import {
   type ImportDraft,
   type SentImport,
   type ImportSummary,
+  type JournalExport,
   type TransferError,
 } from '../model/index.ts';
 
@@ -59,16 +60,12 @@ export interface TransferData {
   discardSentImport(accountId: AccountId): Promise<Result<null, StorageUnavailable>>;
   /** G-133 (D-472): at launch, drops the import draft and result of every account but the signed-in one (`null`: none). */
   purgeImportRecordsExcept(keep: AccountId | null): Promise<Result<null, StorageUnavailable>>;
-  /** C-ST-12: live sessions between two civil dates (null = open), newest `limit` when given; SCR-055 reads one to show the empty state. */
-  listSessions(
-    from: CivilDate | null,
-    to: CivilDate | null,
-    limit?: number,
-  ): Promise<Result<WorkoutSession[], ReadError>>;
   /** C-TR-07: the caller's own rows; no client id is sent (AC-F060-03). One call is one export event. */
   exportWorkouts(): Promise<Result<ExportRow[], ReadError>>;
   /** C-TR-10: the caller's own live food entries between two civil dates and the day totals as read; no client id. */
   exportFood(from: CivilDate, to: CivilDate): Promise<Result<FoodExport, FoodExportError>>;
+  /** C-TR-18: every own journal row, open without health consent; no client id (ADR-044). */
+  exportJournal(): Promise<Result<JournalExport, ReadError>>;
 }
 
 const IMPORT: CommandName = 'transfer_import_batch';
@@ -94,7 +91,6 @@ export const transferData: TransferData = {
   saveSentImport: (sent) => importResultStore.put(sent),
   discardSentImport: (accountId) => importResultStore.remove(accountId),
   purgeImportRecordsExcept: (keep) => purgeImportRecordsExcept(keep),
-  listSessions: (from, to, limit) => backendServer.listSessions(from, to, limit),
   async exportWorkouts() {
     // C-TR-07 takes no parameter and no operation id: it is a read that records one event (contracts.md §3).
     const outcome = await callFunction('transfer_export_workouts', {});
@@ -106,5 +102,12 @@ export const transferData: TransferData = {
   // Its own chunk: only the export screen reads food, so the start bundle stays within its budget (QG-18, D-481).
   async exportFood(from, to) {
     return (await import('./export-food.ts')).readFoodExport(from, to);
+  },
+  async exportJournal() {
+    const outcome = await callFunction('transfer_export_journal', {});
+    if (outcome.kind !== 'answer') return err(readError(outcome));
+    const body = outcome.body as { ok: boolean; value?: JournalExport };
+    if (!body.ok || !body.value) return err({ kind: 'unauthenticated' });
+    return ok(body.value);
   },
 };

@@ -71,8 +71,9 @@ const PACKAGES: Record<string, RegExp> = {
   domain: /^react(?:-dom)?$/,
   // The mobile app: React, React Native and the Expo and storage libraries of its package.json, and the native date
   // picker the owner approved in Question 763 (2026-12-17).
+  // react-native-view-shot captures a screen's picture on the device (owner decision 2026-12-23, Tasks 897, 909).
   mobile:
-    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|expo(?:-[a-z-]+)?|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker)$/,
+    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|expo(?:-[a-z-]+)?|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker|react-native-view-shot)$/,
   model: /^$/,
   'domain-package': /^$/,
 };
@@ -114,6 +115,12 @@ const isIndex = (path: string) =>
 const describe = (i: Import) => `${i.from} imports '${i.specifier}'`;
 
 export type Violation = { rule: string; detail: string };
+
+/** The domain of a file in one of the mobile app's domain folders (apps/mobile/src/features/<domain>/), else null. */
+const mobileDomainOf = (path: string): string | null => {
+  const folder = /^apps\/mobile\/src\/features\/([^/]+)\//.exec(path)?.[1];
+  return folder !== undefined && (SRC_DOMAINS as readonly string[]).includes(folder) ? folder : null;
+};
 
 /** EN-1/EN-2 (matrix), EN-3 (public index), EN-4 (pure model), layer rules and folder names. */
 export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonly string[]> = MATRIX): Violation[] {
@@ -227,6 +234,12 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
         rule: 'layer',
         detail: `${describe(i)}: apps/web/src/ui-kit imports only apps/web/src/ui-kit, @reps/shared and @reps/i18n (RV2-022)`,
       });
+    }
+    // The mobile app's domain folders follow the same matrix; its other folders compose several domains.
+    const folder = mobileDomainOf(i.from);
+    const reached = to.kind === 'domain' ? to.domain : mobileDomainOf(target);
+    if (folder && reached && reached !== folder && !(matrix[folder] ?? []).includes(reached)) {
+      out.push({ rule: 'EN-1/EN-2', detail: `${describe(i)}: ${folder} → ${reached} is not a V1 TypeScript edge` });
     }
     if (from.kind === 'domain' && to.kind === 'domain' && to.domain !== from.domain) {
       if (!(matrix[from.domain] ?? []).includes(to.domain)) {

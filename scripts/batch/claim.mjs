@@ -111,12 +111,19 @@ function withLock(fn) {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
     }
   }
-  const free = () => rmSync(lockDir(), { recursive: true, force: true });
-  process.on('exit', free); // `fail` exits the process inside the lock
+  let owned = true;
+  // Free only our own lock: once released, the folder may belong to another process.
+  const free = () => {
+    if (!owned) return;
+    owned = false;
+    rmSync(lockDir(), { recursive: true, force: true });
+  };
+  process.once('exit', free); // `fail` exits the process inside the lock
   try {
     return fn();
   } finally {
     free();
+    process.removeListener('exit', free);
   }
 }
 

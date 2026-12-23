@@ -48,3 +48,14 @@ goals/
 .claude/skills/supabase-postgres-best-practices/
 .claude/skills/supabase/
 .claude/skills/playwright-cli/
+.claude/skills/baseline-ui/
+.claude/skills/fixing-accessibility/
+.claude/skills/fixing-metadata/
+.claude/skills/fixing-motion-performance/
+.claude/skills/improve-ui/
+
+# Copied verbatim from the personal ai-config hub.
+.claude/skills/apf/
+.claude/skills/apl/
+.claude/skills/pick/
+.claude/skills/goal-runner/CHECKPOINTS.md

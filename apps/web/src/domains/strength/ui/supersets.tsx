@@ -13,12 +13,15 @@ import {
 } from '@reps/domain-strength/model';
 import { StatusTag } from '../../../ui-kit/index.ts';
 import { newId, setSummary, type SupersetParts } from './shared.tsx';
+import './strength.css';
 
 export const supersetParts: SupersetParts = {
   menuItems({ draft, exerciseId, persist }) {
     const mine = groupOfExercise(draft, exerciseId);
     const items = exerciseOrder(draft)
-      .filter((e) => e.exerciseId !== exerciseId && groupOfExercise(draft, e.exerciseId) !== mine)
+      .filter(
+        (e) => e.exerciseId !== exerciseId && (mine === undefined || groupOfExercise(draft, e.exerciseId) !== mine),
+      )
       .map((e) => ({
         label: t('strength.superset.groupWith', { exercise: e.exerciseName }),
         onSelect: () => void persist(groupExercises(draft, exerciseId, e.exerciseId, newId())),

@@ -7,6 +7,14 @@ import { FOOD_PATHS } from './routes-food.ts';
 import { href, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 
+function withDayAndMeal(path: string, params: { date?: string; meal?: string }): string {
+  const query = new URLSearchParams();
+  if (params.date) query.set('data', params.date);
+  if (params.meal) query.set('masa', params.meal);
+  const text = query.toString();
+  return text ? `${path}?${text}` : path;
+}
+
 /** The services and links every food screen needs; null until the account is known (the guard waits for it). */
 export function useFoodContext(): FoodContext | null {
   const { account, data, now } = useServices();
@@ -26,9 +34,12 @@ export function useFoodContext(): FoodContext | null {
         if (params.date) query.set('data', params.date);
         if (params.copy) query.set('copiaza', params.copy);
         if (params.replace) query.set('inlocuieste', params.replace);
+        if (params.meal) query.set('masa', params.meal);
         const text = query.toString();
         return text ? `${FOOD_PATHS.add}?${text}` : FOOD_PATHS.add;
       },
+      search: (params = {}) => withDayAndMeal(FOOD_PATHS.search, params),
+      scan: (params = {}) => withDayAndMeal(FOOD_PATHS.scan, params),
       energy: (date) => (date ? `${FOOD_PATHS.energy}?data=${date}` : FOOD_PATHS.energy),
       meals: (date) => (date ? `${FOOD_PATHS.meals}?data=${date}` : FOOD_PATHS.meals),
       routines: (itemId) => (itemId ? `${FOOD_PATHS.routines}?rutina=${itemId}` : FOOD_PATHS.routines),

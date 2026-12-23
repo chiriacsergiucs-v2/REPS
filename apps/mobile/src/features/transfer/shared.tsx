@@ -1,19 +1,19 @@
 // What every import screen gets from the shell, and the parts the five steps share: the step indicator, the common actions
-// (Continuă, Înapoi, Anulează importul with its confirmation) and the text helpers (native counterpart of the web's
+// (Înapoi at the top, Continuă and Anulează importul with its confirmation) and the text helpers (native counterpart of the web's
 // transfer/ui/shared.tsx). Every visible string goes through t() (QG-07). "Anulează importul" and "Înapoi" are not rendered
 // while the import is sending or unconfirmed, because the import may already be committed (RV3-006).
-import { transferData, type TransferData } from '@reps/domain-transfer';
+import { resetWizard, transferData, type TransferData, type WizardState } from '@reps/domain-transfer';
 import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
-import { AppText, Button, useTheme } from '@reps/ui-native';
-import { useRouter, type Href } from 'expo-router';
-import { useMemo, type ReactNode } from 'react';
-import { Alert, ScrollView, View } from 'react-native';
+import { AppText, Button, Screen, useScreenPadding, useTheme } from '@reps/ui-native';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { useCallback, useMemo, type ReactElement, type ReactNode } from 'react';
+import { Alert, FlatList, ScrollView, View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
+import { nowInstant } from '../journal-context.ts';
 import { FEATURE_EXITS, IMPORT_STEPS } from '../routes.ts';
-import { Row, useAccountGuard } from '../ui.tsx';
-import { resetWizard, type WizardState } from '@reps/domain-transfer';
+import { useAccountGuard } from '../ui.tsx';
 
 /** In-app paths of the wizard (src/features/routes.ts). */
 export interface TransferNav {
@@ -52,7 +52,7 @@ export function useTransferContext(): { ctx: TransferContext } | { redirect: Rea
             accountId,
             online,
             zone: deviceZone(),
-            now: () => new Date().toISOString() as Instant,
+            now: nowInstant,
             nav: {
               ...IMPORT_STEPS,
               home: FEATURE_EXITS.home,
@@ -89,22 +89,31 @@ function StepIndicator({ step }: { step: 1 | 2 | 3 | 4 | 5 }) {
   );
 }
 
-export function WizardPage({
+export function WizardPage<T>({
   step,
   heading,
+  back,
+  list,
   children,
 }: {
   step: 1 | 2 | 3 | 4 | 5;
   heading?: string;
+  /** "Înapoi" at the top; absent while the import is sending or unconfirmed (RV3-006). */
+  back?: (() => void) | undefined;
+  /** A long list, drawn virtualized: `children` come above its rows and `footer` below them. */
+  list?: {
+    data: ReadonlyArray<T>;
+    keyExtractor: (item: T) => string;
+    renderItem: (item: T) => ReactElement;
+    footer: ReactNode;
+  };
   children: ReactNode;
 }) {
   const theme = useTheme();
-  return (
-    <ScrollView
-      style={{ flex: 1 }}
-      contentContainerStyle={{ padding: theme.spacing.space4, gap: theme.spacing.space4 }}
-      keyboardShouldPersistTaps="handled"
-    >
+  const padding = useScreenPadding();
+  const top = (
+    <>
+      {back ? <Button label={t('action.back')} variant="secondary" onPress={back} /> : null}
       <AppText accessibilityRole="header" variant="title">
         {t('import.title')}
       </AppText>
@@ -115,26 +124,52 @@ export function WizardPage({
         </AppText>
       ) : null}
       {children}
-    </ScrollView>
+    </>
+  );
+  if (!list) return <Screen scroll>{top}</Screen>;
+  const gap = theme.spacing.space4;
+  return (
+    <FlatList
+      style={{ flex: 1, backgroundColor: theme.colors.surface100 }}
+      contentContainerStyle={{ ...padding, gap }}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+      data={list.data}
+      keyExtractor={list.keyExtractor}
+      renderItem={({ item }) => list.renderItem(item)}
+      ListHeaderComponent={<View style={{ gap }}>{top}</View>}
+      ListFooterComponent={<View style={{ gap }}>{list.footer}</View>}
+    />
   );
 }
 
-/** "Continuă", "Înapoi" and "Anulează importul". */
+/**
+ * A step whose data is gone goes back to step 1, only while it is the screen in front: the earlier steps stay mounted
+ * under the later ones, and a cancel on a later step must not be undone by their redirect.
+ */
+export function useStepRedirect(ready: boolean, nav: TransferNav): void {
+  useFocusEffect(
+    useCallback(() => {
+      if (!ready) nav.go(nav.file, { replace: true });
+    }, [ready, nav]),
+  );
+}
+
+/** "Continuă" and "Anulează importul" ("Înapoi" is at the top of the page). */
 export function WizardActions({
   ctx,
   state,
-  back,
   onContinue,
   blockedReason,
   extra,
 }: {
   ctx: TransferContext;
   state: WizardState;
-  back: Href | null;
   onContinue?: () => void;
   blockedReason?: string | undefined;
   extra?: ReactNode;
 }) {
+  const theme = useTheme();
   const busy = state.phase !== 'editing';
   const confirmCancel = () =>
     Alert.alert(t('import.cancel.title'), undefined, [
@@ -150,7 +185,7 @@ export function WizardActions({
       },
     ]);
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: theme.spacing.space2 }}>
       {blockedReason ? (
         <AppText variant="caption" color="muted">
           {blockedReason}
@@ -160,12 +195,7 @@ export function WizardActions({
       {onContinue ? (
         <Button label={t('action.continue')} onPress={onContinue} disabled={blockedReason !== undefined} />
       ) : null}
-      {busy ? null : (
-        <Row>
-          {back ? <Button label={t('action.back')} variant="secondary" onPress={() => ctx.nav.go(back)} /> : null}
-          <Button label={t('import.cancel')} variant="secondary" onPress={confirmCancel} />
-        </Row>
-      )}
+      {busy ? null : <Button label={t('import.cancel')} variant="danger" onPress={confirmCancel} />}
     </View>
   );
 }

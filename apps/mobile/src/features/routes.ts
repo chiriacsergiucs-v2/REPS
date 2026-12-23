@@ -4,7 +4,8 @@
 // shown only to a signed-in account. The screens navigate through the functions below:
 //  - the Food entry: `foodRoutes.day()` (the day of today, with its add and goals buttons);
 //  - the Workouts entry: `strengthRoutes.workouts()`.
-// When a screen meets `unauthenticated` it sends the person to `SIGN_IN_ROUTE`.
+// When a screen meets `unauthenticated` it calls `strengthRoutes.signIn`: the session ends (the handler the session
+// provider registers) and the person goes to `SIGN_IN_ROUTE`.
 // Task 709 adds the coaching and transfer routes, also under `app/(app)/`: `app/(app)/clients/*` (a trainer's client list,
 // a client's journal and a client's session) and `app/(app)/import/*` and `app/(app)/export.tsx` (the CSV import wizard and
 // the export). Linked from the shell: `CLIENTS_HREF` from Connections (shown to an account with a client relationship),
@@ -24,6 +25,19 @@ export const ROUTE_PATHS = {
   foodGoals: '/food/goals',
   foodEntry: '/food/entry',
   foodRepeat: '/food/repeat',
+  // Task 896: the report, saved meals, analysis, personal foods, meal ideas and routine items.
+  foodReport: '/food/report',
+  foodMeals: '/food/meals',
+  foodAnalysis: '/food/analysis',
+  foodPersonalFoods: '/food/personal-foods',
+  foodIdeas: '/food/ideas',
+  foodRoutines: '/food/routines',
+  /** Task 909: the picture of a day or a meal (web RT-73, SCR-114). */
+  foodShare: '/food/share',
+  /** Task 251: the catalog search (web RT-74, SCR-116). The scan screen needs a camera library and is web only. */
+  foodSearch: '/food/search',
+  /** Task 261: the comparison of two foods (web RT-76, SCR-074). */
+  foodCompare: '/food/compare',
   workouts: '/strength',
   activeWorkout: '/strength/active',
   // Task 746: the rest of the strength screens, pushed over the Workouts tab.
@@ -34,16 +48,39 @@ export const ROUTE_PATHS = {
 /** Where a screen sends a person whose session ended (Task 707's sign-in route). */
 export const SIGN_IN_ROUTE = '/sign-in';
 
+let endSession: () => void = () => undefined;
+
+/** The session provider's `sessionEnded`; returns the function that removes it. */
+export function setSessionEndedHandler(handler: () => void): () => void {
+  endSession = handler;
+  return () => {
+    if (endSession === handler) endSession = () => undefined;
+  };
+}
+
 export const foodRoutes = {
   day: (date?: CivilDate) => router.navigate({ pathname: ROUTE_PATHS.foodDay, params: date ? { date } : {} }),
   setDay: (date: CivilDate) => router.setParams({ date }),
-  addLabel: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodLabel, params: { date } }),
+  addLabel: (date: CivilDate, meal?: string) =>
+    router.push({ pathname: ROUTE_PATHS.foodLabel, params: { date, ...(meal ? { meal } : {}) } }),
+  search: (date: CivilDate, meal?: string) =>
+    router.push({ pathname: ROUTE_PATHS.foodSearch, params: { date, ...(meal ? { meal } : {}) } }),
+  compare: () => router.push(ROUTE_PATHS.foodCompare),
   addEnergy: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodEnergy, params: { date } }),
   goals: () => router.push(ROUTE_PATHS.foodGoals),
+  report: () => router.push(ROUTE_PATHS.foodReport),
+  meals: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodMeals, params: { date } }),
+  analysis: () => router.push(ROUTE_PATHS.foodAnalysis),
+  personalFoods: () => router.push(ROUTE_PATHS.foodPersonalFoods),
+  ideas: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodIdeas, params: { date } }),
+  routines: () => router.push(ROUTE_PATHS.foodRoutines),
+  share: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodShare, params: { date } }),
   // Task 745: the entry detail, its edit, copy and replace (the label route with a mode param) and the repeat.
   entry: (id: string) => router.push({ pathname: ROUTE_PATHS.foodEntry, params: { id } }),
   edit: (id: string) => router.push({ pathname: ROUTE_PATHS.foodLabel, params: { edit: id } }),
-  copy: (id: string) => router.push({ pathname: ROUTE_PATHS.foodLabel, params: { copy: id } }),
+  /** `keep` is the date and meal of the add screen's recent tab; without it the copy is dated today (D-340). */
+  copy: (id: string, keep?: { date?: string; meal?: string }) =>
+    router.push({ pathname: ROUTE_PATHS.foodLabel, params: { copy: id, ...keep } }),
   replace: (id: string, date: CivilDate) =>
     router.push({ pathname: ROUTE_PATHS.foodLabel, params: { replace: id, date } }),
   repeat: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRepeat, params: { id } }),
@@ -65,7 +102,10 @@ export const strengthRoutes = {
   activity: () => router.push(ROUTE_PATHS.activity),
   /** Back to where the person came from, else the Workouts tab. */
   back: () => (router.canGoBack() ? router.back() : router.replace(ROUTE_PATHS.workouts)),
-  signIn: () => router.replace(SIGN_IN_ROUTE),
+  signIn: () => {
+    endSession();
+    router.replace(SIGN_IN_ROUTE);
+  },
 };
 
 // Task 721: the privacy notice (SCR-058) and About (SCR-059), open signed in and signed out (registry.ts).
@@ -76,6 +116,22 @@ export const CLIENTS_HREF = '/clients' as const satisfies Href;
 export const TRAINER_HOME_HREF = '/clients/panou' as const satisfies Href;
 export const IMPORT_HREF = '/import' as const satisfies Href;
 export const EXPORT_HREF = '/export' as const satisfies Href;
+/** Task 900: imported activities (web RT-48). */
+export const ACTIVITIES_HREF = '/activities' as const satisfies Href;
+/** Task 901: the admin dashboard (web RT-37, SCR-061). */
+export const ADMIN_HREF = '/admin' as const satisfies Href;
+/** Task 897: the weekly summary (web RT-39) and the history (web RT-41). */
+export const WEEKLY_HREF = '/weekly' as const satisfies Href;
+export const HISTORY_HREF = '/history' as const satisfies Href;
+/** Task 898: notification delivery (web RT-70) and meal reminders (web RT-71). */
+export const NOTIFICATIONS_HREF = '/settings/notifications' as const satisfies Href;
+export const REMINDERS_HREF = '/settings/reminders' as const satisfies Href;
+/** Task 899: the training schedule (web RT-72) and the reassign screen of one exercise (web RT-46). */
+export const SCHEDULE_HREF = '/strength/schedule' as const satisfies Href;
+export const reassignHref = (exerciseId: string): Href => ({
+  pathname: '/strength/reassign/[exerciseId]',
+  params: { exerciseId },
+});
 
 /** Task 741: a trainer's view of one client's food day (SCR-045). */
 export const clientFoodHref = (relationshipId: string): Href => ({

@@ -29,6 +29,7 @@ insert into tap.exposed_function values
   ('public.strength_list_sessions(date,date)'),                     -- C-ST-12 (WP-042)
   ('public.strength_list_sessions(date,date,integer)'),             -- C-ST-12 bounded (Task 782)
   ('public.strength_list_exercise_sessions(uuid,integer)'),         -- C-ST-12 one exercise (Task 782)
+  ('public.strength_previous_set(uuid,uuid)'),                      -- C-ST-48 (Task 200)
   ('public.strength_get_session(uuid)'),                            -- C-ST-13 (WP-042)
   ('public.strength_revise_session(uuid,uuid,integer,jsonb)'),      -- C-ST-09 (WP-042)
   ('public.strength_set_session_deleted(uuid,uuid,integer,boolean)'), -- C-ST-10 (WP-042)
@@ -103,6 +104,14 @@ insert into tap.exposed_function values
   ('public.food_save_personal_food(uuid,jsonb)'),                  -- C-FO-60 (Tasks 139, 290)
   ('public.food_search_library(text)'),                            -- C-FO-62 (Task 281)
   ('public.food_meal_ideas(date,numeric,text)');                   -- C-FO-63 (Task 313)
+-- food catalog reads (Tasks 248, 252); one statement of its own.
+insert into tap.exposed_function values
+  ('public.food_search_catalog(text,integer)'),                   -- C-FO-72 (Task 248)
+  ('public.food_lookup_gtin(text)');                              -- C-FO-73 (Task 252)
+-- food recent entries and text match (Tasks 262, 264); one statement of its own.
+insert into tap.exposed_function values
+  ('public.food_recent_entries(integer)'),                         -- C-FO-79 (Task 262)
+  ('public.food_match_text(text)');                                -- C-FO-80 (Task 264)
 -- servings and recipes (Tasks 193, 142); one statement of its own.
 insert into tap.exposed_function values
   ('public.food_save_serving(uuid,jsonb)'),                       -- C-FO-64 (Task 193)
@@ -111,9 +120,27 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.food_set_day_reviewed(uuid,date)'),                    -- C-FO-66 (Task 232)
   ('public.food_get_day_review(uuid,date)');                       -- C-FO-67 (Task 232)
+-- food favourites (Task 258); one statement of its own.
+insert into tap.exposed_function values
+  ('public.food_set_favourite(uuid,jsonb,boolean)');               -- C-FO-74 (Task 258)
+-- food ratings (Task 267); one statement of its own.
+insert into tap.exposed_function values
+  ('public.food_set_rating(uuid,jsonb,numeric)');                  -- C-FO-76 (Task 267)
 -- food meal labels (Task 230); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_save_meal_labels(uuid,jsonb)');                    -- C-FO-55 (Task 230)
+-- food meal slots (Task 202, ADR-036); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_save_meal_slots(uuid,jsonb)');                     -- C-FO-68 (Task 202)
+-- meal targets (Task 208); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_set_meal_target(uuid,jsonb)');                     -- C-FO-69 (Task 208)
+-- trainer read of entry times (Task 905); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_client_entry_times(uuid,date)');                   -- C-FO-08 (Task 905)
+-- schedule override removal (Task 158); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.strength_remove_schedule_override(uuid,integer,jsonb)'); -- C-ST-49 (Task 158)
 -- dashboard layouts (Task 756, F-098); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.identity_get_dashboard_layout(text)'),                    -- C-ID-13 (Task 756)
@@ -191,6 +218,8 @@ insert into tap.exposed_function values
 -- story settings (Task 471, F-137); one statement of its own.
 insert into tap.exposed_function values
   ('public.discovery_save_story_settings(uuid,text[],integer)'); -- C-DI-01 (Task 471)                    -- C-CH-20 (Task 300)                                     -- WS-24 work-package request
+insert into tap.exposed_function values
+  ('public.transfer_export_journal()');                             -- C-TR-18 (Task 908)
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,

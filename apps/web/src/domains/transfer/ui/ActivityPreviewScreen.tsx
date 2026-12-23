@@ -6,6 +6,7 @@ import { t } from '@reps/i18n';
 import type { ActivityPreviewRow } from '@reps/domain-transfer/model';
 import { StatusTag } from '../../../ui-kit/index.ts';
 import { formatDuration, formatKcal, formatMetres, formatStart } from './activity-format.ts';
+import './transfer.css';
 
 export function ActivityPreviewTable({ rows }: { rows: ReadonlyArray<ActivityPreviewRow> }): ReactElement {
   const fresh = rows.filter((r) => !r.duplicate).length;

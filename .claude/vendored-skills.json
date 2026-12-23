@@ -106,6 +106,36 @@
       "licence": "Apache-2.0 (LICENSE in folder)",
       "repository rules win": "design source and QG-16 rule Reps app screens; no binary download or live browser mode without the owner's consent (QG-08, QG-21)",
       "omitted": "scripts/ (binary launcher, live-browser and font-index files; the SKILL.md steps that call scripts/impeccable do not run here)"
+    },
+    "baseline-ui": {
+      "source": "https://github.com/ibelick/skills",
+      "path": "skills/baseline-ui",
+      "sha": "9cbc21e",
+      "licence": "MIT (LICENSE in folder)"
+    },
+    "fixing-accessibility": {
+      "source": "https://github.com/ibelick/skills",
+      "path": "skills/fixing-accessibility",
+      "sha": "9cbc21e",
+      "licence": "MIT (LICENSE in folder)"
+    },
+    "fixing-metadata": {
+      "source": "https://github.com/ibelick/skills",
+      "path": "skills/fixing-metadata",
+      "sha": "9cbc21e",
+      "licence": "MIT (LICENSE in folder)"
+    },
+    "fixing-motion-performance": {
+      "source": "https://github.com/ibelick/skills",
+      "path": "skills/fixing-motion-performance",
+      "sha": "9cbc21e",
+      "licence": "MIT (LICENSE in folder)"
+    },
+    "improve-ui": {
+      "source": "https://github.com/ibelick/skills",
+      "path": "skills/improve-ui",
+      "sha": "9cbc21e",
+      "licence": "MIT (LICENSE in folder)"
     }
   }
 }

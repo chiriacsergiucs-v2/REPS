@@ -90,7 +90,9 @@
     "F-138",
     "F-039",
     "F-030",
-    "F-012"
+    "F-012",
+    "F-036",
+    "F-038"
   ],
   "additions": [
     {
@@ -527,6 +529,18 @@
       "changeClass": "C5",
       "adr": null,
       "note": "Covered by Epic 30 in planning/ (Task 194). The serving table and save function exist (Task 193, C-FO-64); no ADR fixes the screen. F-012 is added as the prerequisite (v1-prereq); its table and screen exist under F-099."
+    },
+    {
+      "features": [
+        "F-036",
+        "F-038"
+      ],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-22",
+      "approvalText": "Asked on 2026-12-22 how to finish Task 204, which needs F-036 and F-038: answered \"Approve F-036, F-038 (Recommended)\"",
+      "changeClass": "C5",
+      "adr": "ADR-036",
+      "note": "Covered by Epic 106 in planning/ (Task 204). ADR-036 fixes the slot and time storage; no trainer read of either (point 6)."
     }
   ],
   "clients": [

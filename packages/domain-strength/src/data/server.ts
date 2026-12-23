@@ -8,7 +8,7 @@ import { canonicalDecimal as canonical, type Decimal } from '@reps/shared/decima
 import type { NotFound } from '@reps/shared/errors';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
-import type { CivilDate, Instant } from '@reps/shared/time';
+import type { CivilDate, CivilMonth, Instant } from '@reps/shared/time';
 import type {
   CalendarDay,
   Equipment,
@@ -23,6 +23,7 @@ import type {
   StrengthLocation,
   WorkoutSession,
 } from '../model/types.ts';
+import { lastDayOf } from '../model/calendar.ts';
 
 export type CommandOptions = { operationId: OperationId; accountId: AccountId };
 export type ReadError = BackendReadError;
@@ -89,8 +90,8 @@ export interface StrengthServer {
     input: { setIds: Uuid[]; exerciseId: Uuid },
     opts: CommandOptions,
   ): StrengthCommandResult<ReassignAnswer>;
-  /** C-ST-14: days with at least one live session. */
-  calendarDays(): Promise<Result<CalendarDay[], ReadError>>;
+  /** C-ST-14: the days of one month with at least one live session. */
+  calendarDays(month: CivilMonth): Promise<Result<CalendarDay[], ReadError>>;
   restTimers(): Promise<Result<RestTimer[], ReadError>>;
   /** C-ST-15; base revision 0 = no setting yet. */
   setRestTimer(
@@ -155,11 +156,18 @@ export function toSession(raw: RawSession): WorkoutSession {
 /** A read-only SQL function (invoker rights, RLS applies). */
 export async function read<T>(fn: string, args: Record<string, unknown>): Promise<Result<T, ReadError>> {
   const outcome: RpcOutcome = await callFunction(fn, args);
-  return outcome.kind === 'answer' ? ok(outcome.body as T) : err(readError(outcome));
+  if (outcome.kind !== 'answer') return err(readError(outcome));
+  // A bounded read refuses a bad limit with `{ ok: false }` (Task 875); it never reaches a list as data.
+  if ((outcome.body as { ok?: unknown } | null)?.ok === false) return err({ kind: 'unconfirmed' });
+  return ok(outcome.body as T);
 }
 
-async function rows<T>(table: string, columns: string): Promise<Result<T[], ReadError>> {
-  const found = await query<T>(table, columns);
+async function rows<T>(
+  table: string,
+  columns: string,
+  between?: Parameters<typeof query>[3],
+): Promise<Result<T[], ReadError>> {
+  const found = await (between ? query<T>(table, columns, {}, between) : query<T>(table, columns));
   return found.ok ? found : err(readError(found.error));
 }
 
@@ -233,7 +241,12 @@ export const backendServer: StrengthServer = {
   async reassignSets({ setIds, exerciseId }, opts) {
     return runCommand<ReassignAnswer, StrengthError>(REASSIGN, { p_set_ids: setIds, p_exercise_id: exerciseId }, opts);
   },
-  calendarDays: () => rows<CalendarDay>('strength_calendar_days', 'date:session_date,sessionCount:session_count'),
+  calendarDays: (month) =>
+    rows<CalendarDay>('strength_calendar_days', 'date:session_date,sessionCount:session_count', {
+      column: 'session_date',
+      from: `${month}-01`,
+      to: lastDayOf(month),
+    }),
   restTimers: () =>
     rows<RestTimer>('strength_rest_timers', 'exerciseId:exercise_id,enabled,durationSeconds:duration_seconds,revision'),
   async setRestTimer({ exerciseId, baseRevision, enabled, durationSeconds }, opts) {

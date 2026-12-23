@@ -25,12 +25,17 @@ import {
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, Button, ListRow, Screen, useTheme } from '@reps/ui-native';
 import { View } from 'react-native';
+import { tReassign } from '@reps/i18n/reassign';
+import { router } from 'expo-router';
 import { useJournalContext } from '../journal-context.ts';
-import { strengthRoutes } from '../routes.ts';
+import { FEATURE_F_054 } from '../feature-constants.ts';
+import { reassignHref, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { setSummary, shortDate } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type Row = { session: WorkoutSession; set: PerformedSet };
 
@@ -52,13 +57,14 @@ function rowsOf(sessions: ReadonlyArray<WorkoutSession>, exerciseId: Uuid): Row[
 }
 
 function RecordsSection({ records, today }: { records: ExerciseRecords; today: CivilDate }) {
+  const theme = useTheme();
   const { heaviest, bestVolume, bestEstimate } = records;
   if (!heaviest && !bestVolume && !bestEstimate) return null;
   const at = (value: string, date: CivilDate) => t('exerciseHistory.recordAt', { value, date: shortDate(date, today) });
   const model = (e: OneRepMaxEstimate) =>
     t('exerciseHistory.estimate', { model: EPLEY_MODEL.name, version: `v${e.version}` });
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: theme.spacing.space2 }}>
       <AppText accessibilityRole="header">{t('exerciseHistory.records')}</AppText>
       {heaviest ? (
         <ListRow
@@ -90,10 +96,11 @@ function RecordsSection({ records, today }: { records: ExerciseRecords; today: C
 
 /** The progress points as text (F-097): date and heaviest load of each session; one unit when they share one, else kg. */
 function ProgressSection({ points, today }: { points: ReadonlyArray<ProgressPoint>; today: CivilDate }) {
+  const theme = useTheme();
   if (points.length === 0) return null;
   const unit: LoadUnit = points.every((p) => p.loadUnit === points[0]?.loadUnit) ? (points[0]?.loadUnit ?? 'kg') : 'kg';
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: theme.spacing.space2 }}>
       <AppText accessibilityRole="header">{t('exerciseHistory.progress')}</AppText>
       <AppText variant="caption" color="muted">
         {t('exerciseHistory.progressAxis', { unit })}
@@ -124,15 +131,10 @@ export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
   if (sessions.status !== 'ready') {
     return (
       <Screen scroll>
-        <AppText variant="title">{t('exerciseHistory.title')}</AppText>
-        {sessions.status === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
-        {sessions.status === 'error' ? (
-          <>
-            <StatusBanner tone="error" message={t('error.generic')} />
-            <Button variant="secondary" label={t('action.retry')} onPress={reload} />
-          </>
-        ) : null}
         <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+        <AppText variant="title">{t('exerciseHistory.title')}</AppText>
+        {sessions.status === 'loading' ? <LoadingLine /> : null}
+        {sessions.status === 'error' ? <RetryBlock onRetry={reload} /> : null}
       </Screen>
     );
   }
@@ -142,6 +144,7 @@ export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
   const records = exerciseRecords({ exerciseId, sessions: sessions.value });
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{name ?? t('exerciseHistory.title')}</AppText>
       {rows.length === 0 ? (
         <AppText color="muted">{t('exerciseHistory.empty')}</AppText>
@@ -168,9 +171,15 @@ export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
               />
             );
           })}
+          {FEATURE_F_054 ? (
+            <Button
+              variant="secondary"
+              label={tReassign('strength.reassign.link')}
+              onPress={() => router.push(reassignHref(exerciseId))}
+            />
+          ) : null}
         </>
       )}
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
     </Screen>
   );
 }

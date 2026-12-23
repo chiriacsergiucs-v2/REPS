@@ -1,0 +1,47 @@
+// The "recent" tab of the add screen (Task 263, F-102): the owner's last saved entries; a choice opens the copy form.
+import { useCallback, type ReactElement } from 'react';
+import type { FoodEntry, FoodRecent } from '@reps/domain-food';
+import { t } from '@reps/i18n';
+import { tFoodMarks } from '@reps/i18n/food-marks';
+import type { CivilDate } from '@reps/shared/time';
+import { Button, EmptyState, LoadingState, readFailureText, useLoad } from '../../../ui-kit/index.ts';
+import { energyText, entryName, portionText, shortDate } from './shared.ts';
+
+export interface RecentEntriesProps {
+  recent: FoodRecent;
+  today: CivilDate;
+  onPick(entry: FoodEntry): void;
+}
+
+export function RecentEntries({ recent, today, onPick }: RecentEntriesProps): ReactElement {
+  const read = useCallback(() => recent.getRecentEntries(), [recent]);
+  const [load, reload] = useLoad(read);
+  if (load.status === 'loading') return <LoadingState rows={3} />;
+  if (load.status === 'error') {
+    return (
+      <div>
+        <p role="alert">{readFailureText(load.error)}</p>
+        <Button variant="secondary" onPress={reload}>
+          {t('action.retry')}
+        </Button>
+      </div>
+    );
+  }
+  if (load.value.length === 0) return <EmptyState text={tFoodMarks('food.add.recentNone')} />;
+  return (
+    <ul className="food__list" aria-label={tFoodMarks('food.add.recentList')}>
+      {load.value.map((entry) => (
+        <li key={entry.id}>
+          <Button variant="text" onPress={() => onPick(entry)}>
+            {entryName(entry)}
+          </Button>
+          <span className="food__meta">
+            {[portionText(entry), energyText(entry.energyValue, entry.energyUnit), shortDate(entry.journalDate, today)]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}

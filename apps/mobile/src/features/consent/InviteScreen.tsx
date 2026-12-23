@@ -6,15 +6,17 @@
 // code is shown. The token stays in this screen's state (UI-D25, D-410).
 import { consentData, formatCode, invitationLink } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
-import type { OperationId, Uuid } from '@reps/shared/ids';
-import { AppText, Button, Screen, StatusBanner, TextField } from '@reps/ui-native';
+import type { Uuid } from '@reps/shared/ids';
+import { AppText, Button, Screen, StatusBanner, TextField, useAnnounce } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Share } from 'react-native';
-import { newOperationId } from '../../platform/commands.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useOnline } from '../../platform/network.ts';
 import { webRoot } from '../../platform/web-origin.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
+import { stillHeld } from '../held-answer.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 export function InviteScreen() {
   const router = useRouter();
@@ -27,26 +29,33 @@ export function InviteScreen() {
   const [label, setLabel] = useState('');
   const [errors, setErrors] = useState<{ name?: string; label?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
-  // One operation id per pending action (BR-019), kept across retries and reset only after a definitive answer.
-  const [operationId, setOperationId] = useState<OperationId | null>(null);
-  const nameOp = useRef<OperationId | null>(null);
-  const reissueOp = useRef<OperationId | null>(null);
+  // Each command keeps its operation id until a definitive answer (`runWithPending`, BR-019).
+  const [held, setHeld] = useState(false);
   const [issued, setIssued] = useState<string | null>(null);
   const [issuedToken, setIssuedToken] = useState<string | null>(null);
   const [withheld, setWithheld] = useState<Uuid | null>(null);
 
+  // A create waits for the profile: without it an account with no display name would invite without one (D-318).
+  const [profileError, setProfileError] = useState<{ kind: string } | null>(null);
+  const [profileAttempt, setProfileAttempt] = useState(0);
+
   useEffect(() => {
     let live = true;
     void identity.getMyProfile().then((profile) => {
-      if (live) setAskName(profile.ok ? (profile.value.displayName ?? '').trim() === '' : null);
+      if (!live) return;
+      if (profile.ok) setAskName((profile.value.displayName ?? '').trim() === '');
+      else setProfileError(profile.error);
     });
     return () => {
       live = false;
     };
-  }, [identity]);
+  }, [identity, profileAttempt]);
+
+  // A new code replaces the form silently otherwise.
+  useAnnounce(issued ? t('invite.code') : null, { everywhere: true });
 
   const create = async () => {
-    if (busy) return;
+    if (busy || askName === null) return;
     const next: typeof errors = {};
     if (askName && name.trim() === '') next.name = t('invite.nameRequired');
     if (label.trim() === '') next.label = t('invite.labelRequired');
@@ -58,31 +67,26 @@ export function InviteScreen() {
     }
     setBusy(true);
     if (askName) {
-      const nameId = (nameOp.current ??= newOperationId());
-      const saved = await identity.updateDisplayName(
-        { displayName: name.trim() },
-        { operationId: nameId, accountId: account.id },
+      const input = { displayName: name.trim() };
+      const saved = await runWithPending(pendingKey(account.id, 'identity_update_name'), input, (operationId) =>
+        identity.updateDisplayName(input, { operationId, accountId: account.id }),
       );
       if (!saved.ok) {
         setBusy(false);
         const kind = saved.error.kind;
         if (kind === 'unconfirmed') setErrors({ form: t('state.unconfirmed') });
         else if (kind === 'offline') setErrors({ form: t('error.offlineWrite') });
-        else {
-          nameOp.current = null; // a definitive refusal ends this action
-          setErrors({ form: t('error.generic') });
-        }
+        else setErrors({ form: t('error.generic') });
         return;
       }
-      nameOp.current = null;
       setAskName(false);
     }
-    const id = operationId ?? newOperationId();
-    setOperationId(id);
-    const result = await consentData.createInvitation({ label }, { operationId: id, accountId: account.id });
+    const result = await runWithPending(pendingKey(account.id, 'consent_create_invitation'), { label }, (operationId) =>
+      consentData.createInvitation({ label }, { operationId, accountId: account.id }),
+    );
     setBusy(false);
+    setHeld((before) => stillHeld(result, before));
     if (result.ok) {
-      setOperationId(null);
       if ('code' in result.value) {
         setIssued(result.value.code);
         setIssuedToken(result.value.token);
@@ -94,7 +98,6 @@ export function InviteScreen() {
       setErrors({ form: t('state.unconfirmed') });
       return;
     }
-    if (e.kind !== 'offline') setOperationId(null); // an offline answer sends nothing: the retry keeps the id
     if (e.kind === 'invalid' && e.field === 'label') setErrors({ label: t('invite.labelRequired') });
     else if (e.kind === 'offline') setErrors({ form: t('error.offlineWrite') });
     else setErrors({ form: t('error.generic') });
@@ -105,23 +108,26 @@ export function InviteScreen() {
     setBusy(true);
     const list = await consentData.listPendingInvitations();
     const row = list.ok ? list.value.find((p) => p.id === withheld) : undefined;
-    const reissueId = (reissueOp.current ??= newOperationId());
-    const result = row
-      ? await consentData.reissueInvitation(
-          { invitationId: row.id, baseRevision: row.revision },
-          { operationId: reissueId, accountId: account.id },
+    const input = row ? { invitationId: row.id, baseRevision: row.revision } : null;
+    const result = input
+      ? await runWithPending(pendingKey(account.id, 'consent_reissue_invitation', withheld), input, (operationId) =>
+          consentData.reissueInvitation(input, { operationId, accountId: account.id }),
         )
       : null;
     setBusy(false);
-    if (!result || (!result.ok && result.error.kind !== 'unconfirmed' && result.error.kind !== 'offline')) {
-      reissueOp.current = null; // a definitive answer ends this action
-    }
-    if (result?.ok) reissueOp.current = null;
     if (result?.ok && 'code' in result.value) {
       setWithheld(null);
       setIssued(result.value.code);
       setIssuedToken(result.value.token);
-    } else setErrors({ form: t('error.generic') });
+    } else {
+      const failed = result ?? list;
+      const kind = failed.ok ? null : failed.error.kind;
+      setErrors({
+        form: t(
+          kind === 'offline' ? 'error.offlineWrite' : kind === 'unconfirmed' ? 'state.unconfirmed' : 'error.generic',
+        ),
+      });
+    }
   };
 
   // The link to share: only when this build has the web address and an invitation with its token was just issued.
@@ -130,10 +136,11 @@ export function InviteScreen() {
   // While a create is held its operation id goes out again on Retry, so the label it sent stays as it was (a changed
   // payload under the same id is refused, Task 785); an unconfirmed name save keeps the name the same way.
   const unconfirmed = errors.form === t('state.unconfirmed');
-  const labelLocked = busy || operationId !== null || unconfirmed;
+  const labelLocked = busy || held || unconfirmed;
   const nameLocked = busy || unconfirmed;
   return (
     <Screen scroll>
+      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
       <AppText variant="title">{t('invite.title')}</AppText>
       {issued ? (
         <>
@@ -186,12 +193,20 @@ export function InviteScreen() {
           {errors.form ? <StatusBanner tone="error" message={errors.form} /> : null}
           <Button
             label={errors.form === t('state.unconfirmed') ? t('action.retry') : t('invite.create')}
-            disabled={busy}
+            disabled={busy || askName === null}
             onPress={() => void create()}
           />
+          {askName === null && profileError ? (
+            <RetryBlock
+              error={profileError}
+              onRetry={() => {
+                setProfileError(null);
+                setProfileAttempt((n) => n + 1);
+              }}
+            />
+          ) : null}
         </>
       )}
-      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
     </Screen>
   );
 }

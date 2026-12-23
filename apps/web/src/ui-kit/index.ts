@@ -26,5 +26,7 @@ export { DeniedState, EmptyState, LoadingState, StatusTag, type StatusTagProps }
 export { readFailureText } from './read-failure.ts';
 export { StatTile, type StatTileProps, type Trend } from './StatTile.tsx';
 export { TextField, type TextFieldProps } from './TextField.tsx';
+export { useLoad, type Load } from './useLoad.ts';
+export { useRefocus } from './useRefocus.ts';
 export { ToastProvider, ToastRegion, useToast, type Toast } from './Toast.tsx';
 export { WeekStrip, type WeekDay, type WeekStripProps } from './WeekStrip.tsx';

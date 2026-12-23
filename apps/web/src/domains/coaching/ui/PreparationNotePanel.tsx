@@ -16,10 +16,12 @@ import {
   readFailureText,
   TextField,
   useToast,
+  useLoad,
 } from '../../../ui-kit/index.ts';
 import type { CoachingData } from '@reps/domain-coaching/data';
 import { checkText, TEXT_MAX_LENGTH, type PreparationNote } from '@reps/domain-coaching/model';
-import { blockedTextReason, commandText, useLoad } from './shared.ts';
+import { blockedTextReason, commandText } from './shared.ts';
+import './coaching.css';
 
 export interface PreparationNotePanelProps {
   data: CoachingData;

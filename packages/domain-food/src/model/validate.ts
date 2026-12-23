@@ -21,7 +21,10 @@ import type {
 
 /** The label form as typed: numbers are raw text ("37,5" or "37.5"), choices are null until chosen (D-301). */
 export type LabelEntryDraft = {
-  route: 'manual' | 'copy';
+  /** `catalog` = the values of a catalog product the person confirmed (Task 262). */
+  route: 'manual' | 'copy' | 'catalog';
+  /** The product of route `catalog`. */
+  catalogProductId?: Uuid | undefined;
   foodName: string;
   labelEnergyValue: string;
   energyUnit: EnergyUnit | null;
@@ -144,6 +147,7 @@ export function validateFoodEntryInput(
   const input: LabelEntryInput = {
     ...common,
     route: draft.route,
+    ...(draft.route === 'catalog' && draft.catalogProductId ? { catalogProductId: draft.catalogProductId } : {}),
     basis: draft.basis,
     preparationState: draft.preparationState,
     portionPreparationState: portionStateOf(draft),

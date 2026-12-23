@@ -9,13 +9,7 @@ import { applyAppearance, saveDefaults, watchEnvironment } from '../platform/app
 import { config } from '../platform/config.ts';
 import type { MessageKey } from '@reps/i18n';
 import { AppShell } from './AppShell.tsx';
-import {
-  ConsentRedirect,
-  ConsentWithdrawnBanner,
-  HealthConsentProvider,
-  isJournalPath,
-  useHealthConsent,
-} from './HealthConsent.tsx';
+import { ConsentRedirect, HealthConsentProvider, isJournalPath, useHealthConsent } from './HealthConsent.tsx';
 import { About } from './legal/About.tsx';
 import { PrivacyNotice } from './legal/PrivacyNotice.tsx';
 import { NotFound } from './NotFound.tsx';
@@ -252,6 +246,11 @@ function Outlet(): ReactElement | null {
   const { path } = useRouter();
   const { restoring, account } = useServices();
   const consent = useHealthConsent();
+  const journal = isJournalPath(path);
+  const { refresh } = consent;
+  useEffect(() => {
+    if (journal) refresh();
+  }, [path, journal, refresh]);
   if (restoring) return null;
   const match = matchRoute(path);
   let screen: ReactElement;
@@ -325,19 +324,12 @@ function Outlet(): ReactElement | null {
     default:
       screen = match ? domainScreen(match.route.id, match.params) : <NotFound />;
   }
-  // The consent gate (D-494): before the first journal use the consent step opens; after a withdrawal the journal stays
-  // readable with a banner. While the record loads, and when the read fails, the screen shows: the server refuses every
-  // journal write without consent, so nothing is stored before the step (F-003).
-  if (account && match && isJournalPath(path)) {
-    if (consent.view.status === 'none') screen = <ConsentRedirect />;
-    else if (consent.view.status === 'withdrawn') {
-      screen = (
-        <>
-          <ConsentWithdrawnBanner />
-          {screen}
-        </>
-      );
-    }
+  // The consent gate (D-494, ADR-044): a journal route shows only with a current consent. While the record loads the
+  // screen is not mounted, so it starts no read; without consent the consent step opens. When the record cannot be read
+  // the screen shows: the server decides every read and write (F-003).
+  if (account && match && journal) {
+    if (consent.view.status === 'loading') screen = <></>;
+    else if (consent.view.status === 'none' || consent.view.status === 'withdrawn') screen = <ConsentRedirect />;
   }
   return (
     <RouteErrorBoundary resetKey={path}>

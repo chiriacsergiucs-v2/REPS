@@ -11,7 +11,6 @@ export const roFoodIdeas = {
   'food.ideas.remaining': '{energy} rămase',
   'food.ideas.listLabel': 'Mese potrivite',
   'food.ideas.portions': '{energy} pe porție · {n} porții',
-  'food.ideas.ingredients': 'Ingrediente',
   'food.ideas.noGoal': 'Stabilește un obiectiv de energie ca să vezi ideile care se potrivesc zilei.',
   'food.ideas.otherUnit': 'Rețete în cealaltă unitate de energie, nefolosite aici: {n}',
   'food.ideas.empty': 'Nicio idee de masă nu se potrivește energiei rămase.',

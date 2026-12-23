@@ -4,15 +4,17 @@
 // apps/web/src/domains/consent/ui/InvitationScreen.tsx; the secret comes from memory (held.ts), never from a route.
 import { consentData, type InvitationError, type InvitationPreview } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
-import type { OperationId } from '@reps/shared/ids';
-import { AppText, Button, Loading, Screen, StatusBanner, ToggleRow } from '@reps/ui-native';
+import { tAuditW4 } from '@reps/i18n/audit-w4';
+import { AppText, Button, Screen, StatusBanner, ToggleRow } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { newOperationId } from '../../platform/commands.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useOnline } from '../../platform/network.ts';
 import { useAccount } from '../../session/session.tsx';
+import { stillHeld } from '../held-answer.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
-import { clearHeldInvitation, clearHeldSecret, heldFound, heldSecret, noteAccepted } from './held.ts';
+import { clearHeldInvitation, clearHeldSecret, clearLanding, heldFound, heldSecret, noteAccepted } from './held.ts';
+import { LoadingLine } from '../ui.tsx';
 
 type View =
   | { kind: 'loading' }
@@ -59,11 +61,15 @@ export function InvitationScreen() {
   const [attempt, setAttempt] = useState(0);
   const [workouts, setWorkouts] = useState(false);
   const [nutrition, setNutrition] = useState(false);
-  const [operationId, setOperationId] = useState<OperationId | null>(null);
+  const [held, setHeld] = useState(false);
   const [busy, setBusy] = useState(false);
   const [acceptError, setAcceptError] = useState<string | null>(null);
   const alreadyConnected =
     (view.kind === 'preview' && view.preview.alreadyConnected) || found?.error?.kind === 'already_connected';
+
+  // Cleared on leaving, not on arrival: "/" renders again while sign-in settles and would take the journal instead. After
+  // this, "/" leads to the journal, so an expired or used invitation is not opened a second time.
+  useEffect(() => clearLanding, []);
 
   useEffect(() => {
     // The code screen already read it (no second request) unless this is a retry.
@@ -87,9 +93,9 @@ export function InvitationScreen() {
     // Nothing to open: the secret is held only from the code screen.
     return (
       <Screen>
+        <Button label={t('action.back')} variant="secondary" onPress={leave} />
         <AppText variant="title">{t('code.title')}</AppText>
         <Button label={t('conn.haveCode')} onPress={() => router.replace('/invitation-code')} />
-        <Button label={t('action.back')} variant="secondary" onPress={leave} />
       </Screen>
     );
   }
@@ -101,14 +107,13 @@ export function InvitationScreen() {
       setAcceptError(t('error.offlineWrite'));
       return;
     }
-    const id = operationId ?? newOperationId();
-    setOperationId(id);
     setBusy(true);
-    const result = await consentData.acceptInvitation(
-      { secret, share: { workouts, nutrition } },
-      { operationId: id, accountId: account.id },
+    const input = { secret, share: { workouts, nutrition } };
+    const result = await runWithPending(pendingKey(account.id, 'consent_accept_invitation'), input, (operationId) =>
+      consentData.acceptInvitation(input, { operationId, accountId: account.id }),
     );
     setBusy(false);
+    setHeld((before) => stillHeld(result, before));
     if (result.ok) {
       clearHeldSecret();
       noteAccepted({ ...result.value, trainer: trainerOf(view.preview) });
@@ -120,8 +125,6 @@ export function InvitationScreen() {
       setAcceptError(t('state.unconfirmed'));
       return;
     }
-    // A definitive answer: the next press is a new intended action.
-    setOperationId(null);
     if (e.kind === 'offline') setAcceptError(t('error.offlineWrite'));
     else if (e.kind === 'already_connected') setView({ ...view, preview: { ...view.preview, alreadyConnected: true } });
     else if (
@@ -137,7 +140,8 @@ export function InvitationScreen() {
   if (view.kind === 'loading' && !alreadyConnected) {
     return (
       <Screen>
-        <Loading label={t('state.loading')} />
+        <Button label={t('action.back')} variant="secondary" onPress={leave} />
+        <LoadingLine />
       </Screen>
     );
   }
@@ -145,9 +149,11 @@ export function InvitationScreen() {
     const name = view.kind === 'preview' ? trainerOf(view.preview) : '';
     return (
       <Screen>
-        <AppText variant="title">{name ? t('inv.title', { trainer: name }) : t('conn.title')}</AppText>
-        <AppText accessibilityRole="alert">{t('inv.alreadyConnected', { trainer: name })}</AppText>
         <Button label={t('action.back')} variant="secondary" onPress={leave} />
+        <AppText variant="title">{name ? t('inv.title', { trainer: name }) : t('conn.title')}</AppText>
+        <AppText accessibilityRole="alert">
+          {name ? t('inv.alreadyConnected', { trainer: name }) : tAuditW4('inv.alreadyConnectedNoName')}
+        </AppText>
       </Screen>
     );
   }
@@ -166,13 +172,13 @@ export function InvitationScreen() {
                 : null;
     return (
       <Screen>
+        <Button label={t('action.back')} variant="secondary" onPress={leave} />
         <AppText variant="title">{t('code.title')}</AppText>
         {text ? (
           <AppText accessibilityRole="alert">{text}</AppText>
         ) : (
           <RetryBlock onRetry={() => setAttempt((n) => n + 1)} />
         )}
-        <Button label={t('action.back')} variant="secondary" onPress={leave} />
       </Screen>
     );
   }
@@ -181,9 +187,10 @@ export function InvitationScreen() {
   const name = trainerOf(preview);
   // While an accept is held unconfirmed its operation id goes out again on Retry, so the choices it sent stay as they were
   // (a changed payload under the same id is refused, Task 785).
-  const locked = busy || operationId !== null;
+  const locked = busy || held;
   return (
     <Screen scroll>
+      <Button label={t('action.back')} variant="secondary" onPress={leave} />
       <AppText variant="title">{t('inv.title', { trainer: name })}</AppText>
       <AppText color="muted">{t('inv.identity', { trainer: name, email: preview.trainerEmail })}</AppText>
       <AppText>{t('inv.intro', { trainer: name })}</AppText>

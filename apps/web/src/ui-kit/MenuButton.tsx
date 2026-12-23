@@ -1,20 +1,29 @@
 // CMP-026 MenuButton: a button with aria-haspopup="menu"; arrow keys move between menuitems, Escape closes and
 // returns focus to the button (WAI-ARIA menu button pattern).
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { Icon } from './Icon.tsx';
 
 export interface MenuButtonProps {
   /** Accessible name of the button (an icon-only row menu, the Reps design-system artifact). */
   label: string;
   items: ReadonlyArray<{ label: string; onSelect: () => void; tone?: 'danger' }>;
+  /** Sets aria-disabled and keeps the menu closed. */
+  locked?: boolean;
 }
 
-export function MenuButton({ label, items }: MenuButtonProps): ReactElement {
+export function MenuButton({ label, items, locked = false }: MenuButtonProps): ReactElement {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  // The menu hangs from the button's right edge; a button near the left edge would push it off the screen.
+  const menuRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (menu && menu.getBoundingClientRect().left < 0) menu.dataset.align = 'start';
+  }, [open]);
 
   useEffect(() => {
     if (open) itemRefs.current[active]?.focus();
@@ -50,12 +59,15 @@ export function MenuButton({ label, items }: MenuButtonProps): ReactElement {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
+        aria-disabled={locked || undefined}
         aria-label={label}
         onClick={() => {
+          if (locked) return;
           setActive(0);
           setOpen((o) => !o);
         }}
         onKeyDown={(event) => {
+          if (locked) return;
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
             setActive(event.key === 'ArrowDown' ? 0 : items.length - 1);
@@ -65,8 +77,8 @@ export function MenuButton({ label, items }: MenuButtonProps): ReactElement {
       >
         <Icon name="more-vertical" />
       </button>
-      {open ? (
-        <div id={menuId} role="menu" aria-label={label} className="menu" onKeyDown={onMenuKey}>
+      {open && !locked ? (
+        <div ref={menuRef} id={menuId} role="menu" aria-label={label} className="menu" onKeyDown={onMenuKey}>
           {items.map((item, index) => (
             <button
               key={item.label}

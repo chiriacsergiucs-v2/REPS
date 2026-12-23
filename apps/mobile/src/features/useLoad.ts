@@ -38,6 +38,8 @@ export function useLoad<T, E>(read: () => Promise<Result<T, E>>, options?: LoadO
   });
   // Unkeyed, a new `read` is a new read; keyed, a new `key` is.
   const trigger: unknown = keyed ? key : read;
+  // A null key forgets the answer, so the same key later reads as loading, never as the old rows (BR-024, Task 798).
+  if (key === null && stored !== null) setStored(null);
   useFocusEffect(
     useCallback(() => {
       if (key === null) return;

@@ -19,6 +19,7 @@ import { backendServer, type StrengthServer } from './server.ts';
 export type { CommandOptions, FinishAnswer, ReadError, ReassignAnswer, RevisedSet, StrengthServer } from './server.ts';
 export { backendEquipmentTags, backendServer, type EquipmentTagServer } from './server.ts';
 export type { ActivityServer } from './activity.ts';
+export { readPreviousSet } from './previous-set.ts';
 
 let activityServer: Promise<ActivityServer> | null = null;
 /** The backend activity adapter, loaded on first use so it stays out of the start chunk (D-481, Task 88). */

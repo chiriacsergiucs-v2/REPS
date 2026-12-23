@@ -20,7 +20,15 @@ export const NUTRIENT_UNIT: Record<NutrientKey, NutrientUnit> = {
 export type NutrientDraft = Partial<Record<NutrientKey, string>>;
 
 /** The per-basis field name of a nutrient on `FoodEntry` and `LabelEntryInput`. */
-export const perBasisField = (key: NutrientKey) => `${key}PerBasis` as const;
+export const perBasisField = <K extends string>(key: K) => `${key}PerBasis` as const;
+
+/** Every per-basis field of a food entry or saved meal line: the three macros, then the nutrients (Task 883). */
+export const PER_BASIS_FIELDS = (['protein', 'fat', 'carbohydrate', ...NUTRIENT_KEYS] as const).map(perBasisField);
+
+/** The `field:column::text` select list of the per-basis fields ("saturatedFatPerBasis:saturated_fat_per_basis::text"). */
+export const PER_BASIS_COLUMNS = PER_BASIS_FIELDS.map(
+  (field) => `${field}:${field.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)}::text`,
+);
 
 export type DayNutrientLine = {
   nutrient: NutrientKey;

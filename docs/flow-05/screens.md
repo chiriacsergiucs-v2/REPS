@@ -75,9 +75,9 @@
 | SCR-002 | Account | `/cont` | identity | F-001, F-023, F-060 | page |
 | SCR-003 | Page not found | `*` | app | — | page |
 | SCR-010 | Journal today | `/jurnal` | app (composes food, strength, consent) | F-017, F-018, F-019, F-020, F-098 | page |
-| SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-039, F-091, F-092, F-093, F-094, F-095 | page |
-| SCR-012 | Label entry | `/mancare/adauga`, `/mancare/intrare/:id/editeaza` | food | F-006, F-014, F-032, F-033 | page |
-| SCR-013 | Energy only | `/mancare/energie` | food | F-033 | page |
+| SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-036, F-038, F-039, F-091, F-092, F-093, F-094, F-095 | page |
+| SCR-012 | Label entry | `/mancare/adauga`, `/mancare/intrare/:id/editeaza` | food | F-006, F-014, F-032, F-033, F-036, F-038 | page |
+| SCR-013 | Energy only | `/mancare/energie` | food | F-033, F-036 | page |
 | SCR-014 | Food entry | `/mancare/intrare/:id` | food | F-006, F-017, F-032, F-033 | page |
 | SCR-020 | Workouts | `/antrenamente` | strength | F-018, F-019, F-023 | page |
 | SCR-021 | Active workout | `/antrenamente/activ` | strength | F-004, F-007, F-008, F-018, F-019, F-048, F-051, F-056 | page |
@@ -165,6 +165,7 @@
 | SCR-113 | Daily coaching activity digest | `/setari/rezumat-antrenor` | coaching | F-072 | page |
 | SCR-114 | Share a day or meal as an image | `/partajare` | composition | F-137 | page |
 | SCR-115 | Membership | `/setari/abonament` | composition | F-138 | page |
+| SCR-116 | Catalog search | `/mancare/cauta` | food | F-005 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -311,8 +312,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR002-03: Given consent given on 1 December 2026, When "Retrage acordul" is pressed, Then a confirmation with
     `k:account.consent.withdrawBody` appears and nothing is sent; after confirming, "Acord retras pe 8 decembrie
     2026." and the "Dă din nou acordul" link are found (WP-065, AC-F001-07).
-  - UIAC-SCR002-04: Given a withdrawn consent, When the journal opens, Then `k:consent.withdrawnBanner` and the "Dă din
-    nou acordul" link (CMP-212) are found above the journal (AC-F001-07).
+  - UIAC-SCR002-04: Given a withdrawn consent, When the journal opens, Then the consent step (SCR-057) opens instead
+    (AC-F001-07, ADR-044).
   - UIAC-SCR002-05: Given a signed-in account at 390 and 1280 px, When "Cont" is opened, Then the links "Informare
     privind confidențialitatea" and "Despre Reps" are found; When "Despre Reps" is followed, Then SCR-059 opens.
 - **Health consent section (WP-065, CMP-211):** `h2` `k:account.consent.title` "Date de sănătate" (Health data) [A:2026-12-15]; one
@@ -320,9 +321,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Acord retras pe {date}." (Consent withdrawn on {date}.) [A:2026-12-15] or `k:account.consent.none` "Nu ai dat acordul." (You
   have not given consent.) [A:2026-12-15]; with a current consent CMP-010 `k:account.consent.withdraw` "Retrage acordul" (Withdraw
   consent) [A:2026-12-15] → CMP-013 `k:account.consent.withdrawTitle` "Retragi acordul?" (Withdraw consent?) [A:2026-12-15] with
-  `k:account.consent.withdrawBody` "Nu vei mai putea adăuga înregistrări în jurnal. Cele existente rămân până le ștergi
-  sau îți ștergi contul." (You will no longer be able to add journal entries. Existing ones stay until you delete them
-  or your account.) [A:2026-12-15]; then the toast `k:account.consent.withdrawn.toast` "Acordul a fost retras." (Consent
+  `k:account.consent.withdrawBody` "Nu vei mai putea adăuga sau vedea înregistrări în jurnal. Ele rămân salvate: le poți exporta, îți poți șterge contul sau poți da din nou acordul ca să le vezi." (You will no longer be able to add or see journal entries. They stay saved: you can export them, delete your account or give consent again to see them.) [A:2026-12-23]; then the toast `k:account.consent.withdrawn.toast` "Acordul a fost retras." (Consent
   withdrawn.) [A:2026-12-15]; otherwise the link `k:consent.giveAgain` "Dă din nou acordul" (Give consent again) [A:2026-12-15] to SCR-057.
 
 ## SCR-003 Page not found
@@ -1917,7 +1916,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Validation:** non-empty after trimming; a second pin is impossible because the existing note opens for editing
   (F-068 E2).
 - **Outcomes:** pinned at the top of SCR-042; never visible to the client; no publication event (AC-F068-04).
-- **States:** Loading — n/a; Empty — empty textarea; Error — server error retry; conflict → CMP-024; Unconfirmed —
+- **States:** Loading — n/a; Empty — empty textarea; Error — server error retry; conflict → CMP-024 (on the phone the typed text stays in the field, the current cue is shown, and the trainer applies their text or drops it for the current cue; owner decision 2026-12-22); Unconfirmed —
   save timed out → `k:state.unconfirmed` + retry with the same id (RV3-016); Offline — `k:error.offlineWrite`.
 - **Accessibility:** focus in the textarea; discard prompt on close with text (`k:form.discardText`).
 - **Responsive:** sheet / 480 px dialog.
@@ -2128,7 +2127,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 - **Objective:** ask for explicit consent to the processing of health data before the first journal use (WP-065,
   F-001; GDPR Art. 9(2)(a) as answered by the owner, D-487; ADR-028, D-494). The texts are approved by the owner
-  (2026-12-15, OA-13 consent texts, D-502; text version `ro-2026-12-15b`); the controller line carries the D-491
+  (2026-12-15, OA-13 consent texts, D-502; text version `ro-2026-12-15b`; withdrawal texts rewritten and approved 2026-12-23, `ro-2026-12-23`); the controller line carries the D-491
   placeholder until the firm's identity is set on release day (ADR-027, G-143).
 - **Features:** F-001. **Route:** RT-33. **Entry:** a journal route (`/jurnal`, `/mancare…`, `/antrenamente…`,
   `/cont/import…`) opened by an account with no consent record (with `next`); SCR-002 "Dă din nou acordul"; CMP-212.
@@ -2159,14 +2158,11 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   2016/679, art. 9 alin. (2) lit. a)." (We use this data only to keep your journal and, if you choose, to show it to a
   trainer. The basis is your explicit consent under Article 9, paragraph 2, letter a of Regulation 2016/679.) [A:2026-12-15]; `k:consent.retention`
   "Datele rămân salvate până îți ștergi contul." (The data stays saved until you delete your account.) [A:2026-12-15];
-  `k:consent.withdraw` "Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga înregistrări; cele
-  existente rămân și le poți șterge." (You can withdraw consent at any time from Account. After withdrawing you can no
-  longer add entries; existing ones stay and you can delete them.) [A:2026-12-15]; `k:consent.controller` "Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare." (Controller: {name}, a provisional name. The firm's details will be shown before launch.) [A:2026-12-15] while the firm name is the D-491 placeholder (`{name}` = REPS), then `k:consent.controllerNamed` "Operator: {name}." (Controller: {name}.) [A:2026-12-15] with the name from release settings (WP-083, D-502); `k:consent.agree` "Sunt de acord" (I agree) [A:2026-12-15]; `k:consent.notNow` "Nu acum" (Not
+  `k:consent.withdraw` "Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga sau vedea înregistrările; ele rămân salvate. Le poți exporta, îți poți șterge contul sau poți da din nou acordul." (You can withdraw consent at any time from Account. After withdrawing you can no longer add or see entries; they stay saved. You can export them, delete your account or give consent again.) [A:2026-12-23]; `k:consent.controller` "Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare." (Controller: {name}, a provisional name. The firm's details will be shown before launch.) [A:2026-12-15] while the firm name is the D-491 placeholder (`{name}` = REPS), then `k:consent.controllerNamed` "Operator: {name}." (Controller: {name}.) [A:2026-12-15] with the name from release settings (WP-083, D-502); `k:consent.agree` "Sunt de acord" (I agree) [A:2026-12-15]; `k:consent.notNow` "Nu acum" (Not
   now) [A:2026-12-15]; `k:consent.offline` "Acordul se poate da doar cu conexiune." (Consent can be given only when connected.) [A:2026-12-15];
   `k:consent.stale` "Textul acordului s-a schimbat. Reîncarcă aplicația ca să vezi textul nou." (The consent text has
-  changed. Reload the app to see the new text.) [A:2026-12-15]; banner `k:consent.withdrawnBanner` "Ai retras acordul pentru datele
-  de sănătate. Poți vedea și șterge înregistrările, dar nu poți adăuga altele." (You withdrew consent for health data.
-  You can see and delete entries but cannot add others.) [A:2026-12-15]; on any journal screen (SCR-011..SCR-014,
+  changed. Reload the app to see the new text.) [A:2026-12-15]; a journal route opens this step after a
+  withdrawal too (ADR-044); on any journal screen (SCR-011..SCR-014,
   SCR-020, SCR-021, SCR-053, SCR-056) a write answered `consent_required` shows, where it failed, `k:consent.required` "Ai
   retras acordul pentru datele de sănătate. Dă din nou acordul din Cont ca să adaugi înregistrări." (You withdrew consent
   for health data. Give it again in Account to add entries.) [A:2026-12-15] (D-502, T-310).
@@ -2454,6 +2450,15 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Layout:** `h1` `k:export.title` "Exportă antrenamentele (CSV)" (Export workouts, CSV) [P]; scope paragraph; warning
   paragraph; button `k:export.download` "Descarcă fișierul" (Download the file) [P].
 - **Components:** CMP-209, CMP-010.
+- **Whole journal (Task 908, ADR-044):** below the food export, `h2` `k:exportJournal.title` "Exportă tot jurnalul
+  (JSON)" (Export the whole journal, JSON) [A:2026-12-23]; `k:exportJournal.scope` "Fișierul conține jurnalul tău: antrenamente,
+  exerciții și program, activități introduse și importate, mâncare, alimente și rețete proprii, apă, posturi, obiective,
+  rutine și setări. Nu conține înregistrările șterse, fotografiile trimise cu sesizările și check-in-urile
+  săptămânale. Și nici obiectivele stabilite de un antrenor care nu mai are acces." (The file contains your journal: workouts, exercises and schedule, entered and imported activities,
+  food, own foods and recipes, water, fasts, goals, routines and settings. It contains no deleted records, no photos
+  sent with reports and no weekly check-ins. Nor goals set by a trainer who no longer has access.) [A:2026-12-23]; button `k:exportJournal.download` "Descarcă tot jurnalul" (Download
+  the whole journal) [A:2026-12-23]; empty `k:exportJournal.none` "Nicio înregistrare de exportat" (No records to export) [A:2026-12-23].
+  Data: `exportJournal()` (C-TR-18), then `formatJournalExport` (C-TR-19). Open without health consent.
 - **Data dependencies:** `exportWorkouts()` (C-TR-07; the caller's own id) → `ExportRow[]`, then `formatExportCsv`
   (C-TR-08) on the device and a `Blob` download; the F-013 event is written server-side.
 - **State ownership:** local request state.
@@ -2476,8 +2481,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **UIAC:**
   - UIAC-SCR055-01: Given the screen, When read, Then both the scope text and "După descărcare, fișierul nu mai este
     protejat de controalele de acces din Reps." are found before "Descarcă fișierul".
-  - UIAC-SCR055-02: Given no confirmed session, When opened, Then "Niciun antrenament de exportat" is found and no
-    download button exists.
+  - UIAC-SCR055-02: Given no confirmed session, When "Descarcă fișierul" is pressed, Then "Niciun antrenament de
+    exportat" is found and no download button exists (no journal read before the export, ADR-044).
 
 ## SCR-058 Privacy notice
 
@@ -3065,6 +3070,47 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - `k:workouts.links` "Alte pagini de antrenamente" (Other workout pages) [A]
 - `k:active.setForm` "Set nou: {exercise}" (New set: {exercise}) [A]
 
+## SCR-114 Share a day or meal as an image
+
+- **Objective:** a picture of one journal date, or of one entry of it, drawn on the device from what the person chose to
+  show, and handed on by their own act (Task 473, PT-1011). Food names are left out until the person saves a choice; a
+  saved choice wins (owner decision 2026-12-23). Drawing UI-190.
+- **Features:** F-137 and F-017. **Route:** RT-73 (signed in; behind the health consent). **Entry points:** the link on
+  SCR-011 when the day has entries (`?data=`); the address.
+- **Layout:** h1; link back to the day; the choice of day or one meal; with "one meal" the list of the day's entries; the
+  preview; the checkboxes of the fields the variant can carry; "Distribuie" where the browser shares files; "Descarcă
+  imaginea". A day without entries shows one CMP-019 EmptyState.
+- **Components:** CMP-001, CMP-010, CMP-016, CMP-017, CMP-019, CMP-020.
+- **Data dependencies:** `getFoodDay` (C-FO-06), `getDayMacros` (C-FO-32), `discovery_story_settings` (own row) and
+  `discovery_save_story_settings`. No image or journal value is sent or put in a URL.
+- **State ownership:** the screen holds the variant, the chosen entry and the excluded fields; each change is saved.
+- **Copy:** `k:food.story.screenTitle` "Distribuie ca imagine" (Share as an image) [P]; `k:food.story.open` "Distribuie ca imagine" (Share as an image) [P]; `k:food.story.kind` "Ce distribui" (What you share) [P]; `k:food.story.kind.day` "Ziua" (The day) [P]; `k:food.story.kind.meal` "O masă" (One meal) [P]; `k:food.story.entry` "Intrarea distribuită" (The shared entry) [P]; `k:food.story.preview` "Previzualizarea imaginii: {content}" (Preview of the image) [P]; `k:food.story.fields` "Ce apare în imagine" (What the image shows) [P]; `k:food.story.field.date` "Data" (Date) [P]; `k:food.story.field.energy` "Energie" (Energy) [P]; `k:food.story.field.entry_count` "Număr de intrări" (Number of entries) [P]; `k:food.story.field.food_names` "Alimente" (Food names) [P]; `k:food.story.field.portion` "Porție" (Portion) [P]; `k:food.story.field.carbohydrate` "Carbohidrați" (Carbohydrate) [P]; `k:food.story.field.protein` "Proteine" (Protein) [P]; `k:food.story.field.fat` "Grăsimi" (Fat) [P]; `k:food.story.share` "Distribuie" (Share) [P]; `k:food.story.download` "Descarcă imaginea" (Download the image) [P]; `k:food.story.downloaded` "Imaginea a fost descărcată." (The image was downloaded) [P]; `k:food.story.shareFailed` "Imaginea nu a putut fi distribuită. O poți descărca." (The image could not be shared) [P]; `k:food.story.unavailable` "Imaginea nu poate fi creată în acest browser." (This browser cannot make the image) [P]; `k:food.story.notSaved` "Alegerea se aplică acum imaginii, dar nu a fost salvată." (The choice applies now but was not saved) [P]; `k:food.story.changed` "Alegerea a fost schimbată în altă parte. Este afișată cea salvată." (The choice was changed elsewhere) [P].
+
+## SCR-071 Scan product
+
+- **Objective:** a packaged food logged from its barcode (Task 254, PT-506).
+- **Features:** F-015, F-005 and F-014. **Route:** RT-75 (signed in). **Entry points:** the add menu and the meal groups of
+  SCR-011 (`?data=`, `?masa=`); SCR-116.
+- **Layout:** h1; the camera picture while scanning; links to the name search and the manual label; a code with no product
+  or an unreadable code opens the fallback sheet (UI-145).
+- **Components:** CMP-001, CMP-010.
+- **Data dependencies:** `lookupGtin` (C-FO-73) over the local catalog copy; a product found opens the SCR-012 form with
+  its values, the day and the meal, and nothing is saved until the person presses Save.
+- **State ownership:** local; no frame or code is stored or logged.
+- **Copy:** `k:food.scan.title` "Scanează codul de bare" (Scan the barcode) [P]; `k:food.scan.open` "Scanează codul de bare" (Scan the barcode) [P]; `k:food.scan.forMeal` "Scanează un produs pentru {slot}" (Scan a product for a meal) [P]; `k:food.scan.hint` "Ține codul de bare în fața camerei." (Hold the barcode in front of the camera) [P]; `k:food.scan.video` "Imaginea camerei" (Camera picture) [P]; `k:food.scan.looking` "Caut produsul…" (Looking for the product) [P]; `k:food.scan.again` "Scanează din nou" (Scan again) [P].
+
+## SCR-116 Catalog search
+
+- **Objective:** a food found by name in the local catalog copy (Task 251, PT-503).
+- **Features:** F-005 and F-014. **Route:** RT-74 (signed in). **Entry points:** the add menu and the meal groups of SCR-011
+  (`?data=`, `?masa=`); SCR-071.
+- **Layout:** h1; the name field and "Caută"; the results, each with its energy per 100 g and source; the Open Food Facts
+  attribution (ODbL) under results from it and on the form filled from one; links to the scan and the manual label.
+- **Components:** CMP-001, CMP-010, CMP-019, CMP-020.
+- **Data dependencies:** `searchCatalog` (C-FO-72); a choice opens the SCR-012 form with the product's values.
+- **State ownership:** local query and result; the picked product stays in memory only.
+- **Copy:** `k:food.catalog.search.title` "Caută un produs" (Search for a product) [P]; `k:food.catalog.search.label` "Numele produsului" (Product name) [P]; `k:food.catalog.search.submit` "Caută" (Search) [P]; `k:food.catalog.search.open` "Caută un produs după nume" (Search for a product by name) [P]; `k:food.catalog.search.forMeal` "Caută un produs pentru {slot}" (Search for a product for a meal) [P]; `k:food.catalog.search.results` "Rezultate" (Results) [P]; `k:food.catalog.search.none` "Niciun produs găsit." (No product found) [P]; `k:food.catalog.search.short` "Scrie cel puțin 2 litere sau cifre din numele produsului." (Write at least 2 letters or digits) [P]; `k:food.catalog.search.manyWords` "Folosește cel mult 10 cuvinte." (Use at most 10 words) [P]; `k:food.catalog.search.more` "Sunt afișate primele {count} produse. Scrie mai mult din nume." (Only the first products are shown) [P]; `k:food.catalog.search.perHundred` "{energy} la 100 g" (Energy per 100 g) [P]; `k:food.catalog.search.noEnergy` "Energie necunoscută" (Unknown energy) [P]; `k:food.catalog.source.open_food_facts` "Open Food Facts" (Open Food Facts) [P]; `k:food.catalog.source.usda_fdc` "USDA FoodData Central" (USDA FoodData Central) [P]; `k:food.catalog.source.curated` "Listă verificată" (Checked list) [P]; `k:food.catalog.attribution` "Date despre produse din Open Food Facts, sub licența ODbL." (Product data from Open Food Facts under ODbL) [P]; `k:food.catalog.check` "Verifică valorile cu eticheta produsului înainte de a salva." (Check the values against the label before saving) [P].
+
 ## Copy register
 
 Generated from the `k:` occurrences above by the validation script (`stage-report.md` › Validation evidence). Columns:
@@ -3078,7 +3124,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `account.consent.none` | Nu ai dat acordul. | You have not given consent. | approved (owner, 2026-12-15) |
 | `account.consent.title` | Date de sănătate | Health data | approved (owner, 2026-12-15) |
 | `account.consent.withdraw` | Retrage acordul | Withdraw consent | approved (owner, 2026-12-15) |
-| `account.consent.withdrawBody` | Nu vei mai putea adăuga înregistrări în jurnal. Cele existente rămân până le ștergi sau îți ștergi contul. | You will no longer be able to add journal entries. Existing ones stay until you delete them or your account. | approved (owner, 2026-12-15) |
+| `account.consent.withdrawBody` | Nu vei mai putea adăuga sau vedea înregistrări în jurnal. Ele rămân salvate: le poți exporta, îți poți șterge contul sau poți da din nou acordul ca să le vezi. | You will no longer be able to add or see journal entries. They stay saved: you can export them, delete your account or give consent again to see them. | approved (owner, 2026-12-23) |
 | `account.consent.withdrawn` | Acord retras pe {date}. | Consent withdrawn on {date}. | approved (owner, 2026-12-15) |
 | `account.consent.withdrawn.toast` | Acordul a fost retras. | Consent withdrawn. | approved (owner, 2026-12-15) |
 | `account.consent.withdrawTitle` | Retragi acordul? | Withdraw consent? | approved (owner, 2026-12-15) |
@@ -3241,8 +3287,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `consent.retention` | Datele rămân salvate până îți ștergi contul. | The data stays saved until you delete your account. | approved (owner, 2026-12-15) |
 | `consent.stale` | Textul acordului s-a schimbat. Reîncarcă aplicația ca să vezi textul nou. | The consent text has changed. Reload the app to see the new text. | approved (owner, 2026-12-15) |
 | `consent.title` | Acord pentru datele de sănătate | Consent for health data | approved (owner, 2026-12-15) |
-| `consent.withdraw` | Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga înregistrări; cele existente rămân și le poți șterge. | You can withdraw consent at any time from Account. After withdrawing you can no longer add entries; existing ones stay and you can delete them. | approved (owner, 2026-12-15) |
-| `consent.withdrawnBanner` | Ai retras acordul pentru datele de sănătate. Poți vedea și șterge înregistrările, dar nu poți adăuga altele. | You withdrew consent for health data. You can see and delete entries but cannot add others. | approved (owner, 2026-12-15) |
+| `consent.withdraw` | Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga sau vedea înregistrările; ele rămân salvate. Le poți exporta, îți poți șterge contul sau poți da din nou acordul. | You can withdraw consent at any time from Account. After withdrawing you can no longer add or see entries; they stay saved. You can export them, delete your account or give consent again. | approved (owner, 2026-12-23) |
 | `dashboard.action` | {action}: {widget} | {action}: {widget} | proposed copy |
 | `dashboard.add` | Adaugă un widget | Add a widget | proposed copy |
 | `dashboard.added` | Widget adăugat: {widget} | Widget added: {widget} | proposed copy |
@@ -3312,11 +3357,32 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `export.preparing` | Se pregătește fișierul… | Preparing the file… | proposed copy |
 | `export.scope` | Fișierul conține doar antrenamentele tale de forță încheiate: identificatorul antrenamentului, data, exercițiul, ordinea setului, greutatea, unitatea și repetările. Nu conține notițe, comentarii sau jurnalul de mâncare. | The file contains only your finished strength workouts: workout identifier, date, exercise, set order, load, unit and repetitions. It contains no notes, comments or food journal. | proposed copy |
 | `export.title` | Exportă antrenamentele (CSV) | Export workouts, CSV | proposed copy |
+| `exportJournal.download` | Descarcă tot jurnalul | Download the whole journal | approved (owner, 2026-12-23) |
+| `exportJournal.none` | Nicio înregistrare de exportat | No records to export | approved (owner, 2026-12-23) |
+| `exportJournal.scope` | Fișierul conține jurnalul tău: antrenamente, exerciții și program, activități introduse și importate, mâncare, alimente și rețete proprii, apă, posturi, obiective, rutine și setări. Nu conține înregistrările șterse, fotografiile trimise cu sesizările și check-in-urile săptămânale. Și nici obiectivele stabilite de un antrenor care nu mai are acces. | The file contains your journal: workouts, exercises and schedule, entered and imported activities, food, own foods and recipes, water, fasts, goals, routines and settings. It contains no deleted records, no photos sent with reports and no weekly check-ins. Nor goals set by a trainer who no longer has access. | approved (owner, 2026-12-23) |
+| `exportJournal.title` | Exportă tot jurnalul (JSON) | Export the whole journal, JSON | approved (owner, 2026-12-23) |
 | `food.add.energyOnly` | Doar energie | Energy only | proposed copy |
 | `food.add.label` | Introdu valorile de pe etichetă | Enter label values | proposed copy |
 | `food.basis.per100g` | la 100 g | per 100 g | proposed copy |
 | `food.basis.per100ml` | la 100 ml | per 100 mL | proposed copy |
 | `food.basis.perServing` | la o porție | per serving | proposed copy |
+| `food.catalog.attribution` | Date despre produse din Open Food Facts, sub licența ODbL. | Product data from Open Food Facts under ODbL | proposed copy |
+| `food.catalog.check` | Verifică valorile cu eticheta produsului înainte de a salva. | Check the values against the label before saving | proposed copy |
+| `food.catalog.search.forMeal` | Caută un produs pentru {slot} | Search for a product for a meal | proposed copy |
+| `food.catalog.search.label` | Numele produsului | Product name | proposed copy |
+| `food.catalog.search.manyWords` | Folosește cel mult 10 cuvinte. | Use at most 10 words | proposed copy |
+| `food.catalog.search.more` | Sunt afișate primele {count} produse. Scrie mai mult din nume. | Only the first products are shown | proposed copy |
+| `food.catalog.search.noEnergy` | Energie necunoscută | Unknown energy | proposed copy |
+| `food.catalog.search.none` | Niciun produs găsit. | No product found | proposed copy |
+| `food.catalog.search.open` | Caută un produs după nume | Search for a product by name | proposed copy |
+| `food.catalog.search.perHundred` | {energy} la 100 g | Energy per 100 g | proposed copy |
+| `food.catalog.search.results` | Rezultate | Results | proposed copy |
+| `food.catalog.search.short` | Scrie cel puțin 2 litere sau cifre din numele produsului. | Write at least 2 letters or digits | proposed copy |
+| `food.catalog.search.submit` | Caută | Search | proposed copy |
+| `food.catalog.search.title` | Caută un produs | Search for a product | proposed copy |
+| `food.catalog.source.curated` | Listă verificată | Checked list | proposed copy |
+| `food.catalog.source.open_food_facts` | Open Food Facts | Open Food Facts | proposed copy |
+| `food.catalog.source.usda_fdc` | USDA FoodData Central | USDA FoodData Central | proposed copy |
 | `food.day.breakdown.kj` | Procentele nu se afișează într-o zi cu intrări în kJ. | Percentages are not shown on a day with kJ entries. | proposed copy |
 | `food.day.breakdown.partial` | Procentele țin cont doar de intrările care au valori. | The percentages count only the entries that have values. | proposed copy |
 | `food.day.breakdown.share` | {percent} din energia macronutrienților | {percent} of the macro energy | proposed copy |
@@ -3449,6 +3515,36 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.route.copy` | copie | copy | proposed copy |
 | `food.route.label` | din etichetă | from a label | proposed copy |
 | `food.saved` | Intrare salvată | Entry saved | proposed copy |
+| `food.scan.again` | Scanează din nou | Scan again | proposed copy |
+| `food.scan.forMeal` | Scanează un produs pentru {slot} | Scan a product for a meal | proposed copy |
+| `food.scan.hint` | Ține codul de bare în fața camerei. | Hold the barcode in front of the camera | proposed copy |
+| `food.scan.looking` | Caut produsul… | Looking for the product | proposed copy |
+| `food.scan.open` | Scanează codul de bare | Scan the barcode | proposed copy |
+| `food.scan.title` | Scanează codul de bare | Scan the barcode | proposed copy |
+| `food.scan.video` | Imaginea camerei | Camera picture | proposed copy |
+| `food.story.changed` | Alegerea a fost schimbată în altă parte. Este afișată cea salvată. | The choice was changed elsewhere | proposed copy |
+| `food.story.download` | Descarcă imaginea | Download the image | proposed copy |
+| `food.story.downloaded` | Imaginea a fost descărcată. | The image was downloaded | proposed copy |
+| `food.story.entry` | Intrarea distribuită | The shared entry | proposed copy |
+| `food.story.field.carbohydrate` | Carbohidrați | Carbohydrate | proposed copy |
+| `food.story.field.date` | Data | Date | proposed copy |
+| `food.story.field.energy` | Energie | Energy | proposed copy |
+| `food.story.field.entry_count` | Număr de intrări | Number of entries | proposed copy |
+| `food.story.field.fat` | Grăsimi | Fat | proposed copy |
+| `food.story.field.food_names` | Alimente | Food names | proposed copy |
+| `food.story.field.portion` | Porție | Portion | proposed copy |
+| `food.story.field.protein` | Proteine | Protein | proposed copy |
+| `food.story.fields` | Ce apare în imagine | What the image shows | proposed copy |
+| `food.story.kind` | Ce distribui | What you share | proposed copy |
+| `food.story.kind.day` | Ziua | The day | proposed copy |
+| `food.story.kind.meal` | O masă | One meal | proposed copy |
+| `food.story.notSaved` | Alegerea se aplică acum imaginii, dar nu a fost salvată. | The choice applies now but was not saved | proposed copy |
+| `food.story.open` | Distribuie ca imagine | Share as an image | proposed copy |
+| `food.story.preview` | Previzualizarea imaginii: {content} | Preview of the image | proposed copy |
+| `food.story.screenTitle` | Distribuie ca imagine | Share as an image | proposed copy |
+| `food.story.share` | Distribuie | Share | proposed copy |
+| `food.story.shareFailed` | Imaginea nu a putut fi distribuită. O poți descărca. | The image could not be shared | proposed copy |
+| `food.story.unavailable` | Imaginea nu poate fi creată în acest browser. | This browser cannot make the image | proposed copy |
 | `food.targets.add` | Adaugă ținta | Add the target | proposed copy |
 | `food.targets.amount` | Cantitate | Amount | proposed copy |
 | `food.targets.empty` | Nicio țintă stabilită | No target set | proposed copy |
@@ -3818,7 +3914,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 743 keys; 665 proposed copy, 68 approved by the owner, 10 observed in the baseline.
+Total: 793 keys; 712 proposed copy, 71 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

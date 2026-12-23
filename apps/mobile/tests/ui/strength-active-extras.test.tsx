@@ -24,12 +24,15 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
   },
@@ -37,7 +40,6 @@ jest.mock('@reps/domain-transfer', () => ({
 }));
 jest.mock('../../src/platform/journal.ts', () => ({
   pendingKey: (...parts: string[]) => parts.join(':'),
-  newCommandId: () => '22222222-2222-4222-8222-222222222222',
   newId: () => '99999999-9999-4999-8999-999999999999',
   runWithPending: async (_key: string, _input: unknown, run: (operationId: string) => unknown) =>
     run('22222222-2222-4222-8222-222222222222'),
@@ -100,7 +102,11 @@ const savedEquipment = {
   revision: 1,
 };
 const addSetOpen = async () => {
-  await fireEvent.press(await screen.findByRole('button', { name: t('active.addSet') }));
+  await fireEvent.press(
+    await screen.findByRole('button', {
+      name: t('a11y.itemAction', { action: t('active.addSet'), item: 'Genuflexiuni' }),
+    }),
+  );
   await fireEvent.press(await screen.findByRole('button', { name: t('active.plates') }));
 };
 const fillPlates = async (target: string, over: { unit?: boolean } = {}) => {
@@ -108,8 +114,8 @@ const fillPlates = async (target: string, over: { unit?: boolean } = {}) => {
   await fireEvent.changeText(await screen.findByLabelText(t('plates.bar')), '20');
   await fireEvent.press(screen.getByRole('radio', { name: t('plates.collarsNo') }));
   await fireEvent.press(screen.getByRole('button', { name: t('plates.addPair') }));
-  await fireEvent.changeText(screen.getByLabelText(t('plates.pairMass')), '20');
-  await fireEvent.changeText(screen.getByLabelText(t('plates.pairCount')), '2');
+  await fireEvent.changeText(screen.getByLabelText(new RegExp(`^${t('plates.pairMass')}`)), '20');
+  await fireEvent.changeText(screen.getByLabelText(new RegExp(`^${t('plates.pairCount')}`)), '2');
   await fireEvent.changeText(screen.getByLabelText(t('plates.target')), target);
 };
 
@@ -143,7 +149,11 @@ describe('rest timer countdown', () => {
       ok([{ exerciseId: EX, enabled: true, durationSeconds: 90, revision: 1 }]),
     );
     await open(<ActiveWorkoutScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('active.addSet') }));
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('active.addSet'), item: 'Genuflexiuni' }),
+      }),
+    );
     await fireEvent.changeText(await screen.findByLabelText(t('set.load')), '80');
     await fireEvent.press(screen.getAllByRole('radio', { name: 'kg' }).at(-1) as never);
     await fireEvent.changeText(screen.getByLabelText(t('set.reps')), '8');
@@ -204,7 +214,11 @@ describe('prefill hint', () => {
       from: { kind: 'previous_session', sessionDate: '2026-12-10' },
     }));
     await open(<ActiveWorkoutScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('active.addSet') }));
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('active.addSet'), item: 'Genuflexiuni' }),
+      }),
+    );
     expect(await screen.findByDisplayValue('90')).toBeTruthy();
     expect(screen.getByDisplayValue('6')).toBeTruthy();
     expect(screen.getByPlaceholderText(/Data|10 dec/)).toBeTruthy();
@@ -275,6 +289,9 @@ describe('reminder removal', () => {
       .mockResolvedValueOnce(ok({ ...reminder, revision: 3, deletedAt: '2026-12-17T10:00:00.000Z' }))
       .mockResolvedValue(ok({ ...reminder, revision: 4 }));
     await open(<ActiveWorkoutScreen />);
+    await fireEvent.press(
+      await screen.findByRole('button', { name: t('exercise.menu', { exercise: 'Genuflexiuni' }) }),
+    );
     await fireEvent.press(await screen.findByRole('button', { name: t('exercise.reminder') }));
     await fireEvent.press(await screen.findByRole('button', { name: t('reminder.remove') }));
     await waitFor(() =>

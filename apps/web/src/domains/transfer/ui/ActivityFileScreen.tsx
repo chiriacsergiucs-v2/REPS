@@ -20,6 +20,7 @@ import { Button, LoadingState } from '../../../ui-kit/index.ts';
 import type { ActivityContext } from './activity-context.ts';
 import { ActivityPreviewTable } from './ActivityPreviewScreen.tsx';
 import { readFileBytes } from './shared.tsx';
+import './transfer.css';
 
 type Phase =
   | { step: 'pick'; problem: null | FitError | 'held' }

@@ -12,6 +12,8 @@ import {
   ExerciseHistoryScreen,
   exerciseProgress,
   exerciseRecords,
+  finishStatusParts,
+  previousSetParts,
   ProgressGraph,
   ReassignScreen,
   RecordsSection,
@@ -60,7 +62,11 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
       case 'RT-12':
         return (
           <RouteGuard auth="signedIn" features={['F-018']}>
-            <Screen render={(ctx) => <WorkoutsScreen ctx={ctx} />} />
+            <Screen
+              render={(ctx) => (
+                <WorkoutsScreen ctx={ctx} finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined} />
+              )}
+            />
           </RouteGuard>
         );
       case 'RT-13':
@@ -73,6 +79,10 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
                   // F-046 and F-049 (Tasks 237, 240): the grouping and warm-up controls only in a build that enables them (T-201).
                   superset={__FEATURE_F_046__ ? supersetParts : undefined}
                   warmup={__FEATURE_F_049__ ? warmupParts : undefined}
+                  // F-059 (Task 247): the confirmation state of a finish; not selected, so absent from the build.
+                  finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined}
+                  // F-057 (Task 201): the labelled previous set; not selected, so absent from the build.
+                  previousSet={__FEATURE_F_057__ ? previousSetParts : undefined}
                 />
               )}
             />

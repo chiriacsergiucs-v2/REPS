@@ -31,7 +31,6 @@ export function Surface({ children, style, radius = 'lg', borderColor }: Surface
           borderWidth: 1,
           borderColor: borderColor ?? theme.colors.cardBorder,
           backgroundColor: theme.colors.surface200,
-          overflow: drawBlur || edge?.highlight ? 'hidden' : 'visible',
         },
         edge?.shadow
           ? {
@@ -44,26 +43,41 @@ export function Surface({ children, style, radius = 'lg', borderColor }: Surface
         style,
       ]}
     >
-      {drawBlur ? (
-        <Blur
-          intensity={Math.min(100, theme.glassBlur * 3)}
-          tint={theme.scheme}
-          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
-        />
-      ) : null}
-      {edge?.highlight ? (
+      {/* Only the glass layers are clipped: clipping the card itself would cut off its iOS shadow. */}
+      {drawBlur || edge?.highlight ? (
         <View
           pointerEvents="none"
           style={{
             position: 'absolute',
             top: 0,
-            left: 0,
             right: 0,
-            height: edge.highlight.height,
-            backgroundColor: edge.highlight.color,
-            opacity: edge.highlight.opacity,
+            bottom: 0,
+            left: 0,
+            borderRadius: radiusValue - 1,
+            overflow: 'hidden',
           }}
-        />
+        >
+          {drawBlur ? (
+            <Blur
+              intensity={Math.min(100, theme.glassBlur * 3)}
+              tint={theme.scheme}
+              style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+            />
+          ) : null}
+          {edge?.highlight ? (
+            <View
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                height: edge.highlight.height,
+                backgroundColor: edge.highlight.color,
+                opacity: edge.highlight.opacity,
+              }}
+            />
+          ) : null}
+        </View>
       ) : null}
       {children}
     </View>

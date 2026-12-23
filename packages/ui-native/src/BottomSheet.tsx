@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { useContext, type ReactNode } from 'react';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { useReduceMotion } from './a11y.ts';
 import { AppText } from './AppText.tsx';
 import { KitStateView, READY, type KitState } from './KitState.tsx';
 import { Surface } from './Surface.tsx';
@@ -13,6 +15,10 @@ export type BottomSheetProps = {
   footer?: ReactNode;
   state?: KitState;
   disabled?: boolean;
+  /** `false` while the sheet holds typed input not yet saved: a tap outside then keeps it open. */
+  closeOnBackdrop?: boolean;
+  /** iOS only: called once the sheet is gone, when another modal or an alert may be presented. */
+  onDismiss?: () => void;
 };
 
 /**
@@ -27,29 +33,55 @@ export function BottomSheet({
   footer,
   state = READY,
   disabled = false,
+  closeOnBackdrop = true,
+  onDismiss,
 }: BottomSheetProps) {
   const theme = useTheme();
+  const reduceMotion = useReduceMotion();
+  const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   return (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={open}
+      transparent
+      animationType={reduceMotion ? 'fade' : 'slide'}
+      onRequestClose={onClose}
+      onDismiss={onDismiss}
+    >
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
           accessible={false}
-          onPress={onClose}
+          onPress={closeOnBackdrop ? onClose : undefined}
           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
         />
-        <View accessibilityViewIsModal>
-          <Surface style={{ gap: theme.spacing.space4, padding: theme.spacing.space6 }}>
-            <AppText accessibilityRole="header" variant="body">
-              {title}
-            </AppText>
-            <View
-              accessibilityState={{ disabled, busy: state.kind === 'loading' }}
-              pointerEvents={disabled ? 'none' : 'auto'}
-              style={{ gap: theme.spacing.space2, opacity: disabled ? 0.55 : 1 }}
+        {/* An opaque base under the glass surface keeps the page from showing through the sheet. */}
+        <View
+          accessibilityViewIsModal
+          onAccessibilityEscape={onClose}
+          style={{ maxHeight: '90%', backgroundColor: theme.colors.surface100, borderRadius: theme.radius.lg }}
+        >
+          <Surface style={{ flexShrink: 1 }}>
+            <ScrollView
+              style={{ flexGrow: 0 }}
+              contentContainerStyle={{
+                gap: theme.spacing.space4,
+                padding: theme.spacing.space6,
+                paddingBottom: theme.spacing.space6 + bottom,
+              }}
+              keyboardShouldPersistTaps="handled"
+              automaticallyAdjustKeyboardInsets
             >
-              {state.kind === 'ready' ? children : <KitStateView state={state} />}
-            </View>
-            {footer}
+              <AppText accessibilityRole="header" variant="body">
+                {title}
+              </AppText>
+              <View
+                accessibilityState={{ disabled, busy: state.kind === 'loading' }}
+                pointerEvents={disabled ? 'none' : 'auto'}
+                style={{ gap: theme.spacing.space2, opacity: disabled ? 0.55 : 1 }}
+              >
+                {state.kind === 'ready' ? children : <KitStateView state={state} />}
+              </View>
+              {footer}
+            </ScrollView>
           </Surface>
         </View>
       </View>

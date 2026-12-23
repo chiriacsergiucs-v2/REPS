@@ -5,30 +5,29 @@
 // id and dates (BR-019); offline sends nothing and keeps the dates. Each date is picked in the native date picker
 // (DateField, Question 763); Adaugă checks it with addRepeatDate, as before.
 import { t, formatCivilDate, type MessageKey } from '@reps/i18n';
-import {
-  addRepeatDate,
-  foodData,
-  REPEAT_MAX_DATES,
-  type FoodEntry,
-  type RepeatDateProblem,
-  type RepeatError,
-} from '@reps/domain-food';
-import type { Uuid } from '@reps/shared/ids';
+import { addRepeatDate, foodData, REPEAT_MAX_DATES, type RepeatDateProblem, type RepeatError } from '@reps/domain-food';
+import type { AccountId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes } from '../routes.ts';
 import { commandMessage, entryName } from './shared.ts';
 import { MissingEntry } from './EntryDetailScreen.tsx';
+import { useLoad } from '../useLoad.ts';
+import { LoadingLine } from '../ui.tsx';
 
 const PROBLEM_KEY: Record<RepeatDateProblem, MessageKey> = {
   source_day: 'food.repeat.sameDay',
   duplicate: 'food.repeat.duplicate',
   too_many: 'food.repeat.limit',
 };
+
+const limitText = t('food.repeat.limit', { max: String(REPEAT_MAX_DATES) });
+const say = (key: MessageKey): string => (key === 'food.repeat.limit' ? limitText : t(key));
 
 function repeatMessage(error: CommandError<RepeatError>): MessageKey {
   if (error.kind === 'invalid' && error.field === 'dates') {
@@ -39,12 +38,10 @@ function repeatMessage(error: CommandError<RepeatError>): MessageKey {
   return commandMessage(error as Exclude<CommandError<RepeatError>, { field: 'dates' }>);
 }
 
-type Load = { kind: 'loading' } | { kind: 'ready'; entry: FoodEntry } | { kind: 'missing' };
 type Sent = { key: string; input: { sourceId: Uuid; dates: CivilDate[] } };
 
 export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
   const { accountId, online, today } = useJournalContext();
-  const [stored, setStored] = useState<{ key: string; load: Load }>({ key: '', load: { kind: 'loading' } });
   const [dates, setDates] = useState<CivilDate[]>([]);
   const [picked, setPicked] = useState('');
   const [problem, setProblem] = useState<MessageKey | null>(null);
@@ -54,8 +51,9 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
   // The command being sent: kept until a definitive answer so a retry resends the same dates (one id per intent).
   const sent = useRef<Sent | null>(null);
   const live = useRef(true);
-  const viewKey = `${accountId ?? ''}:${entryId}`;
-  const load: Load = stored.key === viewKey ? stored.load : { kind: 'loading' };
+  const [load, reload] = useLoad(() => foodData.getFoodEntry({ entryId, accountId: accountId as AccountId }), {
+    key: accountId === null ? null : `${accountId}:${entryId}`,
+  });
 
   useEffect(() => {
     live.current = true;
@@ -63,22 +61,18 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
       live.current = false;
     };
   }, []);
-  useEffect(() => {
-    if (accountId === null) return;
-    let current = true;
-    const key = `${accountId}:${entryId}`;
-    void foodData.getFoodEntry({ entryId, accountId }).then((found) => {
-      if (!current) return;
-      setStored({ key, load: found.ok ? { kind: 'ready', entry: found.value } : { kind: 'missing' } });
-    });
-    return () => {
-      current = false;
-    };
-  }, [accountId, entryId]);
 
   if (accountId === null) return null;
-  if (load.kind === 'missing') return <MissingEntry />;
-  const entry = load.kind === 'ready' ? load.entry : null;
+  if (load.status === 'error') {
+    if (load.error.kind === 'not_found') return <MissingEntry />;
+    return (
+      <Screen>
+        <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+        <RetryBlock error={load.error} onRetry={reload} />
+      </Screen>
+    );
+  }
+  const entry = load.status === 'ready' ? load.value : null;
   const locked = state !== 'idle';
   const full = dates.length >= REPEAT_MAX_DATES;
 
@@ -143,11 +137,7 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
       <AppText accessibilityRole="header" variant="title">
         {t('food.repeat.title')}
       </AppText>
-      {entry ? (
-        <AppText color="muted">{entryName(entry)}</AppText>
-      ) : (
-        <AppText color="muted">{t('state.loading')}</AppText>
-      )}
+      {entry ? <AppText color="muted">{entryName(entry)}</AppText> : <LoadingLine />}
       <AppText>{t('food.repeat.intro', { max: String(REPEAT_MAX_DATES) })}</AppText>
       <DateField
         label={t('food.repeat.date')}
@@ -158,7 +148,7 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
           setPicked(value);
           setProblem(null);
         }}
-        {...(full ? { errorText: t('food.repeat.limit') } : problem ? { errorText: t(problem) } : {})}
+        {...(full ? { errorText: limitText } : problem ? { errorText: say(problem) } : {})}
       />
       <Button variant="secondary" label={t('food.repeat.add')} disabled={full || locked || !entry} onPress={add} />
       <AppText accessibilityRole="header" color="muted">
@@ -186,7 +176,7 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
           message={created === 1 ? t('food.repeat.savedOne') : t('food.repeat.savedMany', { n: String(created) })}
         />
       ) : null}
-      {message ? <StatusBanner tone="error" message={t(message)} /> : null}
+      {message ? <StatusBanner tone="error" message={say(message)} /> : null}
       {state === 'saving' ? <StatusBanner message={t('state.saving')} /> : null}
       {state === 'unconfirmed' ? (
         <Button label={t('action.retry')} onPress={() => void attempt()} />

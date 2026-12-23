@@ -14,27 +14,44 @@ import {
   type PreviewRow,
   type RowFix,
   type RowStatus,
+  mappingOf,
+  rowsOf,
+  stepReady,
+  updateWizard,
+  wizardState,
 } from '@reps/domain-transfer';
 import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
 import { parseDecimalRo } from '@reps/shared/decimal';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
-import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  ChoiceGroup,
+  Screen,
+  StatusBanner,
+  TextField,
+  useReduceMotion,
+  Card,
+  useAnnounce,
+  useTheme,
+} from '@reps/ui-native';
 import { useEffect, useState } from 'react';
-import { Modal, ScrollView, View } from 'react-native';
-import { newOperationId } from '../../platform/features.ts';
+import { Modal, View } from 'react-native';
+import { newOperationId } from '../../platform/commands.ts';
 import { newId } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
-import { Card, LoadingLine, RetryLine, Row } from '../ui.tsx';
+import { LoadingLine, Row } from '../ui.tsx';
 import {
   pluralText,
   RawRowsTable,
+  useStepRedirect,
   useTransferContext,
   WizardActions,
   WizardPage,
   type TransferContext,
 } from './shared.tsx';
-import { mappingOf, rowsOf, stepReady, updateWizard, wizardState } from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 const STATUS_TEXT: Record<RowStatus, MessageKey> = {
   ready: 'import.status.ready',
@@ -50,14 +67,16 @@ function RowDialog({
   today,
   onConfirm,
   onClose,
+  reduceMotion,
 }: {
   row: PreviewRow;
   /** Where the date picker opens when the row has no readable date. */
   today: string;
   onConfirm: (fix: RowFix) => void;
   onClose: () => void;
+  /** Read by the step, so it is known before the dialog mounts and starts its animation. */
+  reduceMotion: boolean;
 }) {
-  const theme = useTheme();
   const [date, setDate] = useState<string>(row.date ?? '');
   const [unit, setUnit] = useState<LoadUnit | null>(row.unit);
   const [load, setLoad] = useState<string>(row.load ? row.load.replace('.', ',') : '');
@@ -78,60 +97,58 @@ function RowDialog({
   const show = (e: string | null) => (shown && e ? { errorText: e } : {});
 
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
-      <ScrollView
-        style={{ flex: 1, backgroundColor: theme.colors.surface100 }}
-        contentContainerStyle={{ padding: theme.spacing.space4, gap: theme.spacing.space4 }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <AppText accessibilityRole="header" variant="title">
-          {t('import.row', { n: String(row.rowNumber) })}
-        </AppText>
-        <RawRowsTable rows={[row.cells]} caption={t('import.original')} />
-        <DateField
-          label={t('import.field.date')}
-          initial={today}
-          value={date}
-          onChange={setDate}
-          {...show(errors.date)}
-        />
-        <ChoiceGroup<LoadUnit>
-          layout="stack"
-          legend={t('import.field.unit')}
-          value={unit}
-          options={[
-            { value: 'kg', label: 'kg' },
-            { value: 'lb', label: 'lb' },
-          ]}
-          onChange={setUnit}
-        />
-        {shown && errors.unit ? <StatusBanner tone="error" message={errors.unit} /> : null}
-        <TextField
-          label={t('import.field.load')}
-          keyboardType="decimal-pad"
-          value={load}
-          onChangeText={setLoad}
-          {...show(errors.load)}
-        />
-        <TextField
-          label={t('import.field.reps')}
-          keyboardType="number-pad"
-          value={reps}
-          onChangeText={setReps}
-          {...show(errors.reps)}
-        />
-        <Row>
-          <Button
-            label={t('import.confirmRow')}
-            onPress={() => {
-              setShown(true);
-              if (!valid || !parsedDate.ok || !parsedLoad.ok || !unit) return;
-              onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: Number(reps) });
-            }}
+    <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose}>
+      <View style={{ flex: 1 }} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+        <Screen scroll>
+          <AppText accessibilityRole="header" variant="title">
+            {t('import.row', { n: String(row.rowNumber) })}
+          </AppText>
+          <RawRowsTable rows={[row.cells]} caption={t('import.original')} />
+          <DateField
+            label={t('import.field.date')}
+            initial={today}
+            value={date}
+            onChange={setDate}
+            {...show(errors.date)}
           />
-          <Button label={t('import.leave')} variant="secondary" onPress={onClose} />
-        </Row>
-      </ScrollView>
+          <ChoiceGroup<LoadUnit>
+            layout="stack"
+            legend={t('import.field.unit')}
+            value={unit}
+            options={[
+              { value: 'kg', label: 'kg' },
+              { value: 'lb', label: 'lb' },
+            ]}
+            onChange={setUnit}
+            {...show(errors.unit)}
+          />
+          <TextField
+            label={t('import.field.load')}
+            keyboardType="decimal-pad"
+            value={load}
+            onChangeText={setLoad}
+            {...show(errors.load)}
+          />
+          <TextField
+            label={t('import.field.reps')}
+            keyboardType="number-pad"
+            value={reps}
+            onChangeText={setReps}
+            {...show(errors.reps)}
+          />
+          <Row>
+            <Button
+              label={t('import.confirmRow')}
+              onPress={() => {
+                setShown(true);
+                if (!valid || !parsedDate.ok || !parsedLoad.ok || !unit) return;
+                onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: Number(reps) });
+              }}
+            />
+            <Button label={t('import.leave')} variant="secondary" onPress={onClose} />
+          </Row>
+        </Screen>
+      </View>
     </Modal>
   );
 }
@@ -158,16 +175,17 @@ export function PreviewScreen() {
 }
 
 function PreviewStep({ ctx }: { ctx: TransferContext }) {
+  const theme = useTheme();
   const state = useWizard(ctx.accountId);
+  const reduceMotion = useReduceMotion();
   const ready = stepReady(state, 4);
   const [candidates, setCandidates] = useState<{ key: string; value: ImportCandidates | 'failed' } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [filter, setFilter] = useState<RowStatus | 'all'>('all');
   const [open, setOpen] = useState<number | null>(null);
   const [rejected, setRejected] = useState<false | 'rejected' | 'consent'>(false);
-  useEffect(() => {
-    if (!ready) ctx.nav.go(ctx.nav.file, { replace: true });
-  }, [ready, ctx.nav]);
+  useStepRedirect(ready, ctx.nav);
+  useAnnounce(state.phase === 'sending' ? t('import.importing') : null);
 
   const rows = rowsOf(state);
   const fingerprints = rows?.map((r) => r.fingerprint) ?? [];
@@ -249,80 +267,50 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
   const dialogRow = open === null ? null : (preview?.find((r) => r.rowNumber === open) ?? null);
   const blocked = !ctx.online ? t('import.needsOnline') : n === 0 ? t('import.nothingReady') : undefined;
 
-  return (
-    <WizardPage step={4} heading={t('import.previewTitle')}>
-      {!ctx.online ? <StatusBanner message={t('import.needsOnline')} /> : null}
-      {ctx.online && loaded === null ? <LoadingLine /> : null}
-      {loaded === 'failed' ? <RetryLine onRetry={() => setAttempt((x) => x + 1)} /> : null}
-      {rejected ? (
-        <StatusBanner tone="error" message={t(rejected === 'consent' ? 'consent.required' : 'import.rejected')} />
+  const rowCard = (row: PreviewRow) => (
+    <Card>
+      <AppText variant="caption" color="muted">
+        {[t('import.rowHeader'), String(row.rowNumber)].join(' ')}
+      </AppText>
+      <AppText variant="caption" color="muted">
+        {t('import.original')}
+      </AppText>
+      <AppText variant="caption">{row.cells.join(' | ')}</AppText>
+      <AppText variant="caption" color="muted">
+        {t('import.interpreted')}
+      </AppText>
+      <Interpretation row={row} />
+      <AppText color={row.status === 'ready' ? 'ok' : 'muted'}>{t(STATUS_TEXT[row.status])}</AppText>
+      {busy ? null : row.status === 'needs_confirmation' ? (
+        <Button label={t('import.confirmRow')} variant="secondary" onPress={() => setOpen(row.rowNumber)} />
+      ) : row.status === 'possible_duplicate' ? (
+        <Button
+          label={t('import.importAnyway')}
+          variant="secondary"
+          onPress={() => fix(row.rowNumber, { importAnyway: true })}
+        />
+      ) : row.duplicateConfirmed ? (
+        <Button
+          label={t('import.leave')}
+          variant="secondary"
+          onPress={() => fix(row.rowNumber, { importAnyway: false })}
+        />
       ) : null}
-      {counts ? (
-        <AppText>
-          {t('import.counts', {
-            ready: String(counts.ready),
-            confirm: String(counts.needs_confirmation),
-            dup: String(counts.duplicate),
-            possible: String(counts.possible_duplicate),
-          })}
-        </AppText>
-      ) : null}
-      {preview ? (
-        <>
-          <ChoiceGroup<RowStatus | 'all'>
-            layout="stack"
-            legend={t('import.filter')}
-            value={filter}
-            options={[
-              { value: 'all', label: t('import.filter.all') },
-              ...ROW_STATUSES.map((s) => ({ value: s, label: t(STATUS_TEXT[s]) })),
-            ]}
-            onChange={setFilter}
-          />
-          {shown.map((row) => (
-            <Card key={row.rowNumber}>
-              <AppText variant="caption" color="muted">
-                {[t('import.rowHeader'), String(row.rowNumber)].join(' ')}
-              </AppText>
-              <AppText variant="caption" color="muted">
-                {t('import.original')}
-              </AppText>
-              <AppText variant="caption">{row.cells.join(' | ')}</AppText>
-              <AppText variant="caption" color="muted">
-                {t('import.interpreted')}
-              </AppText>
-              <Interpretation row={row} />
-              <AppText color={row.status === 'ready' ? 'brand' : 'muted'}>{t(STATUS_TEXT[row.status])}</AppText>
-              {busy ? null : row.status === 'needs_confirmation' ? (
-                <Button label={t('import.confirmRow')} variant="secondary" onPress={() => setOpen(row.rowNumber)} />
-              ) : row.status === 'possible_duplicate' ? (
-                <Button
-                  label={t('import.importAnyway')}
-                  variant="secondary"
-                  onPress={() => fix(row.rowNumber, { importAnyway: true })}
-                />
-              ) : row.duplicateConfirmed ? (
-                <Button
-                  label={t('import.leave')}
-                  variant="secondary"
-                  onPress={() => fix(row.rowNumber, { importAnyway: false })}
-                />
-              ) : null}
-            </Card>
-          ))}
-        </>
-      ) : null}
+    </Card>
+  );
+
+  const footer = (
+    <>
       {state.phase === 'sending' ? <AppText>{t('import.importing')}</AppText> : null}
       {state.phase === 'unconfirmed' ? <StatusBanner message={t('import.unconfirmed')} /> : null}
       <WizardActions
         ctx={ctx}
         state={state}
-        back={ctx.nav.exercises}
         extra={
           state.phase === 'unconfirmed' ? (
             <Button label={t('action.retry')} onPress={() => void send()} />
           ) : (
-            <View style={{ gap: 4 }}>
+            <View style={{ gap: theme.spacing.space1 }}>
               {blocked ? (
                 <AppText variant="caption" color="muted">
                   {blocked}
@@ -337,9 +325,50 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
           )
         }
       />
+    </>
+  );
+
+  return (
+    <>
+      <WizardPage
+        step={4}
+        heading={t('import.previewTitle')}
+        back={busy ? undefined : () => ctx.nav.go(ctx.nav.exercises)}
+        list={{ data: shown, keyExtractor: (row) => String(row.rowNumber), renderItem: rowCard, footer }}
+      >
+        {!ctx.online ? <StatusBanner message={t('import.needsOnline')} /> : null}
+        {ctx.online && loaded === null ? <LoadingLine /> : null}
+        {loaded === 'failed' ? <RetryBlock onRetry={() => setAttempt((x) => x + 1)} /> : null}
+        {rejected ? (
+          <StatusBanner tone="error" message={t(rejected === 'consent' ? 'consent.required' : 'import.rejected')} />
+        ) : null}
+        {counts ? (
+          <AppText>
+            {t('import.counts', {
+              ready: String(counts.ready),
+              confirm: String(counts.needs_confirmation),
+              dup: String(counts.duplicate),
+              possible: String(counts.possible_duplicate),
+            })}
+          </AppText>
+        ) : null}
+        {preview ? (
+          <ChoiceGroup<RowStatus | 'all'>
+            layout="stack"
+            legend={t('import.filter')}
+            value={filter}
+            options={[
+              { value: 'all', label: t('import.filter.all') },
+              ...ROW_STATUSES.map((s) => ({ value: s, label: t(STATUS_TEXT[s]) })),
+            ]}
+            onChange={setFilter}
+          />
+        ) : null}
+      </WizardPage>
       {dialogRow ? (
         <RowDialog
           row={dialogRow}
+          reduceMotion={reduceMotion}
           today={civilDateAt(ctx.now(), ctx.zone)}
           onClose={() => setOpen(null)}
           onConfirm={(change) => {
@@ -348,6 +377,6 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
           }}
         />
       ) : null}
-    </WizardPage>
+    </>
   );
 }

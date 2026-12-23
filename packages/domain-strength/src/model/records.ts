@@ -7,9 +7,8 @@
 // Counted sets: those of confirmed, not deleted sessions that are not excluded from comparison (D-346) and have a load
 // above 0 (a body-weight set has no load to rank and, like the estimate, is never shown as zero). A tie keeps the
 // earlier set. "Earlier" is session date, then confirmation time, then position in the session.
-import type { Decimal } from '@reps/shared/decimal';
+import { addDecimals, compareDecimals, multiplyDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
-import { add, compare, multiply } from './decimal-math.ts';
 import { estimateForSet } from './estimate.ts';
 import { convertLoad } from './load.ts';
 import type { ExerciseRecords, OneRepMaxEstimate, PerformedSet, WorkoutSession } from './types.ts';
@@ -29,7 +28,8 @@ function countedSessions(
       session,
       sets: session.sets
         .filter(
-          (set) => set.exerciseId === exerciseId && !set.excludedFromComparison && compare(set.loadValue, ZERO) > 0,
+          (set) =>
+            set.exerciseId === exerciseId && !set.excludedFromComparison && compareDecimals(set.loadValue, ZERO) > 0,
         )
         .sort((a, b) => a.position - b.position),
     }))
@@ -50,9 +50,9 @@ export function exerciseRecords(input: { exerciseId: Uuid; sessions: ReadonlyArr
     let volume = ZERO;
     for (const set of sets) {
       const load = kg(set.loadValue, set.loadUnit);
-      volume = add(volume, multiply(load, String(set.reps) as Decimal));
+      volume = addDecimals(volume, multiplyDecimals(load, String(set.reps) as Decimal));
       let beatsEarlier = false;
-      if (heaviestKg === null || compare(load, heaviestKg) > 0) {
+      if (heaviestKg === null || compareDecimals(load, heaviestKg) > 0) {
         beatsEarlier = heaviestKg !== null;
         heaviestKg = load;
         heaviest = { ...source, setId: set.id, loadValue: set.loadValue, loadUnit: set.loadUnit };
@@ -60,7 +60,7 @@ export function exerciseRecords(input: { exerciseId: Uuid; sessions: ReadonlyArr
       const estimate: OneRepMaxEstimate | null = estimateForSet(set);
       if (estimate) {
         const value = kg(estimate.value, estimate.unit);
-        if (estimateKg === null || compare(value, estimateKg) > 0) {
+        if (estimateKg === null || compareDecimals(value, estimateKg) > 0) {
           beatsEarlier ||= estimateKg !== null;
           estimateKg = value;
           bestEstimate = { ...source, setId: set.id, estimate };
@@ -68,7 +68,7 @@ export function exerciseRecords(input: { exerciseId: Uuid; sessions: ReadonlyArr
       }
       if (beatsEarlier) newRecordSetIds.add(set.id);
     }
-    if (bestVolume === null || compare(volume, bestVolume.volumeKgReps) > 0) {
+    if (bestVolume === null || compareDecimals(volume, bestVolume.volumeKgReps) > 0) {
       bestVolume = { ...source, volumeKgReps: volume };
     }
   }

@@ -5,19 +5,29 @@ import { useTheme } from './theme.tsx';
 
 export type TextFieldProps = Pick<
   TextInputProps,
-  'keyboardType' | 'autoCapitalize' | 'autoComplete' | 'secureTextEntry' | 'editable'
+  'keyboardType' | 'autoCapitalize' | 'autoComplete' | 'secureTextEntry' | 'editable' | 'maxLength'
 > & {
   /** Already translated label; it is also the accessibility label. */
   label: string;
   value: string;
   onChangeText: (value: string) => void;
   placeholder?: string;
+  /** Already translated name for screen readers, when the visible label does not say which item it belongs to. */
+  accessibilityLabel?: string;
   /** Already translated error text; shown under the field when set. */
   errorText?: string;
 };
 
 /** A labelled text input on a card surface. */
-export function TextField({ label, value, onChangeText, placeholder, errorText, ...input }: TextFieldProps) {
+export function TextField({
+  label,
+  accessibilityLabel = label,
+  value,
+  onChangeText,
+  placeholder,
+  errorText,
+  ...input
+}: TextFieldProps) {
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space1 }}>
@@ -26,12 +36,14 @@ export function TextField({ label, value, onChangeText, placeholder, errorText, 
       </AppText>
       <TextInput
         {...input}
-        accessibilityLabel={label}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityHint={errorText}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={theme.colors.muted}
         style={{
+          minHeight: 44,
           color: theme.colors.ink,
           fontSize: theme.text.body.fontSize,
           lineHeight: theme.text.body.lineHeight,
@@ -39,7 +51,7 @@ export function TextField({ label, value, onChangeText, placeholder, errorText, 
           paddingHorizontal: theme.spacing.space4,
           borderRadius: theme.radius.md,
           borderWidth: 1,
-          borderColor: errorText ? theme.colors.accent : theme.colors.cardBorder,
+          borderColor: errorText ? theme.colors.error : theme.colors.controlBorder,
           backgroundColor: theme.colors.surface200,
         }}
       />

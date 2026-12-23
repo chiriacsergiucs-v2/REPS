@@ -1,4 +1,5 @@
 // Task 715 part C (D-729 catch-up for Task 707): the session, sign-in, account and consent screens.
+import { setUuidSource } from '@reps/backend';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ACCOUNT_ID, OP_ID, consentGiven, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
@@ -7,17 +8,25 @@ const mockReplace = jest.fn();
 const mockPush = jest.fn();
 let mockCanGoBack = true;
 let mockOnline = true;
-jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack, replace: mockReplace, push: mockPush, canGoBack: () => mockCanGoBack }),
-}));
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual('react');
+  return {
+    useRouter: () => ({ back: mockBack, replace: mockReplace, push: mockPush, canGoBack: () => mockCanGoBack }),
+    useFocusEffect: (effect: () => (() => void) | undefined) => useEffect(effect, [effect]),
+    useLocalSearchParams: () => ({}),
+  };
+});
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
   },
@@ -46,6 +55,9 @@ beforeEach(() => {
   mockCanGoBack = true;
   mockOnline = true;
 });
+
+// The screens take their ids from the backend's pending runner (`runWithPending`), not from the platform folder.
+setUuidSource(() => OP_ID);
 
 describe('SessionProvider', () => {
   function Probe() {

@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { Surface } from './Surface.tsx';
 import { AppText } from './AppText.tsx';
+import { useAnnounce } from './a11y.ts';
 import { useTheme } from './theme.tsx';
 
 export type StatusBannerProps = {
@@ -12,14 +13,26 @@ export type StatusBannerProps = {
 /** A banner for a state the user should notice; read out by screen readers when it appears. */
 export function StatusBanner({ message, tone = 'info' }: StatusBannerProps) {
   const theme = useTheme();
+  useAnnounce(message);
   return (
     <View accessibilityRole="alert" accessibilityLiveRegion="polite">
       <Surface
         radius="md"
-        borderColor={tone === 'error' ? theme.colors.accent : undefined}
-        style={{ padding: theme.spacing.space2, paddingHorizontal: theme.spacing.space4 }}
+        borderColor={tone === 'error' ? theme.colors.error : undefined}
+        style={{
+          flexDirection: 'row',
+          gap: theme.spacing.space2,
+          padding: theme.spacing.space2,
+          paddingHorizontal: theme.spacing.space4,
+        }}
       >
-        <AppText variant="caption">{message}</AppText>
+        {/* The mark tells the tones apart without colour; the message itself is what is read out. */}
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <AppText variant="caption">{tone === 'error' ? '✕' : 'ℹ'}</AppText>
+        </View>
+        <View style={{ flex: 1 }}>
+          <AppText variant="caption">{message}</AppText>
+        </View>
       </Surface>
     </View>
   );

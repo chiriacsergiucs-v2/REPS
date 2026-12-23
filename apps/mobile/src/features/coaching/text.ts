@@ -2,14 +2,7 @@
 // cannot be sent yet. Every visible string goes through t() (QG-07).
 import { checkText, TEXT_MAX_LENGTH, type CoachingError } from '@reps/domain-coaching';
 import { LOCALE, t } from '@reps/i18n';
-import type { CommandError } from '../../platform/features.ts';
-
-/** "8 dec., 19:02" in the device's zone. */
-export function formatDateTime(instant: string): string {
-  return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(
-    new Date(instant),
-  );
-}
+import type { CommandError } from '../../platform/commands.ts';
 
 /** "Textul poate avea cel mult 2.000 de caractere." (OPEN-401). */
 function tooLongText(max: number = TEXT_MAX_LENGTH): string {

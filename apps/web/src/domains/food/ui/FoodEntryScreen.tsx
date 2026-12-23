@@ -2,13 +2,14 @@
 // its nutrients — "necunoscut" when not entered, never 0 (BR-008) — and the edit, copy, repeat, replace and delete
 // actions. Repeat (Task 80, BR-049) opens the repeat dialog; the screen says how many entries it added.
 // Delete keeps the screen in a deleted state with Undo until the client leaves (UI-D26, RV3-004, D-342).
-import { Fragment, useEffect, useState, type ReactElement } from 'react';
+import { Fragment, useEffect, useState, type ComponentType, type ReactElement } from 'react';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { Button, ConfirmDialog, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import type { FoodEntry } from '@reps/domain-food/model';
+import type { FoodReference } from '@reps/domain-food';
 import { RepeatEntryDialog } from './RepeatEntryDialog.tsx';
 import {
   BASIS_KEY,
@@ -23,6 +24,7 @@ import {
   UNIT_KEY,
   type FoodContext,
 } from './shared.ts';
+import './food.css';
 
 export interface FoodEntryScreenProps extends FoodContext {
   entryId: Uuid;
@@ -31,6 +33,11 @@ export interface FoodEntryScreenProps extends FoodContext {
   /** Repeat over several days (Task 80, BR-049): a copy to more than one date (BR-014), so it follows F-032. */
   canRepeat?: boolean;
   canReplace: boolean;
+  /** The meal picker of the entry (F-103, Task 231), passed only when the feature is enabled. */
+  MealSlot?: ComponentType<FoodContext & { entry: FoodEntry; onEntry(entry: FoodEntry): void }> | undefined;
+  /** The favourite star (Task 259, F-008) and the rating (Task 268, F-104) of a logged catalog food. */
+  FavouriteSlot?: ComponentType<FoodContext & { reference: FoodReference; name: string }> | undefined;
+  RatingSlot?: ComponentType<FoodContext & { reference: FoodReference }> | undefined;
 }
 
 /** CMP-107 NutrientList: null is "necunoscut" (BR-008). Values are grams per label basis as the client entered them. */
@@ -55,6 +62,7 @@ export function NutrientList(props: { protein: Decimal | null; fat: Decimal | nu
 const ROUTE_KEY: Record<FoodEntry['route'], MessageKey> = {
   manual: 'food.route.label',
   copy: 'food.route.copy',
+  catalog: 'food.route.catalog',
   energy_only: 'food.entry.energyOnly',
 };
 
@@ -217,7 +225,21 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
           </div>
         </div>
       ) : null}
+      {props.FavouriteSlot && entry.catalogProductId && !deleted ? (
+        <props.FavouriteSlot
+          key={entry.id}
+          {...props}
+          reference={{ catalogProductId: entry.catalogProductId }}
+          name={title}
+        />
+      ) : null}
       <FoodEntryDetails entry={entry} copiedFrom={copiedFrom} ctx={props} />
+      {props.RatingSlot && entry.catalogProductId && !deleted ? (
+        <props.RatingSlot key={entry.id} {...props} reference={{ catalogProductId: entry.catalogProductId }} />
+      ) : null}
+      {props.MealSlot && !deleted ? (
+        <props.MealSlot {...props} entry={entry} onEntry={(next) => setLoad({ kind: 'ready', entry: next })} />
+      ) : null}
       <NutrientList protein={entry.proteinPerBasis} fat={entry.fatPerBasis} carbs={entry.carbohydratePerBasis} />
       {message ? (
         <p role="alert" className="field__error">

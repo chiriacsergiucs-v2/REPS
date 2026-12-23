@@ -21,6 +21,14 @@ export const FOOD_PATHS = {
   personalFoods: '/mancare/alimente-proprii',
   /** SCR-090 meal ideas (Task 315, PF-056). */
   ideas: '/mancare/idei',
+  /** SCR-116 catalog search (Task 251, F-005). */
+  search: '/mancare/cauta',
+  /** SCR-071 scan product (Task 254, F-015). */
+  scan: '/mancare/scaneaza',
+  /** SCR-074 compare foods (Task 261, F-101). */
+  compare: '/mancare/compara',
+  /** SCR-114 share a day or meal as an image (Task 473, F-137). */
+  story: '/partajare',
 } as const;
 
 export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
@@ -45,11 +53,24 @@ export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
   ...(__FEATURE_F_117__ && __FEATURE_F_017__ && (__FEATURE_F_093__ || __FEATURE_F_095__)
     ? ([{ id: 'RT-50', pattern: FOOD_PATHS.ideas, auth: 'signedIn' }] as const)
     : []),
+  ...(__FEATURE_F_137__ && __FEATURE_F_017__
+    ? ([{ id: 'RT-73', pattern: FOOD_PATHS.story, auth: 'signedIn' }] as const)
+    : []),
   ...(__FEATURE_F_014__
     ? ([
         { id: 'RT-08', pattern: FOOD_PATHS.add, auth: 'signedIn' },
         { id: 'RT-11', pattern: `${FOOD_PATHS.entry}/:id/editeaza`, auth: 'signedIn' },
       ] as const)
+    : []),
+  // SCR-116 and SCR-071 end in the label form, so both are also behind F-014.
+  ...(__FEATURE_F_005__ && __FEATURE_F_014__
+    ? ([{ id: 'RT-74', pattern: FOOD_PATHS.search, auth: 'signedIn' }] as const)
+    : []),
+  ...(__FEATURE_F_015__ && __FEATURE_F_005__ && __FEATURE_F_014__
+    ? ([{ id: 'RT-75', pattern: FOOD_PATHS.scan, auth: 'signedIn' }] as const)
+    : []),
+  ...(__FEATURE_F_101__ && __FEATURE_F_005__ && __FEATURE_F_017__
+    ? ([{ id: 'RT-76', pattern: FOOD_PATHS.compare, auth: 'signedIn' }] as const)
     : []),
   ...(__FEATURE_F_093__ || __FEATURE_F_095__
     ? ([{ id: 'RT-32', pattern: FOOD_PATHS.goals, auth: 'signedIn' }] as const)

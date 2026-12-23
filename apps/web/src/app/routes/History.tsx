@@ -9,37 +9,30 @@
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { addDays, civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
-import { foodSeriesReads, type FoodSeriesReads, type SeriesDay } from '../../domains/food/index.ts';
+import {
+  enoughFoodData,
+  foodSeriesReads,
+  HISTORY_RANGES,
+  type FoodSeriesReads,
+  type HistoryRange,
+  type SeriesDay,
+} from '../../domains/food/index.ts';
 import { strengthSeriesReads, type StrengthDay, type StrengthSeriesReads } from '../../domains/strength/index.ts';
-import { Button, EmptyState, LineChart, LoadingState, type ChartPoint } from '../../ui-kit/index.ts';
+import { Button, EmptyState, LineChart, LoadingState, type ChartPoint, type Load } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
 import { useServices } from '../services.tsx';
 
-export const HISTORY_RANGES = [7, 30, 90] as const;
-export type HistoryRange = (typeof HISTORY_RANGES)[number];
 const RANGE_KEY = {
   7: 'charts.range.7',
   30: 'charts.range.30',
   90: 'charts.range.90',
 } as const satisfies Record<HistoryRange, MessageKey>;
 
-/** Food is logged on at least 5 of the last 7 days of the window (Question 111); fewer is "not enough data". */
-export const MIN_LOGGED_DAYS = 5;
-export function enoughFoodData(days: ReadonlyArray<SeriesDay>, to: CivilDate): boolean {
-  const first = addDays(to, -6);
-  const logged = new Set(days.filter((d) => d.totals.lines.length > 0).map((d) => d.totals.journalDate));
-  let count = 0;
-  for (let i = 0; i < 7; i += 1) if (logged.has(addDays(first, i))) count += 1;
-  return count >= MIN_LOGGED_DAYS;
-}
-
-type Load<T> = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; value: T };
-
 function FoodPart({ state, to }: { state: Load<SeriesDay[]>; to: CivilDate }): ReactElement {
   const heading = t('charts.food.heading');
   if (state.status === 'loading') return <LoadingState rows={1} />;
-  if (state.status === 'failed') {
+  if (state.status === 'error') {
     return (
       <section aria-label={heading}>
         <h2>{heading}</h2>
@@ -84,7 +77,7 @@ function FoodPart({ state, to }: { state: Load<SeriesDay[]>; to: CivilDate }): R
 function StrengthPart({ state }: { state: Load<StrengthDay[]> }): ReactElement {
   const heading = t('charts.strength.heading');
   if (state.status === 'loading') return <LoadingState rows={1} />;
-  if (state.status === 'failed') {
+  if (state.status === 'error') {
     return (
       <section aria-label={heading}>
         <h2>{heading}</h2>
@@ -129,10 +122,10 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
   useEffect(() => {
     let live = true;
     void food.getDailySeries(from, today).then((r) => {
-      if (live) setFoodState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed' });
+      if (live) setFoodState(r.ok ? { status: 'ready', value: r.value } : { status: 'error', error: r.error });
     });
     void strength.getDailySeries(from, today).then((r) => {
-      if (live) setStrengthState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed' });
+      if (live) setStrengthState(r.ok ? { status: 'ready', value: r.value } : { status: 'error', error: r.error });
     });
     return () => {
       live = false;

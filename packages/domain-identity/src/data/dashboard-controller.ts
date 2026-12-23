@@ -121,6 +121,8 @@ export function createDashboardController(
   let revision: number | null = null;
   let operation: OperationId | null = null;
   let cache: CachedLayouts = { accountId: initial.accountId, layouts: {} };
+  /** A newer read left out because an edit was open; "Renunță" applies it. */
+  let skipped: { context: DashboardContext; record: DashboardLayoutRecord } | null = null;
 
   /** A patch that changes nothing keeps the snapshot and tells no one, so a repeated read does not render again. */
   const set = (patch: Partial<DashboardSnapshot>) => {
@@ -131,14 +133,13 @@ export function createDashboardController(
   };
 
   /** A stored record as the user sees it: reconciled, then checked; a layout this build cannot show is the default. */
-  const apply = async (context: DashboardContext, record: DashboardLayoutRecord) => {
+  const apply = async (context: DashboardContext, record: DashboardLayoutRecord, fromRead = false) => {
     const { readRecord } = await loadSync();
     const grants = context.connections ? await context.connections() : [];
     // Connections unreadable: a pinned widget cannot be checked and a layout shown without it could be saved over the
     // stored one, so nothing is applied: the default stays, the revision stays unknown and a save answers with the
     // stored layout instead of overwriting it (AC-F098-08, AC-F098-12).
     if (grants === null) return;
-    revision = record.revision;
     const read = readRecord(record, {
       registry: context.registry,
       known: context.known,
@@ -147,6 +148,16 @@ export function createDashboardController(
       titleOf: context.titleOf,
       connections: grants,
     });
+    // A read older than what is already known (a late answer, an old device copy) changes nothing.
+    if (fromRead && revision !== null && record.revision < revision) return;
+    // A read that answers while an edit is open with another layout than the one the draft was copied from is left out:
+    // keeping the older revision makes the save answer stale_revision instead of overwriting it (AC-F098-08).
+    if (fromRead && snapshot.draft !== null && !sameData(snapshot.shown, read.layout)) {
+      skipped = { context, record };
+      return;
+    }
+    if (skipped && skipped.record.revision <= record.revision) skipped = null;
+    revision = record.revision;
     // The same layout read again keeps the shown object, so an unchanged read is not a change (see `set`).
     set({ shown: sameData(snapshot.shown, read.layout) ? snapshot.shown : read.layout, message: read.message });
   };
@@ -187,11 +198,11 @@ export function createDashboardController(
         const cached = local.ok ? local.value : null;
         if (cached) cache = cached;
         const copy = cached?.layouts[context.surface];
-        if (copy) await apply(context, copy);
+        if (copy) await apply(context, copy, true);
         const server = await context.identity.getDashboardLayout({ surface: context.surface });
         if (!live || !server.ok) return;
         if (server.value) {
-          await apply(context, server.value);
+          await apply(context, server.value, true);
           remember(context, server.value);
         }
       })().catch(() => {
@@ -205,17 +216,26 @@ export function createDashboardController(
       set({ message: null, draft: snapshot.shown });
     },
     change(next, focusId) {
+      // The save in flight carries the draft as it was sent and closes edit mode: a later change would be lost.
+      if (snapshot.saving) return;
       // A changed draft is a new save: an operation id kept after a transport failure belongs to the earlier draft.
       operation = null;
       set({ draft: next, focus: focusId ? { widgetId: focusId } : null });
     },
     reset(fallback) {
+      if (snapshot.saving) return;
       operation = null;
       set({ draft: fallback });
     },
     cancel() {
+      // A sent save cannot be called back.
+      if (snapshot.saving) return;
       operation = null;
       set({ draft: null });
+      const left = skipped;
+      skipped = null;
+      // A failure to load the reading code keeps what is shown, as in `load`.
+      if (left) void apply(left.context, left.record, true).catch(() => {});
     },
     async done(context) {
       const draft = snapshot.draft;

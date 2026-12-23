@@ -1,5 +1,6 @@
 // Task 715 part C (D-729 catch-up for Task 707): the consent screens (connections, sharing, invite, pending invitations,
 // invitation code). The consent data port is replaced by a fake; expected texts come from the typed keys through t().
+import { setUuidSource } from '@reps/backend';
 import type { Connection } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -18,12 +19,15 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
   },
@@ -80,6 +84,9 @@ beforeEach(() => {
   mockConsent.getGrantHistory.mockResolvedValue(ok([]));
 });
 
+// The screens take their ids from the backend's pending runner (`runWithPending`), not from the platform folder.
+setUuidSource(() => OP_ID);
+
 describe('ConnectionsScreen', () => {
   it('lists my trainers and my clients and opens them', async () => {
     mockConsent.listMyConnections.mockResolvedValue(
@@ -93,7 +100,7 @@ describe('ConnectionsScreen', () => {
       ]),
     );
     await open(<ConnectionsScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Dan Antrenor' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Dan Antrenor, / }));
     expect(mockPush).toHaveBeenCalledWith(`/sharing/${REL}`);
     expect(await screen.findByText('Maria')).toBeTruthy();
   });
@@ -123,7 +130,7 @@ describe('ConnectionsScreen', () => {
     mockConsent.listMyConnections.mockResolvedValueOnce(err({ kind: 'offline' })).mockResolvedValue(ok([connection()]));
     await open(<ConnectionsScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: t('action.retry') }));
-    expect(await screen.findByRole('button', { name: 'Dan Antrenor' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Dan Antrenor, / })).toBeTruthy();
   });
 });
 
@@ -132,7 +139,11 @@ describe('SharingScreen', () => {
     mockConsent.changeGrant.mockResolvedValue(ok({}));
     await open(<SharingScreen relationshipId={REL} />);
     expect(await screen.findByText(t('sharing.title', { trainer: 'Dan Antrenor' }))).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: t('sharing.share') }));
+    await fireEvent.press(
+      screen.getByRole('button', {
+        name: t('a11y.itemAction', { action: t('sharing.share'), item: t('sharing.food') }),
+      }),
+    );
     await fireEvent.press(screen.getAllByRole('button', { name: t('sharing.share') }).at(-1) as never);
     await waitFor(() =>
       expect(mockConsent.changeGrant).toHaveBeenCalledWith(
@@ -146,7 +157,11 @@ describe('SharingScreen', () => {
       err({ kind: 'stale_revision', currentVersion: 3, currentState: 'shared' }),
     );
     await open(<SharingScreen relationshipId={REL} />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('sharing.share') }));
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('sharing.share'), item: t('sharing.food') }),
+      }),
+    );
     await fireEvent.press(screen.getAllByRole('button', { name: t('sharing.share') }).at(-1) as never);
     expect(await screen.findByText(t('sharing.stale'))).toBeTruthy();
     expect(mockConsent.getConnection.mock.calls.length).toBeGreaterThan(1);
@@ -154,7 +169,11 @@ describe('SharingScreen', () => {
   it('does not send while offline and says so', async () => {
     mockOnline = false;
     await open(<SharingScreen relationshipId={REL} />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('sharing.share') }));
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('sharing.share'), item: t('sharing.food') }),
+      }),
+    );
     await fireEvent.press(screen.getAllByRole('button', { name: t('sharing.share') }).at(-1) as never);
     expect(await screen.findByText(t('error.offlineWrite'))).toBeTruthy();
     expect(mockConsent.changeGrant).not.toHaveBeenCalled();
@@ -259,8 +278,10 @@ describe('PendingInvitationsScreen', () => {
     mockConsent.listPendingInvitations.mockResolvedValue(ok([row]));
     mockConsent.reissueInvitation.mockResolvedValue(ok({ invitationId: 'a', token: 'tok', code: 'ABCDEFGHJK' }));
     await open(<PendingInvitationsScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('pending.reissue') }));
-    await fireEvent.press(screen.getAllByRole('button', { name: t('pending.reissue') }).at(-1) as never);
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('pending.reissue')}`) }));
+    await fireEvent.press(
+      screen.getAllByRole('button', { name: new RegExp(`^${t('pending.reissue')}`) }).at(-1) as never,
+    );
     await waitFor(() =>
       expect(mockConsent.reissueInvitation).toHaveBeenCalledWith(
         { invitationId: 'a', baseRevision: 4 },
@@ -273,16 +294,20 @@ describe('PendingInvitationsScreen', () => {
     mockConsent.listPendingInvitations.mockResolvedValue(ok([row]));
     mockConsent.cancelInvitation.mockResolvedValue(ok(undefined));
     await open(<PendingInvitationsScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('pending.cancel') }));
-    await fireEvent.press(screen.getAllByRole('button', { name: t('pending.cancel') }).at(-1) as never);
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('pending.cancel')}`) }));
+    await fireEvent.press(
+      screen.getAllByRole('button', { name: new RegExp(`^${t('pending.cancel')}`) }).at(-1) as never,
+    );
     await waitFor(() => expect(mockConsent.cancelInvitation).toHaveBeenCalledTimes(1));
   });
   it('says the invitation is gone when the server no longer has it, and hides the row', async () => {
     mockConsent.listPendingInvitations.mockResolvedValue(ok([row]));
     mockConsent.cancelInvitation.mockResolvedValue(err({ kind: 'not_found' }));
     await open(<PendingInvitationsScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('pending.cancel') }));
-    await fireEvent.press(screen.getAllByRole('button', { name: t('pending.cancel') }).at(-1) as never);
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('pending.cancel')}`) }));
+    await fireEvent.press(
+      screen.getAllByRole('button', { name: new RegExp(`^${t('pending.cancel')}`) }).at(-1) as never,
+    );
     expect(await screen.findByText(t('pending.gone'))).toBeTruthy();
     await waitFor(() => expect(screen.queryByText('Maria')).toBeNull());
   });
@@ -290,8 +315,10 @@ describe('PendingInvitationsScreen', () => {
     mockConsent.listPendingInvitations.mockResolvedValue(ok([row]));
     mockConsent.cancelInvitation.mockResolvedValue(err({ kind: 'unconfirmed' }));
     await open(<PendingInvitationsScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('pending.cancel') }));
-    await fireEvent.press(screen.getAllByRole('button', { name: t('pending.cancel') }).at(-1) as never);
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('pending.cancel')}`) }));
+    await fireEvent.press(
+      screen.getAllByRole('button', { name: new RegExp(`^${t('pending.cancel')}`) }).at(-1) as never,
+    );
     expect(await screen.findByText(t('error.generic'))).toBeTruthy();
   });
 });

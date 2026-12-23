@@ -4,6 +4,7 @@
 import { roCoaching } from './ro-coaching.ts';
 import { roCoachingTags } from './ro-coaching-tags.ts';
 import { roFoodMore } from './ro-food-more.ts';
+import { roFoodCatalog } from './ro-food-catalog.ts';
 import { roScanFallback } from './ro-scan-fallback.ts';
 import { roCamera } from './ro-camera.ts';
 import { roFoodReport } from './ro-food-report.ts';
@@ -115,6 +116,7 @@ export const ro = {
   ...roCamera,
   ...roFoodMore,
   ...roScanFallback,
+  ...roFoodCatalog,
   ...roFoodPersonal,
   ...roFoodServing,
   ...roFoodIdeas,

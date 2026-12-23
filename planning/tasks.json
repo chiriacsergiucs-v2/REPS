@@ -18498,7 +18498,7 @@
       "title": "Add the server-side catalog import job",
       "epic": 5,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           55,
@@ -18522,7 +18522,7 @@
           "T-181"
         ]
       },
-      "evidence": "Upsert private.food_catalog_upsert (migration 20261231094600) and the import job scripts/ops/import-food-catalog.mjs with the manual staging-only workflow .github/workflows/food-catalog-import.yml. Local run 2026-12-23 on the official CSV export into a scratch Postgres: 4981083 products read, 53375 en:romania, 46255 written, 7120 without a name skipped, 46206 with a GTIN, 13350 with all four nutrients; a second run left 46255 rows. New tests deferred (test-gaps). Not run on a hosted project (staging holds no catalog data until the workflow is run); not tried on a device.",
+      "evidence": "Upsert private.food_catalog_upsert (migration 20261231094600) and the import job scripts/ops/import-food-catalog.mjs with the manual staging-only workflow .github/workflows/food-catalog-import.yml. Local run 2026-12-23 on the official CSV export into a scratch Postgres: 4981083 products read, 53375 en:romania, 46255 written, 7120 without a name skipped, 46206 with a GTIN, 13350 with all four nutrients; a second run left 46255 rows. New tests deferred (test-gaps). Not run on a hosted project (staging holds no catalog data until the workflow is run); not tried on a device. PR #464 merged 2026-12-23; workflow run 51347669809 wrote 46,255 Open Food Facts products to staging (dry run 51346991969 first). Search not tried in the app.",
       "history": [
         {
           "date": "2026-12-23",
@@ -18531,6 +18531,10 @@
         {
           "date": "2026-12-23",
           "note": "Import job built (dry run and two full local runs)."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Imported into staging (owner approved in chat)."
         }
       ],
       "was": [
@@ -45352,6 +45356,31 @@
         {
           "date": "2026-12-23",
           "note": "Goal finish-ready-2026-12-23 batch C."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 910,
+      "title": "Restrict the staging GitHub environment to deployments from main",
+      "epic": 5,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "(1) The staging environment has a deployment-branch rule allowing main only. (2) A workflow run from another branch cannot read REPS_DB_URL."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Security review of Task 249: without the rule a branch copy of a workflow could use the staging database secret. Current setting unread (API blocked). Owner asked for a task."
         }
       ],
       "was": [],

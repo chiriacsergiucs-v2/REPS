@@ -46,3 +46,4 @@ Max loops: 5.
 ## Log
 
 - 2026-12-23: T1-T3 done. Rows closed: 194, 473, 709, 885, 907, 908 and two of 906. Kept: 906 (report-photo storage policy not testable on this stack), 722 (device). Defect found in 722 and fixed at the owner's request (InvitationScreen clears the landing flag on leave). Checks: lint, format, typecheck, docs, ids, matchers, agent files, unit and UI, phone jest, build, SQL on a reset database: pass (query_plans #16 failed once on a database already used by earlier runs).
+- 2026-12-23 (owner: "All four"): account deletion after a consent withdrawal covered in account_deletion.sql; rows of tasks 896, 897, 909 covered and removed. Kept: 906 storage policy (no storage schema locally). Checks: lint, format, typecheck, docs, ids, matchers, agent files, unit and UI, phone jest, build, SQL on a reset database (3112): pass.

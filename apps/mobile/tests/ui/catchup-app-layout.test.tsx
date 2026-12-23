@@ -5,7 +5,7 @@
 import { t } from '@reps/i18n';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
@@ -72,6 +72,10 @@ const page = (name: string) =>
   function Page() {
     return <Text>{name}</Text>;
   };
+function SharePage() {
+  const { date } = useLocalSearchParams<{ date: string }>();
+  return <Text>{`share-page ${date}`}</Text>;
+}
 function SignInByCode() {
   const { signedIn } = useSession();
   return (
@@ -97,6 +101,7 @@ const ROUTES = {
   '(app)/(tabs)/account': page('account-page'),
   '(app)/invitation': page('invitation-page'),
   '(app)/consent': ConsentStepScreen,
+  '(app)/food/share': SharePage,
   '(app)/export': page('export-page'),
   '(app)/settings/notifications': page('notifications-page'),
   '(app)/clients/index': page('clients-page'),
@@ -136,6 +141,15 @@ describe('the consent gate', () => {
     await act(async () => fireEvent.press(view.getByRole('button', { name: t('consent.agree') })));
     expect(await view.findByText('weekly-page')).toBeTruthy();
     expect(mockIdentity.giveHealthConsent).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the consent step instead of the share picture, with the day kept (Task 909)', async () => {
+    mockIdentity.getHealthConsents?.mockResolvedValueOnce(ok([]));
+    const view = await open('/food/share?date=2026-12-10');
+    expect(await view.findByText(t('consent.title'))).toBeTruthy();
+    expect(view.queryByText(/share-page/)).toBeNull();
+    await act(async () => fireEvent.press(view.getByRole('button', { name: t('consent.agree') })));
+    expect(await view.findByText('share-page 2026-12-10')).toBeTruthy();
   });
 
   it('"Nu acum" opens the account and gives nothing', async () => {

@@ -1,6 +1,7 @@
 // D-729 catch-up for Task 896: the day view's links and the food routes follow their feature constants, and the native
 // constants equal the web's ENABLED_FEATURES.
 import { t, type MessageKey } from '@reps/i18n';
+import { tStory } from '@reps/i18n/w2food';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ThemeProvider } from '@reps/ui-native';
 import { DAY, resetFakes, state } from './catchup-food-mocks.ts';
@@ -63,6 +64,7 @@ import MealsRoute from '../../app/(app)/food/meals.tsx';
 import PersonalRoute from '../../app/(app)/food/personal-foods.tsx';
 import ReportRoute from '../../app/(app)/food/report.tsx';
 import RoutinesRoute from '../../app/(app)/food/routines.tsx';
+import ShareRoute from '../../app/(app)/food/share.tsx';
 import { MoreLinks } from '../../src/features/food/MoreLinks.tsx';
 
 type Case = {
@@ -102,6 +104,22 @@ describe.each(CASES)('$path', ({ link, path, Route, needs }) => {
     await links();
     expect(linkTo(link)).toBeNull();
     await show(<Route />);
+    expect(screen.getByText('redirect:/food')).toBeTruthy();
+  });
+});
+
+describe('the share picture (Task 909)', () => {
+  const share = () => screen.queryByRole('button', { name: tStory('food.story.open') });
+  it('is linked from the day view with the day', async () => {
+    await links();
+    await fireEvent.press(share() as never);
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/food/share', params: { date: DAY } });
+  });
+  it.each(['FEATURE_F_137', 'FEATURE_F_017'])('has no link and redirects to the day while %s is off', async (name) => {
+    mockOff.add(name);
+    await links();
+    expect(share()).toBeNull();
+    await show(<ShareRoute />);
     expect(screen.getByText('redirect:/food')).toBeTruthy();
   });
 });

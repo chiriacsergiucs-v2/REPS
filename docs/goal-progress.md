@@ -342,3 +342,4 @@ Owner answers (Questions 853 to 857): web rebuild as one epic but after the F-09
 | 3 batch 2 | redraws of UI-002, UI-004 to UI-007 |
 | 4 batch 3 | redraws of UI-008, 010, 019, 029, 034 |
 | 5 batch 4 | redraws of UI-036, 040, 148, 152, 155 |
+| 6 batch 5 | UI-157, 166, 175 redrawn, UI-191 new; Task 895 closed |

@@ -8,10 +8,10 @@ import { pendingKey, runWithPending } from '@reps/backend';
 import { addDays, civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
 import { foodWeekReads, type FoodWeekReads, type WeekTotals } from '../domains/food/index.ts';
 import { strengthWeekReads, type StrengthWeekReads, type WeekSummary } from '../domains/strength/index.ts';
-import { afterDialogClosed, BottomSheet, Button, useToast } from '../ui-kit/index.ts';
+import { afterDialogClosed, BottomSheet, Button, useToast, type Load } from '../ui-kit/index.ts';
 import { PATHS } from './routes.ts';
 import { useRouter } from './router.tsx';
-import { FoodPart, StrengthPart, weekRangeText, type Load } from './routes/week-parts.tsx';
+import { FoodPart, StrengthPart, weekRangeText } from './routes/week-parts.tsx';
 import { useServices } from './services.tsx';
 import { mondayOf } from './week.ts';
 
@@ -39,10 +39,10 @@ export function RecallSheet({
   useEffect(() => {
     let live = true;
     void food.getWeekTotals(weekStart).then((r) => {
-      if (live) setFoodState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed', error: r.error });
+      if (live) setFoodState(r.ok ? { status: 'ready', value: r.value } : { status: 'error', error: r.error });
     });
     void strength.getWeekSummary(weekStart).then((r) => {
-      if (live) setStrengthState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed', error: r.error });
+      if (live) setStrengthState(r.ok ? { status: 'ready', value: r.value } : { status: 'error', error: r.error });
     });
     return () => {
       live = false;

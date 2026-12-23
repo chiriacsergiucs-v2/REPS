@@ -58,7 +58,7 @@ function viewOf(error: InvitationError | { kind: string }): View {
 const trainerOf = (p: InvitationPreview) => p.trainerDisplayName ?? p.trainerEmail;
 
 export function InvitationScreen(props: InvitationScreenProps): ReactElement {
-  const { data, secret, initial } = props;
+  const { data, secret, initial, sharingHrefFor } = props;
   const [view, setView] = useState<View>(() =>
     initial?.preview
       ? { kind: 'preview', preview: initial.preview }
@@ -95,13 +95,13 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
   useEffect(() => {
     if (!alreadyConnected || !trainerEmail) return;
     let live = true;
-    void props.sharingHrefFor(trainerEmail).then((found) => {
+    void sharingHrefFor(trainerEmail).then((found) => {
       if (live) setConnectedHref(found);
     });
     return () => {
       live = false;
     };
-  }, [alreadyConnected, trainerEmail, props]);
+  }, [alreadyConnected, trainerEmail, sharingHrefFor]);
 
   // A share changed after an unconfirmed accept is a new intended action: it gets a new operation id, so a retry never
   // resends the held id with a different payload (operation_conflict) while the first answer may have landed.

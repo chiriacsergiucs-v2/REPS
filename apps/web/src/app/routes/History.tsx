@@ -18,7 +18,7 @@ import {
   type SeriesDay,
 } from '../../domains/food/index.ts';
 import { strengthSeriesReads, type StrengthDay, type StrengthSeriesReads } from '../../domains/strength/index.ts';
-import { Button, EmptyState, LineChart, LoadingState, type ChartPoint } from '../../ui-kit/index.ts';
+import { Button, EmptyState, LineChart, LoadingState, type ChartPoint, type Load } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
 import { useServices } from '../services.tsx';
@@ -29,12 +29,10 @@ const RANGE_KEY = {
   90: 'charts.range.90',
 } as const satisfies Record<HistoryRange, MessageKey>;
 
-type Load<T> = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; value: T };
-
 function FoodPart({ state, to }: { state: Load<SeriesDay[]>; to: CivilDate }): ReactElement {
   const heading = t('charts.food.heading');
   if (state.status === 'loading') return <LoadingState rows={1} />;
-  if (state.status === 'failed') {
+  if (state.status === 'error') {
     return (
       <section aria-label={heading}>
         <h2>{heading}</h2>
@@ -79,7 +77,7 @@ function FoodPart({ state, to }: { state: Load<SeriesDay[]>; to: CivilDate }): R
 function StrengthPart({ state }: { state: Load<StrengthDay[]> }): ReactElement {
   const heading = t('charts.strength.heading');
   if (state.status === 'loading') return <LoadingState rows={1} />;
-  if (state.status === 'failed') {
+  if (state.status === 'error') {
     return (
       <section aria-label={heading}>
         <h2>{heading}</h2>
@@ -124,10 +122,10 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
   useEffect(() => {
     let live = true;
     void food.getDailySeries(from, today).then((r) => {
-      if (live) setFoodState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed' });
+      if (live) setFoodState(r.ok ? { status: 'ready', value: r.value } : { status: 'error', error: r.error });
     });
     void strength.getDailySeries(from, today).then((r) => {
-      if (live) setStrengthState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed' });
+      if (live) setStrengthState(r.ok ? { status: 'ready', value: r.value } : { status: 'error', error: r.error });
     });
     return () => {
       live = false;

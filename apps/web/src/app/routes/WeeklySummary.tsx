@@ -10,21 +10,13 @@ import { t } from '@reps/i18n';
 import { addDays, civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
 import { foodWeekReads, type FoodWeekReads, type WeekTotals } from '../../domains/food/index.ts';
 import { strengthWeekReads, type StrengthWeekReads, type WeekSummary } from '../../domains/strength/index.ts';
-import { Button, EmptyState } from '../../ui-kit/index.ts';
+import { Button, EmptyState, type Load } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
 import { useServices } from '../services.tsx';
 import { mondayOf } from '../week.ts';
 import { saveSummaryPicture } from './summary-picture.ts';
-import {
-  FoodPart,
-  foodLineText,
-  StrengthPart,
-  strengthLineTexts,
-  weekLines,
-  weekRangeText,
-  type Load,
-} from './week-parts.tsx';
+import { FoodPart, foodLineText, StrengthPart, strengthLineTexts, weekLines, weekRangeText } from './week-parts.tsx';
 
 export interface WeeklySummaryProps {
   food?: FoodWeekReads;
@@ -45,10 +37,10 @@ export function WeeklySummary({
   useEffect(() => {
     let live = true;
     void food.getWeekTotals(weekStart).then((r) => {
-      if (live) setFoodState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed', error: r.error });
+      if (live) setFoodState(r.ok ? { status: 'ready', value: r.value } : { status: 'error', error: r.error });
     });
     void strength.getWeekSummary(weekStart).then((r) => {
-      if (live) setStrengthState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed', error: r.error });
+      if (live) setStrengthState(r.ok ? { status: 'ready', value: r.value } : { status: 'error', error: r.error });
     });
     return () => {
       live = false;

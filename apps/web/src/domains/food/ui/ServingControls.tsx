@@ -17,8 +17,8 @@ import './food.css';
 export interface ServingControlsProps {
   food: PersonalFood;
   servings: FoodServings;
-  /** The owner's servings of this food, oldest first. */
-  list: ReadonlyArray<Serving>;
+  /** The owner's servings of this food, oldest first; null until they are read. */
+  list: ReadonlyArray<Serving> | null;
   accountId: Parameters<FoodServings['listServings']>[0]['accountId'];
   online: boolean;
   /** Called after a save so the screen reads the list again. */
@@ -109,8 +109,8 @@ export function ServingControls(props: ServingControlsProps): ReactElement {
   return (
     <section aria-labelledby={heading} className="food__servings">
       <h2 id={heading}>{t('food.serving.title')}</h2>
-      {list.length === 0 ? <p className="food__meta">{t('food.serving.empty')}</p> : null}
-      {list.length > 0 ? (
+      {list?.length === 0 ? <p className="food__meta">{t('food.serving.empty')}</p> : null}
+      {list && list.length > 0 ? (
         <ul className="food__list">
           {list.map((serving) => {
             const portion = servingPortion(food, serving);

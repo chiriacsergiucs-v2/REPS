@@ -19,7 +19,6 @@ import {
   smallTargets,
 } from './support/a11y.ts';
 import { ROUTE_PATHS } from './support/routes.ts';
-import { dismissRecall } from './support/screen-checks.ts';
 import { choose, freshEmail, giveConsent, signIn, signInHere } from './support/stack.ts';
 import { pageBackground, TRANSPARENT } from './support/theme.ts';
 
@@ -156,7 +155,6 @@ test.describe('ui-tests.md browser checks signed in (local stack)', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page, freshEmail('motion'));
-    await dismissRecall(page);
     const problems = await eachRoute(page, motionCheck(page));
 
     await page.goto('antrenamente');
@@ -185,7 +183,6 @@ test.describe('ui-tests.md browser checks signed in (local stack)', () => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page, freshEmail('g076'));
-    await dismissRecall(page);
     await page.goto('cont/import');
     // A long unbroken sixth cell: the card wraps it instead of widening the page (design-system.md §3).
     const csv = `03/04/2026;Genuflexiuni;60;kg;5;${'x'.repeat(120)}\n04/04/2026;Genuflexiuni;62,5;kgs?;5;nota\n`;
@@ -247,7 +244,6 @@ test.describe('ui-tests.md browser checks signed in (local stack)', () => {
 
     // Trainer: an invitation for the client.
     await signIn(trainer, freshEmail('t04-trainer'));
-    await dismissRecall(trainer);
     await trainer.goto('conexiuni/invita');
     await trainer.getByLabel('Numele tău, așa cum îl vede clientul').fill('Alex');
     await trainer.getByLabel('Etichetă privată pentru client').fill('Ana');
@@ -263,7 +259,6 @@ test.describe('ui-tests.md browser checks signed in (local stack)', () => {
     await client.getByRole('button', { name: 'Accept invitația' }).click();
     await giveConsent(client);
     await expect(client).toHaveURL(/\/REPS\/jurnal$/);
-    await dismissRecall(client);
 
     // Client: SCR-012 filled in, then SCR-011 with the entry.
     await client.goto('mancare');

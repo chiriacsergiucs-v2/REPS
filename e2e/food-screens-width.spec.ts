@@ -1,7 +1,7 @@
 // Tasks 141 (SCR-072 Personal foods), 315 (SCR-090 Meal ideas) and 204 (meal and time) D-729 gap rows: the signed-in
 // screens with data in them at 320 and 390 px, light and dark (T-191, T-195), against the local stack.
 import { expect, test } from '@playwright/test';
-import { dismissRecall, screenProblems } from './support/screen-checks.ts';
+import { screenProblems } from './support/screen-checks.ts';
 import { choose, freshEmail, MAILPIT, NEEDS_STACK, signIn } from './support/stack.ts';
 
 test.use({ bypassCSP: true, viewport: { width: 390, height: 844 } });
@@ -12,7 +12,6 @@ const WIDTHS = [320, 390] as const;
 test('141 SCR-072 with a food in the list: no horizontal scroll, no axe violation', async ({ page }) => {
   test.setTimeout(120_000);
   await signIn(page, freshEmail('g141'));
-  await dismissRecall(page);
   await page.goto('mancare/alimente-proprii');
   await expect(page.getByRole('heading', { level: 1, name: 'Alimente proprii' })).toBeVisible();
   await expect(page.getByText('Nu ai niciun aliment propriu încă')).toBeVisible();
@@ -33,7 +32,6 @@ test('141 SCR-072 with a food in the list: no horizontal scroll, no axe violatio
 test('315 SCR-090 without and with a day goal: no horizontal scroll, no axe violation', async ({ page }) => {
   test.setTimeout(120_000);
   await signIn(page, freshEmail('g315'));
-  await dismissRecall(page);
   await page.goto('mancare/idei');
   await expect(page.getByRole('heading', { level: 1, name: 'Idei de mese' })).toBeVisible();
   await expect(page.getByText('Stabilește un obiectiv de energie', { exact: false })).toBeVisible();
@@ -54,7 +52,6 @@ test('204 meal and time on the entry form, the meal groups and the move panel: n
 }) => {
   test.setTimeout(180_000);
   await signIn(page, freshEmail('g204'));
-  await dismissRecall(page);
   await page.goto('mancare');
   await page.getByRole('button', { name: 'Adaugă mâncare' }).click();
   await page.getByRole('link', { name: 'Introdu valorile de pe etichetă' }).click();

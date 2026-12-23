@@ -1,10 +1,12 @@
 import { ActivityIndicator, View } from 'react-native';
+import { useAnnounce } from './a11y.ts';
 import { AppText } from './AppText.tsx';
 import { useTheme } from './theme.tsx';
 
 /** The loading state of a read: a spinner and the caller's translated label (`t('state.loading')`). */
 export function Loading({ label }: { label: string }) {
   const theme = useTheme();
+  useAnnounce(label); // iOS says nothing for a progressbar that appears
   return (
     <View
       accessible
@@ -12,7 +14,7 @@ export function Loading({ label }: { label: string }) {
       accessibilityLabel={label}
       style={{ alignItems: 'center', gap: theme.spacing.space2 }}
     >
-      <ActivityIndicator color={theme.colors.brand} />
+      <ActivityIndicator color={theme.colors.focus} />
       <AppText variant="caption" color="muted">
         {label}
       </AppText>

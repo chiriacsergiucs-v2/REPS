@@ -13,7 +13,7 @@ export { ErrorCaption } from './ErrorCaption.tsx';
 export { KitStateView, READY, type KitState } from './KitState.tsx';
 export { ListRow, type ListRowProps } from './ListRow.tsx';
 export { Loading } from './Loading.tsx';
-export { CHECK_MARK } from './marks.ts';
+export { CHECK_MARK, DOT_MARK } from './marks.ts';
 export { MenuButton, type MenuButtonProps, type MenuItem } from './MenuButton.tsx';
 export { drawnFraction, MacroBar, type BarTone, type MacroBarProps } from './MacroBar.tsx';
 export { Screen, useScreenPadding, type ScreenProps } from './Screen.tsx';

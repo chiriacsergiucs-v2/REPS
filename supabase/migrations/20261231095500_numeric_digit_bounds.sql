@@ -17,8 +17,8 @@ begin
     o_error := private.err('invalid', '{"field":"foodName","code":"too_long"}'); return;
   end if;
   -- Text is matched before any cast. More than 20 whole digits, or Infinity, is above the maximum.
-  if case when v_label ~ v_digits then v_label::numeric > 100000
-          else v_label ~ '^[0-9]{21}' or lower(v_label) = 'infinity' end then
+  if (case when v_label ~ v_digits then v_label::numeric > 100000
+          else v_label ~ '^[0-9]{21}' or lower(v_label) = 'infinity' end) then
     o_error := private.err('invalid', '{"field":"labelEnergyValue","code":"too_large"}'); return;
   end if;
   if coalesce(p_route, '') not in ('manual', 'energy_only', 'copy', 'catalog') then

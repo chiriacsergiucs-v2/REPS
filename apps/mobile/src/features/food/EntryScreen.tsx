@@ -133,7 +133,7 @@ export function FoodEntryScreen({
       if (entry.route === 'energy_only') setEnergy(energyDraftOf(entry));
       else setLabel(draftFromEntry(entry));
     } else if (sourceKind === 'copy') {
-      const copy = prefillCopy(entry, today);
+      const copy = prefillCopy(entry, journalDate);
       // BR-014 exception: a deleted source keeps the copied values and clears the link.
       const deleted = entry.deletedAt !== null;
       setSourceDeleted(deleted);
@@ -291,7 +291,9 @@ export function FoodEntryScreen({
       {tab === 'search' ? (
         <CatalogSearch onPick={pickProduct} marks={FEATURE_F_008 ? { accountId, online } : undefined} />
       ) : null}
-      {tab === 'recent' ? <RecentEntries today={today} /> : null}
+      {tab === 'recent' ? (
+        <RecentEntries today={today} date={dateOr(label.journalDate, today)} meal={details.mealSlotId} />
+      ) : null}
       {product && tab === 'manual' ? (
         <AppText color="muted">
           {[t('food.catalog.check'), product.source === 'open_food_facts' ? t('food.catalog.attribution') : '']

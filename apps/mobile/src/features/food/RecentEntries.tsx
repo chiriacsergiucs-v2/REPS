@@ -1,6 +1,7 @@
 // The "recent" tab of the add screen on the phone (Task 263, F-102): the last saved entries; a choice opens the copy form.
 import { foodRecent } from '@reps/domain-food';
 import { tFoodMarks } from '@reps/i18n/food-marks';
+import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, Button } from '@reps/ui-native';
 import { useCallback } from 'react';
@@ -10,7 +11,8 @@ import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { energyText, entryName, portionText, shortDate } from './shared.ts';
 
-export function RecentEntries({ today }: { today: CivilDate }) {
+/** `date` and `meal` are those of the add screen, so the copy keeps them. */
+export function RecentEntries({ today, date, meal }: { today: CivilDate; date: CivilDate; meal: Uuid | null }) {
   const read = useCallback(() => foodRecent.getRecentEntries(), []);
   const [load, reload] = useLoad(read);
   if (load.status === 'loading') return <LoadingLine />;
@@ -30,7 +32,7 @@ export function RecentEntries({ today }: { today: CivilDate }) {
           ]
             .filter(Boolean)
             .join(' · ')}
-          onPress={() => foodRoutes.copy(entry.id)}
+          onPress={() => foodRoutes.copy(entry.id, { date, ...(meal ? { meal } : {}) })}
         />
       ))}
     </>

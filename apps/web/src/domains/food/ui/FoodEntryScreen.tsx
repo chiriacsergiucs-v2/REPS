@@ -226,11 +226,16 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
         </div>
       ) : null}
       {props.FavouriteSlot && entry.catalogProductId && !deleted ? (
-        <props.FavouriteSlot {...props} reference={{ catalogProductId: entry.catalogProductId }} name={title} />
+        <props.FavouriteSlot
+          key={entry.id}
+          {...props}
+          reference={{ catalogProductId: entry.catalogProductId }}
+          name={title}
+        />
       ) : null}
       <FoodEntryDetails entry={entry} copiedFrom={copiedFrom} ctx={props} />
       {props.RatingSlot && entry.catalogProductId && !deleted ? (
-        <props.RatingSlot {...props} reference={{ catalogProductId: entry.catalogProductId }} />
+        <props.RatingSlot key={entry.id} {...props} reference={{ catalogProductId: entry.catalogProductId }} />
       ) : null}
       {props.MealSlot && !deleted ? (
         <props.MealSlot {...props} entry={entry} onEntry={(next) => setLoad({ kind: 'ready', entry: next })} />

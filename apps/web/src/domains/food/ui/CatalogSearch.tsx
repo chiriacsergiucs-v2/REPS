@@ -52,6 +52,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
   const [load, setLoad] = useState<Load>({ kind: 'idle' });
   // Only the answer of the newest search is shown.
   const newest = useRef(0);
+  const filterRef = useRef<HTMLDivElement>(null);
   const [onlyFavourites, setOnlyFavourites] = useState(false);
   // What this screen saved since the favourites were read: product id → marked.
   const [changed, setChanged] = useState<ReadonlyMap<string, boolean>>(new Map());
@@ -95,7 +96,11 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
               reference={{ catalogProductId: product.id }}
               name={product.name}
               on={isOn(product.id)}
-              onChange={(on) => setChanged((prev) => new Map(prev).set(product.id, on))}
+              onChange={(on) => {
+                setChanged((prev) => new Map(prev).set(product.id, on));
+                // Under the filter the row goes away with its star: the filter takes the focus.
+                if (!on && onlyFavourites) filterRef.current?.querySelector('input')?.focus();
+              }}
             />
           ) : null}
           <span className="food__meta">
@@ -117,15 +122,17 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
   return (
     <>
       {marks ? (
-        <Checkbox
-          label={tFoodMarks('food.favourite.only')}
-          checked={onlyFavourites}
-          onChange={(next) => {
-            setOnlyFavourites(next);
-            // Reads again, so a star added from a search result is listed; this screen's own saves still win.
-            if (next) reloadMarks();
-          }}
-        />
+        <div ref={filterRef}>
+          <Checkbox
+            label={tFoodMarks('food.favourite.only')}
+            checked={onlyFavourites}
+            onChange={(next) => {
+              setOnlyFavourites(next);
+              // Reads again, so a star added from a search result is listed; this screen's own saves still win.
+              if (next) reloadMarks();
+            }}
+          />
+        </div>
       ) : null}
       {marks && marked.status === 'error' ? (
         <div>

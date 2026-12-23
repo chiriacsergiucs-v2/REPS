@@ -1,7 +1,7 @@
 // SCR-074 Compare foods (Task 261, F-101; Question 117): two foods side by side, per 100 g, from the catalog search or
 // the owner's own foods. No ranking and no advice; an unknown value reads "necunoscut", never 0 (BR-008). A personal
 // food is offered only when its values are per 100 g (nothing is converted); its energy in kJ reads unknown.
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import {
   COMPARED_FIELDS,
   type CatalogReads,
@@ -80,6 +80,19 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
   const [chosen, setChosen] = useState<readonly [Chosen | null, Chosen | null]>([null, null]);
   const [picking, setPicking] = useState<0 | 1 | null>(null);
 
+  const pickerRef = useRef<HTMLHeadingElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const slot = useRef<0 | 1 | null>(null);
+  // The pressed control goes away on each step: focus the picker's heading, then the button of the slot it filled.
+  useEffect(() => {
+    if (picking !== null) {
+      slot.current = picking;
+      pickerRef.current?.focus();
+    } else if (slot.current !== null) {
+      actionsRef.current?.querySelectorAll('button')[slot.current]?.focus();
+    }
+  }, [picking]);
+
   useEffect(() => {
     document.title = `${tFoodMarks('food.compare.title')} · ${t('shell.wordmark')}`;
   }, []);
@@ -135,7 +148,7 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
               ))}
             </tbody>
           </table>
-          <div className="food__actions">
+          <div ref={actionsRef} className="food__actions">
             <Button variant="secondary" onPress={() => setPicking(0)}>
               {tFoodMarks(chosen[0] ? 'food.compare.changeFirst' : 'food.compare.chooseFirst')}
             </Button>
@@ -146,7 +159,7 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
         </>
       ) : (
         <>
-          <h2 className="food__section-title">
+          <h2 ref={pickerRef} tabIndex={-1} className="food__section-title">
             {tFoodMarks(picking === 0 ? 'food.compare.chooseFirst' : 'food.compare.chooseSecond')}
           </h2>
           <CatalogSearch reads={reads} onPick={pick} />

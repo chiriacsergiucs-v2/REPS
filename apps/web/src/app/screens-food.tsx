@@ -157,16 +157,18 @@ const SearchTab: ComponentType<{ onPick(product: CatalogProduct): void }> | unde
       }
     : undefined;
 /** The recent tab: a choice opens the copy form, so also behind F-032. */
-const RecentTab: ComponentType | undefined =
+const RecentTab: ComponentType<{ date: CivilDate | null; meal: Uuid | null }> | undefined =
   __FEATURE_F_102__ && __FEATURE_F_032__
-    ? function AddRecentTab() {
+    ? function AddRecentTab({ date, meal }) {
         const ctx = useFoodContext();
         if (!ctx) return null;
         return (
           <RecentEntries
             recent={foodRecent}
             today={ctx.today}
-            onPick={(entry) => ctx.nav.go(ctx.nav.add({ copy: entry.id }))}
+            onPick={(entry) =>
+              ctx.nav.go(ctx.nav.add({ copy: entry.id, ...(date ? { date } : {}), ...(meal ? { meal } : {}) }))
+            }
           />
         );
       }
@@ -209,6 +211,11 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
 function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
   const ctx = useFoodContext();
   const { search } = useRouter();
+  const copied = new URLSearchParams(search).get('copiaza');
+  // A recent entry picked on the add screen changes only the query, so the shell does not move the focus.
+  useEffect(() => {
+    if (copied) document.querySelector<HTMLElement>('h1')?.focus();
+  }, [copied]);
   if (!ctx) return null;
   const query = new URLSearchParams(search);
   let mode: LabelEntryMode | null;
@@ -217,7 +224,7 @@ function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
     mode = id ? { kind: 'edit', entryId: id } : null;
   } else if (__FEATURE_F_032__ && query.has('copiaza')) {
     const id = uuidParam(query.get('copiaza'));
-    mode = id ? { kind: 'copy', sourceId: id } : null;
+    mode = id ? { kind: 'copy', sourceId: id, date: dateParam(query.get('data')) } : null;
   } else if (__FEATURE_F_033__ && query.has('inlocuieste')) {
     const id = uuidParam(query.get('inlocuieste'));
     mode = id ? { kind: 'replace', sourceId: id, date: dateParam(query.get('data')) } : null;
@@ -233,7 +240,9 @@ function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
       mode={mode}
       NutrientsSlot={__FEATURE_F_094__ ? NutrientFields : undefined}
       DetailsSlot={DetailsSlot}
-      mealSlotId={__FEATURE_F_038__ && mode.kind === 'new' ? uuidParam(query.get('masa')) : null}
+      mealSlotId={
+        __FEATURE_F_038__ && (mode.kind === 'new' || mode.kind === 'copy') ? uuidParam(query.get('masa')) : null
+      }
     />
   );
 }

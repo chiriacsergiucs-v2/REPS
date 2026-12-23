@@ -17,7 +17,7 @@ import {
   useToast,
 } from '../../../ui-kit/index.ts';
 import type { OperationId, Uuid } from '@reps/shared/ids';
-import type { CivilDate } from '@reps/shared/time';
+import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import {
   type Basis,
   BASIS_MEASURE,
@@ -64,7 +64,7 @@ import './food.css';
 export type LabelEntryMode =
   | { kind: 'new'; date: CivilDate | null }
   | { kind: 'edit'; entryId: Uuid }
-  | { kind: 'copy'; sourceId: Uuid }
+  | { kind: 'copy'; sourceId: Uuid; date?: CivilDate | null }
   | { kind: 'replace'; sourceId: Uuid; date: CivilDate | null };
 
 export interface LabelEntryScreenProps extends FoodContext {
@@ -79,7 +79,8 @@ export interface LabelEntryScreenProps extends FoodContext {
   product?: CatalogProduct;
   /** The search and recent tabs of a new entry (Task 263, F-102); passed only when enabled (ADR-015). */
   SearchTab?: ComponentType<{ onPick(product: CatalogProduct): void }> | undefined;
-  RecentTab?: ComponentType | undefined;
+  /** `date` and `meal` are those of this screen, so the copy keeps them. */
+  RecentTab?: ComponentType<{ date: CivilDate | null; meal: Uuid | null }> | undefined;
 }
 
 type AddTab = 'search' | 'recent' | 'manual';
@@ -163,7 +164,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   useEffect(() => {
     openedAt.current = performance.now();
   }, []);
-  const initialDate = (mode.kind === 'new' || mode.kind === 'replace' ? mode.date : null) ?? today;
+  const initialDate = (mode.kind === 'edit' ? null : mode.date) ?? today;
   // The catalog product the form is filled from: given by the route, or picked in the search tab.
   const [product, setProduct] = useState(props.product);
   const [tab, setTab] = useState<AddTab>('manual');
@@ -183,6 +184,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   const [showAll, setShowAll] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [blockedNotice, setBlockedNotice] = useState<MessageKey | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const fieldRefs = useRef<Partial<Record<FoodField, HTMLDivElement | null>>>({});
 
   const sourceId = mode.kind === 'edit' ? mode.entryId : mode.kind === 'new' ? null : mode.sourceId;
@@ -205,7 +207,8 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       if (mode.kind !== 'copy') setDetails({ mealSlotId: entry.mealSlotId ?? null, time: entryTime(entry) });
       if (mode.kind === 'edit') setDraft(draftFromEntry(entry));
       if (mode.kind === 'copy') {
-        const copy = prefillCopy(entry, today);
+        // The add screen's recent tab copies to its own date; elsewhere the copy is dated today (D-340).
+        const copy = prefillCopy(entry, initialDate);
         // BR-014 exception: a deleted source keeps the copied values and clears the link (T-125).
         const deleted = entry.deletedAt !== null;
         setSourceDeleted(deleted);
@@ -329,7 +332,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       <button type="button" className="btn btn--text back" onClick={back}>
         <span className="btn__label">{t('action.back')}</span>
       </button>
-      <h1 tabIndex={-1} className="screen__title">
+      <h1 ref={headingRef} tabIndex={-1} className="screen__title">
         {t(TITLE[mode.kind])}
       </h1>
       {mode.kind === 'replace' && source.kind === 'ready' ? (
@@ -353,10 +356,17 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
             setBlockedNotice(null);
             setDirty(true);
             setTab('manual');
+            // The picked result is gone: the heading takes the focus.
+            headingRef.current?.focus();
           }}
         />
       ) : null}
-      {tab === 'recent' && props.RecentTab ? <props.RecentTab /> : null}
+      {tab === 'recent' && props.RecentTab ? (
+        <props.RecentTab
+          date={((d) => (d.ok ? d.value : null))(parseCivilDate(draft.journalDate))}
+          meal={details.mealSlotId}
+        />
+      ) : null}
       {product && tab === 'manual' ? (
         <p className="food__notice">
           {t('food.catalog.check')}

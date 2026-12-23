@@ -78,7 +78,9 @@ export const foodRoutes = {
   // Task 745: the entry detail, its edit, copy and replace (the label route with a mode param) and the repeat.
   entry: (id: string) => router.push({ pathname: ROUTE_PATHS.foodEntry, params: { id } }),
   edit: (id: string) => router.push({ pathname: ROUTE_PATHS.foodLabel, params: { edit: id } }),
-  copy: (id: string) => router.push({ pathname: ROUTE_PATHS.foodLabel, params: { copy: id } }),
+  /** `keep` is the date and meal of the add screen's recent tab; without it the copy is dated today (D-340). */
+  copy: (id: string, keep?: { date?: string; meal?: string }) =>
+    router.push({ pathname: ROUTE_PATHS.foodLabel, params: { copy: id, ...keep } }),
   replace: (id: string, date: CivilDate) =>
     router.push({ pathname: ROUTE_PATHS.foodLabel, params: { replace: id, date } }),
   repeat: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRepeat, params: { id } }),

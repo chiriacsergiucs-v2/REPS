@@ -46,6 +46,8 @@ begin
   values (food, p, 'Orez', 'per_100_g', 'kcal', 350.5, 'Europe/Bucharest', '2026-12-08', gen_random_uuid());
   insert into public.food_personal_servings (food_id, client_id, name, grams, created_operation_id)
   values (food, p, 'cana', 90, gen_random_uuid());
+  insert into public.food_favourites (client_id, personal_food_id) values (p, food);
+  insert into public.food_ratings (client_id, personal_food_id, rating) values (p, food, 4);
   insert into public.food_recipes (id, client_id, name, batch_weight_grams, created_operation_id)
   values (recipe, p, 'Pilaf', 800, gen_random_uuid());
   insert into public.food_recipe_ingredients (recipe_id, client_id, food_id, position, grams)

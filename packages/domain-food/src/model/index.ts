@@ -204,3 +204,10 @@ export {
   type CatalogSource,
 } from './catalog.ts';
 export { resolveScannedCode, type ScanResult } from './barcode.ts';
+export {
+  COMPARED_FIELDS,
+  compareFoods,
+  type ComparableFood,
+  type ComparedField,
+  type FieldDifference,
+} from './compare.ts';

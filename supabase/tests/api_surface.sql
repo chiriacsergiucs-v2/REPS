@@ -108,6 +108,10 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.food_search_catalog(text,integer)'),                   -- C-FO-72 (Task 248)
   ('public.food_lookup_gtin(text)');                              -- C-FO-73 (Task 252)
+-- food recent entries and text match (Tasks 262, 264); one statement of its own.
+insert into tap.exposed_function values
+  ('public.food_recent_entries(integer)'),                         -- C-FO-79 (Task 262)
+  ('public.food_match_text(text)');                                -- C-FO-80 (Task 264)
 -- servings and recipes (Tasks 193, 142); one statement of its own.
 insert into tap.exposed_function values
   ('public.food_save_serving(uuid,jsonb)'),                       -- C-FO-64 (Task 193)
@@ -116,6 +120,12 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.food_set_day_reviewed(uuid,date)'),                    -- C-FO-66 (Task 232)
   ('public.food_get_day_review(uuid,date)');                       -- C-FO-67 (Task 232)
+-- food favourites (Task 258); one statement of its own.
+insert into tap.exposed_function values
+  ('public.food_set_favourite(uuid,jsonb,boolean)');               -- C-FO-74 (Task 258)
+-- food ratings (Task 267); one statement of its own.
+insert into tap.exposed_function values
+  ('public.food_set_rating(uuid,jsonb,numeric)');                  -- C-FO-76 (Task 267)
 -- food meal labels (Task 230); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_save_meal_labels(uuid,jsonb)');                    -- C-FO-55 (Task 230)

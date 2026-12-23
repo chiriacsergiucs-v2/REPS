@@ -4,7 +4,7 @@
 // operation id; discard is refused until an answer (UIAC-SCR021 unconfirmed state). A finish answered
 // `unauthenticated` freezes the draft the same way and opens sign-in (SM-3 row 18, D-486). Offline finishing is not
 // built: the draft stays (D-317).
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
 import type { Uuid } from '@reps/shared/ids';
@@ -22,6 +22,7 @@ import {
   TextField,
   useToast,
   useDocumentTitle,
+  focusFirstInvalid,
 } from '../../../ui-kit/index.ts';
 import {
   addSet,
@@ -78,8 +79,13 @@ export function SetFields(props: {
   hint?: string;
 }): ReactElement {
   const { values, problems, onChange, hint } = props;
+  const box = useRef<HTMLDivElement>(null);
+  // A refused save brings a new list of problems: the first invalid field takes focus.
+  useEffect(() => {
+    if (problems.length > 0) focusFirstInvalid(box.current);
+  }, [problems]);
   return (
-    <div className="strength__row">
+    <div ref={box} className="strength__row">
       <NumberField
         label={t('set.load')}
         value={values.load}

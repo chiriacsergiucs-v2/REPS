@@ -4,7 +4,7 @@
 // way. Saves are one command with an operation id kept across an unconfirmed answer (BR-019), a stale revision shows the
 // conflict panel (BR-020), a delete has Undo (D-342). No calorie estimate and no activity kind list: both are open
 // (ADR-030, Question 53). The copy is in its own table (ro-activity.ts) loaded with this chunk (QG-18, D-481).
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { formatCivilDate, formatDecimal, t, type MessageKey } from '@reps/i18n';
 import { tActivity, tActivityText } from '@reps/i18n/activity';
@@ -22,6 +22,7 @@ import {
   TextField,
   useToast,
   useDocumentTitle,
+  focusFirstInvalid,
 } from '../../../ui-kit/index.ts';
 import type { ActivityServer } from '@reps/domain-strength/data';
 import {
@@ -147,6 +148,11 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const [confirm, setConfirm] = useState<ActivityEntry | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   useDocumentTitle(tActivity('activity.title'));
+  const formRef = useRef<HTMLFormElement>(null);
+  const problems = form?.problems;
+  useEffect(() => {
+    if (problems && problems.length > 0) focusFirstInvalid(formRef.current);
+  }, [problems]);
 
   const load = useCallback(
     async (day: CivilDate) => {
@@ -302,6 +308,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       ) : null}
       {form ? (
         <form
+          ref={formRef}
           className="strength__card"
           aria-labelledby="activity-form-title"
           noValidate

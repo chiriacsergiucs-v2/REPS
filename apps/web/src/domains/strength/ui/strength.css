@@ -275,3 +275,8 @@ section.strength__superset {
 .strength__row > fieldset {
   flex: 0 0 auto;
 }
+
+/* Empty until a day is chosen: it takes no gap. */
+.strength__chosen:empty {
+  position: absolute;
+}

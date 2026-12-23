@@ -198,8 +198,7 @@ function clientStorage() {
       removeItem: (key: string): void => {
         if (!kept) return deviceStorage.removeItem(key);
         kept.delete(key);
-        // A macrotask later: the SDK has by then finished its removal and told the other tabs.
-        if (key === SESSION_STORAGE_KEY) setTimeout(removed, 0);
+        if (key === SESSION_STORAGE_KEY) removed();
       },
     },
     /** Cuts the client off, keeping `session` for its revocation; resolves when the client removes that copy. */
@@ -430,9 +429,12 @@ export async function currentSession(): Promise<Result<BackendSession | null, Tr
     }
     if (linkAdoption) {
       const adopted = await linkAdoption;
+      // A sign-out while this ran retired `api` (Task 881): what it answers is the leaver's session.
+      if (api !== client) return ok(null);
       if (adopted) return adopted;
     }
     const { data, error } = await api.auth.getSession();
+    if (api !== client) return ok(null);
     if (error) return isTransportFailure(error) ? err({ kind: 'unconfirmed' }) : ok(null);
     return ok(toSession(data.session));
   } catch {
@@ -442,6 +444,22 @@ export async function currentSession(): Promise<Result<BackendSession | null, Tr
 
 /** The longest `endSession` waits for the SDK to finish with the session it was cut off with. */
 export const SIGN_OUT_WAIT_MS = 5_000;
+
+/**
+ * Tells the other tabs, in the SDK's own message, that the session is gone. The retired client cannot be left to do it:
+ * it may hang before it gets there, or get there after the next account has signed in (TH-019). Sent before the next
+ * client exists, so this tab's next client never receives it.
+ */
+function announceSignOut(): void {
+  try {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const channel = new BroadcastChannel(SESSION_STORAGE_KEY);
+    channel.postMessage({ event: 'SIGNED_OUT', session: null });
+    channel.close();
+  } catch {
+    // No channel here: there is nobody to tell.
+  }
+}
 
 /** Ends a retired client's timers, listeners and cross-tab channel. */
 function dispose(api: SupabaseClient): void {
@@ -468,9 +486,15 @@ export async function endSession(): Promise<void> {
   linkAdoption = null;
   const localRemoved = view.detach(session);
   deviceStorage.removeItem(SESSION_STORAGE_KEY);
+  // Closed before the sign-out below starts: the retired client never speaks to, or hears, another tab again.
+  if (api) dispose(api);
+  announceSignOut();
 
   const revoked = (async () => {
-    api ??= buildClient(await loadSdk(), view);
+    if (!api) {
+      api = buildClient(await loadSdk(), view);
+      dispose(api);
+    }
     try {
       await api.auth.signOut({ scope: 'local' });
     } finally {
@@ -484,7 +508,6 @@ export async function endSession(): Promise<void> {
   });
   await Promise.race([revoked, localRemoved, waited]);
   clearTimeout(timer);
-  if (api) dispose(api);
   // The listeners move to a new client now, not at the next request: they also report other tabs' changes.
   if (sessionListeners.size > 0) void sdkOrNull();
 }
@@ -534,7 +557,8 @@ export async function callFunction(name: string, args: Record<string, unknown>):
     if (answered.timedOut) return { kind: 'unconfirmed' };
     const { data, error, status } = answered.value;
     if (!error) return { kind: 'answer', body: data };
-    if (status === 401) return { kind: 'unauthenticated' };
+    // A retired client's 401 is the leaver's, not the next account's: it must not end that session (Task 881).
+    if (status === 401) return { kind: api === client ? 'unauthenticated' : 'unconfirmed' };
     if (status === 0 || !error.code) return { kind: 'unconfirmed' };
     return { kind: 'sql_error', sqlstate: error.code };
   } catch {
@@ -580,7 +604,7 @@ export async function query<Row>(
       const rows = (data ?? []) as Row[];
       return rows.length >= MAX_ROWS ? err<Truncated>({ kind: 'truncated' }) : ok(rows);
     }
-    if (status === 401) return err({ kind: 'unauthenticated' });
+    if (status === 401) return err({ kind: api === client ? 'unauthenticated' : 'unconfirmed' });
     if (status === 0 || !error.code) return err({ kind: 'unconfirmed' });
     return err({ kind: 'sql_error', sqlstate: error.code });
   } catch {

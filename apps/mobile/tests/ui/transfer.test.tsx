@@ -1,6 +1,6 @@
 // Task 715 part C (D-729 catch-up for Task 709): the CSV export and the import wizard's file and result steps.
 // The transfer data port is a fake.
-import { t } from '@reps/i18n';
+import { t, tJournal } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { pickDate } from './date-picker.ts';
 import { err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
@@ -163,6 +163,57 @@ describe('food export section', () => {
     await range('2026-12-01', '2026-12-10');
     await fireEvent.press(screen.getByRole('button', { name: tFood('exportFood.download') }));
     expect(await screen.findByText(t('export.failed'))).toBeTruthy();
+  });
+});
+
+describe('consent and the export screen (Task 906)', () => {
+  it('offers both exports without consent, reads no sessions first, and both download', async () => {
+    // fakeIdentity holds no consent record; a journal read would answer empty (ADR-044).
+    mockTransfer.listSessions = jest.fn(async () => ok([]));
+    mockTransfer.exportFood = jest.fn(async () => ok({ entries: [{ journalDate: '2026-12-05' }], totals: [] }));
+    await open(<ExportScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: t('export.send') }));
+    await waitFor(() => expect(mockFiles.shareCsvFile).toHaveBeenCalledTimes(1));
+    await pickDate(tFood('exportFood.from'), '2026-12-01');
+    await pickDate(tFood('exportFood.to'), '2026-12-10');
+    await fireEvent.press(screen.getByRole('button', { name: tFood('exportFood.download') }));
+    await waitFor(() => expect(mockFiles.shareCsvFile).toHaveBeenCalledTimes(2));
+    expect(mockTransfer.listSessions).not.toHaveBeenCalled();
+  });
+});
+
+describe('journal export section (Task 908)', () => {
+  const journal = (rows: unknown[]) => ({ tables: { food_entries: rows, workouts: [] } });
+  const download = async () =>
+    fireEvent.press(await screen.findByRole('button', { name: tJournal('exportJournal.download') }));
+
+  it('hands the whole journal to the share sheet as a dated .json file', async () => {
+    const found = journal([{ id: 'e1', energy: '190.5' }]);
+    mockTransfer.exportJournal = jest.fn(async () => ok(found));
+    await open(<ExportScreen />);
+    await download();
+    await waitFor(() => expect(mockFiles.shareCsvFile).toHaveBeenCalledTimes(1));
+    const file = mockFiles.shareCsvFile.mock.calls[0]?.[0] as { fileName: string; text: string };
+    expect(file.fileName).toMatch(/^reps-jurnal-\d{4}-\d{2}-\d{2}\.json$/);
+    expect(JSON.parse(file.text)).toEqual(found);
+  });
+  it('says there is nothing to export for an empty journal and shares nothing', async () => {
+    mockTransfer.exportJournal = jest.fn(async () => ok(journal([])));
+    await open(<ExportScreen />);
+    await download();
+    expect(await screen.findByText(tJournal('exportJournal.none'))).toBeTruthy();
+    expect(mockFiles.shareCsvFile).not.toHaveBeenCalled();
+  });
+  it('is disabled while offline', async () => {
+    mockOnline = false;
+    await open(<ExportScreen />);
+    expect(await screen.findByRole('button', { name: tJournal('exportJournal.download') })).toBeDisabled();
+  });
+  it('shows an error when the journal cannot be read, and shares nothing', async () => {
+    await open(<ExportScreen />);
+    await download();
+    expect(await screen.findByText(t('export.failed'))).toBeTruthy();
+    expect(mockFiles.shareCsvFile).not.toHaveBeenCalled();
   });
 });
 

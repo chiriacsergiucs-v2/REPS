@@ -5,10 +5,16 @@
 import { t } from '@reps/i18n';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
 const mockIdentity: Record<string, jest.Mock> = {};
+const mockPreview = jest.fn();
+jest.mock('@reps/domain-consent', () => ({
+  ...jest.requireActual('@reps/domain-consent'),
+  consentData: { previewInvitation: (...args: unknown[]) => mockPreview(...args) },
+}));
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(async () => undefined),
   hideAsync: jest.fn(async () => undefined),
@@ -34,6 +40,8 @@ import AppLayout from '../../app/(app)/_layout.tsx';
 import TabsLayout from '../../app/(app)/(tabs)/_layout.tsx';
 import Welcome from '../../app/index.tsx';
 import { clearHeldInvitation, heldSecret } from '../../src/features/consent/held.ts';
+import { InvitationScreen } from '../../src/features/consent/InvitationScreen.tsx';
+import { loadedDays } from '../../src/features/food/loaded-days.ts';
 import { ConsentStepScreen } from '../../src/features/identity/ConsentStepScreen.tsx';
 import { SignInScreen } from '../../src/features/identity/SignInScreen.tsx';
 import { strengthRoutes } from '../../src/features/routes.ts';
@@ -96,7 +104,8 @@ const ROUTES = {
   '(app)/weekly': page('weekly-page'),
 };
 type View = ReturnType<typeof import('@testing-library/react-native').render>;
-const open = (initialUrl: string) => renderRouter(ROUTES, { initialUrl }) as unknown as Promise<Awaited<View>>;
+const open = (initialUrl: string, routes: Parameters<typeof renderRouter>[0] = ROUTES) =>
+  renderRouter(routes, { initialUrl }) as unknown as Promise<Awaited<View>>;
 
 beforeEach(async () => {
   jest.clearAllMocks();
@@ -165,6 +174,19 @@ describe('the consent gate', () => {
     expect(view.queryByText(/journal-page/)).toBeNull();
   });
 
+  it('reads consent again on a move to a journal route: a withdrawal made elsewhere opens the step', async () => {
+    const view = await open('/account');
+    await view.findByText('account-page');
+    loadedDays.set('loaded-before', {} as never);
+    const before = mockIdentity.getHealthConsents?.mock.calls.length ?? 0;
+    mockIdentity.getHealthConsents?.mockResolvedValue(ok([consent('2026-12-02T10:00:00.000Z')]));
+    await act(async () => router.push('/journal'));
+    expect(await view.findByText(t('consent.title'))).toBeTruthy();
+    expect(view.queryByText(/journal-page/)).toBeNull();
+    expect(mockIdentity.getHealthConsents?.mock.calls.length).toBeGreaterThan(before);
+    expect(loadedDays.size).toBe(0);
+  });
+
   it('does not gate when the record cannot be read', async () => {
     mockIdentity.getHealthConsents?.mockResolvedValue({ ok: false, error: { kind: 'offline' } });
     const view = await open('/journal');
@@ -178,6 +200,40 @@ describe('"/" signed in', () => {
     const view = await open('/');
     expect(await view.findByText(`journal-page ${session.email}`)).toBeTruthy();
     expect(view.queryByText(t('nav.signIn'))).toBeNull();
+  });
+});
+
+describe('the invitation landing after sign-in (Task 722)', () => {
+  const link = 'https://example.test/REPS/invitatie#' + 'b'.repeat(43);
+  const signIn = async (view: Awaited<View>) => {
+    await act(async () => fireEvent.press(view.getByText(t('nav.signIn'))));
+    await act(async () => fireEvent.press(await view.findByText('code-accepted')));
+  };
+
+  it.each(['invitation_expired', 'invitation_invalid'])(
+    'after the screen opened once, "/" leads to the journal (%s does not loop)',
+    async (kind) => {
+      mockIdentity.restoreSession?.mockResolvedValue(ok(null));
+      mockPreview.mockResolvedValue({ ok: false, error: { kind } });
+      const view = await open('/', { ...ROUTES, '(app)/invitation': InvitationScreen });
+      await view.findByText(t('nav.signIn'));
+      await act(async () => handleIncomingUrl(link));
+      await signIn(view);
+      const message = t(kind === 'invitation_expired' ? 'inv.expired' : 'inv.noLongerValid');
+      expect(await view.findByText(message)).toBeTruthy();
+      await act(async () => router.replace('/'));
+      expect(await view.findByText(`journal-page ${session.email}`)).toBeTruthy();
+      expect(view.queryByText(message)).toBeNull();
+    },
+  );
+
+  it('a sign-in with no held invitation lands on the journal', async () => {
+    mockIdentity.restoreSession?.mockResolvedValue(ok(null));
+    const view = await open('/');
+    await view.findByText(t('nav.signIn'));
+    await signIn(view);
+    expect(await view.findByText(`journal-page ${session.email}`)).toBeTruthy();
+    expect(view.queryByText('invitation-page')).toBeNull();
   });
 });
 

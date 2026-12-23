@@ -4,7 +4,7 @@ import { formatCivilDate } from '@reps/i18n';
 import type { Decimal } from '@reps/shared/decimal';
 import type { CivilDate } from '@reps/shared/time';
 import { drawStoryPicture } from '../../../apps/web/src/domains/food/ui/story-picture.ts';
-import { dayStory, mealStory } from '../../../packages/domain-food/src/model/story.ts';
+import { dayStory, mealStory, storyExclusions } from '../../../packages/domain-food/src/model/story.ts';
 import type { DayMacros } from '../../../packages/domain-food/src/model/totals.ts';
 import type { DayTotals, FoodEntry } from '../../../packages/domain-food/src/model/types.ts';
 
@@ -76,6 +76,14 @@ describe('dayStory and mealStory', () => {
   test('a meal without a portion has no portion item', () => {
     const items = mealStory(entry({ portionQuantity: null, portionMeasure: null }), []).items;
     expect(items.map((i) => i.field)).toEqual(['date', 'food_names', 'energy']);
+  });
+});
+
+describe('storyExclusions (Task 473)', () => {
+  test('with no saved row the food names are left out; a saved choice wins, also an empty one', () => {
+    expect(storyExclusions(null)).toEqual(['food_names']);
+    expect(storyExclusions({ excludedFields: [] })).toEqual([]);
+    expect(storyExclusions({ excludedFields: ['energy'] })).toEqual(['energy']);
   });
 });
 

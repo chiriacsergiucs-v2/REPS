@@ -78,6 +78,11 @@ body {
   outline-offset: 2px;
 }
 
+/* A screen title takes focus after navigation so a screen reader reads it; it is not a control, so no ring. */
+h1[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

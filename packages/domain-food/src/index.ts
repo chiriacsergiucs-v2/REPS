@@ -270,3 +270,13 @@ export {
   type ComparedField,
   type FieldDifference,
 } from './model/index.ts';
+// Favourites, ratings and the recent entries (Tasks 259, 263, 268).
+export {
+  foodFavourites,
+  type Favourite,
+  type FoodFavourites,
+  type FoodMarkError,
+  type FoodReference,
+} from './data/favourites.ts';
+export { foodRatings, RATING_VALUES, type FoodRatings, type Rating } from './data/ratings.ts';
+export { foodRecent, type FoodRecent } from './data/recent.ts';

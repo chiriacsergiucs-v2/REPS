@@ -9,8 +9,19 @@ import {
   AnalysisScreen,
   BarcodeScanScreen,
   BudgetSection,
+  CatalogSearch,
   CatalogSearchScreen,
   catalogReads,
+  CompareScreen,
+  EntryFavourite,
+  foodFavourites,
+  foodRatings,
+  foodRecent,
+  RatingControl,
+  RecentEntries,
+  type CatalogFavourites,
+  type FoodContext,
+  type FoodReference,
   EnergyOnlyScreen,
   FastingSection,
   FoodDayScreen,
@@ -127,6 +138,40 @@ const DetailsSlot:
     ? (props) => <EntryDetailsFields {...props} mealSlots={foodMealSlots} showTime={__FEATURE_F_036__} />
     : undefined;
 
+/** The favourite stars of the catalog search and of a logged food (Task 259); off while F-008 is off. */
+const favouritesOf = (ctx: { accountId: CatalogFavourites['accountId']; online: boolean }) =>
+  __FEATURE_F_008__ ? { favourites: foodFavourites, accountId: ctx.accountId, online: ctx.online } : undefined;
+const FavouriteSlot: ComponentType<FoodContext & { reference: FoodReference; name: string }> | undefined =
+  __FEATURE_F_008__ ? (props) => <EntryFavourite {...props} favourites={foodFavourites} /> : undefined;
+const RatingSlot: ComponentType<FoodContext & { reference: FoodReference }> | undefined = __FEATURE_F_104__
+  ? (props) => <RatingControl {...props} ratings={foodRatings} />
+  : undefined;
+
+/** The search tab of the add screen (Task 263): catalog search, so also behind F-005. */
+const SearchTab: ComponentType<{ onPick(product: CatalogProduct): void }> | undefined =
+  __FEATURE_F_102__ && __FEATURE_F_005__
+    ? function AddSearchTab({ onPick }) {
+        const ctx = useFoodContext();
+        if (!ctx) return null;
+        return <CatalogSearch reads={catalogReads} onPick={onPick} marks={favouritesOf(ctx)} />;
+      }
+    : undefined;
+/** The recent tab: a choice opens the copy form, so also behind F-032. */
+const RecentTab: ComponentType | undefined =
+  __FEATURE_F_102__ && __FEATURE_F_032__
+    ? function AddRecentTab() {
+        const ctx = useFoodContext();
+        if (!ctx) return null;
+        return (
+          <RecentEntries
+            recent={foodRecent}
+            today={ctx.today}
+            onPick={(entry) => ctx.nav.go(ctx.nav.add({ copy: entry.id }))}
+          />
+        );
+      }
+    : undefined;
+
 function DayRoute({ date }: { date: string }): ReactElement | null {
   const ctx = useFoodContext();
   const day = dateParam(date);
@@ -180,7 +225,11 @@ function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
   if (!mode) return <NotFound />;
   return (
     <LabelEntryScreen
+      // A recent entry picked on the add screen opens its copy form as a new screen.
+      key={mode.kind === 'copy' ? mode.sourceId : mode.kind}
       {...ctx}
+      SearchTab={SearchTab}
+      RecentTab={RecentTab}
       mode={mode}
       NutrientsSlot={__FEATURE_F_094__ ? NutrientFields : undefined}
       DetailsSlot={DetailsSlot}
@@ -236,8 +285,19 @@ function CatalogRoute({ scan }: { scan: boolean }): ReactElement | null {
       date={date}
       labelPath={ctx.nav.add(params)}
       scanPath={__FEATURE_F_015__ ? ctx.nav.scan(params) : null}
+      comparePath={__FEATURE_F_101__ && __FEATURE_F_017__ ? FOOD_PATHS.compare : null}
+      marks={favouritesOf(ctx)}
       onPick={setProduct}
     />
+  );
+}
+
+/** RT-76 SCR-074 (Task 261): two foods side by side; nothing is saved. */
+function CompareRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <CompareScreen {...ctx} reads={catalogReads} {...(__FEATURE_F_099__ ? { personalFoods: foodPersonalFoods } : {})} />
   );
 }
 
@@ -357,6 +417,8 @@ function EntryRoute({ id }: { id: string }): ReactElement | null {
       canRepeat={__FEATURE_F_032__}
       canReplace={__FEATURE_F_033__}
       MealSlot={EntryMealSlot}
+      FavouriteSlot={FavouriteSlot}
+      RatingSlot={RatingSlot}
     />
   );
 }
@@ -394,6 +456,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_005__ && __FEATURE_F_014__ ? (
         <RouteGuard auth="signedIn" features={['F-005', 'F-014']}>
           <CatalogRoute key="search" scan={false} />
+        </RouteGuard>
+      ) : null;
+    case 'RT-76':
+      return __FEATURE_F_101__ && __FEATURE_F_005__ && __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-101', 'F-005', 'F-017']}>
+          <CompareRoute />
         </RouteGuard>
       ) : null;
     case 'RT-75':

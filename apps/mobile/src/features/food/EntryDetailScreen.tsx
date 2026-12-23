@@ -15,8 +15,10 @@ import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
-import { FEATURE_F_103 } from '../feature-constants.ts';
+import { FEATURE_F_008, FEATURE_F_103, FEATURE_F_104 } from '../feature-constants.ts';
 import { MealSlotPicker } from './MealSlotPicker.tsx';
+import { EntryFavourite } from './FavouriteStar.tsx';
+import { RatingControl } from './RatingControl.tsx';
 import {
   BASIS_KEY,
   commandMessage,
@@ -195,6 +197,18 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
           ? `${energyText(entry.energyValue, entry.energyUnit)} · ${t('food.entry.energyOnly')}`
           : energyText(entry.energyValue, entry.energyUnit)}
       </AppText>
+      {FEATURE_F_008 && entry.catalogProductId && !deleted ? (
+        <EntryFavourite
+          key={entry.id}
+          accountId={accountId}
+          online={online}
+          productId={entry.catalogProductId}
+          name={entryName(entry)}
+        />
+      ) : null}
+      {FEATURE_F_104 && entry.catalogProductId && !deleted ? (
+        <RatingControl key={entry.id} accountId={accountId} online={online} productId={entry.catalogProductId} />
+      ) : null}
       {deleted ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <StatusBanner message={t('food.detail.deleted')} />

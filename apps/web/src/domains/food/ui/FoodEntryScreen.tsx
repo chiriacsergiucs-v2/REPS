@@ -9,6 +9,7 @@ import { Button, ConfirmDialog, LoadingState, StatusTag } from '../../../ui-kit/
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import type { FoodEntry } from '@reps/domain-food/model';
+import type { FoodReference } from '@reps/domain-food';
 import { RepeatEntryDialog } from './RepeatEntryDialog.tsx';
 import {
   BASIS_KEY,
@@ -34,6 +35,9 @@ export interface FoodEntryScreenProps extends FoodContext {
   canReplace: boolean;
   /** The meal picker of the entry (F-103, Task 231), passed only when the feature is enabled. */
   MealSlot?: ComponentType<FoodContext & { entry: FoodEntry; onEntry(entry: FoodEntry): void }> | undefined;
+  /** The favourite star (Task 259, F-008) and the rating (Task 268, F-104) of a logged catalog food. */
+  FavouriteSlot?: ComponentType<FoodContext & { reference: FoodReference; name: string }> | undefined;
+  RatingSlot?: ComponentType<FoodContext & { reference: FoodReference }> | undefined;
 }
 
 /** CMP-107 NutrientList: null is "necunoscut" (BR-008). Values are grams per label basis as the client entered them. */
@@ -221,7 +225,13 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
           </div>
         </div>
       ) : null}
+      {props.FavouriteSlot && entry.catalogProductId && !deleted ? (
+        <props.FavouriteSlot {...props} reference={{ catalogProductId: entry.catalogProductId }} name={title} />
+      ) : null}
       <FoodEntryDetails entry={entry} copiedFrom={copiedFrom} ctx={props} />
+      {props.RatingSlot && entry.catalogProductId && !deleted ? (
+        <props.RatingSlot {...props} reference={{ catalogProductId: entry.catalogProductId }} />
+      ) : null}
       {props.MealSlot && !deleted ? (
         <props.MealSlot {...props} entry={entry} onEntry={(next) => setLoad({ kind: 'ready', entry: next })} />
       ) : null}

@@ -36,3 +36,8 @@ export { drawStoryPicture } from './story-picture.ts';
 export { StoryLink, StoryScreen, type StoryScreenProps } from './StoryScreen.tsx';
 export { BarcodeScanScreen, type BarcodeScanScreenProps } from './BarcodeScanScreen.tsx';
 export { CatalogSearchScreen, type CatalogSearchScreenProps } from './CatalogSearchScreen.tsx';
+export { CatalogSearch, type CatalogFavourites, type CatalogSearchProps } from './CatalogSearch.tsx';
+export { CompareScreen, type CompareScreenProps } from './CompareScreen.tsx';
+export { EntryFavourite, type EntryFavouriteProps } from './FavouriteStar.tsx';
+export { RatingControl, type RatingControlProps } from './RatingControl.tsx';
+export { RecentEntries, type RecentEntriesProps } from './RecentEntries.tsx';

@@ -56,7 +56,7 @@ export function ConsentSection() {
       <AppText variant="body" accessibilityRole="header">
         {t('account.consent.title')}
       </AppText>
-      {view.status === 'loading' ? <LoadingLine /> : null}
+      {view.status === 'loading' ? <LoadingLine quiet /> : null}
       {view.status === 'unknown' ? <AppText accessibilityRole="alert">{t('error.generic')}</AppText> : null}
       {status === 'none' ? <AppText>{t('account.consent.none')}</AppText> : null}
       {status === 'given' && latest ? (

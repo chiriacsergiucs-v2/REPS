@@ -111,8 +111,8 @@ export function WaterSection({
   };
 
   const confirmDelete = (entry: WaterEntry) => {
+    if (!online) return refuse('error.offlineWrite');
     setMessage(null);
-    if (!online) return setMessage('error.offlineWrite');
     Alert.alert(t('food.water.menu', { ml: mlText(entry.amountMl) }), undefined, [
       { text: t('action.cancel'), style: 'cancel' },
       { text: t('action.delete'), style: 'destructive', onPress: () => void remove(entry) },

@@ -91,6 +91,6 @@ export function NoteField({
 }
 
 /** The one loading state of a section or a screen: the kit's spinner and "Se încarcă…". */
-export function LoadingLine() {
-  return <Loading label={t('state.loading')} />;
+export function LoadingLine({ quiet = false }: { quiet?: boolean }) {
+  return <Loading label={t('state.loading')} announce={!quiet} />;
 }

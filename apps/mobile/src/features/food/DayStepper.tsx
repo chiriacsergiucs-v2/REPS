@@ -1,7 +1,7 @@
 // The date row of a food day, the athlete's and the trainer's view alike: previous, the date, next, and back to today.
 import { t } from '@reps/i18n';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, useTheme } from '@reps/ui-native';
+import { AppText, Button, useAnnounce, useTheme } from '@reps/ui-native';
 import { View } from 'react-native';
 import { shortDate } from './shared.ts';
 
@@ -15,6 +15,7 @@ export function DayStepper({
   onChange: (date: CivilDate) => void;
 }) {
   const theme = useTheme();
+  useAnnounce(shortDate(date, today), { onMount: false }); // iOS has no live region
   return (
     <>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}>

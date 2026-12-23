@@ -2,20 +2,28 @@
 // each. The three exports supply how their file is built.
 import { t } from '@reps/i18n';
 import { AppText, StatusBanner } from '@reps/ui-native';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 export type ExportFile = { fileName: string; text: string };
 export type ExportState = 'idle' | 'preparing' | 'none' | 'failed' | 'done';
 
 export function useExport(share: (file: ExportFile) => Promise<boolean>) {
   const [state, setState] = useState<ExportState>('idle');
+  // A reset drops the run in flight: its file answers the old input, so it is neither shared nor reported.
+  const run = useRef(0);
   const send = async (build: () => Promise<ExportFile | 'none' | 'failed'>) => {
+    const current = ++run.current;
     setState('preparing');
     const file = await build();
+    if (current !== run.current) return;
     if (file === 'none' || file === 'failed') return setState(file);
-    setState((await share(file)) ? 'done' : 'failed');
+    const shared = await share(file);
+    if (current === run.current) setState(shared ? 'done' : 'failed');
   };
-  const reset = useCallback(() => setState('idle'), []);
+  const reset = useCallback(() => {
+    run.current += 1;
+    setState('idle');
+  }, []);
   return { state, send, reset };
 }
 

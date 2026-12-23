@@ -208,7 +208,7 @@ function ClientNotes({ sessionId, hasConnection }: Extract<SessionCoachingProps,
   if (notes.status === 'ready' && notes.value.length === 0 && !hasConnection) return null; // RV3-032
   return (
     <Section title={t('session.notes')}>
-      {notes.status === 'loading' ? <LoadingLine /> : null}
+      {notes.status === 'loading' ? <LoadingLine quiet /> : null}
       {notes.status === 'error' ? <RetryBlock onRetry={reload} error={notes.error} /> : null}
       {notes.status === 'ready' && notes.value.length === 0 ? <AppText>{t('session.noNotes')}</AppText> : null}
       {notes.status === 'ready'
@@ -287,7 +287,7 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
   const live = comments.status === 'ready' ? comments.value.filter((c) => c.deletedAt === null) : [];
   return (
     <Section title={t('session.comments')}>
-      {comments.status === 'loading' ? <LoadingLine /> : null}
+      {comments.status === 'loading' ? <LoadingLine quiet /> : null}
       {comments.status === 'error' ? <RetryBlock onRetry={reload} error={comments.error} /> : null}
       {live.map((c) => (
         <Card key={c.id}>
@@ -441,7 +441,7 @@ function TrainerNotes({
   const mine = notes.status === 'ready' ? notes.value.filter((n) => n.trainerId === accountId) : [];
   return (
     <Section title={t('note.mine')}>
-      {notes.status === 'loading' ? <LoadingLine /> : null}
+      {notes.status === 'loading' ? <LoadingLine quiet /> : null}
       {notes.status === 'error' ? <RetryBlock onRetry={reload} error={notes.error} /> : null}
       {mine.map((n) => (
         <NoteCard
@@ -480,7 +480,7 @@ function TrainerComments({ sessionId, clientAuthor }: Extract<SessionCoachingPro
   const live = comments.status === 'ready' ? comments.value.filter((c) => c.deletedAt === null) : [];
   return (
     <Section title={t('note.clientComments')}>
-      {comments.status === 'loading' ? <LoadingLine /> : null}
+      {comments.status === 'loading' ? <LoadingLine quiet /> : null}
       {comments.status === 'error' ? <RetryBlock onRetry={reload} error={comments.error} /> : null}
       {comments.status === 'ready' && live.length === 0 ? <AppText>{t('note.noComments')}</AppText> : null}
       {live.map((c) => (

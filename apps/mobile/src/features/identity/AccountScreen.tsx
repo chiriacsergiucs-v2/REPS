@@ -59,7 +59,7 @@ export function AccountScreen() {
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <AppText variant="title">{t('account.title')}</AppText>
       {failed ? <RetryBlock onRetry={() => setAttempt((n) => n + 1)} /> : null}
-      {email === null ? <LoadingLine /> : <AppText>{t('account.signedInAs', { email })}</AppText>}
+      {email === null ? <LoadingLine quiet /> : <AppText>{t('account.signedInAs', { email })}</AppText>}
       <ConsentSection />
       <AppearanceSection />
       <ListRow title={t('account.import')} onPress={() => router.push(IMPORT_HREF)} />

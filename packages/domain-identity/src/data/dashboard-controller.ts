@@ -121,6 +121,8 @@ export function createDashboardController(
   let revision: number | null = null;
   let operation: OperationId | null = null;
   let cache: CachedLayouts = { accountId: initial.accountId, layouts: {} };
+  /** A newer read left out because an edit was open; "Renunță" applies it. */
+  let skipped: { context: DashboardContext; record: DashboardLayoutRecord } | null = null;
 
   /** A patch that changes nothing keeps the snapshot and tells no one, so a repeated read does not render again. */
   const set = (patch: Partial<DashboardSnapshot>) => {
@@ -146,9 +148,15 @@ export function createDashboardController(
       titleOf: context.titleOf,
       connections: grants,
     });
+    // A read older than what is already known (a late answer, an old device copy) changes nothing.
+    if (fromRead && revision !== null && record.revision < revision) return;
     // A read that answers while an edit is open with another layout than the one the draft was copied from is left out:
     // keeping the older revision makes the save answer stale_revision instead of overwriting it (AC-F098-08).
-    if (fromRead && snapshot.draft !== null && !sameData(snapshot.shown, read.layout)) return;
+    if (fromRead && snapshot.draft !== null && !sameData(snapshot.shown, read.layout)) {
+      skipped = { context, record };
+      return;
+    }
+    if (skipped && skipped.record.revision <= record.revision) skipped = null;
     revision = record.revision;
     // The same layout read again keeps the shown object, so an unchanged read is not a change (see `set`).
     set({ shown: sameData(snapshot.shown, read.layout) ? snapshot.shown : read.layout, message: read.message });
@@ -219,6 +227,10 @@ export function createDashboardController(
     cancel() {
       operation = null;
       set({ draft: null });
+      const left = skipped;
+      skipped = null;
+      // A failure to load the reading code keeps what is shown, as in `load`.
+      if (left) void apply(left.context, left.record, true).catch(() => {});
     },
     async done(context) {
       const draft = snapshot.draft;

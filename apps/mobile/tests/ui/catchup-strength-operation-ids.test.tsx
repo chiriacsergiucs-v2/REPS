@@ -161,8 +161,8 @@ describe('held operation id of the strength dialogs and the rest timer', () => {
     await fireEvent.changeText(screen.getByLabelText(t('plates.bar')), '20');
     await fireEvent.press(screen.getByRole('radio', { name: t('plates.collarsNo') }));
     await press(t('plates.addPair'));
-    await fireEvent.changeText(screen.getByLabelText(t('plates.pairMass')), '20');
-    await fireEvent.changeText(screen.getByLabelText(t('plates.pairCount')), '2');
+    await fireEvent.changeText(screen.getByLabelText(new RegExp(`^${t('plates.pairMass')}`)), '20');
+    await fireEvent.changeText(screen.getByLabelText(new RegExp(`^${t('plates.pairCount')}`)), '2');
     await fireEvent.changeText(screen.getByLabelText(t('plates.target')), '100');
     await holdsThenRenews('saveEquipment', () => press(t('plates.calculate')));
     expect(await screen.findByText(t('plates.inventoryNotSaved'))).toBeTruthy();

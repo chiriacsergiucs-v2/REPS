@@ -32,11 +32,12 @@ import {
   TextField,
   useReduceMotion,
   Card,
+  useAnnounce,
   useTheme,
 } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Modal, View } from 'react-native';
-import { newOperationId } from '../../platform/features.ts';
+import { newOperationId } from '../../platform/commands.ts';
 import { newId } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { LoadingLine, Row } from '../ui.tsx';
@@ -97,55 +98,57 @@ function RowDialog({
 
   return (
     <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose}>
-      <Screen scroll>
-        <AppText accessibilityRole="header" variant="title">
-          {t('import.row', { n: String(row.rowNumber) })}
-        </AppText>
-        <RawRowsTable rows={[row.cells]} caption={t('import.original')} />
-        <DateField
-          label={t('import.field.date')}
-          initial={today}
-          value={date}
-          onChange={setDate}
-          {...show(errors.date)}
-        />
-        <ChoiceGroup<LoadUnit>
-          layout="stack"
-          legend={t('import.field.unit')}
-          value={unit}
-          options={[
-            { value: 'kg', label: 'kg' },
-            { value: 'lb', label: 'lb' },
-          ]}
-          onChange={setUnit}
-        />
-        {shown && errors.unit ? <StatusBanner tone="error" message={errors.unit} /> : null}
-        <TextField
-          label={t('import.field.load')}
-          keyboardType="decimal-pad"
-          value={load}
-          onChangeText={setLoad}
-          {...show(errors.load)}
-        />
-        <TextField
-          label={t('import.field.reps')}
-          keyboardType="number-pad"
-          value={reps}
-          onChangeText={setReps}
-          {...show(errors.reps)}
-        />
-        <Row>
-          <Button
-            label={t('import.confirmRow')}
-            onPress={() => {
-              setShown(true);
-              if (!valid || !parsedDate.ok || !parsedLoad.ok || !unit) return;
-              onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: Number(reps) });
-            }}
+      <View style={{ flex: 1 }} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+        <Screen scroll>
+          <AppText accessibilityRole="header" variant="title">
+            {t('import.row', { n: String(row.rowNumber) })}
+          </AppText>
+          <RawRowsTable rows={[row.cells]} caption={t('import.original')} />
+          <DateField
+            label={t('import.field.date')}
+            initial={today}
+            value={date}
+            onChange={setDate}
+            {...show(errors.date)}
           />
-          <Button label={t('import.leave')} variant="secondary" onPress={onClose} />
-        </Row>
-      </Screen>
+          <ChoiceGroup<LoadUnit>
+            layout="stack"
+            legend={t('import.field.unit')}
+            value={unit}
+            options={[
+              { value: 'kg', label: 'kg' },
+              { value: 'lb', label: 'lb' },
+            ]}
+            onChange={setUnit}
+            {...show(errors.unit)}
+          />
+          <TextField
+            label={t('import.field.load')}
+            keyboardType="decimal-pad"
+            value={load}
+            onChangeText={setLoad}
+            {...show(errors.load)}
+          />
+          <TextField
+            label={t('import.field.reps')}
+            keyboardType="number-pad"
+            value={reps}
+            onChangeText={setReps}
+            {...show(errors.reps)}
+          />
+          <Row>
+            <Button
+              label={t('import.confirmRow')}
+              onPress={() => {
+                setShown(true);
+                if (!valid || !parsedDate.ok || !parsedLoad.ok || !unit) return;
+                onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: Number(reps) });
+              }}
+            />
+            <Button label={t('import.leave')} variant="secondary" onPress={onClose} />
+          </Row>
+        </Screen>
+      </View>
     </Modal>
   );
 }
@@ -182,6 +185,7 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
   const [open, setOpen] = useState<number | null>(null);
   const [rejected, setRejected] = useState<false | 'rejected' | 'consent'>(false);
   useStepRedirect(ready, ctx.nav);
+  useAnnounce(state.phase === 'sending' ? t('import.importing') : null);
 
   const rows = rowsOf(state);
   const fingerprints = rows?.map((r) => r.fingerprint) ?? [];

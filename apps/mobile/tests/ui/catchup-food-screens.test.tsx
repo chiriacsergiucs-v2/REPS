@@ -12,6 +12,7 @@ jest.mock('../../src/platform/network.ts', () => {
   return { useOnline: () => state.online, isOnline: () => state.online };
 });
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
@@ -39,9 +40,10 @@ import { SavedMealScreen } from '../../src/features/food/SavedMealScreen.tsx';
 
 const food = ports.foodData;
 const open = (ui: React.ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
-const button = (name: string) => screen.findByRole('button', { name });
-const press = async (name: string) => fireEvent.press(await button(name));
-const type = async (label: string, value: string) => fireEvent.changeText(await screen.findByLabelText(label), value);
+const button = (name: string | RegExp) => screen.findByRole('button', { name });
+const press = async (name: string | RegExp) => fireEvent.press(await button(name));
+const type = async (label: string | RegExp, value: string) =>
+  fireEvent.changeText(await screen.findByLabelText(label), value);
 const radio = (name: string) => fireEvent.press(screen.getByRole('radio', { name }));
 const tick = (name: string | RegExp) => fireEvent.press(screen.getByRole('checkbox', { name }));
 const ids = (mock: jest.Mock | undefined) =>
@@ -280,11 +282,11 @@ describe('personal foods and servings', () => {
       .mockResolvedValueOnce(err({ kind: 'unconfirmed' }))
       .mockResolvedValue(ok({}));
     await open(<PersonalFoodsScreen />);
-    await type(t('food.serving.name'), 'Bol');
-    await type(t('food.serving.grams'), '40');
-    await press(t('food.serving.save'));
-    const retry = await button(t('action.retry'));
-    expect(screen.getByLabelText(t('food.serving.grams'))).toHaveProp('editable', false);
+    await type(new RegExp(`^${t('food.serving.name')}`), 'Bol');
+    await type(new RegExp(`^${t('food.serving.grams')}`), '40');
+    await press(new RegExp(`^${t('food.serving.save')}`));
+    const retry = await button(new RegExp(`^${t('action.retry')}`));
+    expect(screen.getByLabelText(new RegExp(`^${t('food.serving.grams')}`))).toHaveProp('editable', false);
     await fireEvent.press(retry);
     await waitFor(() => expect(ports.foodServings.saveServing).toHaveBeenCalledTimes(2));
     const [first, second] = ids(ports.foodServings.saveServing);
@@ -294,8 +296,8 @@ describe('personal foods and servings', () => {
     ports.foodPersonalFoods.listPersonalFoods = jest.fn(async () => ok([{ ...saved, basis: 'per_100_ml' }]));
     await open(<PersonalFoodsScreen />);
     expect(await screen.findByText(t('food.serving.basis.mass_only'))).toBeTruthy();
-    expect(screen.queryByLabelText(t('food.serving.grams'))).toBeNull();
-    expect(screen.queryByRole('button', { name: t('food.serving.save') })).toBeNull();
+    expect(screen.queryByLabelText(new RegExp(`^${t('food.serving.grams')}`))).toBeNull();
+    expect(screen.queryByRole('button', { name: new RegExp(`^${t('food.serving.save')}`) })).toBeNull();
   });
 });
 

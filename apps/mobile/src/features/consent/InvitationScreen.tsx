@@ -5,13 +5,13 @@
 import { consentData, type InvitationError, type InvitationPreview } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
-import type { OperationId } from '@reps/shared/ids';
 import { AppText, Button, Screen, StatusBanner, ToggleRow } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { newOperationId } from '../../platform/commands.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useOnline } from '../../platform/network.ts';
 import { useAccount } from '../../session/session.tsx';
+import { stillHeld } from '../held-answer.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { clearHeldInvitation, clearHeldSecret, clearLanding, heldFound, heldSecret, noteAccepted } from './held.ts';
 import { LoadingLine } from '../ui.tsx';
@@ -61,7 +61,7 @@ export function InvitationScreen() {
   const [attempt, setAttempt] = useState(0);
   const [workouts, setWorkouts] = useState(false);
   const [nutrition, setNutrition] = useState(false);
-  const [operationId, setOperationId] = useState<OperationId | null>(null);
+  const [held, setHeld] = useState(false);
   const [busy, setBusy] = useState(false);
   const [acceptError, setAcceptError] = useState<string | null>(null);
   const alreadyConnected =
@@ -107,14 +107,13 @@ export function InvitationScreen() {
       setAcceptError(t('error.offlineWrite'));
       return;
     }
-    const id = operationId ?? newOperationId();
-    setOperationId(id);
     setBusy(true);
-    const result = await consentData.acceptInvitation(
-      { secret, share: { workouts, nutrition } },
-      { operationId: id, accountId: account.id },
+    const input = { secret, share: { workouts, nutrition } };
+    const result = await runWithPending(pendingKey(account.id, 'consent_accept_invitation'), input, (operationId) =>
+      consentData.acceptInvitation(input, { operationId, accountId: account.id }),
     );
     setBusy(false);
+    setHeld((before) => stillHeld(result, before));
     if (result.ok) {
       clearHeldSecret();
       noteAccepted({ ...result.value, trainer: trainerOf(view.preview) });
@@ -126,8 +125,6 @@ export function InvitationScreen() {
       setAcceptError(t('state.unconfirmed'));
       return;
     }
-    // A definitive answer: the next press is a new intended action.
-    setOperationId(null);
     if (e.kind === 'offline') setAcceptError(t('error.offlineWrite'));
     else if (e.kind === 'already_connected') setView({ ...view, preview: { ...view.preview, alreadyConnected: true } });
     else if (
@@ -143,6 +140,7 @@ export function InvitationScreen() {
   if (view.kind === 'loading' && !alreadyConnected) {
     return (
       <Screen>
+        <Button label={t('action.back')} variant="secondary" onPress={leave} />
         <LoadingLine />
       </Screen>
     );
@@ -189,7 +187,7 @@ export function InvitationScreen() {
   const name = trainerOf(preview);
   // While an accept is held unconfirmed its operation id goes out again on Retry, so the choices it sent stay as they were
   // (a changed payload under the same id is refused, Task 785).
-  const locked = busy || operationId !== null;
+  const locked = busy || held;
   return (
     <Screen scroll>
       <Button label={t('action.back')} variant="secondary" onPress={leave} />

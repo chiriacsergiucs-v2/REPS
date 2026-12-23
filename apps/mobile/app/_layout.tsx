@@ -3,7 +3,15 @@
 // Signed out: the welcome and sign-in routes; signed in: the app routes. While the device's session is restored a loading
 // state shows; a build older than the server's minimum shows "Actualizare necesară" and nothing else (C-PL-05, D-450).
 import { t } from '@reps/i18n';
-import { AppText, Loading, Screen, statusBarStyle, useTheme, type BlurComponent } from '@reps/ui-native';
+import {
+  AppText,
+  Loading,
+  Screen,
+  statusBarStyle,
+  useReduceMotion,
+  useTheme,
+  type BlurComponent,
+} from '@reps/ui-native';
 import { BlurView } from 'expo-blur';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -22,6 +30,7 @@ const GlassBlur: BlurComponent = (props) => <BlurView {...props} />;
 
 function Routes() {
   const theme = useTheme();
+  const reduceMotion = useReduceMotion();
   const { account, identity, restoring, updateRequired } = useSession();
   // The admin appearance defaults, read once after sign-in; offline or an error keeps the cached ones (Task 721).
   const readSettings = useCallback(() => identity.getAppSettings(), [identity]);
@@ -54,7 +63,13 @@ function Routes() {
   return (
     <>
       <StatusBar style={statusBarStyle(theme)} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.surface100 } }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: reduceMotion ? 'fade' : 'default',
+          contentStyle: { backgroundColor: theme.colors.surface100 },
+        }}
+      >
         {/* "/" shows the welcome screen or the journal, so it is in neither group. */}
         <Stack.Screen name="index" />
         <Stack.Protected guard={account === null}>

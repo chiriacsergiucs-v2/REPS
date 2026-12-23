@@ -2,7 +2,7 @@
 // cannot be sent yet. Every visible string goes through t() (QG-07).
 import { checkText, TEXT_MAX_LENGTH, type CoachingError } from '@reps/domain-coaching';
 import { LOCALE, t } from '@reps/i18n';
-import type { CommandError } from '../../platform/features.ts';
+import type { CommandError } from '../../platform/commands.ts';
 
 /** "Textul poate avea cel mult 2.000 de caractere." (OPEN-401). */
 function tooLongText(max: number = TEXT_MAX_LENGTH): string {

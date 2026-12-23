@@ -1,6 +1,7 @@
 // Meal names on the native day view (Task 231, F-124; web: food/ui/MealSlotsSection.tsx): the owner's slot labels and the
 // form that renames them. It adds, removes and reassigns nothing. The whole set is saved once, with the ids and at the
 // revision read when the form opened, so a later re-read never lets Save overwrite another device's newer rename.
+import { RetryBlock } from '../RetryBlock.tsx';
 import { t } from '@reps/i18n';
 import { tMeals, type W1FoodKey } from '@reps/i18n/w1food';
 import { foodMealSlots, readOrSeedMealSlots, type MealSlot } from '@reps/domain-food';
@@ -32,6 +33,7 @@ export function MealSlotsSection(props: {
   const [failed, setFailed] = useState<{ kind: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [refusedField, setRefusedField] = useState<{ index: number; text: string } | null>(null);
   const [message, setMessage] = useState<{ tone: 'info' | 'error'; text: string } | null>(null);
   const inFlight = useRef(false);
 
@@ -52,13 +54,10 @@ export function MealSlotsSection(props: {
   // Offline the day view already says what it can show; nothing is added here.
   const readError =
     failed && failed.kind !== 'offline' ? (
-      <>
-        <StatusBanner
-          tone="error"
-          message={failed.kind === 'consent_required' ? t('consent.required') : readFailureText(failed)}
-        />
-        <Button variant="secondary" label={t('action.retry')} onPress={() => setAttempt((n) => n + 1)} />
-      </>
+      <RetryBlock
+        text={failed.kind === 'consent_required' ? t('consent.required') : readFailureText(failed)}
+        onRetry={() => setAttempt((n) => n + 1)}
+      />
     ) : null;
   if (!slots) return readError;
   const show = (next: MealSlot[]) => {
@@ -70,6 +69,7 @@ export function MealSlotsSection(props: {
   const save = async (): Promise<void> => {
     if (!draft || inFlight.current) return;
     setMessage(null);
+    setRefusedField(null);
     if (!online) return setMessage({ tone: 'error', text: t('error.offlineWrite') });
     inFlight.current = true;
     setSaving(true);
@@ -91,7 +91,9 @@ export function MealSlotsSection(props: {
     }
     const error = done.error;
     if (error.kind === 'invalid' && 'index' in error && error.index !== undefined) {
-      return fail(error.code === 'too_long' ? 'food.meals.renameTooLong' : 'food.meals.renameRequired');
+      const key = error.code === 'too_long' ? 'food.meals.renameTooLong' : 'food.meals.renameRequired';
+      setRefusedField({ index: error.index, text: tMeals(key) });
+      return fail(key);
     }
     if (error.kind === 'stale_revision') {
       show(error.current);
@@ -117,6 +119,7 @@ export function MealSlotsSection(props: {
               onChangeText={(value) =>
                 setDraft({ ...draft, labels: draft.labels.map((old, j) => (j === i ? value : old)) })
               }
+              {...(refusedField?.index === i ? { errorText: refusedField.text } : {})}
             />
           ))}
           <Button label={tMeals('food.meals.renameSave')} disabled={saving} onPress={() => void save()} />

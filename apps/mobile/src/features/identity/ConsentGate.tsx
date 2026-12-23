@@ -2,12 +2,16 @@
 // (apps/web/src/app/App.tsx): with no consent, or after a withdrawal, the consent step opens with the route as `next`;
 // while the record loads the route's screen waits; when the read fails (offline) the route shows: the server decides
 // every journal read and write (F-003).
-import { Screen } from '@reps/ui-native';
+import { t } from '@reps/i18n';
+import { Button, Screen } from '@reps/ui-native';
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
 import { useHealthConsent, type ConsentView } from '../../session/health-consent.tsx';
 import { isJournalPath } from './journal-paths.ts';
 import { LoadingLine } from '../ui.tsx';
+
+/** The tab screens have the tab bar, not Back. */
+const TABS = ['journal', 'food', 'strength', 'connections', 'account'];
 
 const refused = (view: ConsentView) => view.status === 'none' || view.status === 'withdrawn';
 
@@ -43,6 +47,9 @@ function GatedScreen({ name, children }: { name: string; children: ReactNode }) 
   if (view.status === 'loading') {
     return (
       <Screen>
+        {TABS.includes(name) ? null : (
+          <Button variant="secondary" label={t('action.back')} onPress={() => router.back()} />
+        )}
         <LoadingLine />
       </Screen>
     );

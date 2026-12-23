@@ -1,8 +1,6 @@
-// The Expo app's copy of `apps/web/src/app/dashboard/dashboard-sync.ts` (F-098, Task 759): reading a stored record
-// (reconcile, then check) and wording a save's answer, over the same shared model. Unlike the web, useDashboard imports it
-// statically: the Expo app has no start-bundle split, so nothing here is loaded on demand.
-import { t } from '@reps/i18n';
-import { tWidgets } from '@reps/i18n/widgets';
+// The dashboard host's reading of a stored record (reconcile, then check) and the wording of a save's answer (F-098,
+// ADR-033, Task 758), once for the web and the Expo app. The web loads it on demand so it stays out of the start bundle
+// (D-481); first paint shows the default layout, which needs none of this.
 import {
   reconcileLayout,
   MAX_WIDGETS,
@@ -12,7 +10,8 @@ import {
   type DroppedWidget,
   type WidgetRegistry,
 } from '@reps/shared/dashboard';
-import type { DashboardLayoutRecord } from '@reps/domain-identity';
+import { t } from './index.ts';
+import { tWidgets } from './ro-widgets.ts';
 
 export type ReadContext = {
   registry: WidgetRegistry;
@@ -32,7 +31,7 @@ function droppedText(dropped: readonly DroppedWidget[], titleOf: (type: string) 
 
 /** A stored record as the user sees it: reconciled, then checked; a layout this build cannot show is the default. */
 export function readRecord(
-  record: DashboardLayoutRecord,
+  record: { layout: DashboardLayout },
   ctx: ReadContext,
 ): { layout: DashboardLayout; message: string | null } {
   const kept = reconcileLayout(record.layout, ctx.known, ctx.enabled, ctx.connections ?? []);

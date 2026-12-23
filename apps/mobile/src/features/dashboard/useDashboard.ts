@@ -1,6 +1,6 @@
 // The Expo app's dashboard host state (F-098, ADR-033, Task 759): a thin React reading of the one dashboard controller of
 // `@reps/domain-identity` (Task 791), shared with the web's `apps/web/src/app/dashboard/useDashboard.ts`. Only the
-// platform differs: the device store and operation ids of `src/platform`, and sync.ts imported statically, not loaded on
+// platform differs: the device store and operation ids of `src/platform`, and the reading code imported statically, not loaded on
 // demand.
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { defaultLayout } from '@reps/shared/dashboard-core';
@@ -14,7 +14,7 @@ import {
 } from '@reps/domain-identity';
 import { layoutStore } from '../../platform/layouts.ts';
 import { newOperationId } from '../../platform/commands.ts';
-import * as sync from './sync.ts';
+import * as sync from '@reps/i18n/dashboard-sync';
 import { useRefocus } from '../use-refocus.ts';
 
 export type DashboardInput = {

@@ -39,7 +39,7 @@ export function Checkbox({ label, checked, onChange, errorText, disabled = false
             height: 24,
             borderRadius: theme.radius.md,
             borderWidth: 1,
-            borderColor: errorText ? theme.colors.accent : checked ? theme.colors.focus : theme.colors.controlBorder,
+            borderColor: errorText ? theme.colors.error : checked ? theme.colors.focus : theme.colors.controlBorder,
             backgroundColor: checked ? theme.colors.brand : theme.colors.surface200,
             alignItems: 'center',
             justifyContent: 'center',

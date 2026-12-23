@@ -7,9 +7,8 @@ import { t, type MessageKey } from '@reps/i18n';
 import { AppText, Button, Screen } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import type { OperationId } from '@reps/shared/ids';
 import { CONTROLLER_PLACEHOLDER } from '@reps/shared/controller';
-import { newOperationId } from '../../platform/commands.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { controller } from '../../platform/controller.ts';
 import { useHealthConsent } from '../../session/health-consent.tsx';
 import { useAccount, useSession } from '../../session/session.tsx';
@@ -29,11 +28,9 @@ export function ConsentStepScreen() {
   const router = useRouter();
   const { identity } = useSession();
   const account = useAccount();
-  const { set } = useHealthConsent();
+  const { view, set } = useHealthConsent();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
-  // One operation id per intended action (BR-019): a retry after an unconfirmed answer sends the same id.
-  const [operationId, setOperationId] = useState<OperationId>(newOperationId);
 
   // `next` is the journal route the gate came from: agreeing opens it, "Nu acum" opens the account (as on the web).
   const { next } = useLocalSearchParams<{ next?: string }>();
@@ -45,7 +42,13 @@ export function ConsentStepScreen() {
     if (busy) return;
     setBusy(true);
     setError(null);
-    const given = await identity.giveHealthConsent({ operationId, accountId: account.id });
+    // The operation id is kept until a definitive answer (BR-019); a consent given after a withdrawal is a new intent.
+    const latest = view.status === 'loading' || view.status === 'unknown' ? null : view.latest;
+    const given = await runWithPending(
+      pendingKey(account.id, 'identity_give_consent'),
+      { after: latest?.withdrawnAt ?? null },
+      (operationId) => identity.giveHealthConsent({ operationId, accountId: account.id }),
+    );
     setBusy(false);
     if (given.ok) {
       set(given.value);
@@ -58,8 +61,6 @@ export function ConsentStepScreen() {
     else if (kind === 'invalid' && 'field' in given.error && given.error.field === 'textVersion')
       setError('consent.stale');
     else setError('error.generic');
-    // A definitive refusal ends this action; an unconfirmed one keeps the id for the retry.
-    if (kind !== 'unconfirmed' && kind !== 'offline') setOperationId(newOperationId());
   };
 
   return (

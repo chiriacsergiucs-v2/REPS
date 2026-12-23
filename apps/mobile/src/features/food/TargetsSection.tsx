@@ -3,6 +3,7 @@
 // the list changes. No recommendation and no reference value. The start date is picked in the native date picker (DateField, Question 763), as
 // the goal form's.
 import { t, type MessageKey } from '@reps/i18n';
+import { tAuditW4 } from '@reps/i18n/audit-w4';
 import {
   foodData,
   formatAmount,
@@ -11,6 +12,7 @@ import {
   type NutrientTarget,
   type TargetDraft,
   type TargetError,
+  type TargetField,
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useTheme } from '@reps/ui-native';
@@ -40,12 +42,16 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
   const [draft, setDraft] = useState<TargetDraft>({ nutrient: null, amount: '', weekday: '', effectiveFrom: today });
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [saved, setSaved] = useState(false);
+  const [problems, setProblems] = useState<TargetField[]>([]);
+  const refused = (field: TargetField, text: string): { errorText?: string } =>
+    problems.includes(field) ? { errorText: text } : {};
   const targets = load.status === 'ready' ? load.value : null;
   const failed = load.status === 'error' ? load : null;
 
   const update = (next: Partial<TargetDraft>) => {
     setSaved(false);
     setMessage(null);
+    setProblems([]);
     setDraft((d) => ({ ...d, ...next }));
   };
 
@@ -53,6 +59,7 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
     setSaved(false);
     if (!online) return setMessage('error.offlineWrite');
     const checked = validateTargetInput(draft);
+    setProblems(checked.ok ? [] : checked.error.map((problem) => problem.field));
     if (!checked.ok) return setMessage('food.targets.invalid');
     const input = checked.value;
     const done = await runWithPending(
@@ -60,7 +67,10 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
       input,
       (operationId) => foodData.saveNutrientTarget(input, { operationId, accountId }),
     );
-    if (!done.ok) return setMessage(targetMessage(done.error));
+    if (!done.ok) {
+      if (done.error.kind === 'invalid') setProblems([done.error.field as TargetField]);
+      return setMessage(targetMessage(done.error));
+    }
     setDraft((d) => ({ ...d, amount: '' }));
     setSaved(true);
     reload();
@@ -88,12 +98,14 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
         value={draft.nutrient}
         options={TARGET_NUTRIENTS.map((n) => ({ value: n, label: t(NUTRIENT_LABEL[n]) }))}
         onChange={(nutrient) => update({ nutrient })}
+        {...refused('nutrient', tAuditW4('form.choiceNeeded'))}
       />
       <TextField
         label={t('food.targets.amount')}
         value={draft.amount}
         keyboardType="decimal-pad"
         onChangeText={(amount) => update({ amount })}
+        {...refused('amount', tAuditW4('form.positive'))}
       />
       <ChoiceGroup
         legend={t('food.targets.weekday')}
@@ -109,6 +121,7 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
         initial={today}
         value={draft.effectiveFrom}
         onChange={(effectiveFrom) => update({ effectiveFrom })}
+        {...refused('effectiveFrom', tAuditW4('form.dateNeeded'))}
       />
       {message ? <StatusBanner tone="error" message={t(message)} /> : null}
       {saved ? <StatusBanner message={t('food.targets.saved')} /> : null}

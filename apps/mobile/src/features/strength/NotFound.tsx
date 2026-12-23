@@ -6,8 +6,8 @@ import { strengthRoutes } from '../routes.ts';
 export function StrengthNotFound() {
   return (
     <Screen>
-      <AppText variant="title">{t('session.missing')}</AppText>
       <Button variant="secondary" label={t('session.goToWorkouts')} onPress={strengthRoutes.afterFinish} />
+      <AppText variant="title">{t('session.missing')}</AppText>
     </Screen>
   );
 }

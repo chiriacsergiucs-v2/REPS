@@ -25,7 +25,7 @@ import {
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import { AppText, Button, ListRow, Screen, useTheme } from '@reps/ui-native';
 import { View } from 'react-native';
 import { tReassign } from '@reps/i18n/reassign';
 import { router } from 'expo-router';
@@ -35,6 +35,7 @@ import { reassignHref, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { setSummary, shortDate } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type Row = { session: WorkoutSession; set: PerformedSet };
 
@@ -133,12 +134,7 @@ export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
         <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
         <AppText variant="title">{t('exerciseHistory.title')}</AppText>
         {sessions.status === 'loading' ? <LoadingLine /> : null}
-        {sessions.status === 'error' ? (
-          <>
-            <StatusBanner tone="error" message={t('error.generic')} />
-            <Button variant="secondary" label={t('action.retry')} onPress={reload} />
-          </>
-        ) : null}
+        {sessions.status === 'error' ? <RetryBlock onRetry={reload} /> : null}
       </Screen>
     );
   }

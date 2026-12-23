@@ -12,6 +12,7 @@ jest.mock('../../src/platform/network.ts', () => {
   return { useOnline: () => state.online, isOnline: () => state.online };
 });
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
@@ -230,7 +231,7 @@ describe('untouched fast times (Audit L-61)', () => {
     food.getFasts = jest.fn(async () => ok([fast]));
     food.reviseFast = jest.fn(async () => ok(fast));
     await open(<FastingSection accountId={ACCOUNT_ID} />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('food.fasting.edit') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('food.fasting.edit')}`) }));
     await fireEvent.press(screen.getByRole('button', { name: t('action.saveChanges') }));
     await waitFor(() => expect(food.reviseFast).toHaveBeenCalled());
     expect(food.reviseFast?.mock.calls[0]?.[0]).toEqual({
@@ -245,7 +246,7 @@ describe('untouched fast times (Audit L-61)', () => {
     food.getFasts = jest.fn(async () => ok([fast]));
     food.reviseFast = jest.fn(async () => ok(fast));
     await open(<FastingSection accountId={ACCOUNT_ID} />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('food.fasting.edit') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('food.fasting.edit')}`) }));
     await pickDate(t('food.fasting.endedAt'), '2026-10-25T12:00');
     await fireEvent.press(screen.getByRole('button', { name: t('action.saveChanges') }));
     await waitFor(() => expect(food.reviseFast).toHaveBeenCalled());

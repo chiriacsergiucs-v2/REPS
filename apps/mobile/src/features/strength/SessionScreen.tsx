@@ -19,7 +19,7 @@ import type { Uuid } from '@reps/shared/ids';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { AppText, Button, ConfirmDialog, ListRow, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
@@ -28,6 +28,7 @@ import { SetFields, toForm, type FormValues } from './SetFields.tsx';
 import { commandText, setSummary } from './shared.ts';
 import { ConflictPanel } from '../ConflictPanel.tsx';
 import { LoadingLine } from '../ui.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type Edit = { sets: RevisedSet[]; sessionDate: CivilDate };
 const toRevised = (s: PerformedSet): RevisedSet => ({
@@ -107,13 +108,13 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
       return (
         <Screen scroll>
           {goBack}
-          <AppText variant="title">{missing ? t('session.missing') : t('error.generic')}</AppText>
-          {missing ? null : <Button variant="secondary" label={t('action.retry')} onPress={reload} />}
+          {missing ? <AppText variant="title">{t('session.missing')}</AppText> : <RetryBlock onRetry={reload} />}
         </Screen>
       );
     }
     return (
       <Screen>
+        {goBack}
         <LoadingLine />
       </Screen>
     );
@@ -148,9 +149,26 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
   };
 
   const removeSet = (set: PerformedSet) => {
-    if (current.sets.length === 1) return setMessage(t('session.lastSet'));
     const sets = current.sets.filter((s) => s.id !== set.id).map((s, i) => ({ ...toRevised(s), position: i + 1 }));
     void revise({ sets, sessionDate: current.sessionDate }, current);
+  };
+
+  // A set is named by its number within the exercise, so a screen reader or voice control picks the right one.
+  const setName = (set: PerformedSet): string =>
+    t('a11y.setItem', {
+      n: String(current.sets.filter((s) => s.exerciseId === set.exerciseId).findIndex((s) => s.id === set.id) + 1),
+      summary: setSummary(set),
+      exercise: nameOf(current, set.exerciseId),
+    });
+  const named = (action: string, set: PerformedSet) => t('a11y.itemAction', { action, item: setName(set) });
+
+  const confirmRemoveSet = (set: PerformedSet) => {
+    if (current.sets.length === 1) return setMessage(t('session.lastSet'));
+    if (!online) return setMessage(t('error.offlineWrite'));
+    Alert.alert(named(t('active.deleteSet'), set), undefined, [
+      { text: t('action.cancel'), style: 'cancel' },
+      { text: t('action.delete'), style: 'destructive', onPress: () => removeSet(set) },
+    ]);
   };
 
   const saveEdit = () => {
@@ -180,6 +198,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
       return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : commandText(done.error));
     }
     setDeleted({ key, session: done.value, after: load });
+    AccessibilityInfo.announceForAccessibility(t('session.deleted'));
   };
 
   const exercises = [...new Map(current.sets.map((s) => [s.exerciseId, s.exerciseName])).entries()];
@@ -255,14 +274,19 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
                     <Button
                       variant="secondary"
                       label={t('active.editSet')}
+                      accessibilityLabel={named(t('active.editSet'), s)}
                       disabled={busy}
-                      onPress={() => setEditing({ set: s, values: toForm(s), problems: [] })}
+                      onPress={() => {
+                        setEditing({ set: s, values: toForm(s), problems: [] });
+                        AccessibilityInfo.announceForAccessibility(named(t('active.editSet'), s));
+                      }}
                     />
                     <Button
                       variant="danger"
                       label={t('active.deleteSet')}
+                      accessibilityLabel={named(t('active.deleteSet'), s)}
                       disabled={busy}
-                      onPress={() => removeSet(s)}
+                      onPress={() => confirmRemoveSet(s)}
                     />
                   </View>
                 }
@@ -273,7 +297,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
 
       {editing ? (
         <View style={{ gap: theme.spacing.space2 }}>
-          <AppText>{t('active.editSet')}</AppText>
+          <AppText accessibilityRole="header">{t('active.editSet')}</AppText>
           <SetFields
             values={editing.values}
             problems={editing.problems}

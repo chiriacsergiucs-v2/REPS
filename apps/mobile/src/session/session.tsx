@@ -6,13 +6,12 @@
 // Sign-in is by e-mail code only: no link signs anyone in (owner decision, 2026-12-22). No global store: the account
 // lives in this provider, and signing out drops it, which unmounts every screen holding server data.
 import { identityData, type IdentityData, type Session } from '@reps/domain-identity';
-import { transferData } from '@reps/domain-transfer';
+import { clearImportSession, keepSentImport, transferData } from '@reps/domain-transfer';
 import type { AccountId } from '@reps/shared/ids';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { loadedDays } from '../features/food/loaded-days.ts';
 import { setSessionEndedHandler } from '../features/routes.ts';
 import { resendAndKeep } from '../features/transfer/resend.ts';
-import { clearImportSession, keepSentImport } from '@reps/domain-transfer';
 import { checkClientVersion } from '../platform/commands.ts';
 import { clearExportedCsvFiles } from '../platform/files.ts';
 
@@ -81,6 +80,8 @@ export function SessionProvider({
       // G-133 (D-472): import records of an account that is no longer signed in go; the signed-in account's kept result
       // of a resent import is shown again until it has been seen.
       void transferData.purgeImportRecordsExcept(session ? session.accountId : null);
+      // Expired while the app was closed: the exported journal files of that account leave the cache too.
+      if (restored.ok && !session) clearExportedCsvFiles();
       if (!session) return;
       void transferData.readSentImport(session.accountId).then((kept) => {
         if (live && kept.ok && kept.value) keepSentImport(kept.value.accountId, kept.value.summary);

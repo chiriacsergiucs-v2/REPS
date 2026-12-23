@@ -27,6 +27,7 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
@@ -208,7 +209,7 @@ describe('FastingSection', () => {
     mockFood.getFasts = jest.fn(async () => ok([fast()]));
     mockFood.reviseFast = jest.fn(async () => ok(fast({ revision: 2 })));
     await openFasting();
-    await fireEvent.press(await screen.findByRole('button', { name: t('food.fasting.edit') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('food.fasting.edit')}`) }));
     await fireEvent.press(screen.getByRole('button', { name: t('action.saveChanges') }));
     await waitFor(() =>
       expect(mockFood.reviseFast).toHaveBeenCalledWith(
@@ -221,7 +222,7 @@ describe('FastingSection', () => {
     mockFood.getFasts = jest.fn(async () => ok([fast()]));
     mockFood.reviseFast = jest.fn(async () => ok(fast({ revision: 2 })));
     await openFasting();
-    await fireEvent.press(await screen.findByRole('button', { name: t('food.fasting.edit') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('food.fasting.edit')}`) }));
     await pickDate(t('food.fasting.startedAt'), '2026-12-10T17:30');
     await fireEvent.press(screen.getByRole('button', { name: t('action.saveChanges') }));
     const startedAt = instantsAt('2026-12-10' as CivilDate, '17:30', deviceZone())[0];
@@ -238,7 +239,7 @@ describe('FastingSection', () => {
     );
     await openFasting();
     expect(await screen.findByText(/16 h/)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: t('food.fasting.edit') }));
+    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${t('food.fasting.edit')}`) }));
     expect(await screen.findByLabelText(t('food.fasting.endedAt'))).toBeTruthy();
   });
 });

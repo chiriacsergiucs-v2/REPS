@@ -46,9 +46,11 @@ export {
   validateTargetInput,
   type DayNutrients,
   type FoodGoal,
+  type GoalField,
   type GoalInput,
   type NutrientKey,
   type NutrientTarget,
+  type TargetField,
   type TargetInput,
 } from './model/index.ts';
 // Added for the native food screens (Task 745, Task 741): the model functions the web imports from the model entry.

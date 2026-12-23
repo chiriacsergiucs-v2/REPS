@@ -1,10 +1,11 @@
 // The optional meal and time of a food entry on the native entry forms (Task 204; F-103 slot, F-036 time; web:
 // food/ui/EntryDetailsFields.tsx). A failed read of the slots offers a retry; the form still saves without a meal.
+import { RetryBlock } from '../RetryBlock.tsx';
 import { t } from '@reps/i18n';
 import { tSlot } from '@reps/i18n/w4food';
 import { foodMealSlots, readOrSeedMealSlots, type EntryDetailsDraft, type MealSlot } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
-import { Button, ChoiceGroup, StatusBanner } from '@reps/ui-native';
+import { Button, ChoiceGroup } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { DateField } from '../DateField.tsx';
 import { FEATURE_F_036 } from '../feature-constants.ts';
@@ -54,13 +55,10 @@ export function EntryDetailsFields(props: {
         />
       ) : null}
       {failed && failed.kind !== 'offline' ? (
-        <>
-          <StatusBanner
-            tone="error"
-            message={failed.kind === 'consent_required' ? t('consent.required') : readFailureText(failed)}
-          />
-          <Button variant="secondary" label={t('action.retry')} onPress={() => setAttempt((n) => n + 1)} />
-        </>
+        <RetryBlock
+          text={failed.kind === 'consent_required' ? t('consent.required') : readFailureText(failed)}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       ) : null}
       {FEATURE_F_036 ? (
         <>

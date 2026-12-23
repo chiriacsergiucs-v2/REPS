@@ -9,7 +9,7 @@ import type { AccountId } from '@reps/shared/ids';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, ListRow, StatusBanner, useTheme } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
@@ -191,6 +191,18 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
     reload();
   };
 
+  const edit = (fast: Fast) => {
+    setEditing(fast);
+    // The form opens further down the screen than the press.
+    AccessibilityInfo.announceForAccessibility(t('food.fasting.edit'));
+  };
+  const rowText = (fast: Fast) =>
+    t('food.fasting.row', {
+      start: whenText(fast.startedAt, zone),
+      end: whenText(fast.endedAt as Instant, zone),
+      duration: durationText(fast, now) ?? '',
+    });
+
   return (
     <View style={{ gap: theme.spacing.space2 }}>
       <AppText accessibilityRole="header" color="muted">
@@ -203,7 +215,7 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
           <AppText>{t('food.fasting.open', { time: whenText(open.startedAt, zone) })}</AppText>
           <AppText>{durationText(open, now) ?? ''}</AppText>
           <Button label={t('food.fasting.end')} onPress={() => void end(open)} />
-          <Button variant="secondary" label={t('food.fasting.edit')} onPress={() => setEditing(open)} />
+          <Button variant="secondary" label={t('food.fasting.edit')} onPress={() => edit(open)} />
         </>
       ) : null}
       {fasts && !open ? <Button label={t('food.fasting.start')} onPress={() => void start()} /> : null}
@@ -224,12 +236,15 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
       {finished.map((fast) => (
         <ListRow
           key={fast.id}
-          title={t('food.fasting.row', {
-            start: whenText(fast.startedAt, zone),
-            end: whenText(fast.endedAt as Instant, zone),
-            duration: durationText(fast, now) ?? '',
-          })}
-          trailing={<Button variant="secondary" label={t('food.fasting.edit')} onPress={() => setEditing(fast)} />}
+          title={rowText(fast)}
+          trailing={
+            <Button
+              variant="secondary"
+              label={t('food.fasting.edit')}
+              accessibilityLabel={t('a11y.itemAction', { action: t('food.fasting.edit'), item: rowText(fast) })}
+              onPress={() => edit(fast)}
+            />
+          }
         />
       ))}
     </View>

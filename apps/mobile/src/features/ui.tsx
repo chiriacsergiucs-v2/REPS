@@ -76,7 +76,7 @@ export function NoteField({
           padding: theme.spacing.space4,
           borderRadius: theme.radius.md,
           borderWidth: 1,
-          borderColor: errorText ? theme.colors.accent : theme.colors.controlBorder,
+          borderColor: errorText ? theme.colors.error : theme.colors.controlBorder,
           backgroundColor: theme.colors.surface200,
         }}
       />
@@ -91,6 +91,6 @@ export function NoteField({
 }
 
 /** The one loading state of a section or a screen: the kit's spinner and "Se încarcă…". */
-export function LoadingLine() {
-  return <Loading label={t('state.loading')} />;
+export function LoadingLine({ quiet = false }: { quiet?: boolean }) {
+  return <Loading label={t('state.loading')} announce={!quiet} />;
 }

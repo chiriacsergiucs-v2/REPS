@@ -24,10 +24,10 @@ jest.mock('expo-router', () => {
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
-jest.mock('../../src/platform/features.ts', () => ({ newOperationId: () => '22222222-2222-4222-8222-222222222222' }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
@@ -246,7 +246,7 @@ describe('SessionCoaching, trainer mode', () => {
     mockCoaching.listSessionNotes = jest.fn(async () => ok([note()]));
     mockCoaching.editSessionNote = jest.fn(async () => ok(note({ revision: 2 })));
     await open(trainer());
-    await fireEvent.press(await screen.findByRole('button', { name: t('note.editAction') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('note.editAction')}`) }));
     await fireEvent.changeText(screen.getByLabelText(t('note.label')), 'Notiță nouă');
     await fireEvent.press(screen.getByRole('button', { name: t('note.saveEdit') }));
     await waitFor(() =>

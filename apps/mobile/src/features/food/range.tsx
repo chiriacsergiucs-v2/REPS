@@ -4,7 +4,7 @@
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import type { Result } from '@reps/shared/result';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
-import { Button, StatusBanner } from '@reps/ui-native';
+import { Button, StatusBanner, useAnnounce } from '@reps/ui-native';
 import { useState } from 'react';
 import { DateField } from '../DateField.tsx';
 
@@ -54,6 +54,9 @@ export function useRangeLoad<Rows, Out>(options: {
         : { phase: 'ready', from: a.value, to: b.value, value: composed.value },
     );
   };
+
+  // The result appears below the button that asked for it.
+  useAnnounce(view.phase === 'ready' ? rangeText(view.from, view.to) : null);
 
   const problemKey = view.phase === 'idle' && view.problem ? PROBLEM_KEY[view.problem] : null;
   return { from, setFrom, to, setTo, view, show, problemKey };

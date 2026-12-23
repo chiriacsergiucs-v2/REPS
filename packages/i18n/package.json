@@ -20,7 +20,8 @@
     "./w4food": "./src/ro-w4food.ts",
     "./w6food": "./src/ro-w6food.ts",
     "./audit-w3": "./src/ro-audit-w3.ts",
-    "./audit-w4": "./src/ro-audit-w4.ts"
+    "./audit-w4": "./src/ro-audit-w4.ts",
+    "./dashboard-sync": "./src/dashboard-sync.ts"
   },
   "dependencies": {
     "@reps/shared": "workspace:*"

@@ -17,6 +17,7 @@ jest.mock('expo-router', () => ({
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => true }));
 let mockIds = 0;
 jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
   newOperationId: () => `op-${++mockIds}`,
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));

@@ -11,7 +11,7 @@ import { AppText, Button, ChoiceGroup, OfflineBanner, Screen, StatusBanner } fro
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useAppearance } from '../../platform/appearance.tsx';
-import { newOperationId } from '../../platform/features.ts';
+import { newOperationId } from '../../platform/commands.ts';
 import { useOnline } from '../../platform/network.ts';
 import { useSession } from '../../session/session.tsx';
 import { LoadingLine, useAccountGuard } from '../ui.tsx';

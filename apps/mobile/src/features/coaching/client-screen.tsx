@@ -36,6 +36,7 @@ export function ClientScreen() {
   if (conn.status === 'loading') {
     return (
       <Screen>
+        <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
         <LoadingLine />
       </Screen>
     );

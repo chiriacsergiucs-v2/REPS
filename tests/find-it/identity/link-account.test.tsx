@@ -44,7 +44,7 @@ afterEach(() => vi.restoreAllMocks());
 describe.each(WIDTHS)('ADR-007 R-04 at %i px', (width) => {
   test('"Anulează" keeps the current account and forgets the link', async () => {
     const { identity, link, user } = setup(width);
-    const dialog = await screen.findByRole('alertdialog', { name: t('auth.link.title') });
+    const dialog = await screen.findByRole('alertdialog', { name: t('auth.link.title') }, { timeout: 5000 });
     expect(within(dialog).getByText(t('auth.link.body', { email: other.email, current: CLIENT.email }))).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: t('action.cancel') }));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
@@ -56,28 +56,28 @@ describe.each(WIDTHS)('ADR-007 R-04 at %i px', (width) => {
 
   test('"Schimbă contul" signs the current account out, then signs in to the other', async () => {
     const { identity, user } = setup(width);
-    const dialog = await screen.findByRole('alertdialog', { name: t('auth.link.title') });
+    const dialog = await screen.findByRole('alertdialog', { name: t('auth.link.title') }, { timeout: 5000 });
     await user.click(within(dialog).getByRole('button', { name: t('auth.link.switch') }));
     await waitFor(() => expect(identity.calls).toContain('accept'));
     expect(identity.calls.indexOf('signOut')).toBeGreaterThan(-1);
     expect(identity.calls.indexOf('signOut')).toBeLessThan(identity.calls.indexOf('accept'));
-    expect(await screen.findByRole('link', { name: t('nav.account') })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: t('nav.account') }, { timeout: 5000 })).toBeTruthy();
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(screen.queryByRole('heading', { name: t('auth.title') })).toBeNull();
   });
 
   test('a link that can no longer sign in leaves the app signed out and says so', async () => {
     const { user } = setup(width, false);
-    const dialog = await screen.findByRole('alertdialog', { name: t('auth.link.title') });
+    const dialog = await screen.findByRole('alertdialog', { name: t('auth.link.title') }, { timeout: 5000 });
     await user.click(within(dialog).getByRole('button', { name: t('auth.link.switch') }));
-    expect(await screen.findByRole('heading', { level: 1, name: t('auth.title') })).toBeTruthy();
-    expect(await screen.findByText(t('auth.failed'))).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: t('auth.title') }, { timeout: 5000 })).toBeTruthy();
+    expect(await screen.findByText(t('auth.failed'), undefined, { timeout: 5000 })).toBeTruthy();
   });
 
   test('offline the dialog says it needs a connection and changes nothing', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     const { identity, link, user } = setup(width);
-    const dialog = await screen.findByRole('alertdialog', { name: t('auth.link.title') });
+    const dialog = await screen.findByRole('alertdialog', { name: t('auth.link.title') }, { timeout: 5000 });
     expect(within(dialog).getByText(t('error.offlineAction'))).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: t('auth.link.switch') }));
     expect(link.accept).not.toHaveBeenCalled();

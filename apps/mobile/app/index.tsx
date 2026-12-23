@@ -1,6 +1,6 @@
 // "/" (ADR-032, Task 705). Signed out: the welcome screen, with the wordmark, the sign-in heading, the way in and, before an
 // account exists, the privacy notice (Legal 4, Task 721). Signed in: the journal tab, or the invitation a
-// link brought while signed out, until that screen has opened; the route is outside the guards, so "/" resolves in both
+// link brought while signed out, until that screen has been left; the route is outside the guards, so "/" resolves in both
 // states.
 import { t } from '@reps/i18n';
 import { AppText, Button, OfflineBanner, Screen, useTheme } from '@reps/ui-native';

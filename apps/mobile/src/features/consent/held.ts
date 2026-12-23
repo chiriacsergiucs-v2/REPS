@@ -40,7 +40,7 @@ export function dismissAccepted(): void {
   note = null;
 }
 
-/** True from a link that arrived signed out until the invitation screen has opened: where sign-in lands. */
+/** True from a link that arrived signed out until the invitation screen has been left: where sign-in lands. */
 let landing = false;
 
 export function holdLanding(): void {

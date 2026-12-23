@@ -1,0 +1,153 @@
+// SCR-074 Compare foods on the phone (Task 261, F-101; web: food/ui/CompareScreen.tsx; Question 117): two foods side by
+// side, per 100 g; an unknown value reads "necunoscut", never 0 (BR-008). A personal food is offered only when its
+// values are per 100 g (nothing is converted); its energy in kJ reads unknown.
+import {
+  COMPARED_FIELDS,
+  foodPersonalFoods,
+  type ComparableFood,
+  type ComparedField,
+  type PersonalFood,
+} from '@reps/domain-food';
+import { t } from '@reps/i18n';
+import { tFoodMarks, type FoodMarksKey } from '@reps/i18n/food-marks';
+import type { AccountId } from '@reps/shared/ids';
+import { AppText, Button, Screen, useTheme } from '@reps/ui-native';
+import { useCallback, useState } from 'react';
+import { View } from 'react-native';
+import { FEATURE_F_099 } from '../feature-constants.ts';
+import { useJournalContext } from '../journal-context.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
+import { foodRoutes } from '../routes.ts';
+import { LoadingLine } from '../ui.tsx';
+import { useLoad } from '../useLoad.ts';
+import { CatalogSearch } from './CatalogSearch.tsx';
+import { decimalText } from './shared.ts';
+
+type Chosen = ComparableFood & { name: string };
+
+const LABEL: Record<ComparedField, FoodMarksKey> = {
+  energyKcalPer100g: 'food.compare.energy',
+  proteinPer100g: 'food.compare.protein',
+  fatPer100g: 'food.compare.fat',
+  carbohydratePer100g: 'food.compare.carbs',
+};
+
+const ownFood = (food: PersonalFood): Chosen => ({
+  name: food.name,
+  energyKcalPer100g: food.energyUnit === 'kcal' ? food.energyValue : null,
+  proteinPer100g: food.proteinPerBasis ?? null,
+  fatPer100g: food.fatPerBasis ?? null,
+  carbohydratePer100g: food.carbohydratePerBasis ?? null,
+});
+
+function OwnFoods({ accountId, onPick }: { accountId: AccountId; onPick: (food: Chosen) => void }) {
+  const read = useCallback(() => foodPersonalFoods.listPersonalFoods({ accountId }), [accountId]);
+  const [load, reload] = useLoad(read);
+  if (load.status === 'loading') return <LoadingLine />;
+  if (load.status === 'error') return <RetryBlock error={load.error} onRetry={reload} />;
+  const foods = load.value.filter((food) => food.basis === 'per_100_g');
+  if (foods.length === 0) return <AppText color="muted">{tFoodMarks('food.compare.ownNone')}</AppText>;
+  return (
+    <>
+      {foods.map((food) => (
+        <Button key={food.id} variant="secondary" label={food.name} onPress={() => onPick(ownFood(food))} />
+      ))}
+    </>
+  );
+}
+
+export function CompareScreen() {
+  const theme = useTheme();
+  const { accountId } = useJournalContext();
+  const [chosen, setChosen] = useState<readonly [Chosen | null, Chosen | null]>([null, null]);
+  const [picking, setPicking] = useState<0 | 1 | null>(null);
+  if (accountId === null) return null;
+
+  const pick = (food: Chosen) => {
+    setChosen(([first, second]) => (picking === 0 ? [food, second] : [first, food]));
+    setPicking(null);
+  };
+  const value = (food: Chosen | null, field: ComparedField): string => {
+    if (!food) return tFoodMarks('food.compare.notChosen');
+    const raw = food[field];
+    if (raw === null) return t('nutrient.unknown');
+    return tFoodMarks(field === 'energyKcalPer100g' ? 'food.compare.kcal' : 'food.compare.grams', {
+      amount: decimalText(raw),
+    });
+  };
+  const cell = { flex: 1 } as const;
+  const row = { flexDirection: 'row', gap: theme.spacing.space2 } as const;
+
+  return (
+    <Screen scroll>
+      <Button
+        variant="secondary"
+        label={t('action.back')}
+        onPress={picking === null ? foodRoutes.back : () => setPicking(null)}
+      />
+      <AppText variant="title" accessibilityRole="header">
+        {tFoodMarks('food.compare.title')}
+      </AppText>
+      {picking === null ? (
+        <>
+          <AppText color="muted">{tFoodMarks('food.compare.hint')}</AppText>
+          <AppText accessibilityRole="header">{tFoodMarks('food.compare.per100g')}</AppText>
+          <View style={row}>
+            <View style={cell} />
+            {chosen.map((food, index) => (
+              <View key={index} style={cell}>
+                <AppText variant="caption" color="muted">
+                  {food?.name ?? tFoodMarks('food.compare.notChosen')}
+                </AppText>
+              </View>
+            ))}
+          </View>
+          {COMPARED_FIELDS.map((field) => (
+            // One row reads as one sentence: the label, then each food with its value.
+            <View
+              key={field}
+              style={row}
+              accessible
+              accessibilityLabel={[
+                tFoodMarks(LABEL[field]),
+                ...chosen.map((food) => [food?.name, value(food, field)].filter(Boolean).join(' ')),
+              ].join(', ')}
+            >
+              <View style={cell}>
+                <AppText>{tFoodMarks(LABEL[field])}</AppText>
+              </View>
+              {chosen.map((food, index) => (
+                <View key={index} style={cell}>
+                  <AppText>{value(food, field)}</AppText>
+                </View>
+              ))}
+            </View>
+          ))}
+          <Button
+            variant="secondary"
+            label={tFoodMarks(chosen[0] ? 'food.compare.changeFirst' : 'food.compare.chooseFirst')}
+            onPress={() => setPicking(0)}
+          />
+          <Button
+            variant="secondary"
+            label={tFoodMarks(chosen[1] ? 'food.compare.changeSecond' : 'food.compare.chooseSecond')}
+            onPress={() => setPicking(1)}
+          />
+        </>
+      ) : (
+        <>
+          <AppText accessibilityRole="header">
+            {tFoodMarks(picking === 0 ? 'food.compare.chooseFirst' : 'food.compare.chooseSecond')}
+          </AppText>
+          <CatalogSearch onPick={pick} />
+          {FEATURE_F_099 ? (
+            <>
+              <AppText accessibilityRole="header">{tFoodMarks('food.compare.own')}</AppText>
+              <OwnFoods accountId={accountId} onPick={pick} />
+            </>
+          ) : null}
+        </>
+      )}
+    </Screen>
+  );
+}

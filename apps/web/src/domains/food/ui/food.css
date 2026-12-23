@@ -235,3 +235,20 @@ p > .food__energy {
   object-fit: cover;
   border-radius: var(--radius-md);
 }
+/* SCR-074: three fixed columns that wrap their text, so 320 px needs no horizontal scroll (T-195). */
+.food__compare {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.food__compare :is(th, td) {
+  padding: var(--space-2) var(--space-1);
+  border-top: 1px solid var(--card-border);
+  text-align: start;
+  vertical-align: top;
+}
+.food__compare caption {
+  text-align: start;
+}

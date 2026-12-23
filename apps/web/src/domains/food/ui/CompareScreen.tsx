@@ -1,0 +1,163 @@
+// SCR-074 Compare foods (Task 261, F-101; Question 117): two foods side by side, per 100 g, from the catalog search or
+// the owner's own foods. No ranking and no advice; an unknown value reads "necunoscut", never 0 (BR-008). A personal
+// food is offered only when its values are per 100 g (nothing is converted); its energy in kJ reads unknown.
+import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import {
+  COMPARED_FIELDS,
+  type CatalogReads,
+  type ComparableFood,
+  type ComparedField,
+  type FoodPersonalFoods,
+  type PersonalFood,
+} from '@reps/domain-food';
+import { t } from '@reps/i18n';
+import { tFoodMarks, type FoodMarksKey } from '@reps/i18n/food-marks';
+import type { AccountId } from '@reps/shared/ids';
+import { Button, EmptyState, LoadingState, readFailureText, useLoad } from '../../../ui-kit/index.ts';
+import { CatalogSearch } from './CatalogSearch.tsx';
+import { decimalText, type FoodContext } from './shared.ts';
+import './food.css';
+
+export interface CompareScreenProps extends FoodContext {
+  reads: Pick<CatalogReads, 'searchCatalog'>;
+  /** The owner's own foods; undefined while F-099 is off. */
+  personalFoods?: Pick<FoodPersonalFoods, 'listPersonalFoods'> | undefined;
+}
+
+type Chosen = ComparableFood & { name: string };
+
+const LABEL: Record<ComparedField, FoodMarksKey> = {
+  energyKcalPer100g: 'food.compare.energy',
+  proteinPer100g: 'food.compare.protein',
+  fatPer100g: 'food.compare.fat',
+  carbohydratePer100g: 'food.compare.carbs',
+};
+
+const ownFood = (food: PersonalFood): Chosen => ({
+  name: food.name,
+  energyKcalPer100g: food.energyUnit === 'kcal' ? food.energyValue : null,
+  proteinPer100g: food.proteinPerBasis ?? null,
+  fatPer100g: food.fatPerBasis ?? null,
+  carbohydratePer100g: food.carbohydratePerBasis ?? null,
+});
+
+function OwnFoods(props: {
+  personalFoods: Pick<FoodPersonalFoods, 'listPersonalFoods'>;
+  accountId: AccountId;
+  onPick(food: Chosen): void;
+}): ReactElement {
+  const { personalFoods, accountId, onPick } = props;
+  const read = useCallback(() => personalFoods.listPersonalFoods({ accountId }), [personalFoods, accountId]);
+  const [load, reload] = useLoad(read);
+  if (load.status === 'loading') return <LoadingState rows={2} />;
+  if (load.status === 'error') {
+    return (
+      <div>
+        <p role="alert">{readFailureText(load.error)}</p>
+        <Button variant="secondary" onPress={reload}>
+          {t('action.retry')}
+        </Button>
+      </div>
+    );
+  }
+  const foods = load.value.filter((food) => food.basis === 'per_100_g');
+  if (foods.length === 0) return <EmptyState text={tFoodMarks('food.compare.ownNone')} />;
+  return (
+    <ul className="food__list" aria-label={tFoodMarks('food.compare.own')}>
+      {foods.map((food) => (
+        <li key={food.id}>
+          <Button variant="text" onPress={() => onPick(ownFood(food))}>
+            {food.name}
+          </Button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function CompareScreen(props: CompareScreenProps): ReactElement {
+  const { reads, personalFoods, accountId, nav, today } = props;
+  const [chosen, setChosen] = useState<readonly [Chosen | null, Chosen | null]>([null, null]);
+  const [picking, setPicking] = useState<0 | 1 | null>(null);
+
+  useEffect(() => {
+    document.title = `${tFoodMarks('food.compare.title')} · ${t('shell.wordmark')}`;
+  }, []);
+
+  const pick = (food: Chosen) => {
+    setChosen(([first, second]) => (picking === 0 ? [food, second] : [first, food]));
+    setPicking(null);
+  };
+  const value = (food: Chosen | null, field: ComparedField): string => {
+    const raw = food?.[field] ?? null;
+    if (raw === null) return food ? t('nutrient.unknown') : tFoodMarks('food.compare.notChosen');
+    return tFoodMarks(field === 'energyKcalPer100g' ? 'food.compare.kcal' : 'food.compare.grams', {
+      amount: decimalText(raw),
+    });
+  };
+
+  return (
+    <div className="screen food">
+      <button
+        type="button"
+        className="btn btn--text back"
+        onClick={() => (picking === null ? nav.back(nav.day(today)) : setPicking(null))}
+      >
+        <span className="btn__label">{t('action.back')}</span>
+      </button>
+      <h1 tabIndex={-1} className="screen__title">
+        {tFoodMarks('food.compare.title')}
+      </h1>
+      {picking === null ? (
+        <>
+          <p>{tFoodMarks('food.compare.hint')}</p>
+          <table className="food__compare">
+            <caption>{tFoodMarks('food.compare.per100g')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span className="visually-hidden">{tFoodMarks('food.compare.food')}</span>
+                </th>
+                {chosen.map((food, index) => (
+                  <th key={index} scope="col">
+                    {food?.name ?? tFoodMarks('food.compare.notChosen')}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARED_FIELDS.map((field) => (
+                <tr key={field}>
+                  <th scope="row">{tFoodMarks(LABEL[field])}</th>
+                  <td>{value(chosen[0], field)}</td>
+                  <td>{value(chosen[1], field)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="food__actions">
+            <Button variant="secondary" onPress={() => setPicking(0)}>
+              {tFoodMarks(chosen[0] ? 'food.compare.changeFirst' : 'food.compare.chooseFirst')}
+            </Button>
+            <Button variant="secondary" onPress={() => setPicking(1)}>
+              {tFoodMarks(chosen[1] ? 'food.compare.changeSecond' : 'food.compare.chooseSecond')}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <h2 className="food__section-title">
+            {tFoodMarks(picking === 0 ? 'food.compare.chooseFirst' : 'food.compare.chooseSecond')}
+          </h2>
+          <CatalogSearch reads={reads} onPick={pick} />
+          {personalFoods ? (
+            <>
+              <h2 className="food__section-title">{tFoodMarks('food.compare.own')}</h2>
+              <OwnFoods personalFoods={personalFoods} accountId={accountId} onPick={pick} />
+            </>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}

@@ -115,6 +115,7 @@ export const roFood = {
   'food.detail.route': 'Mod de introducere',
   'food.route.label': 'din etichetă',
   'food.route.copy': 'copie',
+  'food.route.catalog': 'din catalog',
   'food.detail.copiedFrom': 'Copiat din',
   'food.detail.replace': 'Înlocuiește cu valorile de pe etichetă',
   'food.detail.deleted': 'Intrarea a fost ștearsă.',

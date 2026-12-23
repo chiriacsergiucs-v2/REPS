@@ -58,6 +58,7 @@ export function NutrientList(props: { protein: Decimal | null; fat: Decimal | nu
 const ROUTE_KEY: Record<FoodEntry['route'], MessageKey> = {
   manual: 'food.route.label',
   copy: 'food.route.copy',
+  catalog: 'food.route.catalog',
   energy_only: 'food.entry.energyOnly',
 };
 

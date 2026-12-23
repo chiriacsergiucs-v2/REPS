@@ -18,7 +18,7 @@
     },
     "specs": {
       "path": "docs/flow-03/functional-specs.md",
-      "sha256": "c61d97a1ef80aa0dc07a3eae9ade28014be178a21f3888b17aae5ef11417517d"
+      "sha256": "87b9247c894df1e82a975dcac6bd4bbfe3332b4a2ecf41a07594090043c9c6e1"
     },
     "decisions": {
       "path": "docs/flow-03/decisions.md",
@@ -26,7 +26,7 @@
     },
     "tests": {
       "path": "docs/flow-06/test-matrix.md",
-      "sha256": "06451cae69340c48bfba7e945e0e61969fce31e2808066f720fa8a2dc08426ce"
+      "sha256": "77539dfd13c84490a77016b205f95b00b5d5498553f3ad0fb1c9d551d8b72b44"
     },
     "workPackages": {
       "path": "docs/flow-07/work-packages.json",

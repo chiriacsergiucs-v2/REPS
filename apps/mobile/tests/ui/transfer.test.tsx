@@ -67,7 +67,6 @@ beforeEach(() => {
   mockOnline = true;
   mockFiles.pickCsvFile.mockResolvedValue(null);
   mockFiles.shareCsvFile.mockResolvedValue(true);
-  mockTransfer.listSessions = jest.fn(async () => ok([{ id: 'w1' }]));
   mockTransfer.exportWorkouts = jest.fn(async () => ok([row]));
   mockTransfer.exportFood = jest.fn(async () => ok({ entries: [], totals: [] }));
   mockTransfer.readImportDraft = jest.fn(async () => ok(null));
@@ -88,8 +87,9 @@ describe('ExportScreen', () => {
     expect(file.text).toContain(t('export.col.exercise'));
   });
   it('says there is nothing to export when there are no sessions, and offers no button', async () => {
-    mockTransfer.listSessions = jest.fn(async () => ok([]));
+    mockTransfer.exportWorkouts = jest.fn(async () => ok([]));
     await open(<ExportScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: t('export.send') }));
     expect(await screen.findByText(t('export.none'))).toBeTruthy();
     expect(screen.queryByRole('button', { name: t('export.send') })).toBeNull();
   });

@@ -2,6 +2,7 @@
 
 - Stage: RUN FLOW 04, second pass (04b), 2026-12-08. Data model: `data-model.md`; domains: `domains.md`; decisions:
   `adr/`, reconciled in `reconciliation.md`.
+- **Revision 2026-12-22 (Task 906; change class C4, cites ADR-044):** every read of the caller's own food, strength and import data needs a current health consent; without one it answers as for an account with no rows. Export (C-TR-07, C-TR-10) and trainer reads are unchanged. No signature changes. Impact: SQL tests deferred (D-729).
 - **Revision 2026-12-22 (Tasks 209, 905; change class C4, cites ADR-036 and its Task 905 revision):** §2.4 adds C-FO-70 `getMealTargets` and C-FO-71 `mealTargetProgress` with the type `MealTarget` (Task 209, no screen). C-FO-08 `getClientFoodDay` answers each entry's optional `eatenAt` to the caller allowed by `canRead(nutrition, journal_date)` (migration `20261231093700`); `mealSlotId` stays owner-only. Additive. Impact: unit and SQL tests deferred (D-729, `planning/test-gaps.md`).
 - **Revision 2026-12-22 (Tasks 158, 472; change class C4, cites ADR-034):** §2.5 adds C-ST-49 `removeScheduleOverride` (owner-only; a delete needs no health consent, D-494). Task 472 adds the device-only story content `dayStory`/`mealStory` in `@reps/domain-food` and `drawStoryPicture` in the web food UI (F-137): no server call, nothing in a URL; excluded-field tokens `date`, `energy`, `entry_count`, `food_names`, `portion`, `carbohydrate`, `protein`, `fat`. Impact: tests deferred (D-729).
 - **Revision 2026-12-22 (Tasks 202, 231; change class C4, ADR-036 accepted 2026-12-21, Question 787):** §2.4 adds the type `MealSlot` and C-FO-68 `saveMealSlots` (`food_save_meal_slots`, table `food_meal_slots`); §3 lists the function. `FoodEntry` gains optional `mealSlotId` and `eatenAt`, and C-FO-02 `reviseFoodEntry` accepts both (a key left out keeps the stored value, `null` clears it; neither changes the journal date). They live in the owner-only table `food_entry_details`, so no trainer reads them (ADR-036 revision 2026-12-22). C-FO-55 `saveMealLabels` stays in the database and has no client; the slot table is the model ADR-036 decides. Impact: SQL tests deferred (D-729, `planning/test-gaps.md`).
@@ -281,6 +282,9 @@ export type ConsentStatus = 'none' | 'given' | 'withdrawn';   // from the latest
 
 Every `food_*`, `strength_*` and `transfer_import_batch` command answers `ConsentRequired` without a current consent of
 its subject and stores nothing (D-494, AC-F001-06); a delete stays open after a withdrawal (AC-F001-07).
+Every query of the caller's own `food_*`, `strength_*` and `transfer_*` data, by table, view or function, answers as for
+an account with no rows without a current consent; export (C-TR-07, C-TR-10) and a trainer's reads of a client do not
+change (ADR-044).
 
 `returnTo` (C-ID-01) carries the invitation route so the app returns to it after sign-in (AC-F001-04); the invitation
 token stays in the URL fragment and in memory, never in the email (D-410).

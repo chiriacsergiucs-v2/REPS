@@ -119,7 +119,8 @@ describe('the consent gate', () => {
   const none = () => mockIdentity.getHealthConsents?.mockResolvedValue(ok([]));
 
   it('opens the consent step on a journal route, and agreeing opens the route it came from', async () => {
-    none();
+    // None at sign-in; the read after agreeing answers the default given record.
+    mockIdentity.getHealthConsents?.mockResolvedValueOnce(ok([]));
     const view = await open('/weekly');
     expect(await view.findByText(t('consent.title'))).toBeTruthy();
     expect(view.queryByText('weekly-page')).toBeNull();
@@ -149,12 +150,11 @@ describe('the consent gate', () => {
     expect(view.queryByText(t('consent.title'))).toBeNull();
   });
 
-  it('keeps a journal route under the banner after a withdrawal', async () => {
+  it('opens the consent step instead of a journal route after a withdrawal', async () => {
     mockIdentity.getHealthConsents?.mockResolvedValue(ok([consent('2026-12-02T10:00:00.000Z')]));
     const view = await open('/journal');
-    expect(await view.findByText(t('consent.withdrawnBanner'))).toBeTruthy();
-    expect(view.getByText(/journal-page/)).toBeTruthy();
-    expect(view.queryByText(t('consent.title'))).toBeNull();
+    expect(await view.findByText(t('consent.title'))).toBeTruthy();
+    expect(view.queryByText(/journal-page/)).toBeNull();
   });
 
   it('holds the journal screen unmounted while the record loads', async () => {

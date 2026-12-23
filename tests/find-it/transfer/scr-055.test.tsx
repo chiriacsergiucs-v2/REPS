@@ -48,13 +48,14 @@ describe.each(WIDTHS)('SCR-055 at %i px', (width) => {
     expect(transfer.exportCalls).toBe(1);
   });
 
-  test('UIAC-SCR055-02 no confirmed session: "Niciun antrenament de exportat" and no download button', async () => {
+  test('UIAC-SCR055-02 no confirmed session: the download answers "Niciun antrenament de exportat" and the button goes', async () => {
     const strength = fakeStrength();
     const transfer = fakeTransfer(strength);
-    renderStrength({ route: '/cont/export', width, strength, data: { transfer } });
+    const { user } = renderStrength({ route: '/cont/export', width, strength, data: { transfer } });
+    await user.click(await screen.findByRole('button', { name: t('export.download') }));
     expect(await screen.findByText(t('export.none'))).toBeTruthy();
     expect(screen.queryByRole('button', { name: t('export.download') })).toBeNull();
-    expect(transfer.exportCalls).toBe(0);
+    expect(transfer.exportCalls).toBe(1);
   });
 
   test('offline the download explains that export needs a connection', async () => {

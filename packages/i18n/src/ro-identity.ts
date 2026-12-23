@@ -1,5 +1,5 @@
 // Romanian keys of the health consent step and its account section (WP-065; SCR-057, SCR-002; ADR-028, D-487, D-494).
-// Approved by the owner 2026-12-15 (OA-13 consent texts, D-502; text version `ro-2026-12-15b`). The controller is the
+// Approved by the owner 2026-12-15 (OA-13 consent texts, D-502; text version `ro-2026-12-15b`; the withdrawal texts rewritten and approved 2026-12-23, `ro-2026-12-23`, Task 906). The controller is the
 // placeholder of D-491 until the firm's identity is set on release day (ADR-027, G-143).
 export const roIdentity = {
   'consent.title': 'Acord pentru datele de sănătate',
@@ -9,7 +9,7 @@ export const roIdentity = {
     'Folosim aceste date doar ca să îți ținem jurnalul și, dacă alegi, ca să îl arăți unui antrenor. Temeiul este acordul tău explicit (Regulamentul (UE) 2016/679, art. 9 alin. (2) lit. a).',
   'consent.retention': 'Datele rămân salvate până îți ștergi contul.',
   'consent.withdraw':
-    'Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga înregistrări; cele existente rămân și le poți șterge.',
+    'Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga sau vedea înregistrările; ele rămân salvate. Le poți exporta, îți poți șterge contul sau poți da din nou acordul.',
   // While the firm identity is the D-491 placeholder `{name}` is "REPS" and the line reads as approved; once the release
   // settings carry the firm's name (WP-083, OA-17) the line is `consent.controllerNamed`.
   'consent.controller': 'Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare.',
@@ -20,8 +20,6 @@ export const roIdentity = {
   'consent.notNow': 'Nu acum',
   'consent.offline': 'Acordul se poate da doar cu conexiune.',
   'consent.stale': 'Textul acordului s-a schimbat. Reîncarcă aplicația ca să vezi textul nou.',
-  'consent.withdrawnBanner':
-    'Ai retras acordul pentru datele de sănătate. Poți vedea și șterge înregistrările, dar nu poți adăuga altele.',
   'consent.giveAgain': 'Dă din nou acordul',
   'account.notifications': 'Notificări',
   'account.consent.title': 'Date de sănătate',
@@ -31,7 +29,7 @@ export const roIdentity = {
   'account.consent.withdraw': 'Retrage acordul',
   'account.consent.withdrawTitle': 'Retragi acordul?',
   'account.consent.withdrawBody':
-    'Nu vei mai putea adăuga înregistrări în jurnal. Cele existente rămân până le ștergi sau îți ștergi contul.',
+    'Nu vei mai putea adăuga sau vedea înregistrări în jurnal. Ele rămân salvate: le poți exporta, îți poți șterge contul sau poți da din nou acordul ca să le vezi.',
   'account.consent.withdrawn.toast': 'Acordul a fost retras.',
   // Appearance (Task 694, ADR-031): per device, for everyone.
   'account.appearance.title': 'Aspect',

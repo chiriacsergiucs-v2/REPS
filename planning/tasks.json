@@ -45163,7 +45163,7 @@
       "title": "Refuse journal reads without health consent in the database",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -45173,7 +45173,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "ADR-044, migration 20261231093900, web and phone consent gate. Local: typecheck, lint, test:unit, test:ui, mobile jest, build pass; SQL suite passes except strength_exercises test 15 (also on main); throwaway SQL probe passed. Not pushed, merged or deployed; not tried on a device.",
       "history": [
         {
           "date": "2026-12-22",

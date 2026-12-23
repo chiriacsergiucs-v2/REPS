@@ -59,6 +59,7 @@ import {
 } from './shared.ts';
 import { useSave } from './use-save.ts';
 import { ConflictPanel } from '../ConflictPanel.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
 
 /** The saved entry a form starts from: edited, copied or replaced. */
@@ -113,7 +114,7 @@ export function FoodEntryScreen({
   const sourceKind = source?.kind ?? null;
 
   // An energy-only entry being edited opens the energy form (F-033).
-  const [loaded, setLoaded] = useEntrySource(sourceId, accountId, (entry) => {
+  const [loaded, setLoaded, retrySource] = useEntrySource(sourceId, accountId, (entry) => {
     if (sourceKind !== 'copy') setDetails({ mealSlotId: entry.mealSlotId ?? null, time: entryTime(entry) });
     if (sourceKind === 'edit') {
       if (entry.route === 'energy_only') setEnergy(energyDraftOf(entry));
@@ -155,7 +156,8 @@ export function FoodEntryScreen({
   const isLabel = mode === 'label' && !energyEdit;
   const draft = isLabel ? label : energy;
   const problems = problemMessages(draft);
-  const locked = cycle.locked || loaded.kind === 'loading' || loaded.kind === 'missing';
+  // Without its source a form would save a new entry instead of the edit, copy or replacement.
+  const locked = cycle.locked || (loaded.kind !== 'none' && loaded.kind !== 'ready');
   const update = (next: Partial<LabelEntryDraft> & Partial<EnergyOnlyDraft>) => {
     setBlocked(null);
     setDirty(true);
@@ -256,6 +258,7 @@ export function FoodEntryScreen({
       {loaded.kind === 'missing' ? (
         <StatusBanner tone="error" message={t(loaded.offline ? 'food.day.offlineNotLoaded' : 'food.detail.missing')} />
       ) : null}
+      {loaded.kind === 'error' ? <RetryBlock error={loaded.error} onRetry={retrySource} /> : null}
       {conflict ? (
         <ConflictPanel
           onReapply={onSave}

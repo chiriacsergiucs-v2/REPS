@@ -135,6 +135,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   if (accountId === null) return null;
 
   const restore = async (deleted: FoodEntry) => {
+    setWriteError(null);
     const input = { entryId: deleted.id, baseRevision: deleted.revision };
     const restored = await runWithPending(
       pendingKey(accountId, 'food_set_entry_deleted', deleted.id, 'undo'),

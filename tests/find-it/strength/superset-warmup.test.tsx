@@ -63,10 +63,7 @@ describe.each(WIDTHS)('Task 237 F-046 supersets at %i px', (width) => {
       { exercise: row, load: '30', reps: 8 },
       { exercise: curl, load: '12', reps: 10 },
     ]);
-    // Product defect found by this test (reported, not fixed): `supersetParts.menuItems` offers "Grupează cu" only for an
-    // exercise whose group differs from the asker's, and `undefined !== undefined` is false, so two exercises that are
-    // both ungrouped are never offered to each other. A first group cannot be made from the menu; a lone exercise can
-    // join an existing group, which is the case driven here (squat and row start grouped).
+    // A lone exercise joins an existing group (squat and row start grouped).
     if (strength.draft) strength.draft = assignGroup(strength.draft, ids.slice(0, 2), GROUP);
     const { user } = renderStrength({ route: '/antrenamente/activ', width, strength });
     await user.click(await screen.findByRole('button', { name: t('exercise.menu', { exercise: 'Flexii biceps' }) }));
@@ -84,6 +81,23 @@ describe.each(WIDTHS)('Task 237 F-046 supersets at %i px', (width) => {
       await screen.findByText(t('strength.superset.with', { exercises: 'Genuflexiuni, Ramat cu bara' })),
     ).toBeTruthy();
     expectHeadingOutline();
+  });
+
+  test('T-194 two ungrouped exercises can be grouped from the exercise menu', async () => {
+    vi.stubGlobal('__FEATURE_F_046__', true);
+    const strength = fakeStrength();
+    const { squat, row } = twoExercises(strength);
+    startDraft(strength, [
+      { exercise: squat, load: '80', reps: 5 },
+      { exercise: row, load: '30', reps: 8 },
+    ]);
+    const { user } = renderStrength({ route: '/antrenamente/activ', width, strength });
+    await user.click(await screen.findByRole('button', { name: t('exercise.menu', { exercise: 'Genuflexiuni' }) }));
+    await user.click(
+      await screen.findByRole('menuitem', { name: t('strength.superset.groupWith', { exercise: 'Ramat cu bara' }) }),
+    );
+    await waitFor(() => expect(strength.draft?.sets[0]?.groupId).toBeDefined());
+    expect(strength.draft?.sets[1]?.groupId).toBe(strength.draft?.sets[0]?.groupId);
   });
 
   test('T-194 ungrouping removes the group and the cue; a lone exercise offers no "Scoate din superset"', async () => {

@@ -5,7 +5,7 @@
 -- only (FX-01).
 begin;
 \ir _helpers.psql
-select plan(36);
+select plan(39);
 
 select tap.new_account('e2810000-0000-4000-8000-0000000000a1', 'library-reader@example.test');
 select tap.new_account('e2810000-0000-4000-8000-0000000000a2', 'library-other@example.test');
@@ -136,6 +136,10 @@ select is(tap.ideas(:a, '2026-12-10', '500', null) #>> '{error,field}', 'energyU
 select is(tap.ideas(:a, '2026-12-10', '-1', 'kcal') #> '{error}',
   '{"kind": "invalid", "field": "limitEnergy", "code": "required_non_negative"}'::jsonb, 'a negative limit is invalid');
 select is(tap.ideas(:a, '2026-12-10', null, 'kcal') #>> '{error,field}', 'limitEnergy', 'a missing limit is invalid');
+select is(tap.ideas(:a, '2026-12-10', q.v, 'kcal') #> '{error}',
+  '{"kind": "invalid", "field": "limitEnergy", "code": "required_non_negative"}'::jsonb,
+  'a non-finite limit is invalid (' || q.v || ')')
+from (values ('NaN'), ('Infinity'), ('-Infinity')) q(v);
 
 -- The fixed page size of 50 (a read bound).
 insert into public.food_library_recipes (title, portions, energy_per_portion, energy_unit)

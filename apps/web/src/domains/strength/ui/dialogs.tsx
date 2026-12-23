@@ -173,16 +173,24 @@ export function ReminderDialog(props: {
     onChanged(done.value);
     onClose();
     const removed = done.value;
+    // The dialog is closed, so a failed Undo is reported in a toast; its retry resends the held operation id.
+    const undo = async () => {
+      const back = await sendOnce(ctx.accountId, 'restoreReminder', { id: exercise.id, rev: removed.revision }, (o) =>
+        ctx.data.setReminderDeleted({ exerciseId: exercise.id, baseRevision: removed.revision, deleted: false }, o),
+      );
+      if (back.ok) return onChanged(back.value);
+      // A definitive refusal (stale revision, missing) would fail again: retry only when the answer can change.
+      const retryable = ['offline', 'unconfirmed', 'unauthenticated'].includes(back.error.kind);
+      toast.show({
+        text: commandText(back.error),
+        tone: 'info',
+        ...(retryable ? { action: { label: t('action.retry'), onPress: () => void undo() } } : {}),
+      });
+    };
     toast.show({
       text: t('reminder.removed'),
       tone: 'info',
-      action: {
-        label: t('action.undoDelete'),
-        onPress: () =>
-          void sendOnce(ctx.accountId, 'restoreReminder', { id: exercise.id, rev: removed.revision }, (o) =>
-            ctx.data.setReminderDeleted({ exerciseId: exercise.id, baseRevision: removed.revision, deleted: false }, o),
-          ).then((back) => back.ok && onChanged(back.value)),
-      },
+      action: { label: t('action.undoDelete'), onPress: () => void undo() },
     });
   };
 

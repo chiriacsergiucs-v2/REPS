@@ -177,6 +177,13 @@ describe.each(WIDTHS)('F-030 serving controls at %i px', (width) => {
   const nameBox = () => screen.getByRole('textbox', { name: t('food.serving.name') });
   const gramsBox = () => screen.getByRole('textbox', { name: t('food.serving.grams') });
 
+  test('the populated list keeps the heading outline', async () => {
+    one();
+    open(width);
+    await screen.findByText(t('food.serving.empty'));
+    expectHeadingOutline();
+  });
+
   test('a saved serving shows the energy of its grams', async () => {
     const db = one();
     const { user } = open(width);

@@ -59,6 +59,7 @@ async function repeatUndo(mock: jest.Mock, expected: Record<string, unknown>) {
   expect(undoButton()).toBeTruthy();
   await press(t('action.undoDelete'));
   await waitFor(() => expect(undoButton()).toBeNull());
+  expect(screen.queryByText(t('food.form.unconfirmed'))).toBeNull();
   expect(inputs(mock)).toEqual([expected, expected]);
   expect(ids(mock)[1]).toBe(ids(mock)[0]);
 }
@@ -106,6 +107,7 @@ describe('a failed Undo can be repeated (Audit L-5)', () => {
     expect(undoButton()).toBeTruthy();
     await press(t('action.undoDelete'));
     await waitFor(() => expect(undoButton()).toBeNull());
+    expect(screen.queryByText(t('food.form.unconfirmed'))).toBeNull();
     const undo = { entryId: 'w1', baseRevision: 2, deleted: false };
     expect(inputs(food.deleteWaterEntry).slice(1)).toEqual([undo, undo]);
     expect(ids(food.deleteWaterEntry)[2]).toBe(ids(food.deleteWaterEntry)[1]);

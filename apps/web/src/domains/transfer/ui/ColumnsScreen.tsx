@@ -18,6 +18,7 @@ import {
   type MappingDraft,
 } from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
+import './transfer.css';
 
 type ColumnField = 'date' | 'exercise' | 'load' | 'reps' | 'setOrder' | 'session' | 'unitColumn';
 

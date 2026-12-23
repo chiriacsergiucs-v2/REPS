@@ -9,6 +9,7 @@ import { pendingKey, runWithPending } from '@reps/backend';
 import { readOrSeedMealSlots, type FoodMealSlots, type MealSlot } from '@reps/domain-food';
 import { Button, readFailureText, TextField } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
+import './food.css';
 
 export interface MealSlotsSectionProps extends FoodContext {
   mealSlots: FoodMealSlots;

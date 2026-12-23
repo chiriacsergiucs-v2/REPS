@@ -1,9 +1,8 @@
-// One screen state checked in light and dark at the given widths: no horizontal page scroll (T-195) and no axe-core
-// violation (T-191; the context needs `bypassCSP`). Target sizes (T-196) are not asserted: the repo carries no button or
-// navigation style, so they measure 20 to 21 px high (see planning/test-gaps.md). The caller first
-// asserts the landmark heading of the state, so an empty page cannot pass.
+// One screen state checked in light and dark at the given widths: no horizontal page scroll (T-195), no target under
+// 24 × 24 CSS px (T-196) and no axe-core violation (T-191; the context needs `bypassCSP`). The caller first asserts the
+// landmark heading of the state, so an empty page cannot pass.
 import { expect, type Page } from '@playwright/test';
-import { axeViolations, overflow } from './a11y.ts';
+import { axeViolations, overflow, smallTargets } from './a11y.ts';
 
 export async function screenProblems(page: Page, screen: string, widths: readonly number[] = [320]): Promise<string[]> {
   const problems: string[] = [];
@@ -14,6 +13,7 @@ export async function screenProblems(page: Page, screen: string, widths: readonl
       const where = `${screen} ${width} px ${theme}`;
       const over = await overflow(page);
       if (over > 0) problems.push(`${where}: ${over} px horizontal overflow`);
+      for (const small of await smallTargets(page)) problems.push(`${where}: target ${small}`);
       for (const violation of await axeViolations(page)) problems.push(`${where}: ${violation}`);
     }
   }
@@ -26,6 +26,8 @@ export async function screenProblems(page: Page, screen: string, widths: readonl
  */
 export async function dismissRecall(page: Page): Promise<void> {
   const recall = page.getByRole('dialog').filter({ hasText: 'Vezi săptămâna' });
+  await expect(recall).toBeVisible();
+  expect(await smallTargets(page), 'weekly recall targets').toEqual([]);
   await recall.getByRole('button', { name: 'Închide' }).first().click();
   await expect(recall).toBeHidden();
 }

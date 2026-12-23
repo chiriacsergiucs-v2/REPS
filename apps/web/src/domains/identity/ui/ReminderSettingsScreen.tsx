@@ -29,6 +29,7 @@ import {
   type PreferenceProblem,
   type Weekday,
 } from '@reps/domain-identity/model';
+import './identity.css';
 
 export interface ReminderSettingsScreenProps {
   identity: IdentityData;

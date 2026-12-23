@@ -21,6 +21,7 @@ import { entryDetails, entryTime, type EntryDetailsDraft } from '@reps/domain-fo
 import type { EntryDetailsFieldsProps } from './EntryDetailsFields.tsx';
 import { focusField, useFormLeave } from './form-leave.tsx';
 import { useSave } from './use-save.ts';
+import './food.css';
 
 export interface EnergyOnlyScreenProps extends FoodContext {
   /** `?data=`: the journal date to start from (D-306 default: today). */

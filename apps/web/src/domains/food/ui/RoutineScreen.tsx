@@ -28,6 +28,7 @@ import {
   WEEKDAY_KEY,
   type FoodContext,
 } from './shared.ts';
+import './food.css';
 
 export interface RoutineScreenProps extends FoodContext {
   routineItems: FoodRoutineItems;

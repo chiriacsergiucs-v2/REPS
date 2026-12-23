@@ -9,6 +9,7 @@ import { civilDateAt } from '@reps/shared/time';
 import { Button } from '../../../ui-kit/index.ts';
 import { formatExportCsv, type ExportHeaders } from '@reps/domain-transfer/model';
 import type { SaveFile, TransferContext } from './shared.tsx';
+import './transfer.css';
 
 // Task 98: the food section is its own chunk (start bundle budget, QG-18, D-481).
 const FoodExportSection = lazy(() => import('./FoodExportSection.tsx'));

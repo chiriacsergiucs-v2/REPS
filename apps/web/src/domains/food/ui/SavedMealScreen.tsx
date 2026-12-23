@@ -16,6 +16,7 @@ import type { FoodSavedMeals } from '@reps/domain-food';
 import { Button, Checkbox, EmptyState, LoadingState, readFailureText, TextField } from '../../../ui-kit/index.ts';
 import { DayTotalsLines } from './FoodDayScreen.tsx';
 import { baseCommandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
+import './food.css';
 
 export interface SavedMealScreenProps extends FoodContext {
   savedMeals: FoodSavedMeals;

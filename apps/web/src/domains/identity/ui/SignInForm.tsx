@@ -4,6 +4,7 @@
 import type { FormEvent, ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { Button, ErrorSummary, TextField } from '../../../ui-kit/index.ts';
+import './identity.css';
 
 export interface SignInFormProps {
   step: 'email' | 'code';

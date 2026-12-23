@@ -17,6 +17,7 @@ import type { AccountId } from '@reps/shared/ids';
 import { Button, ChoiceGroup, readFailureText } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
 import type { AppSettingKey, AppSettings } from '@reps/domain-identity/model';
+import './identity.css';
 
 export interface AdminScreenProps {
   identity: IdentityData;

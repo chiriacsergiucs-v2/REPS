@@ -16,6 +16,7 @@ import {
 import type { CivilDate } from '@reps/shared/time';
 import { Button, readFailureText } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
+import './food.css';
 
 /** The slot's line on a date: the total against the target, the target alone without a kcal entry, else no target. */
 export function mealTargetText(input: {

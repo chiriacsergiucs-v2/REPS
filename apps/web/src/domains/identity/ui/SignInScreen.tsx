@@ -6,6 +6,7 @@ import { t, type MessageKey } from '@reps/i18n';
 import type { IdentityData } from '@reps/domain-identity/data';
 import { type Session, type SignInError, validateCode, validateEmail } from '@reps/domain-identity/model';
 import { SignInForm } from './SignInForm.tsx';
+import './identity.css';
 
 export interface SignInScreenProps {
   identity: IdentityData;

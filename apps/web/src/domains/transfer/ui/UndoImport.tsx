@@ -10,6 +10,7 @@ import type { TransferUndo, UndoPreview, UndoResult, UndoSession } from '@reps/d
 import type { Uuid } from '@reps/shared/ids';
 import { Button, LoadingState } from '../../../ui-kit/index.ts';
 import { pluralText, type TransferContext } from './shared.tsx';
+import './transfer.css';
 
 type State =
   | { phase: 'idle'; failed?: 'preview' | 'undo' | 'denied' | 'consent' | 'offline' }

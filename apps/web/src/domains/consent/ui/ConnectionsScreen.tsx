@@ -9,6 +9,7 @@ import type { ConsentData } from '@reps/domain-consent/data';
 import { type Connection, sharedCategories } from '@reps/domain-consent/model';
 import { RetryBlock, Title } from './parts.tsx';
 import { sharingSummaryText, type SharingPerspective } from './SharingSummary.tsx';
+import './consent.css';
 
 export interface ConnectionsScreenProps {
   data: ConsentData;

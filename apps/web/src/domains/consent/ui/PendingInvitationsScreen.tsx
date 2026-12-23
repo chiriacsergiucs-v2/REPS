@@ -13,6 +13,7 @@ import type { PendingInvitation } from '@reps/domain-consent/model';
 import { formatDay, reissueText } from './format.ts';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
 import { RetryBlock, Title } from './parts.tsx';
+import './consent.css';
 
 export interface PendingInvitationsScreenProps {
   data: ConsentData;

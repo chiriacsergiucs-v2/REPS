@@ -21,6 +21,7 @@ import {
 } from '@reps/domain-food/model';
 import { withoutText } from './NutrientTotals.tsx';
 import type { FoodContext } from './shared.ts';
+import './food.css';
 
 const MACRO_LINE_KEY = {
   carbohydrate: 'food.day.macros.carbohydrate',

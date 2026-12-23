@@ -4,6 +4,7 @@
 // store empties, and the day holds one entry. The S2 half (fake IndexedDB, fake transport) is
 // tests/ui/platform/commands.test.ts. Without a stack the spec is skipped, with the reason in the report.
 import { expect, test, type Page } from '@playwright/test';
+import { dismissRecall } from './support/screen-checks.ts';
 import { choose, freshEmail, MAILPIT, NEEDS_STACK, signIn } from './support/stack.ts';
 
 test.skip(!MAILPIT, NEEDS_STACK);
@@ -37,6 +38,7 @@ test('T-244 an unconfirmed food save survives a real reload: resent with its sto
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page, freshEmail('e2e-pending'));
+  await dismissRecall(page);
   await page.goto('mancare');
   await expect(page).toHaveURL(/\/REPS\/mancare\/\d{4}-\d{2}-\d{2}$/);
   const day = page.url();

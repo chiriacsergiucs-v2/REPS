@@ -10,6 +10,7 @@ import type { AccountId, OperationId } from '@reps/shared/ids';
 import { Button } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
 import type { HealthConsent } from '@reps/domain-identity/model';
+import './identity.css';
 
 export interface ConsentScreenProps {
   identity: IdentityData;

@@ -76,6 +76,14 @@ for (const width of [390, 1280] as const) {
   });
 }
 
+/** The weekly recall a new account meets on the journal, closed with the keyboard only. */
+async function closeRecallByKeyboard(page: Page): Promise<void> {
+  const recall = page.getByRole('dialog').filter({ hasText: 'Vezi săptămâna' });
+  await expect(recall).toBeVisible();
+  await activate(page, recall.getByRole('button', { name: 'Închide' }).first());
+  await expect(recall).toBeHidden();
+}
+
 test.describe('keyboard only (local stack)', () => {
   test.skip(!MAILPIT, 'needs the local stack: run through scripts/with-local-stack.mjs (CI S5)');
 
@@ -85,6 +93,7 @@ test.describe('keyboard only (local stack)', () => {
     await signInByKeyboard(page, `kbd-food-${Date.now().toString(36)}@example.test`);
     await giveConsentByKeyboard(page);
     await expect(page).toHaveURL(/\/REPS\/jurnal$/);
+    await closeRecallByKeyboard(page);
     await activate(page, page.getByRole('button', { name: 'Adaugă mâncare' }));
     await activate(page, page.getByRole('link', { name: 'Introdu valorile de pe etichetă' }));
     await typeInto(page, page.getByRole('textbox', { name: 'Valoarea energetică de pe etichetă' }), '60');
@@ -106,6 +115,7 @@ test.describe('keyboard only (local stack)', () => {
     await signInByKeyboard(page, `kbd-set-${Date.now().toString(36)}@example.test`);
     await giveConsentByKeyboard(page);
     await expect(page).toHaveURL(/\/REPS\/jurnal$/);
+    await closeRecallByKeyboard(page);
     await activate(page, page.getByRole('button', { name: 'Începe antrenamentul' }));
     await expect(page).toHaveURL(/\/REPS\/antrenamente\/activ$/);
     await activate(page, page.getByRole('button', { name: 'Adaugă exercițiu' }));
@@ -133,6 +143,7 @@ test.describe('keyboard only (local stack)', () => {
     await signInByKeyboard(trainer, `kbd-trainer-${run}@example.test`);
     await giveConsentByKeyboard(trainer);
     await expect(trainer).toHaveURL(/\/REPS\/jurnal$/);
+    await closeRecallByKeyboard(trainer);
     await trainer.goto('conexiuni');
     await activate(trainer, trainer.getByRole('link', { name: 'Invită un client' }));
     await typeInto(trainer, trainer.getByLabel('Numele tău, așa cum îl vede clientul'), 'Alex');
@@ -153,6 +164,7 @@ test.describe('keyboard only (local stack)', () => {
     await activate(client, client.getByRole('button', { name: 'Accept invitația' }));
     await giveConsentByKeyboard(client);
     await expect(client).toHaveURL(/\/REPS\/jurnal$/);
+    await closeRecallByKeyboard(client);
 
     // Client: revoke workouts on SCR-033 and confirm in the dialog, keyboard only.
     await client.goto('conexiuni');

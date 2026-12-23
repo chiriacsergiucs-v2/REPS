@@ -1,0 +1,79 @@
+/* Sign-in, account, consent step, admin and reminder screens (SCR-001, SCR-002, SCR-057, SCR-111, SCR-112; Task 890). */
+
+.signin,
+.account,
+.admin,
+.consent-step,
+.notifications,
+.reminders {
+  overflow-wrap: break-word;
+}
+.signin__form {
+  min-width: 0;
+}
+.signin__context,
+.signin__sent,
+.signin__legal,
+.account__note {
+  color: var(--muted);
+}
+.signin__error {
+  color: var(--error);
+}
+.signin__secondary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+/* The two links under the form keep their own 16px gap from the screen stack and never touch (UI-001). */
+.signin__invite,
+.signin__legal {
+  display: flex;
+  justify-content: center;
+}
+@media (min-width: 600px) {
+  .signin,
+  .consent-step {
+    width: 100%;
+    max-width: calc(var(--content-width) * 5 / 9);
+    margin-inline: auto;
+  }
+}
+.consent-step__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.account__who {
+  overflow-wrap: anywhere;
+}
+.account__links {
+  min-width: 0;
+}
+.account__error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.account__appearance,
+.account__consent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+}
+.account__consent > .link {
+  align-self: flex-start;
+}
+.notifications > .row {
+  padding-inline: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+}

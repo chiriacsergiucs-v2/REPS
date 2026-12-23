@@ -7,6 +7,7 @@ import { Button } from '../../../ui-kit/index.ts';
 import { CATEGORIES } from '@reps/domain-consent/model';
 import { categoryList } from './format.ts';
 import { acceptedNote, dismissAccepted } from './held.ts';
+import './consent.css';
 
 export function ConnectionBanner({
   sharingHref,

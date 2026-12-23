@@ -20,6 +20,7 @@ import {
   type WorkoutSession,
 } from '@reps/domain-strength/model';
 import { setSummary, shortDate, type StrengthContext } from './shared.tsx';
+import './strength.css';
 
 type Row = { session: WorkoutSession; set: PerformedSet };
 

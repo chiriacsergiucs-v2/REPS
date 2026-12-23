@@ -14,6 +14,7 @@ import {
   type GoalInput,
 } from '@reps/domain-food/model';
 import { baseCommandMessage, UNIT_KEY } from './shared.ts';
+import './food.css';
 
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 

@@ -4,6 +4,7 @@
 // settings, as e2e/sign-in.spec.ts; without a stack the journey is skipped, with the reason in the report.
 // REPS_SHOT_DIR, when set, receives screenshots of the screens (evidence for a package report; nothing is compared).
 import { expect, test, type Page } from '@playwright/test';
+import { dismissRecall } from './support/screen-checks.ts';
 import { choose, MAILPIT, signIn } from './support/stack.ts';
 
 const SHOTS = process.env.REPS_SHOT_DIR ?? '';
@@ -21,6 +22,7 @@ test('T-045 T-060 T-126 a label entry and an energy-only entry show on the day w
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 390, height: 800 });
   await signIn(page, `e2e-food-${Date.now().toString(36)}@example.test`);
+  await dismissRecall(page);
 
   await page.goto('mancare');
   await expect(page).toHaveURL(/\/REPS\/mancare\/\d{4}-\d{2}-\d{2}$/);

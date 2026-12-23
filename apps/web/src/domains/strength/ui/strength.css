@@ -1,0 +1,277 @@
+/* Strength screens (Task 890; SCR-020..SCR-029, SCR-060). */
+
+.strength,
+.strength__pane,
+.strength__session,
+.strength__card,
+.strength__block,
+.strength__form,
+.strength__records,
+.strength__progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.strength__card,
+.strength__block,
+.strength__form,
+.strength__records,
+.strength__progress {
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  overflow-wrap: anywhere;
+}
+/* A dashboard widget is already the card. */
+.widget .strength__card {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.strength__form {
+  gap: var(--space-4);
+}
+.strength__reassign ul {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1024px) {
+  .strength__session {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.strength__row,
+.strength__actions,
+.strength__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.strength__row > * {
+  flex: 1 1 calc(var(--target) * 2);
+  min-width: 0;
+}
+/* A number field's input may shrink below its default text width. */
+.strength__row input {
+  min-width: 0;
+  max-width: 100%;
+}
+.strength__links {
+  align-items: center;
+  column-gap: var(--space-4);
+}
+
+.strength__list,
+.strength__sets {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.strength__list {
+  gap: var(--space-2);
+}
+.strength__list:has(.row) {
+  gap: 0;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+}
+.strength__list .row__title,
+.strength__list .row__meta {
+  overflow-wrap: anywhere;
+}
+
+.strength__block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.strength__block-head > h2 {
+  min-width: 0;
+}
+.strength__block h2 .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+}
+.strength__set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  font-variant-numeric: tabular-nums;
+}
+.strength__set + .strength__set {
+  border-top: 1px solid var(--card-border);
+}
+.strength__set--history {
+  padding-block: var(--space-1);
+  column-gap: var(--space-4);
+}
+.strength__set--history > .link {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--target);
+  min-height: var(--target);
+}
+.strength__set-actions {
+  display: flex;
+  gap: var(--space-4);
+  margin-inline-start: auto;
+}
+.strength__set-actions .btn {
+  min-width: var(--target);
+}
+.strength__warmup {
+  display: inline-flex;
+  align-items: center;
+}
+.strength__cue {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+section.strength__superset {
+  border-color: var(--control-border);
+}
+.strength__new-record {
+  color: var(--ok);
+}
+.strength__estimate {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.strength__result {
+  font-variant-numeric: tabular-nums;
+}
+.strength__timer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--focus);
+  border-radius: var(--radius-md);
+  background: var(--brand-tint);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.strength__calendar {
+  width: 100%;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.strength__calendar th,
+.strength__calendar td {
+  padding: 0;
+  border: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+.strength__calendar th {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+/* Seven days of 44px need the full width of a 320px screen. */
+@media (max-width: 359px) {
+  .strength__calendar {
+    width: calc(100% + 2 * var(--space-4));
+    margin-inline: calc(-1 * var(--space-4));
+  }
+}
+.strength__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--target);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.strength__day--marked {
+  background: var(--surface-200);
+  border-color: var(--card-border);
+}
+.strength__day--today {
+  border-color: var(--focus);
+  font-weight: 700;
+}
+.strength__day[aria-pressed='true'] {
+  border: 2px solid var(--focus);
+  background: var(--brand-tint);
+  font-weight: 700;
+}
+.strength__dot {
+  width: var(--space-2);
+  height: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.strength__progress-axis {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+.strength__progress-plot {
+  position: relative;
+}
+.strength__progress-plot > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.strength__progress-grid {
+  stroke: var(--control-border);
+  stroke-width: 1px;
+}
+.strength__progress-line {
+  stroke: var(--accent);
+  stroke-width: 2px;
+}
+.strength__progress-dot {
+  fill: var(--accent);
+}
+.strength__progress-point {
+  position: absolute;
+  height: var(--target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.strength__progress-table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+/* The exercise picker: one full-width choice per exercise. */
+.strength__list > li > .btn {
+  width: 100%;
+}
+/* The kg/lb choice keeps both options side by side. */
+.strength__row > fieldset {
+  flex: 0 0 auto;
+}

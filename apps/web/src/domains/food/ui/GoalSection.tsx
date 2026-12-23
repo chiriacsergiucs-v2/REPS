@@ -8,6 +8,7 @@ import { EmptyState, readFailureText } from '../../../ui-kit/index.ts';
 import { resolveGoal, type FoodGoal, type GoalInput } from '@reps/domain-food/model';
 import { GoalForm } from './GoalForm.tsx';
 import { energyText, type FoodContext } from './shared.ts';
+import './food.css';
 
 export function GoalSection(props: FoodContext): ReactElement {
   const { data, accountId, today, online } = props;

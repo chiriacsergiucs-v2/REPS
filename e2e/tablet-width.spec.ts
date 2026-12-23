@@ -1,8 +1,8 @@
 // Task 214 (D-729 gap row): every route signed in at the tablet widths 768 and 820 px, in light and dark: an h1, no
-// horizontal page scroll (T-194, T-195) and no axe-core violation, text contrast included (T-191, T-197). Target sizes
-// (T-196) are not asserted: the navigation links measure 20 px high (see planning/test-gaps.md). The engine is injected, so the context needs `bypassCSP`.
+// horizontal page scroll (T-194, T-195), no target under 24 × 24 CSS px (T-196) and no axe-core violation, text contrast
+// included (T-191, T-197). The engine is injected, so the context needs `bypassCSP`.
 import { expect, test } from '@playwright/test';
-import { axeViolations, overflow } from './support/a11y.ts';
+import { axeViolations, overflow, smallTargets } from './support/a11y.ts';
 import { ROUTE_PATHS } from './support/routes.ts';
 import { dismissRecall } from './support/screen-checks.ts';
 import { freshEmail, MAILPIT, NEEDS_STACK, signIn } from './support/stack.ts';
@@ -10,7 +10,7 @@ import { freshEmail, MAILPIT, NEEDS_STACK, signIn } from './support/stack.ts';
 test.use({ bypassCSP: true });
 test.skip(!MAILPIT, NEEDS_STACK);
 
-test('214 every route signed in at 768 and 820 px: no horizontal scroll and contrast within the gates', async ({
+test('214 every route signed in at 768 and 820 px: no horizontal scroll, targets and contrast within the gates', async ({
   page,
 }) => {
   test.setTimeout(480_000);
@@ -30,9 +30,8 @@ test('214 every route signed in at 768 and 820 px: no horizontal scroll and cont
         const where = `${path} ${width} px ${theme}`;
         const over = await overflow(page);
         if (over > 0) problems.push(`${where}: ${over} px horizontal overflow`);
-        // axe's `target-size` is left out with T-196: the unstyled buttons of the food day fail it.
-        for (const violation of await axeViolations(page))
-          if (!violation.startsWith('target-size:')) problems.push(`${where}: ${violation}`);
+        for (const small of await smallTargets(page)) problems.push(`${where}: target ${small}`);
+        for (const violation of await axeViolations(page)) problems.push(`${where}: ${violation}`);
       }
     }
   }

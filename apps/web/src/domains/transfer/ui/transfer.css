@@ -1,0 +1,117 @@
+/* CSV import, activity import and export (SCR-050..SCR-055; Task 890). */
+
+.import,
+.export,
+.export__food,
+.import__file,
+.import__fields,
+.import__resume,
+.import__undo,
+.import__labels,
+.import__picker,
+.import__label,
+.import__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.import,
+.export {
+  overflow-wrap: break-word;
+}
+.import > .link {
+  align-self: flex-start;
+}
+.export__food,
+.import__resume,
+.import__card {
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+}
+.import__file {
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+.import__file-input {
+  min-width: 0;
+  max-width: 100%;
+}
+.import__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.import__summary,
+.import__cells,
+.import__labels,
+.import__picker,
+.import__cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.import__cells {
+  overflow-wrap: anywhere;
+}
+.import__labels,
+.import__picker {
+  gap: var(--space-2);
+}
+.import__label {
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.import__labels > li + li {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--card-border);
+}
+.import__cards {
+  gap: var(--space-2);
+}
+.import__card dd {
+  margin-bottom: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.import__steps ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.import__steps li {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+.import__steps li[aria-current='step'] {
+  border-color: var(--focus);
+  background: var(--brand-tint);
+  color: var(--ink);
+  font-weight: 700;
+}
+/* A wide table scrolls in its own box, never the page. */
+.import__scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+.import__table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.import__table caption {
+  padding-bottom: var(--space-2);
+  text-align: start;
+}
+.import__preview {
+  overflow-wrap: anywhere;
+}

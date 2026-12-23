@@ -9,6 +9,7 @@ import type { CivilDate } from '@reps/shared/time';
 import type { FoodTrainerReads } from '@reps/domain-food';
 import type { GoalInput } from '@reps/domain-food/model';
 import { GoalForm } from './GoalForm.tsx';
+import './food.css';
 
 export interface TrainerGoalFormProps {
   data: FoodTrainerReads;

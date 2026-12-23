@@ -9,6 +9,7 @@ import { slotRevision, type FoodEntry, type MealSlot } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
 import { Button } from '../../../ui-kit/index.ts';
 import { commandMessage, entryName, type FoodContext } from './shared.ts';
+import './food.css';
 
 export interface MealMovePanelProps extends FoodContext {
   entry: FoodEntry;

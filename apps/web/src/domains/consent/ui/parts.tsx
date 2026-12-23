@@ -3,6 +3,7 @@
 import { useEffect, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { Button, readFailureText } from '../../../ui-kit/index.ts';
+import './consent.css';
 
 export function Title({ children }: { children: string }): ReactElement {
   useEffect(() => {

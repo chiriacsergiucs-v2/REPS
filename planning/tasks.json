@@ -44682,7 +44682,7 @@
       "title": "Rebuild the web component and layout CSS from the design-system artifact (shell, nav, button, field, row, list, dialog, states and each domain's classes), after the F-099 to F-138 screens",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           853
@@ -44696,7 +44696,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Goal goals/defect-fix-2026-12-22.md wave 2: web CSS in apps/web/src/ui-kit/{base,controls,content,shell,screens}.css and each domain's ui/*.css; tests/build/css-coverage.test.ts (every class has a rule); e2e asserts target sizes and no overflow; local full Playwright run and four-theme screenshots at 390 px, sign-in compared with UI-001. Not checked on a real device.",
       "history": [
         {
           "date": "2026-12-21",
@@ -44705,6 +44705,10 @@
         {
           "date": "2026-12-21",
           "note": "Owner answer to Question 853: after the F-099 to F-138 screens. Replaces Task 696. Evidence of the gap: 207 of 244 class names have no rule; a browser check of /autentificare at 390 px showed a default button with min-height 0 (docs/goal-progress.md, Design critique section)."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Done: built with Task 890 on the owner's request of 2026-12-22 (the order of Question 853 is replaced)."
         }
       ],
       "was": [],
@@ -44715,7 +44719,7 @@
       "title": "Glass on every web surface: nav, sheets and top bar (cards, banners, chips and dialogs done)",
       "epic": 1,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -44727,11 +44731,15 @@
         ],
         "tests": []
       },
-      "evidence": "Pull request #419: backdrop-filter and glass-edge on .card, .banner, .chip, .dialog and the chosen week day under [data-surface='glass'] (apps/web/src/ui-kit/kit.css). Not verified: CI, a browser render of a signed-in screen. Remaining: nav, sheets, top bar (need Task 890's rules).",
+      "evidence": "Goal goals/defect-fix-2026-12-22.md wave 2: glass nav, sheets and top bar in apps/web/src/ui-kit/shell.css and content.css, flat in the solid surface; four-theme screenshots. Not checked on a real device.",
       "history": [
         {
           "date": "2026-12-21",
           "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Done: built with Task 890 on the owner's request of 2026-12-22 (the order of Question 853 is replaced)."
         }
       ],
       "was": [],

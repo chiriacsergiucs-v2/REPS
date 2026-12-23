@@ -153,7 +153,7 @@ Invariants: one account per person, one account type (ADR-007); every journal re
 
 Invariants: at most one row with `withdrawn_at` null per account (the current consent); rows are kept after a
 withdrawal, and a new consent is a new row (Art. 7(1), D-494). Owner-only select; writes only through C-ID-07 and
-C-ID-08. Without a current consent every `food_*`, `strength_*` and `transfer_import_batch` command answers
+C-ID-08. Without a current consent every `food_*`, `strength_*` and `transfer_*` command answers
 `consent_required`, except a delete (D-494). It is also required to read the account's own food, strength and import
 data (ADR-044, Task 906).
 
@@ -1953,6 +1953,7 @@ because multiple editors are open (OPEN-308, [B:408], [B:830]).
 | `coaching_comments` | F-069 | `coaching_session_comments`, comment commands, `coaching_purge_deleted` |
 | `transfer_import` | F-023 | import batches and rows, `transfer_import_candidates`, `transfer_import_batch` |
 | `transfer_export` | F-060 | `transfer_export_workouts` |
+| `transfer_export_journal` | F-060, ADR-044 | `transfer_export_journal` (Task 908) |
 | `measurement_evaluation` | F-013 (last file of a release) | `measurement_event_gaps` (reads the groups selected) |
 
 - Device store (IndexedDB `reps`, version 3 since D-472: `workoutDrafts`, `pendingCommands`, `importDrafts`, `importResults`): versioned with the same rules; a record the app cannot read is kept, never deleted

@@ -20,7 +20,7 @@ const CSV_TYPES = [
 
 export type PickedFile = { name: string; bytes: Uint8Array };
 
-/** Deletes a CSV in the app's cache; a failure leaves it for the system to clear. */
+/** Deletes a file in the app's cache; a failure leaves it for the system to clear. */
 function removeCopy(file: File): void {
   try {
     file.delete();
@@ -30,13 +30,13 @@ function removeCopy(file: File): void {
 }
 
 /**
- * Removes the exported CSV files from the app's cache (at sign-out). Not done right after sharing: the receiving app may
+ * Removes the exported CSV and JSON files from the app's cache (at sign-out). Not done right after sharing: the receiving app may
  * still be reading the file when the sheet closes.
  */
 export function clearExportedCsvFiles(): void {
   try {
     for (const entry of new Directory(Paths.cache).list()) {
-      if (entry instanceof File && entry.name.endsWith('.csv')) removeCopy(entry);
+      if (entry instanceof File && /\.(csv|json)$/.test(entry.name)) removeCopy(entry);
     }
   } catch {
     logUnexpected({ source: 'transfer.files', code: 'cache_list_failed' });
@@ -68,7 +68,8 @@ export async function pickCsvFile(): Promise<PickedFile | null | 'unreadable'> {
 }
 
 /**
- * Writes the CSV to a .csv file in the app's cache under the name formatExportCsv or formatFoodExportCsv chose, then
+ * Writes an export to a file in the app's cache under the name its builder chose (the CSV exports, or the JSON of
+ * formatJournalExport, Task 908), then
  * hands that file to the system share sheet (AC 2 of Task 740: a file, not text). The file is overwritten by the next
  * export of the same name; the system may clear the cache at any time. Resolves false when the sheet could not be
  * opened.
@@ -82,9 +83,10 @@ export async function shareCsvFile(file: { fileName: string; text: string }): Pr
     const out = new File(Paths.cache, file.fileName);
     out.create({ overwrite: true });
     out.writeSync(file.text);
+    const json = file.fileName.endsWith('.json');
     await Sharing.shareAsync(out.uri, {
-      mimeType: 'text/csv',
-      UTI: 'public.comma-separated-values-text',
+      mimeType: json ? 'application/json' : 'text/csv',
+      UTI: json ? 'public.json' : 'public.comma-separated-values-text',
       dialogTitle: file.fileName,
     });
     return true;

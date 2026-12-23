@@ -116,6 +116,19 @@ describe.each(WIDTHS)('meal targets on the goals screen at %i px', (width) => {
     ).toBeTruthy();
     expectHeadingOutline();
   });
+
+  test('a second press after a confirmed save shows no invalid message and sends nothing', async () => {
+    const { state } = server();
+    const { user } = goals(width);
+    const form = await section();
+    await fill(user, form, '700');
+    await user.click(saveButton(form));
+    expect(await form.findByText(tMealTargets('food.mealTargets.saved'))).toBeTruthy();
+    await user.click(saveButton(form));
+    expect(form.queryByText(tMealTargets('food.mealTargets.invalid'))).toBeNull();
+    expect(form.getByText(tMealTargets('food.mealTargets.saved'))).toBeTruthy();
+    expect(state.saves).toHaveLength(1);
+  });
 });
 
 describe('meal target failures on the goals screen', () => {

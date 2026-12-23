@@ -100,14 +100,14 @@ export function ServingControls(props: ServingControlsProps): ReactElement {
   if (food.basis !== 'per_100_g')
     return (
       <section aria-labelledby={heading} className="food__servings">
-        <h3 id={heading}>{t('food.serving.title')}</h3>
+        <h2 id={heading}>{t('food.serving.title')}</h2>
         <p className="food__meta">{t('food.serving.basis.mass_only')}</p>
       </section>
     );
 
   return (
     <section aria-labelledby={heading} className="food__servings">
-      <h3 id={heading}>{t('food.serving.title')}</h3>
+      <h2 id={heading}>{t('food.serving.title')}</h2>
       {list.length === 0 ? <p className="food__meta">{t('food.serving.empty')}</p> : null}
       {list.length > 0 ? (
         <ul className="food__list">

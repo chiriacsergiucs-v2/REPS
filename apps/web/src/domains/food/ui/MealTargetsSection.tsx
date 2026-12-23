@@ -88,6 +88,7 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
 
   const submit = async () => {
     if (inFlight.current) return; // a double tap never sends a second command
+    if (saved) return; // already saved and nothing edited since: the emptied form is not "invalid"
     setSaved(false);
     if (!online) return setMessage(t('error.offlineWrite'));
     const checked = validateMealTargetInput(draft);

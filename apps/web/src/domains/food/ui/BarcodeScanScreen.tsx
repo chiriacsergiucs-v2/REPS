@@ -7,7 +7,7 @@ import { t } from '@reps/i18n';
 import { resolveScannedCode, type CatalogProduct, type CatalogReads } from '@reps/domain-food';
 import type { CivilDate } from '@reps/shared/time';
 import { nativeDecoder, openCamera, startScan } from '../../../platform/camera/index.ts';
-import { Button } from '../../../ui-kit/index.ts';
+import { Button, readFailureText } from '../../../ui-kit/index.ts';
 import { ScanFallbackSheet, type ScanFallbackReason } from './ScanFallbackSheet.tsx';
 import type { FoodContext } from './shared.ts';
 import './food.css';
@@ -62,7 +62,7 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
           void resolveScannedCode(event.code.value, (code) => reads.lookupGtin(code)).then((result) => {
             if (controller.signal.aborted) return;
             if (result.kind === 'found') return onPick(result.product);
-            if (result.kind === 'failed') return setState({ kind: 'error', message: t('error.generic') });
+            if (result.kind === 'failed') return setState({ kind: 'error', message: readFailureText(result.error) });
             setState({ kind: 'fallback', reason: result.kind });
           });
         },

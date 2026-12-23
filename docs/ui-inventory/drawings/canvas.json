@@ -2115,6 +2115,482 @@
    "w": 1280,
    "x": 10260,
    "y": 2700
+  },
+  "UI-147-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-147 · Scanează produs · light glass",
+   "w": 390,
+   "x": 0,
+   "y": 50000
+  },
+  "UI-149-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-149 · Nutri-Score · light glass",
+   "w": 390,
+   "x": 470,
+   "y": 50000
+  },
+  "UI-150-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-150 · Compară alimente · light glass",
+   "w": 390,
+   "x": 940,
+   "y": 50000
+  },
+  "UI-151-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-151 · Adaugă o masă · light glass",
+   "w": 390,
+   "x": 1410,
+   "y": 50000
+  },
+  "UI-153-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-153 · Evaluare aliment · light glass",
+   "w": 390,
+   "x": 1880,
+   "y": 50000
+  },
+  "UI-154-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-154 · Alimente verificate · light glass",
+   "w": 390,
+   "x": 2350,
+   "y": 50000
+  },
+  "UI-156-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-156 · Buget săptămânal · light glass",
+   "w": 390,
+   "x": 2820,
+   "y": 50000
+  },
+  "UI-158-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-158 · Plan alimentar săptămânal · light glass",
+   "w": 390,
+   "x": 3290,
+   "y": 50000
+  },
+  "UI-159-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-159 · Plan după antrenament · light glass",
+   "w": 390,
+   "x": 3760,
+   "y": 50000
+  },
+  "UI-160-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-160 · Completări de energie · light glass",
+   "w": 390,
+   "x": 4230,
+   "y": 50000
+  },
+  "UI-161-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-161 · Alegerea meselor din plan · light glass",
+   "w": 390,
+   "x": 4700,
+   "y": 50000
+  },
+  "UI-162-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-162 · Revizuirea planului · light glass",
+   "w": 390,
+   "x": 5170,
+   "y": 50000
+  },
+  "UI-163-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-163 · Sesiune de pregătire · light glass",
+   "w": 390,
+   "x": 5640,
+   "y": 50000
+  },
+  "UI-164-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-164 · Rețetă · light glass",
+   "w": 390,
+   "x": 6110,
+   "y": 50000
+  },
+  "UI-165-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-165 · Opțiuni de buget și timp · light glass",
+   "w": 390,
+   "x": 6580,
+   "y": 50000
+  },
+  "UI-167-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-167 · Listă de cumpărături · light glass",
+   "w": 390,
+   "x": 7050,
+   "y": 50000
+  },
+  "UI-168-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-168 · Linkul rețetei · light glass",
+   "w": 390,
+   "x": 7520,
+   "y": 50000
+  },
+  "UI-169-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-169 · Verificare pe tabletă · light glass",
+   "w": 390,
+   "x": 7990,
+   "y": 50000
+  },
+  "UI-170-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-170 · Rezumat săptămânal · light glass",
+   "w": 390,
+   "x": 8460,
+   "y": 50000
+  },
+  "UI-171-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-171 · Widget pe ecranul principal · light glass",
+   "w": 390,
+   "x": 8930,
+   "y": 50000
+  },
+  "UI-172-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-172 · Aplicația pe calculator · light glass",
+   "w": 390,
+   "x": 9400,
+   "y": 50000
+  },
+  "UI-173-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-173 · Personalizare · light glass",
+   "w": 390,
+   "x": 9870,
+   "y": 50000
+  },
+  "UI-174-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-174 · Tendințe pe termen lung · light glass",
+   "w": 390,
+   "x": 0,
+   "y": 51000
+  },
+  "UI-176-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-176 · Mod bucătărie · light glass",
+   "w": 390,
+   "x": 470,
+   "y": 51000
+  },
+  "UI-177-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-177 · Biblioteca de rețete · light glass",
+   "w": 390,
+   "x": 940,
+   "y": 51000
+  },
+  "UI-178-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-178 · Plan pe obiectiv · light glass",
+   "w": 390,
+   "x": 1410,
+   "y": 51000
+  },
+  "UI-179-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-179 · Cumpărături și livrare · light glass",
+   "w": 390,
+   "x": 1880,
+   "y": 51000
+  },
+  "UI-180-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-180 · Partajare rețete și liste · light glass",
+   "w": 390,
+   "x": 2350,
+   "y": 51000
+  },
+  "UI-181-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-181 · Colaborare cu specialist · light glass",
+   "w": 390,
+   "x": 2820,
+   "y": 51000
+  },
+  "UI-182-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-182 · Exportă planul pentru specialist · light glass",
+   "w": 390,
+   "x": 3290,
+   "y": 51000
+  },
+  "UI-183-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-183 · Suport prioritar · light glass",
+   "w": 390,
+   "x": 3760,
+   "y": 51000
+  },
+  "UI-184-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-184 · Raportare produs din scanare · light glass",
+   "w": 390,
+   "x": 4230,
+   "y": 51000
+  },
+  "UI-185-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-185 · Conversație cu antrenorul · light glass",
+   "w": 390,
+   "x": 4700,
+   "y": 51000
+  },
+  "UI-186-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-186 · Locuri de antrenament · light glass",
+   "w": 390,
+   "x": 5170,
+   "y": 51000
+  },
+  "UI-147-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-147 · Scanează produs · light solid",
+   "w": 390,
+   "x": 0,
+   "y": 56000
+  },
+  "UI-149-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-149 · Nutri-Score · light solid",
+   "w": 390,
+   "x": 470,
+   "y": 56000
+  },
+  "UI-150-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-150 · Compară alimente · light solid",
+   "w": 390,
+   "x": 940,
+   "y": 56000
+  },
+  "UI-151-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-151 · Adaugă o masă · light solid",
+   "w": 390,
+   "x": 1410,
+   "y": 56000
+  },
+  "UI-153-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-153 · Evaluare aliment · light solid",
+   "w": 390,
+   "x": 1880,
+   "y": 56000
+  },
+  "UI-154-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-154 · Alimente verificate · light solid",
+   "w": 390,
+   "x": 2350,
+   "y": 56000
+  },
+  "UI-156-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-156 · Buget săptămânal · light solid",
+   "w": 390,
+   "x": 2820,
+   "y": 56000
+  },
+  "UI-158-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-158 · Plan alimentar săptămânal · light solid",
+   "w": 390,
+   "x": 3290,
+   "y": 56000
+  },
+  "UI-159-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-159 · Plan după antrenament · light solid",
+   "w": 390,
+   "x": 3760,
+   "y": 56000
+  },
+  "UI-160-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-160 · Completări de energie · light solid",
+   "w": 390,
+   "x": 4230,
+   "y": 56000
+  },
+  "UI-161-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-161 · Alegerea meselor din plan · light solid",
+   "w": 390,
+   "x": 4700,
+   "y": 56000
+  },
+  "UI-162-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-162 · Revizuirea planului · light solid",
+   "w": 390,
+   "x": 5170,
+   "y": 56000
+  },
+  "UI-163-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-163 · Sesiune de pregătire · light solid",
+   "w": 390,
+   "x": 5640,
+   "y": 56000
+  },
+  "UI-164-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-164 · Rețetă · light solid",
+   "w": 390,
+   "x": 6110,
+   "y": 56000
+  },
+  "UI-165-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-165 · Opțiuni de buget și timp · light solid",
+   "w": 390,
+   "x": 6580,
+   "y": 56000
+  },
+  "UI-167-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-167 · Listă de cumpărături · light solid",
+   "w": 390,
+   "x": 7050,
+   "y": 56000
+  },
+  "UI-168-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-168 · Linkul rețetei · light solid",
+   "w": 390,
+   "x": 7520,
+   "y": 56000
+  },
+  "UI-169-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-169 · Verificare pe tabletă · light solid",
+   "w": 390,
+   "x": 7990,
+   "y": 56000
+  },
+  "UI-170-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-170 · Rezumat săptămânal · light solid",
+   "w": 390,
+   "x": 8460,
+   "y": 56000
+  },
+  "UI-171-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-171 · Widget pe ecranul principal · light solid",
+   "w": 390,
+   "x": 8930,
+   "y": 56000
+  },
+  "UI-172-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-172 · Aplicația pe calculator · light solid",
+   "w": 390,
+   "x": 9400,
+   "y": 56000
+  },
+  "UI-173-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-173 · Personalizare · light solid",
+   "w": 390,
+   "x": 9870,
+   "y": 56000
+  },
+  "UI-174-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-174 · Tendințe pe termen lung · light solid",
+   "w": 390,
+   "x": 0,
+   "y": 57000
+  },
+  "UI-176-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-176 · Mod bucătărie · light solid",
+   "w": 390,
+   "x": 470,
+   "y": 57000
+  },
+  "UI-177-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-177 · Biblioteca de rețete · light solid",
+   "w": 390,
+   "x": 940,
+   "y": 57000
+  },
+  "UI-178-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-178 · Plan pe obiectiv · light solid",
+   "w": 390,
+   "x": 1410,
+   "y": 57000
+  },
+  "UI-179-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-179 · Cumpărături și livrare · light solid",
+   "w": 390,
+   "x": 1880,
+   "y": 57000
+  },
+  "UI-180-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-180 · Partajare rețete și liste · light solid",
+   "w": 390,
+   "x": 2350,
+   "y": 57000
+  },
+  "UI-181-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-181 · Colaborare cu specialist · light solid",
+   "w": 390,
+   "x": 2820,
+   "y": 57000
+  },
+  "UI-182-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-182 · Exportă planul pentru specialist · light solid",
+   "w": 390,
+   "x": 3290,
+   "y": 57000
+  },
+  "UI-183-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-183 · Suport prioritar · light solid",
+   "w": 390,
+   "x": 3760,
+   "y": 57000
+  },
+  "UI-184-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-184 · Raportare produs din scanare · light solid",
+   "w": 390,
+   "x": 4230,
+   "y": 57000
+  },
+  "UI-185-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-185 · Conversație cu antrenorul · light solid",
+   "w": 390,
+   "x": 4700,
+   "y": 57000
+  },
+  "UI-186-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-186 · Locuri de antrenament · light solid",
+   "w": 390,
+   "x": 5170,
+   "y": 57000
   }
  },
  "createdOnFiles": {
@@ -2495,7 +2971,75 @@
   "UI-005-desktop-light-solid.dc.html",
   "UI-009-desktop-light-solid.dc.html",
   "UI-026-desktop-light-solid.dc.html",
-  "UI-029-desktop-light-solid.dc.html"
+  "UI-029-desktop-light-solid.dc.html",
+  "UI-147-light-glass.dc.html",
+  "UI-149-light-glass.dc.html",
+  "UI-150-light-glass.dc.html",
+  "UI-151-light-glass.dc.html",
+  "UI-153-light-glass.dc.html",
+  "UI-154-light-glass.dc.html",
+  "UI-156-light-glass.dc.html",
+  "UI-158-light-glass.dc.html",
+  "UI-159-light-glass.dc.html",
+  "UI-160-light-glass.dc.html",
+  "UI-161-light-glass.dc.html",
+  "UI-162-light-glass.dc.html",
+  "UI-163-light-glass.dc.html",
+  "UI-164-light-glass.dc.html",
+  "UI-165-light-glass.dc.html",
+  "UI-167-light-glass.dc.html",
+  "UI-168-light-glass.dc.html",
+  "UI-169-light-glass.dc.html",
+  "UI-170-light-glass.dc.html",
+  "UI-171-light-glass.dc.html",
+  "UI-172-light-glass.dc.html",
+  "UI-173-light-glass.dc.html",
+  "UI-174-light-glass.dc.html",
+  "UI-176-light-glass.dc.html",
+  "UI-177-light-glass.dc.html",
+  "UI-178-light-glass.dc.html",
+  "UI-179-light-glass.dc.html",
+  "UI-180-light-glass.dc.html",
+  "UI-181-light-glass.dc.html",
+  "UI-182-light-glass.dc.html",
+  "UI-183-light-glass.dc.html",
+  "UI-184-light-glass.dc.html",
+  "UI-185-light-glass.dc.html",
+  "UI-186-light-glass.dc.html",
+  "UI-147-light-solid.dc.html",
+  "UI-149-light-solid.dc.html",
+  "UI-150-light-solid.dc.html",
+  "UI-151-light-solid.dc.html",
+  "UI-153-light-solid.dc.html",
+  "UI-154-light-solid.dc.html",
+  "UI-156-light-solid.dc.html",
+  "UI-158-light-solid.dc.html",
+  "UI-159-light-solid.dc.html",
+  "UI-160-light-solid.dc.html",
+  "UI-161-light-solid.dc.html",
+  "UI-162-light-solid.dc.html",
+  "UI-163-light-solid.dc.html",
+  "UI-164-light-solid.dc.html",
+  "UI-165-light-solid.dc.html",
+  "UI-167-light-solid.dc.html",
+  "UI-168-light-solid.dc.html",
+  "UI-169-light-solid.dc.html",
+  "UI-170-light-solid.dc.html",
+  "UI-171-light-solid.dc.html",
+  "UI-172-light-solid.dc.html",
+  "UI-173-light-solid.dc.html",
+  "UI-174-light-solid.dc.html",
+  "UI-176-light-solid.dc.html",
+  "UI-177-light-solid.dc.html",
+  "UI-178-light-solid.dc.html",
+  "UI-179-light-solid.dc.html",
+  "UI-180-light-solid.dc.html",
+  "UI-181-light-solid.dc.html",
+  "UI-182-light-solid.dc.html",
+  "UI-183-light-solid.dc.html",
+  "UI-184-light-solid.dc.html",
+  "UI-185-light-solid.dc.html",
+  "UI-186-light-solid.dc.html"
  ],
  "pages": [],
  "title": "Reps UI inventory and drawings"

@@ -1,6 +1,6 @@
 -- food_match_text (Task 264, PT-516; PF-013). Sources: Questions 24, 51 and 56; ADR-009, ADR-012; contract C-FO-80.
 -- A free description is matched word by word against the catalog names with Postgres full-text search, configuration
--- `romanian`. Nothing is stored, written or logged: the function is stable, runs as the caller (the select policy of
+-- `romanian`. Nothing is stored, written or logged: the function is volatile so the API takes it by POST only (QG-05), runs as the caller (the select policy of
 -- food_catalog_products decides) and raises no error that would quote the description (QG-05).
 
 -- Lower case, Romanian diacritics removed and punctuation as a space, on both sides, as in food_search_catalog.
@@ -11,7 +11,7 @@ create index food_catalog_products_match on public.food_catalog_products using g
 -- One line per distinct word, in the order written, with at most 5 products (shortest name first). A word that matches
 -- nothing, has under 2 characters, has no letter or is a joining word is listed in `unmatched`, never guessed. Over 500 characters or 20 words is refused, never cut. A null nutrient stays null (BR-008).
 create function public.food_match_text(p_description text)
-returns jsonb language plpgsql stable set search_path = '' as $$
+returns jsonb language plpgsql volatile set search_path = '' as $$
 declare
   v_words text[];
   v_word text;

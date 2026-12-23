@@ -393,6 +393,13 @@ export function storedSession(): BackendSession | null {
   }
 }
 
+/**
+ * The session of a sign-in link that belongs to another account than the one stored on this device. It is held in
+ * memory until the user answers (ADR-007 R-04): `linkedAccount` names it, `adoptLinkedAccount` or
+ * `dismissLinkedAccount` answers. Until then, and without an answer, the stored session stays.
+ */
+let linked: { session: SdkSession; account: BackendSession } | null = null;
+
 /** The link's adoption while it runs; null when none is. A refused link answers null (the stored session is used). */
 let linkAdoption: Promise<Result<BackendSession | null, Transport> | null> | null = null;
 
@@ -407,8 +414,83 @@ async function adoptLink(
 }
 
 /**
+ * The session a link stands for, asked of the server by a client of its own that keeps it in memory: nothing on this
+ * device changes. Null when the server refuses the link.
+ */
+async function sessionOfLink(link: {
+  access_token: string;
+  refresh_token: string;
+}): Promise<Result<SdkSession | null, Transport>> {
+  const view = clientStorage();
+  void view.detach(null);
+  const probe = buildClient(await loadSdk(), view);
+  dispose(probe); // it never speaks to another tab
+  try {
+    const { data, error } = await probe.auth.setSession(link);
+    if (error && isTransportFailure(error)) return err({ kind: 'unconfirmed' });
+    return ok(error ? null : data.session);
+  } finally {
+    dispose(probe); // again: an initialization that was still running starts the refresh timer when it ends
+  }
+}
+
+/**
+ * Takes the link: adopted at once when this device holds no session, or one of the same account; otherwise held for
+ * the user's answer (ADR-007 R-04). Null: the stored session is used.
+ */
+async function takeLink(
+  api: SupabaseClient,
+  link: { access_token: string; refresh_token: string },
+): Promise<Result<BackendSession | null, Transport> | null> {
+  const stored = storedSession();
+  if (!stored) return adoptLink(api, link);
+  const found = await sessionOfLink(link);
+  if (!found.ok) return found;
+  const account = toSession(found.value);
+  if (!found.value || !account) return null;
+  if (account.accountId !== stored.accountId) {
+    // A stored session the server has ended is no session: there is nobody to ask.
+    const { data, error } = await api.auth.getSession();
+    if (data.session || (error && isTransportFailure(error))) {
+      if (api === client) linked = { session: found.value, account };
+      return null;
+    }
+  }
+  if (api !== client) return null; // signed out meanwhile
+  return adoptLink(api, found.value);
+}
+
+/** The account of a sign-in link that waits for the user's answer; null when there is none. */
+export function linkedAccount(): BackendSession | null {
+  return linked?.account ?? null;
+}
+
+/** The user keeps the account on this device: the link's session is forgotten. */
+export function dismissLinkedAccount(): void {
+  linked = null;
+}
+
+/** The user chose the link's account. Call it after `endSession`, which removes the other account from this device. */
+export async function adoptLinkedAccount(): Promise<Result<BackendSession, AuthRefusal | Transport>> {
+  const answered = linked;
+  linked = null;
+  if (!answered) return err({ kind: 'refused' });
+  const api = await sdkOrNull();
+  if (!api) return err({ kind: 'offline' });
+  try {
+    const adopted = await adoptLink(api, answered.session);
+    if (!adopted) return err({ kind: 'code_invalid_or_expired' });
+    if (!adopted.ok) return adopted;
+    return adopted.value ? ok(adopted.value) : err({ kind: 'refused' });
+  } catch {
+    return err({ kind: 'unconfirmed' });
+  }
+}
+
+/**
  * C-ID-03 transport: the session from an email sign-in link opened at launch, else the stored session, refreshed
- * silently when its access token has expired. A refused link falls back to the stored session.
+ * silently when its access token has expired. A refused link falls back to the stored session; so does the link of
+ * another account until the user answers (`linkedAccount`).
  */
 export async function currentSession(): Promise<Result<BackendSession | null, Transport>> {
   if (!backendConfigured()) return ok(null);
@@ -421,7 +503,7 @@ export async function currentSession(): Promise<Result<BackendSession | null, Tr
       // One adoption for the link, shared by every call made while it runs: the link is taken once, so a second
       // restore (React strict mode runs the launch effect twice in development) must wait for it, not read the
       // storage before it is written and conclude there is no session.
-      const adopting = adoptLink(api, link);
+      const adopting = takeLink(api, link);
       linkAdoption = adopting;
       void adopting.finally(() => {
         if (linkAdoption === adopting) linkAdoption = null;
@@ -630,5 +712,6 @@ export function resetBackendForTests(): void {
   clientView = null;
   launchLink = null;
   linkAdoption = null;
+  linked = null;
   sessionListeners.clear();
 }

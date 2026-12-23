@@ -32,7 +32,14 @@ export {
   validatePreference,
   WEEKDAYS,
 } from './model/index.ts';
-export { identityData, type DashboardLayoutRecord, type IdentityData, type LayoutRefusal } from './data/index.ts';
+export {
+  identityData,
+  signInLinkData,
+  type DashboardLayoutRecord,
+  type IdentityData,
+  type LayoutRefusal,
+  type SignInLinkData,
+} from './data/index.ts';
 export {
   createDashboardController,
   type DashboardContext,

@@ -75,6 +75,10 @@ const roBase = {
   'auth.changeEmail': 'Schimbă adresa',
   'auth.failed': 'Autentificarea a eșuat.',
   'auth.tooMany': 'Prea multe încercări. Încearcă mai târziu.',
+  // A sign-in link of another account than the one on this device (ADR-007 R-04).
+  'auth.link.title': 'Schimbi contul?',
+  'auth.link.body': 'Linkul din e-mail este pentru {email}. Acum folosești contul {current}.',
+  'auth.link.switch': 'Schimbă contul',
   'conn.haveCode': 'Am un cod de invitație',
   'account.title': 'Cont',
   'account.signedInAs': 'Cont: {email}',

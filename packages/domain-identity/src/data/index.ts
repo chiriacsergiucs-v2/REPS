@@ -2,9 +2,12 @@
 // under row-level security (own row only, BR-047) and renamed by one command (C-PL-01). Screens receive this
 // interface; the find-it harness passes an in-memory implementation of the same interface (ui-tests.md §2).
 import {
+  adoptLinkedAccount,
   callFunction,
   currentSession,
+  dismissLinkedAccount,
   endSession,
+  linkedAccount,
   onSessionChange,
   query,
   requestEmailCode,
@@ -164,6 +167,31 @@ export function toAppSettings(rows: ReadonlyArray<SettingRow>): AppSettings {
     },
   };
 }
+
+/**
+ * C-ID-21: a sign-in link of another account than the one on this device waits for the user's answer (ADR-007 R-04).
+ * Only the web app has such links: no link signs anyone in on the phone (owner decision, 2026-12-22).
+ */
+export interface SignInLinkData {
+  /** The link's account, once the session is restored; null when nothing waits. */
+  waiting(): { email: string } | null;
+  /** Signs in to the link's account; the caller signs the other account out first. */
+  accept(): Promise<Result<Session, SignInError>>;
+  /** Keeps the account on this device and forgets the link. */
+  decline(): void;
+}
+
+export const signInLinkData: SignInLinkData = {
+  waiting() {
+    const account = linkedAccount();
+    return account ? { email: account.email } : null;
+  },
+  async accept() {
+    const adopted = await adoptLinkedAccount();
+    return adopted.ok ? ok(toSession(adopted.value)) : err(signInError(adopted.error));
+  },
+  decline: dismissLinkedAccount,
+};
 
 export const identityData: IdentityData = {
   async requestSignInCode({ email }) {

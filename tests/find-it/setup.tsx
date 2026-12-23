@@ -128,6 +128,7 @@ export function renderApp(options: RenderAppOptions = {}): RenderResult & { user
     transfer: options.data?.transfer ?? fakeTransfer(strength),
     coaching: options.data?.coaching ?? fakeCoaching({ me: CLIENT.id, role: 'client' }),
     ...defaultTrainerReads(options.data),
+    ...(options.data?.signInLink ? { signInLink: options.data.signInLink } : {}),
     ...(options.data?.activity ? { activity: options.data.activity } : {}),
     ...(options.data?.zone ? { zone: options.data.zone } : {}),
     ...(options.data?.saveFile ? { saveFile: options.data.saveFile } : {}),

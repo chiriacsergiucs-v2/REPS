@@ -18,6 +18,7 @@ import { RouteErrorBoundary } from './RouteErrorBoundary.tsx';
 import { lazyRoute } from './lazy-route.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { JournalToday } from './routes/JournalToday.tsx';
+import { LinkAccountGate } from './LinkAccountGate.tsx';
 import { matchRoute, PATHS, safeNext } from './routes.ts';
 import { COACHING_ROUTES } from './routes-coaching.ts';
 import { FOOD_ROUTES } from './routes-food.ts';
@@ -350,6 +351,7 @@ export function App({ services = defaultServices }: { services?: AppServices }):
           <AppShell>
             <AppearanceSync />
             <Outlet />
+            <LinkAccountGate />
             {__FEATURE_F_121__ && __FEATURE_F_017__ && __FEATURE_F_018__ ? <RecallGate /> : null}
           </AppShell>
         </RouterProvider>

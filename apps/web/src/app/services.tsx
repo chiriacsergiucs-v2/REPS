@@ -17,7 +17,13 @@ import {
 import { coachingData, type CoachingData } from '../domains/coaching/index.ts';
 import { consentData, type ConsentData } from '../domains/consent/index.ts';
 import { foodData, foodTrainerReads, type FoodData, type FoodTrainerReads } from '../domains/food/index.ts';
-import { identityData, type IdentityData, type Session } from '../domains/identity/index.ts';
+import {
+  identityData,
+  signInLinkData,
+  type IdentityData,
+  type Session,
+  type SignInLinkData,
+} from '../domains/identity/index.ts';
 import {
   strengthData,
   type ActivityServer,
@@ -44,6 +50,8 @@ export type Account = { id: AccountId; email: string };
 /** Each domain's `data/` interface (production implementation or an in-memory fake with the same type). */
 export interface AppData {
   identity: IdentityData;
+  /** C-ID-21: a sign-in link of another account, waiting for the user's answer; absent in tests that have none. */
+  signInLink?: SignInLinkData;
   food: FoodData;
   consent: ConsentData;
   strength: StrengthData;
@@ -86,6 +94,7 @@ export async function resendAndKeep(accountId: AccountId, send?: Send): Promise<
 
 export const defaultData: AppData = {
   identity: identityData,
+  signInLink: signInLinkData,
   food: foodData,
   consent: consentData,
   strength: strengthData,

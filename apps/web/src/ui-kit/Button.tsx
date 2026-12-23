@@ -1,6 +1,6 @@
 // CMP-010 Button (the Reps design-system artifact). Native `disabled` is never used (RV3-024): busy and blocked buttons stay
 // focusable with aria-busy / aria-disabled, and the handler ignores presses.
-import { useId, type ReactElement, type ReactNode } from 'react';
+import { useId, type ReactElement, type ReactNode, type Ref } from 'react';
 import { Icon, type IconName } from './Icon.tsx';
 
 export interface ButtonProps {
@@ -17,6 +17,11 @@ export interface ButtonProps {
   /** Sets aria-disabled and ignores presses, for a control that waits on work shown elsewhere. */
   locked?: boolean;
   icon?: IconName;
+  /** A toggle's state (aria-pressed). */
+  pressed?: boolean;
+  /** The accessible name, only where several buttons share the visible text: it starts with that text. */
+  accessibleName?: string;
+  buttonRef?: Ref<HTMLButtonElement>;
 }
 
 export function Button({
@@ -29,6 +34,9 @@ export function Button({
   onBlockedPress,
   locked = false,
   icon,
+  pressed,
+  accessibleName,
+  buttonRef,
 }: ButtonProps): ReactElement {
   const reasonId = useId();
   const blocked = blockedReason !== undefined;
@@ -36,7 +44,10 @@ export function Button({
   return (
     <span className="btn-wrap">
       <button
+        ref={buttonRef}
         type={type}
+        aria-pressed={pressed}
+        aria-label={accessibleName}
         className={className}
         aria-busy={busy || undefined}
         aria-disabled={busy || blocked || locked || undefined}

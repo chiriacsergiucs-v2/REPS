@@ -145,7 +145,12 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
       <p>{t('charts.intro')}</p>
       <nav aria-label={t('charts.range')} className="history__range">
         {HISTORY_RANGES.map((days) => (
-          <Button key={days} variant={days === range ? 'primary' : 'secondary'} onPress={() => choose(days)}>
+          <Button
+            key={days}
+            variant={days === range ? 'primary' : 'secondary'}
+            pressed={days === range}
+            onPress={() => choose(days)}
+          >
             {t(RANGE_KEY[days])}
           </Button>
         ))}

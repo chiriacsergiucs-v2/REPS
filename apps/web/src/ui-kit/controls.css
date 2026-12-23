@@ -217,14 +217,15 @@ textarea.field__input {
   justify-content: center;
   border-radius: var(--radius-pill);
 }
-/* The whole pill is the target; the check and the border show the choice. */
+/* The whole pill is the target: the hidden radio lets the press reach its label. The check and the border show the
+   choice. */
 .choice--segmented input {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   opacity: 0;
-  cursor: pointer;
+  pointer-events: none;
 }
 .choice--radios .choice__options {
   flex-direction: column;

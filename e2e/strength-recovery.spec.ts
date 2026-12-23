@@ -9,6 +9,7 @@
 // A relaunch closes the persistent browser context and opens a new one on the same profile directory, so the session
 // and the device store survive as on a phone. Without a stack the spec is skipped, with the reason in the report.
 import { chromium, expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { dismissRecall } from './support/screen-checks.ts';
 import { choose, freshEmail, MAILPIT, NEEDS_STACK, signIn } from './support/stack.ts';
 
 test.skip(!MAILPIT, NEEDS_STACK);
@@ -59,6 +60,7 @@ test('T-022 a finish answer lost after commit is retried automatically after a r
   const profile = test.info().outputPath('profile');
   let { context, page } = await launch(profile, baseURL ?? '');
   await signIn(page, freshEmail('e2e-recover-finish'));
+  await dismissRecall(page);
   await logSets(page, [{ load: '37,5', reps: '8' }]);
 
   // The server commits the session; its answer never reaches the app.
@@ -93,6 +95,7 @@ test('T-022 a finish answer lost after commit is retried automatically after a r
 test('T-075 after the background and back, both draft sets are shown in order, in kg', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page, freshEmail('e2e-recover-bg'));
+  await dismissRecall(page);
   await logSets(page, [
     { load: '37,5', reps: '8' },
     { load: '40', reps: '6' },
@@ -124,6 +127,7 @@ test('T-079 a discarded draft is not offered after a relaunch', async ({ baseURL
   const profile = test.info().outputPath('profile');
   let { context, page } = await launch(profile, baseURL ?? '');
   await signIn(page, freshEmail('e2e-recover-discard'));
+  await dismissRecall(page);
   await logSets(page, [{ load: '30', reps: '10' }]);
   // A tap: the "Set 1 salvat" toast lets it through to the button and hides (G-112).
   await page.getByRole('button', { name: 'Renunță la antrenament' }).click();

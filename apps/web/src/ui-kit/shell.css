@@ -21,7 +21,7 @@
   font-weight: 700;
 }
 .skip-link:not(:focus) {
-  transform: translateY(-200%);
+  transform: translateY(calc(-100% - var(--safe-top) - var(--space-2)));
 }
 
 /* The body keeps content out of the safe area; the bar reaches back over it, so nothing scrolls past above the bar. */

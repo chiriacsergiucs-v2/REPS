@@ -180,10 +180,11 @@ describe('TargetProgress', () => {
     await waitFor(() => expect(mockFood.getNutrientTargets).toHaveBeenCalled());
     expect(screen.queryByText(t('food.targets.title'))).toBeNull();
   });
-  it('renders nothing when the targets cannot be read', async () => {
+  it('says so when the targets cannot be read', async () => {
+    mockFood.getNutrientTargets = jest.fn(mockOffline);
     await renderInSession(<TargetProgress {...baseProps} />, identity());
-    await waitFor(() => expect(mockFood.getNutrientTargets).toHaveBeenCalled());
-    expect(screen.queryByText(t('food.targets.title'))).toBeNull();
+    expect(await screen.findByText(t('error.offlineAction'))).toBeTruthy();
+    expect(screen.getByText(t('food.targets.title'))).toBeTruthy();
   });
 });
 

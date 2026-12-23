@@ -4,45 +4,53 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { LOCALE, t } from '@reps/i18n';
 import type { CivilDate } from '@reps/shared/time';
-import {
-  formatAmount,
-  resolveTarget,
-  TARGET_NUTRIENTS,
-  type DayNutrients,
-  type NutrientTarget,
-} from '@reps/domain-food/model';
+import { formatAmount, resolveTarget, TARGET_NUTRIENTS } from '@reps/domain-food/model';
+import { readFailureText } from '../../../ui-kit/index.ts';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, type FoodContext } from './shared.ts';
 
 const mlFormat = new Intl.NumberFormat(LOCALE);
 
 export function TargetProgress(props: FoodContext & { date: CivilDate; reloadKey: number }): ReactElement | null {
   const { data, accountId, date, reloadKey } = props;
-  const [targets, setTargets] = useState<NutrientTarget[]>([]);
-  const [nutrients, setNutrients] = useState<DayNutrients | null>(null);
-  const [waterMl, setWaterMl] = useState(0);
+  const [stored, setStored] = useState<{
+    key: string;
+    targets: Awaited<ReturnType<typeof data.getNutrientTargets>>;
+    nutrients: Awaited<ReturnType<typeof data.getDayNutrients>>;
+    water: Awaited<ReturnType<typeof data.getWaterDay>>;
+  } | null>(null);
+  const key = `${accountId}:${date}`;
   useEffect(() => {
     let live = true;
     void Promise.all([
       data.getNutrientTargets({ accountId }),
       data.getDayNutrients({ date, accountId }),
       data.getWaterDay({ date, accountId }),
-    ]).then(([found, day, water]) => {
-      if (!live) return;
-      if (found.ok) setTargets(found.value);
-      if (day.ok) setNutrients(day.value);
-      if (water.ok) setWaterMl(water.value.totalMl);
+    ]).then(([targets, nutrients, water]) => {
+      if (live) setStored({ key, targets, nutrients, water });
     });
     return () => {
       live = false;
     };
-  }, [data, accountId, date, reloadKey]);
+  }, [data, key, accountId, date, reloadKey]);
+  const view = stored?.key === key ? stored : null;
+  if (!view) return null;
+  // QG-15: a failed read is shown as failed, never as 0 ml, as "not entered" or as no targets.
+  if (!view.targets.ok) {
+    return <TargetList lines={[`${t('food.targets.title')}: ${failedText(view.targets.error)}`]} />;
+  }
+  const targets = view.targets.value;
   const lines = TARGET_NUTRIENTS.flatMap((nutrient) => {
     const target = resolveTarget({ targets, nutrient, date });
     if (!target) return [];
-    const line = nutrients?.lines.find((l) => l.nutrient === nutrient);
+    const read = nutrient === 'water' ? view.water : view.nutrients;
+    if (!read.ok) return [`${t(NUTRIENT_LABEL[nutrient])}: ${failedText(read.error)}`];
+    const line = view.nutrients.ok ? view.nutrients.value.lines.find((l) => l.nutrient === nutrient) : undefined;
     // BR-008: a nutrient no entry carries is unknown, never 0 (water is its own log and has a real zero).
     const entered = nutrient === 'water' || (line?.entriesWithValue ?? 0) > 0;
-    const logged = nutrient === 'water' ? mlFormat.format(waterMl) : formatAmount(line?.total ?? ('0' as never));
+    const logged =
+      nutrient === 'water'
+        ? mlFormat.format(view.water.ok ? view.water.value.totalMl : 0)
+        : formatAmount(line?.total ?? ('0' as never));
     return [
       t(entered ? 'food.progress.target' : 'food.progress.targetNone', {
         nutrient: t(NUTRIENT_LABEL[nutrient]),
@@ -53,6 +61,14 @@ export function TargetProgress(props: FoodContext & { date: CivilDate; reloadKey
     ];
   });
   if (lines.length === 0) return null;
+  return <TargetList lines={lines} />;
+}
+
+function failedText(error: { readonly kind: string }): string {
+  return error.kind === 'offline' ? t('error.offlineAction') : readFailureText(error);
+}
+
+function TargetList({ lines }: { lines: string[] }): ReactElement {
   return (
     <ul className="food__list" aria-label={t('food.targets.title')}>
       {lines.map((line) => (

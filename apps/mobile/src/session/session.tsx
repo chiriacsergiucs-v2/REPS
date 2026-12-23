@@ -7,6 +7,7 @@ import { identityData, type IdentityData, type Session } from '@reps/domain-iden
 import { transferData } from '@reps/domain-transfer';
 import type { AccountId } from '@reps/shared/ids';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { loadedDays } from '../features/food/loaded-days.ts';
 import { resendAndKeep } from '../features/transfer/resend.ts';
 import { clearImportSession } from '@reps/domain-transfer';
 import { checkClientVersion } from '../platform/commands.ts';
@@ -46,6 +47,11 @@ export function SessionProvider({
   const [updateRequired, setUpdateRequired] = useState(false);
   const accountRef = useRef<Account | null>(null);
   const leaving = useRef(false);
+
+  // D-452: the last-loaded food days end with the session (sign-out, or a session that ended elsewhere).
+  useEffect(() => {
+    if (account === null) loadedDays.clear();
+  }, [account]);
 
   const checkVersion = useCallback(async (): Promise<void> => {
     const checked = await checkClientVersion();

@@ -12,7 +12,11 @@ import {
   ExerciseHistoryScreen,
   exerciseProgress,
   exerciseRecords,
+  backendEquipmentTags,
   finishStatusParts,
+  placeParts,
+  PlacesLink,
+  PlacesScreen,
   previousSetParts,
   ProgressGraph,
   ReassignScreen,
@@ -33,6 +37,9 @@ import { SessionCoachingSlot } from './screens-coaching.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { useRouter } from './router.tsx';
 import { useServices } from './services.tsx';
+
+/** The place choice of the exercise picker bound to its server (F-052, Task 294); undefined while F-052 is off. */
+const places = __FEATURE_F_052__ ? placeParts(backendEquipmentTags) : undefined;
 
 function Screen({ render }: { render: (ctx: StrengthContext) => ReactElement }): ReactElement | null {
   const ctx = useStrengthContext();
@@ -64,7 +71,11 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
           <RouteGuard auth="signedIn" features={['F-018']}>
             <Screen
               render={(ctx) => (
-                <WorkoutsScreen ctx={ctx} finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined} />
+                <WorkoutsScreen
+                  ctx={ctx}
+                  finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined}
+                  placesLink={__FEATURE_F_052__ ? <PlacesLink href={ctx.nav.href(`${BASE}/locuri`)} /> : undefined}
+                />
               )}
             />
           </RouteGuard>
@@ -83,6 +94,7 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
                   finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined}
                   // F-057 (Task 201): the labelled previous set; not selected, so absent from the build.
                   previousSet={__FEATURE_F_057__ ? previousSetParts : undefined}
+                  places={places}
                 />
               )}
             />
@@ -163,6 +175,13 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
     return (
       <RouteGuard auth="signedIn" features={['F-018', 'F-054']}>
         <Screen render={(ctx) => <ReassignScreen ctx={ctx} exerciseId={id.value} />} />
+      </RouteGuard>
+    );
+  }
+  if (__FEATURE_F_018__ && __FEATURE_F_052__ && routeId === 'RT-78') {
+    return (
+      <RouteGuard auth="signedIn" features={['F-018', 'F-052']}>
+        <Screen render={(ctx) => <PlacesScreen ctx={ctx} server={backendEquipmentTags} />} />
       </RouteGuard>
     );
   }

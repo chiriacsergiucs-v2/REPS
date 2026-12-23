@@ -89,6 +89,13 @@ describe('Task 768 backendEquipmentTags commands', () => {
     ]);
   });
 
+  test('createLocation sends strength_create_location with the name and the operation id (Task 294, C-ST-35)', async () => {
+    const answer = { location: { id: LOCATION, name: 'Sala', revision: 1 }, created: true };
+    const server = fakeSend(() => confirmed(answer));
+    expect(await backendEquipmentTags.createLocation('Sala', opts(server.send))).toEqual({ ok: true, value: answer });
+    expect(server.calls).toEqual([{ name: 'strength_create_location', args: { p_name: 'Sala', p_operation_id: OP } }]);
+  });
+
   test('setExerciseEquipment sends strength_set_exercise_equipment with the typed arguments and the operation id', async () => {
     const saved = { id: EXERCISE, name: 'Genuflexiuni', revision: 2, equipmentNeeded: [] };
     const server = fakeSend(() => confirmed(saved));

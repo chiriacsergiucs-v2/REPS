@@ -34,10 +34,13 @@ function dismissImportOffer(accountId: string): void {
 export function WorkoutsScreen({
   ctx,
   finishStatus,
+  placesLink,
 }: {
   ctx: StrengthContext;
   /** F-059 confirmation state (Task 247), passed only by a build that enables it (T-201). */
   finishStatus?: FinishStatusParts | undefined;
+  /** The link to the training places (F-052, Task 294), passed only by a build that enables it (T-201). */
+  placesLink?: ReactElement | undefined;
 }): ReactElement {
   const { data, accountId, nav, now, zone, online } = ctx;
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
@@ -182,6 +185,7 @@ export function WorkoutsScreen({
             {t('workouts.calendar')}
           </a>
         ) : null}
+        {placesLink}
         {nav.exportPath ? (
           <a className="link link--standalone" href={nav.href(nav.exportPath)}>
             {t('workouts.export')}

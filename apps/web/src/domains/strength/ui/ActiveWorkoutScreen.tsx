@@ -50,6 +50,7 @@ import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDi
 import { useWakeLock } from './useWakeLock.ts';
 import { prepareRestEndSound, useRestEndSignal } from './useRestEndSignal.ts';
 import type { FinishStatusParts } from './finish-status.tsx';
+import type { PlaceParts } from './places.tsx';
 import type { PreviousSetParts } from './previous-set.tsx';
 import {
   inputText,
@@ -126,6 +127,7 @@ export function ActiveWorkoutScreen({
   warmup,
   finishStatus,
   previousSet,
+  places,
 }: {
   ctx: StrengthContext;
   /** F-046 parts, passed only by a build that enables it (T-201). */
@@ -136,6 +138,8 @@ export function ActiveWorkoutScreen({
   finishStatus?: FinishStatusParts | undefined;
   /** F-057 label (Task 201), passed only by a build that enables it (T-201). */
   previousSet?: PreviousSetParts | undefined;
+  /** F-052 place choice of the picker (Task 294), passed only by a build that enables it (T-201). */
+  places?: PlaceParts | undefined;
 }): ReactElement {
   const { data, accountId, nav, now, features } = ctx;
   const toast = useToast();
@@ -527,6 +531,7 @@ export function ActiveWorkoutScreen({
         ctx={ctx}
         open={dialog?.kind === 'picker'}
         exercises={exercises}
+        places={places}
         onPick={(exercise) => void choose(exercise, active)}
         onCreated={(exercise) => {
           setExercises((all) => (all.some((e) => e.id === exercise.id) ? all : [...all, exercise]));

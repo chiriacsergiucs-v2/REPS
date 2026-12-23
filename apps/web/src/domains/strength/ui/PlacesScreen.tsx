@@ -1,0 +1,238 @@
+// SCR-110 Training places and equipment (Task 294, F-052; drawing UI-186; C-ST-35, C-ST-46): the person's places, the one
+// chosen on this device, and its equipment tags. Pressing the chosen place again clears the choice. Tags are free text and
+// none is offered (Question 18). A stale answer reloads the places and says so (BR-020). Owner-only, no trainer path.
+// Not here: the equipment an exercise needs (C-ST-47) has no drawing, and a place cannot be renamed or deleted (no command).
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import type { CommandError } from '@reps/backend';
+import { pluralText, t } from '@reps/i18n';
+import { tPlaces } from '@reps/i18n/places';
+import type { EquipmentTagServer } from '@reps/domain-strength/data';
+import type { StrengthError, StrengthLocation } from '@reps/domain-strength/model';
+import {
+  Button,
+  Dialog,
+  EmptyState,
+  Icon,
+  ListRow,
+  LoadingState,
+  StatusTag,
+  TextField,
+  useDocumentTitle,
+  useFocusAfterRemoval,
+  useToast,
+} from '../../../ui-kit/index.ts';
+import { readChosenPlace, saveChosenPlace } from './places.tsx';
+import { commandText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
+import './strength.css';
+
+export type PlacesServer = Pick<EquipmentTagServer, 'locations' | 'createLocation' | 'setLocationEquipment'>;
+
+/** One text typed in a dialog; `onSave` answers the message of a refusal, or null when it is saved. */
+function TextDialog(props: {
+  title: string;
+  label: string;
+  onSave: (text: string) => Promise<string | null>;
+  onClose: () => void;
+}): ReactElement {
+  const { title, label, onSave, onClose } = props;
+  const [text, setText] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    if (text.trim() === '') return setError(tPlaces('strength.location.required'));
+    setBusy(true);
+    const refused = await onSave(text.trim());
+    setBusy(false);
+    if (refused === null) onClose();
+    else setError(refused);
+  };
+  return (
+    <Dialog
+      title={title}
+      open
+      onClose={onClose}
+      footer={
+        <Button variant="primary" busy={busy} onPress={() => void save()}>
+          {t('action.save')}
+        </Button>
+      }
+    >
+      <TextField
+        label={label}
+        value={text}
+        onChange={(next) => (setText(next), setError(null))}
+        {...(error ? { error } : {})}
+      />
+    </Dialog>
+  );
+}
+
+export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: PlacesServer }): ReactElement {
+  const { accountId, sessionEnded } = ctx;
+  const toast = useToast();
+  useDocumentTitle(tPlaces('strength.location.title'));
+  const [places, setPlaces] = useState<StrengthLocation[] | 'loading' | 'failed'>('loading');
+  const [chosenId, setChosenId] = useState(() => readChosenPlace(accountId));
+  const [dialog, setDialog] = useState<'place' | 'tag' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const equipmentHeading = useRef<HTMLHeadingElement>(null);
+  const watchRemoval = useFocusAfterRemoval();
+
+  const load = useCallback(async () => {
+    const found = await server.locations();
+    setPlaces(found.ok ? found.value : 'failed');
+  }, [server]);
+  useEffect(() => {
+    let live = true;
+    void server.locations().then((found) => live && setPlaces(found.ok ? found.value : 'failed'));
+    return () => {
+      live = false;
+    };
+  }, [server]);
+
+  const chosen = Array.isArray(places) ? places.find((p) => p.id === chosenId) : undefined;
+  const choose = (id: string | null) => {
+    setProblem(null);
+    setChosenId(id);
+    saveChosenPlace(accountId, id);
+  };
+
+  const refusal = async (error: CommandError<StrengthError>): Promise<string> => {
+    if (error.kind === 'unauthenticated') sessionEnded();
+    if (error.kind === 'invalid' && error.code === 'too_long') return tPlaces('strength.location.tooLong');
+    if (error.kind === 'stale_revision' || error.kind === 'not_found') {
+      await load();
+      return tPlaces('strength.location.stale');
+    }
+    return commandText(error);
+  };
+
+  const create = async (name: string): Promise<string | null> => {
+    const done = await sendOnce(accountId, 'createLocation', name, (o) => server.createLocation(name, o));
+    if (!done.ok) return refusal(done.error);
+    const { location, created } = done.value;
+    if (!created) toast.show({ text: tPlaces('strength.location.exists', { name: location.name }), tone: 'info' });
+    await load();
+    choose(location.id);
+    return null;
+  };
+
+  const saveTags = async (place: StrengthLocation, tags: string[]): Promise<string | null> => {
+    const input = { locationId: place.id, baseRevision: place.revision, tags };
+    const done = await sendOnce(accountId, 'setLocationEquipment', input, (o) => server.setLocationEquipment(input, o));
+    if (!done.ok) return refusal(done.error);
+    setProblem(null);
+    setPlaces((all) => (Array.isArray(all) ? all.map((p) => (p.id === place.id ? done.value : p)) : all));
+    toast.show({ text: tPlaces('strength.location.saved'), tone: 'ok' });
+    return null;
+  };
+
+  const removeTag = async (place: StrengthLocation, tag: string, row: Element | null) => {
+    if (busy) return;
+    setBusy(true);
+    watchRemoval(row, () => equipmentHeading.current);
+    setProblem(
+      await saveTags(
+        place,
+        place.equipmentTags.filter((other) => other !== tag),
+      ),
+    );
+    setBusy(false);
+  };
+
+  return (
+    <section className="strength strength__places">
+      <h1 tabIndex={-1} className="screen__title">
+        {tPlaces('strength.location.title')}
+      </h1>
+      <p>{tPlaces('strength.location.intro')}</p>
+      {places === 'loading' ? <LoadingState rows={2} /> : null}
+      {places === 'failed' ? (
+        <div>
+          <p role="alert">{tPlaces('strength.location.loadFailed')}</p>
+          <Button variant="secondary" onPress={() => void load()}>
+            {t('action.retry')}
+          </Button>
+        </div>
+      ) : null}
+      {Array.isArray(places) && places.length === 0 ? <EmptyState text={tPlaces('strength.location.empty')} /> : null}
+      {Array.isArray(places) && places.length > 0 ? (
+        <ul className="strength__list">
+          {places.map((place) => {
+            const count = place.equipmentTags.length;
+            const on = place.id === chosen?.id;
+            return (
+              <li key={place.id}>
+                <ListRow
+                  title={place.name}
+                  meta={pluralText(tPlaces('strength.location.tags', { n: String(count) }), count)}
+                  pressed={on}
+                  onPress={() => choose(on ? null : place.id)}
+                  trailing={on ? <StatusTag tone="ok" text={tPlaces('strength.location.chosen')} /> : undefined}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      {chosen ? (
+        <section className="strength__card" aria-labelledby="place-equipment">
+          <h2 id="place-equipment" ref={equipmentHeading} tabIndex={-1}>
+            {tPlaces('strength.location.equipment', { name: chosen.name })}
+          </h2>
+          {chosen.equipmentTags.length > 0 ? (
+            <ul className="strength__tags">
+              {chosen.equipmentTags.map((tag) => (
+                <li key={tag} data-tag={tag}>
+                  <button
+                    type="button"
+                    className="chip"
+                    aria-label={tPlaces('strength.location.removeTag', { tag })}
+                    aria-disabled={busy || undefined}
+                    onClick={(event) => void removeTag(chosen, tag, event.currentTarget.closest('li'))}
+                  >
+                    {tag}
+                    <Icon name="close" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{tPlaces('strength.location.noTags')}</p>
+          )}
+          <p>{tPlaces('strength.location.note')}</p>
+          <Problem text={problem} />
+        </section>
+      ) : null}
+      {Array.isArray(places) ? (
+        <div className="strength__actions">
+          <Button variant="primary" onPress={() => setDialog('place')}>
+            {tPlaces('strength.location.add')}
+          </Button>
+          {chosen ? (
+            <Button variant="text" onPress={() => setDialog('tag')}>
+              {tPlaces('strength.location.addTag')}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {dialog === 'place' ? (
+        <TextDialog
+          title={tPlaces('strength.location.add')}
+          label={tPlaces('strength.location.name')}
+          onSave={create}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog === 'tag' && chosen ? (
+        <TextDialog
+          title={tPlaces('strength.location.addTag')}
+          label={tPlaces('strength.location.tag')}
+          onSave={(tag) => saveTags(chosen, [...chosen.equipmentTags, tag])}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+    </section>
+  );
+}

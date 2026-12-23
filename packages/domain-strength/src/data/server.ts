@@ -133,6 +133,7 @@ const SET_DELETED: CommandName = 'strength_set_session_deleted';
 const REASSIGN: CommandName = 'strength_reassign_sets';
 const SET_TIMER: CommandName = 'strength_set_rest_timer';
 const SAVE_EQUIPMENT: CommandName = 'strength_save_equipment';
+const CREATE_LOCATION: CommandName = 'strength_create_location';
 const SET_LOCATION_EQUIPMENT: CommandName = 'strength_set_location_equipment';
 const SET_EXERCISE_EQUIPMENT: CommandName = 'strength_set_exercise_equipment';
 const SAVE_REMINDER: CommandName = 'strength_save_reminder';
@@ -306,6 +307,11 @@ export const backendServer: StrengthServer = {
  */
 export type EquipmentTagServer = {
   locations(): Promise<Result<StrengthLocation[], ReadError>>;
+  /** C-ST-35: an existing name answers the existing place with `created: false`. */
+  createLocation(
+    name: string,
+    opts: CommandOptions,
+  ): StrengthCommandResult<{ location: Pick<StrengthLocation, 'id' | 'name' | 'revision'>; created: boolean }>;
   setLocationEquipment(
     input: { locationId: Uuid; baseRevision: number; tags: string[] },
     opts: CommandOptions,
@@ -318,6 +324,9 @@ export type EquipmentTagServer = {
 
 export const backendEquipmentTags: EquipmentTagServer = {
   locations: () => rows<StrengthLocation>('strength_locations', 'id,name,revision,equipmentTags:equipment_tags'),
+  async createLocation(name, opts) {
+    return runCommand(CREATE_LOCATION, { p_name: name }, opts);
+  },
   async setLocationEquipment({ locationId, baseRevision, tags }, opts) {
     return runCommand(
       SET_LOCATION_EQUIPMENT,

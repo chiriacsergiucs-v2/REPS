@@ -28,6 +28,7 @@ import {
   type Reminder,
   type RestTimer,
 } from '@reps/domain-strength/model';
+import type { PlaceParts } from './places.tsx';
 import { commandText, inputText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
@@ -38,15 +39,21 @@ export function ExercisePicker(props: {
   ctx: StrengthContext;
   open: boolean;
   exercises: ReadonlyArray<Exercise>;
+  /** F-052 place choice (Task 294), passed only by a build that enables it (T-201). */
+  places?: PlaceParts | undefined;
   onPick: (exercise: Exercise) => void;
   onCreated: (exercise: Exercise) => void;
   onClose: () => void;
 }): ReactElement | null {
-  const { ctx, open, exercises, onPick, onCreated, onClose } = props;
+  const { ctx, open, exercises, places, onPick, onCreated, onClose } = props;
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const matches = searchExerciseList(text, exercises);
+  // The equipment of the chosen place; null shows every exercise.
+  const [placeTags, setPlaceTags] = useState<ReadonlyArray<string> | null>(null);
+  const available = places && placeTags ? places.filter(exercises, placeTags) : exercises;
+  const hidden = exercises.length - available.length;
+  const matches = searchExerciseList(text, available);
   const same = findSameName(text, exercises);
   const typed = validateExerciseName(text);
 
@@ -63,6 +70,7 @@ export function ExercisePicker(props: {
 
   return (
     <Dialog title={t('picker.title')} open={open} onClose={onClose}>
+      {places ? <places.Choice accountId={ctx.accountId} onTags={setPlaceTags} /> : null}
       <TextField label={t('picker.search')} value={text} onChange={(v) => (setText(v), setError(null))} />
       {exercises.length === 0 && text.trim() === '' ? <p>{t('picker.empty')}</p> : null}
       {matches.length > 0 ? (
@@ -78,6 +86,7 @@ export function ExercisePicker(props: {
       ) : text.trim() !== '' ? (
         <p>{t('picker.noMatch')}</p>
       ) : null}
+      {places && hidden > 0 ? <p>{places.hiddenText(hidden)}</p> : null}
       {same ? (
         <p>{t('picker.exists', { name: same.name })}</p>
       ) : typed.ok ? (

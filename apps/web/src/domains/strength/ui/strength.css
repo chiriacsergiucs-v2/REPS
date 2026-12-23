@@ -280,3 +280,16 @@ section.strength__superset {
 .strength__chosen:empty {
   position: absolute;
 }
+
+/* Training places (SCR-110, Task 294): the equipment tags wrap as chips. */
+.strength__places .chip {
+  overflow-wrap: anywhere;
+}
+.strength__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

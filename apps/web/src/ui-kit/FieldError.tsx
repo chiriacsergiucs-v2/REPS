@@ -1,6 +1,7 @@
 // CMP-018 FieldError and ErrorSummary (the Reps design-system artifact): an error under its field, and a summary on submit that
 // lists the problems as links to the fields (role=alert).
 import type { ReactElement } from 'react';
+import { focusControl } from './focusFirstInvalid.ts';
 import { Icon } from './Icon.tsx';
 
 export function FieldError({ id, message }: { id: string; message: string }): ReactElement {
@@ -27,7 +28,8 @@ export function ErrorSummary({ problems }: ErrorSummaryProps): ReactElement | nu
               href={'#'.concat(p.fieldId)}
               onClick={(event) => {
                 event.preventDefault();
-                document.getElementById(p.fieldId)?.focus();
+                const target = document.getElementById(p.fieldId);
+                if (target) focusControl(target);
               }}
             >
               {p.message}

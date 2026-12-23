@@ -49,6 +49,8 @@ const FIELDS: ReadonlyArray<PreferenceField> = [
   'enabled',
   'baseRevision',
 ];
+/** The problems with a control on screen; any other one links to the form. */
+const SHOWN: ReadonlySet<PreferenceField> = new Set(['localTime', 'weekdays', 'channel']);
 const isField = (name: string): name is PreferenceField => FIELDS.some((f) => f === name);
 
 /** The weekday's full name in ro-RO; 2024-01-01 was a Monday, so day `n` is that date plus `n - 1`. */
@@ -177,11 +179,12 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
       <p role="status">{tReminders(stateKey)}</p>
       <ErrorSummary
         problems={problems.map((p) => ({
-          fieldId: `reminders-${p.field}`,
+          fieldId: SHOWN.has(p.field) ? `reminders-${p.field}` : 'reminders-form',
           message: tRemindersText(preferenceProblemKey(p)),
         }))}
       />
       <form
+        id="reminders-form"
         onSubmit={(event) => {
           event.preventDefault();
           if (!busy) save();
@@ -211,6 +214,7 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
           {weekdaysError ? <FieldError id="reminders-weekdays-error" message={weekdaysError} /> : null}
         </fieldset>
         <ChoiceGroup<NotificationChannel>
+          id="reminders-channel"
           legend={tReminders('reminders.field.channel')}
           value={channel}
           options={NOTIFICATION_CHANNELS.map((value) => ({ value, label: tReminders(`reminders.channel.${value}`) }))}

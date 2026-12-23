@@ -12,6 +12,8 @@ export interface ChoiceGroupProps<V extends string> {
   /** Every option is inert, e.g. while the choice is being saved. */
   disabled?: boolean;
   error?: string;
+  /** The target of an error summary link. */
+  id?: string;
   appearance?: 'segmented' | 'radios';
 }
 
@@ -35,6 +37,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>): React
 
   return (
     <fieldset
+      id={props.id}
       className={groupClass}
       role="radiogroup"
       disabled={props.disabled}

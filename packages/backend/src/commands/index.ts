@@ -141,7 +141,14 @@ export function setCommandLog(next: CommandLog): CommandLog {
 
 const INVALID_STATES = new Set(['22P02', '22007', '22008', '23502', '23514']);
 
-/** D-437: a raised SQLSTATE becomes a value; nothing was stored (the transaction rolled back). */
+/**
+ * D-437 (revision 2026-12-23): SQLSTATE classes that report the server's state, not the command: connection (08),
+ * transaction rollback (40), resources (53), operator intervention (57, a statement timeout included) and system error
+ * (58). The same command may succeed later, so the answer is not definitive.
+ */
+const isTransientSqlState = (sqlstate: string): boolean => /^(08|40|53|57|58)/.test(sqlstate);
+
+/** D-437: any other raised SQLSTATE becomes a value; nothing was stored (the transaction rolled back). */
 export function mapSqlState(command: string, sqlstate: string): Invalid | OperationConflict {
   if (sqlstate === '23505') return { kind: 'operation_conflict' };
   if (!INVALID_STATES.has(sqlstate)) log({ command, sqlstate });
@@ -196,6 +203,7 @@ async function deliver<T, E>(
       // Not definitive: the pending record stays and is resent with the same id (Retry, next launch, re-sign-in).
       return err(outcome);
     case 'sql_error':
+      if (isTransientSqlState(outcome.sqlstate)) return err({ kind: 'unconfirmed' }); // the pending record stays
       await pendingCommands.remove(operationId);
       return err(mapSqlState(name, outcome.sqlstate));
     case 'answer': {

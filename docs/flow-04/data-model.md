@@ -1109,6 +1109,9 @@ create table public.food_entries (
 );
 alter table public.food_entries enable row level security;
 create index food_entries_client_day on public.food_entries (client_id, journal_date) where deleted_at is null;
+-- migration 20261231095700: the self-references, checked when an entry is deleted
+create index food_entries_copied_from on public.food_entries (copied_from) where copied_from is not null;
+create index food_entries_replaced_by on public.food_entries (replaced_by) where replaced_by is not null;
 
 grant select on public.food_entries to authenticated;
 create policy food_entries_owner_or_granted on public.food_entries
@@ -1213,6 +1216,7 @@ create function public.food_revise_entry(p_operation_id uuid, p_entry_id uuid, p
   returns jsonb ...;
 -- owner only (BR-046) else not_found; deleted -> not_found; revision check -> stale_revision {current}
 -- re-validate and recompute E as in food_save_entry (BR-007, BR-009); route and copied_from unchanged;
+-- catalog_product_id is cleared when the name, basis, unit, label energy or a per-basis value changes (20261231095600);
 -- journal date change moves the contribution once (BR-011) because totals are computed, never stored;
 -- recorded_at unchanged; updated_at = now(); revision + 1
 

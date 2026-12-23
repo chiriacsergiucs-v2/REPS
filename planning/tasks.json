@@ -44274,7 +44274,7 @@
       "title": "Make the claim.mjs lock release idempotent",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44284,8 +44284,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "scripts/batch/claim.mjs writes an owner token into the lock, frees only its own lock and registers one exit handler. Local verify set and unit tests green. Not merged, deployed or live-verified.",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Built in goal run goal-runner-all, 2026-12-23 (hand edit of planning/tasks.json)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44414,7 +44419,7 @@
       "title": "Derive the per-basis nutrient field lists from NUTRIENT_KEYS",
       "epic": 17,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44424,8 +44429,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PER_BASIS_FIELDS in packages/domain-food nutrients feeds the food data, saved meals and transfer export-food; CSV column order unchanged. Local verify set and unit tests green. Not merged, deployed or live-verified.",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Built in goal run goal-runner-all, 2026-12-23 (hand edit of planning/tasks.json)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44434,7 +44444,7 @@
       "title": "Move the scaled-decimal maths into packages/shared/src/decimal.ts",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44444,8 +44454,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Scaled-decimal maths is in packages/shared/src/decimal.ts; strength decimal-math.ts removed; food energy, budget and breakdown use it. Local verify set and unit tests green. Not merged, deployed or live-verified.",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "note": "Built in goal run goal-runner-all, 2026-12-23 (hand edit of planning/tasks.json)."
+        }
+      ],
       "was": [],
       "sources": []
     },

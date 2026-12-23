@@ -2731,6 +2731,48 @@
    "w": 390,
    "x": 7520,
    "y": 57000
+  },
+  "UI-148-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-148 · Alimente și rețete proprii · light glass",
+   "w": 390,
+   "x": 7990,
+   "y": 51000
+  },
+  "UI-152-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-152 · Ora și grupul mesei · light glass",
+   "w": 390,
+   "x": 8460,
+   "y": 51000
+  },
+  "UI-155-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-155 · Ținte pe mese · light glass",
+   "w": 390,
+   "x": 8930,
+   "y": 51000
+  },
+  "UI-148-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-148 · Alimente și rețete proprii · light solid",
+   "w": 390,
+   "x": 7990,
+   "y": 57000
+  },
+  "UI-152-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-152 · Ora și grupul mesei · light solid",
+   "w": 390,
+   "x": 8460,
+   "y": 57000
+  },
+  "UI-155-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-155 · Ținte pe mese · light solid",
+   "w": 390,
+   "x": 8930,
+   "y": 57000
   }
  },
  "createdOnFiles": {
@@ -3199,7 +3241,13 @@
   "UI-187-light-solid.dc.html",
   "UI-188-light-solid.dc.html",
   "UI-189-light-solid.dc.html",
-  "UI-190-light-solid.dc.html"
+  "UI-190-light-solid.dc.html",
+  "UI-148-light-glass.dc.html",
+  "UI-152-light-glass.dc.html",
+  "UI-155-light-glass.dc.html",
+  "UI-148-light-solid.dc.html",
+  "UI-152-light-solid.dc.html",
+  "UI-155-light-solid.dc.html"
  ],
  "pages": [],
  "title": "Reps UI inventory and drawings"

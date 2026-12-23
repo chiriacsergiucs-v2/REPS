@@ -21,6 +21,8 @@ export const FOOD_PATHS = {
   personalFoods: '/mancare/alimente-proprii',
   /** SCR-090 meal ideas (Task 315, PF-056). */
   ideas: '/mancare/idei',
+  /** SCR-114 share a day or meal as an image (Task 473, F-137). */
+  story: '/partajare',
 } as const;
 
 export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
@@ -44,6 +46,9 @@ export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
   ...(__FEATURE_F_099__ ? ([{ id: 'RT-49', pattern: FOOD_PATHS.personalFoods, auth: 'signedIn' }] as const) : []),
   ...(__FEATURE_F_117__ && __FEATURE_F_017__ && (__FEATURE_F_093__ || __FEATURE_F_095__)
     ? ([{ id: 'RT-50', pattern: FOOD_PATHS.ideas, auth: 'signedIn' }] as const)
+    : []),
+  ...(__FEATURE_F_137__ && __FEATURE_F_017__
+    ? ([{ id: 'RT-73', pattern: FOOD_PATHS.story, auth: 'signedIn' }] as const)
     : []),
   ...(__FEATURE_F_014__
     ? ([

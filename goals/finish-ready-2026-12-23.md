@@ -16,6 +16,6 @@ Owner request 2026-12-23: finish what is left from `goals/ready-2026-12-22.md`. 
 | Batch | Tasks | Agent | Status |
 | --- | --- | --- | --- |
 | A | 194, 882, 885 | typescript-pro — small fixes across food, apps — .claude/agents | todo |
-| B | 472, 473 | typescript-pro — domain and screens; review react-reviewer — .claude/agents | todo |
+| B | 472, 473 | typescript-pro — domain and screens; review react-reviewer — .claude/agents | built on web, not merged; phone is Task 909 |
 | C | 896, 897 | expo-react-native-expert — native libraries — .claude/agents | todo |
 | D | 248, 250 to 254, 904 | typescript-pro — migration, domain, screens; review security-reviewer — .claude/agents | todo |

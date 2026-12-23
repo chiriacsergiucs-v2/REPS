@@ -185,4 +185,13 @@ export {
   type MealTargetField,
   type MealTargetInput,
 } from './meal-targets.ts';
-export { dayStory, mealStory, STORY_FIELDS, type StoryContent, type StoryField, type StoryItem } from './story.ts';
+export {
+  dayStory,
+  mealStory,
+  STORY_FIELDS,
+  DEFAULT_EXCLUDED_FIELDS,
+  storyExclusions,
+  type StoryContent,
+  type StoryField,
+  type StoryItem,
+} from './story.ts';

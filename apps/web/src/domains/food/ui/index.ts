@@ -33,3 +33,4 @@ export { MealTargetsSection, type MealTargetsSectionProps } from './MealTargetsS
 export { MealIdeasLink, MealIdeasScreen, type MealIdeasScreenProps } from './MealIdeasScreen.tsx';
 export { PersonalFoodsScreen, type PersonalFoodsScreenProps } from './PersonalFoodsScreen.tsx';
 export { drawStoryPicture } from './story-picture.ts';
+export { StoryLink, StoryScreen, type StoryScreenProps } from './StoryScreen.tsx';

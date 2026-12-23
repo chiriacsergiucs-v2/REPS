@@ -2,7 +2,8 @@
 // the device from the content of `dayStory` or `mealStory`: an excluded field has no item there, so it is not drawn.
 // Nothing is uploaded or put in a URL, and no line is logged (QG-05, QG-08, EN-5). Text goes through t() and numbers
 // through the ro-RO formatters (QG-07). Colours come from the theme tokens on the page, with system colours as the
-// fallback, as in app/routes/summary-picture.ts. Showing, sharing and downloading the canvas belong to Task 473.
+// fallback, as in app/routes/summary-picture.ts. StoryScreen.tsx shows, shares and downloads
+// the canvas (Task 473).
 import { formatCivilDate, t } from '@reps/i18n';
 import { tStory } from '@reps/i18n/w2food';
 import { formatAmount, type MacroKey, type StoryContent, type StoryItem } from '@reps/domain-food/model';
@@ -52,6 +53,13 @@ function storyLine(item: StoryItem): string {
   }
 }
 
+/** The picture's title and lines as text, for the preview's accessible name. */
+export const storyText = (content: StoryContent): string =>
+  [storyTitle(content), ...content.items.map(storyLine)].join(', ');
+
+export const storyTitle = (content: StoryContent): string =>
+  tStory(content.kind === 'day' ? 'food.story.dayTitle' : 'food.story.mealTitle');
+
 function token(name: string, fallback: string): string {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   return value === '' ? fallback : value;
@@ -93,7 +101,7 @@ export function drawStoryPicture(content: StoryContent): HTMLCanvasElement | nul
   ctx.fillStyle = token('--ink', 'CanvasText');
   ctx.textBaseline = 'top';
   ctx.font = `800 ${TITLE_PX}px ${font}`;
-  ctx.fillText(tStory(content.kind === 'day' ? 'food.story.dayTitle' : 'food.story.mealTitle'), PAD, PAD, maxWidth);
+  ctx.fillText(storyTitle(content), PAD, PAD, maxWidth);
   let y = PAD + TITLE_PX * 1.4;
   ctx.font = `${BODY_PX}px ${font}`;
   for (const row of rows) {

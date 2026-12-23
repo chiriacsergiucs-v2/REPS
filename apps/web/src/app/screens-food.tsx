@@ -31,6 +31,8 @@ import {
   RoutineScreen,
   SaveMealLink,
   SavedMealScreen,
+  StoryLink,
+  StoryScreen,
   SuggestionsCard,
   foodBudget,
   foodMealSlots,
@@ -41,6 +43,7 @@ import {
   foodRoutineItems,
   foodSavedMeals,
   foodSeriesReads,
+  foodStorySettings,
   foodSuggestions,
   TargetProgress,
   TargetsSection,
@@ -55,7 +58,7 @@ import { useFoodContext } from './context-food.ts';
 import { NetCarbsSlot } from './net-carbs-slot.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
-import { useRouter } from './router.tsx';
+import { href, useRouter } from './router.tsx';
 
 const dateParam = (raw: string | null): CivilDate | null => {
   const parsed = parseCivilDate(raw ?? '');
@@ -90,6 +93,11 @@ const IdeasSlot:
   __FEATURE_F_117__ && (__FEATURE_F_093__ || __FEATURE_F_095__)
     ? (props) => <MealIdeasLink {...props} path={(date) => `${FOOD_PATHS.ideas}?data=${date}`} />
     : undefined;
+
+/** The share-as-image entry of the day view (F-137, Task 473); undefined while F-137 is off. */
+const ShareSlot: ComponentType<{ date: CivilDate }> | undefined = __FEATURE_F_137__
+  ? ({ date }) => <StoryLink href={href(`${FOOD_PATHS.story}?data=${date}`)} />
+  : undefined;
 
 /** The meal names of the day view bound to their adapter (F-124, Task 231); undefined while F-124 is off. */
 const MealsSlot: ComponentType<Omit<ComponentProps<typeof MealSlotsSection>, 'mealSlots'>> | undefined =
@@ -133,6 +141,7 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       TargetSlot={__FEATURE_F_095__ ? TargetProgress : undefined}
       SaveMealSlot={__FEATURE_F_014__ ? SaveMealLink : undefined}
       IdeasSlot={IdeasSlot}
+      ShareSlot={ShareSlot}
       SuggestionsSlot={SuggestionsSlot}
       NetCarbsSlot={__FEATURE_F_094__ ? NetCarbsSlot : undefined}
       MealsSlot={MealsSlot}
@@ -265,6 +274,15 @@ function IdeasRoute(): ReactElement | null {
   return <MealIdeasScreen {...ctx} mealIdeas={mealIdeasReads} date={date} />;
 }
 
+/** RT-73 SCR-114 (Task 473): the picture of the day opened on `?data=`; only the chosen field names are saved. */
+function StoryRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  const { search } = useRouter();
+  if (!ctx) return null;
+  const date = dateParam(new URLSearchParams(search).get('data')) ?? ctx.today;
+  return <StoryScreen key={date} {...ctx} storySettings={foodStorySettings} date={date} />;
+}
+
 function EntryRoute({ id }: { id: string }): ReactElement | null {
   const ctx = useFoodContext();
   const entryId = uuidParam(id);
@@ -351,6 +369,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_117__ && __FEATURE_F_017__ && (__FEATURE_F_093__ || __FEATURE_F_095__) ? (
         <RouteGuard auth="signedIn" features={['F-017', 'F-117']}>
           <IdeasRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-73':
+      return __FEATURE_F_137__ && __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-137']}>
+          <StoryRoute />
         </RouteGuard>
       ) : null;
     case 'RT-10':

@@ -45,6 +45,8 @@ export const CONSENT_PATH = PATHS.consent;
 const JOURNAL_ROOTS: ReadonlyArray<string> = [
   ...(__FEATURE_F_017__ || __FEATURE_F_018__ ? [PATHS.journal] : []),
   ...(__FEATURE_F_017__ ? ['/mancare'] : []),
+  // SCR-114 draws food journal data into a picture (Task 473).
+  ...(__FEATURE_F_137__ && __FEATURE_F_017__ ? ['/partajare'] : []),
   ...(__FEATURE_F_018__ ? ['/antrenamente'] : []),
   ...(__FEATURE_F_017__ && __FEATURE_F_018__ ? [PATHS.weekly, PATHS.history] : []),
   ...(__FEATURE_F_023__ ? ['/cont/import'] : []),

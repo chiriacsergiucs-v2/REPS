@@ -4,7 +4,6 @@
 import { expect, test } from '@playwright/test';
 import { axeViolations, overflow, smallTargets } from './support/a11y.ts';
 import { ROUTE_PATHS } from './support/routes.ts';
-import { dismissRecall } from './support/screen-checks.ts';
 import { freshEmail, MAILPIT, NEEDS_STACK, signIn } from './support/stack.ts';
 
 test.use({ bypassCSP: true });
@@ -16,7 +15,6 @@ test('214 every route signed in at 768 and 820 px: no horizontal scroll, targets
   test.setTimeout(480_000);
   await page.setViewportSize({ width: 768, height: 1024 });
   await signIn(page, freshEmail('tablet'));
-  await dismissRecall(page);
   const problems: string[] = [];
   for (const theme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: theme });

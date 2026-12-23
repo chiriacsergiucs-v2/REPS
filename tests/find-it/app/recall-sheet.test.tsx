@@ -1,6 +1,6 @@
 // Recall sheet (Task 222, F-121; RecallGate, RecallSheet, recallDue) at 390 and 1280 px: the sheet shows on open when
 // never dismissed or when today has reached `recallDismissedUntil`, and not otherwise; it shows last week's food and
-// strength parts and an empty state for a week with no data; "Închide", the close button and Back dismiss through
+// strength parts, and only when that week has data (owner decision 2026-12-23); "Închide", the close button and Back dismiss through
 // C-ID-16 once; "Vezi săptămâna" dismisses then opens SCR-063; an offline dismissal closes the sheet with the not-saved
 // toast; a failed read shows nothing; the sheet has a focus trap, keyboard and screen-reader path (T-191). Every name
 // below is looked up through `t()`, so a text outside the key table would not be found. The week views are replaced at
@@ -86,15 +86,27 @@ describe.each(WIDTHS)('Recall sheet at %i px', (width) => {
     expect(reads.food.getWeekTotals).not.toHaveBeenCalled();
   });
 
-  test('a week with no data shows the empty state of each part', async () => {
+  test('a week with no data: no sheet, and nothing is dismissed (owner decision 2026-12-23)', async () => {
     reads.food.getWeekTotals.mockImplementation(async (week: CivilDate) => ok({ weekStart: week, lines: [] }));
     reads.strength.getWeekSummary.mockImplementation(async () => ok(null));
     const identity = fakeIdentity();
     identity.recall = null;
     open(width, identity);
+    await waitFor(() => expect(reads.strength.getWeekSummary).toHaveBeenCalled());
+    await screen.findByRole('heading', { level: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(dismissals(identity)).toHaveLength(0);
+  });
+
+  test('a week with only workouts shows the sheet, with the empty state for food', async () => {
+    reads.food.getWeekTotals.mockImplementation(async (week: CivilDate) => ok({ weekStart: week, lines: [] }));
+    const identity = fakeIdentity();
+    identity.recall = null;
+    open(width, identity);
     const dialog = await sheet();
-    expect(await within(dialog).findByText(t('weekly.food.empty'))).toBeTruthy();
-    expect(within(dialog).getByText(t('weekly.strength.empty'))).toBeTruthy();
+    expect(within(dialog).getByText(t('weekly.food.empty'))).toBeTruthy();
+    expect(within(dialog).getByText('4 sesiuni')).toBeTruthy();
   });
 
   test('a failed read of the state shows nothing', async () => {

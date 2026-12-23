@@ -17247,6 +17247,10 @@
         {
           "date": "2026-12-20",
           "note": "Built: periodic recall sheet with server-side dismissal state (pull request #356)"
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Owner decision: the recall sheet opens only when last week has a food entry or a workout, so a new account meets no empty week. Changed in apps/web/src/app/RecallSheet.tsx; recall-sheet.test.tsx and e2e/food-day.spec.ts cover it."
         }
       ],
       "was": [

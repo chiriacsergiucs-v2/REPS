@@ -9,7 +9,7 @@
 create table public.food_ratings (
   id                 uuid primary key default gen_random_uuid(),
   client_id          uuid not null references public.identity_profiles (id) on delete cascade,
-  catalog_product_id uuid references public.food_catalog_products (id),
+  catalog_product_id uuid references public.food_catalog_products (id) on delete cascade,
   personal_food_id   uuid,
   rating             smallint not null check (rating between 1 and 5),
   rated_at           timestamptz not null default now(),
@@ -20,6 +20,7 @@ create table public.food_ratings (
 );
 alter table public.food_ratings enable row level security;
 create index food_ratings_personal_food on public.food_ratings (personal_food_id);
+create index food_ratings_catalog_product on public.food_ratings (catalog_product_id);
 grant select on public.food_ratings to authenticated;
 create policy food_ratings_owner on public.food_ratings
   for select to authenticated using (client_id = (select auth.uid()) and (select exists (

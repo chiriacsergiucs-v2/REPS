@@ -16,6 +16,8 @@ const hold = vi.hoisted(() => ({
   plans: [] as unknown[],
   list: null as unknown,
   savePlan: vi.fn(),
+  activatePlan: vi.fn(),
+  candidates: [{ id: 'r2', name: 'Orez' }] as unknown[],
   lockItem: vi.fn(),
   swapItem: vi.fn(),
   saveList: vi.fn(),
@@ -33,9 +35,10 @@ vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
     foodPlans: {
       listPlans: async () => ({ ok: true, value: [...hold.plans] }),
       savePlan: hold.savePlan,
+      activatePlan: hold.activatePlan,
       lockItem: hold.lockItem,
       swapItem: hold.swapItem,
-      listSwapCandidates: answer([{ id: 'r2', name: 'Orez' }]),
+      listSwapCandidates: async () => ({ ok: true, value: hold.candidates }),
     },
     foodPersonalFoods: { listPersonalFoods: answer([]) },
     foodRecipes: { listRecipes: answer([recipe('r1', 'Terci'), recipe('r2', 'Orez')]) },
@@ -80,7 +83,9 @@ const discard = () => screen.queryByRole('alertdialog', { name: t('food.form.dis
 beforeEach(() => {
   hold.plans = [];
   hold.list = null;
-  for (const spy of [hold.savePlan, hold.lockItem, hold.swapItem, hold.saveList, hold.buildList]) spy.mockReset();
+  hold.candidates = [{ id: 'r2', name: 'Orez' }];
+  for (const spy of [hold.savePlan, hold.activatePlan, hold.lockItem, hold.swapItem, hold.saveList, hold.buildList])
+    spy.mockReset();
 });
 
 describe('SCR-116 catalog search', () => {
@@ -161,6 +166,68 @@ describe('SCR-082 weekly plan', () => {
   });
 });
 
+describe('SCR-082 save, activate and blocked plan', () => {
+  test('S15 a confirmed save says so', async () => {
+    hold.savePlan.mockImplementation(async () => ({ ok: true, value: week([item()]) }));
+    const { user } = renderApp({ route: '/mancare/plan', account: CLIENT, now: MONDAY });
+    await user.click(await button(tPlan('food.plan.add')));
+    await user.click(screen.getByRole('radio', { name: 'Terci' }));
+    await user.click(screen.getByRole('radio', { name: 'Mic dejun' }));
+    await user.click(screen.getByRole('checkbox', { name: t('food.weekday.1') }));
+    await user.type(screen.getByRole('textbox', { name: new RegExp(t('food.detail.portion')) }), '250');
+    await user.click(last(tPlan('food.plan.add')));
+    await user.click(await button(tPlan('food.plan.save')));
+    expect(await screen.findByText(tPlan('food.plan.saved'))).toBeTruthy();
+  });
+
+  test('S22 the weekday boxes are one group that carries the missing-day error', async () => {
+    const { user } = renderApp({ route: '/mancare/plan', account: CLIENT, now: MONDAY });
+    await user.click(await button(tPlan('food.plan.add')));
+    await user.click(last(tPlan('food.plan.add')));
+    const group = screen.getByRole('group', { name: tPlan('food.plan.days') });
+    expect(group.getAttribute('aria-invalid')).toBe('true');
+    const described = document.getElementById(group.getAttribute('aria-describedby') ?? '');
+    expect(described?.textContent).toBe(t('food.routine.needDay'));
+  });
+
+  test('S21 a draft is activated at the revision seen', async () => {
+    hold.plans = [week([item()], 3)];
+    hold.activatePlan.mockImplementation(async () => {
+      const active = { ...week([item()], 4), status: 'active' };
+      hold.plans = [active];
+      return { ok: true, value: active };
+    });
+    const { user } = renderApp({ route: '/mancare/plan', account: CLIENT, now: MONDAY });
+    await user.click(await button(tPlan('food.plan.activate')));
+    await waitFor(() => expect(screen.queryByText(tPlan('food.plan.draft'))).toBeNull());
+    expect(screen.queryByRole('button', { name: tPlan('food.plan.activate') })).toBeNull();
+    expect(document.activeElement).toBe(heading());
+    expect(hold.activatePlan.mock.calls[0]?.[0]).toEqual({
+      planId: 'aaaaaaaa-1111-4000-8000-000000000001',
+      baseRevision: 3,
+    });
+  });
+
+  test('S20 a meal without a slot is explained, and locking it in review unblocks', async () => {
+    const lost = { ...item(), mealSlotId: null };
+    hold.plans = [week([lost])];
+    hold.lockItem.mockImplementation(async () => {
+      const locked = week([{ ...lost, locked: true }], 2);
+      hold.plans = [locked];
+      return { ok: true, value: locked };
+    });
+    const { user } = renderApp({ route: '/mancare/plan', account: CLIENT, now: MONDAY });
+    expect(await screen.findByText(tPlan('food.plan.deletedSlot'))).toBeTruthy();
+    await user.click(screen.getByRole('link', { name: tPlan('food.plan.review') }));
+    await user.click(await screen.findByRole('button', { name: new RegExp(`^${tPlan('food.plan.lock')}:`) }));
+    await screen.findByText(tPlan('food.plan.locked'));
+    await user.click(screen.getByRole('button', { name: t('action.back') }));
+    const add = await button(tPlan('food.plan.add'));
+    expect(add.getAttribute('aria-disabled')).not.toBe('true');
+    expect(screen.queryByText(tPlan('food.plan.deletedSlot'))).toBeNull();
+  });
+});
+
 describe('SCR-086 plan review', () => {
   test('N14 after a lock the focus is on the unlock button, which names the meal', async () => {
     hold.plans = [week([item()])];
@@ -178,6 +245,19 @@ describe('SCR-086 plan review', () => {
     await user.click(await button(`${tPlan('food.plan.swap')}: Mic dejun · Terci`));
     await user.click(await button('Orez'));
     await waitFor(() => expect(screen.getAllByRole('status').map((s) => s.textContent)).toContain('Mic dejun · Orez'));
+  });
+});
+
+describe('SCR-086 swap with nothing to offer', () => {
+  test('S19 an empty candidate list is said', async () => {
+    hold.plans = [week([item()])];
+    hold.candidates = [];
+    const { user } = renderApp({ route: '/mancare/plan/revizuire', account: CLIENT, now: MONDAY });
+    await user.click(await button(`${tPlan('food.plan.swap')}: Mic dejun · Terci`));
+    expect(await screen.findByText(tPlan('food.plan.noSwap'))).toBeTruthy();
+    // Closed here, so its history step does not land in the next test.
+    await user.click(await button(t('action.close')));
+    await waitFor(() => expect(window.history.state?.repsDialog).toBeFalsy());
   });
 });
 

@@ -5,7 +5,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(74);
+select plan(79);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'recipe-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -203,6 +203,22 @@ create temp table ml as select (tap.call(:c3, format('select public.food_save_pe
     'entryZone', 'Europe/Bucharest'))) #>> '{value,id}')::uuid as id;
 select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select id from ml), '10')))) #>> '{error,code}',
   'mass_only', 'a per-100-mL food is refused as a recipe line');
+
+-- A food used by a recipe line keeps its basis: the line's grams would cross mass and volume (Task 143 acceptance 4).
+create function tap.rebase(p_food uuid, p_basis text, p_name text default 'Lapte') returns jsonb language sql as $$
+  select tap.call('7e000000-0000-4000-8000-0000000000c3'::uuid,
+    format('select public.food_save_personal_food(gen_random_uuid(), %L::jsonb)', jsonb_build_object('foodId', p_food,
+      'baseRevision', (select revision from public.food_personal_foods where id = p_food), 'name', p_name,
+      'basis', p_basis, 'energyUnit', 'kcal', 'energyValue', '100')));
+$$;
+select is(tap.rebase((select b from f), 'per_100_ml') #> '{error}',
+  '{"kind": "invalid", "field": "basis", "code": "in_use"}'::jsonb, 'the basis of a food used in a recipe cannot change');
+select is((select basis from public.food_personal_foods where id = (select b from f)), 'per_100_g',
+  'and the food keeps it');
+select is(tap.rebase((select b from f), 'per_100_g', 'Lapte nou') ->> 'ok', 'true',
+  'a change that keeps the basis is saved');
+select is(tap.rebase((select id from ml), 'per_100_g', 'Suc') ->> 'ok', 'true', 'an unused food may change basis');
+select is((select basis from public.food_personal_foods where id = (select id from ml)), 'per_100_g', 'and does');
 
 select * from finish();
 rollback;

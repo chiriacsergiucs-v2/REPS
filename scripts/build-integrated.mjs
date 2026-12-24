@@ -122,24 +122,25 @@ Eligible classes are foundational, v1-standalone and v1-prereq. Every V1 closure
 (test \`tests/resolver.test.mjs\`).`;
   },
   repository() {
-    return `Repository \`chiriacsergiucs-v2/REPS\`. Until Gate E it holds documents and checks only; no application code
-(D-005). Layout:
+    return `Repository \`chiriacsergiucs-v2/REPS\`: a pnpm workspace with the application and its documents. Layout:
 
 | Path | Content |
 | --- | --- |
+| \`apps/web\`, \`apps/mobile\` | The web app and the Expo app |
+| \`packages/\` | Shared, i18n, device, backend, token, native UI and per-domain packages |
+| \`supabase/\` | Migrations and SQL tests |
 | \`docs/apf/\` | The authoritative APF (sha256 checked) and its review log |
 | \`docs/baseline/\` | The uploaded baseline, unchanged |
 | \`docs/flow-01/\` … \`docs/flow-09/\` | One folder per APF stage, each with a \`stage-report.md\` |
 | \`docs/flow-02/features.json\` | The feature register (single source for features and scores) |
-| \`docs/flow-07/work-packages.json\` | The work packages (single source for packages) |
-| \`docs/backlog.md\`, \`docs/gaps.md\`, \`docs/gaps-archive.md\` | The work ledger and the gap ledger with its archive (WP-014) |
-| \`scripts/scope/resolver.mjs\` | The pure scope resolver used by the dashboard and FLOW 10 (moved from \`src/scope/\`, RV4-030) |
-| \`scripts/\` | Document, id, coverage, work-package and ledger checks, the dashboard builder and this integration builder |
-| \`tests/\` | node:test tests of the resolver and the domain edges |
-| \`goals/\` | The goal file and its run reports |
-| \`.github/workflows/docs-check.yml\` | CI: every check above on pull requests and pushes to main |
+| \`docs/flow-07/work-packages.json\` | The work packages |
+| \`planning/\` | Milestones, epics, tasks, questions and legal items |
+| \`scripts/\` | Document, id, coverage and CI checks, the dashboard builder and this integration builder |
+| \`tests/\`, \`e2e/\` | Vitest tests and the Playwright smoke |
+| \`goals/\` | Retired goal files |
+| \`.github/workflows/ci.yml\` | CI: the checks on pull requests |
 
-The application layout after Gate E is defined in Architecture (components) and Operating model.`;
+The application layout is defined in Architecture (components) and Operating model.`;
   },
   operations() {
     return `Production operations (environments, secrets, monitoring, failure modes, rollback, backup restore rehearsal,

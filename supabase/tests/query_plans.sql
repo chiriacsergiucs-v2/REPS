@@ -103,10 +103,11 @@ select is((select count(*)::int from pg_index i join pg_attribute a on a.attreli
             where i.indrelid = 'public.food_entries'::regclass and i.indpred is not null
               and a.attname in ('copied_from', 'replaced_by')), 2,
   'T-199 copied_from and replaced_by of food_entries each lead a partial index');
--- No read path above needs a sequential scan of a journal table for one client.
+-- No read path above needs a sequential scan of a journal table for one client. Only the journal table counts: the
+-- row-level security subplans read small tables (health consent), where the planner may rightly scan.
 select ok(not jsonb_path_exists(tap.plan_of(:me, $$ select s.id from public.strength_sessions s
                                    where s.client_id = (select auth.uid()) and s.deleted_at is null $$),
-                                '$.**."Node Type" ? (@ == "Seq Scan")'),
+                                '$.** ? (@."Node Type" == "Seq Scan" && @."Relation Name" == "strength_sessions")'),
   'T-199 the owner session read does not scan the whole table');
 
 select * from finish();

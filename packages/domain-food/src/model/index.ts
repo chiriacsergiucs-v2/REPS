@@ -139,7 +139,6 @@ export {
   type WeekSubtotal,
 } from './budget.ts';
 export {
-  PERSONAL_FOOD_MEASURE,
   personalFoodPortion,
   validatePersonalFood,
   type PersonalFoodBasis,

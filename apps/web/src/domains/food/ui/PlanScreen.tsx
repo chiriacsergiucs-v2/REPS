@@ -3,7 +3,7 @@
 // whole (C-FO-81) with the held operation id (ADR-010) and reopens from the database. The add form is not drawn: it is
 // the kit's dialog over existing texts. A save keeps locked meals as they are (Question 859), so only the unlocked and
 // added ones are sent; a plan with an unlocked item whose meal was deleted (a save refuses it) is not saved from here.
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tPlan } from '@reps/i18n/food-plan';
@@ -36,6 +36,8 @@ import './food.css';
 export interface PlanScreenProps extends FoodContext, PlanAdapters {
   /** SCR-086, passed only while F-113 is enabled. */
   reviewPath?: string;
+  /** The way to SCR-091, passed only while F-118 is enabled (Task 173). */
+  groceryLink?: ReactNode;
 }
 
 const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
@@ -154,6 +156,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
               {tPlan('food.plan.review')}
             </a>
           ) : null}
+          {plan && added.length === 0 ? props.groceryLink : null}
           <Button
             variant="primary"
             busy={busy}

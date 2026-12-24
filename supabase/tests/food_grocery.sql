@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(32);
+select plan(36);
 
 select tap.new_account_without_consent('7f000000-0000-4000-8000-0000000000d1', 'grocery-noconsent@example.test');
 \set nc '''7f000000-0000-4000-8000-0000000000d1'''
@@ -118,6 +118,23 @@ select is(tap.lines((select r from built)), 'Ovaz 100 ml, Ovaz 200 g, Ovaz 40 g'
 select is(tap.build(:c3, :op3, (select j from both_in)), (select r from built), 'a repeated build answers the first');
 select is(tap.build(:c3, gen_random_uuid(), (select j from both_in)) #>> '{error,code}', 'not_empty',
   'a build never touches a filled list');
+
+-- Task 173: the plan source. A recipe on two days (250 of a 500 g batch with 100 g of the food) and the food itself.
+delete from public.food_grocery_items where client_id = :c3;
+create temp table slot as select (tap.call(:c3, 'select public.food_save_meal_slots(gen_random_uuid(), ''{}''::jsonb)')
+  #>> '{value,slots,0,id}')::uuid as id;
+create temp table pl as select (tap.call(:c3, format('select public.food_save_plan(gen_random_uuid(), %L::jsonb)',
+  jsonb_build_object('weekStart', '2026-12-07', 'items', jsonb_build_array(
+    jsonb_build_object('weekday', 1, 'mealSlotId', slot.id, 'recipeId', r2.a, 'portion', '250'),
+    jsonb_build_object('weekday', 2, 'mealSlotId', slot.id, 'recipeId', r2.a, 'portion', '250'),
+    jsonb_build_object('weekday', 3, 'mealSlotId', slot.id, 'foodId', mine.food, 'portion', '30')))))
+  #>> '{value,id}')::uuid as id
+  from r2, mine, slot;
+select is((select status from public.food_meal_plans where id = (select id from pl)), 'draft', 'a draft plan');
+select is(tap.build(a.who, gen_random_uuid(), jsonb_build_object('planId', (select id from pl))) #>> '{error,kind}',
+  'not_found', 'another account''s plan is not a source') from (values (:c4::uuid), (:t::uuid)) a(who);
+select is(tap.lines(tap.build(:c3, gen_random_uuid(), jsonb_build_object('planId', (select id from pl)))),
+  'Ovaz 130 g', 'the plan sums each day');
 
 select * from finish();
 rollback;

@@ -4,6 +4,7 @@
 // the entry points of disabled features (copy F-032, energy only F-033) are not passed (ADR-015, RV3-025).
 // This module is loaded on demand as its own route chunk (App.tsx, G-092); the context hook lives in context-food.ts so
 // the journal (RT-05, in the start chunk) does not pull these screens in.
+import { tGrocery } from '@reps/i18n/food-grocery';
 import { useEffect, useState, type ComponentProps, type ComponentType, type ReactElement } from 'react';
 import {
   AnalysisScreen,
@@ -429,11 +430,20 @@ function PlanRoute(): ReactElement | null {
       recipes={foodRecipes}
       mealSlots={foodMealSlots}
       {...(__FEATURE_F_113__ ? { reviewPath: FOOD_PATHS.planReview } : {})}
+      {...(__FEATURE_F_118__
+        ? {
+            groceryLink: (
+              <a className="link link--standalone" href={href(FOOD_PATHS.grocery)}>
+                {tGrocery('food.grocery.title')}
+              </a>
+            ),
+          }
+        : {})}
     />
   );
 }
 
-/** RT-82 SCR-091 (Task 167): the grocery list. */
+/** RT-82 SCR-091 (Tasks 167, 173): the grocery list; the plan source only with F-109. */
 function GroceryRoute(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
@@ -442,6 +452,7 @@ function GroceryRoute(): ReactElement | null {
       {...ctx}
       grocery={foodGrocery}
       recipes={foodRecipes}
+      {...(__FEATURE_F_109__ ? { plans: foodPlans } : {})}
     />
   );
 }

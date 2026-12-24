@@ -35,7 +35,7 @@ import {
 } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
-import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
@@ -45,6 +45,7 @@ import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { NoteField, LoadingLine } from '../ui.tsx';
 import { emptyValues, measuresText, toFormValues, typedText, valuesOf, type Values } from './activity-form.ts';
 import { ConflictPanel } from '../ConflictPanel.tsx';
+import { activityMessage } from '@reps/app-core/strength';
 
 /** The text of a problem; a too-long problem names its limit (A10-8). */
 function problemMessage(problem: ActivityProblem): string {
@@ -62,20 +63,6 @@ type Conflict = { current: ActivityEntry; mine: Values };
 
 const isField = (field: string): field is ActivityField =>
   ['activityDate', 'kind', 'durationSeconds', 'distanceM', 'steps', 'note', 'measures'].includes(field);
-
-/** The message of a command error that has no field of its own (main table keys only). */
-function commandMessage(error: CommandError<ActivityError>): MessageKey {
-  switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unauthenticated':
-      return 'auth.expired';
-    case 'consent_required':
-      return 'consent.required';
-    default:
-      return 'error.generic';
-  }
-}
 
 /** The activity adapter, loaded on first use; null until then. */
 function useActivityServer(): ActivityServer | null {
@@ -173,7 +160,7 @@ export function ActivityScreen() {
       return reload();
     }
     if (error.kind === 'unauthenticated') return strengthRoutes.signIn();
-    setSaveState({ kind: 'error', messageKey: commandMessage(error) });
+    setSaveState({ kind: 'error', messageKey: activityMessage(error) });
   };
 
   const remove = async (entry: ActivityEntry) => {
@@ -196,7 +183,7 @@ export function ActivityScreen() {
     if (!done.ok) {
       if (done.error.kind === 'unauthenticated') return strengthRoutes.signIn();
       if (done.error.kind === 'stale_revision') reload();
-      return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : t(commandMessage(done.error)));
+      return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : t(activityMessage(done.error)));
     }
     reload();
     setUndo({ ...entry, ...done.value });
@@ -220,7 +207,7 @@ export function ActivityScreen() {
       setUndo(null);
       return reload();
     }
-    setMessage(t(commandMessage(back.error)));
+    setMessage(t(activityMessage(back.error)));
   };
 
   const set = (patch: Partial<Values>) => form && setForm({ ...form, values: { ...form.values, ...patch } });

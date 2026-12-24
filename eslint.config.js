@@ -53,6 +53,11 @@ const NO_DOM = [
   },
 ];
 const PACKAGE_FILES = ['packages/*/src/**/*.{ts,tsx}'];
+// ADR-041: @reps/app-core takes @reps/backend by `import type` only.
+const APP_CORE_BACKEND = {
+  selector: 'ImportDeclaration[source.value=/^@reps\\/backend/][importKind!="type"]',
+  message: 'ADR-041: @reps/app-core imports @reps/backend types only (`import type`).',
+};
 
 // QG-07: visible text goes through t(); no text literal inside JSX.
 const JSX_TEXT = [
@@ -86,6 +91,7 @@ export const DOMAIN_MATRIX = {
   strength: [],
   coaching: ['strength', 'food', 'consent'],
   transfer: ['strength', 'food'],
+  social: [],
 };
 const SRC_DOMAINS = Object.keys(DOMAIN_MATRIX);
 const ALL_DOMAINS = [...SRC_DOMAINS, 'discovery', 'commerce'];
@@ -511,6 +517,26 @@ export default defineConfig(
     // The platform-neutral packages: no raw HTML, no visible-text literal, no browser global and no network API.
     files: PACKAGE_FILES,
     rules: { 'no-restricted-syntax': ['error', ...RAW_HTML, ...JSX_TEXT, ...NO_DOM, ...NETWORK] },
+  },
+  {
+    // ADR-041: shared, i18n, domain package roots and backend types.
+    files: ['packages/app-core/src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error', ...RAW_HTML, ...JSX_TEXT, ...NO_DOM, ...NETWORK, APP_CORE_BACKEND],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { regex: '(?:^|/)(?:apps|packages)/', message: '@reps/app-core reaches another package only by its name.' },
+            {
+              regex: '^@reps/(?!(?:app-core|shared|i18n|backend)(?:/|$)|domain-[a-z]+$)',
+              message: '@reps/app-core imports only shared, i18n, backend types and domain package roots (ADR-041).',
+            },
+            { regex: '^(?:react|react-dom|react-native|@supabase/)', message: '@reps/app-core has no UI framework.' },
+          ],
+        },
+      ],
+    },
   },
   {
     // The one network door (EN-5): the only package that may make a request or import the backend SDK.

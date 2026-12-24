@@ -35,6 +35,8 @@ const COLUMNS = {
   fatPer100g: 'fat_100g',
   carbohydratePer100g: 'carbohydrates_100g',
   nutriscoreGrade: 'nutriscore_grade',
+  states: 'states_tags',
+  dataQualityErrors: 'data_quality_errors_tags',
 };
 const NUMBERS = ['energyKcalPer100g', 'proteinPer100g', 'fatPer100g', 'carbohydratePer100g'];
 // The table refuses a larger energy value (migration 20261231094400).
@@ -87,6 +89,14 @@ export function mapLine(line, indexes, width, fetchedAt) {
   const grade = cells[indexes.nutriscoreGrade].trim();
   if (!GRADES.has(grade) && !NO_GRADE.has(grade)) invalid += 1;
   row.nutriscoreGrade = GRADES.has(grade) ? grade : null;
+  // Question 120: Open Food Facts' checked state, no data-quality error and nutrition facts present.
+  const states = cells[indexes.states].split(',');
+  row.verification =
+    states.includes('en:checked') &&
+    states.includes('en:nutrition-facts-completed') &&
+    cells[indexes.dataQualityErrors].trim() === ''
+      ? 'verified'
+      : null;
   return { row, invalid };
 }
 

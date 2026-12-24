@@ -5,8 +5,20 @@
 // (`model/`, `data/`) plus its screens in apps/web/src/domains/<d>/ui; both are the same domain here.
 import { cycles, imports, specifiers, type Import, type Manifest, type SourceTree } from './source.ts';
 
-/** Domains with a src folder in V1 (measurement since Task 115, with no edge; discovery and commerce are deferred). */
-export const SRC_DOMAINS = ['identity', 'measurement', 'consent', 'food', 'strength', 'coaching', 'transfer'] as const;
+/**
+ * Domains with a src folder in V1 (measurement since Task 115 and social since Task 402, with no edge; discovery and
+ * commerce are deferred).
+ */
+export const SRC_DOMAINS = [
+  'identity',
+  'measurement',
+  'consent',
+  'food',
+  'strength',
+  'coaching',
+  'transfer',
+  'social',
+] as const;
 export type SrcDomain = (typeof SRC_DOMAINS)[number];
 
 /**
@@ -21,6 +33,7 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
   strength: [],
   coaching: ['strength', 'food', 'consent'],
   transfer: ['strength', 'food'],
+  social: [],
 };
 
 /** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022; the kernel is `@reps/shared`). */
@@ -43,6 +56,9 @@ export const PACKAGE_EDGES: Record<string, readonly string[]> = {
   // Task 705: the design tokens (pure data and types) and the React Native kit built from them.
   tokens: [],
   'ui-native': ['tokens'],
+  // ADR-041: app-level helpers both apps need. It also imports domain package roots (EN-3), and `backend` types by
+  // `import type` only (both decided in checkBoundaries).
+  'app-core': ['shared', 'i18n'],
 };
 /** The external packages a non-domain package may import besides its @reps edges (default: none). */
 export const PACKAGE_EXTERNALS: Record<string, RegExp> = {
@@ -52,7 +68,7 @@ export const PACKAGE_EXTERNALS: Record<string, RegExp> = {
  * The mobile app (apps/mobile/src and apps/mobile/app, Task 705): which `@reps` packages it imports. Only its
  * `src/platform` folder may import the backend door and the device port (EN-5); apps/web never imports the mobile app.
  */
-export const MOBILE_PACKAGES = ['shared', 'i18n', 'tokens', 'ui-native'];
+export const MOBILE_PACKAGES = ['shared', 'i18n', 'tokens', 'ui-native', 'app-core'];
 export const MOBILE_PLATFORM_PACKAGES = ['backend', 'device'];
 /** The non-domain packages a domain package may use (ADR-032, Task 704b). */
 export const DOMAIN_PACKAGE_USES = ['shared', 'backend', 'device'];
@@ -201,7 +217,13 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
       }
     }
     if (from.kind === 'package') {
-      const ok = to.kind === 'package' && (to.name === from.name || (PACKAGE_EDGES[from.name] ?? []).includes(to.name));
+      const core = from.name === 'app-core';
+      const ok =
+        (to.kind === 'package' &&
+          (to.name === from.name ||
+            (PACKAGE_EDGES[from.name] ?? []).includes(to.name) ||
+            (core && to.name === 'backend' && i.typeOnly))) ||
+        (core && to.kind === 'domain' && to.pkg === true);
       if (!ok) {
         out.push({
           rule: 'layer',
@@ -302,6 +324,7 @@ export function docsMatrix(doc: string): { v1: Record<string, string[]>; domainE
     'transfer',
     'discovery',
     'commerce',
+    'social',
   ];
   const words = (cell: string) => names.filter((n) => new RegExp(`\\b${n}\\b`).test(cell));
   const table = (heading: string) => {
@@ -348,8 +371,8 @@ export function checkDocs(doc: string, matrix: Record<string, readonly string[]>
         out.push({ rule: 'EN-7', detail: `${from} → ${to} is not a domain edge in domains.md` });
     }
   }
-  if (Object.keys(domainEdges).length !== 9)
-    out.push({ rule: 'EN-7', detail: `domain table: ${Object.keys(domainEdges).length} domains parsed, 9 expected` });
+  if (Object.keys(domainEdges).length !== 10)
+    out.push({ rule: 'EN-7', detail: `domain table: ${Object.keys(domainEdges).length} domains parsed, 10 expected` });
   return out;
 }
 

@@ -3,11 +3,10 @@
 // refusal into a typed error. A denied read returns `{ kind: 'denied' }` and nothing else, no rows and no text (AC 2).
 // It writes nothing: events are written by the commands in their own transaction (C-ME-01, not callable by clients).
 //
-// OPEN (owner question on Task 115): the repository gives the adapter no door to call. `private.measurement_read_pilot_events`
-// is in the private schema and granted to the service role only (migration 20261209000300), and the view has no grant to
-// an API role (20261212000200); owner decision 2026-12-15 (PA-010, PA-020 option b) keeps the operator outside the app.
-// So no backend binding is made here and nothing in `src/app` uses this port. A binding needs an operator-checked public
-// function, which is an authorization change (operating model §7.2 item 1) and an owner decision.
+// Question 168 (answered 2026-12-21): the port stays unused. PA-010 is not reopened and the operator stays outside the app
+// (owner decision 2026-12-15, PA-010, PA-020 option b): `private.measurement_read_pilot_events` is granted to the service
+// role only (migration 20261209000300) and the view has no grant to an API role (20261212000200). So there is no backend
+// binding and nothing in `src/app` uses this port; adding one is an authorization change and needs a new owner decision.
 import type { Denied, Transport, Unauthenticated } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
 import { parseEventGap, parsePilotEvent } from '../model/index.ts';
@@ -16,7 +15,7 @@ import type { EventGap, EventRange, MeasurementReadError, PilotEvent, PilotRecor
 /** What one read of the operator's door answers: the rows as the database returned them, or a refusal. */
 export type DoorAnswer = { kind: 'answer'; body: unknown } | Denied | Unauthenticated | Transport;
 
-/** The operator's read door; supplied by the caller once the owner decides how the operator reaches it. */
+/** The operator's read door, supplied by the caller; the app supplies none (Question 168). */
 export interface MeasurementDoor {
   readEvents(range: EventRange): Promise<DoorAnswer>;
   readGaps(): Promise<DoorAnswer>;

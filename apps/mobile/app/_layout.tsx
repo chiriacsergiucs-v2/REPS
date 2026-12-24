@@ -19,7 +19,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { clearHeldInvitation } from '../src/features/consent/held.ts';
 import { useInvitationLinks } from '../src/features/consent/use-invitation-links.ts';
-import { AppearanceProvider, useAppDefaultsSync } from '../src/platform/appearance.tsx';
+import { AppearanceProvider, useAccountAccent, useAppDefaultsSync } from '../src/platform/appearance.tsx';
 import { setupPlatform } from '../src/platform/setup.ts';
 import { SessionProvider, useSession } from '../src/session/session.tsx';
 
@@ -35,6 +35,7 @@ function Routes() {
   // The admin appearance defaults, read once after sign-in; offline or an error keeps the cached ones (Task 721).
   const readSettings = useCallback(() => identity.getAppSettings(), [identity]);
   useAppDefaultsSync(account !== null, readSettings);
+  useAccountAccent(account?.id ?? null);
 
   // The invitation secret and the connected note live in memory only and end with the session.
   // An invitation link that arrived signed out stays held until sign-in, so only an end of a signed-in session clears it.

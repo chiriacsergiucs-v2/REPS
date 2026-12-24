@@ -1,15 +1,23 @@
 // The accent colour section of SCR-002 (Task 228, F-124; drawn in UI-173, SCR-097): three round radio buttons named Verde,
-// Roșu and Turcoaz. The choice is applied at once; nothing is sent and nothing is stored (Task 229).
-import { useState, type ReactElement } from 'react';
-import { ACCENTS, applyAccent, readAccent, type Accent } from '../../../platform/appearance/index.ts';
+// Roșu and Turcoaz. The choice is applied at once and kept on this device for the account (Task 229); nothing is sent.
+import { useSyncExternalStore, type ReactElement } from 'react';
+import {
+  ACCENTS,
+  applyAccent,
+  readAccent,
+  saveAccent,
+  watchAccent,
+  type Accent,
+} from '../../../platform/appearance/index.ts';
+import type { AccountId } from '@reps/shared/ids';
 import { t } from '@reps/i18n';
 import './identity.css';
 
-export function AccentSection(): ReactElement {
-  const [accent, setAccent] = useState<Accent>(() => readAccent());
+export function AccentSection({ accountId }: { accountId?: AccountId }): ReactElement {
+  const accent = useSyncExternalStore(watchAccent, () => readAccent());
   const choose = (next: Accent) => {
-    setAccent(next);
     applyAccent(next);
+    if (accountId) saveAccent(accountId, next);
   };
   return (
     <section className="account__appearance" aria-labelledby="accent-title">

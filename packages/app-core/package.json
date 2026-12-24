@@ -1,0 +1,22 @@
+{
+  "name": "@reps/app-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "description": "Reps app-level, platform-neutral helpers the web and mobile apps both need (ADR-041, source-only).",
+  "exports": {
+    "./coaching": "./src/coaching.ts",
+    "./dashboard-sync": "./src/dashboard-sync.ts",
+    "./food": "./src/food.ts",
+    "./strength": "./src/strength.ts"
+  },
+  "dependencies": {
+    "@reps/backend": "workspace:*",
+    "@reps/domain-coaching": "workspace:*",
+    "@reps/domain-food": "workspace:*",
+    "@reps/domain-strength": "workspace:*",
+    "@reps/i18n": "workspace:*",
+    "@reps/shared": "workspace:*"
+  }
+}

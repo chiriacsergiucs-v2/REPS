@@ -110,3 +110,22 @@ ADR-002, ADR-005. Realized through ADR-006 (commands carry the operation id and 
   was, and `parseDraft` reports a present but malformed value as unreadable, kept and not repaired.
 - Nothing else becomes device-durable; offline finishing and cross-device draft recovery stay not built. Status and
   confidence unchanged.
+
+## Revision 2026-12-24 (Task 242; owner answer Question 62, option (c) of PA-015)
+
+- **Device-only draft field.** The workout draft's sets may carry one more optional field, `effort` (perceived effort, a
+  whole number from 1 to 10, Question 114). It stays on the device until the finish command sends it with the finish
+  operation id (`strength_finish_session`, Task 241); an absent key means no rating, never 0.
+- **Device store schema.** The record in store `workoutDrafts` grows by the one optional key. No store, key or
+  `DB_VERSION` change is made for it, so no upgrade step is needed. A draft saved before it restores as it was, and
+  `parseDraft` reports a present but malformed value as unreadable, kept and not repaired.
+- Nothing else becomes device-durable; offline finishing and cross-device draft recovery stay not built. Status and
+  confidence unchanged.
+
+## Revision 2026-12-24 (Task 229; owner answer Question 62, option (c) of PA-015)
+
+- **Device-only settings.** A store `settings`, one record per account, holds the accent choice (F-124). It is never sent
+  to the server, is kept at sign-out and is not shown to another account.
+- **Device store schema.** `DB_VERSION` goes from 4 to 5; the upgrade only creates `settings` and leaves the other stores
+  unchanged. The native adapter uses the same store name in its AsyncStorage namespace.
+- Status and confidence unchanged.

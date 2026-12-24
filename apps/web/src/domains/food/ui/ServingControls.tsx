@@ -3,9 +3,9 @@
 // saves one (name and grams). A food per 100 mL has none (mass only, nothing converted). A refused value shows the
 // field error of the model's typed key; nothing is clamped (QG-15). The save holds one operation id: a double press
 // does nothing and a retry after an unconfirmed answer resends the same id and payload (ADR-010). Out: logging a count
-// of a serving in the journal (no log action for a personal food exists yet), editing and deleting a serving. All text
+// of one serving, editing and deleting a serving (logging one serving is the screen's `renderLog`). All text
 // through t() (QG-07).
-import { useRef, useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { servingPortion, validateServing, type ServingDraft, type ServingField } from '@reps/domain-food/model';
@@ -23,6 +23,8 @@ export interface ServingControlsProps {
   online: boolean;
   /** Called after a save so the screen reads the list again. */
   onSaved: () => void;
+  /** The log control of one serving. */
+  renderLog: (serving: Serving) => ReactNode;
 }
 
 const EMPTY: ServingDraft = { name: '', grams: '' };
@@ -41,7 +43,7 @@ function failMessage(error: CommandError<ServingError>): MessageKey {
 }
 
 export function ServingControls(props: ServingControlsProps): ReactElement {
-  const { food, servings, list, accountId, online, onSaved } = props;
+  const { food, servings, list, accountId, online, onSaved, renderLog } = props;
   const [draft, setDraft] = useState<ServingDraft>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<ServingField, MessageKey>>>({});
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
@@ -128,6 +130,7 @@ export function ServingControls(props: ServingControlsProps): ReactElement {
                       })
                     : t(portion.error.messageKey)}
                 </span>
+                {portion.ok ? renderLog(serving) : null}
               </li>
             );
           })}

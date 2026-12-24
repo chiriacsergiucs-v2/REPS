@@ -1,6 +1,6 @@
 # ADR-041: A legal home for helpers that web and mobile both need
 
-- Status: Proposed (owner decision required; nothing is built, `tests/architecture/rules.ts` and `docs/flow-04/domains.md` are unchanged)
+- Status: Accepted (owner, 2026-12-24, Question 852; built by Task 886, `packages/app-core`)
 - Date: 2026-12-21 · Stage: decision record; change class C4 (a package edge; EN-7 says the matrix and `domains.md` change together)
 - Evidence: the 2026-12-21 cleanup sweep ledger (boundary rows), the 2026-12-20 ledger rows S6 to S10, Task 868 (reverted by EN-4), `tests/architecture/rules.ts` (`PACKAGE_EDGES`, `MOBILE_PACKAGES`, `KERNEL`, `DOMAIN_PACKAGE_USES`), `docs/flow-04/domains.md` EN-4.
 

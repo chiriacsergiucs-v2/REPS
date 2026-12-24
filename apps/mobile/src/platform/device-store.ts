@@ -27,6 +27,7 @@ export const STORES = {
   importDrafts: 'importDrafts',
   importResults: 'importResults',
   layouts: 'dashboardLayouts',
+  settings: 'settings',
 } as const;
 
 const unavailable: StorageUnavailable = { kind: 'storage_unavailable' };
@@ -160,6 +161,7 @@ export const nativeDeviceStore: DeviceStore = {
   importDraftStore: accountDraftStore(STORES.importDrafts),
   importResultStore: accountDraftStore(STORES.importResults),
   layoutStore: accountDraftStore(STORES.layouts),
+  settingsStore: accountDraftStore(STORES.settings),
   pendingCommands,
   purgeImportRecordsExcept,
 };

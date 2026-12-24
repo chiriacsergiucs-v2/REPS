@@ -40,6 +40,11 @@
   table. The port has no backend binding and no caller: the operator reads stay on the service role or the provider
   SQL console (owner decision 2026-12-15, PA-010 and PA-020 option b); the question of how a client could reach the
   operator read is open on Task 115. Tests deferred (D-729, `planning/test-gaps.md`).
+- **Revision 2026-12-24 (Task 402, owner answer to Question 49; change class C4):** the `social` domain folder is created
+  (`packages/domain-social`, `apps/web/src/domains/social`), separate from consent because the consent relationship is a
+  client and trainer pair. It is a skeleton: no table, screen or edge. Its Allowed dependencies are `none`; the change
+  that first needs an edge adds it. Its table prefix is `social_` (EN-8). The EN-7 matrix constant gains the empty
+  `social` row in the same change.
 
 ## Method
 
@@ -79,6 +84,7 @@ identity and platform). Every domain may also use `packages/shared/src` (`@reps/
 | transfer (import and export) | Moving a client's own records in and out: Sheets CSV import, workout CSV export; later cardio import | **F-023**, **F-060**; conditional F-053, F-061, F-062, F-063 | ImportBatch, ImportRowDecision, ColumnMapping, WorkoutExportFile; later ImportedActivity, SourcePreference | Import needs column mapping, preview and duplicate protection [B:252]. Delimiter, date format and decimal notation are confirmed separately; ambiguous rows stay out of history and last-set references until confirmed [B:354]. Export is scoped to the signed-in client's own strength and food records and excludes trainer notes and other categories; scope is explained before download [B:438] (food added by Task 96). Imported cardio stays outside the strength-session denominator [B:442]. | strength, food, consent, measurement, identity | coaching, discovery, commerce |
 | discovery (deferred) | Public trainer profiles, search, inquiries, booking; the Stories experiment | conditional F-026; deferred F-076, F-077, F-078, F-079, F-080 | not modelled in this pass | The public link exposes only published information; client journals stay private [B:474]. Excluded Stories fields disappear from image and link; no journal values in the URL [B:581]. | food, measurement, identity | consent, strength, coaching, transfer, commerce |
 | commerce (deferred) | Payments, entitlements, offers | deferred F-081 to F-089 | not modelled in this pass | Confirmed payment grants one licence even with repeated notifications [B:557]. Two competing requests for the last slot give one reservation [B:555]. | discovery, identity | measurement, consent, food, strength, coaching, transfer |
+| social | Social features between users, such as friends and support groups; table prefix `social_` | none yet | none yet | none yet | none | identity, measurement, consent, food, strength, coaching, transfer, discovery, commerce |
 
 Feature count by assigned domain: identity 3, measurement 1, consent 7, food 25, strength 19, coaching 14, transfer 6,
 discovery 6, commerce 9; total 90 (script, re-run 2026-12-09 after F-090 was added in FLOW 09).
@@ -158,6 +164,12 @@ discovery 6, commerce 9; total 90 (script, re-run 2026-12-09 after F-090 was add
   (`features.json`). Strength and food export their read views (`SessionView`, `ClientFoodDayView`); coaching composes
   them on its F-090 routes through their `index.ts`, and the client's own session screen composes the coaching panels in
   `apps/web/src/app` (FLOW 09 RV2-016).
+- **Revision 2026-12-24 (Task 886, ADR-041; change class C4):** a new source-only package `packages/app-core`
+  (`@reps/app-core`) holds the helpers both apps need that take more than one of the kernel, the copy, a backend type and a
+  domain type: the command wording and the dashboard host's record reading and save wording. Package edge: `app-core`
+  imports `shared`, `i18n`, domain package roots (EN-3) and `backend` by `import type` only. No domain, `shared` or `i18n`
+  imports it; both apps may (`MOBILE_PACKAGES`). One export per file, so the web still loads the dashboard reading on
+  demand. No domain edge and no EN rule changes.
 
 ### V1 TypeScript edges (FLOW 09 RV2-021)
 
@@ -167,7 +179,7 @@ folders (`apps/mobile/src/features/<domain>`) follow the same matrix; its other 
 
 | From | May import (V1) | Needed by |
 | --- | --- | --- |
-| identity, measurement, consent, food, strength | no other domain | — (`CATEGORIES` lives in the consent domain package, `packages/domain-consent/src/model`; measurement has a `src` folder since Task 115, a read-only operator model and port with no screen and no edge) |
+| identity, measurement, consent, food, strength, social | no other domain | — (`CATEGORIES` lives in the consent domain package, `packages/domain-consent/src/model`; measurement has a `src` folder since Task 115, a read-only operator model and port with no screen and no edge) |
 | coaching | strength, food, consent | F-090 (`SessionView`, `ClientFoodDayView`, `listSessions`, `getClientFoodDay`, `getConnection`), F-022 |
 | transfer | strength, food | `Exercise`, `normalizeExerciseName`, `searchExercises`, `createExercise` (F-023); `backendServer.listSessions`, `WorkoutSession` (F-060); food: the types `FoodEntry`, `EnergyUnit` (food export file builder, Task 97, Epic 142) |
 | `apps/web/src/app` | every domain's `index.ts` | routes and composition (ADR-015) |
@@ -197,6 +209,7 @@ flowchart TD
   transfer["transfer (import/export)"]
   discovery["discovery (deferred)"]
   commerce["commerce (deferred)"]
+  social["social"]
   composition["composition (src/app, not a domain; F-098, ADR-033)"]
   measurement --> identity
   consent --> identity
@@ -234,7 +247,7 @@ flowchart TD
 ```
 
 Topological order (bottom first): identity, measurement, consent, food, strength, coaching, transfer, discovery,
-commerce.
+commerce. social has no edge.
 
 ## System context
 
@@ -275,6 +288,8 @@ REPS/
 │   │       │   ├── device-store/             IndexedDB adapter of the @reps/device port, registers itself (F-019, ADR-010, D-427)
 │   │       │   ├── appearance/ read-cache/   web-only, used only by web code (stay here, Task 704)
 │   │       │   ├── camera/                   rear camera through getUserMedia, a code-decoder port and the browser's BarcodeDetector; typed failures, no network, no logging (Task 253, F-015)
+│   │       │   ├── image/                on-device photo preparation before storage (resize and re-encode, meal photo); typed failures, no network, no logging (Tasks 345, 413)
+│   │       │   ├── speech/                   one Romanian phrase through the browser's SpeechRecognition, on-device only, else `unsupported`; typed failures, no network, no logging (Task 417)
 │   │       │   └── config.ts                 public build settings (ADR-015)
 │   │       ├── ui-kit/                       shared presentational components (FLOW 05); may import @reps/shared and @reps/i18n, never a domain
 │   │       └── domains/                      the screens of each domain and its web composition (model/ and data/ are in packages/domain-<d>, Task 704b)
@@ -295,8 +310,10 @@ REPS/
 │   │           ├── coaching/                 F-022, F-068, F-069, F-090
 │   │           │   ├── ui/                   client list and journal reads (F-090), session note, comments, preparation note
 │   │           │   └── index.ts
-│   │           └── transfer/                 F-023, F-060
-│   │               ├── ui/                   import preview and confirmation, export
+│   │           ├── transfer/                 F-023, F-060
+│   │           │   ├── ui/                   import preview and confirmation, export
+│   │           │   └── index.ts
+│   │           └── social/                   no screen yet (Task 402)
 │   │               └── index.ts
 │   └── mobile/                       the mobile app, package @reps/mobile (ADR-032, Task 705): one role-aware Expo app for Android and iPhone; app.json, app.config.ts, eas.json, metro.config.js, assets/
 │       ├── app/                          Expo Router routes: _layout.tsx (platform set-up, theme, splash), index (signed-out welcome, or the journal when signed in), sign-in (e-mail code, Task 707), privacy, about, and the signed-in group (app)/ with the Jurnal, Mâncare, Antrenamente, Conexiuni and Cont tabs and the screens pushed over them
@@ -309,6 +326,7 @@ REPS/
 │   ├── device/                       @reps/device: the same-device store port (drafts, pending commands); imports shared; no storage code
 │   ├── tokens/                       @reps/tokens (Task 705): tokens.json from the design-system artifact, unchanged, and the generated typed native theme (src/native.ts); imports nothing
 │   ├── ui-native/                    @reps/ui-native (Task 705): React Native kit (ThemeProvider, Screen, AppText, Button, TextField, ListRow, banners) from the tokens; text through props; imports tokens
+│   ├── app-core/                     @reps/app-core (ADR-041): command wording and dashboard host helpers both apps need; imports shared, i18n, domain roots, backend types
 │   ├── domain-identity/              @reps/domain-identity (F-001): src/{model,data,index.ts}; imports shared, backend (Task 704b)
 │   ├── domain-measurement/           @reps/domain-measurement (F-013): model PilotEvent, EventGap, whitelisted attributes (BR-044); typed read port; imports shared
 │   ├── domain-consent/               @reps/domain-consent: access states, invitation states [B:42-45]; imports shared, backend
@@ -316,6 +334,7 @@ REPS/
 │   ├── domain-strength/              @reps/domain-strength: sets, loads and units, plates per side [B:330], draft rules [B:390]; imports shared, backend, device
 │   ├── domain-coaching/              @reps/domain-coaching: comparison with the previous readable session (F-090, C-CH-12); imports strength, food, consent (the matrix) and shared, backend
 │   ├── domain-transfer/              @reps/domain-transfer: CSV parsing, date and decimal interpretation [B:354], the import wizard rules (`model/wizard.ts`) and its in-memory store (`data/wizard-store.ts`, Task 742; the React hooks stay in each client); imports strength, food (the matrix) and shared, backend, device
+│   ├── domain-social/                @reps/domain-social (Task 402): empty skeleton, src/{model,data,index.ts}; no dependency
 │   └── backend/                      @reps/backend: the only importer of the backend SDK, session refresh, and the command layer (operation ids, uncertain-outcome handling; F-004, ADR-005, ADR-007, ADR-010, ADR-022); imports shared and device; settings, session store and environment injected
 ├── supabase/                         ADR-005, ADR-006, ADR-009
 │   ├── config.toml

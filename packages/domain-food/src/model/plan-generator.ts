@@ -4,15 +4,18 @@
 // the same every day over 3 or more meals, and fat balances the energy target with the factors of D-512.
 //
 // No rule turns a day target into a recipe serving size, so the plan names one recipe per meal and no quantity. Recipes
-// are filtered by allergens and diet tags and taken in turn, in the order given, per meal type. Saving the draft needs
-// the plan command of Task 169 and is not here.
+// are filtered by allergens and diet tags and taken in turn, in the order given, per meal type. A stored item needs a
+// meal slot and a portion, so the caller gives both to `draftToPlanInput`; `saveGeneratedDraft` (data/plans.ts) sends
+// the result to the plan command (C-FO-81) as a draft of source `generator`.
 import { addDecimals, compareDecimals, divideRounded, multiplyDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Invalid } from '@reps/shared/errors';
+import type { Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { MACRO_ENERGY_FACTORS } from './breakdown.ts';
 import { weekStartOf } from './budget.ts';
 import type { GoalEnergy } from './goals.ts';
+import type { MealPlanInput, MealPlanItemInput } from './plan.ts';
 import { weekdayOf, type Weekday } from './targets.ts';
 
 export type DayType = 'hard' | 'easy' | 'rest';
@@ -122,4 +125,32 @@ export function generatePlan(input: PlanInput): Result<DraftPlan, PlanError> {
     });
   }
   return ok({ status: 'draft', days });
+}
+
+/** What a stored plan needs and the generator does not decide. No rule gives a portion, so none has a default. */
+export type DraftChoices = {
+  /** The meal slot of each meal of a day, in the order of `PlanInput.meals`. */
+  mealSlotIds: ReadonlyArray<Uuid>;
+  /** The portion of each recipe by id: grams of cooked food. */
+  portions: Readonly<Record<string, Decimal>>;
+};
+
+export type DraftSaveError =
+  { kind: 'empty_draft' } | { kind: 'missing_slot'; meal: number } | { kind: 'missing_portion'; recipeId: string };
+
+/** The draft as a create of the plan command: the week of its first day, one item per meal of each of its days. */
+export function draftToPlanInput(draft: DraftPlan, choices: DraftChoices): Result<MealPlanInput, DraftSaveError> {
+  const [start] = draft.days;
+  if (start === undefined) return err({ kind: 'empty_draft' });
+  const items: MealPlanItemInput[] = [];
+  for (const day of draft.days) {
+    for (const [meal, recipe] of day.meals.entries()) {
+      const mealSlotId = choices.mealSlotIds[meal];
+      if (mealSlotId === undefined) return err({ kind: 'missing_slot', meal });
+      const portion = choices.portions[recipe.id];
+      if (portion === undefined) return err({ kind: 'missing_portion', recipeId: recipe.id });
+      items.push({ weekday: weekdayOf(day.date), mealSlotId, recipeId: recipe.id as Uuid, portion });
+    }
+  }
+  return ok({ weekStart: weekStartOf(start.date), source: 'generator', items });
 }

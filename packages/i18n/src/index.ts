@@ -65,6 +65,16 @@ export function formatDateTime(instant: string): string {
   );
 }
 
+/**
+ * The text of a failed read's Error state (Task 783). `error` is the failed read's error as the screen holds it
+ * (required, so a screen cannot forget to pass it; `undefined` only where the read has no error value). A read cut at
+ * the server's row limit (`truncated`) says the list is too long, so a partial list is never shown as the whole one
+ * (QG-15); anything else shows `otherwise`, the screen's own failure text, or the generic error.
+ */
+export function readFailureText(error: { readonly kind: string } | undefined, otherwise?: string): string {
+  return error?.kind === 'truncated' ? t('state.truncated') : (otherwise ?? t('error.generic'));
+}
+
 /** Romanian plural forms: one (1), few (0, 2-19, …02-…19) and other (20+, "de" form). */
 export type PluralForms = { one: string; few: string; other: string };
 const plurals = new Intl.PluralRules(LOCALE);

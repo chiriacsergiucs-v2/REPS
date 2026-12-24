@@ -2,8 +2,9 @@
 
 How the operator answers a request for access to and a copy of one's personal data (LEG-11, GDPR Art. 15(1) and 15(3))
 with `private.export_account` (`supabase/migrations/20261217000500_privacy_retention.sql`, `docs/flow-04/data-model.md`
-§6.5), and how the procedure is rehearsed on staging (T-190). In-app export covers workouts only (F-060, BR-037); the
-full copy is an operator procedure until a feature is selected (LEG-11 consequence).
+§6.5), and how the procedure is rehearsed on staging (T-190). In-app export covers the workout CSV
+(F-060, BR-037), the food CSV and the journal JSON (the account's own `food_*`, `strength_*` and `transfer_*` rows;
+C-TR-10, C-TR-18); the full copy is an operator procedure until a feature is selected (LEG-11 consequence).
 
 Status: written. The function is proven in CI on synthetic accounts (T-299, `supabase/tests/access_export.sql`). The
 staging rehearsal T-190 has not run: no staging project exists yet (OA-01, OA-02). Every environment holds synthetic
@@ -19,12 +20,15 @@ accounts only until the first production release (D-601).
 
 ## 2. Make the copy
 
-In the provider's SQL console of the right project, with the operator's own sign-in:
+In `psql`, connected to the right project's database with the operator's own sign-in (`\copy` does not run in a web
+SQL console):
 
 ```sql
 select id from public.identity_profiles where email = '<address from the request>';
-\copy (select private.export_account('<account id>')) to 'reps-copy-<date>.json'
+\copy (select private.export_account('<account id>')) to 'reps-copy-<date>.json' with (format csv, quote e'\x01', delimiter e'\x02')
 ```
+
+Keep the `with (…)` options: without them `\copy` doubles every backslash and the file is not valid JSON.
 
 The answer is one JSON document: `{"ok": true, "value": {"accountId", "exportedAt", "tables": {<table>: [rows]}}}`.
 It holds every row of every public table that names the account as client, trainer, actor, roster member, grant

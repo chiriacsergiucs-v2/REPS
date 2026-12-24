@@ -1319,6 +1319,16 @@ Commands (all `security definer`, `auth.uid()` checked, operation receipts, type
 `food_save_goal` (owner), `food_set_trainer_goal` (trainer; `private.can_read(..., 'nutrition', effective_from)` decided in
 SQL), `food_save_target` (owner). The client goal and the trainer goal are separate records; each keeps its own history.
 
+Recipes, own foods, meal plans and grocery lists (column definitions are in the migrations named; writes go only through
+the commands of `contracts.md` §2.4; an owner's read needs a current health consent, ADR-044):
+
+| Tables | Migrations | Trainer read |
+| --- | --- | --- |
+| `food_personal_foods`, `food_personal_servings` | `20261231030100`, `20261231030200`, `20261231092600`, `20261231096100` | Through the nutrition grant; deleted foods excluded |
+| `food_recipes`, `food_recipe_ingredients` | `20261231092700`, `20261231096100`, `20261231096700`, `20261231096710`, `20261231097350` | Through the nutrition grant |
+| `food_meal_plans`, `food_meal_plan_items` | `20261231097300`, `20261231097700`, `20261231097800` | None |
+| `food_grocery_lists`, `food_grocery_items` | `20261231098000` | None |
+
 ### 4.5 Strength
 
 ```sql

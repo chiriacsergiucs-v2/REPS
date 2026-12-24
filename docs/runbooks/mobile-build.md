@@ -10,9 +10,9 @@ Question 173).
   19.3.0 and 0.88.0 because React Native's renderer needs the exact React version; the web app keeps React 19.3.1.
 - `app/_layout.tsx` calls `setupPlatform()` (`src/platform/setup.ts`) first and holds the splash until it resolves;
   `app/index.tsx` is the signed-out welcome screen and `app/sign-in.tsx` the e-mail code sign-in (Task 707). Signed
-  out, only those two routes exist; signed in, the `app/(app)` routes (two tabs, Conexiuni and Cont, and the consent,
+  out, only those two routes exist; signed in, the `app/(app)` routes (the tabs Jurnal, Mâncare, Antrenamente, Conexiuni and Cont, and the consent,
   sharing, invitation, invite and pending-invitation screens; the screens are in `src/features`, the session in
-  `src/session`). The journal, food and workout tabs arrive with Task 708.
+  `src/session`).
 - `src/platform` is the only place that imports `@reps/backend` and `@reps/device` (lint and `tests/architecture`). The
   Supabase session is in `expo-secure-store`; the same-device draft and pending-command store is on AsyncStorage with the
   semantics of the web IndexedDB adapter; the connection state is `expo-network`; the launch link is `expo-linking`.
@@ -104,9 +104,9 @@ approved placeholder (D-491). `EXPO_PUBLIC_BUILD_SHA` is the commit shown on Abo
 | Config, EAS profiles and packages (no secret, no signing path, public variables only, exact pins, no network or telemetry package, placeholders listed here) | `pnpm check:mobile` |
 | Maestro flows (`apps/mobile/.maestro`): `appId: ${APP_ID}`, allowed commands, every text a typed Romanian key, links of the app scheme to existing routes, no literal input | `pnpm check:maestro` |
 | Build tools absent from the web bundle (after `pnpm build`) | `node scripts/check-mobile.mjs --web-dist apps/web/dist` |
+| Expo setup | `npx expo-doctor` in `apps/mobile` (needs the network) |
 
 CI runs `pnpm check:mobile`, `pnpm check:maestro`, `pnpm tokens:check` and `pnpm mobile:export` in the S4 `mobile` job (`.github/workflows/ci.yml`) when the impact matcher says a changed path can reach the app (`node scripts/ci/impact-matcher.mjs --mobile`); the job sets `EXPO_NO_TELEMETRY=1`, has no Expo or EAS login and no secret. The on-demand EAS build workflow is `.github/workflows/eas-build.yml` (Task 718, below).
-| Expo setup | `npx expo-doctor` in `apps/mobile` (needs the network) |
 
 ## EAS builds (on demand, never on every push)
 
@@ -164,13 +164,13 @@ whole number).
 
 Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check
 and the lint. Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`t()` uses `Intl.PluralRules` at load);
-`@supabase/supabase-js` in React Native (URL handling); `crypto.randomUUID` for operation ids (`newOperationId` in `@reps/backend` calls it; React Native does not define it in the installed Expo, Task 720); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); the link from the
-EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
+`@supabase/supabase-js` in React Native (URL handling); `crypto.randomUUID` for operation ids (`newOperationId` in `@reps/backend` calls it; React Native does not define it in the installed Expo, Task 720); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); that the
+EAS CLI honours `EXPO_NO_TELEMETRY`; and the EAS profiles
 themselves.
 
 ## Coaching and transfer screens (Task 709)
 
-Routes sit inside the signed-in group `app/(app)/`, so only a signed-in account reaches them: `/clients`, `/clients/:relationshipId`, `/clients/:relationshipId/session/:sessionId` (trainer) and `/import`, `/import/columns`, `/import/exercises`, `/import/preview`, `/import/result`, `/export` (athlete). Screens are in `apps/mobile/src/features/{coaching,transfer}`; `src/features/routes.ts` (one file with the food and strength routes) lists the paths. Links: Connections opens the client list and each client; Account opens import and export. The session provider (`src/session/session.tsx`) calls `resendAndKeep` once after the session is restored or sign-in, and `clearImportSession` at sign-out and expiry. `src/platform/features.ts` is the only door the screens use for operation ids and the resend; the account comes from `useSession`. Files (Task 740, Question 760): `src/platform/files.ts` picks the import's CSV with `expo-document-picker` and reads its bytes with `expo-file-system` (the same decode and SHA-256 fingerprint as the web's chosen file, Question 761; pasting the text stays as a separate path), and hands each export (workouts and food) to the system share sheet as a `.csv` file named by `formatExportCsv` or `formatFoodExportCsv`, written to the app cache by `expo-file-system` and shared by `expo-sharing`. No config plugin of these packages is added: the picker does not use iCloud and the app receives no shares. Not done: mounting `SessionCoaching` (Task 743). Unverified on a device: operation ids (Question 178), `Intl` ro-RO, the row dialog, the file picker and the file share sheet (Tasks 744, 747).
+Routes sit inside the signed-in group `app/(app)/`, so only a signed-in account reaches them: `/clients`, `/clients/:relationshipId`, `/clients/:relationshipId/session/:sessionId` (trainer) and `/import`, `/import/columns`, `/import/exercises`, `/import/preview`, `/import/result`, `/export` (athlete). Screens are in `apps/mobile/src/features/{coaching,transfer}`; `src/features/routes.ts` (one file with the food and strength routes) lists the paths. Links: Connections opens the client list and each client; Account opens import and export. The session provider (`src/session/session.tsx`) calls `resendAndKeep` once after the session is restored or sign-in, and `clearImportSession` at sign-out and expiry. The screens take operation ids from `src/platform/commands.ts` (`newOperationId`); the resend is `src/features/transfer/resend.ts`; the account comes from `useSession`. Files (Task 740, Question 760): `src/platform/files.ts` picks the import's CSV with `expo-document-picker` and reads its bytes with `expo-file-system` (the same decode and SHA-256 fingerprint as the web's chosen file, Question 761; pasting the text stays as a separate path), and hands each export (workouts and food) to the system share sheet as a `.csv` file named by `formatExportCsv` or `formatFoodExportCsv`, written to the app cache by `expo-file-system` and shared by `expo-sharing`. No config plugin of these packages is added: the picker does not use iCloud and the app receives no shares. Not done: mounting `SessionCoaching` (Task 743). Unverified on a device: operation ids (Question 178), `Intl` ro-RO, the row dialog, the file picker and the file share sheet (Tasks 744, 747).
 
 ## Maestro flows (Task 716)
 

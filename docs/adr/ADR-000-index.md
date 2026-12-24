@@ -56,7 +56,7 @@ later features that only follow it do not count.
 | ADR-031 | `docs/adr/` | pending, partly built; remaining: Task 694 |
 | ADR-032 | `docs/adr/` | in progress (PR #202, Task 702) |
 | ADR-033 | `docs/adr/` | pending (Accepted 2026-12-18, Question 764; not built; Epic 198) |
-| ADR-034 | `docs/adr/` | pending (Accepted 2026-12-19, Questions 70, 72, 73, 74, 75, 77, 84; not built; epic scope pass) |
+| ADR-034 | `docs/adr/` | pending (Accepted 2026-12-19, Questions 70, 72, 73, 74, 75, 77, 84; partly built; epic scope pass) |
 | ADR-035 | `docs/adr/` | pending (Accepted 2026-12-20, decision G5; not built; Tasks 139, then 290) |
 | ADR-036 | `docs/adr/` | pending (Accepted 2026-12-21, Question 787; built by Tasks 202, 204, 230, 905) |
 | ADR-037 | `docs/adr/` | pending (Accepted 2026-12-21, Question 830; not built; Task 232; F-039 selected) |

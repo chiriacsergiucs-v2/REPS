@@ -113,7 +113,7 @@ Seven core skills (D-705); owner skills beside them are not capped (D-733). Comm
 
 | Field | Specification |
 | --- | --- |
-| Trigger | Step 4 of every package; any change to `supabase/`, `apps/web/src/platform`, `contracts.md` types, the device store or an origin; on request |
+| Trigger | Step 4 of every package; any change to `supabase/`, `apps/web/src/platform`, `apps/mobile/src/platform`, `packages/backend`, `packages/device`, `contracts.md` types, the device store or an origin; on request |
 | Required context | `domains.md` (edges and EN checks), the ADRs the package cites, `contracts.md`, `data-model.md`, the diff |
 | Preconditions | A diff or plan exists |
 | Sequence | 1. List the domains and edges the diff touches. 2. Check each edge against `domains.md`. 3. Check each new type, table, function or policy against the contract and data model. 4. Run the EN checks (WP-023). 5. Decide whether a stop condition of `operating-model.md` §7.2 applies; if yes, require an ADR (next number from the ADR-000 index, D-703). 6. Report |
@@ -155,7 +155,7 @@ Seven core skills (D-705); owner skills beside them are not capped (D-733). Comm
 
 | Field | Specification |
 | --- | --- |
-| Trigger | Step 12 of every package, started when the pull request opens and run in parallel with CI (D-720); "review this"; always for `supabase/` and `apps/web/src/platform/backend` changes (QG-25) |
+| Trigger | Step 12 of every package, started when the pull request opens and run in parallel with CI (D-720); "review this"; always for `supabase/` and `packages/backend/src` changes (QG-25) |
 | Required context | The diff, the package, its ACs, the QG checklist, the threat ids it touches |
 | Preconditions | The reviewer did not write the diff; tools are read-only |
 | Sequence | 1. Check each AC against a test. 2. Walk the QG checklist. 3. Check security items (RLS, secrets, origins, input validation). 4. UI pass with the vendored review skills when the diff touches UI; blocking only with a QG id (D-718). 5. Check for duplicated rule text and dead code. 6. Report |

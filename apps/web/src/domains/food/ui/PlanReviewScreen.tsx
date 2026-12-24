@@ -1,8 +1,8 @@
 // SCR-086 Plan review and swap (Task 175, PT-236; F-113; drawing UI-162): one day of the week's plan; a meal is locked
-// (C-FO-87) or, for a recipe, swapped for another of the owner's recipes (C-FO-86, C-FO-88). Both save at once with the
-// held operation id (ADR-010) and the revision seen. A locked meal shows "Blocat" and offers neither (Task 175,
-// acceptance 2; the drawing's swap button on a locked row is not followed). Not built from the drawing: the portions
-// stepper and "Salvează planul", both a whole re-save that would drop the locks (Question 859, open).
+// (C-FO-87) or, for a recipe, swapped for another of the owner's recipes (C-FO-86, C-FO-88). Each saves at once with the
+// held operation id (ADR-010) and the revision seen. A locked meal shows "Blocat" and offers only the unlock (C-FO-89,
+// Question 859; Task 175, acceptance 2: the drawing's swap button on a locked row is not followed). Not built from the
+// drawing: the portions stepper and "Salvează planul"; it names no way to pick the meal and no unit or step.
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { tPlan } from '@reps/i18n/food-plan';
@@ -76,8 +76,13 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [swapping, setSwapping] = useState<{ plan: MealPlan; item: MealPlanItem } | null>(null);
   const inFlight = useRef(false);
-  // A lock removes its own button, so the row's status takes the focus.
-  const focusLocked = useRef<string | null>(null);
+  // A lock or an unlock removes its own button, so the row's status, or its lock button, takes the focus.
+  const focusRow = useRef<string | null>(null);
+  const takeFocus = (itemId: string) => (element: HTMLElement | null) => {
+    if (!element || focusRow.current !== itemId) return;
+    focusRow.current = null;
+    element.focus();
+  };
   useDocumentTitle(tPlan('food.plan.review'));
 
   const data = weeks.load.status === 'ready' ? weeks.load.value : null;
@@ -89,7 +94,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
 
   /** Runs one item command; the answer, or the current plan of a stale revision, replaces what is shown. */
   const run = async (
-    command: 'food_lock_plan_item' | 'food_swap_plan_item',
+    command: 'food_lock_plan_item' | 'food_unlock_plan_item' | 'food_swap_plan_item',
     itemId: string,
     input: object,
     send: (operationId: Parameters<typeof plans.lockItem>[1]) => ReturnType<typeof plans.lockItem>,
@@ -105,7 +110,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
     inFlight.current = false;
     setBusyId(null);
     if (done.ok) {
-      if (command === 'food_lock_plan_item') focusLocked.current = itemId;
+      if (command !== 'food_swap_plan_item') focusRow.current = itemId;
       return weeks.adopt(done.value);
     }
     fail(done.error);
@@ -127,6 +132,11 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
   const lock = (current: MealPlan, item: MealPlanItem): void => {
     const input = { planId: current.id, baseRevision: current.revision, itemId: item.id };
     void run('food_lock_plan_item', item.id, input, (opts) => plans.lockItem(input, opts));
+  };
+
+  const unlock = (current: MealPlan, item: MealPlanItem): void => {
+    const input = { planId: current.id, baseRevision: current.revision, itemId: item.id };
+    void run('food_unlock_plan_item', item.id, input, (opts) => plans.unlockItem(input, opts));
   };
 
   const swap = (current: MealPlan, item: MealPlanItem, recipeId: SwapCandidate['id']): void => {
@@ -167,6 +177,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
             // Each row's buttons share their visible text, so the name adds the meal.
             const lockName = `${tPlan('food.plan.lock')}: ${title}`;
             const swapName = `${tPlan('food.plan.swap')}: ${title}`;
+            const unlockName = `${tPlan('food.plan.unlock')}: ${title}`;
             return (
               <li key={item.id} className="food__entry">
                 <span className="food__entry-text">
@@ -174,20 +185,25 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
                   <span className="food__plan-meta">{itemMeta(data, item)}</span>
                 </span>
                 {item.locked ? (
-                  <span
-                    tabIndex={-1}
-                    ref={(element) => {
-                      if (!element || focusLocked.current !== item.id) return;
-                      focusLocked.current = null;
-                      element.focus();
-                    }}
-                  >
-                    <StatusTag tone="ok" text={tPlan('food.plan.locked')} />
-                  </span>
+                  <>
+                    <span tabIndex={-1} ref={takeFocus(item.id)}>
+                      <StatusTag tone="ok" text={tPlan('food.plan.locked')} />
+                    </span>
+                    <Button
+                      variant="text"
+                      busy={busyId === item.id}
+                      locked={busyId !== null}
+                      accessibleName={unlockName}
+                      onPress={() => unlock(plan, item)}
+                    >
+                      {tPlan('food.plan.unlock')}
+                    </Button>
+                  </>
                 ) : (
                   <>
                     <Button
                       variant="text"
+                      buttonRef={takeFocus(item.id)}
                       busy={busyId === item.id}
                       locked={busyId !== null}
                       accessibleName={lockName}

@@ -3623,8 +3623,8 @@
       "number": 859,
       "title": "Saving a meal plan again replaces all its items, so locked meals lose their lock. Should a re-save keep the locks, refuse, or drop them (Tasks 169, 174)?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner, 2026-12-24: a re-save keeps locked meals and saves the rest; an unlock control is added.",
       "was": [],
       "sources": []
     }

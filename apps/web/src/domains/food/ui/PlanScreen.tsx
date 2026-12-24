@@ -1,8 +1,8 @@
 // SCR-082 Weekly meal plan (Task 172, PT-233; F-109; drawing UI-158): the current week, Monday to Sunday, one row per day
 // with its meals. "Adaugă o masă în plan" puts one recipe or own food in a meal on one or more days; the plan is saved
 // whole (C-FO-81) with the held operation id (ADR-010) and reopens from the database. The add form is not drawn: it is
-// the kit's dialog over existing texts. A saved re-write replaces every item and drops its lock (Question 859, open), so
-// a plan with a locked item, or with an item whose meal was deleted (a save refuses it), is not saved again from here.
+// the kit's dialog over existing texts. A save keeps locked meals as they are (Question 859), so only the unlocked and
+// added ones are sent; a plan with an unlocked item whose meal was deleted (a save refuses it) is not saved from here.
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
@@ -57,9 +57,11 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
 
   const data = weeks.load.status === 'ready' ? weeks.load.value : null;
   const plan = data ? weeks.planOf(data, weekStart) : null;
-  const locked = plan?.items.some((item) => item.locked) ?? false;
-  const blocked = locked || (plan?.items.some((item) => item.mealSlotId === null) ?? false);
-  const items = sent ? sent.input.items : [...(plan?.items ?? []), ...added];
+  const locked = plan?.items.filter((item) => item.locked) ?? [];
+  const unlocked = plan?.items.filter((item) => !item.locked) ?? [];
+  const blocked = unlocked.some((item) => item.mealSlotId === null);
+  // A save never changes a locked item, so the stored ones stand beside what was sent even after a reload.
+  const items = [...locked, ...(sent ? sent.input.items : [...unlocked, ...added])];
 
   const save = async (): Promise<void> => {
     if (inFlight.current || (!sent && added.length === 0)) return;
@@ -67,8 +69,8 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
     // A kept save goes again as it was, with its key, so the server answers it and writes once.
     let pending = sent;
     if (!pending) {
-      // Every stored item goes back as it is; only a plan without a lock or a lost meal gets here.
-      const kept = (plan?.items ?? []).map(
+      // Every unlocked item goes back as it is; the server keeps the locked ones.
+      const kept = unlocked.map(
         ({ weekday, mealSlotId, recipeId, foodId, portion }) =>
           ({
             weekday,
@@ -120,7 +122,6 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
         {tPlan('food.plan.title')}
       </h1>
       {plan?.status === 'draft' ? <StatusTag tone="warn" text={tPlan('food.plan.draft')} /> : null}
-      {locked ? <StatusTag tone="ok" text={tPlan('food.plan.locked')} /> : null}
       {weeks.load.status === 'loading' ? <LoadingState rows={7} /> : null}
       {weeks.load.status === 'error' ? (
         <div>

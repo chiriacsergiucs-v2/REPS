@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(25);
+select plan(32);
 
 select tap.new_account_without_consent('7f000000-0000-4000-8000-0000000000d1', 'grocery-noconsent@example.test');
 \set nc '''7f000000-0000-4000-8000-0000000000d1'''
@@ -85,6 +85,39 @@ select is(tap.as_role('authenticated', a.who, format('select count(*) from publi
   from unnest(array['food_grocery_lists', 'food_grocery_items']) t(name), (values (:t::uuid)) a(who);
 select is(tap.as_role('authenticated', :c3, 'update public.food_grocery_items set checked = false')->>'sqlstate',
   '42501', 'no direct write');
+
+-- Task 165: the build. c3 has one food in two recipes, a per-100-mL food and two diary entries without a food id.
+create function tap.build(p_sub uuid, p_op uuid, p_in jsonb) returns jsonb language sql as $$
+  select tap.call(p_sub, format('select public.food_build_grocery_list(%L::uuid, %L::jsonb)', p_op, p_in));
+$$;
+create function tap.lines(p_result jsonb) returns text language sql as $$
+  select coalesce(string_agg(concat_ws(' ', i->>'label', i->>'quantity', i->>'unit'), ', ' order by concat_ws(' ', i->>'quantity', i->>'unit')), '')
+    from jsonb_array_elements(p_result #> '{value,items}') i;
+$$;
+create temp table mine as select tap.food_of(:c3, 'Ovaz') as food;
+create temp table r2 as select tap.recipe_of(:c3, food) as a, tap.recipe_of(:c3, food) as b from mine;
+insert into public.food_entries (client_id, route, food_name, label_energy_value, energy_unit, basis,
+  preparation_state, portion_quantity, portion_measure, energy_value, journal_date, entry_zone, created_operation_id)
+select :c3, 'manual', 'Ovaz', 60, 'kcal', v.basis, 'as_sold', v.q, v.m, 60 * v.q * 0.01, '2026-11-02',
+  'Europe/Bucharest', gen_random_uuid()
+  from (values ('per_100_g', 'g', 40), ('per_100_ml', 'mL', 100)) v(basis, m, q);
+delete from public.food_grocery_items where client_id = :c3;
+
+select is(tap.build(null, gen_random_uuid(), '{}') #>> '{error,kind}', 'unauthenticated', 'a build needs an actor');
+select is(tap.build(:c3, gen_random_uuid(), '{}') #> '{value,items}', '[]'::jsonb, 'no source is an empty list');
+select is(tap.build(:c3, gen_random_uuid(), jsonb_build_object('recipeIds',
+  jsonb_build_array((select their_recipe from x)))) #>> '{error,kind}', 'not_found', 'another client''s recipe');
+select is(tap.build(:c3, gen_random_uuid(), '{"from":"2026-12-09","to":"2026-12-08"}') #>> '{error,code}',
+  'before_from', 'a reversed range is refused');
+\set op3 '''7f000000-0000-4000-8000-000000000003'''
+create temp table both_in as select jsonb_build_object('recipeIds', jsonb_build_array(a, b), 'from', '2026-11-02',
+  'to', '2026-11-02') j from r2;
+create temp table built as select tap.build(:c3, :op3, (select j from both_in)) r;
+select is(tap.lines((select r from built)), 'Ovaz 100 ml, Ovaz 200 g, Ovaz 40 g',
+  'recipes sum by food id; other units and foodless entries stay apart');
+select is(tap.build(:c3, :op3, (select j from both_in)), (select r from built), 'a repeated build answers the first');
+select is(tap.build(:c3, gen_random_uuid(), (select j from both_in)) #>> '{error,code}', 'not_empty',
+  'a build never touches a filled list');
 
 select * from finish();
 rollback;

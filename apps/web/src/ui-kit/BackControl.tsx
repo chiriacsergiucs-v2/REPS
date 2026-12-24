@@ -1,7 +1,7 @@
-// The one look of the in-app "Înapoi" control on the food screens (UI-D22): a text button with a chevron. The screen
-// passes where it goes and, where its parent is named, that name.
+// The one in-app "Înapoi" control (the Reps design-system artifact; UI-D22): a text button with a chevron at the top of a
+// screen. The caller passes where it goes and, where the parent is named, that name.
 import type { ReactElement } from 'react';
-import { Icon } from '../../../ui-kit/index.ts';
+import { Icon } from './Icon.tsx';
 
 export function BackControl({ label, onPress }: { label: string; onPress(): void }): ReactElement {
   return (

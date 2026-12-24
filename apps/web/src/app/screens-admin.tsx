@@ -3,6 +3,8 @@
 // database again (ADR-031, ADR-009).
 import { useEffect, useState, type ReactElement } from 'react';
 import { AdminScreen } from '../domains/identity/index.ts';
+import { WithBack } from './BackButton.tsx';
+import { PATHS } from './routes.ts';
 import { NotFound } from './NotFound.tsx';
 import { useServices } from './services.tsx';
 
@@ -20,5 +22,9 @@ export function AdminRoute(): ReactElement | null {
   }, [data]);
   if (allowed === null) return null;
   if (!allowed || !account) return <NotFound />;
-  return <AdminScreen identity={data.identity} accountId={account.id} />;
+  return (
+    <WithBack parent={PATHS.account}>
+      <AdminScreen identity={data.identity} accountId={account.id} />
+    </WithBack>
+  );
 }

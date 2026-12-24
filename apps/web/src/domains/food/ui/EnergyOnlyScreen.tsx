@@ -3,7 +3,16 @@
 // of a saved energy-only entry (C-FO-02 with its route unchanged).
 import { useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
-import { Button, Checkbox, ChoiceGroup, NumberField, SaveStatus, TextField, useToast } from '../../../ui-kit/index.ts';
+import {
+  BackControl,
+  Button,
+  Checkbox,
+  ChoiceGroup,
+  NumberField,
+  SaveStatus,
+  TextField,
+  useToast,
+} from '../../../ui-kit/index.ts';
 import type { OperationId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import {
@@ -21,7 +30,6 @@ import { entryDetails, entryTime, type EntryDetailsDraft } from '@reps/domain-fo
 import type { EntryDetailsFieldsProps } from './EntryDetailsFields.tsx';
 import { focusField, useFormLeave } from './form-leave.tsx';
 import { useSave } from './use-save.ts';
-import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export interface EnergyOnlyScreenProps extends FoodContext {

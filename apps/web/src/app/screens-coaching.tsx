@@ -19,6 +19,7 @@ import { parseUuid, type OperationId, type Uuid } from '@reps/shared/ids';
 import { civilDateAt, parseCivilDate, type CivilDate, deviceZone } from '@reps/shared/time';
 import { DeniedState, LoadingState, useToast } from '../ui-kit/index.ts';
 import { mondayOf } from './week.ts';
+import { BackButton, WithBack } from './BackButton.tsx';
 import { ClientPage, clientPath, useTrainerConnection } from './ClientPage.tsx';
 import { ClientSession } from './ClientSession.tsx';
 import { NotFound } from './NotFound.tsx';
@@ -26,7 +27,7 @@ import { RouteGuard } from './RouteGuard.tsx';
 import { TrainerHome } from './dashboard/TrainerHome.tsx';
 import { PATHS } from './routes.ts';
 import { TRAINER_HOME_PATH } from './routes-coaching.ts';
-import { href, useRouter } from './router.tsx';
+import { href, useBack, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { clientLabel, coachingSwitches } from './trainer-shared.ts';
 
@@ -84,18 +85,22 @@ function InvitationRoute(): ReactElement | null {
     [data.consent],
   );
   return (
-    <InvitationEntry
-      data={data.consent}
-      accountId={account?.id ?? null}
-      onSignInNeeded={onSignInNeeded}
-      onAccepted={() => navigate(PATHS.journal, { replace: true })}
-      onDeclined={() => {
-        // The toast belongs to SCR-010: it survives the one route change that follows (CMP-015, G-019).
-        toast.show({ text: t('inv.declined'), tone: 'info' }, { afterNavigation: true });
-        navigate(PATHS.journal, { replace: true });
-      }}
-      sharingHrefFor={sharingHrefFor}
-    />
+    // Signed out, the screen is reached from a link and has no parent in the app.
+    <div className="screen">
+      {account ? <BackButton parent="/conexiuni" /> : null}
+      <InvitationEntry
+        data={data.consent}
+        accountId={account?.id ?? null}
+        onSignInNeeded={onSignInNeeded}
+        onAccepted={() => navigate(PATHS.journal, { replace: true })}
+        onDeclined={() => {
+          // The toast belongs to SCR-010: it survives the one route change that follows (CMP-015, G-019).
+          toast.show({ text: t('inv.declined'), tone: 'info' }, { afterNavigation: true });
+          navigate(PATHS.journal, { replace: true });
+        }}
+        sharingHrefFor={sharingHrefFor}
+      />
+    </div>
   );
 }
 
@@ -113,20 +118,22 @@ function InviteRoute(): ReactElement | null {
   }, [data.identity]);
   if (!account) return null;
   return (
-    <InviteScreen
-      data={data.consent}
-      accountId={account.id}
-      askName={askName}
-      saveName={async (displayName) => {
-        const saved = await data.identity.updateDisplayName(
-          { displayName },
-          { operationId: crypto.randomUUID() as OperationId, accountId: account.id },
-        );
-        return saved.ok;
-      }}
-      appRoot={appRoot()}
-      invitationPath={PATHS.invitation}
-    />
+    <WithBack parent="/conexiuni">
+      <InviteScreen
+        data={data.consent}
+        accountId={account.id}
+        askName={askName}
+        saveName={async (displayName) => {
+          const saved = await data.identity.updateDisplayName(
+            { displayName },
+            { operationId: crypto.randomUUID() as OperationId, accountId: account.id },
+          );
+          return saved.ok;
+        }}
+        appRoot={appRoot()}
+        invitationPath={PATHS.invitation}
+      />
+    </WithBack>
   );
 }
 
@@ -134,20 +141,26 @@ function PendingRoute(): ReactElement | null {
   const { account, data } = useServices();
   if (!account) return null;
   return (
-    <PendingInvitationsScreen
-      data={data.consent}
-      accountId={account.id}
-      appRoot={appRoot()}
-      invitationPath={PATHS.invitation}
-      inviteHref={href('/conexiuni/invita')}
-    />
+    <WithBack parent="/conexiuni">
+      <PendingInvitationsScreen
+        data={data.consent}
+        accountId={account.id}
+        appRoot={appRoot()}
+        invitationPath={PATHS.invitation}
+        inviteHref={href('/conexiuni/invita')}
+      />
+    </WithBack>
   );
 }
 
 function SharingRoute({ relationshipId }: { relationshipId: string }): ReactElement | null {
   const { account, data } = useServices();
   if (!account) return null;
-  return <SharingScreen data={data.consent} accountId={account.id} relationshipId={relationshipId} />;
+  return (
+    <WithBack parent="/conexiuni">
+      <SharingScreen data={data.consent} accountId={account.id} relationshipId={relationshipId} />
+    </WithBack>
+  );
 }
 
 /**
@@ -191,11 +204,13 @@ function ClientFoodRoute({ relationshipId, date }: { relationshipId: Uuid; date:
   const { navigate } = useRouter();
   const online = useOnlineStatus();
   const [conn] = useTrainerConnection(relationshipId);
+  const back = useBack(clientPath(relationshipId));
   if (conn.status === 'missing') return <DeniedState backTo={href('/conexiuni')} />;
   if (conn.status !== 'ready') return <LoadingState rows={3} />;
   const c = conn.value;
   return (
     <ClientFoodDayScreen
+      onBack={back}
       data={data.foodTrainer}
       clientId={c.clientId}
       label={clientLabel(c)}
@@ -287,7 +302,9 @@ export function coachingScreen(routeId: string, params: Record<string, string>):
     case 'RT-45':
       return __FEATURE_F_090__ && __FEATURE_F_098__ ? (
         <RouteGuard auth="signedIn" features={['F-020', 'F-090', 'F-098']}>
-          <TrainerHome />
+          <WithBack parent="/conexiuni">
+            <TrainerHome />
+          </WithBack>
         </RouteGuard>
       ) : null;
     default:

@@ -7,10 +7,9 @@ import { t } from '@reps/i18n';
 import { resolveScannedCode, type CatalogProduct, type CatalogReads } from '@reps/domain-food';
 import type { CivilDate } from '@reps/shared/time';
 import { nativeDecoder, openCamera, startScan } from '../../../platform/camera/index.ts';
-import { Button, readFailureText } from '../../../ui-kit/index.ts';
+import { BackControl, Button, readFailureText } from '../../../ui-kit/index.ts';
 import { ScanFallbackSheet, type ScanFallbackReason } from './ScanFallbackSheet.tsx';
 import type { FoodContext } from './shared.ts';
-import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export interface BarcodeScanScreenProps extends FoodContext {

@@ -17,6 +17,7 @@ import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import {
+  BackControl,
   Button,
   Checkbox,
   ChoiceGroup,
@@ -36,7 +37,6 @@ import {
 } from '../../../ui-kit/index.ts';
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
-import { BackControl } from './BackControl.tsx';
 import { DiscardDialog } from './DiscardDialog.tsx';
 import './food.css';
 

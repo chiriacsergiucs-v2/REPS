@@ -13,10 +13,9 @@ import {
 import { t } from '@reps/i18n';
 import { tFoodMarks, type FoodMarksKey } from '@reps/i18n/food-marks';
 import type { AccountId } from '@reps/shared/ids';
-import { Button, EmptyState, LoadingState, readFailureText, useLoad } from '../../../ui-kit/index.ts';
+import { BackControl, Button, EmptyState, LoadingState, readFailureText, useLoad } from '../../../ui-kit/index.ts';
 import { CatalogSearch } from './CatalogSearch.tsx';
 import { decimalText, type FoodContext } from './shared.ts';
-import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export interface CompareScreenProps extends FoodContext {

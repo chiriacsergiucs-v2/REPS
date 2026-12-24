@@ -4,6 +4,7 @@
 // server-confirmed grants (C-CO-12). Session rows show the date and the exercise names, never a count (BR-025, D-353).
 // Offline, no client data is shown from cache (ADR-011); a revocation seen on refetch removes the rows (BR-024).
 // 390 px stacked; 1280 px the note and CMP-170 on the left (320 px), the sessions and food on the right (G-057).
+import { BackButton } from './BackButton.tsx';
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { PreparationNotePanel } from '../domains/coaching/index.ts';
 import { SharingSummary, sharedCategories, type Connection } from '../domains/consent/index.ts';
@@ -70,6 +71,7 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
   if (conn.status === 'error') {
     return (
       <div className="screen">
+        <BackButton parent="/conexiuni" />
         <p role="alert">{readFailureText(conn.error)}</p>
         <Button variant="secondary" onPress={reload}>
           {t('action.retry')}
@@ -81,6 +83,7 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
   const label = clientLabel(c);
   return (
     <div className="screen client">
+      <BackButton parent="/conexiuni" />
       <header className="client__head">
         <ScreenTitle>{label}</ScreenTitle>
         <p>{c.clientEmail}</p>

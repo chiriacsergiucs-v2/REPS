@@ -28,6 +28,7 @@ import type { OperationId, Uuid } from '@reps/shared/ids';
 import { ok, type Result } from '@reps/shared/result';
 import { parseCivilDate } from '@reps/shared/time';
 import {
+  BackControl,
   afterDialogClosed,
   Button,
   Checkbox,
@@ -46,7 +47,6 @@ import {
   useLoad,
 } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
-import { BackControl } from './BackControl.tsx';
 import { DiscardDialog } from './DiscardDialog.tsx';
 import { weekPlan } from './plan-week.ts';
 import './food.css';

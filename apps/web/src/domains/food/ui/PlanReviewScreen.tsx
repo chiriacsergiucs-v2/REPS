@@ -23,6 +23,7 @@ import {
 import { weekStartOf, type Weekday } from '@reps/domain-food/model';
 import type { CivilDate } from '@reps/shared/time';
 import {
+  BackControl,
   Button,
   DateStepper,
   Dialog,
@@ -34,7 +35,6 @@ import {
 } from '../../../ui-kit/index.ts';
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, decimalText, energyText, MEASURE_KEY, type FoodContext } from './shared.ts';
-import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export interface PlanReviewScreenProps extends FoodContext, PlanAdapters {

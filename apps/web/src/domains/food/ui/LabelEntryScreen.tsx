@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import {
+  BackControl,
   Button,
   Checkbox,
   ChoiceGroup,
@@ -59,7 +60,6 @@ import { entryDetails, entryTime, type EntryDetailsDraft } from '@reps/domain-fo
 import type { EntryDetailsFieldsProps } from './EntryDetailsFields.tsx';
 import { focusField, useFormLeave } from './form-leave.tsx';
 import { useSave } from './use-save.ts';
-import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export type LabelEntryMode =

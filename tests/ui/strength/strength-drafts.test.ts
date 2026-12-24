@@ -241,7 +241,8 @@ describe('a late answer never touches a newer draft', () => {
     if (!first.ok) throw new Error('start');
     await data.discardDraft(first.value);
     const newer = await data.startDraft({ accountId: A, now: NOW, zone: ZONE });
-    await data.finishDraft(withSet(first.value, 8), { now: NOW, online: true });
+    const late = await data.finishDraft(withSet(first.value, 8), { now: NOW, online: true });
+    expect(late).toEqual({ kind: 'superseded' });
     expect(calls).toHaveLength(0);
     const kept = await data.loadDraft(A);
     expect(kept.ok && kept.value).toEqual(newer.ok && newer.value);

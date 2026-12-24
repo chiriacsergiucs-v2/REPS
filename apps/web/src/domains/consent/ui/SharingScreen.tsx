@@ -132,7 +132,8 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
         {CATEGORIES.map((category) => {
           const confirmed = c.grants[category].state;
           const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';
-          const state = rows[category];
+          // A reload that shows the share as applied answers the unconfirmed send.
+          const state = rows[category] === 'unconfirmed' && confirmed === 'shared' ? 'idle' : rows[category];
           return (
             <div
               key={category}

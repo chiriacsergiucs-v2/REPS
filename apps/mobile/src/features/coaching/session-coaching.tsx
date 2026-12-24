@@ -17,7 +17,7 @@ import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { AppText, Button, StatusBanner, Card, useTheme } from '@reps/ui-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Alert, AppState, View } from 'react-native';
 import { newOperationId, type CommandError } from '../../platform/commands.ts';
 import { LoadingLine, NoteField, Row, Section } from '../ui.tsx';
@@ -123,8 +123,10 @@ function Composer(props: {
   onSave(): void;
   onCancel?: (() => void) | undefined;
   maxLength?: number;
+  /** Shown in place of sending: the save action is disabled while it is present. */
+  blocker?: ReactNode;
 }) {
-  const { label, hint, saveLabel, text, onText, send, onSave, onCancel, maxLength } = props;
+  const { label, hint, saveLabel, text, onText, send, onSave, onCancel, maxLength, blocker } = props;
   const blocked = blockedTextReason(text, maxLength);
   return (
     <Card>
@@ -138,11 +140,12 @@ function Composer(props: {
       />
       {send.status === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
       {send.message ? <StatusBanner tone="error" message={send.message} /> : null}
+      {blocker}
       <Row>
         <Button
           label={send.status === 'unconfirmed' ? t('action.retry') : saveLabel}
           onPress={onSave}
-          disabled={blocked !== undefined || send.status === 'sending'}
+          disabled={blocked !== undefined || send.status === 'sending' || Boolean(blocker)}
         />
         {onCancel ? <Button label={t('action.cancel')} variant="secondary" onPress={onCancel} /> : null}
       </Row>
@@ -357,6 +360,11 @@ function ClientComments({
         <Composer
           label={t('comment.label')}
           hint={visibleTo}
+          blocker={
+            unknown ? (
+              <RetryBlock onRetry={() => onRetryAudience?.()} error={audienceError ?? { kind: 'unknown' }} />
+            ) : null
+          }
           saveLabel={t('comment.save')}
           maxLength={TEXT_MAX_LENGTH}
           text={text}

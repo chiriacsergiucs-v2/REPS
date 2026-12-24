@@ -42,6 +42,8 @@ export const deviceDrafts: DraftPort = {
 };
 
 export type FinishOutcome =
+  /** The draft was finished, discarded or replaced elsewhere (another tab): nothing was sent; the screen re-reads. */
+  | { kind: 'superseded' }
   | { kind: 'finished'; sessionId: Uuid }
   /** D-426: the session was confirmed under another operation id; the draft is cleared. */
   | { kind: 'already_confirmed'; sessionId: Uuid }
@@ -116,7 +118,11 @@ export function createStrengthData(
     async finishDraft(draft, { now, online }) {
       if (!online && draft.finishOperationId === null) return { kind: 'offline' };
       // A stale copy of a draft that is gone or was replaced is neither written back nor sent.
-      if (draft.finishOperationId === null && !(await isStored(draft))) return { kind: 'storage_unavailable' };
+      if (draft.finishOperationId === null) {
+        const found = await drafts.get(draft.accountId);
+        if (!found.ok) return { kind: 'storage_unavailable' };
+        if (found.value?.sessionId !== draft.sessionId) return { kind: 'superseded' };
+      }
       const operationId = draft.finishOperationId ?? makeOperationId();
       const sending: WorkoutDraft = { ...draft, finishOperationId: operationId };
       if (draft.finishOperationId === null) {

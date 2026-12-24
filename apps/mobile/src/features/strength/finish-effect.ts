@@ -9,6 +9,7 @@ export function finishEffect(outcome: FinishOutcome): FinishEffect {
   switch (outcome.kind) {
     case 'finished':
     case 'already_confirmed':
+    case 'superseded':
       return { next: 'done' };
     case 'offline':
       return { messageKey: 'active.offlineFinish' };

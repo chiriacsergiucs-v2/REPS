@@ -10,6 +10,7 @@ export type {
   NotificationDraft,
   NotificationKind,
   NotificationPreference,
+  OnboardingSeen,
   PreferenceField,
   PreferenceMessageKey,
   PreferenceProblem,

@@ -1,7 +1,9 @@
 // Task 694 (ADR-031): resolveAppearance, readChoice and readDefaults. Admin lock and reduced transparency force solid; a
 // device choice beats the admin default; Sistem follows the system scheme; unreadable or unknown stored values count as
 // no choice. A fake store replaces device storage: nothing leaves the device.
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
+import tokens from '../../packages/tokens/tokens.json';
 import {
   CHOICE_KEY,
   DEFAULTS_KEY,
@@ -111,5 +113,26 @@ describe('readDefaults', () => {
       surface: 'solid',
       glassAllowed: true,
     });
+  });
+});
+
+// Audit N56: the two static files cannot read a CSS variable, so their colours are checked against the tokens.
+describe('browser bar and install colours', () => {
+  const page = tokens.color.tokens.find((token) => token.name === 'surface-100')?.value as Record<string, string>;
+  const file = (path: string) => readFileSync(new URL(`../../apps/web/${path}`, import.meta.url), 'utf8');
+
+  test('the manifest takes the default theme, dark glass', () => {
+    const manifest = JSON.parse(file('public/manifest.webmanifest')) as Record<string, string>;
+    expect(manifest.theme_color).toBe(page['dark-glass']);
+    expect(manifest.background_color).toBe(page['dark-glass']);
+  });
+
+  test('index.html has one theme-color for light and one for dark', () => {
+    const html = file('index.html');
+    for (const mode of ['light', 'dark']) {
+      expect(html).toContain(
+        `<meta name="theme-color" media="(prefers-color-scheme: ${mode})" content="${page[`${mode}-glass`]}" />`,
+      );
+    }
   });
 });

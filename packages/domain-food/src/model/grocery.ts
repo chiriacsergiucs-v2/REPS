@@ -55,6 +55,7 @@ export type GroceryError =
       | 'from'
       | 'to'
       | 'list'
+      | 'items'
     > & { line?: number })
   | (NotFound & { line?: number })
   | CommonCommandError;

@@ -91,6 +91,11 @@ describe('readFoodTrend', () => {
     expect(result).toMatchObject({ ok: true, value: { best: { date: '2026-12-02' }, worst: { date: '2026-12-02' } } });
   });
 
+  test('a year is 365 days ending on the date (audit N57)', async () => {
+    await readFoodTrend({ ...request, range: 365, measure: { energy: 'kcal' } }, { getDailySeries });
+    expect(getDailySeries).toHaveBeenCalledWith('2025-12-08', '2026-12-07');
+  });
+
   test('a macro no entry carries is empty, never 0', async () => {
     const result = await readFoodTrend({ ...request, measure: { macro: 'protein' } }, { getDailySeries });
     expect(result).toEqual({ ok: true, value: { kind: 'empty' } });

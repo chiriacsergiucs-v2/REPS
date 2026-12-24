@@ -30,6 +30,9 @@ export interface FoodSeriesReads {
 /** The ranges of the history screen (SCR-065, Question 111), in days. */
 export const HISTORY_RANGES = [7, 30, 90] as const;
 export type HistoryRange = (typeof HISTORY_RANGES)[number];
+/** The ranges of the trends screen (SCR-098): those of the history, and one year (audit N57, drawing UI-174). */
+export const TREND_RANGES = [...HISTORY_RANGES, 365] as const;
+export type TrendRange = (typeof TREND_RANGES)[number];
 
 /** Food is logged on at least 5 of the last 7 days of the window (Question 111); fewer is "not enough data". */
 export const MIN_LOGGED_DAYS = 5;

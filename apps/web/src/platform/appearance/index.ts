@@ -100,6 +100,14 @@ export function readEnvironment(win: Pick<Window, 'matchMedia'> = window): Envir
   };
 }
 
+/** The browser bar takes the page colour of the theme shown, read from the token stylesheet (audit N56). */
+function paintBrowserBar(root: HTMLElement): void {
+  const doc = root.ownerDocument;
+  const colour = doc?.defaultView?.getComputedStyle(root).getPropertyValue('--surface-100').trim();
+  if (!colour) return;
+  for (const meta of doc.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', colour);
+}
+
 /** Writes the resolved appearance to the root element and returns it. */
 export function applyAppearance(
   root: HTMLElement = document.documentElement,
@@ -110,6 +118,7 @@ export function applyAppearance(
   const resolved = resolveAppearance(choice, defaults, env);
   root.dataset.mode = resolved.mode;
   root.dataset.surface = resolved.surface;
+  paintBrowserBar(root);
   return resolved;
 }
 

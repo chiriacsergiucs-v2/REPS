@@ -243,35 +243,40 @@ export function createDashboardController(
       const operationId = operation ?? newOperationId();
       operation = operationId;
       set({ saving: true });
-      const saved = await context.identity.setDashboardLayout(
-        { surface: context.surface, layout: draft, baseRevision: revision },
-        { operationId, accountId: context.accountId },
-      );
-      set({ saving: false });
-      if (saved.ok) {
-        operation = null;
-        // The layout the person just built is shown and its revision is the base of the next save, even when the
-        // connections cannot be read again for the check in `apply` (A5-7): otherwise the old layout shows and the
-        // next save answers stale_revision.
-        revision = saved.value.revision;
-        set({ shown: draft, message: null });
-        await apply(context, saved.value);
-        remember(context, saved.value);
-        set({ draft: null });
-        return;
-      }
-      const error = saved.error;
-      if (error.kind === 'stale_revision') {
-        operation = null;
-        await apply(context, error.current);
-        remember(context, error.current);
-        set({ draft: null });
+      // `saving` stays set until the answer is applied and the draft closed: a change made in between would be dropped.
+      try {
+        const saved = await context.identity.setDashboardLayout(
+          { surface: context.surface, layout: draft, baseRevision: revision },
+          { operationId, accountId: context.accountId },
+        );
+        if (saved.ok) {
+          operation = null;
+          // The layout the person just built is shown and its revision is the base of the next save, even when the
+          // connections cannot be read again for the check in `apply` (A5-7): otherwise the old layout shows and the
+          // next save answers stale_revision.
+          revision = saved.value.revision;
+          set({ shown: draft, message: null });
+          await apply(context, saved.value);
+          remember(context, saved.value);
+          set({ draft: null, saving: false });
+          return;
+        }
+        const error = saved.error;
+        if (error.kind === 'stale_revision') {
+          operation = null;
+          await apply(context, error.current);
+          remember(context, error.current);
+          set({ draft: null, saving: false });
+          set({ message: (await loadSync()).saveMessage(error) });
+          return;
+        }
+        // A transport failure keeps the edit and the operation id for the retry; any other answer is definitive.
+        if (error.kind !== 'offline' && error.kind !== 'unconfirmed') operation = null;
+        set({ saving: false });
         set({ message: (await loadSync()).saveMessage(error) });
-        return;
+      } finally {
+        set({ saving: false });
       }
-      // A transport failure keeps the edit and the operation id for the retry; any other answer is definitive.
-      if (error.kind !== 'offline' && error.kind !== 'unconfirmed') operation = null;
-      set({ message: (await loadSync()).saveMessage(error) });
     },
   };
 }

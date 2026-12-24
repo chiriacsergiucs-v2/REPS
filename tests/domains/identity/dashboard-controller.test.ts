@@ -20,7 +20,7 @@ function setup(
     device?: DashboardLayoutRecord;
     server?: DashboardLayoutRecord | null;
     loadSync?: () => Promise<never>;
-    connections?: () => Promise<null>;
+    connections?: () => Promise<null | never[]>;
   } = {},
 ) {
   let ids = 0;
@@ -113,6 +113,38 @@ describe('dashboard controller: saving', () => {
     await s.controller.done(s.context);
     return s;
   }
+
+  test('the save stays "saving" while the answer is applied, so an edit made then is refused, not dropped', async () => {
+    let release = (): void => undefined;
+    let held = false;
+    const s = setup({
+      connections: async () => {
+        if (held) await new Promise<void>((resolve) => (release = resolve));
+        return [] as never;
+      },
+    });
+    s.setDashboardLayout.mockResolvedValue({ ok: true, value: record('draft', 2) });
+    s.controller.edit();
+    s.controller.change(layout('draft'), null);
+    held = true;
+    const done = s.controller.done(s.context);
+    await settle();
+    expect(s.controller.getSnapshot().saving).toBe(true);
+    s.controller.change(layout('late'), null);
+    expect(s.controller.getSnapshot().draft).toEqual(layout('draft'));
+    release();
+    await done;
+    expect(s.controller.getSnapshot()).toMatchObject({ draft: null, saving: false });
+  });
+
+  test('a failure while applying the answer does not leave the controller saving', async () => {
+    const s = setup({ loadSync: () => Promise.reject(new Error('chunk')) });
+    s.setDashboardLayout.mockResolvedValue({ ok: true, value: record('draft', 2) });
+    s.controller.edit();
+    s.controller.change(layout('draft'), null);
+    await expect(s.controller.done(s.context)).rejects.toThrow('chunk');
+    expect(s.controller.getSnapshot().saving).toBe(false);
+  });
 
   test.each(['offline', 'unconfirmed'])('%s keeps the draft and the operation id for the retry', async (kind) => {
     const s = await editing(kind);

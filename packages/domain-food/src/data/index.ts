@@ -156,6 +156,8 @@ const ENTRY_COLUMNS = [
   'clientId:client_id',
   'route',
   'catalogProductId:catalog_product_id',
+  'personalFoodId:personal_food_id',
+  'recipeId:recipe_id',
   'foodName:food_name',
   'labelEnergyValue:label_energy_value::text',
   'energyUnit:energy_unit',
@@ -255,13 +257,15 @@ type MacroRow = {
 };
 
 export function toEntry(row: EntryRow): FoodEntry {
-  const { details, catalogProductId, ...entry } = row;
+  const { details, catalogProductId, personalFoodId, recipeId, ...entry } = row;
   const mealSlotId = details ? details.mealSlotId : row.mealSlotId;
   const eatenAt = details ? details.eatenAt : row.eatenAt;
   return {
     ...entry,
     ...(mealSlotId ? { mealSlotId } : {}),
     ...(catalogProductId ? { catalogProductId } : {}),
+    ...(personalFoodId ? { personalFoodId } : {}),
+    ...(recipeId ? { recipeId } : {}),
     labelEnergyValue: canonical(row.labelEnergyValue) as Decimal,
     energyValue: canonical(row.energyValue) as Decimal,
     portionQuantity: canonical(row.portionQuantity),

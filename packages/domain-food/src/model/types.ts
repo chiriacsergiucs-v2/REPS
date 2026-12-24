@@ -16,6 +16,9 @@ export type LabelEntryInput = {
   route: 'manual' | 'copy' | 'catalog';
   /** Required with route `catalog`: the product whose values the person confirmed. */
   catalogProductId?: Uuid;
+  /** The caller's own food or recipe the values came from, at most one, with route `manual` (ADR-051). */
+  personalFoodId?: Uuid;
+  recipeId?: Uuid;
   foodName?: string;
   labelEnergyValue: Decimal;
   energyUnit: EnergyUnit;
@@ -62,6 +65,9 @@ export type FoodEntry = {
   route: FoodEntryInput['route'];
   /** Present only on a `catalog` entry whose product is still in the catalog. */
   catalogProductId?: Uuid;
+  /** Present only while the entry holds the values of that food or recipe (ADR-051). */
+  personalFoodId?: Uuid;
+  recipeId?: Uuid;
   foodName: string | null;
   labelEnergyValue: Decimal;
   energyUnit: EnergyUnit;

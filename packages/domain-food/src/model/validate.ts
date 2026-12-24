@@ -25,6 +25,9 @@ export type LabelEntryDraft = {
   route: 'manual' | 'copy' | 'catalog';
   /** The product of route `catalog`. */
   catalogProductId?: Uuid | undefined;
+  /** The own food or recipe a `manual` entry is made from (ADR-051). */
+  personalFoodId?: Uuid | undefined;
+  recipeId?: Uuid | undefined;
   foodName: string;
   labelEnergyValue: string;
   energyUnit: EnergyUnit | null;
@@ -148,6 +151,8 @@ export function validateFoodEntryInput(
     ...common,
     route: draft.route,
     ...(draft.route === 'catalog' && draft.catalogProductId ? { catalogProductId: draft.catalogProductId } : {}),
+    ...(draft.route === 'manual' && draft.personalFoodId ? { personalFoodId: draft.personalFoodId } : {}),
+    ...(draft.route === 'manual' && draft.recipeId ? { recipeId: draft.recipeId } : {}),
     basis: draft.basis,
     preparationState: draft.preparationState,
     portionPreparationState: portionStateOf(draft),

@@ -275,6 +275,7 @@ REPS/
 │   │       │   ├── device-store/             IndexedDB adapter of the @reps/device port, registers itself (F-019, ADR-010, D-427)
 │   │       │   ├── appearance/ read-cache/   web-only, used only by web code (stay here, Task 704)
 │   │       │   ├── camera/                   rear camera through getUserMedia, a code-decoder port and the browser's BarcodeDetector; typed failures, no network, no logging (Task 253, F-015)
+│   │       │   ├── image/                on-device photo preparation before storage (resize and re-encode, meal photo); typed failures, no network, no logging (Tasks 345, 413)
 │   │       │   └── config.ts                 public build settings (ADR-015)
 │   │       ├── ui-kit/                       shared presentational components (FLOW 05); may import @reps/shared and @reps/i18n, never a domain
 │   │       └── domains/                      the screens of each domain and its web composition (model/ and data/ are in packages/domain-<d>, Task 704b)

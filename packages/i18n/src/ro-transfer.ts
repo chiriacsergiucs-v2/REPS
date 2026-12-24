@@ -124,7 +124,7 @@ export const roTransfer = {
   'activitySource.import.title': 'Import activitate din fișier (FIT)',
   'activitySource.import.chooseFile': 'Alege fișierul de activitate (.fit)',
   'activitySource.import.localNote':
-    'Fișierul se citește pe acest telefon. Nu se încarcă și nu se păstrează; se salvează doar activitățile pe care le confirmi.',
+    'Fișierul se citește pe acest dispozitiv. Nu se încarcă și nu se păstrează; se salvează doar activitățile pe care le confirmi.',
   'activitySource.import.reading': 'Se citește fișierul…',
   'activitySource.import.unreadable':
     'Fișierul nu a putut fi citit. Verifică dacă este un fișier de activitate FIT complet și nemodificat.',

@@ -1,5 +1,7 @@
 // Text and error helpers shared by the food screens: every visible string goes through t() (QG-07, ADR-014), every
 // number through the model's formatters (BR-006) or Intl in ro-RO.
+import * as keys from '@reps/i18n/food-keys';
+import { baseCommandMessage } from '@reps/i18n/food-keys';
 import { LOCALE, pluralText, shortDate, t, type MessageKey } from '@reps/i18n';
 import type { CommandError } from '@reps/backend';
 import type { Decimal } from '@reps/shared/decimal';
@@ -56,46 +58,14 @@ export interface FoodContext {
   now(): Instant;
 }
 
-export const UNIT_KEY: Record<EnergyUnit, MessageKey> = { kcal: 'food.unit.kcal', kJ: 'food.unit.kJ' };
-export const BASIS_KEY: Record<Basis, MessageKey> = {
-  per_100_g: 'food.basis.per100g',
-  per_100_ml: 'food.basis.per100ml',
-  per_serving: 'food.basis.perServing',
-};
-export const PREP_KEY: Record<PreparationState, MessageKey> = {
-  not_stated: 'food.prep.notStated',
-  as_sold: 'food.prep.asSold',
-  prepared: 'food.prep.prepared',
-};
-export const MEASURE_KEY: Record<PortionMeasure, MessageKey> = {
-  g: 'food.measure.g',
-  mL: 'food.measure.ml',
-  serving: 'food.measure.servings',
-};
+export const UNIT_KEY: Record<EnergyUnit, MessageKey> = keys.UNIT_KEY;
+export const BASIS_KEY: Record<Basis, MessageKey> = keys.BASIS_KEY;
+export const PREP_KEY: Record<PreparationState, MessageKey> = keys.PREP_KEY;
+export const MEASURE_KEY: Record<PortionMeasure, MessageKey> = keys.MEASURE_KEY;
 
-export const NUTRIENT_LABEL: Record<TargetNutrient, MessageKey> = {
-  fibre: 'food.nutrient.fibre',
-  sugars: 'food.nutrient.sugars',
-  salt: 'food.nutrient.salt',
-  saturatedFat: 'food.nutrient.saturatedFat',
-  cholesterol: 'food.nutrient.cholesterol',
-  sodium: 'food.nutrient.sodium',
-  water: 'food.nutrient.water',
-};
-export const AMOUNT_UNIT_KEY: Record<TargetUnit, MessageKey> = {
-  g: 'food.measure.g',
-  mg: 'food.unit.mg',
-  ml: 'food.measure.ml',
-};
-export const WEEKDAY_KEY: Record<Weekday, MessageKey> = {
-  1: 'food.weekday.1',
-  2: 'food.weekday.2',
-  3: 'food.weekday.3',
-  4: 'food.weekday.4',
-  5: 'food.weekday.5',
-  6: 'food.weekday.6',
-  7: 'food.weekday.7',
-};
+export const NUTRIENT_LABEL: Record<TargetNutrient, MessageKey> = keys.NUTRIENT_LABEL;
+export const AMOUNT_UNIT_KEY: Record<TargetUnit, MessageKey> = keys.AMOUNT_UNIT_KEY;
+export const WEEKDAY_KEY: Record<Weekday, MessageKey> = keys.WEEKDAY_KEY;
 
 /** "90 kcal": the unrounded E rounded once for display (BR-006). */
 export const energyText = (value: Decimal, unit: EnergyUnit): string => `${formatEnergy(value)} ${t(UNIT_KEY[unit])}`;
@@ -139,24 +109,7 @@ export function portionMessage(raw: string, code: string, basis: Basis | null): 
   return readDecimal(raw) === null ? 'form.number' : 'food.form.portionPositive';
 }
 
-/**
- * The food message of the command errors every write shares (offline, unconfirmed, unauthenticated, consent required),
- * or null for a kind the screen maps itself. Each screen's mapper asks this first, so the copies cannot disagree.
- */
-export function baseCommandMessage(error: { kind: string }): MessageKey | null {
-  switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
-    case 'consent_required':
-      return 'consent.required';
-    default:
-      return null;
-  }
-}
+export { baseCommandMessage };
 
 /** The message a failed command shows next to its control (screens.md › States; QG-15). */
 export function commandMessage(error: CommandError<FoodError>): MessageKey {

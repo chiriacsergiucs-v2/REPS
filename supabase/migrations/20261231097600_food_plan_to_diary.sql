@@ -78,11 +78,12 @@ begin
         return private.op_finish(p_operation_id,
           private.err('invalid', v_no_values || jsonb_build_object('line', i.position)));
       end if;
+      -- Rounded to 12 decimals: a tiny quotient has more decimals than an entry accepts (20).
       v_entry := jsonb_build_object('foodName', rc.name, 'basis', 'per_100_g', 'energyUnit', t.energy_unit,
-        'labelEnergyValue', trim_scale(t.energy / rc.batch_weight_grams)::text,
-        'proteinPerBasis', trim_scale(t.protein / rc.batch_weight_grams)::text,
-        'fatPerBasis', trim_scale(t.fat / rc.batch_weight_grams)::text,
-        'carbohydratePerBasis', trim_scale(t.carbohydrate / rc.batch_weight_grams)::text);
+        'labelEnergyValue', trim_scale(round(t.energy / rc.batch_weight_grams, 12))::text,
+        'proteinPerBasis', trim_scale(round(t.protein / rc.batch_weight_grams, 12))::text,
+        'fatPerBasis', trim_scale(round(t.fat / rc.batch_weight_grams, 12))::text,
+        'carbohydratePerBasis', trim_scale(round(t.carbohydrate / rc.batch_weight_grams, 12))::text);
     end if;
     v_entry := v_entry || jsonb_build_object('portionQuantity', i.portion::text, 'journalDate', v_date);
     select * into v_check from private.food_validate(v_entry, 'copy');

@@ -28,6 +28,7 @@ $$;
 create or replace function public.food_save_plan(p_operation_id uuid, p_plan jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
+  v_missing boolean;
   v_prior jsonb; v_item jsonb; v_pos integer := 0; v_week date; v_field text; v_code text; v_found boolean;
   cur public.food_meal_plans; v_slots jsonb; v_pair jsonb;
   v_uuid constant text := '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
@@ -88,9 +89,13 @@ begin
       end if;
       perform 1 from public.food_meal_slots
         where id = (v_pair->>'mealSlotId')::uuid and client_id = auth.uid() for share;
-      if not found then return private.op_finish(p_operation_id, private.err('not_found')); end if;
+      v_missing := not found;
       v_pair := jsonb_build_object('weekday', (v_pair->>'weekday')::integer,
         'mealSlotId', (v_pair->>'mealSlotId')::uuid);
+      -- A stored pair whose slot was deleted since may be sent back as it was read.
+      if v_missing and not coalesce(cur.planned_slots @> jsonb_build_array(v_pair), false) then
+        return private.op_finish(p_operation_id, private.err('not_found'));
+      end if;
       if v_slots @> jsonb_build_array(v_pair) then
         return private.op_finish(p_operation_id, private.err('invalid', '{"field":"plannedSlots","code":"duplicate"}'));
       end if;

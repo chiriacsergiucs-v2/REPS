@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(25);
+select plan(26);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'diary-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -44,7 +44,7 @@ create function tap.add(p_sub uuid, p_op uuid, p_in jsonb) returns jsonb languag
 $$;
 create function tap.entries() returns bigint language sql as $$
   select count(*) from public.food_entries where client_id = '7e000000-0000-4000-8000-0000000000c3'
-    and journal_date > '2026-12-27'
+    and journal_date between '2026-12-28' and '2027-01-03'
 $$;
 
 select is(tap.as_role('anon', null, 'select public.food_add_plan_day_to_diary(gen_random_uuid(), ''{}''::jsonb)')
@@ -55,6 +55,18 @@ select is(tap.add(:c4, gen_random_uuid(), tap.input(2)) #>> '{error,kind}', 'not
   'T-010 another account gets not_found');
 select is(tap.add(:t, gen_random_uuid(), tap.input(2)) #>> '{error,kind}', 'not_found',
   'T-010 a trainer with the nutrition grant gets not_found');
+-- A trace value in a large batch still adds: the per-100 g quotient is rounded.
+create temp table trace as select (tap.call(:c3, format('select public.food_save_recipe(gen_random_uuid(), %L::jsonb)',
+  jsonb_build_object('name', 'Supa', 'batchWeightGrams', '6000', 'entryZone', 'Europe/Bucharest', 'ingredients',
+    jsonb_build_array(jsonb_build_object('foodId', tap.food_of(:c3, jsonb_build_object('name', 'Trace',
+      'energyValue', '100', 'fatPerBasis', '0.1')), 'grams', '5'))))) #>> '{value,id}')::uuid as id;
+create temp table tp as select (tap.call(:c3, format('select public.food_save_plan(gen_random_uuid(), %L::jsonb)',
+  jsonb_build_object('weekStart', '2027-02-01', 'items', jsonb_build_array(jsonb_build_object('weekday', 1,
+    'mealSlotId', (tap.call(:c3, 'select to_jsonb(min(id::text)) from public.food_meal_slots') #>> '{}'),
+    'recipeId', (select id from trace), 'portion', '300'))))) #>> '{value,id}')::uuid as id;
+select is(tap.add(:c3, gen_random_uuid(), jsonb_build_object('planId', (select id from tp), 'weekday', 1,
+  'entryZone', 'Europe/Bucharest')) #>> '{ok}', 'true', 'a tiny macro quotient is not refused');
+
 select is(tap.add(:c3, gen_random_uuid(), tap.input(d.v)) #>> '{error,field}', 'weekday', 'weekday ' || d.v || ' is refused')
   from (values (0), (8)) d(v);
 select is(tap.add(:c3, gen_random_uuid(), tap.input(5)) #> '{error}',

@@ -102,6 +102,18 @@
     0 0 0 5px var(--ink);
 }
 
+/* Forced colours drop shadows and backgrounds: keep each dot's colour and outline the chosen one. */
+@media (forced-colors: active) {
+  .account__accent-dot {
+    forced-color-adjust: none;
+  }
+
+  .account__accent-dot:checked {
+    outline: 3px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+
 .account__accent-dot--brand {
   --dot: var(--brand-own);
 }

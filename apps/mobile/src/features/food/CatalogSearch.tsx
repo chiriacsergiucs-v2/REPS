@@ -14,6 +14,7 @@ import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, Checkbox, TextField } from '@reps/ui-native';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
@@ -64,6 +65,12 @@ export function CatalogSearch({
     void catalogReads.searchCatalog(query).then((found) => {
       if (request !== newest.current) return;
       setLoad(found.ok ? { kind: 'ready', products: found.value } : { kind: 'error', error: found.error });
+      // The list arrives under the button: a screen reader is told which of the two it is.
+      if (found.ok) {
+        AccessibilityInfo.announceForAccessibility(
+          t(found.value.length === 0 ? 'food.catalog.search.none' : 'food.catalog.search.results'),
+        );
+      }
     });
   };
 

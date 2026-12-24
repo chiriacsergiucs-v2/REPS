@@ -1,7 +1,7 @@
 // SCR-011 Food day (screens.md; ui-tests.md §3): UIAC-SCR011-01..06 at 390 and 1280 px with the in-memory food `data/`
 // fake, and the screen part of T-058, T-060..T-065 (AC-F017-01..07). Totals are the server view's unrounded sums
 // rounded once (BR-006, BR-012); there is no combined kcal+kJ figure (D-302).
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
@@ -16,6 +16,24 @@ afterEach(() => {
 });
 
 describe.each(WIDTHS)('SCR-011 at %i px', (width) => {
+  test('audit S40 one date line: the picker, both steps and "Azi" sit on it and each changes the day', async () => {
+    const { user } = renderApp({ route: '/mancare/2026-12-01', width, account: CLIENT, data: { food: fakeFood() } });
+    const picker = () => screen.getByLabelText(t('date.pick')) as HTMLInputElement;
+    await screen.findByText(t('food.day.empty'));
+    const line = picker().closest('.stepper') as HTMLElement;
+    expect(line.querySelectorAll('input[type="date"]')).toHaveLength(1);
+    expect(document.querySelectorAll('input[type="date"]')).toHaveLength(1);
+    expect(within(line).getByRole('button', { name: t('date.today') })).toBeTruthy();
+    await user.click(within(line).getByRole('button', { name: t('date.nextDay') }));
+    await waitFor(() => expect(window.location.pathname).toContain('/mancare/2026-12-02'));
+    await user.click(await screen.findByRole('button', { name: t('date.prevDay') }));
+    await waitFor(() => expect(window.location.pathname).toContain('/mancare/2026-12-01'));
+    fireEvent.change(picker(), { target: { value: '2026-11-15' } });
+    await waitFor(() => expect(window.location.pathname).toContain('/mancare/2026-11-15'));
+    await user.click(await screen.findByRole('button', { name: t('date.today') }));
+    await waitFor(() => expect(window.location.pathname).not.toContain('2026-11-15'));
+  });
+
   test('UIAC-SCR011-01 T-060 TV-013 "Energie înregistrată 150 kcal · 2 intrări · ziua poate fi incompletă"', async () => {
     const food = fakeFood();
     food.seed({ journalDate: '2026-12-08', energyValue: '90', foodName: 'Iaurt natural' });

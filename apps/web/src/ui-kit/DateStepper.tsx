@@ -1,12 +1,21 @@
 // CMP-022 DateStepper: previous / next day or month with the current value in a polite live region. Arithmetic is
 // civil-date arithmetic from src/shared (ADR-013); the container's onChange replaces the route (UI-D03).
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { formatCivilDate, formatMonth, t } from '@reps/i18n';
 import { addDays, addMonths, type CivilDate, type CivilMonth } from '@reps/shared/time';
 import { Icon } from './Icon.tsx';
 
 export type DateStepperProps =
-  | { mode: 'day'; value: CivilDate; today: CivilDate; onChange: (d: CivilDate) => void }
+  | {
+      mode: 'day';
+      value: CivilDate;
+      today: CivilDate;
+      onChange: (d: CivilDate) => void;
+      /** Makes the shown date the date picker itself: the native date input lies over the text. */
+      onPick?: (raw: string) => void;
+      /** A control kept on the same line, after "next day". */
+      after?: ReactNode;
+    }
   | { mode: 'month'; value: CivilMonth; onChange: (m: CivilMonth) => void };
 
 export function DateStepper(props: DateStepperProps): ReactElement {
@@ -26,8 +35,25 @@ export function DateStepper(props: DateStepperProps): ReactElement {
       >
         <Icon name="chevron-left" />
       </button>
-      <span className="stepper__value" aria-live="polite">
-        {label}
+      <span className="stepper__value">
+        <span aria-live="polite">{label}</span>
+        {props.mode === 'day' && props.onPick ? (
+          <input
+            type="date"
+            className="stepper__pick"
+            aria-label={t('date.pick')}
+            value={props.value}
+            onChange={(e) => props.onPick?.(e.target.value)}
+            // A desktop browser opens its calendar only from the input's own icon, which is not visible here.
+            onClick={(e) => {
+              try {
+                e.currentTarget.showPicker?.();
+              } catch {
+                // Refused by the browser: the field still takes a typed date.
+              }
+            }}
+          />
+        ) : null}
       </span>
       <button
         type="button"
@@ -37,6 +63,7 @@ export function DateStepper(props: DateStepperProps): ReactElement {
       >
         <Icon name="chevron-right" />
       </button>
+      {props.mode === 'day' ? props.after : null}
     </div>
   );
 }

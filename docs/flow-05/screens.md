@@ -483,7 +483,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ```text
 ┌──────────────────────────────┐
 │ h1 Mâncare                   │
-│ [◀] marți, 8 dec. 2026 [▶]   │ CMP-022 DateStepper (+ "Alege data", "Azi")
+│ [◀] marți, 8 dec. 2026 [▶]   │ CMP-022 DateStepper; the date is "Alege data"; "Azi" on the same line
 │ CMP-100 DayTotals:           │
 │ Energie înregistrată 150 kcal│
 │ · 2 intrări · ziua poate fi  │
@@ -517,8 +517,9 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **State ownership:** URL `:data`; server query `['food','day',date]` (invalidated by saves, deletes, date changes for
   both old and new dates); local — the pending Undo token.
 - **Actions:** previous/next day (`k:date.prevDay` "Ziua anterioară" (Previous day) [P], `k:date.nextDay` "Ziua
-  următoare" (Next day) [P]), `k:date.pick` "Alege data" (Pick a date) [P] (native date input, any date), `k:date.today`
-  "Azi" (Today) [P]; row tap → SCR-014; row menu `k:action.edit` → SCR-012 edit, `k:food.entry.copy` "Copiază" (Copy)
+  următoare" (Next day) [P]), `k:date.pick` "Alege data" (Pick a date) [P] (native date input, any date; it lies over the shown date, so
+  one date line, and is visible on keyboard focus; audit S40), `k:date.today` "Azi" (Today) [P], on that line when the day
+  is not today; row tap → SCR-014; row menu `k:action.edit` → SCR-012 edit, `k:food.entry.copy` "Copiază" (Copy)
   [P] → SCR-012 `?copiaza=` (F-032), `k:action.delete` → CMP-013 `k:food.delete.title` "Ștergi această intrare?" (Delete
   this entry?) [P] → delete → toast `k:food.deleted` "Intrare ștearsă" (Entry deleted) [P] with "Anulează ștergerea".
 - **Screen links:** "Raport de nutriție" → SCR-064; "Analiza nutrienților" → SCR-067 (F-094).
@@ -567,7 +568,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 | Partial | n/a: an unconfirmed save stays on SCR-012 or SCR-013, which navigate only after confirmation, so this list holds server-confirmed entries only (RV3-005) |
 | Offline | Banner "Fără conexiune — se afișează ultimele date încărcate"; the last loaded day stays visible; delete and edit show `k:error.offlineWrite`; days never loaded show `k:food.day.offlineNotLoaded` "Ziua aceasta nu a fost încărcată înainte. Revino când ai conexiune." (This day was not loaded before. Come back when you are online.) [P] (F-017 E2) |
 
-- **Accessibility:** the stepper buttons have names "Ziua anterioară"/"Ziua următoare"; the date heading is an `h2`
+- **Accessibility:** the stepper buttons have names "Ziua anterioară"/"Ziua următoare"; the shown date is a text
   with `aria-live=polite` so the new date is announced; the list is a `ul` with each row a link plus a separate menu
   button `k:food.entry.menu` "Opțiuni pentru {name}" (Options for {name}) [P]; the total line is a `p` read before the
   list; the Undo toast button is reachable by keyboard and does not steal focus.

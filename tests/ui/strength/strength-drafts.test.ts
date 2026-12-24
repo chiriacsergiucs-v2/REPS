@@ -196,3 +196,54 @@ describe('finish (C-ST-08)', () => {
     expect(calls[0]?.payload).toMatchObject({ sessionDate: '2026-12-08', entryZone: ZONE, elapsedMs: 2_700_000 });
   });
 });
+
+describe('a late answer never touches a newer draft', () => {
+  async function overlap(late: Answer) {
+    let answerLate!: (a: Answer) => void;
+    const held = new Promise<Answer>((resolve) => (answerLate = resolve));
+    let calls = 0;
+    const server = {
+      finishSession: () => (++calls === 1 ? held : Promise.resolve(ok({ sessionId: ROW }))),
+    } as unknown as StrengthServer;
+    const data = createStrengthData(server, deviceDrafts);
+    const first = await data.startDraft({ accountId: A, now: NOW, zone: ZONE });
+    if (!first.ok) throw new Error('start');
+    // The launch retry: sent, not answered yet.
+    const launch = data.finishDraft(withSet(first.value, 8), { now: NOW, online: true });
+    await expect.poll(() => calls).toBe(1);
+    // The person's Retry is answered, and a newer workout is started.
+    const frozen = await data.loadDraft(A);
+    if (!frozen.ok || !frozen.value) throw new Error('frozen');
+    await data.finishDraft(frozen.value, { now: NOW, online: true });
+    const newer = await data.startDraft({ accountId: A, now: NOW, zone: ZONE });
+    if (!newer.ok) throw new Error('newer');
+    answerLate(late);
+    await launch;
+    const kept = await data.loadDraft(A);
+    expect(kept.ok && kept.value).toEqual(newer.value);
+  }
+
+  test.each([
+    ['unconfirmed', err({ kind: 'unconfirmed' as const })],
+    ['unauthenticated', err({ kind: 'unauthenticated' as const })],
+    ['storage_unavailable', err({ kind: 'storage_unavailable' as const })],
+    ['rejected', err({ kind: 'invalid' as const, field: 'unknown' as const, code: 'x' })],
+    ['finished', ok({ sessionId: ROW })],
+    ['already_confirmed', err({ kind: 'already_confirmed' as const, sessionId: ROW })],
+  ])('%s', async (_name, late) => {
+    await overlap(late as Answer);
+  });
+
+  test('a stale copy of a finished draft is not written back or sent', async () => {
+    const { server, calls } = stubServer([]);
+    const data = createStrengthData(server, deviceDrafts);
+    const first = await data.startDraft({ accountId: A, now: NOW, zone: ZONE });
+    if (!first.ok) throw new Error('start');
+    await data.discardDraft(first.value);
+    const newer = await data.startDraft({ accountId: A, now: NOW, zone: ZONE });
+    await data.finishDraft(withSet(first.value, 8), { now: NOW, online: true });
+    expect(calls).toHaveLength(0);
+    const kept = await data.loadDraft(A);
+    expect(kept.ok && kept.value).toEqual(newer.ok && newer.value);
+  });
+});

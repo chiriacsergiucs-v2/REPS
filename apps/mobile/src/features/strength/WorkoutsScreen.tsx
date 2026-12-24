@@ -6,6 +6,7 @@
 import { t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { sessionExerciseNames, strengthData, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength';
+import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -16,6 +17,7 @@ import { cancelRestEndNotification } from '../../platform/rest-alerts.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { strengthRoutes } from '../routes.ts';
+import { queueDraftWrite } from './draft-writes.ts';
 import { finishEffect, isFrozen } from './finish-effect.ts';
 import { setsText, shortDate } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
@@ -33,6 +35,24 @@ export function WorkoutsScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // One finish at a time, on the draft as stored now; null when that workout is no longer the stored one.
+  const finishStored = (copy: WorkoutDraft) =>
+    queueDraftWrite(async () => {
+      const found = await strengthData.loadDraft(copy.accountId);
+      if (!found.ok) return { kind: 'storage_unavailable' as const };
+      if (found.value?.sessionId !== copy.sessionId) return null;
+      return strengthData.finishDraft(found.value, { now: now(), online });
+    });
+  const reloadDraft = async (account: AccountId) => {
+    const r = await strengthData.loadDraft(account);
+    setDraft(r.ok ? r.value : 'unreadable');
+  };
+  // An answer for one workout never replaces or clears the card of another.
+  const showFor = (sessionId: WorkoutDraft['sessionId'], next: WorkoutDraft | null) =>
+    setDraft((shownDraft) =>
+      typeof shownDraft === 'object' && shownDraft?.sessionId === sessionId ? next : shownDraft,
+    );
+
   useEffect(() => {
     if (accountId === null) return;
     let live = true;
@@ -45,15 +65,18 @@ export function WorkoutsScreen() {
       const found = r.ok ? r.value : null;
       setDraft(r.ok ? found : 'unreadable');
       if (found && found.status === 'unconfirmed' && online) {
-        const outcome = await strengthData.finishDraft(found, { now: now(), online });
+        setBusy(true);
+        const outcome = await finishStored(found);
         if (!live) return;
-        if (outcome.kind === 'finished' || outcome.kind === 'already_confirmed') {
+        setBusy(false);
+        if (outcome === null) await reloadDraft(accountId);
+        else if (outcome.kind === 'finished' || outcome.kind === 'already_confirmed') {
           void cancelRestEndNotification();
-          setDraft(null);
+          showFor(found.sessionId, null);
           await loadSessions();
         } else if (outcome.kind === 'unauthenticated') strengthRoutes.signIn();
         else if (outcome.kind === 'rejected') {
-          setDraft(outcome.draft);
+          showFor(found.sessionId, outcome.draft);
           if (outcome.error.kind === 'consent_required') setMessage(t('consent.required'));
         }
       }
@@ -124,17 +147,18 @@ export function WorkoutsScreen() {
   const retry = async (frozen: WorkoutDraft) => {
     setMessage(null);
     setBusy(true);
-    const outcome = await strengthData.finishDraft(frozen, { now: now(), online });
+    const outcome = await finishStored(frozen);
     setBusy(false);
+    if (outcome === null) return void reloadDraft(frozen.accountId);
     const effect = finishEffect(outcome);
     if (effect.next === 'done') {
       void cancelRestEndNotification();
-      setDraft(null);
+      showFor(frozen.sessionId, null);
       return void strengthData
         .listSessions(null, null, readSize.current)
         .then((r) => setSessions(r.ok ? r.value : 'failed'));
     }
-    if (effect.draft) setDraft(effect.draft);
+    if (effect.draft) showFor(frozen.sessionId, effect.draft);
     if (effect.messageKey) setMessage(t(effect.messageKey));
     if (effect.next === 'signIn') strengthRoutes.signIn();
   };

@@ -10844,7 +10844,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #473, not yet merged. ADR-045 written with status Proposed. Open: owner acceptance.",
+      "evidence": "PR #473, merged 2026-12-23. ADR-045 written with status Proposed. Open: owner acceptance.",
       "history": [
         {
           "date": "",
@@ -12143,7 +12143,7 @@
           "T-180"
         ]
       },
-      "evidence": "PR #473, not yet merged. Web in-app signal per Question 97: useRestEndSignal on SCR-021 vibrates and plays one tone at a rest end; jsdom test tests/find-it/strength/rest-end-signal.test.tsx. Not built: an opt-in switch (acceptance 1 and 2 name one). Not tried on a device.",
+      "evidence": "PR #473, merged 2026-12-23. Web in-app signal per Question 97: useRestEndSignal on SCR-021 vibrates and plays one tone at a rest end; jsdom test tests/find-it/strength/rest-end-signal.test.tsx. Not built: an opt-in switch (acceptance 1 and 2 name one). Not tried on a device.",
       "history": [
         {
           "date": "",
@@ -12775,7 +12775,7 @@
           "T-216"
         ]
       },
-      "evidence": "PR #473, not yet merged. packages/domain-food/src/model/trends.ts and data/trends.ts (Questions 111, 788); tests/domains/food/trends.test.ts.",
+      "evidence": "PR #473, merged 2026-12-23. packages/domain-food/src/model/trends.ts and data/trends.ts (Questions 111, 788); tests/domains/food/trends.test.ts.",
       "history": [
         {
           "date": "2026-12-20",
@@ -12830,7 +12830,7 @@
           "T-201"
         ]
       },
-      "evidence": "PR #473, not yet merged. SCR-098 at /mancare/tendinte; tests/find-it/food/scr-098-trends.test.tsx, tests/build/bundle-presence.test.ts. Acceptance 3 (no horizontal scroll at 320 px) not verified: e2e/trends.spec.ts is written and was not run (no local stack).",
+      "evidence": "PR #473, merged 2026-12-23. SCR-098 at /mancare/tendinte; tests/find-it/food/scr-098-trends.test.tsx, tests/build/bundle-presence.test.ts. Acceptance 3 (no horizontal scroll at 320 px) not verified: e2e/trends.spec.ts is written and was not run (no local stack).",
       "history": [
         {
           "date": "2026-12-20",
@@ -15417,7 +15417,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #473, not yet merged. ADR-046 written with status Proposed. Open: the owner accepts or rejects it (acceptance 3).",
+      "evidence": "PR #473, merged 2026-12-23. ADR-046 written with status Proposed. Open: the owner accepts or rejects it (acceptance 3).",
       "history": [
         {
           "date": "2026-12-20",
@@ -20659,7 +20659,7 @@
           "T-201"
         ]
       },
-      "evidence": "PR #473, not yet merged. SCR-110 at /antrenamente/locuri and the picker's place filter; tests/find-it/strength/scr-110-places.test.tsx. Not built: setting the equipment an exercise needs (no drawing), so every exercise stays untagged and shown. e2e/training-places.spec.ts written, not run.",
+      "evidence": "PR #473, merged 2026-12-23. SCR-110 at /antrenamente/locuri and the picker's place filter; tests/find-it/strength/scr-110-places.test.tsx. Not built: setting the equipment an exercise needs (no drawing), so every exercise stays untagged and shown. e2e/training-places.spec.ts written, not run.",
       "history": [
         {
           "date": "2026-12-20",
@@ -21772,7 +21772,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #473, not yet merged. packages/domain-food/src/model/plan-generator.ts with tests/domains/food/plan-generator.test.ts (acceptance 1 to 4). Open: AC2 names no recipe quantity (no rule turns a day target into a serving size); AC5 save as draft needs the plan command of Task 169.",
+      "evidence": "PR #473, merged 2026-12-23. packages/domain-food/src/model/plan-generator.ts with tests/domains/food/plan-generator.test.ts (acceptance 1 to 4). Open: AC2 names no recipe quantity (no rule turns a day target into a serving size); AC5 save as draft needs the plan command of Task 169.",
       "history": [
         {
           "date": "2026-12-19",
@@ -44744,7 +44744,7 @@
         ],
         "tests": []
       },
-      "evidence": "Focus refetch: tests/ui/ui-kit/use-load-refocus.test.tsx; truncated state: tests/find-it/app/truncated-reads.test.tsx; context-strength reads: tests/ui/app/context-strength.test.tsx (PR #473, not yet merged).",
+      "evidence": "Focus refetch: tests/ui/ui-kit/use-load-refocus.test.tsx; truncated state: tests/find-it/app/truncated-reads.test.tsx; context-strength reads: tests/ui/app/context-strength.test.tsx (PR #473, merged 2026-12-23).",
       "history": [
         {
           "date": "2026-12-23",

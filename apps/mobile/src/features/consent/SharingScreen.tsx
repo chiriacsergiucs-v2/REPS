@@ -19,7 +19,7 @@ import { formatDateTime } from '../date-time.ts';
 import { categoryName, stateName } from './format.ts';
 import { LoadingLine } from '../ui.tsx';
 
-type RowState = 'idle' | 'requested' | 'failed' | 'offline';
+type RowState = 'idle' | 'requested' | 'unconfirmed' | 'failed' | 'offline';
 type Pending = { category: Category; to: GrantState };
 
 const CONFIRM = {
@@ -105,7 +105,11 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
       setRows((r) => ({ ...r, [category]: 'idle' }));
       setStale(true);
     } else {
-      setRows((r) => ({ ...r, [category]: result.error.kind === 'offline' ? 'offline' : 'failed' }));
+      const kind = result.error.kind;
+      // An unanswered share may have been applied, so it is not called "not applied".
+      const next =
+        kind === 'offline' ? 'offline' : kind === 'unconfirmed' && to === 'shared' ? 'unconfirmed' : 'failed';
+      setRows((r) => ({ ...r, [category]: next }));
     }
     reloadConnection();
     reloadHistory();
@@ -137,6 +141,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
                 onPress={() => setConfirming({ category, to })}
               />
             )}
+            {state === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
             {state === 'failed' ? <StatusBanner tone="error" message={t('sharing.failed')} /> : null}
             {state === 'offline' ? <StatusBanner tone="error" message={t('error.offlineWrite')} /> : null}
           </View>

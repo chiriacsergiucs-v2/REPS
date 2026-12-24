@@ -192,11 +192,26 @@ export const consentData: ConsentData = {
     return found ? ok(found) : err({ kind: 'not_found' });
   },
   async changeGrant({ relationshipId, category, state, baseVersion }, opts) {
-    const done = await runCommand<{ version: number; state: GrantState }, GrantChangeError>(
-      'consent_change_grant',
-      { p_relationship_id: relationshipId, p_category: category, p_state: state, p_base_version: baseVersion },
-      opts,
-    );
+    const input = {
+      p_relationship_id: relationshipId,
+      p_category: category,
+      p_state: state,
+      p_base_version: baseVersion,
+    };
+    // Sharing widens access, so it is never resent on its own: no device record, a retry is the person's. A revocation
+    // stays recorded and is resent at the next launch (D-427).
+    const done =
+      state === 'shared'
+        ? await retryCommand<{ version: number; state: GrantState }, GrantChangeError>(
+            'consent_change_grant',
+            input,
+            opts.operationId,
+          )
+        : await runCommand<{ version: number; state: GrantState }, GrantChangeError>(
+            'consent_change_grant',
+            input,
+            opts,
+          );
     return done.ok ? ok({ version: done.value.version, state: done.value.state }) : done;
   },
   async getGrantHistory({ relationshipId }) {

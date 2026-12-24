@@ -1,4 +1,5 @@
 // Task 715 part C (D-729 catch-up for Task 707): the session, sign-in, account and consent screens.
+import { t } from '@reps/i18n';
 import { setUuidSource } from '@reps/backend';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ACCOUNT_ID, OP_ID, consentGiven, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
@@ -236,6 +237,15 @@ describe('ConsentStepScreen', () => {
     );
     await fireEvent.press(await screen.findByRole('button', { name: 'Sunt de acord' }));
     expect(await screen.findByText('Acordul se poate da doar cu conexiune.')).toBeTruthy();
+    expect(mockBack).not.toHaveBeenCalled();
+  });
+  it('says an unanswered consent is not confirmed yet', async () => {
+    await renderInSession(
+      <ConsentStepScreen />,
+      signedInIdentity({ giveHealthConsent: async () => err({ kind: 'unconfirmed' }) }),
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: 'Sunt de acord' }));
+    expect(await screen.findByText(t('state.unconfirmed'))).toBeTruthy();
     expect(mockBack).not.toHaveBeenCalled();
   });
   it('says the text changed when the version is stale', async () => {

@@ -52,6 +52,22 @@ describe.each(WIDTHS)('SCR-033 at %i px', (width) => {
     expect(within(workoutsRow()).getByText(t('sharing.shared'))).toBeTruthy();
   });
 
+  test('an unanswered share reads "Neconfirmat încă", not "not applied"', async () => {
+    const { consent, route } = setup();
+    const pair = consent.connections[0];
+    if (pair) pair.grants.workouts = { state: 'not_shared', version: 2 };
+    consent.answer.set('changeGrant', { ok: false, error: { kind: 'unconfirmed' } });
+    const { user } = renderApp({ route, width, account: CLIENT, data: { consent } });
+    await user.click(
+      await within(await screen.findByRole('group', { name: t('sharing.workouts') })).findByRole('button', {
+        name: t('sharing.share'),
+      }),
+    );
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: t('sharing.share') }));
+    expect(await within(workoutsRow()).findByText(t('state.unconfirmed'))).toBeTruthy();
+    expect(within(workoutsRow()).queryByText(t('sharing.failed'))).toBeNull();
+  });
+
   test('UIAC-SCR033-03 a confirmed change lists the new and previous versions with their times', async () => {
     const { consent, route } = setup();
     const { user } = renderApp({ route, width, account: CLIENT, data: { consent } });

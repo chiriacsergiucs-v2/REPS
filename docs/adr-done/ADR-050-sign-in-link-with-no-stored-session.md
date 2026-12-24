@@ -1,6 +1,6 @@
 # ADR-050: A sign-in link opened with no stored session
 
-- Status: Accepted (owner, 2026-12-24: option A; audit row N50). Built on branch `claude/audit-adr`, not merged.
+- Status: Accepted (owner, 2026-12-24: option A; audit row N50). Merged with PR #493.
 - Built: Tests: `tests/ui/platform/sign-in-link.test.ts`, `tests/find-it/identity/link-account.test.tsx`.
 - Date: 2026-12-24 · Stage: decision record; change class C4 (authentication); would amend ADR-007 R-04
 - Evidence: `goals/audit-2026-12-24.md` N50; `packages/backend/src/backend.ts:441-461` (`takeLink`);

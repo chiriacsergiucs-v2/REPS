@@ -1,6 +1,6 @@
 # ADR-051: How diary entries without a catalog product merge in a grocery list
 
-- Status: Accepted (owner, 2026-12-24: option A; audit row N48). Built on branch `claude/audit-adr`, not merged.
+- Status: Accepted (owner, 2026-12-24: option A; audit row N48). Merged with PR #493.
 - Built: Migrations `20261231098800`, `20261231098900`; `20261231099100` adds the name and unit merge of entries without a reference (owner, 2026-12-24). Tests: `supabase/tests/food_entry_food_reference.sql`, `food_grocery_merge_by_name.sql`.
 - Date: 2026-12-24 · Stage: decision record; change class C4 (FoodEntry contract, only in option A)
 - Evidence: `goals/audit-2026-12-24.md` N48; `supabase/migrations/20261231098200_food_grocery_from_plan.sql:77-81`;

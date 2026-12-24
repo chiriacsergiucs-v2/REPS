@@ -1,6 +1,6 @@
 # ADR-052: One source for the energy of a planned meal
 
-- Status: Accepted (owner, 2026-12-24: option A; audit row N51). Built on branch `claude/audit-adr`, not merged.
+- Status: Accepted (owner, 2026-12-24: option A; audit row N51). Merged with PR #493.
 - Built: Migration `20261231099000`. Test: `supabase/tests/food_plan_item_energy.sql`.
 - Date: 2026-12-24 · Stage: decision record; change class C4 (new read contract, ADR-006, ADR-034)
 - Evidence: `goals/audit-2026-12-24.md` N51; `apps/web/src/domains/food/ui/PlanReviewScreen.tsx:50-75` (`itemMeta`);

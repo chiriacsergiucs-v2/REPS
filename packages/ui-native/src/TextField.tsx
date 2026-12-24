@@ -5,7 +5,14 @@ import { useTheme } from './theme.tsx';
 
 export type TextFieldProps = Pick<
   TextInputProps,
-  'keyboardType' | 'autoCapitalize' | 'autoComplete' | 'secureTextEntry' | 'editable' | 'maxLength'
+  | 'keyboardType'
+  | 'autoCapitalize'
+  | 'autoComplete'
+  | 'secureTextEntry'
+  | 'editable'
+  | 'maxLength'
+  | 'returnKeyType'
+  | 'onSubmitEditing'
 > & {
   /** Already translated label; it is also the accessibility label. */
   label: string;

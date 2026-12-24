@@ -136,6 +136,10 @@ export function CatalogSearch({
             value={query}
             onChangeText={setQuery}
             maxLength={CATALOG_QUERY_MAX_LENGTH}
+            returnKeyType="search"
+            onSubmitEditing={() => {
+              if (load.kind !== 'loading') search();
+            }}
             {...(problem
               ? {
                   errorText: t(problem === 'too_short' ? 'food.catalog.search.short' : 'food.catalog.search.manyWords'),

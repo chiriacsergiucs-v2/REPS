@@ -71,7 +71,7 @@ describe.each(WIDTHS)('ADR-007 R-04 at %i px', (width) => {
     const dialog = await screen.findByRole('alertdialog', { name: t('auth.link.title') }, { timeout: 5000 });
     await user.click(within(dialog).getByRole('button', { name: t('auth.link.switch') }));
     expect(await screen.findByRole('heading', { level: 1, name: t('auth.title') }, { timeout: 5000 })).toBeTruthy();
-    expect(await screen.findByText(t('auth.failed'), undefined, { timeout: 5000 })).toBeTruthy();
+    expect(await screen.findByText(t('auth.link.failed'), undefined, { timeout: 5000 })).toBeTruthy();
   });
 
   test('offline the dialog says it needs a connection and changes nothing', async () => {

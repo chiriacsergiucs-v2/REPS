@@ -149,6 +149,22 @@ const OwnFoodsSlot: ComponentType | undefined = __FEATURE_F_099__
     )
   : undefined;
 
+/** The nutrition report entry of the day view (SCR-064, F-017, which the day itself needs). */
+const ReportSlot: ComponentType = () => (
+  <a className="link link--standalone" href={href(FOOD_PATHS.report)}>
+    {t('food.report.title')}
+  </a>
+);
+
+/** The nutrient analysis entry of the day view (SCR-067); undefined while F-094 is off. */
+const AnalysisSlot: ComponentType | undefined = __FEATURE_F_094__
+  ? () => (
+      <a className="link link--standalone" href={href(FOOD_PATHS.analysis)}>
+        {t('food.analysis.title')}
+      </a>
+    )
+  : undefined;
+
 /** The meal names of the day view bound to their adapter (F-124, Task 231); undefined while F-124 is off. */
 const MealsSlot: ComponentType<Omit<ComponentProps<typeof MealSlotsSection>, 'mealSlots'>> | undefined =
   __FEATURE_F_124__ ? (props) => <MealSlotsSection {...props} mealSlots={foodMealSlots} /> : undefined;
@@ -236,6 +252,8 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       TrendsSlot={TrendsSlot}
       PlanSlot={PlanSlot}
       OwnFoodsSlot={OwnFoodsSlot}
+      ReportSlot={ReportSlot}
+      AnalysisSlot={AnalysisSlot}
       SuggestionsSlot={SuggestionsSlot}
       NetCarbsSlot={__FEATURE_F_094__ ? NetCarbsSlot : undefined}
       MealsSlot={MealsSlot}

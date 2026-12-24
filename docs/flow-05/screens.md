@@ -228,7 +228,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   opens over the current screen: `k:auth.link.title` "Schimbi contul?" (Switch account?) [P]; `k:auth.link.body` "Linkul
   din e-mail este pentru {email}. Acum folosești contul {current}." (The link in the email is for {email}. You are now
   using the account {current}.) [P]; `k:auth.link.switch` "Schimbă contul" (Switch account) [P] / `k:action.cancel`.
-  Cancelling keeps the current account; offline the body is `k:error.offlineAction` and nothing changes.
+  A link that can no longer be used shows the toast `k:auth.link.failed` "Linkul nu a mai putut fi folosit. Cere un cod nou." (The link could not be used. Ask for a new code.) [P]. Cancelling keeps the current account; offline the body is `k:error.offlineAction` and nothing changes.
 - **Copy:** `k:auth.title` "Intră în cont sau creează unul" (Sign in or create an account) [P]; `k:auth.email.label`
   "Adresa de e-mail" (Email address) [P]; `k:auth.code.label` "Codul primit pe e-mail" (The code you received by email)
   [P]; `k:auth.invitationContext` "Intră în cont ca să vezi invitația." (Sign in to see the invitation.) [P].
@@ -238,7 +238,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 | --- | --- |
 | Loading | Submit button shows a spinner and `k:state.loading`; the field stays editable; double submit ignored |
 | Empty | Step email with an empty field and the title |
-| Error | Wrong or expired code: `k:auth.failed` "Autentificarea a eșuat." (Sign-in failed.) [P] — no hint whether the email has an account (F-001 E1). Rate limited: `k:auth.tooMany` "Prea multe încercări. Încearcă mai târziu." (Too many attempts. Try later.) [P]. Other: `k:error.generic` |
+| Error | Wrong or expired code: `k:auth.failed` "Codul nu este corect sau a expirat. Verifică-l sau cere alt cod." (The code is wrong or expired. Check it or ask for another.) [P] — no hint whether the email has an account (F-001 E1). Rate limited: `k:auth.tooMany` "Prea multe încercări. Încearcă mai târziu." (Too many attempts. Try later.) [P]. Other: `k:error.generic` |
 | Partial | Code sent but the page was reloaded: step email again with the email kept in session storage for this tab only |
 | Offline | `k:banner.offline`; "Trimite codul" shows `k:error.offlineAction` (RV3-028) |
 | Expired session | `k:auth.expired` "Sesiunea a expirat. Intră din nou în cont." (Your session expired. Sign in again.) [P] in the banner |
@@ -252,7 +252,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **UIAC:**
   - UIAC-SCR001-01: Given a signed-out visitor at 390 and 1280 px, When the app opens, Then the heading "Intră în cont
     sau creează unul" and the field "Adresa de e-mail" are found by role, and no navigation landmark is present.
-  - UIAC-SCR001-02: Given step code, When a wrong code is submitted, Then "Autentificarea a eșuat." is announced and the
+  - UIAC-SCR001-02: Given step code, When a wrong code is submitted, Then "Codul nu este corect sau a expirat. Verifică-l sau cere alt cod." is announced and the
     text does not mention whether the email exists.
   - UIAC-SCR001-03: Given `next=https://evil.example/`, When sign-in succeeds, Then the app opens `/jurnal`.
   - UIAC-SCR001-04: Given a new account, When sign-in succeeds, Then no questionnaire, profile or goal step appears
@@ -390,7 +390,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   [P] → SCR-013; `k:journal.startWorkout` "Începe antrenamentul" (Start workout) [P] → `startWorkout({ today; zone })`
   (C-ST-04) → SCR-021;
   `k:journal.resumeWorkout` "Continuă antrenamentul" (Continue the workout) [P] → SCR-021; `k:journal.seeDay` "Vezi ziua"
-  (See the day) [P] → SCR-011.
+  (See the day) [P] → SCR-011. Under the widgets, with F-017 and F-018: links "Săptămâna" → SCR-063 and
+  "Istoric" → SCR-065.
 - **Validation:** BR-022 — start when a draft exists opens SCR-029 instead (AC-F008-04).
 - **Outcomes:** first action reached in one tap from landing.
 - **Copy:** `k:journal.title` "Jurnal" (Journal) [B:873]; `k:journal.food.heading` "Mâncare" (Food) [P];
@@ -412,7 +413,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   reordered to fill a gap (Question 768). `k:dashboard.edit` "Personalizează" (Customize) [P] after the date opens edit
   mode: each widget is a CMP-214 WidgetFrame with `k:dashboard.moveUp` "Mută sus" (Move up) [P], `k:dashboard.moveDown`
   "Mută jos" (Move down) [P], `k:dashboard.size` "Mărime" (Size) [P] (a menu of the type's sizes:
-  `k:dashboard.size.small` "Mic" (Small) [P], `k:dashboard.size.medium` "Mediu" (Medium) [P], `k:dashboard.size.large`
+  `k:dashboard.size.small` "Mică" (Small) [P], `k:dashboard.size.medium` "Medie" (Medium) [P], `k:dashboard.size.large`
   "Mare" (Large) [P]), `k:dashboard.configure` "Configurează" (Configure) [P] when the type has settings and
   `k:dashboard.remove` "Elimină" (Remove) [P] unless the widget is fixed (start or continue workout, the trainer-note
   link; AC-F098-09). Under the list: `k:dashboard.add` "Adaugă un widget" (Add a widget) [P] opens CMP-215
@@ -485,8 +486,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ [◀] marți, 8 dec. 2026 [▶]   │ CMP-022 DateStepper (+ "Alege data", "Azi")
 │ CMP-100 DayTotals:           │
 │ Energie înregistrată 150 kcal│
-│ · 2 intrări · acoperire      │
-│ neconfirmată                 │
+│ · 2 intrări · ziua poate fi  │
+│ incompletă                   │
 │ Energie înregistrată 375 kJ  │ separate line only when kJ entries exist
 │ [ Adaugă mâncare ▾ ]         │ CMP-104
 │ ┌ CMP-101 FoodEntryList ───┐ │
@@ -520,10 +521,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Azi" (Today) [P]; row tap → SCR-014; row menu `k:action.edit` → SCR-012 edit, `k:food.entry.copy` "Copiază" (Copy)
   [P] → SCR-012 `?copiaza=` (F-032), `k:action.delete` → CMP-013 `k:food.delete.title` "Ștergi această intrare?" (Delete
   this entry?) [P] → delete → toast `k:food.deleted` "Intrare ștearsă" (Entry deleted) [P] with "Anulează ștergerea".
+- **Screen links:** "Raport de nutriție" → SCR-064; "Analiza nutrienților" → SCR-067 (F-094).
 - **Validation:** none on this screen; date picker accepts any calendar date.
 - **Outcomes:** totals match the confirmed entries for the day; a date edit moves the contribution once (BR-011).
-- **Copy:** `k:food.day.title` "Mâncare" (Food) [P]; `k:food.day.total` "Energie înregistrată {kcal} kcal · {entries} ·
-  acoperire neconfirmată" (Logged energy {kcal} kcal · {entries} · coverage not confirmed) [P];
+- **Copy:** `k:food.day.title` "Mâncare" (Food) [P]; `k:food.day.total` "Energie înregistrată {kcal} kcal · {entries} · ziua poate fi incompletă" (Logged energy {kcal} kcal · {entries} · coverage not confirmed) [P];
   `k:food.day.totalKj` "Energie înregistrată {kj} kJ" (Logged energy {kj} kJ) [P]; `k:food.entries` "{n} intrare |
   {n} intrări | {n} de intrări" (n entries, plural forms one, few, other) [P]; `k:food.day.empty` "Nicio intrare" (No
   entries) [P]; `k:food.entry.unnamed` "Fără denumire" (No name) [P]; `k:food.entry.energyOnly` "doar energie" (energy
@@ -554,8 +555,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:food.goals.link` "Obiective și ținte" (Goals and targets) [P]; `k:food.goals.trainerLabel` "Obiectiv stabilit de
   antrenor:" (Goal set by your trainer) [P].
 - **Count rule:** the `{entries}` count covers entries of both units; when the day has only kJ entries the first line is
-  "Energie înregistrată {kj} kJ · {entries} · acoperire neconfirmată" — key `k:food.day.totalKjOnly` "Energie
-  înregistrată {kj} kJ · {entries} · acoperire neconfirmată" (Logged energy {kj} kJ · {entries} · coverage not
+  "Energie înregistrată {kj} kJ · {entries} · ziua poate fi incompletă" — key `k:food.day.totalKjOnly` "Energie înregistrată {kj} kJ · {entries} · ziua poate fi incompletă" (Logged energy {kj} kJ · {entries} · coverage not
   confirmed) [P]. No combined kcal+kJ figure exists (D-302).
 - **States:**
 
@@ -578,7 +578,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   AC-F092-04, AC-F093-04, AC-F093-05, AC-F094-04, AC-F095-04, AC-F095-05.
 - **UIAC:**
   - UIAC-SCR011-01: Given TV-013 at 390 and 1280 px, When the day opens, Then the text "Energie înregistrată 150 kcal · 2
-    intrări · acoperire neconfirmată" is found.
+    intrări · ziua poate fi incompletă" is found.
   - UIAC-SCR011-02: Given TV-009, When the day opens, Then two separate lines "… 90 kcal …" and "Energie înregistrată
     375 kJ" are found and no text adds them.
   - UIAC-SCR011-03: Given an empty day, When it opens, Then "Nicio intrare" is found and no text matching `/\d+ kcal/`
@@ -667,8 +667,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 | --- | --- | --- |
 | BR-001 | value missing, not a number, negative | `k:form.number` "Introdu un număr." (Enter a number.) [P]; `k:form.notNegative` "Valoarea nu poate fi negativă." (The value cannot be negative.) [P] |
 | BR-001 | portion ≤ 0 | `k:food.form.portionPositive` "Porția trebuie să fie mai mare decât 0." (The portion must be greater than 0.) [P] |
-| BR-002 / D-301 | no basis chosen | `k:food.form.basisRequired` "Alege la ce se referă valoarea de pe etichetă" (Choose what the label value refers to) [P] |
-| BR-003 | no unit chosen | `k:food.form.unitRequired` "Alege unitatea: kcal sau kJ" (Choose the unit: kcal or kJ) [P] — no unit preselected, as the baseline gives no default and both occur [B:81], [B:218] |
+| BR-002 / D-301 | no basis chosen | `k:food.form.basisRequired` "Alege la ce se referă valoarea de pe etichetă." (Choose what the label value refers to) [P] |
+| BR-003 | no unit chosen | `k:food.form.unitRequired` "Alege unitatea: kcal sau kJ." (Choose the unit: kcal or kJ) [P] — no unit preselected, as the baseline gives no default and both occur [B:81], [B:218] |
 | BR-004 | portion measure ≠ basis measure | g basis: `k:food.form.needGrams` "Eticheta este la 100 g. Introdu porția în grame." (The label is per 100 g. Enter the portion in grams.) [P]; mL basis: `k:food.form.needMl` "Eticheta este la 100 ml. Introdu porția în mililitri." (The label is per 100 mL. Enter the portion in millilitres.) [P]; serving basis: `k:food.form.needServings` "Eticheta este la o porție. Introdu numărul de porții." (The label is per serving. Enter the number of servings.) [P] |
 | BR-005 | state = as sold and "Am cântărit porția preparată" ticked | `k:food.form.needPrepared` "Valoarea de pe etichetă este pentru produsul așa cum se vinde. Introdu valoarea pentru produsul preparat, dacă eticheta o are." (The label value is for the product as sold. Enter the value for the prepared product, if the label has it.) [P] |
 
@@ -1033,7 +1033,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 | Empty | No sets: "Adaugă exercițiu" focused first; Finish `aria-disabled` with the D-314 hint |
 | Error | Set validation errors per field; finish rejected → `k:active.rejected`, draft kept (SM-3 row 11); device storage write fails → `k:active.storageFailed` "Setul nu a putut fi salvat pe acest dispozitiv." (The set could not be saved on this device.) [P], the form keeps the values |
 | Partial | Prefill unavailable (offline, never loaded) → empty fields, no "din …" label |
-| Unconfirmed finish (RV3-003, UI-D21) | Finish timed out: `k:active.unconfirmed` and `k:active.unconfirmedReadOnly` "Antrenamentul a fost trimis, dar confirmarea nu a sosit. Seturile nu se mai pot modifica până la răspuns." (The workout was sent but no confirmation arrived. The sets cannot be changed until there is an answer.) [P]. Sets are read-only: no SetForm, no set or exercise menus, no "Adaugă exercițiu", no date edit. "Încheie antrenamentul" becomes "Încearcă din nou", which resends the same operation id with the unchanged draft. "Renunță la antrenament" is replaced by `k:active.unconfirmedNoDiscard` "Antrenamentul poate fi deja salvat. Nu îl poți șterge înainte de răspuns." (The workout may already be saved. You cannot discard it before an answer.) [P]. If the server reports that the session already exists, the draft is cleared and SCR-022 of that session opens with `k:active.alreadySaved` "Antrenamentul era deja salvat." (The workout was already saved.) [P] (`AlreadyConfirmed` outcome of C-ST-08, RV2-010) |
+| Unconfirmed finish (RV3-003, UI-D21) | Finish timed out: `k:active.unconfirmed` and `k:active.unconfirmedReadOnly` "Antrenamentul a fost trimis, dar confirmarea nu a sosit. Seturile nu se mai pot modifica până la răspuns." (The workout was sent but no confirmation arrived. The sets cannot be changed until there is an answer.) [P]. Sets are read-only: no SetForm, no set or exercise menus, no "Adaugă exercițiu", no date edit. "Încheie antrenamentul" becomes "Încearcă din nou", which resends the same operation id with the unchanged draft. "Renunță la antrenament" is replaced by `k:active.unconfirmedNoDiscard` "Nu poți folosi „Renunță” până nu primești răspunsul: deschide antrenamentul și apasă „Încearcă din nou”." (You cannot use "Renunță" until there is an answer: open the workout and press "Încearcă din nou".) [P]. If the server reports that the session already exists, the draft is cleared and SCR-022 of that session opens with `k:active.alreadySaved` "Antrenamentul era deja salvat." (The workout was already saved.) [P] (`AlreadyConfirmed` outcome of C-ST-08, RV2-010) |
 | Offline | Banner; sets save to the device for exercises already on the device; exercise creation shows `k:picker.offlineCreate` (a new account's first workout therefore needs a connection, RV3-019); timer and reminder edits show `k:error.offlineWrite`; Finish shows `k:active.offlineFinish` |
 | Recovered | After relaunch: `k:active.resumed` as a status line, sets in saved order with original units (AC-F019-01/02) |
 
@@ -1845,8 +1845,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ┌──────────────────────────────┐
 │ h1 Ana – luni/joi            │ private label (D-318)
 │ ana@exemplu.ro               │ account that accepted (D-319)
-│ CMP-185 PreparationNoteCard  │ pinned on top; "Doar tu vezi asta."  [Editează] [Șterge nota]
-│  or [ Fixează o notă de pregătire ] │
+│ CMP-185 PreparationNoteCard  │ pinned on top; "Doar tu vezi asta."  [Editează] [Șterge notița]
+│  or [ Fixează o notiță de pregătire ] │
 │ CMP-170 Partajează cu tine: antrenamente │ server-confirmed
 │ h2 Antrenamente              │
 │  CMP-132 SessionList: date and exercise names, newest first, no counts (D-353) → SCR-044 │
@@ -1865,16 +1865,15 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   (C-CO-10) on the server.
 - **State ownership:** URL `:relatieId`; server queries refetched on mount and focus; a denied response clears the
   cached list (ADR-011).
-- **Actions:** `k:prep.pin` "Fixează o notă de pregătire" (Pin a preparation note) [P] → SCR-043; edit → SCR-043;
-  `k:prep.delete` "Șterge nota" (Delete the note) [P] → CMP-013 `k:prep.deleteConfirm` "Ștergi nota de pregătire?
-  Poți anula până părăsești pagina." (Delete the preparation note? You can undo until you leave the page.) [P] (D-348,
+- **Actions:** `k:prep.pin` "Fixează o notiță de pregătire" (Pin a preparation note) [P] → SCR-043; edit → SCR-043;
+  `k:prep.delete` "Șterge notița" (Delete the note) [P] → CMP-013 `k:prep.deleteConfirm` "Ștergi notița de pregătire? Poți anula până părăsești pagina." (Delete the preparation note? You can undo until you leave the page.) [P] (D-348,
   superseding D-336), which calls `unpinPreparationNote({ relationshipId; baseRevision })` (C-CH-10) and shows the toast
-  `k:prep.deleted` "Notă ștearsă" (Note deleted) [P] with "Anulează ștergerea", which shows the same text again
+  `k:prep.deleted` "Notiță ștearsă" (Note deleted) [P] with "Anulează ștergerea", which shows the same text again
   (`undoUnpinPreparationNote`, C-CH-10; AC-F068-05); session row →
   SCR-044; `k:client.foodToday` "Vezi ziua de azi" (See today) [P] → SCR-045.
 - **Validation:** none.
 - **Outcomes:** read only except the preparation note.
-- **Copy:** `k:prep.heading` "Notă de pregătire" (Preparation note) [P]; `k:client.workouts` "Antrenamente" (Workouts)
+- **Copy:** `k:prep.heading` "Notiță de pregătire" (Preparation note) [P]; `k:client.workouts` "Antrenamente" (Workouts)
   [P]; `k:client.food` "Jurnal de mâncare" (Food journal) [P]; `k:client.workoutsNotShared` "Antrenamentele nu sunt
   partajate." (Workouts are not shared.) [P]; `k:client.foodNotShared` "Jurnalul de mâncare nu este partajat." (The food
   journal is not shared.) [P]; `k:client.noSessions` "Niciun antrenament încheiat." (No finished workout.) [P].
@@ -1889,7 +1888,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 | Partial | Note loaded, sessions denied: each section independent |
 | Offline | Banner; **trainer views do not show cached client journal data offline** (ADR-011: never served from cache alone): sections show `k:client.offline` "Datele clientului se afișează doar cu conexiune." (Client data is shown only when online.) [P]; the preparation note (trainer's own data) stays visible |
 
-- **Accessibility:** the preparation note is an `aside` labelled "Notă de pregătire" placed first after the `h1` header
+- **Accessibility:** the preparation note is an `aside` labelled "Notiță de pregătire" placed first after the `h1` header
   block (the `h1` and email come first, and focus moves to the `h1`, RV3-023); "Doar tu vezi asta." is visible text.
 - **Responsive:** 390 px stacked; 1280 px two panes.
 - **Proves:** AC-F003-04 (no count or total, now true of the session rows too, RV3-002), AC-F020-01, AC-F020-04,
@@ -1906,10 +1905,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR042-05: Given workouts shared and two sessions of 3 and 5 sets, When the trainer opens the page, Then two
     session rows are found and no text matching `/\d+ (set|seturi|de seturi)/` exists (BR-025, AC-F003-04, RV3-002).
   - UIAC-SCR042-06: Given F-022, F-068 and F-069 disabled and workouts shared, When the trainer opens SCR-042 and then a
-    session (SCR-044), Then the session rows and the sets are found and no "Notă de pregătire", "Notița ta" or
+    session (SCR-044), Then the session rows and the sets are found and no "Notiță de pregătire", "Notița ta" or
     "Comentariile clientului" exists (F-090 without coaching, RV2-016).
-  - UIAC-SCR042-07: Given a pinned note, When "Șterge nota" is confirmed and then "Anulează ștergerea" is pressed before
-    leaving, Then the same note text is shown in "Notă de pregătire" again (AC-F068-05, D-348).
+  - UIAC-SCR042-07: Given a pinned note, When "Șterge notița" is confirmed and then "Anulează ștergerea" is pressed before
+    leaving, Then the same note text is shown in "Notiță de pregătire" again (AC-F068-05, D-348).
   - UIAC-SCR042-08: Given workouts shared and TV-016 (sessions of 7 Dec and 8 Dec with "Ramat cu haltera"), When the
     trainer opens the page, Then the 8 Dec row is first and shows its date and "Ramat cu haltera" (D-353, AC-F090-02).
 
@@ -2219,7 +2218,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Actions:** a point of the graph → opens that session (SCR-022); back to the session.
 - **Validation:** none.
 - **Outcomes:** read only.
-- **Copy:** `k:exerciseHistory.title` "Istoric exercițiu" (Exercise history) [P]; `k:exerciseHistory.records` "Recorduri" (Records) [P]; `k:exerciseHistory.heaviest` "Cea mai mare greutate" (Heaviest load) [P]; `k:exerciseHistory.bestVolume` "Cel mai bun volum într-o sesiune" (Best volume in one session) [P]; `k:exerciseHistory.bestEstimate` "Cea mai bună estimare a unei repetări maxime" (Best estimated one-rep max) [P]; `k:exerciseHistory.estimate` "Estimare modelată ({model} {version})" (Modeled estimate) [P]; `k:exerciseHistory.volume` "{value} kg·repetări" ({value} kg·reps) [P]; `k:exerciseHistory.recordAt` "{value} · {date}" ({value} on {date}) [P]; `k:exerciseHistory.newRecord` "Record nou" (New record) [P]; `k:exerciseHistory.sets` "Seturi" (Sets) [P]; `k:exerciseHistory.progress` "Progres" (Progress) [P]; `k:exerciseHistory.progressAxis` "Greutate ({unit})" (Load with its unit) [P]; `k:exerciseHistory.progressDate` "Data" (Date) [P]; `k:exerciseHistory.progressLoad` "Greutate" (Load) [P]; `k:exerciseHistory.empty` "Niciun set înregistrat pentru acest exercițiu" (No logged sets for this exercise) [P].
+- **Copy:** `k:exerciseHistory.title` "Istoric exercițiu" (Exercise history) [P]; `k:exerciseHistory.records` "Recorduri" (Records) [P]; `k:exerciseHistory.heaviest` "Cea mai mare greutate" (Heaviest load) [P]; `k:exerciseHistory.bestVolume` "Cel mai bun volum într-un antrenament" (Best volume in one session) [P]; `k:exerciseHistory.bestEstimate` "Cea mai bună estimare a unei repetări maxime" (Best estimated one-rep max) [P]; `k:exerciseHistory.estimate` "Estimare modelată ({model} {version})" (Modeled estimate) [P]; `k:exerciseHistory.volume` "{value} kg·repetări" ({value} kg·reps) [P]; `k:exerciseHistory.recordAt` "{value} · {date}" ({value} on {date}) [P]; `k:exerciseHistory.newRecord` "Record nou" (New record) [P]; `k:exerciseHistory.sets` "Seturi" (Sets) [P]; `k:exerciseHistory.progress` "Progres" (Progress) [P]; `k:exerciseHistory.progressAxis` "Greutate ({unit})" (Load with its unit) [P]; `k:exerciseHistory.progressDate` "Data" (Date) [P]; `k:exerciseHistory.progressLoad` "Greutate" (Load) [P]; `k:exerciseHistory.empty` "Niciun set înregistrat pentru acest exercițiu" (No logged sets for this exercise) [P].
 - **States:** Loading — skeleton rows; Empty — `k:exerciseHistory.empty` and no graph; Error — retry; Partial — n/a; Offline — last loaded data with the offline banner.
 - **Accessibility:** the graph has a text table alternative listing date and load for each point; each point is a button named by its date and load; a new-record mark is visible text, not colour only; the estimate text always carries the model name and version.
 - **Responsive:** 390 px records stacked, graph full width 320 px high 160; 1280 px records beside the graph.
@@ -2272,7 +2271,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Data dependencies:** transfer model `parseCsv(bytes, delimiter)` (C-TR-01; UTF-8 decode and RFC 4180 quoting;
   failure = unreadable), for the raw preview of the first 10 rows (count chosen for display only).
 - **State ownership:** wizard (local).
-- **Validation:** file not decodable as text → `k:import.unreadable` "Acest fișier nu poate fi citit ca CSV." (This file
+- **Validation:** file not decodable as text → `k:import.unreadable` "Acest fișier nu poate fi citit ca CSV. Salvează foaia de calcul din nou ca CSV și încearcă iar." (This file
   cannot be read as CSV.) [P] (F-023 E1); "Continuă" requires all three choices. The header choice is optional and never
   preselected (BR-038, D-471): when checked, record 1 is not interpreted as data and its cells name the columns in the
   raw table here and in the SCR-051 column lists.
@@ -2318,19 +2317,18 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Copy:** `k:import.mapTitle` "Ce conține fiecare coloană" (What each column contains) [P]; `k:import.field.date`
   "Data" (Date) [P]; `k:import.field.exercise` "Exercițiul" (Exercise) [P]; `k:import.field.load` "Greutatea" (Load) [P];
   `k:import.field.unit` "Unitatea" (Unit) [P]; `k:import.field.reps` "Repetările" (Repetitions) [P];
-  `k:import.field.order` "Ordinea setului (opțional)" (Set order, optional) [P]; `k:import.field.session` "Sesiunea
-  (opțional)" (Session, optional) [P]; `k:import.chooseColumn` "Alege coloana" (Choose the column) [P];
+  `k:import.field.order` "Ordinea setului (opțional)" (Set order, optional) [P]; `k:import.field.session` "Antrenamentul (opțional)" (Session, optional) [P]; `k:import.chooseColumn` "Alege coloana" (Choose the column) [P];
   `k:import.unitFromColumn` "dintr-o coloană" (from a column) [P]; `k:import.unitFixed` "aceeași pentru toate rândurile"
   (the same for all rows) [P]; `k:import.sample` "Exemplu: {value}" (Example: {value}) [P] (first non-empty cell of the
   chosen column, original text). G-073 (owner decision 2026-12-14): `k:import.loadReading` "Cum este scrisă greutatea în
   fișier" (How the load is written in the file) [P]; `k:import.loadTotal` "Total pe bară" (Total on the bar) [P];
-  `k:import.loadPerSide` "Plăci pe o parte" (Plates per side) [P]; `k:import.barMass` "Greutatea barei" (Bar mass) [P];
-  `k:import.collarsMass` "Greutatea celor două cleme la un loc" (Mass of both collars together) [P];
-  `k:import.loadReadingMissing` "Completează greutatea barei și a clemelor." (Fill in the bar and collar masses.) [P];
+  `k:import.loadPerSide` "Discuri pe o parte" (Plates per side) [P]; `k:import.barMass` "Greutatea barei" (Bar mass) [P];
+  `k:import.collarsMass` "Greutatea celor doi închizători la un loc" (Mass of both collars together) [P];
+  `k:import.loadReadingMissing` "Completează greutatea barei și a închizătorilor." (Fill in the bar and collar masses.) [P];
   `k:import.loadReadingHint` "Greutățile se importă așa cum sunt scrise până alegi." (Loads are imported as written until
   you choose.) [P].
 - **Load reading (G-073, BR-035, BR-038):** a radio group "total / plates per side" below the load column, nothing
-  checked at first (loads as recorded, D-346). "Plăci pe o parte" shows two number fields (bar, both collars; ro-RO
+  checked at first (loads as recorded, D-346). "Discuri pe o parte" shows two number fields (bar, both collars; ro-RO
   decimals, ≥ 0, no default); the preview rows and the sent `loadValue` hold `B + 2 × S + K` in each row's unit
   (`reconstructBarbellTotal`); invalid masses block "Continuă" with `k:import.loadReadingMissing`.
 - **States:** Loading — n/a; Empty — all selects "Alege coloana"; Error — required missing; Partial — some mapped;
@@ -2341,10 +2339,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **UIAC:**
   - UIAC-SCR051-01: Given no reps column chosen, When "Continuă" is pressed, Then "Alege coloanele obligatorii:
     Repetările." is announced.
-  - UIAC-SCR051-02: Given the load column is mapped, When the step opens, Then neither "Total pe bară" nor "Plăci pe o
-    parte" is checked; when "Plăci pe o parte" is chosen, the bar and collar fields are empty and "Continuă" is
+  - UIAC-SCR051-02: Given the load column is mapped, When the step opens, Then neither "Total pe bară" nor "Discuri pe o
+    parte" is checked; when "Discuri pe o parte" is chosen, the bar and collar fields are empty and "Continuă" is
     blocked until both are filled.
-  - UIAC-SCR051-03: Given "Plăci pe o parte" with bar 20 and collars 5, When the preview opens, Then a load of 5 shows
+  - UIAC-SCR051-03: Given "Discuri pe o parte" with bar 20 and collars 5, When the preview opens, Then a load of 5 shows
     "35 kg" and the sent batch holds 35; with "Total pe bară" it shows and sends 5.
 
 ## SCR-052 Import 3/5 — exercises
@@ -2728,7 +2726,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Editează activitatea" (Edit the activity) [P]; `k:activity.field.date` "Data" (Date) [P]; `k:activity.field.kind`
   "Tip de activitate" (Kind of activity) [P]; `k:activity.field.minutes` "Durată, minute" (Duration, minutes) [P];
   `k:activity.field.seconds` "Durată, secunde" (Duration, seconds) [P]; `k:activity.field.distance` "Distanță, metri"
-  (Distance, metres) [P]; `k:activity.field.steps` "Pași" (Steps) [P]; `k:activity.field.note` "Notă" (Note) [P];
+  (Distance, metres) [P]; `k:activity.field.steps` "Pași" (Steps) [P]; `k:activity.field.note` "Notiță" (Note) [P];
   `k:activity.measuresHint` "Completează cel puțin una dintre durată, distanță sau pași." (Fill in at least one of
   duration, distance or steps) [P]; `k:activity.summary.minutes` "{value} min" (minutes of an entry) [P];
   `k:activity.summary.seconds` "{value} s" (seconds of an entry) [P]; `k:activity.summary.distance` "Distanță {value}
@@ -2743,7 +2741,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   dată validă." (Choose a valid date) [P]); the kind is not blank (`k:activity.kindRequired` "Scrie tipul
   activității." (Write the kind of activity) [P]) and at most 200 characters (`k:activity.kindTooLong` "Tipul poate
   avea cel mult 200 de caractere." (The kind can have at most 200 characters) [P]); the note at most 2,000 characters
-  (`k:activity.noteTooLong` "Nota poate avea cel mult 2.000 de caractere." (The note can have at most 2,000
+  (`k:activity.noteTooLong` "Notița poate avea cel mult 2.000 de caractere." (The note can have at most 2,000
   characters) [P]); at least one of duration, distance or steps (`k:activity.measuresRequired` "Completează durata,
   distanța sau pașii." (Fill in the duration, the distance or the steps) [P]); a value below 0 is refused
   (`k:activity.notNegative` "Valoarea nu poate fi negativă." (The value cannot be negative) [P]); duration and steps are
@@ -3179,7 +3177,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `active.storageUnavailable` | Antrenamentul nu poate fi păstrat pe acest dispozitiv. | The workout cannot be kept on this device. | approved (owner, 2026-12-14) |
 | `active.title` | Antrenament în desfășurare | Workout in progress | proposed copy |
 | `active.unconfirmed` | Antrenamentul nu este confirmat încă. Este păstrat pe acest dispozitiv. | The workout is not confirmed yet. It is kept on this device. | proposed copy |
-| `active.unconfirmedNoDiscard` | Antrenamentul poate fi deja salvat. Nu îl poți șterge înainte de răspuns. | The workout may already be saved. You cannot discard it before an answer. | proposed copy |
+| `active.unconfirmedNoDiscard` | Nu poți folosi „Renunță” până nu primești răspunsul: deschide antrenamentul și apasă „Încearcă din nou”. | You cannot use "Renunță" until there is an answer: open the workout and press "Încearcă din nou". | proposed copy |
 | `active.unconfirmedReadOnly` | Antrenamentul a fost trimis, dar confirmarea nu a sosit. Seturile nu se mai pot modifica până la răspuns. | The workout was sent but no confirmation arrived. The sets cannot be changed until there is an answer. | proposed copy |
 | `active.unitRequired` | Alege unitatea. | Choose the unit. | approved (owner, 2026-12-14) |
 | `activity.add` | Adaugă activitate | Add an activity | proposed copy |
@@ -3192,7 +3190,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `activity.field.distance` | Distanță, metri | Distance, metres | proposed copy |
 | `activity.field.kind` | Tip de activitate | Kind of activity | proposed copy |
 | `activity.field.minutes` | Durată, minute | Duration, minutes | proposed copy |
-| `activity.field.note` | Notă | Note | proposed copy |
+| `activity.field.note` | Notiță | Note | proposed copy |
 | `activity.field.seconds` | Durată, secunde | Duration, seconds | proposed copy |
 | `activity.field.steps` | Pași | Steps | proposed copy |
 | `activity.form.editTitle` | Editează activitatea | Edit the activity | proposed copy |
@@ -3205,7 +3203,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `activity.loadFailed` | Activitățile nu s-au putut încărca. | The activities could not be loaded | proposed copy |
 | `activity.measuresHint` | Completează cel puțin una dintre durată, distanță sau pași. | Fill in at least one of duration, distance or steps | proposed copy |
 | `activity.measuresRequired` | Completează durata, distanța sau pașii. | Fill in the duration, the distance or the steps | proposed copy |
-| `activity.noteTooLong` | Nota poate avea cel mult 2.000 de caractere. | The note can have at most 2,000 characters | proposed copy |
+| `activity.noteTooLong` | Notița poate avea cel mult 2.000 de caractere. | The note can have at most 2,000 characters | proposed copy |
 | `activity.notFound` | Activitatea nu mai există. | The activity no longer exists | proposed copy |
 | `activity.notNegative` | Valoarea nu poate fi negativă. | The value cannot be negative | proposed copy |
 | `activity.number` | Scrie un număr. | Write a number | proposed copy |
@@ -3232,9 +3230,10 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `auth.email.invalid` | Scrie o adresă de e-mail validă. | Enter a valid email address. | proposed copy |
 | `auth.email.label` | Adresa de e-mail | Email address | proposed copy |
 | `auth.expired` | Sesiunea a expirat. Intră din nou în cont. | Your session expired. Sign in again. | proposed copy |
-| `auth.failed` | Autentificarea a eșuat. | Sign-in failed. | proposed copy |
+| `auth.failed` | Codul nu este corect sau a expirat. Verifică-l sau cere alt cod. | The code is wrong or expired. Check it or ask for another. | proposed copy |
 | `auth.invitationContext` | Intră în cont ca să vezi invitația. | Sign in to see the invitation. | proposed copy |
 | `auth.link.body` | Linkul din e-mail este pentru {email}. Acum folosești contul {current}. | The link in the email is for {email}. You are now using the account {current}. | proposed copy |
+| `auth.link.failed` | Linkul nu a mai putut fi folosit. Cere un cod nou. | The link could not be used. Ask for a new code. | proposed copy |
 | `auth.link.switch` | Schimbă contul | Switch account | proposed copy |
 | `auth.link.title` | Schimbi contul? | Switch account? | proposed copy |
 | `auth.resend` | Trimite alt cod | Send another code | proposed copy |
@@ -3319,8 +3318,8 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `dashboard.resized` | {widget}: {size} | {widget}: {size} | proposed copy |
 | `dashboard.size` | Mărime | Size | proposed copy |
 | `dashboard.size.large` | Mare | Large | proposed copy |
-| `dashboard.size.medium` | Mediu | Medium | proposed copy |
-| `dashboard.size.small` | Mic | Small | proposed copy |
+| `dashboard.size.medium` | Medie | Medium | proposed copy |
+| `dashboard.size.small` | Mică | Small | proposed copy |
 | `dashboard.tooMany` | Poți avea cel mult 24 de widgeturi. | You can have at most 24 widgets. | proposed copy |
 | `dashboard.unknownWidget` | widget necunoscut | unknown widget | proposed copy |
 | `date.nextDay` | Ziua următoare | Next day | proposed copy |
@@ -3339,7 +3338,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `exercise.rename` | Redenumește | Rename | proposed copy |
 | `exercise.restTimer` | Cronometru de pauză | Rest timer | proposed copy |
 | `exerciseHistory.bestEstimate` | Cea mai bună estimare a unei repetări maxime | Best estimated one-rep max | proposed copy |
-| `exerciseHistory.bestVolume` | Cel mai bun volum într-o sesiune | Best volume in one session | proposed copy |
+| `exerciseHistory.bestVolume` | Cel mai bun volum într-un antrenament | Best volume in one session | proposed copy |
 | `exerciseHistory.empty` | Niciun set înregistrat pentru acest exercițiu | No logged sets for this exercise | proposed copy |
 | `exerciseHistory.estimate` | Estimare modelată ({model} {version}) | Modeled estimate | proposed copy |
 | `exerciseHistory.heaviest` | Cea mai mare greutate | Heaviest load | proposed copy |
@@ -3400,9 +3399,9 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.day.empty` | Nicio intrare | No entries | proposed copy |
 | `food.day.offlineNotLoaded` | Ziua aceasta nu a fost încărcată înainte. Revino când ai conexiune. | This day was not loaded before. Come back when you are online. | proposed copy |
 | `food.day.title` | Mâncare | Food | proposed copy |
-| `food.day.total` | Energie înregistrată {kcal} kcal · {entries} · acoperire neconfirmată | Logged energy {kcal} kcal · {entries} · coverage not confirmed | proposed copy |
+| `food.day.total` | Energie înregistrată {kcal} kcal · {entries} · ziua poate fi incompletă | Logged energy {kcal} kcal · {entries} · coverage not confirmed | proposed copy |
 | `food.day.totalKj` | Energie înregistrată {kj} kJ | Logged energy {kj} kJ | proposed copy |
-| `food.day.totalKjOnly` | Energie înregistrată {kj} kJ · {entries} · acoperire neconfirmată | Logged energy {kj} kJ · {entries} · coverage not confirmed | proposed copy |
+| `food.day.totalKjOnly` | Energie înregistrată {kj} kJ · {entries} · ziua poate fi incompletă | Logged energy {kj} kJ · {entries} · coverage not confirmed | proposed copy |
 | `food.delete.title` | Ștergi această intrare? | Delete this entry? | proposed copy |
 | `food.deleted` | Intrare ștearsă | Entry deleted | proposed copy |
 | `food.detail.copiedFrom` | Copiat din | Copied from | proposed copy |
@@ -3441,7 +3440,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.fasting.startedAt` | Început | Start | proposed copy |
 | `food.fasting.title` | Post | Fast | proposed copy |
 | `food.form.basis` | La ce se referă valoarea de pe etichetă | What the label value refers to | proposed copy |
-| `food.form.basisRequired` | Alege la ce se referă valoarea de pe etichetă | Choose what the label value refers to | proposed copy |
+| `food.form.basisRequired` | Alege la ce se referă valoarea de pe etichetă. | Choose what the label value refers to | proposed copy |
 | `food.form.checkDay` | Verifică ziua | Check the day | proposed copy |
 | `food.form.copiedFrom` | Copiat din {date} | Copied from {date} | proposed copy |
 | `food.form.date` | Data în jurnal | Journal date | proposed copy |
@@ -3469,7 +3468,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.form.title.new` | Adaugă din etichetă | Add from a label | proposed copy |
 | `food.form.unconfirmed` | Intrarea nu este confirmată încă. Valorile sunt păstrate. | The entry is not confirmed yet. Your values are kept. | proposed copy |
 | `food.form.unit` | Unitate | Unit | proposed copy |
-| `food.form.unitRequired` | Alege unitatea: kcal sau kJ | Choose the unit: kcal or kJ | proposed copy |
+| `food.form.unitRequired` | Alege unitatea: kcal sau kJ. | Choose the unit: kcal or kJ | proposed copy |
 | `food.form.value` | Valoarea energetică de pe etichetă | Energy value on the label | proposed copy |
 | `food.form.weighedPrepared` | Am cântărit porția preparată | I weighed the portion prepared | proposed copy |
 | `food.goals.carbs` | Carbohidrați (g) | Carbohydrate, g | proposed copy |
@@ -3593,7 +3592,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `import.cancel.title` | Anulezi importul? Nu s-a salvat nimic. | Cancel the import? Nothing was saved. | proposed copy (defined in navigation.md) |
 | `import.chooseColumn` | Alege coloana | Choose the column | proposed copy |
 | `import.chooseFile` | Alege fișierul CSV | Choose the CSV file | proposed copy |
-| `import.collarsMass` | Greutatea celor două cleme la un loc | Mass of both collars together | proposed copy |
+| `import.collarsMass` | Greutatea celor doi închizători la un loc | Mass of both collars together | proposed copy |
 | `import.columnN` | Coloana {n} | Column {n} | proposed copy |
 | `import.columnNamed` | Coloana {n}: {name} | Column {n}: {name} | proposed copy |
 | `import.confirmRow` | Confirmă rândul | Confirm the row | proposed copy |
@@ -3627,7 +3626,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `import.field.load` | Greutatea | Load | proposed copy |
 | `import.field.order` | Ordinea setului (opțional) | Set order, optional | proposed copy |
 | `import.field.reps` | Repetările | Repetitions | proposed copy |
-| `import.field.session` | Sesiunea (opțional) | Session, optional | proposed copy |
+| `import.field.session` | Antrenamentul (opțional) | Session, optional | proposed copy |
 | `import.field.unit` | Unitatea | Unit | proposed copy |
 | `import.filter` | Arată | Show | approved (owner, 2026-12-14) |
 | `import.filter.all` | Toate | All | approved (owner, 2026-12-14) |
@@ -3638,10 +3637,10 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `import.importN` | Importă {n} rând \| Importă {n} rânduri \| Importă {n} de rânduri | Import n rows, plural forms one, few, other | proposed copy |
 | `import.interpreted` | Interpretare | Interpretation | proposed copy |
 | `import.leave` | Lasă deoparte | Leave aside | proposed copy |
-| `import.loadPerSide` | Plăci pe o parte | Plates per side | proposed copy |
+| `import.loadPerSide` | Discuri pe o parte | Plates per side | proposed copy |
 | `import.loadReading` | Cum este scrisă greutatea în fișier | How the load is written in the file | proposed copy |
 | `import.loadReadingHint` | Greutățile se importă așa cum sunt scrise până alegi. | Loads are imported as written until you choose. | proposed copy |
-| `import.loadReadingMissing` | Completează greutatea barei și a clemelor. | Fill in the bar and collar masses. | proposed copy |
+| `import.loadReadingMissing` | Completează greutatea barei și a închizătorilor. | Fill in the bar and collar masses. | proposed copy |
 | `import.loadTotal` | Total pe bară | Total on the bar | proposed copy |
 | `import.localNote` | Fișierul este citit pe acest dispozitiv. Nimic nu se salvează până nu apeși „Importă”. | The file is read on this device. Nothing is saved until you press Import. | proposed copy |
 | `import.mapTitle` | Ce conține fiecare coloană | What each column contains | proposed copy |
@@ -3675,7 +3674,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `import.unitFixed` | aceeași pentru toate rândurile | the same for all rows | proposed copy |
 | `import.unitFromColumn` | dintr-o coloană | from a column | proposed copy |
 | `import.unlinkedLabels` | Denumiri nelegate: {labels} | Unlinked labels: {labels} | proposed copy |
-| `import.unreadable` | Acest fișier nu poate fi citit ca CSV. | This file cannot be read as CSV. | proposed copy |
+| `import.unreadable` | Acest fișier nu poate fi citit ca CSV. Salvează foaia de calcul din nou ca CSV și încearcă iar. | This file cannot be read as CSV. | proposed copy |
 | `inv.accept` | Accept invitația | I accept the invitation | proposed copy |
 | `inv.alreadyConnected` | Ai deja o conexiune cu {trainer}. | You already have a connection with {trainer}. | proposed copy |
 | `inv.decline` | Refuz | I decline | proposed copy |
@@ -3827,11 +3826,11 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `plates.result` | {plates} pe fiecare parte | {plates} per side | proposed copy |
 | `plates.target` | Greutatea dorită | Target load | proposed copy |
 | `plates.title` | Discuri pe fiecare parte | Plates per side | proposed copy |
-| `prep.delete` | Șterge nota | Delete the note | proposed copy |
-| `prep.deleteConfirm` | Ștergi nota de pregătire? Poți anula până părăsești pagina. | Delete the preparation note? You can undo until you leave the page. | proposed copy |
-| `prep.deleted` | Notă ștearsă | Note deleted | proposed copy |
-| `prep.heading` | Notă de pregătire | Preparation note | proposed copy |
-| `prep.pin` | Fixează o notă de pregătire | Pin a preparation note | proposed copy |
+| `prep.delete` | Șterge notița | Delete the note | proposed copy |
+| `prep.deleteConfirm` | Ștergi notița de pregătire? Poți anula până părăsești pagina. | Delete the preparation note? You can undo until you leave the page. | proposed copy |
+| `prep.deleted` | Notiță ștearsă | Note deleted | proposed copy |
+| `prep.heading` | Notiță de pregătire | Preparation note | proposed copy |
+| `prep.pin` | Fixează o notiță de pregătire | Pin a preparation note | proposed copy |
 | `prep.text` | Ce vrei să-ți amintești despre acest client | What you want to remember about this client | proposed copy |
 | `reminder.cue` | Memento: {text} | Reminder: {text} | proposed copy |
 | `reminder.private` | Doar tu vezi asta. | Only you can see this. | proposed copy |
@@ -3925,7 +3924,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 796 keys; 715 proposed copy, 71 approved by the owner, 10 observed in the baseline.
+Total: 797 keys; 716 proposed copy, 71 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 
@@ -3944,7 +3943,7 @@ Total: 796 keys; 715 proposed copy, 71 approved by the owner, 10 observed in the
   the session, set and rep counts (`strength_week_summary`). Averages and macros against the target, adherence days, the
   weight trend and a training volume are not provided by the views and are not shown. No recall sheet, no trainer view.
 - **Features:** F-017 and F-018 (the screen composes food and strength; PF-052 has no register row of its own).
-  **Route:** RT-39 (signed in). **Entry points:** by address; no link yet.
+  **Route:** RT-39 (signed in). **Entry points:** a link on SCR-010. Also by address.
 - **Layout:** h1 "Săptămâna"; one line of intro; two buttons (previous week, next week; the next is blocked on the
   current week); the range of the week; h2 "Mâncare" with one line per energy unit; h2 "Antrenamente" with sessions,
   sets and reps. A week with no data shows one CMP-019 EmptyState.
@@ -3958,8 +3957,7 @@ Total: 796 keys; 715 proposed copy, 71 approved by the owner, 10 observed in the
 - **Objective:** let the athlete pick a civil date range, preview the report of their own food days and print it or
   save it as a PDF through the browser's own print dialog (Task 135, PF-053, over the model of Task 134). No PDF or
   Word library, no email, no share link, no trainer access. Legal item 31 (OPEN-314, export rights) is a warning only.
-- **Features:** F-017 (PF-053 has no register row of its own). **Route:** RT-40 (signed in). **Entry points:** by
-  address; no link yet.
+- **Features:** F-017 (PF-053 has no register row of its own). **Route:** RT-40 (signed in). **Entry points:** a link on SCR-011. Also by address.
 - **Layout:** h1 "Raport de nutriție"; intro; two date fields (from, to; the last seven days to start); "Arată
   raportul"; the preview: the range, a table with one row per day that has entries (energy per unit, kcal and kJ
   apart; carbohydrate, protein and fat, "necunoscut" where no entry has a value, never 0) and the nutrient totals of
@@ -3977,7 +3975,7 @@ Total: 796 keys; 715 proposed copy, 71 approved by the owner, 10 observed in the
   no goal overlay, no trainer view (Question 67). The weight trend (exponential moving average, Question 111) is not
   drawn: the repository holds no body-weight data.
 - **Features:** F-017 and F-018 (the screen composes food and strength). **Route:** RT-41 (signed in). **Entry points:**
-  by address; no link yet.
+  a link on SCR-010. Also by address.
 - **Layout:** h1 "Istoric"; intro; three range buttons; the period; h2 "Mâncare" with one energy chart per unit in use,
   or "not enough data" when food is logged on fewer than 5 of the last 7 days of the range; h2 "Antrenamente" with sets
   per day. An empty part shows one CMP-019 EmptyState.
@@ -4010,7 +4008,7 @@ Total: 796 keys; 715 proposed copy, 71 approved by the owner, 10 observed in the
   fat, cholesterol, sodium); the task text says "four nutrients" and the repository names six, so all six are listed (the
   task record is to be corrected). No comparison column and no note about it: the owner named the source (Question 99, EFSA by age and sex) but
   no figure is in the repository, so a note says no comparison is shown. No trainer view, no chart.
-- **Features:** F-017 and F-094. **Route:** RT-43 (signed in). **Entry points:** by address; no link yet.
+- **Features:** F-017 and F-094. **Route:** RT-43 (signed in). **Entry points:** a link on SCR-011. Also by address.
 - **Layout:** h1 "Analiza nutrienților"; two date fields (today to start); "Arată analiza"; the
   range; a table (nutrient, total in ro-RO with its unit or "necunoscut", entries without a value); the note. A range with
   no nutrient values shows one CMP-019 EmptyState.
@@ -4121,7 +4119,7 @@ Total: 796 keys; 715 proposed copy, 71 approved by the owner, 10 observed in the
 │ h1 Mută seturile             │  stage 2: preview (UI-146)
 │ Se mută 2 seturi din „A” în  │
 │ „B”. Datele rămân neschimbate│
-│ Sesiuni cu note de la        │
+│ Antrenamente cu notițe de la │
 │ antrenor: 3 dec: o notă      │
 │ [ Confirmă mutarea ]         │
 │ [ Schimbă alegerea ]         │
@@ -4150,7 +4148,7 @@ Total: 796 keys; 715 proposed copy, 71 approved by the owner, 10 observed in the
 | Invalid | No set chosen, no exercise chosen, or every chosen set already on the target: an inline message, nothing sent |
 | Notes read failed | "Nu am putut verifica notele antrenorului" with "Încearcă din nou"; the confirm stays blocked (QG-15) |
 | Offline | "Confirmă mutarea" is blocked with `k:error.offlineWrite`; nothing is queued (ADR-010) |
-| Checking notes | "Confirmă mutarea" is blocked with "Verificăm notele antrenorului…" until the note read ends |
+| Checking notes | "Confirmă mutarea" is blocked with "Verificăm notițele antrenorului…" until the note read ends |
 | Sending | "Schimbă alegerea" is blocked, so one preview sends one operation id |
 | Done | "Am mutat N seturi." with the sessions that carry notes named, and a link to the exercise history |
 

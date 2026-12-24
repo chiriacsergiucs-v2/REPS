@@ -70,7 +70,7 @@ test('first screens for the dashboard', async ({ page }) => {
   await page.getByRole('checkbox', { name: 'Valoarea este pentru toată porția pe care am mâncat-o' }).check();
   await page.getByRole('button', { name: 'Adaugă în jurnal' }).click();
   await expect(page).toHaveURL(day);
-  await expect(page.getByText('Energie înregistrată 590 kcal · 2 intrări · acoperire neconfirmată')).toBeVisible();
+  await expect(page.getByText('Energie înregistrată 590 kcal · 2 intrări · ziua poate fi incompletă')).toBeVisible();
   await capture(page, 'food-day', 'Food day with recorded energy (SCR-011)');
 
   // Strength: one set, finished.

@@ -81,13 +81,13 @@ describe.each(WIDTHS)('SCR-054 undo at %i px', (width) => {
       within(remove)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['3 apr. 2026 · 12 serii', '5 apr. 2026 · 1 serie']);
+    ).toEqual(['3 apr. 2026 · 12 seturi', '5 apr. 2026 · 1 set']);
     const stay = screen.getByRole('region', { name: t('import.undo.protectHeading') });
     expect(
       within(stay)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['7 apr. 2026 · 4 serii']);
+    ).toEqual(['7 apr. 2026 · 4 seturi']);
     expect(undo.undoImport).not.toHaveBeenCalled();
     expectHeadingOutline();
   });

@@ -30,7 +30,8 @@ export const roTransfer = {
   'import.resume.discard': 'Renunță la import',
   'import.sentResult': 'Importul trimis înainte a fost încheiat.',
   'import.sentResult.see': 'Vezi rezultatul',
-  'import.unreadable': 'Acest fișier nu poate fi citit ca CSV.',
+  'import.unreadable':
+    'Acest fișier nu poate fi citit ca CSV. Salvează foaia de calcul din nou ca CSV și încearcă iar.',
   'import.delimiter': 'Separator de coloane',
   'import.delimiter.comma': 'virgulă',
   'import.delimiter.semicolon': 'punct și virgulă',
@@ -55,7 +56,7 @@ export const roTransfer = {
   'import.field.unit': 'Unitatea',
   'import.field.reps': 'Repetările',
   'import.field.order': 'Ordinea setului (opțional)',
-  'import.field.session': 'Sesiunea (opțional)',
+  'import.field.session': 'Antrenamentul (opțional)',
   'import.chooseColumn': 'Alege coloana',
   'import.unitFromColumn': 'dintr-o coloană',
   'import.unitFixed': 'aceeași pentru toate rândurile',
@@ -63,10 +64,10 @@ export const roTransfer = {
   'import.requiredMissing': 'Alege coloanele obligatorii: {fields}.',
   'import.loadReading': 'Cum este scrisă greutatea în fișier',
   'import.loadTotal': 'Total pe bară',
-  'import.loadPerSide': 'Plăci pe o parte',
+  'import.loadPerSide': 'Discuri pe o parte',
   'import.barMass': 'Greutatea barei',
-  'import.collarsMass': 'Greutatea celor două cleme la un loc',
-  'import.loadReadingMissing': 'Completează greutatea barei și a clemelor.',
+  'import.collarsMass': 'Greutatea celor doi închizători la un loc',
+  'import.loadReadingMissing': 'Completează greutatea barei și a închizătorilor.',
   'import.loadReadingHint': 'Greutățile se importă așa cum sunt scrise până alegi.',
 
   'import.exTitle': 'Leagă fiecare denumire din fișier de un exercițiu',
@@ -124,7 +125,7 @@ export const roTransfer = {
   'activitySource.import.title': 'Import activitate din fișier (FIT)',
   'activitySource.import.chooseFile': 'Alege fișierul de activitate (.fit)',
   'activitySource.import.localNote':
-    'Fișierul se citește pe acest telefon. Nu se încarcă și nu se păstrează; se salvează doar activitățile pe care le confirmi.',
+    'Fișierul se citește pe acest dispozitiv. Nu se încarcă și nu se păstrează; se salvează doar activitățile pe care le confirmi.',
   'activitySource.import.reading': 'Se citește fișierul…',
   'activitySource.import.unreadable':
     'Fișierul nu a putut fi citit. Verifică dacă este un fișier de activitate FIT complet și nemodificat.',

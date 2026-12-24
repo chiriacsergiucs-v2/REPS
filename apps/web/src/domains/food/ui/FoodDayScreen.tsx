@@ -60,6 +60,8 @@ export interface FoodDayScreenProps extends FoodContext {
   /** The weekly meal plan (F-109) and own foods (F-099) entries, each passed only when its feature is enabled. */
   PlanSlot?: ComponentType | undefined;
   OwnFoodsSlot?: ComponentType | undefined;
+  ReportSlot?: ComponentType | undefined;
+  AnalysisSlot?: ComponentType | undefined;
   /** The meal ideas entry (F-117, Task 315), passed only when the feature is enabled. */
   IdeasSlot?: ComponentType<FoodContext & { date: CivilDate }> | undefined;
   /** The share-as-image entry (F-137, Task 473), passed only when the feature is enabled. */
@@ -340,6 +342,8 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
       {props.TrendsSlot ? <props.TrendsSlot /> : null}
       {props.PlanSlot ? <props.PlanSlot /> : null}
       {props.OwnFoodsSlot ? <props.OwnFoodsSlot /> : null}
+      {props.ReportSlot ? <props.ReportSlot /> : null}
+      {props.AnalysisSlot ? <props.AnalysisSlot /> : null}
       {props.ShareSlot && load.kind === 'ready' && load.day.entries.length > 0 ? <props.ShareSlot date={date} /> : null}
       {writeError ? (
         <p role="alert" className="field__error">

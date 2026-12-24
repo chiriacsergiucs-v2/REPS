@@ -28,7 +28,7 @@ export function LinkAccountDialog({ email, current, link }: LinkAccountDialogPro
     });
     const adopted = await link.accept();
     if (adopted.ok) signedIn(adopted.value);
-    else toast.show({ text: t('auth.failed'), tone: 'info' }, { afterNavigation: true });
+    else toast.show({ text: t('auth.link.failed'), tone: 'info' }, { afterNavigation: true });
   };
 
   return (

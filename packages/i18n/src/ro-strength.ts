@@ -50,7 +50,8 @@ export const roStrength = {
   'active.setSavedAnnounce': 'Set {n} salvat: {summary}',
   'active.storageFailed': 'Setul nu a putut fi salvat pe acest dispozitiv.',
   'active.unconfirmed': 'Antrenamentul nu este confirmat încă. Este păstrat pe acest dispozitiv.',
-  'active.unconfirmedNoDiscard': 'Antrenamentul poate fi deja salvat. Nu îl poți șterge înainte de răspuns.',
+  'active.unconfirmedNoDiscard':
+    'Nu poți folosi „Renunță” până nu primești răspunsul: deschide antrenamentul și apasă „Încearcă din nou”.',
   'active.unconfirmedReadOnly':
     'Antrenamentul a fost trimis, dar confirmarea nu a sosit. Seturile nu se mai pot modifica până la răspuns.',
   /** proposed here: open the set form for an exercise already in the workout. */
@@ -174,7 +175,7 @@ export const roStrength = {
   // F-096 Personal records (WP-100).
   'exerciseHistory.records': 'Recorduri',
   'exerciseHistory.heaviest': 'Cea mai mare greutate',
-  'exerciseHistory.bestVolume': 'Cel mai bun volum într-o sesiune',
+  'exerciseHistory.bestVolume': 'Cel mai bun volum într-un antrenament',
   'exerciseHistory.bestEstimate': 'Cea mai bună estimare a unei repetări maxime',
   'exerciseHistory.volume': '{value} kg·repetări',
   'exerciseHistory.recordAt': '{value} · {date}',

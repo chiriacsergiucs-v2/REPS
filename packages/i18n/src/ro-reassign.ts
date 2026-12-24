@@ -20,7 +20,7 @@ export const roReassign = {
     'Un set ales este deja la acest exercițiu și rămâne cum este. | {n} seturi alese sunt deja la acest exercițiu și rămân cum sunt. | {n} de seturi alese sunt deja la acest exercițiu și rămân cum sunt.',
   'strength.reassign.notesTitle': 'Antrenamente cu notițe de la antrenor',
   'strength.reassign.notesIntro':
-    'Notele rămân neschimbate. Sesiunile de mai jos vor fi marcate ca modificate după notă.',
+    'Notițele rămân neschimbate. Antrenamentele de mai jos vor fi marcate ca modificate după notiță.',
   'strength.reassign.notesItem': '{date}: o notiță | {date}: {n} notițe | {date}: {n} de notițe',
   'strength.reassign.notesFailed': 'Nu am putut verifica notițele antrenorului. Încearcă din nou.',
   'strength.reassign.notesChecking': 'Verificăm notițele antrenorului…',

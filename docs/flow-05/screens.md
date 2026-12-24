@@ -390,7 +390,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   [P] → SCR-013; `k:journal.startWorkout` "Începe antrenamentul" (Start workout) [P] → `startWorkout({ today; zone })`
   (C-ST-04) → SCR-021;
   `k:journal.resumeWorkout` "Continuă antrenamentul" (Continue the workout) [P] → SCR-021; `k:journal.seeDay` "Vezi ziua"
-  (See the day) [P] → SCR-011.
+  (See the day) [P] → SCR-011. Under the widgets, with F-017 and F-018: links "Săptămâna" → SCR-063 and
+  "Istoric" → SCR-065.
 - **Validation:** BR-022 — start when a draft exists opens SCR-029 instead (AC-F008-04).
 - **Outcomes:** first action reached in one tap from landing.
 - **Copy:** `k:journal.title` "Jurnal" (Journal) [B:873]; `k:journal.food.heading` "Mâncare" (Food) [P];
@@ -520,6 +521,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Azi" (Today) [P]; row tap → SCR-014; row menu `k:action.edit` → SCR-012 edit, `k:food.entry.copy` "Copiază" (Copy)
   [P] → SCR-012 `?copiaza=` (F-032), `k:action.delete` → CMP-013 `k:food.delete.title` "Ștergi această intrare?" (Delete
   this entry?) [P] → delete → toast `k:food.deleted` "Intrare ștearsă" (Entry deleted) [P] with "Anulează ștergerea".
+- **Screen links:** "Raport de nutriție" → SCR-064; "Analiza nutrienților" → SCR-067 (F-094).
 - **Validation:** none on this screen; date picker accepts any calendar date.
 - **Outcomes:** totals match the confirmed entries for the day; a date edit moves the contribution once (BR-011).
 - **Copy:** `k:food.day.title` "Mâncare" (Food) [P]; `k:food.day.total` "Energie înregistrată {kcal} kcal · {entries} ·
@@ -3944,7 +3946,7 @@ Total: 796 keys; 715 proposed copy, 71 approved by the owner, 10 observed in the
   the session, set and rep counts (`strength_week_summary`). Averages and macros against the target, adherence days, the
   weight trend and a training volume are not provided by the views and are not shown. No recall sheet, no trainer view.
 - **Features:** F-017 and F-018 (the screen composes food and strength; PF-052 has no register row of its own).
-  **Route:** RT-39 (signed in). **Entry points:** by address; no link yet.
+  **Route:** RT-39 (signed in). **Entry points:** a link on SCR-010. Also by address.
 - **Layout:** h1 "Săptămâna"; one line of intro; two buttons (previous week, next week; the next is blocked on the
   current week); the range of the week; h2 "Mâncare" with one line per energy unit; h2 "Antrenamente" with sessions,
   sets and reps. A week with no data shows one CMP-019 EmptyState.
@@ -3958,8 +3960,7 @@ Total: 796 keys; 715 proposed copy, 71 approved by the owner, 10 observed in the
 - **Objective:** let the athlete pick a civil date range, preview the report of their own food days and print it or
   save it as a PDF through the browser's own print dialog (Task 135, PF-053, over the model of Task 134). No PDF or
   Word library, no email, no share link, no trainer access. Legal item 31 (OPEN-314, export rights) is a warning only.
-- **Features:** F-017 (PF-053 has no register row of its own). **Route:** RT-40 (signed in). **Entry points:** by
-  address; no link yet.
+- **Features:** F-017 (PF-053 has no register row of its own). **Route:** RT-40 (signed in). **Entry points:** a link on SCR-011. Also by address.
 - **Layout:** h1 "Raport de nutriție"; intro; two date fields (from, to; the last seven days to start); "Arată
   raportul"; the preview: the range, a table with one row per day that has entries (energy per unit, kcal and kJ
   apart; carbohydrate, protein and fat, "necunoscut" where no entry has a value, never 0) and the nutrient totals of
@@ -3977,7 +3978,7 @@ Total: 796 keys; 715 proposed copy, 71 approved by the owner, 10 observed in the
   no goal overlay, no trainer view (Question 67). The weight trend (exponential moving average, Question 111) is not
   drawn: the repository holds no body-weight data.
 - **Features:** F-017 and F-018 (the screen composes food and strength). **Route:** RT-41 (signed in). **Entry points:**
-  by address; no link yet.
+  a link on SCR-010. Also by address.
 - **Layout:** h1 "Istoric"; intro; three range buttons; the period; h2 "Mâncare" with one energy chart per unit in use,
   or "not enough data" when food is logged on fewer than 5 of the last 7 days of the range; h2 "Antrenamente" with sets
   per day. An empty part shows one CMP-019 EmptyState.
@@ -4010,7 +4011,7 @@ Total: 796 keys; 715 proposed copy, 71 approved by the owner, 10 observed in the
   fat, cholesterol, sodium); the task text says "four nutrients" and the repository names six, so all six are listed (the
   task record is to be corrected). No comparison column and no note about it: the owner named the source (Question 99, EFSA by age and sex) but
   no figure is in the repository, so a note says no comparison is shown. No trainer view, no chart.
-- **Features:** F-017 and F-094. **Route:** RT-43 (signed in). **Entry points:** by address; no link yet.
+- **Features:** F-017 and F-094. **Route:** RT-43 (signed in). **Entry points:** a link on SCR-011. Also by address.
 - **Layout:** h1 "Analiza nutrienților"; two date fields (today to start); "Arată analiza"; the
   range; a table (nutrient, total in ro-RO with its unit or "necunoscut", entries without a value); the note. A range with
   no nutrient values shows one CMP-019 EmptyState.

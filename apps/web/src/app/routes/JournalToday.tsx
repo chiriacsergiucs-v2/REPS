@@ -9,7 +9,8 @@ import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from 
 import { LOCALE, t } from '@reps/i18n';
 import { civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
 import { ClientHome } from '../dashboard/ClientHome.tsx';
-import { useRouter } from '../router.tsx';
+import { href, useRouter } from '../router.tsx';
+import { PATHS } from '../routes.ts';
 import { useServices } from '../services.tsx';
 
 /** "marți, 8 dec.": today's date under the title, not part of the h1 (RV3-022). */
@@ -49,6 +50,17 @@ export function JournalToday({ banner = null }: { banner?: ReactNode }): ReactEl
       </h1>
       <p>{dayLine(today)}</p>
       <ClientHome banner={banner} />
+      {/* SCR-063 and SCR-065 compose food and strength, so both features are needed. */}
+      {__FEATURE_F_017__ && __FEATURE_F_018__ ? (
+        <>
+          <a className="link link--standalone" href={href(PATHS.weekly)}>
+            {t('weekly.title')}
+          </a>
+          <a className="link link--standalone" href={href(PATHS.history)}>
+            {t('charts.title')}
+          </a>
+        </>
+      ) : null}
     </div>
   );
 }

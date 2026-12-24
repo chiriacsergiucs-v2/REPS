@@ -640,6 +640,15 @@
       "sources": [],
       "added": "2026-12-18",
       "note": "Added by Claude at the owner's request on 2026-12-18, after the warning in chat. A warning only; it blocks no work."
+    },
+    {
+      "number": 51,
+      "title": "A trainer with a sharing grant still reads the athlete's journal after the athlete withdraws health-data consent (ADR-044 point 4): whether that continued access is lawful after a withdrawal (GDPR Art. 7(3), Art. 9(2)(a)), or the withdrawal must also end the sharing",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2026-12-24",
+      "note": "Opened by owner decision 2026-12-24, which also added a sentence about this to the withdrawal texts (ro-2026-12-24). The database gates trainer reads by the grant only, and a withdrawal does not revoke grants. A warning only; it blocks no work."
     }
   ]
 }

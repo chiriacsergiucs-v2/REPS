@@ -13,7 +13,7 @@ select tap.new_account_without_consent('f6500000-0000-4000-8000-0000000000a2', '
 \set n '''f6500000-0000-4000-8000-0000000000a1'''
 \set o '''f6500000-0000-4000-8000-0000000000a2'''
 
-create function tap.give(p_sub uuid, p_op uuid, p_version text default 'ro-2026-12-23') returns jsonb language sql as $$
+create function tap.give(p_sub uuid, p_op uuid, p_version text default 'ro-2026-12-24') returns jsonb language sql as $$
   select tap.as_role('authenticated', p_sub, format('select public.identity_give_health_consent(%L::uuid, %L)',
     p_op, p_version))->'value';
 $$;
@@ -74,14 +74,14 @@ select is(tap.give(:n, 'f6500000-0000-4000-8000-000000000010', 'ro-2026-01-01')#
 select is(tap.give(:n, 'f6500000-0000-4000-8000-000000000013', 'ro-2026-12-15')#>> '{error,code}', 'stale',
   'T-286 the draft text version is stale once the approved text replaced it (D-502)');
 select is(tap.give(:n, 'f6500000-0000-4000-8000-000000000011')#>> '{ok}', 'true', 'T-286 consent is given');
-select is(tap.give(:n, 'f6500000-0000-4000-8000-000000000011')#>> '{value,textVersion}', 'ro-2026-12-23',
+select is(tap.give(:n, 'f6500000-0000-4000-8000-000000000011')#>> '{value,textVersion}', 'ro-2026-12-24',
   'T-286 the same operation id answers the same record');
 select is(tap.give(:n, 'f6500000-0000-4000-8000-000000000012')#>> '{ok}', 'true',
   'T-286 giving consent again while it is current answers the current record');
 select is(tap.rows(:n, $$ select jsonb_build_object('rows', count(*), 'version', min(text_version),
     'timed', bool_and(given_at is not null), 'current', bool_and(withdrawn_at is null))::text
     from public.identity_health_consents $$),
-  '{"rows": 1, "timed": true, "current": true, "version": "ro-2026-12-23"}', 'T-286 one current record is stored');
+  '{"rows": 1, "timed": true, "current": true, "version": "ro-2026-12-24"}', 'T-286 one current record is stored');
 select is(tap.rows(:o, 'select count(*)::int from public.identity_health_consents'), '0',
   'T-290 another account reads none of these rows');
 

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { IanaZone } from '@reps/shared/time';
+import type { RecipeError, RecipeInput } from '@reps/domain-food';
 
 const door = vi.hoisted(() => ({ query: vi.fn(), runCommand: vi.fn() }));
 vi.mock('@reps/backend', async (importOriginal) => ({
@@ -26,6 +27,9 @@ const recipeRow = (id: string, createdAt: string, clientId = ME, ingredients = [
   createdAt,
   updatedAt: null,
   revision: 1,
+  sourceUrl: null as string | null,
+  cookMinutes: null as number | null,
+  costLevel: null as string | null,
   ingredients,
 });
 
@@ -57,6 +61,20 @@ describe('foodRecipes reads', () => {
     expect(done.ok && done.value[0]?.ingredients[0]).not.toHaveProperty('position');
   });
 
+  test('the read asks for the source link, cook time and cost level and passes them on', async () => {
+    const row = { ...recipeRow('a', '2026-12-01T00:00:00.000Z'), sourceUrl: 'https://example.test/r' };
+    door.query.mockResolvedValue({ ok: true, value: [{ ...row, cookMinutes: 25, costLevel: 'medium' }] });
+    const done = await foodRecipes.listRecipes({ accountId: ME });
+    const columns = String(door.query.mock.calls[0]?.[1]);
+    for (const column of ['sourceUrl:source_url', 'cookMinutes:cook_minutes', 'costLevel:cost_level'])
+      expect(columns).toContain(column);
+    expect(done.ok && done.value[0]).toMatchObject({
+      sourceUrl: 'https://example.test/r',
+      cookMinutes: 25,
+      costLevel: 'medium',
+    });
+  });
+
   test('a failed read is a read error, not an empty list', async () => {
     door.query.mockResolvedValue({ ok: false, error: { kind: 'offline' } });
     expect((await foodRecipes.listRecipes({ accountId: ME })).ok).toBe(false);
@@ -80,6 +98,21 @@ describe('foodRecipes save', () => {
     expect(done.ok && done.value).toMatchObject({ batchWeightGrams: '1250.5', ingredients: values.ingredients });
     expect(door.runCommand.mock.calls[0]).toEqual(['food_save_recipe', { p_recipe: input }, opts]);
     expect(door.runCommand.mock.calls[1]).toEqual(door.runCommand.mock.calls[0]);
+  });
+
+  test('the optional fields are sent as given, null included, and their refusals are passed on', async () => {
+    const error = { kind: 'invalid', field: 'sourceUrl', code: 'invalid' } satisfies RecipeError;
+    door.runCommand.mockResolvedValueOnce({ ok: false, error });
+    const input: RecipeInput = {
+      ...values,
+      recipeId: 'r' as Uuid,
+      baseRevision: 1,
+      sourceUrl: 'http://example.test',
+      cookMinutes: null,
+      costLevel: 'cheap',
+    };
+    expect(await foodRecipes.saveRecipe(input, opts)).toEqual({ ok: false, error });
+    expect(door.runCommand.mock.calls[0]?.[1]).toEqual({ p_recipe: input });
   });
 
   test('a replace sends the recipe id and base revision; a typed refusal is passed on', async () => {

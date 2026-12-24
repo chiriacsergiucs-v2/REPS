@@ -14,6 +14,9 @@ import { canonical, type CommandOptions, type ReadError } from './index.ts';
 
 const SAVE: CommandName = 'food_save_recipe';
 
+/** The owner's three cost bands per serving (Question 104). */
+export type CostLevel = 'cheap' | 'medium' | 'expensive';
+
 /** The Recipe value of C-FO-65: decimals canonical, the ingredients in the order they were saved. */
 export type Recipe = {
   id: Uuid;
@@ -21,14 +24,23 @@ export type Recipe = {
   name: string;
   batchWeightGrams: Decimal;
   ingredients: { foodId: Uuid; grams: Decimal }[];
+  sourceUrl: string | null;
+  cookMinutes: number | null;
+  costLevel: CostLevel | null;
   createdAt: string;
   updatedAt: string | null;
   revision: number;
 };
 
-/** C-FO-65 input: a create names the zone it is dated in (ADR-043); a replace names the recipe and the revision seen. */
-export type RecipeInput = RecipeValues &
-  (
+/**
+ * C-FO-65 input: a create names the zone it is dated in (ADR-043); a replace names the recipe and the revision seen.
+ * A replace keeps an optional field that is left out, and `null` removes it.
+ */
+export type RecipeInput = RecipeValues & {
+  sourceUrl?: string | null;
+  cookMinutes?: number | null;
+  costLevel?: CostLevel | null;
+} & (
     | { recipeId?: undefined; baseRevision?: undefined; entryZone: IanaZone }
     | { recipeId: Uuid; baseRevision: number; entryZone?: IanaZone }
   );
@@ -36,7 +48,17 @@ export type RecipeInput = RecipeValues &
 /** C-FO-65 errors: an ingredient refusal or a missing ingredient food also carries its 1-based `line`. */
 export type RecipeError =
   | (Invalid<
-      'name' | 'batchWeightGrams' | 'ingredients' | 'foodId' | 'grams' | 'recipeId' | 'baseRevision' | 'entryZone'
+      | 'name'
+      | 'batchWeightGrams'
+      | 'ingredients'
+      | 'foodId'
+      | 'grams'
+      | 'recipeId'
+      | 'baseRevision'
+      | 'entryZone'
+      | 'sourceUrl'
+      | 'cookMinutes'
+      | 'costLevel'
     > & { line?: number })
   | (NotFound & { line?: number })
   | StaleRevision<Recipe>
@@ -56,7 +78,7 @@ type Stored = Omit<Recipe, 'batchWeightGrams' | 'ingredients'> & {
 };
 
 const COLUMNS =
-  'id,clientId:client_id,name,batchWeightGrams:batch_weight_grams::text,createdAt:created_at,updatedAt:updated_at,revision,ingredients:food_recipe_ingredients(foodId:food_id,position,grams:grams::text)';
+  'id,clientId:client_id,name,batchWeightGrams:batch_weight_grams::text,sourceUrl:source_url,cookMinutes:cook_minutes,costLevel:cost_level,createdAt:created_at,updatedAt:updated_at,revision,ingredients:food_recipe_ingredients(foodId:food_id,position,grams:grams::text)';
 
 const toRecipe = (row: Stored): Recipe => ({
   ...row,

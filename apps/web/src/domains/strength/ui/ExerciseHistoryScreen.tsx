@@ -10,12 +10,12 @@ import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import { tReassign } from '@reps/i18n/reassign';
 import { Button, EmptyState, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
-import { exerciseRows,
+import {
+  exerciseRows,
   EPLEY_MODEL,
   estimateForSet,
   type ExerciseRecords,
   type OneRepMaxEstimate,
-  type PerformedSet,
   type ProgressPoint,
   type WorkoutSession,
 } from '@reps/domain-strength/model';

@@ -1,4 +1,5 @@
 import type { ColorName, TextStyleName } from '@reps/tokens';
+import type { ComponentRef, Ref } from 'react';
 import { Text, type TextProps } from 'react-native';
 import { useAnnounce } from './a11y.ts';
 import { useTheme } from './theme.tsx';
@@ -8,6 +9,8 @@ export type AppTextProps = Omit<TextProps, 'children' | 'style'> & {
   children: string;
   variant?: TextStyleName;
   color?: ColorName;
+  /** The text itself, for a screen that moves screen-reader focus to it. */
+  ref?: Ref<ComponentRef<typeof Text>>;
 };
 
 /**

@@ -43,7 +43,10 @@ export function LineChart({ points }: { points: ReadonlyArray<ChartPoint> }) {
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={{ height: HEIGHT }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {ticks.map((tick) => (
-          <View key={tick} style={{ position: 'absolute', left: 0, right: PAD.right, top: y(tick) - row / 2, height: row }}>
+          <View
+            key={tick}
+            style={{ position: 'absolute', left: 0, right: PAD.right, top: y(tick) - row / 2, height: row }}
+          >
             <View
               style={{
                 position: 'absolute',

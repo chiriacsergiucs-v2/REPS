@@ -312,3 +312,5 @@ export {
   type RecipeTotals,
   type RecipeValues,
 } from './model/index.ts';
+// Recipes adapter (Task 144, C-FO-65): the owner's recipes and the save command.
+export { foodRecipes, type FoodRecipes, type Recipe, type RecipeError, type RecipeInput } from './data/recipes.ts';

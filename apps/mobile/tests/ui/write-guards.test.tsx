@@ -1,7 +1,10 @@
-// Writes in flight: a second tap sends nothing (goal, target, trainer goal and equipment saves).
+// Writes in flight: a second tap sends nothing (goal, target, trainer goal and equipment saves), an activity being saved
+// cannot be replaced or cancelled, and a stale delete of a food entry reads it again.
 import { t } from '@reps/i18n';
-import { act, fireEvent, screen } from '@testing-library/react-native';
-import { ACCOUNT_ID, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
+import { tActivity } from '@reps/i18n/activity';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+import { ACCOUNT_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
 jest.mock('expo-router', () => {
   const { useEffect } = jest.requireActual('react');
@@ -42,15 +45,21 @@ jest.mock('@reps/domain-food', () => ({
   foodTrainerReads: new Proxy({}, { get: (_t, name: string) => (mockTrainer as Record<string, unknown>)[name] }),
 }));
 const mockStrength = { saveEquipment: jest.fn() };
+const mockActivity: Record<string, jest.Mock> = {};
 jest.mock('@reps/domain-strength', () => ({
   ...jest.requireActual('@reps/domain-strength'),
   strengthData: new Proxy({}, { get: (_t, name: string) => (mockStrength as Record<string, unknown>)[name] }),
+  loadActivityServer: async () =>
+    new Proxy({}, { get: (_t, name: string) => (name === 'then' ? undefined : mockActivity[name]) }),
 }));
 
 import { TrainerGoalForm } from '../../src/features/coaching/TrainerGoalForm.tsx';
+import { FoodEntryDetailScreen } from '../../src/features/food/EntryDetailScreen.tsx';
 import { GoalsScreen } from '../../src/features/food/GoalsScreen.tsx';
 import { TargetsSection } from '../../src/features/food/TargetsSection.tsx';
+import { ActivityScreen } from '../../src/features/strength/ActivityScreen.tsx';
 import { PlatesPanel } from '../../src/features/strength/ExercisePanels.tsx';
+import { foodEntry } from './catchup-food-mocks.ts';
 
 const open = (ui: React.ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
 /** A write that answers only when the test says so. */
@@ -127,5 +136,46 @@ describe('a second tap while a save is in flight sends nothing', () => {
     await twice(t('plates.calculate'));
     expect(save.mock).toHaveBeenCalledTimes(1);
     await save.answer(ok({}));
+  });
+});
+
+describe('an activity being saved', () => {
+  it('cannot be replaced by another edit, or cancelled', async () => {
+    const entry = { id: 'a1', activityDate: new Date().toISOString().slice(0, 10), kind: 'Alergare', revision: 2 };
+    mockActivity.listActivities = jest.fn(async () =>
+      ok([{ ...entry, durationSeconds: 1800, distanceM: null, steps: null, note: null, deletedAt: null }]),
+    );
+    const save = held();
+    mockActivity.reviseActivity = save.mock;
+    await open(<ActivityScreen />);
+    const edit = new RegExp(`^${t('action.edit')}`);
+    await fireEvent.press(await screen.findByRole('button', { name: edit }));
+    await fireEvent.press(button(t('action.saveChanges')));
+    expect(button(t('action.cancel')).props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByRole('button', { name: edit }).props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByText(tActivity('activity.form.editTitle'))).toBeTruthy();
+    await save.answer(err({ kind: 'unconfirmed' }));
+    expect(button(t('action.cancel')).props.accessibilityState.disabled).toBe(false);
+  });
+});
+
+describe('a stale delete of a food entry', () => {
+  it('reads the entry again and keeps the message, so the next delete uses the new revision', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    mockFood.getFoodEntry = jest
+      .fn()
+      .mockResolvedValueOnce(ok(foodEntry({ revision: 1 })))
+      .mockResolvedValue(ok(foodEntry({ revision: 2 })));
+    mockFood.deleteFoodEntry = jest.fn(async () => err({ kind: 'stale_revision' }));
+    await open(<FoodEntryDetailScreen entryId={'e1' as never} />);
+    const remove = async () => {
+      await fireEvent.press(await screen.findByRole('button', { name: t('action.delete') }));
+      await act(async () => alert.mock.lastCall?.[2]?.[1]?.onPress?.());
+    };
+    await remove();
+    await waitFor(() => expect(mockFood.getFoodEntry).toHaveBeenCalledTimes(2));
+    expect(screen.getByRole('button', { name: t('action.delete') })).toBeTruthy();
+    await remove();
+    expect((mockFood.deleteFoodEntry as jest.Mock).mock.lastCall?.[0]).toMatchObject({ baseRevision: 2 });
   });
 });

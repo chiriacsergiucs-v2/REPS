@@ -7,10 +7,10 @@
 // Counted sets: those of confirmed, not deleted sessions that are not excluded from comparison (D-346) and have a load
 // above 0 (a body-weight set has no load to rank and, like the estimate, is never shown as zero). A tie keeps the
 // earlier set. "Earlier" is session date, then confirmation time, then position in the session.
-import { addDecimals, compareDecimals, multiplyDecimals, type Decimal } from '@reps/shared/decimal';
+import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { estimateForSet } from './estimate.ts';
-import { convertLoad } from './load.ts';
+import { convertLoad, volumeLoad } from './load.ts';
 import type { ExerciseRecords, OneRepMaxEstimate, PerformedSet, WorkoutSession } from './types.ts';
 
 const ZERO = '0' as Decimal;
@@ -47,10 +47,13 @@ export function exerciseRecords(input: { exerciseId: Uuid; sessions: ReadonlyArr
 
   for (const { session, sets } of countedSessions(exerciseId, input.sessions)) {
     const source = { sessionId: session.id, sessionDate: session.sessionDate };
-    let volume = ZERO;
+    // Every counted set adds to the volume, warm-ups included (D-499), each converted to kilograms first.
+    const volume = volumeLoad(
+      sets.map((set) => ({ loadValue: kg(set.loadValue, set.loadUnit), reps: set.reps })),
+      { includeWarmups: true },
+    );
     for (const set of sets) {
       const load = kg(set.loadValue, set.loadUnit);
-      volume = addDecimals(volume, multiplyDecimals(load, String(set.reps) as Decimal));
       let beatsEarlier = false;
       if (heaviestKg === null || compareDecimals(load, heaviestKg) > 0) {
         beatsEarlier = heaviestKg !== null;

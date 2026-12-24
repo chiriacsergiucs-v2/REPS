@@ -45,6 +45,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
 import { BackControl } from './BackControl.tsx';
+import { DiscardDialog } from './DiscardDialog.tsx';
 import { weekPlan } from './plan-week.ts';
 import './food.css';
 
@@ -335,6 +336,8 @@ function AddItemDialog(
   const [errors, setErrors] = useState<AddErrors>({});
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => focusFirstInvalid(box.current), [errors]);
+  const [asking, setAsking] = useState(false);
+  const dirty = name !== '' || quantity !== '' || unit !== null;
 
   const submit = (): void => {
     const amount = readDecimal(quantity);
@@ -353,6 +356,8 @@ function AddItemDialog(
       title={tGrocery('food.grocery.add')}
       open
       onClose={props.onClose}
+      dirty={dirty}
+      onDiscardRequest={() => setAsking(true)}
       footer={
         <Button variant="primary" busy={props.busy} onPress={submit}>
           {tGrocery('food.grocery.add')}
@@ -384,6 +389,7 @@ function AddItemDialog(
           {props.error ?? ''}
         </p>
       </div>
+      <DiscardDialog open={asking} onKeep={() => setAsking(false)} onDiscard={props.onClose} />
     </Dialog>
   );
 }

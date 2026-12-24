@@ -33,6 +33,7 @@ import {
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import { BackControl } from './BackControl.tsx';
+import { DiscardDialog } from './DiscardDialog.tsx';
 import './food.css';
 
 export interface PlanScreenProps extends FoodContext, PlanAdapters {
@@ -242,6 +243,8 @@ function AddMealDialog(props: {
   const [portion, setPortion] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const box = useRef<HTMLDivElement>(null);
+  const [asking, setAsking] = useState(false);
+  const dirty = reference !== null || slot !== null || days.size > 0 || portion !== '';
   // A refused add: the first invalid field takes focus once the errors are rendered.
   useEffect(() => focusFirstInvalid(box.current), [errors]);
   const options = [
@@ -279,6 +282,8 @@ function AddMealDialog(props: {
       title={tPlan('food.plan.add')}
       open
       onClose={onClose}
+      dirty={dirty}
+      onDiscardRequest={() => setAsking(true)}
       footer={
         options.length > 0 ? (
           <Button variant="primary" onPress={add}>
@@ -331,6 +336,7 @@ function AddMealDialog(props: {
           />
         </div>
       )}
+      <DiscardDialog open={asking} onKeep={() => setAsking(false)} onDiscard={onClose} />
     </Dialog>
   );
 }

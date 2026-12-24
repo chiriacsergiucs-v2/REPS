@@ -2,7 +2,8 @@
 // list, each after its own question, permanent. The database allows them without consent; nothing else changes. An
 // unconfirmed command is resent with its operation id on the next press (ADR-010).
 import { useState, type ReactElement } from 'react';
-import { t } from '@reps/i18n';
+import { t, type MessageKey } from '@reps/i18n';
+import { baseCommandMessage } from '@reps/i18n/food-keys';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
@@ -44,8 +45,8 @@ const DELETIONS: ReadonlyArray<Deletion> = [
 
 export function DeleteFoodData({ accountId }: { accountId: AccountId }): ReactElement {
   const [asked, setAsked] = useState<Deletion | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<'error.generic' | 'error.offlineWrite' | null>(null);
+  const [busy, setBusy] = useState<Deletion['command'] | null>(null);
+  const [failure, setFailure] = useState<MessageKey | null>(null);
   const online = useOnlineStatus();
   const toast = useToast();
 
@@ -53,19 +54,24 @@ export function DeleteFoodData({ accountId }: { accountId: AccountId }): ReactEl
     setAsked(null);
     setFailure(null);
     if (!online) return setFailure('error.offlineWrite');
-    setBusy(true);
+    setBusy(deletion.command);
     const done = await runWithPending(pendingKey(accountId, deletion.command), {}, (operationId) =>
       deletion.send({ operationId, accountId }),
     );
-    setBusy(false);
-    if (!done.ok) return setFailure('error.generic');
+    setBusy(null);
+    if (!done.ok) return setFailure(baseCommandMessage(done.error) ?? 'error.generic');
     toast.show({ text: t(`${deletion.label}.done`), tone: 'info' });
   };
 
   return (
     <>
       {DELETIONS.map((deletion) => (
-        <Button key={deletion.command} variant="secondary" busy={busy} onPress={() => setAsked(deletion)}>
+        <Button
+          key={deletion.command}
+          variant="secondary"
+          busy={busy === deletion.command}
+          onPress={() => setAsked(deletion)}
+        >
           {t(deletion.label)}
         </Button>
       ))}

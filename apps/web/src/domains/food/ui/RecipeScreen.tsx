@@ -79,6 +79,14 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
   const unit = nutrition?.energyUnit ?? null;
   const energy = portions === null ? null : (nutrition?.energy ?? null);
 
+  /** The day totals are read again after a log, by portion or by amount. */
+  const readDay = async () => {
+    const latest = ++dayRead.current;
+    const read = await data.getFoodDay({ date: today, accountId });
+    if (latest !== dayRead.current) return;
+    setDay(read.ok ? read.value : null);
+  };
+
   const log = async (name: string): Promise<void> => {
     if (inFlight.current || !nutrition || energy === null || unit === null) return;
     if (!online) return setError(t('error.offlineWrite'));
@@ -115,10 +123,7 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
     setBusy(false);
     if (!done.ok) return setError(t(commandMessage(done.error)));
     toast.show({ tone: 'ok', text: t('food.saved') });
-    const latest = ++dayRead.current;
-    const read = await data.getFoodDay({ date: today, accountId });
-    if (latest !== dayRead.current) return;
-    setDay(read.ok ? read.value : null);
+    await readDay();
   };
 
   if (loaded && !recipe) return <>{props.missing}</>;
@@ -193,6 +198,7 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
           {loaded.per100g ? (
             <LogAmount
               sourceId={recipe.id}
+              onLogged={() => void readDay()}
               ctx={props}
               source={{
                 recipeId: recipe.id,

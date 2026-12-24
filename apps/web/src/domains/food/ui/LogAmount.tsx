@@ -18,10 +18,12 @@ export function LogAmount({
   source,
   sourceId,
   ctx,
+  onLogged,
 }: {
   source: LogSource;
   sourceId: Uuid;
   ctx: FoodContext;
+  onLogged?: () => void;
 }): ReactElement {
   const { data, accountId, today, zone, online } = ctx;
   const [amount, setAmount] = useState('');
@@ -61,6 +63,7 @@ export function LogAmount({
     if (!done.ok) return setError(t(commandMessage(done.error)));
     setAmount('');
     toast.show({ tone: 'ok', text: t('food.saved') });
+    onLogged?.();
   };
 
   return (

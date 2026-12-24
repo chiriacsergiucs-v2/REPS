@@ -34,7 +34,7 @@ export interface FoodPlans {
   /** C-FO-81. */
   savePlan(input: MealPlanInput, opts: CommandOptions): Promise<Result<MealPlan, CommandError<MealPlanError>>>;
   /** C-FO-95: the energy of each item of the owner's plans, from the SQL view (ADR-052). */
-  listItemEnergy(input: { accountId: AccountId }): Promise<Result<PlanItemEnergy[], ReadError>>;
+  listItemEnergy(input: { accountId: AccountId; planId: Uuid }): Promise<Result<PlanItemEnergy[], ReadError>>;
   /** C-FO-96: every plan of the caller, for good; also after a consent withdrawal (ADR-049). */
   deletePlans(opts: CommandOptions): Promise<Result<{ removed: number }, CommandError<MealPlanError>>>;
   /** C-FO-82. */
@@ -107,12 +107,12 @@ export const foodPlans: FoodPlans = {
         .map(toPlan),
     );
   },
-  async listItemEnergy({ accountId }) {
+  async listItemEnergy({ accountId, planId }) {
     type Row = Omit<PlanItemEnergy, 'energyValue'> & { energyValue: string | null };
     const rows = await query<Row>(
       'food_plan_item_energy',
       'itemId:item_id,energyValue:energy_value::text,energyUnit:energy_unit',
-      { client_id: accountId },
+      { client_id: accountId, plan_id: planId },
     );
     if (!rows.ok) return err(readError(rows.error));
     return ok(rows.value.map((row) => ({ ...row, energyValue: canonical(row.energyValue) as Decimal | null })));

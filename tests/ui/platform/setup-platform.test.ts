@@ -63,6 +63,8 @@ async function readRaw(store: string, key: string): Promise<unknown> {
 
 describe('Task 704 setupPlatform', () => {
   test('sign-in link tokens in the address are removed from it and the door adopts the session', async () => {
+    // This device asked a code for the link's email, so it signs in without a question (ADR-050).
+    window.localStorage.setItem('reps-auth-requested-email', 'a@example.test');
     window.history.replaceState(null, '', '/REPS/?next=%2Fcont#access_token=AT&refresh_token=RT&type=signup');
     setupPlatform();
     expect(backend.backendConfigured()).toBe(true);

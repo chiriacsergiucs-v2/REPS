@@ -9,15 +9,11 @@ import { tPlan } from '@reps/i18n/food-plan';
 import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import {
-  computePortionEnergy,
   planDates,
-  recipePortion,
-  recipeTotals,
-  roundOnce,
   type MealPlan,
   type MealPlanError,
   type MealPlanItem,
-  type RecipeLine,
+  type PlanItemEnergy,
   type SwapCandidate,
 } from '@reps/domain-food';
 import { weekStartOf, type Weekday } from '@reps/domain-food/model';
@@ -42,30 +38,13 @@ export interface PlanReviewScreenProps extends FoodContext, PlanAdapters {
   planPath: string;
 }
 
-/** "250 g · 420 kcal": the planned amount, and its energy when the recipe or food still has the values for it. */
-function itemMeta(data: PlanData, item: MealPlanItem): string {
+/** "250 g · 420 kcal": the planned amount, and its energy when the view has one (ADR-052). */
+function itemMeta(data: PlanData, item: MealPlanItem, energy: PlanItemEnergy | undefined): string {
   const food = data.foods.find((f) => f.id === item.foodId);
   const amount = `${decimalText(item.portion)} ${t(MEASURE_KEY[food?.basis === 'per_100_ml' ? 'mL' : 'g'])}`;
-  if (food) {
-    const energy = computePortionEnergy({
-      labelEnergyValue: food.energyValue,
-      basis: food.basis,
-      portionQuantity: item.portion,
-    });
-    return energy.ok ? `${amount} · ${energyText(energy.value, food.energyUnit)}` : amount;
-  }
-  const recipe = data.recipes.find((r) => r.id === item.recipeId);
-  if (!recipe) return amount;
-  const lines: RecipeLine[] = [];
-  for (const { foodId, grams } of recipe.ingredients) {
-    const ingredient = data.foods.find((f) => f.id === foodId);
-    if (!ingredient) return amount;
-    lines.push({ food: ingredient, grams });
-  }
-  const totals = recipeTotals(lines);
-  if (!totals.ok) return amount;
-  const part = recipePortion(totals.value, recipe.batchWeightGrams, item.portion);
-  return part.ok ? `${amount} · ${energyText(roundOnce(part.value.energyValue, 0), part.value.energyUnit)}` : amount;
+  return energy?.energyValue && energy.energyUnit
+    ? `${amount} · ${energyText(energy.energyValue, energy.energyUnit)}`
+    : amount;
 }
 
 /** "Mic dejun · Terci": the meal and what is planned in it. */
@@ -98,6 +77,24 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
   const dates = planDates(weekStart);
   const weekday = (dates.ok ? dates.value.indexOf(date) + 1 : 1) as Weekday;
   const items = data && plan ? dayItems(plan.items, data.slots, weekday) : [];
+  // The energy of each item comes from the database (ADR-052) and is read again when the plan changes.
+  const [read, setRead] = useState<{ revision: string; map: ReadonlyMap<string, PlanItemEnergy> } | null>(null);
+  const planId = plan?.id ?? null;
+  const revision = plan ? `${plan.id} ${plan.revision}` : null;
+  // Energy read for another revision is not shown: after a swap it belongs to the old recipe.
+  const energies = read && read.revision === revision ? read.map : null;
+  useEffect(() => {
+    if (planId === null || revision === null) return;
+    let live = true;
+    void plans.listItemEnergy({ accountId, planId }).then((result) => {
+      if (!live) return;
+      if (!result.ok) return setError(readFailureText(result.error));
+      setRead({ revision, map: new Map(result.value.map((row) => [row.itemId as string, row])) });
+    });
+    return () => {
+      live = false;
+    };
+  }, [plans, accountId, planId, revision]);
 
   /** Runs one item command; the answer, or the current plan of a stale revision, replaces what is shown. */
   const run = async (
@@ -194,7 +191,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
               <li key={item.id} className="food__entry">
                 <span className="food__entry-text">
                   {title}
-                  <span className="food__plan-meta">{itemMeta(data, item)}</span>
+                  <span className="food__plan-meta">{itemMeta(data, item, energies?.get(item.id))}</span>
                 </span>
                 {item.locked ? (
                   <>

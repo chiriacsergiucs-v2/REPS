@@ -116,6 +116,10 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.food_save_serving(uuid,jsonb)'),                       -- C-FO-64 (Task 193)
   ('public.food_save_recipe(uuid,jsonb)');                         -- C-FO-65 (Task 142)
+-- deleting plans and the grocery list (ADR-049); one statement of its own.
+insert into tap.exposed_function values
+  ('public.food_delete_meal_plans(uuid)'),                         -- C-FO-96
+  ('public.food_delete_grocery_list(uuid)');                       -- C-FO-97
 -- day review (Task 232); one statement of its own.
 insert into tap.exposed_function values
   ('public.food_set_day_reviewed(uuid,date)'),                    -- C-FO-66 (Task 232)

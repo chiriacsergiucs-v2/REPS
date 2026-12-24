@@ -322,6 +322,7 @@ export {
   type RecipeError,
   type RecipeInput,
   type RecipeNutrition,
+  type RecipePer100g,
 } from './data/recipes.ts';
 export { isDayReviewed, type DayReview } from './model/index.ts';
 export {
@@ -349,7 +350,7 @@ export {
   type MealPlanSource,
   type PlannedSlot,
 } from './model/index.ts';
-export { foodPlans, type FoodPlans, type SwapCandidate } from './data/plans.ts';
+export { foodPlans, type FoodPlans, type PlanItemEnergy, type SwapCandidate } from './data/plans.ts';
 // Grocery list (Task 166, C-FO-90 to C-FO-93): the model and the owner's adapter.
 export type {
   GroceryBuild,

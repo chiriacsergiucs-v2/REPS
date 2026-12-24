@@ -35,10 +35,19 @@ const settings = {
 };
 
 function fakes(
-  over: { online?: boolean; hash?: string; pathname?: string; search?: string; stored?: string | null } = {},
+  over: {
+    online?: boolean;
+    hash?: string;
+    pathname?: string;
+    search?: string;
+    stored?: string | null;
+    requested?: string;
+  } = {},
 ) {
   const store = new Map<string, string>();
   if (over.stored) store.set('reps-auth', over.stored);
+  // A link signs in without a question only where this device asked for its email (ADR-050).
+  if (over.requested) store.set('reps-auth-requested-email', over.requested);
   const sessionStore = {
     get: vi.fn((key: string) => store.get(key) ?? null),
     set: vi.fn((key: string, value: string) => void store.set(key, value)),
@@ -139,7 +148,12 @@ describe('configureBackend', () => {
 
 describe('captureLaunchLink', () => {
   test('takes the tokens from the launch location and removes them with replaceLaunchPath', async () => {
-    const f = fakes({ hash: '#access_token=AT&refresh_token=RT&type=signup', pathname: '/REPS/', search: '?a=1' });
+    const f = fakes({
+      hash: '#access_token=AT&refresh_token=RT&type=signup',
+      pathname: '/REPS/',
+      search: '?a=1',
+      requested: 'a@example.test',
+    });
     backend.configureBackend({ settings, ...f });
     expect(f.environment.replaceLaunchPath).toHaveBeenCalledOnce();
     expect(f.environment.replaceLaunchPath).toHaveBeenCalledWith('/REPS/?a=1');
@@ -177,12 +191,14 @@ describe('captureLaunchLink', () => {
 
 describe('Task 699: currentSession shared link adoption', () => {
   test('two concurrent calls with one launch link both answer the link session, adopting once', async () => {
-    backend.configureBackend({ settings, ...fakes({ hash: '#access_token=AT&refresh_token=RT' }) });
+    const f = fakes({ hash: '#access_token=AT&refresh_token=RT', requested: 'a@example.test' });
+    backend.configureBackend({ settings, ...f });
     const [first, second] = await Promise.all([backend.currentSession(), backend.currentSession()]);
     const expected = { ok: true, value: expect.objectContaining({ accountId: 'acc-1', email: 'a@example.test' }) };
     expect(first).toEqual(expected);
     expect(second).toEqual(expected);
-    expect(auth.setSession).toHaveBeenCalledTimes(1);
+    // Read once by the client that keeps nothing, adopted once: two calls, one adoption.
+    expect(auth.setSession).toHaveBeenCalledTimes(2);
     expect(auth.getSession).not.toHaveBeenCalled();
   });
 

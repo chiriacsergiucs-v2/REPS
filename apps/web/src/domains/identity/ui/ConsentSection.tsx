@@ -1,7 +1,8 @@
 // SCR-002 health consent section (WP-065; AC-F001-07; Art. 7(3): as easy to withdraw as to give). Shows when consent
 // was given or withdrawn; "Retrage acordul" asks one confirmation and withdraws (C-ID-08); after a withdrawal, "Dă din
-// nou acordul" opens SCR-057. Journal data stays (D-488); the server refuses new journal writes (D-494).
-import { useState, type ReactElement } from 'react';
+// nou acordul" opens SCR-057. Journal data stays (D-488); the server refuses new journal writes (D-494). The app adds
+// the deletions of what the withdrawal hides but cannot be corrected or exported there (ADR-049).
+import { useState, type ReactElement, type ReactNode } from 'react';
 import { formatCivilDate, t } from '@reps/i18n';
 import { newOperationId } from '@reps/backend';
 import type { AccountId } from '@reps/shared/ids';
@@ -18,6 +19,8 @@ export interface ConsentSectionProps {
   latest: HealthConsent | null | undefined;
   giveAgainHref: string;
   onChanged(consent: HealthConsent): void;
+  /** Shown only while the consent is withdrawn. */
+  withdrawnActions?: ReactNode;
 }
 
 /** The day in the device's zone; a zone the device does not name falls back to the pilot zone (D-490). */
@@ -32,6 +35,7 @@ export function ConsentSection({
   latest,
   giveAgainHref,
   onChanged,
+  withdrawnActions,
 }: ConsentSectionProps): ReactElement {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -74,6 +78,7 @@ export function ConsentSection({
           {t('consent.giveAgain')}
         </a>
       ) : null}
+      {status === 'withdrawn' ? withdrawnActions : null}
       {failed ? <p role="alert">{t('error.generic')}</p> : null}
       <ConfirmDialog
         open={confirming}

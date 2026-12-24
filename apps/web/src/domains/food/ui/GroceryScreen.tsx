@@ -62,6 +62,8 @@ type Loaded = { list: GroceryList | null; recipes: Recipe[]; plans: MealPlan[] }
 
 /** One command as it was sent; kept while unconfirmed so a retry is the same intent. */
 type Action = {
+  /** A build from diary entries. */
+  diary?: boolean;
   key: string;
   input: unknown;
   send(operationId: OperationId): Promise<Result<GroceryList, CommandError<GroceryError>>>;
@@ -164,6 +166,11 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
       setError(t('conflict.title'));
       return reload();
     }
+    // A build over 100 rows names `items`, an added line `add` (audit N52). Only a build from the diary has a period
+    // that can be shortened.
+    if (failure.kind === 'invalid' && failure.code === 'too_many') {
+      return setError(t(failure.field === 'items' && action.diary ? 'food.limit.period' : 'food.limit.rows'));
+    }
     const key = baseCommandMessage(failure);
     setError(t(key ?? 'error.generic'));
   };
@@ -181,6 +188,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
     void run({
       key: pendingKey(accountId, 'food_build_grocery_list'),
       input,
+      diary: input.from !== undefined,
       send: (operationId) => grocery.buildList(input, { operationId, accountId }),
       done: (built) => {
         setDialog(null);

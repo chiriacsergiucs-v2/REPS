@@ -5,13 +5,6 @@ import { ACCENTS, applyAccent, readAccent, type Accent } from '../../../platform
 import { t } from '@reps/i18n';
 import './identity.css';
 
-/** The class that gives each dot its colour (identity.css). */
-const DOT: Record<Accent, string> = {
-  brand: 'account__accent-dot account__accent-dot--brand',
-  accent: 'account__accent-dot account__accent-dot--accent',
-  fresh: 'account__accent-dot account__accent-dot--fresh',
-};
-
 export function AccentSection(): ReactElement {
   const [accent, setAccent] = useState<Accent>(() => readAccent());
   const choose = (next: Accent) => {
@@ -29,7 +22,14 @@ export function AccentSection(): ReactElement {
             key={value}
             type="radio"
             name="accent"
-            className={DOT[value]}
+            // Each name is spelled out so the style-rule check reads it (Task 890).
+            className={
+              value === 'brand'
+                ? 'account__accent-dot account__accent-dot--brand'
+                : value === 'accent'
+                  ? 'account__accent-dot account__accent-dot--accent'
+                  : 'account__accent-dot account__accent-dot--fresh'
+            }
             aria-label={t(`account.theme.accent.${value}`)}
             checked={accent === value}
             onChange={() => choose(value)}

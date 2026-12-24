@@ -2,8 +2,9 @@
 // every colour, size and radius from it and never branch on the theme id.
 import { DEFAULT_THEME_ID, themes, type NativeTheme, type ThemeId } from '@reps/tokens';
 import { createContext, useContext, useMemo, type ComponentType, type ReactNode } from 'react';
-import type { BarTone } from './MacroBar.tsx';
 import type { StyleProp, ViewStyle } from 'react-native';
+
+export type BarTone = 'brand' | 'accent' | 'fresh';
 
 const ThemeContext = createContext<NativeTheme>(themes[DEFAULT_THEME_ID]);
 

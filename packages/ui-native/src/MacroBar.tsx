@@ -1,9 +1,7 @@
 import { View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { KitStateView, READY, type KitState } from './KitState.tsx';
-import { useTheme } from './theme.tsx';
-
-export type BarTone = 'brand' | 'accent' | 'fresh';
+import { useTheme, type BarTone } from './theme.tsx';
 
 export type MacroBarProps = {
   label: string;
@@ -71,3 +69,4 @@ export function MacroBar({
     </View>
   );
 }
+export type { BarTone };

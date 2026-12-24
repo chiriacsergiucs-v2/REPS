@@ -17,9 +17,9 @@ export const roFood = {
   'food.add.label': 'Introdu valorile de pe etichetă',
   'food.add.energyOnly': 'Doar energie',
   'food.day.title': 'Mâncare',
-  'food.day.total': 'Energie înregistrată {kcal} kcal · {entries} · acoperire neconfirmată',
+  'food.day.total': 'Energie înregistrată {kcal} kcal · {entries} · ziua poate fi incompletă',
   'food.day.totalKj': 'Energie înregistrată {kj} kJ',
-  'food.day.totalKjOnly': 'Energie înregistrată {kj} kJ · {entries} · acoperire neconfirmată',
+  'food.day.totalKjOnly': 'Energie înregistrată {kj} kJ · {entries} · ziua poate fi incompletă',
   // Plural forms one | few | other (screens.md › Conventions).
   'food.entries': '{n} intrare | {n} intrări | {n} de intrări',
   'food.day.empty': 'Nicio intrare',

@@ -1,11 +1,12 @@
 // Audit S31 (F-099; C-FO-65; drawings UI-192..UI-195): the recipes tab of SCR-072 and the recipe builder.
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { t } from '@reps/i18n';
 import { tRecipe } from '@reps/i18n/food-recipe';
 import type { PersonalFood, Recipe } from '@reps/domain-food';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
-import { ok } from '@reps/shared/result';
+import { err, ok } from '@reps/shared/result';
 import { foodPersonalFoods, foodRecipes } from '../../../apps/web/src/domains/food/index.ts';
 import { CLIENT, renderApp } from '../setup.tsx';
 
@@ -101,5 +102,16 @@ describe('recipe builder', () => {
     await press(user, 'food.recipe.builder.save');
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
     expect(save.mock.calls[0]?.[0]).toMatchObject({ recipeId: ID, baseRevision: 4, name: 'Pilaf nou', portions: null });
+  });
+
+  test('a refused edit offers to drop the typed values and read the recipe again', async () => {
+    const save = stub();
+    save.mockImplementation(async () => err({ kind: 'stale_revision' } as never));
+    const { user } = renderApp({ route: `/mancare/alimente-proprii?reteta=${ID}`, account: CLIENT });
+    const name = await field('food.recipe.builder.name');
+    await user.type(name, ' nou');
+    await press(user, 'food.recipe.builder.save');
+    await user.click(await screen.findByRole('button', { name: t('conflict.drop') }));
+    expect(((await field('food.recipe.builder.name')) as HTMLInputElement).value).toBe('Pilaf');
   });
 });

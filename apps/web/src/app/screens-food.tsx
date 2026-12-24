@@ -89,7 +89,7 @@ import { NetCarbsSlot } from './net-carbs-slot.tsx';
 import { WithBack } from './BackButton.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
-import { href, useRouter } from './router.tsx';
+import { href, useRouter, useBack } from './router.tsx';
 
 const dateParam = (raw: string | null): CivilDate | null => {
   const parsed = parseCivilDate(raw ?? '');
@@ -477,24 +477,29 @@ function RoutineRoute(): ReactElement | null {
  */
 function PersonalFoodsRoute(): ReactElement | null {
   const ctx = useFoodContext();
-  const { search, navigate } = useRouter();
-  if (!ctx) return null;
+  const { search } = useRouter();
   const params = new URLSearchParams(search);
   const foodsHref = FOOD_PATHS.personalFoods;
   const recipesPath = `${foodsHref}?tab=retete`;
   const editing = params.get('reteta');
+  // Editing is opened from the recipe's screen where that is in the build; a new recipe from the recipes tab.
+  const editedId = uuidParam(editing);
+  const builderParent =
+    __FEATURE_F_115__ && __FEATURE_F_017__ && editedId ? `${FOOD_PATHS.recipe}/${editedId}` : recipesPath;
+  const leaveBuilder = useBack(builderParent);
+  if (!ctx) return null;
   if (editing !== null) {
     const recipeId = editing === 'noua' ? null : uuidParam(editing);
     if (editing !== 'noua' && !recipeId) return <NotFound />;
     return (
-      <WithBack parent={recipesPath}>
+      <WithBack parent={builderParent}>
         <RecipeBuilderScreen
           key={editing}
           {...ctx}
           recipes={foodRecipes}
           personalFoods={foodPersonalFoods}
           recipeId={recipeId}
-          onSaved={() => navigate(recipesPath, { replace: true })}
+          onSaved={leaveBuilder}
           missing={<NotFound />}
         />
       </WithBack>

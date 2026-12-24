@@ -14,6 +14,7 @@ import { err, ok } from '@reps/shared/result';
 import {
   BottomSheet,
   Button,
+  focusFirstInvalid,
   LoadingState,
   NumberField,
   readFailureText,
@@ -55,6 +56,12 @@ const PORTIONS = /^[1-9]\d{0,8}$/;
 const inputText = (value: Decimal): string => value.replace('.', ',');
 
 export function RecipeBuilderScreen(props: RecipeBuilderScreenProps): ReactElement {
+  // Dropping the typed values after a conflict starts the builder again from a fresh read.
+  const [attempt, setAttempt] = useState(0);
+  return <Builder key={attempt} {...props} onDrop={() => setAttempt((n) => n + 1)} />;
+}
+
+function Builder(props: RecipeBuilderScreenProps & { onDrop(): void }): ReactElement {
   const { recipes, personalFoods, recipeId, accountId, missing } = props;
   const read = useCallback(async () => {
     const [foods, names] = await Promise.all([
@@ -108,7 +115,7 @@ const draftOf = ({ recipe, portions }: Loaded): Draft => ({
   lines: recipe?.ingredients.map((l) => ({ foodId: l.foodId, grams: inputText(l.grams) })) ?? [],
 });
 
-function Form(props: RecipeBuilderScreenProps & { loaded: Loaded }): ReactElement {
+function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void }): ReactElement {
   const { recipes, accountId, zone, online, loaded, onSaved } = props;
   // Read once: a focus refetch never overwrites what is being typed.
   const [start] = useState(() => ({ draft: draftOf(loaded), revision: loaded.recipe?.revision ?? null }));
@@ -118,6 +125,10 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded }): ReactElemen
   const [busy, setBusy] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [stale, setStale] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  // A refused submit moves focus to the first field marked invalid.
+  useEffect(() => focusFirstInvalid(formRef.current), [errors]);
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
   const inFlight = useRef(false);
   const held = useRef<RecipeInput | null>(null);
@@ -171,6 +182,7 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded }): ReactElemen
         held.current = null;
         setUnconfirmed(false);
       }
+      setStale(done.error.kind === 'stale_revision');
       return setFailure(t(failMessage(done.error)));
     }
     setSaved(true);
@@ -217,6 +229,7 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded }): ReactElemen
   return (
     <>
       <form
+        ref={formRef}
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -283,6 +296,11 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded }): ReactElemen
           <p role="alert" className="field__error">
             {failure}
           </p>
+        ) : null}
+        {stale ? (
+          <Button variant="secondary" onPress={props.onDrop}>
+            {t('conflict.drop')}
+          </Button>
         ) : null}
         <Button variant="primary" type="submit" busy={busy}>
           {unconfirmed ? t('action.retry') : tRecipe('food.recipe.builder.save')}
@@ -400,10 +418,11 @@ function IngredientSheet(props: {
         </div>
       )}
       <p>{tRecipe('food.recipe.builder.hint')}</p>
-      {/* A button, not a submit: the sheet sits inside the recipe's form. */}
-      <Button variant="primary" onPress={add}>
-        {tRecipe('food.recipe.builder.add')}
-      </Button>
+      {props.foods.length > 0 ? (
+        <Button variant="primary" onPress={add}>
+          {tRecipe('food.recipe.builder.add')}
+        </Button>
+      ) : null}
       <Button
         variant="text"
         onPress={() => {

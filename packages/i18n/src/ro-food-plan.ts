@@ -23,6 +23,8 @@ export const roFoodPlan = {
   'food.plan.choiceNeeded': 'Alege o opțiune.',
   // Announced when a meal joins the plan or an item the grocery list. The text of `a11y.waterAdded`, for the same reason.
   'food.plan.added': 'Adăugat: {item}',
+  // Owner, 2026-12-24 (audit S20).
+  'food.plan.deletedSlot': 'O masă din plan a fost ștearsă. Blochează alimentul în revizuire ca să poți salva.',
   // Owner, 2026-12-24 (audit S21).
   'food.plan.activate': 'Activează planul',
   // Owner, 2026-12-24 (audit S15).

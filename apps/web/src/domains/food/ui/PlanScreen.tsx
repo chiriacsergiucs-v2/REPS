@@ -195,6 +195,8 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           <p role="status" className="visually-hidden">
             {said}
           </p>
+          {/* Why Save and Add are off. Shown only where the review, which can lock the meal, exists. */}
+          {blocked && !sent && props.reviewPath !== undefined ? <p>{tPlan('food.plan.deletedSlot')}</p> : null}
           {props.reviewPath !== undefined && plan && added.length === 0 ? (
             <a className="link link--standalone" href={nav.href(props.reviewPath)}>
               {tPlan('food.plan.review')}

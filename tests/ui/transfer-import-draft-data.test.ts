@@ -2,7 +2,7 @@
 // the draft with it; a resent import that is answered is reported to SCR-054 and also drops the draft; a pending
 // command of another kind leaves it alone.
 import { IDBFactory } from 'fake-indexeddb';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { resendAndKeep } from '../../apps/web/src/app/services.tsx';
 import { transferData, type ImportDraft } from '../../apps/web/src/domains/transfer/index.ts';
 import { clearImportSession } from '../../apps/web/src/domains/transfer/index.ts';
@@ -59,6 +59,15 @@ describe('G-075 import draft in the data layer', () => {
     expect(await transferData.readImportDraft(A)).toEqual({ ok: true, value: null });
     const pending = await pendingCommands.list(A);
     expect(pending.ok && pending.value.map((c) => c.name)).toEqual(['transfer_import_batch']);
+  });
+
+  test('offline, nothing is sent and the draft stays', async () => {
+    await transferData.saveImportDraft(draft);
+    vi.stubGlobal('navigator', { onLine: false });
+    const sent = await transferData.importWorkouts({} as never, { operationId: 'op-3' as OperationId, accountId: A });
+    vi.unstubAllGlobals();
+    expect(!sent.ok && sent.error.kind).toBe('offline');
+    expect(await transferData.readImportDraft(A)).toEqual({ ok: true, value: draft });
   });
 
   test('an import resent at launch and answered drops the draft and is reported; another command leaves it', async () => {

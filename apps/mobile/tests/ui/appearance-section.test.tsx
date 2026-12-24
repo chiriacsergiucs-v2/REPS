@@ -26,9 +26,9 @@ describe('appearance section', () => {
     expect(screen.getByRole('radio', { name: 'Sistem' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByRole('radio', { name: 'Sticlă' }).props.accessibilityState.selected).toBe(true);
     await fireEvent.press(screen.getByRole('radio', { name: 'Întunecat' }));
-    await fireEvent.press(screen.getByRole('radio', { name: 'Solid' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Solidă' }));
     expect(screen.getByRole('radio', { name: 'Întunecat' }).props.accessibilityState.selected).toBe(true);
-    expect(screen.getByRole('radio', { name: 'Solid' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByRole('radio', { name: 'Solidă' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByText('Alegerea rămâne pe acest dispozitiv.')).toBeTruthy();
   });
   it('replaces the surface control with a note when glass is off', async () => {

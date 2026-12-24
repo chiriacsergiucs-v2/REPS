@@ -1,6 +1,6 @@
 # ADR-048: One meal plan per week
 
-- Status: Accepted (owner, 2026-12-24: option A; audit row S29). Built on branch `claude/audit-adr`, not merged.
+- Status: Accepted (owner, 2026-12-24: option A; audit row S29). Built and merged on 2026-12-24.
 - Built: Migration `20261231098600`. Test: `supabase/tests/food_one_plan_per_week.sql`.
 - Date: 2026-12-24 · Stage: decision record; change class C4 (data model and command behaviour, ADR-034)
 - Evidence: `goals/audit-2026-12-24.md` S29; `supabase/migrations/20261231097300_food_meal_plans.sql`,

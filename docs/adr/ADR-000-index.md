@@ -70,11 +70,11 @@ later features that only follow it do not count.
 | ADR-045 | `docs/adr/` | pending (Proposed 2026-12-23; not built; Task 99, then 100 and 101; owner decision required) |
 | ADR-046 | `docs/adr/` | pending (Proposed 2026-12-23; not built; Task 184, then 185 and 186; owner decision required) |
 | ADR-047 | `docs/adr-done/` | done (owner, 2026-12-24) |
-| ADR-048 | `docs/adr/` | in progress (Accepted, owner 2026-12-24; built on branch `claude/audit-adr`, pull request not yet open) |
-| ADR-049 | `docs/adr/` | in progress (Accepted, owner 2026-12-24; built on branch `claude/audit-adr`, pull request not yet open) |
-| ADR-050 | `docs/adr/` | in progress (Accepted, owner 2026-12-24; built on branch `claude/audit-adr`, pull request not yet open) |
-| ADR-051 | `docs/adr/` | in progress (Accepted, owner 2026-12-24; built on branch `claude/audit-adr`, pull request not yet open) |
-| ADR-052 | `docs/adr/` | in progress (Accepted, owner 2026-12-24; built on branch `claude/audit-adr`, pull request not yet open) |
+| ADR-048 | `docs/adr-done/` | done (owner, 2026-12-24) |
+| ADR-049 | `docs/adr-done/` | done (owner, 2026-12-24) |
+| ADR-050 | `docs/adr-done/` | done (owner, 2026-12-24) |
+| ADR-051 | `docs/adr-done/` | done (owner, 2026-12-24) |
+| ADR-052 | `docs/adr-done/` | done (owner, 2026-12-24) |
 
 Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 were accepted by the owner on 2026-12-21. ADR-038 and ADR-039 were added on 2026-12-31 (Tasks 159 and 176, both Proposed). ADR-040 was added on 2026-12-21 (Task 107, Proposed). ADR-041 was added on 2026-12-21 (Proposed; owner decision required). ADR-042 was added on 2026-12-21 (Task 766, Proposed). ADR-043 was added on 2026-12-22 (Task 888, Proposed; owner decision required). A new ADR takes the number after ADR-052. ADR-044 was added on 2026-12-22 (Task 906, Accepted). ADR-045 (Task 99) and ADR-046 (Task 184) were added on 2026-12-23, both Proposed; owner decision required. ADR-043 was accepted by the owner on 2026-12-24. ADR-047 was added on 2026-12-24 (Accepted). ADR-048 to ADR-052 were added on 2026-12-24 (audit rows S29, N49, N50, N48, N51) and accepted by the owner on 2026-12-24.
 
@@ -127,11 +127,11 @@ Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to AD
 | [ADR-045](ADR-045-specialist-position.md) | Specialist position | Proposed (Task 99, 2026-12-23; owner decision required) | n/a | `kind` on the relationship (trainer, specialist); a specialist may be granted `nutrition` only; messages by polling; supersedes Question 92 only if accepted | 009, 012, 028 |
 | [ADR-046](ADR-046-recipe-and-grocery-list-sharing.md) | Recipe and grocery list sharing | Proposed (Task 184, 2026-12-23; owner decision required) | n/a | One-time code bound to the recipient's account; reads through one definer function; revoke deletes the share | 009, 010, 025, 028, 043 |
 | [ADR-047](../adr-done/ADR-047-health-consent-on-workout-comments.md) | Health consent on workout comments | Accepted (owner, 2026-12-24) | n/a | Adding and editing a workout comment need a current health consent; delete, Undo and reads unchanged; amends ADR-028 | 009, 028, 044 |
-| [ADR-048](ADR-048-one-meal-plan-per-week.md) | One meal plan per week | Accepted (owner, 2026-12-24) | n/a | One plan per client and week; a second create answers `stale_revision`; existing duplicates removed | 009, 010, 034 |
-| [ADR-049](ADR-049-deleting-plans-and-lists-after-withdrawal.md) | Delete plans and grocery lists after withdrawal | Accepted (owner, 2026-12-24) | n/a | Delete commands for meal plans and the grocery list, exempt from the consent gate | 009, 010, 028, 044 |
-| [ADR-050](ADR-050-sign-in-link-with-no-stored-session.md) | Sign-in link with no stored session | Accepted (owner, 2026-12-24) | n/a | Ask before adopting a link this device did not request | 007, 008 |
-| [ADR-051](ADR-051-grocery-merge-of-diary-entries.md) | Grocery merge of diary entries | Accepted (owner, 2026-12-24) | n/a | Merge by the personal food reference of Task 145 | 025, 034, 036 |
-| [ADR-052](ADR-052-planned-item-energy-source.md) | Energy of a planned meal | Accepted (owner, 2026-12-24) | n/a | A SQL view is the one source; the screen formats | 006, 025, 034, 044 |
+| [ADR-048](../adr-done/ADR-048-one-meal-plan-per-week.md) | One meal plan per week | Accepted (owner, 2026-12-24) | n/a | One plan per client and week; a second create answers `stale_revision`; existing duplicates removed | 009, 010, 034 |
+| [ADR-049](../adr-done/ADR-049-deleting-plans-and-lists-after-withdrawal.md) | Delete plans and grocery lists after withdrawal | Accepted (owner, 2026-12-24) | n/a | Delete commands for meal plans and the grocery list, exempt from the consent gate | 009, 010, 028, 044 |
+| [ADR-050](../adr-done/ADR-050-sign-in-link-with-no-stored-session.md) | Sign-in link with no stored session | Accepted (owner, 2026-12-24) | n/a | Ask before adopting a link this device did not request | 007, 008 |
+| [ADR-051](../adr-done/ADR-051-grocery-merge-of-diary-entries.md) | Grocery merge of diary entries | Accepted (owner, 2026-12-24) | n/a | Merge by the personal food reference of Task 145 | 025, 034, 036 |
+| [ADR-052](../adr-done/ADR-052-planned-item-energy-source.md) | Energy of a planned meal | Accepted (owner, 2026-12-24) | n/a | A SQL view is the one source; the screen formats | 006, 025, 034, 044 |
 
 Totals at the end of the first pass (2026-12-08): 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. Since then the owner accepted all five (ADR-005, 008, 018, 020 on 2026-12-09; ADR-021 on 2026-12-15) and ADR-023..ADR-031 were added; current totals are in Lifecycle above. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).

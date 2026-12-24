@@ -35,8 +35,11 @@ export type SessionCoachingProps =
       mode: 'client';
       /** The account has an accepted connection as a client (the notes heading shows only then, RV3-032). */
       hasConnection: boolean;
-      /** Names of the trainers the client shares workouts with now (commentAudience); empty = only the client. */
-      audience: string[];
+      /** Names of the trainers the client shares workouts with now (commentAudience); empty = only the client; null = unknown
+       * (the connections could not be read): nothing is claimed and no comment is composed until the retry answers. */
+      audience: string[] | null;
+      audienceError?: { kind: string } | undefined;
+      onRetryAudience?: () => void;
     })
   | (Common & {
       mode: 'trainer';
@@ -226,14 +229,24 @@ function ClientNotes({ sessionId, hasConnection }: Extract<SessionCoachingProps,
   );
 }
 
-function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoachingProps, { mode: 'client' }>) {
+function ClientComments({
+  accountId,
+  sessionId,
+  audience,
+  audienceError,
+  onRetryAudience,
+}: Extract<SessionCoachingProps, { mode: 'client' }>) {
   const read = useCallback(() => coachingData.listSessionComments({ sessionId }), [sessionId]);
   const [comments, reload] = useLoad(read);
   const [open, setOpen] = useState<{ editing: SessionComment | null } | null>(null);
   const [text, setText] = useState('');
   const [undo, setUndo] = useState<SessionComment | null>(null);
-  const visibleTo =
-    audience.length > 0 ? t('comment.visibleTo', { trainers: audience.join(', ') }) : t('comment.onlyYou');
+  const unknown = audience === null;
+  const visibleTo = unknown
+    ? ''
+    : audience.length > 0
+      ? t('comment.visibleTo', { trainers: audience.join(', ') })
+      : t('comment.onlyYou');
 
   const run = useCallback(
     (operationId: OperationId) => {
@@ -313,6 +326,7 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
               label={t('action.edit')}
               accessibilityLabel={t('a11y.itemAction', { action: t('action.edit'), item: formatDateTime(c.createdAt) })}
               variant="secondary"
+              disabled={unknown}
               onPress={() => {
                 reset();
                 setText(c.body);
@@ -363,6 +377,7 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
           <Button
             label={t('comment.add')}
             variant="secondary"
+            disabled={unknown}
             onPress={() => {
               reset();
               setUndo(null);
@@ -371,9 +386,13 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
               AccessibilityInfo.announceForAccessibility(t('comment.label'));
             }}
           />
-          <AppText variant="caption" color="muted">
-            {visibleTo}
-          </AppText>
+          {unknown ? (
+            <RetryBlock onRetry={() => onRetryAudience?.()} error={audienceError ?? { kind: 'unknown' }} />
+          ) : (
+            <AppText variant="caption" color="muted">
+              {visibleTo}
+            </AppText>
+          )}
         </>
       )}
     </Section>

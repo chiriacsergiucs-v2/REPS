@@ -202,7 +202,7 @@ describe('AthleteSessionCoaching', () => {
     await open(<AthleteSessionCoaching sessionId={SID} />);
     expect((await screen.findAllByText(t('comment.onlyYou'))).length).toBeGreaterThan(0);
   });
-  it('claims no audience and offers no composer when the connections cannot be read, then reads again on Retry', async () => {
+  it('claims no audience and disables the composer when the connections cannot be read, then reads again on Retry', async () => {
     mockConsent.listMyConnections = jest
       .fn()
       .mockResolvedValueOnce(err({ kind: 'offline' }))
@@ -210,7 +210,7 @@ describe('AthleteSessionCoaching', () => {
     await open(<AthleteSessionCoaching sessionId={SID} />);
     const retry = await screen.findByRole('button', { name: t('action.retry') });
     expect(screen.queryByText(t('comment.onlyYou'))).toBeNull();
-    expect(screen.queryByRole('button', { name: t('comment.add') })).toBeNull();
+    expect(screen.getByRole('button', { name: t('comment.add') })).toBeDisabled();
     await fireEvent.press(retry);
     expect((await screen.findAllByText(t('comment.visibleTo', { trainers: 'Dan Antrenor' }))).length).toBeGreaterThan(
       0,

@@ -57,7 +57,6 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   const [sent, setSent] = useState<{ input: MealPlanInput; key: string } | null>(null);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
-  const [said, setSaid] = useState('');
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
@@ -110,7 +109,6 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
     inFlight.current = true;
     setBusy(true);
     setError(null);
-    setSaid('');
     setSent(pending);
     const done = await runWithPending(key, input, (operationId) => plans.savePlan(input, { operationId, accountId }));
     inFlight.current = false;
@@ -139,7 +137,6 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
     inFlight.current = true;
     setBusy(true);
     setError(null);
-    setSaid('');
     const input = { planId: draft.id, baseRevision: draft.revision };
     const done = await runWithPending(pendingKey(accountId, 'food_activate_plan', draft.id), input, (operationId) =>
       plans.activatePlan(input, { operationId, accountId }),
@@ -193,9 +190,8 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           <p role="alert" className="field__error">
             {error ? t(error) : ''}
           </p>
-          <p role="status" className="visually-hidden">
-            {said}
-          </p>
+          {/* Cleared while the dialog is open, so each add is announced again. */}
+          <p role="status">{added.length > 0 && !adding && !sent ? tPlan('food.plan.addedUnsaved') : ''}</p>
           {/* Why Save and Add are off. Shown only where the review, which can lock the meal, exists. */}
           {blocked && !sent && props.reviewPath !== undefined ? <p>{tPlan('food.plan.deletedSlot')}</p> : null}
           {props.reviewPath !== undefined && plan && added.length === 0 ? (
@@ -216,7 +212,6 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
             variant="secondary"
             locked={sent !== null || blocked || busy}
             onPress={() => {
-              setSaid('');
               setAdding(true);
             }}
           >
@@ -233,11 +228,6 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
               data={data}
               onClose={() => setAdding(false)}
               onAdd={(next) => {
-                const [first] = next;
-                if (first) {
-                  const name = itemName(data, { recipeId: first.recipeId ?? null, foodId: first.foodId ?? null });
-                  setSaid(tPlan('food.plan.added', { item: name }));
-                }
                 if (added.length === 0) setAddedWeek(weekStartOf(today));
                 setAdded((prev) => [...prev, ...next]);
                 setAdding(false);

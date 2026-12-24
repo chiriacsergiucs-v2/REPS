@@ -134,7 +134,7 @@ describe('SCR-082 weekly plan', () => {
     await fill(user);
     expect(unloadPrevented()).toBe(false);
     await user.click(last(tPlan('food.plan.add')));
-    expect(await screen.findByText(tPlan('food.plan.added', { item: 'Terci' }))).toBeTruthy();
+    expect(await screen.findByText(tPlan('food.plan.addedUnsaved'))).toBeTruthy();
     expect(unloadPrevented()).toBe(true);
   });
 

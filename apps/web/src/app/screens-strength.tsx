@@ -30,6 +30,7 @@ import {
   type StrengthContext,
 } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
+import { monthOf } from '@reps/domain-strength/model';
 import { parseUuid } from '@reps/shared/ids';
 import { civilDateAt, parseCivilMonth, deviceZone } from '@reps/shared/time';
 import { STRENGTH_BASE as BASE, useStrengthContext } from './context-strength.ts';
@@ -58,7 +59,7 @@ function CurrentMonth(): null {
   const { now, data } = useServices();
   const { navigate } = useRouter();
   useEffect(() => {
-    const month = civilDateAt(now(), data.zone ?? deviceZone()).slice(0, 7);
+    const month = monthOf(civilDateAt(now(), data.zone ?? deviceZone()));
     navigate(`${BASE}/calendar/${month}`, { replace: true });
   }, [now, data, navigate]);
   return null;

@@ -77,6 +77,6 @@ test('T-244 an unconfirmed food save survives a real reload: resent with its sto
 
   // The server kept one record (BR-019).
   await page.goto(day);
-  await expect(page.getByText('Energie înregistrată 90 kcal · 1 intrare · acoperire neconfirmată')).toBeVisible();
+  await expect(page.getByText('Energie înregistrată 90 kcal · 1 intrare · ziua poate fi incompletă')).toBeVisible();
   expect(errors).toEqual([]);
 });

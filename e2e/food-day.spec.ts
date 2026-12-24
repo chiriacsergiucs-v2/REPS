@@ -40,7 +40,7 @@ test('T-045 T-060 T-126 a label entry and an energy-only entry show on the day w
   await shot(page, 'label-entry');
   await page.getByRole('button', { name: 'Adaugă în jurnal' }).click();
   await expect(page).toHaveURL(day);
-  await expect(page.getByText('Energie înregistrată 90 kcal · 1 intrare · acoperire neconfirmată')).toBeVisible();
+  await expect(page.getByText('Energie înregistrată 90 kcal · 1 intrare · ziua poate fi incompletă')).toBeVisible();
 
   // SCR-013: 500 kcal for the whole portion.
   await page.getByRole('button', { name: 'Adaugă mâncare' }).click();
@@ -50,7 +50,7 @@ test('T-045 T-060 T-126 a label entry and an energy-only entry show on the day w
   await page.getByRole('checkbox', { name: 'Valoarea este pentru toată porția pe care am mâncat-o' }).check();
   await page.getByRole('button', { name: 'Adaugă în jurnal' }).click();
   await expect(page).toHaveURL(day);
-  await expect(page.getByText('Energie înregistrată 590 kcal · 2 intrări · acoperire neconfirmată')).toBeVisible();
+  await expect(page.getByText('Energie înregistrată 590 kcal · 2 intrări · ziua poate fi incompletă')).toBeVisible();
   await expect(page.getByText('doar energie')).toBeVisible();
   await shot(page, 'day');
 

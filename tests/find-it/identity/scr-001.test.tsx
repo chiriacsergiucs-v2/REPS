@@ -35,7 +35,7 @@ describe.each(WIDTHS)('SCR-001 at %i px', (width) => {
     expectHeadingOutline();
   });
 
-  test('UIAC-SCR001-02 a wrong code announces "Autentificarea a eșuat." without saying whether the email exists', async () => {
+  test('UIAC-SCR001-02 a wrong code announces "Codul nu este corect sau a expirat. Verifică-l sau cere alt cod." without saying whether the email exists', async () => {
     const { user } = renderApp({ route: '/autentificare', width });
     await signIn(user, '111111');
     const alert = await screen.findByRole('alert');

@@ -148,8 +148,8 @@ describe.each(WIDTHS)('SCR-063 save as picture at %i px', (width) => {
       t('weekly.title'),
       '7 dec. – 13 dec. 2026',
       'Energie înregistrată 1.850 kcal · 12 intrări',
-      '3 sesiuni',
-      '24 de serii',
+      '3 antrenamente',
+      '24 de seturi',
       '196 de repetări',
     ]);
   });

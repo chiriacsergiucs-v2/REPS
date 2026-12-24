@@ -1,8 +1,9 @@
 // SCR-091 Grocery list (Tasks 167, 173; F-118; drawing UI-167): the owner's one list, ticked while shopping. An empty
 // list is filled from this week's plan (draft or active), from diary days or from chosen recipes; a filled one is never
 // rebuilt. One command runs at a time and every list control waits for it; an unconfirmed one is resent as it was, with
-// its operation id (ADR-010), and the list shown is the answered or read one with the higher revision. The dialogs are
-// not drawn: they are the kit's over existing texts.
+// its operation id (ADR-010), and the list shown is the answered or read one with the higher revision. Each line has a
+// row menu that removes it after a question (audit S33). The dialogs and the menu are not drawn: they are the kit's over
+// existing texts.
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { pluralText, t } from '@reps/i18n';
 import { tGrocery } from '@reps/i18n/food-grocery';
@@ -35,6 +36,7 @@ import {
   Dialog,
   focusFirstInvalid,
   LoadingState,
+  MenuButton,
   NumberField,
   readFailureText,
   SaveStatus,
@@ -106,6 +108,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
   const [error, setError] = useState<string | null>(null);
   const [said, setSaid] = useState('');
   const [dialog, setDialog] = useState<'add' | 'diary' | 'recipes' | 'clear' | null>(null);
+  const [removing, setRemoving] = useState<{ id: Uuid; name: string; row: Element | null } | null>(null);
   const inFlight = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   // Counts finished builds. The heading takes the focus after the render that closes the dialog: before it, the modal
@@ -212,13 +215,29 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
         <h2>{title}</h2>
         <ul className="food__list">
           {shown.map((item) => (
-            <li key={item.id}>
+            <li key={item.id} className="food__grocery" data-item={item.id}>
               <Checkbox
                 label={item.label ?? t('food.entry.unnamed')}
                 hint={quantityText(item)}
                 checked={item.checked}
                 locked={locked}
                 onChange={(on) => check(item, on, document.activeElement?.closest('li') ?? null)}
+              />
+              <MenuButton
+                label={t('food.entry.menu', { name: item.label ?? t('food.entry.unnamed') })}
+                locked={locked}
+                items={[
+                  {
+                    label: t('action.delete'),
+                    tone: 'danger',
+                    onSelect: () =>
+                      setRemoving({
+                        id: item.id,
+                        name: item.label ?? t('food.entry.unnamed'),
+                        row: document.querySelector(`[data-item="${item.id}"]`),
+                      }),
+                  },
+                ]}
               />
             </li>
           ))}
@@ -316,6 +335,23 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
           onBuild={(recipeIds) => build({ recipeIds }, t('error.generic'))}
         />
       ) : null}
+      <ConfirmDialog
+        open={removing !== null}
+        title={t('a11y.itemAction', { action: t('action.delete'), item: removing?.name ?? '' })}
+        confirmLabel={t('action.delete')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => {
+          if (!removing) return;
+          const { id, row } = removing;
+          setRemoving(null);
+          afterDialogClosed(() => {
+            watchRemoval(row, () => heading.current);
+            save(`remove:${id}`, { removeIds: [id] });
+          });
+        }}
+        onCancel={() => setRemoving(null)}
+      />
       <ConfirmDialog
         open={dialog === 'clear'}
         title={tGrocery('food.grocery.clear')}

@@ -59,8 +59,8 @@ describe.each(WIDTHS)('Recall sheet at %i px', (width) => {
     open(width, identity);
     const dialog = await sheet();
     expect(await within(dialog).findByText(/Energie înregistrată 9\.400 kcal · 31 de intrări/)).toBeTruthy();
-    expect(within(dialog).getByText('4 sesiuni')).toBeTruthy();
-    expect(within(dialog).getByText('40 de serii')).toBeTruthy();
+    expect(within(dialog).getByText('4 antrenamente')).toBeTruthy();
+    expect(within(dialog).getByText('40 de seturi')).toBeTruthy();
     expect(within(dialog).getByText('320 de repetări')).toBeTruthy();
     expect(within(dialog).getByText(t('recall.note'))).toBeTruthy();
     expect(within(dialog).getByText(/Săptămâna trecută, 30 nov\. – 6 dec\. 2026\./)).toBeTruthy();
@@ -106,7 +106,7 @@ describe.each(WIDTHS)('Recall sheet at %i px', (width) => {
     open(width, identity);
     const dialog = await sheet();
     expect(within(dialog).getByText(t('weekly.food.empty'))).toBeTruthy();
-    expect(within(dialog).getByText('4 sesiuni')).toBeTruthy();
+    expect(within(dialog).getByText('4 antrenamente')).toBeTruthy();
   });
 
   test('a failed read of the state shows nothing', async () => {

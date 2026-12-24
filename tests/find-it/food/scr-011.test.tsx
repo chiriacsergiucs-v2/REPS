@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 describe.each(WIDTHS)('SCR-011 at %i px', (width) => {
-  test('UIAC-SCR011-01 T-060 TV-013 "Energie înregistrată 150 kcal · 2 intrări · acoperire neconfirmată"', async () => {
+  test('UIAC-SCR011-01 T-060 TV-013 "Energie înregistrată 150 kcal · 2 intrări · ziua poate fi incompletă"', async () => {
     const food = fakeFood();
     food.seed({ journalDate: '2026-12-08', energyValue: '90', foodName: 'Iaurt natural' });
     food.seed({ journalDate: '2026-12-08', energyValue: '60', foodName: 'Măr' });

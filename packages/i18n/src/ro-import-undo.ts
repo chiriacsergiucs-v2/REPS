@@ -10,7 +10,7 @@ export const roImportUndo = {
   'import.undo.removeHeading': 'Se vor șterge',
   'import.undo.protectHeading': 'Rămân, pentru că le-ai modificat',
   'import.undo.session': '{date} · {sets}',
-  'import.undo.sets': '1 serie | {count} serii | {count} de serii',
+  'import.undo.sets': '1 set | {count} seturi | {count} de seturi',
   'import.undo.nothingToRemove': 'Nu mai este nimic de șters din acest import.',
   'import.undo.confirm': 'Șterge antrenamentele',
   'import.undo.done': 'Import desfăcut.',

@@ -9,7 +9,7 @@ export const roAuditW4 = {
   'food.goals.proteinOptional': 'Proteine (g, opțional)',
   'food.goals.carbsOptional': 'Carbohidrați (g, opțional)',
   'food.goals.fatOptional': 'Grăsimi (g, opțional)',
-  'activity.noteOptional': 'Notă (opțional)',
+  'activity.noteOptional': 'Notiță (opțional)',
   'form.positive': 'Introdu un număr mai mare decât zero.',
   'form.zeroOrMore': 'Introdu un număr, zero sau mai mare.',
   'form.dateNeeded': 'Alege o dată.',

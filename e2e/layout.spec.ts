@@ -275,7 +275,7 @@ test.describe('ui-tests.md browser checks signed in (local stack)', () => {
     await capture(client, 'SCR-012');
     await client.getByRole('button', { name: 'Adaugă în jurnal' }).click();
     await expect(client).toHaveURL(day);
-    await expect(client.getByText('Energie înregistrată 90 kcal · 1 intrare · acoperire neconfirmată')).toBeVisible();
+    await expect(client.getByText('Energie înregistrată 90 kcal · 1 intrare · ziua poate fi incompletă')).toBeVisible();
     await capture(client, 'SCR-011');
 
     // Client: SCR-021 with one set, then finish.

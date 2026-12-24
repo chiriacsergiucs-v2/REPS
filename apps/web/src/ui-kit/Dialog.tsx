@@ -53,7 +53,11 @@ export function Dialog(props: DialogProps): ReactElement | null {
       // Landing on an entry that is still a dialog's own means a dialog opened above this one has just closed (a
       // confirmation over a dirty dialog); only the step below the first entry is this dialog's Back (G-051).
       if ((window.history.state as Record<string, unknown> | null)?.[HISTORY_MARK]) return;
-      poppedByBack = true;
+      // A dirty dialog stays open, so it takes its entry back before asking; the next Back asks again.
+      const { dirty, onDiscardRequest } = latest.current;
+      if (dirty && onDiscardRequest) {
+        window.history.pushState({ ...(window.history.state as object | null), [HISTORY_MARK]: true }, '');
+      } else poppedByBack = true;
       requestClose();
     };
     window.addEventListener('popstate', onPop);

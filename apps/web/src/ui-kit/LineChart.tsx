@@ -91,9 +91,15 @@ export function LineChart({ title, xLabel, yLabel, points, fractionDigits = 0 }:
             </text>
           </g>
         ))}
-        <path d={path} fill="none" strokeWidth={2} strokeLinejoin="round" style={{ stroke: 'var(--brand)' }} />
+        <path
+          d={path}
+          fill="none"
+          strokeWidth={2}
+          strokeLinejoin="round"
+          style={{ stroke: 'var(--chart-line, var(--brand))' }}
+        />
         {finite.map((p, i) => (
-          <circle key={i} cx={x(i)} cy={y(p.value)} r={3} style={{ fill: 'var(--brand)' }} />
+          <circle key={i} cx={x(i)} cy={y(p.value)} r={3} style={{ fill: 'var(--chart-line, var(--brand))' }} />
         ))}
         {first ? (
           <text

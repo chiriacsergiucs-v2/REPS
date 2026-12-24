@@ -22,6 +22,10 @@ function niceMax(max: number): number {
 
 export function LineChart({ points }: { points: ReadonlyArray<ChartPoint> }) {
   const theme = useTheme();
+  // On the light themes the brand and fresh greens are under 3:1 on the page (WCAG 1.4.11): the line takes the dark green
+  // of `focus` there. A chosen accent that is dark enough keeps its colour.
+  const { brand, accent, focus } = theme.colors;
+  const line = theme.scheme === 'light' && brand !== accent ? focus : brand;
   const [width, setWidth] = useState(320);
   // The axis numbers follow the system text size, up to 200 % (WCAG 1.4.4); their column and row grow with them.
   const scale = Math.min(Math.max(useWindowDimensions().fontScale, 1), MAX_SCALE);
@@ -77,7 +81,7 @@ export function LineChart({ points }: { points: ReadonlyArray<ChartPoint> }) {
                 top: (from.y + to.y) / 2 - 1,
                 width: length,
                 height: 2,
-                backgroundColor: theme.colors.brand,
+                backgroundColor: line,
                 transform: [{ rotate: `${Math.atan2(to.y - from.y, to.x - from.x)}rad` }],
               }}
             />
@@ -93,7 +97,7 @@ export function LineChart({ points }: { points: ReadonlyArray<ChartPoint> }) {
               width: 6,
               height: 6,
               borderRadius: 3,
-              backgroundColor: theme.colors.brand,
+              backgroundColor: line,
             }}
           />
         ))}

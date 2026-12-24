@@ -13466,7 +13466,7 @@
           "T-124"
         ]
       },
-      "evidence": "Branch claude/audit-adr (ADR-051): migration 20261231098800, supabase/tests/food_entry_food_reference.sql; a portion is logged from the personal food list and the recipe screen. Not merged.",
+      "evidence": "PR #492 (ADR-051): migration 20261231098800, supabase/tests/food_entry_food_reference.sql; a portion is logged from the personal food list and the recipe screen.",
       "history": [
         {
           "date": "2026-12-19",

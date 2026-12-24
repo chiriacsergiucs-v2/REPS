@@ -275,4 +275,10 @@ button.chip {
     backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-edge);
   }
+  /* Cards and sheets lie in numbers on one screen, so their radius is smaller than the token's (audit N58; owner,
+     2026-12-24). The bars keep the token. */
+  :where([data-surface='glass']) :is(.card, .banner, .widget, .list, .dialog) {
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
+  }
 }

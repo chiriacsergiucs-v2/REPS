@@ -25,7 +25,7 @@ type StoredItem = Omit<MealPlanItem, 'portion'> & { portion: string; position?: 
 type Stored = Omit<MealPlan, 'items'> & { items: StoredItem[] };
 
 const COLUMNS =
-  'id,clientId:client_id,weekStart:week_start,status,source,createdAt:created_at,updatedAt:updated_at,revision,items:food_meal_plan_items(position,weekday,mealSlotId:meal_slot_id,recipeId:recipe_id,foodId:food_id,portion:portion::text)';
+  'id,clientId:client_id,weekStart:week_start,status,source,createdAt:created_at,updatedAt:updated_at,revision,items:food_meal_plan_items(id,locked,position,weekday,mealSlotId:meal_slot_id,recipeId:recipe_id,foodId:food_id,portion:portion::text)';
 
 /** Items in their saved order (a command answers them in it, without a position), portions canonical. */
 const toPlan = (row: Stored): MealPlan =>
@@ -33,7 +33,9 @@ const toPlan = (row: Stored): MealPlan =>
     ...row,
     items: [...row.items]
       .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-      .map(({ weekday, mealSlotId, recipeId, foodId, portion }) => ({
+      .map(({ id, locked, weekday, mealSlotId, recipeId, foodId, portion }) => ({
+        id,
+        locked,
         weekday,
         mealSlotId,
         recipeId,

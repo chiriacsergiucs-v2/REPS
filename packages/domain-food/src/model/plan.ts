@@ -13,6 +13,10 @@ export type MealPlanSource = 'self' | 'generator' | 'trainer';
 
 /** A stored item. The slot is null once it is deleted; exactly one of the recipe and the food is set. */
 export type MealPlanItem = {
+  /** Names the item for a swap or a lock; a save that replaces the plan writes new items. */
+  id: Uuid;
+  /** A locked item is not swapped. */
+  locked: boolean;
   weekday: Weekday;
   mealSlotId: Uuid | null;
   recipeId: Uuid | null;

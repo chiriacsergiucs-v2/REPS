@@ -18,6 +18,8 @@ const ME = 'acc-1' as AccountId;
 const opts = { operationId: 'op-1' as OperationId, accountId: ME };
 
 const item = (position: number, portion: string) => ({
+  id: `item-${position}` as Uuid,
+  locked: position === 2,
   position,
   weekday: position,
   mealSlotId: 'slot' as Uuid,
@@ -66,6 +68,11 @@ describe('foodPlans reads', () => {
       [1, '250.5'],
       [2, '80'],
     ]);
+    expect(done.ok && done.value[0]?.items.map((i) => [i.id, i.locked])).toEqual([
+      ['item-1', false],
+      ['item-2', true],
+    ]);
+    expect(door.query.mock.calls[0]?.[1]).toContain('food_meal_plan_items(id,locked,');
     expect(done.ok && done.value[0]?.items[0]).not.toHaveProperty('position');
   });
 

@@ -3,7 +3,7 @@
 // whole (C-FO-81) with the held operation id (ADR-010) and reopens from the database. The add form is not drawn: it is
 // the kit's dialog over existing texts. A save keeps locked meals as they are (Question 859), so only the unlocked and
 // added ones are sent; a plan with an unlocked item whose meal was deleted (a save refuses it) is not saved from here.
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tPlan } from '@reps/i18n/food-plan';
@@ -21,6 +21,7 @@ import {
   afterDialogClosed,
   ConfirmDialog,
   Dialog,
+  FieldError,
   focusFirstInvalid,
   LoadingState,
   NumberField,
@@ -279,6 +280,7 @@ function AddMealDialog(props: {
   const [portion, setPortion] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const box = useRef<HTMLDivElement>(null);
+  const daysErrorId = useId();
   const [asking, setAsking] = useState(false);
   const dirty = reference !== null || slot !== null || days.size > 0 || portion !== '';
   // A refused add: the first invalid field takes focus once the errors are rendered.
@@ -348,10 +350,14 @@ function AddMealDialog(props: {
             onChange={setSlot}
             {...(errors.slot ? { error: errors.slot } : {})}
           />
-          <div>
+          <fieldset
+            className="choice"
+            aria-describedby={errors.days ? daysErrorId : undefined}
+            aria-invalid={errors.days ? true : undefined}
+          >
+            <legend className="field__label">{tPlan('food.plan.days')}</legend>
             {WEEKDAYS.map((day) => (
               <Checkbox
-                {...(day === 1 && errors.days ? { error: errors.days } : {})}
                 key={day}
                 label={t(WEEKDAY_KEY[day])}
                 checked={days.has(day)}
@@ -363,7 +369,8 @@ function AddMealDialog(props: {
                 }}
               />
             ))}
-          </div>
+            {errors.days ? <FieldError id={daysErrorId} message={errors.days} /> : null}
+          </fieldset>
           <NumberField
             label={portionLabel}
             value={portion}

@@ -320,6 +320,7 @@ export {
   type Recipe,
   type RecipeError,
   type RecipeInput,
+  type RecipeNutrition,
 } from './data/recipes.ts';
 export { isDayReviewed, type DayReview } from './model/index.ts';
 export {
@@ -342,8 +343,9 @@ export {
   type MealPlanInput,
   type MealPlanItem,
   type MealPlanItemInput,
+  type MealPlanItemRef,
   type MealPlanRef,
   type MealPlanSource,
   type PlannedSlot,
 } from './model/index.ts';
-export { foodPlans, type FoodPlans } from './data/plans.ts';
+export { foodPlans, type FoodPlans, type SwapCandidate } from './data/plans.ts';

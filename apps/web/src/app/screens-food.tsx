@@ -42,6 +42,9 @@ import {
   NutrientTotals,
   NutritionReportScreen,
   PersonalFoodsScreen,
+  PlanReviewScreen,
+  PlanScreen,
+  RecipeScreen,
   RoutineScreen,
   SaveMealLink,
   SavedMealScreen,
@@ -52,6 +55,8 @@ import {
   foodMealSlots,
   foodMealTargets,
   foodPersonalFoods,
+  foodPlans,
+  foodRecipes,
   foodServings,
   mealIdeasReads,
   foodRoutineItems,
@@ -410,6 +415,47 @@ function PersonalFoodsRoute(): ReactElement | null {
   );
 }
 
+/** RT-79 SCR-082 (Task 172): the current week's plan over the plan, food, recipe and meal slot adapters. */
+function PlanRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <PlanScreen
+      {...ctx}
+      plans={foodPlans}
+      personalFoods={foodPersonalFoods}
+      recipes={foodRecipes}
+      mealSlots={foodMealSlots}
+      {...(__FEATURE_F_113__ ? { reviewPath: FOOD_PATHS.planReview } : {})}
+    />
+  );
+}
+
+/** RT-80 SCR-086 (Task 175): swap and lock the meals of a week, one day at a time. */
+function PlanReviewRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <PlanReviewScreen
+      {...ctx}
+      plans={foodPlans}
+      personalFoods={foodPersonalFoods}
+      recipes={foodRecipes}
+      mealSlots={foodMealSlots}
+      planPath={FOOD_PATHS.plan}
+    />
+  );
+}
+
+/** RT-81 SCR-088 (Task 181): one recipe with its per-portion values; one portion is logged as an entry. */
+function RecipeRoute({ id }: { id: string }): ReactElement | null {
+  const ctx = useFoodContext();
+  const recipeId = uuidParam(id);
+  if (!recipeId) return <NotFound />;
+  if (!ctx) return null;
+  return <RecipeScreen key={recipeId} {...ctx} recipes={foodRecipes} recipeId={recipeId} missing={<NotFound />} />;
+}
+
 /** RT-50 SCR-090 (Task 315): the ideas of the day opened on `?data=`; the screen sends nothing. */
 function IdeasRoute(): ReactElement | null {
   const ctx = useFoodContext();
@@ -449,7 +495,14 @@ function EntryRoute({ id }: { id: string }): ReactElement | null {
 
 export function foodScreen(routeId: string, params: Record<string, string>): ReactElement | null {
   // With every food feature off the whole body, and with it FOOD_PATHS, folds away (T-201).
-  if (!(__FEATURE_F_014__ || __FEATURE_F_017__ || __FEATURE_F_032__ || __FEATURE_F_033__ || __FEATURE_F_099__))
+  if (!(
+    __FEATURE_F_014__ ||
+    __FEATURE_F_017__ ||
+    __FEATURE_F_032__ ||
+    __FEATURE_F_033__ ||
+    __FEATURE_F_099__ ||
+    __FEATURE_F_109__
+  ))
     return null;
   switch (routeId) {
     case 'RT-06':
@@ -534,6 +587,24 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_099__ ? (
         <RouteGuard auth="signedIn" features={['F-099']}>
           <PersonalFoodsRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-79':
+      return __FEATURE_F_109__ ? (
+        <RouteGuard auth="signedIn" features={['F-109']}>
+          <PlanRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-80':
+      return __FEATURE_F_109__ && __FEATURE_F_113__ ? (
+        <RouteGuard auth="signedIn" features={['F-109', 'F-113']}>
+          <PlanReviewRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-81':
+      return __FEATURE_F_115__ && __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-115']}>
+          <RecipeRoute id={params.id ?? ''} />
         </RouteGuard>
       ) : null;
     case 'RT-50':

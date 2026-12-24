@@ -1,0 +1,267 @@
+// SCR-086 Plan review and swap (Task 175, PT-236; F-113; drawing UI-162): one day of the week's plan; a meal is locked
+// (C-FO-87) or, for a recipe, swapped for another of the owner's recipes (C-FO-86, C-FO-88). Both save at once with the
+// held operation id (ADR-010) and the revision seen. A locked meal shows "Blocat" and offers neither (Task 175,
+// acceptance 2; the drawing's swap button on a locked row is not followed). Not built from the drawing: the portions
+// stepper and "Salvează planul", both a whole re-save that would drop the locks (Question 859, open).
+import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { t, type MessageKey } from '@reps/i18n';
+import { tPlan } from '@reps/i18n/food-plan';
+import { tSlot } from '@reps/i18n/w4food';
+import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import {
+  computePortionEnergy,
+  planDates,
+  recipePortion,
+  recipeTotals,
+  roundOnce,
+  type MealPlan,
+  type MealPlanError,
+  type MealPlanItem,
+  type RecipeLine,
+  type SwapCandidate,
+} from '@reps/domain-food';
+import { weekStartOf, type Weekday } from '@reps/domain-food/model';
+import type { CivilDate } from '@reps/shared/time';
+import {
+  Button,
+  DateStepper,
+  Dialog,
+  Icon,
+  ListRow,
+  LoadingState,
+  readFailureText,
+  StatusTag,
+  useDocumentTitle,
+} from '../../../ui-kit/index.ts';
+import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
+import { baseCommandMessage, decimalText, energyText, MEASURE_KEY, type FoodContext } from './shared.ts';
+import './food.css';
+
+export interface PlanReviewScreenProps extends FoodContext, PlanAdapters {
+  /** SCR-082, the parent. */
+  planPath: string;
+}
+
+/** "250 g · 420 kcal": the planned amount, and its energy when the recipe or food still has the values for it. */
+function itemMeta(data: PlanData, item: MealPlanItem): string {
+  const food = data.foods.find((f) => f.id === item.foodId);
+  const amount = `${decimalText(item.portion)} ${t(MEASURE_KEY[food?.basis === 'per_100_ml' ? 'mL' : 'g'])}`;
+  if (food) {
+    const energy = computePortionEnergy({
+      labelEnergyValue: food.energyValue,
+      basis: food.basis,
+      portionQuantity: item.portion,
+    });
+    return energy.ok ? `${amount} · ${energyText(energy.value, food.energyUnit)}` : amount;
+  }
+  const recipe = data.recipes.find((r) => r.id === item.recipeId);
+  if (!recipe) return amount;
+  const lines: RecipeLine[] = [];
+  for (const { foodId, grams } of recipe.ingredients) {
+    const ingredient = data.foods.find((f) => f.id === foodId);
+    if (!ingredient) return amount;
+    lines.push({ food: ingredient, grams });
+  }
+  const totals = recipeTotals(lines);
+  if (!totals.ok) return amount;
+  const part = recipePortion(totals.value, recipe.batchWeightGrams, item.portion);
+  return part.ok ? `${amount} · ${energyText(roundOnce(part.value.energyValue, 0), part.value.energyUnit)}` : amount;
+}
+
+export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
+  const { accountId, today, online, nav, plans, planPath } = props;
+  const weeks = usePlanWeeks(props, accountId);
+  const [date, setDate] = useState<CivilDate>(today);
+  const [error, setError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [swapping, setSwapping] = useState<{ plan: MealPlan; item: MealPlanItem } | null>(null);
+  const inFlight = useRef(false);
+  // A lock removes its own button, so the row's status takes the focus.
+  const focusLocked = useRef<string | null>(null);
+  useDocumentTitle(tPlan('food.plan.review'));
+
+  const data = weeks.load.status === 'ready' ? weeks.load.value : null;
+  const weekStart = weekStartOf(date);
+  const plan = data ? weeks.planOf(data, weekStart) : null;
+  const dates = planDates(weekStart);
+  const weekday = (dates.ok ? dates.value.indexOf(date) + 1 : 1) as Weekday;
+  const items = data && plan ? dayItems(plan.items, data.slots, weekday) : [];
+
+  /** Runs one item command; the answer, or the current plan of a stale revision, replaces what is shown. */
+  const run = async (
+    command: 'food_lock_plan_item' | 'food_swap_plan_item',
+    itemId: string,
+    input: object,
+    send: (operationId: Parameters<typeof plans.lockItem>[1]) => ReturnType<typeof plans.lockItem>,
+  ): Promise<void> => {
+    if (inFlight.current) return;
+    if (!online) return setError(t('error.offlineWrite'));
+    inFlight.current = true;
+    setBusyId(itemId);
+    setError(null);
+    const done = await runWithPending(pendingKey(accountId, command, itemId), input, (operationId) =>
+      send({ operationId, accountId }),
+    );
+    inFlight.current = false;
+    setBusyId(null);
+    if (done.ok) {
+      if (command === 'food_lock_plan_item') focusLocked.current = itemId;
+      return weeks.adopt(done.value);
+    }
+    fail(done.error);
+  };
+
+  const fail = (failure: CommandError<MealPlanError>): void => {
+    if (failure.kind === 'stale_revision' && 'current' in failure) {
+      weeks.adopt(failure.current);
+      return setError(t('conflict.title'));
+    }
+    if (failure.kind === 'locked') {
+      weeks.reload();
+      return setError(tPlan('food.plan.locked'));
+    }
+    const key: MessageKey = baseCommandMessage(failure) ?? 'error.generic';
+    setError(t(key));
+  };
+
+  const lock = (current: MealPlan, item: MealPlanItem): void => {
+    const input = { planId: current.id, baseRevision: current.revision, itemId: item.id };
+    void run('food_lock_plan_item', item.id, input, (opts) => plans.lockItem(input, opts));
+  };
+
+  const swap = (current: MealPlan, item: MealPlanItem, recipeId: SwapCandidate['id']): void => {
+    const input = { planId: current.id, baseRevision: current.revision, itemId: item.id, recipeId };
+    setSwapping(null);
+    void run('food_swap_plan_item', item.id, input, (opts) => plans.swapItem(input, opts));
+  };
+
+  return (
+    <div className="screen food">
+      <button type="button" className="btn btn--text back" onClick={() => nav.back(planPath)}>
+        <Icon name="chevron-left" />
+        <span className="btn__label">{t('action.back')}</span>
+      </button>
+      <h1 tabIndex={-1} className="screen__title">
+        {tPlan('food.plan.review')}
+      </h1>
+      <p>{tPlan('food.plan.reviewHint')}</p>
+      <DateStepper mode="day" value={date} today={today} onChange={setDate} />
+      <p role="alert" className="field__error">
+        {error ?? ''}
+      </p>
+      {weeks.load.status === 'loading' ? <LoadingState rows={3} /> : null}
+      {weeks.load.status === 'error' ? (
+        <div>
+          <p role="alert">{readFailureText(weeks.load.error)}</p>
+          <Button variant="secondary" onPress={weeks.reload}>
+            {t('action.retry')}
+          </Button>
+        </div>
+      ) : null}
+      {data && items.length === 0 ? <p>{tPlan('food.plan.dayEmpty')}</p> : null}
+      {data && plan && items.length > 0 ? (
+        <ul className="food__list">
+          {items.map((item) => {
+            const slot = data.slots.find((s) => s.id === item.mealSlotId)?.label ?? tSlot('food.meals.slotNone');
+            const title = `${slot} · ${itemName(data, item)}`;
+            // Each row's buttons share their visible text, so the name adds the meal.
+            const lockName = `${tPlan('food.plan.lock')}: ${title}`;
+            const swapName = `${tPlan('food.plan.swap')}: ${title}`;
+            return (
+              <li key={item.id} className="food__entry">
+                <span className="food__entry-text">
+                  {title}
+                  <span className="food__plan-meta">{itemMeta(data, item)}</span>
+                </span>
+                {item.locked ? (
+                  <span
+                    tabIndex={-1}
+                    ref={(element) => {
+                      if (!element || focusLocked.current !== item.id) return;
+                      focusLocked.current = null;
+                      element.focus();
+                    }}
+                  >
+                    <StatusTag tone="ok" text={tPlan('food.plan.locked')} />
+                  </span>
+                ) : (
+                  <>
+                    <Button
+                      variant="text"
+                      busy={busyId === item.id}
+                      locked={busyId !== null}
+                      accessibleName={lockName}
+                      onPress={() => lock(plan, item)}
+                    >
+                      {tPlan('food.plan.lock')}
+                    </Button>
+                    {item.recipeId !== null && data.recipes.some((r) => r.id !== item.recipeId) ? (
+                      <Button
+                        variant="text"
+                        locked={busyId !== null}
+                        accessibleName={swapName}
+                        onPress={() => setSwapping({ plan, item })}
+                      >
+                        {tPlan('food.plan.swap')}
+                      </Button>
+                    ) : null}
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      {swapping ? (
+        <SwapDialog
+          plans={plans}
+          planId={swapping.plan.id}
+          itemId={swapping.item.id}
+          onClose={() => setSwapping(null)}
+          onPick={(recipeId) => swap(plan ?? swapping.plan, swapping.item, recipeId)}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+type Candidates =
+  { kind: 'loading' } | { kind: 'ready'; recipes: SwapCandidate[] } | { kind: 'error'; error: { kind: string } };
+
+function SwapDialog(props: {
+  plans: PlanAdapters['plans'];
+  planId: MealPlan['id'];
+  itemId: MealPlanItem['id'];
+  onClose(): void;
+  onPick(recipeId: SwapCandidate['id']): void;
+}): ReactElement {
+  const { plans, planId, itemId, onClose, onPick } = props;
+  const [found, setFound] = useState<Candidates>({ kind: 'loading' });
+  useEffect(() => {
+    let live = true;
+    void plans.listSwapCandidates({ planId, itemId }).then((result) => {
+      if (live) setFound(result.ok ? { kind: 'ready', recipes: result.value } : { kind: 'error', error: result.error });
+    });
+    return () => {
+      live = false;
+    };
+  }, [plans, planId, itemId]);
+
+  return (
+    <Dialog title={tPlan('food.plan.swap')} open onClose={onClose}>
+      {found.kind === 'loading' ? <LoadingState rows={2} /> : null}
+      {found.kind === 'error' ? (
+        <p role="alert">{found.error.kind === 'locked' ? tPlan('food.plan.locked') : readFailureText(found.error)}</p>
+      ) : null}
+      {found.kind === 'ready' ? (
+        <ul className="food__list">
+          {found.recipes.map((recipe) => (
+            <li key={recipe.id}>
+              <ListRow title={recipe.name} onPress={() => onPick(recipe.id)} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </Dialog>
+  );
+}

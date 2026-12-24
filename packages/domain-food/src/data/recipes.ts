@@ -1,4 +1,4 @@
-// Recipes adapter (Task 144, PT-205; PF-004, F-099; contract C-FO-65): save a recipe (create, or replace whole with
+// Recipes adapter (Task 144, PT-205; PF-004, F-099; contract C-FO-65; Task 181, F-115: the per-portion view): save a recipe (create, or replace whole with
 // `recipeId` and `baseRevision`) through `runCommand` (C-PL-01) and read the owner's recipes with their lines under
 // row-level security. The caller holds the operation id and passes the same one on a retry, so the server answers the
 // first result and writes once (ADR-010). A recipe and its lines are read in one request, so a replace between them
@@ -10,6 +10,7 @@ import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { IanaZone } from '@reps/shared/time';
 import type { RecipeValues } from '../model/recipe.ts';
+import type { EnergyUnit } from '../model/types.ts';
 import { canonical, type CommandOptions, type ReadError } from './index.ts';
 
 const SAVE: CommandName = 'food_save_recipe';
@@ -66,9 +67,23 @@ export type RecipeError =
   | StaleRevision<Recipe>
   | CommonCommandError;
 
+/** The per-portion values of a recipe from the database view (Task 180, Question 130); absent when not derivable. */
+export type RecipeNutrition = {
+  portions: number | null;
+  energyUnit: EnergyUnit | null;
+  energy: Decimal | null;
+  protein: Decimal | null;
+  fat: Decimal | null;
+  carbohydrate: Decimal | null;
+};
+
 export interface FoodRecipes {
   /** The owner's own recipes, oldest first (a trainer's grant reads never belong here, ADR-043). */
   listRecipes(input: { accountId: AccountId }): Promise<Result<Recipe[], ReadError>>;
+  /** The `food_recipe_nutrition` row of one recipe; null when the recipe is not the owner's. */
+  getNutrition(input: { accountId: AccountId; recipeId: Uuid }): Promise<Result<RecipeNutrition | null, ReadError>>;
+  /** The names of the owner's foods, deleted ones too: a recipe keeps naming a food that was deleted later. */
+  listIngredientNames(input: { accountId: AccountId }): Promise<Result<{ id: Uuid; name: string }[], ReadError>>;
   /** C-FO-65. */
   saveRecipe(input: RecipeInput, opts: CommandOptions): Promise<Result<Recipe, CommandError<RecipeError>>>;
 }
@@ -101,6 +116,34 @@ export const foodRecipes: FoodRecipes = {
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
         .map(toRecipe),
     );
+  },
+  async getNutrition({ accountId, recipeId }) {
+    type Row = Omit<RecipeNutrition, 'energy' | 'protein' | 'fat' | 'carbohydrate'> & {
+      energy: string | null;
+      protein: string | null;
+      fat: string | null;
+      carbohydrate: string | null;
+    };
+    const rows = await query<Row>(
+      'food_recipe_nutrition',
+      'portions,energyUnit:energy_unit,energy:energy_per_portion::text,protein:protein_g_per_portion::text,fat:fat_g_per_portion::text,carbohydrate:carbohydrate_g_per_portion::text',
+      { client_id: accountId, recipe_id: recipeId },
+    );
+    if (!rows.ok) return err(readError(rows.error));
+    const row = rows.value[0];
+    if (!row) return ok(null);
+    return ok({
+      portions: row.portions === null ? null : Number(row.portions),
+      energyUnit: row.energyUnit,
+      energy: canonical(row.energy),
+      protein: canonical(row.protein),
+      fat: canonical(row.fat),
+      carbohydrate: canonical(row.carbohydrate),
+    });
+  },
+  async listIngredientNames({ accountId }) {
+    const rows = await query<{ id: Uuid; name: string }>('food_personal_foods', 'id,name', { client_id: accountId });
+    return rows.ok ? ok(rows.value) : err(readError(rows.error));
   },
   async saveRecipe(input, opts) {
     const done = await runCommand<Recipe, RecipeError>(SAVE, { p_recipe: input }, opts);

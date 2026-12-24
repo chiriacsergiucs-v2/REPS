@@ -1,0 +1,304 @@
+// SCR-082 Weekly meal plan (Task 172, PT-233; F-109; drawing UI-158): the current week, Monday to Sunday, one row per day
+// with its meals. "Adaugă o masă în plan" puts one recipe or own food in a meal on one or more days; the plan is saved
+// whole (C-FO-81) with the held operation id (ADR-010) and reopens from the database. The add form is not drawn: it is
+// the kit's dialog over existing texts. A saved re-write replaces every item and drops its lock (Question 859, open), so
+// a plan with a locked item, or with an item whose meal was deleted (a save refuses it), is not saved again from here.
+import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { t, type MessageKey } from '@reps/i18n';
+import { tFoodMarks } from '@reps/i18n/food-marks';
+import { tPlan } from '@reps/i18n/food-plan';
+import { tSlot } from '@reps/i18n/w4food';
+import { pendingKey, runWithPending } from '@reps/backend';
+import type { MealPlanInput, MealPlanItemInput } from '@reps/domain-food';
+import { readDecimal, weekStartOf, type Weekday } from '@reps/domain-food/model';
+import { compareDecimals, type Decimal } from '@reps/shared/decimal';
+import type { Uuid } from '@reps/shared/ids';
+import {
+  Button,
+  Checkbox,
+  ChoiceGroup,
+  afterDialogClosed,
+  ConfirmDialog,
+  Dialog,
+  focusFirstInvalid,
+  Icon,
+  LoadingState,
+  NumberField,
+  readFailureText,
+  StatusTag,
+  useDocumentTitle,
+  useLeaveGuard,
+} from '../../../ui-kit/index.ts';
+import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
+import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import './food.css';
+
+export interface PlanScreenProps extends FoodContext, PlanAdapters {
+  /** SCR-086, passed only while F-113 is enabled. */
+  reviewPath?: string;
+}
+
+const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
+
+export function PlanScreen(props: PlanScreenProps): ReactElement {
+  const { accountId, today, online, nav, plans } = props;
+  const weeks = usePlanWeeks(props, accountId);
+  const weekStart = weekStartOf(today);
+  const [added, setAdded] = useState<MealPlanItemInput[]>([]);
+  // The submitted save, kept until its result is definitive: a reload may already hold the added meals.
+  const [sent, setSent] = useState<{ input: MealPlanInput; key: string } | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [error, setError] = useState<MessageKey | null>(null);
+  const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  useDocumentTitle(tPlan('food.plan.title'));
+  useLeaveGuard(added.length > 0, (proceed) => setLeaving(() => proceed));
+
+  const data = weeks.load.status === 'ready' ? weeks.load.value : null;
+  const plan = data ? weeks.planOf(data, weekStart) : null;
+  const locked = plan?.items.some((item) => item.locked) ?? false;
+  const blocked = locked || (plan?.items.some((item) => item.mealSlotId === null) ?? false);
+  const items = sent ? sent.input.items : [...(plan?.items ?? []), ...added];
+
+  const save = async (): Promise<void> => {
+    if (inFlight.current || (!sent && added.length === 0)) return;
+    if (!online) return setError('error.offlineWrite');
+    // A kept save goes again as it was, with its key, so the server answers it and writes once.
+    let pending = sent;
+    if (!pending) {
+      // Every stored item goes back as it is; only a plan without a lock or a lost meal gets here.
+      const kept = (plan?.items ?? []).map(
+        ({ weekday, mealSlotId, recipeId, foodId, portion }) =>
+          ({
+            weekday,
+            mealSlotId: mealSlotId as Uuid,
+            portion,
+            ...(recipeId === null ? { foodId: foodId as Uuid } : { recipeId }),
+          }) as MealPlanItemInput,
+      );
+      pending = {
+        input: {
+          weekStart,
+          items: [...kept, ...added],
+          ...(plan ? { planId: plan.id, baseRevision: plan.revision } : {}),
+        },
+        key: pendingKey(accountId, 'food_save_plan', plan?.id ?? 'new', weekStart),
+      };
+    }
+    const { input, key } = pending;
+    inFlight.current = true;
+    setBusy(true);
+    setError(null);
+    setSent(pending);
+    const done = await runWithPending(key, input, (operationId) => plans.savePlan(input, { operationId, accountId }));
+    inFlight.current = false;
+    setBusy(false);
+    // Offline sent nothing, so what was held before stays; any definitive result drops it (`added` stays on a failure).
+    const kind = done.ok ? null : done.error.kind;
+    if (kind === 'offline') setSent(sent);
+    else if (kind !== 'unconfirmed' && kind !== 'unauthenticated') setSent(null);
+    if (done.ok) {
+      weeks.adopt(done.value);
+      setAdded([]);
+      return weeks.reload();
+    }
+    if (done.error.kind === 'stale_revision' && 'current' in done.error) {
+      weeks.adopt(done.error.current);
+      return setError('conflict.title');
+    }
+    setError(baseCommandMessage(done.error) ?? 'error.generic');
+  };
+
+  return (
+    <div className="screen food">
+      <button type="button" className="btn btn--text back" onClick={() => nav.back(nav.day(today))}>
+        <Icon name="chevron-left" />
+        <span className="btn__label">{t('nav.food')}</span>
+      </button>
+      <h1 tabIndex={-1} className="screen__title">
+        {tPlan('food.plan.title')}
+      </h1>
+      {plan?.status === 'draft' ? <StatusTag tone="warn" text={tPlan('food.plan.draft')} /> : null}
+      {locked ? <StatusTag tone="ok" text={tPlan('food.plan.locked')} /> : null}
+      {weeks.load.status === 'loading' ? <LoadingState rows={7} /> : null}
+      {weeks.load.status === 'error' ? (
+        <div>
+          <p role="alert">{readFailureText(weeks.load.error)}</p>
+          <Button variant="secondary" onPress={weeks.reload}>
+            {t('action.retry')}
+          </Button>
+        </div>
+      ) : null}
+      {data ? (
+        <>
+          <ul className="food__list food__plan">
+            {WEEKDAYS.map((weekday) => {
+              const names = dayItems(items, data.slots, weekday).map((item) =>
+                itemName(data, { recipeId: item.recipeId ?? null, foodId: item.foodId ?? null }),
+              );
+              return (
+                <li key={weekday}>
+                  <span className="food__plan-day">{t(WEEKDAY_KEY[weekday])}</span>
+                  <span className="food__meta">{names.join(' · ') || tPlan('food.plan.dayEmpty')}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <p role="alert" className="field__error">
+            {error ? t(error) : ''}
+          </p>
+          {props.reviewPath !== undefined && plan && added.length === 0 ? (
+            <a className="link link--standalone" href={nav.href(props.reviewPath)}>
+              {tPlan('food.plan.review')}
+            </a>
+          ) : null}
+          <Button
+            variant="primary"
+            busy={busy}
+            locked={!sent && (blocked || added.length === 0)}
+            onPress={() => void save()}
+          >
+            {tPlan('food.plan.save')}
+          </Button>
+          <Button variant="secondary" locked={sent !== null || blocked || busy} onPress={() => setAdding(true)}>
+            {tPlan('food.plan.add')}
+          </Button>
+          {adding ? (
+            <AddMealDialog
+              data={data}
+              onClose={() => setAdding(false)}
+              onAdd={(next) => {
+                setAdded((prev) => [...prev, ...next]);
+                setAdding(false);
+              }}
+            />
+          ) : null}
+        </>
+      ) : null}
+      <ConfirmDialog
+        open={leaving !== null}
+        title={t('food.form.discard.title')}
+        confirmLabel={t('food.form.discard')}
+        cancelLabel={t('food.form.keepEditing')}
+        tone="danger"
+        onConfirm={() => {
+          const proceed = leaving;
+          setLeaving(null);
+          setAdded([]);
+          setSent(null);
+          afterDialogClosed(() => proceed?.());
+        }}
+        onCancel={() => setLeaving(null)}
+      />
+    </div>
+  );
+}
+
+/** The message of each refused field, already translated. */
+type Errors = Partial<Record<'reference' | 'slot' | 'days' | 'portion', string>>;
+
+function AddMealDialog(props: {
+  data: PlanData;
+  onClose(): void;
+  onAdd(items: MealPlanItemInput[]): void;
+}): ReactElement {
+  const { data, onClose, onAdd } = props;
+  const [reference, setReference] = useState<string | null>(null);
+  const [slot, setSlot] = useState<Uuid | null>(null);
+  const [days, setDays] = useState<ReadonlySet<Weekday>>(new Set());
+  const [portion, setPortion] = useState('');
+  const [errors, setErrors] = useState<Errors>({});
+  const box = useRef<HTMLDivElement>(null);
+  // A refused add: the first invalid field takes focus once the errors are rendered.
+  useEffect(() => focusFirstInvalid(box.current), [errors]);
+  const options = [
+    ...data.recipes.map((recipe) => ({ value: `r:${recipe.id}`, label: recipe.name })),
+    ...data.foods.map((food) => ({ value: `f:${food.id}`, label: food.name })),
+  ];
+  const food = data.foods.find((f) => `f:${f.id}` === reference);
+  // Grams of cooked food for a recipe; the basis measure for a food.
+  const measure = food?.basis === 'per_100_ml' ? 'mL' : 'g';
+  const portionLabel = `${t('food.detail.portion')} (${t(MEASURE_KEY[measure])})`;
+
+  const add = (): void => {
+    const amount = readDecimal(portion);
+    const positive = amount !== null && compareDecimals(amount, '0' as Decimal) > 0;
+    const found: Errors = {};
+    if (reference === null) found.reference = tPlan('food.plan.choiceNeeded');
+    if (slot === null) found.slot = tPlan('food.plan.choiceNeeded');
+    if (days.size === 0) found.days = t('food.routine.needDay');
+    if (!positive) found.portion = t(amount === null ? 'form.number' : 'food.form.portionPositive');
+    setErrors(found);
+    if (reference === null || slot === null || days.size === 0 || !positive) return;
+    const id = reference.slice(2) as Uuid;
+    onAdd(
+      WEEKDAYS.filter((day) => days.has(day)).map((weekday) => ({
+        weekday,
+        mealSlotId: slot,
+        portion: amount,
+        ...(reference.startsWith('r:') ? { recipeId: id } : { foodId: id }),
+      })),
+    );
+  };
+
+  return (
+    <Dialog
+      title={tPlan('food.plan.add')}
+      open
+      onClose={onClose}
+      footer={
+        options.length > 0 ? (
+          <Button variant="primary" onPress={add}>
+            {tPlan('food.plan.add')}
+          </Button>
+        ) : undefined
+      }
+    >
+      {options.length === 0 ? (
+        <p>{t('food.personal.empty')}</p>
+      ) : (
+        <div ref={box} className="food__edit">
+          <ChoiceGroup
+            legend={tFoodMarks('food.compare.food')}
+            appearance="radios"
+            value={reference}
+            options={options}
+            onChange={setReference}
+            {...(errors.reference ? { error: errors.reference } : {})}
+          />
+          <ChoiceGroup
+            legend={tSlot('food.meals.slot')}
+            appearance="radios"
+            value={slot}
+            options={data.slots.map((s) => ({ value: s.id, label: s.label }))}
+            onChange={setSlot}
+            {...(errors.slot ? { error: errors.slot } : {})}
+          />
+          <div>
+            {WEEKDAYS.map((day) => (
+              <Checkbox
+                {...(day === 1 && errors.days ? { error: errors.days } : {})}
+                key={day}
+                label={t(WEEKDAY_KEY[day])}
+                checked={days.has(day)}
+                onChange={(on) => {
+                  const next = new Set(days);
+                  if (on) next.add(day);
+                  else next.delete(day);
+                  setDays(next);
+                }}
+              />
+            ))}
+          </div>
+          <NumberField
+            label={portionLabel}
+            value={portion}
+            onChange={setPortion}
+            {...(errors.portion ? { error: errors.portion } : {})}
+          />
+        </div>
+      )}
+    </Dialog>
+  );
+}

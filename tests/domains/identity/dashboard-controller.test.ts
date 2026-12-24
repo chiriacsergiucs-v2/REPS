@@ -25,11 +25,12 @@ function setup(
 ) {
   let ids = 0;
   const stored = over.device ? { accountId: ACCOUNT, layouts: { client: over.device } } : null;
+  const put = vi.fn(async () => undefined);
   const getDashboardLayout = vi.fn(async () => ({ ok: true as const, value: over.server ?? null }));
   const setDashboardLayout = vi.fn();
   const controller = createDashboardController(
     {
-      layoutStore: { get: async () => ({ ok: true, value: stored as never }), put: vi.fn(async () => undefined) },
+      layoutStore: { get: async () => ({ ok: true, value: stored as never }), put },
       newOperationId: () => `op-${++ids}` as OperationId,
       loadSync:
         over.loadSync ??
@@ -54,7 +55,7 @@ function setup(
   const shown: DashboardLayout[] = [];
   const listener = vi.fn(() => shown.push(controller.getSnapshot().shown));
   controller.subscribe(listener);
-  return { controller, context, listener, shown, getDashboardLayout, setDashboardLayout };
+  return { controller, context, listener, shown, put, getDashboardLayout, setDashboardLayout };
 }
 
 describe('dashboard controller: reading', () => {
@@ -256,6 +257,13 @@ describe('dashboard controller: a newer read during an edit', () => {
     s.controller.edit();
     await s.controller.done(s.context);
     expect(s.setDashboardLayout.mock.calls[0]?.[0].baseRevision).toBe(5);
+  });
+
+  test('a read older than what is known does not overwrite the device copy', async () => {
+    const s = setup({ device: record('device', 5), server: record('old', 4) });
+    s.controller.load(s.context);
+    await settle();
+    expect(s.put).not.toHaveBeenCalled();
   });
 });
 

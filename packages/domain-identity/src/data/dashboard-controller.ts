@@ -203,7 +203,8 @@ export function createDashboardController(
         if (!live || !server.ok) return;
         if (server.value) {
           await apply(context, server.value, true);
-          remember(context, server.value);
+          // A late answer older than what is known must not replace the newer device copy.
+          if (revision === null || server.value.revision >= revision) remember(context, server.value);
         }
       })().catch(() => {
         // The reading code did not load (a chunk not yet cached, offline): the default layout stays, nothing is lost.

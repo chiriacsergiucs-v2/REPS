@@ -83,7 +83,7 @@ it('keeps the id across an unconfirmed retry and takes a new one for each later 
   );
 
   await press('sharing.share');
-  expect(await screen.findByText(t('sharing.failed'))).toBeTruthy();
+  expect(await screen.findByText(t('state.unconfirmed'))).toBeTruthy(); // a share is never reported as not applied
   await press('sharing.share');
   await press('sharing.revoke');
   await press('sharing.share');

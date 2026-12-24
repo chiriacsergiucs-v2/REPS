@@ -1,9 +1,10 @@
 -- food_recipes, food_recipe_ingredients and food_save_recipe (Task 142; C-FO-65; F-099), migration 20261231092700.
--- Owner-only (no trainer read until an ADR). Synthetic accounts only: c3 shares nutrition with trainer T.
+-- Trainer read through the nutrition grant (ADR-043, migration 20261231096100). Synthetic accounts only: c3 shares
+-- nutrition with trainer T, c2 does not, T2 has no connection.
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(32);
+select plan(44);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'recipe-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -20,7 +21,8 @@ create temp table f as select tap.food_of(:c3, 'Orez') as a, tap.food_of(:c3, 'L
   tap.food_of(:c4, 'Altul') as theirs;
 create function tap.rin(p_lines jsonb, p_weight text default '500', p_name text default 'Orez cu lapte')
 returns jsonb language sql as $$
-  select jsonb_build_object('name', p_name, 'batchWeightGrams', p_weight, 'ingredients', p_lines);
+  select jsonb_build_object('name', p_name, 'batchWeightGrams', p_weight, 'ingredients', p_lines,
+    'entryZone', 'Europe/Bucharest');
 $$;
 create function tap.ln(p_food uuid, p_grams text) returns jsonb language sql as $$
   select jsonb_build_object('foodId', p_food, 'grams', p_grams);
@@ -52,6 +54,8 @@ select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((s
   'another client''s food is not_found with the line');
 select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select a from f), '0')))) #> '{error}',
   '{"kind": "invalid", "field": "grams", "code": "positive", "line": 1}'::jsonb, 'an ingredient of 0 g is refused');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.rin((select l from two)) - 'entryZone') #> '{error}',
+  '{"kind": "invalid", "field": "entryZone", "code": "unknown_zone"}'::jsonb, 'ADR-043 a create without a zone is refused');
 select is(tap.counts(), '0/0', 'every refusal stored nothing');
 
 -- Create, replay.
@@ -91,8 +95,8 @@ select is((select count(*) from unnest(array['food_recipes', 'food_recipe_ingred
   'T-018 direct insert, update and delete are refused on both tables');
 select is(tap.call(:c3, 'select count(*) from public.food_recipes'), '1', 'the owner reads her recipe');
 select is(tap.call(:c4, 'select count(*) from public.food_recipes'), '0', 'T-010 another account reads no recipe');
-select is(tap.call(:t, 'select count(*) from public.food_recipes'), '0', 'the trainer with the grant reads no recipe');
-select is(tap.call(:t, 'select count(*) from public.food_recipe_ingredients'), '0', 'nor a line');
+select is((select entry_date from public.food_recipes), (select (created_at at time zone 'Europe/Bucharest')::date
+  from public.food_recipes), 'ADR-043 entry_date is the civil date of created_at, kept by the revise');
 select throws_ok(format($q$ insert into public.food_recipe_ingredients (recipe_id, client_id, food_id, position, grams)
     values (%L, %L, %L, 9, 1) $q$, (select r #>> '{value,id}' from r1), '7e000000-0000-4000-8000-0000000000c3',
     (select theirs from f)), '23503', null, 'the composite foreign key refuses another client''s food');
@@ -103,6 +107,42 @@ select ok(exists (select 1 from pg_index i join pg_attribute a on a.attrelid = i
 select ok(exists (select 1 from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = i.indkey[0]
   where i.indexrelid = 'public.food_recipe_ingredients_client'::regclass and a.attname = 'client_id'),
   'T-199 the recipe ingredients index leads with client_id');
+
+-- ADR-043: the trainer read. c3 shares nutrition with T.
+create function tap.seen(p_sub uuid) returns text language sql as $$
+  select tap.call(p_sub, 'select to_jsonb((select count(*) from public.food_recipes) || ''/'' || '
+    || '(select count(*) from public.food_recipe_ingredients))') #>> '{}';
+$$;
+select is(tap.seen(:t), '1/1', 'ADR-043 the trainer with the nutrition grant reads the recipe and its line');
+select is(tap.seen(:t2), '0/0', 'T-010 a trainer with no connection reads neither');
+select is((select count(*) from unnest(array['insert into public.%I default values', 'update public.%I set id = id',
+    'delete from public.%I']) q cross join unnest(array['food_recipes', 'food_recipe_ingredients']) t
+  where tap.as_role('authenticated', :t, format(q, t))->>'sqlstate' = '42501'), 6::bigint,
+  'BR-046 the trainer writes nothing');
+select is(tap.recipe(:t, gen_random_uuid(), tap.rev('2', jsonb_build_array(tap.ln((select a from f), '1'))))
+  #>> '{error,kind}', 'not_found', 'BR-046 nor through the command');
+
+-- A line whose food was soft-deleted stays readable; the food does not (decision 4).
+update public.food_personal_foods set deleted_at = now() where id = (select b from f);
+select is(tap.seen(:t), '1/1', 'ADR-043 the line of a soft-deleted food is still read');
+select is(tap.call(:t, format('select count(*) from public.food_personal_foods where id = %L', (select b from f))), '0',
+  'and the food itself is not');
+update public.food_personal_foods set deleted_at = null where id = (select b from f);
+
+-- Health consent gates the owner's read only (ADR-044 decision 4).
+update public.identity_health_consents set withdrawn_at = now() where account_id = :c3 and withdrawn_at is null;
+select is(tap.seen(:c3), '0/0', 'ADR-044 the owner without consent reads neither');
+select is(tap.seen(:t), '1/1', 'ADR-044 the granted trainer still does');
+
+-- Revocation applies on the next read.
+select is(tap.call(:c3, format('select public.consent_change_grant(gen_random_uuid(), %L::uuid, ''nutrition'', '
+  || '''not_shared'', 1)', :r3)) ->> 'ok', 'true', 'the client revokes the grant');
+select is(tap.seen(:t), '0/0', 'ADR-043 after revocation the trainer reads neither');
+
+-- A line follows its recipe: C2 shares workouts only, so her recipe and line are unreadable.
+select tap.recipe(:c2, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln(tap.food_of(:c2, 'Ovaz'), '50'))));
+select is(tap.seen(:t), '0/0', 'ADR-043 no nutrition grant: no recipe, no line');
+select is(tap.seen(:c2), '1/1', 'and the owner reads her own');
 
 select * from finish();
 rollback;

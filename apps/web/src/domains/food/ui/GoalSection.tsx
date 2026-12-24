@@ -46,7 +46,8 @@ export function GoalSection(props: FoodContext): ReactElement {
   const trainer = goals ? resolveGoal({ goals, date: today, setBy: 'trainer' }) : null;
   return (
     <section className="food__section" aria-labelledby="food-goals-title">
-      <h2 id="food-goals-title" className="food__section-title">
+      {/* The screen title reads the same, so the section's name is not shown a second time (screens.md SCR-056). */}
+      <h2 id="food-goals-title" className="visually-hidden">
         {t('food.goals.title')}
       </h2>
       {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}

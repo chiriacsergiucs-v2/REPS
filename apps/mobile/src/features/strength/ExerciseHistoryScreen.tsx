@@ -8,7 +8,8 @@
 // D-500). The progress is a list of its points, not a drawn graph: a chart needs a vector-drawing package the app does not
 // have (Task 746 evidence); the web's table of the same points is the text alternative of its graph.
 import { formatDecimal, t } from '@reps/i18n';
-import { exerciseRows,
+import {
+  exerciseRows,
   convertLoad,
   EPLEY_MODEL,
   estimateForSet,
@@ -18,9 +19,7 @@ import { exerciseRows,
   type ExerciseRecords,
   type LoadUnit,
   type OneRepMaxEstimate,
-  type PerformedSet,
   type ProgressPoint,
-  type WorkoutSession,
 } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';

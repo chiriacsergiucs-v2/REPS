@@ -14,6 +14,7 @@ import {
   exerciseRecords,
   backendEquipmentTags,
   finishStatusParts,
+  monthOf,
   placeParts,
   PlacesLink,
   PlacesScreen,
@@ -30,7 +31,6 @@ import {
   type StrengthContext,
 } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
-import { monthOf } from '@reps/domain-strength/model';
 import { parseUuid } from '@reps/shared/ids';
 import { civilDateAt, parseCivilMonth, deviceZone } from '@reps/shared/time';
 import { STRENGTH_BASE as BASE, useStrengthContext } from './context-strength.ts';

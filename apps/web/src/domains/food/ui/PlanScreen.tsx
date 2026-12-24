@@ -9,7 +9,7 @@ import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tPlan } from '@reps/i18n/food-plan';
 import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
-import type { MealPlanInput, MealPlanItemInput } from '@reps/domain-food';
+import type { MealPlan, MealPlanInput, MealPlanItemInput } from '@reps/domain-food';
 import { readDecimal, weekStartOf, type Weekday } from '@reps/domain-food/model';
 import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
@@ -131,10 +131,37 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
     setError(baseCommandMessage(done.error) ?? 'error.generic');
   };
 
+  const heading = useRef<HTMLHeadingElement>(null);
+  const activate = async (draft: MealPlan): Promise<void> => {
+    if (inFlight.current) return;
+    if (!online) return setError('error.offlineWrite');
+    inFlight.current = true;
+    setBusy(true);
+    setError(null);
+    setSaid('');
+    const input = { planId: draft.id, baseRevision: draft.revision };
+    const done = await runWithPending(pendingKey(accountId, 'food_activate_plan', draft.id), input, (operationId) =>
+      plans.activatePlan(input, { operationId, accountId }),
+    );
+    inFlight.current = false;
+    setBusy(false);
+    if (done.ok) {
+      weeks.adopt(done.value);
+      // The button goes away with the draft mark, so the heading takes the focus.
+      heading.current?.focus();
+      return weeks.reload();
+    }
+    if (done.error.kind === 'stale_revision' && 'current' in done.error) {
+      weeks.adopt(done.error.current);
+      return setError('conflict.title');
+    }
+    setError(baseCommandMessage(done.error) ?? 'error.generic');
+  };
+
   return (
     <div className="screen food">
       <BackControl label={t('nav.food')} onPress={() => nav.back(nav.day(today))} />
-      <h1 tabIndex={-1} className="screen__title">
+      <h1 ref={heading} tabIndex={-1} className="screen__title">
         {tPlan('food.plan.title')}
       </h1>
       {plan?.status === 'draft' ? <StatusTag tone="warn" text={tPlan('food.plan.draft')} /> : null}
@@ -192,6 +219,12 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           >
             {tPlan('food.plan.add')}
           </Button>
+          {/* A draft is activated as saved, so not while meals wait for a save. */}
+          {plan?.status === 'draft' && added.length === 0 && sent === null ? (
+            <Button variant="secondary" locked={busy} onPress={() => void activate(plan)}>
+              {tPlan('food.plan.activate')}
+            </Button>
+          ) : null}
           {adding ? (
             <AddMealDialog
               data={data}

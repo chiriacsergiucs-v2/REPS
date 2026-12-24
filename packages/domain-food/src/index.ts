@@ -321,6 +321,7 @@ export {
   type Recipe,
   type RecipeError,
   type RecipeInput,
+  type RecipeSummary,
   type RecipeNutrition,
   type RecipePer100g,
 } from './data/recipes.ts';

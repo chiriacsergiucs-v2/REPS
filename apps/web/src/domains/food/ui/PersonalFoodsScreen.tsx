@@ -3,9 +3,9 @@
 // basis and the unit are never preselected (D-301, D-302) and Save stays blocked until the basis is chosen. A refused
 // value shows the field error of the model's typed key (QG-15); nothing is clamped. The save holds one operation id: a
 // double press does nothing and a retry after an unconfirmed answer resends the same id and payload, so the food is
-// written once (ADR-010). Out: recipes (the drawing's second tab), editing a food, deleting. A chosen amount of a food
+// written once (ADR-010). Recipes are the drawing's second tab (RecipeListScreen). Out: editing a food, deleting. A chosen amount of a food
 // is logged from its row (Task 145). All text through t() (QG-07).
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import {
@@ -42,6 +42,8 @@ export interface PersonalFoodsScreenProps extends FoodContext {
   personalFoods: FoodPersonalFoods;
   /** The serving controls of each food (F-030, Task 194); absent while F-030 is off. */
   servings?: FoodServings;
+  /** The foods and recipes tabs under the heading (UI-192). */
+  tabs?: ReactNode;
 }
 
 const BASES: ReadonlyArray<PersonalFoodBasis> = ['per_100_g', 'per_100_ml'];
@@ -173,6 +175,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
       <h1 tabIndex={-1} className="screen__title">
         {t('food.personal.title')}
       </h1>
+      {props.tabs}
       <section aria-label={t('food.personal.listLabel')}>
         {foods.kind === 'loading' ? <LoadingState rows={2} /> : null}
         {foods.kind === 'error' ? (

@@ -338,6 +338,22 @@ describe('SCR-082 removing a planned meal', () => {
     expect(hold.savePlan.mock.calls[1]).toEqual(hold.savePlan.mock.calls[0]);
   });
 
+  test('S32 a re-read while the question is open does not bring the meal back', async () => {
+    hold.plans = [two()];
+    hold.savePlan.mockResolvedValue({ ok: false, error: { kind: 'unconfirmed' } });
+    const { user } = renderApp({ route: '/mancare/plan', account: CLIENT, now: MONDAY });
+    await user.click(await menu('Terci'));
+    await user.click(screen.getByRole('menuitem', { name: t('action.delete') }));
+    // The same plan as new objects; the third meal shows that the read landed.
+    hold.plans = [week([item(), { ...item('r2'), id: 'i2', weekday: 2 }, { ...item('r2'), id: 'i3', weekday: 3 }])];
+    fireEvent.focus(window);
+    await waitFor(() => expect(screen.getAllByText('Orez')).toHaveLength(2));
+    await user.click(await button(t('action.delete')));
+    await waitFor(() => expect(hold.savePlan).toHaveBeenCalledTimes(1));
+    expect(hold.savePlan.mock.calls[0]?.[0].items).toMatchObject([{ recipeId: 'r2', weekday: 2 }]);
+    expect(hold.savePlan.mock.calls[0]?.[0].items).toHaveLength(1);
+  });
+
   test('S32 the only stored meal can be removed, with an empty list', async () => {
     hold.plans = [week([item()])];
     hold.savePlan.mockResolvedValue({ ok: false, error: { kind: 'unconfirmed' } });

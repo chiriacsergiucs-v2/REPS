@@ -62,7 +62,9 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   const [added, setAdded] = useState<MealPlanItemInput[]>([]);
   // The submitted save, kept until its result is definitive: a reload may already hold the added meals.
   const [sent, setSent] = useState<Pending | null>(null);
-  const [removing, setRemoving] = useState<{ item: PlanItem; name: string } | null>(null);
+  // The save is built when the question opens: a read that lands meanwhile makes new item objects, and a change made
+  // elsewhere then answers as a stale revision.
+  const [removing, setRemoving] = useState<{ pending: Pending; name: string } | null>(null);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
@@ -127,7 +129,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
     const others = unlocked.filter((other) => other !== item);
     const saveable = others.every((other) => other.mealSlotId !== null);
     return unlocked.includes(item as MealPlan['items'][number]) && saveable
-      ? () => setRemoving({ item, name })
+      ? () => setRemoving({ pending: pendingSave(others, [], true), name })
       : undefined;
   };
 
@@ -290,12 +292,11 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
         cancelLabel={t('action.cancel')}
         tone="danger"
         onConfirm={() => {
-          const gone = removing?.item;
+          const pending = removing?.pending;
           setRemoving(null);
-          const kept = unlocked.filter((item) => item !== gone);
           afterDialogClosed(() => {
             heading.current?.focus();
-            void send(pendingSave(kept, [], true));
+            if (pending) void send(pending);
           });
         }}
         onCancel={() => setRemoving(null)}

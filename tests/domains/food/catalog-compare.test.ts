@@ -57,7 +57,12 @@ describe('catalog mapper and draft', () => {
 describe('compareFoods', () => {
   test('is the first value minus the second, exact, and unknown when either side is unknown', () => {
     const first = row({ energyKcalPer100g: '60.1', proteinPer100g: '4', fatPer100g: '0.2', carbohydratePer100g: null });
-    const second = row({ energyKcalPer100g: '60.3', proteinPer100g: null, fatPer100g: '0.1', carbohydratePer100g: '5' });
+    const second = row({
+      energyKcalPer100g: '60.3',
+      proteinPer100g: null,
+      fatPer100g: '0.1',
+      carbohydratePer100g: '5',
+    });
     expect(compareFoods(first, second)).toEqual([
       { field: 'energyKcalPer100g', difference: '-0.2' },
       { field: 'proteinPer100g', difference: null },

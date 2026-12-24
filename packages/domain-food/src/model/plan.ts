@@ -13,9 +13,9 @@ export type MealPlanSource = 'self' | 'generator' | 'trainer';
 
 /** A stored item. The slot is null once it is deleted; exactly one of the recipe and the food is set. */
 export type MealPlanItem = {
-  /** Names the item for a swap or a lock; a save that replaces the plan writes new items. */
+  /** Names the item for a swap, a lock or an unlock; a save writes new items in place of the unlocked ones. */
   id: Uuid;
-  /** A locked item is not swapped. */
+  /** A locked item is not swapped, and a save keeps it as it is, sent or not. */
   locked: boolean;
   weekday: Weekday;
   mealSlotId: Uuid | null;
@@ -84,10 +84,10 @@ export type MealPlanInput = {
 /** C-FO-82 input. */
 export type MealPlanRef = { planId: Uuid; baseRevision: number };
 
-/** C-FO-86 and C-FO-87 input: one item of a plan at the revision seen. */
+/** C-FO-86, C-FO-87 and C-FO-89 input: one item of a plan at the revision seen. */
 export type MealPlanItemRef = MealPlanRef & { itemId: Uuid };
 
-/** The typed errors of a failed save, activation, swap or lock; an item refusal also carries its 1-based `line`. */
+/** The typed errors of a failed save, activation, swap, lock or unlock; an item refusal also carries its 1-based `line`. */
 export type MealPlanError =
   | (Invalid<
       | 'weekStart'

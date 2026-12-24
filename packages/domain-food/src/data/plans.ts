@@ -1,5 +1,6 @@
 // Meal plans adapter (Task 171, PT-232; F-109; C-FO-81 `food_save_plan`, C-FO-82 `food_activate_plan`, C-FO-84 read;
-// Task 175, F-113: C-FO-86 `food_swap_plan_item`, C-FO-87 `food_lock_plan_item`, C-FO-88 `food_plan_swap_candidates`):
+// Task 175, F-113: C-FO-86 `food_swap_plan_item`, C-FO-87 `food_lock_plan_item`, C-FO-88 `food_plan_swap_candidates`;
+// Question 859: C-FO-89 `food_unlock_plan_item`):
 // one command each through `runCommand` (C-PL-01) and the owner's plans with their items under row-level security. The
 // caller holds the operation id and passes the same one on a retry, so the server answers the first result and writes
 // once (ADR-010). Imports only the backend door and the kernel, no other domain (EN-3).
@@ -21,6 +22,7 @@ const SAVE: CommandName = 'food_save_plan';
 const ACTIVATE: CommandName = 'food_activate_plan';
 const SWAP: CommandName = 'food_swap_plan_item';
 const LOCK: CommandName = 'food_lock_plan_item';
+const UNLOCK: CommandName = 'food_unlock_plan_item';
 
 /** One of the owner's recipes that can replace an item's recipe. */
 export type SwapCandidate = { id: Uuid; name: string };
@@ -37,8 +39,10 @@ export interface FoodPlans {
     input: MealPlanItemRef & { recipeId: Uuid },
     opts: CommandOptions,
   ): Promise<Result<MealPlan, CommandError<MealPlanError>>>;
-  /** C-FO-87: there is no unlock. */
+  /** C-FO-87. */
   lockItem(input: MealPlanItemRef, opts: CommandOptions): Promise<Result<MealPlan, CommandError<MealPlanError>>>;
+  /** C-FO-89. */
+  unlockItem(input: MealPlanItemRef, opts: CommandOptions): Promise<Result<MealPlan, CommandError<MealPlanError>>>;
   /** C-FO-88: the owner's other recipes; a locked item answers `locked`. */
   listSwapCandidates(input: {
     planId: Uuid;
@@ -99,6 +103,7 @@ export const foodPlans: FoodPlans = {
   activatePlan: (input, opts) => command(ACTIVATE, { p_input: input }, opts),
   swapItem: (input, opts) => command(SWAP, { p_input: input }, opts),
   lockItem: (input, opts) => command(LOCK, { p_input: input }, opts),
+  unlockItem: (input, opts) => command(UNLOCK, { p_input: input }, opts),
   async listSwapCandidates({ planId, itemId }) {
     const outcome = await callFunction('food_plan_swap_candidates', { p_plan_id: planId, p_item_id: itemId });
     if (outcome.kind !== 'answer') return err(readError(outcome));

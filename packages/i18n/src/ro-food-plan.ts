@@ -1,5 +1,6 @@
 // Romanian text of the weekly meal plan screen and of its review (Tasks 172, 175; F-109, F-113; SCR-082 and SCR-086,
-// drawings UI-158 and UI-162): every text is a drawing's but the last.
+// drawings UI-158 and UI-162): every text is a drawing's but those marked not drawn
+// and the last.
 // Kept out of the merged `ro` table and loaded with the food chunk (QG-18, D-481), so it leaves a build without F-109 (T-201).
 import { fill, type Params } from './index.ts';
 
@@ -12,6 +13,8 @@ export const roFoodPlan = {
   'food.plan.lock': 'Blochează',
   'food.plan.swap': 'Schimbă',
   'food.plan.locked': 'Blocat',
+  // Not drawn: the unlock control beside "Blocat" (Question 859).
+  'food.plan.unlock': 'Deblochează',
   'food.plan.dayEmpty': 'Nu e planificat nimic încă',
   'food.plan.save': 'Salvează planul',
   'food.plan.add': 'Adaugă o masă în plan',

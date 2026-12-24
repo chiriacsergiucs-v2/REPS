@@ -1,5 +1,5 @@
 // CMP-014 NumberField: a text input with inputmode=decimal that accepts ',' or '.'; it never clamps or rewrites
-// what is typed (ADR-012). Parsing is the container's job (`parseDecimalRo` in src/shared/decimal.ts).
+// what is typed (ADR-012). Parsing is the container's job (`parseDecimalRo` in packages/shared/src/decimal.ts).
 import type { ReactElement } from 'react';
 import { TextField } from './TextField.tsx';
 

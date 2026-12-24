@@ -4,7 +4,7 @@
 -- accepted connection that shares both categories, so the trainer reads the athlete's journal only through the grant
 -- (F-003, ADR-009). Idempotent: it removes the two accounts (cascading to all their rows) and writes them again, with
 -- dates relative to today so the journal always looks current. The demo password below is public and fake; the
--- /user and /trainer routes sign in with it through the dev server (scripts/demo/session-plugin.ts), never the client.
+-- /user and /trainer routes sign in with it through the dev server (scripts/demo/demo-routes.ts), never the client.
 
 \set athlete '''d3000000-0000-4000-8000-000000000001'''
 \set trainer '''d3000000-0000-4000-8000-000000000002'''

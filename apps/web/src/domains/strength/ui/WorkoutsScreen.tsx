@@ -35,12 +35,15 @@ export function WorkoutsScreen({
   ctx,
   finishStatus,
   placesLink,
+  scheduleLink,
 }: {
   ctx: StrengthContext;
   /** F-059 confirmation state (Task 247), passed only by a build that enables it (T-201). */
   finishStatus?: FinishStatusParts | undefined;
   /** The link to the training places (F-052, Task 294), passed only by a build that enables it (T-201). */
   placesLink?: ReactElement | undefined;
+  /** The link to the training schedule (SCR-081, F-108), passed only by a build that enables it (T-201). */
+  scheduleLink?: ReactElement | undefined;
 }): ReactElement {
   const { data, accountId, nav, now, zone, online } = ctx;
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
@@ -189,6 +192,7 @@ export function WorkoutsScreen({
           </a>
         ) : null}
         {placesLink}
+        {scheduleLink}
         {nav.exportPath ? (
           <a className="link link--standalone" href={nav.href(nav.exportPath)}>
             {t('workouts.export')}

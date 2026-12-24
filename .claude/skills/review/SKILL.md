@@ -1,6 +1,6 @@
 ---
 name: review
-description: Independent, read-only review of a diff against its package, acceptance criteria, the quality-gate checklist and the threats it touches, reporting findings by severity with file, line and rule id. Use when a package reaches lifecycle step 12, on "review this", and always for changes under supabase/ or apps/web/src/platform/backend. Do not use when the diff is one you wrote yourself (ask another agent), the question is about boundaries only (use architecture-validation) or the task is to fix findings (use build).
+description: Independent, read-only review of a diff against its package, acceptance criteria, the quality-gate checklist and the threats it touches, reporting findings by severity with file, line and rule id. Use when a package reaches lifecycle step 12, on "review this", and always for changes under supabase/ or packages/backend/src. Do not use when the diff is one you wrote yourself (ask another agent), the question is about boundaries only (use architecture-validation) or the task is to fix findings (use build).
 ---
 
 # review
@@ -12,7 +12,7 @@ Implements `docs/flow-07/skills.md` §2.5. Common rules: `docs/flow-07/skills.md
 - Lifecycle step 12 of every package, started when the pull request opens and run in parallel with CI
   (`docs/flow-07/operating-model.md` §3, D-720).
 - "Review this", "is this ready".
-- Always for changes under `supabase/` or `apps/web/src/platform/backend`.
+- Always for changes under `supabase/` or `packages/backend/src`.
 
 ## When not to use
 

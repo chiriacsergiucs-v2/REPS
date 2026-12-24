@@ -3382,7 +3382,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.catalog.search.forMeal` | Caută un produs pentru {slot} | Search for a product for a meal | proposed copy |
 | `food.catalog.search.label` | Numele produsului | Product name | proposed copy |
 | `food.catalog.search.manyWords` | Folosește cel mult 10 cuvinte. | Use at most 10 words | proposed copy |
-| `food.catalog.search.more` | Sunt afișate primele {count} de produse. Scrie mai mult din nume. | Only the first products are shown | proposed copy |
+| `food.catalog.search.more` | Sunt afișate primele {count} produse. Scrie mai mult din nume. | Only the first products are shown | proposed copy |
 | `food.catalog.search.noEnergy` | Energie necunoscută | Unknown energy | proposed copy |
 | `food.catalog.search.none` | Niciun produs găsit. | No product found | proposed copy |
 | `food.catalog.search.open` | Caută un produs după nume | Search for a product by name | proposed copy |
@@ -3501,7 +3501,6 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.nutrient.water` | Apă | Water | proposed copy |
 | `food.nutrient.withoutMany` | {n} intrări fără valoare | {n} entries without a value | proposed copy |
 | `food.nutrient.withoutOne` | 1 intrare fără valoare | 1 entry without a value | proposed copy |
-| `food.nutrient.withoutLarge` | {n} de intrări fără valoare | {n} entries without a value, from 20 up | proposed copy |
 | `food.prep.asSold` | așa cum se vinde | as sold | proposed copy |
 | `food.prep.notStated` | nespecificată pe etichetă | not stated on the label | proposed copy |
 | `food.prep.prepared` | preparat conform instrucțiunilor | prepared as directed | proposed copy |

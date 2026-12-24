@@ -69,9 +69,10 @@ export function MenuButton({ label, items, locked = false }: MenuButtonProps): R
       ref={rootRef}
       className="menu-button"
       onBlur={(event) => {
-        // Focus moved to another control. A null target (a press that focuses nothing) is left to the press handler.
+        // Focus moved to another control. A null target (a press that focuses nothing) is left to the press handler, and
+        // so is a focusable ancestor: WebKit moves focus there when a button is pressed, before its click arrives.
         const next = event.relatedTarget;
-        if (next && !event.currentTarget.contains(next)) setOpen(false);
+        if (next && !event.currentTarget.contains(next) && !next.contains(event.currentTarget)) setOpen(false);
       }}
     >
       <button

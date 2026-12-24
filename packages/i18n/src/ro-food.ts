@@ -136,6 +136,7 @@ export const roFood = {
   'food.nutrient.total': '{nutrient}: {amount} {unit}',
   'food.nutrient.withoutOne': '1 intrare fără valoare',
   'food.nutrient.withoutMany': '{n} intrări fără valoare',
+  'food.nutrient.withoutLarge': '{n} de intrări fără valoare',
   'food.day.macros.section': 'Macronutrienți',
   'food.day.macros.carbohydrate': 'Carbohidrați: {amount} g',
   'food.day.macros.protein': 'Proteine: {amount} g',

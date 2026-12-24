@@ -2,7 +2,7 @@
 // owner-only reads that load and fail on their own, so the entry list stays usable when one fails. Amounts only: a nutrient
 // no entry carries is not shown and a missing value is never counted as 0 (BR-008); nothing is converted (D-302).
 import { RetryBlock } from '../RetryBlock.tsx';
-import { formatPercent, t, type MessageKey } from '@reps/i18n';
+import { plural, formatPercent, t, type MessageKey } from '@reps/i18n';
 import { tW2Mobile } from '@reps/i18n/w2mobile';
 import {
   foodData,
@@ -50,7 +50,12 @@ function useDayRead<T>(
 }
 
 export function withoutText(count: number): string {
-  return count === 1 ? t('food.nutrient.withoutOne') : t('food.nutrient.withoutMany', { n: String(count) });
+  const n = String(count);
+  return plural(count, {
+    one: t('food.nutrient.withoutOne'),
+    few: t('food.nutrient.withoutMany', { n }),
+    other: t('food.nutrient.withoutLarge', { n }),
+  });
 }
 
 const MACRO_LINE_KEY = {

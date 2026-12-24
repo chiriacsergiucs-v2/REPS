@@ -34,10 +34,14 @@ const COLUMNS = {
   proteinPer100g: 'proteins_100g',
   fatPer100g: 'fat_100g',
   carbohydratePer100g: 'carbohydrates_100g',
+  nutriscoreGrade: 'nutriscore_grade',
 };
 const NUMBERS = ['energyKcalPer100g', 'proteinPer100g', 'fatPer100g', 'carbohydratePer100g'];
 // The table refuses a larger energy value (migration 20261231094400).
 const MAX_KCAL = 100000;
+// Open Food Facts' own grade (Question 119: no formula here). Its two words for "no grade" are not errors.
+const GRADES = new Set(['a', 'b', 'c', 'd', 'e']);
+const NO_GRADE = new Set(['', 'unknown', 'not-applicable']);
 
 export function columnIndexes(header) {
   const names = header.split('\t');
@@ -80,6 +84,9 @@ export function mapLine(line, indexes, width, fetchedAt) {
     if (!ok) invalid += 1;
     row[field] = ok ? value : null;
   }
+  const grade = cells[indexes.nutriscoreGrade].trim();
+  if (!GRADES.has(grade) && !NO_GRADE.has(grade)) invalid += 1;
+  row.nutriscoreGrade = GRADES.has(grade) ? grade : null;
   return { row, invalid };
 }
 

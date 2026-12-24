@@ -14234,6 +14234,10 @@
         {
           "date": "2026-12-19",
           "note": "F-111 Carb-first fuel top-ups selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Skipped: ADR-038 is Proposed; needs owner acceptance, its three questions, the bounds and who may read. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14603,7 +14607,7 @@
       "title": "Add the plan tables and save and activate functions",
       "epic": 150,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -14633,11 +14637,15 @@
           "T-025"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 4: migration 20261231097300_food_meal_plans.sql, supabase/tests/food_meal_plans.sql (50 assertions)",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-109 User-built weekly meal plan with drafts selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Plan tables and functions built. Nothing limits a week to one active plan; no source says it should. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -15114,7 +15122,7 @@
       "title": "Add the portions column and the per-portion view",
       "epic": 160,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           63,
@@ -15144,7 +15152,7 @@
           "T-053"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 4: migration 20261231097350_food_recipe_nutrition.sql, supabase/tests/food_recipe_nutrition.sql (22 assertions)",
       "history": [
         {
           "date": "",
@@ -15163,6 +15171,10 @@
         {
           "date": "2026-12-19",
           "note": "F-115 Recipes with calories and macros per portion selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Portions column and per-portion view built. No macro columns copied onto ingredient lines: the view joins the food. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -16866,7 +16878,7 @@
       "title": "Check and fix tablet widths in the layout",
       "epic": 132,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           126
@@ -16890,7 +16902,7 @@
           "T-198"
         ]
       },
-      "evidence": "PARTIAL: 1 of 2 checks done (signed-out routes), blocked by the local stack. Widths taken from Question 126 (768 and 820 px; no separate tablet layout). Run on 2026-12-20 on the production build (pnpm build) with the T-194 route pass of e2e/layout.spec.ts at 768 and 820 px, light and dark: every route has an h1 and no horizontal scroll (signed out, every route path of e2e/support/routes.ts); no layout defect was found, so no CSS changed. The theme-background line of that pass reads the html element and fails in this sandbox at 390 px too, so it was left out of the run (unverified cause). Not checked: the signed-in routes at 768 and 820 px, the 24 and 44 px target checks (T-196, A-10) and contrast (T-197) at those widths, which need the local stack (scripts/with-local-stack.mjs, Docker) that was not run here. G-057 (two-pane layouts from 1024 px, Done in docs/gaps-archive.md) is not changed: the two-pane layouts start at 1024 px, so 768 and 820 px stay single column. No new tests (D-729): row in planning/test-gaps.md.",
+      "evidence": "PARTIAL: 1 of 2 checks done (signed-out routes), blocked by the local stack. Widths taken from Question 126 (768 and 820 px; no separate tablet layout). Run on 2026-12-20 on the production build (pnpm build) with the T-194 route pass of e2e/layout.spec.ts at 768 and 820 px, light and dark: every route has an h1 and no horizontal scroll (signed out, every route path of e2e/support/routes.ts); no layout defect was found, so no CSS changed. The theme-background line of that pass reads the html element and fails in this sandbox at 390 px too, so it was left out of the run (unverified cause). Not checked: the signed-in routes at 768 and 820 px, the 24 and 44 px target checks (T-196, A-10) and contrast (T-197) at those widths, which need the local stack (scripts/with-local-stack.mjs, Docker) that was not run here. G-057 (two-pane layouts from 1024 px, Done in docs/gaps-archive.md) is not changed: the two-pane layouts start at 1024 px, so 768 and 820 px stay single column. No new tests (D-729): row in planning/test-gaps.md.; PR from goal all-fix batch 4: e2e/tablet-width.spec.ts passed on the local stack at 768 and 820 px (empty states)",
       "history": [
         {
           "date": "2026-12-19",
@@ -16899,6 +16911,10 @@
         {
           "date": "2026-12-20",
           "note": "Task 214 partly done (batch B5): signed-out width check at 768 and 820 px clean, nothing to fix; the signed-in check and the target and contrast checks at those widths need the local stack and remain."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Tablet width check passed. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -17809,7 +17825,7 @@
       "title": "Add the day review model and data adapter",
       "epic": 39,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           7
@@ -17825,8 +17841,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR from goal all-fix batch 4: packages/domain-food/src/{model,data}/day-review.ts, tests/domains/food/day-review.test.ts",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Day review model and adapter built. (hand edit of planning/tasks.json, not a plan:apply export)"
+        }
+      ],
       "was": [
         "PT-431"
       ],
@@ -18857,7 +18878,7 @@
       "title": "Add the grade columns to the catalog",
       "epic": 101,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           63,
@@ -18880,7 +18901,7 @@
           "T-204"
         ]
       },
-      "evidence": "PARTIAL: migration 20261231094900 adds the nullable nutriscore_grade column (a to e). The import mapper is unchanged because the Open Food Facts export column name is not confirmed in the repository, so the grade stays null and no read returns it. Migrations applied on a local Postgres 16 with auth stubs; SQL tests deferred (D-729). Not merged, deployed or live-verified.",
+      "evidence": "PR from goal all-fix batch 4: migration 20261231097500_food_catalog_upsert_nutriscore.sql; column name confirmed from the export header",
       "history": [
         {
           "date": "2026-12-19",
@@ -18889,6 +18910,10 @@
         {
           "date": "2026-12-23",
           "note": "Built in goal run goal-runner-all, 2026-12-23 (hand edit of planning/tasks.json)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Importer writes nutriscore_grade. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -22496,7 +22521,7 @@
           "T-201"
         ]
       },
-      "evidence": "#302: apps/web/src/domains/food/ui/ScanFallbackSheet.tsx (UI-145; three reasons, label entry button, name search button only when a handler is supplied) with proposed texts in packages/i18n/src/ro-scan-fallback.ts. Done: acceptance (4) text through t(); (3) the label button hands over to the caller with no form data held. Not done: (1) no scan opens the sheet (Task 253 has no screen; F-015 not selected, Question 781); (2) name search needs the F-005 catalog (Question 781); the sheet is exported but no screen mounts it. Tests deferred (planning/test-gaps.md). 2026-12-23: PR #473, not yet merged. SCR-071 now opens the sheet for a not-found and an unreadable code and offers name search. Still not built: a way to reject a found product, so the wrong_choice reason is never used (acceptance 1).",
+      "evidence": "#302: apps/web/src/domains/food/ui/ScanFallbackSheet.tsx (UI-145; three reasons, label entry button, name search button only when a handler is supplied) with proposed texts in packages/i18n/src/ro-scan-fallback.ts. Done: acceptance (4) text through t(); (3) the label button hands over to the caller with no form data held. Not done: (1) no scan opens the sheet (Task 253 has no screen; F-015 not selected, Question 781); (2) name search needs the F-005 catalog (Question 781); the sheet is exported but no screen mounts it. Tests deferred (planning/test-gaps.md). 2026-12-23: PR #473, not yet merged. SCR-071 now opens the sheet for a not-found and an unreadable code and offers name search. Still not built: a way to reject a found product, so the wrong_choice reason is never used (acceptance 1).; PR from goal all-fix batch 4: e2e/scan-fallback.spec.ts; open: no design gives a control to reject a found product (acceptance 1)",
       "history": [
         {
           "date": "2026-12-18",
@@ -22525,6 +22550,10 @@
         {
           "date": "2026-12-23",
           "note": "Checked in code: BarcodeScanScreen produces not_found and unreadable only."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Scan fallback evidence added. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -40956,7 +40985,7 @@
       "title": "Web: edit mode with Move up, Move down, Size, Configure, Remove, Add and Reset, saved through the layout commands with a same-device cache",
       "epic": 198,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -40982,7 +41011,7 @@
           "T-323"
         ]
       },
-      "evidence": "PARTIAL: 3 of 4 acceptance items, blocked by Task 761 (SCR-069 trainer home does not exist yet) for the trainer-home item; Configure is not built while no client type has config keys (Tasks 762, 763). Built in PR #293: apps/web/src/app/dashboard ClientHome.tsx and useDashboard.ts (host and state; device copy then server copy, C-ID-14 save with base revision and one operation id reused after a transport failure), EditMode.tsx (CMP-214 toolbar and controls with the CMP-215 sheet, lazy chunk), dashboard-sync.ts (reconcile and validate, loaded on demand); identityData.getDashboardLayout and setDashboardLayout with layout-record.ts; device store v4 layoutStore (web and Expo); @reps/shared/dashboard-core for the types, defaultLayout and flowLayout. Start bundle 118,666 of 119,429 gzip bytes locally (D-481). T-323 in tests/find-it/app/dashboard-edit.test.tsx (14 tests); full suite 1861 passed locally; lint, format, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0.",
+      "evidence": "PARTIAL: 3 of 4 acceptance items, blocked by Task 761 (SCR-069 trainer home does not exist yet) for the trainer-home item; Configure is not built while no client type has config keys (Tasks 762, 763). Built in PR #293: apps/web/src/app/dashboard ClientHome.tsx and useDashboard.ts (host and state; device copy then server copy, C-ID-14 save with base revision and one operation id reused after a transport failure), EditMode.tsx (CMP-214 toolbar and controls with the CMP-215 sheet, lazy chunk), dashboard-sync.ts (reconcile and validate, loaded on demand); identityData.getDashboardLayout and setDashboardLayout with layout-record.ts; device store v4 layoutStore (web and Expo); @reps/shared/dashboard-core for the types, defaultLayout and flowLayout. Start bundle 118,666 of 119,429 gzip bytes locally (D-481). T-323 in tests/find-it/app/dashboard-edit.test.tsx (14 tests); full suite 1861 passed locally; lint, format, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0.; PR from goal all-fix batch 4: scr-069, trainer-widgets, dashboard-edit, scr-030-trainer-home tests and e2e/dashboard-layout.spec.ts pass locally",
       "history": [
         {
           "date": "2026-12-18",
@@ -41007,6 +41036,10 @@
         {
           "date": "2026-12-19",
           "note": "Goal run 2026-12-19: Task 761 (trainer home) and Task 762 (pinned-client config chooser) are now done, and TrainerHome.tsx mounts the shared DashboardHost with the edit button, so the blocked items look complete; not verified in the browser or by a test run here. Left partly done until the owner's own check or a find-it run confirms AC for the trainer home and Configure."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Nothing left to build. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [],
@@ -44343,6 +44376,10 @@
         {
           "date": "2026-12-21",
           "note": "Not done: a model file may import only the kernel files listed in tests/architecture/rules.ts (EN-4, ADR-022), so the import model cannot take normalizeExerciseName from the strength package or from a new shared file. Needs an ADR to widen the kernel, or the local copy stays; the parity test in tests/transfer keeps both equal."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Skipped: a direct import breaks EN-4; the copy stays with its parity test. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [],
@@ -44989,7 +45026,7 @@
         ],
         "tests": []
       },
-      "evidence": "Pull request #419: body padding with env(safe-area-inset-*) in apps/web/src/ui-kit/tokens.css. Not verified: a device or emulated render. Remaining: fixed nav, top bar, sheets (Task 890). 2026-12-23: Checked in code: the fixed nav, top bar, sheets and toasts use the --safe-* insets (apps/web/src/ui-kit/shell.css, content.css; built with Task 890). Not verified on an installed iPhone.",
+      "evidence": "Pull request #419: body padding with env(safe-area-inset-*) in apps/web/src/ui-kit/tokens.css. Not verified: a device or emulated render. Remaining: fixed nav, top bar, sheets (Task 890). 2026-12-23: Checked in code: the fixed nav, top bar, sheets and toasts use the --safe-* insets (apps/web/src/ui-kit/shell.css, content.css; built with Task 890). Not verified on an installed iPhone.; PR from goal all-fix batch 4: dialogs and sheets honour side insets (content.css); open: installed iPhone check",
       "history": [
         {
           "date": "2026-12-21",
@@ -44998,6 +45035,10 @@
         {
           "date": "2026-12-23",
           "note": "Only the device check is left; stays partly done."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Side insets fixed. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [],

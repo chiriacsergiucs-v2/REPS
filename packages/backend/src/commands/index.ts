@@ -29,6 +29,8 @@ export type CommandName =
   | 'food_revise_entry'
   | 'food_set_entry_deleted'
   | 'food_replace_energy_only'
+  // food day review mark (Task 232, C-FO-66; adapter Task 233)
+  | 'food_set_day_reviewed'
   // food multi-day repeat (Task 79, BR-049)
   | 'food_repeat_entry'
   // food saved meals (Task 147, 148) and routine suggestions (Task 195, 196)

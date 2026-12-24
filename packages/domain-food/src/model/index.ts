@@ -239,3 +239,4 @@ export {
   type RecipeTotals,
   type RecipeValues,
 } from './recipe.ts';
+export { isDayReviewed, type DayReview } from './day-review.ts';

@@ -321,3 +321,11 @@ export {
   type RecipeError,
   type RecipeInput,
 } from './data/recipes.ts';
+export { isDayReviewed, type DayReview } from './model/index.ts';
+export {
+  foodDayReviews,
+  foodTrainerDayReviews,
+  type DayReviewReadError,
+  type FoodDayReviews,
+  type FoodTrainerDayReviews,
+} from './data/day-review.ts';

@@ -98,6 +98,12 @@ export function deviceOnline(): boolean {
 /** The SDK's storage key for the session on this device (ADR-007). */
 export const SESSION_STORAGE_KEY = 'reps-auth';
 
+/**
+ * The email this device asked a sign-in code for (ADR-050): a link for it signs in without a question. Kept only until
+ * sign-in or sign-out; never the code.
+ */
+export const REQUESTED_EMAIL_KEY = 'reps-auth-requested-email';
+
 type Sdk = Pick<typeof import('@supabase/supabase-js'), 'createClient' | 'isAuthApiError'>;
 
 let client: SupabaseClient | null = null;
@@ -343,6 +349,8 @@ export async function requestEmailCode(email: string): Promise<Result<void, Auth
   if (!backendConfigured() || offline()) return err<Offline>({ kind: 'offline' });
   const api = await sdkOrNull();
   if (!api) return err<Offline>({ kind: 'offline' });
+  // Kept before the answer: an unconfirmed request may still send the email.
+  keepRequestedEmail(email);
   try {
     const sent = await withTimeout(() =>
       api.auth.signInWithOtp({ email, options: { shouldCreateUser: true, ...linkTarget() } }),
@@ -369,6 +377,7 @@ export async function verifyEmailCode(
     const { data, error } = checked.value;
     if (error) return err(refusal(error));
     const session = toSession(data.session);
+    if (session) forgetRequestedEmail();
     return session ? ok(session) : err({ kind: 'code_invalid_or_expired' });
   } catch {
     return err({ kind: 'unconfirmed' });
@@ -393,6 +402,35 @@ export function storedSession(): BackendSession | null {
   }
 }
 
+const sameEmail = (one: string, other: string): boolean => one.trim().toLowerCase() === other.trim().toLowerCase();
+
+// A store that throws keeps nothing, so a link then asks.
+function keepRequestedEmail(email: string): void {
+  try {
+    deps.sessionStore.set(REQUESTED_EMAIL_KEY, email);
+  } catch {
+    // Nothing kept.
+  }
+}
+
+function forgetRequestedEmail(): void {
+  try {
+    deps.sessionStore.remove(REQUESTED_EMAIL_KEY);
+  } catch {
+    // Nothing to remove.
+  }
+}
+
+/** True when this device asked a code for the account's email and has not signed in or out since (ADR-050). */
+function requestedHere(account: BackendSession): boolean {
+  try {
+    const requested = deps.sessionStore.get(REQUESTED_EMAIL_KEY);
+    return requested !== null && sameEmail(requested, account.email);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The session of a sign-in link that belongs to another account than the one stored on this device. It is held in
  * memory until the user answers (ADR-007 R-04): `linkedAccount` names it, `adoptLinkedAccount` or
@@ -408,7 +446,10 @@ async function adoptLink(
   link: { access_token: string; refresh_token: string },
 ): Promise<Result<BackendSession | null, Transport> | null> {
   const { data, error } = await api.auth.setSession(link);
-  if (!error && data.session) return ok(toSession(data.session));
+  if (!error && data.session) {
+    forgetRequestedEmail();
+    return ok(toSession(data.session));
+  }
   if (error && isTransportFailure(error)) return err({ kind: 'unconfirmed' });
   return null;
 }
@@ -435,23 +476,26 @@ async function sessionOfLink(link: {
 }
 
 /**
- * Takes the link: adopted at once when this device holds no session, or one of the same account; otherwise held for
- * the user's answer (ADR-007 R-04). Null: the stored session is used.
+ * Takes the link: adopted at once when this device holds a session of the same account, or holds none and asked a code
+ * for that email (ADR-050); otherwise held for the user's answer (ADR-007 R-04). Null: the stored session is used.
  */
 async function takeLink(
   api: SupabaseClient,
   link: { access_token: string; refresh_token: string },
 ): Promise<Result<BackendSession | null, Transport> | null> {
   const stored = storedSession();
-  if (!stored) return adoptLink(api, link);
   const found = await sessionOfLink(link);
   if (!found.ok) return found;
   const account = toSession(found.value);
   if (!found.value || !account) return null;
-  if (account.accountId !== stored.accountId) {
-    // A stored session the server has ended is no session: there is nobody to ask.
-    const { data, error } = await api.auth.getSession();
-    if (data.session || (error && isTransportFailure(error))) {
+  if (account.accountId !== stored?.accountId) {
+    let held = false;
+    if (stored) {
+      // A stored session the server has ended is no session: the device check below decides.
+      const { data, error } = await api.auth.getSession();
+      held = Boolean(data.session) || Boolean(error && isTransportFailure(error));
+    }
+    if (held || !requestedHere(account)) {
       if (api === client) linked = { session: found.value, account };
       return null;
     }
@@ -568,6 +612,7 @@ export async function endSession(): Promise<void> {
   linkAdoption = null;
   const localRemoved = view.detach(session);
   deviceStorage.removeItem(SESSION_STORAGE_KEY);
+  forgetRequestedEmail();
   // Closed before the sign-out below starts: the retired client never speaks to, or hears, another tab again.
   if (api) dispose(api);
   announceSignOut();

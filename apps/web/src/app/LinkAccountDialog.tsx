@@ -1,6 +1,6 @@
 // The question of LinkAccountGate. Choosing the link's account signs the current one out exactly as "Ieși din cont" does
 // (its import draft and cached reads go, the workout draft stays, D-453), then signs in to the other one; when that
-// fails the app is signed out and says so. Offline nothing is changed: the dialog says it needs a connection.
+// fails the app is signed out and says so. With no account on the device (ADR-050) there is nothing to sign out. Offline nothing is changed: the dialog says it needs a connection.
 import { useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { clearHeldInvitation } from '../domains/consent/index.ts';
@@ -11,8 +11,8 @@ import { useOnlineStatus, useServices } from './services.tsx';
 export interface LinkAccountDialogProps {
   /** The link's account. */
   email: string;
-  /** The account in use on this device. */
-  current: string;
+  /** The account in use on this device; null when there is none. */
+  current: string | null;
   link: SignInLinkData;
 }
 
@@ -22,10 +22,13 @@ export function LinkAccountDialog({ email, current, link }: LinkAccountDialogPro
   const toast = useToast();
   const [open, setOpen] = useState(true);
 
+  const signedOut = current === null;
   const switchAccount = async () => {
-    await signOut(() => {
-      if (__FEATURE_F_020__) clearHeldInvitation();
-    });
+    if (!signedOut) {
+      await signOut(() => {
+        if (__FEATURE_F_020__) clearHeldInvitation();
+      });
+    }
     const adopted = await link.accept();
     if (adopted.ok) signedIn(adopted.value);
     else toast.show({ text: t('auth.link.failed'), tone: 'info' }, { afterNavigation: true });
@@ -34,10 +37,16 @@ export function LinkAccountDialog({ email, current, link }: LinkAccountDialogPro
   return (
     <ConfirmDialog
       open={open}
-      title={t('auth.link.title')}
-      body={online ? t('auth.link.body', { email, current }) : t('error.offlineAction')}
-      confirmLabel={t('auth.link.switch')}
-      cancelLabel={t('action.cancel')}
+      title={signedOut ? t('auth.link.openTitle') : t('auth.link.title')}
+      body={
+        !online
+          ? t('error.offlineAction')
+          : signedOut
+            ? t('auth.link.openBody', { email })
+            : t('auth.link.body', { email, current })
+      }
+      confirmLabel={signedOut ? t('auth.verify') : t('auth.link.switch')}
+      cancelLabel={signedOut ? t('auth.link.cancel') : t('action.cancel')}
       tone="neutral"
       onConfirm={() => {
         if (!online) return;

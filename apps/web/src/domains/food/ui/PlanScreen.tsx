@@ -28,6 +28,7 @@ import {
   StatusTag,
   useDocumentTitle,
   useLeaveGuard,
+  useToast,
 } from '../../../ui-kit/index.ts';
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
@@ -47,6 +48,7 @@ const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
 export function PlanScreen(props: PlanScreenProps): ReactElement {
   const { accountId, today, online, nav, plans } = props;
   const weeks = usePlanWeeks(props, accountId);
+  const toast = useToast();
   // The week the added meals belong to, kept so a save after Sunday midnight does not move them to the next week.
   const [addedWeek, setAddedWeek] = useState<CivilDate | null>(null);
   const [added, setAdded] = useState<MealPlanItemInput[]>([]);
@@ -119,6 +121,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
     if (done.ok) {
       weeks.adopt(done.value);
       setAdded([]);
+      toast.show({ tone: 'ok', text: tPlan('food.plan.saved') });
       return weeks.reload();
     }
     if (done.error.kind === 'stale_revision' && 'current' in done.error) {

@@ -269,3 +269,9 @@ p > .food__energy {
   display: block;
   color: var(--muted);
 }
+/* SCR-088: the values of one portion side by side, wrapping at a narrow width. */
+.food__portion {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--target) * 2.5), 1fr));
+  gap: var(--space-2);
+}

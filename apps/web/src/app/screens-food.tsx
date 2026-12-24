@@ -44,6 +44,7 @@ import {
   PersonalFoodsScreen,
   PlanReviewScreen,
   PlanScreen,
+  RecipeScreen,
   RoutineScreen,
   SaveMealLink,
   SavedMealScreen,
@@ -446,6 +447,15 @@ function PlanReviewRoute(): ReactElement | null {
   );
 }
 
+/** RT-81 SCR-088 (Task 181): one recipe with its per-portion values; one portion is logged as an entry. */
+function RecipeRoute({ id }: { id: string }): ReactElement | null {
+  const ctx = useFoodContext();
+  const recipeId = uuidParam(id);
+  if (!recipeId) return <NotFound />;
+  if (!ctx) return null;
+  return <RecipeScreen key={recipeId} {...ctx} recipes={foodRecipes} recipeId={recipeId} missing={<NotFound />} />;
+}
+
 /** RT-50 SCR-090 (Task 315): the ideas of the day opened on `?data=`; the screen sends nothing. */
 function IdeasRoute(): ReactElement | null {
   const ctx = useFoodContext();
@@ -589,6 +599,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_109__ && __FEATURE_F_113__ ? (
         <RouteGuard auth="signedIn" features={['F-109', 'F-113']}>
           <PlanReviewRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-81':
+      return __FEATURE_F_115__ && __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-115']}>
+          <RecipeRoute id={params.id ?? ''} />
         </RouteGuard>
       ) : null;
     case 'RT-50':

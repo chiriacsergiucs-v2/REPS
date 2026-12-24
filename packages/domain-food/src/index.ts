@@ -320,6 +320,7 @@ export {
   type Recipe,
   type RecipeError,
   type RecipeInput,
+  type RecipeNutrition,
 } from './data/recipes.ts';
 export { isDayReviewed, type DayReview } from './model/index.ts';
 export {

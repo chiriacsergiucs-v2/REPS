@@ -44,3 +44,4 @@ export { RatingControl, type RatingControlProps } from './RatingControl.tsx';
 export { RecentEntries, type RecentEntriesProps } from './RecentEntries.tsx';
 export { PlanScreen, type PlanScreenProps } from './PlanScreen.tsx';
 export { PlanReviewScreen, type PlanReviewScreenProps } from './PlanReviewScreen.tsx';
+export { RecipeScreen, type RecipeScreenProps } from './RecipeScreen.tsx';

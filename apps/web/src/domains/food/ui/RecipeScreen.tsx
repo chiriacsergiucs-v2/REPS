@@ -1,0 +1,204 @@
+// SCR-088 Recipe (Task 181, PT-242; F-115; drawing UI-164): the values of one portion, read from the database view
+// (Question 130), the ingredient amounts and one action that logs one portion. The entry is an ordinary one for today:
+// basis "one portion" with the view's values and quantity 1, so the database computes its energy as every entry's and no
+// recipe reference is kept (that is Task 145). A retry sends the held operation id and writes once (ADR-010). A recipe
+// without a portions count, or whose values cannot be derived, has no values and nothing to log. Not shown from the
+// drawing: the recipe link (F-119, not built) and the example note.
+import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { pluralText, t } from '@reps/i18n';
+import { tRecipe } from '@reps/i18n/food-recipe';
+import { pendingKey, runWithPending } from '@reps/backend';
+import {
+  roundOnce,
+  validateFoodEntryInput,
+  type FoodRecipes,
+  type Recipe,
+  type RecipeNutrition,
+} from '@reps/domain-food';
+import { formatAmount, formatEnergy } from '@reps/domain-food/model';
+import type { FoodDay } from '@reps/domain-food/data';
+import type { Decimal } from '@reps/shared/decimal';
+import type { Uuid } from '@reps/shared/ids';
+import { ok } from '@reps/shared/result';
+import {
+  Button,
+  Card,
+  Icon,
+  LoadingState,
+  readFailureText,
+  StatTile,
+  useDocumentTitle,
+  useLoad,
+  useToast,
+} from '../../../ui-kit/index.ts';
+import { DayTotalsLines } from './FoodDayScreen.tsx';
+import { commandMessage, decimalText, UNIT_KEY, type FoodContext } from './shared.ts';
+import './food.css';
+
+export interface RecipeScreenProps extends FoodContext {
+  recipes: FoodRecipes;
+  recipeId: Uuid;
+  /** Shown when the recipe is not one of the owner's. */
+  missing: ReactNode;
+}
+
+type Loaded = {
+  recipe: Recipe | null;
+  nutrition: RecipeNutrition | null;
+  names: ReadonlyMap<string, string>;
+};
+
+/** A per-portion value of the view as an entry takes it: at most 12 decimals, as the plan's entries are rounded. */
+const entryValue = (value: Decimal): Decimal => roundOnce({ numerator: value, denominator: '1' as Decimal }, 12);
+
+export function RecipeScreen(props: RecipeScreenProps): ReactElement {
+  const { data, recipes, recipeId, accountId, today, zone, online, nav } = props;
+  const read = useRecipeRead(recipes, accountId, recipeId);
+  const [load, reload] = useLoad<Loaded, { readonly kind: string }>(read);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [day, setDay] = useState<FoodDay | null>(null);
+  const inFlight = useRef(false);
+  const toast = useToast();
+  const loaded = load.status === 'ready' ? load.value : null;
+  const recipe = loaded?.recipe ?? null;
+  useDocumentTitle(recipe?.name ?? t('nav.food'));
+  // The name arrives after the screen does, so the heading takes the focus then.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const named = recipe !== null;
+  useEffect(() => {
+    if (named) heading.current?.focus();
+  }, [named]);
+
+  const nutrition = loaded?.nutrition ?? null;
+  const portions = nutrition?.portions ?? null;
+  const unit = nutrition?.energyUnit ?? null;
+  const energy = portions === null ? null : (nutrition?.energy ?? null);
+
+  const log = async (name: string): Promise<void> => {
+    if (inFlight.current || !nutrition || energy === null || unit === null) return;
+    if (!online) return setError(t('error.offlineWrite'));
+    const { protein, fat, carbohydrate } = nutrition;
+    const checked = validateFoodEntryInput({
+      route: 'manual',
+      foodName: name,
+      labelEnergyValue: entryValue(energy),
+      energyUnit: unit,
+      basis: 'per_serving',
+      preparationState: 'not_stated',
+      weighedPrepared: false,
+      portionQuantity: '1',
+      portionMeasure: 'serving',
+      journalDate: today,
+      entryZone: zone,
+      copiedFrom: null,
+      macros: {
+        ...(protein === null ? {} : { proteinPerBasis: entryValue(protein) }),
+        ...(fat === null ? {} : { fatPerBasis: entryValue(fat) }),
+        ...(carbohydrate === null ? {} : { carbohydratePerBasis: entryValue(carbohydrate) }),
+      },
+    });
+    if (!checked.ok) return setError(t('error.generic'));
+    inFlight.current = true;
+    setBusy(true);
+    setError(null);
+    const input = checked.value;
+    const done = await runWithPending(pendingKey(accountId, 'food_save_entry', recipeId, today), input, (operationId) =>
+      data.saveFoodEntry(input, { operationId, accountId }),
+    );
+    inFlight.current = false;
+    setBusy(false);
+    if (!done.ok) return setError(t(commandMessage(done.error)));
+    toast.show({ tone: 'ok', text: t('food.saved') });
+    const read = await data.getFoodDay({ date: today, accountId });
+    setDay(read.ok ? read.value : null);
+  };
+
+  if (loaded && !recipe) return <>{props.missing}</>;
+
+  return (
+    <div className="screen food">
+      <button type="button" className="btn btn--text back" onClick={() => nav.back(nav.day(today))}>
+        <Icon name="chevron-left" />
+        <span className="btn__label">{t('nav.food')}</span>
+      </button>
+      {load.status === 'loading' ? <LoadingState rows={4} /> : null}
+      {load.status === 'error' ? (
+        <div>
+          <p role="alert">{readFailureText(load.error)}</p>
+          <Button variant="secondary" onPress={reload}>
+            {t('action.retry')}
+          </Button>
+        </div>
+      ) : null}
+      {recipe && loaded ? (
+        <>
+          <h1 ref={heading} tabIndex={-1} className="screen__title">
+            {recipe.name}
+          </h1>
+          {portions !== null ? (
+            <p>{pluralText(tRecipe('food.recipe.perPortion.intro', { n: String(portions) }), portions)}</p>
+          ) : null}
+          {energy !== null && unit !== null && nutrition ? (
+            <Card title={tRecipe('food.recipe.perPortion.title')}>
+              <div className="food__portion">
+                <StatTile label={t(UNIT_KEY[unit])} value={formatEnergy(energy)} />
+                {(['protein', 'carbohydrate', 'fat'] as const).map((macro) => {
+                  const value = nutrition[macro];
+                  // A macro one ingredient lacks is left out, never 0 (BR-008).
+                  return value === null ? null : (
+                    <StatTile
+                      key={macro}
+                      label={tRecipe(`food.recipe.perPortion.${macro}`)}
+                      value={formatAmount(value)}
+                    />
+                  );
+                })}
+              </div>
+            </Card>
+          ) : null}
+          <Card title={tRecipe('food.recipe.ingredients')}>
+            <ul className="food__list">
+              {recipe.ingredients.map((line, index) => (
+                <li key={index} className="food__entry">
+                  <span className="food__entry-text">{loaded.names.get(line.foodId) ?? t('food.entry.unnamed')}</span>
+                  <span className="food__meta">
+                    {decimalText(line.grams)} {t('food.measure.g')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <p role="alert" className="field__error">
+            {error ?? ''}
+          </p>
+          {day ? <DayTotalsLines totals={day.totals} /> : null}
+          {energy !== null ? (
+            <Button variant="primary" busy={busy} onPress={() => void log(recipe.name)}>
+              {tRecipe('food.recipe.perPortion.log')}
+            </Button>
+          ) : null}
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+/** The recipe, its per-portion row and the ingredient names in one read (stable per recipe, for `useLoad`). */
+function useRecipeRead(recipes: FoodRecipes, accountId: RecipeScreenProps['accountId'], recipeId: Uuid) {
+  return useCallback(async () => {
+    const [listed, nutrition, names] = await Promise.all([
+      recipes.listRecipes({ accountId }),
+      recipes.getNutrition({ accountId, recipeId }),
+      recipes.listIngredientNames({ accountId }),
+    ]);
+    if (!listed.ok) return listed;
+    if (!nutrition.ok) return nutrition;
+    if (!names.ok) return names;
+    return ok<Loaded>({
+      recipe: listed.value.find((recipe) => recipe.id === recipeId) ?? null,
+      nutrition: nutrition.value,
+      names: new Map(names.value.map((food) => [food.id as string, food.name])),
+    });
+  }, [recipes, accountId, recipeId]);
+}

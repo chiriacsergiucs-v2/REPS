@@ -29,6 +29,17 @@ export function MenuButton({ label, items, locked = false }: MenuButtonProps): R
     if (open) itemRefs.current[active]?.focus();
   }, [open, active]);
 
+  // A press outside closes the menu and leaves focus where the press put it.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: Event) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [open]);
+
   const close = () => {
     setOpen(false);
     buttonRef.current?.focus();
@@ -44,14 +55,25 @@ export function MenuButton({ label, items, locked = false }: MenuButtonProps): R
     if (event.key in moves) {
       event.preventDefault();
       setActive(moves[event.key] ?? 0);
-    } else if (event.key === 'Escape' || event.key === 'Tab') {
+    } else if (event.key === 'Escape') {
       event.preventDefault();
+      close();
+    } else if (event.key === 'Tab') {
+      // Focus goes to the button first; the browser's own Tab then moves on from there.
       close();
     }
   };
 
   return (
-    <div className="menu-button">
+    <div
+      ref={rootRef}
+      className="menu-button"
+      onBlur={(event) => {
+        // Focus moved to another control. A null target (a press that focuses nothing) is left to the press handler.
+        const next = event.relatedTarget;
+        if (next && !event.currentTarget.contains(next)) setOpen(false);
+      }}
+    >
       <button
         ref={buttonRef}
         type="button"

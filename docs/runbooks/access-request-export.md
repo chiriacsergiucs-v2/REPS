@@ -20,7 +20,8 @@ accounts only until the first production release (D-601).
 
 ## 2. Make the copy
 
-In the provider's SQL console of the right project, with the operator's own sign-in:
+In `psql`, connected to the right project's database with the operator's own sign-in (`\copy` does not run in a web
+SQL console):
 
 ```sql
 select id from public.identity_profiles where email = '<address from the request>';

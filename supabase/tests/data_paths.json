@@ -51,6 +51,7 @@
     "food_personal_servings",
     "food_recipes",
     "food_recipe_ingredients",
+    "food_recipe_nutrition",
     "food_day_reviews",
     "food_favourites",
     "food_ratings",

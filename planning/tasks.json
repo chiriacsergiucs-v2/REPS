@@ -14757,7 +14757,7 @@
       "title": "Add the plan screen",
       "epic": 150,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -14780,11 +14780,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 6: /mancare/plan screen; acceptance checked with temporary jsdom tests against fakes (test gap recorded); local build and tests pass",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-109 User-built weekly meal plan with drafts selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Built. No in-app link to the route is drawn. Not checked in a browser or against a real database. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14906,7 +14910,7 @@
       "title": "Add the swap and lock controls",
       "epic": 157,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -14930,11 +14934,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 6: /mancare/plan/revizuire screen; swap and lock, jsdom only",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-113 Plan review and meal swapping selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Built, with its own route as drawn in UI-162. Porții stepper and save button not built: a re-save drops locks (Question 859). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -15208,7 +15216,7 @@
       "title": "Show per-portion values and log one portion",
       "epic": 160,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -15234,7 +15242,7 @@
           "T-124"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 6: /mancare/reteta/:id screen with per-portion values and one-portion log",
       "history": [
         {
           "date": "",
@@ -15255,6 +15263,10 @@
         {
           "date": "2026-12-19",
           "note": "F-115 Recipes with calories and macros per portion selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "PARTIAL: retry-logs-once not tested; no recipe builder or portions count in the app (Task 144), no recipe reference on the entry (Task 145). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [

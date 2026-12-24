@@ -53,6 +53,7 @@ export type RecipeError =
       | 'ingredients'
       | 'foodId'
       | 'grams'
+      | 'energyUnit'
       | 'recipeId'
       | 'baseRevision'
       | 'entryZone'

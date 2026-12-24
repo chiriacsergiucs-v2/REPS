@@ -5,7 +5,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(79);
+select plan(83);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'recipe-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -219,6 +219,20 @@ select is(tap.rebase((select b from f), 'per_100_g', 'Lapte nou') ->> 'ok', 'tru
   'a change that keeps the basis is saved');
 select is(tap.rebase((select id from ml), 'per_100_g', 'Suc') ->> 'ok', 'true', 'an unused food may change basis');
 select is((select basis from public.food_personal_foods where id = (select id from ml)), 'per_100_g', 'and does');
+
+-- kcal and kJ are never summed (BR-003): one recipe's foods share a unit, as the model refuses a mix.
+create temp table kj as select (tap.call(:c3, format('select public.food_save_personal_food(gen_random_uuid(), %L::jsonb)',
+  jsonb_build_object('name', 'Paine', 'basis', 'per_100_g', 'energyUnit', 'kJ', 'energyValue', '1000',
+    'entryZone', 'Europe/Bucharest'))) #>> '{value,id}')::uuid as id;
+create temp table before_mix as select tap.counts() n;
+select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select a from f), '10'),
+    tap.ln((select id from kj), '10')))) #> '{error}',
+  '{"kind": "invalid", "field": "energyUnit", "code": "mismatch", "line": 2}'::jsonb, 'kcal then kJ is refused');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select id from kj), '10'),
+    tap.ln((select a from f), '10')))) #>> '{error,line}', '2', 'kJ then kcal is refused at the second line');
+select is(tap.counts(), (select n from before_mix), 'and neither stores anything');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select id from kj), '10')))) ->> 'ok',
+  'true', 'a recipe of kJ foods alone is saved');
 
 select * from finish();
 rollback;

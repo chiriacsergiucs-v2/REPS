@@ -33,7 +33,7 @@ import {
   readFailureText,
   TextField,
 } from '../../../ui-kit/index.ts';
-import { LogAmount } from './LogAmount.tsx';
+import { LogAmount, LogServing, type LogSource } from './LogAmount.tsx';
 import { ServingControls } from './ServingControls.tsx';
 import { BASIS_KEY, baseCommandMessage, energyText, UNIT_KEY, type FoodContext } from './shared.ts';
 import './food.css';
@@ -72,6 +72,19 @@ function failMessage(error: CommandError<PersonalFoodError>): MessageKey {
 
 type Foods =
   { kind: 'loading' } | { kind: 'ready'; foods: PersonalFood[] } | { kind: 'error'; error: { readonly kind: string } };
+
+const logSource = (food: PersonalFood): LogSource => ({
+  personalFoodId: food.id,
+  foodName: food.name,
+  basis: food.basis,
+  energyUnit: food.energyUnit,
+  labelEnergyValue: food.energyValue,
+  macros: {
+    ...(food.proteinPerBasis ? { proteinPerBasis: food.proteinPerBasis } : {}),
+    ...(food.fatPerBasis ? { fatPerBasis: food.fatPerBasis } : {}),
+    ...(food.carbohydratePerBasis ? { carbohydratePerBasis: food.carbohydratePerBasis } : {}),
+  },
+});
 
 export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactElement {
   const { personalFoods, servings, accountId, zone, online } = props;
@@ -218,22 +231,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
                     basis: t(BASIS_KEY[food.basis]),
                   })}
                 </span>
-                <LogAmount
-                  sourceId={food.id}
-                  ctx={props}
-                  source={{
-                    personalFoodId: food.id,
-                    foodName: food.name,
-                    basis: food.basis,
-                    energyUnit: food.energyUnit,
-                    labelEnergyValue: food.energyValue,
-                    macros: {
-                      ...(food.proteinPerBasis ? { proteinPerBasis: food.proteinPerBasis } : {}),
-                      ...(food.fatPerBasis ? { fatPerBasis: food.fatPerBasis } : {}),
-                      ...(food.carbohydratePerBasis ? { carbohydratePerBasis: food.carbohydratePerBasis } : {}),
-                    },
-                  }}
-                />
+                <LogAmount sourceId={food.id} ctx={props} source={logSource(food)} />
                 {__FEATURE_F_030__ && servings ? (
                   <ServingControls
                     food={food}
@@ -242,6 +240,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
                     accountId={accountId}
                     online={online}
                     onSaved={() => setServingAttempt((n) => n + 1)}
+                    renderLog={(serving) => <LogServing source={logSource(food)} serving={serving} ctx={props} />}
                   />
                 ) : null}
               </li>

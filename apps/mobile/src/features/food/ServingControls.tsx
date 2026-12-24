@@ -15,7 +15,7 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, ListRow, TextField } from '@reps/ui-native';
-import { useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { pendingKey, type CommandError } from '../../platform/journal.ts';
 import { baseCommandMessage } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
@@ -44,8 +44,10 @@ export function ServingControls(props: {
   accountId: AccountId;
   online: boolean;
   onSaved: () => void;
+  /** The log control of one serving. */
+  renderLog: (serving: Serving) => ReactNode;
 }) {
-  const { food, list, accountId, online, onSaved } = props;
+  const { food, list, accountId, online, onSaved, renderLog } = props;
   const [draft, setDraft] = useState<ServingDraft>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<ServingField, MessageKey>>>({});
   const { message, setMessage, busy, unconfirmed, submit } = useHeldCommand<ServingInput, ServingError>({
@@ -104,18 +106,20 @@ export function ServingControls(props: {
           {list?.map((serving) => {
             const portion = servingPortion(food, serving);
             return (
-              <ListRow
-                key={serving.id}
-                title={serving.name}
-                subtitle={
-                  portion.ok
-                    ? t('food.serving.rowMeta', {
-                        grams: decimalText(serving.grams),
-                        energy: energyText(portion.value.energyValue, portion.value.energyUnit),
-                      })
-                    : t(portion.error.messageKey)
-                }
-              />
+              <Fragment key={serving.id}>
+                <ListRow
+                  title={serving.name}
+                  subtitle={
+                    portion.ok
+                      ? t('food.serving.rowMeta', {
+                          grams: decimalText(serving.grams),
+                          energy: energyText(portion.value.energyValue, portion.value.energyUnit),
+                        })
+                      : t(portion.error.messageKey)
+                  }
+                />
+                {portion.ok ? renderLog(serving) : null}
+              </Fragment>
             );
           })}
           <TextField

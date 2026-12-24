@@ -138,10 +138,6 @@ export const ENABLED_FEATURES: ReadonlyArray<FeatureId> = ELIGIBLE_FEATURES.filt
   (id) => !AWAITING_SELECTION.includes(id) && !NOT_BUILT_FEATURES.includes(id),
 );
 
-export function isEnabled(id: FeatureId, enabled: ReadonlyArray<FeatureId> = ENABLED_FEATURES): boolean {
-  return enabled.includes(id);
-}
-
 /** The compile-time constant name of a feature, e.g. 'F-017' → '__FEATURE_F_017__'. */
 export const featureConstant = (id: FeatureId): string => `__FEATURE_${id.replace('-', '_')}__`;
 

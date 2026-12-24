@@ -101,7 +101,12 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
               : t('food.budget.remaining', { value: formatEnergy(r.remaining) })}
           </p>
           {r.perDay !== null ? (
-            <p>{t('food.budget.perDay', { value: formatEnergy(r.perDay), days: String(r.daysLeft) })}</p>
+            <p>
+              {t(r.daysLeft === 1 ? 'food.budget.perDayOne' : 'food.budget.perDay', {
+                value: formatEnergy(r.perDay),
+                days: String(r.daysLeft),
+              })}
+            </p>
           ) : r.daysLeft === 0 ? (
             <p>{t('food.budget.noDaysLeft')}</p>
           ) : null}

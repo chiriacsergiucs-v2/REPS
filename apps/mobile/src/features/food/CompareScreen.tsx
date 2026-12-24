@@ -12,8 +12,8 @@ import { t } from '@reps/i18n';
 import { tFoodMarks, type FoodMarksKey } from '@reps/i18n/food-marks';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, Screen, useTheme } from '@reps/ui-native';
-import { useCallback, useState } from 'react';
-import { View } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { AccessibilityInfo, BackHandler, type Text, View } from 'react-native';
 import { FEATURE_F_099 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -61,6 +61,26 @@ export function CompareScreen() {
   const { accountId } = useJournalContext();
   const [chosen, setChosen] = useState<readonly [Chosen | null, Chosen | null]>([null, null]);
   const [picking, setPicking] = useState<0 | 1 | null>(null);
+  // Android's Back while picking returns to the comparison, as the on-screen Back does; the choices stay.
+  useEffect(() => {
+    if (picking === null) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setPicking(null);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [picking]);
+  // Screen-reader focus follows the picker: its heading on opening, the button that opened it on closing.
+  const heading = useRef<ComponentRef<typeof Text>>(null);
+  const firstOpener = useRef<ComponentRef<typeof View>>(null);
+  const secondOpener = useRef<ComponentRef<typeof View>>(null);
+  const opened = useRef<0 | 1 | null>(null);
+  useEffect(() => {
+    const opener = opened.current === 0 ? firstOpener : opened.current === 1 ? secondOpener : null;
+    const target = picking === null ? opener : heading;
+    opened.current = picking;
+    if (target?.current) AccessibilityInfo.sendAccessibilityEvent(target.current, 'focus');
+  }, [picking]);
   if (accountId === null) return null;
 
   const pick = (food: Chosen) => {
@@ -124,11 +144,13 @@ export function CompareScreen() {
             </View>
           ))}
           <Button
+            ref={firstOpener}
             variant="secondary"
             label={tFoodMarks(chosen[0] ? 'food.compare.changeFirst' : 'food.compare.chooseFirst')}
             onPress={() => setPicking(0)}
           />
           <Button
+            ref={secondOpener}
             variant="secondary"
             label={tFoodMarks(chosen[1] ? 'food.compare.changeSecond' : 'food.compare.chooseSecond')}
             onPress={() => setPicking(1)}
@@ -136,7 +158,7 @@ export function CompareScreen() {
         </>
       ) : (
         <>
-          <AppText accessibilityRole="header">
+          <AppText ref={heading} accessibilityRole="header">
             {tFoodMarks(picking === 0 ? 'food.compare.chooseFirst' : 'food.compare.chooseSecond')}
           </AppText>
           <CatalogSearch onPick={pick} />

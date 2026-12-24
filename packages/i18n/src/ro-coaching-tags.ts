@@ -3,7 +3,7 @@
 export const roCoachingTags = {
   'coaching.tags.heading': 'Etichetă pe săptămână',
   'coaching.tags.week': 'Săptămâna {from} – {to}',
-  'coaching.tags.previous': 'Săptămâna dinainte',
+  'coaching.tags.previous': 'Săptămâna anterioară',
   'coaching.tags.next': 'Săptămâna următoare',
   'coaching.tags.filter': 'Filtrează după etichetă',
   'coaching.tags.all': 'Toți clienții',

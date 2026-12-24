@@ -11,7 +11,7 @@ export const roFoodCatalog = {
   'food.catalog.search.none': 'Niciun produs găsit.',
   'food.catalog.search.short': 'Scrie cel puțin 2 litere sau cifre din numele produsului.',
   'food.catalog.search.manyWords': 'Folosește cel mult 10 cuvinte.',
-  'food.catalog.search.more': 'Sunt afișate primele {count} produse. Scrie mai mult din nume.',
+  'food.catalog.search.more': 'Sunt afișate primele {count} de produse. Scrie mai mult din nume.',
   'food.catalog.search.perHundred': '{energy} la 100 g',
   'food.catalog.search.noEnergy': 'Energie necunoscută',
   'food.catalog.source.open_food_facts': 'Open Food Facts',

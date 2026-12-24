@@ -9,6 +9,7 @@
 // have (Task 746 evidence); the web's table of the same points is the text alternative of its graph.
 import { formatDecimal, t } from '@reps/i18n';
 import {
+  exerciseRows,
   convertLoad,
   EPLEY_MODEL,
   estimateForSet,
@@ -18,9 +19,7 @@ import {
   type ExerciseRecords,
   type LoadUnit,
   type OneRepMaxEstimate,
-  type PerformedSet,
   type ProgressPoint,
-  type WorkoutSession,
 } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
@@ -37,24 +36,9 @@ import { setSummary, shortDate } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 
-type Row = { session: WorkoutSession; set: PerformedSet };
-
 /** "116,67 kg": the estimate in ro-RO notation with the unit of the set (BR-015: never converted). */
 const estimateValue = (estimate: OneRepMaxEstimate): string => `${formatDecimal(estimate.value)} ${estimate.unit}`;
 const load = (value: Decimal, unit: LoadUnit): string => `${formatDecimal(value)} ${unit}`;
-
-/** The confirmed sets of one exercise, newest session first and, within a session, in set order. */
-function rowsOf(sessions: ReadonlyArray<WorkoutSession>, exerciseId: Uuid): Row[] {
-  return [...sessions]
-    .filter((s) => s.deletedAt === null)
-    .sort((a, b) => b.sessionDate.localeCompare(a.sessionDate) || b.confirmedAt.localeCompare(a.confirmedAt))
-    .flatMap((session) =>
-      session.sets
-        .filter((set) => set.exerciseId === exerciseId)
-        .sort((a, b) => a.position - b.position)
-        .map((set) => ({ session, set })),
-    );
-}
 
 function RecordsSection({ records, today }: { records: ExerciseRecords; today: CivilDate }) {
   const theme = useTheme();
@@ -139,7 +123,7 @@ export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
     );
   }
 
-  const rows = rowsOf(sessions.value, exerciseId);
+  const rows = exerciseRows(sessions.value, exerciseId);
   const name = rows[0]?.set.exerciseName;
   const records = exerciseRecords({ exerciseId, sessions: sessions.value });
   return (

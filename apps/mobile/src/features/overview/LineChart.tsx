@@ -4,13 +4,15 @@
 import { LOCALE } from '@reps/i18n';
 import { AppText, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 export type ChartPoint = { label: string; value: number };
 
 const HEIGHT = 160;
-const PAD = { left: 48, right: 8, top: 8, bottom: 8 };
+const PAD = { left: 48, right: 8, bottom: 8 };
 const TICKS = 3;
+const MAX_SCALE = 2;
+const ROW = 16;
 
 function niceMax(max: number): number {
   if (!(max > 0)) return 1;
@@ -21,6 +23,11 @@ function niceMax(max: number): number {
 export function LineChart({ points }: { points: ReadonlyArray<ChartPoint> }) {
   const theme = useTheme();
   const [width, setWidth] = useState(320);
+  // The axis numbers follow the system text size, up to 200 % (WCAG 1.4.4); their column and row grow with them.
+  const scale = Math.min(Math.max(useWindowDimensions().fontScale, 1), MAX_SCALE);
+  const row = ROW * scale;
+  const left = PAD.left * scale;
+  const top = row / 2;
   const finite = points.filter((p) => Number.isFinite(p.value));
   const first = finite[0];
   const last = finite[finite.length - 1];
@@ -28,27 +35,30 @@ export function LineChart({ points }: { points: ReadonlyArray<ChartPoint> }) {
   const format = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
   const min = Math.min(0, ...finite.map((p) => p.value));
   const max = Math.max(min + 1e-9, niceMax(Math.max(...finite.map((p) => p.value))));
-  const innerW = width - PAD.left - PAD.right;
-  const innerH = HEIGHT - PAD.top - PAD.bottom;
-  const x = (i: number) => PAD.left + (finite.length === 1 ? innerW / 2 : (i * innerW) / (finite.length - 1));
-  const y = (v: number) => PAD.top + innerH - ((v - min) / (max - min)) * innerH;
+  const innerW = width - left - PAD.right;
+  const innerH = HEIGHT - top - PAD.bottom;
+  const x = (i: number) => left + (finite.length === 1 ? innerW / 2 : (i * innerW) / (finite.length - 1));
+  const y = (v: number) => top + innerH - ((v - min) / (max - min)) * innerH;
   const ticks = Array.from({ length: TICKS + 1 }, (_, i) => min + ((max - min) * i) / TICKS);
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={{ height: HEIGHT }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {ticks.map((tick) => (
-          <View key={tick} style={{ position: 'absolute', left: 0, right: PAD.right, top: y(tick) - 8, height: 16 }}>
+          <View
+            key={tick}
+            style={{ position: 'absolute', left: 0, right: PAD.right, top: y(tick) - row / 2, height: row }}
+          >
             <View
               style={{
                 position: 'absolute',
-                left: PAD.left,
+                left,
                 right: 0,
-                top: 8,
+                top: row / 2,
                 height: 1,
                 backgroundColor: theme.colors.cardBorder,
               }}
             />
-            <AppText variant="caption" color="muted" numberOfLines={1} maxFontSizeMultiplier={1}>
+            <AppText variant="caption" color="muted" numberOfLines={1} maxFontSizeMultiplier={MAX_SCALE}>
               {format.format(tick)}
             </AppText>
           </View>

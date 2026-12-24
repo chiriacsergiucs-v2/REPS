@@ -11,35 +11,20 @@ import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import { tReassign } from '@reps/i18n/reassign';
 import { Button, EmptyState, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
 import {
+  exerciseRows,
   EPLEY_MODEL,
   estimateForSet,
   type ExerciseRecords,
   type OneRepMaxEstimate,
-  type PerformedSet,
   type ProgressPoint,
   type WorkoutSession,
 } from '@reps/domain-strength/model';
 import { setSummary, shortDate, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
-type Row = { session: WorkoutSession; set: PerformedSet };
-
 /** "116,67 kg": the estimate in ro-RO notation with the unit of the set (BR-015: never converted). */
 function estimateValue(estimate: OneRepMaxEstimate): string {
   return `${formatDecimal(estimate.value)} ${estimate.unit}`;
-}
-
-/** The confirmed sets of one exercise, newest session first and, within a session, in set order. */
-function rowsOf(sessions: ReadonlyArray<WorkoutSession>, exerciseId: Uuid): Row[] {
-  return [...sessions]
-    .filter((s) => s.deletedAt === null)
-    .sort((a, b) => b.sessionDate.localeCompare(a.sessionDate) || b.confirmedAt.localeCompare(a.confirmedAt))
-    .flatMap((session) =>
-      session.sets
-        .filter((set) => set.exerciseId === exerciseId)
-        .sort((a, b) => a.position - b.position)
-        .map((set) => ({ session, set })),
-    );
 }
 
 /**
@@ -77,7 +62,7 @@ export function ExerciseHistoryScreen({
   const today = civilDateAt(now(), zone);
 
   const [attempt, setAttempt] = useState(0);
-  const named = Array.isArray(sessions) ? rowsOf(sessions, exerciseId)[0]?.set.exerciseName : undefined;
+  const named = Array.isArray(sessions) ? exerciseRows(sessions, exerciseId)[0]?.set.exerciseName : undefined;
   useDocumentTitle(sessions === 'loading' ? null : (named ?? t('exerciseHistory.title')));
 
   useEffect(() => {
@@ -114,7 +99,7 @@ export function ExerciseHistoryScreen({
     );
   }
 
-  const rows = rowsOf(sessions, exerciseId);
+  const rows = exerciseRows(sessions, exerciseId);
   const name = rows[0]?.set.exerciseName;
   const records = slot ? slot.compute({ exerciseId, sessions }) : null;
   return (

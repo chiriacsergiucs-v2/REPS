@@ -14,6 +14,7 @@ import {
   exerciseRecords,
   backendEquipmentTags,
   finishStatusParts,
+  monthOf,
   placeParts,
   PlacesLink,
   PlacesScreen,
@@ -29,6 +30,7 @@ import {
   WorkoutsScreen,
   type StrengthContext,
 } from '../domains/strength/index.ts';
+import { t } from '@reps/i18n';
 import { parseUuid } from '@reps/shared/ids';
 import { civilDateAt, parseCivilMonth, deviceZone } from '@reps/shared/time';
 import { STRENGTH_BASE as BASE, useStrengthContext } from './context-strength.ts';
@@ -57,7 +59,7 @@ function CurrentMonth(): null {
   const { now, data } = useServices();
   const { navigate } = useRouter();
   useEffect(() => {
-    const month = civilDateAt(now(), data.zone ?? deviceZone()).slice(0, 7);
+    const month = monthOf(civilDateAt(now(), data.zone ?? deviceZone()));
     navigate(`${BASE}/calendar/${month}`, { replace: true });
   }, [now, data, navigate]);
   return null;
@@ -75,6 +77,13 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
                   ctx={ctx}
                   finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined}
                   placesLink={__FEATURE_F_052__ ? <PlacesLink href={ctx.nav.href(`${BASE}/locuri`)} /> : undefined}
+                  scheduleLink={
+                    __FEATURE_F_108__ ? (
+                      <a className="link link--standalone" href={ctx.nav.href(`${BASE}/program`)}>
+                        {t('schedule.title')}
+                      </a>
+                    ) : undefined
+                  }
                 />
               )}
             />

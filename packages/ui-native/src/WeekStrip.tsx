@@ -66,7 +66,17 @@ export function WeekStrip({ label, days, selected, onSelect, state = READY, disa
               {day.weekday}
             </AppText>
             <AppText>{day.dayNumber}</AppText>
-            <View style={{ width: 6, height: 6, borderRadius: theme.radius.pill, backgroundColor: mark }} />
+            {/* Logged is a hollow ring and goal a filled dot, so the two do not differ by colour only (WCAG 1.4.1). */}
+            <View
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: theme.radius.pill,
+                borderWidth: 2,
+                borderColor: mark,
+                backgroundColor: day.status === 'goal' ? mark : 'transparent',
+              }}
+            />
           </Pressable>
         );
       })}

@@ -5,7 +5,7 @@
 import { Fragment, Suspense, useEffect, type ReactElement, lazy } from 'react';
 import { clearHeldInvitation, ConnectionBanner } from '../domains/consent/index.ts';
 import { AccentSection, AccountScreen, ConsentScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
-import { applyAppearance, saveDefaults, watchEnvironment } from '../platform/appearance/index.ts';
+import { applyAppearance, restoreAccent, saveDefaults, watchEnvironment } from '../platform/appearance/index.ts';
 import { config } from '../platform/config.ts';
 import type { MessageKey } from '@reps/i18n';
 import { AppShell } from './AppShell.tsx';
@@ -173,7 +173,9 @@ function AccountRoute(): ReactElement {
       links={ACCOUNT_LINKS}
       adminHref={href(PATHS.admin)}
       draftOnDevice={draftOnDevice}
-      {...(__FEATURE_F_124__ ? { accentSection: <AccentSection /> } : {})}
+      {...(__FEATURE_F_124__
+        ? { accentSection: <AccentSection {...(account ? { accountId: account.id } : {})} /> }
+        : {})}
       {...(__FEATURE_F_048__ ? { restAlert: true } : {})}
       {...(account
         ? {
@@ -206,7 +208,8 @@ function AccountRoute(): ReactElement {
 
 /**
  * Keeps the appearance current (Task 694): applies it at start, when the system colour scheme or transparency setting
- * changes, and after each sign-in reads the admin defaults into the device cache.
+ * changes, after each sign-in reads the admin defaults into the device cache, and shows the account's stored accent
+ * (Task 229).
  */
 function AppearanceSync(): null {
   const { account, data } = useServices();
@@ -216,6 +219,11 @@ function AppearanceSync(): null {
       applyAppearance();
     });
   }, []);
+  const accountId = account?.id ?? null;
+  useEffect(() => {
+    if (__FEATURE_F_124__) return restoreAccent(accountId);
+    return undefined;
+  }, [accountId]);
   useEffect(() => {
     if (!account) return;
     let live = true;

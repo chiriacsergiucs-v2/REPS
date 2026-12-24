@@ -1,5 +1,6 @@
 // Text and error helpers shared by the native food screens: every visible string goes through t() (QG-07, ADR-014), every
 // number through the model's formatters (BR-006) or Intl in ro-RO. The same rules as apps/web/src/domains/food/ui/shared.ts.
+import * as keys from '@reps/i18n/food-keys';
 import { LOCALE, pluralText, shortDate, t, type MessageKey } from '@reps/i18n';
 import {
   formatEnergy,
@@ -20,22 +21,10 @@ import { baseCommandMessage } from './forms.ts';
 
 export const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 export const BASES: ReadonlyArray<Basis> = ['per_100_g', 'per_100_ml', 'per_serving'];
-export const UNIT_KEY: Record<EnergyUnit, MessageKey> = { kcal: 'food.unit.kcal', kJ: 'food.unit.kJ' };
-export const BASIS_KEY: Record<Basis, MessageKey> = {
-  per_100_g: 'food.basis.per100g',
-  per_100_ml: 'food.basis.per100ml',
-  per_serving: 'food.basis.perServing',
-};
-export const PREP_KEY: Record<PreparationState, MessageKey> = {
-  not_stated: 'food.prep.notStated',
-  as_sold: 'food.prep.asSold',
-  prepared: 'food.prep.prepared',
-};
-export const MEASURE_KEY: Record<PortionMeasure, MessageKey> = {
-  g: 'food.measure.g',
-  mL: 'food.measure.ml',
-  serving: 'food.measure.servings',
-};
+export const UNIT_KEY: Record<EnergyUnit, MessageKey> = keys.UNIT_KEY;
+export const BASIS_KEY: Record<Basis, MessageKey> = keys.BASIS_KEY;
+export const PREP_KEY: Record<PreparationState, MessageKey> = keys.PREP_KEY;
+export const MEASURE_KEY: Record<PortionMeasure, MessageKey> = keys.MEASURE_KEY;
 /** "90 kcal": the unrounded E rounded once for display (BR-006). */
 export const energyText = (value: Decimal, unit: EnergyUnit): string => `${formatEnergy(value)} ${t(UNIT_KEY[unit])}`;
 
@@ -94,29 +83,9 @@ function invalidMessage(field: string, code: string): MessageKey {
   return 'error.generic';
 }
 
-export const NUTRIENT_LABEL: Record<TargetNutrient, MessageKey> = {
-  fibre: 'food.nutrient.fibre',
-  sugars: 'food.nutrient.sugars',
-  salt: 'food.nutrient.salt',
-  saturatedFat: 'food.nutrient.saturatedFat',
-  cholesterol: 'food.nutrient.cholesterol',
-  sodium: 'food.nutrient.sodium',
-  water: 'food.nutrient.water',
-};
-export const AMOUNT_UNIT_KEY: Record<TargetUnit, MessageKey> = {
-  g: 'food.measure.g',
-  mg: 'food.unit.mg',
-  ml: 'food.measure.ml',
-};
-export const WEEKDAY_KEY: Record<Weekday, MessageKey> = {
-  1: 'food.weekday.1',
-  2: 'food.weekday.2',
-  3: 'food.weekday.3',
-  4: 'food.weekday.4',
-  5: 'food.weekday.5',
-  6: 'food.weekday.6',
-  7: 'food.weekday.7',
-};
+export const NUTRIENT_LABEL: Record<TargetNutrient, MessageKey> = keys.NUTRIENT_LABEL;
+export const AMOUNT_UNIT_KEY: Record<TargetUnit, MessageKey> = keys.AMOUNT_UNIT_KEY;
+export const WEEKDAY_KEY: Record<Weekday, MessageKey> = keys.WEEKDAY_KEY;
 
 /** "3.500 ml": a whole number of millilitres in ro-RO (water totals and targets). */
 export const mlText = (ml: number): string => new Intl.NumberFormat(LOCALE).format(ml);

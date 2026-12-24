@@ -141,6 +141,21 @@ describe('SessionScreen', () => {
       ),
     );
   });
+  it('asks before a set is deleted and sends nothing on Cancel; each button names its own set', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+      buttons?.find((b) => b.style === 'cancel')?.onPress?.();
+    });
+    mockStrength.reviseSession = jest.fn();
+    await open(<SessionScreen sessionId={SID} />);
+    const buttons = await screen.findAllByRole('button', { name: new RegExp(`^${t('active.deleteSet')}`) });
+    const names = buttons.map((b) => String(b.props.accessibilityLabel));
+    expect(new Set(names).size).toBe(2);
+    expect(names.every((name) => name.includes('Genuflexiuni'))).toBe(true);
+    await fireEvent.press(buttons[1] as never);
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(alert.mock.calls[0]?.[0]).toBe(names[1]);
+    expect(mockStrength.reviseSession).not.toHaveBeenCalled();
+  });
   it('refuses to delete the last set and says to delete the session', async () => {
     confirmAlerts();
     mockStrength.getSession = jest.fn(async () => ok(workout()));

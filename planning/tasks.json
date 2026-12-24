@@ -13414,6 +13414,10 @@
         {
           "date": "2026-12-24",
           "note": "Adapter only; the screen waits for a drawing or spec. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Audit N54: validateRecipe (packages/domain-food/src/model/recipe.ts) has no screen yet; the recipe screen of this task uses it. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -17953,6 +17957,10 @@
         {
           "date": "2026-12-24",
           "note": "Skipped: no Romanian copy or drawing for the review toggle and trainer mark. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Audit N54: isDayReviewed and the foodDayReviews port have no screen yet; this task uses them. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -19202,6 +19210,10 @@
         {
           "date": "2026-12-23",
           "note": "Built in goal run goal-runner-all, 2026-12-23 (hand edit of planning/tasks.json)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Audit N54: compareFoods (the Task 260 model) is not used by this screen, which shows the values side by side as drawn, with no difference column; no open planning task uses it. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -22819,7 +22831,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Audit N54: comparePlan (packages/domain-coaching/src/model/compare-plan.ts) has no screen yet; this task uses it. (hand edit of planning/tasks.json, not a plan:apply export)"
+        }
+      ],
       "was": [
         "PT-635"
       ],

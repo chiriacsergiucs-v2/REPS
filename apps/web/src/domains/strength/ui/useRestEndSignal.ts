@@ -48,6 +48,15 @@ function playTone(): void {
  */
 export function useRestEndSignal(endedAt: number | null, nowMs: number): void {
   const seen = useRef<number | null>(null);
+  // After a reload no press has allowed sound yet: any press or key on the screen does, not only saving a set.
+  useEffect(() => {
+    document.addEventListener('pointerup', prepareRestEndSound, true);
+    document.addEventListener('keydown', prepareRestEndSound, true);
+    return () => {
+      document.removeEventListener('pointerup', prepareRestEndSound, true);
+      document.removeEventListener('keydown', prepareRestEndSound, true);
+    };
+  }, []);
   useEffect(() => {
     if (endedAt === null || seen.current === endedAt) return;
     seen.current = endedAt;

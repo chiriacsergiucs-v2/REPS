@@ -17,6 +17,7 @@ const HEADER = [
   'proteins_100g',
   'fat_100g',
   'carbohydrates_100g',
+  'nutriscore_grade',
 ];
 const line = (cells: Partial<Record<string, string>>) =>
   HEADER.map(
@@ -53,8 +54,19 @@ describe('column mapping', () => {
         proteinPer100g: null,
         fatPer100g: 0,
         carbohydratePer100g: null,
+        nutriscoreGrade: null,
       },
     });
+  });
+
+  test('the grade is the export letter; no grade is null, never one of our own (Question 119)', () => {
+    for (const grade of ['a', 'b', 'c', 'd', 'e']) {
+      expect(map({ nutriscore_grade: grade })).toMatchObject({ invalid: 0, row: { nutriscoreGrade: grade } });
+    }
+    for (const none of ['', 'unknown', 'not-applicable']) {
+      expect(map({ nutriscore_grade: none })).toMatchObject({ invalid: 0, row: { nutriscoreGrade: null } });
+    }
+    expect(map({ nutriscore_grade: 'f' })).toMatchObject({ invalid: 1, row: { nutriscoreGrade: null } });
   });
 
   test('a product not sold in Romania is left out, a broken line is named', () => {

@@ -3,7 +3,7 @@
 -- Synthetic products with made-up names only.
 begin;
 \ir _helpers.psql
-select plan(47);
+select plan(49);
 
 select tap.new_account('e9480000-0000-4000-8000-0000000000a1', 'catalog-reader@example.test');
 select tap.new_account('e9480000-0000-4000-8000-0000000000a2', 'catalog-other@example.test');
@@ -31,6 +31,15 @@ select is((select count(*)::int from public.food_catalog_products where source_c
   'and nothing of that call is written');
 select is(tap.as_role('authenticated', 'e9480000-0000-4000-8000-0000000000a1',
     'select to_jsonb(private.food_catalog_upsert(''[]''::jsonb))') ->> 'sqlstate', '42501', 'no API grant');
+
+-- The import carries the Nutri-Score grade (Task 256); a row without one clears it.
+select private.food_catalog_upsert(jsonb_build_array(
+  tap.row('s-1', 'Brânză zzsintetic', '012345678905', '121') || '{"nutriscoreGrade": "b"}'));
+select is((select nutriscore_grade from public.food_catalog_products where source_code = 's-1'), 'b',
+  'the grade is written');
+select private.food_catalog_upsert(jsonb_build_array(tap.row('s-1', 'Brânză zzsintetic', '012345678905', '121')));
+select is((select nutriscore_grade from public.food_catalog_products where source_code = 's-1'), null,
+  'and cleared when the source has none');
 
 -- Read and write rights.
 select is(tap.me('to_jsonb((select count(*) from public.food_catalog_products where source_code like ''s-%''))'),

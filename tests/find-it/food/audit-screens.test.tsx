@@ -184,10 +184,8 @@ describe('SCR-082 save, activate and blocked plan', () => {
     const { user } = renderApp({ route: '/mancare/plan', account: CLIENT, now: MONDAY });
     await user.click(await button(tPlan('food.plan.add')));
     await user.click(last(tPlan('food.plan.add')));
-    const group = screen.getByRole('group', { name: tPlan('food.plan.days') });
+    const group = screen.getByRole('group', { name: tPlan('food.plan.days'), description: t('food.routine.needDay') });
     expect(group.getAttribute('aria-invalid')).toBe('true');
-    const described = document.getElementById(group.getAttribute('aria-describedby') ?? '');
-    expect(described?.textContent).toBe(t('food.routine.needDay'));
   });
 
   test('S21 a draft is activated at the revision seen', async () => {

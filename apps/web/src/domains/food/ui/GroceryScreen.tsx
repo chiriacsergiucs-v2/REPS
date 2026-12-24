@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import { pluralText, t } from '@reps/i18n';
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
+import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import type {
   FoodGrocery,
@@ -104,6 +105,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
   const [held, setHeld] = useState<Action | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [said, setSaid] = useState('');
   const [dialog, setDialog] = useState<'add' | 'diary' | 'recipes' | 'clear' | null>(null);
   const inFlight = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -122,6 +124,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
     inFlight.current = true;
     setBusy(true);
     setError(null);
+    setSaid('');
     const done = await runWithPending(action.key, action.input, action.send);
     inFlight.current = false;
     setBusy(false);
@@ -258,6 +261,9 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
           <p role="alert" className="field__error">
             {error ?? ''}
           </p>
+          <p role="status" className="visually-hidden">
+            {said}
+          </p>
           <Button variant="primary" locked={locked} onPress={() => setDialog('add')}>
             {tGrocery('food.grocery.add')}
           </Button>
@@ -273,7 +279,13 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
           busy={busy}
           error={error}
           onClose={() => setDialog(null)}
-          onAdd={(line) => save('add', { add: [line] }, () => setDialog(null))}
+          onAdd={(line) =>
+            save('add', { add: [line] }, () => {
+              setDialog(null);
+              // The key is named for water; its text, "Adăugat: {item}", fits any item.
+              setSaid(tAuditW4('a11y.waterAdded', { item: line.label ?? t('food.entry.unnamed') }));
+            })
+          }
         />
       ) : null}
       {dialog === 'diary' ? (

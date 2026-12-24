@@ -3,13 +3,13 @@
 // whole (C-FO-81) with the held operation id (ADR-010) and reopens from the database. The add form is not drawn: it is
 // the kit's dialog over existing texts. A saved re-write replaces every item and drops its lock (Question 859, open), so
 // a plan with a locked item, or with an item whose meal was deleted (a save refuses it), is not saved again from here.
-import { useId, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tPlan } from '@reps/i18n/food-plan';
 import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
-import type { MealPlanItemInput } from '@reps/domain-food';
+import type { MealPlanInput, MealPlanItemInput } from '@reps/domain-food';
 import { readDecimal, weekStartOf, type Weekday } from '@reps/domain-food/model';
 import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
@@ -20,7 +20,7 @@ import {
   afterDialogClosed,
   ConfirmDialog,
   Dialog,
-  FieldError,
+  focusFirstInvalid,
   Icon,
   LoadingState,
   NumberField,
@@ -45,6 +45,8 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   const weeks = usePlanWeeks(props, accountId);
   const weekStart = weekStartOf(today);
   const [added, setAdded] = useState<MealPlanItemInput[]>([]);
+  // The submitted save, kept until its result is definitive: a reload may already hold the added meals.
+  const [sent, setSent] = useState<{ input: MealPlanInput; key: string } | null>(null);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,36 +59,45 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   const plan = data ? weeks.planOf(data, weekStart) : null;
   const locked = plan?.items.some((item) => item.locked) ?? false;
   const blocked = locked || (plan?.items.some((item) => item.mealSlotId === null) ?? false);
-  const items = [...(plan?.items ?? []), ...added];
+  const items = sent ? sent.input.items : [...(plan?.items ?? []), ...added];
 
   const save = async (): Promise<void> => {
-    if (inFlight.current || added.length === 0) return;
+    if (inFlight.current || (!sent && added.length === 0)) return;
     if (!online) return setError('error.offlineWrite');
-    // Every stored item goes back as it is; only a plan without a lock or a lost meal gets here.
-    const kept = (plan?.items ?? []).map(
-      ({ weekday, mealSlotId, recipeId, foodId, portion }) =>
-        ({
-          weekday,
-          mealSlotId: mealSlotId as Uuid,
-          portion,
-          ...(recipeId === null ? { foodId: foodId as Uuid } : { recipeId }),
-        }) as MealPlanItemInput,
-    );
-    const input = {
-      weekStart,
-      items: [...kept, ...added],
-      ...(plan ? { planId: plan.id, baseRevision: plan.revision } : {}),
-    };
+    // A kept save goes again as it was, with its key, so the server answers it and writes once.
+    let pending = sent;
+    if (!pending) {
+      // Every stored item goes back as it is; only a plan without a lock or a lost meal gets here.
+      const kept = (plan?.items ?? []).map(
+        ({ weekday, mealSlotId, recipeId, foodId, portion }) =>
+          ({
+            weekday,
+            mealSlotId: mealSlotId as Uuid,
+            portion,
+            ...(recipeId === null ? { foodId: foodId as Uuid } : { recipeId }),
+          }) as MealPlanItemInput,
+      );
+      pending = {
+        input: {
+          weekStart,
+          items: [...kept, ...added],
+          ...(plan ? { planId: plan.id, baseRevision: plan.revision } : {}),
+        },
+        key: pendingKey(accountId, 'food_save_plan', plan?.id ?? 'new', weekStart),
+      };
+    }
+    const { input, key } = pending;
     inFlight.current = true;
     setBusy(true);
     setError(null);
-    const done = await runWithPending(
-      pendingKey(accountId, 'food_save_plan', plan?.id ?? 'new', weekStart),
-      input,
-      (operationId) => plans.savePlan(input, { operationId, accountId }),
-    );
+    setSent(pending);
+    const done = await runWithPending(key, input, (operationId) => plans.savePlan(input, { operationId, accountId }));
     inFlight.current = false;
     setBusy(false);
+    // Offline sent nothing, so what was held before stays; any definitive result drops it (`added` stays on a failure).
+    const kind = done.ok ? null : done.error.kind;
+    if (kind === 'offline') setSent(sent);
+    else if (kind !== 'unconfirmed' && kind !== 'unauthenticated') setSent(null);
     if (done.ok) {
       weeks.adopt(done.value);
       setAdded([]);
@@ -142,10 +153,15 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
               {tPlan('food.plan.review')}
             </a>
           ) : null}
-          <Button variant="primary" busy={busy} locked={blocked || added.length === 0} onPress={() => void save()}>
+          <Button
+            variant="primary"
+            busy={busy}
+            locked={!sent && (blocked || added.length === 0)}
+            onPress={() => void save()}
+          >
             {tPlan('food.plan.save')}
           </Button>
-          <Button variant="secondary" locked={blocked || busy} onPress={() => setAdding(true)}>
+          <Button variant="secondary" locked={sent !== null || blocked || busy} onPress={() => setAdding(true)}>
             {tPlan('food.plan.add')}
           </Button>
           {adding ? (
@@ -170,6 +186,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           const proceed = leaving;
           setLeaving(null);
           setAdded([]);
+          setSent(null);
           afterDialogClosed(() => proceed?.());
         }}
         onCancel={() => setLeaving(null)}
@@ -192,7 +209,9 @@ function AddMealDialog(props: {
   const [days, setDays] = useState<ReadonlySet<Weekday>>(new Set());
   const [portion, setPortion] = useState('');
   const [errors, setErrors] = useState<Errors>({});
-  const daysErrorId = useId();
+  const box = useRef<HTMLDivElement>(null);
+  // A refused add: the first invalid field takes focus once the errors are rendered.
+  useEffect(() => focusFirstInvalid(box.current), [errors]);
   const options = [
     ...data.recipes.map((recipe) => ({ value: `r:${recipe.id}`, label: recipe.name })),
     ...data.foods.map((food) => ({ value: `f:${food.id}`, label: food.name })),
@@ -239,7 +258,7 @@ function AddMealDialog(props: {
       {options.length === 0 ? (
         <p>{t('food.personal.empty')}</p>
       ) : (
-        <div className="food__edit">
+        <div ref={box} className="food__edit">
           <ChoiceGroup
             legend={tFoodMarks('food.compare.food')}
             appearance="radios"
@@ -259,6 +278,7 @@ function AddMealDialog(props: {
           <div>
             {WEEKDAYS.map((day) => (
               <Checkbox
+                {...(day === 1 && errors.days ? { error: errors.days } : {})}
                 key={day}
                 label={t(WEEKDAY_KEY[day])}
                 checked={days.has(day)}
@@ -270,7 +290,6 @@ function AddMealDialog(props: {
                 }}
               />
             ))}
-            {errors.days ? <FieldError id={daysErrorId} message={errors.days} /> : null}
           </div>
           <NumberField
             label={portionLabel}

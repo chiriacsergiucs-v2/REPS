@@ -59,6 +59,7 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
   const [busy, setBusy] = useState(false);
   const [day, setDay] = useState<FoodDay | null>(null);
   const inFlight = useRef(false);
+  const dayRead = useRef(0);
   const toast = useToast();
   const loaded = load.status === 'ready' ? load.value : null;
   const recipe = loaded?.recipe ?? null;
@@ -110,7 +111,9 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
     setBusy(false);
     if (!done.ok) return setError(t(commandMessage(done.error)));
     toast.show({ tone: 'ok', text: t('food.saved') });
+    const latest = ++dayRead.current;
     const read = await data.getFoodDay({ date: today, accountId });
+    if (latest !== dayRead.current) return;
     setDay(read.ok ? read.value : null);
   };
 

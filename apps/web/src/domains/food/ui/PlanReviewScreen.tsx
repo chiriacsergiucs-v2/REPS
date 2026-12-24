@@ -76,6 +76,8 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [swapping, setSwapping] = useState<{ plan: MealPlan; item: MealPlanItem } | null>(null);
   const inFlight = useRef(false);
+  // A lock removes its own button, so the row's status takes the focus.
+  const focusLocked = useRef<string | null>(null);
   useDocumentTitle(tPlan('food.plan.review'));
 
   const data = weeks.load.status === 'ready' ? weeks.load.value : null;
@@ -102,7 +104,10 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
     );
     inFlight.current = false;
     setBusyId(null);
-    if (done.ok) return weeks.adopt(done.value);
+    if (done.ok) {
+      if (command === 'food_lock_plan_item') focusLocked.current = itemId;
+      return weeks.adopt(done.value);
+    }
     fail(done.error);
   };
 
@@ -169,12 +174,22 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
                   <span className="food__plan-meta">{itemMeta(data, item)}</span>
                 </span>
                 {item.locked ? (
-                  <StatusTag tone="ok" text={tPlan('food.plan.locked')} />
+                  <span
+                    tabIndex={-1}
+                    ref={(element) => {
+                      if (!element || focusLocked.current !== item.id) return;
+                      focusLocked.current = null;
+                      element.focus();
+                    }}
+                  >
+                    <StatusTag tone="ok" text={tPlan('food.plan.locked')} />
+                  </span>
                 ) : (
                   <>
                     <Button
                       variant="text"
                       busy={busyId === item.id}
+                      locked={busyId !== null}
                       accessibleName={lockName}
                       onPress={() => lock(plan, item)}
                     >
@@ -183,7 +198,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
                     {item.recipeId !== null && data.recipes.some((r) => r.id !== item.recipeId) ? (
                       <Button
                         variant="text"
-                        locked={busyId === item.id}
+                        locked={busyId !== null}
                         accessibleName={swapName}
                         onPress={() => setSwapping({ plan, item })}
                       >
@@ -203,7 +218,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
           planId={swapping.plan.id}
           itemId={swapping.item.id}
           onClose={() => setSwapping(null)}
-          onPick={(recipeId) => swap(swapping.plan, swapping.item, recipeId)}
+          onPick={(recipeId) => swap(plan ?? swapping.plan, swapping.item, recipeId)}
         />
       ) : null}
     </div>

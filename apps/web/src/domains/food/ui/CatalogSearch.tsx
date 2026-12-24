@@ -1,7 +1,7 @@
 // The body of the catalog search (Task 251), shared by the search screen, the add screen's search tab (Task 263) and the
 // comparison pickers (Task 261). With `favourites` (Task 259, F-008) every result has a star and a filter lists only the
 // favourite products, without a search.
-import { useCallback, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import {
@@ -17,6 +17,7 @@ import {
   Button,
   Checkbox,
   EmptyState,
+  focusFirstInvalid,
   LoadingState,
   readFailureText,
   TextField,
@@ -48,7 +49,11 @@ const NO_MARKS = async () => ({ ok: true as const, value: [] });
 
 export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): ReactElement {
   const [query, setQuery] = useState('');
-  const [problem, setProblem] = useState<ReturnType<typeof catalogQueryProblem>>(null);
+  // A new object on every refusal, so the same problem twice moves the focus again.
+  const [refused, setRefused] = useState<{ problem: ReturnType<typeof catalogQueryProblem> }>({ problem: null });
+  const { problem } = refused;
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => focusFirstInvalid(form.current), [refused]);
   const [load, setLoad] = useState<Load>({ kind: 'idle' });
   // Only the answer of the newest search is shown.
   const newest = useRef(0);
@@ -67,7 +72,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
   const search = () => {
     const request = ++newest.current;
     const bad = catalogQueryProblem(query);
-    setProblem(bad);
+    setRefused({ problem: bad });
     if (bad) {
       setLoad({ kind: 'idle' });
       return;
@@ -154,6 +159,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
       ) : (
         <>
           <form
+            ref={form}
             className="food"
             role="search"
             noValidate

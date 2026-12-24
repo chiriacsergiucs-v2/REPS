@@ -181,6 +181,10 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
               {t('food.catalog.search.submit')}
             </Button>
           </form>
+          {/* The list's arrival is announced; "none found" and "more" announce themselves. */}
+          <p role="status" className="visually-hidden">
+            {load.kind === 'ready' && load.products.length > 0 ? t('food.catalog.search.results') : ''}
+          </p>
           {load.kind === 'loading' ? <LoadingState rows={3} /> : null}
           {load.kind === 'error' ? (
             <div>

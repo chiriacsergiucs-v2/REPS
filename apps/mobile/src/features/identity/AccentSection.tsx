@@ -1,6 +1,6 @@
 // The accent colour section of SCR-002 (Task 228, F-124; the native counterpart of apps/web/src/domains/identity/ui/
 // AccentSection.tsx; drawn in UI-173): three round radio buttons named Verde, Roșu and Turcoaz. The choice is applied at
-// once; nothing is sent and nothing is stored (Task 229).
+// once and kept on this device for the account (Task 229); nothing is sent.
 import { t } from '@reps/i18n';
 import { ACCENTS } from '@reps/shared/appearance';
 import { useTheme } from '@reps/ui-native';

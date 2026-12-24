@@ -148,9 +148,9 @@ C5: all nine phone checks are `pass`, each from the owner's own report (A4).
 - Command: `test "$(grep -cE '^\| PH-[1-9] .*\| pass +\|' docs/runbooks/mobile-build.md)" = 9`
 - Fix agent: debugger
 
-C6: the newest APK run on `main` or on the open pull request's head succeeded and has the artifact (A2).
+C6: the newest successful APK run of this repository was built from the same app code as `HEAD`, and has the artifact (A2).
 
-- Command: `run=$(gh api "repos/chiriacsergiucs-v2/reps/actions/workflows/android-apk.yml/runs?head_sha=$(git rev-parse HEAD)" --jq '.workflow_runs[0].id') && test -n "$run" && gh api "repos/chiriacsergiucs-v2/reps/actions/runs/$run/artifacts" --jq '.artifacts[].name' | grep -qx reps-test-apk`
+- Command: `set -- $(gh api "repos/chiriacsergiucs-v2/reps/actions/workflows/android-apk.yml/runs?status=success&per_page=20" --jq '[.workflow_runs[] | select(.head_repository.full_name == "chiriacsergiucs-v2/REPS")][0] | "\(.id) \(.head_sha)"') && git fetch -q origin "$2" && git diff --quiet "$2" HEAD -- apps/mobile packages pnpm-lock.yaml .github/workflows/android-apk.yml && gh api "repos/chiriacsergiucs-v2/reps/actions/runs/$1/artifacts" --jq '.artifacts[].name' | grep -qx reps-test-apk`
 - Fix agent: build-error-resolver
 
 C7: records and review are complete (A1, A3): task 911 is `done` with evidence; tasks 719, 720, 744 and 747 name the
@@ -174,4 +174,6 @@ Max loops: 5 (a loop is one APK build and phone check round).
 
 ## Log
 
+- 2026-12-24: review found C6 failing after a merge (high); command replaced. Ruling: a fourth push to pull request 495 —
+  the finding is blocking — cost if wrong: one more CI run.
 - 2026-12-24: built. APK run 51591983776 had passed on pull request 495; nothing was installed on a phone.

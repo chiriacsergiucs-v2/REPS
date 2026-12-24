@@ -447,6 +447,7 @@ export default defineConfig(
       'goals/',
       '.claude/worktrees/',
       // Vendored third-party skills, copied unchanged (D-717, .claude/vendored-skills.json).
+      '.claude/skills/archive-insights/',
       '.claude/skills/taste-skill/',
       '.claude/skills/ui-ux-pro-max/',
       '.claude/skills/impeccable/',

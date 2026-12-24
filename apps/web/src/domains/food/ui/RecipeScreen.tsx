@@ -122,6 +122,12 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
   return (
     <div className="screen food">
       <BackControl label={t('nav.food')} onPress={() => nav.back(nav.day(today))} />
+      {/* Loading and error have a heading too; the recipe's own replaces it and takes the focus. */}
+      {recipe ? null : (
+        <h1 key="wait" tabIndex={-1} className="visually-hidden">
+          {t('nav.food')}
+        </h1>
+      )}
       {load.status === 'loading' ? <LoadingState rows={4} /> : null}
       {load.status === 'error' ? (
         <div>
@@ -133,7 +139,7 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
       ) : null}
       {recipe && loaded ? (
         <>
-          <h1 ref={heading} tabIndex={-1} className="screen__title">
+          <h1 key="named" ref={heading} tabIndex={-1} className="screen__title">
             {recipe.name}
           </h1>
           {portions !== null ? (

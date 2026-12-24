@@ -180,7 +180,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
         {t('schedule.title')}
       </h1>
       <p>{t('schedule.intro')}</p>
-      <div className="strength__links">
+      <div className="strength__weeknav">
         <Button variant="secondary" onPress={() => setWeekStart(addDays(weekStart, -7))}>
           {t('schedule.weekPrev')}
         </Button>

@@ -6,6 +6,7 @@
 // once (ADR-010). Imports only the backend door and the kernel, no other domain (EN-3).
 import { callFunction, query, readError, runCommand, type CommandError, type CommandName } from '@reps/backend';
 import type { EnergyUnit } from '../model/types.ts';
+import { draftToPlanInput, type DraftChoices, type DraftPlan, type DraftSaveError } from '../model/plan-generator.ts';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -133,3 +134,16 @@ export const foodPlans: FoodPlans = {
     return err({ kind: kind === 'locked' || kind === 'not_found' ? kind : 'unconfirmed' });
   },
 };
+
+/**
+ * Task 317: saves a generated draft as a new draft plan (C-FO-81). A draft that cannot be stored sends nothing; a week
+ * that already has a plan answers `stale_revision` with it (ADR-048).
+ */
+export async function saveGeneratedDraft(
+  draft: DraftPlan,
+  choices: DraftChoices,
+  opts: CommandOptions,
+): Promise<Result<MealPlan, CommandError<MealPlanError> | DraftSaveError>> {
+  const input = draftToPlanInput(draft, choices);
+  return input.ok ? foodPlans.savePlan(input.value, opts) : input;
+}

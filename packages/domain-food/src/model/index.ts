@@ -214,6 +214,9 @@ export { trendOf, type TargetDistance, type Trend, type TrendDay, type TrendPoin
 export {
   CARBOHYDRATE_FACTORS,
   generatePlan,
+  draftToPlanInput,
+  type DraftChoices,
+  type DraftSaveError,
   MIN_MEALS_PER_DAY,
   type DayType,
   type DraftPlan,

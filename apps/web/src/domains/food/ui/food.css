@@ -259,6 +259,23 @@ p > .food__energy {
   align-items: flex-start;
   padding-block: var(--space-2);
 }
+.food__plan-meals {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.food__plan-meals > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+/* SCR-091: the line's menu at the end of the row. */
+.food__grocery > :first-child {
+  flex: 1 1 calc(var(--target) * 4);
+  min-width: 0;
+}
 .food__plan-day::first-letter {
   text-transform: uppercase;
 }

@@ -3,6 +3,9 @@
 // whole (C-FO-81) with the held operation id (ADR-010) and reopens from the database. The add form is not drawn: it is
 // the kit's dialog over existing texts. A save keeps locked meals as they are (Question 859), so only the unlocked and
 // added ones are sent; a plan with an unlocked item whose meal was deleted (a save refuses it) is not saved from here.
+// Each unlocked meal has a row menu that removes it (audit S32): a stored one is a save of the other unlocked ones, after
+// a question; an added one only leaves the pending list. A save refuses an empty list, so the only unlocked stored meal
+// has no remove control, and neither has a locked one (the server keeps it).
 import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
@@ -24,6 +27,7 @@ import {
   FieldError,
   focusFirstInvalid,
   LoadingState,
+  MenuButton,
   NumberField,
   readFailureText,
   StatusTag,
@@ -46,6 +50,10 @@ export interface PlanScreenProps extends FoodContext, PlanAdapters {
 
 const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
 
+/** A save as sent; `removal` marks one that carries no added meal. */
+type Pending = { input: MealPlanInput; key: string; removal: boolean };
+type PlanItem = MealPlan['items'][number] | MealPlanItemInput;
+
 export function PlanScreen(props: PlanScreenProps): ReactElement {
   const { accountId, today, online, nav, plans } = props;
   const weeks = usePlanWeeks(props, accountId);
@@ -54,7 +62,8 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   const [addedWeek, setAddedWeek] = useState<CivilDate | null>(null);
   const [added, setAdded] = useState<MealPlanItemInput[]>([]);
   // The submitted save, kept until its result is definitive: a reload may already hold the added meals.
-  const [sent, setSent] = useState<{ input: MealPlanInput; key: string } | null>(null);
+  const [sent, setSent] = useState<Pending | null>(null);
+  const [removing, setRemoving] = useState<{ item: PlanItem; name: string } | null>(null);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
@@ -78,33 +87,54 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   const unlocked = plan?.items.filter((item) => !item.locked) ?? [];
   const blocked = unlocked.some((item) => item.mealSlotId === null);
   // A save never changes a locked item, so the stored ones stand beside what was sent even after a reload.
-  const items = [...locked, ...(sent ? sent.input.items : [...unlocked, ...added])];
+  const items: PlanItem[] = [
+    ...locked,
+    // A removal does not send the added meals, so they stay beside what was sent.
+    ...(sent ? [...sent.input.items, ...(sent.removal ? added : [])] : [...unlocked, ...added]),
+  ];
+
+  // Every unlocked item goes back as it is; the server keeps the locked ones.
+  const pendingSave = (kept: MealPlan['items'], more: MealPlanItemInput[], removal: boolean): Pending => ({
+    input: {
+      weekStart,
+      items: [
+        ...kept.map(
+          ({ weekday, mealSlotId, recipeId, foodId, portion }) =>
+            ({
+              weekday,
+              mealSlotId: mealSlotId as Uuid,
+              portion,
+              ...(recipeId === null ? { foodId: foodId as Uuid } : { recipeId }),
+            }) as MealPlanItemInput,
+        ),
+        ...more,
+      ],
+      ...(plan ? { planId: plan.id, baseRevision: plan.revision } : {}),
+    },
+    key: pendingKey(accountId, 'food_save_plan', plan?.id ?? 'new', weekStart),
+    removal,
+  });
 
   const save = async (): Promise<void> => {
-    if (inFlight.current || (!sent && added.length === 0)) return;
-    if (!online) return setError('error.offlineWrite');
+    if (!sent && added.length === 0) return;
     // A kept save goes again as it was, with its key, so the server answers it and writes once.
-    let pending = sent;
-    if (!pending) {
-      // Every unlocked item goes back as it is; the server keeps the locked ones.
-      const kept = unlocked.map(
-        ({ weekday, mealSlotId, recipeId, foodId, portion }) =>
-          ({
-            weekday,
-            mealSlotId: mealSlotId as Uuid,
-            portion,
-            ...(recipeId === null ? { foodId: foodId as Uuid } : { recipeId }),
-          }) as MealPlanItemInput,
-      );
-      pending = {
-        input: {
-          weekStart,
-          items: [...kept, ...added],
-          ...(plan ? { planId: plan.id, baseRevision: plan.revision } : {}),
-        },
-        key: pendingKey(accountId, 'food_save_plan', plan?.id ?? 'new', weekStart),
-      };
-    }
+    await send(sent ?? pendingSave(unlocked, added, false));
+  };
+
+  /** How a meal leaves the week, or undefined when it cannot. */
+  const removal = (item: PlanItem, name: string): (() => void) | undefined => {
+    if (sent || busy) return undefined;
+    if (added.includes(item as MealPlanItemInput)) return () => setAdded((prev) => prev.filter((a) => a !== item));
+    const others = unlocked.filter((other) => other !== item);
+    const saveable = others.length > 0 && others.every((other) => other.mealSlotId !== null);
+    return unlocked.includes(item as MealPlan['items'][number]) && saveable
+      ? () => setRemoving({ item, name })
+      : undefined;
+  };
+
+  const send = async (pending: Pending): Promise<void> => {
+    if (inFlight.current) return;
+    if (!online) return setError('error.offlineWrite');
     const { input, key } = pending;
     inFlight.current = true;
     setBusy(true);
@@ -119,7 +149,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
     else if (kind !== 'unconfirmed' && kind !== 'unauthenticated') setSent(null);
     if (done.ok) {
       weeks.adopt(done.value);
-      setAdded([]);
+      if (!pending.removal) setAdded([]);
       toast.show({ tone: 'ok', text: tPlan('food.plan.saved') });
       return weeks.reload();
     }
@@ -176,13 +206,31 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
         <>
           <ul className="food__list food__plan">
             {WEEKDAYS.map((weekday) => {
-              const names = dayItems(items, data.slots, weekday).map((item) =>
-                itemName(data, { recipeId: item.recipeId ?? null, foodId: item.foodId ?? null }),
-              );
+              const day = t(WEEKDAY_KEY[weekday]);
+              const meals = dayItems(items, data.slots, weekday);
               return (
                 <li key={weekday}>
-                  <span className="food__plan-day">{t(WEEKDAY_KEY[weekday])}</span>
-                  <span className="food__meta">{names.join(' · ') || tPlan('food.plan.dayEmpty')}</span>
+                  <span className="food__plan-day">{day}</span>
+                  {meals.length === 0 ? <span className="food__meta">{tPlan('food.plan.dayEmpty')}</span> : null}
+                  {meals.length > 0 ? (
+                    <ul className="food__plan-meals">
+                      {meals.map((item, index) => {
+                        const name = itemName(data, { recipeId: item.recipeId ?? null, foodId: item.foodId ?? null });
+                        const remove = removal(item, `${name}, ${day}`);
+                        return (
+                          <li key={index}>
+                            <span className="food__meta">{name}</span>
+                            {remove ? (
+                              <MenuButton
+                                label={t('food.entry.menu', { name: `${name}, ${day}` })}
+                                items={[{ label: t('action.delete'), tone: 'danger', onSelect: remove }]}
+                              />
+                            ) : null}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : null}
                 </li>
               );
             })}
@@ -236,6 +284,23 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           ) : null}
         </>
       ) : null}
+      <ConfirmDialog
+        open={removing !== null}
+        title={t('a11y.itemAction', { action: t('action.delete'), item: removing?.name ?? '' })}
+        confirmLabel={t('action.delete')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => {
+          const gone = removing?.item;
+          setRemoving(null);
+          const kept = unlocked.filter((item) => item !== gone);
+          afterDialogClosed(() => {
+            heading.current?.focus();
+            void send(pendingSave(kept, [], true));
+          });
+        }}
+        onCancel={() => setRemoving(null)}
+      />
       <ConfirmDialog
         open={leaving !== null}
         title={t('food.form.discard.title')}

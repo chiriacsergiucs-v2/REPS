@@ -265,3 +265,7 @@ p > .food__energy {
 .food__plan-day {
   display: block;
 }
+.food__plan-meta {
+  display: block;
+  color: var(--muted);
+}

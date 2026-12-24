@@ -252,6 +252,7 @@ export {
   type MealPlanInput,
   type MealPlanItem,
   type MealPlanItemInput,
+  type MealPlanItemRef,
   type MealPlanRef,
   type MealPlanSource,
   type PlannedSlot,

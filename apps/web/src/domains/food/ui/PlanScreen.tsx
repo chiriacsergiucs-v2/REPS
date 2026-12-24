@@ -33,7 +33,10 @@ import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } fr
 import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import './food.css';
 
-export interface PlanScreenProps extends FoodContext, PlanAdapters {}
+export interface PlanScreenProps extends FoodContext, PlanAdapters {
+  /** SCR-086, passed only while F-113 is enabled. */
+  reviewPath?: string;
+}
 
 const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
 
@@ -134,6 +137,11 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           <p role="alert" className="field__error">
             {error ? t(error) : ''}
           </p>
+          {props.reviewPath !== undefined && plan && added.length === 0 ? (
+            <a className="link link--standalone" href={nav.href(props.reviewPath)}>
+              {tPlan('food.plan.review')}
+            </a>
+          ) : null}
           <Button variant="primary" busy={busy} locked={blocked || added.length === 0} onPress={() => void save()}>
             {tPlan('food.plan.save')}
           </Button>

@@ -84,7 +84,10 @@ export type MealPlanInput = {
 /** C-FO-82 input. */
 export type MealPlanRef = { planId: Uuid; baseRevision: number };
 
-/** The typed errors of a failed save or activation; an item refusal also carries its 1-based `line`. */
+/** C-FO-86 and C-FO-87 input: one item of a plan at the revision seen. */
+export type MealPlanItemRef = MealPlanRef & { itemId: Uuid };
+
+/** The typed errors of a failed save, activation, swap or lock; an item refusal also carries its 1-based `line`. */
 export type MealPlanError =
   | (Invalid<
       | 'weekStart'
@@ -98,7 +101,10 @@ export type MealPlanError =
       | 'planId'
       | 'baseRevision'
       | 'operationId'
+      | 'itemId'
+      | 'recipeId'
     > & { line?: number })
+  | { kind: 'locked' }
   | (NotFound & { line?: number })
   | StaleRevision<MealPlan>
   | CommonCommandError;

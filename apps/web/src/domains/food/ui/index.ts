@@ -43,3 +43,4 @@ export { EntryFavourite, type EntryFavouriteProps } from './FavouriteStar.tsx';
 export { RatingControl, type RatingControlProps } from './RatingControl.tsx';
 export { RecentEntries, type RecentEntriesProps } from './RecentEntries.tsx';
 export { PlanScreen, type PlanScreenProps } from './PlanScreen.tsx';
+export { PlanReviewScreen, type PlanReviewScreenProps } from './PlanReviewScreen.tsx';

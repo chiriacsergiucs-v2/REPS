@@ -42,6 +42,7 @@ import {
   NutrientTotals,
   NutritionReportScreen,
   PersonalFoodsScreen,
+  PlanReviewScreen,
   PlanScreen,
   RoutineScreen,
   SaveMealLink,
@@ -424,6 +425,23 @@ function PlanRoute(): ReactElement | null {
       personalFoods={foodPersonalFoods}
       recipes={foodRecipes}
       mealSlots={foodMealSlots}
+      {...(__FEATURE_F_113__ ? { reviewPath: FOOD_PATHS.planReview } : {})}
+    />
+  );
+}
+
+/** RT-80 SCR-086 (Task 175): swap and lock the meals of a week, one day at a time. */
+function PlanReviewRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <PlanReviewScreen
+      {...ctx}
+      plans={foodPlans}
+      personalFoods={foodPersonalFoods}
+      recipes={foodRecipes}
+      mealSlots={foodMealSlots}
+      planPath={FOOD_PATHS.plan}
     />
   );
 }
@@ -565,6 +583,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_109__ ? (
         <RouteGuard auth="signedIn" features={['F-109']}>
           <PlanRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-80':
+      return __FEATURE_F_109__ && __FEATURE_F_113__ ? (
+        <RouteGuard auth="signedIn" features={['F-109', 'F-113']}>
+          <PlanReviewRoute />
         </RouteGuard>
       ) : null;
     case 'RT-50':

@@ -1,16 +1,29 @@
-// Meal plans adapter (Task 171, PT-232; F-109; C-FO-81 `food_save_plan`, C-FO-82 `food_activate_plan`, C-FO-84 read):
+// Meal plans adapter (Task 171, PT-232; F-109; C-FO-81 `food_save_plan`, C-FO-82 `food_activate_plan`, C-FO-84 read;
+// Task 175, F-113: C-FO-86 `food_swap_plan_item`, C-FO-87 `food_lock_plan_item`, C-FO-88 `food_plan_swap_candidates`):
 // one command each through `runCommand` (C-PL-01) and the owner's plans with their items under row-level security. The
 // caller holds the operation id and passes the same one on a retry, so the server answers the first result and writes
 // once (ADR-010). Imports only the backend door and the kernel, no other domain (EN-3).
-import { query, readError, runCommand, type CommandError, type CommandName } from '@reps/backend';
+import { callFunction, query, readError, runCommand, type CommandError, type CommandName } from '@reps/backend';
 import type { Decimal } from '@reps/shared/decimal';
-import type { AccountId } from '@reps/shared/ids';
+import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
-import type { MealPlan, MealPlanError, MealPlanInput, MealPlanItem, MealPlanRef } from '../model/plan.ts';
+import type {
+  MealPlan,
+  MealPlanError,
+  MealPlanInput,
+  MealPlanItem,
+  MealPlanItemRef,
+  MealPlanRef,
+} from '../model/plan.ts';
 import { canonical, type CommandOptions, type ReadError } from './index.ts';
 
 const SAVE: CommandName = 'food_save_plan';
 const ACTIVATE: CommandName = 'food_activate_plan';
+const SWAP: CommandName = 'food_swap_plan_item';
+const LOCK: CommandName = 'food_lock_plan_item';
+
+/** One of the owner's recipes that can replace an item's recipe. */
+export type SwapCandidate = { id: Uuid; name: string };
 
 export interface FoodPlans {
   /** C-FO-84: the owner's own plans, oldest week first. */
@@ -19,6 +32,18 @@ export interface FoodPlans {
   savePlan(input: MealPlanInput, opts: CommandOptions): Promise<Result<MealPlan, CommandError<MealPlanError>>>;
   /** C-FO-82. */
   activatePlan(input: MealPlanRef, opts: CommandOptions): Promise<Result<MealPlan, CommandError<MealPlanError>>>;
+  /** C-FO-86: only the item's recipe changes. */
+  swapItem(
+    input: MealPlanItemRef & { recipeId: Uuid },
+    opts: CommandOptions,
+  ): Promise<Result<MealPlan, CommandError<MealPlanError>>>;
+  /** C-FO-87: there is no unlock. */
+  lockItem(input: MealPlanItemRef, opts: CommandOptions): Promise<Result<MealPlan, CommandError<MealPlanError>>>;
+  /** C-FO-88: the owner's other recipes; a locked item answers `locked`. */
+  listSwapCandidates(input: {
+    planId: Uuid;
+    itemId: Uuid;
+  }): Promise<Result<SwapCandidate[], ReadError | { kind: 'locked' } | { kind: 'not_found' }>>;
 }
 
 type StoredItem = Omit<MealPlanItem, 'portion'> & { portion: string; position?: number };
@@ -72,4 +97,15 @@ export const foodPlans: FoodPlans = {
   },
   savePlan: (input, opts) => command(SAVE, { p_plan: input }, opts),
   activatePlan: (input, opts) => command(ACTIVATE, { p_input: input }, opts),
+  swapItem: (input, opts) => command(SWAP, { p_input: input }, opts),
+  lockItem: (input, opts) => command(LOCK, { p_input: input }, opts),
+  async listSwapCandidates({ planId, itemId }) {
+    const outcome = await callFunction('food_plan_swap_candidates', { p_plan_id: planId, p_item_id: itemId });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
+    const body = outcome.body as
+      { ok: true; value: { recipes: SwapCandidate[] } } | { ok: false; error: { kind: string } };
+    if (body.ok) return ok(body.value.recipes.map(({ id, name }) => ({ id, name })));
+    const { kind } = body.error;
+    return err({ kind: kind === 'locked' || kind === 'not_found' ? kind : 'unconfirmed' });
+  },
 };

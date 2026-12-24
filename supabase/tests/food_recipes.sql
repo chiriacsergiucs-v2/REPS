@@ -1,10 +1,11 @@
 -- food_recipes, food_recipe_ingredients and food_save_recipe (Task 142; C-FO-65; F-099), migration 20261231092700.
 -- Trainer read through the nutrition grant (ADR-043, migration 20261231096100). Synthetic accounts only: c3 shares
 -- nutrition with trainer T, c2 does not, T2 has no connection. Source link: Task 279, migration 20261231096700.
+-- Cook time and cost level: Task 324, migration 20261231096710.
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(62);
+select plan(73);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'recipe-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -116,6 +117,28 @@ select throws_ok($q$ update public.food_recipes set source_url = 'http://example
 select ok((select prosrc !~* '(http_|net\.|extensions\.http|dblink)' from pg_proc
   where oid = 'public.food_save_recipe(uuid,jsonb)'::regprocedure), 'the command makes no request to the address');
 
+-- Task 324: cook time and cost level. The recipe above has neither.
+select is((select r #>> '{value,cookMinutes}' is null and r #>> '{value,costLevel}' is null and r -> 'value' ? 'cookMinutes'
+  and r -> 'value' ? 'costLevel' from r1), true, 'a recipe saves with both empty');
+create function tap.timed(p_extra jsonb) returns jsonb language sql as $$
+  select tap.rev((select revision::text from public.food_recipes), jsonb_build_array(tap.ln((select b from f), '200')))
+    || p_extra;
+$$;
+select is(tap.recipe(:c3, gen_random_uuid(), tap.timed(w.v::jsonb)) #>> '{error,field}', w.field, 'refused: ' || w.v)
+from (values ('{"cookMinutes": -1}', 'cookMinutes'), ('{"cookMinutes": 1.5}', 'cookMinutes'),
+  ('{"cookMinutes": ""}', 'cookMinutes'), ('{"cookMinutes": 1000000000}', 'cookMinutes'),
+  ('{"costLevel": "cheapest"}', 'costLevel'), ('{"costLevel": 1}', 'costLevel')) w(v, field);
+select is((select jsonb_build_array(r #> '{value,cookMinutes}', r #> '{value,costLevel}') from
+    (select tap.recipe(:c3, gen_random_uuid(), tap.timed('{"cookMinutes": 25, "costLevel": "medium"}')) r) x),
+  '[25, "medium"]'::jsonb, 'both values are stored');
+select is((select jsonb_build_array(r #> '{value,cookMinutes}', r #> '{value,costLevel}') from
+    (select tap.recipe(:c3, gen_random_uuid(), tap.timed('{}')) r) x),
+  '[25, "medium"]'::jsonb, 'a revise that sends neither keeps them');
+select is((select jsonb_build_array(r #> '{value,cookMinutes}', r #> '{value,costLevel}') from
+    (select tap.recipe(:c3, gen_random_uuid(), tap.timed('{"cookMinutes": null, "costLevel": null}')) r) x),
+  '[null, null]'::jsonb, 'JSON null removes them');
+select throws_ok($q$ update public.food_recipes set cost_level = 'free' $q$, '23514', null, 'the cost band check');
+
 -- Direct writes and reads.
 select is((select count(*) from unnest(array['food_recipes', 'food_recipe_ingredients']) t
   cross join unnest(array['insert into public.%I default values', 'update public.%I set id = id',
@@ -148,7 +171,7 @@ select is((select count(*) from unnest(array['insert into public.%I default valu
     'delete from public.%I']) q cross join unnest(array['food_recipes', 'food_recipe_ingredients']) t
   where tap.as_role('authenticated', :t, format(q, t))->>'sqlstate' = '42501'), 6::bigint,
   'BR-046 the trainer writes nothing');
-select is(tap.recipe(:t, gen_random_uuid(), tap.rev('5', jsonb_build_array(tap.ln((select a from f), '1'))))
+select is(tap.recipe(:t, gen_random_uuid(), tap.rev('8', jsonb_build_array(tap.ln((select a from f), '1'))))
   #>> '{error,kind}', 'not_found', 'BR-046 nor through the command');
 
 -- A line whose food was soft-deleted stays readable; the food does not (decision 4).

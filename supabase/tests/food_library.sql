@@ -5,7 +5,7 @@
 -- only (FX-01).
 begin;
 \ir _helpers.psql
-select plan(39);
+select plan(51);
 
 select tap.new_account('e2810000-0000-4000-8000-0000000000a1', 'library-reader@example.test');
 select tap.new_account('e2810000-0000-4000-8000-0000000000a2', 'library-other@example.test');
@@ -71,7 +71,8 @@ select is(tap.titles(tap.search(:a, 'linte'), 'recipes'), array['Zzsalata de lin
 select is(tap.search(:a, 'linte') #>> '{ok}', 'true', 'the answer is ok');
 select is(tap.search(:a, 'zzsupa') #> '{value,recipes,0}',
   jsonb_build_object('id', 'e2810000-0000-4000-8000-000000000001', 'title', 'Zzsupa de linte', 'portions', 4,
-    'energyPerPortion', '300', 'energyUnit', 'kcal', 'steps', jsonb_build_array('Spala.', 'Fierbe.'),
+    'energyPerPortion', '300', 'energyUnit', 'kcal',
+    'cookMinutes', null, 'costLevel', null, 'steps', jsonb_build_array('Spala.', 'Fierbe.'),
     'ingredients', jsonb_build_array(
       jsonb_build_object('foodName', 'Linte', 'quantity', '200.5', 'measure', 'g'),
       jsonb_build_object('foodName', 'Apa', 'quantity', '500', 'measure', 'mL'))),
@@ -81,6 +82,28 @@ select is(tap.search(:a, q.v) #> '{error}', '{"kind": "invalid", "field": "query
   'a blank query is invalid (' || coalesce(quote_literal(q.v), 'null') || ')')
 from (values (''), ('   '), (null)) q(v);
 select is(tap.search(:a, $q$'; drop table x; --$q$) #>> '{ok}', 'true', 'SQL characters in the query are only words');
+
+-- Task 324: the cook time and cost band filters. The rows above have both empty until here.
+create function tap.filtered(p_args text) returns text[] language sql as $$
+  select tap.titles(tap.as_role('authenticated', gen_random_uuid(),
+    'select public.food_search_library(''linte'', ' || p_args || ')') -> 'value', 'recipes');
+$$;
+select is(tap.filtered('30, null'), '{}'::text[], 'a recipe without a cook time does not match a cook time filter');
+select is(tap.filtered('null, ''expensive'''), '{}'::text[], 'nor a cost filter without a cost level');
+select is(tap.filtered('null, null'), array['Zzsalata de linte', 'Zzsupa de linte'], 'no filter keeps both');
+update public.food_library_recipes set cook_minutes = 10, cost_level = 'cheap' where title = 'Zzsalata de linte';
+update public.food_library_recipes set cook_minutes = 30, cost_level = 'medium' where title = 'Zzsupa de linte';
+select is(tap.filtered('29, null'), array['Zzsalata de linte'], 'only recipes at or under the asked time');
+select is(tap.filtered('30, null'), array['Zzsalata de linte', 'Zzsupa de linte'], 'the asked time itself matches');
+select is(tap.filtered('null, ''cheap'''), array['Zzsalata de linte'], 'cheap returns cheap only');
+select is(tap.filtered('null, ''medium'''), array['Zzsalata de linte', 'Zzsupa de linte'], 'medium includes cheap');
+select is(tap.filtered('null, ''expensive'''), array['Zzsalata de linte', 'Zzsupa de linte'], 'expensive includes all');
+select is(tap.filtered('10, ''medium'''), array['Zzsalata de linte'], 'both filters apply together');
+select is(tap.search(:a, 'zzsupa') #> '{value,recipes,0,cookMinutes}', '30'::jsonb, 'the recipe carries its cook time');
+select is(tap.as_role('authenticated', :a, 'select public.food_search_library(''linte'', -1)') #>> '{value,error,field}',
+  'maxCookMinutes', 'a negative time is invalid');
+select is(tap.as_role('authenticated', :a, 'select public.food_search_library(''linte'', null, ''low'')')
+  #>> '{value,error,field}', 'maxCostLevel', 'an unknown band is invalid');
 
 -- T-199: the title search uses the full-text index, under row-level security.
 create function tap.plan_of(p_sub uuid, p_sql text) returns text language plpgsql as $$

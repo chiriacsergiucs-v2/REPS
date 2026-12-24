@@ -118,6 +118,12 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
   const items = list?.items ?? [];
   const locked = busy || held !== null;
 
+  /** Opening or closing a dialog by hand drops the message of what came before. */
+  const show = (next: typeof dialog) => {
+    setError(null);
+    setDialog(next);
+  };
+
   const run = async (action: Action): Promise<void> => {
     if (inFlight.current) return;
     if (!online) return setError(t('error.offlineWrite'));
@@ -241,11 +247,11 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
                   {tGrocery('food.grocery.fromPlan')}
                 </Button>
               ) : null}
-              <Button variant="secondary" locked={locked} onPress={() => setDialog('diary')}>
+              <Button variant="secondary" locked={locked} onPress={() => show('diary')}>
                 {tGrocery('food.grocery.fromDiary')}
               </Button>
               {data.recipes.length > 0 ? (
-                <Button variant="secondary" locked={locked} onPress={() => setDialog('recipes')}>
+                <Button variant="secondary" locked={locked} onPress={() => show('recipes')}>
                   {tGrocery('food.grocery.fromRecipe')}
                 </Button>
               ) : null}
@@ -264,11 +270,11 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
           <p role="status" className="visually-hidden">
             {said}
           </p>
-          <Button variant="primary" locked={locked} onPress={() => setDialog('add')}>
+          <Button variant="primary" locked={locked} onPress={() => show('add')}>
             {tGrocery('food.grocery.add')}
           </Button>
           {items.length > 0 ? (
-            <Button variant="text" locked={locked} onPress={() => setDialog('clear')}>
+            <Button variant="text" locked={locked} onPress={() => show('clear')}>
               {tGrocery('food.grocery.clear')}
             </Button>
           ) : null}
@@ -278,7 +284,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
         <AddItemDialog
           busy={busy}
           error={error}
-          onClose={() => setDialog(null)}
+          onClose={() => show(null)}
           onAdd={(line) =>
             save('add', { add: [line] }, () => {
               setDialog(null);
@@ -293,7 +299,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
           today={today}
           busy={busy}
           error={error}
-          onClose={() => setDialog(null)}
+          onClose={() => show(null)}
           onBuild={(range) => build(range, t('food.report.empty'))}
         />
       ) : null}
@@ -302,7 +308,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
           recipes={data.recipes}
           busy={busy}
           error={error}
-          onClose={() => setDialog(null)}
+          onClose={() => show(null)}
           onBuild={(recipeIds) => build({ recipeIds }, t('error.generic'))}
         />
       ) : null}
@@ -318,7 +324,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
           const removeIds = items.map((item) => item.id);
           afterDialogClosed(() => save('clear', { removeIds }, () => heading.current?.focus()));
         }}
-        onCancel={() => setDialog(null)}
+        onCancel={() => show(null)}
       />
     </div>
   );

@@ -14893,6 +14893,10 @@
         {
           "date": "2026-12-24",
           "note": "Lock and swap built. A re-save replaces the items and drops locks: see the new question. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Question 859 answered: a re-save keeps locks; food_unlock_plan_item added (migration 20261231097900, C-FO-89). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14943,6 +14947,10 @@
         {
           "date": "2026-12-24",
           "note": "Built, with its own route as drawn in UI-162. Porții stepper and save button not built: a re-save drops locks (Question 859). (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Unlock control \"Deblochează\" added (copy not drawn). UI-162 Porții stepper and save button still not built: the drawing does not say which meal, unit, step or minimum. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [

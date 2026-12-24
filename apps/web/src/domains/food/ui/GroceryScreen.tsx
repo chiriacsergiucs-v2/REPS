@@ -34,7 +34,6 @@ import {
   ConfirmDialog,
   Dialog,
   focusFirstInvalid,
-  Icon,
   LoadingState,
   NumberField,
   readFailureText,
@@ -45,6 +44,7 @@ import {
   useLoad,
 } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
+import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export interface GroceryScreenProps extends FoodContext {
@@ -215,10 +215,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <button type="button" className="btn btn--text back" onClick={() => nav.back(nav.day(today))}>
-        <Icon name="chevron-left" />
-        <span className="btn__label">{t('nav.food')}</span>
-      </button>
+      <BackControl label={t('nav.food')} onPress={() => nav.back(nav.day(today))} />
       <h1 ref={heading} tabIndex={-1} className="screen__title">
         {tGrocery('food.grocery.title')}
       </h1>

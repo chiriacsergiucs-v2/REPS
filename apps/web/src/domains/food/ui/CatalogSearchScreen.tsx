@@ -8,6 +8,7 @@ import type { CatalogProduct, CatalogReads } from '@reps/domain-food';
 import type { CivilDate } from '@reps/shared/time';
 import { CatalogSearch, type CatalogFavourites } from './CatalogSearch.tsx';
 import type { FoodContext } from './shared.ts';
+import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export interface CatalogSearchScreenProps extends FoodContext {
@@ -33,9 +34,7 @@ export function CatalogSearchScreen(props: CatalogSearchScreenProps): ReactEleme
 
   return (
     <div className="screen food">
-      <button type="button" className="btn btn--text back" onClick={() => nav.back(nav.day(date))}>
-        <span className="btn__label">{t('action.back')}</span>
-      </button>
+      <BackControl label={t('action.back')} onPress={() => nav.back(nav.day(date))} />
       <h1 tabIndex={-1} className="screen__title">
         {t('food.catalog.search.title')}
       </h1>

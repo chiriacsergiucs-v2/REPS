@@ -24,6 +24,7 @@ import {
   UNIT_KEY,
   type FoodContext,
 } from './shared.ts';
+import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export interface FoodEntryScreenProps extends FoodContext {
@@ -174,11 +175,7 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
   };
 
   const parent = nav.day(entry?.journalDate ?? today);
-  const backButton = (
-    <button type="button" className="btn btn--text back" onClick={() => nav.back(parent)}>
-      <span className="btn__label">{t('action.back')}</span>
-    </button>
-  );
+  const backButton = <BackControl label={t('action.back')} onPress={() => nav.back(parent)} />;
 
   if (load.kind === 'loading') {
     return (

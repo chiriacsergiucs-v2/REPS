@@ -21,7 +21,6 @@ import {
   ConfirmDialog,
   Dialog,
   focusFirstInvalid,
-  Icon,
   LoadingState,
   NumberField,
   readFailureText,
@@ -31,6 +30,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export interface PlanScreenProps extends FoodContext, PlanAdapters {
@@ -116,10 +116,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <button type="button" className="btn btn--text back" onClick={() => nav.back(nav.day(today))}>
-        <Icon name="chevron-left" />
-        <span className="btn__label">{t('nav.food')}</span>
-      </button>
+      <BackControl label={t('nav.food')} onPress={() => nav.back(nav.day(today))} />
       <h1 tabIndex={-1} className="screen__title">
         {tPlan('food.plan.title')}
       </h1>

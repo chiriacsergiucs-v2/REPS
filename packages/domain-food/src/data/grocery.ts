@@ -22,6 +22,8 @@ export interface FoodGrocery {
   saveList(input: GrocerySave, opts: CommandOptions): GroceryResult;
   /** C-FO-91: sets the mark, never toggles it. */
   checkItem(input: { itemId: Uuid; checked: boolean }, opts: CommandOptions): GroceryResult;
+  /** C-FO-97: the whole list, for good; also after a consent withdrawal (ADR-049). */
+  deleteList(opts: CommandOptions): Promise<Result<{ removed: number }, CommandError<GroceryError>>>;
   /** C-FO-92: fills an empty list from recipes, diary days or a plan. */
   buildList(input: GroceryBuild, opts: CommandOptions): GroceryResult;
 }
@@ -54,6 +56,7 @@ async function command(name: CommandName, args: Record<string, unknown>, opts: C
 }
 
 export const foodGrocery: FoodGrocery = {
+  deleteList: (opts) => runCommand<{ removed: number }, GroceryError>('food_delete_grocery_list', {}, opts),
   async readList({ accountId }) {
     const rows = await query<Stored>('food_grocery_lists', COLUMNS, { client_id: accountId });
     if (!rows.ok) return err(readError(rows.error));

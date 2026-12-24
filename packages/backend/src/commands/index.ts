@@ -59,6 +59,9 @@ export type CommandName =
   | 'food_save_grocery_list'
   | 'food_check_grocery_item'
   | 'food_build_grocery_list'
+  // ADR-049 (C-FO-96, C-FO-97)
+  | 'food_delete_meal_plans'
+  | 'food_delete_grocery_list'
   | 'food_confirm_suggestion'
   | 'food_skip_suggestion'
   // food routine item editor (Task 197, C-FO-52) and settings (Task 303, C-FO-40; adapter Task 305)

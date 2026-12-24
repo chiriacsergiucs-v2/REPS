@@ -135,7 +135,8 @@ insert into tap.exposed_function values
 -- weekly meal plan (Task 169); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_save_plan(uuid,jsonb)'),                            -- C-FO-81 (Task 169)
-  ('public.food_activate_plan(uuid,jsonb)');                        -- C-FO-82 (Task 169)
+  ('public.food_activate_plan(uuid,jsonb)'),                        -- C-FO-82 (Task 169)
+  ('public.food_add_plan_day_to_diary(uuid,jsonb)');                -- C-FO-85 (Task 170)
 -- meal targets (Task 208); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_set_meal_target(uuid,jsonb)');                     -- C-FO-69 (Task 208)

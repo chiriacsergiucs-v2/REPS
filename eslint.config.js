@@ -86,6 +86,7 @@ export const DOMAIN_MATRIX = {
   strength: [],
   coaching: ['strength', 'food', 'consent'],
   transfer: ['strength', 'food'],
+  social: [],
 };
 const SRC_DOMAINS = Object.keys(DOMAIN_MATRIX);
 const ALL_DOMAINS = [...SRC_DOMAINS, 'discovery', 'commerce'];

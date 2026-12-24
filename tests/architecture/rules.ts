@@ -5,8 +5,20 @@
 // (`model/`, `data/`) plus its screens in apps/web/src/domains/<d>/ui; both are the same domain here.
 import { cycles, imports, specifiers, type Import, type Manifest, type SourceTree } from './source.ts';
 
-/** Domains with a src folder in V1 (measurement since Task 115, with no edge; discovery and commerce are deferred). */
-export const SRC_DOMAINS = ['identity', 'measurement', 'consent', 'food', 'strength', 'coaching', 'transfer'] as const;
+/**
+ * Domains with a src folder in V1 (measurement since Task 115 and social since Task 402, with no edge; discovery and
+ * commerce are deferred).
+ */
+export const SRC_DOMAINS = [
+  'identity',
+  'measurement',
+  'consent',
+  'food',
+  'strength',
+  'coaching',
+  'transfer',
+  'social',
+] as const;
 export type SrcDomain = (typeof SRC_DOMAINS)[number];
 
 /**
@@ -21,6 +33,7 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
   strength: [],
   coaching: ['strength', 'food', 'consent'],
   transfer: ['strength', 'food'],
+  social: [],
 };
 
 /** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022; the kernel is `@reps/shared`). */
@@ -302,6 +315,7 @@ export function docsMatrix(doc: string): { v1: Record<string, string[]>; domainE
     'transfer',
     'discovery',
     'commerce',
+    'social',
   ];
   const words = (cell: string) => names.filter((n) => new RegExp(`\\b${n}\\b`).test(cell));
   const table = (heading: string) => {
@@ -348,8 +362,8 @@ export function checkDocs(doc: string, matrix: Record<string, readonly string[]>
         out.push({ rule: 'EN-7', detail: `${from} → ${to} is not a domain edge in domains.md` });
     }
   }
-  if (Object.keys(domainEdges).length !== 9)
-    out.push({ rule: 'EN-7', detail: `domain table: ${Object.keys(domainEdges).length} domains parsed, 9 expected` });
+  if (Object.keys(domainEdges).length !== 10)
+    out.push({ rule: 'EN-7', detail: `domain table: ${Object.keys(domainEdges).length} domains parsed, 10 expected` });
   return out;
 }
 

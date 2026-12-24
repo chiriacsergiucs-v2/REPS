@@ -85,6 +85,7 @@
     "@reps/domain-food": "workspace:*",
     "@reps/domain-identity": "workspace:*",
     "@reps/domain-measurement": "workspace:*",
+    "@reps/domain-social": "workspace:*",
     "@reps/domain-strength": "workspace:*",
     "@reps/domain-transfer": "workspace:*",
     "@reps/i18n": "workspace:*",

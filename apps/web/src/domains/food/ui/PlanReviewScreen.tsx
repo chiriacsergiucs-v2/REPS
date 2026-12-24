@@ -68,11 +68,18 @@ function itemMeta(data: PlanData, item: MealPlanItem): string {
   return part.ok ? `${amount} · ${energyText(roundOnce(part.value.energyValue, 0), part.value.energyUnit)}` : amount;
 }
 
+/** "Mic dejun · Terci": the meal and what is planned in it. */
+function rowTitle(data: PlanData, item: MealPlanItem): string {
+  const slot = data.slots.find((s) => s.id === item.mealSlotId)?.label ?? tSlot('food.meals.slotNone');
+  return `${slot} · ${itemName(data, item)}`;
+}
+
 export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
   const { accountId, today, online, nav, plans, planPath } = props;
   const weeks = usePlanWeeks(props, accountId);
   const [date, setDate] = useState<CivilDate>(today);
   const [error, setError] = useState<string | null>(null);
+  const [said, setSaid] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [swapping, setSwapping] = useState<{ plan: MealPlan; item: MealPlanItem } | null>(null);
   const inFlight = useRef(false);
@@ -104,6 +111,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
     inFlight.current = true;
     setBusyId(itemId);
     setError(null);
+    setSaid('');
     const done = await runWithPending(pendingKey(accountId, command, itemId), input, (operationId) =>
       send({ operationId, accountId }),
     );
@@ -111,6 +119,11 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
     setBusyId(null);
     if (done.ok) {
       if (command !== 'food_swap_plan_item') focusRow.current = itemId;
+      else {
+        // The row's new text, "meal · recipe", is what a swap changes.
+        const swapped = done.value.items.find((item) => item.id === itemId);
+        if (data && swapped) setSaid(rowTitle(data, swapped));
+      }
       return weeks.adopt(done.value);
     }
     fail(done.error);
@@ -156,6 +169,9 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
       <p role="alert" className="field__error">
         {error ?? ''}
       </p>
+      <p role="status" className="visually-hidden">
+        {said}
+      </p>
       {weeks.load.status === 'loading' ? <LoadingState rows={3} /> : null}
       {weeks.load.status === 'error' ? (
         <div>
@@ -169,8 +185,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
       {data && plan && items.length > 0 ? (
         <ul className="food__list">
           {items.map((item) => {
-            const slot = data.slots.find((s) => s.id === item.mealSlotId)?.label ?? tSlot('food.meals.slotNone');
-            const title = `${slot} · ${itemName(data, item)}`;
+            const title = rowTitle(data, item);
             // Each row's buttons share their visible text, so the name adds the meal.
             const lockName = `${tPlan('food.plan.lock')}: ${title}`;
             const swapName = `${tPlan('food.plan.swap')}: ${title}`;

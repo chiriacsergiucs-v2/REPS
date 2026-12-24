@@ -63,10 +63,10 @@ export const roTransfer = {
   'import.requiredMissing': 'Alege coloanele obligatorii: {fields}.',
   'import.loadReading': 'Cum este scrisă greutatea în fișier',
   'import.loadTotal': 'Total pe bară',
-  'import.loadPerSide': 'Plăci pe o parte',
+  'import.loadPerSide': 'Discuri pe o parte',
   'import.barMass': 'Greutatea barei',
-  'import.collarsMass': 'Greutatea celor două cleme la un loc',
-  'import.loadReadingMissing': 'Completează greutatea barei și a clemelor.',
+  'import.collarsMass': 'Greutatea celor doi închizători la un loc',
+  'import.loadReadingMissing': 'Completează greutatea barei și a închizătorilor.',
   'import.loadReadingHint': 'Greutățile se importă așa cum sunt scrise până alegi.',
 
   'import.exTitle': 'Leagă fiecare denumire din fișier de un exercițiu',

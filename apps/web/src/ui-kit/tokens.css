@@ -46,6 +46,15 @@
   --ambient-fresh: color-mix(in srgb, var(--fresh) 18%, transparent);
 }
 
+/* The chosen accent (Task 228, F-124): the brand colour takes another design-system token; the tints above follow it. */
+:root[data-accent='accent'] {
+  --brand: var(--accent);
+}
+
+:root[data-accent='fresh'] {
+  --brand: var(--fresh);
+}
+
 /* Base: the page, the focus ring and reduced motion. Components style themselves from the tokens above. */
 *,
 *::before,

@@ -42,6 +42,11 @@ export const roIdentity = {
   'appearance.surface.solid': 'Solid',
   'appearance.note': 'Alegerea rămâne pe acest dispozitiv.',
   'appearance.glassOff': 'Suprafața de sticlă este oprită de administrator. Se folosește suprafața solidă.',
+  // Accent colour (Task 228, F-124): the copy of the UI-173 drawing (SCR-097).
+  'account.theme.accent': 'Culoare de accent',
+  'account.theme.accent.brand': 'Verde',
+  'account.theme.accent.accent': 'Roșu',
+  'account.theme.accent.fresh': 'Turcoaz',
   // Admin dashboard (Task 694, ADR-031): defaults and a limit for every device.
   'account.admin': 'Administrare',
   'admin.title': 'Administrare',

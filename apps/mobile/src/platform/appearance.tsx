@@ -6,7 +6,7 @@
 // network; any error or offline read keeps the cache or the fallback. `glassAllowed: false` and a phone that asks for
 // reduced transparency (iOS; absent on Android) always give solid. The result picks one of the four token themes
 // (@reps/tokens) for the ThemeProvider.
-import { FALLBACK_DEFAULTS, type AppDefaults, type Mode, type Surface } from '@reps/shared/appearance';
+import { FALLBACK_DEFAULTS, type Accent, type AppDefaults, type Mode, type Surface } from '@reps/shared/appearance';
 import { logUnexpected } from '@reps/shared/logger';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ThemeId } from '@reps/tokens';
@@ -135,6 +135,9 @@ type AppearanceValue = {
   setChoice: (choice: AppearanceChoice) => void;
   /** Takes the admin defaults just read and keeps them on this device. */
   setDefaults: (defaults: AppDefaults) => void;
+  /** The chosen accent (Task 228, F-124); held in memory only, so it lasts until the app closes (Task 229 stores it). */
+  accent: Accent;
+  setAccent: (accent: Accent) => void;
 };
 
 const AppearanceContext = createContext<AppearanceValue>({
@@ -142,6 +145,8 @@ const AppearanceContext = createContext<AppearanceValue>({
   defaults: FALLBACK_DEFAULTS,
   setChoice: () => undefined,
   setDefaults: () => undefined,
+  accent: 'brand',
+  setAccent: () => undefined,
 });
 
 /** The device's choice, the defaults and the setter (applied at once, kept on this device). */
@@ -163,6 +168,7 @@ export function AppearanceProvider({
   const [choice, setState] = useState<AppearanceChoice>(() => loaded);
   const [stored, setStored] = useState<AppDefaults>(() => loadedDefaults);
   const [reduced, setReduced] = useState(false);
+  const [accent, setAccent] = useState<Accent>('brand');
   const systemDark = useColorScheme() === 'dark';
   useEffect(() => {
     let live = true;
@@ -185,12 +191,12 @@ export function AppearanceProvider({
     void saveAppearanceChoice(next);
   }, []);
   const value = useMemo(
-    () => ({ choice, defaults: effective, setChoice, setDefaults }),
-    [choice, effective, setChoice, setDefaults],
+    () => ({ choice, defaults: effective, setChoice, setDefaults, accent, setAccent }),
+    [choice, effective, setChoice, setDefaults, accent],
   );
   return (
     <AppearanceContext.Provider value={value}>
-      <ThemeProvider themeId={resolveThemeId(choice, effective, systemDark, reduced)} blur={blur}>
+      <ThemeProvider themeId={resolveThemeId(choice, effective, systemDark, reduced)} blur={blur} accent={accent}>
         {children}
       </ThemeProvider>
     </AppearanceContext.Provider>

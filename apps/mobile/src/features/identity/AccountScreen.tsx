@@ -9,10 +9,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useOnline } from '../../platform/network.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
-import { FEATURE_F_009, FEATURE_F_126 } from '../feature-constants.ts';
+import { FEATURE_F_009, FEATURE_F_124, FEATURE_F_126 } from '../feature-constants.ts';
 import { NOTIFICATIONS_HREF } from '../routes.ts';
 import { ABOUT_HREF, ACTIVITIES_HREF, ADMIN_HREF, EXPORT_HREF, IMPORT_HREF, PRIVACY_HREF } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
+import { AccentSection } from './AccentSection.tsx';
 import { AppearanceSection } from './AppearanceSection.tsx';
 import { ConsentSection } from './ConsentSection.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -62,6 +63,7 @@ export function AccountScreen() {
       {email === null ? <LoadingLine quiet /> : <AppText>{t('account.signedInAs', { email })}</AppText>}
       <ConsentSection />
       <AppearanceSection />
+      {FEATURE_F_124 ? <AccentSection /> : null}
       <ListRow title={t('account.import')} onPress={() => router.push(IMPORT_HREF)} />
       <ListRow title={t('account.export')} onPress={() => router.push(EXPORT_HREF)} />
       {FEATURE_F_009 ? (

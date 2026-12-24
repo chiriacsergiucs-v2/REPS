@@ -2,6 +2,7 @@
 // stay here (apps/web/src/domains/identity/ui). Other areas reach identity only through this file (EN-3).
 export * from '@reps/domain-identity';
 export {
+  AccentSection,
   AccountScreen,
   AdminScreen,
   ConsentScreen,

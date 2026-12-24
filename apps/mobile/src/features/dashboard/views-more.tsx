@@ -26,6 +26,7 @@ import { TargetProgress } from '../food/DaySections.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { Series } from '../overview/HistoryScreen.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { PlatesPanel } from '../strength/ExercisePanels.tsx';
 import type { NativeViews } from './Host.tsx';
 import { Loaded, readId } from './Loaded.tsx';
@@ -181,11 +182,16 @@ function ExerciseChooser({ onPick }: { onPick: (exerciseId: string) => void }) {
 function PlateShortcut() {
   const [open, setOpen] = useState(false);
   const [equipment, setEquipment] = useState<Equipment | null>(null);
+  const [failed, setFailed] = useState<{ kind: string } | null>(null);
   const show = async () => {
     const found = await strengthData.equipment();
-    if (found.ok) setEquipment(found.value);
+    // Without the saved equipment the form would open empty and save over it as a first one (revision 0).
+    if (!found.ok) return setFailed(found.error);
+    setFailed(null);
+    setEquipment(found.value);
     setOpen(true);
   };
+  if (failed) return <RetryBlock error={failed} onRetry={() => void show()} />;
   return (
     <>
       <Button variant="secondary" label={tWidgets('widgets.plates.action')} onPress={() => void show()} />
@@ -249,10 +255,15 @@ function RecentTrainerNotes() {
         const rows = await Promise.all(
           unread.value.slice(0, NOTE_SESSIONS).map(async ({ sessionId }) => {
             const notes = await coachingData.listSessionNotes({ sessionId });
-            return notes.ok ? [{ sessionId, note: notes.value[notes.value.length - 1] }] : [];
+            return notes.ok ? ok({ sessionId, note: notes.value[notes.value.length - 1] }) : notes;
           }),
         );
-        return ok(rows.flat());
+        const found = [];
+        for (const row of rows) {
+          if (!row.ok) return err(row.error);
+          found.push(row.value);
+        }
+        return ok(found);
       }}
     >
       {(rows) =>

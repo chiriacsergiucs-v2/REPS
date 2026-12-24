@@ -158,6 +158,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
       weeks.adopt(done.error.current);
       return setError('conflict.title');
     }
+    if (done.error.kind === 'invalid' && done.error.code === 'too_many') return setError('food.limit.rows');
     setError(baseCommandMessage(done.error) ?? 'error.generic');
   };
 

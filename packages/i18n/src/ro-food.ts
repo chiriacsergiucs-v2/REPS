@@ -8,6 +8,9 @@ export const roFood = {
   'action.saveChanges': 'Salvează modificările',
   'action.edit': 'Editează',
   'action.delete': 'Șterge',
+  // At most 100 rows (audit N52; owner text 2026-12-24). The second sentence fits a build from a period only.
+  'food.limit.rows': 'Sunt permise cel mult 100 de rânduri.',
+  'food.limit.period': 'Sunt permise cel mult 100 de rânduri. Alege o perioadă mai scurtă.',
   'action.undoDelete': 'Anulează ștergerea',
   'date.pick': 'Alege data',
   'date.today': 'Azi',

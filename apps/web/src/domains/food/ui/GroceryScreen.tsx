@@ -164,6 +164,10 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
       setError(t('conflict.title'));
       return reload();
     }
+    // A build over 100 rows names `items`, an added line `add` (audit N52).
+    if (failure.kind === 'invalid' && failure.code === 'too_many') {
+      return setError(t(failure.field === 'items' ? 'food.limit.period' : 'food.limit.rows'));
+    }
     const key = baseCommandMessage(failure);
     setError(t(key ?? 'error.generic'));
   };

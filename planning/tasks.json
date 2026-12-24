@@ -13273,7 +13273,7 @@
       "title": "Add the recipe tables and save function",
       "epic": 99,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -13301,7 +13301,7 @@
           "T-181"
         ]
       },
-      "evidence": "PARTIAL: 5 of 6 acceptance items, blocked by an ADR for the trainer read (acceptance 5, Task 888). Built: migration 20261231092700_food_recipes.sql (food_recipes, food_recipe_ingredients, food_save_recipe, C-FO-65). Recipe and lines in one transaction; ingredient food is a personal food of the same client (composite foreign key); batch weight greater than 0; same operation id returns the first result; stale_revision on revise; foreign keys inside the food domain (EN-8). Owner-only: Question 67 and ADR-025 rule 1 (no ADR gives a trainer a recipe read). Checked on a throwaway Postgres 16 with stubs. Pull request: wave 1 of goals/ready-2026-12-21.md. Test gap row 142.",
+      "evidence": "PR #475: migration 20261231096100_food_recipe_trainer_read.sql (acceptance 5, ADR-043 accepted by the owner 2026-12-24), tests in food_recipes.sql; acceptance 1-4 and 6 from PR #473 and earlier",
       "history": [
         {
           "date": "2026-12-19",
@@ -13314,6 +13314,10 @@
         {
           "date": "2026-12-21",
           "note": "Built owner-only in goal run ready-2026-12-21, wave 1 (hand edit); trainer read (acceptance 5) left to Task 888. An empty ingredient list is refused (ruling, no cap invented)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Trainer read built after ADR-043 acceptance. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -13331,7 +13335,7 @@
       "title": "Add the recipe model",
       "epic": 99,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           63
@@ -13351,11 +13355,15 @@
           "T-048"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #475: packages/domain-food/src/model/recipe.ts, tests/domains/food/recipe.test.ts; migration 20261231096800_food_recipe_mass_only.sql refuses a per-100-mL line",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Recipe model built. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -13373,7 +13381,7 @@
       "title": "Add the recipe adapter and screen",
       "epic": 99,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -13397,11 +13405,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #475: adapter packages/domain-food/src/data/recipes.ts, tests/domains/food/recipes-adapter.test.ts. PARTIAL: screen not built (acceptance 3-5 and the round trip of 1-2): no drawing or screen spec defines the recipe list or builder",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Adapter only; the screen waits for a drawing or spec. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -19894,7 +19906,7 @@
       "title": "Add the source link column and validation",
       "epic": 148,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           64
@@ -19913,7 +19925,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #475: migration 20261231096700_food_recipe_source_url.sql, SQL tests in food_recipes.sql",
       "history": [
         {
           "date": "2026-12-17",
@@ -19930,6 +19942,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G11): the recipe tables come first. They are Task 142 (food_recipes and food_recipe_ingredients, grams, PT-203), which already exists in this store, so no duplicate task is added; Task 142 is added to the needs and this task follows it. Task 142 needs Task 139, which ADR-035 (Accepted 2026-12-20) unblocks. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Source link column and validation built. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -21966,7 +21982,7 @@
       "title": "Add cook time and cost level columns to the recipe tables",
       "epic": 164,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           51,
@@ -21992,7 +22008,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #475: migration 20261231096710_food_recipe_filters.sql (cook time and cost level on both recipe tables, library filters), SQL tests in food_library.sql and food_recipes.sql",
       "history": [
         {
           "date": "2026-12-17",
@@ -22009,6 +22025,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G11): the recipe tables come first: Task 142 (food_recipes and food_recipe_ingredients, grams) is added to the needs; Question 104 fixes the cost to 3 bands. The source also wants cook_minutes and cost_level on food_library_recipes, which belongs to the library of Epic 162 (not built; the library table is open): the owner has not said whether to wait for it or cut the task to the user's own recipes. Reported, not decided; build the food_recipes part only after Task 142. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Columns and library filters built; no screen. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -44847,6 +44867,10 @@
         {
           "date": "2026-12-22",
           "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "The owner accepted ADR-043 option B; built in PR #475."
         }
       ],
       "was": [],

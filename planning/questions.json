@@ -3609,6 +3609,15 @@
       "answer": "Keep paused (owner, 2026-12-21). The goal runs the signed-out specs locally instead.",
       "was": [],
       "sources": []
+    },
+    {
+      "number": 858,
+      "title": "After a health-consent withdrawal, may an account still undo the deletion of its own workout comment? A journal restore needs consent (D-494); ADR-047 gates only writing and editing.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

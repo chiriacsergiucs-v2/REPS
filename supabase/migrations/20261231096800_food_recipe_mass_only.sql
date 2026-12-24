@@ -1,0 +1,115 @@
+-- Task 143 acceptance 4 (mass and volume are never crossed): a recipe line is in grams, so a per-100-mL personal food is
+-- refused at save, as the model refuses it. food_save_recipe is redefined whole; only that check is added.
+
+create or replace function public.food_save_recipe(p_operation_id uuid, p_recipe jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_prior jsonb; v_name text; v_line jsonb; v_pos integer := 0; cur public.food_recipes; v_result jsonb;
+  v_uuid constant text := '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
+begin
+  if auth.uid() is null then return private.err('unauthenticated'); end if;
+  if p_operation_id is null then return private.err('invalid', '{"field":"operationId","code":"required"}'); end if;
+  v_prior := private.op_begin(p_operation_id, 'food_save_recipe', coalesce(p_recipe, '{}'::jsonb));
+  if v_prior is not null then return v_prior; end if;
+
+  v_name := btrim(coalesce(p_recipe->>'name', ''));
+  if v_name = '' then
+    return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"required"}'));
+  end if;
+  if char_length(v_name) > 2000 then                                                            -- typed_bounds convention
+    return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}'));
+  end if;
+  if coalesce(p_recipe->>'batchWeightGrams', '') !~ '^[0-9]{1,20}(\.[0-9]{1,20})?$'
+     or (p_recipe->>'batchWeightGrams')::numeric <= 0 then
+    return private.op_finish(p_operation_id, private.err('invalid', '{"field":"batchWeightGrams","code":"positive"}'));
+  end if;
+  if p_recipe ? 'sourceUrl' and jsonb_typeof(p_recipe->'sourceUrl') <> 'null' then             -- Task 279
+    if char_length(p_recipe->>'sourceUrl') > 2000 then
+      return private.op_finish(p_operation_id, private.err('invalid', '{"field":"sourceUrl","code":"too_long"}'));
+    end if;
+    if jsonb_typeof(p_recipe->'sourceUrl') <> 'string' or not private.valid_source_url(p_recipe->>'sourceUrl') then
+      return private.op_finish(p_operation_id, private.err('invalid', '{"field":"sourceUrl","code":"invalid"}'));
+    end if;
+  end if;
+  if p_recipe ? 'cookMinutes' and jsonb_typeof(p_recipe->'cookMinutes') <> 'null'              -- Task 324
+     and p_recipe->>'cookMinutes' !~ '^[0-9]{1,9}$' then
+    return private.op_finish(p_operation_id, private.err('invalid', '{"field":"cookMinutes","code":"invalid"}'));
+  end if;
+  if p_recipe ? 'costLevel' and jsonb_typeof(p_recipe->'costLevel') <> 'null'
+     and p_recipe->>'costLevel' not in ('cheap', 'medium', 'expensive') then
+    return private.op_finish(p_operation_id, private.err('invalid', '{"field":"costLevel","code":"invalid"}'));
+  end if;
+  if jsonb_typeof(p_recipe->'ingredients') is distinct from 'array' or jsonb_array_length(p_recipe->'ingredients') = 0 then
+    return private.op_finish(p_operation_id, private.err('invalid', '{"field":"ingredients","code":"required"}'));
+  end if;
+
+  for v_line in select value from jsonb_array_elements(p_recipe->'ingredients') loop
+    v_pos := v_pos + 1;
+    if jsonb_typeof(v_line) is distinct from 'object' then
+      return private.op_finish(p_operation_id, private.err('invalid',
+        jsonb_build_object('field', 'ingredients', 'code', 'required', 'line', v_pos)));
+    end if;
+    if coalesce(v_line->>'foodId', '') !~* v_uuid then
+      return private.op_finish(p_operation_id, private.err('invalid',
+        jsonb_build_object('field', 'foodId', 'code', 'invalid', 'line', v_pos)));
+    end if;
+    if coalesce(v_line->>'grams', '') !~ '^[0-9]{1,20}(\.[0-9]{1,20})?$' or (v_line->>'grams')::numeric <= 0 then
+      return private.op_finish(p_operation_id, private.err('invalid',
+        jsonb_build_object('field', 'grams', 'code', 'positive', 'line', v_pos)));
+    end if;
+    if not exists (select 1 from public.food_personal_foods
+                    where id = (v_line->>'foodId')::uuid and client_id = auth.uid() and deleted_at is null) then
+      return private.op_finish(p_operation_id, private.err('not_found', jsonb_build_object('line', v_pos)));
+    end if;
+    if not exists (select 1 from public.food_personal_foods
+                    where id = (v_line->>'foodId')::uuid and basis = 'per_100_g') then
+      return private.op_finish(p_operation_id, private.err('invalid',
+        jsonb_build_object('field', 'foodId', 'code', 'mass_only', 'line', v_pos)));
+    end if;
+  end loop;
+
+  if p_recipe ? 'recipeId' then
+    if coalesce(p_recipe->>'recipeId', '') !~* v_uuid then
+      return private.op_finish(p_operation_id, private.err('invalid', '{"field":"recipeId","code":"invalid"}'));
+    end if;
+    if p_recipe->>'baseRevision' is null or p_recipe->>'baseRevision' !~ '^\d{1,9}$' then
+      return private.op_finish(p_operation_id, private.err('invalid', '{"field":"baseRevision","code":"required"}'));
+    end if;
+    select * into cur from public.food_recipes
+     where id = (p_recipe->>'recipeId')::uuid and client_id = auth.uid() for update;
+    if not found then return private.op_finish(p_operation_id, private.err('not_found')); end if;
+    if cur.revision <> (p_recipe->>'baseRevision')::integer then
+      return private.op_finish(p_operation_id, private.err('stale_revision', jsonb_build_object(
+        'currentRevision', cur.revision, 'current', private.recipe_json(cur))));
+    end if;
+    delete from public.food_recipe_ingredients where recipe_id = cur.id;
+    update public.food_recipes set name = v_name, batch_weight_grams = trim_scale((p_recipe->>'batchWeightGrams')::numeric),
+      source_url = case when p_recipe ? 'sourceUrl' then p_recipe->>'sourceUrl' else source_url end,
+      cook_minutes = case when p_recipe ? 'cookMinutes' then (p_recipe->>'cookMinutes')::integer else cook_minutes end,
+      cost_level = case when p_recipe ? 'costLevel' then p_recipe->>'costLevel' else cost_level end,
+      updated_at = now(), revision = cur.revision + 1
+     where id = cur.id returning * into cur;
+  else
+    if not private.valid_zone(p_recipe->>'entryZone') then
+      return private.op_finish(p_operation_id, private.err('invalid', '{"field":"entryZone","code":"unknown_zone"}'));
+    end if;
+    insert into public.food_recipes (client_id, name, batch_weight_grams, source_url, cook_minutes, cost_level,
+      entry_zone, entry_date, created_operation_id)
+    values (auth.uid(), v_name, trim_scale((p_recipe->>'batchWeightGrams')::numeric), p_recipe->>'sourceUrl',
+      (p_recipe->>'cookMinutes')::integer, p_recipe->>'costLevel', p_recipe->>'entryZone', (now() at time zone (p_recipe->>'entryZone'))::date,              -- ADR-043 decision 2
+      p_operation_id)
+    returning * into cur;
+  end if;
+
+  v_pos := 0;
+  for v_line in select value from jsonb_array_elements(p_recipe->'ingredients') loop
+    v_pos := v_pos + 1;
+    insert into public.food_recipe_ingredients (recipe_id, client_id, food_id, position, grams)
+    values (cur.id, auth.uid(), (v_line->>'foodId')::uuid, v_pos, trim_scale((v_line->>'grams')::numeric));
+  end loop;
+
+  v_result := private.ok(private.recipe_json(cur));
+  return private.op_finish(p_operation_id, v_result);
+end $$;
+
+grant execute on function public.food_save_recipe(uuid, jsonb) to authenticated;

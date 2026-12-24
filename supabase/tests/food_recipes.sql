@@ -5,7 +5,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(73);
+select plan(74);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'recipe-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -195,6 +195,14 @@ select is(tap.seen(:t), '0/0', 'ADR-043 after revocation the trainer reads neith
 select tap.recipe(:c2, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln(tap.food_of(:c2, 'Ovaz'), '50'))));
 select is(tap.seen(:t), '0/0', 'ADR-043 no nutrition grant: no recipe, no line');
 select is(tap.seen(:c2), '1/1', 'and the owner reads her own');
+
+-- Task 143 acceptance 4: a per-100-mL food cannot be a recipe line (its grams would cross mass and volume).
+update public.identity_health_consents set withdrawn_at = null where account_id = :c3;
+create temp table ml as select (tap.call(:c3, format('select public.food_save_personal_food(gen_random_uuid(), %L::jsonb)',
+  jsonb_build_object('name', 'Suc', 'basis', 'per_100_ml', 'energyUnit', 'kcal', 'energyValue', '40',
+    'entryZone', 'Europe/Bucharest'))) #>> '{value,id}')::uuid as id;
+select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select id from ml), '10')))) #>> '{error,code}',
+  'mass_only', 'a per-100-mL food is refused as a recipe line');
 
 select * from finish();
 rollback;

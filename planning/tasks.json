@@ -15339,6 +15339,10 @@
         {
           "date": "2026-12-24",
           "note": "PARTIAL: retry-logs-once not tested; no recipe builder or portions count in the app (Task 144), no recipe reference on the entry (Task 145). (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Audit S31: recipes tab of SCR-072 and the builder with portions count built from UI-192..UI-195 (owner approved); tests/find-it/food/recipe-builder.test.tsx. No recipe deletion; not tried against a real database or a device. (hand edit of planning/tasks.json)"
         }
       ],
       "was": [

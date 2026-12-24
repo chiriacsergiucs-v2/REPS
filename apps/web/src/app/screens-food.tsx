@@ -45,6 +45,9 @@ import {
   NutrientTotals,
   NutritionReportScreen,
   PersonalFoodsScreen,
+  RecipeListScreen,
+  RecipeBuilderScreen,
+  RecipeTabs,
   GroceryScreen,
   PlanReviewScreen,
   PlanScreen,
@@ -86,7 +89,7 @@ import { NetCarbsSlot } from './net-carbs-slot.tsx';
 import { WithBack } from './BackButton.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
-import { href, useRouter } from './router.tsx';
+import { href, useRouter, useBack } from './router.tsx';
 
 const dateParam = (raw: string | null): CivilDate | null => {
   const parsed = parseCivilDate(raw ?? '');
@@ -468,17 +471,62 @@ function RoutineRoute(): ReactElement | null {
   );
 }
 
-/** RT-49 SCR-072 (Task 141): the client's own foods read and write through their adapter; the serving controls follow F-030 (Task 194). */
+/**
+ * RT-49 SCR-072 (Task 141; audit S31): the client's own foods, the recipes tab (`?tab=retete`) and the recipe builder
+ * (`?reteta=noua` or an id). Foods read and write through their adapter; the serving controls follow F-030 (Task 194).
+ */
 function PersonalFoodsRoute(): ReactElement | null {
   const ctx = useFoodContext();
+  const { search } = useRouter();
+  const params = new URLSearchParams(search);
+  const foodsHref = FOOD_PATHS.personalFoods;
+  const recipesPath = `${foodsHref}?tab=retete`;
+  const editing = params.get('reteta');
+  // Editing is opened from the recipe's screen where that is in the build; a new recipe from the recipes tab.
+  const editedId = uuidParam(editing);
+  const builderParent =
+    __FEATURE_F_115__ && __FEATURE_F_017__ && editedId ? `${FOOD_PATHS.recipe}/${editedId}` : recipesPath;
+  const leaveBuilder = useBack(builderParent);
   if (!ctx) return null;
+  if (editing !== null) {
+    const recipeId = editing === 'noua' ? null : uuidParam(editing);
+    if (editing !== 'noua' && !recipeId) return <NotFound />;
+    return (
+      <WithBack parent={builderParent}>
+        <RecipeBuilderScreen
+          key={editing}
+          {...ctx}
+          recipes={foodRecipes}
+          personalFoods={foodPersonalFoods}
+          recipeId={recipeId}
+          onSaved={leaveBuilder}
+          missing={<NotFound />}
+        />
+      </WithBack>
+    );
+  }
+  const current = params.get('tab') === 'retete' ? 'recipes' : 'foods';
+  const tabs = <RecipeTabs current={current} foodsHref={href(foodsHref)} recipesHref={href(recipesPath)} />;
   return (
     <WithBack parent={ctx.nav.day(ctx.today)}>
-      <PersonalFoodsScreen
-        {...ctx}
-        personalFoods={foodPersonalFoods}
-        {...(__FEATURE_F_030__ ? { servings: foodServings } : {})}
-      />
+      {current === 'recipes' ? (
+        <RecipeListScreen
+          recipes={foodRecipes}
+          accountId={ctx.accountId}
+          tabs={tabs}
+          recipeHref={(id) =>
+            href(__FEATURE_F_115__ && __FEATURE_F_017__ ? `${FOOD_PATHS.recipe}/${id}` : `${foodsHref}?reteta=${id}`)
+          }
+          newHref={href(`${foodsHref}?reteta=noua`)}
+        />
+      ) : (
+        <PersonalFoodsScreen
+          {...ctx}
+          personalFoods={foodPersonalFoods}
+          {...(__FEATURE_F_030__ ? { servings: foodServings } : {})}
+          tabs={tabs}
+        />
+      )}
     </WithBack>
   );
 }
@@ -544,7 +592,16 @@ function RecipeRoute({ id }: { id: string }): ReactElement | null {
   const recipeId = uuidParam(id);
   if (!recipeId) return <NotFound />;
   if (!ctx) return null;
-  return <RecipeScreen key={recipeId} {...ctx} recipes={foodRecipes} recipeId={recipeId} missing={<NotFound />} />;
+  return (
+    <RecipeScreen
+      key={recipeId}
+      {...ctx}
+      recipes={foodRecipes}
+      recipeId={recipeId}
+      missing={<NotFound />}
+      {...(__FEATURE_F_099__ ? { editHref: href(`${FOOD_PATHS.personalFoods}?reteta=${recipeId}`) } : {})}
+    />
+  );
 }
 
 /** RT-50 SCR-090 (Task 315): the ideas of the day opened on `?data=`; the screen sends nothing. */

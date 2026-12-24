@@ -42,6 +42,8 @@ export interface RecipeScreenProps extends FoodContext {
   recipeId: Uuid;
   /** Shown when the recipe is not one of the owner's. */
   missing: ReactNode;
+  /** The builder for this recipe (audit S31); absent while F-099 is off. */
+  editHref?: string;
 }
 
 type Loaded = {
@@ -194,6 +196,11 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
             <Button variant="primary" busy={busy} onPress={() => void log(recipe.name)}>
               {tRecipe('food.recipe.perPortion.log')}
             </Button>
+          ) : null}
+          {props.editHref ? (
+            <a className="link link--standalone" href={props.editHref}>
+              {tRecipe('food.recipe.edit')}
+            </a>
           ) : null}
           {loaded.per100g ? (
             <LogAmount

@@ -23,14 +23,16 @@ function visibleHeading(main: HTMLElement): HTMLElement | null {
 
 export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const { account, expired, updateRequired } = useServices();
-  const { path } = useRouter();
+  const { path, search } = useRouter();
+  // A query can name another screen (the recipes tab and builder of SCR-072).
+  const screen = path + search;
   const online = useOnlineStatus();
   const mainRef = useRef<HTMLElement>(null);
-  const firstPath = useRef(path);
+  const firstScreen = useRef(screen);
 
   useEffect(() => {
-    if (path === firstPath.current) return;
-    firstPath.current = '';
+    if (screen === firstScreen.current) return;
+    firstScreen.current = '';
     const main = mainRef.current;
     if (!main) return;
     const heading = visibleHeading(main);
@@ -48,7 +50,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
     });
     observer.observe(main, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [path]);
+  }, [screen]);
 
   const signedIn = account !== null;
   return (

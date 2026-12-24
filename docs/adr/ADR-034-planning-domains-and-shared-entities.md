@@ -1,6 +1,6 @@
 # ADR-034: Planning, recipes and schedule: no new domain, the shared Plan entity in food, the training schedule in strength, device items in identity and platform
 
-- Status: Accepted (owner, 2026-12-19, answers to Questions 70, 72, 73, 74, 75, 77 and 84 and to the three placement questions below). Nothing is built.
+- Status: Accepted (owner, 2026-12-19, answers to Questions 70, 72, 73, 74, 75, 77 and 84 and to the three placement questions below). Partly built: the food catalogue, library, personal food, recipe, meal slot and meal plan tables and the strength schedule tables exist; the `food → strength` read of decision 5 is not added.
 - Date: 2026-12-19 · Stage: decision record; change class C4 (a boundary and an edge decision, no table and no code)
 - Evidence: `docs/research/reps-implementation-plan.md` ED-01, ED-03, ED-04, ED-05; `docs/flow-04/domains.md` (Domain table, _Notes on the edges_, _V1 TypeScript edges_); ADR-009, ADR-010, ADR-022.
 

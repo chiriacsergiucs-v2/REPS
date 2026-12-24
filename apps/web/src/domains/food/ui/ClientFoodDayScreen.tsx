@@ -9,6 +9,7 @@ import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import {
   Button,
+  BackControl,
   DateStepper,
   DeniedState,
   EmptyState,
@@ -35,6 +36,8 @@ export interface ClientFoodDayScreenProps {
   /** Ready href of SCR-042, for the denied state. */
   backHref: string;
   onDate(date: CivilDate): void;
+  /** "Înapoi" to SCR-042 (UI-D22). */
+  onBack(): void;
   /** The signed-in trainer (operation ids and pending keys are per account). */
   accountId?: AccountId | undefined;
   /** The goal form (F-093), passed only when the feature is enabled (ADR-015). Shown only while nutrition is shared. */
@@ -74,6 +77,8 @@ export function ClientFoodDayScreen(props: ClientFoodDayScreenProps): ReactEleme
 
   return (
     <div className="screen food">
+      {/* The denied state brings its own way back. */}
+      {nutritionShared ? <BackControl label={t('action.back')} onPress={props.onBack} /> : null}
       <h1 tabIndex={-1} className="screen__title">
         {title}
       </h1>

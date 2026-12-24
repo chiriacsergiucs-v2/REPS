@@ -4,6 +4,7 @@
 // to the visible countdown and its announcement: a browser that lacks or refuses them changes nothing else.
 // The phone app has the same rule in apps/mobile/src/platform/rest-alerts.ts.
 import { useEffect, useRef } from 'react';
+import { readRestAlert } from '../../../platform/device-preferences.ts';
 
 /** The signal is given only when the end is seen this soon after it happened: a late return to the app stays silent. */
 export const REST_END_WINDOW_MS = 3000;
@@ -61,6 +62,8 @@ export function useRestEndSignal(endedAt: number | null, nowMs: number): void {
     if (endedAt === null || seen.current === endedAt) return;
     seen.current = endedAt;
     if (document.visibilityState !== 'visible' || nowMs - endedAt > REST_END_WINDOW_MS) return;
+    // Read at the end of the rest, so the setting holds for a rest that was already running.
+    if (!readRestAlert()) return;
     // Not every browser has it (iPhone); a refusal answers false and never throws.
     if (typeof navigator.vibrate === 'function') navigator.vibrate(VIBRATION_MS);
     playTone();

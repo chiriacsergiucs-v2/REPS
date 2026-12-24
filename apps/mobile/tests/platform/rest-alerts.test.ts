@@ -9,6 +9,7 @@ import {
   REST_TIMER_AWAKE_TAG,
   restEndHaptic,
   scheduleRestEndNotification,
+  setRestAlert,
   useRestEndHaptic,
   useScreenAwake,
 } from '../../src/platform/rest-alerts.ts';
@@ -118,5 +119,17 @@ describe('rest alerts', () => {
     expect(notifications.requestPermissionsAsync).not.toHaveBeenCalled();
     expect(await scheduleRestEndNotification(Date.now() - 1)).toBe(false);
     expect(notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  it('audit S34: switched off, no haptic is given and no notification is scheduled; on again, both work', async () => {
+    await setRestAlert(false);
+    expect(notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(REST_END_NOTIFICATION_ID);
+    await renderHook(() => useRestEndHaptic(1_000, 1_000));
+    expect(haptics.notificationAsync).not.toHaveBeenCalled();
+    expect(await scheduleRestEndNotification(Date.now() + 60_000)).toBe(false);
+    expect(notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    await setRestAlert(true);
+    await renderHook(() => useRestEndHaptic(2_000, 2_000));
+    expect(haptics.notificationAsync).toHaveBeenCalledTimes(1);
   });
 });

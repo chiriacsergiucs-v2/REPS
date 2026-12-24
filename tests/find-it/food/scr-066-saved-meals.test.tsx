@@ -196,4 +196,11 @@ describe.each(WIDTHS)('SCR-066 at %i px', (width) => {
     expect(await screen.findByRole('heading', { level: 1, name: t('food.savedMeal.title') })).toBeTruthy();
     expect((screen.getByLabelText(t('food.savedMeal.logTo')) as HTMLInputElement).value).toBe('2026-12-08');
   });
+
+  test('audit S39 a day with no entries still links to the saved meals of that day', async () => {
+    open(width, '/mancare/2026-12-08');
+    expect(await screen.findByText(t('food.day.empty'))).toBeTruthy();
+    const link = screen.getByRole('link', { name: t('food.savedMeal.saveAction') });
+    expect(link.getAttribute('href')).toContain('/mancare/mese?data=2026-12-08');
+  });
 });

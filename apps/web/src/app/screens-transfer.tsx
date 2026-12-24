@@ -19,6 +19,8 @@ import {
   type TransferContext,
 } from '../domains/transfer/index.ts';
 import { deviceZone } from '@reps/shared/time';
+import { WithBack } from './BackButton.tsx';
+import { PATHS } from './routes.ts';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { href, useRouter } from './router.tsx';
@@ -79,7 +81,12 @@ function useActivityContext(): ActivityContext | null {
 function ActivityRoute({ routeId }: { routeId: 'RT-47' | 'RT-48' }): ReactElement | null {
   const ctx = useActivityContext();
   if (!ctx) return null;
-  return routeId === 'RT-47' ? <ActivityFileScreen ctx={ctx} /> : <ActivitySourceScreen ctx={ctx} />;
+  // The import is reached from the imported list, so that is its parent (UI-D22).
+  return (
+    <WithBack parent={routeId === 'RT-47' ? '/cont/activitati' : PATHS.account}>
+      {routeId === 'RT-47' ? <ActivityFileScreen ctx={ctx} /> : <ActivitySourceScreen ctx={ctx} />}
+    </WithBack>
+  );
 }
 
 function ExportRoute(): ReactElement | null {
@@ -108,7 +115,12 @@ export function transferScreen(routeId: string): ReactElement | null {
             render={(ctx) => (
               <>
                 <WizardDraftKeeper ctx={ctx} />
-                {render(ctx)}
+                {/* Steps 2 to 4 have the wizard's own "Înapoi" to the step before. */}
+                {routeId === 'RT-26' || routeId === 'RT-30' ? (
+                  <WithBack parent={PATHS.account}>{render(ctx)}</WithBack>
+                ) : (
+                  render(ctx)
+                )}
               </>
             )}
           />
@@ -119,7 +131,9 @@ export function transferScreen(routeId: string): ReactElement | null {
   if (__FEATURE_F_060__ && routeId === 'RT-31') {
     return (
       <RouteGuard auth="signedIn" features={['F-060']}>
-        <ExportRoute />
+        <WithBack parent={PATHS.account}>
+          <ExportRoute />
+        </WithBack>
       </RouteGuard>
     );
   }

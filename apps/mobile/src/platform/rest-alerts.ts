@@ -49,12 +49,12 @@ export async function loadRestAlert(): Promise<void> {
 /** Takes effect at once; switching off also removes the pending notification. */
 export async function setRestAlert(on: boolean): Promise<void> {
   apply(on);
+  // Written first, in call order: a quick off then on never leaves "off" stored.
+  const stored = AsyncStorage.setItem(REST_ALERT_KEY, on ? 'on' : 'off').catch(() =>
+    logUnexpected({ source: 'platform.rest_alerts', code: 'storage_unavailable' }),
+  );
   if (!on) await cancelRestEndNotification();
-  try {
-    await AsyncStorage.setItem(REST_ALERT_KEY, on ? 'on' : 'off');
-  } catch {
-    logUnexpected({ source: 'platform.rest_alerts', code: 'storage_unavailable' });
-  }
+  await stored;
 }
 
 export function useRestAlert(): boolean {

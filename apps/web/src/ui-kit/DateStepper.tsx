@@ -45,6 +45,16 @@ export function DateStepper(props: DateStepperProps): ReactElement {
             value={props.value}
             onChange={(e) => props.onPick?.(e.target.value)}
             // A desktop browser opens its calendar only from the input's own icon, which is not visible here.
+            // A press must not uncover the input (:focus-visible matches it too): only the keyboard does.
+            onPointerDown={(e) => {
+              e.currentTarget.dataset.pointer = 'true';
+            }}
+            onKeyDown={(e) => {
+              delete e.currentTarget.dataset.pointer;
+            }}
+            onBlur={(e) => {
+              delete e.currentTarget.dataset.pointer;
+            }}
             onClick={(e) => {
               try {
                 e.currentTarget.showPicker?.();

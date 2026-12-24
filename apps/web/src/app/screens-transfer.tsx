@@ -81,8 +81,9 @@ function useActivityContext(): ActivityContext | null {
 function ActivityRoute({ routeId }: { routeId: 'RT-47' | 'RT-48' }): ReactElement | null {
   const ctx = useActivityContext();
   if (!ctx) return null;
+  // The import is reached from the imported list, so that is its parent (UI-D22).
   return (
-    <WithBack parent={PATHS.account}>
+    <WithBack parent={routeId === 'RT-47' ? '/cont/activitati' : PATHS.account}>
       {routeId === 'RT-47' ? <ActivityFileScreen ctx={ctx} /> : <ActivitySourceScreen ctx={ctx} />}
     </WithBack>
   );

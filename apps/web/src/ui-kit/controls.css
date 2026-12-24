@@ -259,7 +259,7 @@ textarea.field__input {
   opacity: 0;
   cursor: pointer;
 }
-.stepper__pick:focus-visible {
+.stepper__pick:focus-visible:not([data-pointer]) {
   opacity: 1;
   background: var(--surface-100);
   color: var(--ink);

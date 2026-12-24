@@ -26,7 +26,7 @@ const CHILDREN: ReadonlyArray<readonly [route: string, parent: string]> = [
   ['/cont/export', '/cont'],
   ['/cont/import', '/cont'],
   ['/cont/activitati', '/cont'],
-  ['/cont/activitati/import', '/cont'],
+  ['/cont/activitati/import', '/cont/activitati'],
   ['/cont/acord', '/cont'],
 ];
 

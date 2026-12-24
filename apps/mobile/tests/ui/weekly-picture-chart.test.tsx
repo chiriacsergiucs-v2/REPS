@@ -6,7 +6,7 @@ import { weekStartOfDate } from '@reps/domain-strength';
 import { civilDateAt, deviceZone, type Instant } from '@reps/shared/time';
 import { ThemeProvider } from '@reps/ui-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { capturedTexts } from './captured.ts';
 import { fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 import { ports, resetFakes } from './catchup-food-mocks.ts';
@@ -129,6 +129,8 @@ describe('Task 897: the weekly picture', () => {
 type Box = { left: number; top: number; width: number; height: number };
 
 describe('Task 897: the line chart', () => {
+  // The preset's window reports a text scale of 2; the geometry below is the one at the system default of 1.
+  beforeEach(() => Dimensions.set({ window: { ...Dimensions.get('window'), fontScale: 1 } }));
   const chart = (values: number[]) =>
     render(
       <ThemeProvider>

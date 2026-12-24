@@ -12,6 +12,7 @@ const HEIGHT = 160;
 const PAD = { left: 48, right: 8, bottom: 8 };
 const TICKS = 3;
 const MAX_SCALE = 2;
+const ROW = 16;
 
 function niceMax(max: number): number {
   if (!(max > 0)) return 1;
@@ -24,7 +25,7 @@ export function LineChart({ points }: { points: ReadonlyArray<ChartPoint> }) {
   const [width, setWidth] = useState(320);
   // The axis numbers follow the system text size, up to 200 % (WCAG 1.4.4); their column and row grow with them.
   const scale = Math.min(Math.max(useWindowDimensions().fontScale, 1), MAX_SCALE);
-  const row = theme.text.caption.lineHeight * scale;
+  const row = ROW * scale;
   const left = PAD.left * scale;
   const top = row / 2;
   const finite = points.filter((p) => Number.isFinite(p.value));

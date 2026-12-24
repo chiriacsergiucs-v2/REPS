@@ -35,6 +35,7 @@ describe('SCR-045 re-share after a revoke', () => {
         nutritionShared={nutritionShared}
         backHref="/conexiuni"
         onDate={() => undefined}
+        onBack={() => undefined}
       />
     );
     const view = render(screenWith(true));

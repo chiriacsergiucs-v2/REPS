@@ -16,6 +16,7 @@ import { useLoad } from '../useLoad.ts';
 import { AccentSection } from './AccentSection.tsx';
 import { AppearanceSection } from './AppearanceSection.tsx';
 import { ConsentSection } from './ConsentSection.tsx';
+import { RestAlertSetting } from './RestAlertSetting.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
 
@@ -64,6 +65,7 @@ export function AccountScreen() {
       <ConsentSection />
       <AppearanceSection />
       {FEATURE_F_124 ? <AccentSection /> : null}
+      <RestAlertSetting />
       <ListRow title={t('account.import')} onPress={() => router.push(IMPORT_HREF)} />
       <ListRow title={t('account.export')} onPress={() => router.push(EXPORT_HREF)} />
       {FEATURE_F_009 ? (

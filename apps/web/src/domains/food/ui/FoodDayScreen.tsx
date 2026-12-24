@@ -17,7 +17,6 @@ import {
   MenuButton,
   readFailureText,
   StatusTag,
-  TextField,
   useToast,
   useFocusAfterRemoval,
 } from '../../../ui-kit/index.ts';
@@ -282,23 +281,23 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
       <h1 ref={heading} tabIndex={-1} className="screen__title">
         {t('food.day.title')}
       </h1>
-      <DateStepper mode="day" value={date} today={today} onChange={go} />
-      <div className="food__row">
-        <TextField
-          label={t('date.pick')}
-          type="date"
-          value={date}
-          onChange={(raw) => {
-            const picked = parseCivilDate(raw);
-            if (picked.ok) go(picked.value);
-          }}
-        />
-        {date !== today ? (
-          <Button variant="secondary" onPress={() => go(today)}>
-            {t('date.today')}
-          </Button>
-        ) : null}
-      </div>
+      <DateStepper
+        mode="day"
+        value={date}
+        today={today}
+        onChange={go}
+        onPick={(raw) => {
+          const picked = parseCivilDate(raw);
+          if (picked.ok) go(picked.value);
+        }}
+        after={
+          date !== today ? (
+            <Button variant="secondary" onPress={() => go(today)}>
+              {t('date.today')}
+            </Button>
+          ) : null
+        }
+      />
       {load.kind === 'ready' ? <DayTotalsLines totals={load.day.totals} /> : null}
       {load.kind === 'ready' && load.day.entries.length > 0 ? <MacroTotals {...props} reloadKey={attempt} /> : null}
       {props.NetCarbsSlot && load.kind === 'ready' ? (
@@ -335,9 +334,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
           ))}
         </ul>
       ) : null}
-      {props.SaveMealSlot && load.kind === 'ready' && load.day.entries.length > 0 ? (
-        <props.SaveMealSlot {...props} />
-      ) : null}
+      {props.SaveMealSlot && load.kind === 'ready' ? <props.SaveMealSlot {...props} /> : null}
       {props.IdeasSlot ? <props.IdeasSlot {...props} /> : null}
       {props.TrendsSlot ? <props.TrendsSlot /> : null}
       {props.PlanSlot ? <props.PlanSlot /> : null}

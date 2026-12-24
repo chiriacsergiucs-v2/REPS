@@ -83,6 +83,7 @@ import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { FOOD_PATHS } from './routes-food.ts';
 import { useFoodContext } from './context-food.ts';
 import { NetCarbsSlot } from './net-carbs-slot.tsx';
+import { WithBack } from './BackButton.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { href, useRouter } from './router.tsx';
@@ -370,13 +371,15 @@ function GoalsRoute(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
   return (
-    <GoalsScreen
-      {...ctx}
-      GoalSlot={__FEATURE_F_093__ ? GoalSection : undefined}
-      TargetsSlot={__FEATURE_F_095__ ? TargetsSection : undefined}
-      BudgetSlot={BudgetSlot}
-      MealTargetsSlot={MealTargetsSlot}
-    />
+    <WithBack parent={ctx.nav.day(ctx.today)}>
+      <GoalsScreen
+        {...ctx}
+        GoalSlot={__FEATURE_F_093__ ? GoalSection : undefined}
+        TargetsSlot={__FEATURE_F_095__ ? TargetsSection : undefined}
+        BudgetSlot={BudgetSlot}
+        MealTargetsSlot={MealTargetsSlot}
+      />
+    </WithBack>
   );
 }
 
@@ -410,7 +413,11 @@ async function loadReport(
 function ReportRoute(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
-  return <NutritionReportScreen today={ctx.today} load={loadReport} />;
+  return (
+    <WithBack parent={ctx.nav.day(ctx.today)}>
+      <NutritionReportScreen today={ctx.today} load={loadReport} />
+    </WithBack>
+  );
 }
 
 /** RT-42 SCR-066 (Task 149): the saved meals read and write through their adapter; the day opens on `?data=`. */
@@ -419,21 +426,33 @@ function MealsRoute(): ReactElement | null {
   const { search } = useRouter();
   if (!ctx) return null;
   const date = dateParam(new URLSearchParams(search).get('data')) ?? ctx.today;
-  return <SavedMealScreen {...ctx} savedMeals={foodSavedMeals} date={date} />;
+  return (
+    <WithBack parent={ctx.nav.day(date)}>
+      <SavedMealScreen {...ctx} savedMeals={foodSavedMeals} date={date} />
+    </WithBack>
+  );
 }
 
 /** RT-43 SCR-067 (Task 154): the nutrient rows of the range from the owner-only view; the screen sends nothing. */
 function AnalysisRoute(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
-  return <AnalysisScreen today={ctx.today} load={(from, to) => foodSeriesReads.getNutrientSeries(from, to)} />;
+  return (
+    <WithBack parent={ctx.nav.day(ctx.today)}>
+      <AnalysisScreen today={ctx.today} load={(from, to) => foodSeriesReads.getNutrientSeries(from, to)} />
+    </WithBack>
+  );
 }
 
 /** RT-77 SCR-098 (Task 133): the owner's day totals of the last 7, 30 or 90 days; the screen sends nothing. */
 function TrendsRoute(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
-  return <TrendsScreen today={ctx.today} reads={foodSeriesReads} />;
+  return (
+    <WithBack parent={ctx.nav.day(ctx.today)}>
+      <TrendsScreen today={ctx.today} reads={foodSeriesReads} />
+    </WithBack>
+  );
 }
 
 /** RT-44 SCR-068 (Task 197): the routine editor, opened on `?rutina=` from the card's "Editează". */
@@ -442,7 +461,11 @@ function RoutineRoute(): ReactElement | null {
   const { search } = useRouter();
   if (!ctx) return null;
   const itemId = uuidParam(new URLSearchParams(search).get('rutina'));
-  return <RoutineScreen {...ctx} routineItems={foodRoutineItems} suggestions={foodSuggestions} itemId={itemId} />;
+  return (
+    <WithBack parent={ctx.nav.day(ctx.today)}>
+      <RoutineScreen {...ctx} routineItems={foodRoutineItems} suggestions={foodSuggestions} itemId={itemId} />
+    </WithBack>
+  );
 }
 
 /** RT-49 SCR-072 (Task 141): the client's own foods read and write through their adapter; the serving controls follow F-030 (Task 194). */
@@ -450,11 +473,13 @@ function PersonalFoodsRoute(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
   return (
-    <PersonalFoodsScreen
-      {...ctx}
-      personalFoods={foodPersonalFoods}
-      {...(__FEATURE_F_030__ ? { servings: foodServings } : {})}
-    />
+    <WithBack parent={ctx.nav.day(ctx.today)}>
+      <PersonalFoodsScreen
+        {...ctx}
+        personalFoods={foodPersonalFoods}
+        {...(__FEATURE_F_030__ ? { servings: foodServings } : {})}
+      />
+    </WithBack>
   );
 }
 
@@ -528,7 +553,11 @@ function IdeasRoute(): ReactElement | null {
   const { search } = useRouter();
   if (!ctx) return null;
   const date = dateParam(new URLSearchParams(search).get('data')) ?? ctx.today;
-  return <MealIdeasScreen {...ctx} mealIdeas={mealIdeasReads} date={date} />;
+  return (
+    <WithBack parent={ctx.nav.day(date)}>
+      <MealIdeasScreen {...ctx} mealIdeas={mealIdeasReads} date={date} />
+    </WithBack>
+  );
 }
 
 /** RT-73 SCR-114 (Task 473): the picture of the day opened on `?data=`; only the chosen field names are saved. */
@@ -537,7 +566,11 @@ function StoryRoute(): ReactElement | null {
   const { search } = useRouter();
   if (!ctx) return null;
   const date = dateParam(new URLSearchParams(search).get('data')) ?? ctx.today;
-  return <StoryScreen key={date} {...ctx} storySettings={foodStorySettings} date={date} />;
+  return (
+    <WithBack parent={ctx.nav.day(date)}>
+      <StoryScreen key={date} {...ctx} storySettings={foodStorySettings} date={date} />
+    </WithBack>
+  );
 }
 
 function EntryRoute({ id }: { id: string }): ReactElement | null {

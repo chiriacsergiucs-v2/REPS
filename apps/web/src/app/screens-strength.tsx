@@ -34,6 +34,7 @@ import { t } from '@reps/i18n';
 import { parseUuid } from '@reps/shared/ids';
 import { civilDateAt, parseCivilMonth, deviceZone } from '@reps/shared/time';
 import { STRENGTH_BASE as BASE, useStrengthContext } from './context-strength.ts';
+import { WithBack } from './BackButton.tsx';
 import { NotFound } from './NotFound.tsx';
 import { SessionCoachingSlot } from './screens-coaching.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
@@ -92,27 +93,31 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
       case 'RT-13':
         return (
           <RouteGuard auth="signedIn" features={['F-018']}>
-            <Screen
-              render={(ctx) => (
-                <ActiveWorkoutScreen
-                  ctx={ctx}
-                  // F-046 and F-049 (Tasks 237, 240): the grouping and warm-up controls only in a build that enables them (T-201).
-                  superset={__FEATURE_F_046__ ? supersetParts : undefined}
-                  warmup={__FEATURE_F_049__ ? warmupParts : undefined}
-                  // F-059 (Task 247): the confirmation state of a finish; not selected, so absent from the build.
-                  finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined}
-                  // F-057 (Task 201): the labelled previous set; not selected, so absent from the build.
-                  previousSet={__FEATURE_F_057__ ? previousSetParts : undefined}
-                  places={places}
-                />
-              )}
-            />
+            <WithBack parent={BASE}>
+              <Screen
+                render={(ctx) => (
+                  <ActiveWorkoutScreen
+                    ctx={ctx}
+                    // F-046 and F-049 (Tasks 237, 240): the grouping and warm-up controls only in a build that enables them (T-201).
+                    superset={__FEATURE_F_046__ ? supersetParts : undefined}
+                    warmup={__FEATURE_F_049__ ? warmupParts : undefined}
+                    // F-059 (Task 247): the confirmation state of a finish; not selected, so absent from the build.
+                    finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined}
+                    // F-057 (Task 201): the labelled previous set; not selected, so absent from the build.
+                    previousSet={__FEATURE_F_057__ ? previousSetParts : undefined}
+                    places={places}
+                  />
+                )}
+              />
+            </WithBack>
           </RouteGuard>
         );
       case 'RT-38':
         return (
           <RouteGuard auth="signedIn" features={['F-018']}>
-            <ActivityRoute />
+            <WithBack parent={BASE}>
+              <ActivityRoute />
+            </WithBack>
           </RouteGuard>
         );
       case 'RT-14': {
@@ -120,20 +125,22 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
         if (!id.ok) return <NotFound />;
         return (
           <RouteGuard auth="signedIn" features={['F-018']}>
-            <Screen
-              render={(ctx) => (
-                <SessionScreen
-                  ctx={ctx}
-                  sessionId={id.value}
-                  superset={__FEATURE_F_046__ ? supersetParts : undefined}
-                  warmup={__FEATURE_F_049__ ? warmupParts : undefined}
-                  // The coaching slot (WP-055, WP-057; RV2-016): notes and comments when F-022 or F-069 is on.
-                  coaching={
-                    __FEATURE_F_022__ || __FEATURE_F_069__ ? <SessionCoachingSlot sessionId={id.value} /> : null
-                  }
-                />
-              )}
-            />
+            <WithBack parent={BASE}>
+              <Screen
+                render={(ctx) => (
+                  <SessionScreen
+                    ctx={ctx}
+                    sessionId={id.value}
+                    superset={__FEATURE_F_046__ ? supersetParts : undefined}
+                    warmup={__FEATURE_F_049__ ? warmupParts : undefined}
+                    // The coaching slot (WP-055, WP-057; RV2-016): notes and comments when F-022 or F-069 is on.
+                    coaching={
+                      __FEATURE_F_022__ || __FEATURE_F_069__ ? <SessionCoachingSlot sessionId={id.value} /> : null
+                    }
+                  />
+                )}
+              />
+            </WithBack>
           </RouteGuard>
         );
       }
@@ -152,7 +159,9 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
         if (!month.ok) return <NotFound />;
         return (
           <RouteGuard auth="signedIn" features={['F-018', 'F-045']}>
-            <Screen render={(ctx) => <CalendarScreen ctx={ctx} month={month.value} />} />
+            <WithBack parent={BASE}>
+              <Screen render={(ctx) => <CalendarScreen ctx={ctx} month={month.value} />} />
+            </WithBack>
           </RouteGuard>
         );
       }
@@ -163,41 +172,50 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
     if (!id.ok) return <NotFound />;
     return (
       <RouteGuard auth="signedIn" features={['F-018', 'F-055']}>
-        <Screen
-          render={(ctx) => (
-            <ExerciseHistoryScreen
-              ctx={ctx}
-              exerciseId={id.value}
-              // F-096 (WP-100): the records only in a build that enables them (T-201).
-              records={__FEATURE_F_096__ ? { compute: exerciseRecords, Section: RecordsSection } : undefined}
-              // F-097 (WP-101): the progress graph only in a build that enables it (T-201).
-              progress={__FEATURE_F_097__ ? { compute: exerciseProgress, Graph: ProgressGraph } : undefined}
-            />
-          )}
-        />
+        <WithBack parent={BASE}>
+          <Screen
+            render={(ctx) => (
+              <ExerciseHistoryScreen
+                ctx={ctx}
+                exerciseId={id.value}
+                // F-096 (WP-100): the records only in a build that enables them (T-201).
+                records={__FEATURE_F_096__ ? { compute: exerciseRecords, Section: RecordsSection } : undefined}
+                // F-097 (WP-101): the progress graph only in a build that enables it (T-201).
+                progress={__FEATURE_F_097__ ? { compute: exerciseProgress, Graph: ProgressGraph } : undefined}
+              />
+            )}
+          />
+        </WithBack>
       </RouteGuard>
     );
   }
   if (__FEATURE_F_018__ && __FEATURE_F_054__ && routeId === 'RT-46') {
     const id = parseUuid(params.id ?? '');
     if (!id.ok) return <NotFound />;
+    const historyPath = `${BASE}/exercitiu/${id.value}`;
     return (
       <RouteGuard auth="signedIn" features={['F-018', 'F-054']}>
-        <Screen render={(ctx) => <ReassignScreen ctx={ctx} exerciseId={id.value} />} />
+        <WithBack parent={historyPath}>
+          <Screen render={(ctx) => <ReassignScreen ctx={ctx} exerciseId={id.value} />} />
+        </WithBack>
       </RouteGuard>
     );
   }
   if (__FEATURE_F_018__ && __FEATURE_F_052__ && routeId === 'RT-78') {
     return (
       <RouteGuard auth="signedIn" features={['F-018', 'F-052']}>
-        <Screen render={(ctx) => <PlacesScreen ctx={ctx} server={backendEquipmentTags} />} />
+        <WithBack parent={BASE}>
+          <Screen render={(ctx) => <PlacesScreen ctx={ctx} server={backendEquipmentTags} />} />
+        </WithBack>
       </RouteGuard>
     );
   }
   if (__FEATURE_F_018__ && __FEATURE_F_108__ && routeId === 'RT-72') {
     return (
       <RouteGuard auth="signedIn" features={['F-018', 'F-108']}>
-        <Screen render={(ctx) => <ScheduleScreen ctx={ctx} server={backendScheduleServer} />} />
+        <WithBack parent={BASE}>
+          <Screen render={(ctx) => <ScheduleScreen ctx={ctx} server={backendScheduleServer} />} />
+        </WithBack>
       </RouteGuard>
     );
   }

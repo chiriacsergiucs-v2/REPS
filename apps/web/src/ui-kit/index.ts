@@ -1,5 +1,6 @@
 // Public surface of the UI kit (FLOW 05 components.md §2; ADR-022 revision RV2-022). The kit may import src/shared
 // and the i18n module, never a domain or src/app (tests/architecture/boundaries.test.ts).
+export { BackControl } from './BackControl.tsx';
 export { Banner, type BannerProps } from './Banner.tsx';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet.tsx';
 export { Button, type ButtonProps } from './Button.tsx';

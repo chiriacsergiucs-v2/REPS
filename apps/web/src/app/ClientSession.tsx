@@ -5,6 +5,7 @@
 // (RV2-016). The database decides what is readable (ADR-009); not readable and absent look alike (D-424), so both show
 // the denied state with a link back to SCR-042. A denied publish clears the session from the screen (F-022 E1).
 // 390 px single column; 1280 px two panes: sets left, notes and comments right (G-057).
+import { BackButton } from './BackButton.tsx';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { selectComparisonSets, SessionCoachingPanel, type ComparisonSets } from '../domains/coaching/index.ts';
 import type { WorkoutSession } from '../domains/strength/index.ts';
@@ -77,6 +78,7 @@ export function ClientSession({
   if (!online) {
     return (
       <div className="screen">
+        <BackButton parent={clientPath(relationshipId)} />
         <ScreenTitle>{label}</ScreenTitle>
         <p>{t('client.offline')}</p>
       </div>
@@ -86,6 +88,7 @@ export function ClientSession({
   if (read.status === 'error') {
     return (
       <div className="screen">
+        <BackButton parent={clientPath(relationshipId)} />
         <p role="alert">{readFailureText(read.error)}</p>
         <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
           {t('action.retry')}
@@ -98,6 +101,7 @@ export function ClientSession({
   const exercises = [...new Map(session.sets.map((s) => [s.exerciseId, s.exerciseName])).entries()];
   return (
     <div className="screen client">
+      <BackButton parent={clientPath(relationshipId)} />
       <ScreenTitle>{t('tsession.title', { label, date: dayText(session.sessionDate, today) })}</ScreenTitle>
       <div className="client__session">
         <div className="client__pane">

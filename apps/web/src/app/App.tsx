@@ -9,6 +9,7 @@ import { applyAppearance, saveDefaults, watchEnvironment } from '../platform/app
 import { config } from '../platform/config.ts';
 import type { MessageKey } from '@reps/i18n';
 import { AppShell } from './AppShell.tsx';
+import { WithBack } from './BackButton.tsx';
 import { ConsentRedirect, HealthConsentProvider, isJournalPath, useHealthConsent } from './HealthConsent.tsx';
 import { About } from './legal/About.tsx';
 import { PrivacyNotice } from './legal/PrivacyNotice.tsx';
@@ -171,6 +172,7 @@ function AccountRoute(): ReactElement {
       adminHref={href(PATHS.admin)}
       draftOnDevice={draftOnDevice}
       {...(__FEATURE_F_124__ ? { accentSection: <AccentSection /> } : {})}
+      {...(__FEATURE_F_048__ ? { restAlert: true } : {})}
       {...(account
         ? {
             consent: {
@@ -231,16 +233,18 @@ function ConsentRoute(): ReactElement | null {
   const next = raw?.split('?')[0] === PATHS.consent ? null : raw;
   if (!account) return null;
   return (
-    <ConsentScreen
-      identity={data.identity}
-      accountId={account.id}
-      onGiven={(consent) => {
-        set(consent);
-        navigate(next ?? PATHS.journal, { replace: true });
-      }}
-      onNotNow={() => navigate(PATHS.account)}
-      controller={config.controller}
-    />
+    <WithBack parent={PATHS.account}>
+      <ConsentScreen
+        identity={data.identity}
+        accountId={account.id}
+        onGiven={(consent) => {
+          set(consent);
+          navigate(next ?? PATHS.journal, { replace: true });
+        }}
+        onNotNow={() => navigate(PATHS.account)}
+        controller={config.controller}
+      />
+    </WithBack>
   );
 }
 

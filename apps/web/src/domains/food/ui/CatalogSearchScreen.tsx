@@ -1,6 +1,7 @@
 // SCR-116 Catalog search (Task 251, PT-503; F-005): a name, the products of the local catalog copy that match it, and a
 // choice that opens the label form with the product's values (nothing is saved here). The search is a database read; no
 // catalog provider is called from the device (EN-5, QG-08). Open Food Facts rows carry the ODbL attribution.
+import { BackControl } from '../../../ui-kit/index.ts';
 import { useEffect, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
@@ -8,7 +9,6 @@ import type { CatalogProduct, CatalogReads } from '@reps/domain-food';
 import type { CivilDate } from '@reps/shared/time';
 import { CatalogSearch, type CatalogFavourites } from './CatalogSearch.tsx';
 import type { FoodContext } from './shared.ts';
-import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export interface CatalogSearchScreenProps extends FoodContext {

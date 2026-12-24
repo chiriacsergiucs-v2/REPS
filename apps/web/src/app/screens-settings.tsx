@@ -3,8 +3,10 @@
 import type { ReactElement } from 'react';
 import { deviceZone } from '@reps/shared/time';
 import { NotificationSettingsScreen, ReminderSettingsScreen } from '../domains/identity/index.ts';
+import { WithBack } from './BackButton.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
+import { PATHS } from './routes.ts';
 import { SETTINGS_PATHS } from './routes-settings.ts';
 import { href } from './router.tsx';
 import { useServices } from './services.tsx';
@@ -20,16 +22,20 @@ export function SettingsRoute({ routeId }: { routeId: string }): ReactElement {
   if (__FEATURE_F_009__ && routeId === 'RT-70') {
     return (
       <RouteGuard auth="signedIn" features={['F-009']}>
-        <NotificationSettingsScreen
-          {...(__FEATURE_F_040__ ? { mealRemindersHref: href(SETTINGS_PATHS.reminders) } : {})}
-        />
+        <WithBack parent={PATHS.account}>
+          <NotificationSettingsScreen
+            {...(__FEATURE_F_040__ ? { mealRemindersHref: href(SETTINGS_PATHS.reminders) } : {})}
+          />
+        </WithBack>
       </RouteGuard>
     );
   }
   if (__FEATURE_F_009__ && __FEATURE_F_040__ && routeId === 'RT-71') {
     return (
       <RouteGuard auth="signedIn" features={['F-009', 'F-040']}>
-        <RemindersRoute />
+        <WithBack parent={SETTINGS_PATHS.notifications}>
+          <RemindersRoute />
+        </WithBack>
       </RouteGuard>
     );
   }

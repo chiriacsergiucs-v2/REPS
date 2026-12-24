@@ -126,9 +126,6 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
           </>
         )
       ) : null}
-      <a className="link" href={ctx.nav.href(ctx.nav.account)}>
-        {t('action.back')}
-      </a>
     </section>
   );
 }

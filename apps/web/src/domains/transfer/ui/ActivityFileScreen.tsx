@@ -189,9 +189,6 @@ export function ActivityFileScreen({ ctx }: { ctx: ActivityContext }): ReactElem
           ) : null}
         </>
       )}
-      <a className="link" href={ctx.nav.href(ctx.nav.account)}>
-        {t('action.back')}
-      </a>
     </section>
   );
 }

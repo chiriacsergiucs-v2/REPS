@@ -329,3 +329,21 @@ export {
   type FoodDayReviews,
   type FoodTrainerDayReviews,
 } from './data/day-review.ts';
+// Weekly meal plan (Task 171, C-FO-81, C-FO-82, C-FO-84): the model and the owner's adapter.
+export {
+  isActiveMealPlan,
+  isPlannedSlot,
+  planDate,
+  planDates,
+  type ActiveMealPlan,
+  type DraftMealPlan,
+  type MealPlan,
+  type MealPlanError,
+  type MealPlanInput,
+  type MealPlanItem,
+  type MealPlanItemInput,
+  type MealPlanRef,
+  type MealPlanSource,
+  type PlannedSlot,
+} from './model/index.ts';
+export { foodPlans, type FoodPlans } from './data/plans.ts';

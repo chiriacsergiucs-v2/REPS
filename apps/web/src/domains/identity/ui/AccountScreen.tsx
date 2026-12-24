@@ -2,7 +2,7 @@
 // sign-out. The email line comes from getMyProfile (C-ID-05) and falls back to the session's address. Sign-out is the
 // shell's: it ends the session on this device and drops the account and every screen holding server data (no journal
 // data stays in memory, ADR-011); the device draft is kept (F-001 E2).
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
@@ -25,12 +25,14 @@ export interface AccountScreenProps {
   draftOnDevice?: () => Promise<boolean>;
   /** The admin dashboard's path; the row shows only when the database says the account is an admin (Task 694). */
   adminHref?: string;
+  /** The accent colour section (Task 228, F-124); absent when the shell does not pass it. */
+  accentSection?: ReactNode;
   /** The health consent section (WP-065, AC-F001-07); absent when the shell does not pass it. */
   consent?: Omit<ConsentSectionProps, 'identity'>;
 }
 
 export function AccountScreen(props: AccountScreenProps): ReactElement {
-  const { identity, sessionEmail, links, onSignOut, draftOnDevice, consent, adminHref } = props;
+  const { identity, sessionEmail, links, onSignOut, draftOnDevice, consent, adminHref, accentSection } = props;
   const [admin, setAdmin] = useState(false);
   const [warn, setWarn] = useState(false);
   const [email, setEmail] = useState<string | null>(sessionEmail || null);
@@ -107,6 +109,7 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
         }
       />
       <AppearanceSection />
+      {accentSection}
       {consent ? <ConsentSection identity={identity} {...consent} /> : null}
       <ConfirmDialog
         open={warn}

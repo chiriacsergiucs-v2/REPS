@@ -77,3 +77,51 @@
   border-radius: var(--radius-lg);
   background: var(--surface-200);
 }
+
+/* Accent dots (UI-173). The chosen one carries an ink ring, so it is told apart without colour; the border keeps a dot
+   visible on a light page. `--dot` is the token the choice gives to the brand colour. */
+.account__accent {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.account__accent-dot {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-pill);
+  background: var(--dot);
+  cursor: pointer;
+}
+
+.account__accent-dot:checked {
+  box-shadow:
+    0 0 0 2px var(--surface-100),
+    0 0 0 5px var(--ink);
+}
+
+/* Forced colours drop shadows and backgrounds: keep each dot's colour and outline the chosen one. */
+@media (forced-colors: active) {
+  .account__accent-dot {
+    forced-color-adjust: none;
+  }
+
+  .account__accent-dot:checked {
+    outline: 3px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+
+.account__accent-dot--brand {
+  --dot: var(--brand-own);
+}
+
+.account__accent-dot--accent {
+  --dot: var(--accent);
+}
+
+.account__accent-dot--fresh {
+  --dot: var(--fresh);
+}

@@ -4,7 +4,7 @@
 // shell, sign-in, the account screen and the journal.
 import { Fragment, Suspense, useEffect, type ReactElement } from 'react';
 import { clearHeldInvitation, ConnectionBanner } from '../domains/consent/index.ts';
-import { AccountScreen, ConsentScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
+import { AccentSection, AccountScreen, ConsentScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
 import { applyAppearance, saveDefaults, watchEnvironment } from '../platform/appearance/index.ts';
 import { config } from '../platform/config.ts';
 import type { MessageKey } from '@reps/i18n';
@@ -170,6 +170,7 @@ function AccountRoute(): ReactElement {
       links={ACCOUNT_LINKS}
       adminHref={href(PATHS.admin)}
       draftOnDevice={draftOnDevice}
+      {...(__FEATURE_F_124__ ? { accentSection: <AccentSection /> } : {})}
       {...(account
         ? {
             consent: {

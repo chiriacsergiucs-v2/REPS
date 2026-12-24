@@ -3,12 +3,21 @@
 // A device with no choice uses the admin defaults (`identity_app_settings`), cached here after the last read. `glassAllowed:
 // false` and a device that asks for less transparency always give solid. The result is written to the root element as
 // `data-mode` (light or dark) and `data-surface` (glass or solid); the design-system artifact defines the look.
-import { FALLBACK_DEFAULTS, MODES, SURFACES, type AppDefaults, type Mode, type Surface } from '@reps/shared/appearance';
+import {
+  ACCENTS,
+  FALLBACK_DEFAULTS,
+  MODES,
+  SURFACES,
+  type Accent,
+  type AppDefaults,
+  type Mode,
+  type Surface,
+} from '@reps/shared/appearance';
 
 // The vocabulary lives in @reps/shared/appearance (ADR-032, Task 704b), so the identity data package reads it without
 // importing the platform; it is re-exported here for the web app.
-export { FALLBACK_DEFAULTS, MODES, SURFACES };
-export type { AppDefaults, Mode, Surface };
+export { ACCENTS, FALLBACK_DEFAULTS, MODES, SURFACES };
+export type { Accent, AppDefaults, Mode, Surface };
 
 /** What this device chose; `null` means no choice, so the admin default applies. */
 export type AppearanceChoice = { mode: Mode | null; surface: Surface | null };
@@ -102,6 +111,19 @@ export function applyAppearance(
   root.dataset.mode = resolved.mode;
   root.dataset.surface = resolved.surface;
   return resolved;
+}
+
+/**
+ * The accent (Task 228, F-124) lives on the root element only, as `data-accent`: no storage here (Task 229), so it lasts
+ * until the page is left. `brand` is the design system's own value and carries no attribute.
+ */
+export function applyAccent(accent: Accent, root: HTMLElement = document.documentElement): void {
+  if (accent === 'brand') delete root.dataset.accent;
+  else root.dataset.accent = accent;
+}
+
+export function readAccent(root: HTMLElement = document.documentElement): Accent {
+  return ACCENTS.find((accent) => accent === root.dataset.accent) ?? 'brand';
 }
 
 /** Re-applies when the system colour scheme or transparency setting changes; returns the stop function. */

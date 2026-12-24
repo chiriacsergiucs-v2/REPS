@@ -1,0 +1,48 @@
+// The accent colour section of SCR-002 (Task 228, F-124; the native counterpart of apps/web/src/domains/identity/ui/
+// AccentSection.tsx; drawn in UI-173): three round radio buttons named Verde, Roșu and Turcoaz. The choice is applied at
+// once; nothing is sent and nothing is stored (Task 229).
+import { t } from '@reps/i18n';
+import { ACCENTS } from '@reps/shared/appearance';
+import { useTheme } from '@reps/ui-native';
+import { Pressable, View } from 'react-native';
+import { useAppearance } from '../../platform/appearance.tsx';
+import { themes } from '@reps/tokens';
+import { Section } from '../ui.tsx';
+
+export function AccentSection() {
+  const { accent, setAccent } = useAppearance();
+  const theme = useTheme();
+  // The theme's brand is the chosen accent already, so each dot takes its colour from the untouched token theme.
+  const own = themes[theme.id].colors;
+  return (
+    <Section title={t('account.theme.accent')}>
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t('account.theme.accent')}
+        style={{ flexDirection: 'row', gap: theme.spacing.space4 }}
+      >
+        {ACCENTS.map((value) => {
+          const selected = value === accent;
+          return (
+            <Pressable
+              key={value}
+              accessibilityRole="radio"
+              accessibilityLabel={t(`account.theme.accent.${value}`)}
+              accessibilityState={{ selected, checked: selected }}
+              onPress={() => setAccent(value)}
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: theme.radius.pill,
+                // The ring tells the chosen dot apart without colour; the hairline keeps a dot visible on a light page.
+                borderWidth: selected ? 4 : 1,
+                borderColor: selected ? theme.colors.ink : theme.colors.controlBorder,
+                backgroundColor: own[value],
+              }}
+            />
+          );
+        })}
+      </View>
+    </Section>
+  );
+}

@@ -1,8 +1,10 @@
 // The theme the components read (ADR-032, Task 705): one of the four token themes, dark glass by default. Components take
 // every colour, size and radius from it and never branch on the theme id.
 import { DEFAULT_THEME_ID, themes, type NativeTheme, type ThemeId } from '@reps/tokens';
-import { createContext, useContext, type ComponentType, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ComponentType, type ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
+
+export type BarTone = 'brand' | 'accent' | 'fresh';
 
 const ThemeContext = createContext<NativeTheme>(themes[DEFAULT_THEME_ID]);
 
@@ -16,19 +18,26 @@ const BlurContext = createContext<BlurComponent | null>(null);
 
 /**
  * Gives the components below it a token theme; `themeId` defaults to dark glass. `blur` is the blur view the glass
- * surfaces draw over; without it they keep the translucent fill and the glass edge only.
+ * surfaces draw over; without it they keep the translucent fill and the glass edge only. `accent` names the theme colour
+ * that takes the brand's place (Task 228, F-124); `brand` is the design system's own value.
  */
 export function ThemeProvider({
   themeId = DEFAULT_THEME_ID,
   blur = null,
+  accent = 'brand',
   children,
 }: {
   themeId?: ThemeId;
   blur?: BlurComponent | null;
+  accent?: BarTone;
   children: ReactNode;
 }) {
+  const theme = useMemo<NativeTheme>(() => {
+    const base = themes[themeId];
+    return accent === 'brand' ? base : { ...base, colors: { ...base.colors, brand: base.colors[accent] } };
+  }, [themeId, accent]);
   return (
-    <ThemeContext.Provider value={themes[themeId]}>
+    <ThemeContext.Provider value={theme}>
       <BlurContext.Provider value={blur}>{children}</BlurContext.Provider>
     </ThemeContext.Provider>
   );

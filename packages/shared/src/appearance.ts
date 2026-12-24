@@ -6,6 +6,13 @@ export type Surface = 'glass' | 'solid';
 export const MODES: ReadonlyArray<Mode> = ['system', 'light', 'dark'];
 export const SURFACES: ReadonlyArray<Surface> = ['glass', 'solid'];
 
+/**
+ * The accent choice (Task 228, F-124): which design-system token the brand colour takes. The names are token names;
+ * `brand` is the design system's own value. Drawn in UI-173 as Verde, Roșu and Turcoaz.
+ */
+export type Accent = 'brand' | 'accent' | 'fresh';
+export const ACCENTS: ReadonlyArray<Accent> = ['brand', 'accent', 'fresh'];
+
 /** The admin defaults and limit (`identity_app_settings`). */
 export type AppDefaults = { mode: Mode; surface: Surface; glassAllowed: boolean };
 

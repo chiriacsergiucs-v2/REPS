@@ -224,6 +224,8 @@ export function renderWeb(values) {
   const fixed = [
     '  /* The same in every theme */',
     ...same.map((name) => `  --${toKebab(name)}: ${colors[name]['dark-glass']};`),
+    // The brand's own value under a second name: a chosen accent replaces --brand, and its swatch still needs it (Task 228).
+    `  --brand-own: ${colors.brand['dark-glass']};`,
     '',
     `  --font-sans: ${font.replace(/"/g, "'")};`,
     ...Object.entries(text).flatMap(([name, style]) => [

@@ -14663,7 +14663,7 @@
       "title": "Add the add-to-diary command",
       "epic": 150,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -14689,11 +14689,15 @@
           "T-122"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 5: migration 20261231097600, supabase/tests/food_plan_to_diary.sql (25)",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-109 User-built weekly meal plan with drafts selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Add-to-diary command built; no screen. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14711,7 +14715,7 @@
       "title": "Add the plan model and adapter",
       "epic": 150,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -14727,11 +14731,15 @@
           "T-217"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 5: model/plan.ts, data/plans.ts, unit tests",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-109 User-built weekly meal plan with drafts selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Plan model and adapter built. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14842,7 +14850,7 @@
       "title": "Add the lock column and swap and lock functions",
       "epic": 157,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53
@@ -14872,11 +14880,15 @@
           "T-026"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 5: migration 20261231097700, supabase/tests/food_plan_swap.sql (32)",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-113 Plan review and meal swapping selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Lock and swap built. A re-save replaces the items and drops locks: see the new question. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -15018,6 +15030,10 @@
         {
           "date": "2026-12-19",
           "note": "F-114 Batch-prep plan (Prep Session) selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Skipped: depends on ADR-039 (Proposed). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -17548,7 +17564,7 @@
       "title": "Add an accent colour choice in the UI kit and the account screen",
       "epic": 188,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           62
@@ -17568,7 +17584,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 5: accent radios on the account screen (web and native); related vitest and mobile jest pass",
       "history": [
         {
           "date": "2026-12-19",
@@ -17577,6 +17593,10 @@
         {
           "date": "2026-12-19",
           "note": "Not built in the goal run: the offered accent palette is an owner design choice (the design-system artifact wins on colour) and is not recorded; building it would invent the palette. Stored setting is Task PT-427, a device-store schema change."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Accent choice built; storing it is Task 229. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -17885,7 +17905,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Skipped: no Romanian copy or drawing for the review toggle and trainer mark. (hand edit of planning/tasks.json, not a plan:apply export)"
+        }
+      ],
       "was": [
         "PT-432"
       ],
@@ -18958,6 +18983,10 @@
         {
           "date": "2026-12-19",
           "note": "F-100 Nutri-Score display selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Skipped: no drawn \"unavailable\" badge label. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -20010,6 +20039,10 @@
         {
           "date": "2026-12-19",
           "note": "F-119 Recipe links to any URL selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Skipped: no recipe screen and no drawn error text. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -21773,7 +21806,7 @@
       "title": "Add planned slots to the meal plan tables",
       "epic": 155,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -21799,7 +21832,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 5: migration 20261231097800, supabase/tests/food_plan_slots.sql (22)",
       "history": [
         {
           "date": "2026-12-19",
@@ -21808,6 +21841,10 @@
         {
           "date": "2026-12-20",
           "note": "Not built in the goal run ready-2026-12-20, batch B4: acceptance needs the plan tables and food_save_plan of Task 169 (todo, itself waiting on Tasks 168 and 142); no food_meal_plans table exists in supabase/migrations. Question 819 added; Task 169 added to needs. Stays todo."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Planned slots built. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -22146,6 +22183,10 @@
         {
           "date": "2026-12-19",
           "note": "F-116 Budget and time-friendly meal options selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Skipped: its screen filters are Task 325 (todo) and are not drawn. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [

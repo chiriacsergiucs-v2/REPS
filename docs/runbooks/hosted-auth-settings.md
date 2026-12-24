@@ -49,8 +49,9 @@ Each needs the owner's provider account or the operator's own access token, so n
 
 1. Create a personal access token for the operator in the provider dashboard; keep it out of the repository (QG-12).
 2. Run steps 1 to 4 of the mechanism above against `reps-staging` and keep the diffs with the release evidence.
-3. In the provider dashboard of `reps-staging`, check under Authentication that the email code expiry, the token
-   verification rate limit and the session time-box show the values of the table above.
+3. In the provider dashboard of `reps-staging`, check under Authentication that the email code expiry and the token
+   verification rate limit show the values of the table above. The session time-box is not set: the free plan refuses
+   it (see Status).
 4. Run the FLOW 11 sign-in check below on staging.
 5. Repeat 2 to 4 for production after the owner approval of ADR-019.
 

@@ -23,7 +23,6 @@ import { ok } from '@reps/shared/result';
 import {
   Button,
   Card,
-  Icon,
   LoadingState,
   readFailureText,
   StatTile,
@@ -33,6 +32,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import { DayTotalsLines } from './FoodDayScreen.tsx';
 import { commandMessage, decimalText, UNIT_KEY, type FoodContext } from './shared.ts';
+import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export interface RecipeScreenProps extends FoodContext {
@@ -121,10 +121,7 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <button type="button" className="btn btn--text back" onClick={() => nav.back(nav.day(today))}>
-        <Icon name="chevron-left" />
-        <span className="btn__label">{t('nav.food')}</span>
-      </button>
+      <BackControl label={t('nav.food')} onPress={() => nav.back(nav.day(today))} />
       {load.status === 'loading' ? <LoadingState rows={4} /> : null}
       {load.status === 'error' ? (
         <div>

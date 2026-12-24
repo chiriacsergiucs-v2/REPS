@@ -59,6 +59,7 @@ import { entryDetails, entryTime, type EntryDetailsDraft } from '@reps/domain-fo
 import type { EntryDetailsFieldsProps } from './EntryDetailsFields.tsx';
 import { focusField, useFormLeave } from './form-leave.tsx';
 import { useSave } from './use-save.ts';
+import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export type LabelEntryMode =
@@ -329,9 +330,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
 
   return (
     <div className="screen food food--form">
-      <button type="button" className="btn btn--text back" onClick={back}>
-        <span className="btn__label">{t('action.back')}</span>
-      </button>
+      <BackControl label={t('action.back')} onPress={back} />
       <h1 ref={headingRef} tabIndex={-1} className="screen__title">
         {t(TITLE[mode.kind])}
       </h1>

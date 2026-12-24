@@ -26,7 +26,6 @@ import {
   Button,
   DateStepper,
   Dialog,
-  Icon,
   ListRow,
   LoadingState,
   readFailureText,
@@ -35,6 +34,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, decimalText, energyText, MEASURE_KEY, type FoodContext } from './shared.ts';
+import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export interface PlanReviewScreenProps extends FoodContext, PlanAdapters {
@@ -147,10 +147,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <button type="button" className="btn btn--text back" onClick={() => nav.back(planPath)}>
-        <Icon name="chevron-left" />
-        <span className="btn__label">{t('action.back')}</span>
-      </button>
+      <BackControl label={t('action.back')} onPress={() => nav.back(planPath)} />
       <h1 tabIndex={-1} className="screen__title">
         {tPlan('food.plan.review')}
       </h1>

@@ -240,3 +240,17 @@ export {
   type RecipeValues,
 } from './recipe.ts';
 export { isDayReviewed, type DayReview } from './day-review.ts';
+export {
+  isActiveMealPlan,
+  planDate,
+  planDates,
+  type ActiveMealPlan,
+  type DraftMealPlan,
+  type MealPlan,
+  type MealPlanError,
+  type MealPlanInput,
+  type MealPlanItem,
+  type MealPlanItemInput,
+  type MealPlanRef,
+  type MealPlanSource,
+} from './plan.ts';

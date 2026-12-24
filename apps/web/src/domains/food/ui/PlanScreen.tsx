@@ -7,7 +7,6 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from '
 import { t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tPlan } from '@reps/i18n/food-plan';
-import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
 import type { MealPlanInput, MealPlanItemInput } from '@reps/domain-food';
@@ -198,8 +197,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
                 const [first] = next;
                 if (first) {
                   const name = itemName(data, { recipeId: first.recipeId ?? null, foodId: first.foodId ?? null });
-                  // The key is named for water; its text, "Adăugat: {item}", fits any item.
-                  setSaid(tAuditW4('a11y.waterAdded', { item: name }));
+                  setSaid(tPlan('food.plan.added', { item: name }));
                 }
                 if (added.length === 0) setAddedWeek(weekStartOf(today));
                 setAdded((prev) => [...prev, ...next]);

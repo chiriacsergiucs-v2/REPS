@@ -7,7 +7,6 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import { pluralText, t } from '@reps/i18n';
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
-import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import type {
   FoodGrocery,
@@ -294,8 +293,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
           onAdd={(line) =>
             save('add', { add: [line] }, () => {
               setDialog(null);
-              // The key is named for water; its text, "Adăugat: {item}", fits any item.
-              setSaid(tAuditW4('a11y.waterAdded', { item: line.label ?? t('food.entry.unnamed') }));
+              setSaid(tPlan('food.plan.added', { item: line.label ?? t('food.entry.unnamed') }));
             })
           }
         />

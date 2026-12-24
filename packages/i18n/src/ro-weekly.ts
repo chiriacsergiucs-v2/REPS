@@ -8,7 +8,7 @@ export const roWeekly = {
   'weekly.title': 'Săptămâna',
   'weekly.intro': 'De luni până duminică, doar datele tale. Le vezi doar tu.',
   'weekly.range': '{from} – {to}',
-  'weekly.previous': 'Săptămâna dinainte',
+  'weekly.previous': 'Săptămâna anterioară',
   'weekly.next': 'Săptămâna următoare',
   'weekly.thisWeek': 'Săptămâna aceasta',
   'weekly.food.heading': 'Mâncare',

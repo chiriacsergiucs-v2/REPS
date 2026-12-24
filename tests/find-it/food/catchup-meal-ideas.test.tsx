@@ -49,6 +49,8 @@ const found: MealIdeasResult = {
       energyUnit: 'kcal',
       steps: [],
       ingredients: [],
+      cookMinutes: null,
+      costLevel: null,
     },
   ],
 };

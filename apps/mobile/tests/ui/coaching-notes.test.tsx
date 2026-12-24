@@ -182,6 +182,14 @@ describe('SessionCoaching, client mode', () => {
       mockCoaching.addSessionComment.mock.calls[1]?.[1],
     );
   });
+  it('says that the consent was withdrawn when a comment is refused', async () => {
+    mockCoaching.addSessionComment = jest.fn(async () => err({ kind: 'consent_required' }));
+    await open(client());
+    await fireEvent.press(await screen.findByRole('button', { name: t('comment.add') }));
+    await fireEvent.changeText(await screen.findByLabelText(t('comment.label')), 'Salut');
+    await fireEvent.press(screen.getByRole('button', { name: t('comment.save') }));
+    expect(await screen.findByText(t('consent.required'))).toBeTruthy();
+  });
   it('edits a comment with its revision', async () => {
     mockCoaching.editSessionComment = jest.fn(async () => ok(comment({ revision: 2 })));
     await open(client());

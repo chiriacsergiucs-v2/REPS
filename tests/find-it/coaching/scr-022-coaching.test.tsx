@@ -85,6 +85,19 @@ describe('a retry that cannot be sent', () => {
   });
 });
 
+describe('a save without a health consent', () => {
+  test('says that the consent was withdrawn', async () => {
+    const { user } = open(390, {
+      connected: true,
+      seed: (c) => c.answer.set('addSessionComment', { ok: false, error: { kind: 'consent_required' } }),
+    });
+    await user.click(await screen.findByRole('button', { name: t('comment.add') }));
+    await user.type(screen.getByRole('textbox', { name: t('comment.label') }), 'Salut');
+    await user.click(screen.getByRole('button', { name: t('comment.save') }));
+    expect(await screen.findByText(t('consent.required'))).toBeTruthy();
+  });
+});
+
 describe.each(WIDTHS)('SCR-022 coaching at %i px', (width) => {
   test('UIAC-SCR022-01 TV-029: the note text and "Antrenamentul a fost modificat după această notiță" are found', async () => {
     const { coaching } = open(width, {

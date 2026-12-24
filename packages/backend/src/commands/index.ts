@@ -45,6 +45,8 @@ export type CommandName =
   // food personal foods (Task 141, C-FO-60)
   | 'food_save_personal_food'
   | 'food_save_serving'
+  // food recipes (Task 144, C-FO-65)
+  | 'food_save_recipe'
   | 'food_confirm_suggestion'
   | 'food_skip_suggestion'
   // food routine item editor (Task 197, C-FO-52) and settings (Task 303, C-FO-40; adapter Task 305)

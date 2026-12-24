@@ -1,9 +1,9 @@
--- food_personal_servings and food_save_serving (Task 193; C-FO-64; F-099), migration 20261231092600. Owner-only: no
--- trainer read, writes only through the command. Synthetic accounts only (FX-01, FX-02): c3 shares nutrition with T.
+-- food_personal_servings and food_save_serving (Task 193; C-FO-64; F-099), migration 20261231092600. Trainer read
+-- through the nutrition grant (ADR-043, migration 20261231096100); writes only through the command. Synthetic accounts only (FX-01, FX-02): c3 shares nutrition with T.
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(30);
+select plan(39);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'serving-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -64,8 +64,12 @@ select is(tap.as_role('authenticated', :c3, 'delete from public.food_personal_se
   'T-018 a direct delete is refused');
 select is(tap.call(:c3, 'select count(*) from public.food_personal_servings'), '1', 'the owner reads her serving');
 select is(tap.call(:c4, 'select count(*) from public.food_personal_servings'), '0', 'T-010 another account reads none');
-select is(tap.call(:t, 'select count(*) from public.food_personal_servings'), '0',
-  'T-010 the trainer with the nutrition grant reads none');
+select is(tap.call(:t, 'select count(*) from public.food_personal_servings'), '1',
+  'ADR-043 the trainer with the nutrition grant reads the serving');
+select is(tap.call(:t2, 'select count(*) from public.food_personal_servings'), '0',
+  'T-010 a trainer with no connection reads none');
+select is(tap.as_role('authenticated', :t, 'delete from public.food_personal_servings')->>'sqlstate', '42501',
+  'BR-046 the trainer writes nothing');
 select throws_ok(format($q$ insert into public.food_personal_servings (food_id, client_id, name, grams,
     created_operation_id) values (%L, %L, 'x', 1, gen_random_uuid()) $q$, (select theirs from f),
     '7e000000-0000-4000-8000-0000000000c3'), '23503', null, 'the composite foreign key refuses another client''s food');
@@ -86,6 +90,24 @@ select is(tap.serve(:c3, gen_random_uuid(), tap.sin((select id from ml))) #> '{e
   '{"kind": "invalid", "field": "foodId", "code": "mass_only"}'::jsonb, 'Task 194 a food per 100 mL is refused');
 select is((select count(*) from public.food_personal_servings where food_id = (select id from ml)), 0::bigint,
   'Task 194 and no serving is stored for it');
+
+-- ADR-043: a serving follows its food, and the grant.
+select tap.serve(:c2, gen_random_uuid(), tap.sin(tap.food_of(:c2, gen_random_uuid())));
+select is(tap.call(:t, format('select count(*) from public.food_personal_servings where client_id = %L', :c2)), '0',
+  'ADR-043 no nutrition grant: no serving');
+update public.food_personal_foods set deleted_at = now() where id = (select mine from f);
+select is(tap.call(:t, 'select count(*) from public.food_personal_servings'), '0',
+  'ADR-043 a soft-deleted food hides its serving from the trainer');
+select is(tap.call(:c3, 'select count(*) from public.food_personal_servings'), '1', 'the owner still reads it');
+update public.food_personal_foods set deleted_at = null where id = (select mine from f);
+update public.identity_health_consents set withdrawn_at = now() where account_id = :c3 and withdrawn_at is null;
+select is(tap.call(:c3, 'select count(*) from public.food_personal_servings'), '0',
+  'ADR-044 the owner without consent reads none');
+select is(tap.call(:t, 'select count(*) from public.food_personal_servings'), '1', 'ADR-044 the granted trainer still does');
+select is(tap.call(:c3, format('select public.consent_change_grant(gen_random_uuid(), %L::uuid, ''nutrition'', '
+  || '''not_shared'', 1)', :r3)) ->> 'ok', 'true', 'the client revokes the grant');
+select is(tap.call(:t, 'select count(*) from public.food_personal_servings'), '0',
+  'ADR-043 after revocation the trainer reads none');
 
 select * from finish();
 rollback;

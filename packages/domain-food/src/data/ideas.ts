@@ -15,7 +15,7 @@ import {
   type MealIdeasRequest,
   type MealIdeasResult,
 } from '../model/ideas.ts';
-import type { EnergyUnit } from '../model/types.ts';
+import type { CostLevel, EnergyUnit } from '../model/types.ts';
 
 export interface MealIdeasReads {
   /** The ideas that fit the rest of the day, fullest first, up to the database's page of 50. */
@@ -30,6 +30,8 @@ type RawIdea = {
   energyUnit: EnergyUnit;
   steps: string[] | null;
   ingredients: { foodName: string; quantity: string; measure: string }[] | null;
+  cookMinutes?: number | null;
+  costLevel?: CostLevel | null;
 };
 type Body =
   | {
@@ -62,6 +64,8 @@ export function toMealIdea(raw: RawIdea): MealIdea {
       quantity: canonical(i.quantity),
       measure: i.measure,
     })),
+    cookMinutes: raw.cookMinutes ?? null,
+    costLevel: raw.costLevel ?? null,
   };
 }
 

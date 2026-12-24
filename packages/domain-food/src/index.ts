@@ -296,3 +296,28 @@ export {
   type PlanInput,
   type PlanRecipe,
 } from './model/index.ts';
+// Recipe model (Task 143, C-FO-65): the form check, the batch totals and the values of a weight of cooked food.
+export {
+  recipePortion,
+  recipeTotals,
+  roundOnce,
+  validateRecipe,
+  type RecipeAmount,
+  type RecipeDraft,
+  type RecipeField,
+  type RecipeFood,
+  type RecipeLine,
+  type RecipePortion,
+  type RecipeProblem,
+  type RecipeTotals,
+  type RecipeValues,
+} from './model/index.ts';
+// Recipes adapter (Task 144, C-FO-65): the owner's recipes and the save command.
+export {
+  foodRecipes,
+  type CostLevel,
+  type FoodRecipes,
+  type Recipe,
+  type RecipeError,
+  type RecipeInput,
+} from './data/recipes.ts';

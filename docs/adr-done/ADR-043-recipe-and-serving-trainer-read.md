@@ -1,7 +1,7 @@
 # ADR-043: Recipes and servings: trainer read through the nutrition grant
 
-- Status: Proposed (2026-12-22, Task 888; owner decision required). Nothing is built. Until the owner accepts it,
-  `food_recipes`, `food_recipe_ingredients` and `food_personal_servings` stay owner-only (Question 67, ADR-025 rule 1).
+- Status: Accepted (owner, 2026-12-24): option B. Built by migration `20261231096100_food_recipe_trainer_read.sql`
+  (Task 888, Task 142 acceptance 5).
 - Date: 2026-12-22 · Stage: decision record; change class C4 (a new trainer read path, ADR-009)
 - Evidence: `planning/tasks.json` Tasks 888, 142 (acceptance 5) and 193; migrations
   `20261231030100_food_personal_foods.sql`, `20261231092600_food_personal_servings.sql`,
@@ -31,9 +31,9 @@ or the recipes made of them.
 | B. Trainer read through the nutrition predicate (as ADR-035) | No new consent category; revocation works as for other nutrition reads | Widens what the nutrition grant shows to the client's recipes |
 | C. A new consent category for recipes and servings | Explicit consent for this kind | A consent record, a screen and policy changes for data close to what the nutrition grant already shows |
 
-## Decision (proposed)
+## Decision
 
-Option B, as recommended to the owner:
+Option B, accepted by the owner:
 
 1. **Who reads.** The owner reads own rows as today. A trainer reads a row only when `private.can_read` allows the
    `nutrition` category for that client. No new consent category. No trainer write, no new command and no new grant
@@ -92,3 +92,13 @@ is built (T-010, T-013, T-020).
 ## Dependencies
 
 ADR-009, ADR-025, ADR-035. Records: Tasks 888, 142, 193; Question 67; Epic 99.
+
+## Revision 2026-12-24 (as built)
+
+- **Health consent (ADR-044).** The owner branch of the three policies keeps the current-consent condition, and the
+  trainer branch names another account (`client_id <> auth.uid()`), because `private.can_read` answers true for the
+  owner's own rows. This is decision 5 composed with ADR-044: an owner without a consent reads none of the rows, and a
+  granted trainer's read does not depend on the client's consent.
+- **Zone of `entry_date`.** A create of C-FO-65 now sends `entryZone`, stored beside `entry_date` in `entry_zone`, as
+  for personal foods; an unknown or missing zone is `Invalid` `entryZone` `unknown_zone`. An existing recipe takes the
+  zone of its first ingredient's food, else UTC.

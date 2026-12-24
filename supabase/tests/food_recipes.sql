@@ -1,9 +1,11 @@
 -- food_recipes, food_recipe_ingredients and food_save_recipe (Task 142; C-FO-65; F-099), migration 20261231092700.
--- Owner-only (no trainer read until an ADR). Synthetic accounts only: c3 shares nutrition with trainer T.
+-- Trainer read through the nutrition grant (ADR-043, migration 20261231096100). Synthetic accounts only: c3 shares
+-- nutrition with trainer T, c2 does not, T2 has no connection. Source link: Task 279, migration 20261231096700.
+-- Cook time and cost level: Task 324, migration 20261231096710.
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(32);
+select plan(84);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'recipe-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -20,7 +22,8 @@ create temp table f as select tap.food_of(:c3, 'Orez') as a, tap.food_of(:c3, 'L
   tap.food_of(:c4, 'Altul') as theirs;
 create function tap.rin(p_lines jsonb, p_weight text default '500', p_name text default 'Orez cu lapte')
 returns jsonb language sql as $$
-  select jsonb_build_object('name', p_name, 'batchWeightGrams', p_weight, 'ingredients', p_lines);
+  select jsonb_build_object('name', p_name, 'batchWeightGrams', p_weight, 'ingredients', p_lines,
+    'entryZone', 'Europe/Bucharest');
 $$;
 create function tap.ln(p_food uuid, p_grams text) returns jsonb language sql as $$
   select jsonb_build_object('foodId', p_food, 'grams', p_grams);
@@ -52,6 +55,8 @@ select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((s
   'another client''s food is not_found with the line');
 select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select a from f), '0')))) #> '{error}',
   '{"kind": "invalid", "field": "grams", "code": "positive", "line": 1}'::jsonb, 'an ingredient of 0 g is refused');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.rin((select l from two)) - 'entryZone') #> '{error}',
+  '{"kind": "invalid", "field": "entryZone", "code": "unknown_zone"}'::jsonb, 'ADR-043 a create without a zone is refused');
 select is(tap.counts(), '0/0', 'every refusal stored nothing');
 
 -- Create, replay.
@@ -83,6 +88,57 @@ select is(tap.counts(), '1/1', 'and keeps the old lines');
 select is(tap.recipe(:c4, gen_random_uuid(), tap.rev('2', jsonb_build_array(tap.ln((select theirs from f), '1'))))
   #>> '{error,kind}', 'not_found', 'T-010 another account cannot revise the recipe');
 
+-- Task 279: the source link. A recipe without one saved above (r1); it stays empty.
+select is((select r #> '{value,sourceUrl}' from r1), 'null'::jsonb, 'T-204 a recipe without a link saves');
+create function tap.linked(p_url jsonb) returns jsonb language sql as $$
+  select tap.rev((select revision::text from public.food_recipes), jsonb_build_array(tap.ln((select b from f), '200')))
+    || jsonb_build_object('sourceUrl', p_url);
+$$;
+select is(tap.recipe(:c3, gen_random_uuid(), tap.linked(to_jsonb(w.v))) #> '{error}',
+  '{"kind": "invalid", "field": "sourceUrl", "code": "invalid"}'::jsonb, 'the address is refused: ' || w.label)
+from (values ('http://example.test/a', 'not https'), ('example.test', 'no scheme'), ('https://', 'no host'),
+  ('https:///path', 'empty host'), ('https://exa mple.test', 'a space'), ('HTTPS://example.test', 'upper case scheme'),
+  ('', 'empty text'), (E'https://example.test/a\n', 'a line break')) w(v, label);
+select is(tap.recipe(:c3, gen_random_uuid(), tap.linked('5')) #>> '{error,code}', 'invalid', 'a number is refused');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.linked(to_jsonb('https://example.test/' || repeat('a', 2000))))
+  #>> '{error,code}', 'too_long', 'an address over 2000 characters is refused');
+select is((select revision || '/' || coalesce(source_url, '-') from public.food_recipes), '2/-',
+  'every refused address stored nothing');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.linked('"https://example.test/r?id=1#top"')) #>> '{value,sourceUrl}',
+  'https://example.test/r?id=1#top', 'a valid https address is stored');
+select is((select source_url from public.food_recipes), 'https://example.test/r?id=1#top', 'in the column');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.rev('3', jsonb_build_array(tap.ln((select b from f), '200'))))
+  #>> '{value,sourceUrl}',
+  'https://example.test/r?id=1#top', 'a revise that does not send the link keeps it');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.linked('null')) #> '{value,sourceUrl}', 'null'::jsonb,
+  'JSON null removes the link');
+select throws_ok($q$ update public.food_recipes set source_url = 'http://example.test' $q$, '23514', null,
+  'the column check refuses a non-https value');
+select ok((select prosrc !~* '(http_|net\.|extensions\.http|dblink)' from pg_proc
+  where oid = 'public.food_save_recipe(uuid,jsonb)'::regprocedure), 'the command makes no request to the address');
+
+-- Task 324: cook time and cost level. The recipe above has neither.
+select is((select r #>> '{value,cookMinutes}' is null and r #>> '{value,costLevel}' is null and r -> 'value' ? 'cookMinutes'
+  and r -> 'value' ? 'costLevel' from r1), true, 'a recipe saves with both empty');
+create function tap.timed(p_extra jsonb) returns jsonb language sql as $$
+  select tap.rev((select revision::text from public.food_recipes), jsonb_build_array(tap.ln((select b from f), '200')))
+    || p_extra;
+$$;
+select is(tap.recipe(:c3, gen_random_uuid(), tap.timed(w.v::jsonb)) #>> '{error,field}', w.field, 'refused: ' || w.v)
+from (values ('{"cookMinutes": -1}', 'cookMinutes'), ('{"cookMinutes": 1.5}', 'cookMinutes'),
+  ('{"cookMinutes": ""}', 'cookMinutes'), ('{"cookMinutes": 1000000000}', 'cookMinutes'),
+  ('{"costLevel": "cheapest"}', 'costLevel'), ('{"costLevel": 1}', 'costLevel')) w(v, field);
+select is((select jsonb_build_array(r #> '{value,cookMinutes}', r #> '{value,costLevel}') from
+    (select tap.recipe(:c3, gen_random_uuid(), tap.timed('{"cookMinutes": 25, "costLevel": "medium"}')) r) x),
+  '[25, "medium"]'::jsonb, 'both values are stored');
+select is((select jsonb_build_array(r #> '{value,cookMinutes}', r #> '{value,costLevel}') from
+    (select tap.recipe(:c3, gen_random_uuid(), tap.timed('{}')) r) x),
+  '[25, "medium"]'::jsonb, 'a revise that sends neither keeps them');
+select is((select jsonb_build_array(r #> '{value,cookMinutes}', r #> '{value,costLevel}') from
+    (select tap.recipe(:c3, gen_random_uuid(), tap.timed('{"cookMinutes": null, "costLevel": null}')) r) x),
+  '[null, null]'::jsonb, 'JSON null removes them');
+select throws_ok($q$ update public.food_recipes set cost_level = 'free' $q$, '23514', null, 'the cost band check');
+
 -- Direct writes and reads.
 select is((select count(*) from unnest(array['food_recipes', 'food_recipe_ingredients']) t
   cross join unnest(array['insert into public.%I default values', 'update public.%I set id = id',
@@ -91,8 +147,8 @@ select is((select count(*) from unnest(array['food_recipes', 'food_recipe_ingred
   'T-018 direct insert, update and delete are refused on both tables');
 select is(tap.call(:c3, 'select count(*) from public.food_recipes'), '1', 'the owner reads her recipe');
 select is(tap.call(:c4, 'select count(*) from public.food_recipes'), '0', 'T-010 another account reads no recipe');
-select is(tap.call(:t, 'select count(*) from public.food_recipes'), '0', 'the trainer with the grant reads no recipe');
-select is(tap.call(:t, 'select count(*) from public.food_recipe_ingredients'), '0', 'nor a line');
+select is((select entry_date from public.food_recipes), (select (created_at at time zone 'Europe/Bucharest')::date
+  from public.food_recipes), 'ADR-043 entry_date is the civil date of created_at, kept by the revise');
 select throws_ok(format($q$ insert into public.food_recipe_ingredients (recipe_id, client_id, food_id, position, grams)
     values (%L, %L, %L, 9, 1) $q$, (select r #>> '{value,id}' from r1), '7e000000-0000-4000-8000-0000000000c3',
     (select theirs from f)), '23503', null, 'the composite foreign key refuses another client''s food');
@@ -103,6 +159,88 @@ select ok(exists (select 1 from pg_index i join pg_attribute a on a.attrelid = i
 select ok(exists (select 1 from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = i.indkey[0]
   where i.indexrelid = 'public.food_recipe_ingredients_client'::regclass and a.attname = 'client_id'),
   'T-199 the recipe ingredients index leads with client_id');
+
+-- ADR-043: the trainer read. c3 shares nutrition with T.
+create function tap.seen(p_sub uuid) returns text language sql as $$
+  select tap.call(p_sub, 'select to_jsonb((select count(*) from public.food_recipes) || ''/'' || '
+    || '(select count(*) from public.food_recipe_ingredients))') #>> '{}';
+$$;
+select is(tap.seen(:t), '1/1', 'ADR-043 the trainer with the nutrition grant reads the recipe and its line');
+select is(tap.seen(:t2), '0/0', 'T-010 a trainer with no connection reads neither');
+select is((select count(*) from unnest(array['insert into public.%I default values', 'update public.%I set id = id',
+    'delete from public.%I']) q cross join unnest(array['food_recipes', 'food_recipe_ingredients']) t
+  where tap.as_role('authenticated', :t, format(q, t))->>'sqlstate' = '42501'), 6::bigint,
+  'BR-046 the trainer writes nothing');
+select is(tap.recipe(:t, gen_random_uuid(), tap.rev('8', jsonb_build_array(tap.ln((select a from f), '1'))))
+  #>> '{error,kind}', 'not_found', 'BR-046 nor through the command');
+
+-- A line whose food was soft-deleted stays readable; the food does not (decision 4).
+update public.food_personal_foods set deleted_at = now() where id = (select b from f);
+select is(tap.seen(:t), '1/1', 'ADR-043 the line of a soft-deleted food is still read');
+select is(tap.call(:t, format('select count(*) from public.food_personal_foods where id = %L', (select b from f))), '0',
+  'and the food itself is not');
+update public.food_personal_foods set deleted_at = null where id = (select b from f);
+
+-- Health consent gates the owner's read only (ADR-044 decision 4).
+update public.identity_health_consents set withdrawn_at = now() where account_id = :c3 and withdrawn_at is null;
+select is(tap.seen(:c3), '0/0', 'ADR-044 the owner without consent reads neither');
+select is(tap.seen(:t), '1/1', 'ADR-044 the granted trainer still does');
+
+-- Revocation applies on the next read.
+select is(tap.call(:c3, format('select public.consent_change_grant(gen_random_uuid(), %L::uuid, ''nutrition'', '
+  || '''not_shared'', 1)', :r3)) ->> 'ok', 'true', 'the client revokes the grant');
+select is(tap.seen(:t), '0/0', 'ADR-043 after revocation the trainer reads neither');
+
+-- A line follows its recipe: C2 shares workouts only, so her recipe and line are unreadable.
+select tap.recipe(:c2, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln(tap.food_of(:c2, 'Ovaz'), '50'))));
+select is(tap.seen(:t), '0/0', 'ADR-043 no nutrition grant: no recipe, no line');
+select is(tap.seen(:c2), '1/1', 'and the owner reads her own');
+
+-- Task 143 acceptance 4: a per-100-mL food cannot be a recipe line (its grams would cross mass and volume).
+update public.identity_health_consents set withdrawn_at = null where account_id = :c3;
+create temp table ml as select (tap.call(:c3, format('select public.food_save_personal_food(gen_random_uuid(), %L::jsonb)',
+  jsonb_build_object('name', 'Suc', 'basis', 'per_100_ml', 'energyUnit', 'kcal', 'energyValue', '40',
+    'entryZone', 'Europe/Bucharest'))) #>> '{value,id}')::uuid as id;
+select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select id from ml), '10')))) #>> '{error,code}',
+  'mass_only', 'a per-100-mL food is refused as a recipe line');
+
+-- A food used by a recipe line keeps its basis: the line's grams would cross mass and volume (Task 143 acceptance 4).
+create function tap.rebase(p_food uuid, p_basis text, p_name text default 'Lapte') returns jsonb language sql as $$
+  select tap.call('7e000000-0000-4000-8000-0000000000c3'::uuid,
+    format('select public.food_save_personal_food(gen_random_uuid(), %L::jsonb)', jsonb_build_object('foodId', p_food,
+      'baseRevision', (select revision from public.food_personal_foods where id = p_food), 'name', p_name,
+      'basis', p_basis, 'energyUnit', 'kcal', 'energyValue', '100')));
+$$;
+select is(tap.rebase((select b from f), 'per_100_ml') #> '{error}',
+  '{"kind": "invalid", "field": "basis", "code": "in_use"}'::jsonb, 'the basis of a food used in a recipe cannot change');
+select is((select basis from public.food_personal_foods where id = (select b from f)), 'per_100_g',
+  'and the food keeps it');
+select is(tap.rebase((select b from f), 'per_100_g', 'Lapte nou') ->> 'ok', 'true',
+  'a change that keeps the basis is saved');
+select is(tap.rebase((select id from ml), 'per_100_g', 'Suc') ->> 'ok', 'true', 'an unused food may change basis');
+select is((select basis from public.food_personal_foods where id = (select id from ml)), 'per_100_g', 'and does');
+
+-- kcal and kJ are never summed (BR-003): one recipe's foods share a unit, as the model refuses a mix.
+create temp table kj as select (tap.call(:c3, format('select public.food_save_personal_food(gen_random_uuid(), %L::jsonb)',
+  jsonb_build_object('name', 'Paine', 'basis', 'per_100_g', 'energyUnit', 'kJ', 'energyValue', '1000',
+    'entryZone', 'Europe/Bucharest'))) #>> '{value,id}')::uuid as id;
+create temp table before_mix as select tap.counts() n;
+select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select a from f), '10'),
+    tap.ln((select id from kj), '10')))) #> '{error}',
+  '{"kind": "invalid", "field": "energyUnit", "code": "mismatch", "line": 2}'::jsonb, 'kcal then kJ is refused');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select id from kj), '10'),
+    tap.ln((select a from f), '10')))) #>> '{error,line}', '2', 'kJ then kcal is refused at the second line');
+select is(tap.counts(), (select n from before_mix), 'and neither stores anything');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select id from kj), '10')))) ->> 'ok',
+  'true', 'a recipe of kJ foods alone is saved');
+
+-- A food a recipe uses keeps its energy unit.
+create temp table used as select tap.food_of(:c3, 'Faina') as id;
+select tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select id from used), '10'))));
+select is(tap.call(:c3, format('select public.food_save_personal_food(gen_random_uuid(), %L::jsonb)',
+  jsonb_build_object('foodId', (select id from used), 'baseRevision', 1, 'name', 'Faina', 'basis', 'per_100_g',
+    'energyUnit', 'kJ', 'energyValue', '100', 'entryZone', 'Europe/Bucharest'))) #>> '{error,code}', 'in_use',
+  'the energy unit of a food in a recipe cannot change');
 
 select * from finish();
 rollback;

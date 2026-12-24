@@ -326,7 +326,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Acord retras pe {date}." (Consent withdrawn on {date}.) [A:2026-12-15] or `k:account.consent.none` "Nu ai dat acordul." (You
   have not given consent.) [A:2026-12-15]; with a current consent CMP-010 `k:account.consent.withdraw` "Retrage acordul" (Withdraw
   consent) [A:2026-12-15] → CMP-013 `k:account.consent.withdrawTitle` "Retragi acordul?" (Withdraw consent?) [A:2026-12-15] with
-  `k:account.consent.withdrawBody` "Nu vei mai putea adăuga sau vedea înregistrări în jurnal. Ele rămân salvate: le poți exporta, îți poți șterge contul sau poți da din nou acordul ca să le vezi." (You will no longer be able to add or see journal entries. They stay saved: you can export them, delete your account or give consent again to see them.) [A:2026-12-23]; then the toast `k:account.consent.withdrawn.toast` "Acordul a fost retras." (Consent
+  `k:account.consent.withdrawBody` "Nu vei mai putea adăuga sau vedea înregistrări în jurnal. Ele rămân salvate: le poți exporta, îți poți șterge contul sau poți da din nou acordul ca să le vezi. Antrenorul căruia i-ai dat acces poate vedea în continuare ce ai partajat din jurnal, cât timp nu retragi accesul." (You will no longer be able to add or see journal entries. They stay saved: you can export them, delete your account or give consent again to see them. Your trainer, if you gave access, can still see what you shared from the journal as long as you do not revoke access.) [A:2026-12-24]; then the toast `k:account.consent.withdrawn.toast` "Acordul a fost retras." (Consent
   withdrawn.) [A:2026-12-15]; otherwise the link `k:consent.giveAgain` "Dă din nou acordul" (Give consent again) [A:2026-12-15] to SCR-057.
 
 ## SCR-003 Page not found
@@ -1658,7 +1658,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   with times, AC-F002-02), `changeGrant({ relationshipId; category; state; baseVersion })` (C-CO-08; `baseVersion` is
   the confirmed version on screen, RV3-011, RV2-003).
 - **State ownership:** URL `:relatieId`; server queries `['consent','connection',rid]`, `['consent','grantHistory',rid]`;
-  local — per-category request state (`idle | requested | failed`) — **never** an optimistic grant value (D-322).
+  local — per-category request state (`idle | requested | unconfirmed | failed | offline`) — **never** an optimistic grant value (D-322).
 - **Actions:** `k:sharing.revoke` "Retrage accesul" (Revoke access) [B:875] or `k:sharing.share` "Partajează" (Share)
   [P] → SCR-034 → confirm → state shows `k:sharing.requested` "Modificare cerută" (Change requested) [P] → server
   confirms → refetch → confirmed value shown and history row added.
@@ -1679,7 +1679,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 | --- | --- |
 | Loading | Category rows skeleton; buttons hidden |
 | Empty | History: `k:sharing.noHistory` (the acceptance version is listed as the first row, so this shows only if history is unavailable) |
-| Error | Load error with retry; change failure: the previous confirmed state + `k:sharing.failed` (AC-F021-04); stale version: the screen refetches and shows `k:sharing.stale` "Între timp, partajarea a fost modificată." (Meanwhile, the sharing was changed.) [P] above the refreshed confirmed values, and nothing is resent (RV3-011) |
+| Error | Load error with retry; change failure: the previous confirmed state + `k:sharing.failed` (AC-F021-04); no server answer: the previous confirmed state + `k:state.unconfirmed` until a reload shows the change applied (owner decision 2026-12-24); stale version: the screen refetches and shows `k:sharing.stale` "Între timp, partajarea a fost modificată." (Meanwhile, the sharing was changed.) [P] above the refreshed confirmed values, and nothing is resent (RV3-011) |
 | Partial | `k:sharing.requested` on the category being changed; the other category stays interactive |
 | Offline | Banner; last confirmed values; buttons show `k:error.offlineWrite` and send nothing |
 
@@ -1691,7 +1691,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR033-01: Given a revoke sent and the server not yet answered, When the row is read, Then it shows "Modificare
     cerută" and not "Nepartajat".
   - UIAC-SCR033-02: Given a failed change, When the row is read, Then the previous confirmed state and "Modificarea nu a
-    fost aplicată — încearcă din nou" are shown.
+    fost aplicată — încearcă din nou" are shown. Given a change (share or revoke) that got no server answer, When the row
+    is read, Then the previous confirmed state and "Neconfirmat încă" are shown, not "Modificarea nu a fost aplicată";
+    a reload that shows the change applied removes "Neconfirmat încă" (owner decision 2026-12-24: an unanswered revoke
+    is recorded and resent, D-427).
   - UIAC-SCR033-03: Given a confirmed change, When the history is read, Then the new and previous versions are listed
     with their times.
   - UIAC-SCR033-04: Given a change sent with a stale version, When the server answers stale, Then "Între timp, partajarea
@@ -2132,7 +2135,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 - **Objective:** ask for explicit consent to the processing of health data before the first journal use (WP-065,
   F-001; GDPR Art. 9(2)(a) as answered by the owner, D-487; ADR-028, D-494). The texts are approved by the owner
-  (2026-12-15, OA-13 consent texts, D-502; text version `ro-2026-12-15b`; withdrawal texts rewritten and approved 2026-12-23, `ro-2026-12-23`); the controller line carries the D-491
+  (2026-12-15, OA-13 consent texts, D-502; text version `ro-2026-12-15b`; withdrawal texts rewritten and approved 2026-12-23, `ro-2026-12-23`; trainer-access sentence added by owner decision 2026-12-24, wording drafted by Claude, `ro-2026-12-24`); the controller line carries the D-491
   placeholder until the firm's identity is set on release day (ADR-027, G-143).
 - **Features:** F-001. **Route:** RT-33. **Entry:** a journal route (`/jurnal`, `/mancare…`, `/antrenamente…`,
   `/cont/import…`) opened by an account with no consent record (with `next`); SCR-002 "Dă din nou acordul"; CMP-212.
@@ -2163,7 +2166,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   2016/679, art. 9 alin. (2) lit. a)." (We use this data only to keep your journal and, if you choose, to show it to a
   trainer. The basis is your explicit consent under Article 9, paragraph 2, letter a of Regulation 2016/679.) [A:2026-12-15]; `k:consent.retention`
   "Datele rămân salvate până îți ștergi contul." (The data stays saved until you delete your account.) [A:2026-12-15];
-  `k:consent.withdraw` "Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga sau vedea înregistrările; ele rămân salvate. Le poți exporta, îți poți șterge contul sau poți da din nou acordul." (You can withdraw consent at any time from Account. After withdrawing you can no longer add or see entries; they stay saved. You can export them, delete your account or give consent again.) [A:2026-12-23]; `k:consent.controller` "Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare." (Controller: {name}, a provisional name. The firm's details will be shown before launch.) [A:2026-12-15] while the firm name is the D-491 placeholder (`{name}` = REPS), then `k:consent.controllerNamed` "Operator: {name}." (Controller: {name}.) [A:2026-12-15] with the name from release settings (WP-083, D-502); `k:consent.agree` "Sunt de acord" (I agree) [A:2026-12-15]; `k:consent.notNow` "Nu acum" (Not
+  `k:consent.withdraw` "Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga sau vedea înregistrările; ele rămân salvate. Le poți exporta, îți poți șterge contul sau poți da din nou acordul. Antrenorul căruia i-ai dat acces poate vedea în continuare ce ai partajat din jurnal, cât timp nu retragi accesul." (You can withdraw consent at any time from Account. After withdrawing you can no longer add or see entries; they stay saved. You can export them, delete your account or give consent again. Your trainer, if you gave access, can still see what you shared from the journal as long as you do not revoke access.) [A:2026-12-24]; `k:consent.controller` "Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare." (Controller: {name}, a provisional name. The firm's details will be shown before launch.) [A:2026-12-15] while the firm name is the D-491 placeholder (`{name}` = REPS), then `k:consent.controllerNamed` "Operator: {name}." (Controller: {name}.) [A:2026-12-15] with the name from release settings (WP-083, D-502); `k:consent.agree` "Sunt de acord" (I agree) [A:2026-12-15]; `k:consent.notNow` "Nu acum" (Not
   now) [A:2026-12-15]; `k:consent.offline` "Acordul se poate da doar cu conexiune." (Consent can be given only when connected.) [A:2026-12-15];
   `k:consent.stale` "Textul acordului s-a schimbat. Reîncarcă aplicația ca să vezi textul nou." (The consent text has
   changed. Reload the app to see the new text.) [A:2026-12-15]; a journal route opens this step after a
@@ -3129,7 +3132,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `account.consent.none` | Nu ai dat acordul. | You have not given consent. | approved (owner, 2026-12-15) |
 | `account.consent.title` | Date de sănătate | Health data | approved (owner, 2026-12-15) |
 | `account.consent.withdraw` | Retrage acordul | Withdraw consent | approved (owner, 2026-12-15) |
-| `account.consent.withdrawBody` | Nu vei mai putea adăuga sau vedea înregistrări în jurnal. Ele rămân salvate: le poți exporta, îți poți șterge contul sau poți da din nou acordul ca să le vezi. | You will no longer be able to add or see journal entries. They stay saved: you can export them, delete your account or give consent again to see them. | approved (owner, 2026-12-23) |
+| `account.consent.withdrawBody` | Nu vei mai putea adăuga sau vedea înregistrări în jurnal. Ele rămân salvate: le poți exporta, îți poți șterge contul sau poți da din nou acordul ca să le vezi. Antrenorul căruia i-ai dat acces poate vedea în continuare ce ai partajat din jurnal, cât timp nu retragi accesul. | You will no longer be able to add or see journal entries. They stay saved: you can export them, delete your account or give consent again to see them. Your trainer, if you gave access, can still see what you shared from the journal as long as you do not revoke access. | approved (owner, 2026-12-24) |
 | `account.consent.withdrawn` | Acord retras pe {date}. | Consent withdrawn on {date}. | approved (owner, 2026-12-15) |
 | `account.consent.withdrawn.toast` | Acordul a fost retras. | Consent withdrawn. | approved (owner, 2026-12-15) |
 | `account.consent.withdrawTitle` | Retragi acordul? | Withdraw consent? | approved (owner, 2026-12-15) |
@@ -3295,7 +3298,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `consent.retention` | Datele rămân salvate până îți ștergi contul. | The data stays saved until you delete your account. | approved (owner, 2026-12-15) |
 | `consent.stale` | Textul acordului s-a schimbat. Reîncarcă aplicația ca să vezi textul nou. | The consent text has changed. Reload the app to see the new text. | approved (owner, 2026-12-15) |
 | `consent.title` | Acord pentru datele de sănătate | Consent for health data | approved (owner, 2026-12-15) |
-| `consent.withdraw` | Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga sau vedea înregistrările; ele rămân salvate. Le poți exporta, îți poți șterge contul sau poți da din nou acordul. | You can withdraw consent at any time from Account. After withdrawing you can no longer add or see entries; they stay saved. You can export them, delete your account or give consent again. | approved (owner, 2026-12-23) |
+| `consent.withdraw` | Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga sau vedea înregistrările; ele rămân salvate. Le poți exporta, îți poți șterge contul sau poți da din nou acordul. Antrenorul căruia i-ai dat acces poate vedea în continuare ce ai partajat din jurnal, cât timp nu retragi accesul. | You can withdraw consent at any time from Account. After withdrawing you can no longer add or see entries; they stay saved. You can export them, delete your account or give consent again. Your trainer, if you gave access, can still see what you shared from the journal as long as you do not revoke access. | approved (owner, 2026-12-24) |
 | `dashboard.action` | {action}: {widget} | {action}: {widget} | proposed copy |
 | `dashboard.add` | Adaugă un widget | Add a widget | proposed copy |
 | `dashboard.added` | Widget adăugat: {widget} | Widget added: {widget} | proposed copy |

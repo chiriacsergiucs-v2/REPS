@@ -57,7 +57,7 @@ export interface FakeIdentityOptions {
 const GIVEN_AT = '2026-12-01T09:00:00.000Z' as Instant;
 
 function consentRecord(withdrawnAt: Instant | null, givenAt: Instant = GIVEN_AT): HealthConsent {
-  return { id: crypto.randomUUID() as Uuid, textVersion: 'ro-2026-12-23', givenAt, withdrawnAt };
+  return { id: crypto.randomUUID() as Uuid, textVersion: 'ro-2026-12-24', givenAt, withdrawnAt };
 }
 
 const idFor = (email: string): AccountId =>

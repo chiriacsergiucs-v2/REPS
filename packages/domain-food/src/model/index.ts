@@ -224,3 +224,18 @@ export {
   type PlanInput,
   type PlanRecipe,
 } from './plan-generator.ts';
+export {
+  recipePortion,
+  recipeTotals,
+  roundOnce,
+  validateRecipe,
+  type RecipeAmount,
+  type RecipeDraft,
+  type RecipeField,
+  type RecipeFood,
+  type RecipeLine,
+  type RecipePortion,
+  type RecipeProblem,
+  type RecipeTotals,
+  type RecipeValues,
+} from './recipe.ts';

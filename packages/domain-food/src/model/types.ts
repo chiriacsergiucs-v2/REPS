@@ -129,3 +129,6 @@ export type DayTotals = {
 };
 /** `[]` = "No entries" (BR-012). */
 export type DayTotalLine = { unit: EnergyUnit; displayTotal: string; entryCount: number };
+
+/** The cost scale of a recipe (Question 104). */
+export type CostLevel = 'cheap' | 'medium' | 'expensive';

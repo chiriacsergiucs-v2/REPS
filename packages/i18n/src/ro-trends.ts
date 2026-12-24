@@ -7,6 +7,7 @@ export const roTrends = {
   'food.trends.title': 'Tendințe',
   'food.trends.link': 'Tendințe pe termen lung',
   'food.trends.intro': 'Evoluția din jurnalul tău de mâncare pe perioade lungi.',
+  'food.trends.year': '1 an',
   'food.trends.energy': 'Energie zilnică medie',
   'food.trends.energyIn': 'Energie zilnică medie, {unit}',
   'food.trends.protein': 'Proteine',

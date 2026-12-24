@@ -95,6 +95,8 @@ export {
   MIN_LOGGED_DAYS,
   type FoodSeriesReads,
   type HistoryRange,
+  TREND_RANGES,
+  type TrendRange,
   type SeriesDay,
   type SeriesReadError,
 } from './data/series.ts';

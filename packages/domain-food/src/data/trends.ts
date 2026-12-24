@@ -1,4 +1,4 @@
-// The trend read (Task 132, PT-102): the day totals of the last 7, 30 or 90 days (Question 111) from the series adapter
+// The trend read (Task 132, PT-102): the day totals of the last 7, 30, 90 (Question 111) or 365 days (audit N57) from the series adapter
 // (`food_daily_series`, C-FO-35), turned into the trend of one measure. The targets are the person's goals, which the
 // caller has read; the goal of each day is resolved by its date. A failed read is returned as its typed error.
 import type { Decimal } from '@reps/shared/decimal';
@@ -11,7 +11,7 @@ import type { EnergyUnit } from '../model/types.ts';
 import {
   foodSeriesReads,
   type FoodSeriesReads,
-  type HistoryRange,
+  type TrendRange,
   type SeriesDay,
   type SeriesReadError,
 } from './series.ts';
@@ -37,7 +37,7 @@ function targetOf(goal: FoodGoal | null, measure: TrendMeasure): Decimal | null 
 
 export type TrendRequest = {
   to: CivilDate;
-  range: HistoryRange;
+  range: TrendRange;
   measure: TrendMeasure;
   goals: ReadonlyArray<FoodGoal>;
   /** Decimals of the averages. */

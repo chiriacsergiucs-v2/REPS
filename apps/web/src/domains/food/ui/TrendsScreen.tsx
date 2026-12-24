@@ -1,5 +1,5 @@
 // SCR-098 Insights and long-term trend analysis (Task 133, F-125; drawing UI-174): the energy and the protein of the last
-// 7, 30 or 90 days (owner answer to Question 111; the drawing's "1 an" is not one of them) with the moving average of the
+// 7, 30 or 90 days (owner answer to Question 111) or one year (audit N57, the drawing's "1 an") with the moving average of the
 // trend model (Task 132), a sparkline and a table of the same numbers. The totals come from the database and are never
 // recomputed; kcal and kJ stay apart (D-302). Fewer than 5 of the last 7 days logged reads "not enough data".
 // Not shown, because no rule or read defines them: the drawing's change against the previous period and its weekly
@@ -9,13 +9,13 @@ import { formatCivilDate, pluralText, t, type MessageKey } from '@reps/i18n';
 import { tTrends } from '@reps/i18n/trends';
 import {
   enoughFoodData,
-  HISTORY_RANGES,
   readFoodTrend,
+  TREND_RANGES,
   type FoodSeriesReads,
-  type HistoryRange,
   type SeriesReadError,
   type Trend,
   type TrendMeasure,
+  type TrendRange,
 } from '@reps/domain-food';
 import { formatAmount, formatEnergy } from '@reps/domain-food/model';
 import type { Decimal } from '@reps/shared/decimal';
@@ -39,7 +39,9 @@ const RANGE_KEY = {
   7: 'charts.range.7',
   30: 'charts.range.30',
   90: 'charts.range.90',
-} as const satisfies Record<HistoryRange, MessageKey>;
+} as const satisfies Record<Exclude<TrendRange, 365>, MessageKey>;
+
+const rangeText = (days: TrendRange): string => (days === 365 ? tTrends('food.trends.year') : t(RANGE_KEY[days]));
 
 type Points = Extract<Trend, { kind: 'trend' }>['points'];
 type Loaded = { kcal: Trend; kJ: Trend; protein: Trend; loggedDays: number; enough: boolean };
@@ -48,7 +50,7 @@ type Loaded = { kcal: Trend; kJ: Trend; protein: Trend; loggedDays: number; enou
 async function loadTrends(
   reads: Pick<FoodSeriesReads, 'getDailySeries'>,
   to: CivilDate,
-  range: HistoryRange,
+  range: TrendRange,
 ): Promise<Result<Loaded, SeriesReadError>> {
   const series = await reads.getDailySeries(addDays(to, 1 - range), to);
   if (!series.ok) return series;
@@ -124,7 +126,7 @@ function TrendCard(props: {
   );
 }
 
-function Trends({ loaded, range }: { loaded: Loaded; range: HistoryRange }): ReactElement {
+function Trends({ loaded, range }: { loaded: Loaded; range: TrendRange }): ReactElement {
   if (loaded.loggedDays === 0) return <EmptyState text={t('charts.food.empty')} />;
   const total = String(range);
   // Both units in one range: each section names its own.
@@ -182,7 +184,7 @@ export interface TrendsScreenProps {
 
 export function TrendsScreen({ today, reads }: TrendsScreenProps): ReactElement {
   useDocumentTitle(tTrends('food.trends.title'));
-  const [range, setRange] = useState<HistoryRange>(90);
+  const [range, setRange] = useState<TrendRange>(90);
   const [attempt, setAttempt] = useState(0);
   // The answer is kept with the question it answers, so a new range or a retry shows "loading" until its own arrives.
   const asked = `${range}-${attempt}`;
@@ -204,8 +206,8 @@ export function TrendsScreen({ today, reads }: TrendsScreenProps): ReactElement 
       </h1>
       <p>{tTrends('food.trends.intro')}</p>
       <div role="group" aria-label={t('charts.range')} className="history__range">
-        {HISTORY_RANGES.map((days) => (
-          <Chip key={days} text={t(RANGE_KEY[days])} selected={days === range} onPress={() => setRange(days)} />
+        {TREND_RANGES.map((days) => (
+          <Chip key={days} text={rangeText(days)} selected={days === range} onPress={() => setRange(days)} />
         ))}
       </div>
       <p aria-live="polite">

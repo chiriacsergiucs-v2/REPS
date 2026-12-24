@@ -22,6 +22,7 @@
     "./places": "./src/ro-places.ts",
     "./trends": "./src/ro-trends.ts",
     "./food-plan": "./src/ro-food-plan.ts",
+    "./food-grocery": "./src/ro-food-grocery.ts",
     "./food-recipe": "./src/ro-food-recipe.ts",
     "./w6food": "./src/ro-w6food.ts",
     "./audit-w3": "./src/ro-audit-w3.ts",

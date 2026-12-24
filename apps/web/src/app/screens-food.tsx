@@ -42,6 +42,7 @@ import {
   NutrientTotals,
   NutritionReportScreen,
   PersonalFoodsScreen,
+  GroceryScreen,
   PlanReviewScreen,
   PlanScreen,
   RecipeScreen,
@@ -55,6 +56,7 @@ import {
   foodMealSlots,
   foodMealTargets,
   foodPersonalFoods,
+  foodGrocery,
   foodPlans,
   foodRecipes,
   foodServings,
@@ -431,6 +433,19 @@ function PlanRoute(): ReactElement | null {
   );
 }
 
+/** RT-82 SCR-091 (Task 167): the grocery list. */
+function GroceryRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <GroceryScreen
+      {...ctx}
+      grocery={foodGrocery}
+      recipes={foodRecipes}
+    />
+  );
+}
+
 /** RT-80 SCR-086 (Task 175): swap and lock the meals of a week, one day at a time. */
 function PlanReviewRoute(): ReactElement | null {
   const ctx = useFoodContext();
@@ -501,7 +516,8 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
     __FEATURE_F_032__ ||
     __FEATURE_F_033__ ||
     __FEATURE_F_099__ ||
-    __FEATURE_F_109__
+    __FEATURE_F_109__ ||
+    __FEATURE_F_118__
   ))
     return null;
   switch (routeId) {
@@ -587,6 +603,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_099__ ? (
         <RouteGuard auth="signedIn" features={['F-099']}>
           <PersonalFoodsRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-82':
+      return __FEATURE_F_118__ ? (
+        <RouteGuard auth="signedIn" features={['F-118']}>
+          <GroceryRoute />
         </RouteGuard>
       ) : null;
     case 'RT-79':

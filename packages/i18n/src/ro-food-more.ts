@@ -45,6 +45,7 @@ export const roFoodMore = {
   'food.budget.none': 'Nu ai stabilit un buget pentru această săptămână.',
   'food.budget.remaining': 'Au rămas {value} kcal din buget.',
   'food.budget.over': 'Ai depășit bugetul cu {value} kcal.',
+  'food.budget.perDayOne': 'Aproximativ {value} kcal pe zi, în {days} zi rămasă.',
   'food.budget.perDay': 'Aproximativ {value} kcal pe zi, în {days} zile rămase.',
   'food.budget.noDaysLeft': 'Săptămâna s-a încheiat.',
   'food.budget.kj': 'Intrările în kJ nu intră în buget: {count}.',

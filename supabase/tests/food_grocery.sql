@@ -1,0 +1,90 @@
+-- food_grocery_lists, food_grocery_items and their commands (Tasks 164, 165, 173; F-118). Owner-only. Synthetic
+-- accounts only: c3 shares nutrition with trainer T, T2 has no connection.
+begin;
+\ir _helpers.psql
+\ir _coaching_fixture.psql
+select plan(25);
+
+select tap.new_account_without_consent('7f000000-0000-4000-8000-0000000000d1', 'grocery-noconsent@example.test');
+\set nc '''7f000000-0000-4000-8000-0000000000d1'''
+
+create function tap.save(p_sub uuid, p_op uuid, p_in jsonb) returns jsonb language sql as $$
+  select tap.call(p_sub, format('select public.food_save_grocery_list(%L::uuid, %L::jsonb)', p_op, p_in));
+$$;
+create function tap.chk(p_sub uuid, p_op uuid, p_item uuid, p_on boolean) returns jsonb language sql as $$
+  select tap.call(p_sub, format('select public.food_check_grocery_item(%L::uuid, %L::jsonb)', p_op,
+    jsonb_build_object('itemId', p_item, 'checked', p_on)));
+$$;
+create function tap.food_of(p_sub uuid, p_name text) returns uuid language sql as $$
+  select (tap.call(p_sub, format('select public.food_save_personal_food(gen_random_uuid(), %L::jsonb)',
+    jsonb_build_object('name', p_name, 'basis', 'per_100_g', 'energyUnit', 'kcal', 'energyValue', '100',
+      'entryZone', 'Europe/Bucharest'))) #>> '{value,id}')::uuid;
+$$;
+create function tap.recipe_of(p_sub uuid, p_food uuid) returns uuid language sql as $$
+  select (tap.call(p_sub, format('select public.food_save_recipe(gen_random_uuid(), %L::jsonb)',
+    jsonb_build_object('name', 'Pilaf', 'batchWeightGrams', '500', 'entryZone', 'Europe/Bucharest', 'ingredients',
+      jsonb_build_array(jsonb_build_object('foodId', p_food, 'grams', '100'))))) #>> '{value,id}')::uuid;
+$$;
+create function tap.line(p_label text, p_qty text, p_unit text, p_recipe uuid default null) returns jsonb
+language sql as $$
+  select jsonb_strip_nulls(jsonb_build_object('label', p_label, 'quantity', p_qty, 'unit', p_unit,
+    'recipeId', p_recipe));
+$$;
+create function tap.add(p_line jsonb) returns jsonb language sql as $$
+  select jsonb_build_object('add', jsonb_build_array(p_line));
+$$;
+create temp table x as select tap.recipe_of(:c4, tap.food_of(:c4, 'Altul')) as their_recipe;
+
+select is((select count(*) from unnest(array['public.food_save_grocery_list(gen_random_uuid(), ''{}''::jsonb)',
+    'public.food_check_grocery_item(gen_random_uuid(), ''{}''::jsonb)']) c
+  where tap.as_role('anon', null, 'select ' || c)->>'sqlstate' = '42501'), 2::bigint, 'T-020 anon calls neither');
+select is((select count(*) from unnest(array['food_grocery_lists', 'food_grocery_items']) t
+  where tap.as_role('anon', null, format('select count(*) from public.%I', t))->>'sqlstate' = '42501'), 2::bigint,
+  'T-020 anon reads neither table');
+select is(tap.save(null, gen_random_uuid(), tap.add(tap.line('Orez', '1', 'g'))) #>> '{error,kind}',
+  'unauthenticated', 'a save needs an actor');
+select is(tap.save(:nc, gen_random_uuid(), tap.add(tap.line('Orez', '1', 'g'))) #>> '{error,kind}',
+  'consent_required', 'the consent gate refuses');
+
+select is(tap.save(:c3, gen_random_uuid(), tap.add(tap.line('Orez', q.v, 'g'))) #> '{error}',
+  '{"kind": "invalid", "field": "quantity", "code": "positive", "line": 1}'::jsonb, 'quantity ' || q.v || ' is refused')
+  from (values ('0'), ('-1'), ('NaN')) q(v);
+select is(tap.save(:c3, gen_random_uuid(), tap.add(tap.line('Orez', '1', 'cup'))) #>> '{error,field}', 'unit',
+  'an unknown unit is refused');
+select is(tap.save(:c3, gen_random_uuid(), tap.add(tap.line('Orez', '1', 'g', (select their_recipe from x))))
+  #>> '{error,kind}', 'not_found', 'another client''s recipe is not a source');
+select is(tap.save(:c3, gen_random_uuid(), jsonb_build_object('removeIds', jsonb_build_array(gen_random_uuid())))
+  #>> '{error,kind}', 'not_found', 'removing from a missing list is typed');
+select is((select count(*) from public.food_grocery_lists where client_id in (:c3, :nc)), 0::bigint,
+  'refusals store nothing');
+
+\set op1 '''7f000000-0000-4000-8000-000000000001'''
+create temp table s1 as select tap.save(:c3, :op1, jsonb_build_object('add',
+  jsonb_build_array(tap.line('Orez', '200.0', 'g'), tap.line('Lapte', '1', 'l')))) r;
+select is((select r #>> '{value,items,0,quantity}' from s1), '200', 'a save stores canonical quantities');
+select is(tap.save(:c3, :op1, jsonb_build_object('add',
+  jsonb_build_array(tap.line('Orez', '200.0', 'g'), tap.line('Lapte', '1', 'l')))), (select r from s1),
+  'the same operation id returns the first result');
+select is((select count(*) from public.food_grocery_items where client_id = :c3), 2::bigint, 'and writes once');
+select is(jsonb_array_length(tap.save(:c3, gen_random_uuid(), tap.add(tap.line('Orez', '200', 'g')))
+  #> '{value,items}'), 3, 'an added line is never merged into one not sent, nor drops one');
+
+create temp table i as select (select r #>> '{value,items,0,id}' from s1)::uuid as item;
+\set op2 '''7f000000-0000-4000-8000-000000000002'''
+create temp table c1 as select tap.chk(:c3, :op2, (select item from i), true) r;
+select is(tap.chk(:c3, :op2, (select item from i), true), (select r from c1), 'a repeated check answers the first');
+select is((select revision from public.food_grocery_lists where client_id = :c3), 4, 'and changes the list once');
+select is(tap.chk(a.who, gen_random_uuid(), (select item from i), false) #>> '{error,kind}', 'not_found',
+  'another account cannot check the item') from (values (:c4::uuid), (:t::uuid), (:t2::uuid)) a(who);
+select is(tap.save(:c4, gen_random_uuid(), jsonb_build_object('add', jsonb_build_array(tap.line('Unt', '1', 'g')),
+  'removeIds', jsonb_build_array((select item from i)))) #>> '{ok}', 'true', 'another account names the id');
+select is((select checked::text || '/' || (select count(*) from public.food_grocery_items where client_id = :c3)
+  from public.food_grocery_items where id = (select item from i)), 'true/3', 'and nothing of the owner changed');
+select is(tap.as_role('authenticated', a.who, format('select count(*) from public.%I where client_id = %L',
+    t.name, :c3::uuid))->>'value', '0', t.name || ': another account reads nothing')
+  from unnest(array['food_grocery_lists', 'food_grocery_items']) t(name), (values (:t::uuid)) a(who);
+select is(tap.as_role('authenticated', :c3, 'update public.food_grocery_items set checked = false')->>'sqlstate',
+  '42501', 'no direct write');
+
+select * from finish();
+rollback;

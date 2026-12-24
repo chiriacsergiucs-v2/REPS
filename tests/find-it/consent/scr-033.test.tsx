@@ -76,6 +76,14 @@ describe.each(WIDTHS)('SCR-033 at %i px', (width) => {
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: action }));
     expect(await within(workoutsRow()).findByText(t('sharing.notShared'))).toBeTruthy();
     expect(within(workoutsRow()).queryByText(t('state.unconfirmed'))).toBeNull();
+
+    // The mark is gone for good: sharing again elsewhere and another reload does not bring it back.
+    if (pair) pair.grants.workouts = { state: 'shared', version: 3 };
+    const reload = within(food).getByRole('button').textContent ?? '';
+    await user.click(within(food).getByRole('button'));
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: reload }));
+    expect(await within(workoutsRow()).findByText(t('sharing.shared'))).toBeTruthy();
+    expect(within(workoutsRow()).queryByText(t('state.unconfirmed'))).toBeNull();
   });
 
   test('an unanswered share reads "Neconfirmat încă", not "not applied"', async () => {

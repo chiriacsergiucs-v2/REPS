@@ -19,7 +19,7 @@ import { formatDateTime } from '../date-time.ts';
 import { categoryName, stateName } from './format.ts';
 import { LoadingLine } from '../ui.tsx';
 
-// `unconfirmed` keeps the state asked for, so that a reload that shows it applied clears the mark.
+// `unconfirmed` keeps the state asked for, so that a reload that shows it applied clears the mark for good.
 type RowState = 'idle' | 'requested' | 'failed' | 'offline' | { unconfirmed: GrantState };
 type Pending = { category: Category; to: GrantState };
 
@@ -46,6 +46,16 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
   const [stale, setStale] = useState(false);
 
   const back = <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />;
+
+  // A reload that shows the requested state answers the unconfirmed send: the mark is dropped, not just hidden, so a
+  // later change of the grant cannot bring it back.
+  if (connection.status === 'ready') {
+    const applied = CATEGORIES.filter((category) => {
+      const row = rows[category];
+      return typeof row !== 'string' && row.unconfirmed === connection.value.grants[category].state;
+    });
+    if (applied.length > 0) setRows((r) => ({ ...r, ...Object.fromEntries(applied.map((c) => [c, 'idle'])) }));
+  }
 
   if (connection.status === 'loading') {
     return (
@@ -129,9 +139,8 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
       {CATEGORIES.map((category) => {
         const confirmed = c.grants[category].state;
         const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';
-        // A reload that shows the change as applied answers the unconfirmed send.
         const row = rows[category];
-        const state = typeof row === 'string' ? row : row.unconfirmed === confirmed ? 'idle' : 'unconfirmed';
+        const state = typeof row === 'string' ? row : 'unconfirmed';
         return (
           <View key={category} style={{ gap: theme.spacing.space2 }}>
             <AppText>{categoryName(category)}</AppText>

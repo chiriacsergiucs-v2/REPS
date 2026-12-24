@@ -160,7 +160,14 @@ describe('T-202 device-storage schema upgrade', () => {
     });
     expect(db.version).toBe(5);
     expect([...db.objectStoreNames].sort()).toEqual(
-      [STORES.pending, STORES.drafts, STORES.importDrafts, STORES.importResults, STORES.layouts, STORES.settings].sort(),
+      [
+        STORES.pending,
+        STORES.drafts,
+        STORES.importDrafts,
+        STORES.importResults,
+        STORES.layouts,
+        STORES.settings,
+      ].sort(),
     );
     db.close();
     expect(await importDraftStore.get(A)).toEqual({ ok: true, value: null });

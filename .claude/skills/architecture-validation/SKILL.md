@@ -1,6 +1,6 @@
 ---
 name: architecture-validation
-description: Read-only check of a plan or diff against the domain boundaries, contracts, data model and ADRs, ending with whether an ADR (a stop condition) is needed. Use when a package reaches lifecycle step 4, for any change to supabase/, apps/web/src/platform, contract types, the device store or an origin, or on request. Do not use when the task is to review a whole change for quality (use review) or to write code (use build or feature).
+description: Read-only check of a plan or diff against the domain boundaries, contracts, data model and ADRs, ending with whether an ADR (a stop condition) is needed. Use when a package reaches lifecycle step 4, for any change to supabase/, apps/web/src/platform, apps/mobile/src/platform, packages/backend, packages/device, contract types, the device store or an origin, or on request. Do not use when the task is to review a whole change for quality (use review) or to write code (use build or feature).
 ---
 
 # architecture-validation
@@ -11,7 +11,8 @@ never approves its own implementation.
 ## When to use
 
 - Lifecycle step 4 of every package (`docs/flow-07/operating-model.md` §3).
-- Any change under `supabase/`, `apps/web/src/platform`, a type in `docs/flow-04/contracts.md`, the device store or an origin.
+- Any change under `supabase/`, `apps/web/src/platform`, `apps/mobile/src/platform`, `packages/backend`,
+  `packages/device`, a type in `docs/flow-04/contracts.md`, the device store or an origin.
 - On request ("does this respect the boundaries?").
 
 ## When not to use

@@ -17,7 +17,8 @@ category.
 - Authorization is decided in the database, never in the client (ADR-009, QG-13). Default deny.
 - `food_recipes` and `food_recipe_ingredients` are owner-only
   (`supabase/migrations/20261231092700_food_recipes.sql:37`, `:54`). Lines point to the owner's personal foods (`:48`).
-- No grocery list table exists in `supabase/migrations`; Epic 147 builds it (`food_grocery_lists`, `food_grocery_items`).
+- `food_grocery_lists` and `food_grocery_items` exist and are owner-only
+  (`supabase/migrations/20261231098000_food_grocery.sql:24`, `:48`).
 - No sharing of journal entries (Task 184 source text). No bearer link that outlives revocation (ADR-009 option C).
 - A new read path needs its own ADR (ADR-025 rule 1). Question 79 on further relationship kinds is open.
 - A foreign key between tables of different owning domains must follow an allowed edge (EN-8,

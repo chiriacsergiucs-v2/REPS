@@ -7,14 +7,13 @@ import { tPlaces } from '@reps/i18n/places';
 import type { AccountId } from '@reps/shared/ids';
 import type { EquipmentTagServer } from '@reps/domain-strength/data';
 import { filterByEquipment, type Exercise, type StrengthLocation } from '@reps/domain-strength/model';
+import { trainingPlaceKey } from '../../../platform/device-preferences.ts';
 import { ChoiceGroup } from '../../../ui-kit/index.ts';
 import { Problem } from './shared.tsx';
 
-const chosenKey = (accountId: AccountId) => `reps.trainingPlace.${accountId}`;
-
 export function readChosenPlace(accountId: AccountId): string | null {
   try {
-    return window.localStorage.getItem(chosenKey(accountId));
+    return window.localStorage.getItem(trainingPlaceKey(accountId));
   } catch {
     return null;
   }
@@ -22,8 +21,8 @@ export function readChosenPlace(accountId: AccountId): string | null {
 
 export function saveChosenPlace(accountId: AccountId, id: string | null): void {
   try {
-    if (id === null) window.localStorage.removeItem(chosenKey(accountId));
-    else window.localStorage.setItem(chosenKey(accountId), id);
+    if (id === null) window.localStorage.removeItem(trainingPlaceKey(accountId));
+    else window.localStorage.setItem(trainingPlaceKey(accountId), id);
   } catch {
     // Storage unavailable: the choice holds for this visit only.
   }

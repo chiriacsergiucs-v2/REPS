@@ -2,6 +2,7 @@
 // the device's session at launch (C-ID-03) and resends pending commands (D-427); the find-it harness passes an account
 // and in-memory `data/` fakes (ui-tests.md §2). No global store (ADR-011): the account lives in this provider, and
 // signing out drops it, which unmounts every screen holding server data (T-184).
+import { trainingPlaceKey } from '../platform/device-preferences.ts';
 import {
   createContext,
   useCallback,
@@ -222,6 +223,13 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
       if (leaver) {
         await value.data.transfer.discardImportDraft(leaver.id);
         await value.data.transfer.discardSentImport(leaver.id);
+        if (__FEATURE_F_052__) {
+          try {
+            window.localStorage.removeItem(trainingPlaceKey(leaver.id));
+          } catch {
+            // Storage unavailable: nothing was stored.
+          }
+        }
       }
       await identity.signOut();
       leaving.current = false;

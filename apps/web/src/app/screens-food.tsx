@@ -42,6 +42,7 @@ import {
   NutrientTotals,
   NutritionReportScreen,
   PersonalFoodsScreen,
+  PlanScreen,
   RoutineScreen,
   SaveMealLink,
   SavedMealScreen,
@@ -52,6 +53,8 @@ import {
   foodMealSlots,
   foodMealTargets,
   foodPersonalFoods,
+  foodPlans,
+  foodRecipes,
   foodServings,
   mealIdeasReads,
   foodRoutineItems,
@@ -410,6 +413,21 @@ function PersonalFoodsRoute(): ReactElement | null {
   );
 }
 
+/** RT-79 SCR-082 (Task 172): the current week's plan over the plan, food, recipe and meal slot adapters. */
+function PlanRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <PlanScreen
+      {...ctx}
+      plans={foodPlans}
+      personalFoods={foodPersonalFoods}
+      recipes={foodRecipes}
+      mealSlots={foodMealSlots}
+    />
+  );
+}
+
 /** RT-50 SCR-090 (Task 315): the ideas of the day opened on `?data=`; the screen sends nothing. */
 function IdeasRoute(): ReactElement | null {
   const ctx = useFoodContext();
@@ -449,7 +467,14 @@ function EntryRoute({ id }: { id: string }): ReactElement | null {
 
 export function foodScreen(routeId: string, params: Record<string, string>): ReactElement | null {
   // With every food feature off the whole body, and with it FOOD_PATHS, folds away (T-201).
-  if (!(__FEATURE_F_014__ || __FEATURE_F_017__ || __FEATURE_F_032__ || __FEATURE_F_033__ || __FEATURE_F_099__))
+  if (!(
+    __FEATURE_F_014__ ||
+    __FEATURE_F_017__ ||
+    __FEATURE_F_032__ ||
+    __FEATURE_F_033__ ||
+    __FEATURE_F_099__ ||
+    __FEATURE_F_109__
+  ))
     return null;
   switch (routeId) {
     case 'RT-06':
@@ -534,6 +559,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_099__ ? (
         <RouteGuard auth="signedIn" features={['F-099']}>
           <PersonalFoodsRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-79':
+      return __FEATURE_F_109__ ? (
+        <RouteGuard auth="signedIn" features={['F-109']}>
+          <PlanRoute />
         </RouteGuard>
       ) : null;
     case 'RT-50':

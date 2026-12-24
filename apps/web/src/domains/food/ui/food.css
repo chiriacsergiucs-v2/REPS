@@ -252,3 +252,16 @@ p > .food__energy {
 .food__compare caption {
   text-align: start;
 }
+
+/* SCR-082: one row per day; the weekday names are stored lower case. */
+.food__plan > li {
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block: var(--space-2);
+}
+.food__plan-day::first-letter {
+  text-transform: uppercase;
+}
+.food__plan-day {
+  display: block;
+}

@@ -94,6 +94,23 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
     }
   }, [picking]);
 
+  // While picking, one history entry is pushed (as a dialog does), so the system Back closes the picker and keeps the
+  // chosen foods.
+  const open = picking !== null;
+  useEffect(() => {
+    if (!open) return;
+    const marked = () => Boolean((window.history.state as { repsPick?: boolean } | null)?.repsPick);
+    window.history.pushState({ ...(window.history.state as object | null), repsPick: true }, '');
+    const onPop = () => {
+      if (!marked()) setPicking(null);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      if (marked()) window.history.back();
+    };
+  }, [open]);
+
   useEffect(() => {
     document.title = `${tFoodMarks('food.compare.title')} · ${t('shell.wordmark')}`;
   }, []);

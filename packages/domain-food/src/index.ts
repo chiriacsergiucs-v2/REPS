@@ -349,3 +349,13 @@ export {
   type PlannedSlot,
 } from './model/index.ts';
 export { foodPlans, type FoodPlans, type SwapCandidate } from './data/plans.ts';
+// Grocery list (Task 166, C-FO-90 to C-FO-93): the model and the owner's adapter.
+export type {
+  GroceryBuild,
+  GroceryError,
+  GroceryItem,
+  GroceryList,
+  GrocerySave,
+  GroceryUnit,
+} from './model/grocery.ts';
+export { foodGrocery, type FoodGrocery } from './data/grocery.ts';

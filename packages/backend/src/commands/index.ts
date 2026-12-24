@@ -55,6 +55,10 @@ export type CommandName =
   | 'food_swap_plan_item'
   | 'food_lock_plan_item'
   | 'food_unlock_plan_item'
+  // food grocery list (Task 166, C-FO-90 to C-FO-92)
+  | 'food_save_grocery_list'
+  | 'food_check_grocery_item'
+  | 'food_build_grocery_list'
   | 'food_confirm_suggestion'
   | 'food_skip_suggestion'
   // food routine item editor (Task 197, C-FO-52) and settings (Task 303, C-FO-40; adapter Task 305)

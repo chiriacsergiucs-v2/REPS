@@ -5,7 +5,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(22);
+select plan(30);
 
 create function tap.add(p_sub uuid, p_op uuid, p_session uuid, p_body text) returns jsonb language sql as $$
   select tap.call(p_sub, format('select public.coaching_add_comment(%L::uuid, %L::uuid, %L)', p_op, p_session, p_body));
@@ -78,6 +78,33 @@ select is(tap.list_comments(:c3, tap.s('c3', 8)) #>> '{0,body}', 'Nu se vede', '
 select is(jsonb_array_length(tap.list_comments(:t, tap.s('c2', 8))), 2, 'T-172 the comments are visible before');
 select tap.revoke_workouts(:c2, :r2);
 select is(tap.list_comments(:t, tap.s('c2', 8)), '[]', 'T-172 BR-024 the next request after the revocation returns nothing');
+
+-- Owner decision 2026-12-24 (ADR-028, D-494; migration 20261231096200): after the health consent is withdrawn a comment
+-- cannot be written or edited; the author can still delete one.
+create temp table k3 as select tap.add(:c4, '7e0f0000-0000-4000-8000-0000000000c1', tap.s('c4', 8), 'Inainte') as r;
+create function tap.k3_id() returns uuid language sql as $$ select (r #>> '{value,id}')::uuid from k3 $$;
+create function tap.k3_row() returns text language sql as $$
+  select count(*) || '/' || string_agg(body || '/' || revision, ',') from public.coaching_session_comments
+   where session_id = tap.s('c4', 8);
+$$;
+select is(tap.call(:c4, 'select public.identity_withdraw_health_consent(gen_random_uuid())') ->> 'ok', 'true',
+  'the client withdraws the health consent');
+select is(tap.add(:c4, '7e0f0000-0000-4000-8000-0000000000c2', tap.s('c4', 8), 'Dupa') #> '{error}',
+  '{"kind": "consent_required"}'::jsonb, 'ADR-028 a comment without consent is refused');
+select is(tap.edit(:c4, '7e0f0000-0000-4000-8000-0000000000c3', tap.k3_id(), 1, 'Schimbat') #> '{error}',
+  '{"kind": "consent_required"}'::jsonb, 'ADR-028 an edit without consent is refused');
+select is(tap.k3_row(), '1/Inainte/1', 'and neither stores anything');
+select is((select count(*) from public.platform_operations where operation_id in
+  ('7e0f0000-0000-4000-8000-0000000000c2', '7e0f0000-0000-4000-8000-0000000000c3')), 0::bigint,
+  'D-494 a refusal writes no receipt');
+select is(tap.add(:c4, '7e0f0000-0000-4000-8000-0000000000c1', tap.s('c4', 8), 'Inainte'), (select r from k3),
+  'BR-019 a command confirmed before the withdrawal replays its answer');
+select is(tap.del(:c4, '7e0f0000-0000-4000-8000-0000000000c4', tap.k3_id(), 1, true) ->> 'ok', 'true',
+  'Art. 17 the author still deletes her comment');
+select tap.call(:c4, format('select public.identity_give_health_consent(gen_random_uuid(), %L)', v))
+  from (select private.health_consent_version() as v) x;
+select is(tap.add(:c4, '7e0f0000-0000-4000-8000-0000000000c2', tap.s('c4', 8), 'Dupa') ->> 'ok', 'true',
+  'after a new consent the same operation id is accepted');
 
 select * from finish();
 rollback;

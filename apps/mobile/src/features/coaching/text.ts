@@ -13,6 +13,7 @@ function tooLongText(max: number = TEXT_MAX_LENGTH): string {
 export function commandText(error: CommandError<CoachingError>): string {
   if (error.kind === 'offline') return t('error.offlineWrite');
   if (error.kind === 'unauthenticated') return t('auth.expired');
+  if (error.kind === 'consent_required') return t('consent.required');
   if (error.kind === 'invalid' && error.field === 'body' && error.code === 'too_long') return tooLongText();
   if (error.kind === 'invalid') return t('coach.textRequired');
   return t('error.generic');

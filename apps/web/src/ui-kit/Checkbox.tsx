@@ -8,9 +8,11 @@ export interface CheckboxProps {
   onChange(v: boolean): void;
   hint?: string;
   error?: string;
+  /** Sets aria-disabled and ignores changes, so focus stays while another action runs (as Button's). */
+  locked?: boolean;
 }
 
-export function Checkbox({ label, checked, onChange, hint, error }: CheckboxProps): ReactElement {
+export function Checkbox({ label, checked, onChange, hint, error, locked }: CheckboxProps): ReactElement {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -22,9 +24,12 @@ export function Checkbox({ label, checked, onChange, hint, error }: CheckboxProp
           id={id}
           type="checkbox"
           checked={checked}
+          aria-disabled={locked || undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
-          onChange={(e) => onChange(e.target.checked)}
+          onChange={(e) => {
+            if (!locked) onChange(e.target.checked);
+          }}
         />
         <span>{label}</span>
       </label>

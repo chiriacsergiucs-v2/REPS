@@ -104,7 +104,7 @@ describe('T-201 disabled features are absent from the bundle', () => {
   });
 
   test('T-201 a build with every navigation feature disabled carries none of their paths', async () => {
-    // F-014, F-032 and F-033 mount food routes under /mancare too (navigation.md §3 RT-08, RT-09, RT-11; WP-031..035); F-093 and F-095 mount RT-32 `/mancare/obiective`; F-030 adds the serving controls to RT-49; F-099 and F-117 mount RT-49 `/mancare/alimente-proprii` and RT-50 `/mancare/idei`; F-109 mounts RT-79 `/mancare/plan`; F-108 mounts RT-72 `/antrenamente/program` (Tasks 141, 315, 158).
+    // F-014, F-032 and F-033 mount food routes under /mancare too (navigation.md §3 RT-08, RT-09, RT-11; WP-031..035); F-093 and F-095 mount RT-32 `/mancare/obiective`; F-030 adds the serving controls to RT-49; F-099 and F-117 mount RT-49 `/mancare/alimente-proprii` and RT-50 `/mancare/idei`; F-109 mounts RT-79 `/mancare/plan`; F-108 mounts RT-72 `/antrenamente/program`; F-118 mounts RT-82 `/mancare/cumparaturi` (Tasks 141, 315, 158, 167).
     const js = scripts(
       await buildApp({
         disable: [
@@ -122,6 +122,7 @@ describe('T-201 disabled features are absent from the bundle', () => {
           'F-108',
           'F-109',
           'F-117',
+          'F-118',
           'F-125',
         ],
       }),

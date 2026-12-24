@@ -19,6 +19,8 @@ export const FOOD_PATHS = {
   routines: '/mancare/rutine',
   /** SCR-072 personal foods (Task 141, PF-004). */
   personalFoods: '/mancare/alimente-proprii',
+  /** SCR-091 grocery list (Task 167, F-118). */
+  grocery: __FEATURE_F_118__ ? '/mancare/cumparaturi' : '',
   /** SCR-082 weekly meal plan (Task 172, F-109); empty in a build without it (T-201). */
   plan: __FEATURE_F_109__ ? '/mancare/plan' : '',
   /** SCR-086 plan review and swap (Task 175, F-113). */
@@ -64,6 +66,7 @@ export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
   ...(__FEATURE_F_117__ && __FEATURE_F_017__ && (__FEATURE_F_093__ || __FEATURE_F_095__)
     ? ([{ id: 'RT-50', pattern: FOOD_PATHS.ideas, auth: 'signedIn' }] as const)
     : []),
+  ...(__FEATURE_F_118__ ? ([{ id: 'RT-82', pattern: FOOD_PATHS.grocery, auth: 'signedIn' }] as const) : []),
   ...(__FEATURE_F_109__ ? ([{ id: 'RT-79', pattern: FOOD_PATHS.plan, auth: 'signedIn' }] as const) : []),
   ...(__FEATURE_F_109__ && __FEATURE_F_113__
     ? ([{ id: 'RT-80', pattern: FOOD_PATHS.planReview, auth: 'signedIn' }] as const)

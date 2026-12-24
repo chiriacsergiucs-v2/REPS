@@ -14339,7 +14339,7 @@
       "title": "Raise the OPEN item for the unit rule and the grocery types",
       "epic": 147,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           52,
@@ -14358,11 +14358,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Open unit-rule points recorded as questions",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-118 Grocery list from diary or plan selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "PARTIAL: owner answers pending. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14380,7 +14384,7 @@
       "title": "Add the grocery list tables and commands",
       "epic": 147,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -14408,11 +14412,15 @@
           "T-023"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 8: grocery tables and commands, SQL tests",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-118 Grocery list from diary or plan selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Built. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14430,7 +14438,7 @@
       "title": "Add the grocery list build function",
       "epic": 147,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           102
@@ -14458,11 +14466,15 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 8: build from recipes and diary days, SQL tests",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-118 Grocery list from diary or plan selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Rounding to a buyable step is not applied (open question). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14480,7 +14492,7 @@
       "title": "Add the grocery model and adapter",
       "epic": 147,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -14497,11 +14509,15 @@
           "T-124"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 8: model and adapter",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-118 Grocery list from diary or plan selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "No adapter unit test (test gap). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14519,7 +14535,7 @@
       "title": "Add the grocery list screen",
       "epic": 147,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -14542,11 +14558,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 8: screen per UI-167; temporary jsdom check, bundle test",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-118 Grocery list from diary or plan selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Not checked in a browser. Reachable only by URL or from the plan screen. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14806,7 +14826,7 @@
       "title": "Let the grocery list build from a plan",
       "epic": 150,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -14832,11 +14852,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "PR from goal all-fix batch 8: build from a plan, SQL tests",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-109 User-built weekly meal plan with drafts selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Built. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [

@@ -42,6 +42,7 @@ export { CompareScreen, type CompareScreenProps } from './CompareScreen.tsx';
 export { EntryFavourite, type EntryFavouriteProps } from './FavouriteStar.tsx';
 export { RatingControl, type RatingControlProps } from './RatingControl.tsx';
 export { RecentEntries, type RecentEntriesProps } from './RecentEntries.tsx';
+export { GroceryScreen, type GroceryScreenProps } from './GroceryScreen.tsx';
 export { PlanScreen, type PlanScreenProps } from './PlanScreen.tsx';
 export { PlanReviewScreen, type PlanReviewScreenProps } from './PlanReviewScreen.tsx';
 export { RecipeScreen, type RecipeScreenProps } from './RecipeScreen.tsx';

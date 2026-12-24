@@ -3627,6 +3627,42 @@
       "answer": "Owner, 2026-12-24: a re-save keeps locked meals and saves the rest; an unlock control is added.",
       "was": [],
       "sources": []
+    },
+    {
+      "number": 860,
+      "title": "Grocery list (Task 163): Question 102 says to round up to a buyable step. Which step per unit: none, show exact sums (built); a fixed step per unit you give; or a step stored per food?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 861,
+      "title": "Grocery list (Task 163): diary entries have no food id unless from the catalog. Should each entry stay its own line (built), merge by same name and unit, or should new entries store the personal food id?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 862,
+      "title": "Grocery list (Task 163): the diary measures some foods in portions. Should they stay porții (built), count as bucăți, or be left off?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 863,
+      "title": "Grocery list (Task 163): building when the list already has items: only build an empty list (built), add to it, or replace built unticked lines and keep manual and ticked ones?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

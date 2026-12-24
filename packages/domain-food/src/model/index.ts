@@ -239,6 +239,8 @@ export {
   type RecipeTotals,
   type RecipeValues,
 } from './recipe.ts';
+// Grocery list (Task 166, C-FO-90 to C-FO-92).
+export type { GroceryBuild, GroceryError, GroceryItem, GroceryList, GrocerySave, GroceryUnit } from './grocery.ts';
 export { isDayReviewed, type DayReview } from './day-review.ts';
 export {
   isActiveMealPlan,

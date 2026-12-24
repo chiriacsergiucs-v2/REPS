@@ -4,6 +4,7 @@
 // the entry points of disabled features (copy F-032, energy only F-033) are not passed (ADR-015, RV3-025).
 // This module is loaded on demand as its own route chunk (App.tsx, G-092); the context hook lives in context-food.ts so
 // the journal (RT-05, in the start chunk) does not pull these screens in.
+import { tGrocery } from '@reps/i18n/food-grocery';
 import { useEffect, useState, type ComponentProps, type ComponentType, type ReactElement } from 'react';
 import {
   AnalysisScreen,
@@ -42,6 +43,7 @@ import {
   NutrientTotals,
   NutritionReportScreen,
   PersonalFoodsScreen,
+  GroceryScreen,
   PlanReviewScreen,
   PlanScreen,
   RecipeScreen,
@@ -55,6 +57,7 @@ import {
   foodMealSlots,
   foodMealTargets,
   foodPersonalFoods,
+  foodGrocery,
   foodPlans,
   foodRecipes,
   foodServings,
@@ -427,6 +430,29 @@ function PlanRoute(): ReactElement | null {
       recipes={foodRecipes}
       mealSlots={foodMealSlots}
       {...(__FEATURE_F_113__ ? { reviewPath: FOOD_PATHS.planReview } : {})}
+      {...(__FEATURE_F_118__
+        ? {
+            groceryLink: (
+              <a className="link link--standalone" href={href(FOOD_PATHS.grocery)}>
+                {tGrocery('food.grocery.title')}
+              </a>
+            ),
+          }
+        : {})}
+    />
+  );
+}
+
+/** RT-82 SCR-091 (Tasks 167, 173): the grocery list; the plan source only with F-109. */
+function GroceryRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <GroceryScreen
+      {...ctx}
+      grocery={foodGrocery}
+      recipes={foodRecipes}
+      {...(__FEATURE_F_109__ ? { plans: foodPlans } : {})}
     />
   );
 }
@@ -501,7 +527,8 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
     __FEATURE_F_032__ ||
     __FEATURE_F_033__ ||
     __FEATURE_F_099__ ||
-    __FEATURE_F_109__
+    __FEATURE_F_109__ ||
+    __FEATURE_F_118__
   ))
     return null;
   switch (routeId) {
@@ -587,6 +614,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_099__ ? (
         <RouteGuard auth="signedIn" features={['F-099']}>
           <PersonalFoodsRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-82':
+      return __FEATURE_F_118__ ? (
+        <RouteGuard auth="signedIn" features={['F-118']}>
+          <GroceryRoute />
         </RouteGuard>
       ) : null;
     case 'RT-79':

@@ -81,6 +81,10 @@ const roBase = {
   'auth.link.title': 'Schimbi contul?',
   'auth.link.body': 'Linkul din e-mail este pentru {email}. Acum folosești contul {current}.',
   'auth.link.switch': 'Schimbă contul',
+  // The same link on a device with no session that did not ask for it (ADR-050).
+  'auth.link.openTitle': 'Intri în cont?',
+  'auth.link.openBody': 'Linkul din e-mail este pentru {email}.',
+  'auth.link.cancel': 'Renunță',
   'conn.haveCode': 'Am un cod de invitație',
   'account.title': 'Cont',
   'account.signedInAs': 'Cont: {email}',

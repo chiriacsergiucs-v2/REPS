@@ -59,12 +59,13 @@ select is(tap.save(gen_random_uuid(), tap.pl(jsonb_build_array(tap.it(1, tap.slo
   'AC 2 and one in a slot that is not selected');
 select is((select count(*) from public.food_meal_plans), 1::bigint, 'the refusals stored nothing');
 
--- Acceptance 2 and 3.
+-- Acceptance 2 and 3. A second week: one plan per client and week (ADR-048).
 create temp table p1 as select tap.save('7e319000-0000-4000-8000-000000000001',
-  tap.pl((select i from one), jsonb_build_object('plannedSlots', (select s from sel)))) r;
+  tap.pl((select i from one), jsonb_build_object('weekStart', '2027-01-04', 'plannedSlots', (select s from sel)))) r;
 select is((select r #> '{value,plannedSlots}' from p1), (select s from sel), 'AC 2 the selected pairs are stored');
 select is(tap.save('7e319000-0000-4000-8000-000000000001',
-  tap.pl((select i from one), jsonb_build_object('plannedSlots', (select s from sel)))), (select r from p1),
+  tap.pl((select i from one), jsonb_build_object('weekStart', '2027-01-04', 'plannedSlots', (select s from sel)))),
+  (select r from p1),
   'AC 3 the same operation id answers the first result');
 select is((select count(*) from public.food_meal_plans), 2::bigint, 'AC 3 and saves one plan');
 select is(tap.save('7e319000-0000-4000-8000-000000000001', tap.pl((select i from one))) #>> '{error,kind}',
@@ -72,7 +73,8 @@ select is(tap.save('7e319000-0000-4000-8000-000000000001', tap.pl((select i from
 
 -- A replace keeps the selection when the key is left out, and null removes it.
 create function tap.rev(p_base int) returns jsonb language sql as $$
-  select jsonb_build_object('planId', (select r #>> '{value,id}' from p1), 'baseRevision', p_base);
+  select jsonb_build_object('planId', (select r #>> '{value,id}' from p1), 'baseRevision', p_base,
+    'weekStart', '2027-01-04');
 $$;
 select is(tap.save(gen_random_uuid(), tap.pl((select i from one), tap.rev(1))) #> '{value,plannedSlots}',
   (select s from sel), 'a replace without the key keeps the selection');

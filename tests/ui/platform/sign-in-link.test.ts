@@ -58,16 +58,20 @@ describe('ADR-007 R-03 sign-in link', () => {
     });
   });
 
-  test('a link opened at launch starts the session and leaves no token in the address bar', async () => {
+  test('a link opened at launch for the requested email starts the session and leaves no token in the address bar', async () => {
     window.history.replaceState(null, '', '/REPS/#access_token=AT&refresh_token=RT&type=signup');
+    await backend.requestEmailCode('A@example.test');
     backend.captureLaunchLink();
     expect(window.location.hash).toBe('');
     expect(window.location.pathname).toBe('/REPS/');
     const restored = await backend.currentSession();
     expect(auth.setSession).toHaveBeenCalledWith({ access_token: 'AT', refresh_token: 'RT' });
     expect(restored).toEqual({ ok: true, value: expect.objectContaining({ accountId: 'acc-1' }) });
+    expect(backend.linkedAccount()).toBeNull();
+    expect(window.localStorage.getItem(backend.REQUESTED_EMAIL_KEY)).toBeNull();
     await backend.currentSession();
-    expect(auth.setSession).toHaveBeenCalledTimes(1);
+    // The link's account is read by the client that keeps nothing, then adopted: once each, never again.
+    expect(auth.setSession).toHaveBeenCalledTimes(2);
   });
 
   test('an expired link is removed from the address bar and the stored session is used', async () => {
@@ -146,7 +150,8 @@ describe('ADR-007 R-04 a link never changes the account silently', () => {
     expect(auth.setSession).toHaveBeenCalledTimes(2);
   });
 
-  test('a stored session the server has ended does not hold the link back', async () => {
+  test('a stored session the server has ended does not hold back a link for the requested email', async () => {
+    await backend.requestEmailCode('a@example.test');
     openLinkOver('acc-2');
     auth.getSession.mockResolvedValue({ data: { session: null }, error: { name: 'AuthApiError', status: 400 } });
     expect(await backend.currentSession()).toEqual({
@@ -154,5 +159,31 @@ describe('ADR-007 R-04 a link never changes the account silently', () => {
       value: expect.objectContaining({ accountId: 'acc-1' }),
     });
     expect(backend.linkedAccount()).toBeNull();
+  });
+});
+
+describe('ADR-050 a link on a device with no session', () => {
+  const openLink = () => {
+    window.history.replaceState(null, '', '/REPS/#access_token=AT&refresh_token=RT&type=magiclink');
+    backend.captureLaunchLink();
+  };
+
+  test.each([
+    ['nothing was requested', null],
+    ['a code was requested for another email', 'b@example.test'],
+  ])('asks when %s, and declining stores nothing', async (_, requested) => {
+    if (requested) await backend.requestEmailCode(requested);
+    openLink();
+    expect(await backend.currentSession()).toEqual({ ok: true, value: null });
+    expect(backend.linkedAccount()).toMatchObject({ email: 'a@example.test' });
+    backend.dismissLinkedAccount();
+    expect(window.localStorage.getItem(backend.SESSION_STORAGE_KEY)).toBeNull();
+    expect(auth.setSession).toHaveBeenCalledTimes(1);
+  });
+
+  test('sign-out removes the requested email', async () => {
+    await backend.requestEmailCode('a@example.test');
+    await backend.endSession();
+    expect(window.localStorage.getItem(backend.REQUESTED_EMAIL_KEY)).toBeNull();
   });
 });

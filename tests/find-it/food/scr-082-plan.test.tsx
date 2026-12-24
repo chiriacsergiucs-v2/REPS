@@ -21,6 +21,7 @@ vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
     ...(await original<Record<string, unknown>>()),
     foodPlans: {
       listPlans: async () => ({ ok: true, value: [...hold.plans] }),
+      listItemEnergy: async () => ({ ok: true, value: [] }),
       savePlan: hold.savePlan,
       unlockItem: hold.unlockItem,
     },

@@ -3,8 +3,8 @@
 // basis and the unit are never preselected (D-301, D-302) and Save stays blocked until the basis is chosen. A refused
 // value shows the field error of the model's typed key (QG-15); nothing is clamped. The save holds one operation id: a
 // double press does nothing and a retry after an unconfirmed answer resends the same id and payload, so the food is
-// written once (ADR-010). Out: recipes (the drawing's second tab), editing a food, deleting, logging from a food. All
-// text through t() (QG-07).
+// written once (ADR-010). Out: recipes (the drawing's second tab), editing a food, deleting. A chosen amount of a food
+// is logged from its row (Task 145). All text through t() (QG-07).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
@@ -33,6 +33,7 @@ import {
   readFailureText,
   TextField,
 } from '../../../ui-kit/index.ts';
+import { LogAmount } from './LogAmount.tsx';
 import { ServingControls } from './ServingControls.tsx';
 import { BASIS_KEY, baseCommandMessage, energyText, UNIT_KEY, type FoodContext } from './shared.ts';
 import './food.css';
@@ -214,6 +215,22 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
                     basis: t(BASIS_KEY[food.basis]),
                   })}
                 </span>
+                <LogAmount
+                  sourceId={food.id}
+                  ctx={props}
+                  source={{
+                    personalFoodId: food.id,
+                    foodName: food.name,
+                    basis: food.basis,
+                    energyUnit: food.energyUnit,
+                    labelEnergyValue: food.energyValue,
+                    macros: {
+                      ...(food.proteinPerBasis ? { proteinPerBasis: food.proteinPerBasis } : {}),
+                      ...(food.fatPerBasis ? { fatPerBasis: food.fatPerBasis } : {}),
+                      ...(food.carbohydratePerBasis ? { carbohydratePerBasis: food.carbohydratePerBasis } : {}),
+                    },
+                  }}
+                />
                 {__FEATURE_F_030__ && servings ? (
                   <ServingControls
                     food={food}

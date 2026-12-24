@@ -13435,7 +13435,7 @@
       "title": "Let a food entry reference a personal food or recipe",
       "epic": 99,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           63,
@@ -13466,11 +13466,15 @@
           "T-124"
         ]
       },
-      "evidence": "",
+      "evidence": "Branch claude/audit-adr (ADR-051): migration 20261231098800, supabase/tests/food_entry_food_reference.sql; a portion is logged from the personal food list and the recipe screen. Not merged.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Built as ADR-051 option A. Not checked on a device. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14425,6 +14429,10 @@
         {
           "date": "2026-12-24",
           "note": "Built. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Delete command for the whole list, also after a consent withdrawal, with a control in Account (ADR-049). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14674,6 +14682,10 @@
         {
           "date": "2026-12-24",
           "note": "Plan tables and functions built. Nothing limits a week to one active plan; no source says it should. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "One plan per client and week, hidden duplicates deleted (ADR-048, migration 20261231098600); delete command for every plan (ADR-049). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14768,6 +14780,10 @@
         {
           "date": "2026-12-24",
           "note": "Plan model and adapter built. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "listItemEnergy and deletePlans added to the adapter (ADR-048, ADR-049, ADR-052). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14873,6 +14889,10 @@
         {
           "date": "2026-12-24",
           "note": "Built. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Grocery build merges by personal food, and entries without a reference by identical name and unit (ADR-051); the 100 row limit is said. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14987,6 +15007,10 @@
         {
           "date": "2026-12-24",
           "note": "Unlock control \"Deblochează\" added (copy not drawn). UI-162 Porții stepper and save button still not built: the drawing does not say which meal, unit, step or minimum. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "The review screen reads a meal's energy from the SQL view food_plan_item_energy (ADR-052). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -15243,6 +15267,10 @@
         {
           "date": "2026-12-24",
           "note": "Portions column and per-portion view built. No macro columns copied onto ingredient lines: the view joins the food. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "View food_recipe_per_100g added; the recipe screen and the diary copy read it (ADR-052). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [

@@ -84,3 +84,40 @@ describe.each(WIDTHS)('ADR-007 R-04 at %i px', (width) => {
     expect(identity.calls).not.toContain('signOut');
   });
 });
+
+describe.each(WIDTHS)('ADR-050 at %i px: a link this device did not ask for', (width) => {
+  const signedOut = () => {
+    const identity = fakeIdentity();
+    let waiting: { email: string } | null = { email: other.email };
+    const link = {
+      waiting: vi.fn(() => waiting),
+      accept: vi.fn<SignInLinkData['accept']>(async () => ok(other)),
+      decline: vi.fn(() => {
+        waiting = null;
+      }),
+    };
+    const { user } = renderApp({ route: '/cont', width, account: 'restore', data: { identity, signInLink: link } });
+    return { identity, link, user };
+  };
+  const question = () => screen.findByRole('alertdialog', { name: t('auth.link.openTitle') }, { timeout: 5000 });
+
+  test('shows the account and "Renunță" keeps the app signed out', async () => {
+    const { link, user } = signedOut();
+    const dialog = await question();
+    expect(within(dialog).getByText(t('auth.link.openBody', { email: other.email }))).toBeTruthy();
+    await user.click(within(dialog).getByRole('button', { name: t('auth.link.cancel') }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect(link.decline).toHaveBeenCalledTimes(1);
+    expect(link.accept).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { level: 1, name: t('auth.title') })).toBeTruthy();
+  });
+
+  test('"Intră în cont" signs in without signing anything out', async () => {
+    const { identity, link, user } = signedOut();
+    await user.click(within(await question()).getByRole('button', { name: t('auth.verify') }));
+    expect(await screen.findByRole('link', { name: t('nav.account') }, { timeout: 5000 })).toBeTruthy();
+    expect(link.accept).toHaveBeenCalledTimes(1);
+    expect(identity.calls).not.toContain('signOut');
+    expect(screen.queryByRole('heading', { name: t('auth.title') })).toBeNull();
+  });
+});

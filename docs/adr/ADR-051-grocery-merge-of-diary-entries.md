@@ -1,6 +1,7 @@
 # ADR-051: How diary entries without a catalog product merge in a grocery list
 
-- Status: Proposed (2026-12-24, audit row N48; owner decision required). Nothing is built.
+- Status: Accepted (owner, 2026-12-24: option A; audit row N48). Built on branch `claude/audit-adr`, not merged.
+- Built: Migrations `20261231098800`, `20261231098900`; `20261231099100` adds the name and unit merge of entries without a reference (owner, 2026-12-24). Tests: `supabase/tests/food_entry_food_reference.sql`, `food_grocery_merge_by_name.sql`.
 - Date: 2026-12-24 · Stage: decision record; change class C4 (FoodEntry contract, only in option A)
 - Evidence: `goals/audit-2026-12-24.md` N48; `supabase/migrations/20261231098200_food_grocery_from_plan.sql:77-81`;
   `planning/questions.json` Question 102; `planning/tasks.json` Task 145; `contracts.md` C-FO-92.
@@ -25,7 +26,7 @@ documented in C-FO-92.
 | B. Merge entries without an id by trimmed lower-case name and unit | Small change, also works for old entries | Two different foods with one name are summed; contradicts "by food id" |
 | C. Keep one line per entry | No work | Repeated lines on the list |
 
-## Decision (proposed)
+## Decision
 
 Option A. The build uses `coalesce(catalog_product_id, personal_food_id, id)`. Recipe entries from the diary stay one line
 each (a recipe entry is grams of cooked food, not its ingredients); expanding them needs its own decision.
@@ -51,9 +52,9 @@ High for the merge (function body). The added column stays (forward-only).
 `supabase/tests/food_grocery.sql`: the same own food on three days gives one line; two hand entries with one name give
 two.
 
-## Open for the owner
+## Owner answer
 
-Option A, B or C.
+Option A, accepted on 2026-12-24.
 
 ## Dependencies
 

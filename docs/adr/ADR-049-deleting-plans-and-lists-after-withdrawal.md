@@ -1,6 +1,7 @@
 # ADR-049: Deleting meal plans and grocery lists, also after a consent withdrawal
 
-- Status: Proposed (2026-12-24, audit row N49; owner decision required). Nothing is built.
+- Status: Accepted (owner, 2026-12-24: option A; audit row N49). Built on branch `claude/audit-adr`, not merged.
+- Built: Migration `20261231098700`; controls in SCR-002 after a withdrawal. Tests: `supabase/tests/food_delete_plans_and_list.sql`, `tests/find-it/identity/delete-food-data.test.tsx`.
 - Date: 2026-12-24 · Stage: decision record; change class C4 (authorization gate, ADR-028)
 - Evidence: `goals/audit-2026-12-24.md` N49; `supabase/migrations/20261231096200_coaching_comment_consent.sql`
   (`private.health_consent_subject`, the latest definition); `20261231098000_food_grocery.sql`,
@@ -28,7 +29,7 @@ the client also cannot see single lines to remove them. The rows are removed onl
 | B. Exempt the existing removal-only calls (`removeIds` without `add`; `items: []` with `planId`) | No new command | The client cannot read ids after a withdrawal, so no screen can call them |
 | C. Keep refused; the operator deletes on request (today only the whole account, `docs/runbooks/account-deletion.md`) | No code | Manual work; no self-service; a runbook for deleting only plans and lists is not found in the repo |
 
-## Decision (proposed)
+## Decision
 
 Option A. The commands delete only rows with `client_id = auth.uid()`, take an operation id, answer the number removed,
 and are added to the gate's exempt list. Hard delete: these tables have no `deleted_at`, which differs from the soft
@@ -55,9 +56,10 @@ High for the code: a forward migration drops the functions. Deleted rows do not 
 SQL tests: with a withdrawn consent the owner deletes and another account cannot; anonymous is denied; a replay answers
 the first result.
 
-## Open for the owner
+## Owner answer
 
-Option A, B or C.
+Option A, accepted on 2026-12-24, with the control texts: two buttons under the withdrawn consent, each with its own
+question, confirm "Șterge" and a toast.
 
 ## Dependencies
 

@@ -1,6 +1,7 @@
 # ADR-050: A sign-in link opened with no stored session
 
-- Status: Proposed (2026-12-24, audit row N50; owner decision required). Nothing is built.
+- Status: Accepted (owner, 2026-12-24: option A; audit row N50). Built on branch `claude/audit-adr`, not merged.
+- Built: Tests: `tests/ui/platform/sign-in-link.test.ts`, `tests/find-it/identity/link-account.test.tsx`.
 - Date: 2026-12-24 · Stage: decision record; change class C4 (authentication); would amend ADR-007 R-04
 - Evidence: `goals/audit-2026-12-24.md` N50; `packages/backend/src/backend.ts:441-461` (`takeLink`);
   `apps/web/src/app/LinkAccountDialog.tsx`; ADR-007 R-03, R-04.
@@ -26,7 +27,7 @@ data there. R-04 asks only when a different account is already stored.
 | B. Always ask when no session is stored ("Intri ca <email>?") | Simple, no device state | One more step for every link sign-in |
 | C. Keep as is | No step | The case above stays |
 
-## Decision (proposed)
+## Decision
 
 Option A. When a code is requested, the device keeps the requested email (not the code). A link for that email signs in
 at once; any other link, or a link with nothing kept, shows the account's email and asks, using the R-04 dialog
@@ -54,9 +55,10 @@ High: client code only.
 
 `tests/ui/platform/sign-in-link.test.ts`: requested email adopts at once; other email asks; nothing kept asks.
 
-## Open for the owner
+## Owner answer
 
-Option A, B or C.
+Option A, accepted on 2026-12-24. With no account on the device the dialog reads "Intri în cont?", "Linkul din e-mail
+este pentru {email}.", "Intră în cont" and "Renunță". A stored session the server has ended counts as no session.
 
 ## Dependencies
 

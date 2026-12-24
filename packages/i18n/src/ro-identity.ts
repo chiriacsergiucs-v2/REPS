@@ -2,6 +2,15 @@
 // Approved by the owner 2026-12-15 (OA-13 consent texts, D-502; text version `ro-2026-12-15b`; the withdrawal texts rewritten and approved 2026-12-23, `ro-2026-12-23`, Task 906; the trainer-access sentence added by owner decision 2026-12-24, `ro-2026-12-24`). The controller is the
 // placeholder of D-491 until the firm's identity is set on release day (ADR-027, G-143).
 export const roIdentity = {
+  // Deleting planned meals and the grocery list after a withdrawal (ADR-049; owner text 2026-12-24).
+  'account.deletePlans': 'Șterge planurile de masă',
+  'account.deletePlans.title': 'Ștergi planurile de masă?',
+  'account.deletePlans.body': 'Toate planurile de masă se șterg definitiv.',
+  'account.deletePlans.done': 'Planurile de masă au fost șterse.',
+  'account.deleteList': 'Șterge lista de cumpărături',
+  'account.deleteList.title': 'Ștergi lista de cumpărături?',
+  'account.deleteList.body': 'Lista se șterge definitiv.',
+  'account.deleteList.done': 'Lista de cumpărături a fost ștearsă.',
   'consent.title': 'Acord pentru datele de sănătate',
   'consent.intro':
     'Jurnalul tău de mâncare și de antrenamente poate conține date privind sănătatea: ce mănânci și bei, postul, greutatea ridicată, seriile și obiectivele tale.',

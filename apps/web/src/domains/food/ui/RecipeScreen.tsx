@@ -1,7 +1,7 @@
 // SCR-088 Recipe (Task 181, PT-242; F-115; drawing UI-164): the values of one portion, read from the database view
 // (Question 130), the ingredient amounts and one action that logs one portion. The entry is an ordinary one for today:
-// basis "one portion" with the view's values and quantity 1, so the database computes its energy as every entry's and no
-// recipe reference is kept (that is Task 145). A retry sends the held operation id and writes once (ADR-010). A recipe
+// basis "one portion" with the view's values and quantity 1, so the database computes its energy as every entry's; it
+// names the recipe (Task 145). A chosen number of grams is logged from the values per 100 g (ADR-052). A retry sends the held operation id and writes once (ADR-010). A recipe
 // without a portions count, or whose values cannot be derived, has no values and nothing to log, and says so (audit
 // N55). Not shown from the drawing: the recipe link (F-119, not built) and the example note.
 import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
@@ -14,6 +14,7 @@ import {
   type FoodRecipes,
   type Recipe,
   type RecipeNutrition,
+  type RecipePer100g,
 } from '@reps/domain-food';
 import { formatAmount, formatEnergy } from '@reps/domain-food/model';
 import type { FoodDay } from '@reps/domain-food/data';
@@ -32,6 +33,7 @@ import {
   useToast,
 } from '../../../ui-kit/index.ts';
 import { DayTotalsLines } from './FoodDayScreen.tsx';
+import { LogAmount } from './LogAmount.tsx';
 import { commandMessage, decimalText, UNIT_KEY, type FoodContext } from './shared.ts';
 import './food.css';
 
@@ -45,6 +47,7 @@ export interface RecipeScreenProps extends FoodContext {
 type Loaded = {
   recipe: Recipe | null;
   nutrition: RecipeNutrition | null;
+  per100g: RecipePer100g | null;
   names: ReadonlyMap<string, string>;
 };
 
@@ -93,6 +96,7 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
       journalDate: today,
       entryZone: zone,
       copiedFrom: null,
+      recipeId,
       macros: {
         ...(protein === null ? {} : { proteinPerBasis: entryValue(protein) }),
         ...(fat === null ? {} : { fatPerBasis: entryValue(fat) }),
@@ -186,6 +190,26 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
               {tRecipe('food.recipe.perPortion.log')}
             </Button>
           ) : null}
+          {loaded.per100g ? (
+            <LogAmount
+              sourceId={recipe.id}
+              ctx={props}
+              source={{
+                recipeId: recipe.id,
+                foodName: recipe.name,
+                basis: 'per_100_g',
+                energyUnit: loaded.per100g.energyUnit,
+                labelEnergyValue: loaded.per100g.energy,
+                macros: {
+                  ...(loaded.per100g.protein === null ? {} : { proteinPerBasis: loaded.per100g.protein }),
+                  ...(loaded.per100g.fat === null ? {} : { fatPerBasis: loaded.per100g.fat }),
+                  ...(loaded.per100g.carbohydrate === null
+                    ? {}
+                    : { carbohydratePerBasis: loaded.per100g.carbohydrate }),
+                },
+              }}
+            />
+          ) : null}
         </>
       ) : null}
     </div>
@@ -195,17 +219,20 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
 /** The recipe, its per-portion row and the ingredient names in one read (stable per recipe, for `useLoad`). */
 function useRecipeRead(recipes: FoodRecipes, accountId: RecipeScreenProps['accountId'], recipeId: Uuid) {
   return useCallback(async () => {
-    const [listed, nutrition, names] = await Promise.all([
+    const [listed, nutrition, per100g, names] = await Promise.all([
       recipes.listRecipes({ accountId }),
       recipes.getNutrition({ accountId, recipeId }),
+      recipes.getPer100g({ accountId, recipeId }),
       recipes.listIngredientNames({ accountId }),
     ]);
     if (!listed.ok) return listed;
     if (!nutrition.ok) return nutrition;
+    if (!per100g.ok) return per100g;
     if (!names.ok) return names;
     return ok<Loaded>({
       recipe: listed.value.find((recipe) => recipe.id === recipeId) ?? null,
       nutrition: nutrition.value,
+      per100g: per100g.value,
       names: new Map(names.value.map((food) => [food.id as string, food.name])),
     });
   }, [recipes, accountId, recipeId]);

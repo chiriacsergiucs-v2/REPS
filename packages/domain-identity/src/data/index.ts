@@ -32,6 +32,7 @@ import type {
   AppSetting,
   AppSettingKey,
   AppSettings,
+  OnboardingSeen,
   Profile,
   Session,
   SignInError,
@@ -128,9 +129,17 @@ export interface IdentityData {
   ): Promise<
     Result<
       NotificationPreference,
+      OnboardingSeen,
       CommandError<Invalid<PreferenceField> | StaleRevision<NotificationPreference | null>>
     >
   >;
+  /**
+   * Task 479. Records that the account has seen the onboarding; the first time is kept. Idempotent by operation id.
+   */
+  markOnboardingSeen(opts: {
+    operationId: OperationId;
+    accountId: AccountId;
+  }): Promise<Result<OnboardingSeen, CommandError<never>>>;
   /** Calls `notify(null)` when the session ends without a sign-out from this app (expiry, revocation). */
   watchSession(notify: (session: Session | null) => void): () => void;
 }
@@ -339,6 +348,9 @@ export const identityData: IdentityData = {
     const refusal = saved.error;
     if (refusal.kind === 'stale_revision') return err({ ...refusal, current: toPreference(refusal.current) });
     return err(refusal);
+  },
+  markOnboardingSeen(opts) {
+    return runCommand<OnboardingSeen, never>('identity_mark_onboarding_seen', {}, opts);
   },
   watchSession(notify) {
     return onSessionChange((session) => notify(session ? toSession(session) : null));

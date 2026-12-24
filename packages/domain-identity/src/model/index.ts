@@ -1,4 +1,12 @@
-export type { AppSetting, AppSettingKey, AppSettings, Profile, Session, SignInError } from './types.ts';
+export type {
+  AppSetting,
+  AppSettingKey,
+  AppSettings,
+  OnboardingSeen,
+  Profile,
+  Session,
+  SignInError,
+} from './types.ts';
 export { validateCode, validateEmail } from './validate.ts';
 export {
   consentStatus,

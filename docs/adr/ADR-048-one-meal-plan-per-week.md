@@ -37,7 +37,7 @@ Option A.
    current plan, which the screens already handle. A replace that moves a plan onto a taken week answers the same.
 3. The same migration resolves existing duplicates before the index: it keeps the plan the screens show (the active one,
    else the newest) and deletes the others with their items. This deletes user rows, so it needs the owner's word.
-4. No delete command: the plan is emptied by a replace with `items: []` (migration `20261231098400`). See ADR-049 for
+4. No delete command: a replace with `items: []` removes the unlocked items (locked ones and the plan row stay; migration `20261231098400`). See ADR-049 for
    deletion after a consent withdrawal.
 
 ## Rationale

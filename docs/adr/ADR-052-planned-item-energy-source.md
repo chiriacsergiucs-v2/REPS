@@ -39,7 +39,7 @@ It removes the second rule instead of testing that two rules agree.
 
 ## Consequences
 
-`contracts.md` gains the query. The device `recipeTotals` and `recipePortion` stay for a labelled preview before Save,
+`contracts.md` gains the query. The device `recipeTotals` and `recipePortion` stay in the model, with no screen caller once this is built,
 which the derived-values rule allows.
 
 ## Risks

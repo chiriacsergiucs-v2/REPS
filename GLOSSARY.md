@@ -19,24 +19,24 @@ data model (`docs/flow-04/data-model.md`), contracts (`docs/flow-04/contracts.md
 
 ## Food
 
-| Term                     | Romanian              | Meaning                                                                         |
-| ------------------------ | --------------------- | ------------------------------------------------------------------------------- |
-| Food entry               | intrare               | One eaten item on a journal date, `food_entries`                                |
-| Journal date             | ziua                  | The civil date the client confirmed; never derived from the save time           |
-| Portion                  | Porția mâncată        | The amount eaten or planned: grams or mL; grams of cooked food for a recipe     |
-| Serving                  | Porție măsurată       | A named gram or mL amount of one own food, `food_personal_servings`             |
-| Label values             | valori de pe etichetă | Energy and nutrients per 100 g or per 100 mL (the basis), in kcal or kJ         |
-| Own food (personal food) | Alimente proprii      | A food the client saved, `food_personal_foods`                                  |
-| Catalog product          | produs din catalog    | A shared catalog food, `food_catalog_products`                                  |
-| Recipe                   | Rețetă                | Ingredient lines of own foods and a cooked batch weight, `food_recipes`         |
-| Library recipe           | rețetă din bibliotecă | A recipe published for everyone, `food_library_recipes`                         |
-| Meal slot                | masă                  | A named meal of the day, `food_meal_slots`                                      |
-| Saved meal               | Mese salvate          | A group of entries saved to log again                                           |
-| Meal plan                | Plan săptămânal       | A Monday to Sunday week of planned items, `draft` or `active` (ADR-034)         |
-| Grocery list             | Cumpărături           | One list per client of things to buy                                            |
-| Day review               |                       | A mark that the client checked a day; any change to the day lapses it (ADR-037) |
-| Fast                     | Post                  | A started and ended fasting period, `food_fasts`                                |
-| Goal, target             | Obiectiv, țintă       | Obiectiv is the daily energy goal; țintă is a nutrient or per-meal amount       |
+| Term                     | Romanian              | Meaning                                                                                         |
+| ------------------------ | --------------------- | ----------------------------------------------------------------------------------------------- |
+| Food entry               | intrare               | One eaten item on a journal date, `food_entries`                                                |
+| Journal date             | ziua                  | The civil date the client confirmed; never derived from the save time                           |
+| Portion                  | Porția mâncată        | The amount eaten or planned: grams, mL or servings; grams of cooked food for a recipe           |
+| Serving                  | Porție măsurată       | A named gram or mL amount of one own food, `food_personal_servings`                             |
+| Label values             | valori de pe etichetă | Energy and nutrients per the basis (100 g, 100 mL, a serving or a whole portion), in kcal or kJ |
+| Own food (personal food) | Alimente proprii      | A food the client saved, `food_personal_foods`                                                  |
+| Catalog product          | din catalog           | A shared catalog food, `food_catalog_products`                                                  |
+| Recipe                   | Rețetă                | Ingredient lines of own foods and a cooked batch weight, `food_recipes`                         |
+| Library recipe           | Rețetă                | A recipe published for everyone, `food_library_recipes`                                         |
+| Meal slot                | masă                  | A named meal of the day, `food_meal_slots`                                                      |
+| Saved meal               | Mese salvate          | A group of entries saved to log again                                                           |
+| Meal plan                | Plan săptămânal       | A Monday to Sunday week of planned items, `draft` or `active` (ADR-034)                         |
+| Grocery list             | Cumpărături           | One list per client of things to buy                                                            |
+| Day review               |                       | A mark that the client checked a day; any change to the day lapses it (ADR-037)                 |
+| Fast                     | Post                  | A started and ended fasting period, `food_fasts`                                                |
+| Goal, target             | Obiectiv, țintă       | Obiectiv is the daily energy goal; țintă is a nutrient or per-meal amount                       |
 
 ## Strength
 

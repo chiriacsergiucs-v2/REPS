@@ -4,8 +4,7 @@
 // the kit's dialog over existing texts. A save keeps locked meals as they are (Question 859), so only the unlocked and
 // added ones are sent; a plan with an unlocked item whose meal was deleted (a save refuses it) is not saved from here.
 // Each unlocked meal has a row menu that removes it (audit S32): a stored one is a save of the other unlocked ones, after
-// a question; an added one only leaves the pending list. A save refuses an empty list, so the only unlocked stored meal
-// has no remove control, and neither has a locked one (the server keeps it).
+// a question; an added one only leaves the pending list. A locked meal has no remove control (the server keeps it).
 import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
@@ -126,7 +125,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
     if (sent || busy) return undefined;
     if (added.includes(item as MealPlanItemInput)) return () => setAdded((prev) => prev.filter((a) => a !== item));
     const others = unlocked.filter((other) => other !== item);
-    const saveable = others.length > 0 && others.every((other) => other.mealSlotId !== null);
+    const saveable = others.every((other) => other.mealSlotId !== null);
     return unlocked.includes(item as MealPlan['items'][number]) && saveable
       ? () => setRemoving({ item, name })
       : undefined;

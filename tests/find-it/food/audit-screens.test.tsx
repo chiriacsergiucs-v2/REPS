@@ -338,8 +338,17 @@ describe('SCR-082 removing a planned meal', () => {
     expect(hold.savePlan.mock.calls[1]).toEqual(hold.savePlan.mock.calls[0]);
   });
 
-  test('S32 the only stored meal has no remove control', async () => {
+  test('S32 the only stored meal can be removed, with an empty list', async () => {
     hold.plans = [week([item()])];
+    hold.savePlan.mockResolvedValue({ ok: false, error: { kind: 'unconfirmed' } });
+    const { user } = renderApp({ route: '/mancare/plan', account: CLIENT, now: MONDAY });
+    await remove(user);
+    await waitFor(() => expect(hold.savePlan).toHaveBeenCalledTimes(1));
+    expect(hold.savePlan.mock.calls[0]?.[0]).toMatchObject({ baseRevision: 1, items: [] });
+  });
+
+  test('S32 a locked meal has no remove control', async () => {
+    hold.plans = [week([{ ...item(), locked: true }])];
     renderApp({ route: '/mancare/plan', account: CLIENT, now: MONDAY });
     expect(await screen.findByText('Terci')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Opțiuni pentru Terci/ })).toBeNull();

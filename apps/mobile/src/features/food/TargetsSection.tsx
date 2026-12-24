@@ -24,6 +24,7 @@ import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { AMOUNT_UNIT_KEY, mlText, NUTRIENT_LABEL, WEEKDAY_KEY } from './shared.ts';
 import { useLoad } from '../useLoad.ts';
+import { useSingleFlight } from '../use-single-flight.ts';
 import { baseCommandMessage } from './forms.ts';
 
 const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;
@@ -43,6 +44,7 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [saved, setSaved] = useState(false);
   const [problems, setProblems] = useState<TargetField[]>([]);
+  const [busy, once] = useSingleFlight();
   const refused = (field: TargetField, text: string): { errorText?: string } =>
     problems.includes(field) ? { errorText: text } : {};
   const targets = load.status === 'ready' ? load.value : null;
@@ -125,7 +127,7 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
       />
       {message ? <StatusBanner tone="error" message={t(message)} /> : null}
       {saved ? <StatusBanner message={t('food.targets.saved')} /> : null}
-      <Button label={t('food.targets.add')} onPress={() => void submit()} />
+      <Button label={t('food.targets.add')} disabled={busy} onPress={() => once(submit)} />
     </View>
   );
 }

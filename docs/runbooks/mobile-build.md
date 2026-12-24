@@ -159,6 +159,8 @@ workflow file). Download the `reps-test-apk` artifact, unzip it on the phone and
 - The APK is signed with the debug key of the Expo template, which is public. It is for testing only, never for a store.
 - It uses the backend settings of the `preview` profile in `apps/mobile/eas.json`.
 - Anyone signed in to GitHub can download the artifact while the repository is public.
+- Install only an APK from a run you started or from a branch of this repository, never from a fork's pull request:
+  anyone can sign an APK with the public debug key, and it would install over the test app and take its data.
 
 ## Placeholders the owner replaces (Task 711, Question 170)
 
@@ -176,8 +178,8 @@ whole number).
 
 ## Unverified
 
-Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check
-and the lint. Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`t()` uses `Intl.PluralRules` at load);
+Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check,
+the lint and the Android release build on a GitHub runner (Task 911). Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`t()` uses `Intl.PluralRules` at load);
 `@supabase/supabase-js` in React Native (URL handling); `crypto.randomUUID` for operation ids (`newOperationId` in `@reps/backend` calls it; React Native does not define it in the installed Expo, Task 720); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); that the
 EAS CLI honours `EXPO_NO_TELEMETRY`; and the EAS profiles
 themselves.

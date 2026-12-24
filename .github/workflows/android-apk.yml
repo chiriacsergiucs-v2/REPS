@@ -30,6 +30,8 @@ jobs:
       - name: Native theme is fresh
         run: pnpm tokens:check
       - name: Test application id and the public settings of the preview profile
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           node -e '
             const fs = require("node:fs");
@@ -40,7 +42,7 @@ jobs:
             const vars = Object.entries(eas.build.preview.env).map(([k, v]) => `${k}=${v}\n`);
             fs.appendFileSync(process.env.GITHUB_ENV, vars.join(""));
           '
-          echo "EXPO_PUBLIC_BUILD_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          echo "EXPO_PUBLIC_BUILD_SHA=${HEAD_SHA::7}" >> "$GITHUB_ENV"
       - name: Generate the Android project
         working-directory: apps/mobile
         run: pnpm exec expo prebuild --platform android --no-install

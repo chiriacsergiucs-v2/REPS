@@ -45750,7 +45750,7 @@
         ],
         "tests": []
       },
-      "evidence": "Pull request 495. Built: .github/workflows/android-apk.yml and the runbook section. Local: expo prebuild for Android succeeds and signs release with the template debug key. NOT done: no Gradle build locally (no Android SDK); install on a phone not verified.",
+      "evidence": "Pull request 495. Built: .github/workflows/android-apk.yml and the runbook section. Local: expo prebuild for Android succeeds and signs release with the template debug key. GitHub Actions run 51589246919 built the APK and uploaded it as reps-test-apk. NOT done: install and start on a phone not verified (no local Gradle build, no Android SDK).",
       "history": [
         {
           "date": "2026-12-24",

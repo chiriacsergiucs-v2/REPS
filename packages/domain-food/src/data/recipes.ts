@@ -77,11 +77,21 @@ export type RecipeNutrition = {
   carbohydrate: Decimal | null;
 };
 
+export type RecipePer100g = {
+  energyUnit: EnergyUnit;
+  energy: Decimal;
+  protein: Decimal | null;
+  fat: Decimal | null;
+  carbohydrate: Decimal | null;
+};
+
 export interface FoodRecipes {
   /** The owner's own recipes, oldest first (a trainer's grant reads never belong here, ADR-043). */
   listRecipes(input: { accountId: AccountId }): Promise<Result<Recipe[], ReadError>>;
   /** The `food_recipe_nutrition` row of one recipe; null when the recipe is not the owner's. */
   getNutrition(input: { accountId: AccountId; recipeId: Uuid }): Promise<Result<RecipeNutrition | null, ReadError>>;
+  /** The values per 100 g cooked of one recipe (ADR-052); null when it has none or is not the owner's. */
+  getPer100g(input: { accountId: AccountId; recipeId: Uuid }): Promise<Result<RecipePer100g | null, ReadError>>;
   /** The names of the owner's foods, deleted ones too: a recipe keeps naming a food that was deleted later. */
   listIngredientNames(input: { accountId: AccountId }): Promise<Result<{ id: Uuid; name: string }[], ReadError>>;
   /** C-FO-65. */
@@ -136,6 +146,30 @@ export const foodRecipes: FoodRecipes = {
       portions: row.portions === null ? null : Number(row.portions),
       energyUnit: row.energyUnit,
       energy: canonical(row.energy),
+      protein: canonical(row.protein),
+      fat: canonical(row.fat),
+      carbohydrate: canonical(row.carbohydrate),
+    });
+  },
+  async getPer100g({ accountId, recipeId }) {
+    type Row = {
+      energyUnit: EnergyUnit;
+      energy: string;
+      protein: string | null;
+      fat: string | null;
+      carbohydrate: string | null;
+    };
+    const rows = await query<Row>(
+      'food_recipe_per_100g',
+      'energyUnit:energy_unit,energy:energy_per_100g::text,protein:protein_per_100g::text,fat:fat_per_100g::text,carbohydrate:carbohydrate_per_100g::text',
+      { client_id: accountId, recipe_id: recipeId },
+    );
+    if (!rows.ok) return err(readError(rows.error));
+    const row = rows.value[0];
+    if (!row) return ok(null);
+    return ok({
+      energyUnit: row.energyUnit,
+      energy: canonical(row.energy) as Decimal,
       protein: canonical(row.protein),
       fat: canonical(row.fat),
       carbohydrate: canonical(row.carbohydrate),

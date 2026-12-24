@@ -5,6 +5,7 @@
 // caller holds the operation id and passes the same one on a retry, so the server answers the first result and writes
 // once (ADR-010). Imports only the backend door and the kernel, no other domain (EN-3).
 import { callFunction, query, readError, runCommand, type CommandError, type CommandName } from '@reps/backend';
+import type { EnergyUnit } from '../model/types.ts';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -32,6 +33,10 @@ export interface FoodPlans {
   listPlans(input: { accountId: AccountId }): Promise<Result<MealPlan[], ReadError>>;
   /** C-FO-81. */
   savePlan(input: MealPlanInput, opts: CommandOptions): Promise<Result<MealPlan, CommandError<MealPlanError>>>;
+  /** C-FO-95: the energy of each item of the owner's plans, from the SQL view (ADR-052). */
+  listItemEnergy(input: { accountId: AccountId }): Promise<Result<PlanItemEnergy[], ReadError>>;
+  /** C-FO-96: every plan of the caller, for good; also after a consent withdrawal (ADR-049). */
+  deletePlans(opts: CommandOptions): Promise<Result<{ removed: number }, CommandError<MealPlanError>>>;
   /** C-FO-82. */
   activatePlan(input: MealPlanRef, opts: CommandOptions): Promise<Result<MealPlan, CommandError<MealPlanError>>>;
   /** C-FO-86: only the item's recipe changes. */
@@ -49,6 +54,9 @@ export interface FoodPlans {
     itemId: Uuid;
   }): Promise<Result<SwapCandidate[], ReadError | { kind: 'locked' } | { kind: 'not_found' }>>;
 }
+
+/** Null energy: the food was deleted or the recipe has no values. Never zero. */
+export type PlanItemEnergy = { itemId: Uuid; energyValue: Decimal | null; energyUnit: EnergyUnit | null };
 
 type StoredItem = Omit<MealPlanItem, 'portion'> & { portion: string; position?: number };
 type Stored = Omit<MealPlan, 'items'> & { items: StoredItem[] };
@@ -99,6 +107,17 @@ export const foodPlans: FoodPlans = {
         .map(toPlan),
     );
   },
+  async listItemEnergy({ accountId }) {
+    type Row = Omit<PlanItemEnergy, 'energyValue'> & { energyValue: string | null };
+    const rows = await query<Row>(
+      'food_plan_item_energy',
+      'itemId:item_id,energyValue:energy_value::text,energyUnit:energy_unit',
+      { client_id: accountId },
+    );
+    if (!rows.ok) return err(readError(rows.error));
+    return ok(rows.value.map((row) => ({ ...row, energyValue: canonical(row.energyValue) as Decimal | null })));
+  },
+  deletePlans: (opts) => runCommand<{ removed: number }, MealPlanError>('food_delete_meal_plans', {}, opts),
   savePlan: (input, opts) => command(SAVE, { p_plan: input }, opts),
   activatePlan: (input, opts) => command(ACTIVATE, { p_input: input }, opts),
   swapItem: (input, opts) => command(SWAP, { p_input: input }, opts),

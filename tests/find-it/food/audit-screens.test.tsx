@@ -22,6 +22,7 @@ const hold = vi.hoisted(() => ({
   swapItem: vi.fn(),
   saveList: vi.fn(),
   buildList: vi.fn(),
+  energies: [] as unknown[],
 }));
 vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
   const slot = { id: 'bbbbbbbb-1111-4000-8000-000000000001', label: 'Mic dejun', position: 1, revision: 1 };
@@ -34,6 +35,7 @@ vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
     },
     foodPlans: {
       listPlans: async () => ({ ok: true, value: [...hold.plans] }),
+      listItemEnergy: async () => ({ ok: true, value: [...hold.energies] }),
       savePlan: hold.savePlan,
       activatePlan: hold.activatePlan,
       lockItem: hold.lockItem,
@@ -83,6 +85,7 @@ const discard = () => screen.queryByRole('alertdialog', { name: t('food.form.dis
 beforeEach(() => {
   hold.plans = [];
   hold.list = null;
+  hold.energies = [];
   hold.candidates = [{ id: 'r2', name: 'Orez' }];
   for (const spy of [hold.savePlan, hold.activatePlan, hold.lockItem, hold.swapItem, hold.saveList, hold.buildList])
     spy.mockReset();
@@ -312,6 +315,19 @@ describe('SCR-091 grocery list', () => {
   });
 });
 
+describe('SCR-086 planned energy (ADR-052)', () => {
+  test('the energy shown is the view’s, and none is shown where it has none', async () => {
+    hold.plans = [week([item(), { ...item('r2'), id: 'i2' }])];
+    hold.energies = [
+      { itemId: 'i1', energyValue: '420.4', energyUnit: 'kcal' },
+      { itemId: 'i2', energyValue: null, energyUnit: null },
+    ];
+    renderApp({ route: '/mancare/plan/revizuire', account: CLIENT, now: MONDAY });
+    expect(await screen.findByText(`200 ${t('food.measure.g')} · 420 ${t('food.unit.kcal')}`)).toBeTruthy();
+    expect(screen.getByText(`200 ${t('food.measure.g')}`)).toBeTruthy();
+  });
+});
+
 describe('SCR-082 removing a planned meal', () => {
   const two = () => week([item(), { ...item('r2'), id: 'i2', weekday: 2 }]);
   const menu = (name: string) => button(t('food.entry.menu', { name: `${name}, ${t('food.weekday.1')}` }));
@@ -385,5 +401,40 @@ describe('SCR-091 removing one line', () => {
     await user.click(await button(t('action.delete')));
     await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Lapte' })).toBeNull());
     expect(hold.saveList.mock.calls[0]?.[0]).toEqual({ removeIds: ['g0'] });
+  });
+});
+
+describe('at most 100 rows (audit N52)', () => {
+  const tooMany = (field: string) => ({ ok: false, error: { kind: 'invalid', field, code: 'too_many' } });
+
+  test('a refused plan save says how many rows fit', async () => {
+    hold.plans = [week([item(), { ...item('r2'), id: 'i2', weekday: 2 }])];
+    hold.savePlan.mockResolvedValue(tooMany('items'));
+    const { user } = renderApp({ route: '/mancare/plan', account: CLIENT, now: MONDAY });
+    await user.click(await button(t('food.entry.menu', { name: `Terci, ${t('food.weekday.1')}` })));
+    await user.click(screen.getByRole('menuitem', { name: t('action.delete') }));
+    await user.click(await button(t('action.delete')));
+    expect(await screen.findByText(t('food.limit.rows'))).toBeTruthy();
+  });
+
+  test('a refused build says so and names a shorter period', async () => {
+    hold.buildList.mockResolvedValue(tooMany('items'));
+    const { user } = renderApp({ route: '/mancare/cumparaturi', account: CLIENT, now: MONDAY });
+    await user.click(await button(tGrocery('food.grocery.fromDiary')));
+    await user.click(await button(t('action.continue')));
+    expect((await screen.findAllByText(t('food.limit.period'))).length).toBeGreaterThan(0);
+    await user.click(await button(t('action.close')));
+    await waitFor(() => expect(window.history.state?.repsDialog).toBeFalsy());
+  });
+
+  test('a refused added line says how many rows fit', async () => {
+    hold.saveList.mockResolvedValue(tooMany('add'));
+    const { user } = renderApp({ route: '/mancare/cumparaturi', account: CLIENT, now: MONDAY });
+    await user.click(await button(tGrocery('food.grocery.add')));
+    await user.type(screen.getByRole('textbox', { name: t('food.personal.name') }), 'Lapte');
+    await user.type(screen.getByRole('textbox', { name: t('food.targets.amount') }), '1');
+    await user.click(screen.getByRole('radio', { name: t('food.measure.g') }));
+    await user.click(last(tGrocery('food.grocery.add')));
+    expect((await screen.findAllByText(t('food.limit.rows'))).length).toBeGreaterThan(0);
   });
 });

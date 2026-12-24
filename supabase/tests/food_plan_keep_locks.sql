@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(29);
+select plan(30);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000e1', 'keep-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000e1'''
@@ -52,11 +52,11 @@ $$;
 select tap.cmd('food_lock_plan_item', :c3, gen_random_uuid(), tap.ref(tap.item(1)));
 create temp table before as select tap.stored(tap.item(1)) j;
 
--- A sent copy of the locked item is that item.
+-- A sent line equal to the locked item is a further serving.
 create temp table s1 as select tap.save(:c3, tap.replace(jsonb_build_array(
   tap.it(1, x.a, '120'), tap.it(2, x.a, '80.0'), tap.it(3, x.b, '50')))) as r from x;
-select is((select tap.shape(r) from s1), '[[1, "120", false], [2, "80", true], [3, "50", false]]'::jsonb,
-  'a copy of a locked item is not written twice, and the rest is saved');
+select is((select tap.shape(r) from s1), '[[1, "120", false], [2, "80", true], [2, "80", false], [3, "50", false]]'::jsonb,
+  'a line equal to a locked item is added, not merged into it');
 select is((select r #>> '{value,items,1,id}' from s1), tap.item(1)::text, 'the locked item keeps its id');
 select is(tap.stored(tap.item(1)), (select j from before), 'and everything else of it');
 
@@ -64,8 +64,8 @@ select is(tap.cmd('food_swap_plan_item', :c3, gen_random_uuid(),
   tap.ref(tap.item(1)) || jsonb_build_object('recipeId', gen_random_uuid())) #> '{error}', '{"kind": "locked"}'::jsonb,
   'the kept item still refuses a swap');
 select is(jsonb_array_length(tap.cmd('food_add_plan_day_to_diary', :c3, gen_random_uuid(), jsonb_build_object(
-  'planId', tap.pid(), 'weekday', 2, 'entryZone', 'Europe/Bucharest')) #> '{value,entries}'), 1,
-  'its day is added to the diary once');
+  'planId', tap.pid(), 'weekday', 2, 'entryZone', 'Europe/Bucharest')) #> '{value,entries}'), 2,
+  'its day adds both servings to the diary');
 
 -- An input that omits it keeps it, in its place.
 create temp table s2 as select tap.save(:c3, tap.replace(jsonb_build_array(
@@ -74,17 +74,16 @@ select is((select tap.shape(r) from s2), '[[1, "130", false], [2, "80", true], [
   'an omitted locked item is kept');
 select is(tap.stored(tap.item(1)), (select j from before), 'unchanged');
 
--- One copy stands for one locked item: a second identical line is a new item.
-create temp table s3 as select tap.save(:c3, tap.replace(jsonb_build_array(
-  tap.it(2, x.a, '80'), tap.it(2, x.a, '80')))) as r from x;
-select is((select tap.shape(r) from s3), '[[2, "80", true], [2, "80", false]]'::jsonb,
+-- The same meal added again keeps both; the locked one keeps its place.
+create temp table s3 as select tap.save(:c3, tap.replace(jsonb_build_array(tap.it(2, x.a, '80')))) as r from x;
+select is((select tap.shape(r) from s3), '[[2, "80", false], [2, "80", true]]'::jsonb,
   'the same meal added again is a new item');
-select is((select r #>> '{value,items,0,id}' from s3), tap.item(1)::text, 'and the first copy is the locked one');
+select is((select r #>> '{value,items,1,id}' from s3), tap.item(1)::text, 'and the locked one is still there');
 
 -- A locked item whose food was deleted or whose meal is gone stays when it is not sent.
 update public.food_personal_foods set deleted_at = now() where id = (select a from x);
 create temp table s4 as select tap.save(:c3, tap.replace(jsonb_build_array(tap.it(5, x.b, '10')))) as r from x;
-select is((select tap.shape(r) from s4), '[[2, "80", true], [5, "10", false]]'::jsonb,
+select is((select tap.shape(r) from s4), '[[5, "10", false], [2, "80", true]]'::jsonb,
   'a locked item of a deleted food stays');
 select is(tap.save(:c3, tap.replace((select jsonb_build_array(tap.it(2, x.a, '80')) from x))) #>> '{error,kind}',
   'not_found', 'a sent copy is checked like any line');
@@ -101,7 +100,7 @@ select is((select count(*) from public.food_meal_plan_items where plan_id = tap.
 
 update public.food_meal_plan_items set meal_slot_id = null where id = tap.item(1);
 create temp table s5 as select tap.save(:c3, tap.replace(jsonb_build_array(tap.it(5, x.b, '11')))) as r from x;
-select is((select tap.shape(r) from s5), '[[2, "80", true], [5, "11", false]]'::jsonb,
+select is((select tap.shape(r) from s5), '[[5, "11", false], [2, "80", true]]'::jsonb,
   'a locked item without a meal stays');
 
 -- Replay.
@@ -139,6 +138,17 @@ select is(tap.cmd('food_unlock_plan_item', :c3, gen_random_uuid(), tap.ref(gen_r
 -- Once unlocked, a save replaces it like any other.
 create temp table s7 as select tap.save(:c3, tap.replace(jsonb_build_array(tap.it(7, x.b, '13')))) as r from x;
 select is((select tap.shape(r) from s7), '[[7, "13", false]]'::jsonb, 'an unlocked item is replaced');
+
+-- Two locked items ahead of an unlocked one stay ahead of it.
+create temp table o as select tap.save(:c3, tap.replace(jsonb_build_array(
+  tap.it(1, x.b, '1'), tap.it(2, x.b, '2'), tap.it(3, x.b, '3')))) as r from x;
+select tap.cmd('food_lock_plan_item', :c3, gen_random_uuid(),
+  tap.ref((select (r #>> '{value,items,0,id}')::uuid from o)));
+select tap.cmd('food_lock_plan_item', :c3, gen_random_uuid(),
+  tap.ref((select (r #>> '{value,items,1,id}')::uuid from o)));
+create temp table o2 as select tap.save(:c3, tap.replace(jsonb_build_array(tap.it(3, x.b, '3')))) as r from x;
+select is((select tap.shape(r) from o2), '[[1, "1", true], [2, "2", true], [3, "3", false]]'::jsonb,
+  'locked items keep their places');
 
 update public.identity_health_consents set withdrawn_at = now() where account_id = :c3;
 select is(tap.cmd('food_unlock_plan_item', :c3, gen_random_uuid(), tap.ref(tap.item(1))) #>> '{error,kind}',

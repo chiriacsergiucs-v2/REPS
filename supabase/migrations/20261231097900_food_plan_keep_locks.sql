@@ -4,8 +4,7 @@
 -- Forward-only (QG-10): no table or column changes and nothing is rewritten.
 --
 -- saveMealPlan: as 20261231097800, except that a replace deletes and writes only unlocked items. A locked item keeps its
--- id and values whether or not the input sends it; only its position follows the saved order. A sent copy is checked
--- like any line. A selection without the slot of a locked item is refused (`mealSlotId`, `not_planned`, no `line`).
+-- id, values and place; every sent line is written as a new item, so the input leaves locked items out. A selection without the slot of a locked item is refused (`mealSlotId`, `not_planned`, no `line`).
 create or replace function public.food_save_plan(p_operation_id uuid, p_plan jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -151,30 +150,28 @@ begin
     from public.food_meal_plan_items where plan_id = cur.id;
   update public.food_meal_plan_items set position = position + v_offset where plan_id = cur.id;
 
-  -- A sent item equal to a locked one (day, slot, recipe or food, amount) is that item: one copy each, in order, so a
-  -- further equal line is a new item. A locked item that is not sent stays just before the line now at its old place.
-  with sent as (
-    select t.ord, t.k, row_number() over (partition by t.k order by t.ord) as n
-      from (select e.ord, jsonb_build_array((e.item->>'weekday')::integer, (e.item->>'mealSlotId')::uuid,
-              (e.item->>'recipeId')::uuid, (e.item->>'foodId')::uuid, trim_scale((e.item->>'portion')::numeric)) as k
-              from jsonb_array_elements(p_plan->'items') with ordinality as e(item, ord)) t
-  ), kept as (
-    select i.id, i.position - v_offset as old_position,
-        jsonb_build_array(i.weekday, i.meal_slot_id, i.recipe_id, i.food_id, trim_scale(i.portion)) as k,
-        row_number() over (partition by i.weekday, i.meal_slot_id, i.recipe_id, i.food_id, i.portion
-          order by i.position) as n
-      from public.food_meal_plan_items i where i.plan_id = cur.id
+  -- Every sent line is a new item: a caller sends only unlocked and new meals, so a line equal to a locked item is a
+  -- further serving. A locked item keeps its place; the sent lines fill the other places in their order.
+  with kept as (
+    select i.id, i.position - v_offset as old_position from public.food_meal_plan_items i where i.plan_id = cur.id
+  ), free as (
+    select g.p, row_number() over (order by g.p) as ord
+      from generate_series(1, v_offset) as g(p)
+     where not exists (select 1 from kept where kept.old_position = g.p)
+  ), sent as (
+    select free.p as slot, e.item
+      from jsonb_array_elements(p_plan->'items') with ordinality as e(item, ord) join free on free.ord = e.ord
   ), placed as (
-    select kept.id, coalesce(sent.k, kept.k) as k,
-        row_number() over (order by coalesce(sent.ord, kept.old_position - 0.5), kept.old_position) as position
-      from sent full join kept on kept.k = sent.k and kept.n = sent.n
+    select merged.id, merged.item, row_number() over (order by merged.slot) as position
+      from (select kept.id, null::jsonb as item, kept.old_position as slot from kept
+            union all select null::uuid, sent.item, sent.slot from sent) merged
   ), moved as (
     update public.food_meal_plan_items i set position = placed.position from placed where i.id = placed.id
   )
   insert into public.food_meal_plan_items (plan_id, client_id, position, weekday, meal_slot_id, recipe_id, food_id,
     portion)
-  select cur.id, auth.uid(), placed.position, (placed.k->>0)::integer, (placed.k->>1)::uuid, (placed.k->>2)::uuid,
-    (placed.k->>3)::uuid, (placed.k->>4)::numeric
+  select cur.id, auth.uid(), placed.position, (placed.item->>'weekday')::integer, (placed.item->>'mealSlotId')::uuid,
+    (placed.item->>'recipeId')::uuid, (placed.item->>'foodId')::uuid, trim_scale((placed.item->>'portion')::numeric)
     from placed where placed.id is null;
 
   return private.op_finish(p_operation_id, private.ok(private.meal_plan_json(cur)));

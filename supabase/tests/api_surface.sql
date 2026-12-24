@@ -104,9 +104,15 @@ insert into tap.exposed_function values
   ('public.food_save_personal_food(uuid,jsonb)'),                  -- C-FO-60 (Tasks 139, 290)
   ('public.food_search_library(text,integer,text)'),               -- C-FO-62 (Tasks 281, 324)
   ('public.food_meal_ideas(date,numeric,text)');                   -- C-FO-63 (Task 313)
+-- questionnaires and the onboarding mark (Tasks 459, 479); one statement of its own.
+insert into tap.exposed_function values
+  ('public.coaching_define_questionnaire(uuid,uuid,text[],integer,integer)'),
+  ('public.coaching_answer_questionnaire(uuid,uuid,date,text[],integer)'),
+  ('public.coaching_skip_questionnaire(uuid,uuid,date)'),
+  ('public.identity_mark_onboarding_seen(uuid)');
 -- food catalog reads (Tasks 248, 252); one statement of its own.
 insert into tap.exposed_function values
-  ('public.food_search_catalog(text,integer)'),                   -- C-FO-72 (Task 248)
+  ('public.food_search_catalog(text,integer,boolean)'),                   -- C-FO-72 (Task 248)
   ('public.food_lookup_gtin(text)');                              -- C-FO-73 (Task 252)
 -- food recent entries and text match (Tasks 262, 264); one statement of its own.
 insert into tap.exposed_function values

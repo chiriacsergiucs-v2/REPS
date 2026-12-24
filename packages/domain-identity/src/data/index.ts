@@ -129,7 +129,6 @@ export interface IdentityData {
   ): Promise<
     Result<
       NotificationPreference,
-      OnboardingSeen,
       CommandError<Invalid<PreferenceField> | StaleRevision<NotificationPreference | null>>
     >
   >;

@@ -134,8 +134,8 @@ describe('C-PL-03 account scoping and unreadable records', () => {
 });
 
 describe('T-202 device-storage schema upgrade', () => {
-  test('T-202 a version-1 database with a workout draft and a pending command opens at version 4 with both intact (D-715, D-453, D-472, Task 758)', async () => {
-    expect(DB_VERSION).toBe(4);
+  test('T-202 a version-1 database with a workout draft and a pending command opens at version 5 with both intact (D-715, D-453, D-472, Task 758)', async () => {
+    expect(DB_VERSION).toBe(5);
     // The version-1 layout as WP-025 created it, written by a separate connection (the app before this update).
     const v1 = await new Promise<IDBDatabase>((resolve) => {
       const request = indexedDB.open(DB_NAME, 1);
@@ -158,9 +158,9 @@ describe('T-202 device-storage schema upgrade', () => {
       const request = indexedDB.open(DB_NAME);
       request.onsuccess = () => resolve(request.result);
     });
-    expect(db.version).toBe(4);
+    expect(db.version).toBe(5);
     expect([...db.objectStoreNames].sort()).toEqual(
-      [STORES.pending, STORES.drafts, STORES.importDrafts, STORES.importResults, STORES.layouts].sort(),
+      [STORES.pending, STORES.drafts, STORES.importDrafts, STORES.importResults, STORES.layouts, STORES.settings].sort(),
     );
     db.close();
     expect(await importDraftStore.get(A)).toEqual({ ok: true, value: null });

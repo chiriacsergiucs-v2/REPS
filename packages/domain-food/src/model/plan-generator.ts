@@ -136,9 +136,7 @@ export type DraftChoices = {
 };
 
 export type DraftSaveError =
-  | { kind: 'empty_draft' }
-  | { kind: 'missing_slot'; meal: number }
-  | { kind: 'missing_portion'; recipeId: string };
+  { kind: 'empty_draft' } | { kind: 'missing_slot'; meal: number } | { kind: 'missing_portion'; recipeId: string };
 
 /** The draft as a create of the plan command: the week of its first day, one item per meal of each of its days. */
 export function draftToPlanInput(draft: DraftPlan, choices: DraftChoices): Result<MealPlanInput, DraftSaveError> {

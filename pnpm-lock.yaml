@@ -44,6 +44,9 @@ importers:
       '@reps/domain-measurement':
         specifier: workspace:*
         version: link:packages/domain-measurement
+      '@reps/domain-social':
+        specifier: workspace:*
+        version: link:packages/domain-social
       '@reps/domain-strength':
         specifier: workspace:*
         version: link:packages/domain-strength
@@ -291,6 +294,9 @@ importers:
       '@reps/domain-measurement':
         specifier: workspace:*
         version: link:../../packages/domain-measurement
+      '@reps/domain-social':
+        specifier: workspace:*
+        version: link:../../packages/domain-social
       '@reps/domain-strength':
         specifier: workspace:*
         version: link:../../packages/domain-strength
@@ -403,6 +409,8 @@ importers:
       '@reps/shared':
         specifier: workspace:*
         version: link:../shared
+
+  packages/domain-social: {}
 
   packages/domain-strength:
     dependencies:

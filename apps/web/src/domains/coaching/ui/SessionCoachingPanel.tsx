@@ -101,6 +101,7 @@ function useSender<T>(
     if (inFlight.current) return; // a second press while sending is not a second intended action (UIAC-SCR044-04)
     inFlight.current = true;
     const opId = send.opId;
+    const wasUnconfirmed = send.status === 'unconfirmed';
     setSend((s) => ({ ...s, status: 'sending', message: null }));
     void run(opId).then((answer) => {
       inFlight.current = false;
@@ -112,31 +113,40 @@ function useSender<T>(
       } else if (answer.error.kind === 'denied' && onDenied) {
         setSend(freshSend());
         onDenied();
+      } else if (
+        // The earlier send may have been stored, or (`unauthenticated`) stays recorded for a resend: a retry that was
+        // not taken keeps the id, so the server keeps one record (BR-019).
+        answer.error.kind === 'unauthenticated' ||
+        (wasUnconfirmed && (answer.error.kind === 'offline' || answer.error.kind === 'storage_unavailable'))
+      ) {
+        setSend((s) => ({ ...s, status: 'unconfirmed', message: commandText(answer.error) }));
       } else {
         setSend((s) => ({ ...s, opId: newOperationId(), status: 'idle', message: commandText(answer.error) }));
       }
     });
-  }, [run, onDone, onDenied, send.opId]);
+  }, [run, onDone, onDenied, send.opId, send.status]);
   const reset = useCallback(() => setSend(freshSend()), []);
   return [send, go, reset];
 }
 
 function SendState({ send, onRetry }: { send: Send; onRetry(): void }): ReactElement | null {
-  if (send.status === 'unconfirmed') {
-    return (
+  const problem = send.message ? (
+    <p className="field__error" role="alert">
+      {send.message}
+    </p>
+  ) : null;
+  if (send.status !== 'unconfirmed') return problem;
+  return (
+    <>
       <p className="coaching__status" role="status">
         <span>{t('state.unconfirmed')}</span>{' '}
         <Button variant="text" onPress={onRetry}>
           {t('action.retry')}
         </Button>
       </p>
-    );
-  }
-  return send.message ? (
-    <p className="field__error" role="alert">
-      {send.message}
-    </p>
-  ) : null;
+      {problem}
+    </>
+  );
 }
 
 function Composer(props: {

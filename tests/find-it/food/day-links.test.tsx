@@ -1,0 +1,17 @@
+// The food day links to the weekly meal plan (SCR-082) and own foods (SCR-072), which had no in-app way in.
+import { screen } from '@testing-library/react';
+import { describe, expect, test } from 'vitest';
+import { t } from '@reps/i18n';
+import { tPlan } from '@reps/i18n/food-plan';
+import { CLIENT, renderApp } from '../setup.tsx';
+
+describe('SCR-011 links', () => {
+  test.each([
+    [tPlan('food.plan.title'), '/mancare/plan'],
+    [t('food.personal.title'), '/mancare/alimente-proprii'],
+  ])('%s', async (name, path) => {
+    renderApp({ route: '/mancare/2026-12-07', account: CLIENT });
+    const link = await screen.findByRole('link', { name });
+    expect(link.getAttribute('href')?.endsWith(path)).toBe(true);
+  });
+});

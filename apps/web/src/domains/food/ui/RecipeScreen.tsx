@@ -2,8 +2,8 @@
 // (Question 130), the ingredient amounts and one action that logs one portion. The entry is an ordinary one for today:
 // basis "one portion" with the view's values and quantity 1, so the database computes its energy as every entry's and no
 // recipe reference is kept (that is Task 145). A retry sends the held operation id and writes once (ADR-010). A recipe
-// without a portions count, or whose values cannot be derived, has no values and nothing to log. Not shown from the
-// drawing: the recipe link (F-119, not built) and the example note.
+// without a portions count, or whose values cannot be derived, has no values and nothing to log, and says so (audit
+// N55). Not shown from the drawing: the recipe link (F-119, not built) and the example note.
 import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { pluralText, t } from '@reps/i18n';
 import { tRecipe } from '@reps/i18n/food-recipe';
@@ -162,7 +162,9 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
                 })}
               </div>
             </Card>
-          ) : null}
+          ) : (
+            <p>{tRecipe('food.recipe.perPortion.none')}</p>
+          )}
           <Card title={tRecipe('food.recipe.ingredients')}>
             <ul className="food__list">
               {recipe.ingredients.map((line, index) => (

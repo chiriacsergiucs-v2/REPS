@@ -1,4 +1,5 @@
-import { Pressable } from 'react-native';
+import type { Ref } from 'react';
+import { Pressable, type View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { useTheme } from './theme.tsx';
 
@@ -14,6 +15,8 @@ export type ButtonProps = {
    */
   variant?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
+  /** The pressable itself, for a screen that moves screen-reader focus to it. */
+  ref?: Ref<View>;
 };
 
 /** A pill button: primary is the brand fill with its ink text, secondary is a card surface with a hairline. */
@@ -23,11 +26,13 @@ export function Button({
   accessibilityLabel = label,
   variant = 'primary',
   disabled = false,
+  ref,
 }: ButtonProps) {
   const theme = useTheme();
   const primary = variant === 'primary';
   return (
     <Pressable
+      {...(ref ? { ref } : {})}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}

@@ -60,6 +60,8 @@ Question 173).
   `firebase_messaging_auto_init_enabled=false`. The package still links the Firebase Cloud Messaging SDK into Android
   builds and adds `RECEIVE_BOOT_COMPLETED`, `POST_NOTIFICATIONS`, `WAKE_LOCK`, `ACCESS_NETWORK_STATE` and
   `com.google.android.c2dm.permission.RECEIVE`; that nothing is sent is checked by a network capture on a build (Task 747).
+  Owner decision 2026-12-24 (audit S30): releases are allowed without that capture; the claim that nothing is sent
+  stays unproven (QG-08).
   Android: `SCHEDULE_EXACT_ALARM` is not requested, so the alarm is inexact and may arrive late, more so in Doze (not
   measured; an owner decision). Unverified on a device (Task 747).
 

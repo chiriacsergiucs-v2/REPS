@@ -1,6 +1,7 @@
 # ADR-052: One source for the energy of a planned meal
 
-- Status: Proposed (2026-12-24, audit row N51; owner decision required). Nothing is built.
+- Status: Accepted (owner, 2026-12-24: option A; audit row N51). Built on branch `claude/audit-adr`, not merged.
+- Built: Migration `20261231099000`. Test: `supabase/tests/food_plan_item_energy.sql`.
 - Date: 2026-12-24 · Stage: decision record; change class C4 (new read contract, ADR-006, ADR-034)
 - Evidence: `goals/audit-2026-12-24.md` N51; `apps/web/src/domains/food/ui/PlanReviewScreen.tsx:50-75` (`itemMeta`);
   `packages/domain-food/src/model/recipe.ts:93-135`; `supabase/migrations/20261231097600_food_plan_to_diary.sql:56-100`,
@@ -28,7 +29,7 @@ owner's 2026-12-15 confidence rule.
 | B. Keep the device computation, move it into the food model and test it against the SQL results | No migration | Two rules stay; contradicts Question 130 |
 | C. Keep as is and record an exception | No work | Screen and diary can drift apart without a test |
 
-## Decision (proposed)
+## Decision
 
 Option A. A new migration adds the view; the arithmetic that `food_add_plan_day_to_diary` uses moves to one private
 definition both call. The review screen shows the amount without energy when the value is unknown, as now.
@@ -54,9 +55,9 @@ High: drop the view in a forward migration and restore the device computation.
 
 SQL test: for one plan the view and the diary entries of the same day give the same energy.
 
-## Open for the owner
+## Owner answer
 
-Option A, B or C.
+Option A, accepted on 2026-12-24.
 
 ## Dependencies
 

@@ -1,6 +1,7 @@
 # ADR-048: One meal plan per week
 
-- Status: Proposed (2026-12-24, audit row S29; owner decision required). Nothing is built.
+- Status: Accepted (owner, 2026-12-24: option A; audit row S29). Built on branch `claude/audit-adr`, not merged.
+- Built: Migration `20261231098600`. Test: `supabase/tests/food_one_plan_per_week.sql`.
 - Date: 2026-12-24 · Stage: decision record; change class C4 (data model and command behaviour, ADR-034)
 - Evidence: `goals/audit-2026-12-24.md` S29; `supabase/migrations/20261231097300_food_meal_plans.sql`,
   `20261231097800_food_plan_slots.sql`; `apps/web/src/domains/food/ui/plan-week.ts:70`; ADR-034, ADR-010.
@@ -28,7 +29,7 @@ the week. There is no delete command. Two devices that save the same week make t
 | B. Several drafts, at most one active per week; activate returns the others to draft; add delete and a plan picker | Keeps alternatives | New command, new screen elements that are not drawn, more states |
 | C. Keep as is | No work | Hidden duplicates stay; plan to diary and grocery build use whichever plan is shown |
 
-## Decision (proposed)
+## Decision
 
 Option A.
 
@@ -62,9 +63,9 @@ Medium: the index can be dropped; deleted duplicates cannot be restored.
 `supabase/tests/food_meal_plans.sql`: second create of a week is refused with the current plan; replay of the first
 create answers as before; the migration from a database with duplicates keeps the expected one.
 
-## Open for the owner
+## Owner answer
 
-Option A (with removal of existing hidden duplicates), B or C.
+Option A, accepted on 2026-12-24, with the deletion of the hidden duplicate plans, for exactly those rows.
 
 ## Dependencies
 

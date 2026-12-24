@@ -11,6 +11,7 @@
   and logical models, invariants and contracts do not depend on that choice.
 - Decisions of this pass are `D-4xx`, open items `OPEN-4xx`; both are listed in _Decisions and open items of this pass_.
   Confidence is this stage's estimate. Reviewer: an in-context analytical pass, not an independent agent.
+- **Revision 2026-12-24 (audit S29, N48 to N52; change class C5 and C4, owner decisions; ADR-048, ADR-049, ADR-051, ADR-052):** `food_meal_plans` gets the unique index `food_meal_plans_one_per_week` on `(client_id, week_start)` instead of `food_meal_plans_client`, after deleting the hidden duplicate plans; `food_entries` and `food_saved_meal_lines` get `personal_food_id` and `recipe_id` (null when the food is deleted), at most one reference per row with `catalog_product_id`, kept by the trigger `food_entries_reference`; adds the views `food_recipe_per_100g` and `food_plan_item_energy` (`security_invoker`) and the deletes of C-FO-96 and C-FO-97. Migrations `20261231098600` to `20261231099100`.
 - **Revision 2026-12-09 (FLOW 09):** corrections from review passes 1, 2 and 5 (`docs/flow-09/corrections-A.md`),
   verified on a local PostgreSQL 16 with `docs/flow-04/sql-checks.sql`. Account deletion no longer fails on accepted
   invitations (RV2-002); every edit rejects a null base revision and compares with `is distinct from` (RV2-003);
@@ -330,6 +331,7 @@ data only; real-pair use waits on OPEN-304 [B:47], [B:807].
 | entry_zone | text | no | IANA zone of the device at creation (context only) |
 | copied_from | uuid | yes | Source entry for route `copy` (BR-014), or for an `energy_only` repeat of an energy-only entry (D-513); set null if the source is absent |
 | replaced_by | uuid | yes | Detailed entry that replaced this energy-only entry (BR-013) |
+| catalog_product_id, personal_food_id, recipe_id | uuid | yes | The food or recipe the entry came from; at most one (ADR-051) |
 | recorded_at | instant | no | First save (server); never changed by edits (BR-011) |
 | updated_at | instant | yes | Last confirmed edit |
 | deleted_at | instant | yes | Soft delete for Undo (D-342); also set when replaced |

@@ -33,6 +33,7 @@ const planRow = (id: string, weekStart: string, status = 'draft', clientId = ME)
   weekStart,
   status,
   source: 'self',
+  plannedSlots: [{ weekday: 1, mealSlotId: 'slot' as Uuid }],
   items: [item(2, '80.00'), item(1, '250.50')],
   createdAt: '2026-12-01T00:00:00+00:00',
   updatedAt: null,
@@ -73,6 +74,8 @@ describe('foodPlans reads', () => {
       ['item-2', true],
     ]);
     expect(door.query.mock.calls[0]?.[1]).toContain('food_meal_plan_items(id,locked,');
+    expect(door.query.mock.calls[0]?.[1]).toContain('plannedSlots:planned_slots');
+    expect(done.ok && done.value[0]?.plannedSlots).toEqual([{ weekday: 1, mealSlotId: 'slot' }]);
     expect(done.ok && done.value[0]?.items[0]).not.toHaveProperty('position');
   });
 

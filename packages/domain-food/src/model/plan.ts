@@ -25,12 +25,17 @@ export type MealPlanItem = {
   portion: Decimal;
 };
 
+/** A weekday and a slot the plan covers. */
+export type PlannedSlot = { weekday: Weekday; mealSlotId: Uuid };
+
 type MealPlanBase = {
   id: Uuid;
   clientId: AccountId;
   /** The Monday of the week. */
   weekStart: CivilDate;
   source: MealPlanSource;
+  /** Null: every slot of every day is planned. Otherwise only these pairs are; a deleted slot's pair names no slot. */
+  plannedSlots: PlannedSlot[] | null;
   items: MealPlanItem[];
   createdAt: string;
   updatedAt: string | null;
@@ -43,6 +48,11 @@ export type MealPlan = DraftMealPlan | ActiveMealPlan;
 
 /** A draft never counts as active. */
 export const isActiveMealPlan = (plan: MealPlan): plan is ActiveMealPlan => plan.status === 'active';
+
+/** Whether the plan covers this slot on this weekday (1 = Monday). */
+export const isPlannedSlot = (plan: Pick<MealPlan, 'plannedSlots'>, weekday: Weekday, mealSlotId: Uuid): boolean =>
+  plan.plannedSlots === null ||
+  plan.plannedSlots.some((pair) => pair.weekday === weekday && pair.mealSlotId === mealSlotId);
 
 /** The date of a weekday (1 = Monday) of the week that starts on `weekStart`. */
 export const planDate = (weekStart: CivilDate, weekday: Weekday): CivilDate => addDays(weekStart, weekday - 1);
@@ -58,8 +68,15 @@ export type MealPlanItemInput = { weekday: Weekday; mealSlotId: Uuid; portion: D
   { recipeId: Uuid; foodId?: undefined } | { foodId: Uuid; recipeId?: undefined }
 );
 
-/** C-FO-81 input: a create makes a draft; a replace names the plan and the revision seen. */
-export type MealPlanInput = { weekStart: CivilDate; items: MealPlanItemInput[] } & (
+/**
+ * C-FO-81 input: a create makes a draft; a replace names the plan and the revision seen. A replace keeps the planned
+ * slots when the field is left out; `null` plans every slot.
+ */
+export type MealPlanInput = {
+  weekStart: CivilDate;
+  items: MealPlanItemInput[];
+  plannedSlots?: PlannedSlot[] | null;
+} & (
   | { planId?: undefined; baseRevision?: undefined; source?: 'self' | 'generator' }
   | { planId: Uuid; baseRevision: number; source?: undefined }
 );
@@ -76,6 +93,7 @@ export type MealPlanError =
       | 'weekday'
       | 'mealSlotId'
       | 'reference'
+      | 'plannedSlots'
       | 'portion'
       | 'planId'
       | 'baseRevision'

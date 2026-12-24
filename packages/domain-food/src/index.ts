@@ -332,6 +332,7 @@ export {
 // Weekly meal plan (Task 171, C-FO-81, C-FO-82, C-FO-84): the model and the owner's adapter.
 export {
   isActiveMealPlan,
+  isPlannedSlot,
   planDate,
   planDates,
   type ActiveMealPlan,
@@ -343,5 +344,6 @@ export {
   type MealPlanItemInput,
   type MealPlanRef,
   type MealPlanSource,
+  type PlannedSlot,
 } from './model/index.ts';
 export { foodPlans, type FoodPlans } from './data/plans.ts';

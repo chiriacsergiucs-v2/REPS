@@ -242,6 +242,7 @@ export {
 export { isDayReviewed, type DayReview } from './day-review.ts';
 export {
   isActiveMealPlan,
+  isPlannedSlot,
   planDate,
   planDates,
   type ActiveMealPlan,
@@ -253,4 +254,5 @@ export {
   type MealPlanItemInput,
   type MealPlanRef,
   type MealPlanSource,
+  type PlannedSlot,
 } from './plan.ts';

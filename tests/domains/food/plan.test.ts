@@ -1,7 +1,8 @@
 // Task 171 (PT-232; F-109): the weekly plan model. A week is Monday to Sunday by civil dates (T-217-style vectors), and
 // a draft and an active plan are distinct typed states.
 import { describe, expect, test } from 'vitest';
-import { isActiveMealPlan, planDate, planDates, type MealPlan } from '@reps/domain-food';
+import { isActiveMealPlan, isPlannedSlot, planDate, planDates, type MealPlan } from '@reps/domain-food';
+import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 
 const C = (v: string) => v as CivilDate;
@@ -35,5 +36,19 @@ describe('draft and active are distinct states', () => {
   const plan = (status: MealPlan['status']) => ({ status }) as MealPlan;
   test('only an active plan counts as active', () => {
     expect([plan('draft'), plan('active')].filter(isActiveMealPlan)).toEqual([plan('active')]);
+  });
+});
+
+describe('planned slots (Task 319)', () => {
+  const slot = 'lunch' as Uuid;
+  test('a plan without a selection plans every slot', () => {
+    expect(isPlannedSlot({ plannedSlots: null }, 6, slot)).toBe(true);
+  });
+
+  test('with a selection, a pair that is missing is not planned', () => {
+    const plan = { plannedSlots: [{ weekday: 1 as const, mealSlotId: slot }] };
+    expect(isPlannedSlot(plan, 1, slot)).toBe(true);
+    expect(isPlannedSlot(plan, 2, slot)).toBe(false);
+    expect(isPlannedSlot(plan, 1, 'dinner' as Uuid)).toBe(false);
   });
 });

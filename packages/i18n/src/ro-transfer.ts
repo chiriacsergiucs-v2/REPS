@@ -55,7 +55,7 @@ export const roTransfer = {
   'import.field.unit': 'Unitatea',
   'import.field.reps': 'Repetările',
   'import.field.order': 'Ordinea setului (opțional)',
-  'import.field.session': 'Sesiunea (opțional)',
+  'import.field.session': 'Antrenamentul (opțional)',
   'import.chooseColumn': 'Alege coloana',
   'import.unitFromColumn': 'dintr-o coloană',
   'import.unitFixed': 'aceeași pentru toate rândurile',

@@ -17,8 +17,8 @@ export const roHistory = {
     'Nu sunt destule date pentru o tendință: ai nevoie de mâncare înregistrată în cel puțin 5 din ultimele 7 zile.',
   'charts.food.empty': 'Nicio intrare de mâncare în această perioadă.',
   'charts.strength.heading': 'Antrenamente',
-  'charts.strength.title': 'Serii pe zi',
-  'charts.strength.y': 'Serii',
+  'charts.strength.title': 'Seturi pe zi',
+  'charts.strength.y': 'Seturi',
   'charts.strength.empty': 'Niciun antrenament în această perioadă.',
   'charts.loadFailed': 'Istoricul nu s-a putut încărca.',
 } as const satisfies Record<string, string>;

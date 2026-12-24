@@ -174,7 +174,7 @@ export const roStrength = {
   // F-096 Personal records (WP-100).
   'exerciseHistory.records': 'Recorduri',
   'exerciseHistory.heaviest': 'Cea mai mare greutate',
-  'exerciseHistory.bestVolume': 'Cel mai bun volum într-o sesiune',
+  'exerciseHistory.bestVolume': 'Cel mai bun volum într-un antrenament',
   'exerciseHistory.bestEstimate': 'Cea mai bună estimare a unei repetări maxime',
   'exerciseHistory.volume': '{value} kg·repetări',
   'exerciseHistory.recordAt': '{value} · {date}',

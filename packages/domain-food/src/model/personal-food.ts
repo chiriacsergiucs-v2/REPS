@@ -14,9 +14,6 @@ import { readDecimal } from './validate.ts';
 /** The two bases a personal food is stored in (ADR-035; C-FO-60). A serving basis belongs to a label entry, not here. */
 export type PersonalFoodBasis = 'per_100_g' | 'per_100_ml';
 
-/** The measure a portion of a personal food is typed in, from its basis (BR-004). */
-export const PERSONAL_FOOD_MEASURE: Record<PersonalFoodBasis, 'g' | 'mL'> = { per_100_g: 'g', per_100_ml: 'mL' };
-
 /** The fields a personal food check names. */
 export type PersonalFoodField =
   | 'name'

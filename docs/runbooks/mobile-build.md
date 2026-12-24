@@ -148,6 +148,18 @@ stays manual), run the Metro export, hold or create signing material (EAS manage
 `development-device`, `preview-apk` profiles (run those locally). Unverified: a real run needs the owner's Expo account and
 token and the Task 711 identifiers; none has been made.
 
+## Android test APK from GitHub (Task 911)
+
+`.github/workflows/android-apk.yml` ("Android test APK") builds a sideloadable arm64 APK on a GitHub runner. It needs no
+Expo account and no secret. Start it from Actions, Run workflow (it also runs on a pull request that changes the
+workflow file). Download the `reps-test-apk` artifact, unzip it on the phone and allow installing from that source.
+
+- The application id `app.reps.test` is temporary and written only into the runner's copy of `app.json`; the real id is
+  Question 170. A build with the real id installs as a separate app.
+- The APK is signed with the debug key of the Expo template, which is public. It is for testing only, never for a store.
+- It uses the backend settings of the `preview` profile in `apps/mobile/eas.json`.
+- Anyone signed in to GitHub can download the artifact while the repository is public.
+
 ## Placeholders the owner replaces (Task 711, Question 170)
 
 | Where | Placeholder |

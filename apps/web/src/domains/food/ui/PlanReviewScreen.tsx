@@ -76,7 +76,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [swapping, setSwapping] = useState<{ plan: MealPlan; item: MealPlanItem } | null>(null);
   const inFlight = useRef(false);
-  // A lock or an unlock removes its own button, so the row's status, or its lock button, takes the focus.
+  // A lock or an unlock removes its own button, so the row's opposite button, which names the meal, takes the focus.
   const focusRow = useRef<string | null>(null);
   const takeFocus = (itemId: string) => (element: HTMLElement | null) => {
     if (!element || focusRow.current !== itemId) return;
@@ -183,11 +183,10 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
                 </span>
                 {item.locked ? (
                   <>
-                    <span tabIndex={-1} ref={takeFocus(item.id)}>
-                      <StatusTag tone="ok" text={tPlan('food.plan.locked')} />
-                    </span>
+                    <StatusTag tone="ok" text={tPlan('food.plan.locked')} />
                     <Button
                       variant="text"
+                      buttonRef={takeFocus(item.id)}
                       busy={busyId === item.id}
                       locked={busyId !== null}
                       accessibleName={unlockName}

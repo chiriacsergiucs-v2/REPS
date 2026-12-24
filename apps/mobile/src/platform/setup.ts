@@ -18,6 +18,7 @@ import { registerNativeDeviceStore } from './device-store.ts';
 import { handleLaunchUrl, startLinkListener } from './links.ts';
 import { isOnline, startNetworkState } from './network.ts';
 import { ensureRandomUuid, randomUuid } from './random-uuid.ts';
+import { loadRestAlert } from './rest-alerts.ts';
 import { secureSessionStore } from './session-store.ts';
 
 async function readLaunchUrl(): Promise<string | null> {
@@ -41,7 +42,12 @@ export function setupPlatform(): Promise<void> {
     }
     setUuidSource(randomUuid); // one id source for operation ids and workout session ids (Task 748)
     registerNativeDeviceStore();
-    const [launchUrl] = await Promise.all([readLaunchUrl(), startNetworkState(), loadAppearanceChoice()]);
+    const [launchUrl] = await Promise.all([
+      readLaunchUrl(),
+      startNetworkState(),
+      loadAppearanceChoice(),
+      loadRestAlert(),
+    ]);
     const environment: Environment = {
       isOnline,
       launchLocation: () => null,

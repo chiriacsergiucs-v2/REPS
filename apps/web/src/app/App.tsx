@@ -172,6 +172,7 @@ function AccountRoute(): ReactElement {
       adminHref={href(PATHS.admin)}
       draftOnDevice={draftOnDevice}
       {...(__FEATURE_F_124__ ? { accentSection: <AccentSection /> } : {})}
+      {...(__FEATURE_F_048__ ? { restAlert: true } : {})}
       {...(account
         ? {
             consent: {

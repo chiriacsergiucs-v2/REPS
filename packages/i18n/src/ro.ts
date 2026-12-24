@@ -44,6 +44,7 @@ const roBase = {
   'nav.primary': 'Navigare principală',
   'notFound.title': 'Pagina nu există.',
   'notFound.home': 'Mergi la jurnal',
+  'account.restAlert': 'Alertă la finalul pauzei',
   'action.back': 'Înapoi',
   'action.cancel': 'Anulează',
   'action.close': 'Închide',

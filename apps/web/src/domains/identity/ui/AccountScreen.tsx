@@ -9,6 +9,7 @@ import type { IdentityData } from '@reps/domain-identity/data';
 import { AccountPanel } from './AccountPanel.tsx';
 import { AppearanceSection } from './AppearanceSection.tsx';
 import { ConsentSection, type ConsentSectionProps } from './ConsentSection.tsx';
+import { RestAlertSetting } from './RestAlertSetting.tsx';
 import './identity.css';
 
 export interface AccountScreenProps {
@@ -27,12 +28,15 @@ export interface AccountScreenProps {
   adminHref?: string;
   /** The accent colour section (Task 228, F-124); absent when the shell does not pass it. */
   accentSection?: ReactNode;
+  /** The end-of-rest signal switch; passed only when the rest timer (F-048) is enabled. */
+  restAlert?: boolean;
   /** The health consent section (WP-065, AC-F001-07); absent when the shell does not pass it. */
   consent?: Omit<ConsentSectionProps, 'identity'>;
 }
 
 export function AccountScreen(props: AccountScreenProps): ReactElement {
-  const { identity, sessionEmail, links, onSignOut, draftOnDevice, consent, adminHref, accentSection } = props;
+  const { identity, sessionEmail, links, onSignOut, draftOnDevice, consent, adminHref, accentSection, restAlert } =
+    props;
   const [admin, setAdmin] = useState(false);
   const [warn, setWarn] = useState(false);
   const [email, setEmail] = useState<string | null>(sessionEmail || null);
@@ -110,6 +114,7 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
       />
       <AppearanceSection />
       {accentSection}
+      {restAlert ? <RestAlertSetting /> : null}
       {consent ? <ConsentSection identity={identity} {...consent} /> : null}
       <ConfirmDialog
         open={warn}

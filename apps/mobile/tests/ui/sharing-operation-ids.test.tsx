@@ -77,7 +77,10 @@ it('keeps the id across an unconfirmed retry and takes a new one for each later 
     .mockImplementationOnce(becomes(connection('shared', 2)))
     .mockImplementationOnce(becomes(connection('not_shared', 3)))
     .mockImplementationOnce(becomes(connection('shared', 4)));
-  await renderInSession(<SharingScreen relationshipId={REL} />, fakeIdentity({ restoreSession: async () => ok(session) }));
+  await renderInSession(
+    <SharingScreen relationshipId={REL} />,
+    fakeIdentity({ restoreSession: async () => ok(session) }),
+  );
 
   await press('sharing.share');
   expect(await screen.findByText(t('sharing.failed'))).toBeTruthy();

@@ -49,6 +49,12 @@ let backend: Backend;
 const store = new Map<string, string>();
 const session = (id: string) => JSON.stringify({ user: { id, email: `${id}@example.test` } });
 const never = () => new Promise<never>(() => undefined);
+/** The n-th client built (negative counts from the end). */
+function built(n: number): Client {
+  const client = clients.at(n);
+  if (!client) throw new Error('no such client');
+  return client;
+}
 
 beforeEach(async () => {
   vi.resetModules();
@@ -120,7 +126,7 @@ describe('Task 881 sign-out and a server that does not answer', () => {
     await listening();
     signOut = async () => undefined;
     await backend.endSession();
-    const retired = clients[0]!.storage;
+    const retired = built(0).storage;
     expect(retired.getItem(backend.SESSION_STORAGE_KEY)).toBe(session('first'));
 
     store.set(backend.SESSION_STORAGE_KEY, session('second'));
@@ -135,8 +141,8 @@ describe('Task 881 sign-out and a server that does not answer', () => {
     await backend.endSession();
     expect(clients).toHaveLength(1);
     store.set(backend.SESSION_STORAGE_KEY, session('second'));
-    expect(clients[0]!.storage.getItem(backend.SESSION_STORAGE_KEY)).toBe(session('first'));
-    clients[0]!.storage.removeItem(backend.SESSION_STORAGE_KEY);
+    expect(built(0).storage.getItem(backend.SESSION_STORAGE_KEY)).toBe(session('first'));
+    built(0).storage.removeItem(backend.SESSION_STORAGE_KEY);
     expect(store.get(backend.SESSION_STORAGE_KEY)).toBe(session('second'));
   });
 
@@ -144,14 +150,15 @@ describe('Task 881 sign-out and a server that does not answer', () => {
     const { notify } = await listening();
     signOut = async () => undefined;
     await backend.endSession();
-    await vi.waitFor(() => expect(clients.at(-1)!.listeners.size).toBe(1));
+    await vi.waitFor(() => expect(built(-1).listeners.size).toBe(1));
     expect(clients).toHaveLength(2);
-    expect(clients[0]!.listeners.size).toBe(0);
+    expect(built(0).listeners.size).toBe(0);
 
-    const [next] = clients[1]!.listeners;
-    next!('INITIAL_SESSION', null);
+    const [next] = built(1).listeners;
+    if (!next) throw new Error('no listener moved');
+    next('INITIAL_SESSION', null);
     expect(notify).not.toHaveBeenCalled();
-    next!('SIGNED_IN', { user: { id: 'second', email: 's@example.test' }, expires_at: 2_000_000_000 });
+    next('SIGNED_IN', { user: { id: 'second', email: 's@example.test' }, expires_at: 2_000_000_000 });
     expect(notify).toHaveBeenCalledWith(expect.objectContaining({ accountId: 'second' }));
   });
 

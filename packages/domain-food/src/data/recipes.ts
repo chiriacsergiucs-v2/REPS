@@ -42,6 +42,7 @@ export type RecipeInput = RecipeValues & {
   sourceUrl?: string | null;
   cookMinutes?: number | null;
   costLevel?: CostLevel | null;
+  portions?: number | null;
 } & (
     | { recipeId?: undefined; baseRevision?: undefined; entryZone: IanaZone }
     | { recipeId: Uuid; baseRevision: number; entryZone?: IanaZone }
@@ -85,7 +86,12 @@ export type RecipePer100g = {
   carbohydrate: Decimal | null;
 };
 
+/** What a row of the recipe list shows: one portion where the recipe has a portions count, else 100 g cooked. */
+export type RecipeSummary = { recipeId: Uuid; energyUnit: EnergyUnit; energy: Decimal; per: 'portion' | '100g' };
+
 export interface FoodRecipes {
+  /** The energy of each of the owner's recipes from the two views; a recipe with none has no row. */
+  listSummaries(input: { accountId: AccountId }): Promise<Result<RecipeSummary[], ReadError>>;
   /** The owner's own recipes, oldest first (a trainer's grant reads never belong here, ADR-043). */
   listRecipes(input: { accountId: AccountId }): Promise<Result<Recipe[], ReadError>>;
   /** The `food_recipe_nutrition` row of one recipe; null when the recipe is not the owner's. */
@@ -126,6 +132,32 @@ export const foodRecipes: FoodRecipes = {
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
         .map(toRecipe),
     );
+  },
+  async listSummaries({ accountId }) {
+    type Row = { recipeId: Uuid; energyUnit: EnergyUnit | null; energy: string | null };
+    const portion = await query<Row>(
+      'food_recipe_nutrition',
+      'recipeId:recipe_id,energyUnit:energy_unit,energy:energy_per_portion::text',
+      { client_id: accountId },
+    );
+    if (!portion.ok) return err(readError(portion.error));
+    const per100g = await query<Row>(
+      'food_recipe_per_100g',
+      'recipeId:recipe_id,energyUnit:energy_unit,energy:energy_per_100g::text',
+      { client_id: accountId },
+    );
+    if (!per100g.ok) return err(readError(per100g.error));
+    const found = new Map<Uuid, RecipeSummary>();
+    for (const [rows, per] of [
+      [per100g.value, '100g'],
+      [portion.value, 'portion'],
+    ] as const) {
+      for (const { recipeId, energyUnit, energy } of rows) {
+        if (energyUnit && energy)
+          found.set(recipeId, { recipeId, energyUnit, energy: canonical(energy) as Decimal, per });
+      }
+    }
+    return ok([...found.values()]);
   },
   async getNutrition({ accountId, recipeId }) {
     type Row = Omit<RecipeNutrition, 'energy' | 'protein' | 'fat' | 'carbohydrate'> & {

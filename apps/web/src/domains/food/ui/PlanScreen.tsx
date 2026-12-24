@@ -13,6 +13,7 @@ import type { MealPlanInput, MealPlanItemInput } from '@reps/domain-food';
 import { readDecimal, weekStartOf, type Weekday } from '@reps/domain-food/model';
 import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
+import type { CivilDate } from '@reps/shared/time';
 import {
   Button,
   Checkbox,
@@ -45,7 +46,8 @@ const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
 export function PlanScreen(props: PlanScreenProps): ReactElement {
   const { accountId, today, online, nav, plans } = props;
   const weeks = usePlanWeeks(props, accountId);
-  const weekStart = weekStartOf(today);
+  // The week the added meals belong to, kept so a save after Sunday midnight does not move them to the next week.
+  const [addedWeek, setAddedWeek] = useState<CivilDate | null>(null);
   const [added, setAdded] = useState<MealPlanItemInput[]>([]);
   // The submitted save, kept until its result is definitive: a reload may already hold the added meals.
   const [sent, setSent] = useState<{ input: MealPlanInput; key: string } | null>(null);
@@ -54,6 +56,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  const weekStart = sent?.input.weekStart ?? (added.length > 0 ? addedWeek : null) ?? weekStartOf(today);
   useDocumentTitle(tPlan('food.plan.title'));
   useLeaveGuard(added.length > 0, (proceed) => setLeaving(() => proceed));
   // The guard covers in-app steps only; a reload or a closed tab is asked about by the browser.
@@ -178,6 +181,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
               data={data}
               onClose={() => setAdding(false)}
               onAdd={(next) => {
+                if (added.length === 0) setAddedWeek(weekStartOf(today));
                 setAdded((prev) => [...prev, ...next]);
                 setAdding(false);
               }}

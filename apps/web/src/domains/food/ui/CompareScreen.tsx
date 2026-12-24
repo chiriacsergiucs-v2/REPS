@@ -16,6 +16,7 @@ import type { AccountId } from '@reps/shared/ids';
 import { Button, EmptyState, LoadingState, readFailureText, useLoad } from '../../../ui-kit/index.ts';
 import { CatalogSearch } from './CatalogSearch.tsx';
 import { decimalText, type FoodContext } from './shared.ts';
+import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export interface CompareScreenProps extends FoodContext {
@@ -93,6 +94,23 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
     }
   }, [picking]);
 
+  // While picking, one history entry is pushed (as a dialog does), so the system Back closes the picker and keeps the
+  // chosen foods.
+  const open = picking !== null;
+  useEffect(() => {
+    if (!open) return;
+    const marked = () => Boolean((window.history.state as { repsPick?: boolean } | null)?.repsPick);
+    window.history.pushState({ ...(window.history.state as object | null), repsPick: true }, '');
+    const onPop = () => {
+      if (!marked()) setPicking(null);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      if (marked()) window.history.back();
+    };
+  }, [open]);
+
   useEffect(() => {
     document.title = `${tFoodMarks('food.compare.title')} · ${t('shell.wordmark')}`;
   }, []);
@@ -111,13 +129,10 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <button
-        type="button"
-        className="btn btn--text back"
-        onClick={() => (picking === null ? nav.back(nav.day(today)) : setPicking(null))}
-      >
-        <span className="btn__label">{t('action.back')}</span>
-      </button>
+      <BackControl
+        label={t('action.back')}
+        onPress={() => (picking === null ? nav.back(nav.day(today)) : setPicking(null))}
+      />
       <h1 tabIndex={-1} className="screen__title">
         {tFoodMarks('food.compare.title')}
       </h1>

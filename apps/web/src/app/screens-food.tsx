@@ -5,6 +5,8 @@
 // This module is loaded on demand as its own route chunk (App.tsx, G-092); the context hook lives in context-food.ts so
 // the journal (RT-05, in the start chunk) does not pull these screens in.
 import { tGrocery } from '@reps/i18n/food-grocery';
+import { tPlan } from '@reps/i18n/food-plan';
+import { t } from '@reps/i18n';
 import { useEffect, useState, type ComponentProps, type ComponentType, type ReactElement } from 'react';
 import {
   AnalysisScreen,
@@ -129,6 +131,24 @@ const TrendsSlot: ComponentType | undefined = __FEATURE_F_125__
   ? () => <TrendsLink href={href(FOOD_PATHS.trends)} />
   : undefined;
 
+/** The weekly meal plan entry of the day view (F-109); undefined while F-109 is off. */
+const PlanSlot: ComponentType | undefined = __FEATURE_F_109__
+  ? () => (
+      <a className="link link--standalone" href={href(FOOD_PATHS.plan)}>
+        {tPlan('food.plan.title')}
+      </a>
+    )
+  : undefined;
+
+/** The own foods entry of the day view (F-099); undefined while F-099 is off. */
+const OwnFoodsSlot: ComponentType | undefined = __FEATURE_F_099__
+  ? () => (
+      <a className="link link--standalone" href={href(FOOD_PATHS.personalFoods)}>
+        {t('food.personal.title')}
+      </a>
+    )
+  : undefined;
+
 /** The meal names of the day view bound to their adapter (F-124, Task 231); undefined while F-124 is off. */
 const MealsSlot: ComponentType<Omit<ComponentProps<typeof MealSlotsSection>, 'mealSlots'>> | undefined =
   __FEATURE_F_124__ ? (props) => <MealSlotsSection {...props} mealSlots={foodMealSlots} /> : undefined;
@@ -214,6 +234,8 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       IdeasSlot={IdeasSlot}
       ShareSlot={ShareSlot}
       TrendsSlot={TrendsSlot}
+      PlanSlot={PlanSlot}
+      OwnFoodsSlot={OwnFoodsSlot}
       SuggestionsSlot={SuggestionsSlot}
       NetCarbsSlot={__FEATURE_F_094__ ? NetCarbsSlot : undefined}
       MealsSlot={MealsSlot}

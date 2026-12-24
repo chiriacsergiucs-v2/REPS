@@ -23,6 +23,18 @@ export interface DialogProps {
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
 const HISTORY_MARK = 'repsDialog';
 
+/** How many dialogs the current history entry holds: 0 for an entry that is no dialog's. */
+const markedDepth = (): number => {
+  const mark = (window.history.state as Record<string, unknown> | null)?.[HISTORY_MARK];
+  return typeof mark === 'number' ? mark : 0;
+};
+const pushMark = (depth: number) =>
+  window.history.pushState({ ...(window.history.state as object | null), [HISTORY_MARK]: depth }, '');
+
+/** A confirmation is rendered inside the dialog it asks about; its keys and cancel are not that dialog's. */
+const fromNested = (event: { target: EventTarget; currentTarget: HTMLDialogElement }) =>
+  (event.target as Element).closest('dialog') !== event.currentTarget;
+
 export function Dialog(props: DialogProps): ReactElement | null {
   const { title, open, children, footer, role = 'dialog', hideClose = false } = props;
   const ref = useRef<HTMLDialogElement>(null);
@@ -47,19 +59,24 @@ export function Dialog(props: DialogProps): ReactElement | null {
     const target = latest.current.initialFocus?.current ?? dialog.querySelector<HTMLElement>(FOCUSABLE) ?? dialog;
     target.focus();
 
-    window.history.pushState({ ...(window.history.state as object | null), [HISTORY_MARK]: true }, '');
+    const depth = markedDepth() + 1;
+    pushMark(depth);
     let poppedByBack = false;
     const onPop = () => {
-      // Landing on an entry that is still a dialog's own means a dialog opened above this one has just closed (a
-      // confirmation over a dirty dialog); only the step below the first entry is this dialog's Back (G-051).
-      if ((window.history.state as Record<string, unknown> | null)?.[HISTORY_MARK]) return;
-      poppedByBack = true;
+      // Landing on this dialog's own entry or a higher one means a dialog opened above this one has just closed (a
+      // confirmation over a dirty dialog); only a step below its entry is this dialog's Back (G-051).
+      if (markedDepth() >= depth) return;
+      // A dirty dialog stays open, so it takes its entry back before asking; the next Back asks again.
+      const { dirty, onDiscardRequest } = latest.current;
+      if (dirty && onDiscardRequest) {
+        pushMark(depth);
+      } else poppedByBack = true;
       requestClose();
     };
     window.addEventListener('popstate', onPop);
     return () => {
       window.removeEventListener('popstate', onPop);
-      if (!poppedByBack && (window.history.state as Record<string, unknown> | null)?.[HISTORY_MARK]) {
+      if (!poppedByBack && markedDepth() >= depth) {
         window.history.back();
       }
       if (typeof dialog.close === 'function' && dialog.open) dialog.close();
@@ -78,10 +95,12 @@ export function Dialog(props: DialogProps): ReactElement | null {
       aria-modal="true"
       aria-labelledby={titleId}
       onCancel={(event) => {
+        if (fromNested(event)) return;
         event.preventDefault();
         requestClose();
       }}
       onKeyDown={(event) => {
+        if (fromNested(event)) return;
         if (event.key === 'Escape') {
           event.preventDefault();
           requestClose();

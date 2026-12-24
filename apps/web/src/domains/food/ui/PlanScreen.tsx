@@ -3,16 +3,17 @@
 // whole (C-FO-81) with the held operation id (ADR-010) and reopens from the database. The add form is not drawn: it is
 // the kit's dialog over existing texts. A save keeps locked meals as they are (Question 859), so only the unlocked and
 // added ones are sent; a plan with an unlocked item whose meal was deleted (a save refuses it) is not saved from here.
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tPlan } from '@reps/i18n/food-plan';
 import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
-import type { MealPlanInput, MealPlanItemInput } from '@reps/domain-food';
+import type { MealPlan, MealPlanInput, MealPlanItemInput } from '@reps/domain-food';
 import { readDecimal, weekStartOf, type Weekday } from '@reps/domain-food/model';
 import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
+import type { CivilDate } from '@reps/shared/time';
 import {
   Button,
   Checkbox,
@@ -20,17 +21,20 @@ import {
   afterDialogClosed,
   ConfirmDialog,
   Dialog,
+  FieldError,
   focusFirstInvalid,
-  Icon,
   LoadingState,
   NumberField,
   readFailureText,
   StatusTag,
   useDocumentTitle,
   useLeaveGuard,
+  useToast,
 } from '../../../ui-kit/index.ts';
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import { BackControl } from './BackControl.tsx';
+import { DiscardDialog } from './DiscardDialog.tsx';
 import './food.css';
 
 export interface PlanScreenProps extends FoodContext, PlanAdapters {
@@ -45,7 +49,9 @@ const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
 export function PlanScreen(props: PlanScreenProps): ReactElement {
   const { accountId, today, online, nav, plans } = props;
   const weeks = usePlanWeeks(props, accountId);
-  const weekStart = weekStartOf(today);
+  const toast = useToast();
+  // The week the added meals belong to, kept so a save after Sunday midnight does not move them to the next week.
+  const [addedWeek, setAddedWeek] = useState<CivilDate | null>(null);
   const [added, setAdded] = useState<MealPlanItemInput[]>([]);
   // The submitted save, kept until its result is definitive: a reload may already hold the added meals.
   const [sent, setSent] = useState<{ input: MealPlanInput; key: string } | null>(null);
@@ -54,8 +60,17 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  const weekStart = sent?.input.weekStart ?? (added.length > 0 ? addedWeek : null) ?? weekStartOf(today);
   useDocumentTitle(tPlan('food.plan.title'));
   useLeaveGuard(added.length > 0, (proceed) => setLeaving(() => proceed));
+  // The guard covers in-app steps only; a reload or a closed tab is asked about by the browser.
+  const unsaved = added.length > 0;
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
 
   const data = weeks.load.status === 'ready' ? weeks.load.value : null;
   const plan = data ? weeks.planOf(data, weekStart) : null;
@@ -105,6 +120,33 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
     if (done.ok) {
       weeks.adopt(done.value);
       setAdded([]);
+      toast.show({ tone: 'ok', text: tPlan('food.plan.saved') });
+      return weeks.reload();
+    }
+    if (done.error.kind === 'stale_revision' && 'current' in done.error) {
+      weeks.adopt(done.error.current);
+      return setError('conflict.title');
+    }
+    setError(baseCommandMessage(done.error) ?? 'error.generic');
+  };
+
+  const heading = useRef<HTMLHeadingElement>(null);
+  const activate = async (draft: MealPlan): Promise<void> => {
+    if (inFlight.current) return;
+    if (!online) return setError('error.offlineWrite');
+    inFlight.current = true;
+    setBusy(true);
+    setError(null);
+    const input = { planId: draft.id, baseRevision: draft.revision };
+    const done = await runWithPending(pendingKey(accountId, 'food_activate_plan', draft.id), input, (operationId) =>
+      plans.activatePlan(input, { operationId, accountId }),
+    );
+    inFlight.current = false;
+    setBusy(false);
+    if (done.ok) {
+      weeks.adopt(done.value);
+      // The button goes away with the draft mark, so the heading takes the focus.
+      heading.current?.focus();
       return weeks.reload();
     }
     if (done.error.kind === 'stale_revision' && 'current' in done.error) {
@@ -116,11 +158,8 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <button type="button" className="btn btn--text back" onClick={() => nav.back(nav.day(today))}>
-        <Icon name="chevron-left" />
-        <span className="btn__label">{t('nav.food')}</span>
-      </button>
-      <h1 tabIndex={-1} className="screen__title">
+      <BackControl label={t('nav.food')} onPress={() => nav.back(nav.day(today))} />
+      <h1 ref={heading} tabIndex={-1} className="screen__title">
         {tPlan('food.plan.title')}
       </h1>
       {plan?.status === 'draft' ? <StatusTag tone="warn" text={tPlan('food.plan.draft')} /> : null}
@@ -151,6 +190,10 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           <p role="alert" className="field__error">
             {error ? t(error) : ''}
           </p>
+          {/* Cleared while the dialog is open, so each add is announced again. */}
+          <p role="status">{added.length > 0 && !adding && !sent ? tPlan('food.plan.addedUnsaved') : ''}</p>
+          {/* Why Save and Add are off. Shown only where the review, which can lock the meal, exists. */}
+          {blocked && !sent && props.reviewPath !== undefined ? <p>{tPlan('food.plan.deletedSlot')}</p> : null}
           {props.reviewPath !== undefined && plan && added.length === 0 ? (
             <a className="link link--standalone" href={nav.href(props.reviewPath)}>
               {tPlan('food.plan.review')}
@@ -165,14 +208,27 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           >
             {tPlan('food.plan.save')}
           </Button>
-          <Button variant="secondary" locked={sent !== null || blocked || busy} onPress={() => setAdding(true)}>
+          <Button
+            variant="secondary"
+            locked={sent !== null || blocked || busy}
+            onPress={() => {
+              setAdding(true);
+            }}
+          >
             {tPlan('food.plan.add')}
           </Button>
+          {/* A draft is activated as saved, so not while meals wait for a save. */}
+          {plan?.status === 'draft' && added.length === 0 && sent === null ? (
+            <Button variant="secondary" locked={busy} onPress={() => void activate(plan)}>
+              {tPlan('food.plan.activate')}
+            </Button>
+          ) : null}
           {adding ? (
             <AddMealDialog
               data={data}
               onClose={() => setAdding(false)}
               onAdd={(next) => {
+                if (added.length === 0) setAddedWeek(weekStartOf(today));
                 setAdded((prev) => [...prev, ...next]);
                 setAdding(false);
               }}
@@ -214,6 +270,9 @@ function AddMealDialog(props: {
   const [portion, setPortion] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const box = useRef<HTMLDivElement>(null);
+  const daysErrorId = useId();
+  const [asking, setAsking] = useState(false);
+  const dirty = reference !== null || slot !== null || days.size > 0 || portion !== '';
   // A refused add: the first invalid field takes focus once the errors are rendered.
   useEffect(() => focusFirstInvalid(box.current), [errors]);
   const options = [
@@ -251,6 +310,8 @@ function AddMealDialog(props: {
       title={tPlan('food.plan.add')}
       open
       onClose={onClose}
+      dirty={dirty}
+      onDiscardRequest={() => setAsking(true)}
       footer={
         options.length > 0 ? (
           <Button variant="primary" onPress={add}>
@@ -279,10 +340,14 @@ function AddMealDialog(props: {
             onChange={setSlot}
             {...(errors.slot ? { error: errors.slot } : {})}
           />
-          <div>
+          <fieldset
+            className="choice"
+            aria-describedby={errors.days ? daysErrorId : undefined}
+            aria-invalid={errors.days ? true : undefined}
+          >
+            <legend className="field__label">{tPlan('food.plan.days')}</legend>
             {WEEKDAYS.map((day) => (
               <Checkbox
-                {...(day === 1 && errors.days ? { error: errors.days } : {})}
                 key={day}
                 label={t(WEEKDAY_KEY[day])}
                 checked={days.has(day)}
@@ -294,7 +359,8 @@ function AddMealDialog(props: {
                 }}
               />
             ))}
-          </div>
+            {errors.days ? <FieldError id={daysErrorId} message={errors.days} /> : null}
+          </fieldset>
           <NumberField
             label={portionLabel}
             value={portion}
@@ -303,6 +369,7 @@ function AddMealDialog(props: {
           />
         </div>
       )}
+      <DiscardDialog open={asking} onKeep={() => setAsking(false)} onDiscard={onClose} />
     </Dialog>
   );
 }

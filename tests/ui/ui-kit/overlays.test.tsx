@@ -57,7 +57,7 @@ describe('CMP-012 Dialog', () => {
   test('opening pushes one history entry and the system Back closes the dialog (UI-D04)', async () => {
     render(<DialogHost />);
     await userEvent.click(screen.getByRole('button', { name: 'Deschide' }));
-    expect(window.history.state).toMatchObject({ repsDialog: true });
+    expect(window.history.state).toMatchObject({ repsDialog: 1 });
     act(() => window.history.back()); // a real step below the dialog's own entry
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });

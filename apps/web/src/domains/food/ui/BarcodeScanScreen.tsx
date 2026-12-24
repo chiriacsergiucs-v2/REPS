@@ -10,6 +10,7 @@ import { nativeDecoder, openCamera, startScan } from '../../../platform/camera/i
 import { Button, readFailureText } from '../../../ui-kit/index.ts';
 import { ScanFallbackSheet, type ScanFallbackReason } from './ScanFallbackSheet.tsx';
 import type { FoodContext } from './shared.ts';
+import { BackControl } from './BackControl.tsx';
 import './food.css';
 
 export interface BarcodeScanScreenProps extends FoodContext {
@@ -87,9 +88,7 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <button type="button" className="btn btn--text back" onClick={() => nav.back(nav.day(date))}>
-        <span className="btn__label">{t('action.back')}</span>
-      </button>
+      <BackControl label={t('action.back')} onPress={() => nav.back(nav.day(date))} />
       <h1 tabIndex={-1} className="screen__title">
         {t('food.scan.title')}
       </h1>

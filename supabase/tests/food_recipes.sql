@@ -1,10 +1,10 @@
 -- food_recipes, food_recipe_ingredients and food_save_recipe (Task 142; C-FO-65; F-099), migration 20261231092700.
 -- Trainer read through the nutrition grant (ADR-043, migration 20261231096100). Synthetic accounts only: c3 shares
--- nutrition with trainer T, c2 does not, T2 has no connection.
+-- nutrition with trainer T, c2 does not, T2 has no connection. Source link: Task 279, migration 20261231096700.
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(44);
+select plan(62);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'recipe-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -87,6 +87,35 @@ select is(tap.counts(), '1/1', 'and keeps the old lines');
 select is(tap.recipe(:c4, gen_random_uuid(), tap.rev('2', jsonb_build_array(tap.ln((select theirs from f), '1'))))
   #>> '{error,kind}', 'not_found', 'T-010 another account cannot revise the recipe');
 
+-- Task 279: the source link. A recipe without one saved above (r1); it stays empty.
+select is((select r #> '{value,sourceUrl}' from r1), 'null'::jsonb, 'T-204 a recipe without a link saves');
+create function tap.linked(p_url jsonb) returns jsonb language sql as $$
+  select tap.rev((select revision::text from public.food_recipes), jsonb_build_array(tap.ln((select b from f), '200')))
+    || jsonb_build_object('sourceUrl', p_url);
+$$;
+select is(tap.recipe(:c3, gen_random_uuid(), tap.linked(to_jsonb(w.v))) #> '{error}',
+  '{"kind": "invalid", "field": "sourceUrl", "code": "invalid"}'::jsonb, 'the address is refused: ' || w.label)
+from (values ('http://example.test/a', 'not https'), ('example.test', 'no scheme'), ('https://', 'no host'),
+  ('https:///path', 'empty host'), ('https://exa mple.test', 'a space'), ('HTTPS://example.test', 'upper case scheme'),
+  ('', 'empty text'), (E'https://example.test/a\n', 'a line break')) w(v, label);
+select is(tap.recipe(:c3, gen_random_uuid(), tap.linked('5')) #>> '{error,code}', 'invalid', 'a number is refused');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.linked(to_jsonb('https://example.test/' || repeat('a', 2000))))
+  #>> '{error,code}', 'too_long', 'an address over 2000 characters is refused');
+select is((select revision || '/' || coalesce(source_url, '-') from public.food_recipes), '2/-',
+  'every refused address stored nothing');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.linked('"https://example.test/r?id=1#top"')) #>> '{value,sourceUrl}',
+  'https://example.test/r?id=1#top', 'a valid https address is stored');
+select is((select source_url from public.food_recipes), 'https://example.test/r?id=1#top', 'in the column');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.rev('3', jsonb_build_array(tap.ln((select b from f), '200'))))
+  #>> '{value,sourceUrl}',
+  'https://example.test/r?id=1#top', 'a revise that does not send the link keeps it');
+select is(tap.recipe(:c3, gen_random_uuid(), tap.linked('null')) #> '{value,sourceUrl}', 'null'::jsonb,
+  'JSON null removes the link');
+select throws_ok($q$ update public.food_recipes set source_url = 'http://example.test' $q$, '23514', null,
+  'the column check refuses a non-https value');
+select ok((select prosrc !~* '(http_|net\.|extensions\.http|dblink)' from pg_proc
+  where oid = 'public.food_save_recipe(uuid,jsonb)'::regprocedure), 'the command makes no request to the address');
+
 -- Direct writes and reads.
 select is((select count(*) from unnest(array['food_recipes', 'food_recipe_ingredients']) t
   cross join unnest(array['insert into public.%I default values', 'update public.%I set id = id',
@@ -119,7 +148,7 @@ select is((select count(*) from unnest(array['insert into public.%I default valu
     'delete from public.%I']) q cross join unnest(array['food_recipes', 'food_recipe_ingredients']) t
   where tap.as_role('authenticated', :t, format(q, t))->>'sqlstate' = '42501'), 6::bigint,
   'BR-046 the trainer writes nothing');
-select is(tap.recipe(:t, gen_random_uuid(), tap.rev('2', jsonb_build_array(tap.ln((select a from f), '1'))))
+select is(tap.recipe(:t, gen_random_uuid(), tap.rev('5', jsonb_build_array(tap.ln((select a from f), '1'))))
   #>> '{error,kind}', 'not_found', 'BR-046 nor through the command');
 
 -- A line whose food was soft-deleted stays readable; the food does not (decision 4).

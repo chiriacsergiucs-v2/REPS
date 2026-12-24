@@ -12,8 +12,18 @@ const WIDTHS = [320, 390, 1280] as const;
 
 test('276 277 the activity import steps and the imported list: no horizontal scroll, no axe violation', async ({
   page,
+  baseURL,
 }) => {
   test.setTimeout(240_000);
+  // Task 278, T-178: only the app and the configured backend origin are reached, for the whole run.
+  const allowed = [baseURL ?? '', process.env.VITE_BACKEND_URL ?? ''].map((url) => new URL(url).host);
+  const offOrigin: string[] = [];
+  const check = (url: string) => {
+    const { protocol, host } = new URL(url);
+    if (/^(https?|wss?):$/.test(protocol) && !allowed.includes(host)) offOrigin.push(url);
+  };
+  page.context().on('request', (request) => check(request.url()));
+  page.on('websocket', (socket) => check(socket.url()));
   await signIn(page, freshEmail('g276'));
   await page.goto('cont/activitati');
   await expect(page.getByRole('heading', { level: 1, name: 'Activități importate' })).toBeVisible();
@@ -37,4 +47,5 @@ test('276 277 the activity import steps and the imported list: no horizontal scr
   await expect(page.getByRole('table')).toBeVisible();
   problems.push(...(await screenProblems(page, 'list', WIDTHS)));
   expect(problems).toEqual([]);
+  expect(offOrigin).toEqual([]);
 });

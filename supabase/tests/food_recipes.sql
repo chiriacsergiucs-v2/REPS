@@ -5,7 +5,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(83);
+select plan(84);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'recipe-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -233,6 +233,14 @@ select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((s
 select is(tap.counts(), (select n from before_mix), 'and neither stores anything');
 select is(tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select id from kj), '10')))) ->> 'ok',
   'true', 'a recipe of kJ foods alone is saved');
+
+-- A food a recipe uses keeps its energy unit.
+create temp table used as select tap.food_of(:c3, 'Faina') as id;
+select tap.recipe(:c3, gen_random_uuid(), tap.rin(jsonb_build_array(tap.ln((select id from used), '10'))));
+select is(tap.call(:c3, format('select public.food_save_personal_food(gen_random_uuid(), %L::jsonb)',
+  jsonb_build_object('foodId', (select id from used), 'baseRevision', 1, 'name', 'Faina', 'basis', 'per_100_g',
+    'energyUnit', 'kJ', 'energyValue', '100', 'entryZone', 'Europe/Bucharest'))) #>> '{error,code}', 'in_use',
+  'the energy unit of a food in a recipe cannot change');
 
 select * from finish();
 rollback;

@@ -15,7 +15,8 @@ import { canonical, type CommandOptions, type ReadError } from './index.ts';
 const SAVE: CommandName = 'food_save_recipe';
 
 /** The owner's three cost bands per serving (Question 104). */
-export type CostLevel = 'cheap' | 'medium' | 'expensive';
+import type { CostLevel } from '../model/types.ts';
+export type { CostLevel };
 
 /** The Recipe value of C-FO-65: decimals canonical, the ingredients in the order they were saved. */
 export type Recipe = {

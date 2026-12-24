@@ -7,7 +7,7 @@ import type { Decimal } from '@reps/shared/decimal';
 import type { Invalid, Transport, Unauthenticated } from '@reps/shared/errors';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import type { EnergyUnit } from './types.ts';
+import type { CostLevel, EnergyUnit } from './types.ts';
 
 /** One ingredient line of a library recipe: the food's name, the quantity and its measure. */
 export type MealIdeaIngredient = { foodName: string; quantity: Decimal; measure: string };
@@ -21,6 +21,9 @@ export type MealIdea = {
   energyUnit: EnergyUnit;
   steps: string[];
   ingredients: MealIdeaIngredient[];
+  /** Null when the library recipe states none (Task 324). */
+  cookMinutes: number | null;
+  costLevel: CostLevel | null;
 };
 
 /** What the app asks: the day, the day's energy limit and the unit it is in. The remaining energy is the server's. */

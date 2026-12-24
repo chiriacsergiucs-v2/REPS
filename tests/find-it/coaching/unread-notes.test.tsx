@@ -66,6 +66,8 @@ describe.each(WIDTHS)('unread trainer notes at %i px', (width: Width) => {
     renderStrength({ route: '/antrenamente', width, strength, data: { coaching } });
     await screen.findAllByRole('listitem');
     await waitFor(() => expect(coaching.calls.filter((c) => c.name === 'listUnreadNotes')).toHaveLength(1));
+    // Other list items render first: wait for the session's own row before reading it.
+    await screen.findByRole('link', { name: /1 dec\./ }, { timeout: 5000 });
     expect(screen.queryByText(t('note.new'))).toBeNull();
     expect(rowOf(/1 dec\./)).toBeTruthy();
   });

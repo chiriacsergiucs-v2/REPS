@@ -30,7 +30,8 @@ export const roTransfer = {
   'import.resume.discard': 'Renunță la import',
   'import.sentResult': 'Importul trimis înainte a fost încheiat.',
   'import.sentResult.see': 'Vezi rezultatul',
-  'import.unreadable': 'Acest fișier nu poate fi citit ca CSV. Salvează foaia de calcul din nou ca CSV și încearcă iar.',
+  'import.unreadable':
+    'Acest fișier nu poate fi citit ca CSV. Salvează foaia de calcul din nou ca CSV și încearcă iar.',
   'import.delimiter': 'Separator de coloane',
   'import.delimiter.comma': 'virgulă',
   'import.delimiter.semicolon': 'punct și virgulă',

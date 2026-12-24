@@ -139,7 +139,7 @@ describe('SignInScreen', () => {
     expect(verifySignInCode).not.toHaveBeenCalled();
   });
   it.each([
-    ['code_invalid_or_expired', 'Autentificarea a eșuat.'],
+    ['code_invalid_or_expired', 'Codul nu este corect sau a expirat. Verifică-l sau cere alt cod.'],
     ['rate_limited', 'Prea multe încercări. Încearcă mai târziu.'],
     ['offline', 'Fără conexiune. Încearcă din nou când ai internet.'],
   ])('shows the typed error %s from the code request', async (kind, message) => {

@@ -48,8 +48,8 @@ describe.each(WIDTHS)('SCR-063 at %i px', (width) => {
     open(width);
     expect(await screen.findByRole('heading', { level: 1, name: t('weekly.title') })).toBeTruthy();
     expect(await screen.findByText(/Energie înregistrată 1\.850 kcal · 12 intrări/)).toBeTruthy();
-    expect(screen.getByText('3 sesiuni')).toBeTruthy();
-    expect(screen.getByText('24 de serii')).toBeTruthy();
+    expect(screen.getByText('3 antrenamente')).toBeTruthy();
+    expect(screen.getByText('24 de seturi')).toBeTruthy();
     expect(screen.getByText('196 de repetări')).toBeTruthy();
     expect(screen.getByText(rangeOf(THIS_WEEK, '2026-12-13' as CivilDate))).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: t('weekly.food.heading') })).toBeTruthy();
@@ -101,7 +101,7 @@ describe.each(WIDTHS)('SCR-063 at %i px', (width) => {
     const food = await screen.findByRole('region', { name: t('weekly.food.heading') });
     expect(within(food).getByRole('alert').textContent).toBe(t('weekly.loadFailed'));
     const strength = screen.getByRole('region', { name: t('weekly.strength.heading') });
-    expect(within(strength).getByText('3 sesiuni')).toBeTruthy();
+    expect(within(strength).getByText('3 antrenamente')).toBeTruthy();
     expect(screen.queryByRole('button', { name: t('weekly.picture.save') })).toBeNull();
   });
 

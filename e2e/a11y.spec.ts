@@ -97,7 +97,7 @@ test.describe('keyboard only (local stack)', () => {
     await typeInto(page, page.getByRole('textbox', { name: 'Porția mâncată' }), '150');
     await expect(page.getByRole('status', { name: 'Energia porției' })).toHaveText('90 kcal');
     await activate(page, page.getByRole('button', { name: 'Adaugă în jurnal' }));
-    await expect(page.getByText('Energie înregistrată 90 kcal · 1 intrare · acoperire neconfirmată')).toBeVisible();
+    await expect(page.getByText('Energie înregistrată 90 kcal · 1 intrare · ziua poate fi incompletă')).toBeVisible();
   });
 
   test('T-192 AC-F018-02 the first set with the keyboard only, focus always visible', async ({ page }) => {

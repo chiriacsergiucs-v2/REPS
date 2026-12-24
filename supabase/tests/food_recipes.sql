@@ -5,7 +5,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(84);
+select plan(87);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'recipe-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -98,7 +98,9 @@ select is(tap.recipe(:c3, gen_random_uuid(), tap.linked(to_jsonb(w.v))) #> '{err
   '{"kind": "invalid", "field": "sourceUrl", "code": "invalid"}'::jsonb, 'the address is refused: ' || w.label)
 from (values ('http://example.test/a', 'not https'), ('example.test', 'no scheme'), ('https://', 'no host'),
   ('https:///path', 'empty host'), ('https://exa mple.test', 'a space'), ('HTTPS://example.test', 'upper case scheme'),
-  ('', 'empty text'), (E'https://example.test/a\n', 'a line break')) w(v, label);
+  ('', 'empty text'), (E'https://example.test/a\n', 'a line break'),
+  ('https://user@example.test/a', 'userinfo'), ('https://user:secret@example.test', 'userinfo with a password'),
+  ('https://example.test@other.test/a', 'userinfo that looks like a host')) w(v, label);
 select is(tap.recipe(:c3, gen_random_uuid(), tap.linked('5')) #>> '{error,code}', 'invalid', 'a number is refused');
 select is(tap.recipe(:c3, gen_random_uuid(), tap.linked(to_jsonb('https://example.test/' || repeat('a', 2000))))
   #>> '{error,code}', 'too_long', 'an address over 2000 characters is refused');

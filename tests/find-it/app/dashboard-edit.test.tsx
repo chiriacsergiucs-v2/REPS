@@ -197,6 +197,44 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
   });
 });
 
+describe('a save in flight', () => {
+  test('move, size, remove, add, reset and cancel do nothing until the save answers', async () => {
+    const identity = fakeIdentity();
+    let answer!: () => void;
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    const save = identity.setDashboardLayout.bind(identity);
+    identity.setDashboardLayout = async (...args: Parameters<typeof save>) => {
+      await held;
+      return save(...args);
+    };
+    const { user } = home(390, identity);
+    await openEdit(user);
+    const food = await screen.findByRole('toolbar', { name: FOOD() });
+    await user.click(screen.getByRole('button', { name: tWidgets('dashboard.done') }));
+
+    const locked = [
+      within(food).getByRole('button', { name: action(tWidgets('dashboard.moveDown'), FOOD()) }),
+      within(food).getByRole('button', { name: action(tWidgets('dashboard.size'), FOOD()) }),
+      within(food).getByRole('button', { name: action(tWidgets('dashboard.remove'), FOOD()) }),
+      screen.getByRole('button', { name: tWidgets('dashboard.add') }),
+      screen.getByRole('button', { name: tWidgets('dashboard.reset') }),
+    ];
+    for (const button of locked) {
+      expect(button.getAttribute('aria-disabled')).toBe('true');
+      await user.click(button);
+    }
+    await user.click(screen.getByRole('button', { name: tWidgets('dashboard.cancel') }));
+    expect(order()).toEqual([FOOD(), WORKOUT()]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('menuitem')).toBeNull();
+    expect(screen.getAllByRole('toolbar')).toHaveLength(2);
+
+    await act(async () => answer());
+    await waitFor(() => expect(screen.queryByRole('toolbar')).toBeNull());
+    expect(identity.layouts.client_home?.layout.widgets.map((w) => w.type)).toEqual(['food_today', 'workout_start']);
+  });
+});
+
 describe('T-323 AC-F098-05 a stored widget this build cannot show', () => {
   test('a widget of a disabled feature is left out and named in the status line', async () => {
     const identity = fakeIdentity();

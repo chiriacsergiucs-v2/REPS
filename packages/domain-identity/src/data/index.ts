@@ -17,6 +17,7 @@ import {
   type BackendSession,
   type Truncated,
   readError,
+  retryCommand,
 } from '@reps/backend';
 import { runCommand, type CommandError } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -245,10 +246,11 @@ export const identityData: IdentityData = {
     );
   },
   giveHealthConsent(opts) {
-    return runCommand<HealthConsent, Invalid<'textVersion'>>(
+    // A consent is never resent on its own (the person may choose "Nu acum" next): no device record, the retry is theirs.
+    return retryCommand<HealthConsent, Invalid<'textVersion'>>(
       'identity_give_health_consent',
       { p_text_version: HEALTH_CONSENT_VERSION },
-      opts,
+      opts.operationId,
     );
   },
   withdrawHealthConsent(opts) {

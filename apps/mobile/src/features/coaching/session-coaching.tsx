@@ -17,7 +17,7 @@ import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { AppText, Button, StatusBanner, Card, useTheme } from '@reps/ui-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Alert, AppState, View } from 'react-native';
 import { newOperationId, type CommandError } from '../../platform/commands.ts';
 import { LoadingLine, NoteField, Row, Section } from '../ui.tsx';
@@ -35,8 +35,11 @@ export type SessionCoachingProps =
       mode: 'client';
       /** The account has an accepted connection as a client (the notes heading shows only then, RV3-032). */
       hasConnection: boolean;
-      /** Names of the trainers the client shares workouts with now (commentAudience); empty = only the client. */
-      audience: string[];
+      /** Names of the trainers the client shares workouts with now (commentAudience); empty = only the client; null = unknown
+       * (the connections could not be read): nothing is claimed and no comment is composed until the retry answers. */
+      audience: string[] | null;
+      audienceError?: { kind: string } | undefined;
+      onRetryAudience?: () => void;
     })
   | (Common & {
       mode: 'trainer';
@@ -82,6 +85,7 @@ function useSender<T>(
     if (inFlight.current) return; // a second press while sending is not a second intended action
     inFlight.current = true;
     const opId = send.opId;
+    const wasUnconfirmed = send.status === 'unconfirmed';
     setSend((s) => ({ ...s, status: 'sending', message: null }));
     void run(opId).then((answer) => {
       inFlight.current = false;
@@ -93,11 +97,18 @@ function useSender<T>(
       } else if (answer.error.kind === 'denied' && onDenied) {
         setSend(freshSend());
         onDenied();
+      } else if (
+        // The earlier send may have been stored, or (`unauthenticated`) stays recorded for a resend: a retry that was
+        // not taken keeps the id, so the server keeps one record (BR-019).
+        answer.error.kind === 'unauthenticated' ||
+        (wasUnconfirmed && (answer.error.kind === 'offline' || answer.error.kind === 'storage_unavailable'))
+      ) {
+        setSend((s) => ({ ...s, status: 'unconfirmed', message: commandText(answer.error) }));
       } else {
         setSend((s) => ({ ...s, opId: newOperationId(), status: 'idle', message: commandText(answer.error) }));
       }
     });
-  }, [run, onDone, onDenied, send.opId]);
+  }, [run, onDone, onDenied, send.opId, send.status]);
   const reset = useCallback(() => setSend(freshSend()), []);
   return [send, go, reset];
 }
@@ -112,8 +123,10 @@ function Composer(props: {
   onSave(): void;
   onCancel?: (() => void) | undefined;
   maxLength?: number;
+  /** Shown in place of sending: the save action is disabled while it is present. */
+  blocker?: ReactNode;
 }) {
-  const { label, hint, saveLabel, text, onText, send, onSave, onCancel, maxLength } = props;
+  const { label, hint, saveLabel, text, onText, send, onSave, onCancel, maxLength, blocker } = props;
   const blocked = blockedTextReason(text, maxLength);
   return (
     <Card>
@@ -127,11 +140,12 @@ function Composer(props: {
       />
       {send.status === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
       {send.message ? <StatusBanner tone="error" message={send.message} /> : null}
+      {blocker}
       <Row>
         <Button
           label={send.status === 'unconfirmed' ? t('action.retry') : saveLabel}
           onPress={onSave}
-          disabled={blocked !== undefined || send.status === 'sending'}
+          disabled={blocked !== undefined || send.status === 'sending' || Boolean(blocker)}
         />
         {onCancel ? <Button label={t('action.cancel')} variant="secondary" onPress={onCancel} /> : null}
       </Row>
@@ -218,14 +232,24 @@ function ClientNotes({ sessionId, hasConnection }: Extract<SessionCoachingProps,
   );
 }
 
-function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoachingProps, { mode: 'client' }>) {
+function ClientComments({
+  accountId,
+  sessionId,
+  audience,
+  audienceError,
+  onRetryAudience,
+}: Extract<SessionCoachingProps, { mode: 'client' }>) {
   const read = useCallback(() => coachingData.listSessionComments({ sessionId }), [sessionId]);
   const [comments, reload] = useLoad(read);
   const [open, setOpen] = useState<{ editing: SessionComment | null } | null>(null);
   const [text, setText] = useState('');
   const [undo, setUndo] = useState<SessionComment | null>(null);
-  const visibleTo =
-    audience.length > 0 ? t('comment.visibleTo', { trainers: audience.join(', ') }) : t('comment.onlyYou');
+  const unknown = audience === null;
+  const visibleTo = unknown
+    ? ''
+    : audience.length > 0
+      ? t('comment.visibleTo', { trainers: audience.join(', ') })
+      : t('comment.onlyYou');
 
   const run = useCallback(
     (operationId: OperationId) => {
@@ -305,6 +329,7 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
               label={t('action.edit')}
               accessibilityLabel={t('a11y.itemAction', { action: t('action.edit'), item: formatDateTime(c.createdAt) })}
               variant="secondary"
+              disabled={unknown}
               onPress={() => {
                 reset();
                 setText(c.body);
@@ -335,6 +360,11 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
         <Composer
           label={t('comment.label')}
           hint={visibleTo}
+          blocker={
+            unknown ? (
+              <RetryBlock onRetry={() => onRetryAudience?.()} error={audienceError ?? { kind: 'unknown' }} />
+            ) : null
+          }
           saveLabel={t('comment.save')}
           maxLength={TEXT_MAX_LENGTH}
           text={text}
@@ -355,6 +385,7 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
           <Button
             label={t('comment.add')}
             variant="secondary"
+            disabled={unknown}
             onPress={() => {
               reset();
               setUndo(null);
@@ -363,9 +394,13 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
               AccessibilityInfo.announceForAccessibility(t('comment.label'));
             }}
           />
-          <AppText variant="caption" color="muted">
-            {visibleTo}
-          </AppText>
+          {unknown ? (
+            <RetryBlock onRetry={() => onRetryAudience?.()} error={audienceError ?? { kind: 'unknown' }} />
+          ) : (
+            <AppText variant="caption" color="muted">
+              {visibleTo}
+            </AppText>
+          )}
         </>
       )}
     </Section>

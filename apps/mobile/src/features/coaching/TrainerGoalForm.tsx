@@ -11,6 +11,7 @@ import { Button, StatusBanner } from '@reps/ui-native';
 import { useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { Section } from '../ui.tsx';
+import { useSingleFlight } from '../use-single-flight.ts';
 import { baseCommandMessage } from '../food/forms.ts';
 import { emptyGoalDraft, GoalFields, type GoalDraft } from '../food/GoalFields.tsx';
 
@@ -40,6 +41,7 @@ export function TrainerGoalForm(props: {
   const [message, setMessage] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [problems, setProblems] = useState<GoalField[]>([]);
+  const [busy, once] = useSingleFlight();
   const update = (next: Partial<GoalDraft>) => {
     setSaved(false);
     setMessage(null);
@@ -71,7 +73,7 @@ export function TrainerGoalForm(props: {
       <GoalFields draft={draft} today={today} problems={problems} onChange={update} />
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={t('tfood.goal.saved')} /> : null}
-      <Button label={t('tfood.goal.save')} onPress={() => void submit()} />
+      <Button label={t('tfood.goal.save')} disabled={busy} onPress={() => once(submit)} />
     </Section>
   );
 }

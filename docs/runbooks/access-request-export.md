@@ -28,7 +28,7 @@ select id from public.identity_profiles where email = '<address from the request
 
 The answer is one JSON document: `{"ok": true, "value": {"accountId", "exportedAt", "tables": {<table>: [rows]}}}`.
 It holds every row of every public table that names the account as client, trainer, actor, roster member, grant
-author, goal author or acceptor of an invitation, and the profile itself: journal, consent and coaching rows, notes and
+author, goal author or acceptor of an invitation, the profile itself, and the account's admin grant and setting changes: journal, consent and coaching rows, notes and
 comments about the person's sessions written by a trainer, operation receipts and pilot events (ids only, BR-044).
 Invitation token and code hashes and receipt payload hashes are left out. `{"ok": false, "error": {"kind":
 "not_found"}}` means no such account.
@@ -40,10 +40,22 @@ Limit: the function finds tables by the names of their identity columns (`client
 has another name is not in the copy; T-299 fails for such a column when it is a foreign key to `identity_profiles`. When
 a package adds a table that names the person otherwise, it extends the function by a forward migration and T-299.
 
+### 2.1 Add the stored photos
+
+The JSON holds only the paths of report photos (F-135), not the files. List them:
+
+```sql
+select name from storage.objects
+ where bucket_id = 'food-catalog-issue-photos' and name like '<account id>/%';
+```
+
+If there are any, download them in the provider's Storage view (bucket `food-catalog-issue-photos`, the folder named by
+the account id) and send them with the JSON.
+
 ## 3. Send it
 
 - Send the file to the account's email address only, as an attachment or through the owner's encrypted storage link.
-- Delete the operator's local copy once it is sent; keep only the log line (date sent, account id, file name).
+- Delete the operator's local copy, photos included, once it is sent; keep only the log line (date sent, account id, file name).
 - Record the answer in the request log.
 
 The copy is structured and machine-readable (JSON), which also serves a portability request (Art. 20(1), LEG-11).

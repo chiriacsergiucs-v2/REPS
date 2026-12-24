@@ -71,7 +71,10 @@ export function WorkoutsScreen({
       if (found && found.status === 'unconfirmed' && online) {
         const outcome = await data.finishDraft(found, { now: now(), online });
         if (!live) return;
-        if (outcome.kind === 'finished' || outcome.kind === 'already_confirmed') {
+        if (outcome.kind === 'superseded') {
+          const stored = await data.loadDraft(accountId);
+          if (live) setDraft(stored.ok ? stored.value : 'unreadable');
+        } else if (outcome.kind === 'finished' || outcome.kind === 'already_confirmed') {
           setDraft(null);
           setConfirmed(true);
           await loadSessions();

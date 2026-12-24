@@ -19,7 +19,7 @@ export interface SharingScreenProps {
   relationshipId: string;
 }
 
-type RowState = 'idle' | 'requested' | 'failed' | 'offline';
+type RowState = 'idle' | 'requested' | 'unconfirmed' | 'failed' | 'offline';
 type Pending = { category: Category; to: GrantState };
 
 const CONFIRM: Record<
@@ -107,8 +107,12 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
       setStale(true); // announced by its own alert
       setAnnounce('');
     } else {
-      setRows((r) => ({ ...r, [category]: result.error.kind === 'offline' ? 'offline' : 'failed' }));
-      setAnnounce(t('sharing.failed'));
+      const kind = result.error.kind;
+      // An unanswered share may have been applied, so it is not called "not applied".
+      const next =
+        kind === 'offline' ? 'offline' : kind === 'unconfirmed' && to === 'shared' ? 'unconfirmed' : 'failed';
+      setRows((r) => ({ ...r, [category]: next }));
+      setAnnounce(t(next === 'unconfirmed' ? 'state.unconfirmed' : 'sharing.failed'));
     }
     reloadConnection();
     reloadHistory();
@@ -128,7 +132,8 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
         {CATEGORIES.map((category) => {
           const confirmed = c.grants[category].state;
           const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';
-          const state = rows[category];
+          // A reload that shows the share as applied answers the unconfirmed send.
+          const state = rows[category] === 'unconfirmed' && confirmed === 'shared' ? 'idle' : rows[category];
           return (
             <div
               key={category}
@@ -152,6 +157,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
                   {actionLabel(to)}
                 </Button>
               )}
+              {state === 'unconfirmed' ? <p className="consent__alert">{t('state.unconfirmed')}</p> : null}
               {state === 'failed' ? <p className="consent__alert">{t('sharing.failed')}</p> : null}
               {state === 'offline' ? <p className="consent__alert">{t('error.offlineWrite')}</p> : null}
             </div>

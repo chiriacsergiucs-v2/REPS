@@ -267,6 +267,18 @@ describe('F-051 Plate calculator', () => {
     expect(await screen.findByRole('dialog')).toBeTruthy();
     expect(read.calls()).toBe(1);
   });
+  test('a failed equipment read opens no empty form (it would save revision 0); Retry opens the dialog', async () => {
+    const w = world();
+    const failing = readOf(w.strength, 'equipment').spy(async () => err({ kind: 'offline' }));
+    mount(<PlateShortcut />, w);
+    await userEvent.click(screen.getByRole('button', { name: tWidgets('widgets.plates.action') }));
+    expect((await screen.findByRole('alert')).textContent).toBe(t('error.generic'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    failing.mockRestore();
+    await userEvent.click(screen.getByRole('button', { name: t('action.retry') }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });
 
 describe('F-056 Exercise reminders', () => {
@@ -295,6 +307,14 @@ describe('F-022 Recent trainer notes', () => {
     ui: () => <RecentTrainerNotes />,
     read: (w) => readOf(w.coaching, 'listUnreadNotes'),
     emptyText: tWidgets('widgets.notes.empty'),
+  });
+  test('a failed read of one session notes is an error, never "no notes"', async () => {
+    const w = world();
+    w.coaching.listUnreadNotes = async () => ok([{ sessionId: '7e000000-0000-4000-8000-000000000001' }]) as never;
+    w.coaching.listSessionNotes = async () => err({ kind: 'offline' }) as never;
+    mount(<RecentTrainerNotes />, w);
+    expect((await screen.findByRole('alert')).textContent).toBe(t('error.generic'));
+    expect(screen.queryByText(tWidgets('widgets.notes.empty'))).toBeNull();
   });
   test('it shows the newest note of each session with unread notes, by author, and opens the session', async () => {
     const w = world();

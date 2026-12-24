@@ -1,7 +1,7 @@
 // Task 715 part C (D-729 catch-up for Tasks 708 and 746): the workouts list, the calendar and the exercise history. The
 // strength data port is a fake whose methods answer "offline" unless a test supplies them.
 import { t } from '@reps/i18n';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { fakeIdentity, ok, err, renderInSession, session } from './harness.tsx';
 
@@ -96,6 +96,35 @@ beforeEach(() => {
   mockStrength.listSessions = jest.fn(async () => ok([workout()]));
   mockStrength.listExerciseSessions = jest.fn(async () => ok([workout()]));
   mockStrength.calendarDays = jest.fn(async () => ok([{ date: '2026-12-10', sessionCount: 1 }]));
+});
+
+describe('WorkoutsScreen launch retry', () => {
+  const frozen = () => draft({ status: 'unconfirmed', finishOperationId: 'op' });
+
+  it('keeps Retry disabled until the launch retry has its answer, so the two never overlap', async () => {
+    let answer!: (o: unknown) => void;
+    mockStrength.loadDraft = jest.fn(async () => ok(frozen()));
+    mockStrength.finishDraft = jest.fn(() => new Promise((resolve) => (answer = resolve)));
+    await open(<WorkoutsScreen />);
+    await waitFor(() => expect(mockStrength.finishDraft).toHaveBeenCalledTimes(1));
+    await fireEvent.press(screen.getByRole('button', { name: t('action.retry') }));
+    expect(mockStrength.finishDraft).toHaveBeenCalledTimes(1);
+    await act(async () => answer({ kind: 'unconfirmed', draft: frozen() }));
+    await fireEvent.press(screen.getByRole('button', { name: t('action.retry') }));
+    await waitFor(() => expect(mockStrength.finishDraft).toHaveBeenCalledTimes(2));
+    await act(async () => answer({ kind: 'unconfirmed', draft: frozen() }));
+  });
+
+  it('does not send a Retry for a draft that another workout has replaced', async () => {
+    mockStrength.loadDraft = jest.fn(async () => ok(frozen()));
+    mockStrength.finishDraft = jest.fn(async () => ({ kind: 'unconfirmed', draft: frozen() }));
+    await open(<WorkoutsScreen />);
+    await waitFor(() => expect(mockStrength.finishDraft).toHaveBeenCalledTimes(1));
+    mockStrength.loadDraft = jest.fn(async () => ok(draft({ sessionId: 'w10' })));
+    await fireEvent.press(await screen.findByRole('button', { name: t('action.retry') }));
+    expect(await screen.findByRole('button', { name: t('journal.resumeWorkout') })).toBeTruthy();
+    expect(mockStrength.finishDraft).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('WorkoutsScreen', () => {

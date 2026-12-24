@@ -328,6 +328,8 @@ export function ActiveWorkoutScreen({
       case 'already_confirmed':
         toast.show({ text: t('active.alreadySaved'), tone: 'info' }, { afterNavigation: true });
         return nav.go(nav.session(outcome.sessionId), { replace: true });
+      case 'superseded':
+        return nav.go(nav.workouts, { replace: true });
       case 'offline':
         setFinishState('offline');
         return setMessage(t('active.offlineFinish'));

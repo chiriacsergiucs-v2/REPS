@@ -20,6 +20,7 @@ import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useAnnounce, useTheme } from '@reps/ui-native';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
+import { useSingleFlight } from '../use-single-flight.ts';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
@@ -194,6 +195,7 @@ export function PlatesPanel(props: {
   const [result, setResult] = useState<PlateResult | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [notSaved, setNotSaved] = useState(false);
+  const [calculating, once] = useSingleFlight();
 
   const read = (raw: string): Decimal | null => {
     const parsed = parseDecimalRo(raw);
@@ -357,7 +359,7 @@ export function PlatesPanel(props: {
         </View>
       ) : null}
       {notSaved ? <StatusBanner tone="error" message={t('plates.inventoryNotSaved')} /> : null}
-      <Button label={t('plates.calculate')} onPress={() => void calculate()} />
+      <Button label={t('plates.calculate')} disabled={calculating} onPress={() => once(calculate)} />
       <Button variant="secondary" label={t('action.close')} onPress={onClose} />
     </View>
   );

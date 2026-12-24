@@ -209,6 +209,16 @@ describe('InviteScreen operation ids', () => {
       expect(sent[3]).not.toBe(sent[0]);
       expect(mockConsent.reissueInvitation?.mock.calls[0]?.[0]).toEqual({ invitationId: 'i', baseRevision: 3 });
     });
+
+    it.each([
+      ['offline', 'error.offlineWrite'],
+      ['unconfirmed', 'state.unconfirmed'],
+    ] as const)('says its own message for an %s reissue answer', async (kind, message) => {
+      mockConsent.reissueInvitation?.mockResolvedValue(err({ kind }));
+      await fireEvent.press(await toWithheld());
+      expect(await screen.findByText(t(message))).toBeTruthy();
+      expect(screen.queryByText(t('error.generic'))).toBeNull();
+    });
   });
 });
 

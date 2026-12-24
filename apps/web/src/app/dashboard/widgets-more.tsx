@@ -22,7 +22,7 @@ import {
   type Equipment,
   type Exercise,
 } from '../../domains/strength/index.ts';
-import { Button, EmptyState, LineChart, type ChartPoint } from '../../ui-kit/index.ts';
+import { Button, EmptyState, LineChart, readFailureText, type ChartPoint } from '../../ui-kit/index.ts';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
@@ -212,12 +212,26 @@ export function PlateShortcut(): ReactElement | null {
   const ctx = useStrengthContext();
   const [open, setOpen] = useState(false);
   const [equipment, setEquipment] = useState<Equipment | null>(null);
+  const [failed, setFailed] = useState<{ readonly kind: string } | null>(null);
   if (!ctx) return null;
   const show = async () => {
     const found = await ctx.data.equipment();
-    if (found.ok) setEquipment(found.value);
+    // Without the saved equipment the form would open empty and save over it as a first one (revision 0).
+    if (!found.ok) return setFailed(found.error);
+    setFailed(null);
+    setEquipment(found.value);
     setOpen(true);
   };
+  if (failed) {
+    return (
+      <div>
+        <p role="alert">{readFailureText(failed)}</p>
+        <Button variant="secondary" onPress={() => void show()}>
+          {t('action.retry')}
+        </Button>
+      </div>
+    );
+  }
   return (
     <>
       <Button variant="secondary" onPress={() => void show()}>
@@ -283,10 +297,15 @@ export function RecentTrainerNotes(): ReactElement | null {
         const rows = await Promise.all(
           unread.value.slice(0, NOTE_SESSIONS).map(async ({ sessionId }) => {
             const notes = await data.coaching.listSessionNotes({ sessionId });
-            return notes.ok ? [{ sessionId, note: notes.value[notes.value.length - 1] }] : [];
+            return notes.ok ? ok({ sessionId, note: notes.value[notes.value.length - 1] }) : notes;
           }),
         );
-        return ok(rows.flat());
+        const found = [];
+        for (const row of rows) {
+          if (!row.ok) return err(row.error);
+          found.push(row.value);
+        }
+        return ok(found);
       }}
     >
       {(rows) =>

@@ -156,18 +156,20 @@ function SharingRoute({ relationshipId }: { relationshipId: string }): ReactElem
  */
 export function SessionCoachingSlot({ sessionId }: { sessionId: Uuid }): ReactElement | null {
   const { account, data } = useServices();
-  const [connections, setConnections] = useState<Connection[] | null>(null);
+  const [read, setRead] = useState<Awaited<ReturnType<typeof data.consent.listMyConnections>> | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     void data.consent.listMyConnections().then((found) => {
-      if (live) setConnections(found.ok ? found.value : []);
+      if (live) setRead(found);
     });
     return () => {
       live = false;
     };
-  }, [data.consent]);
+  }, [data.consent, attempt]);
   const switches = coachingSwitches();
-  if (!account || connections === null || !__FEATURE_F_020__) return null;
+  if (!account || read === null || !__FEATURE_F_020__) return null;
+  const connections: Connection[] = read.ok ? read.value : [];
   return (
     <SessionCoachingPanel
       mode="client"
@@ -176,7 +178,9 @@ export function SessionCoachingSlot({ sessionId }: { sessionId: Uuid }): ReactEl
       sessionId={sessionId}
       features={{ notes: switches.notes, comments: switches.comments }}
       hasConnection={connections.some((c) => c.myPosition === 'client')}
-      audience={commentAudience(connections)}
+      audience={read.ok ? commentAudience(connections) : null}
+      audienceError={read.ok ? undefined : read.error}
+      onRetryAudience={() => setAttempt((n) => n + 1)}
     />
   );
 }

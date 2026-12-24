@@ -15,6 +15,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
+import { useSingleFlight } from '../use-single-flight.ts';
 import { foodRoutes } from '../routes.ts';
 import { FEATURE_F_106 } from '../feature-constants.ts';
 import { MealTargetsSection } from './MealTargetsSection.tsx';
@@ -46,6 +47,7 @@ export function GoalsScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [problems, setProblems] = useState<GoalField[]>([]);
+  const [busy, once] = useSingleFlight();
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
@@ -109,7 +111,7 @@ export function GoalsScreen() {
       <GoalFields draft={draft} today={today} problems={problems} onChange={update} />
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={t('food.goals.saved')} /> : null}
-      <Button label={t('food.goals.save')} onPress={() => void submit()} />
+      <Button label={t('food.goals.save')} disabled={busy} onPress={() => once(submit)} />
       {FEATURE_F_106 ? <MealTargetsSection key={accountId} accountId={accountId} /> : null}
       <TargetsSection accountId={accountId} />
     </Screen>

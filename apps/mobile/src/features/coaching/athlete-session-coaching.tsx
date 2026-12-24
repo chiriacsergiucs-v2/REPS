@@ -3,8 +3,9 @@
 // renders `SessionCoaching` in client mode. The screen that shows a finished session (Task 746) mounts it with the session id
 // and nothing else:
 //   <AthleteSessionCoaching sessionId={session.id} />
-// It renders nothing until the connections are read, and the signed-in account comes from the session provider. The database
-// decides what is readable and writable (ADR-009); no copy of its own, every string is in SessionCoaching.
+// It renders nothing until the connections are read, and the signed-in account comes from the session provider. When they
+// cannot be read the audience is unknown: the comments stay listed, Add and Edit wait behind a Retry, none says "only you".
+// The database decides what is readable and writable (ADR-009); no copy of its own.
 import { commentAudience } from '@reps/domain-coaching';
 import { consentData, type Connection } from '@reps/domain-consent';
 import type { Uuid } from '@reps/shared/ids';
@@ -22,10 +23,10 @@ export type AthleteSessionCoachingProps = {
 
 export function AthleteSessionCoaching({ sessionId, features }: AthleteSessionCoachingProps) {
   const account = useAccount();
-  const [read] = useLoad(useCallback(() => consentData.listMyConnections(), []));
-  // unread: no heading, only the client's own comments
-  const connections: Connection[] | null = read.status === 'ready' ? read.value : read.status === 'error' ? [] : null;
-  if (connections === null) return null;
+  const [read, reload] = useLoad(useCallback(() => consentData.listMyConnections(), []));
+  if (read.status === 'loading') return null;
+  const unread = read.status === 'error';
+  const connections: Connection[] = unread ? [] : read.value;
   return (
     <SessionCoaching
       mode="client"
@@ -33,7 +34,9 @@ export function AthleteSessionCoaching({ sessionId, features }: AthleteSessionCo
       sessionId={sessionId}
       {...(features ? { features } : {})}
       hasConnection={connections.some((c) => c.myPosition === 'client')}
-      audience={commentAudience(connections)}
+      audience={unread ? null : commentAudience(connections)}
+      audienceError={unread ? read.error : undefined}
+      onRetryAudience={reload}
     />
   );
 }

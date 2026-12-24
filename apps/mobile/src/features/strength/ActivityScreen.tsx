@@ -363,7 +363,12 @@ export function ActivityScreen() {
             disabled={saveState.kind === 'saving'}
             onPress={() => void submit(form)}
           />
-          <Button variant="secondary" label={t('action.cancel')} onPress={close} />
+          <Button
+            variant="secondary"
+            label={t('action.cancel')}
+            disabled={saveState.kind === 'saving'}
+            onPress={close}
+          />
         </View>
       ) : null}
       <AppText accessibilityRole="header">{tActivity('activity.listTitle')}</AppText>
@@ -382,6 +387,7 @@ export function ActivityScreen() {
                     variant="secondary"
                     label={t('action.edit')}
                     accessibilityLabel={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
+                    disabled={saveState.kind === 'saving'}
                     onPress={() => open(entry)}
                   />
                   <Button

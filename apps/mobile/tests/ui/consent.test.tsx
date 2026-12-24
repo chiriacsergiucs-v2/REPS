@@ -166,6 +166,18 @@ describe('SharingScreen', () => {
     expect(await screen.findByText(t('sharing.stale'))).toBeTruthy();
     expect(mockConsent.getConnection.mock.calls.length).toBeGreaterThan(1);
   });
+  it('does not call an unanswered share "not applied"', async () => {
+    mockConsent.changeGrant.mockResolvedValue(err({ kind: 'unconfirmed' }));
+    await open(<SharingScreen relationshipId={REL} />);
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('sharing.share'), item: t('sharing.food') }),
+      }),
+    );
+    await fireEvent.press(screen.getAllByRole('button', { name: t('sharing.share') }).at(-1) as never);
+    expect(await screen.findByText(t('state.unconfirmed'))).toBeTruthy();
+    expect(screen.queryByText(t('sharing.failed'))).toBeNull();
+  });
   it('does not send while offline and says so', async () => {
     mockOnline = false;
     await open(<SharingScreen relationshipId={REL} />);

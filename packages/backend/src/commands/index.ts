@@ -218,7 +218,10 @@ async function deliver<T, E>(
   }
 }
 
-/** Retry of one command: the same id and the same input (BR-019). */
+/**
+ * Sends one command under a given id and keeps no device record: the retry of one command (the same id and input,
+ * BR-019), and the first send of a command that must never be resent on its own (a secret, or one that widens consent).
+ */
 export async function retryCommand<T, E>(
   name: CommandName,
   input: Record<string, unknown>,

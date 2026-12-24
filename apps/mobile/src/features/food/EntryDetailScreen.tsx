@@ -141,7 +141,11 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
     );
     // Without a health consent the delete answers no record (ADR-044): the shown entry keeps its own values.
     if (result.ok) setStored({ key: viewKey, load: { kind: 'ready', entry: { ...entryNow, ...result.value } } });
-    else setMessage(commandMessage(result.error));
+    else {
+      setMessage(commandMessage(result.error));
+      // Changed elsewhere: read it again, so the next try carries the current revision.
+      if (result.error.kind === 'stale_revision') setAttempt((n) => n + 1);
+    }
   };
 
   const confirmDelete = (entryNow: FoodEntry) => {

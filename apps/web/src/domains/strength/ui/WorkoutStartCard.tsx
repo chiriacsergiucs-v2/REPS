@@ -93,6 +93,10 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
     const outcome = await data.finishDraft(frozen, { now: now(), online });
     setBusy(false);
     switch (outcome.kind) {
+      case 'superseded': {
+        const found = await data.loadDraft(accountId);
+        return setDraft(found.ok ? found.value : 'unreadable');
+      }
       case 'finished':
       case 'already_confirmed':
         setDraft(null);

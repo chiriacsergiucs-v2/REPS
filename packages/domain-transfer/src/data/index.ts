@@ -11,6 +11,7 @@ import { runCommand, type CommandError, type CommandName } from '@reps/backend';
 import {
   importDraftStore,
   importResultStore,
+  pendingCommands,
   purgeImportRecordsExcept,
   type DraftStoreError,
   type StorageUnavailable,
@@ -79,9 +80,14 @@ export const transferData: TransferData = {
   },
   async importWorkouts(batch, opts) {
     const sent = await runCommand<ImportSummary, TransferError>(IMPORT, { p_batch: batch }, opts);
-    // G-075: once the command is recorded on the device the import is "sent" and the draft goes (a command that could
-    // not be recorded was not sent, so the draft stays for the next try).
-    if (sent.ok || sent.error.kind !== 'storage_unavailable') await importDraftStore.remove(opts.accountId);
+    // G-075: once the command is recorded on the device the import is "sent" and the draft goes. A command that could
+    // not be recorded, or was refused as offline before that, was not sent: the draft stays for the next try.
+    let recorded = sent.ok || sent.error.kind !== 'storage_unavailable';
+    if (!sent.ok && sent.error.kind === 'offline') {
+      const pending = await pendingCommands.list(opts.accountId);
+      recorded = pending.ok && pending.value.some((c) => c.operationId === opts.operationId);
+    }
+    if (recorded) await importDraftStore.remove(opts.accountId);
     return sent;
   },
   readImportDraft: (accountId) => importDraftStore.get(accountId, parseImportDraft),

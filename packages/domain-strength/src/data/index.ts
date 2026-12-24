@@ -42,6 +42,8 @@ export const deviceDrafts: DraftPort = {
 };
 
 export type FinishOutcome =
+  /** The draft was finished, discarded or replaced elsewhere (another tab): nothing was sent; the screen re-reads. */
+  | { kind: 'superseded' }
   | { kind: 'finished'; sessionId: Uuid }
   /** D-426: the session was confirmed under another operation id; the draft is cleared. */
   | { kind: 'already_confirmed'; sessionId: Uuid }
@@ -115,6 +117,12 @@ export function createStrengthData(
     },
     async finishDraft(draft, { now, online }) {
       if (!online && draft.finishOperationId === null) return { kind: 'offline' };
+      // A stale copy of a draft that is gone or was replaced is neither written back nor sent.
+      if (draft.finishOperationId === null) {
+        const found = await drafts.get(draft.accountId);
+        if (!found.ok) return { kind: 'storage_unavailable' };
+        if (found.value?.sessionId !== draft.sessionId) return { kind: 'superseded' };
+      }
       const operationId = draft.finishOperationId ?? makeOperationId();
       const sending: WorkoutDraft = { ...draft, finishOperationId: operationId };
       if (draft.finishOperationId === null) {
@@ -125,18 +133,18 @@ export function createStrengthData(
       const payload = { ...finishPayload(draft), elapsedMs };
       const answer = await server.finishSession(payload, { operationId, accountId: draft.accountId });
       if (answer.ok) {
-        await drafts.remove(draft.accountId);
+        await removeSame(draft);
         return { kind: 'finished', sessionId: answer.value.sessionId };
       }
       const error = answer.error;
       switch (error.kind) {
         case 'already_confirmed':
-          await drafts.remove(draft.accountId);
+          await removeSame(draft);
           return { kind: 'already_confirmed', sessionId: error.sessionId };
         case 'offline':
           if (draft.finishOperationId === null) {
             // Not sent (the connection dropped between the check and the send): back to an editable draft.
-            await drafts.put(draft);
+            await putSame(draft);
             return { kind: 'offline' };
           }
           return freeze(sending);
@@ -145,11 +153,11 @@ export function createStrengthData(
         case 'unauthenticated':
           return { kind: 'unauthenticated', draft: await freezeDraft(sending) };
         case 'storage_unavailable':
-          await drafts.put(draft);
+          await putSame(draft);
           return { kind: 'storage_unavailable' };
         default: {
           const editable: WorkoutDraft = { ...draft, status: 'in_progress', finishOperationId: null };
-          await drafts.put(editable);
+          await putSame(editable);
           return { kind: 'rejected', error, draft: editable };
         }
       }
@@ -158,8 +166,23 @@ export function createStrengthData(
 
   async function freezeDraft(sending: WorkoutDraft): Promise<WorkoutDraft> {
     const frozen: WorkoutDraft = { ...sending, status: 'unconfirmed' };
-    await drafts.put(frozen);
+    await putSame(frozen);
     return frozen;
+  }
+
+  // An answer can arrive after another call finished this draft and a newer workout was started: every write re-reads
+  // the stored draft and acts only on the same session.
+  async function isStored(draft: WorkoutDraft): Promise<boolean> {
+    const found = await drafts.get(draft.accountId);
+    return found.ok && found.value?.sessionId === draft.sessionId;
+  }
+
+  async function putSame(draft: WorkoutDraft): Promise<void> {
+    if (await isStored(draft)) await drafts.put(draft);
+  }
+
+  async function removeSame(draft: WorkoutDraft): Promise<void> {
+    if (await isStored(draft)) await drafts.remove(draft.accountId);
   }
 
   async function freeze(sending: WorkoutDraft): Promise<FinishOutcome> {

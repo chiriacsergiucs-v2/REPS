@@ -22,7 +22,13 @@ afterEach(async () => {
 
 function open(
   width: Width,
-  options: { connected: boolean; shared?: boolean; seed?: (c: FakeCoaching, sessionId: string) => void },
+  options: {
+    connected: boolean;
+    shared?: boolean;
+    seed?: (c: FakeCoaching, sessionId: string) => void;
+    /** The first reads of the connections fail this many times. */
+    connectionFailures?: number;
+  },
 ) {
   const strength = fakeStrength();
   const row = strength.seedExercise('Ramat cu haltera');
@@ -41,6 +47,13 @@ function open(
       }),
     );
   }
+  let failures = options.connectionFailures ?? 0;
+  const listConnections = consent.listMyConnections.bind(consent);
+  consent.listMyConnections = async () => {
+    if (failures === 0) return listConnections();
+    failures -= 1;
+    return { ok: false, error: { kind: 'offline' } } as never;
+  };
   const coaching = fakeCoaching({ me: CLIENT.id, role: 'client' });
   options.seed?.(coaching, session.id);
   const rendered = renderStrength({
@@ -51,6 +64,26 @@ function open(
   });
   return { ...rendered, coaching, sessionId: session.id };
 }
+
+describe('a retry that cannot be sent', () => {
+  test.each(['offline', 'unauthenticated'])('keeps the operation id and stays unconfirmed (%s)', async (kind) => {
+    const { user, coaching } = open(390, {
+      connected: true,
+      seed: (c) => c.answer.set('addSessionComment', { ok: false, error: { kind: 'unconfirmed' } }),
+    });
+    await user.click(await screen.findByRole('button', { name: t('comment.add') }));
+    await user.type(screen.getByRole('textbox', { name: t('comment.label') }), 'Salut');
+    await user.click(screen.getByRole('button', { name: t('comment.save') }));
+    const retry = await screen.findByRole('button', { name: t('action.retry') });
+    coaching.answer.set('addSessionComment', { ok: false, error: { kind } });
+    await user.click(retry);
+    expect(await screen.findByText(t('state.unconfirmed'))).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: t('action.retry') }));
+    const sent = coaching.calls.filter((c) => c.name === 'addSessionComment').map((c) => c.operationId);
+    expect(sent).toHaveLength(3);
+    expect(new Set(sent).size).toBe(1);
+  });
+});
 
 describe.each(WIDTHS)('SCR-022 coaching at %i px', (width) => {
   test('UIAC-SCR022-01 TV-029: the note text and "Antrenamentul a fost modificat după această notiță" are found', async () => {
@@ -97,6 +130,25 @@ describe.each(WIDTHS)('SCR-022 coaching at %i px', (width) => {
     const { user } = open(width, { connected: true, shared: false });
     await user.click(await screen.findByRole('button', { name: t('comment.add') }));
     expect(screen.getByRole('textbox', { name: t('comment.label'), description: t('comment.onlyYou') })).toBeTruthy();
+  });
+
+  test('connections unreadable: no "only you" claim and no composer; Retry reads them and names the audience', async () => {
+    const { user } = open(width, { connected: true, connectionFailures: 1 });
+    const comments = sectionOf(await screen.findByRole('heading', { level: 2, name: t('session.comments') }));
+    const retry = await within(comments).findByRole('button', { name: t('action.retry') });
+    expect(screen.queryByText(t('comment.onlyYou'))).toBeNull();
+    expect(
+      within(comments)
+        .getByRole('button', { name: t('comment.add') })
+        .getAttribute('aria-disabled'),
+    ).toBe('true');
+    await user.click(retry);
+    expect(await screen.findByText(t('comment.visibleTo', { trainers: ALEX.name }))).toBeTruthy();
+    expect(
+      within(comments)
+        .getByRole('button', { name: t('comment.add') })
+        .getAttribute('aria-disabled'),
+    ).toBeNull();
   });
 
   test('UIAC-SCR022-06 no notes and no connection: no "Notițele antrenorului"; "Adaugă comentariu" and "only you" are reachable', async () => {

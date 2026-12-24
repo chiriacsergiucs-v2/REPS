@@ -58,6 +58,15 @@ describe.each(WIDTHS)('SCR-057 at %i px', (width) => {
     expect(await screen.findByRole('heading', { level: 1, name: t('account.title') })).toBeTruthy();
   });
 
+  test('an unanswered consent reads "Neconfirmat încă" and stays on the step', async () => {
+    const identity = fakeIdentity({ consent: 'none' });
+    identity.giveHealthConsent = async () => ({ ok: false, error: { kind: 'unconfirmed' } });
+    const { user } = renderApp({ route: '/mancare', width, account: CLIENT, data: { identity } });
+    await user.click(await screen.findByRole('button', { name: t('consent.agree') }));
+    expect((await screen.findByRole('alert')).textContent).toBe(t('state.unconfirmed'));
+    expect(screen.getByRole('heading', { level: 1, name: t('consent.title') })).toBeTruthy();
+  });
+
   test('a non-journal route is not gated: connections open without consent', async () => {
     renderApp({ route: '/conexiuni', width, account: CLIENT, data: { identity: fakeIdentity({ consent: 'none' }) } });
     expect(await screen.findByRole('heading', { level: 1, name: t('conn.title') })).toBeTruthy();

@@ -275,3 +275,38 @@ describe('SessionCoaching, trainer mode', () => {
     expect(screen.queryByText(t('note.mine'))).toBeNull();
   });
 });
+
+describe('a retry that cannot be sent', () => {
+  it.each(['offline', 'unauthenticated'])('keeps the operation id and stays unconfirmed (%s)', async (kind) => {
+    let n = 0;
+    const ids = jest
+      .spyOn(jest.requireMock('../../src/platform/commands.ts'), 'newOperationId')
+      .mockImplementation(() => `op-${++n}`);
+    mockCoaching.listSessionComments = jest.fn(async () => ok([]));
+    const add = jest.fn().mockResolvedValueOnce(err({ kind: 'unconfirmed' }));
+    add.mockResolvedValue(err({ kind }));
+    mockCoaching.addSessionComment = add;
+    await renderInSession(
+      <SessionCoaching
+        mode="client"
+        accountId={ACCOUNT_ID as never}
+        sessionId={SID}
+        hasConnection={false}
+        audience={[]}
+        features={{ notes: false, comments: true }}
+      />,
+      fakeIdentity({ restoreSession: async () => ok(session) }),
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: t('comment.add') }));
+    await fireEvent.changeText(screen.getByLabelText(t('comment.label')), 'Salut');
+    await fireEvent.press(screen.getByRole('button', { name: t('comment.save') }));
+    await fireEvent.press(await screen.findByRole('button', { name: t('action.retry') }));
+    await waitFor(() => expect(add).toHaveBeenCalledTimes(2));
+    expect(screen.getByText(t('state.unconfirmed'))).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: t('action.retry') }));
+    await waitFor(() => expect(add).toHaveBeenCalledTimes(3));
+    const sent = add.mock.calls.map((c) => (c[1] as { operationId: string }).operationId);
+    expect(new Set(sent).size).toBe(1);
+    ids.mockRestore();
+  });
+});

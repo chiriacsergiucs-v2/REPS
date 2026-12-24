@@ -11765,7 +11765,7 @@
       "title": "Add the measurement model and operator data adapter",
       "epic": 13,
       "milestone": "pilot",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           168
@@ -11790,7 +11790,7 @@
           "T-176"
         ]
       },
-      "evidence": "PR #193",
+      "evidence": "PR #193 2026-12-24: Question 168 closes the blocker; acceptance 1 to 4 met by PR #193.",
       "history": [
         {
           "date": "",
@@ -11811,6 +11811,10 @@
         {
           "date": "2026-12-16",
           "note": "PARTIAL: model and read port built, no backend binding, blocked by Question 168. Built in PR #193 (run 5): src/domains/measurement/{model,data,index.ts}. The model has the 16 event types of migration 20261209000200, the attribute whitelist and the id columns, PilotEvent and EventGap, and parsePilotEvent and parseEventGap, which refuse an attribute key outside the whitelist and read only the known columns, so an event cannot hold note text, load, reps or energy values (AC 1, AC 3). The data port createMeasurementReads(door) turns the rows of the operator read and of the view measurement_event_gaps into typed values; a denied, unauthenticated, offline or unconfirmed answer becomes an error that carries its kind only, never rows or text (AC 2). The folder follows EN-1 to EN-8: no domain edge (the matrix row stays empty), the SRC_DOMAINS list, domains.md, ADR-022 and architecture.md updated. Not built, by the owner's decision of 2026-12-15 (PA-010, PA-020 option b, Task 114): a backend door. private.measurement_read_pilot_events is in the private schema and granted to the service role only (migration 20261209000300), and measurement_event_gaps has no grant to an API role (20261212000200), so a client call could only be refused; a binding needs an operator-checked public function, which is an authorization change (operating model §7.2 item 1). Nothing in src/app uses the port and no event is written by the client (C-ME-01 stays server-internal). No telemetry, no new origin, no new table. What is measured (16 types, whitelisted attributes), who reads it (the operator, outside the app) and the purpose (Legal 6, recorded) are as the repository states them. Question 168 asks whether to reopen PA-010 for PF-099. Unit tests deferred by D-729: rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Status set to done. Question 168 closes the blocker; acceptance 1 to 4 met by PR #193."
         }
       ],
       "was": [
@@ -12830,7 +12834,7 @@
           "T-201"
         ]
       },
-      "evidence": "PR #473, merged 2026-12-23. SCR-098 at /mancare/tendinte; tests/find-it/food/scr-098-trends.test.tsx, tests/build/bundle-presence.test.ts. Acceptance 3 (no horizontal scroll at 320 px) not verified: e2e/trends.spec.ts is written and was not run (no local stack).",
+      "evidence": "PR #473, merged 2026-12-23. SCR-098 at /mancare/tendinte; tests/find-it/food/scr-098-trends.test.tsx, tests/build/bundle-presence.test.ts. Acceptance 3 (no horizontal scroll at 320 px) not verified: e2e/trends.spec.ts is written and was not run (no local stack). 2026-12-24: No code. 320 px not rendered; e2e/trends.spec.ts has not run.",
       "history": [
         {
           "date": "2026-12-20",
@@ -12839,6 +12843,10 @@
         {
           "date": "2026-12-23",
           "note": "Change against the previous period and weekly protein averages are not shown: no rule or read defines them."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "No code. 320 px not rendered; e2e/trends.spec.ts has not run."
         }
       ],
       "was": [
@@ -16004,7 +16012,7 @@
           "T-201"
         ]
       },
-      "evidence": "PARTIAL: 3 of 4 acceptance items fully, blocked for the log action by a missing screen. Built: packages/domain-food/src/model/serving.ts (validateServing: name required, grams above 0, typed message keys; servingPortion: the energy of a serving is personalFoodPortion of its grams, the same exact result as typing the grams; a food per 100 mL is refused with mass_only, no volume-to-weight conversion), data/servings.ts (listServings over food_personal_servings under row-level security, saveServing over food_save_serving, command name added to @reps/backend), apps/web/src/domains/food/ui/ServingControls.tsx on the personal foods screen (list of servings with grams and energy, form with name and grams, one operation id across a retry, typed field errors), Romanian text in packages/i18n/src/ro-food-serving.ts (proposed wording), compile-time guard __FEATURE_F_030__ in the screen and the route wiring, bundle marker food-serving-title added to T-201. Not built: logging a count of a named serving in the journal, because no log action for a personal food exists (Tasks 141 and 315 built the list and the ideas only); that needs its own task and screen. A serving is tied to one food by the composite foreign key (Task 193). Pull request: goals/ready-2026-12-21c.md. 2026-12-23: migration 20261231094300 makes food_save_serving refuse a serving for a per 100 mL food (invalid foodId mass_only); a failed servings read shows an error with retry on the web (the phone already did). Local: typecheck, lint, unit, UI, mobile, build and SQL files pass (SQL baseline failure strength_exercises 15). Still open: the log action. Not merged, not deployed.",
+      "evidence": "PARTIAL: 3 of 4 acceptance items fully, blocked for the log action by a missing screen. Built: packages/domain-food/src/model/serving.ts (validateServing: name required, grams above 0, typed message keys; servingPortion: the energy of a serving is personalFoodPortion of its grams, the same exact result as typing the grams; a food per 100 mL is refused with mass_only, no volume-to-weight conversion), data/servings.ts (listServings over food_personal_servings under row-level security, saveServing over food_save_serving, command name added to @reps/backend), apps/web/src/domains/food/ui/ServingControls.tsx on the personal foods screen (list of servings with grams and energy, form with name and grams, one operation id across a retry, typed field errors), Romanian text in packages/i18n/src/ro-food-serving.ts (proposed wording), compile-time guard __FEATURE_F_030__ in the screen and the route wiring, bundle marker food-serving-title added to T-201. Not built: logging a count of a named serving in the journal, because no log action for a personal food exists (Tasks 141 and 315 built the list and the ideas only); that needs its own task and screen. A serving is tied to one food by the composite foreign key (Task 193). Pull request: goals/ready-2026-12-21c.md. 2026-12-23: migration 20261231094300 makes food_save_serving refuse a serving for a per 100 mL food (invalid foodId mass_only); a failed servings read shows an error with retry on the web (the phone already did). Local: typecheck, lint, unit, UI, mobile, build and SQL files pass (SQL baseline failure strength_exercises 15). Still open: the log action. Not merged, not deployed. 2026-12-24: Per-serving log button built on web and mobile (PR #498); the button is not in drawing UI-148; no new test.",
       "history": [
         {
           "date": "2026-12-21",
@@ -16013,6 +16021,10 @@
         {
           "date": "2026-12-23",
           "note": "Server refusal for per 100 mL and failed-read retry built; the log action stays open."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Per-serving log button built on web and mobile (PR #498); the button is not in drawing UI-148; no new test."
         }
       ],
       "was": [
@@ -17702,7 +17714,7 @@
       "title": "Store the colour choice in the device store",
       "epic": 188,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           62
@@ -17723,11 +17735,15 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-24: Accent kept per account on the device (PR #498). Per device or per account is still to verify.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-124 Personalisation (colours, customisable meals) selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. Accent kept per account on the device (PR #498). Per device or per account is still to verify."
         }
       ],
       "was": [
@@ -17992,7 +18008,7 @@
           "T-099"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-24: Blocked: needs owner Romanian copy and drawings for the toggle and trainer mark; Question 7 says complete or partial, ADR-037 says reviewed.",
       "history": [
         {
           "date": "2026-12-24",
@@ -18001,6 +18017,10 @@
         {
           "date": "2026-12-24",
           "note": "Audit N54: isDayReviewed and the foodDayReviews port have no screen yet; this task uses them. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Blocked: needs owner Romanian copy and drawings for the toggle and trainer mark; Question 7 says complete or partial, ADR-037 says reviewed."
         }
       ],
       "was": [
@@ -18337,7 +18357,7 @@
       "title": "Add the effort model, draft field and trainer read",
       "epic": 50,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           62
@@ -18358,11 +18378,15 @@
           "T-080"
         ]
       },
-      "evidence": "Built in PR #348: packages/domain-strength model validateEffort (set.ts, whole 1 to 10, empty = null, typed problems, never clamped), setEffort and the optional device-only effort on the draft set (draft.ts: parseDraft reads it, a malformed value is unreadable; finishPayload sends it only when rated), SetField gains effort; toSession reads effort (data/server.ts). Trainer read: migration 20261227010000 returns effort in strength_list_client_sessions and strength_get_client_session (invoker functions; the unchanged policy strength_sessions_granted and private.can_read decide the rows under the workouts grant; no write path, BR-046). Draft field: code is in place (optional device-only effort key in the draft record, store workoutDrafts, DB_VERSION unchanged) but it is NOT recorded in ADR-010, contracts.md or data-model.md: it awaits the Question 62 ruling. PARTIAL: model, server validation, finish payload and trainer read built; the draft-field decision and its ADR-010 revision and contract entry are left. Not built (Out): no effort control or Romanian keys (Task 243), no trainer screen display, owner reads unchanged. Not run: SQL tests (no Docker), CI. No new tests (D-729): rows in planning/test-gaps.md.",
+      "evidence": "Built in PR #348: packages/domain-strength model validateEffort (set.ts, whole 1 to 10, empty = null, typed problems, never clamped), setEffort and the optional device-only effort on the draft set (draft.ts: parseDraft reads it, a malformed value is unreadable; finishPayload sends it only when rated), SetField gains effort; toSession reads effort (data/server.ts). Trainer read: migration 20261227010000 returns effort in strength_list_client_sessions and strength_get_client_session (invoker functions; the unchanged policy strength_sessions_granted and private.can_read decide the rows under the workouts grant; no write path, BR-046). Draft field: code is in place (optional device-only effort key in the draft record, store workoutDrafts, DB_VERSION unchanged) but it is NOT recorded in ADR-010, contracts.md or data-model.md: it awaits the Question 62 ruling. PARTIAL: model, server validation, finish payload and trainer read built; the draft-field decision and its ADR-010 revision and contract entry are left. Not built (Out): no effort control or Romanian keys (Task 243), no trainer screen display, owner reads unchanged. Not run: SQL tests (no Docker), CI. No new tests (D-729): rows in planning/test-gaps.md. 2026-12-24: PR #348 and the ADR-010 revision of 2026-12-24. The trainer screen shows no effort.",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Built in PR #348 (model, server validation, trainer read, draft code). Owner decision 2026-12-20: the ADR-010 revision 2026-12-27 and the C-ST-43 contract text are removed from PR #348 and the data-model note reverted; the draft effort field waits for a Question 62 ruling. Status set to partly done (not done); this is a hand edit, not a plan:apply export."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Status set to done. PR #348 and the ADR-010 revision of 2026-12-24. The trainer screen shows no effort."
         }
       ],
       "was": [
@@ -19602,7 +19626,7 @@
       "title": "Add the verification column and search argument",
       "epic": 111,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           63,
@@ -19625,11 +19649,15 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-24: Column and search argument built (PR #498); SQL tests not run; screen does not pass the argument.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-105 Verified-foods filter selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. Column and search argument built (PR #498); SQL tests not run; screen does not pass the argument."
         }
       ],
       "was": [
@@ -20030,7 +20058,7 @@
           "T-178"
         ]
       },
-      "evidence": "Checked in code: e2e/activity-screens.spec.ts imports a FIT file and sees it listed (Tasks 276, 277); S5 is paused (G-124). Open: it does not assert that no request leaves the app origin (acceptance 3), and no row records Path B (acceptance 2).",
+      "evidence": "Checked in code: e2e/activity-screens.spec.ts imports a FIT file and sees it listed (Tasks 276, 277); S5 is paused (G-124). Open: it does not assert that no request leaves the app origin (acceptance 3), and no row records Path B (acceptance 2). 2026-12-24: Off-origin assertion added (PR #498); not run until S5. Path B waits on PA-014, Question 61 and an ADR.",
       "history": [
         {
           "date": "2026-12-20",
@@ -20039,6 +20067,10 @@
         {
           "date": "2026-12-23",
           "note": "Stale status corrected: the smoke exists."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Off-origin assertion added (PR #498); not run until S5. Path B waits on PA-014, Question 61 and an ADR."
         }
       ],
       "was": [
@@ -21824,7 +21856,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #473, merged 2026-12-23. packages/domain-food/src/model/plan-generator.ts with tests/domains/food/plan-generator.test.ts (acceptance 1 to 4). Open: AC2 names no recipe quantity (no rule turns a day target into a serving size); AC5 save as draft needs the plan command of Task 169.",
+      "evidence": "PR #473, merged 2026-12-23. packages/domain-food/src/model/plan-generator.ts with tests/domains/food/plan-generator.test.ts (acceptance 1 to 4). Open: AC2 names no recipe quantity (no rule turns a day target into a serving size); AC5 save as draft needs the plan command of Task 169. 2026-12-24: Draft-to-plan save path built (PR #498); no quantity rule; no screen calls it (Task 318).",
       "history": [
         {
           "date": "2026-12-19",
@@ -21837,6 +21869,10 @@
         {
           "date": "2026-12-23",
           "note": "Pure generator built on the owner rule of Question 820."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Draft-to-plan save path built (PR #498); no quantity rule; no screen calls it (Task 318)."
         }
       ],
       "was": [
@@ -23165,7 +23201,7 @@
       "title": "Add the on-device image resize and re-encode helper",
       "epic": 103,
       "milestone": "v2",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [
           54
@@ -23182,8 +23218,13 @@
           "T-180"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-24: Helper built in platform/image (PR #498); acceptance 4 waits on owner-approved limits.",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Status set to in progress. Helper built in platform/image (PR #498); acceptance 4 waits on owner-approved limits."
+        }
+      ],
       "was": [
         "PT-702"
       ],
@@ -24970,7 +25011,7 @@
       "title": "Add the circle, member, permission and dependent profile tables",
       "epic": 173,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           58,
@@ -24997,8 +25038,13 @@
           "T-187"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-24: Migration built (PR #498); SQL not applied or tested; role and category values undecided; legal 30, 36, 38 need owner acknowledgment.",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. Migration built (PR #498); SQL not applied or tested; role and category values undecided; legal 30, 36, 38 need owner acknowledgment."
+        }
+      ],
       "was": [
         "PT-744"
       ],
@@ -25360,7 +25406,7 @@
       "title": "Add the AI guidance and opt-in tables",
       "epic": 175,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           53,
@@ -25388,8 +25434,13 @@
           "T-187"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-24: Migration built (PR #498); no command sets enabled; no health consent gate; legal 30, 36 open.",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. Migration built (PR #498); no command sets enabled; no health consent gate; legal 30, 36 open."
+        }
+      ],
       "was": [
         "PT-754"
       ],
@@ -25564,7 +25615,7 @@
       "title": "Create the social domain folder and its boundary rows",
       "epic": 177,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49,
@@ -25579,8 +25630,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-24: Domain skeleton built (PR #498); no social-specific boundary test.",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. Domain skeleton built (PR #498); no social-specific boundary test."
+        }
+      ],
       "was": [
         "PT-759"
       ],
@@ -25939,7 +25995,9 @@
           54,
           53
         ],
-        "tasks": [],
+        "tasks": [
+          343
+        ],
         "legal": [
           36,
           30
@@ -25960,8 +26018,13 @@
           "T-204"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-24: Blocked: D-480 defers it, the meal photo table is Task 343, and Question 54 conflicts with Question 75.",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Blocked: D-480 defers it, the meal photo table is Task 343, and Question 54 conflicts with Question 75."
+        }
+      ],
       "was": [
         "PT-800"
       ],
@@ -26020,7 +26083,7 @@
       "title": "Add the platform image handling for meal photos",
       "epic": 102,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49,
@@ -26037,8 +26100,13 @@
           "T-176"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-24: prepareMealPhoto built on the Task 345 helper (PR #498); no caller yet.",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. prepareMealPhoto built on the Task 345 helper (PR #498); no caller yet."
+        }
+      ],
       "was": [
         "PT-802"
       ],
@@ -26169,7 +26237,7 @@
       "title": "Add the speech platform wrapper",
       "epic": 108,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49,
@@ -26190,8 +26258,13 @@
           "T-181"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-24: Speech wrapper built (PR #498); may report unsupported until install() is allowed; legal 30 open.",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. Speech wrapper built (PR #498); may report unsupported until install() is allowed; legal 30 open."
+        }
+      ],
       "was": [
         "PT-806"
       ],
@@ -26879,7 +26952,7 @@
       "title": "Add the plan variant and medication flag columns",
       "epic": 139,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           58,
@@ -26907,8 +26980,13 @@
           "T-181"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-24: Migration built (PR #498); ADR need unconfirmed; the flag is not in the account export; legal 30, 36, 39 open.",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. Migration built (PR #498); ADR need unconfirmed; the flag is not in the account export; legal 30, 36, 39 open."
+        }
+      ],
       "was": [
         "PT-823"
       ],
@@ -27115,7 +27193,7 @@
       "title": "Add the recipe instructions column and ingredient text lines",
       "epic": 151,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           64
@@ -27137,8 +27215,13 @@
           "T-186"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-24: Column and adapter built (PR #498); 2000 character cap not owner-decided.",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. Column and adapter built (PR #498); 2000 character cap not owner-decided."
+        }
+      ],
       "was": [
         "PT-829"
       ],
@@ -27879,7 +27962,7 @@
       "title": "Add the questionnaire tables, commands and read rule",
       "epic": 73,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           65,
@@ -27908,8 +27991,13 @@
           "T-181"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-24: Tables and commands built (PR #498); the trainer cannot read answers until the owner decides a read rule.",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. Tables and commands built (PR #498); the trainer cannot read answers until the owner decides a read rule."
+        }
+      ],
       "was": [
         "PT-848"
       ],
@@ -28268,8 +28356,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-24: Blocked: needs an owner sample day and targets, preview copy, a drawing and a feature id.",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Blocked: needs an owner sample day and targets, preview copy, a drawing and a feature id."
+        }
+      ],
       "was": [
         "PT-1006"
       ],
@@ -28695,7 +28788,7 @@
       "title": "Add the onboarding-seen flag and its command",
       "epic": 180,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           53
@@ -28720,8 +28813,13 @@
           "T-005"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-24: Flag and command built (PR #498); reading the flag is left to Task 480.",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. Flag and command built (PR #498); reading the flag is left to Task 480."
+        }
+      ],
       "was": [
         "PT-1017"
       ],
@@ -31627,7 +31725,7 @@
       "title": "DP-03 accessibility and regression remainder: the AccessLint `toBeAccessible()` jsdom scan now covers every dashboard view and state that renders (it checks WC…",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -31635,7 +31733,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #116: AccessLint scan on every dashboard view and state that renders in jsdom (tests/ui/dashboard/accesslint-all-views.test.tsx: every route, tab and entity kind, empty filter results, app and Workspace loading and failure, the English shell; planning editor loading, error, empty, populated, conflict, reconcile and archived states in tests/ui/dashboard/workspace-planning-editor.test.tsx); fixed the language pill name (WCAG 2.5.3), card heading order on the Competitors and Proposals pages, and empty tables, which now show a message (WCAG 1.3.1). PR #101: Source audit view scan. AccessLint matcher (`@accesslint/vitest` 0.3.2, owner-approved 2026-12-14) and its guard test tests/ui/accesslint-guard.test.tsx; DP-03 Playwright covers reflow at six widths, RO/EN, both themes, keyboard order, focus ring and the status region (PR #70)",
+      "evidence": "PR #116: AccessLint scan on every dashboard view and state that renders in jsdom (tests/ui/dashboard/accesslint-all-views.test.tsx: every route, tab and entity kind, empty filter results, app and Workspace loading and failure, the English shell; planning editor loading, error, empty, populated, conflict, reconcile and archived states in tests/ui/dashboard/workspace-planning-editor.test.tsx); fixed the language pill name (WCAG 2.5.3), card heading order on the Competitors and Proposals pages, and empty tables, which now show a message (WCAG 1.3.1). PR #101: Source audit view scan. AccessLint matcher (`@accesslint/vitest` 0.3.2, owner-approved 2026-12-14) and its guard test tests/ui/accesslint-guard.test.tsx; DP-03 Playwright covers reflow at six widths, RO/EN, both themes, keyboard order, focus ring and the status region (PR #70) 2026-12-24: S3 SQL green on main (run 51684822320). Open: in-browser axe scan and a screen-reader pass.",
       "history": [
         {
           "date": "2026-12-14",
@@ -31652,6 +31750,10 @@
             "date": "2026-12-14",
             "notes": "Every dashboard view and state that renders in jsdom passes toBeAccessible(); three defects fixed (language pill name, card heading order, empty tables). G-126 stays Open: in-browser axe scan, screen-reader pass, green S3 citation. Review: 0 blockers, 0 majors; minors fixed"
           }
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. S3 SQL green on main (run 51684822320). Open: in-browser axe scan and a screen-reader pass."
         }
       ],
       "was": [
@@ -44986,7 +45088,7 @@
       "title": "Share app-level helpers between web and mobile (needs ADR-041)",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44996,8 +45098,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-24: @reps/app-core built (PR #498); ADR-041 index updated; no boundary test case.",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. @reps/app-core built (PR #498); ADR-041 index updated; no boundary test case."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -45223,7 +45330,7 @@
       "title": "Run the web design checks after the rebuild and close Tasks 758, 759 and 214",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           857
@@ -45237,11 +45344,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "2026-12-24: One banner width defect fixed (PR #498); layout, a11y and target-size specs not run.",
       "history": [
         {
           "date": "2026-12-21",
           "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Status set to partly done. One banner width defect fixed (PR #498); layout, a11y and target-size specs not run."
         }
       ],
       "was": [],

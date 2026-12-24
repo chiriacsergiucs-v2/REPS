@@ -1,5 +1,6 @@
 # FLOW 04 — Data model (second pass)
 
+- Revision 2026-12-24: `Profile` gains `onboarding_seen_at timestamptz null` (Task 479); the device store gains `settings`, one record per account for the accent (Task 229, ADR-010).
 - Stage: RUN FLOW 04, second pass (04b), 2026-12-08: data model, after FLOW 03. Companion files: `contracts.md`,
   `reconciliation.md`, `architecture.md`, `stage-report.md`; first pass: `domains.md`, `adr/`.
 - Inputs: `docs/flow-03/` (functional specs, business rules BR-001..BR-047, state models SM-1..SM-5, decisions

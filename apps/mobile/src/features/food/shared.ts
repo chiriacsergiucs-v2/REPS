@@ -7,7 +7,6 @@ import {
   type Basis,
   type EnergyUnit,
   type FoodEntry,
-  type FoodError,
   type PortionMeasure,
   type PreparationState,
   type TargetNutrient,
@@ -16,8 +15,7 @@ import {
 } from '@reps/domain-food';
 import type { Decimal } from '@reps/shared/decimal';
 import { parseCivilDate, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
-import type { CommandError } from '../../platform/journal.ts';
-import { baseCommandMessage } from './forms.ts';
+export { commandMessage } from '@reps/app-core/food';
 
 export const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 export const BASES: ReadonlyArray<Basis> = ['per_100_g', 'per_100_ml', 'per_serving'];
@@ -55,33 +53,6 @@ export const entryName = (entry: FoodEntry): string => entry.foodName ?? t('food
 export const entriesText = (count: number): string => pluralText(t('food.entries', { n: String(count) }), count);
 
 export { shortDate };
-
-/** The message of a failed command next to its control (QG-15). */
-export function commandMessage(error: CommandError<FoodError>): MessageKey {
-  const shared = baseCommandMessage(error);
-  if (shared) return shared;
-  switch (error.kind) {
-    case 'not_found':
-      return 'food.detail.missing';
-    case 'stale_revision':
-      return 'conflict.title';
-    case 'invalid':
-      return invalidMessage(error.field, error.code);
-    default:
-      return 'error.generic';
-  }
-}
-
-function invalidMessage(field: string, code: string): MessageKey {
-  if (field === 'labelEnergyValue') return code === 'required_non_negative' ? 'form.notNegative' : 'form.number';
-  if (field === 'energyUnit') return 'food.form.unitRequired';
-  if (field === 'basis') return 'food.form.basisRequired';
-  if (field === 'portionQuantity')
-    return code === 'measure_mismatch' ? 'food.form.needGrams' : 'food.form.portionPositive';
-  if (field === 'preparationState') return 'food.form.needPrepared';
-  if (field === 'wholePortionConfirmed') return 'food.energy.confirmHint';
-  return 'error.generic';
-}
 
 export const NUTRIENT_LABEL: Record<TargetNutrient, MessageKey> = keys.NUTRIENT_LABEL;
 export const AMOUNT_UNIT_KEY: Record<TargetUnit, MessageKey> = keys.AMOUNT_UNIT_KEY;

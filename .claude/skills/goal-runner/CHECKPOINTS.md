@@ -1,19 +1,19 @@
 # Local progress and recovery
 
-Run the bundled helper from the project root using Python 3.9+ and Git. Only the parent writes state, serially. Use a unique directory per goal, batch and worktree in the local Git directory. Reuse its path on resume. Keep a portable summary in the existing goal ledger. Local state does not follow a clone or cloud session.
+Run the bundled helper from the project root using Python 3.9+ and Git. Only the parent writes state, serially. Use a unique directory per goal and worktree in the local Git directory, plus one per batch split into its own PR. Reuse its path on resume. Keep a portable summary in the existing goal ledger. Local state does not follow a clone or cloud session.
 
 ```sh
 tool="${CLAUDE_SKILL_DIR}/scripts/progress.py"
-dir="$(git rev-parse --git-path goal-runner/G1-B1)"
+dir="$(git rev-parse --git-path goal-runner/G1)"
 mkdir -p "$dir"
 progress() { python3 -I -B "$tool" "$dir/plan.json" "$dir/state.json" "$@"; }
 ```
 
-Replace G1-B1 with safe IDs. Use only a trusted installed helper and paths. Keep secrets and raw logs out of plan and state. For installations without the helper or Git, use the same fields and checks in the project ledger. A failed validation requires reconciliation before proceeding.
+Replace G1 with safe IDs. Use only a trusted installed helper and paths. Keep secrets and raw logs out of plan and state. For installations without the helper or Git, use the same fields and checks in the project ledger. A failed validation requires reconciliation before proceeding.
 
 ## Plan
 
-Write plan.json before execution. Copy the complete batch IDs out of the goal and cross-check both directions. Each ask and task lists all its required local check IDs. Define each check once. Include the environment, dependency and tool versions relevant to reuse in context. Update whenever those inputs change. Use distinct proofs for specialist reviews, the failing regression case and the passing fix. The independent combined review is always required and implicit.
+Write plan.json before execution. Copy the complete IDs the plan covers out of the goal and cross-check both directions. Each ask and task lists all its required local check IDs. Define each check once. Include the environment, dependency and tool versions relevant to reuse in context. Update whenever those inputs change. Use distinct proofs for specialist reviews, the failing regression case and the passing fix. The independent combined review is always required and implicit.
 
 ```json
 {

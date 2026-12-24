@@ -1,7 +1,7 @@
 // The native goals screen (F-093 Personal goals; web: SCR-056): the person's own goal, the goal a trainer set while the
 // nutrition grant stands (labelled as the trainer's), and the form to set the own goal. The save is confirmed before the list
 // changes (F-004). Amounts only: nothing is suggested, computed or prefilled, and no reference value is coded.
-import { t, type MessageKey } from '@reps/i18n';
+import { t } from '@reps/i18n';
 import {
   foodData,
   resolveGoal,
@@ -12,7 +12,7 @@ import {
 } from '@reps/domain-food';
 import { AppText, Button, Screen, StatusBanner } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
-import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useSingleFlight } from '../use-single-flight.ts';
@@ -21,22 +21,8 @@ import { FEATURE_F_106 } from '../feature-constants.ts';
 import { MealTargetsSection } from './MealTargetsSection.tsx';
 import { TargetsSection } from './TargetsSection.tsx';
 import { energyText } from './shared.ts';
-import { baseCommandMessage } from './forms.ts';
 import { emptyGoalDraft, GoalFields, type GoalDraft } from './GoalFields.tsx';
-
-/** The message of a failed goal command (QG-15). */
-function goalMessage(error: CommandError<{ kind: string }>): MessageKey {
-  const shared = baseCommandMessage(error);
-  if (shared) return shared;
-  switch (error.kind) {
-    case 'denied':
-      return 'error.denied';
-    case 'invalid':
-      return 'food.goals.invalid';
-    default:
-      return 'error.generic';
-  }
-}
+import { goalMessage } from '@reps/app-core/food';
 
 export function GoalsScreen() {
   const { accountId, online, today } = useJournalContext();

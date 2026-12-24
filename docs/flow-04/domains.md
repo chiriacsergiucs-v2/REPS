@@ -164,6 +164,12 @@ discovery 6, commerce 9; total 90 (script, re-run 2026-12-09 after F-090 was add
   (`features.json`). Strength and food export their read views (`SessionView`, `ClientFoodDayView`); coaching composes
   them on its F-090 routes through their `index.ts`, and the client's own session screen composes the coaching panels in
   `apps/web/src/app` (FLOW 09 RV2-016).
+- **Revision 2026-12-24 (Task 886, ADR-041; change class C4):** a new source-only package `packages/app-core`
+  (`@reps/app-core`) holds the helpers both apps need that take more than one of the kernel, the copy, a backend type and a
+  domain type: the command wording and the dashboard host's record reading and save wording. Package edge: `app-core`
+  imports `shared`, `i18n`, domain package roots (EN-3) and `backend` by `import type` only. No domain, `shared` or `i18n`
+  imports it; both apps may (`MOBILE_PACKAGES`). One export per file, so the web still loads the dashboard reading on
+  demand. No domain edge and no EN rule changes.
 
 ### V1 TypeScript edges (FLOW 09 RV2-021)
 
@@ -320,6 +326,7 @@ REPS/
 │   ├── device/                       @reps/device: the same-device store port (drafts, pending commands); imports shared; no storage code
 │   ├── tokens/                       @reps/tokens (Task 705): tokens.json from the design-system artifact, unchanged, and the generated typed native theme (src/native.ts); imports nothing
 │   ├── ui-native/                    @reps/ui-native (Task 705): React Native kit (ThemeProvider, Screen, AppText, Button, TextField, ListRow, banners) from the tokens; text through props; imports tokens
+│   ├── app-core/                     @reps/app-core (ADR-041): command wording and dashboard host helpers both apps need; imports shared, i18n, domain roots, backend types
 │   ├── domain-identity/              @reps/domain-identity (F-001): src/{model,data,index.ts}; imports shared, backend (Task 704b)
 │   ├── domain-measurement/           @reps/domain-measurement (F-013): model PilotEvent, EventGap, whitelisted attributes (BR-044); typed read port; imports shared
 │   ├── domain-consent/               @reps/domain-consent: access states, invitation states [B:42-45]; imports shared, backend

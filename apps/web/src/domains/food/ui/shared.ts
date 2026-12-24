@@ -3,7 +3,6 @@
 import * as keys from '@reps/i18n/food-keys';
 import { baseCommandMessage } from '@reps/i18n/food-keys';
 import { LOCALE, pluralText, shortDate, t, type MessageKey } from '@reps/i18n';
-import type { CommandError } from '@reps/backend';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
@@ -11,7 +10,6 @@ import {
   type Basis,
   type EnergyUnit,
   type FoodEntry,
-  type FoodError,
   formatEnergy,
   type PortionMeasure,
   type PreparationState,
@@ -21,6 +19,7 @@ import {
   type Weekday,
 } from '@reps/domain-food/model';
 import type { FoodData } from '@reps/domain-food/data';
+export { commandMessage } from '@reps/app-core/food';
 
 /** In-app paths of the food routes, built by src/app from its route constants (UI-D02). */
 export interface FoodNav {
@@ -110,33 +109,6 @@ export function portionMessage(raw: string, code: string, basis: Basis | null): 
 }
 
 export { baseCommandMessage };
-
-/** The message a failed command shows next to its control (screens.md › States; QG-15). */
-export function commandMessage(error: CommandError<FoodError>): MessageKey {
-  const base = baseCommandMessage(error);
-  if (base) return base;
-  switch (error.kind) {
-    case 'not_found':
-      return 'food.detail.missing';
-    case 'stale_revision':
-      return 'conflict.title';
-    case 'invalid':
-      return invalidMessage(error.field, error.code);
-    default:
-      return 'error.generic';
-  }
-}
-
-function invalidMessage(field: string, code: string): MessageKey {
-  if (field === 'labelEnergyValue') return code === 'required_non_negative' ? 'form.notNegative' : 'form.number';
-  if (field === 'energyUnit') return 'food.form.unitRequired';
-  if (field === 'basis') return 'food.form.basisRequired';
-  if (field === 'portionQuantity')
-    return code === 'measure_mismatch' ? 'food.form.needGrams' : 'food.form.portionPositive';
-  if (field === 'preparationState') return 'food.form.needPrepared';
-  if (field === 'wholePortionConfirmed') return 'food.energy.confirmHint';
-  return 'error.generic';
-}
 
 /** Elapsed milliseconds since the form opened, measured on the device (AC-F014-07, D-421). */
 export const elapsedSince = (openedAt: number): number => Math.max(0, Math.round(performance.now() - openedAt));

@@ -16,6 +16,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@reps/app-core": "workspace:*",
     "@reps/backend": "workspace:*",
     "@reps/device": "workspace:*",
     "@reps/domain-coaching": "workspace:*",

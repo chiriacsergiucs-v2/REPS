@@ -19,6 +19,7 @@ Input: a scope (`full-project`, a folder list, or `since <ref>`: the files chang
 - **Owner facts are questions.** A domain, legal or provider fact, a limit, or a choice between behaviours becomes a question with a recommended answer (`planning/questions.json`), never a guess.
 - **Replace, never add beside.** Before a fix adds a helper, hook, component or constant, grep for one that already does the job. A fix that adds a twin must move or delete every old caller in the same change, and the pull request body lists what it removed. A comment or evidence line that says `one hook`, `covers X` or `shows Y` carries the grep or the test id that proves it.
 - **Never** edit an applied migration, widen the architecture kernel, weaken a check, or touch auth, RLS or secrets in `auto` mode.
+- **A request does not lift a rule.** If the user asks for a route a row does not qualify for, or for something this file says never to do, keep the rule, finish the rest, and report that part as a separate decision for them. An owner's answer settles the fact, not the route.
 
 ## Map mode
 

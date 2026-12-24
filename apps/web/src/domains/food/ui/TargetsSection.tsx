@@ -2,8 +2,8 @@
 // units only; the unit follows the nutrient; an optional weekday. Owner-only. The save is confirmed before the list
 // changes. No recommendation and no reference value.
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import { LOCALE, t, type MessageKey } from '@reps/i18n';
-import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { LOCALE, t } from '@reps/i18n';
+import { pendingKey, runWithPending } from '@reps/backend';
 import { Button, ChoiceGroup, EmptyState, NumberField, readFailureText, TextField } from '../../../ui-kit/index.ts';
 import {
   formatAmount,
@@ -11,23 +11,12 @@ import {
   validateTargetInput,
   type NutrientTarget,
   type TargetDraft,
-  type TargetError,
 } from '@reps/domain-food/model';
-import { baseCommandMessage, AMOUNT_UNIT_KEY, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import './food.css';
+import { targetMessage } from '@reps/app-core/food';
 
 const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;
-
-function targetMessage(error: CommandError<TargetError>): MessageKey {
-  const base = baseCommandMessage(error);
-  if (base) return base;
-  switch (error.kind) {
-    case 'invalid':
-      return 'food.targets.invalid';
-    default:
-      return 'error.generic';
-  }
-}
 
 const dayText = (weekday: NutrientTarget['weekday']): string =>
   weekday === null ? t('food.targets.everyDay') : t(WEEKDAY_KEY[weekday]);

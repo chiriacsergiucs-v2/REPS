@@ -2,32 +2,16 @@
 // fast, the duration of finished fasts in hours and minutes, and a correction of the start or end. Durations only: no
 // target, protocol or advice. Owner-only.
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { LOCALE, t, type MessageKey } from '@reps/i18n';
-import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { LOCALE, t } from '@reps/i18n';
+import { pendingKey, runWithPending } from '@reps/backend';
 import { Button, EmptyState, MenuButton, readFailureText, TextField, uniqueNames } from '../../../ui-kit/index.ts';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
-import { fastDuration, type Fast, type FastError } from '@reps/domain-food/model';
-import { baseCommandMessage, type FoodContext } from './shared.ts';
+import { fastDuration, type Fast } from '@reps/domain-food/model';
+import { type FoodContext } from './shared.ts';
 import './food.css';
+import { fastMessage } from '@reps/app-core/food';
 
 const HISTORY = 5;
-
-function fastMessage(error: CommandError<FastError>): MessageKey {
-  const base = baseCommandMessage(error);
-  if (base) return base;
-  switch (error.kind) {
-    case 'stale_revision':
-      return 'conflict.title';
-    case 'already_open':
-      return 'food.fasting.alreadyOpen';
-    case 'end_before_start':
-      return 'food.fasting.endBeforeStart';
-    case 'not_open':
-      return 'food.fasting.notOpen';
-    default:
-      return 'error.generic';
-  }
-}
 
 /** "Durată: 16 h 5 min"; nothing when the end is before the start (the error stays a value, never a clamp). */
 function durationText(fast: Fast, now: Instant): string | null {

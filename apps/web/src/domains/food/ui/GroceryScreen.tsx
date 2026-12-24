@@ -45,6 +45,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
 import { BackControl } from './BackControl.tsx';
+import { weekPlan } from './plan-week.ts';
 import './food.css';
 
 export interface GroceryScreenProps extends FoodContext {
@@ -172,9 +173,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
   };
 
   const fromPlan = (): void => {
-    const weekStart = weekStartOf(today);
-    const week = (data?.plans ?? []).filter((plan) => plan.weekStart === weekStart);
-    const plan = week.find((p) => p.status === 'active') ?? week.at(-1);
+    const plan = weekPlan(data?.plans ?? [], weekStartOf(today));
     if (!plan) return setError(tPlan('food.plan.dayEmpty'));
     build({ planId: plan.id }, tPlan('food.plan.dayEmpty'));
   };

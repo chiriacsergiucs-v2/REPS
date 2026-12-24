@@ -21,6 +21,8 @@ export const roFoodPlan = {
   // The text of `form.choiceNeeded`, not imported: its table carries activity texts, which would reach a build
   // without F-018 (T-201).
   'food.plan.choiceNeeded': 'Alege o opțiune.',
+  // Announced when a meal joins the plan or an item the grocery list. The text of `a11y.waterAdded`, for the same reason.
+  'food.plan.added': 'Adăugat: {item}',
 } as const satisfies Record<string, string>;
 
 export type FoodPlanKey = keyof typeof roFoodPlan;

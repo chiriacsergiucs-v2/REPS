@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { GroceryList, MealPlan } from '@reps/domain-food';
 import { weekStartOf } from '@reps/domain-food/model';
 import { t } from '@reps/i18n';
-import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tPlan } from '@reps/i18n/food-plan';
@@ -130,7 +129,7 @@ describe('SCR-082 weekly plan', () => {
     await fill(user);
     expect(unloadPrevented()).toBe(false);
     await user.click(last(tPlan('food.plan.add')));
-    expect(await screen.findByText(tAuditW4('a11y.waterAdded', { item: 'Terci' }))).toBeTruthy();
+    expect(await screen.findByText(tPlan('food.plan.added', { item: 'Terci' }))).toBeTruthy();
     expect(unloadPrevented()).toBe(true);
   });
 
@@ -206,7 +205,7 @@ describe('SCR-091 grocery list', () => {
     await user.type(screen.getByRole('textbox', { name: t('food.targets.amount') }), '1');
     await user.click(screen.getByRole('radio', { name: t('food.measure.g') }));
     await user.click(last(tGrocery('food.grocery.add')));
-    expect(await screen.findByText(tAuditW4('a11y.waterAdded', { item: 'Lapte' }))).toBeTruthy();
+    expect(await screen.findByText(tPlan('food.plan.added', { item: 'Lapte' }))).toBeTruthy();
   });
 
   test('N1 the message of one action is gone when a dialog opens', async () => {

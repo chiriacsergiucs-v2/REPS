@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from '
 import { t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tPlan } from '@reps/i18n/food-plan';
+import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
 import type { MealPlanInput, MealPlanItemInput } from '@reps/domain-food';
@@ -53,6 +54,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   const [sent, setSent] = useState<{ input: MealPlanInput; key: string } | null>(null);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
+  const [said, setSaid] = useState('');
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
@@ -105,6 +107,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
     inFlight.current = true;
     setBusy(true);
     setError(null);
+    setSaid('');
     setSent(pending);
     const done = await runWithPending(key, input, (operationId) => plans.savePlan(input, { operationId, accountId }));
     inFlight.current = false;
@@ -159,6 +162,9 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           <p role="alert" className="field__error">
             {error ? t(error) : ''}
           </p>
+          <p role="status" className="visually-hidden">
+            {said}
+          </p>
           {props.reviewPath !== undefined && plan && added.length === 0 ? (
             <a className="link link--standalone" href={nav.href(props.reviewPath)}>
               {tPlan('food.plan.review')}
@@ -173,7 +179,14 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           >
             {tPlan('food.plan.save')}
           </Button>
-          <Button variant="secondary" locked={sent !== null || blocked || busy} onPress={() => setAdding(true)}>
+          <Button
+            variant="secondary"
+            locked={sent !== null || blocked || busy}
+            onPress={() => {
+              setSaid('');
+              setAdding(true);
+            }}
+          >
             {tPlan('food.plan.add')}
           </Button>
           {adding ? (
@@ -181,6 +194,12 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
               data={data}
               onClose={() => setAdding(false)}
               onAdd={(next) => {
+                const [first] = next;
+                if (first) {
+                  const name = itemName(data, { recipeId: first.recipeId ?? null, foodId: first.foodId ?? null });
+                  // The key is named for water; its text, "Adăugat: {item}", fits any item.
+                  setSaid(tAuditW4('a11y.waterAdded', { item: name }));
+                }
                 if (added.length === 0) setAddedWeek(weekStartOf(today));
                 setAdded((prev) => [...prev, ...next]);
                 setAdding(false);

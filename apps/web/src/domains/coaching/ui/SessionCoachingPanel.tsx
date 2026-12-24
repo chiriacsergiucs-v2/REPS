@@ -51,8 +51,11 @@ export type SessionCoachingPanelProps =
       mode: 'client';
       /** The account has an accepted connection as a client (the notes heading shows only then, RV3-032). */
       hasConnection: boolean;
-      /** Names of the trainers the client shares workouts with now (commentAudience); empty = only her. */
-      audience: string[];
+      /** Names of the trainers the client shares workouts with now (commentAudience); empty = only her; null = unknown
+       * (the connections could not be read): nothing is claimed and no comment is composed until the retry answers. */
+      audience: string[] | null;
+      audienceError?: { readonly kind: string } | undefined;
+      onRetryAudience?: () => void;
     })
   | (Common & {
       mode: 'trainer';
@@ -269,7 +272,14 @@ function NoteArticle({
   );
 }
 
-function ClientComments({ data, accountId, sessionId, audience }: Common & { audience: string[] }): ReactElement {
+function ClientComments({
+  data,
+  accountId,
+  sessionId,
+  audience,
+  audienceError,
+  onRetryAudience,
+}: Extract<SessionCoachingPanelProps, { mode: 'client' }>): ReactElement {
   const toast = useToast();
   const read = useCallback(() => data.listSessionComments({ sessionId }), [data, sessionId]);
   const [comments, reload] = useLoad(read);
@@ -277,8 +287,12 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
   const [text, setText] = useState('');
   // A delete or an undo the server did not take says why (commandText), instead of only reading again.
   const [failure, setFailure] = useState<string | null>(null);
-  const visibleTo =
-    audience.length > 0 ? t('comment.visibleTo', { trainers: audience.join(', ') }) : t('comment.onlyYou');
+  const unknown = audience === null;
+  const visibleTo = unknown
+    ? ''
+    : audience.length > 0
+      ? t('comment.visibleTo', { trainers: audience.join(', ') })
+      : t('comment.onlyYou');
 
   const run = useCallback(
     (operationId: OperationId) => {
@@ -356,6 +370,7 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
           <div className="coaching__actions">
             <Button
               variant="text"
+              locked={unknown}
               accessibleName={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
               onPress={() => {
                 reset();
@@ -399,6 +414,7 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
         <>
           <Button
             variant="secondary"
+            locked={unknown}
             onPress={() => {
               reset();
               setOpen({ editing: null });
@@ -406,7 +422,11 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
           >
             {t('comment.add')}
           </Button>
-          <p className="coaching__hint">{visibleTo}</p>
+          {unknown ? (
+            <Retry onRetry={() => onRetryAudience?.()} error={audienceError ?? { kind: 'unknown' }} />
+          ) : (
+            <p className="coaching__hint">{visibleTo}</p>
+          )}
         </>
       )}
     </section>

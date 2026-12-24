@@ -180,6 +180,10 @@ describe('InvitationScreen', () => {
 
 describe('AthleteSessionCoaching', () => {
   const SID = '66666666-6666-4666-8666-666666666666' as never;
+  beforeEach(() => {
+    mockCoaching.listSessionNotes = jest.fn(async () => ok([]));
+    mockCoaching.listSessionComments = jest.fn(async () => ok([]));
+  });
   it('mounts the client coaching with the trainers it shares with as the audience', async () => {
     mockConsent.listMyConnections = jest.fn(async () => ok([asClient()]));
     await open(<AthleteSessionCoaching sessionId={SID} />);
@@ -198,10 +202,19 @@ describe('AthleteSessionCoaching', () => {
     await open(<AthleteSessionCoaching sessionId={SID} />);
     expect((await screen.findAllByText(t('comment.onlyYou'))).length).toBeGreaterThan(0);
   });
-  it('falls back to only the athlete when the connections cannot be read', async () => {
-    mockConsent.listMyConnections = jest.fn(async () => err({ kind: 'offline' }));
+  it('claims no audience and offers no composer when the connections cannot be read, then reads again on Retry', async () => {
+    mockConsent.listMyConnections = jest
+      .fn()
+      .mockResolvedValueOnce(err({ kind: 'offline' }))
+      .mockResolvedValue(ok([asClient()]));
     await open(<AthleteSessionCoaching sessionId={SID} />);
-    expect((await screen.findAllByText(t('comment.onlyYou'))).length).toBeGreaterThan(0);
+    const retry = await screen.findByRole('button', { name: t('action.retry') });
+    expect(screen.queryByText(t('comment.onlyYou'))).toBeNull();
+    expect(screen.queryByRole('button', { name: t('comment.add') })).toBeNull();
+    await fireEvent.press(retry);
+    expect((await screen.findAllByText(t('comment.visibleTo', { trainers: 'Dan Antrenor' }))).length).toBeGreaterThan(
+      0,
+    );
   });
   it('renders nothing when both features are off', async () => {
     mockConsent.listMyConnections = jest.fn(async () => ok([]));

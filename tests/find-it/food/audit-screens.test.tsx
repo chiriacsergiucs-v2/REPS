@@ -153,6 +153,20 @@ describe('SCR-082 weekly plan', () => {
     expect(window.location.pathname).toMatch(/\/mancare\/plan$/);
   });
 
+  test('N46 Escape and the system Back close the discard question and keep the form', async () => {
+    const { user } = renderApp({ route: '/mancare/plan', account: CLIENT, now: MONDAY });
+    await fill(user);
+    await user.click(await button(t('action.close')));
+    await waitFor(() => expect(discard()).toBeTruthy());
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(discard()).toBeNull());
+    window.history.back();
+    await waitFor(() => expect(discard()).toBeTruthy());
+    window.history.back();
+    await waitFor(() => expect(discard()).toBeNull());
+    expect(screen.getByRole('radio', { name: 'Terci' })).toHaveProperty('checked', true);
+  });
+
   test('N35 meals added on Sunday are saved to that week after midnight', async () => {
     let now = '2026-12-13T21:59:00Z';
     hold.savePlan.mockResolvedValue({ ok: false, error: { kind: 'unconfirmed' } });

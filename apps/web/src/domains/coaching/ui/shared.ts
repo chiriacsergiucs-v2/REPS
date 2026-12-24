@@ -1,15 +1,10 @@
 // What the coaching panels share: the ro-RO time text and the message of a command error. Every visible string goes
 // through t() (QG-07).
-import { LOCALE, t } from '@reps/i18n';
+import { formatDateTime, LOCALE, t } from '@reps/i18n';
 import type { CommandError } from '@reps/backend';
 import { checkText, TEXT_MAX_LENGTH, type CoachingError } from '@reps/domain-coaching/model';
 
-/** "8 dec., 19:02" in the device's zone. */
-export function formatDateTime(instant: string): string {
-  return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(
-    new Date(instant),
-  );
-}
+export { formatDateTime };
 
 /** The message of a command error with no field of its own; `denied` is handled by the caller. */
 export function commandText(error: CommandError<CoachingError>): string {

@@ -58,6 +58,13 @@ export function formatCivilDate(date: CivilDate, style: 'short' | 'long' | 'dayM
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+/** An instant as "8 dec., 19:02" in the device's zone. */
+export function formatDateTime(instant: string): string {
+  return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(
+    new Date(instant),
+  );
+}
+
 /** Romanian plural forms: one (1), few (0, 2-19, …02-…19) and other (20+, "de" form). */
 export type PluralForms = { one: string; few: string; other: string };
 const plurals = new Intl.PluralRules(LOCALE);

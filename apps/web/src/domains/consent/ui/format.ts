@@ -1,6 +1,6 @@
 // Display helpers of the consent screens: category names and instants in ro-RO (ADR-014). Instants are shown in the
 // device's zone.
-import { LOCALE, plural, t } from '@reps/i18n';
+import { formatDateTime, LOCALE, plural, t } from '@reps/i18n';
 import type { Category, GrantState } from '@reps/domain-consent/model';
 
 /** "antrenamente, jurnalul de mâncare" or "nimic" (SCR-010 banner, SCR-030 summaries). */
@@ -16,14 +16,7 @@ export function formatDay(instant: string): string {
   return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' }).format(new Date(instant));
 }
 
-export function formatDateTime(instant: string): string {
-  return new Intl.DateTimeFormat(LOCALE, {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(instant));
-}
+export { formatDateTime };
 
 export function reissueText(n: number): string {
   const forms = {

@@ -4,7 +4,7 @@
 // preference is only an opt-in: nothing is sent from here, and the app works the same without one (ADR-040 point 5).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { newOperationId } from '@reps/backend';
-import { t } from '@reps/i18n';
+import { LOCALE, t } from '@reps/i18n';
 import { tReminders, tRemindersText } from '@reps/i18n/reminders';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import {
@@ -55,7 +55,7 @@ const isField = (name: string): name is PreferenceField => FIELDS.some((f) => f 
 
 /** The weekday's full name in ro-RO; 2024-01-01 was a Monday, so day `n` is that date plus `n - 1`. */
 const weekdayName = (day: Weekday): string =>
-  new Intl.DateTimeFormat('ro-RO', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, day)));
+  new Intl.DateTimeFormat(LOCALE, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, day)));
 
 export function ReminderSettingsScreen({ identity, accountId, deviceZone }: ReminderSettingsScreenProps): ReactElement {
   const [stored, setStored] = useState<NotificationPreference | null | undefined>(undefined);

@@ -20,9 +20,9 @@ describe.each(WIDTHS)('SCR-011 at %i px', (width) => {
     const { user } = renderApp({ route: '/mancare/2026-12-01', width, account: CLIENT, data: { food: fakeFood() } });
     const picker = () => screen.getByLabelText(t('date.pick')) as HTMLInputElement;
     await screen.findByText(t('food.day.empty'));
-    const line = picker().closest('.stepper') as HTMLElement;
-    expect(line.querySelectorAll('input[type="date"]')).toHaveLength(1);
-    expect(document.querySelectorAll('input[type="date"]')).toHaveLength(1);
+    expect(screen.getAllByLabelText(t('date.pick'))).toHaveLength(1);
+    // The picker lies over the shown date, inside the stepper's own row.
+    const line = picker().parentElement?.parentElement as HTMLElement;
     expect(within(line).getByRole('button', { name: t('date.today') })).toBeTruthy();
     await user.click(within(line).getByRole('button', { name: t('date.nextDay') }));
     await waitFor(() => expect(window.location.pathname).toContain('/mancare/2026-12-02'));

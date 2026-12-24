@@ -36,7 +36,7 @@ describe.each(WIDTHS)('audit S41 at %i px', (width) => {
     const backs = await screen.findAllByRole('button', { name: t('action.back') });
     expect(backs).toHaveLength(1);
     expect(screen.queryByRole('link', { name: t('action.back') })).toBeNull();
-    await user.click(backs[0]!);
+    await user.click(backs[0] as HTMLElement);
     await waitFor(() => expect(window.location.pathname).toBe(parent));
   });
 });

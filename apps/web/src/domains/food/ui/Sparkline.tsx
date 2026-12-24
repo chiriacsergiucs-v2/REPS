@@ -50,7 +50,7 @@ export function Sparkline({ points, label }: SparklineProps): ReactElement {
         strokeWidth={3}
         strokeLinecap="round"
         strokeLinejoin="round"
-        style={{ stroke: 'var(--chart-average, var(--fresh))' }}
+        style={{ stroke: 'var(--fresh)' }}
       />
     </svg>
   );

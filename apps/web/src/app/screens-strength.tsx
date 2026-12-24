@@ -192,9 +192,10 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
   if (__FEATURE_F_018__ && __FEATURE_F_054__ && routeId === 'RT-46') {
     const id = parseUuid(params.id ?? '');
     if (!id.ok) return <NotFound />;
+    const historyPath = `${BASE}/exercitiu/${id.value}`;
     return (
       <RouteGuard auth="signedIn" features={['F-018', 'F-054']}>
-        <WithBack parent={`${BASE}/exercitiu/${id.value}`}>
+        <WithBack parent={historyPath}>
           <Screen render={(ctx) => <ReassignScreen ctx={ctx} exerciseId={id.value} />} />
         </WithBack>
       </RouteGuard>

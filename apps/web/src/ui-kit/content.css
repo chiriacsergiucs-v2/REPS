@@ -356,14 +356,14 @@ button.row__main {
 .chart__title {
   font-weight: 700;
 }
-/* On the light themes the brand and fresh greens are under 3:1 on the page (WCAG 1.4.11): chart lines take the dark
-   green of --focus there. A chosen accent that is dark enough keeps its colour. Dark themes set nothing. */
-:root[data-mode='light'] {
-  --chart-line: var(--focus);
-  --chart-average: var(--focus);
+/* On the light themes the brand and fresh greens are under 3:1 on the page (WCAG 1.4.11): inside a chart drawing both
+   take the dark green of --focus. A chosen accent that is dark enough keeps its colour. */
+:root[data-mode='light'] .chart__svg {
+  --brand: var(--focus);
+  --fresh: var(--focus);
 }
-:root[data-mode='light'][data-accent='accent'] {
-  --chart-line: var(--brand);
+:root[data-mode='light'][data-accent='accent'] .chart__svg {
+  --brand: var(--accent);
 }
 .chart__empty,
 .chart__axes {

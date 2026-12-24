@@ -14562,7 +14562,7 @@
           "T-201"
         ]
       },
-      "evidence": "PR from goal all-fix batch 8: screen per UI-167; temporary jsdom check, bundle test",
+      "evidence": "PR from goal all-fix batch 8: screen per UI-167; temporary jsdom check, bundle test; in-app way in added by PR #483 (meal plan linked from the food day view); device check outstanding (owner 2026-12-24, audit S35)",
       "history": [
         {
           "date": "2026-12-19",
@@ -14571,6 +14571,10 @@
         {
           "date": "2026-12-24",
           "note": "Not checked in a browser. Reachable only by URL or from the plan screen. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Owner decision 2026-12-24 (audit S35): the task stays done. PR #483 added the in-app link to the meal plan from the food day view; the device check is outstanding. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14804,7 +14808,7 @@
           "T-201"
         ]
       },
-      "evidence": "PR from goal all-fix batch 6: /mancare/plan screen; acceptance checked with temporary jsdom tests against fakes (test gap recorded); local build and tests pass",
+      "evidence": "PR from goal all-fix batch 6: /mancare/plan screen; acceptance checked with temporary jsdom tests against fakes (test gap recorded); local build and tests pass; in-app way in added by PR #483 (meal plan linked from the food day view); device check outstanding (owner 2026-12-24, audit S35)",
       "history": [
         {
           "date": "2026-12-19",
@@ -14813,6 +14817,10 @@
         {
           "date": "2026-12-24",
           "note": "Built. No in-app link to the route is drawn. Not checked in a browser or against a real database. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Owner decision 2026-12-24 (audit S35): the task stays done. PR #483 added the in-app link to the meal plan from the food day view; the device check is outstanding. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -40702,7 +40710,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Owner 2026-12-24 (audit S30): releases are not gated on the network capture; not run, claim unproven",
       "history": [
         {
           "date": "2026-12-17",
@@ -40711,6 +40719,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (Question 771 answered through plan:apply): local notifications only, FCM auto-init off, verified by a network capture in this task; acceptance added (hand edit of the acceptance list). (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-24",
+          "note": "Owner decision 2026-12-24 (audit S30): mobile releases are allowed without this network capture; the owner accepts that the no-Firebase-traffic claim stays unproven (QG-08). The task stays todo. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [],

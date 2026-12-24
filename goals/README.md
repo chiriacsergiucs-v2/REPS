@@ -27,6 +27,9 @@ The frozen goal files and their state files were deleted on 2026-12-18 (owner re
 
 `goals/settings-2026-12-21.md` (owner request 2026-12-21) is a fourth live goal: it builds the app settings and configuration tasks moved into the approved scope that day (reminders, accent colour, activity source, support line, coaching digest preference, story settings, membership line, appearance). When the owner says `run goal settings`, follow it.
 
+`goals/android-apk-2026-12-24.md` (owner request 2026-12-24) is a live goal: it gets a sideloadable Android test APK to
+start on the owner's phone and pass nine checks. When the owner says `run goal android-apk-2026-12-24`, follow it.
+
 ## Shortcuts (owner request 2026-12-21)
 
 Three live goals, each read fresh at every run; say the phrase and the goal runs:

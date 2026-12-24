@@ -1658,7 +1658,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   with times, AC-F002-02), `changeGrant({ relationshipId; category; state; baseVersion })` (C-CO-08; `baseVersion` is
   the confirmed version on screen, RV3-011, RV2-003).
 - **State ownership:** URL `:relatieId`; server queries `['consent','connection',rid]`, `['consent','grantHistory',rid]`;
-  local — per-category request state (`idle | requested | failed`) — **never** an optimistic grant value (D-322).
+  local — per-category request state (`idle | requested | unconfirmed | failed | offline`) — **never** an optimistic grant value (D-322).
 - **Actions:** `k:sharing.revoke` "Retrage accesul" (Revoke access) [B:875] or `k:sharing.share` "Partajează" (Share)
   [P] → SCR-034 → confirm → state shows `k:sharing.requested` "Modificare cerută" (Change requested) [P] → server
   confirms → refetch → confirmed value shown and history row added.
@@ -1679,7 +1679,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 | --- | --- |
 | Loading | Category rows skeleton; buttons hidden |
 | Empty | History: `k:sharing.noHistory` (the acceptance version is listed as the first row, so this shows only if history is unavailable) |
-| Error | Load error with retry; change failure: the previous confirmed state + `k:sharing.failed` (AC-F021-04); stale version: the screen refetches and shows `k:sharing.stale` "Între timp, partajarea a fost modificată." (Meanwhile, the sharing was changed.) [P] above the refreshed confirmed values, and nothing is resent (RV3-011) |
+| Error | Load error with retry; change failure: the previous confirmed state + `k:sharing.failed` (AC-F021-04); no server answer: the previous confirmed state + `k:state.unconfirmed` until a reload shows the change applied (owner decision 2026-12-24); stale version: the screen refetches and shows `k:sharing.stale` "Între timp, partajarea a fost modificată." (Meanwhile, the sharing was changed.) [P] above the refreshed confirmed values, and nothing is resent (RV3-011) |
 | Partial | `k:sharing.requested` on the category being changed; the other category stays interactive |
 | Offline | Banner; last confirmed values; buttons show `k:error.offlineWrite` and send nothing |
 
@@ -1691,7 +1691,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR033-01: Given a revoke sent and the server not yet answered, When the row is read, Then it shows "Modificare
     cerută" and not "Nepartajat".
   - UIAC-SCR033-02: Given a failed change, When the row is read, Then the previous confirmed state and "Modificarea nu a
-    fost aplicată — încearcă din nou" are shown.
+    fost aplicată — încearcă din nou" are shown. Given a change (share or revoke) that got no server answer, When the row
+    is read, Then the previous confirmed state and "Neconfirmat încă" are shown, not "Modificarea nu a fost aplicată";
+    a reload that shows the change applied removes "Neconfirmat încă" (owner decision 2026-12-24: an unanswered revoke
+    is recorded and resent, D-427).
   - UIAC-SCR033-03: Given a confirmed change, When the history is read, Then the new and previous versions are listed
     with their times.
   - UIAC-SCR033-04: Given a change sent with a stale version, When the server answers stale, Then "Între timp, partajarea

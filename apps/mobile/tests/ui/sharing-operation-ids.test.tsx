@@ -93,3 +93,26 @@ it('keeps the id across an unconfirmed retry and takes a new one for each later 
   expect(sent[1]).toBe(sent[0]);
   expect(new Set(sent.slice(1)).size).toBe(3);
 });
+
+// UIAC-SCR033-02 T-098: a revoke is recorded and resent, so an unanswered one is never called "not applied".
+it('shows an unanswered revoke as unconfirmed and clears it when a reload shows it applied', async () => {
+  let current = connection('shared', 1);
+  mockConsent.getConnection.mockImplementation(async () => ok(current));
+  mockConsent.getGrantHistory.mockResolvedValue(ok([]));
+  mockConsent.changeGrant.mockReset();
+  mockConsent.changeGrant.mockResolvedValueOnce(err({ kind: 'unconfirmed' })).mockImplementationOnce(async () => {
+    current = connection('not_shared', 2); // the resent revoke is applied by the time of this reload
+    return ok({});
+  });
+  await renderInSession(
+    <SharingScreen relationshipId={REL} />,
+    fakeIdentity({ restoreSession: async () => ok(session) }),
+  );
+
+  await press('sharing.revoke');
+  expect(await screen.findByText(t('state.unconfirmed'))).toBeTruthy();
+  expect(screen.queryByText(t('sharing.failed'))).toBeNull();
+  await press('sharing.revoke');
+  await waitFor(() => expect(screen.queryByText(t('state.unconfirmed'))).toBeNull());
+  expect(screen.queryByText(t('sharing.failed'))).toBeNull();
+});

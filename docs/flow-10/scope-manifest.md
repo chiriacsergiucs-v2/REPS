@@ -25,7 +25,7 @@ web, android, ios. The 88 selected features are delivered on every listed client
 | features | `docs/flow-02/features.json` | `8451ac2a78c1084e` |
 | specs | `docs/flow-03/functional-specs.md` | `87b9247c894df1e8` |
 | decisions | `docs/flow-03/decisions.md` | `25a8fe0dbc96bc73` |
-| tests | `docs/flow-06/test-matrix.md` | `77539dfd13c84490` |
+| tests | `docs/flow-06/test-matrix.md` | `df7573055777c9f3` |
 | workPackages | `docs/flow-07/work-packages.json` | `6ea6ade5933fd0fa` |
 
 A change to any frozen source after this point goes through impact analysis

@@ -138,6 +138,7 @@ is no longer blocked. Revision 2026-12-19 (plan task PT-001, ADR-025): T-311 and
 Revision 2026-12-15 (owner decision OD-5 in part, WP-065, change class C3): T-286..T-293 added for AC-F001-05..AC-F001-09 (ADR-028, D-494).
 Revision 2026-12-18 (Task 89, PF-034, ADR-030): T-316 and T-317 added for the activity entries tests built under Tasks 84..88 (`supabase/tests/strength_activities.sql`, `tests/domains/strength/activity.test.ts`); they are assigned to Tasks 85 and 86 in `planning/tasks.json`, since the work packages are frozen (D-728).
 Revision 2026-12-18 (Task 753, F-098, ADR-033): T-318..T-325 added for AC-F098-01..13, BR-050 and BR-051, assigned to Tasks 755 to 762 in `planning/tasks.json` (D-728).
+Revision 2026-12-24 (owner decision, change class C3): T-098 also covers an unanswered share or revoke, which shows "Not yet confirmed", not "Change not applied" (UIAC-SCR033-02).
 Revision 2026-12-15 (Task 78, BR-049): T-313..T-315 added for the multi-day repeat (TV-039..TV-041), assigned to Tasks 79 and 80 in `planning/tasks.json`, since the work packages are frozen (D-728).
 Revision 2026-12-15 (owner scope change C5, WP-099..WP-101): T-300..T-309 added for AC-F055-01..03, AC-F096-01..07 and AC-F097-01..05 (D-495..D-497).
 Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
@@ -326,7 +327,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-095 | Same revocation in two browser contexts: trainer view refreshed shows no workouts | end-to-end | N | AC-F021-01, BR-024, TH-005 | FX-02 | — | D5 | S5 | consent | ready |
 | T-096 | Toggle shows "Change requested" until the server confirms | component | P | AC-F021-02 | FX-02 | M-net | D1 | S2 | consent | ready |
 | T-097 | Revoking workouts leaves nutrition readable when nutrition is shared | integration | P | AC-F021-03, BR-023 | FX-02 | — | D4 | S3 | consent | ready |
-| T-098 | Failed change shows the previous confirmed state and "Change not applied" | component | N | AC-F021-04 | FX-02 | M-net | D1 | S2 | consent | ready |
+| T-098 | Failed change shows the previous confirmed state and "Change not applied"; an unanswered share or revoke shows "Not yet confirmed" until a reload shows it applied (owner decision 2026-12-24) | component | N | AC-F021-04 | FX-02 | M-net | D1 | S2 | consent | ready |
 | T-099 | A denied response clears cached trainer data; refetch on focus shows none | component | N | BR-024, TH-005 | FX-02 | M-backend | D1 | S2 | consent | ready |
 
 ### F-022 Trainer session notes

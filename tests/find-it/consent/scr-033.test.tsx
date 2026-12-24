@@ -40,7 +40,7 @@ describe.each(WIDTHS)('SCR-033 at %i px', (width) => {
 
   test('UIAC-SCR033-02 T-098 a failed change shows the previous confirmed state and "Modificarea nu a fost aplicată…"', async () => {
     const { consent, route } = setup();
-    consent.answer.set('changeGrant', { ok: false, error: { kind: 'unconfirmed' } });
+    consent.answer.set('changeGrant', { ok: false, error: { kind: 'denied' } });
     const { user } = renderApp({ route, width, account: CLIENT, data: { consent } });
     await user.click(
       await within(await screen.findByRole('group', { name: t('sharing.workouts') })).findByRole('button', {
@@ -50,6 +50,32 @@ describe.each(WIDTHS)('SCR-033 at %i px', (width) => {
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: t('sharing.revoke') }));
     expect(await within(workoutsRow()).findByText(t('sharing.failed'))).toBeTruthy();
     expect(within(workoutsRow()).getByText(t('sharing.shared'))).toBeTruthy();
+  });
+
+  test('UIAC-SCR033-02 T-098 an unanswered revoke reads "Neconfirmat încă" until a reload shows it applied', async () => {
+    const { consent, route } = setup();
+    consent.answer.set('changeGrant', { ok: false, error: { kind: 'unconfirmed' } });
+    const { user } = renderApp({ route, width, account: CLIENT, data: { consent } });
+    await user.click(
+      await within(await screen.findByRole('group', { name: t('sharing.workouts') })).findByRole('button', {
+        name: t('sharing.revoke'),
+      }),
+    );
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: t('sharing.revoke') }));
+    expect(await within(workoutsRow()).findByText(t('state.unconfirmed'))).toBeTruthy();
+    expect(within(workoutsRow()).queryByText(t('sharing.failed'))).toBeNull();
+    expect(within(workoutsRow()).getByText(t('sharing.shared'))).toBeTruthy();
+
+    // The resent command was applied: the reload after the next change shows it, and the mark goes.
+    consent.answer.delete('changeGrant');
+    const pair = consent.connections[0];
+    if (pair) pair.grants.workouts = { state: 'not_shared', version: 2 };
+    const food = screen.getByRole('group', { name: t('sharing.food') });
+    const action = within(food).getByRole('button').textContent ?? '';
+    await user.click(within(food).getByRole('button'));
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: action }));
+    expect(await within(workoutsRow()).findByText(t('sharing.notShared'))).toBeTruthy();
+    expect(within(workoutsRow()).queryByText(t('state.unconfirmed'))).toBeNull();
   });
 
   test('an unanswered share reads "Neconfirmat încă", not "not applied"', async () => {

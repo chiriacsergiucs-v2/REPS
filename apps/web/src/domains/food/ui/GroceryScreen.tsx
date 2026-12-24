@@ -109,6 +109,12 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
   const [dialog, setDialog] = useState<'add' | 'diary' | 'recipes' | 'clear' | null>(null);
   const inFlight = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  // Counts finished builds. The heading takes the focus after the render that closes the dialog: before it, the modal
+  // still holds the focus, and the button that opened it is gone with the empty list.
+  const [built, setBuilt] = useState(0);
+  useEffect(() => {
+    if (built > 0) heading.current?.focus();
+  }, [built]);
   const watchRemoval = useFocusAfterRemoval();
   useDocumentTitle(tGrocery('food.grocery.title'));
 
@@ -177,7 +183,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
       done: (built) => {
         setDialog(null);
         if (built.items.length === 0) setError(nothing);
-        else heading.current?.focus();
+        else setBuilt((n) => n + 1);
       },
     });
   };

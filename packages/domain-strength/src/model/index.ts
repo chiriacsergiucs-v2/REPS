@@ -84,3 +84,4 @@ export {
   type WeekViewDay,
   scheduleProblemKey,
 } from './schedule.ts';
+export { exerciseRows, type ExerciseRow } from './exercise-rows.ts';

@@ -3992,7 +3992,7 @@ Total: 797 keys; 716 proposed copy, 71 approved by the owner, 10 observed in the
   meal group stays only the diary slot, and the repository has no meal-group field, so the entries of a day are what the
   athlete ticks). No sharing, no editing of lines, no delete (no command exists), no change to the copy action.
 - **Features:** F-017 (PF-005 has no register row of its own). **Route:** RT-42 (signed in). **Entry points:** "Salvează
-  ca masă" on SCR-011 when the day has entries; the address.
+  ca masă" on SCR-011, also on a day with no entries (audit S39); the address.
 - **Layout:** h1 "Mese salvate"; a date field and the list of saved meals with the energy per unit and one button per
   meal; after a log the status line and the chosen day's total read again; a day field and a checkbox list to save from, a checkbox per
   entry that has a label basis (energy-only entries are not offered), a name field and "Salvează masa".

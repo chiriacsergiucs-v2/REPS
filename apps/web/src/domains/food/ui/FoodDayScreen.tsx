@@ -335,9 +335,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
           ))}
         </ul>
       ) : null}
-      {props.SaveMealSlot && load.kind === 'ready' && load.day.entries.length > 0 ? (
-        <props.SaveMealSlot {...props} />
-      ) : null}
+      {props.SaveMealSlot && load.kind === 'ready' ? <props.SaveMealSlot {...props} /> : null}
       {props.IdeasSlot ? <props.IdeasSlot {...props} /> : null}
       {props.TrendsSlot ? <props.TrendsSlot /> : null}
       {props.PlanSlot ? <props.PlanSlot /> : null}

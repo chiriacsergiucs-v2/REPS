@@ -5,7 +5,7 @@
 -- only (FX-01).
 begin;
 \ir _helpers.psql
-select plan(51);
+select plan(52);
 
 select tap.new_account('e2810000-0000-4000-8000-0000000000a1', 'library-reader@example.test');
 select tap.new_account('e2810000-0000-4000-8000-0000000000a2', 'library-other@example.test');
@@ -130,6 +130,11 @@ select is(tap.ideas(:a, '2026-12-10', '500', 'kcal') #>> '{value,otherUnitRecipe
 select is(tap.ideas(:a, '2026-12-10', '500', 'kcal') #>> '{value,remaining}', '500', 'an empty day keeps the whole limit');
 select is(tap.titles(tap.ideas(:a, '2026-12-10', '1000', 'kJ'), 'ideas'), array['Zzorez cu lapte'],
   'a kJ limit returns only kJ recipes');
+
+select is((select jsonb_agg(jsonb_build_array(x.v -> 'cookMinutes', x.v -> 'costLevel') order by x.o)
+    from jsonb_array_elements(tap.ideas(:a, '2026-12-10', '500', 'kcal') #> '{value,ideas}') with ordinality x(v, o)
+    where x.v ->> 'title' in ('Zztocana de vita', 'Zzsupa de linte')),
+  '[[null, null], [30, "medium"]]'::jsonb, 'C-FO-63 each idea carries its cook time and cost level, null when empty');
 
 -- The day total is subtracted; another account's day is not counted.
 create function tap.eat(p_sub uuid, p_date text, p_kcal text, p_unit text default 'kcal') returns jsonb language sql as $$

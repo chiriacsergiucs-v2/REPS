@@ -7,6 +7,7 @@ export const roFoodPersonal = {
   'food.personal.listLabel': 'Alimentele tale',
   'food.personal.empty': 'Nu ai niciun aliment propriu încă.',
   'food.personal.formTitle': 'Aliment nou',
+  'food.personal.more': 'Arată mai multe',
   'food.personal.name': 'Nume',
   'food.personal.basis': 'Cantitate de referință',
   'food.personal.energyUnit': 'Unitate',

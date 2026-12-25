@@ -62,15 +62,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # The owner is the required reviewer of `production` (OA-03). An environment GitHub created on first use has no
-    # settings, so the job fails closed until OA-02 has stored the production settings.
+    # settings, so the job fails closed until OA-02 has stored the production variable `REPS_ENVIRONMENT`.
     environment: production
     steps:
       - name: The production environment is configured (OA-02, OA-03)
         env:
-          VITE_BACKEND_URL: ${{ vars.VITE_BACKEND_URL }}
+          # Set in the `production` environment only, never at repository or organisation level: any other variable
+          # can resolve from there and would pass with no environment behind it.
+          REPS_ENVIRONMENT: ${{ vars.REPS_ENVIRONMENT }}
           SHA: ${{ needs.guard.outputs.sha }}
         run: |
-          if [ -z "$VITE_BACKEND_URL" ]; then
+          if [ "$REPS_ENVIRONMENT" != production ]; then
             echo "::error::environment 'production' is not configured: no approval gate can be trusted (OA-02, OA-03)"
             exit 1
           fi

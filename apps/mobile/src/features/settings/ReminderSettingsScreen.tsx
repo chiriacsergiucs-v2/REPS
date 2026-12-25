@@ -16,11 +16,12 @@ import {
 import { LOCALE, t } from '@reps/i18n';
 import { tReminders, tRemindersText } from '@reps/i18n/reminders';
 import { deviceZone } from '@reps/shared/time';
-import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, TextField, useTheme } from '@reps/ui-native';
+import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
+import { DateField } from '../DateField.tsx';
 import { settingsBack } from './back.ts';
 import { LoadingLine } from '../ui.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -160,17 +161,14 @@ export function ReminderSettingsScreen() {
       {otherProblems.map((p) => (
         <ErrorCaption key={p.field} text={tRemindersText(preferenceProblemKey(p))} />
       ))}
-      <TextField
+      <DateField
         label={tReminders('reminders.field.time')}
+        mode="time"
         value={time}
-        onChangeText={setTime}
-        keyboardType="numbers-and-punctuation"
-        autoComplete="off"
+        initial="12:00"
+        onChange={setTime}
         {...errorOf('localTime')}
       />
-      <AppText variant="caption" color="muted">
-        {tReminders('reminders.field.timeHint')}
-      </AppText>
       <View style={{ gap: theme.spacing.space2 }}>
         <AppText variant="caption" color="muted">
           {tReminders('reminders.field.weekdays')}

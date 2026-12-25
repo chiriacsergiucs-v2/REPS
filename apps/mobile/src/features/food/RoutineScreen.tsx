@@ -16,12 +16,14 @@ import {
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, ListRow, Screen, TextField } from '@reps/ui-native';
+import { usePreventRemove } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
+import { confirmDiscard } from '../confirm-discard.ts';
 import { useLoad } from '../useLoad.ts';
 import { baseCommandMessage, type Note } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
@@ -41,6 +43,8 @@ type Form = {
   portion: string;
   days: ReadonlySet<Weekday>;
   active: boolean;
+  /** Something was typed or chosen since the editor opened. */
+  dirty?: boolean;
 };
 const EMPTY: Form = { name: '', energy: '', unit: null, basis: null, portion: '', days: new Set(), active: true };
 
@@ -89,6 +93,15 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
   const [message, setMessage] = useState<Note | null>(null);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+
+  const edit = (patch: Partial<Form>) => form && setForm({ ...form, ...patch, dirty: true });
+  const discard = () => {
+    if (inFlight.current) return;
+    if (form?.dirty) confirmDiscard(() => setForm(null));
+    else setForm(null);
+  };
+  // Android back closes the open editor, not the screen.
+  usePreventRemove(form !== null, discard);
 
   const save = async (): Promise<void> => {
     if (!form || inFlight.current) return;
@@ -182,37 +195,33 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
       ) : (
         <>
           <AppText accessibilityRole="header">{t('food.routine.add')}</AppText>
-          <TextField
-            label={t('food.form.name')}
-            value={form.name}
-            onChangeText={(name) => setForm({ ...form, name })}
-          />
+          <TextField label={t('food.form.name')} value={form.name} onChangeText={(name) => edit({ name })} />
           <TextField
             label={t('food.form.value')}
             keyboardType="decimal-pad"
             value={form.energy}
-            onChangeText={(energy) => setForm({ ...form, energy })}
+            onChangeText={(energy) => edit({ energy })}
             {...error('energy')}
           />
           <ChoiceGroup
             legend={t('food.form.unit')}
             value={form.unit}
             options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
-            onChange={(unit) => setForm({ ...form, unit })}
+            onChange={(unit) => edit({ unit })}
             {...error('unit')}
           />
           <ChoiceGroup
             legend={t('food.form.basis')}
             value={form.basis}
             options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
-            onChange={(basis) => setForm({ ...form, basis })}
+            onChange={(basis) => edit({ basis })}
             {...error('basis')}
           />
           <TextField
             label={t('food.form.portion')}
             keyboardType="decimal-pad"
             value={form.portion}
-            onChangeText={(portion) => setForm({ ...form, portion })}
+            onChangeText={(portion) => edit({ portion })}
             {...error('portion')}
           />
           <AppText variant="caption" color="muted">
@@ -227,16 +236,12 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
                 const days = new Set(form.days);
                 if (on) days.add(day);
                 else days.delete(day);
-                setForm({ ...form, days });
+                edit({ days });
               }}
             />
           ))}
           {errors.days ? <ErrorCaption text={t(errors.days)} /> : null}
-          <Checkbox
-            label={t('food.routine.active')}
-            checked={form.active}
-            onChange={(active) => setForm({ ...form, active })}
-          />
+          <Checkbox label={t('food.routine.active')} checked={form.active} onChange={(active) => edit({ active })} />
           <Button label={t('action.save')} disabled={busy} onPress={() => void save()} />
           <Button variant="danger" label={t('food.form.discard')} onPress={() => setForm(null)} />
         </>

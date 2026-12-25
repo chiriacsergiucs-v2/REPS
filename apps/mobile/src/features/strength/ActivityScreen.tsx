@@ -33,6 +33,7 @@ import {
   useAnnounce,
   useTheme,
 } from '@reps/ui-native';
+import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -46,6 +47,7 @@ import { NoteField, LoadingLine } from '../ui.tsx';
 import { emptyValues, measuresText, toFormValues, typedText, valuesOf, type Values } from './activity-form.ts';
 import { ConflictPanel } from '../ConflictPanel.tsx';
 import { commandText } from './shared.ts';
+import { confirmDiscard } from '../confirm-discard.ts';
 
 /** The text of a problem; a too-long problem names its limit (A10-8). */
 function problemMessage(problem: ActivityProblem): string {
@@ -57,7 +59,13 @@ function problemMessage(problem: ActivityProblem): string {
 }
 
 /** `baseRevision`: the revision chosen in the conflict panel, kept so a Retry sends the same save. */
-type Form = { editing: ActivityEntry | null; values: Values; problems: ActivityProblem[]; baseRevision?: number };
+type Form = {
+  editing: ActivityEntry | null;
+  values: Values;
+  problems: ActivityProblem[];
+  dirty?: boolean;
+  baseRevision?: number;
+};
 type Save = { kind: 'idle' } | { kind: 'saving' } | { kind: 'unconfirmed' } | { kind: 'error'; message: string };
 type Conflict = { current: ActivityEntry; mine: Values };
 
@@ -100,6 +108,18 @@ export function ActivityScreen() {
 
   useAnnounce(saveState.kind === 'saving' ? t('state.saving') : null);
 
+  const close = () => {
+    setForm(null);
+    setConflict(null);
+    setSaveState({ kind: 'idle' });
+  };
+  // Android back closes the open form, not the screen; typed values are dropped only after a yes.
+  usePreventRemove(form !== null, () => {
+    if (saveState.kind === 'saving') return;
+    if (form?.dirty) confirmDiscard(close);
+    else close();
+  });
+
   if (accountId === null) return null;
 
   const open = (editing: ActivityEntry | null) => {
@@ -112,12 +132,6 @@ export function ActivityScreen() {
     AccessibilityInfo.announceForAccessibility(
       tActivity(editing ? 'activity.form.editTitle' : 'activity.form.newTitle'),
     );
-  };
-
-  const close = () => {
-    setForm(null);
-    setConflict(null);
-    setSaveState({ kind: 'idle' });
   };
 
   const submit = async (current: Form) => {
@@ -210,7 +224,8 @@ export function ActivityScreen() {
     setMessage(commandText(back.error));
   };
 
-  const set = (patch: Partial<Values>) => form && setForm({ ...form, values: { ...form.values, ...patch } });
+  const set = (patch: Partial<Values>) =>
+    form && setForm({ ...form, dirty: true, values: { ...form.values, ...patch } });
   const problemText = (...fields: ActivityField[]): string | undefined => {
     const found = form?.problems.find((p) => fields.includes(p.field));
     return found ? problemMessage(found) : undefined;

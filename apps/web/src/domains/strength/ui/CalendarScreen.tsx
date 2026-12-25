@@ -89,6 +89,8 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
       const only = found.ok && found.value.length === 1 ? found.value[0] : undefined;
       if (only) return nav.go(nav.session(only.id));
     }
+    // The shown day again: nothing would read it, so it must not go back to loading.
+    if (date === chosen) return;
     setChosen(date);
     setSessions('loading');
   };

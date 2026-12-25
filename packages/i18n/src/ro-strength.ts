@@ -9,7 +9,7 @@ export const roStrength = {
 
   'workouts.title': 'Antrenamente',
   'workouts.calendar': 'Calendar',
-  'workouts.draftUnreadable': 'Antrenamentul nu a putut fi restaurat.',
+  'workouts.draftUnreadable': 'Antrenamentul nu a putut fi restaurat. Închide și redeschide aplicația.',
   'workouts.empty': 'Niciun antrenament încheiat încă.',
   'workouts.history': 'Istoric',
   'workouts.loadMore': 'Arată mai multe',
@@ -154,7 +154,7 @@ export const roStrength = {
   /** proposed here: the per-exercise menu button label. */
   'exercise.menu': 'Opțiuni pentru {exercise}',
 
-  'export.title': 'Exportă antrenamentele (CSV)',
+  'export.title': 'Exportă datele',
   'export.download': 'Descarcă fișierul',
   'export.leaves': 'După descărcare, fișierul nu mai este protejat de controalele de acces din Reps.',
   'export.needsOnline': 'Exportul are nevoie de conexiune.',

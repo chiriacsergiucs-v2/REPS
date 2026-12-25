@@ -7,7 +7,7 @@
 // no text is added here). The date of an entry is chosen with a day stepper; it was never typed, so the native date picker
 // (DateField, Question 763) did not replace it.
 // The activity adapter is loaded on first use, as on the web. Each day's list is kept with the account it answers for.
-import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
+import { formatCivilDate, formatDecimal, t, uniqueNames } from '@reps/i18n';
 import { tActivity, tActivityText } from '@reps/i18n/activity';
 import {
   activityProblemKey,
@@ -45,7 +45,6 @@ import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
-import { uniqueNames } from '../unique-names.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { NoteField, LoadingLine } from '../ui.tsx';

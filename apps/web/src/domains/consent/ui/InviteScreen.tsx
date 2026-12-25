@@ -37,7 +37,8 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
 
   const create = async (event?: FormEvent) => {
     event?.preventDefault();
-    if (busy) return;
+    // Until the profile loads it is unknown whether a name is required, so nothing is sent.
+    if (busy || props.askName === null) return;
     const next: typeof errors = {};
     if (props.askName && name.trim() === '') next.name = t('invite.nameRequired');
     if (label.trim() === '') next.label = t('invite.labelRequired');
@@ -137,7 +138,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
               {errors.form}
             </p>
           ) : null}
-          <Button variant="primary" type="submit" busy={busy}>
+          <Button variant="primary" type="submit" busy={busy} locked={props.askName === null}>
             {errors.form === t('state.unconfirmed') ? t('action.retry') : t('invite.create')}
           </Button>
         </form>

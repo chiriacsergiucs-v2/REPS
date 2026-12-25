@@ -5,7 +5,7 @@
 // all imported activities (ACTIVITY_KIND_ALL) until the owner answers the kind question. Text through t() (QG-07).
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { t } from '@reps/i18n';
+import { t, formatDuration, formatKcal, formatMetres, formatStart } from '@reps/i18n';
 import {
   ACTIVITY_KIND_ALL,
   activitySources,
@@ -15,7 +15,7 @@ import {
 } from '@reps/domain-transfer/model';
 import { ChoiceGroup, EmptyState, LoadingState, readFailureText, useDocumentTitle } from '../../../ui-kit/index.ts';
 import type { ActivityContext } from './activity-context.ts';
-import { formatDuration, formatKcal, formatMetres, formatSource, formatStart } from './activity-format.ts';
+import { formatSource } from './activity-format.ts';
 import './transfer.css';
 
 type Loaded =

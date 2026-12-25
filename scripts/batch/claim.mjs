@@ -131,7 +131,8 @@ const mainMigrations = (base) => {
   try {
     return gitZ('ls-tree', '-z', '--name-only', base, `${MIGRATIONS}/`).map((f) => f.split('/').pop().slice(0, 14));
   } catch {
-    return [];
+    // Without the base, a timestamp could repeat one already on it.
+    return fail(`next-migration: cannot read ${MIGRATIONS} at ${base}; fetch it or pass an existing base ref`);
   }
 };
 

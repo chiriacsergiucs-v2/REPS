@@ -28,6 +28,7 @@ import {
   readFailureText,
   TextField,
   useFocusRefusal,
+  useFocusWhenLost,
   useLeaveGuard,
 } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
@@ -131,6 +132,10 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
     };
   }, [suggestions, accountId, today, attempt, props.itemId, openForm]);
 
+  // The list and the form take each other's place: the heading of the shown one takes focus.
+  const screen = useRef<HTMLDivElement>(null);
+  useFocusWhenLost(form === null, () => screen.current?.querySelector<HTMLElement>('h2'));
+
   const save = async (): Promise<void> => {
     if (!form || inFlight.current) return;
     const checked = validateRoutineItem(form);
@@ -163,7 +168,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
   const days = (item: RoutineItem): string => item.weekdays.map((d) => t(WEEKDAY_KEY[d])).join(', ');
 
   return (
-    <div className="screen food">
+    <div ref={screen} className="screen food">
       <h1 tabIndex={-1} className="screen__title">
         {t('food.routine.title')}
       </h1>
@@ -177,7 +182,9 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
       ) : null}
       {form === null ? (
         <section aria-labelledby="food-routine-list">
-          <h2 id="food-routine-list">{t('food.routine.title')}</h2>
+          <h2 id="food-routine-list" tabIndex={-1}>
+            {t('food.routine.title')}
+          </h2>
           {load.kind === 'loading' ? <LoadingState rows={2} /> : null}
           {load.kind === 'error' ? (
             <div>
@@ -217,7 +224,9 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
         </section>
       ) : (
         <section ref={formBox} aria-labelledby="food-routine-form">
-          <h2 id="food-routine-form">{t('food.routine.add')}</h2>
+          <h2 id="food-routine-form" tabIndex={-1}>
+            {t('food.routine.add')}
+          </h2>
           <TextField label={t('food.form.name')} value={form.name} onChange={(name) => setForm({ ...form, name })} />
           <TextField
             label={t('food.form.value')}

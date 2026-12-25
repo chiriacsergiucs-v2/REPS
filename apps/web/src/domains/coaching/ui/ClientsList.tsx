@@ -3,7 +3,7 @@
 // (the policy decides who sees them: accepted relationship and a current workouts or nutrition grant), so a reload shows
 // what is stored. The filter lists only the clients whose tag for the shown week is the chosen one. No automatic tag and
 // no notification. Props only for data: the app passes the adapter. Texts through t() (QG-07).
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { formatCivilDate, t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
 import type { CoachingWeekTags, WeekTag } from '@reps/domain-coaching';
@@ -17,7 +17,9 @@ import {
   readFailureText,
   TextField,
   uniqueNames,
+  useFocusAfterRemoval,
   useFocusRefusal,
+  useFocusWhenLost,
 } from '../../../ui-kit/index.ts';
 import './coaching.css';
 
@@ -50,13 +52,22 @@ function ClientRow({
   weekStart: CivilDate;
   tags: CoachingWeekTags;
   accountId: AccountId;
-  onChanged: () => void;
+  /** Called with the row's element before it may leave the filtered list. */
+  onChanged: (row: Element | null) => void;
 }): ReactElement {
   const [draft, setDraft] = useState(current?.tag ?? '');
+  // The field follows the stored tag when it changes, without remounting the row (which would drop focus).
+  const [stored, setStored] = useState(current?.tag);
+  if (stored !== current?.tag) {
+    setStored(current?.tag);
+    setDraft(current?.tag ?? '');
+  }
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<'empty' | 'denied' | 'failed' | null>(null);
   const id: Uuid = client.relationshipId;
   const [row, refused] = useFocusRefusal<HTMLLIElement>();
+  // "Clear" goes away with the tag it cleared.
+  useFocusWhenLost(current !== undefined, () => row.current?.querySelector('input'));
 
   const run = async (clear: boolean): Promise<void> => {
     if (!clear && draft.trim() === '') {
@@ -74,7 +85,7 @@ function ClientRow({
           tags.setWeekTag({ relationshipId: id, weekStart, tag: draft.trim() }, { operationId, accountId }),
         );
     setBusy(false);
-    if (answer.ok) return onChanged();
+    if (answer.ok) return onChanged(row.current);
     setProblem(answer.error.kind === 'denied' ? 'denied' : 'failed');
   };
 
@@ -121,6 +132,8 @@ export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListP
   const [filter, setFilter] = useState('');
   const [attempt, setAttempt] = useState(0);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  const filterRef = useRef<HTMLSelectElement>(null);
+  const watchRemoval = useFocusAfterRemoval();
 
   useEffect(() => {
     let live = true;
@@ -177,7 +190,7 @@ export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListP
         <>
           <label className="clients__filter">
             <span>{t('coaching.tags.filter')}</span>
-            <select value={activeFilter} onChange={(event) => setFilter(event.target.value)}>
+            <select ref={filterRef} value={activeFilter} onChange={(event) => setFilter(event.target.value)}>
               <option value="">{t('coaching.tags.all')}</option>
               {distinct.map((tag) => (
                 <option key={tag} value={tag}>
@@ -190,14 +203,17 @@ export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListP
           <ul className="clients__list">
             {shown.map((c) => (
               <ClientRow
-                key={[c.relationshipId, weekStart, byClient.get(c.relationshipId)?.tag ?? ''].join('|')}
+                key={[c.relationshipId, weekStart].join('|')}
                 client={c}
                 name={nameOf.get(c.relationshipId) ?? label(c)}
                 current={byClient.get(c.relationshipId)}
                 weekStart={weekStart}
                 tags={tags}
                 accountId={accountId}
-                onChanged={reload}
+                onChanged={(row) => {
+                  watchRemoval(row, () => filterRef.current);
+                  reload();
+                }}
               />
             ))}
           </ul>

@@ -102,23 +102,23 @@ const activity = (id: string, source: string, startedAt: string) => ({
   energyKcal: null,
 });
 const LIST = [
-  activity('a1', 'Ceas', '2026-12-01T08:00:00.000Z'),
-  activity('a2', 'Telefon', '2026-12-10T08:00:00.000Z'),
-  activity('a3', 'Ceas', '2026-12-05T08:00:00.000Z'),
+  activity('a1', 'garmin', '2026-12-01T08:00:00.000Z'),
+  activity('a2', 'polar_electro', '2026-12-10T08:00:00.000Z'),
+  activity('a3', 'garmin', '2026-12-05T08:00:00.000Z'),
 ];
 
 describe('imported activities', () => {
   const show = () => {
     mockActivity.listActivities = jest.fn(async () => ok(LIST));
-    mockActivity.listPreferences = jest.fn(async () => ok([{ activityKind: 'all', preferredSource: 'Ceas' }]));
+    mockActivity.listPreferences = jest.fn(async () => ok([{ activityKind: 'all', preferredSource: 'garmin' }]));
     return open(<ActivitySourceScreen />);
   };
 
   it('lists the preferred source first, each group newest first', async () => {
     await show();
     await screen.findByText(t('activitySource.list.caption'));
-    const lines = screen.getAllByText(/^(Ceas|Telefon) · /).map((n) => String(n.props.children));
-    expect(lines.map((line) => line.split(' · ')[0])).toEqual(['Ceas', 'Ceas', 'Telefon']);
+    const lines = screen.getAllByText(/^(Garmin|Polar) · /).map((n) => String(n.props.children));
+    expect(lines.map((line) => line.split(' · ')[0])).toEqual(['Garmin', 'Garmin', 'Polar']);
     const titles = screen.getAllByText(/dec\. 2026/).map((n) => String(n.props.children));
     expect(titles[0]).toMatch(/^5 /);
     expect(titles[1]).toMatch(/^1 /);
@@ -127,10 +127,10 @@ describe('imported activities', () => {
   it('sends one command for a chosen source and reads the list again', async () => {
     mockActivity.setPreference = jest.fn(async () => ok(undefined));
     await show();
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Telefon' }));
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Polar' }));
     expect(mockActivity.setPreference).toHaveBeenCalledTimes(1);
     expect(mockActivity.setPreference).toHaveBeenCalledWith(
-      { activityKind: 'all', preferredSource: 'Telefon' },
+      { activityKind: 'all', preferredSource: 'polar_electro' },
       expect.objectContaining({ accountId: ACCOUNT_ID }),
     );
     expect(await screen.findByText(t('activitySource.source.saved'))).toBeTruthy();
@@ -140,7 +140,7 @@ describe('imported activities', () => {
   it('says a failed save failed and does not read again', async () => {
     mockActivity.setPreference = jest.fn(async () => err({ kind: 'unconfirmed' }));
     await show();
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Telefon' }));
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Polar' }));
     expect(await screen.findByText(t('activitySource.source.failed'))).toBeTruthy();
     expect(mockActivity.listActivities).toHaveBeenCalledTimes(1);
   });
@@ -149,7 +149,7 @@ describe('imported activities', () => {
     mockOnline = false;
     mockActivity.setPreference = jest.fn();
     await show();
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Telefon' }));
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Polar' }));
     expect(mockActivity.setPreference).not.toHaveBeenCalled();
     expect(screen.getByText(t('activitySource.source.needsOnline'))).toBeTruthy();
   });

@@ -5,7 +5,7 @@
 // screens.md define none, so the sheet carries no detail.
 export const roStrengthSchedule = {
   'schedule.title': 'Program de antrenament',
-  'schedule.intro': 'Zilele în care antrenezi. Poți schimba o zi doar pentru săptămâna aceasta.',
+  'schedule.intro': 'Zilele în care te antrenezi. Poți schimba o zi doar pentru săptămâna aceasta.',
   'schedule.week': 'Săptămâna {start} – {end}',
   'schedule.weekPrev': 'Săptămâna anterioară',
   'schedule.weekNext': 'Săptămâna următoare',
@@ -35,11 +35,11 @@ export const roStrengthSchedule = {
   'schedule.override.on': '{day}: {action} în săptămâna aceasta.',
   'schedule.saved': 'Salvat',
   'schedule.loadFailed': 'Programul nu a putut fi încărcat.',
-  'schedule.error.weekday': 'Ziua săptămânii nu este validă.',
+  'schedule.error.weekday': 'Ziua săptămânii nu este validă. Încearcă din nou.',
   'schedule.error.dayType': 'Alege tipul zilei: antrenament greu, ușor sau odihnă.',
-  'schedule.error.date': 'Data nu este validă.',
+  'schedule.error.date': 'Data nu este validă. Încearcă din nou.',
   'schedule.error.action': 'Alege o schimbare din listă.',
-  'schedule.error.detail': 'Detaliile schimbării nu sunt valide.',
+  'schedule.error.detail': 'Detaliile schimbării nu sunt valide. Încearcă din nou.',
   'schedule.error.noSession': 'Pentru ziua aceasta nu ai setat un tip de zi. Setează-l mai întâi.',
   'schedule.error.stale':
     'Între timp, programul a fost modificat. Am încărcat varianta actuală; modificarea ta nu a fost salvată.',

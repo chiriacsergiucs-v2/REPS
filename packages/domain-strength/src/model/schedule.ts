@@ -7,7 +7,7 @@
 import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
 import type { Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
-import { addDays, parseCivilDate, type CivilDate } from '@reps/shared/time';
+import { addDays, isoWeekday, mondayOf, parseCivilDate, type CivilDate } from '@reps/shared/time';
 
 export const DAY_TYPES = ['hard', 'easy', 'rest'] as const;
 export type DayType = (typeof DAY_TYPES)[number];
@@ -75,15 +75,10 @@ export function scheduleProblemKey(error: { kind: string; field?: string; code?:
 }
 
 /** The ISO weekday of a civil date, Monday = 1 .. Sunday = 7. */
-export function weekdayOfDate(date: CivilDate): ScheduleWeekday {
-  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
-  return (day === 0 ? 7 : day) as ScheduleWeekday;
-}
+export const weekdayOfDate: (date: CivilDate) => ScheduleWeekday = isoWeekday;
 
 /** The Monday of the week that holds a civil date. */
-export function weekStartOfDate(date: CivilDate): CivilDate {
-  return addDays(date, 1 - weekdayOfDate(date));
-}
+export const weekStartOfDate: (date: CivilDate) => CivilDate = mondayOf;
 
 /** The seven dates of the week that starts on `weekStart`, Monday first. */
 export function weekDates(weekStart: CivilDate): CivilDate[] {

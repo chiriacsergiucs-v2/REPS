@@ -4,7 +4,7 @@
 // `macroSummary` reads that as unknown, never 0), and the nutrient rows of the range from the owner-only view
 // `food_day_nutrients`. The device recomputes nothing (Task 218 AC 2). Kept apart from `FoodData` so the day screens and
 // their fakes are unchanged; the screens take it as a prop. An inverted range is a typed error from the function.
-import { callFunction, query, readError, type Truncated } from '@reps/backend';
+import { callFunction, MAX_ROWS, query, readError, type Truncated } from '@reps/backend';
 import { canonicalDecimal as canonical } from '@reps/shared/decimal';
 import type { Invalid, Transport, Unauthenticated } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -57,6 +57,10 @@ type NutrientRow = {
   entriesWithout: number;
 };
 
+/** `food_day_nutrients` has one row per date and nutrient; a window of this many days stays under the row cap. */
+const NUTRIENT_ROWS_PER_DAY = 6;
+const NUTRIENT_WINDOW_DAYS = Math.floor((MAX_ROWS - 1) / NUTRIENT_ROWS_PER_DAY);
+
 export const foodSeriesReads: FoodSeriesReads = {
   async getDailySeries(from, to) {
     const outcome = await callFunction('food_daily_series', { p_from: from, p_to: to });
@@ -93,15 +97,20 @@ export const foodSeriesReads: FoodSeriesReads = {
     );
   },
   async getNutrientSeries(from, to) {
-    const rows = await query<NutrientRow>(
-      'food_day_nutrients',
-      'journalDate:journal_date,nutrient,total:total_unrounded::text,entriesWithValue:entries_with_value,entriesWithout:entries_without',
-      {},
-      { column: 'journal_date', from, to },
-    );
-    if (!rows.ok) return err(readError(rows.error));
+    const read: NutrientRow[] = [];
+    for (let start = from; start <= to; start = addDays(start, NUTRIENT_WINDOW_DAYS)) {
+      const last = addDays(start, NUTRIENT_WINDOW_DAYS - 1);
+      const rows = await query<NutrientRow>(
+        'food_day_nutrients',
+        'journalDate:journal_date,nutrient,total:total_unrounded::text,entriesWithValue:entries_with_value,entriesWithout:entries_without',
+        {},
+        { column: 'journal_date', from: start, to: last < to ? last : to },
+      );
+      if (!rows.ok) return err(readError(rows.error));
+      read.push(...rows.value);
+    }
     const byDate = new Map<CivilDate, DayNutrientLine[]>();
-    for (const row of rows.value) {
+    for (const row of read) {
       if (row.journalDate < from || row.journalDate > to) continue;
       const lines = byDate.get(row.journalDate) ?? [];
       lines.push({

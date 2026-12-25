@@ -58,6 +58,8 @@ export function SignInScreen(props: SignInScreenProps): ReactElement {
   const [email, setEmail] = useState(keptEmail);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  // Counts answered resends: each one puts the "code sent" line in anew, so it is announced again.
+  const [resends, setResends] = useState(0);
   // Set at once on a press, so two presses before the next render send one request (the resend button too, A4-16).
   const inFlight = useRef(false);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
@@ -127,7 +129,13 @@ export function SignInScreen(props: SignInScreenProps): ReactElement {
         onCodeChange={setCode}
         onRequestCode={() => void send(() => setStep('code'))}
         onVerify={() => void verify()}
-        onResend={() => void send(() => setCode(''))}
+        onResend={() =>
+          void send(() => {
+            setCode('');
+            setResends((n) => n + 1);
+          })
+        }
+        resends={resends}
         onChangeEmail={() => {
           setStep('email');
           setCode('');

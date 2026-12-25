@@ -1,5 +1,8 @@
 # Web and native parity (2026-12-21)
 
+Rows for the nutrition report and the weekly summary and history updated 2026-12-25: the phone has print, picture save
+and line charts (Tasks 896, 897).
+
 Made by the design critique of 2026-12-21 (`goals/design-critique-2026-12-21.md`, task D6). Method: the screens each app
 has, read from `apps/web/src/app/routes*.ts` and `apps/web/src/domains/*/ui/` for the web, and from
 `apps/mobile/app/**` for the native app (file listing, 2026-12-21). The native feature registry
@@ -12,8 +15,8 @@ screen exists in the app; it does not say the screen matches its drawing.
 | Sign in, account, consent, privacy, about | yes | yes | none |
 | Journal home and dashboard | yes | yes | none |
 | Food day, add by label, energy only, entry, goals, repeat entry | yes | yes | none |
-| Nutrition report, saved meals, nutrient analysis, personal foods, meal ideas, routine items | yes | built (Task 896); no print action | Task 896 |
-| Weekly summary, history | yes | built (Task 897); no picture save, charts as value lists | Task 897 |
+| Nutrition report, saved meals, nutrient analysis, personal foods, meal ideas, routine items | yes | yes | none |
+| Weekly summary, history | yes | yes | none |
 | Notification settings, reminder settings | yes | built (Task 898) | Task 898 |
 | Workouts, active workout, session, calendar, activity, exercise history | yes | yes | none |
 | Training schedule, reassign sets | yes | built (Task 899) | Task 899 |

@@ -109,7 +109,10 @@ export function WorkoutsScreen() {
 
   const discardOther = async (other: WorkoutDraft) => {
     const done = await strengthData.discardDraft(other);
-    if (!done.ok) return setMessage(t('active.unconfirmedNoDiscard'));
+    if (!done.ok)
+      return setMessage(
+        t(done.error.kind === 'unconfirmed' ? 'active.unconfirmedNoDiscard' : 'active.discardFailed'),
+      );
     void cancelRestEndNotification();
     setDraft(null);
   };

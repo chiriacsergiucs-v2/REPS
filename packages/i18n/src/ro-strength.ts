@@ -48,10 +48,16 @@ export const roStrength = {
   'active.saveSet': 'Salvează setul',
   'active.setDeleted': 'Set șters',
   'active.setSavedAnnounce': 'Set {n} salvat: {summary}',
-  'active.storageFailed': 'Setul nu a putut fi salvat pe acest dispozitiv.',
+  'active.storageFailed': 'Setul nu a putut fi salvat pe acest dispozitiv. Încearcă din nou.',
+  /** proposed here: the draft could not be removed. */
+  'active.discardFailed': 'La antrenament nu s-a putut renunța pe acest dispozitiv. Încearcă din nou.',
+  /** proposed here: the draft could not be read, so nothing was changed. */
+  'active.readFailed': 'Antrenamentul nu a putut fi citit de pe acest dispozitiv. Încearcă din nou.',
+  /** proposed here: the finish could not read or keep the draft. */
+  'active.finishFailed': 'Antrenamentul nu a putut fi încheiat pe acest dispozitiv. Încearcă din nou.',
   'active.unconfirmed': 'Antrenamentul nu este confirmat încă. Este păstrat pe acest dispozitiv.',
   'active.unconfirmedNoDiscard':
-    'Nu poți folosi „Renunță” până nu primești răspunsul: deschide antrenamentul și apasă „Încearcă din nou”.',
+    'Nu poți folosi „Renunță la antrenament” până nu primești răspunsul: deschide antrenamentul și apasă „Încearcă din nou”.',
   'active.unconfirmedReadOnly':
     'Antrenamentul a fost trimis, dar confirmarea nu a sosit. Seturile nu se mai pot modifica până la răspuns.',
   /** proposed here: open the set form for an exercise already in the workout. */

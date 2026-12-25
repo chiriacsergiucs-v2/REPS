@@ -369,7 +369,7 @@ export function ActiveWorkoutScreen({
         setFinishState('draft_kept');
         return setMessage(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
       case 'storage_unavailable':
-        return setMessage(t('active.storageFailed'));
+        return setMessage(t('active.finishFailed'));
     }
   };
 
@@ -378,7 +378,7 @@ export function ActiveWorkoutScreen({
     const done = await data.discardDraft(active);
     if (!done.ok)
       return setMessage(
-        done.error.kind === 'unconfirmed' ? t('active.unconfirmedNoDiscard') : t('active.storageFailed'),
+        done.error.kind === 'unconfirmed' ? t('active.unconfirmedNoDiscard') : t('active.discardFailed'),
       );
     nav.go(nav.workouts, { replace: true });
   };

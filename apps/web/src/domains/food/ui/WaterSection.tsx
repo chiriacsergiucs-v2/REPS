@@ -40,6 +40,8 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
   const [amount, setAmount] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Cleared by every new action, so each saved amount is announced, also a repeated one.
+  const [added, setAdded] = useState(false);
   // The typed amount was refused: the field is marked and described by the message below it.
   const [refused, setRefused] = useState(false);
   const messageId = useId();
@@ -64,6 +66,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
 
   const save = async (ml: number) => {
     if (inFlight.current) return; // a double tap never sends a second command (Task 774)
+    setAdded(false);
     setMessage(null);
     setRefused(false);
     if (!online) {
@@ -85,6 +88,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
       return;
     }
     setAmount('');
+    setAdded(true);
     reload();
   };
 
@@ -111,6 +115,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
   };
 
   const remove = async (entry: WaterEntry) => {
+    setAdded(false);
     setMessage(null);
     setRefused(false);
     if (!online) {
@@ -175,6 +180,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
           {message}
         </p>
       ) : null}
+      <p role="status">{added ? t('food.water.added') : ''}</p>
       {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}
       {day && day.entries.length === 0 ? <EmptyState text={t('food.water.empty')} /> : null}
       {day && day.entries.length > 0 ? (

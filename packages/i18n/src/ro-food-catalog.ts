@@ -24,6 +24,6 @@ export const roFoodCatalog = {
   'food.scan.forMeal': 'Scanează un produs pentru {slot}',
   'food.scan.hint': 'Ține codul de bare în fața camerei.',
   'food.scan.video': 'Imaginea camerei',
-  'food.scan.looking': 'Caut produsul…',
+  'food.scan.looking': 'Se caută produsul…',
   'food.scan.again': 'Scanează din nou',
 } as const satisfies Record<string, string>;

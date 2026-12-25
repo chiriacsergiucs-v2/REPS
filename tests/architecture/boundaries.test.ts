@@ -75,6 +75,17 @@ describe('T-174 domain boundaries on the source', () => {
     expect(rules(checkBoundaries(bad)).filter((r) => r === 'EN-1/EN-2')).toHaveLength(2);
   });
 
+  // Audit P3-12: a shared or composing file must not carry a forbidden domain into a mobile domain folder.
+  test('T-174 EN-1/EN-2 a mobile domain folder reaching a forbidden domain through shared files fails', () => {
+    const bad = plus({
+      'packages/domain-food/src/index.ts': '',
+      'apps/mobile/src/features/dashboard/View.tsx': "import '@reps/domain-food';",
+      'apps/mobile/src/features/shared.ts': "import './dashboard/View.tsx';",
+      'apps/mobile/src/features/strength/Screen.tsx': "import '../shared.ts';",
+    });
+    expect(rules(checkBoundaries(bad))).toEqual(['EN-1/EN-2']);
+  });
+
   test('T-174 EN-3 a deep import into another domain fails', () => {
     const bad = plus({ 'apps/web/src/domains/coaching/ui/Deep.tsx': "import '@reps/domain-strength/model';" });
     expect(rules(checkBoundaries(bad))).toContain('EN-3');
@@ -137,6 +148,10 @@ describe('T-174 domain boundaries on the source', () => {
   test('T-174 EN-7 a matrix that differs from domains.md, or an edge that is no domain edge, fails', () => {
     expect(rules(checkDocs(domainsDoc, { ...MATRIX, transfer: [] }))).toContain('EN-7');
     expect(rules(checkDocs(domainsDoc, { ...MATRIX, identity: ['food'] }))).toContain('EN-7');
+    // Audit P3-02: a row that lost a column separator reads its forbidden list as allowed.
+    const merged = domainsDoc.replace(/^(\| food \|.*) \| ([^|]*\|)$/m, '$1 $2');
+    expect(merged).not.toBe(domainsDoc);
+    expect(rules(checkDocs(merged))).toContain('EN-7');
   });
 
   test('T-174 EN-7 domains.md V1 edges equal the code matrix and each is a domain edge', () => {

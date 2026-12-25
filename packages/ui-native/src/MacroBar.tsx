@@ -36,7 +36,9 @@ export function MacroBar({
       accessibilityState={{ disabled, busy: state.kind === 'loading' }}
       style={{ gap: theme.spacing.space1, opacity: disabled ? 0.55 : 1 }}
     >
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <View
+        style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: theme.spacing.space1 }}
+      >
         <AppText variant="caption">{label}</AppText>
         {state.kind === 'ready' ? (
           <AppText variant="caption" color="muted">
@@ -51,6 +53,9 @@ export function MacroBar({
             height: 10,
             borderRadius: theme.radius.pill,
             backgroundColor: theme.colors.cardBorder,
+            // The card border and the light tones are under 3:1: the track and the fill's end have an edge (WCAG 1.4.11).
+            borderWidth: 1,
+            borderColor: theme.colors.controlBorder,
             overflow: 'hidden',
           }}
         >
@@ -60,6 +65,8 @@ export function MacroBar({
               width: `${drawnFraction(fraction) * 100}%`,
               borderRadius: theme.radius.pill,
               backgroundColor: theme.colors[tone],
+              borderRightWidth: drawnFraction(fraction) > 0 ? 1 : 0,
+              borderColor: theme.colors.controlBorder,
             }}
           />
         </View>

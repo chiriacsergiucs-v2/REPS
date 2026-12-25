@@ -7,7 +7,7 @@
 import { addDecimals, compareDecimals, divideRounded, multiplyDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Invalid } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
-import { addDays, parseCivilDate, type CivilDate } from '@reps/shared/time';
+import { addDays, parseCivilDate, type CivilDate, mondayOf, isoWeekday } from '@reps/shared/time';
 import type { EnergyUnit } from './types.ts';
 
 export type WeekBudget = { energyKcal: Decimal; effectiveFrom: CivilDate; revision: number };
@@ -42,7 +42,7 @@ function daysBetween(from: CivilDate, to: CivilDate): number {
 
 /** The remaining budget of a week and per remaining day, from the read result and today's journal date. */
 export function remainingBudget(progress: WeekProgress, today: CivilDate): Result<BudgetRemaining, BudgetError> {
-  if (!parseCivilDate(progress.weekStart).ok || new Date(`${progress.weekStart}T00:00:00Z`).getUTCDay() !== 1) {
+  if (!parseCivilDate(progress.weekStart).ok || isoWeekday(progress.weekStart) !== 1) {
     return err({ kind: 'invalid', field: 'weekStart', code: 'not_monday' });
   }
   if (!parseCivilDate(today).ok) return err({ kind: 'invalid', field: 'today', code: 'invalid' });
@@ -76,7 +76,4 @@ function perDay(remaining: Decimal, days: number): Decimal {
 }
 
 /** The Monday of the week that holds a journal date (D-334): the week the budget belongs to. */
-export function weekStartOf(date: CivilDate): CivilDate {
-  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
-  return addDays(date, -((day + 6) % 7));
-}
+export const weekStartOf: (date: CivilDate) => CivilDate = mondayOf;

@@ -70,7 +70,7 @@ describe('renderWeb', () => {
   test('P: the type, space and radius tokens are written in kebab case', () => {
     const css = readFileSync(webFile, 'utf8');
     for (const name of [
-      '--text-display-size: 34px',
+      '--text-display-size: 2.125rem',
       '--space-4: 16px',
       '--radius-pill: 999px',
       '--card-border: #ffffff2e',

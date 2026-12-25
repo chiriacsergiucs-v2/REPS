@@ -39,6 +39,7 @@ export const roFood = {
   'food.water.quick': 'Adaugă {ml} ml',
   'food.water.amount': 'Cantitate în ml',
   'food.water.invalid': 'Introdu un număr întreg de mililitri, mai mare decât 0.',
+  'food.water.added': 'Apă adăugată',
   'food.water.deleted': 'Apă ștearsă',
   'food.water.empty': 'Nicio apă înregistrată',
   'food.water.row': '{ml} ml',

@@ -1,10 +1,12 @@
 // Accounts on the local stack for the two-connection integration tests (T-023, T-228; G-034, G-055). Each account is
 // its own SDK client with its own in-memory session, so two accounts (or two calls of one account) run side by side.
-// The accounts are synthetic (FX-01): created by the auth API's email sign-up, which the local stack answers with a
-// session at once (supabase/config.toml: email confirmations off), so no code email is spent (the stack sends two an
-// hour, tests/integration/sign-in.test.ts). Only the stack's public URL and publishable key are used
-// (scripts/with-local-stack.mjs, QG-12); every write goes through the same SQL functions the app calls (ADR-009).
+// The accounts are synthetic (FX-01): created already confirmed by the auth admin API, so no code email is spent (the
+// stack sends two an hour, tests/integration/sign-in.test.ts; a public sign-up needs the mailbox, supabase/config.toml).
+// The admin call needs the local stack's secret key: read here from `supabase status`, used for that one call, never
+// printed or passed on (QG-12). Every write goes through the same SQL functions the app calls (ADR-009).
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { join } from 'node:path';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { HEALTH_CONSENT_VERSION } from '../../packages/domain-identity/src/model/consent.ts';
 
@@ -18,12 +20,28 @@ export function stackConfigured(): boolean {
 
 export type Account = { id: string; email: string; db: SupabaseClient };
 
+let admin: SupabaseClient | undefined;
+/** The admin client of the local stack only: a hosted URL is refused. */
+function adminClient(): SupabaseClient {
+  if (admin) return admin;
+  if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(API)) throw new Error('admin calls run on the local stack only');
+  const out = execFileSync(join(process.cwd(), 'node_modules', '.bin', 'supabase'), ['status', '-o', 'json'], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  const { SECRET_KEY } = JSON.parse(out.slice(out.indexOf('{'))) as { SECRET_KEY: string };
+  admin = createClient(API, SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  return admin;
+}
+
 /** A new synthetic account, signed in on its own client. */
 export async function newAccount(prefix: string, password = `T-${randomUUID()}`): Promise<Account> {
   const db = createClient(API, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const email = `${prefix}-${Date.now().toString(36)}-${randomUUID().slice(0, 8)}@example.test`;
-  const { data, error } = await db.auth.signUp({ email, password });
-  if (error || !data.session || !data.user) throw new Error(`sign-up refused (${error?.code ?? 'no session'})`);
+  const created = await adminClient().auth.admin.createUser({ email, password, email_confirm: true });
+  if (created.error) throw new Error(`account refused (${created.error.code})`);
+  const { data, error } = await db.auth.signInWithPassword({ email, password });
+  if (error || !data.session || !data.user) throw new Error(`sign-in refused (${error?.code ?? 'no session'})`);
   return { id: data.user.id, email, db };
 }
 

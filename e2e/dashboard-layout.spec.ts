@@ -54,7 +54,7 @@ async function mountGrid(page: Page, sizes: readonly string[], toolbar: boolean)
         section.append(title);
         if (withToolbar) {
           const bar = make('div', 'widget__toolbar');
-          bar.setAttribute('role', 'toolbar');
+          bar.setAttribute('role', 'group');
           bar.setAttribute('aria-label', `Widget ${i}`);
           for (const [variant, label] of buttons) bar.append(button(variant, label));
           section.append(bar);

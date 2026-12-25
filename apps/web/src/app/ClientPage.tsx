@@ -137,6 +137,14 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
   const [rows, setRows] = useState<Rows>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [shown, setShown] = useState(PAGE);
+  // The last page removes "load more": the focus it held goes to the first row that page added.
+  const list = useRef<HTMLUListElement>(null);
+  const firstAdded = useRef<number | null>(null);
+  useEffect(() => {
+    if (firstAdded.current === null || firstAdded.current >= shown) return;
+    if (document.activeElement === document.body) list.current?.querySelectorAll('a')[firstAdded.current]?.focus();
+    firstAdded.current = null;
+  }, [shown, rows]);
   const readSize = useRef(PAGE + 1);
   // One "load more" at a time: a second press before the answer would count a page that was never read.
   const loadingMore = useRef(false);
@@ -166,6 +174,7 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
     readSize.current = shown + PAGE + 1;
     const found = await data.strengthTrainer.listClientSessions(clientId, { limit: readSize.current });
     setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
+    firstAdded.current = shown;
     setShown((n) => n + PAGE);
     loadingMore.current = false;
     setBusy(false);
@@ -193,7 +202,7 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
         <EmptyState text={t('client.noSessions')} />
       ) : (
         <>
-          <ul className="list">
+          <ul ref={list} className="list">
             {rows.value.slice(0, shown).map((s) => (
               <li key={s.id}>
                 <ListRow

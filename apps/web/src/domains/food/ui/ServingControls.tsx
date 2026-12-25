@@ -5,12 +5,12 @@
 // does nothing and a retry after an unconfirmed answer resends the same id and payload (ADR-010). Out: logging a count
 // of a serving in the journal (no log action for a personal food exists yet), editing and deleting a serving. All text
 // through t() (QG-07).
-import { useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { servingPortion, validateServing, type ServingDraft, type ServingField } from '@reps/domain-food/model';
 import type { FoodServings, PersonalFood, Serving, ServingError, ServingInput } from '@reps/domain-food';
-import { Button, NumberField, TextField } from '../../../ui-kit/index.ts';
+import { Button, focusFirstInvalid, NumberField, TextField } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, decimalText, energyText } from './shared.ts';
 import './food.css';
 
@@ -48,6 +48,9 @@ export function ServingControls(props: ServingControlsProps): ReactElement {
   const [busy, setBusy] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const inFlight = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  // A refused submit puts focus on the first field marked invalid.
+  useEffect(() => focusFirstInvalid(formRef.current), [errors]);
   const held = useRef<ServingInput | null>(null);
   const heading = `food-serving-title-${food.id}`;
   const nameId = `food-serving-name-${food.id}`;
@@ -134,6 +137,7 @@ export function ServingControls(props: ServingControlsProps): ReactElement {
         </ul>
       ) : null}
       <form
+        ref={formRef}
         noValidate
         onSubmit={(event) => {
           event.preventDefault();

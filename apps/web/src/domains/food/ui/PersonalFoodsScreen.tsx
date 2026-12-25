@@ -28,6 +28,7 @@ import {
   Button,
   ChoiceGroup,
   EmptyState,
+  focusFirstInvalid,
   LoadingState,
   NumberField,
   readFailureText,
@@ -87,6 +88,9 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
   const [busy, setBusy] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const inFlight = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  // A refused submit puts focus on the first field marked invalid.
+  useEffect(() => focusFirstInvalid(formRef.current), [errors]);
   const held = useRef<PersonalFoodInput | null>(null);
 
   useEffect(() => {
@@ -252,6 +256,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
       <section aria-labelledby="personal-food-new">
         <h2 id="personal-food-new">{t('food.personal.formTitle')}</h2>
         <form
+          ref={formRef}
           noValidate
           onSubmit={(event) => {
             event.preventDefault();

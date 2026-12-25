@@ -4,7 +4,15 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
-import { Button, EmptyState, MenuButton, readFailureText, TextField, useToast } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  EmptyState,
+  MenuButton,
+  readFailureText,
+  TextField,
+  useToast,
+  uniqueNames,
+} from '../../../ui-kit/index.ts';
 import type { CivilDate } from '@reps/shared/time';
 import {
   validateWaterAmount,
@@ -138,6 +146,9 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
     reload();
   };
 
+  // Equal amounts get an ordinal, so no two row menus share a name.
+  const amounts = uniqueNames((day?.entries ?? []).map((entry) => mlFormat.format(entry.amountMl)));
+
   return (
     <section className="food__section" aria-labelledby="food-water-title">
       <h2 id="food-water-title" className="food__section-title">
@@ -183,13 +194,13 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
       {day && day.entries.length === 0 ? <EmptyState text={t('food.water.empty')} /> : null}
       {day && day.entries.length > 0 ? (
         <ul className="food__list">
-          {day.entries.map((entry) => {
+          {day.entries.map((entry, index) => {
             const label = t('food.water.row', { ml: mlFormat.format(entry.amountMl) });
             return (
               <li key={entry.id} className="food__entry">
                 <span className="food__entry-text">{label}</span>
                 <MenuButton
-                  label={t('food.water.menu', { ml: mlFormat.format(entry.amountMl) })}
+                  label={t('food.water.menu', { ml: amounts[index] ?? '' })}
                   items={[{ label: t('action.delete'), tone: 'danger' as const, onSelect: () => void remove(entry) }]}
                 />
               </li>

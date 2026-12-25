@@ -144,7 +144,7 @@ describe('native dashboard host edit mode', () => {
     expect(mockIdentity.setDashboardLayout).not.toHaveBeenCalled();
   });
 
-  it('Gata saves the edited layout with the stored base revision and one operation id; Renunță sends nothing', async () => {
+  it('Gata saves the edited layout with the stored base revision and one operation id; Anulează sends nothing', async () => {
     mockIdentity.getDashboardLayout.mockImplementation(async () =>
       ok(record(4, layout(['food_today', 'M'], ['workout_start', 'M']))),
     );

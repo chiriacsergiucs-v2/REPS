@@ -418,7 +418,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:dashboard.remove` "Elimină" (Remove) [P] unless the widget is fixed (start or continue workout, the trainer-note
   link; AC-F098-09). Under the list: `k:dashboard.add` "Adaugă un widget" (Add a widget) [P] opens CMP-215
   AddWidgetSheet; `k:dashboard.reset` "Revino la aranjamentul implicit" (Back to the default layout) [P]; `k:dashboard.done` "Gata" (Done)
-  [P] saves (C-ID-14); `k:dashboard.cancel` "Renunță" (Cancel) [P] discards. Each change is announced in the toast
+  [P] saves (C-ID-14); `k:dashboard.cancel` "Anulează" (Cancel) [P] discards. Each change is announced in the toast
   region: `k:dashboard.moved` "{widget}: poziția {position} din {total}" ({widget}: position {position} of {total}) [P],
   `k:dashboard.resized` "{widget}: {size}" ({widget}: {size}) [P], `k:dashboard.added` "Widget adăugat: {widget}"
   (Widget added: {widget}) [P], `k:dashboard.removed` "Widget eliminat: {widget}" (Widget removed: {widget}) [P]; focus stays on the moved
@@ -3302,7 +3302,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `dashboard.action` | {action}: {widget} | {action}: {widget} | proposed copy |
 | `dashboard.add` | Adaugă un widget | Add a widget | proposed copy |
 | `dashboard.added` | Widget adăugat: {widget} | Widget added: {widget} | proposed copy |
-| `dashboard.cancel` | Renunță | Cancel | proposed copy |
+| `dashboard.cancel` | Anulează | Cancel | proposed copy |
 | `dashboard.configure` | Configurează | Configure | proposed copy |
 | `dashboard.conflict` | Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată. | The layout was changed on another device. We loaded the saved version. | proposed copy |
 | `dashboard.done` | Gata | Done | proposed copy |

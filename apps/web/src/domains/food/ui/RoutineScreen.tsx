@@ -272,7 +272,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
             {t('action.save')}
           </Button>
           <Button variant="secondary" onPress={() => setForm(null)}>
-            {t('food.form.discard')}
+            {t('action.cancel')}
           </Button>
         </section>
       )}

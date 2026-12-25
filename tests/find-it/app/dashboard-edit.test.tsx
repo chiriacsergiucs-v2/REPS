@@ -101,7 +101,7 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
     expect(screen.queryByRole('toolbar')).toBeNull();
   });
 
-  test('size, remove, add and reset change the layout; Renunță leaves the saved one and sends nothing', async () => {
+  test('size, remove, add and reset change the layout; Anulează leaves the saved one and sends nothing', async () => {
     const identity = fakeIdentity();
     const { user } = home(width, identity);
     await openEdit(user);

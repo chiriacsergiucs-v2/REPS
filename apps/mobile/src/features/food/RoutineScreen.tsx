@@ -248,7 +248,7 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
             onChange={(active) => setForm({ ...form, active })}
           />
           <Button label={t('action.save')} disabled={busy} onPress={() => void save()} />
-          <Button variant="danger" label={t('food.form.discard')} onPress={() => setForm(null)} />
+          <Button variant="danger" label={t('action.cancel')} onPress={() => setForm(null)} />
         </>
       )}
     </Screen>

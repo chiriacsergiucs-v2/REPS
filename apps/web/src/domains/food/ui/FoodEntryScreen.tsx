@@ -10,6 +10,7 @@ import {
   Button,
   ConfirmDialog,
   LoadingState,
+  readFailureText,
   StatusTag,
   useFocusWhenLost,
 } from '../../../ui-kit/index.ts';
@@ -124,7 +125,11 @@ function FoodEntryDetails({
   );
 }
 
-type Load = { kind: 'loading' } | { kind: 'ready'; entry: FoodEntry } | { kind: 'missing' } | { kind: 'offline' };
+type Load =
+  | { kind: 'loading' }
+  | { kind: 'ready'; entry: FoodEntry }
+  | { kind: 'missing' }
+  | { kind: 'error'; error: { readonly kind: string } };
 
 export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
   const { data, accountId, nav, entryId, today, online } = props;
@@ -134,13 +139,14 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [repeating, setRepeating] = useState(false);
   const [repeated, setRepeated] = useState<number | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
     void data.getFoodEntry({ entryId, accountId }).then(async (found) => {
       if (!live) return;
       if (!found.ok) {
-        setLoad(found.error.kind === 'offline' ? { kind: 'offline' } : { kind: 'missing' });
+        setLoad(found.error.kind === 'not_found' ? { kind: 'missing' } : { kind: 'error', error: found.error });
         return;
       }
       setLoad({ kind: 'ready', entry: found.value });
@@ -154,10 +160,16 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
     return () => {
       live = false;
     };
-  }, [data, accountId, entryId]);
+  }, [data, accountId, entryId, attempt]);
 
   const entry = load.kind === 'ready' ? load.entry : null;
-  const title = entry ? entryName(entry) : t('food.detail.missing');
+  const loadError =
+    load.kind !== 'error'
+      ? null
+      : load.error.kind === 'offline'
+        ? t('food.day.offlineNotLoaded')
+        : readFailureText(load.error);
+  const title = entry ? entryName(entry) : (loadError ?? t('food.detail.missing'));
   useEffect(() => {
     document.title = `${title} · ${t('shell.wordmark')}`;
   }, [title]);
@@ -168,8 +180,10 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
     screen.current?.querySelector<HTMLElement>('[role="status"] button, h1'),
   );
 
+  // A second tap on Undo or Delete would send the old revision again and report a false conflict.
+  const inFlight = useRef(false);
   const write = async (deleted: boolean) => {
-    if (!entry) return;
+    if (!entry || inFlight.current) return;
     setMessage(null);
     if (!online) {
       setMessage('error.offlineWrite');
@@ -177,10 +191,12 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
     }
     const input = { entryId: entry.id, baseRevision: entry.revision };
     const key = pendingKey(accountId, 'food_set_entry_deleted', entry.id, deleted ? 'delete' : 'undo');
+    inFlight.current = true;
     const result = await runWithPending(key, input, (operationId) => {
       const opts = { operationId, accountId };
       return deleted ? data.deleteFoodEntry(input, opts) : data.undoDeleteFoodEntry(input, opts);
     });
+    inFlight.current = false;
     // Without a health consent the delete answers no record (ADR-044): the shown entry keeps its own values.
     if (result.ok) setLoad({ kind: 'ready', entry: { ...entry, ...result.value } });
     else setMessage(commandMessage(result.error));
@@ -202,8 +218,19 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
       <div className="screen food">
         {backButton}
         <h1 tabIndex={-1} className="screen__title">
-          {t(load.kind === 'offline' ? 'food.day.offlineNotLoaded' : 'food.detail.missing')}
+          {loadError ?? t('food.detail.missing')}
         </h1>
+        {load.kind === 'error' ? (
+          <Button
+            variant="secondary"
+            onPress={() => {
+              setLoad({ kind: 'loading' });
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {t('action.retry')}
+          </Button>
+        ) : null}
         <a className="link" href={nav.href(nav.day(today))}>
           {t('food.day.title')}
         </a>

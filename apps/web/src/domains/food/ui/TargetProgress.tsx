@@ -14,7 +14,7 @@ import {
   type NutrientTarget,
 } from '@reps/domain-food/model';
 import { Button, readFailureText } from '../../../ui-kit/index.ts';
-import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, type FoodContext } from './shared.ts';
+import { AMOUNT_UNIT_KEY, decimalText, NUTRIENT_LABEL, type FoodContext } from './shared.ts';
 import './food.css';
 
 const mlFormat = new Intl.NumberFormat(LOCALE);
@@ -57,7 +57,7 @@ export function TargetProgress(props: FoodContext & { date: CivilDate; reloadKey
     if (!view || !target) return [];
     const values = {
       nutrient: t(NUTRIENT_LABEL[nutrient]),
-      target: nutrient === 'water' ? mlFormat.format(Number(target.amount)) : formatAmount(target.amount),
+      target: decimalText(target.amount),
       unit: t(AMOUNT_UNIT_KEY[target.unit]),
     };
     if (nutrient === 'water') {

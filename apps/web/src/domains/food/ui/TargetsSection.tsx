@@ -2,17 +2,18 @@
 // units only; the unit follows the nutrient; an optional weekday. Owner-only. The save is confirmed before the list
 // changes. No recommendation and no reference value.
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import { LOCALE, t } from '@reps/i18n';
+import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { Button, ChoiceGroup, EmptyState, NumberField, readFailureText, TextField } from '../../../ui-kit/index.ts';
+import { LoadingState, Button, ChoiceGroup, EmptyState, NumberField, TextField, useFocusRefusal } from '../../../ui-kit/index.ts';
 import {
-  formatAmount,
   TARGET_NUTRIENTS,
   validateTargetInput,
   type NutrientTarget,
   type TargetDraft,
+  type TargetField,
 } from '@reps/domain-food/model';
-import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import { AMOUNT_UNIT_KEY, decimalText, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import { ReadError } from './ReadError.tsx';
 import './food.css';
 import { targetMessage } from '@reps/app-core/food';
 
@@ -20,8 +21,6 @@ const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;
 
 const dayText = (weekday: NutrientTarget['weekday']): string =>
   weekday === null ? t('food.targets.everyDay') : t(WEEKDAY_KEY[weekday]);
-
-const mlFormat = new Intl.NumberFormat(LOCALE);
 
 export function TargetsSection(props: FoodContext): ReactElement {
   const { data, accountId, today, online } = props;
@@ -33,6 +32,12 @@ export function TargetsSection(props: FoodContext): ReactElement {
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const [saved, setSaved] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<TargetField, MessageKey>>>({});
+  const [formBox, refused] = useFocusRefusal<HTMLFormElement>();
+  const errorOf = (field: TargetField): { error?: string } => {
+    const key = errors[field];
+    return key ? { error: t(key) } : {};
+  };
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
@@ -52,6 +57,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
   const update = (next: Partial<TargetDraft>) => {
     setSaved(false);
     setMessage(null);
+    setErrors({});
     setDraft((d) => ({ ...d, ...next }));
   };
 
@@ -64,7 +70,17 @@ export function TargetsSection(props: FoodContext): ReactElement {
     }
     const checked = validateTargetInput(draft);
     if (!checked.ok) {
-      setMessage(t('food.targets.invalid'));
+      const found: Partial<Record<TargetField, MessageKey>> = {};
+      for (const { field } of checked.error)
+        found[field] =
+          field === 'amount'
+            ? 'food.targets.invalid'
+            : field === 'effectiveFrom'
+              ? 'food.dateNeeded'
+              : 'food.choiceNeeded';
+      setErrors(found);
+      setMessage(null);
+      refused();
       return;
     }
     const input = checked.value;
@@ -91,7 +107,16 @@ export function TargetsSection(props: FoodContext): ReactElement {
       <h2 id="food-targets-title" className="food__section-title">
         {t('food.targets.title')}
       </h2>
-      {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}
+      {targets === null && !failed ? <LoadingState rows={2} /> : null}
+      {failed ? (
+        <ReadError
+          error={failed.error}
+          onRetry={() => {
+            setFailed(null);
+            reload();
+          }}
+        />
+      ) : null}
       {targets && targets.length === 0 ? <EmptyState text={t('food.targets.empty')} /> : null}
       {targets && targets.length > 0 ? (
         <ul className="food__list">
@@ -100,8 +125,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
               <span className="food__entry-text">
                 {t('food.targets.row', {
                   nutrient: t(NUTRIENT_LABEL[target.nutrient]),
-                  amount:
-                    target.nutrient === 'water' ? mlFormat.format(Number(target.amount)) : formatAmount(target.amount),
+                  amount: decimalText(target.amount),
                   unit: t(AMOUNT_UNIT_KEY[target.unit]),
                   day: dayText(target.weekday),
                 })}
@@ -111,6 +135,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
         </ul>
       ) : null}
       <form
+        ref={formBox}
         className="food"
         noValidate
         onSubmit={(event) => {
@@ -124,12 +149,14 @@ export function TargetsSection(props: FoodContext): ReactElement {
           value={draft.nutrient}
           options={TARGET_NUTRIENTS.map((n) => ({ value: n, label: t(NUTRIENT_LABEL[n]) }))}
           onChange={(nutrient) => update({ nutrient })}
+          {...errorOf('nutrient')}
         />
         <NumberField
           id="target-amount"
           label={t('food.targets.amount')}
           value={draft.amount}
           onChange={(amount) => update({ amount })}
+          {...errorOf('amount')}
         />
         <ChoiceGroup
           legend={t('food.targets.weekday')}
@@ -140,12 +167,14 @@ export function TargetsSection(props: FoodContext): ReactElement {
             label: w === '' ? t('food.targets.everyDay') : t(WEEKDAY_KEY[Number(w) as 1]),
           }))}
           onChange={(weekday) => update({ weekday })}
+          {...errorOf('weekday')}
         />
         <TextField
           label={t('food.goals.from')}
           type="date"
           value={draft.effectiveFrom}
           onChange={(effectiveFrom) => update({ effectiveFrom })}
+          {...errorOf('effectiveFrom')}
         />
         {message ? (
           <p role="alert" className="field__error">
@@ -153,7 +182,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
           </p>
         ) : null}
         {saved ? <p role="status">{t('food.targets.saved')}</p> : null}
-        <Button variant="primary" busy={busy} onPress={() => void submit()}>
+        <Button variant="primary" type="submit" busy={busy}>
           {t('food.targets.add')}
         </Button>
       </form>

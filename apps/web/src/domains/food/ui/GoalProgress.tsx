@@ -7,6 +7,7 @@ import { ProgressRing } from '../../../ui-kit/index.ts';
 import type { CivilDate } from '@reps/shared/time';
 import { formatEnergy, goalProgress, resolveGoal, type DayTotals, type FoodGoal } from '@reps/domain-food/model';
 import { energyText, type FoodContext } from './shared.ts';
+import { ReadError } from './ReadError.tsx';
 import './food.css';
 
 export function GoalProgress(
@@ -14,15 +15,19 @@ export function GoalProgress(
 ): ReactElement {
   const { data, nav, date, totals, reloadKey } = props;
   const [goals, setGoals] = useState<FoodGoal[]>([]);
+  const [error, setError] = useState<{ readonly kind: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     void data.getGoals().then((result) => {
-      if (live && result.ok) setGoals(result.value);
+      if (!live) return;
+      setGoals(result.ok ? result.value : []);
+      setError(result.ok ? null : result.error);
     });
     return () => {
       live = false;
     };
-  }, [data, reloadKey]);
+  }, [data, reloadKey, attempt]);
   const lines = (['client', 'trainer'] as const).flatMap((setBy) => {
     const goal = resolveGoal({ goals, date, setBy });
     const progress = goal && totals ? goalProgress({ goal, totals }) : null;
@@ -30,6 +35,7 @@ export function GoalProgress(
   });
   return (
     <div>
+      {error ? <ReadError error={error} onRetry={() => setAttempt((n) => n + 1)} /> : null}
       {lines.map(({ setBy, goal, progress }) => (
         <div key={setBy} className="food__goal">
           <ProgressRing

@@ -15,6 +15,8 @@ export interface NumberFieldProps {
   integer?: boolean;
   id?: string;
   accessibleName?: string;
+  invalid?: boolean;
+  describedBy?: string;
 }
 
 export function NumberField({ integer = false, unitSuffix, ...rest }: NumberFieldProps): ReactElement {

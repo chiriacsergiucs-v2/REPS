@@ -227,6 +227,14 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
           <h2 id="food-routine-form" tabIndex={-1}>
             {t('food.routine.add')}
           </h2>
+          <form
+            noValidate
+            style={{ display: 'contents' }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void save();
+            }}
+          >
           <TextField label={t('food.form.name')} value={form.name} onChange={(name) => setForm({ ...form, name })} />
           <TextField
             label={t('food.form.value')}
@@ -256,7 +264,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
             onChange={(portion) => setForm({ ...form, portion })}
             {...(errors.portion ? { error: t(errors.portion) } : {})}
           />
-          <fieldset>
+          <fieldset {...(errors.days ? { 'aria-invalid': true, 'aria-describedby': 'food-routine-days-error' } : {})}>
             <legend>{t('food.routine.weekdays')}</legend>
             {WEEKDAYS.map((day) => (
               <Checkbox
@@ -272,7 +280,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
               />
             ))}
             {errors.days ? (
-              <p role="alert" className="field__error">
+              <p id="food-routine-days-error" role="alert" className="field__error">
                 {t(errors.days)}
               </p>
             ) : null}
@@ -282,12 +290,13 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
             checked={form.active}
             onChange={(active) => setForm({ ...form, active })}
           />
-          <Button variant="primary" busy={busy} onPress={() => void save()}>
+          <Button variant="primary" type="submit" busy={busy}>
             {t('action.save')}
           </Button>
           <Button variant="secondary" onPress={() => setForm(null)}>
             {t('food.form.discard')}
           </Button>
+          </form>
         </section>
       )}
       <DiscardConfirm

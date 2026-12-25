@@ -1,7 +1,7 @@
 // The strength dialogs: SCR-024 ExercisePicker, SCR-025 Plates, SCR-026 RestTimer, SCR-027 Reminder, SCR-028 Rename
 // (screens.md; SCR-029 ResumeOrDiscard is in ResumeOrDiscardDialog.tsx). Each one writes through one command with a fresh operation id; errors are
 // shown in place and never thrown (QG-15). No default bar mass, plate set or rest duration is offered (D-328, D-331).
-import { useRef, useState, type ReactElement } from 'react';
+import { useRef, useId, useState, type ReactElement } from 'react';
 import { formatDecimal, t } from '@reps/i18n';
 import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import {
@@ -271,15 +271,23 @@ export function RestTimerDialog(props: {
   const [min, setMin] = useState(seconds === null ? '' : String(Math.floor(seconds / 60)));
   const [sec, setSec] = useState(seconds === null ? '' : String(seconds % 60));
   const [error, setError] = useState<string | null>(null);
+  const [refusedDuration, setRefusedDuration] = useState(false);
+  const [box, refused] = useFocusRefusal<HTMLFieldSetElement>();
+  const errorId = useId();
   // What the dialog opened with: anything else is unsaved input.
   const [opening] = useState(() => JSON.stringify([enabled, min, sec]));
   if (!exercise) return null;
 
   const save = async () => {
+    setRefusedDuration(false);
     let duration: number | null = timer?.durationSeconds ?? null;
     if (enabled || min.trim() !== '' || sec.trim() !== '') {
       const valid = validateDuration(min, sec);
-      if (!valid.ok) return setError(t('timer.durationInvalid'));
+      if (!valid.ok) {
+        setRefusedDuration(true);
+        setError(t('timer.durationInvalid'));
+        return refused();
+      }
       duration = valid.value;
     }
     const done = await sendOnce(
@@ -310,12 +318,28 @@ export function RestTimerDialog(props: {
       }
     >
       <Checkbox label={t('timer.enable')} checked={enabled} onChange={setEnabled} />
-      <fieldset className="strength__row">
+      <fieldset ref={box} className="strength__row">
         <legend>{t('timer.duration')}</legend>
-        <NumberField label={t('timer.minutes')} value={min} onChange={setMin} integer />
-        <NumberField label={t('timer.seconds')} value={sec} onChange={setSec} integer />
+        <NumberField
+          label={t('timer.minutes')}
+          value={min}
+          onChange={setMin}
+          integer
+          {...(refusedDuration ? { invalid: true, describedBy: errorId } : {})}
+        />
+        <NumberField
+          label={t('timer.seconds')}
+          value={sec}
+          onChange={setSec}
+          integer
+          {...(refusedDuration ? { invalid: true, describedBy: errorId } : {})}
+        />
       </fieldset>
-      <Problem text={error} />
+      {error ? (
+        <p id={errorId} className="field__error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </Dialog>
   );
 }

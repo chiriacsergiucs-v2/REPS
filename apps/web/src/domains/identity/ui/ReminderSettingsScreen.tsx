@@ -201,7 +201,11 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
           autoComplete="off"
           {...errorOf('localTime')}
         />
-        <fieldset id="reminders-weekdays" className="field">
+        <fieldset
+          id="reminders-weekdays"
+          className="field"
+          {...(weekdaysError ? { 'aria-invalid': true, 'aria-describedby': 'reminders-weekdays-error' } : {})}
+        >
           <legend className="field__label">{tReminders('reminders.field.weekdays')}</legend>
           {WEEKDAYS.map((day) => (
             <Checkbox

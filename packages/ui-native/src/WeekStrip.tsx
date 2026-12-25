@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { KitStateView, READY, type KitState } from './KitState.tsx';
 import { useTheme } from './theme.tsx';
+import { MIN_TARGET } from './target.ts';
 
 export type WeekDay = {
   /** Civil date, YYYY-MM-DD. */
@@ -52,7 +53,7 @@ export function WeekStrip({ label, days, selected, onSelect, state = READY, disa
             }}
             style={{
               flex: 1,
-              minHeight: 44,
+              minHeight: MIN_TARGET,
               alignItems: 'center',
               gap: theme.spacing.space1,
               paddingVertical: theme.spacing.space2,

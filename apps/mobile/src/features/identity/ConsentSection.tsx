@@ -11,6 +11,7 @@ import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useHealthConsent } from '../../session/health-consent.tsx';
 import { useAccount, useSession } from '../../session/session.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
 
 /** The day in the device's zone; a zone the device does not name falls back to the pilot zone (D-490). */
@@ -24,7 +25,7 @@ export function ConsentSection() {
   const theme = useTheme();
   const { identity } = useSession();
   const account = useAccount();
-  const { view, set } = useHealthConsent();
+  const { view, set, refresh } = useHealthConsent();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -57,7 +58,7 @@ export function ConsentSection() {
         {t('account.consent.title')}
       </AppText>
       {view.status === 'loading' ? <LoadingLine quiet /> : null}
-      {view.status === 'unknown' ? <AppText accessibilityRole="alert">{t('error.generic')}</AppText> : null}
+      {view.status === 'unknown' ? <RetryBlock onRetry={refresh} /> : null}
       {status === 'none' ? <AppText>{t('account.consent.none')}</AppText> : null}
       {status === 'given' && latest ? (
         <>

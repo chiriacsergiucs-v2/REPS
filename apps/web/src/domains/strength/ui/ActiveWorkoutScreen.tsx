@@ -260,7 +260,8 @@ export function ActiveWorkoutScreen({
   }
   if (draft === null) return <LoadingState rows={1} />;
   const active = draft;
-  const frozen = active.status === 'unconfirmed';
+  // A stored finish id means the finish may have been sent, whatever the status says (D-426, BR-019).
+  const frozen = active.status === 'unconfirmed' || active.finishOperationId !== null;
   // While the finish is sent the screen is read-only too: a change now would not be in what was sent.
   const readOnly = frozen || busy;
 

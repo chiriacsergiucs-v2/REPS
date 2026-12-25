@@ -10,7 +10,7 @@ import {
   type IssuedInvitation,
   type PendingInvitation,
 } from '@reps/domain-consent';
-import { t } from '@reps/i18n';
+import { t, formatDay, reissueText } from '@reps/i18n';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { AppText, Button, ConfirmDialog, Screen, StatusBanner, useAnnounce, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
@@ -20,7 +20,6 @@ import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useAccount } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
-import { formatDay, reissueText } from './format.ts';
 import { LoadingLine } from '../ui.tsx';
 
 const statusLine = (row: PendingInvitation): string =>

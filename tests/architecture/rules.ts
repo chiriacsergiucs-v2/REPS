@@ -3,7 +3,7 @@
 // Task 704 (ADR-032) the tree is apps/web/src plus every packages/*/src (`readWorkspaceTree`), and `@reps/*` specifiers
 // resolve to the package files their `exports` name. Since Task 704b a domain is the package `@reps/domain-<d>`
 // (`model/`, `data/`) plus its screens in apps/web/src/domains/<d>/ui; both are the same domain here.
-import { cycles, imports, specifiers, type Import, type Manifest, type SourceTree } from './source.ts';
+import { cycles, imports, specifiers, stripComments, type Import, type Manifest, type SourceTree } from './source.ts';
 
 /**
  * Domains with a src folder in V1 (measurement since Task 115 and social since Task 402, with no edge; discovery and
@@ -37,9 +37,7 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
 };
 
 /** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022; the kernel is `@reps/shared`). */
-export const KERNEL = ['result', 'errors', 'ids', 'time', 'decimal', 'categories'].map(
-  (n) => `packages/shared/src/${n}.ts`,
-);
+export const KERNEL = ['result', 'errors', 'ids', 'time', 'decimal'].map((n) => `packages/shared/src/${n}.ts`);
 
 /** EN-5: network APIs and the backend SDK; allowed only in `@reps/backend` (Task 704). */
 export const NETWORK_DOOR = 'packages/backend/src/';
@@ -328,10 +326,7 @@ export function checkNetwork(tree: SourceTree, door = NETWORK_DOOR, rule = 'EN-5
   const out: Violation[] = [];
   for (const [path, text] of Object.entries(tree)) {
     if (inDoor(path) || path.endsWith('.css')) continue;
-    const code = text
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/^\s*\/\/.*$/gm, '')
-      .replace(/\s\/\/.*$/gm, '');
+    const code = stripComments(path, text);
     code.split('\n').forEach((line, n) => {
       if (NETWORK_APIS.test(line)) out.push({ rule, detail: `${path}:${n + 1}: network API outside ${door}` });
     });
@@ -502,7 +497,7 @@ export function checkDeclaredImports(manifests: Record<string, Manifest>, tree: 
     const used = new Set<string>();
     for (const file of files.sort()) {
       const lines = (tree[file] ?? '').split('\n');
-      for (const { specifier } of specifiers(tree[file] ?? '')) {
+      for (const { specifier } of specifiers(tree[file] ?? '', file)) {
         const name = /^(@reps\/[^/]+)/.exec(specifier)?.[1];
         if (!name) continue;
         used.add(name);

@@ -5,12 +5,11 @@
 // (SCR-040) under the list sends a new invitation from it; the database returns pending rows only (an accepted one is
 // absent) and only the issuer's own (BR-043).
 import { useCallback, useState, type ReactElement } from 'react';
-import { t } from '@reps/i18n';
+import { t, formatDay, reissueText } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { ConfirmDialog, EmptyState, LoadingState, StatusTag, useToast, useLoad } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import type { PendingInvitation } from '@reps/domain-consent/model';
-import { formatDay, reissueText } from './format.ts';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
 import { RetryBlock, Title } from './parts.tsx';
 import './consent.css';

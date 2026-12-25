@@ -3,7 +3,7 @@
 // stored draft after a reload or after leaving, and `SentImportNotice` points to the SCR-054 result of an import that
 // was resent at launch and answered. The draft holds journal data: it is removed when the import is sent, on
 // "Anulează importul" and at sign-out, and it is never logged (QG-05).
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
 import type { ImportDraft } from '@reps/domain-transfer/model';
@@ -19,10 +19,24 @@ import {
 import { useRefusedImport, useSentImport, useWizard } from './wizard-hooks.ts';
 import './transfer.css';
 
-export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
+export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const state = useWizard(ctx.accountId);
   const { data } = ctx;
   const saved = useRef<ImportDraft | null>(null);
+  const [failed, setFailed] = useState(false);
+  const save = useCallback(
+    (draft: ImportDraft) => {
+      saved.current = draft;
+      void data.saveImportDraft(draft).then((result) => {
+        // A newer draft, or none, has taken this one's place: its answer says nothing about what is shown now.
+        if (saved.current !== draft) return;
+        // A draft that did not reach the device does not count as saved, so the next run writes it again.
+        if (!result.ok) saved.current = null;
+        setFailed(!result.ok);
+      });
+    },
+    [data],
+  );
   useEffect(() => {
     const draft = draftOf(state);
     // The draft carries the whole file text: write it only when one of its pieces changed, not on every wizard change.
@@ -31,10 +45,22 @@ export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
       return;
     }
     if (sameDraft(saved.current, draft)) return;
-    saved.current = draft;
-    void data.saveImportDraft(draft);
-  }, [state, data]);
-  return null;
+    save(draft);
+  }, [state, save]);
+  // A draft that was since sent or cancelled has nothing left to save.
+  if (!failed || !draftOf(state)) return null;
+  const retry = () => {
+    const draft = draftOf(state);
+    if (draft) save(draft);
+  };
+  return (
+    <p role="alert" className="import__resume">
+      {t('import.draftFailed')}{' '}
+      <Button variant="text" onPress={retry}>
+        {t('action.retry')}
+      </Button>
+    </p>
+  );
 }
 
 /** The wizard store replaces a piece when it changes, so the same references mean the same draft. */

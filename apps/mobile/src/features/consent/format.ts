@@ -2,7 +2,7 @@
 // apps/web/src/domains/consent/ui/format.ts. Instants are shown in the device's zone.
 import type { Category, Connection, GrantState } from '@reps/domain-consent';
 import { sharedCategories } from '@reps/domain-consent';
-import { LOCALE, plural, t } from '@reps/i18n';
+import { t } from '@reps/i18n';
 
 /** "antrenamente, jurnalul de mâncare" or "nimic". */
 export function categoryList(categories: ReadonlyArray<Category>): string {
@@ -21,17 +21,5 @@ export function sharingSummary(c: Connection, perspective: SharingPerspective): 
   if (shared.length === 0) return t('conn.nothingShared');
   return t(perspective === 'client' ? 'conn.sharedWithTrainer' : 'conn.sharedWithYou', {
     categories: categoryList(shared),
-  });
-}
-
-export function formatDay(instant: string): string {
-  return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' }).format(new Date(instant));
-}
-
-export function reissueText(n: number): string {
-  return plural(n, {
-    one: t('pending.reissues.one', { n: String(n) }),
-    few: t('pending.reissues.few', { n: String(n) }),
-    other: t('pending.reissues.other', { n: String(n) }),
   });
 }

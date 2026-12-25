@@ -7,7 +7,7 @@
 // the views do not give; they are recorded on the task, not drawn here.
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { addDays, civilDateAt, type CivilDate, deviceZone, parseCivilDate } from '@reps/shared/time';
+import { addDays, civilDateAt, type CivilDate, deviceZone, mondayOf, parseCivilDate } from '@reps/shared/time';
 import { foodWeekReads, type FoodWeekReads, type WeekTotals } from '../../domains/food/index.ts';
 import { strengthWeekReads, type StrengthWeekReads, type WeekSummary } from '../../domains/strength/index.ts';
 import { Button, EmptyState, type Load } from '../../ui-kit/index.ts';
@@ -15,7 +15,6 @@ import { BackButton } from '../BackButton.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
 import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
-import { mondayOf } from '../week.ts';
 import { saveSummaryPicture } from './summary-picture.ts';
 import { FoodPart, foodLineText, StrengthPart, strengthLineTexts, weekLines, weekRangeText } from './week-parts.tsx';
 

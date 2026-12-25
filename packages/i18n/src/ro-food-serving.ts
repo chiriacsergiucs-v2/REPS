@@ -3,7 +3,7 @@
 // ids `validateServing` and `servingPortion` return (model/serving.ts); no value or example serving is coded.
 export const roFoodServing = {
   'food.serving.title': 'Porții măsurate',
-  'food.serving.empty': 'Nu ai nicio porție salvată pentru acest aliment',
+  'food.serving.empty': 'Nu ai nicio porție salvată pentru acest aliment.',
   'food.serving.name': 'Numele porției',
   'food.serving.grams': 'Grame',
   'food.serving.save': 'Salvează porția',

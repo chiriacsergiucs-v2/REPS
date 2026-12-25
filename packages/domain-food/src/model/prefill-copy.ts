@@ -83,3 +83,14 @@ export function draftFromEntry(entry: FoodEntry): LabelEntryDraft {
     macros: macrosOf(entry),
   };
 }
+
+/**
+ * The macro values are per the basis they were read on and the form does not show them: on another basis they would be
+ * wrong, so none is saved; back on that basis they return.
+ */
+export function macrosOnBasis(
+  origin: Pick<LabelEntryDraft, 'basis' | 'macros'>,
+  basis: LabelEntryDraft['basis'],
+): MacroValues {
+  return basis === origin.basis ? (origin.macros ?? {}) : {};
+}

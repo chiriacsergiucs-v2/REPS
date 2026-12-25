@@ -86,6 +86,9 @@ const list = (tags: CoachingWeekTags) => (
 const row = (name: string): HTMLElement =>
   screen.getByRole('textbox', { name: t('coaching.tags.field', { client: name }) }).closest('li') as HTMLElement;
 
+const action = (key: 'coaching.tags.save' | 'coaching.tags.clear', item = 'Ana'): string =>
+  t('a11y.itemAction', { action: t(key), item });
+
 describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
   test('T-194 a tag set for the week shows at once and after a reload; the command carries an operation id', async () => {
     atWidth(width);
@@ -97,7 +100,7 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
       screen.getByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) }),
       '  Deload ',
     );
-    await userEvent.click(within(row('Ana')).getByRole('button', { name: t('coaching.tags.save') }));
+    await userEvent.click(within(row('Ana')).getByRole('button', { name: action('coaching.tags.save') }));
     expect(await screen.findByText(t('coaching.tags.current', { tag: 'Deload' }))).toBeTruthy();
     expect(fake.calls).toHaveLength(1);
     expect(fake.calls[0]).toMatchObject({
@@ -123,18 +126,18 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     const fake = fakeTags([tagRow(ana.relationshipId, 'Deload')]);
     render(list(fake.tags));
     expect(await screen.findByText(t('coaching.tags.current', { tag: 'Deload' }))).toBeTruthy();
-    expect(within(row('Bogdan')).queryByRole('button', { name: t('coaching.tags.clear') })).toBeNull();
+    expect(within(row('Bogdan')).queryByRole('button', { name: action('coaching.tags.clear', 'Bogdan') })).toBeNull();
     const field = screen.getByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) });
     await userEvent.clear(field);
     await userEvent.type(field, 'Forță');
-    await userEvent.click(within(row('Ana')).getByRole('button', { name: t('coaching.tags.save') }));
+    await userEvent.click(within(row('Ana')).getByRole('button', { name: action('coaching.tags.save') }));
     expect(await screen.findByText(t('coaching.tags.current', { tag: 'Forță' }))).toBeTruthy();
     expect(fake.rows.map((r) => r.tag)).toEqual(['Forță']);
-    await userEvent.click(within(row('Ana')).getByRole('button', { name: t('coaching.tags.clear') }));
+    await userEvent.click(within(row('Ana')).getByRole('button', { name: action('coaching.tags.clear') }));
     await waitFor(() => expect(fake.rows).toHaveLength(0));
     expect(await within(row('Ana')).findByText(t('coaching.tags.none'))).toBeTruthy();
     expect(fake.calls.map((c) => c.name)).toEqual(['set', 'clear']);
-    expect(within(row('Ana')).queryByRole('button', { name: t('coaching.tags.clear') })).toBeNull();
+    expect(within(row('Ana')).queryByRole('button', { name: action('coaching.tags.clear') })).toBeNull();
   });
 
   test('T-196 the filter lists only the clients with the chosen tag for the shown week', async () => {
@@ -174,7 +177,7 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     await userEvent.selectOptions(filter, 'Deload');
     // Ana is the only one with the tag; Bogdan's row is gone and no empty text shows.
     expect(screen.queryByText(t('coaching.tags.emptyFilter'))).toBeNull();
-    await userEvent.click(within(row('Ana')).getByRole('button', { name: t('coaching.tags.clear') }));
+    await userEvent.click(within(row('Ana')).getByRole('button', { name: action('coaching.tags.clear') }));
     // A4-12: the filter's last tag is gone, so it falls back to "all" and every client shows again.
     await waitFor(() => expect(row('Bogdan')).toBeTruthy());
     expect(screen.queryByText(t('coaching.tags.emptyFilter'))).toBeNull();
@@ -186,7 +189,7 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     render(list(fake.tags));
     await screen.findByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) });
     await userEvent.type(screen.getByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) }), '   ');
-    await userEvent.click(within(row('Ana')).getByRole('button', { name: t('coaching.tags.save') }));
+    await userEvent.click(within(row('Ana')).getByRole('button', { name: action('coaching.tags.save') }));
     expect(within(row('Ana')).getByText(t('coaching.tags.empty'))).toBeTruthy();
     expect(fake.calls).toHaveLength(0);
   });
@@ -198,11 +201,11 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     const field = await screen.findByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) });
     await userEvent.type(field, 'Deload');
     fake.state.answer = 'denied';
-    await userEvent.click(within(row('Ana')).getByRole('button', { name: t('coaching.tags.save') }));
+    await userEvent.click(within(row('Ana')).getByRole('button', { name: action('coaching.tags.save') }));
     expect((await within(row('Ana')).findByRole('alert')).textContent).toBe(t('coaching.tags.denied'));
     expect(fake.rows).toHaveLength(0);
     fake.state.answer = 'offline';
-    await userEvent.click(within(row('Ana')).getByRole('button', { name: t('coaching.tags.save') }));
+    await userEvent.click(within(row('Ana')).getByRole('button', { name: action('coaching.tags.save') }));
     await waitFor(() => expect(within(row('Ana')).getByRole('alert').textContent).toBe(t('coaching.tags.failed')));
     expect(fake.rows).toHaveLength(0);
   });

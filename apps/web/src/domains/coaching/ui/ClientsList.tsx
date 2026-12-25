@@ -10,7 +10,7 @@ import type { CoachingWeekTags, WeekTag } from '@reps/domain-coaching';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { connectionLabel, type Connection } from '../../consent/index.ts';
-import { Button, EmptyState, LoadingState, readFailureText, TextField } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, LoadingState, readFailureText, TextField, uniqueNames } from '../../../ui-kit/index.ts';
 import './coaching.css';
 
 export interface ClientsListProps {
@@ -28,6 +28,7 @@ const label = (c: Connection): string => connectionLabel(c);
 
 function ClientRow({
   client,
+  name,
   current,
   weekStart,
   tags,
@@ -35,6 +36,8 @@ function ClientRow({
   onChanged,
 }: {
   client: Connection;
+  /** The client's name, unique in the list. */
+  name: string;
   current: WeekTag | undefined;
   weekStart: CivilDate;
   tags: CoachingWeekTags;
@@ -70,7 +73,7 @@ function ClientRow({
       </p>
       <p>{current ? t('coaching.tags.current', { tag: current.tag }) : t('coaching.tags.none')}</p>
       <TextField
-        label={t('coaching.tags.field', { client: label(client) })}
+        label={t('coaching.tags.field', { client: name })}
         value={draft}
         onChange={setDraft}
         {...(problem === 'empty' ? { error: t('coaching.tags.empty') } : {})}
@@ -78,11 +81,21 @@ function ClientRow({
       {problem === 'denied' || problem === 'failed' ? (
         <p role="alert">{t(problem === 'denied' ? 'coaching.tags.denied' : 'coaching.tags.failed')}</p>
       ) : null}
-      <Button variant="secondary" busy={busy} onPress={() => void run(false)}>
+      <Button
+        variant="secondary"
+        busy={busy}
+        onPress={() => void run(false)}
+        accessibleName={t('a11y.itemAction', { action: t('coaching.tags.save'), item: name })}
+      >
         {t('coaching.tags.save')}
       </Button>
       {current ? (
-        <Button variant="text" busy={busy} onPress={() => void run(true)}>
+        <Button
+          variant="text"
+          busy={busy}
+          onPress={() => void run(true)}
+          accessibleName={t('a11y.itemAction', { action: t('coaching.tags.clear'), item: name })}
+        >
           {t('coaching.tags.clear')}
         </Button>
       ) : null}
@@ -117,6 +130,8 @@ export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListP
   const distinct = [...new Set(read.map((row) => row.tag))].sort((a, b) => a.localeCompare(b));
   // A filter whose last tag was cleared no longer names an option: it counts as "all" instead of an empty list.
   const activeFilter = distinct.includes(filter) ? filter : '';
+  const names = uniqueNames(clients.map(label));
+  const nameOf = new Map(clients.map((c, i) => [c.relationshipId, names[i] ?? label(c)]));
   const shown =
     activeFilter === '' ? clients : clients.filter((c) => byClient.get(c.relationshipId)?.tag === activeFilter);
 
@@ -165,6 +180,7 @@ export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListP
               <ClientRow
                 key={[c.relationshipId, weekStart, byClient.get(c.relationshipId)?.tag ?? ''].join('|')}
                 client={c}
+                name={nameOf.get(c.relationshipId) ?? label(c)}
                 current={byClient.get(c.relationshipId)}
                 weekStart={weekStart}
                 tags={tags}

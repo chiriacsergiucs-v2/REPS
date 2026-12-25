@@ -21,7 +21,17 @@ import {
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { tScheduleRemove } from '@reps/i18n/w2strength';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, BottomSheet, Button, ChoiceGroup, ErrorCaption, Screen, Surface, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BottomSheet,
+  Button,
+  ChoiceGroup,
+  ConfirmDialog,
+  ErrorCaption,
+  Screen,
+  Surface,
+  useTheme,
+} from '@reps/ui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
@@ -52,6 +62,7 @@ export function ScheduleScreen() {
   });
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [saving, setSaving] = useState(false);
+  const [removing, setRemoving] = useState<{ override: ScheduleOverride; day: string } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [sheetProblem, setSheetProblem] = useState<string | null>(null);
   const [status, setStatus] = useState('');
@@ -178,7 +189,7 @@ export function ScheduleScreen() {
                     day: dayName,
                   })}
                   disabled={saving}
-                  onPress={() => void removeOverride(o)}
+                  onPress={() => setRemoving({ override: o, day: dayName })}
                 />
               </View>
             ))}
@@ -193,6 +204,25 @@ export function ScheduleScreen() {
           </Surface>
         );
       })}
+      <ConfirmDialog
+        open={removing !== null}
+        title={
+          removing
+            ? tScheduleRemove('schedule.override.removeConfirm', {
+                action: t(`schedule.action.${removing.override.action}`),
+                day: removing.day,
+              })
+            : ''
+        }
+        confirmLabel={tScheduleRemove('schedule.override.removeYes')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => {
+          setRemoving(null);
+          if (removing) void removeOverride(removing.override);
+        }}
+        onCancel={() => setRemoving(null)}
+      />
       <BottomSheet
         open={sheet !== null && sheetDay !== undefined}
         title={

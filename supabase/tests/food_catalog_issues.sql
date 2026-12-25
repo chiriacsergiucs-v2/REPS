@@ -1,13 +1,13 @@
 -- Catalog issue reports, tables and bucket (Task 330, PF-097; ADR-025, ADR-009, Questions 53, 54, 89): migration
 -- 20261222060200. T-010, T-013, T-017, T-018, T-199. Row-level security on both tables; a client reads only her own
 -- rows and another account's id answers like a missing one; no client write grant on the tables; anon is refused on
--- the tables; the bucket is private and its policies exist where storage is enabled (the CI stack excludes
--- storage-api, so the two storage checks hold trivially there and bind only on a hosted project). Synthetic accounts
--- only (FX-01, FX-04): c4 of the trainer fixture shares both categories with trainer T.
+-- the tables; the bucket is private and its storage.objects policies are exercised as the signed-in role: own folder
+-- only, nothing without a health consent, and a file a report names cannot be deleted. Synthetic accounts only
+-- (FX-01, FX-04): c4 of the trainer fixture shares both categories with trainer T.
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(29);
+select plan(40);
 
 select tap.new_account('e3300000-0000-4000-8000-0000000000a1', 'issue-owner@example.test');
 select tap.new_account('e3300000-0000-4000-8000-0000000000a2', 'issue-other@example.test');
@@ -37,27 +37,28 @@ begin execute p_sql; return 'ok'; exception when others then return sqlstate; en
 create function tap.leads(p_table regclass, p_col text) returns boolean language sql as $$
   select exists (select 1 from pg_index i where i.indrelid = p_table and i.indkey[0] =
     (select attnum from pg_attribute where attrelid = p_table and attname = p_col)) $$;
--- True where storage is absent (CI stack); otherwise the bucket exists and is private.
-create function tap.bucket_private() returns boolean language plpgsql as $$
-declare v boolean;
-begin
-  if to_regclass('storage.buckets') is null then return true; end if;
-  execute $q$ select exists (select 1 from storage.buckets where id = 'food-catalog-issue-photos' and not public) $q$ into v;
-  return v;
-end $$;
-create function tap.bucket_policies() returns boolean language plpgsql as $$
-declare v boolean;
-begin
-  if to_regclass('storage.objects') is null then return true; end if;
+create function tap.bucket_private() returns boolean language sql as $$
+  select exists (select 1 from storage.buckets where id = 'food-catalog-issue-photos' and not public) $$;
+create function tap.bucket_policies() returns boolean language sql as $$
   -- Each names the account's own folder and its health consent (ADR-044); the delete also refuses a file a report names.
-  execute $q$ select count(*) = 3 and bool_and(roles = '{authenticated}'
+  select coalesce((select count(*) = 3 and bool_and(roles = '{authenticated}'
       and coalesce(qual, with_check) like '%foldername%auth.uid()%identity_health_consents%withdrawn_at%')
       and bool_and(cmd <> 'DELETE' or qual like '%food_catalog_issue_photos%storage_path%')
       and array_agg(cmd order by cmd) = array['DELETE', 'INSERT', 'SELECT']
     from pg_policies where schemaname = 'storage' and tablename = 'objects'
-     and policyname like 'food\_catalog\_issue\_photos\_owner\_%' $q$ into v;
-  return coalesce(v, false);
-end $$;
+     and policyname like 'food\_catalog\_issue\_photos\_owner\_%'), false) $$;
+-- One upload, listing and delete of a file of the bucket, as the signed-in account.
+create function tap.upload(p_sub uuid, p_name text) returns text language sql as $$
+  select coalesce(tap.as_role('authenticated', p_sub, format(
+    'insert into storage.objects (bucket_id, name) values (%L, %L) returning 1',
+    'food-catalog-issue-photos', p_name)) ->> 'sqlstate', 'ok') $$;
+create function tap.files(p_sub uuid, p_like text) returns jsonb language sql as $$
+  select tap.cnt(p_sub, format('select to_jsonb(count(*)) from storage.objects where bucket_id = %L and name like %L',
+    'food-catalog-issue-photos', p_like)) $$;
+create function tap.remove(p_sub uuid, p_name text) returns jsonb language sql as $$
+  select tap.cnt(p_sub, format(
+    'with d as (delete from storage.objects where bucket_id = %L and name = %L returning 1) select to_jsonb(count(*)) from d',
+    'food-catalog-issue-photos', p_name)) $$;
 
 -- Anonymous (T-013).
 select is(tap.as_role('anon', null, 'select to_jsonb(count(*)) from public.food_catalog_issue_reports') ->> 'sqlstate', '42501',
@@ -134,11 +135,26 @@ select ok(tap.leads('public.food_catalog_issue_reports', 'client_id') and tap.le
 
 -- Bucket (Question 54): private, with an owner insert, select and delete policy on storage.objects (migration
 -- 20261231095300).
--- Skipped, not passed, where the storage schema is absent (the CI stack): nothing is checked there.
-select case when to_regclass('storage.buckets') is null then skip('no storage schema on this stack', 1)
-  else ok(tap.bucket_private(), 'the bucket food-catalog-issue-photos is private') end;
-select case when to_regclass('storage.objects') is null then skip('no storage schema on this stack', 1)
-  else ok(tap.bucket_policies(), 'the three owner policies on storage.objects exist') end;
+select ok(tap.bucket_private(), 'the bucket food-catalog-issue-photos is private');
+select ok(tap.bucket_policies(), 'the three owner policies on storage.objects exist');
+
+-- The provider refuses a direct SQL delete of a file row unless this is set; its storage API sets it.
+set local storage.allow_delete_query = 'true';
+update public.identity_health_consents set withdrawn_at = now() where account_id = :a;
+select is(tap.upload(:a, 'e3300000-0000-4000-8000-0000000000a1/x.jpg'), '42501', 'ADR-044 no upload without a health consent');
+update public.identity_health_consents set withdrawn_at = null where account_id = :a;
+select is(tap.upload(:a, 'e3300000-0000-4000-8000-0000000000a1/eticheta-1.jpg'), 'ok', 'T-018 the owner uploads into her folder');
+select is(tap.upload(:a, 'e3300000-0000-4000-8000-0000000000a1/netrimis.jpg'), 'ok', 'T-018 and a second file no report names');
+select is(tap.upload(:b, 'e3300000-0000-4000-8000-0000000000a1/y.jpg'), '42501', 'T-018 another account cannot upload into her folder');
+select is(tap.files(:a, '%'), '2', 'T-018 the owner lists her files');
+select is(tap.files(:b, '%'), '0', 'T-018 another account lists no file of hers');
+select is(tap.remove(:b, 'e3300000-0000-4000-8000-0000000000a1/netrimis.jpg'), '0', 'T-018 another account deletes no file of hers');
+select is(tap.remove(:a, 'e3300000-0000-4000-8000-0000000000a1/eticheta-1.jpg'), '0', 'a file a report names is not deleted');
+update public.identity_health_consents set withdrawn_at = now() where account_id = :a;
+select is(tap.files(:a, '%'), '0', 'ADR-044 without a consent the files are not read');
+select is(tap.remove(:a, 'e3300000-0000-4000-8000-0000000000a1/netrimis.jpg'), '0', 'ADR-044 and not deleted');
+update public.identity_health_consents set withdrawn_at = null where account_id = :a;
+select is(tap.remove(:a, 'e3300000-0000-4000-8000-0000000000a1/netrimis.jpg'), '1', 'the owner deletes a file no report names');
 
 select * from finish();
 rollback;

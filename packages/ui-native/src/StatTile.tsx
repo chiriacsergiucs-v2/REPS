@@ -29,7 +29,7 @@ export function StatTile({ label, value, unit, trend, state = READY, disabled = 
       </AppText>
       {state.kind === 'ready' ? (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: theme.spacing.space1 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: theme.spacing.space1 }}>
             <AppText variant="display">{value}</AppText>
             {unit ? <AppText color="muted">{unit}</AppText> : null}
           </View>

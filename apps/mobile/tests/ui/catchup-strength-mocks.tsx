@@ -24,6 +24,7 @@ export const expoRouter = () => ({
   router,
   useRouter: () => router,
   useLocalSearchParams: () => state.params,
+  usePreventRemove: jest.fn(),
   useFocusEffect: (effect: () => (() => void) | undefined) => {
     useEffect(() => {
       focused.add(effect);

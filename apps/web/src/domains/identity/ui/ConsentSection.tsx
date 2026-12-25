@@ -4,7 +4,7 @@
 // the deletions of what the withdrawal hides but cannot be corrected or exported there (ADR-049).
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { formatCivilDate, t } from '@reps/i18n';
-import { newOperationId } from '@reps/backend';
+import { pendingKey, runWithPending } from '@reps/backend';
 import type { AccountId } from '@reps/shared/ids';
 import { civilDateAt, deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
 import { Button, ConfirmDialog, useToast } from '../../../ui-kit/index.ts';
@@ -47,7 +47,12 @@ export function ConsentSection({
     setConfirming(false);
     setBusy(true);
     setFailed(false);
-    const done = await identity.withdrawHealthConsent({ operationId: newOperationId(), accountId });
+    // The operation id is kept until a definitive answer (BR-019); the consent being withdrawn is part of the intent.
+    const done = await runWithPending(
+      pendingKey(accountId, 'identity_withdraw_consent'),
+      { givenAt: latest?.givenAt ?? null },
+      (operationId) => identity.withdrawHealthConsent({ operationId, accountId }),
+    );
     setBusy(false);
     if (!done.ok) {
       setFailed(true);

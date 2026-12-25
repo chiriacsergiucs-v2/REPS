@@ -221,7 +221,9 @@ export function TrendsScreen({ today, reads }: TrendsScreenProps): ReactElement 
       {result && !result.ok ? (
         <div>
           <p role="alert">
-            {result.error.kind === 'invalid' ? tTrends('food.trends.loadFailed') : readFailureText(result.error)}
+            {result.error.kind === 'invalid'
+              ? tTrends('food.trends.loadFailed')
+              : readFailureText(result.error, undefined, { hasPeriod: true })}
           </p>
           <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
             {t('action.retry')}

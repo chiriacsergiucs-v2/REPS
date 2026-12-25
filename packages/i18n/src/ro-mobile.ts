@@ -9,6 +9,8 @@ export const roMobile = {
   'import.paste.hint': 'Sau deschide foaia de calcul, copiază toate rândurile (cu antet, dacă are) și lipește-le aici.',
   'import.paste.use': 'Folosește textul',
   'export.send': 'Trimite fișierul CSV',
+  'export.sendFood': 'Trimite mâncarea',
+  'export.sendJournal': 'Trimite tot jurnalul',
   // The native date picker (Question 763): the field opens the system calendar; iOS shows it in a sheet with Gata.
   'datePicker.pickDateTime': 'Alege data și ora',
   'datePicker.hint': 'Deschide calendarul',

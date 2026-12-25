@@ -81,15 +81,18 @@ export function parseImportDraft(raw: Record<string, unknown>): ImportDraft | nu
 }
 
 /** The answered result of an import resent at launch, kept on the device until the owner has seen it (G-133, D-472). */
-export type SentImport = { accountId: AccountId; summary: ImportSummary };
+export type ImportRefusal = 'rejected' | 'consent';
+export type SentImport = { accountId: AccountId } & ({ summary: ImportSummary } | { refused: ImportRefusal });
 
 const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
 const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
 
 /** The owner's reader for the kept result: the typed record, or null when this version cannot read it. */
 export function parseSentImport(raw: Record<string, unknown>): SentImport | null {
-  const { accountId, summary } = raw;
-  if (typeof accountId !== 'string' || !isRecord(summary)) return null;
+  const { accountId, summary, refused } = raw;
+  if (typeof accountId !== 'string') return null;
+  if (refused === 'rejected' || refused === 'consent') return { accountId: accountId as AccountId, refused };
+  if (!isRecord(summary)) return null;
   if (
     typeof summary.batchId !== 'string' ||
     ![

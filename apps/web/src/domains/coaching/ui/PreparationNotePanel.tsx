@@ -1,16 +1,17 @@
 // CMP-185 PreparationNoteCard and SCR-043 Preparation note dialog (F-068, BR-031): the one trainer-only cue of a pair,
 // an `aside` labelled "Notă de pregătire" that the container places first after the h1 header block (RV3-023). "Doar tu
 // vezi asta." is visible text. Delete asks first, then hides the cue with "Anulează ștergerea" until the page is left,
-// which shows the same text again (D-348, AC-F068-05). A second pin is impossible: a stale save opens the current cue
-// for editing (F-068 E2). The database decides who reads and writes the cue (ADR-009); no publication event (AC-F068-04).
-import { useCallback, useState, type ReactElement } from 'react';
-import { newOperationId } from '@reps/backend';
+// which shows the same text again (D-348, AC-F068-05). A second pin is impossible: a stale save keeps the typed text,
+// shows the current cue beside it and lets the trainer save over it or drop theirs (F-068 E2, BR-020). The database decides who reads and writes the cue (ADR-009); no publication event (AC-F068-04).
+import { useCallback, useRef, useState, type ReactElement } from 'react';
+import { newOperationId, pendingKey, runWithPending } from '@reps/backend';
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import {
   afterDialogClosed,
   Button,
   ConfirmDialog,
+  ConflictPanel,
   Dialog,
   LoadingState,
   readFailureText,
@@ -35,7 +36,12 @@ type Editor = {
   opId: OperationId;
   status: 'idle' | 'sending' | 'unconfirmed';
   message: string | null;
+  /** The server's cue after a stale save, until the trainer chooses. */
+  conflict: PreparationNote | null;
 };
+
+/** A delete or an undo the server did not take; `retry` resends it with the same operation id. */
+type Failure = { text: string; retry?: () => void };
 
 export function PreparationNotePanel({ data, accountId, relationshipId }: PreparationNotePanelProps): ReactElement {
   const toast = useToast();
@@ -47,7 +53,8 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
   const [confirm, setConfirm] = useState(false);
   const [discard, setDiscard] = useState(false);
   // A delete or an undo the server did not take says why (commandText), instead of only reading again.
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failure, setFailure] = useState<Failure | null>(null);
+  const hiding = useRef(false);
 
   const fromRead = loaded.status === 'ready' ? loaded.value : null;
   const note = answer && (!fromRead || answer.revision >= fromRead.revision) ? answer : fromRead;
@@ -64,6 +71,7 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
       opId: newOperationId(),
       status: 'idle',
       message: null,
+      conflict: null,
     });
 
   const save = () => {
@@ -72,7 +80,7 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
     const check = checkText(editor.text, TEXT_MAX_LENGTH);
     if (check.kind !== 'ok') return;
     const body = check.text;
-    const current = editor;
+    const current: Editor = { ...editor, conflict: null };
     setEditor({ ...current, status: 'sending', message: null });
     void data
       .savePreparationNote(
@@ -90,52 +98,60 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
         if (e.kind === 'unconfirmed') {
           setEditor({ ...current, status: 'unconfirmed' });
         } else if (e.kind === 'stale_revision') {
-          // F-068 E2: the existing cue opens for editing instead of a second one.
-          const cur = e.current as PreparationNote;
+          // F-068 E2: no second cue. The typed text stays; saving over the current one is a new payload, so a new id.
+          const cur = e.current as PreparationNote | null;
           setAnswer(cur);
-          setEditor({ text: cur.body, base: cur.revision, opId: newOperationId(), status: 'idle', message: null });
+          reload();
+          const next = { ...current, opId: newOperationId(), status: 'idle' as const };
+          // No current cue (it went meanwhile): the next save starts from nothing.
+          setEditor(
+            cur ? { ...next, base: cur.revision, conflict: cur } : { ...next, base: 0, message: commandText(e) },
+          );
         } else {
           setEditor({ ...current, opId: newOperationId(), status: 'idle', message: commandText(e) });
         }
       });
   };
 
-  const setHidden = (target: PreparationNote, hidden: boolean) =>
-    data.setPreparationNoteHidden(
-      { relationshipId, baseRevision: target.revision, hidden },
-      { operationId: newOperationId(), accountId },
-    );
-
-  const remove = () => {
-    setConfirm(false);
-    if (!pinned) return;
+  // Delete and undo: one operation id per intended action, kept while the answer is unknown (BR-019, ADR-010); a second
+  // press while one is in flight is ignored.
+  const setHidden = (target: PreparationNote, hidden: boolean): void => {
+    if (hiding.current) return;
+    hiding.current = true;
     setFailure(null);
-    void setHidden(pinned, true).then((result) => {
+    const input = { relationshipId, baseRevision: target.revision, hidden };
+    const key = pendingKey(accountId, 'coaching_set_prep_note_hidden', relationshipId, String(target.revision));
+    void runWithPending(key, input, (operationId) =>
+      data.setPreparationNoteHidden(input, { operationId, accountId }),
+    ).then((result) => {
+      hiding.current = false;
       if (!result.ok) {
-        setFailure(commandText(result.error));
+        const kind = result.error.kind;
+        setFailure(
+          kind === 'unconfirmed' || kind === 'offline'
+            ? {
+                text: kind === 'unconfirmed' ? t('state.unconfirmed') : commandText(result.error),
+                retry: () => setHidden(target, hidden),
+              }
+            : { text: commandText(result.error) },
+        );
         reload();
         return;
       }
+      setAnswer(result.value);
+      if (!hidden) return;
       const hiddenNote = result.value;
-      setAnswer(hiddenNote);
       toast.show({
         text: t('prep.deleted'),
         tone: 'info',
-        action: {
-          label: t('action.undoDelete'),
-          onPress: () =>
-            void setHidden(hiddenNote, false).then((back) => {
-              if (back.ok) {
-                setAnswer(back.value);
-                setFailure(null);
-              } else {
-                setFailure(commandText(back.error));
-                reload();
-              }
-            }),
-        },
+        action: { label: t('action.undoDelete'), onPress: () => setHidden(hiddenNote, false) },
       });
     });
+  };
+
+  const remove = () => {
+    setConfirm(false);
+    if (pinned) setHidden(pinned, true);
   };
 
   const blocked = editor ? blockedTextReason(editor.text, TEXT_MAX_LENGTH) : undefined;
@@ -145,9 +161,16 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
       <h2 id="prep-heading">{t('prep.heading')}</h2>
       {loaded.status === 'loading' && !answer ? <LoadingState rows={1} /> : null}
       {failure ? (
-        <p className="field__error" role="alert">
-          {failure}
-        </p>
+        <>
+          <p className="field__error" role="alert">
+            {failure.text}
+          </p>
+          {failure.retry ? (
+            <Button variant="text" onPress={failure.retry}>
+              {t('action.retry')}
+            </Button>
+          ) : null}
+        </>
       ) : null}
       {loaded.status === 'error' && !answer ? (
         // A cue that could not be read is not an empty cue: no pin action (it would save over revision 0), only retry.
@@ -204,19 +227,21 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
           dirty={dirty}
           onDiscardRequest={() => setDiscard(true)}
           footer={
-            <>
-              <Button
-                variant="primary"
-                onPress={save}
-                busy={editor.status === 'sending'}
-                {...(blocked !== undefined ? { blockedReason: blocked } : {})}
-              >
-                {t('action.save')}
-              </Button>
-              <Button variant="text" onPress={close}>
-                {t('action.cancel')}
-              </Button>
-            </>
+            editor.conflict ? undefined : (
+              <>
+                <Button
+                  variant="primary"
+                  onPress={save}
+                  busy={editor.status === 'sending'}
+                  {...(blocked !== undefined ? { blockedReason: blocked } : {})}
+                >
+                  {t('action.save')}
+                </Button>
+                <Button variant="text" onPress={close}>
+                  {t('action.cancel')}
+                </Button>
+              </>
+            )
           }
         >
           <TextField
@@ -227,6 +252,14 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
             autoFocus
             readOnly={editor.status !== 'idle'}
           />
+          {editor.conflict ? (
+            <ConflictPanel
+              current={<p>{editor.conflict.hidden ? t('prep.deleted') : editor.conflict.body}</p>}
+              mine={<p>{editor.text}</p>}
+              onReapply={save}
+              onDrop={() => setEditor(null)}
+            />
+          ) : null}
           <p className="coaching__hint">{t('reminder.private')}</p>
           {editor.status === 'unconfirmed' ? (
             <p className="coaching__status" role="status">

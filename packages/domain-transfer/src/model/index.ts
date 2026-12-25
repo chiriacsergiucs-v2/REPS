@@ -39,6 +39,7 @@ export {
   parseImportDraft,
   parseSentImport,
   type ImportDraft,
+  type ImportRefusal,
   type LoadReadingDraft,
   type MappingDraft,
   type SentImport,

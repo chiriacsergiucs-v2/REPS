@@ -1,6 +1,6 @@
 // Task 715 (D-729 catch-up for Task 709): resendAndKeep sends the account's pending commands once, keeps the answered
 // import's result in memory and on the device, drops its draft, and keeps nothing when the person signed out meanwhile.
-import { clearImportSession, sentImportFor } from '@reps/domain-transfer';
+import { clearImportSession, refusedImportFor, sentImportFor } from '@reps/domain-transfer';
 import type { AccountId } from '@reps/shared/ids';
 
 const mockResend = jest.fn();
@@ -49,15 +49,16 @@ describe('resendAndKeep', () => {
     expect(mockTransfer.discardImportDraft).toHaveBeenCalledWith(ACCOUNT);
     expect(mockTransfer.saveSentImport).toHaveBeenCalledTimes(1);
   });
-  it('drops the draft but keeps no result when the resent import was refused', async () => {
+  it('keeps the draft and holds the refusal when the resent import was refused', async () => {
     mockResend.mockResolvedValue({
       ok: true,
       value: { answers: [{ name: 'transfer_import_batch', result: { ok: false, error: { kind: 'invalid' } } }] },
     });
     await resendAndKeep(ACCOUNT);
-    expect(mockTransfer.discardImportDraft).toHaveBeenCalledTimes(1);
+    expect(mockTransfer.discardImportDraft).not.toHaveBeenCalled();
     expect(sentImportFor(ACCOUNT)).toBeNull();
-    expect(mockTransfer.saveSentImport).not.toHaveBeenCalled();
+    expect(refusedImportFor(ACCOUNT)).toBe('rejected');
+    expect(mockTransfer.saveSentImport).toHaveBeenCalledWith({ accountId: ACCOUNT, refused: 'rejected' });
   });
   it('ignores the answers of other commands', async () => {
     mockResend.mockResolvedValue({

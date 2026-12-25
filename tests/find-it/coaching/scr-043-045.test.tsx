@@ -55,7 +55,7 @@ describe.each(WIDTHS)('SCR-043 at %i px', (width) => {
     expect(world.coaching.prep.size).toBe(0);
   });
 
-  test('F-068 E2 a cue pinned elsewhere meanwhile: the save opens the existing cue for editing, no second cue', async () => {
+  test('F-068 E2 a cue pinned elsewhere meanwhile: the typed text stays beside the current cue, no second cue', async () => {
     const world = trainerWorld();
     const { user } = renderTrainer(world, { route: clientRoute(world), width });
     await user.click(await screen.findByRole('button', { name: t('prep.pin') }));
@@ -69,11 +69,9 @@ describe.each(WIDTHS)('SCR-043 at %i px', (width) => {
     });
     await user.type(within(dialog).getByLabelText(t('prep.text')), 'Cue nou');
     await user.click(within(dialog).getByRole('button', { name: t('action.save') }));
-    await waitFor(() =>
-      expect((within(dialog).getByLabelText(t('prep.text')) as HTMLTextAreaElement).value).toBe(
-        'Cue de pe alt dispozitiv',
-      ),
-    );
+    expect(await within(dialog).findByText(t('conflict.title'))).toBeTruthy();
+    expect(within(dialog).getByText('Cue de pe alt dispozitiv')).toBeTruthy();
+    expect((within(dialog).getByLabelText(t('prep.text')) as HTMLTextAreaElement).value).toBe('Cue nou');
     expect(world.coaching.prep.size).toBe(1);
   });
 });

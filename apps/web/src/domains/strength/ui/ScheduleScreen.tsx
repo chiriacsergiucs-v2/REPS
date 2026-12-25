@@ -231,7 +231,12 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
                 />
                 {entry.overrides.map((o) => (
                   <div key={o.action}>
-                    <p>{t('schedule.override.on', { day: dayName, action: t(`schedule.action.${o.action}`) })}</p>
+                    <p>
+                      {t('schedule.override.on', {
+                        day: dayName,
+                        status: inSentence(t(`schedule.status.${o.action}`)),
+                      })}
+                    </p>
                     <Button variant="text" onPress={() => void removeOverride(o)}>
                       {tScheduleRemove('schedule.override.remove', {
                         action: t(`schedule.action.${o.action}`),
@@ -283,7 +288,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
             <h3>{t('schedule.sheet.current')}</h3>
             <ul>
               {sheetDay.overrides.map((o) => (
-                <li key={o.action}>{t(`schedule.action.${o.action}`)}</li>
+                <li key={o.action}>{t(`schedule.status.${o.action}`)}</li>
               ))}
             </ul>
           </>

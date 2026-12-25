@@ -32,7 +32,12 @@ export const roStrengthSchedule = {
   'schedule.action.skip': 'Sari peste antrenament',
   'schedule.action.retime': 'Schimbă ora',
   'schedule.action.intensity': 'Schimbă intensitatea',
-  'schedule.override.on': '{day}: {action} în săptămâna aceasta.',
+  // What is set for a day, not the button that sets it (audit P5-61).
+  'schedule.status.move': 'Antrenament mutat',
+  'schedule.status.skip': 'Antrenament sărit',
+  'schedule.status.retime': 'Oră schimbată',
+  'schedule.status.intensity': 'Intensitate schimbată',
+  'schedule.override.on': '{day}: {status} în săptămâna aceasta.',
   'schedule.saved': 'Salvat',
   'schedule.loadFailed': 'Programul nu a putut fi încărcat.',
   'schedule.error.weekday': 'Ziua săptămânii nu este validă. Încearcă din nou.',

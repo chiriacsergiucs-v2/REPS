@@ -182,7 +182,7 @@ export function ScheduleScreen() {
             {entry.overrides.map((o) => (
               <View key={o.action} style={{ gap: theme.spacing.space1 }}>
                 <AppText>
-                  {t('schedule.override.on', { day: dayName, action: t(`schedule.action.${o.action}`) })}
+                  {t('schedule.override.on', { day: dayName, status: inSentence(t(`schedule.status.${o.action}`)) })}
                 </AppText>
                 <Button
                   variant="danger"
@@ -253,7 +253,7 @@ export function ScheduleScreen() {
           <>
             <AppText accessibilityRole="header">{t('schedule.sheet.current')}</AppText>
             {sheetDay.overrides.map((o) => (
-              <AppText key={o.action}>{t(`schedule.action.${o.action}`)}</AppText>
+              <AppText key={o.action}>{t(`schedule.status.${o.action}`)}</AppText>
             ))}
           </>
         ) : null}

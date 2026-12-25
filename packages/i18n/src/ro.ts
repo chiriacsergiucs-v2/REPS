@@ -89,7 +89,7 @@ const roBase = {
   'account.title': 'Cont',
   'account.signedInAs': 'Cont: {email}',
   'account.import': 'Importă dintr-o foaie de calcul (CSV)',
-  'account.export': 'Exportă antrenamentele mele (CSV)',
+  'account.export': 'Exportă datele mele',
   'account.signOut': 'Ieși din cont',
   'account.signOutDraft':
     'Antrenamentul în desfășurare rămâne pe acest dispozitiv și revine doar când intri din nou în acest cont.',

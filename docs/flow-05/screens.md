@@ -294,7 +294,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   device) to warn.
 - **State ownership:** server query `['account']`; device — draft presence.
 - **Actions:** `k:account.import` "Importă dintr-o foaie de calcul (CSV)" (Import from a spreadsheet, CSV) [P];
-  `k:account.export` "Exportă antrenamentele mele (CSV)" (Export my workouts, CSV) [P]; `k:legal.privacyLink` (SCR-058)
+  `k:account.export` "Exportă datele mele" (Export my data) [P]; `k:legal.privacyLink` (SCR-058)
   and `k:legal.aboutLink` "Despre Reps" (About Reps) [P] (SCR-059), always present (LEG-04, ADR-027);
   `k:account.signOut` "Ieși din cont" (Sign out) [P]. With a draft on the device, sign out first asks `k:account.signOutDraft` "Antrenamentul în
   desfășurare rămâne pe acest dispozitiv și revine doar când intri din nou în acest cont." (The workout in progress stays
@@ -2454,7 +2454,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 - **Objective:** explain the scope, then download the own workouts CSV (F-060, BR-037).
 - **Features:** F-060. **Route:** RT-31. **Entry:** SCR-002.
-- **Layout:** `h1` `k:export.title` "Exportă antrenamentele (CSV)" (Export workouts, CSV) [P]; scope paragraph; warning
+- **Layout:** `h1` `k:export.title` "Exportă datele" (Export the data) [P]; scope paragraph; warning
   paragraph; button `k:export.download` "Descarcă fișierul" (Download the file) [P].
 - **Components:** CMP-209, CMP-010.
 - **Whole journal (Task 908, ADR-044):** below the food export, `h2` `k:exportJournal.title` "Exportă tot jurnalul
@@ -3135,7 +3135,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `account.consent.withdrawn` | Acord retras pe {date}. | Consent withdrawn on {date}. | approved (owner, 2026-12-15) |
 | `account.consent.withdrawn.toast` | Acordul a fost retras. | Consent withdrawn. | approved (owner, 2026-12-15) |
 | `account.consent.withdrawTitle` | Retragi acordul? | Withdraw consent? | approved (owner, 2026-12-15) |
-| `account.export` | Exportă antrenamentele mele (CSV) | Export my workouts, CSV | proposed copy |
+| `account.export` | Exportă datele mele | Export my data | proposed copy |
 | `account.import` | Importă dintr-o foaie de calcul (CSV) | Import from a spreadsheet, CSV | proposed copy |
 | `account.signedInAs` | Cont: {email} | Account: {email} | proposed copy |
 | `account.signOut` | Ieși din cont | Sign out | proposed copy |
@@ -3367,7 +3367,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `export.none` | Niciun antrenament de exportat | No workouts to export | proposed copy |
 | `export.preparing` | Se pregătește fișierul… | Preparing the file… | proposed copy |
 | `export.scope` | Fișierul conține doar antrenamentele tale de forță încheiate: identificatorul antrenamentului, data, exercițiul, ordinea setului, greutatea, unitatea și repetările. Nu conține notițe, comentarii sau jurnalul de mâncare. | The file contains only your finished strength workouts: workout identifier, date, exercise, set order, load, unit and repetitions. It contains no notes, comments or food journal. | proposed copy |
-| `export.title` | Exportă antrenamentele (CSV) | Export workouts, CSV | proposed copy |
+| `export.title` | Exportă datele | Export the data | proposed copy |
 | `exportJournal.download` | Descarcă tot jurnalul | Download the whole journal | approved (owner, 2026-12-23) |
 | `exportJournal.none` | Nicio înregistrare de exportat | No records to export | approved (owner, 2026-12-23) |
 | `exportJournal.scope` | Fișierul conține jurnalul tău: antrenamente, exerciții și program, activități introduse și importate, mâncare, alimente și rețete proprii, apă, posturi, obiective, rutine și setări. Nu conține înregistrările șterse, fotografiile trimise cu sesizările și check-in-urile săptămânale. Și nici obiectivele stabilite de un antrenor care nu mai are acces. | The file contains your journal: workouts, exercises and schedule, entered and imported activities, food, own foods and recipes, water, fasts, goals, routines and settings. It contains no deleted records, no photos sent with reports and no weekly check-ins. Nor goals set by a trainer who no longer has access. | approved (owner, 2026-12-23) |

@@ -1,5 +1,6 @@
 # FLOW 04 — Data model (second pass)
 
+- Revision 2026-12-24: `Profile` gains `onboarding_seen_at timestamptz null` (Task 479); the device store gains `settings`, one record per account for the accent (Task 229, ADR-010).
 - Stage: RUN FLOW 04, second pass (04b), 2026-12-08: data model, after FLOW 03. Companion files: `contracts.md`,
   `reconciliation.md`, `architecture.md`, `stage-report.md`; first pass: `domains.md`, `adr/`.
 - Inputs: `docs/flow-03/` (functional specs, business rules BR-001..BR-047, state models SM-1..SM-5, decisions
@@ -393,7 +394,7 @@ completed session per finish operation id (BR-019, [B:402]); a new session never
 | excluded_from_comparison | boolean | no | True for imported sets whose load components are unknown (BR-035, F-023 E3); excluded from prefill (BR-016) |
 | group_id | uuid | yes | Superset group within one session (Task 235, migration `20261222040100`); null = not grouped; never changes values or order |
 | is_warmup | boolean | no | Default false (Task 238, migration `20261222040200`); existing rows read as not warm-up |
-| effort | smallint | yes | Perceived effort, RPE 1 to 10 (Question 114; Task 241, migration `20261226030100`, check `strength_sets_effort_range`); null = no rating, never 0; set by the two save commands, not read back yet |
+| effort | smallint | yes | Perceived effort, RPE 1 to 10 (Question 114; Task 241, migration `20261226030100`, check `strength_sets_effort_range`); null = no rating, never 0; set by the two save commands; read back by the trainer session reads (Task 242, migration `20261227010000`), not by the owner reads |
 
 Invariants: positions unique and contiguous per session; load stored as recorded, no convention field (D-311); display
 conversion never rewrites the value (BR-015). **Warm-up flag:** the additive migration `20261222040200` (Task 238)
@@ -440,7 +441,7 @@ no calorie estimate is stored (ADR-030 Decision 3).
 | startedAt | Instant (device clock) | Used only for the F-013 elapsed time |
 | status | `in_progress` · `unconfirmed` | `unconfirmed` after a timed-out Finish (D-317) |
 | finishOperationId | uuid? | Assigned at the first Finish tap and reused for every retry (BR-019) |
-| sets | array of `{id, exerciseId, exerciseName, position, loadValue: Decimal, loadUnit, reps, savedAt, groupId?, isWarmup?}` | Written before "Saved on this device" is shown (D-316). `groupId` (uuid, superset, Task 236) and `isWarmup` (boolean, Task 239) are optional device-only fields; a key is absent when unset, so a draft saved before them reads back as it was (ADR-010 revision 2026-12-17, Question 62) |
+| sets | array of `{id, exerciseId, exerciseName, position, loadValue: Decimal, loadUnit, reps, savedAt, groupId?, isWarmup?, effort?}` | Written before "Saved on this device" is shown (D-316). `groupId` (uuid, superset, Task 236) and `isWarmup` (boolean, Task 239) are optional device-only fields; a key is absent when unset, so a draft saved before them reads back as it was (ADR-010 revision 2026-12-17, Question 62). `effort` (1 to 10, Task 242) is the same kind of optional device-only field (ADR-010 revision 2026-12-24) |
 | restTimerRun | `{exerciseId, startedAt, durationSeconds}?` | Countdown recomputed from `startedAt` (D-329) |
 
 Invariants: recovered with sets in order, units kept, no duplicates; out of completed history; a discarded draft never

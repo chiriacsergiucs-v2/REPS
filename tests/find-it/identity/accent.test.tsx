@@ -1,9 +1,10 @@
 // Accent colour choice on SCR-002 (Task 228, F-124; copy and dots from the UI-173 drawing, SCR-097), at 390 and 1280 px:
 // found by role and Romanian name (T-191, T-216), applied to the root at once, kept across screens while the app is open
-// and never stored (Task 229 owns storage).
-import { screen, within } from '@testing-library/react';
+// and kept per account in the device store (Task 229).
+import { act, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
+import { applyAccent } from '../../../apps/web/src/platform/appearance/index.ts';
 import type { Instant } from '@reps/shared/time';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
@@ -45,9 +46,9 @@ describe.each(WIDTHS)('accent colour on SCR-002 at %i px', (width) => {
   });
 
   test('the section shows the accent already applied to the page', async () => {
-    root.dataset.accent = 'fresh';
     open();
     await group();
+    act(() => applyAccent('fresh'));
     expect((screen.getByRole('radio', { name: 'Turcoaz' }) as HTMLInputElement).checked).toBe(true);
   });
 });

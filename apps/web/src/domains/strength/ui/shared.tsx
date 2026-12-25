@@ -1,8 +1,8 @@
 // What every strength screen gets from the shell, and the text helpers they share. Every visible string goes through
 // t() (QG-07, ADR-014); decimals are formatted exactly in ro-RO (D-408), never through a float.
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
-import { formatDecimal, pluralText, shortDate, t, type MessageKey } from '@reps/i18n';
-import { operationIdFor, pendingKey, settlePending, type CommandError } from '@reps/backend';
+import { formatDecimal, pluralText, shortDate, t } from '@reps/i18n';
+import { operationIdFor, pendingKey, settlePending } from '@reps/backend';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
@@ -14,9 +14,9 @@ import type {
   PerformedSet,
   SessionBlock,
   SetProblem,
-  StrengthError,
   WorkoutDraft,
 } from '@reps/domain-strength/model';
+export { baseCommandMessage, commandText } from '@reps/app-core/strength';
 
 /** In-app paths of the strength routes, built by src/app from its route constants (UI-D02). */
 export interface StrengthNav {
@@ -139,31 +139,6 @@ export function setProblemText(problem: SetProblem): string {
     : problem.code === 'not_integer'
       ? t('active.repsInteger')
       : t('form.number');
-}
-
-/**
- * The strength message of the command errors every write shares (offline, unconfirmed, unauthenticated, consent
- * required), or null for a kind the screen maps itself. Each screen's mapper asks this first, so the copies cannot
- * disagree; unconfirmed says so, as in food, instead of the generic error.
- */
-export function baseCommandMessage(error: { kind: string }): MessageKey | null {
-  switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'state.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
-    case 'consent_required':
-      return 'consent.required';
-    default:
-      return null;
-  }
-}
-
-/** The message of a command error that has no field of its own. */
-export function commandText(error: CommandError<StrengthError>): string {
-  return t(baseCommandMessage(error) ?? 'error.generic');
 }
 
 /** A stored decimal as editable text: comma decimal mark, no grouping, so it parses back exactly (D-352). */

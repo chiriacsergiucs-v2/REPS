@@ -46,7 +46,7 @@ import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { NoteField, LoadingLine } from '../ui.tsx';
 import { emptyValues, measuresText, toFormValues, typedText, valuesOf, type Values } from './activity-form.ts';
 import { ConflictPanel } from '../ConflictPanel.tsx';
-import { commandText } from './shared.ts';
+import { activityMessage } from '@reps/app-core/strength';
 import { confirmDiscard } from '../confirm-discard.ts';
 
 /** The text of a problem; a too-long problem names its limit (A10-8). */
@@ -174,7 +174,7 @@ export function ActivityScreen() {
       return reload();
     }
     if (error.kind === 'unauthenticated') return strengthRoutes.signIn();
-    setSaveState({ kind: 'error', message: commandText(error) });
+    setSaveState({ kind: 'error', message: t(activityMessage(error)) });
   };
 
   const remove = async (entry: ActivityEntry) => {
@@ -197,7 +197,7 @@ export function ActivityScreen() {
     if (!done.ok) {
       if (done.error.kind === 'unauthenticated') return strengthRoutes.signIn();
       if (done.error.kind === 'stale_revision') reload();
-      return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : commandText(done.error));
+      return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : t(activityMessage(done.error)));
     }
     reload();
     setUndo({ ...entry, ...done.value });
@@ -221,7 +221,7 @@ export function ActivityScreen() {
       setUndo(null);
       return reload();
     }
-    setMessage(commandText(back.error));
+    setMessage(t(activityMessage(back.error)));
   };
 
   const set = (patch: Partial<Values>) =>

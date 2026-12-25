@@ -13,7 +13,7 @@ import {
   type PersonalFoodInput,
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
-import type { IanaZone } from '@reps/shared/time';
+import type { CivilDate, IanaZone } from '@reps/shared/time';
 import { AppText, Button, ChoiceGroup, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { pendingKey, type CommandError } from '../../platform/journal.ts';
@@ -24,6 +24,7 @@ import { useLoad } from '../useLoad.ts';
 import { FEATURE_F_030 } from '../feature-constants.ts';
 import { baseCommandMessage } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
+import { LogServing } from './LogServing.tsx';
 import { ServingControls } from './ServingControls.tsx';
 import { BASIS_KEY, energyText, UNIT_KEY, UNITS } from './shared.ts';
 import { useHeldCommand } from './use-held-command.ts';
@@ -52,12 +53,22 @@ function failMessage(error: CommandError<PersonalFoodError>): MessageKey {
 }
 
 export function PersonalFoodsScreen() {
-  const { accountId, online, zone } = useJournalContext();
+  const { accountId, online, zone, today } = useJournalContext();
   if (accountId === null) return null;
-  return <PersonalFoods key={accountId} accountId={accountId} online={online} zone={zone} />;
+  return <PersonalFoods key={accountId} accountId={accountId} online={online} zone={zone} today={today} />;
 }
 
-function PersonalFoods({ accountId, online, zone }: { accountId: AccountId; online: boolean; zone: IanaZone }) {
+function PersonalFoods({
+  accountId,
+  online,
+  zone,
+  today,
+}: {
+  accountId: AccountId;
+  online: boolean;
+  zone: IanaZone;
+  today: CivilDate;
+}) {
   const theme = useTheme();
   const readFoods = useCallback(() => foodPersonalFoods.listPersonalFoods({ accountId }), [accountId]);
   const [foods, reload] = useLoad(readFoods, { key: accountId, onUnauthenticated: strengthRoutes.signIn });
@@ -134,6 +145,16 @@ function PersonalFoods({ accountId, online, zone }: { accountId: AccountId; onli
                   accountId={accountId}
                   online={online}
                   onSaved={reloadServings}
+                  renderLog={(serving) => (
+                    <LogServing
+                      food={food}
+                      serving={serving}
+                      accountId={accountId}
+                      online={online}
+                      today={today}
+                      zone={zone}
+                    />
+                  )}
                 />
               ) : null}
             </Surface>

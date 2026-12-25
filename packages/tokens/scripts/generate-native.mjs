@@ -198,6 +198,8 @@ const THEME_RULES = {
   'light-solid': ":root[data-mode='light'][data-surface='solid']",
 };
 const cssLength = (value) => `${value}px`;
+/** Type sizes follow the reader's text-size setting: the artifact's px over the 16px root, the same size by default. */
+const cssTextLength = (value) => `${value / 16}rem`;
 
 /** `rgba(255,255,255,.35)` to `rgba(255, 255, 255, 0.35)`: the form Prettier and the stylesheet keep. */
 const cssShadow = (value) => value.replace(/,\s*/g, ', ').replace(/(^|[^\d])\.(\d)/g, '$10.$2');
@@ -229,8 +231,8 @@ export function renderWeb(values) {
     '',
     `  --font-sans: ${font.replace(/"/g, "'")};`,
     ...Object.entries(text).flatMap(([name, style]) => [
-      `  --text-${name}-size: ${cssLength(style.fontSize)};`,
-      `  --text-${name}-line: ${cssLength(style.lineHeight)};`,
+      `  --text-${name}-size: ${cssTextLength(style.fontSize)};`,
+      `  --text-${name}-line: ${cssTextLength(style.lineHeight)};`,
       `  --text-${name}-weight: ${style.fontWeight};`,
     ]),
     '',

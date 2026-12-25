@@ -20,6 +20,7 @@ test('an offline retry keeps the unconfirmed serving held', async () => {
       accountId={OWNER}
       online
       onSaved={() => undefined}
+      renderLog={() => null}
     />,
   );
   await user.type(screen.getByLabelText(t('food.serving.name')), 'Bol');

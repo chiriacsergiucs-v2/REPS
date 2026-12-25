@@ -18,6 +18,8 @@ const HEADER = [
   'fat_100g',
   'carbohydrates_100g',
   'nutriscore_grade',
+  'states_tags',
+  'data_quality_errors_tags',
 ];
 const line = (cells: Partial<Record<string, string>>) =>
   HEADER.map(
@@ -55,6 +57,7 @@ describe('column mapping', () => {
         fatPer100g: 0,
         carbohydratePer100g: null,
         nutriscoreGrade: null,
+        verification: null,
       },
     });
   });

@@ -2,7 +2,7 @@
 -- Generic over the catalog: a table added later is checked without editing this file.
 begin;
 \ir _helpers.psql
-select plan(10);
+select plan(11);
 
 -- Owning domain from the table-name prefix (D-402, data-model.md §5) and the allowed edges (domains.md › Allowed
 -- dependencies). An edge to the own domain is always allowed.
@@ -94,6 +94,38 @@ select is_empty(
        and not exists (select 1 from tap.allowed_edge e
                        where e.from_domain = tap.domain_of(owner_rel) and e.to_domain = tap.domain_of(ref_rel)) $$,
   'T-017 policies and views reference only allowed domains');
+
+-- Function bodies (audit 2026-12-24 P3-04): pg_depend records nothing for them, so the body text is read, comments
+-- removed. A function belongs to the domain of its name's prefix; it may name a public relation or a public or private
+-- function of another domain only over an allowed edge. A function without a domain prefix has no owner to check.
+create view tap.body_refs as
+  with fn as (
+    select n.nspname || '.' || p.proname as owner, p.proname as owner_name,
+           regexp_replace(regexp_replace(p.prosrc, '/\*.*?\*/', ' ', 'g'), '--[^\n]*', ' ', 'g') as body
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname in ('public', 'private')),
+  target as (
+    select n.nspname as nsp, c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm')
+    union
+    select n.nspname, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname in ('public', 'private'))
+  select distinct fn.owner, t.nsp || '.' || t.name as ref, tap.domain_of(fn.owner_name) as from_domain,
+         tap.domain_of(t.name) as to_domain
+  from fn join target t on fn.body ~ ('\m' || t.nsp || '\.' || t.name || '\M')
+  where tap.domain_of(fn.owner_name) <> tap.domain_of(t.name);
+create table tap.body_allow_list (owner text, ref text, primary key (owner, ref));
+-- Open, not accepted: audit P3-03 (strength reads coaching's session-note counts) waits for an architecture decision.
+-- Remove this entry with that change.
+insert into tap.body_allow_list values ('public.strength_reassign_sets', 'private.coaching_note_counts');
+
+select is_empty(
+  $$ select r.owner || ' -> ' || r.ref from tap.body_refs r
+     where not exists (select 1 from tap.allowed_edge e
+                       where e.from_domain = r.from_domain and e.to_domain = r.to_domain)
+       and not exists (select 1 from tap.body_allow_list a where a.owner = r.owner and a.ref = r.ref)
+     order by 1 $$,
+  'T-017 function bodies name only allowed domains');
 
 -- T-018: every direct write by a client role is refused with insufficient_privilege (42501), whatever the table.
 create function tap.first_column(p_rel oid) returns text language sql stable as $$

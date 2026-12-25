@@ -47,7 +47,15 @@ export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
         setState(
           found.value.myPosition === 'trainer' ? { status: 'ready', value: found.value } : { status: 'missing' },
         );
-      else setState(found.error.kind === 'not_found' ? { status: 'missing' } : { status: 'error', error: found.error });
+      else if (found.error.kind === 'not_found') setState({ status: 'missing' });
+      else {
+        // A refetch that fails keeps the pair already shown, and with it the trainer's unsent text.
+        setState((prev) =>
+          prev.status === 'ready' && prev.value.relationshipId === relationshipId
+            ? prev
+            : { status: 'error', error: found.error },
+        );
+      }
     });
     return () => {
       live = false;
@@ -56,6 +64,30 @@ export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
   useRefocus(() => setAttempt((n) => n + 1));
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   return [state, reload];
+}
+
+/** A denial that replaces a whole screen: it keeps an h1 and names the document. */
+export function DeniedScreen({ backTo }: { backTo: string }) {
+  return (
+    <div className="screen">
+      <ScreenTitle>{t('conn.title')}</ScreenTitle>
+      <DeniedState backTo={backTo} />
+    </div>
+  );
+}
+
+/** The connection could not be read: why, and a retry. */
+export function ConnectionError({ error, onRetry }: { error: { readonly kind: string }; onRetry(): void }) {
+  return (
+    <div className="screen">
+      <BackButton parent="/conexiuni" />
+      <ScreenTitle>{t('conn.title')}</ScreenTitle>
+      <p role="alert">{readFailureText(error)}</p>
+      <Button variant="secondary" onPress={onRetry}>
+        {t('action.retry')}
+      </Button>
+    </div>
+  );
 }
 
 export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactElement | null {
@@ -67,18 +99,8 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
 
   if (!account) return null;
   if (conn.status === 'loading') return <LoadingState rows={3} />;
-  if (conn.status === 'missing') return <DeniedState backTo={href('/conexiuni')} />;
-  if (conn.status === 'error') {
-    return (
-      <div className="screen">
-        <BackButton parent="/conexiuni" />
-        <p role="alert">{readFailureText(conn.error)}</p>
-        <Button variant="secondary" onPress={reload}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
-  }
+  if (conn.status === 'missing') return <DeniedScreen backTo={href('/conexiuni')} />;
+  if (conn.status === 'error') return <ConnectionError error={conn.error} onRetry={reload} />;
   const c = conn.value;
   const label = clientLabel(c);
   return (

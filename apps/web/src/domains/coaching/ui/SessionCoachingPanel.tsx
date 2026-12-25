@@ -66,6 +66,8 @@ export type SessionCoachingPanelProps =
       clientAuthor: string;
       /** A publish was denied: the container clears the client's session (F-022 E1). */
       onDenied(): void;
+      /** No connection: what was read leaves the screen (ADR-011), the note being typed stays. */
+      offline?: boolean;
     });
 
 export function SessionCoachingPanel(props: SessionCoachingPanelProps): ReactElement | null {
@@ -77,7 +79,7 @@ export function SessionCoachingPanel(props: SessionCoachingPanelProps): ReactEle
       {features.comments ? (
         props.mode === 'client' ? (
           <ClientComments {...props} />
-        ) : (
+        ) : props.offline ? null : (
           <TrainerComments {...props} />
         )
       ) : null}
@@ -499,7 +501,8 @@ function TrainerNotes({
   sessionId,
   sessionRevision,
   onDenied,
-}: Common & { sessionRevision: number; onDenied(): void }): ReactElement {
+  offline = false,
+}: Common & { sessionRevision: number; onDenied(): void; offline?: boolean }): ReactElement {
   const toast = useToast();
   const read = useCallback(() => data.listSessionNotes({ sessionId }), [data, sessionId]);
   const [notes, reload] = useLoad(read);
@@ -562,7 +565,7 @@ function TrainerNotes({
     setText('');
   };
 
-  const mine = notes.status === 'ready' ? notes.value.filter((n) => n.trainerId === accountId) : [];
+  const mine = notes.status === 'ready' && !offline ? notes.value.filter((n) => n.trainerId === accountId) : [];
   const names = uniqueNames(mine.map((n) => formatDateTime(n.firstPublishedAt)));
   useEffect(() => {
     if (!focusId.current) return;

@@ -3,6 +3,7 @@
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate, IanaZone, Instant } from '@reps/shared/time';
+import type { NutriScoreGrade } from './nutriscore.ts';
 import type { LabelEntryDraft, MacroValues } from './validate.ts';
 
 export type CatalogSource = 'open_food_facts' | 'usda_fdc' | 'curated';
@@ -18,6 +19,8 @@ export type CatalogProduct = {
   fatPer100g: Decimal | null;
   carbohydratePer100g: Decimal | null;
   fetchedAt: Instant;
+  /** The source's grade (Task 257); null when it has none, absent on a read that does not carry it. */
+  nutriscoreGrade?: NutriScoreGrade | null;
 };
 
 /** The most products one search asks for; the database refuses more. */

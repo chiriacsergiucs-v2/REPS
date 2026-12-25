@@ -26,6 +26,7 @@
     "./food-grocery": "./src/ro-food-grocery.ts",
     "./food-recipe": "./src/ro-food-recipe.ts",
     "./w6food": "./src/ro-w6food.ts",
+    "./run-c": "./src/ro-run-c.ts",
     "./audit-w3": "./src/ro-audit-w3.ts",
     "./audit-w4": "./src/ro-audit-w4.ts",
     "./run-a": "./src/ro-run-a.ts"

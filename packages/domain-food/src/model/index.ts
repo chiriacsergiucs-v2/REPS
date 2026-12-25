@@ -202,6 +202,7 @@ export {
   type CatalogProduct,
   type CatalogSource,
 } from './catalog.ts';
+export { nutriScore, type NutriScore, type NutriScoreGrade } from './nutriscore.ts';
 export { resolveScannedCode, type ScanResult } from './barcode.ts';
 export {
   CATALOG_ISSUE_MAX_DESCRIPTION,

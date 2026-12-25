@@ -1,0 +1,36 @@
+/* The Outline surface (Task 916, ADR-055): outlined cards without blur or shadow, 8 px buttons and chips, 10 px inputs,
+   the soft glow behind the page and a flat tab bar with a marker over the current item. Colours and radii are tokens;
+   the doubled `:root` puts the radii above a catalogue theme's own (themes.css). Imported after designs.css. */
+
+:root:root[data-surface='outline'] {
+  --radius-md: var(--radius-outline-input);
+  --radius-lg: var(--radius-outline-card);
+  --radius-pill: var(--radius-outline-control);
+  --glass-edge: none;
+  --glass-blur: none;
+}
+
+@media (max-width: 1023px) {
+  [data-surface='outline'] .nav {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-width: none;
+    padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+  [data-surface='outline'] .nav__link {
+    border: 0;
+    border-top: 4px solid transparent;
+    border-radius: 0;
+  }
+  [data-surface='outline'] .nav__link--current {
+    border-top-color: var(--brand);
+    background: none;
+  }
+  /* Brand on a light surface is about 1.4:1; --focus is the same hue at 3:1 or more (WCAG 1.4.11). */
+  :root[data-mode='light'][data-surface='outline'] .nav__link--current {
+    border-top-color: var(--focus);
+  }
+}

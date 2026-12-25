@@ -121,17 +121,17 @@ describe('browser bar and install colours', () => {
   const page = tokens.color.tokens.find((token) => token.name === 'surface-100')?.value as Record<string, string>;
   const file = (path: string) => readFileSync(new URL(`../../apps/web/${path}`, import.meta.url), 'utf8');
 
-  test('the manifest takes the default theme, dark glass', () => {
+  test('the manifest takes the default theme, dark outline', () => {
     const manifest = JSON.parse(file('public/manifest.webmanifest')) as Record<string, string>;
-    expect(manifest.theme_color).toBe(page['dark-glass']);
-    expect(manifest.background_color).toBe(page['dark-glass']);
+    expect(manifest.theme_color).toBe(page['dark-outline']);
+    expect(manifest.background_color).toBe(page['dark-outline']);
   });
 
   test('index.html has one theme-color for light and one for dark', () => {
     const html = file('index.html');
     for (const mode of ['light', 'dark']) {
       expect(html).toContain(
-        `<meta name="theme-color" media="(prefers-color-scheme: ${mode})" content="${page[`${mode}-glass`]}" />`,
+        `<meta name="theme-color" media="(prefers-color-scheme: ${mode})" content="${page[`${mode}-outline`]}" />`,
       );
     }
   });

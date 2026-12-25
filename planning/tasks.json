@@ -46041,7 +46041,7 @@
       "title": "Web: outlined components, tab bar and surface choice",
       "epic": 198,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -46054,7 +46054,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Pull request 509. Web: outline shapes, glow, tab bar with a marker and the Contur choice; checked with a static page using the built styles, not with a signed-in app. NOT done: not merged, not deployed, not seen on a device.",
       "history": [
         {
           "date": "2026-12-25",

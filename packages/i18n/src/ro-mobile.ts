@@ -20,4 +20,7 @@ export const roMobile = {
   // Audit P5-08, P5-09: the phone's own wording of web texts that speak of reloading or the browser.
   'update.required.bodyApp': 'Această versiune nu mai este acceptată. Actualizează aplicația ca să continui.',
   'food.report.introApp': 'Alege perioada și vezi raportul. Îl poți tipări sau salva ca PDF.',
+  // Audit P5-56: the phone cannot reload a page, and its texts ship inside the app, so new text needs an app update.
+  'consent.staleApp': 'Textul acordului s-a schimbat. Actualizează aplicația ca să vezi textul nou.',
+  'strength.reassign.goneApp': 'Unele seturi nu mai există. Închide ecranul, deschide-l din nou și reia mutarea.',
 } as const satisfies Record<string, string>;

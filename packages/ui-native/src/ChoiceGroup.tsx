@@ -41,14 +41,15 @@ export function ChoiceGroup<V extends string>({
           stack ? { gap: theme.spacing.space1 } : { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }
         }
       >
-        {options.map((option) => {
+        {options.map((option, index) => {
           const selected = option.value === value;
           return (
             <Pressable
               key={option.value}
               accessibilityRole="radio"
               accessibilityLabel={option.label}
-              accessibilityHint={errorText}
+              // The wrapping View is not read by screen readers, so each option names its group; the error is said once.
+              accessibilityHint={index === 0 && errorText ? `${legend}. ${errorText}` : legend}
               accessibilityState={{ selected, checked: selected, disabled }}
               disabled={disabled}
               onPress={() => onChange(option.value)}

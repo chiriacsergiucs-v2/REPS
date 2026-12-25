@@ -99,8 +99,8 @@ describe('readDefaults', () => {
     expect(readDefaults(store)).toEqual({ mode: 'dark', surface: 'solid', glassAllowed: false });
   });
 
-  test('nothing, no store or junk gives the fallback (system and glass)', () => {
-    expect(FALLBACK_DEFAULTS).toEqual({ mode: 'system', surface: 'glass', glassAllowed: true });
+  test('nothing, no store or junk gives the fallback (system and outline)', () => {
+    expect(FALLBACK_DEFAULTS).toEqual({ mode: 'system', surface: 'outline', glassAllowed: true });
     expect(readDefaults(storeOf({}))).toEqual(FALLBACK_DEFAULTS);
     expect(readDefaults(null)).toEqual(FALLBACK_DEFAULTS);
     expect(readDefaults(storeOf({ [DEFAULTS_KEY]: '{oops' }))).toEqual(FALLBACK_DEFAULTS);

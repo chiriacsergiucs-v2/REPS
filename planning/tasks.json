@@ -46012,7 +46012,7 @@
       "title": "Database and shared model accept the outline surface and make it the default",
       "epic": 198,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -46026,7 +46026,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Pull request 509. Migration 20261231140200, shared model, web and phone surface choice (Contur) done; web and phone tests pass locally. NOT done: SQL tests of the migration run only in CI and no test covers its changed-or-not rule; not merged.",
       "history": [
         {
           "date": "2026-12-25",

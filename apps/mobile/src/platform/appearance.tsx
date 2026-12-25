@@ -1,15 +1,17 @@
-// Appearance on the phone (Task 721, ADR-031 point 7, ADR-032): the mode (system, light, dark) and the surface (glass,
-// solid) the person chose on THIS device, the native counterpart of apps/web/src/platform/appearance. The choice is kept
+// Appearance on the phone (Task 721, ADR-031 point 7, ADR-032): the mode (system, light, dark) and the surface (outline,
+// glass, solid) the person chose on THIS device, the native counterpart of apps/web/src/platform/appearance. The choice is kept
 // in AsyncStorage under one key of the device-store namespace and never sent anywhere. A device with no choice uses the
-// defaults ("system and glass", ADR-031 point 7). The admin defaults (`identity_app_settings`, read by getAppSettings
+// defaults ("system and outline", ADR-031 point 7 as amended by ADR-055). The admin defaults (`identity_app_settings`, read by getAppSettings
 // after sign-in) are cached on the device like the web does and read at launch, so the first frame never waits for the
 // network; any error or offline read keeps the cache or the fallback. `glassAllowed: false` and a phone that asks for
-// reduced transparency (iOS; absent on Android) always give solid. The result picks one of the four token themes
+// reduced transparency (iOS; absent on Android) turn glass into solid (ADR-055). The result picks one of the six token themes
 // (@reps/tokens) for the ThemeProvider.
 import { settingsStore } from '@reps/device';
 import {
   FALLBACK_DEFAULTS,
   parseAccentSettings,
+  shownSurface,
+  SURFACES,
   type Accent,
   type AppDefaults,
   type Mode,
@@ -32,7 +34,7 @@ export const DEFAULTS_KEY = 'reps:device:v1:app-defaults';
 const NO_CHOICE: AppearanceChoice = { mode: null, surface: null };
 
 const isMode = (v: unknown): v is Mode => v === 'system' || v === 'light' || v === 'dark';
-const isSurface = (v: unknown): v is Surface => v === 'glass' || v === 'solid';
+const isSurface = (v: unknown): v is Surface => SURFACES.some((surface) => surface === v);
 
 /** A stored value that cannot be read counts as no choice (the app must always open); nothing is repaired. */
 export function parseChoice(raw: string | null): AppearanceChoice {
@@ -62,7 +64,7 @@ export function resolveThemeId(
   const mode = choice.mode ?? defaults.mode;
   const wanted = choice.surface ?? defaults.surface;
   const dark = mode === 'system' ? systemDark : mode === 'dark';
-  const surface: Surface = !defaults.glassAllowed || reducedTransparency ? 'solid' : wanted;
+  const surface = shownSurface(wanted, !defaults.glassAllowed || reducedTransparency);
   return `${dark ? 'dark' : 'light'}-${surface}`;
 }
 

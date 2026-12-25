@@ -1,14 +1,14 @@
-// The appearance section of SCR-002 (Task 694, ADR-031): mode (Sistem, Luminos, Întunecat) and surface (Sticlă, Solid),
+// The appearance section of SCR-002 (Task 694, ADR-031): mode (Sistem, Luminos, Întunecat) and surface (Contur, Sticlă, Solid),
 // for everyone. The choice is applied at once and kept on this device only; nothing is sent. With no choice the
-// controls show the admin defaults. When the admin has turned glass off, the surface control is replaced by a note.
+// controls show the admin defaults. When the admin has turned glass off, glass is not offered and a note says so.
 import { useState, type ReactElement } from 'react';
+import { allowedSurfaces, shownSurface } from '@reps/shared/appearance';
 import {
   applyAppearance,
   MODES,
   readChoice,
   readDefaults,
   saveChoice,
-  SURFACES,
   type AppearanceChoice,
   type Mode,
   type Surface,
@@ -61,16 +61,16 @@ export function AppearanceSection(): ReactElement {
         options={MODES.map((value) => ({ value, label: t(`appearance.mode.${value}`) }))}
         onChange={(mode) => update({ ...choice, mode })}
       />
-      {defaults.glassAllowed ? (
-        <ChoiceGroup<Surface>
-          legend={t('appearance.surface')}
-          value={choice.surface ?? defaults.surface}
-          options={SURFACES.map((value) => ({ value, label: t(`appearance.surface.${value}`) }))}
-          onChange={(surface) => update({ ...choice, surface })}
-        />
-      ) : (
-        <p className="account__note">{t('appearance.glassOff')}</p>
-      )}
+      <ChoiceGroup<Surface>
+        legend={t('appearance.surface')}
+        value={shownSurface(choice.surface ?? defaults.surface, !defaults.glassAllowed)}
+        options={allowedSurfaces(defaults.glassAllowed).map((value) => ({
+          value,
+          label: t(`appearance.surface.${value}`),
+        }))}
+        onChange={(surface) => update({ ...choice, surface })}
+      />
+      {defaults.glassAllowed ? null : <p className="account__note">{t('appearance.glassOff')}</p>}
       <p className="account__note">{t('appearance.note')}</p>
     </section>
   );

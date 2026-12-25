@@ -1,7 +1,7 @@
 // WP-080 deploy guard (ADR-019, RV4-008): deploy only the `main` tip after a green CI; a rollback sha must be on `main`
 // with a green `verify`. Pure decisions; the GitHub API calls are not exercised here.
 import { describe, expect, test } from 'vitest';
-import { checkRollback, decideMain } from '../../scripts/ci/deploy-guard.mjs';
+import { checkRollback, decideMain, decideTip } from '../../scripts/ci/deploy-guard.mjs';
 
 const A = 'a'.repeat(40);
 const B = 'b'.repeat(40);
@@ -46,5 +46,14 @@ describe('WP-080 deploy guard: rollback input (RV4-008, T-207 path)', () => {
   test('N: a sha without a successful verify is refused', () => {
     expect(checkRollback({ ...ok, verifyConclusions: [] }).ok).toBe(false);
     expect(checkRollback({ ...ok, verifyConclusions: ['failure', 'cancelled'] }).ok).toBe(false);
+  });
+});
+
+describe('deploy guard: Pages tip check', () => {
+  test('P: the main tip is published', () => {
+    expect(decideTip({ sha: A, mainTip: A })).toMatchObject({ deploy: true });
+  });
+  test('N: an older sha is not published', () => {
+    expect(decideTip({ sha: A, mainTip: B })).toMatchObject({ deploy: false });
   });
 });

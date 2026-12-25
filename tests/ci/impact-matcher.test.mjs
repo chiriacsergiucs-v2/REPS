@@ -194,6 +194,7 @@ describe('T-218 mobile matcher', () => {
     ['M\tdocs/runbooks/mobile-build.md', true],
     ['M\tdocs/runbooks/other.md\nM\tscripts/other.mjs', false],
     ['M\tsomething-unknown.txt', true],
+    ['M\tapps/web/src/app/features.ts', true],
     ['M\tdocs/flow-07/operating-model.md\nM\tpackages/shared/src/result.ts', true],
     ['D\tREADME.md', true],
     ['R100\tdocs/a.md\tdocs/b.md', true],

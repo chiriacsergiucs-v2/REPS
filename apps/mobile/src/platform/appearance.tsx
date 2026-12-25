@@ -6,12 +6,21 @@
 // network; any error or offline read keeps the cache or the fallback. `glassAllowed: false` and a phone that asks for
 // reduced transparency (iOS; absent on Android) always give solid. The result picks one of the four token themes
 // (@reps/tokens) for the ThemeProvider.
-import { FALLBACK_DEFAULTS, type Accent, type AppDefaults, type Mode, type Surface } from '@reps/shared/appearance';
+import { settingsStore } from '@reps/device';
+import {
+  FALLBACK_DEFAULTS,
+  parseAccentSettings,
+  type Accent,
+  type AppDefaults,
+  type Mode,
+  type Surface,
+} from '@reps/shared/appearance';
+import type { AccountId } from '@reps/shared/ids';
 import { logUnexpected } from '@reps/shared/logger';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ThemeId } from '@reps/tokens';
 import { ThemeProvider, type BlurComponent } from '@reps/ui-native';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, useColorScheme } from 'react-native';
 
 /** What this device chose; `null` means no choice, so the default applies. */
@@ -135,9 +144,11 @@ type AppearanceValue = {
   setChoice: (choice: AppearanceChoice) => void;
   /** Takes the admin defaults just read and keeps them on this device. */
   setDefaults: (defaults: AppDefaults) => void;
-  /** The chosen accent (Task 228, F-124); held in memory only, so it lasts until the app closes (Task 229 stores it). */
+  /** The chosen accent (Task 228, F-124), kept on this device for the bound account (Task 229). */
   accent: Accent;
   setAccent: (accent: Accent) => void;
+  /** Shows the account's stored accent, `brand` for nobody, and keeps later choices for that account. */
+  bindAccount: (accountId: AccountId | null) => void;
 };
 
 const AppearanceContext = createContext<AppearanceValue>({
@@ -147,6 +158,7 @@ const AppearanceContext = createContext<AppearanceValue>({
   setDefaults: () => undefined,
   accent: 'brand',
   setAccent: () => undefined,
+  bindAccount: () => undefined,
 });
 
 /** The device's choice, the defaults and the setter (applied at once, kept on this device). */
@@ -168,7 +180,29 @@ export function AppearanceProvider({
   const [choice, setState] = useState<AppearanceChoice>(() => loaded);
   const [stored, setStored] = useState<AppDefaults>(() => loadedDefaults);
   const [reduced, setReduced] = useState(false);
-  const [accent, setAccent] = useState<Accent>('brand');
+  const [accent, setShownAccent] = useState<Accent>('brand');
+  const owner = useRef<AccountId | null>(null);
+  // Counts bindings and choices, so a late read never overwrites a newer one.
+  const accentChanges = useRef(0);
+  const bindAccount = useCallback((accountId: AccountId | null) => {
+    owner.current = accountId;
+    const at = (accentChanges.current += 1);
+    setShownAccent('brand');
+    if (!accountId) return;
+    void settingsStore.get<{ accountId: AccountId; accent: Accent }>(accountId, parseAccentSettings).then((found) => {
+      if (accentChanges.current === at && found.ok && found.value) setShownAccent(found.value.accent);
+    });
+  }, []);
+  const setAccent = useCallback((next: Accent) => {
+    accentChanges.current += 1;
+    setShownAccent(next);
+    const accountId = owner.current;
+    if (!accountId) return;
+    void settingsStore.put({ accountId, accent: next }).then((saved) => {
+      // Storage blocked: the choice lasts until the app closes.
+      if (!saved.ok) logUnexpected({ source: 'platform.appearance', code: 'storage_unavailable' });
+    });
+  }, []);
   const systemDark = useColorScheme() === 'dark';
   useEffect(() => {
     let live = true;
@@ -191,8 +225,8 @@ export function AppearanceProvider({
     void saveAppearanceChoice(next);
   }, []);
   const value = useMemo(
-    () => ({ choice, defaults: effective, setChoice, setDefaults, accent, setAccent }),
-    [choice, effective, setChoice, setDefaults, accent],
+    () => ({ choice, defaults: effective, setChoice, setDefaults, accent, setAccent, bindAccount }),
+    [choice, effective, setChoice, setDefaults, accent, setAccent, bindAccount],
   );
   return (
     <AppearanceContext.Provider value={value}>
@@ -224,4 +258,12 @@ export function useAppDefaultsSync(signedIn: boolean, read: ReadAppSettings): vo
       live = false;
     };
   }, [signedIn, read, setDefaults]);
+}
+
+/** Keeps the accent with the signed-in account (Task 229); `null` while nobody is signed in. */
+export function useAccountAccent(accountId: AccountId | null): void {
+  const { bindAccount } = useAppearance();
+  useEffect(() => {
+    bindAccount(accountId);
+  }, [accountId, bindAccount]);
 }

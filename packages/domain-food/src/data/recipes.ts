@@ -29,6 +29,9 @@ export type Recipe = {
   sourceUrl: string | null;
   cookMinutes: number | null;
   costLevel: CostLevel | null;
+  instructions?: string | null;
+  /** The ingredient lines the client confirmed, as typed; the nutrition comes from `ingredients`. */
+  ingredientLines?: string[] | null;
   createdAt: string;
   updatedAt: string | null;
   revision: number;
@@ -43,6 +46,8 @@ export type RecipeInput = RecipeValues & {
   cookMinutes?: number | null;
   costLevel?: CostLevel | null;
   portions?: number | null;
+  instructions?: string | null;
+  ingredientLines?: string[] | null;
 } & (
     | { recipeId?: undefined; baseRevision?: undefined; entryZone: IanaZone }
     | { recipeId: Uuid; baseRevision: number; entryZone?: IanaZone }
@@ -63,6 +68,8 @@ export type RecipeError =
       | 'sourceUrl'
       | 'cookMinutes'
       | 'costLevel'
+      | 'instructions'
+      | 'ingredientLines'
     > & { line?: number })
   | (NotFound & { line?: number })
   | StaleRevision<Recipe>
@@ -111,7 +118,7 @@ type Stored = Omit<Recipe, 'batchWeightGrams' | 'ingredients'> & {
 };
 
 const COLUMNS =
-  'id,clientId:client_id,name,batchWeightGrams:batch_weight_grams::text,sourceUrl:source_url,cookMinutes:cook_minutes,costLevel:cost_level,createdAt:created_at,updatedAt:updated_at,revision,ingredients:food_recipe_ingredients(foodId:food_id,position,grams:grams::text)';
+  'id,clientId:client_id,name,batchWeightGrams:batch_weight_grams::text,sourceUrl:source_url,cookMinutes:cook_minutes,costLevel:cost_level,instructions,ingredientLines:ingredient_lines,createdAt:created_at,updatedAt:updated_at,revision,ingredients:food_recipe_ingredients(foodId:food_id,position,grams:grams::text)';
 
 const toRecipe = (row: Stored): Recipe => ({
   ...row,

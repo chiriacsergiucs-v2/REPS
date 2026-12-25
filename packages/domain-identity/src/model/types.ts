@@ -8,6 +8,8 @@ export type Profile = { id: AccountId; email: string; displayName: string | null
 /** A wrong code, an expired code and an unknown address are one answer (F-001 E1, TH-003). */
 export type SignInError = { kind: 'code_invalid_or_expired' } | { kind: 'rate_limited' } | Transport;
 export type Session = { accountId: AccountId; email: string; expiresAt: Instant };
+/** `identity_profiles.onboarding_seen_at` once set (Task 479). */
+export type OnboardingSeen = { onboardingSeenAt: Instant };
 
 /** The keys of `identity_app_settings` (ADR-031): the admin's defaults and one limit. */
 export type AppSettingKey = 'default_surface' | 'default_mode' | 'glass_allowed';

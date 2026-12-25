@@ -269,8 +269,9 @@
       "number": 14,
       "title": "Exercise suggestions beyond exact name match in import.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Exact name match only for V1; no fuzzy or translation suggestions (D-333).",
+      "answeredOn": "2026-12-24",
       "was": [
         "OPEN-310"
       ],
@@ -331,8 +332,9 @@
       "number": 17,
       "title": "Account identifier, sign-in method, recovery, session length.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Closed by ADR-007: email and one-time code, recovery is signing in again; lifetimes stay open in Question 31.",
+      "answeredOn": "2026-12-24",
       "was": [
         "OPEN-313"
       ],
@@ -414,8 +416,9 @@
       "number": 21,
       "title": "Preparation-state confirmation flow.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Keep D-305 (mandatory choice) and test it with real packages in the pilot.",
+      "answeredOn": "2026-12-24",
       "was": [
         "OPEN-319"
       ],
@@ -550,8 +553,9 @@
       "number": 28,
       "title": "Launch market and UI language.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Romanian only in V1 (ADR-014).",
+      "answeredOn": "2026-12-24",
       "was": [
         "OPEN-326"
       ],
@@ -1507,8 +1511,9 @@
       "number": 76,
       "title": "Server-side code runtime and secrets",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Settled by Question 55: Supabase Edge Functions with project secrets, only where SQL cannot.",
+      "answeredOn": "2026-12-24",
       "was": [
         "ED-07"
       ],
@@ -1548,8 +1553,9 @@
       "number": 78,
       "title": "Notification and scheduler mechanism",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Settled by Question 57: email from a scheduled job and server function, plus in-app prompts; no web push.",
+      "answeredOn": "2026-12-24",
       "was": [
         "ED-09"
       ],
@@ -1568,8 +1574,9 @@
       "number": 79,
       "title": "Consent categories and relationship kinds beyond workouts and nutrition",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Settled by Question 58: owner-only class for new data kinds, no trainer path.",
+      "answeredOn": "2026-12-24",
       "was": [
         "ED-10"
       ],
@@ -1608,8 +1615,9 @@
       "number": 81,
       "title": "Basis for sensitive health data",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Option (a): data concerning health with explicit consent (ADR-021 accepted, ADR-028).",
+      "answeredOn": "2026-12-24",
       "was": [
         "ED-12"
       ],
@@ -1628,8 +1636,9 @@
       "number": 82,
       "title": "Account deletion, data export and retention",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Settled by Question 60 (one cascading identity_delete_account) and ADR-021 (retention until account deletion).",
+      "answeredOn": "2026-12-24",
       "was": [
         "ED-13"
       ],
@@ -1648,8 +1657,9 @@
       "number": 83,
       "title": "Native shell",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Settled by the later approval in Question 169: native clients through the Expo app (ADR-032), which replaces the PWA-only answer of Question 61.",
+      "answeredOn": "2026-12-24",
       "was": [
         "ED-14"
       ],
@@ -1856,8 +1866,9 @@
       "number": 95,
       "title": "How does the pilot operator hold access to the pilot read functions from the client?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Settled by Question 168: the pilot operator stays outside the app; the read function stays private.",
+      "answeredOn": "2026-12-24",
       "was": [
         "PO-016"
       ],
@@ -2814,8 +2825,9 @@
       "number": 153,
       "title": "No writable versioned store is defined for the baseline (APF-R03).",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). The repository holds the baseline (D-002).",
+      "answeredOn": "2026-12-24",
       "was": [
         "GAP-003"
       ],
@@ -2862,8 +2874,9 @@
       "number": 156,
       "title": "Production hosting target and credentials are unknown.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Hosting target is settled by Question 3 (GitHub Pages, ADR-018); credentials remain owner actions.",
+      "answeredOn": "2026-12-24",
       "was": [
         "GAP-005"
       ],
@@ -3211,8 +3224,9 @@
       "number": 769,
       "title": "Task 289 (Manual code for a personal food): which printed code formats does the owner accept? The model accepts the GS1 trade item numbers of 8, 12, 13 and 14 digits with the mod-10 check digit; the source plan marks the accepted formats as owner-confirmed [VERIFY].",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Keep the built formats: GS1 trade item numbers of 8, 12, 13 and 14 digits with the mod-10 check digit.",
+      "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
     },
@@ -3337,8 +3351,9 @@
       "number": 832,
       "title": "Task 224 (Weekly check-in): is there a product limit on the length of the check-in text? The table refuses a body over 4000 characters as a storage guard only (typed invalid, never cut); the records give no limit.",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). 2,000 characters, the free-text limit of Question 840.",
+      "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
     },
@@ -3366,8 +3381,9 @@
       "number": 833,
       "title": "Task 332 (F-135 catalog issue report): what are the photo rules: maximum photos per report, accepted photo types, maximum size per photo, maximum description length, and the method to remove location metadata before upload (no library may be added without licence and telemetry check)? Not in the repo (Question 54 and Question 89 settle private storage and the signed-URL origin only).",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). 5 MB per file, JPEG, PNG or WebP, 4 photos per report, description 2,000 characters (Question 838); location metadata is removed by re-encoding on the device before upload, with no new library.",
+      "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
     },
@@ -3385,8 +3401,9 @@
       "number": 834,
       "title": "Tasks 281 and 313 (library recipes read functions): the result of food_search_library and food_meal_ideas is capped at 50 rows, a number the build chose, not a product rule. What is the page size or limit the owner wants?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Keep the limit of 50 rows.",
+      "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
     },
@@ -3394,8 +3411,9 @@
       "number": 835,
       "title": "Task 224 (weekly check-in): the body is capped at 4000 characters in identity_set_weekly_checkin, a storage guard the build added, not a product rule. What is the maximum length the owner wants?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). 2,000 characters, the free-text limit of Question 840; the 4000 guard is tightened in a new migration.",
+      "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
     },
@@ -3413,8 +3431,9 @@
       "number": 837,
       "title": "Ledger M2 (Task 771): catalog-issue photos stay in storage after account deletion (bucket food-catalog-issue-photos). Is erasure of these files required, and should a legal item record it? Legal warning, not a constraint.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Yes: erase catalog-issue photos on account deletion. A legal item is still to be added after the owner acknowledges the warning.",
+      "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
     },
@@ -3452,8 +3471,9 @@
       "number": 841,
       "title": "Ledger A7-8: should warm-up sets count in the strength week summary set and rep totals?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). No: warm-up sets are left out of the week summary set and rep totals, as in Question 113.",
+      "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
     },
@@ -3551,8 +3571,9 @@
       "number": 851,
       "title": "Sweep 2026-12-21: should the food part of the day summary (SCR-010) show the last loaded day offline like SCR-011 does? Recommended: yes, one read cache for both.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Yes: one read cache, so SCR-010 shows the last loaded food day offline like SCR-011.",
+      "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
     },
@@ -3560,8 +3581,9 @@
       "number": 852,
       "title": "Sweep 2026-12-21: accept ADR-041 (a source-only @reps/app-core package for helpers web and mobile both need)? Recommended: accept; it removes the copies that keep drifting.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Accept ADR-041 (source-only @reps/app-core).",
+      "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
     },
@@ -3614,8 +3636,9 @@
       "number": 858,
       "title": "After a health-consent withdrawal, may an account still undo the deletion of its own workout comment? A journal restore needs consent (D-494); ADR-047 gates only writing and editing.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). No: after a health-consent withdrawal the undo of a deleted workout comment is refused, as a journal restore needs consent (D-494).",
+      "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
     },
@@ -3641,8 +3664,9 @@
       "number": 861,
       "title": "Grocery list (Task 163): diary entries have no food id unless from the catalog. Should each entry stay its own line (built), merge by same name and unit, or should new entries store the personal food id?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Settled by ADR-051: merge by the personal food reference, and entries without any reference merge by name and unit.",
+      "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
     },
@@ -3650,8 +3674,9 @@
       "number": 862,
       "title": "Grocery list (Task 163): the diary measures some foods in portions. Should they stay porții (built), count as bucăți, or be left off?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Keep portions as porții, as built.",
+      "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
     },
@@ -3659,8 +3684,9 @@
       "number": 863,
       "title": "Grocery list (Task 163): building when the list already has items: only build an empty list (built), add to it, or replace built unticked lines and keep manual and ticked ones?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Accepted on the owner's instruction of 2026-12-24 (accept a recommendation held with over 75% confidence). Replace the built unticked lines; keep manual and ticked ones.",
+      "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
     }

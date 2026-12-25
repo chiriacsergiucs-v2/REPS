@@ -27,7 +27,7 @@ The look comes from the Reps design-system artifact (claude.ai artifact `b3e13ca
 - Installable phone-first web app (ADR-002)
 - TypeScript strict and React 19 (ADR-003)
 - Vite, pnpm, Node 24, ESLint, Prettier, Vitest, exact pins (ADR-004)
-- pnpm workspace: `apps/web` and the source-only packages `packages/{shared,i18n,device,backend}` and `packages/domain-{identity,measurement,consent,food,strength,coaching,transfer}` (each domain's model and data) and `packages/{tokens,ui-native}`; `apps/mobile`, one Expo app for Android and iPhone (ADR-032)
+- pnpm workspace: `apps/web` and the source-only packages `packages/{shared,i18n,device,backend}` and `packages/domain-{identity,measurement,consent,food,strength,coaching,transfer,social}` (each domain's model and data) and `packages/{app-core,tokens,ui-native}`; `apps/mobile`, one Expo app for Android and iPhone (ADR-032)
 - Managed Postgres backend with row-level security: Supabase, accepted by the owner 2026-12-09 (ADR-005)
 - Tests: Vitest unit and jsdom find-it, SQL policy tests, a small Playwright smoke (ADR-017)
 - Deploy after CI on the `main` tip; production behind owner approval (ADR-019)

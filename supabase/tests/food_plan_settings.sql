@@ -40,7 +40,7 @@ select is(tap.setp(:a, null, '{"hardDaysPerWeek": 3, "targetSource": "manual"}')
 
 -- First save: revision 1.
 select is(tap.setp(:a, 'e3160000-0000-4000-8000-000000000010', '{"hardDaysPerWeek": 3, "targetSource": "manual"}') #> '{value,value}',
-  '{"hardDaysPerWeek": 3, "targetSource": "manual", "revision": 1}'::jsonb, 'C-FO-56 the first save stores revision 1');
+  '{"hardDaysPerWeek": 3, "targetSource": "manual", "revision": 1, "planVariant": "default"}'::jsonb, 'C-FO-56 the first save stores revision 1');
 select is(tap.row_of(:a), '{"days": 3, "source": "manual", "revision": 1}'::jsonb, 'C-FO-56 the row holds the days and the source');
 
 -- Replay (T-020).
@@ -54,7 +54,7 @@ select is(tap.row_of(:a), '{"days": 3, "source": "manual", "revision": 1}'::json
 
 -- A new operation id adds one revision and replaces the row.
 select is(tap.setp(:a, 'e3160000-0000-4000-8000-000000000011', '{"hardDaysPerWeek": 5, "targetSource": "trainer"}') #> '{value,value}',
-  '{"hardDaysPerWeek": 5, "targetSource": "trainer", "revision": 2}'::jsonb, 'C-FO-56 a new id replaces the row at revision 2');
+  '{"hardDaysPerWeek": 5, "targetSource": "trainer", "revision": 2, "planVariant": "default"}'::jsonb, 'C-FO-56 a new id replaces the row at revision 2');
 select is(tap.setp(:a, 'e3160000-0000-4000-8000-000000000012', '{"hardDaysPerWeek": 5, "targetSource": "trainer"}') #>> '{value,value,revision}', '3',
   'C-FO-56 a new id with the same values adds one more revision');
 select is(tap.setp(:a, 'e3160000-0000-4000-8000-000000000013', '{"hardDaysPerWeek": 2, "targetSource": "calculated"}') #>> '{value,value,targetSource}', 'calculated',
@@ -62,9 +62,9 @@ select is(tap.setp(:a, 'e3160000-0000-4000-8000-000000000013', '{"hardDaysPerWee
 
 -- Bounds: 0 and 7 pass.
 select is(tap.setp(:a, 'e3160000-0000-4000-8000-000000000020', '{"hardDaysPerWeek": 0, "targetSource": "manual"}') #> '{value,value}',
-  '{"hardDaysPerWeek": 0, "targetSource": "manual", "revision": 5}'::jsonb, 'C-FO-56 zero hard days passes, and is stored as 0');
+  '{"hardDaysPerWeek": 0, "targetSource": "manual", "revision": 5, "planVariant": "default"}'::jsonb, 'C-FO-56 zero hard days passes, and is stored as 0');
 select is(tap.setp(:a, 'e3160000-0000-4000-8000-000000000021', '{"hardDaysPerWeek": 7, "targetSource": "manual"}') #> '{value,value}',
-  '{"hardDaysPerWeek": 7, "targetSource": "manual", "revision": 6}'::jsonb, 'C-FO-56 seven hard days passes');
+  '{"hardDaysPerWeek": 7, "targetSource": "manual", "revision": 6, "planVariant": "default"}'::jsonb, 'C-FO-56 seven hard days passes');
 select is(tap.setp(:a, 'e3160000-0000-4000-8000-000000000022', '{"hardDaysPerWeek": 3.0, "targetSource": "manual"}') #>> '{value,value,hardDaysPerWeek}', '3',
   'C-FO-56 a whole number written with a decimal point passes');
 

@@ -289,6 +289,9 @@ export { readFoodTrend, type TrendMeasure, type TrendRequest } from './data/tren
 export {
   CARBOHYDRATE_FACTORS,
   generatePlan,
+  draftToPlanInput,
+  type DraftChoices,
+  type DraftSaveError,
   MIN_MEALS_PER_DAY,
   type DayType,
   type DraftPlan,
@@ -352,7 +355,13 @@ export {
   type MealPlanSource,
   type PlannedSlot,
 } from './model/index.ts';
-export { foodPlans, type FoodPlans, type PlanItemEnergy, type SwapCandidate } from './data/plans.ts';
+export {
+  foodPlans,
+  saveGeneratedDraft,
+  type FoodPlans,
+  type PlanItemEnergy,
+  type SwapCandidate,
+} from './data/plans.ts';
 // Grocery list (Task 166, C-FO-90 to C-FO-93): the model and the owner's adapter.
 export type {
   GroceryBuild,

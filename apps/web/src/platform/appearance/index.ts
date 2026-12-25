@@ -8,11 +8,14 @@ import {
   FALLBACK_DEFAULTS,
   MODES,
   SURFACES,
+  parseAccentSettings,
   type Accent,
   type AppDefaults,
   type Mode,
   type Surface,
 } from '@reps/shared/appearance';
+import { settingsStore } from '@reps/device';
+import type { AccountId } from '@reps/shared/ids';
 
 // The vocabulary lives in @reps/shared/appearance (ADR-032, Task 704b), so the identity data package reads it without
 // importing the platform; it is re-exported here for the web app.
@@ -122,17 +125,54 @@ export function applyAppearance(
   return resolved;
 }
 
+const accentListeners = new Set<() => void>();
+let accentChanges = 0;
+
 /**
- * The accent (Task 228, F-124) lives on the root element only, as `data-accent`: no storage here (Task 229), so it lasts
- * until the page is left. `brand` is the design system's own value and carries no attribute.
+ * The accent (Task 228, F-124) is shown through `data-accent` on the root element. `brand` is the design system's own
+ * value and carries no attribute. The choice is kept per account in the device store (Task 229).
  */
 export function applyAccent(accent: Accent, root: HTMLElement = document.documentElement): void {
+  accentChanges += 1;
   if (accent === 'brand') delete root.dataset.accent;
   else root.dataset.accent = accent;
+  for (const listener of accentListeners) listener();
 }
 
 export function readAccent(root: HTMLElement = document.documentElement): Accent {
   return ACCENTS.find((accent) => accent === root.dataset.accent) ?? 'brand';
+}
+
+/** Calls `onChange` after each applied accent; returns the stop function. */
+export function watchAccent(onChange: () => void): () => void {
+  accentListeners.add(onChange);
+  return () => {
+    accentListeners.delete(onChange);
+  };
+}
+
+/**
+ * Shows the account's stored accent, or `brand` when nobody is signed in or nothing readable is stored, so no account
+ * inherits another's (Task 229). A choice made while the read runs wins. Returns the cancel function.
+ */
+export function restoreAccent(accountId: AccountId | null): () => void {
+  applyAccent('brand');
+  let live = true;
+  const before = accentChanges;
+  if (accountId) {
+    void settingsStore.get<{ accountId: AccountId; accent: Accent }>(accountId, parseAccentSettings).then((found) => {
+      if (live && accentChanges === before && found.ok && found.value) applyAccent(found.value.accent);
+    });
+  }
+  return () => {
+    live = false;
+  };
+}
+
+/** Keeps the account's choice on this device. */
+export function saveAccent(accountId: AccountId, accent: Accent): void {
+  // Storage full or blocked: the choice lasts until the page closes (applied already), nothing else to do.
+  void settingsStore.put({ accountId, accent });
 }
 
 /** Re-applies when the system colour scheme or transparency setting changes; returns the stop function. */

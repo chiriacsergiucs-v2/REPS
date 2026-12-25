@@ -133,6 +133,13 @@
   margin: var(--space-4) auto 0;
   width: calc(100% - var(--space-4) * 2);
 }
+/* Tablet and phone: the notices end where the main column's content does (its width less its padding). */
+@media (max-width: 1023px) {
+  .shell__content > .banner,
+  .shell__content > .consent-banner {
+    max-width: calc(var(--content-width) - var(--space-4) * 2);
+  }
+}
 .banner--offline,
 .banner--expired,
 .banner--update {

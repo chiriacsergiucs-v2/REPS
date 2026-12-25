@@ -60,6 +60,11 @@ export interface DeviceStore {
    * home renders at once; the server copy wins. It holds widget types, sizes and ids only, no journal content.
    */
   layoutStore: AccountDraftStore;
+  /**
+   * The device-only settings of an account (F-124, Task 229, ADR-010 revision 2026-12-24): the accent choice. One record
+   * per account, so another account never inherits it; never sent to the server.
+   */
+  settingsStore: AccountDraftStore;
   pendingCommands: PendingCommandStore;
   /**
    * G-133 (D-472): at launch, the import draft and result of any account other than the signed-in one are deleted
@@ -78,6 +83,7 @@ export const draftStore: AccountDraftStore = { get: none, put: none, remove: non
 export const importDraftStore: AccountDraftStore = { get: none, put: none, remove: none };
 export const importResultStore: AccountDraftStore = { get: none, put: none, remove: none };
 export const layoutStore: AccountDraftStore = { get: none, put: none, remove: none };
+export const settingsStore: AccountDraftStore = { get: none, put: none, remove: none };
 export const pendingCommands: PendingCommandStore = { put: none, remove: none, list: none };
 
 let purge: DeviceStore['purgeImportRecordsExcept'] = none;
@@ -93,6 +99,7 @@ export function registerDeviceStore(implementation: DeviceStore): void {
   Object.assign(importDraftStore, implementation.importDraftStore);
   Object.assign(importResultStore, implementation.importResultStore);
   Object.assign(layoutStore, implementation.layoutStore);
+  Object.assign(settingsStore, implementation.settingsStore);
   Object.assign(pendingCommands, implementation.pendingCommands);
   purge = implementation.purgeImportRecordsExcept;
 }

@@ -18,3 +18,14 @@ export type AppDefaults = { mode: Mode; surface: Surface; glassAllowed: boolean 
 
 /** Used before any read: ADR-031 point 7 ("system and glass"). */
 export const FALLBACK_DEFAULTS: AppDefaults = { mode: 'system', surface: 'glass', glassAllowed: true };
+
+/**
+ * The accent of a stored device-settings record (Task 229, F-124); `null` for a record with no known accent, so the
+ * device store reports it as unreadable and keeps it.
+ */
+export function parseAccentSettings<A extends { accountId: unknown }>(
+  raw: Record<string, unknown>,
+): (A & { accent: Accent }) | null {
+  const accent = ACCENTS.find((known) => known === raw.accent);
+  return accent ? ({ ...raw, accent } as A & { accent: Accent }) : null;
+}

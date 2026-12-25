@@ -22,6 +22,8 @@ export type CommandName =
   | 'identity_dismiss_recall'
   // notification preferences (Task 108, C-ID-20)
   | 'identity_save_notification_preference'
+  // onboarding-seen flag (Task 479)
+  | 'identity_mark_onboarding_seen'
   // admin app settings (Task 694)
   | 'admin_set_app_setting'
   // food (WP-031..WP-035)

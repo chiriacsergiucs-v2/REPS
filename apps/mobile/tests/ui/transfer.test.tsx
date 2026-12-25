@@ -123,12 +123,12 @@ describe('food export section', () => {
     expect(await screen.findByText(tFood('exportFood.rangeRequired'))).toBeTruthy();
     await range('2026-12-10', '2026-12-01');
     expect(await screen.findByText(tFood('exportFood.rangeInvalid'))).toBeTruthy();
-    expect(screen.getByRole('button', { name: tFood('exportFood.download') })).toBeDisabled();
+    expect(screen.getByRole('button', { name: t('export.sendFood') })).toBeDisabled();
   });
   it('says there are no entries in an empty range and shares nothing', async () => {
     await open(<ExportScreen />);
     await range('2026-12-01', '2026-12-10');
-    await fireEvent.press(screen.getByRole('button', { name: tFood('exportFood.download') }));
+    await fireEvent.press(screen.getByRole('button', { name: t('export.sendFood') }));
     expect(await screen.findByText(tFood('exportFood.none'))).toBeTruthy();
     expect(mockTransfer.exportFood).toHaveBeenCalledWith('2026-12-01', '2026-12-10');
     expect(mockFiles.shareCsvFile).not.toHaveBeenCalled();
@@ -151,7 +151,7 @@ describe('food export section', () => {
     mockTransfer.exportFood = jest.fn(async () => ok({ entries: [entry], totals: [] }));
     await open(<ExportScreen />);
     await range('2026-12-01', '2026-12-10');
-    await fireEvent.press(screen.getByRole('button', { name: tFood('exportFood.download') }));
+    await fireEvent.press(screen.getByRole('button', { name: t('export.sendFood') }));
     await waitFor(() => expect(mockFiles.shareCsvFile).toHaveBeenCalledTimes(1));
     const file = mockFiles.shareCsvFile.mock.calls[0]?.[0] as { fileName: string; text: string };
     expect(file.fileName).toMatch(/^reps-mancare-\d{4}-\d{2}-\d{2}\.csv$/);
@@ -161,7 +161,7 @@ describe('food export section', () => {
     mockTransfer.exportFood = jest.fn(async () => err({ kind: 'offline' }));
     await open(<ExportScreen />);
     await range('2026-12-01', '2026-12-10');
-    await fireEvent.press(screen.getByRole('button', { name: tFood('exportFood.download') }));
+    await fireEvent.press(screen.getByRole('button', { name: t('export.sendFood') }));
     expect(await screen.findByText(t('export.failed'))).toBeTruthy();
   });
 });
@@ -176,7 +176,7 @@ describe('consent and the export screen (Task 906)', () => {
     await waitFor(() => expect(mockFiles.shareCsvFile).toHaveBeenCalledTimes(1));
     await pickDate(tFood('exportFood.from'), '2026-12-01');
     await pickDate(tFood('exportFood.to'), '2026-12-10');
-    await fireEvent.press(screen.getByRole('button', { name: tFood('exportFood.download') }));
+    await fireEvent.press(screen.getByRole('button', { name: t('export.sendFood') }));
     await waitFor(() => expect(mockFiles.shareCsvFile).toHaveBeenCalledTimes(2));
     expect(mockTransfer.listSessions).not.toHaveBeenCalled();
   });
@@ -184,8 +184,7 @@ describe('consent and the export screen (Task 906)', () => {
 
 describe('journal export section (Task 908)', () => {
   const journal = (rows: unknown[]) => ({ tables: { food_entries: rows, workouts: [] } });
-  const download = async () =>
-    fireEvent.press(await screen.findByRole('button', { name: tJournal('exportJournal.download') }));
+  const download = async () => fireEvent.press(await screen.findByRole('button', { name: t('export.sendJournal') }));
 
   it('hands the whole journal to the share sheet as a dated .json file', async () => {
     const found = journal([{ id: 'e1', energy: '190.5' }]);
@@ -207,7 +206,7 @@ describe('journal export section (Task 908)', () => {
   it('is disabled while offline', async () => {
     mockOnline = false;
     await open(<ExportScreen />);
-    expect(await screen.findByRole('button', { name: tJournal('exportJournal.download') })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: t('export.sendJournal') })).toBeDisabled();
   });
   it('shows an error when the journal cannot be read, and shares nothing', async () => {
     await open(<ExportScreen />);

@@ -1,8 +1,18 @@
 // Display text of an imported activity (F-126; the web's activity-format.ts): ro-RO, every label through t().
+import { activitySourceName } from '@reps/domain-transfer';
 import { formatDecimal, LOCALE, t } from '@reps/i18n';
 import type { Decimal } from '@reps/shared/decimal';
 
 const START = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short' });
+
+/** The brand of a stored source; an id with no known brand stays apart from the others inside "Fișier FIT". */
+export function formatSource(source: string): string {
+  const name = activitySourceName(source);
+  if (name !== null) return name;
+  // "fit" is what the import stores when the file names no manufacturer.
+  if (source === 'fit') return t('activitySource.source.fitFile');
+  return t('activitySource.source.fitFileNamed', { name: source.replaceAll('_', ' ') });
+}
 
 /** An unreadable instant is shown as empty, never guessed. */
 export function formatStart(instant: string): string {
@@ -31,7 +41,7 @@ type Shown = {
 /** The row's second line: the source and the values the file had. */
 export const activityDetails = (a: Shown): string =>
   [
-    a.source,
+    formatSource(a.source),
     formatDuration(a.durationSeconds),
     measure('activitySource.unit.m', a.distanceM),
     measure('activitySource.unit.kcal', a.energyKcal),

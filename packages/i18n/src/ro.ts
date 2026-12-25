@@ -60,7 +60,7 @@ const roBase = {
   'error.denied': 'Nu mai ai acces la aceste date.',
   'banner.offline': 'Fără conexiune — se afișează ultimele date încărcate',
   'error.offlineAction': 'Fără conexiune. Încearcă din nou când ai internet.',
-  'error.offlineWrite': 'Fără conexiune. Modificarea nu a fost trimisă.',
+  'error.offlineWrite': 'Fără conexiune. Modificarea nu a fost trimisă. Încearcă din nou când ai internet.',
   'auth.expired': 'Sesiunea a expirat. Intră din nou în cont.',
   'auth.title': 'Intră în cont sau creează unul',
   'auth.invitationContext': 'Intră în cont ca să vezi invitația.',
@@ -90,7 +90,7 @@ const roBase = {
   'account.title': 'Cont',
   'account.signedInAs': 'Cont: {email}',
   'account.import': 'Importă dintr-o foaie de calcul (CSV)',
-  'account.export': 'Exportă antrenamentele mele (CSV)',
+  'account.export': 'Exportă datele mele',
   'account.signOut': 'Ieși din cont',
   'account.signOutDraft':
     'Antrenamentul în desfășurare rămâne pe acest dispozitiv și revine doar când intri din nou în acest cont.',

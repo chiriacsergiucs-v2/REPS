@@ -204,7 +204,7 @@ describe('activity import', () => {
 describe('imported activities and the preferred source', () => {
   const rows = () => [
     stored('garmin', '2026-12-01T08:00:00Z', 'a'),
-    stored('polar', '2026-12-03T08:00:00Z', 'b'),
+    stored('polar_electro', '2026-12-03T08:00:00Z', 'b'),
     stored('garmin', '2026-12-05T08:00:00Z', 'c'),
   ];
   const sources = () =>
@@ -218,15 +218,15 @@ describe('imported activities and the preferred source', () => {
     const user = userEvent.setup();
     const view = render(<ActivitySourceScreen ctx={context(fake.data)} />);
     await screen.findByRole('table');
-    expect(sources()).toEqual(['garmin', 'polar', 'garmin']);
-    await user.click(screen.getByRole('radio', { name: 'polar' }));
+    expect(sources()).toEqual(['Garmin', 'Polar', 'Garmin']);
+    await user.click(screen.getByRole('radio', { name: 'Polar' }));
     expect(await screen.findByText(t('activitySource.source.saved'))).toBeTruthy();
-    expect(sources()).toEqual(['polar', 'garmin', 'garmin']);
+    expect(sources()).toEqual(['Polar', 'Garmin', 'Garmin']);
     view.unmount();
     render(<ActivitySourceScreen ctx={context(fake.data)} />);
     await screen.findByRole('table');
-    expect(sources()).toEqual(['polar', 'garmin', 'garmin']);
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'polar' }).checked).toBe(true);
+    expect(sources()).toEqual(['Polar', 'Garmin', 'Garmin']);
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Polar' }).checked).toBe(true);
     expectHeadingOutline();
   });
 
@@ -236,12 +236,12 @@ describe('imported activities and the preferred source', () => {
     fake.data.setPreference = set;
     const user = userEvent.setup();
     const view = render(<ActivitySourceScreen ctx={context(fake.data)} />);
-    await user.click(await screen.findByRole('radio', { name: 'polar' }));
+    await user.click(await screen.findByRole('radio', { name: 'Polar' }));
     expect((await screen.findByRole('alert')).textContent).toBe(t('activitySource.source.failed'));
-    expect(sources()).toEqual(['garmin', 'polar', 'garmin']);
+    expect(sources()).toEqual(['Garmin', 'Polar', 'Garmin']);
     view.unmount();
     render(<ActivitySourceScreen ctx={context(fake.data, { online: false })} />);
-    await user.click(await screen.findByRole('radio', { name: 'polar' }));
+    await user.click(await screen.findByRole('radio', { name: 'Polar' }));
     expect(screen.getByText(t('activitySource.source.needsOnline'))).toBeTruthy();
     expect(set).toHaveBeenCalledTimes(1);
   });
@@ -258,8 +258,8 @@ describe('imported activities and the preferred source', () => {
     fake.data.setPreference = set;
     const user = userEvent.setup();
     render(<ActivitySourceScreen ctx={context(fake.data)} />);
-    await user.click(await screen.findByRole('radio', { name: 'polar' }));
-    const garmin = screen.getByRole<HTMLInputElement>('radio', { name: 'garmin' });
+    await user.click(await screen.findByRole('radio', { name: 'Polar' }));
+    const garmin = screen.getByRole<HTMLInputElement>('radio', { name: 'Garmin' });
     expect(garmin.matches(':disabled') || garmin.getAttribute('aria-disabled') === 'true').toBe(true);
     await user.click(garmin);
     expect(set).toHaveBeenCalledTimes(1);

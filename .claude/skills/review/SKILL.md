@@ -28,7 +28,8 @@ ids the diff touches in `docs/flow-06/threat-model.md`.
 
 ## Steps
 
-1. For each AC of the package, find the test that proves it.
+1. For each AC of the package, find the test that proves it. While D-729 holds
+   (`docs/flow-07/operating-model.md` §7.5), a `planning/test-gaps.md` row naming the AC is its trace.
 2. Walk the QG checklist of the pull request template; mark each gate met, not met or not applicable.
 3. Security pass: RLS and grants, secrets, origins, input validation, logging.
 4. UI pass when the diff touches `apps/web/src/ui-kit` or a domain's `ui/` folder (D-718): apply
@@ -48,7 +49,7 @@ QG-05, QG-12, QG-13, QG-15, QG-22, QG-25.
 
 ## Done when
 
-- [ ] Every AC is matched to a test or reported as a blocking finding.
+- [ ] Every AC is matched to a test, or to a `planning/test-gaps.md` row under D-729, or reported as a blocking finding.
 - [ ] Every finding has file, line, rule id and severity.
 - [ ] The pull request states whether the review was independent.
 - [ ] No approval while a blocking finding is open; each resolution is recorded before merge.

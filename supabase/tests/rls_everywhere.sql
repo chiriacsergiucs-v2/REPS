@@ -69,15 +69,18 @@ select is_empty(
 -- Policies and views reference only tables of their own domain and its allowed dependencies (RV2-007).
 select is_empty(
   $$ with refs as (
-       select pt.relname as owner_rel, ref.relname as ref_rel
+       -- A policy on a provider table (storage.objects) belongs to the domain its policy name starts with.
+       select case when ptn.nspname = 'storage' then pol.polname::text else pt.relname::text end as owner_rel,
+              ref.relname::text as ref_rel
        from pg_policy pol
        join pg_class pt on pt.oid = pol.polrelid
+       join pg_namespace ptn on ptn.oid = pt.relnamespace
        join pg_depend dep on dep.classid = 'pg_policy'::regclass and dep.objid = pol.oid
                          and dep.refclassid = 'pg_class'::regclass
        join pg_class ref on ref.oid = dep.refobjid
        join pg_namespace rn on rn.oid = ref.relnamespace and rn.nspname = 'public'
        union
-       select v.relname, ref.relname
+       select v.relname::text, ref.relname::text
        from pg_rewrite rw
        join pg_class v on v.oid = rw.ev_class and v.relkind in ('v', 'm')
        join pg_namespace vn on vn.oid = v.relnamespace and vn.nspname = 'public'

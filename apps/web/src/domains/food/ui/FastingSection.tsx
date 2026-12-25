@@ -64,8 +64,14 @@ function EditForm(props: {
   const [end, setEnd] = useState(fast.endedAt ? toLocalInput(fast.endedAt, zone) : '');
   const [invalid, setInvalid] = useState(false);
   const submit = () => {
-    const startedAt = fromLocalInput(start, zone);
-    const endedAt = fast.endedAt === null ? null : fromLocalInput(end, zone);
+    // An untouched field keeps its stored instant: the input holds only minutes, and a repeated DST hour is ambiguous.
+    const startedAt = start === toLocalInput(fast.startedAt, zone) ? fast.startedAt : fromLocalInput(start, zone);
+    const endedAt =
+      fast.endedAt === null
+        ? null
+        : end === toLocalInput(fast.endedAt, zone)
+          ? fast.endedAt
+          : fromLocalInput(end, zone);
     if (!startedAt || (fast.endedAt !== null && !endedAt)) {
       setInvalid(true);
       return;
@@ -138,6 +144,8 @@ export function FastingSection(props: FoodContext): ReactElement {
   }, [nowInstant]);
 
   const open = fasts?.find((f) => f.endedAt === null) ?? null;
+  // The form shows the last read of the edited fast, so a stale revision is replaced after a reload.
+  const edited = editing ? (fasts?.find((f) => f.id === editing.id) ?? editing) : null;
   const finished = (fasts ?? []).filter((f) => f.endedAt !== null).slice(0, HISTORY);
 
   // Start, end and the edit form swap controls under the focus: the section heading takes it.
@@ -238,13 +246,13 @@ export function FastingSection(props: FoodContext): ReactElement {
           {t('food.fasting.start')}
         </Button>
       ) : null}
-      {editing ? (
+      {edited ? (
         <EditForm
-          key={editing.id + String(editing.revision)}
-          fast={editing}
+          key={edited.id + String(edited.revision)}
+          fast={edited}
           zone={zone}
           message={message}
-          onSave={(s, e) => void revise(editing, s, e)}
+          onSave={(s, e) => void revise(edited, s, e)}
           onCancel={() => {
             setEditing(null);
             setMessage(null);

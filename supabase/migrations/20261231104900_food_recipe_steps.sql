@@ -1,5 +1,5 @@
 -- Recipe steps and the prep session read (Task 177, PT-238; F-114 Batch-prep plan). Sources: Task 177, ADR-025 and
--- Question 53 (one ADR per area: owner-only food tables), ADR-039 (Proposed: names the table), ADR-012 (errors are
+-- Question 53 (one ADR per area: owner-only food tables), ADR-039 (Accepted 2026-12-25: names the table), ADR-012 (errors are
 -- values). Forward-only and additive (QG-10): one new table and one new read.
 --
 -- A step carries what the task names: recipe, position, text and minutes (unknown is null, never zero). The step kind
@@ -34,9 +34,9 @@ returns jsonb language plpgsql stable set search_path = '' as $$
 declare
   v_recipes jsonb; v_ingredients jsonb;
 begin
-  if auth.uid() is null then return private.err('unauthenticated'); end if;
+  if auth.uid() is null then return jsonb_build_object('ok', false, 'error', jsonb_build_object('kind', 'unauthenticated')); end if;
   if not exists (select 1 from public.food_meal_plans m where m.id = p_plan_id and m.client_id = auth.uid()) then
-    return private.err('not_found');
+    return jsonb_build_object('ok', false, 'error', jsonb_build_object('kind', 'not_found'));
   end if;
 
   select coalesce(jsonb_agg(jsonb_build_object(
@@ -65,7 +65,8 @@ begin
             join public.food_personal_foods f on f.id = g.food_id and f.client_id = auth.uid()
            group by g.food_id, f.name) m;
 
-  return private.ok(jsonb_build_object('planId', p_plan_id, 'recipes', v_recipes, 'ingredients', v_ingredients));
+  return jsonb_build_object('ok', true, 'value',
+    jsonb_build_object('planId', p_plan_id, 'recipes', v_recipes, 'ingredients', v_ingredients));
 end $$;
 
 -- Exposed function of this file (§4.8, D-438): last statement of the file.

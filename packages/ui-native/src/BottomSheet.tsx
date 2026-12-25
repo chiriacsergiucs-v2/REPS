@@ -1,5 +1,5 @@
 import { useContext, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Modal, Pressable, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useReduceMotion } from './a11y.ts';
 import { AppText } from './AppText.tsx';
@@ -50,7 +50,11 @@ export function BottomSheet({
       onShow={focusTitle}
       onDismiss={onDismiss}
     >
-      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+      {/* Android has no keyboard inset in a modal; iOS uses the ScrollView's own below. */}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        style={{ flex: 1, justifyContent: 'flex-end' }}
+      >
         <Pressable
           accessible={false}
           onPress={closeOnBackdrop ? onClose : undefined}
@@ -86,7 +90,7 @@ export function BottomSheet({
             </ScrollView>
           </Surface>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

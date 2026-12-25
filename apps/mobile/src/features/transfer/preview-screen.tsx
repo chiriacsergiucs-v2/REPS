@@ -27,7 +27,7 @@ import { parseDecimalRo } from '@reps/shared/decimal';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
 import { AppText, Button, ChoiceGroup, Screen, StatusBanner, TextField, useReduceMotion, Card, useAnnounce, useTheme, useModalFocus } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
-import { Modal, View } from 'react-native';
+import { Modal, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { newId } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
@@ -94,7 +94,12 @@ function RowDialog({
 
   return (
     <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose} onShow={focusTitle}>
-      <View style={{ flex: 1 }} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        style={{ flex: 1 }}
+        accessibilityViewIsModal
+        onAccessibilityEscape={onClose}
+      >
         <Screen scroll>
           <AppText ref={titleRef} accessibilityRole="header" variant="title">
             {t('import.row', { n: String(row.rowNumber) })}
@@ -144,7 +149,7 @@ function RowDialog({
             <Button label={t('import.leave')} variant="secondary" onPress={onClose} />
           </Row>
         </Screen>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

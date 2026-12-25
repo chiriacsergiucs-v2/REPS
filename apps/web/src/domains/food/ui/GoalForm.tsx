@@ -126,7 +126,7 @@ export function GoalForm({
           {message}
         </p>
       ) : null}
-      {saved ? <p role="status">{savedText}</p> : null}
+      <p role="status">{saved ? savedText : null}</p>
       <Button variant="primary" busy={busy} onPress={() => void submit()}>
         {submitLabel}
       </Button>

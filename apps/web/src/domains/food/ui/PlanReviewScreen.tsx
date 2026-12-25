@@ -277,7 +277,7 @@ function SwapDialog(props: {
       {found.kind === 'error' ? (
         <p role="alert">{found.error.kind === 'locked' ? tPlan('food.plan.locked') : readFailureText(found.error)}</p>
       ) : null}
-      {found.kind === 'ready' && found.recipes.length === 0 ? <p role="status">{tPlan('food.plan.noSwap')}</p> : null}
+      <p role="status">{found.kind === 'ready' && found.recipes.length === 0 ? tPlan('food.plan.noSwap') : null}</p>
       {found.kind === 'ready' && found.recipes.length > 0 ? (
         <ul className="food__list">
           {found.recipes.map((recipe) => (

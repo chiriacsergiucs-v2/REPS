@@ -194,22 +194,19 @@ export function DashboardHost({
                 {view.render(placement)}
                 {dashboard.editing ? (
                   <View accessibilityRole="toolbar" style={{ gap: theme.spacing.space2 }}>
-                    {index > 0 ? (
-                      <Button
-                        label={name(tWidgets('dashboard.moveUp'))}
-                        variant="secondary"
-                        disabled={dashboard.saving}
-                        onPress={() => move(placement, -1)}
-                      />
-                    ) : null}
-                    {index < visible.length - 1 ? (
-                      <Button
-                        label={name(tWidgets('dashboard.moveDown'))}
-                        variant="secondary"
-                        disabled={dashboard.saving}
-                        onPress={() => move(placement, 1)}
-                      />
-                    ) : null}
+                    {/* Both stay and are disabled at the ends, so screen-reader focus is not lost. */}
+                    <Button
+                      label={name(tWidgets('dashboard.moveUp'))}
+                      variant="secondary"
+                      disabled={dashboard.saving || index === 0}
+                      onPress={() => move(placement, -1)}
+                    />
+                    <Button
+                      label={name(tWidgets('dashboard.moveDown'))}
+                      variant="secondary"
+                      disabled={dashboard.saving || index === visible.length - 1}
+                      onPress={() => move(placement, 1)}
+                    />
                     {spec && spec.sizes.length > 1
                       ? spec.sizes
                           .filter((size) => size !== placement.size)

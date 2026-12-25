@@ -2,10 +2,11 @@
 // `dashboard-sync.ts`, which loads on demand. When that module fails to load, the default layout stays, nothing escapes
 // (no error screen, no alert, no unhandled rejection) and nothing is saved. The failure is a rejected dynamic import,
 // the case of a chunk that is not cached while the device is offline.
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
+import { tWidgets } from '../../../packages/i18n/src/ro-widgets.ts';
 import type { Instant } from '@reps/shared/time';
 import { closeDeviceStore } from '../../../apps/web/src/platform/device-store/index.ts';
 import { fakeFood } from '../fakes/food.ts';
@@ -50,11 +51,16 @@ describe.each(WIDTHS)('SCR-010 with a failed dashboard-sync chunk at %i px', (wi
     await new Promise((resolve) => setTimeout(resolve, 50));
     process.off('unhandledRejection', unhandled);
     expect(unhandled).not.toHaveBeenCalled();
-    const titles = screen.getAllByRole('region').map((s) => s.getAttribute('aria-labelledby'));
-    expect(titles).toHaveLength(2);
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+    // The default is the Daily Command Center (ADR-053): food first and the workout fifth, not the stored order.
+    await screen.findByRole('region', { name: tWidgets('widgets.note.title') });
+    expect(screen.getAllByRole('region').map((s) => within(s).getByRole('heading', { level: 2 }).textContent)).toEqual([
       t('journal.food.heading'),
+      tWidgets('widgets.goals.title'),
+      tWidgets('widgets.addFood.title'),
+      tWidgets('widgets.water.title'),
       t('journal.workout.heading'),
+      tWidgets('widgets.progress.title'),
+      tWidgets('widgets.note.title'),
     ]);
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryAllByRole('status').filter((status) => status.textContent)).toEqual([]);

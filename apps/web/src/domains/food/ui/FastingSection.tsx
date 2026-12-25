@@ -96,7 +96,8 @@ function EditForm(props: {
   );
 }
 
-export function FastingSection(props: FoodContext): ReactElement {
+/** `embedded` (the dashboard widget, ADR-053): the widget frame is the titled region, so no second one is drawn. */
+export function FastingSection(props: FoodContext & { embedded?: boolean }): ReactElement {
   const { data, accountId, zone, online, now: clock } = props;
   const nowInstant = clock;
   const [fasts, setFasts] = useState<Fast[] | null>(null);
@@ -208,11 +209,18 @@ export function FastingSection(props: FoodContext): ReactElement {
     />
   );
 
+  const Frame = props.embedded ? 'div' : 'section';
+  const Title = props.embedded ? 'h3' : 'h2';
   return (
-    <section className="food__section" aria-labelledby="food-fasting-title">
-      <h2 ref={heading} id="food-fasting-title" tabIndex={-1} className="food__section-title">
+    <Frame className="food__section" {...(props.embedded ? {} : { 'aria-labelledby': 'food-fasting-title' })}>
+      <Title
+        ref={heading}
+        id="food-fasting-title"
+        tabIndex={-1}
+        className={props.embedded ? 'visually-hidden' : 'food__section-title'}
+      >
         {t('food.fasting.title')}
-      </h2>
+      </Title>
       {message && editing === null ? (
         <p role="alert" className="field__error">
           {message}
@@ -260,6 +268,6 @@ export function FastingSection(props: FoodContext): ReactElement {
           ))}
         </ul>
       ) : null}
-    </section>
+    </Frame>
   );
 }

@@ -14,6 +14,7 @@ import {
   type Mode,
   type Surface,
 } from '@reps/shared/appearance';
+import { parseDesignId, type DesignId } from '@reps/tokens/themes';
 import { settingsStore } from '@reps/device';
 import type { AccountId } from '@reps/shared/ids';
 
@@ -23,9 +24,9 @@ export { ACCENTS, FALLBACK_DEFAULTS, MODES, SURFACES };
 export type { Accent, AppDefaults, Mode, Surface };
 
 /** What this device chose; `null` means no choice, so the admin default applies. */
-export type AppearanceChoice = { mode: Mode | null; surface: Surface | null };
+export type AppearanceChoice = { mode: Mode | null; surface: Surface | null; design?: DesignId };
 /** What the screen shows. */
-export type Resolved = { mode: 'light' | 'dark'; surface: Surface };
+export type Resolved = { mode: 'light' | 'dark'; surface: Surface; design?: DesignId };
 export type Environment = { systemDark: boolean; reducedTransparency: boolean };
 
 export const CHOICE_KEY = 'reps-appearance';
@@ -41,6 +42,7 @@ export function resolveAppearance(choice: AppearanceChoice, defaults: AppDefault
   return {
     mode: mode === 'system' ? (env.systemDark ? 'dark' : 'light') : mode,
     surface: !defaults.glassAllowed || env.reducedTransparency ? 'solid' : wanted,
+    ...(choice.design && choice.design !== 'reps' ? { design: choice.design } : {}),
   };
 }
 
@@ -66,7 +68,12 @@ function readJson(key: string, store: Store | null): Record<string, unknown> | n
 /** A value that cannot be read counts as no choice; nothing is thrown (the app must always open). */
 export function readChoice(store: Store | null = device()): AppearanceChoice {
   const raw = readJson(CHOICE_KEY, store);
-  return { mode: isMode(raw?.mode) ? raw.mode : null, surface: isSurface(raw?.surface) ? raw.surface : null };
+  const design = parseDesignId(raw?.design);
+  return {
+    mode: isMode(raw?.mode) ? raw.mode : null,
+    surface: isSurface(raw?.surface) ? raw.surface : null,
+    ...(design && design !== 'reps' ? { design } : {}),
+  };
 }
 
 export function saveChoice(choice: AppearanceChoice, store: Store | null = device()): void {
@@ -121,6 +128,8 @@ export function applyAppearance(
   const resolved = resolveAppearance(choice, defaults, env);
   root.dataset.mode = resolved.mode;
   root.dataset.surface = resolved.surface;
+  if (resolved.design) root.dataset.theme = resolved.design;
+  else delete root.dataset.theme;
   paintBrowserBar(root);
   return resolved;
 }

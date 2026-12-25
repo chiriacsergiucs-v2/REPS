@@ -13,7 +13,7 @@ describe.each(WIDTHS)('SCR-003 at %i px', (width) => {
     expectHeadingOutline();
   });
 
-  test('UIAC-SCR003-03 a signed-in account on /nu-exista sees the page inside the full shell with 4 navigation links', () => {
+  test('UIAC-SCR003-03 a signed-in account on /nu-exista sees the page inside the full shell with 5 navigation links', () => {
     renderApp({ route: '/nu-exista', width, account: CLIENT });
     expect(screen.getByRole('heading', { level: 1, name: t('notFound.title') })).toBeTruthy();
     const nav = screen.getByRole('navigation');
@@ -22,6 +22,7 @@ describe.each(WIDTHS)('SCR-003 at %i px', (width) => {
       t('nav.journal'),
       t('nav.food'),
       t('nav.workouts'),
+      t('nav.progress'),
       t('nav.connections'),
     ]);
     expect(screen.getByRole('link', { name: t('nav.account') })).toBeTruthy();
@@ -41,7 +42,7 @@ describe.each(WIDTHS)('SCR-003 at %i px', (width) => {
     renderApp({ route: '/nu-exista', width, account: CLIENT, theme: 'dark' });
     expect(window.matchMedia('(prefers-color-scheme: dark)').matches).toBe(true);
     expect(screen.getByRole('heading', { level: 1, name: t('notFound.title') })).toBeTruthy();
-    expect(within(screen.getByRole('navigation')).getAllByRole('link')).toHaveLength(4);
+    expect(within(screen.getByRole('navigation')).getAllByRole('link')).toHaveLength(5);
   });
 
   test('SCR-003 the navigation marks the current destination by path prefix and moves focus to the h1', async () => {

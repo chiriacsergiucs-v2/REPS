@@ -7,7 +7,9 @@
   "exports": {
     ".": "./src/native.ts",
     "./tokens.json": "./tokens.json",
-    "./web.css": "./src/web.css"
+    "./web.css": "./src/web.css",
+    "./themes": "./src/themes.ts",
+    "./themes.css": "./src/themes.css"
   },
   "scripts": {
     "generate": "node scripts/generate-native.mjs",

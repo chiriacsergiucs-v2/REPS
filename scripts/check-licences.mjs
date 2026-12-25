@@ -22,7 +22,7 @@ export const ALLOWED = new Set([
   'MIT-0',
   'Unlicense',
   'Python-2.0',
-  // Owner decision 2026-12-25 (Task 912, "Allow CC0-1.0"): public-domain dedication, strictly more permissive than MIT,
+  // Owner decision 2026-12-25 (Task 913, "Allow CC0-1.0"): public-domain dedication, strictly more permissive than MIT,
   // pulled in by react-native-svg's css-tree/css-select (mdn-data).
   'CC0-1.0',
 ]);

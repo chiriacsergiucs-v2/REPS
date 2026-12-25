@@ -9,7 +9,7 @@ import { sessionExerciseNames, strengthData, type WorkoutDraft, type WorkoutSess
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert } from 'react-native';
 import { FEATURE_F_018, FEATURE_F_108 } from '../feature-constants.ts';
 import { SCHEDULE_HREF } from '../routes.ts';
@@ -25,7 +25,8 @@ import { LoadingLine } from '../ui.tsx';
 type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
 const PAGE = 20;
 
-export function WorkoutsScreen() {
+/** `summary`: what the route shows below the workouts (Training First, ADR-053); it composes other domains. */
+export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   const { accountId, online, now, zone, today } = useJournalContext();
   const [draft, setDraft] = useState<DraftState>('loading');
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
@@ -207,6 +208,7 @@ export function WorkoutsScreen() {
       {Array.isArray(sessions) && sessions.length > shown ? (
         <Button variant="secondary" label={t('workouts.loadMore')} onPress={() => void showMore()} />
       ) : null}
+      {summary}
     </Screen>
   );
 }

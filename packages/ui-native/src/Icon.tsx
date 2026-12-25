@@ -1,6 +1,6 @@
 // CMP-028 Icon set (the Reps design-system artifact): the same monochrome paths as the web kit's Icon
 // (apps/web/src/ui-kit/Icon.tsx), drawn here with react-native-svg; always decorative next to visible text or inside a
-// named icon button (Task 912).
+// named icon button (Task 913).
 import type { ColorName } from '@reps/tokens';
 import Svg, { Path } from 'react-native-svg';
 import { useTheme } from './theme.tsx';
@@ -24,6 +24,7 @@ const PATHS = {
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   share:
     'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
+  chart: 'M4 20h16M6 16v-4M11 16V8M16 16v-6M20 16V5',
   calendar: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',
   upload: 'M12 16V4M7 9l5-5 5 5M4 20h16',
   download: 'M12 4v12M7 11l5 5 5-5M4 20h16',

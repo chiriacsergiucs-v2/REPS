@@ -26,7 +26,8 @@ describe.each(WIDTHS)('T-306 and T-309 at %i px', (width) => {
     renderTrainer(world, { route: `${clientRoute(world)}/sesiune/${session.id}`, width });
     await screen.findByRole('heading', { level: 2, name: 'Ramat cu haltera' });
     expect(screen.getByText('30 kg × 10')).toBeTruthy();
-    const text = document.body.textContent ?? '';
+    // The screen only: the signed-in trainer's own navigation names "Progres" too.
+    const text = screen.getByRole('main').textContent ?? '';
     for (const owner of OWNER_ONLY) expect(text).not.toContain(owner);
     expect(screen.queryByRole('table')).toBeNull();
     // The exercise name is plain text for a trainer: no link to the client's exercise history.
@@ -43,7 +44,7 @@ describe.each(WIDTHS)('T-306 and T-309 at %i px', (width) => {
       data: { strength: fakeStrength(), zone: ZONE },
     });
     expect(await screen.findByText(t('exerciseHistory.empty'))).toBeTruthy();
-    const text = document.body.textContent ?? '';
+    const text = screen.getByRole('main').textContent ?? '';
     for (const owner of OWNER_ONLY) expect(text).not.toContain(owner);
     expect(text).not.toContain('30 kg');
     expect(screen.queryByRole('table')).toBeNull();

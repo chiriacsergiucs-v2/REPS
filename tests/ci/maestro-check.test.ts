@@ -62,7 +62,7 @@ describe('maestro-check on a copy with one fault', () => {
   });
 });
 
-const context = { texts: new Set(['Intră în cont']), scheme: 'ritm', routes: new Set(['', 'sign-in']) };
+const context = { texts: new Set(['Intră în cont']), scheme: 'reps', routes: new Set(['', 'sign-in']) };
 const ok = "appId: ${APP_ID}\n---\n- launchApp\n- tapOn: 'Intră în cont'\n";
 
 describe('readFlow, checkFlow and routePaths', () => {
@@ -85,7 +85,7 @@ describe('readFlow, checkFlow and routePaths', () => {
     expect(bad('- runScript: x.js')).toContain('not allowed');
     expect(bad("- inputText: 'a@b.ro'")).toContain('inputText');
     expect(bad('- openLink: https://example.com/sign-in')).toContain('scheme');
-    expect(bad('- openLink: ritm://nowhere')).toContain('no route file');
+    expect(bad('- openLink: reps://nowhere')).toContain('no route file');
   });
   test('P: route paths leave out group folders, layouts and index', () => {
     const routes = routePaths(['index.tsx', 'sign-in.tsx', '_layout.tsx', '(app)/food/index.tsx', '(app)/_layout.tsx']);

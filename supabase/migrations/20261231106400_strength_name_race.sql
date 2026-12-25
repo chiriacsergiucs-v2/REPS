@@ -1,6 +1,6 @@
 -- Audit P1-72: a name taken by a concurrent call raised a raw 23505, mapped to `operation_conflict`. Create now
 -- answers the existing row (`created: false`) and rename answers `name_taken`, as their read-first paths do.
--- Bodies are copied from 20261231091800_typed_bounds.sql. Same signatures; create or replace keeps the grants.
+-- Bodies are copied from 20261231091800_typed_bounds.sql, without the repeated guards 20261231106200 removed. Same signatures; create or replace keeps the grants.
 -- Forward-only (QG-10).
 
 create or replace function public.strength_create_exercise(p_operation_id uuid, p_name text)
@@ -16,8 +16,6 @@ begin
   if v_name = '' then                                                        -- F-007 E1
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"required"}'));
   end if;
-  if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
-  if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   v_key := private.strength_name_key(v_name);
   select * into e from public.strength_exercises where client_id = auth.uid() and name_key = v_key;
@@ -61,8 +59,6 @@ begin
       'currentRevision', e.revision, 'current', private.strength_exercise_json(e))));
   end if;
   if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
-  if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
-  if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   v_key := private.strength_name_key(v_name);
   select id into v_other from public.strength_exercises
    where client_id = auth.uid() and name_key = v_key and id <> e.id;
@@ -95,8 +91,6 @@ begin
   if v_name = '' then
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"required"}'));
   end if;
-  if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
-  if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   v_key := private.strength_name_key(v_name);
   select * into l from public.strength_locations where client_id = auth.uid() and name_key = v_key;

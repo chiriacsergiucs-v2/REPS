@@ -1,6 +1,6 @@
 -- Audit P1-74: `food_save_routine_item` answered `stale_revision` without the `current` item that the client type
--- StaleRevision<RoutineItem> requires. Body copied from 20261231091800_typed_bounds.sql. Same signature; grants kept.
--- Forward-only (QG-10).
+-- StaleRevision<RoutineItem> requires. Body copied from 20261231091800_typed_bounds.sql, without the repeated guard
+-- that 20261231106200 removed. Same signature; grants kept. Forward-only (QG-10).
 
 create or replace function public.food_save_routine_item(p_operation_id uuid, p_item jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -11,8 +11,6 @@ begin
   if p_operation_id is null then return private.err('invalid', '{"field":"operationId","code":"required"}'); end if;
   v_prior := private.op_begin(p_operation_id, 'food_save_routine_item', coalesce(p_item, '{}'::jsonb));
   if v_prior is not null then return v_prior; end if;
-  if char_length(btrim(coalesce(p_item->>'foodName', ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"foodName","code":"too_long"}')); end if;
-  if char_length(btrim(coalesce(p_item->>'foodName', ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"foodName","code":"too_long"}')); end if;
   if char_length(btrim(coalesce(p_item->>'foodName', ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"foodName","code":"too_long"}')); end if;
 
   v_basis := p_item->>'basis';

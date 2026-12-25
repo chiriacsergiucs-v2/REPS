@@ -5,7 +5,7 @@
 // "Anulează importul" and at sign-out, and it is never logged (QG-05).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { Button } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
 import type { ImportDraft } from '@reps/domain-transfer/model';
 import type { TransferContext } from './shared.tsx';
 import { draftOf, restoreWizard, stepReady, wizardState } from '@reps/domain-transfer';
@@ -48,6 +48,7 @@ function sameDraft(a: ImportDraft | null, b: ImportDraft): boolean {
 export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const state = useWizard(ctx.accountId);
   const [draft, setDraft] = useState<ImportDraft | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const { data, accountId } = ctx;
   const empty = state.file === null;
   useEffect(() => {
@@ -71,6 +72,7 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | n
   const discard = () => {
     void data.discardImportDraft(accountId);
     setDraft(null);
+    setConfirming(false);
   };
   return (
     <section aria-label={t('import.resume.title')} className="import__resume">
@@ -79,9 +81,18 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | n
       <Button variant="primary" onPress={resume}>
         {t('import.resume.continue')}
       </Button>
-      <Button variant="text" onPress={discard}>
+      <Button variant="text" onPress={() => setConfirming(true)}>
         {t('import.resume.discard')}
       </Button>
+      <ConfirmDialog
+        open={confirming}
+        title={t('import.resume.discard.title')}
+        confirmLabel={t('import.resume.discard')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={discard}
+        onCancel={() => setConfirming(false)}
+      />
     </section>
   );
 }

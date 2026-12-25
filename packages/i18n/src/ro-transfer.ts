@@ -28,6 +28,7 @@ export const roTransfer = {
   'import.resume.file': 'Fișier: {name}',
   'import.resume.continue': 'Reia importul',
   'import.resume.discard': 'Renunță la import',
+  'import.resume.discard.title': 'Renunți la importul început? Nu s-a salvat nimic.',
   'import.sentResult': 'Importul trimis înainte a fost încheiat.',
   'import.sentResult.see': 'Vezi rezultatul',
   'import.unreadable':

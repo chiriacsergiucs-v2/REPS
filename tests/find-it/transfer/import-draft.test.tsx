@@ -128,6 +128,9 @@ describe('G-075 import draft', () => {
     await reload();
     const second = renderTransfer({ width: 390, transfer });
     await second.user.click(await screen.findByRole('button', { name: t('import.resume.discard') }));
+    expect(transfer.drafts.size).toBe(1);
+    const dialog = await screen.findByRole('alertdialog', { name: t('import.resume.discard.title') });
+    await second.user.click(within(dialog).getByRole('button', { name: t('import.resume.discard') }));
     expect(screen.queryByText(t('import.resume.title'))).toBeNull();
     expect(transfer.drafts.size).toBe(0);
   });

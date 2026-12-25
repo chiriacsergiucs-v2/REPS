@@ -5,7 +5,7 @@
 // discards it with the kept result, D-453), and it is never logged (QG-05). An ended session elsewhere leaves it, keyed by account.
 import { type ImportDraft, draftOf, restoreWizard, stepReady, wizardState } from '@reps/domain-transfer';
 import { t } from '@reps/i18n';
-import { AppText, Button, Card } from '@reps/ui-native';
+import { AppText, Button, Card, ConfirmDialog } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Row } from '../ui.tsx';
 import type { TransferContext } from './shared.tsx';
@@ -25,6 +25,7 @@ export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
 export function ResumePanel({ ctx }: { ctx: TransferContext }) {
   const state = useWizard(ctx.accountId);
   const [draft, setDraft] = useState<ImportDraft | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const { data, accountId } = ctx;
   const empty = state.file === null;
   useEffect(() => {
@@ -48,6 +49,7 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }) {
   const discard = () => {
     void data.discardImportDraft(accountId);
     setDraft(null);
+    setConfirming(false);
   };
   return (
     <Card>
@@ -57,8 +59,17 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }) {
       </AppText>
       <Row>
         <Button label={t('import.resume.continue')} onPress={resume} />
-        <Button label={t('import.resume.discard')} variant="danger" onPress={discard} />
+        <Button label={t('import.resume.discard')} variant="danger" onPress={() => setConfirming(true)} />
       </Row>
+      <ConfirmDialog
+        open={confirming}
+        title={t('import.resume.discard.title')}
+        confirmLabel={t('import.resume.discard')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={discard}
+        onCancel={() => setConfirming(false)}
+      />
     </Card>
   );
 }

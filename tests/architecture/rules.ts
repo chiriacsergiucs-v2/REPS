@@ -72,7 +72,8 @@ export const MOBILE_PACKAGES = ['shared', 'i18n', 'tokens', 'ui-native', 'app-co
 export const MOBILE_PLATFORM_PACKAGES = ['backend', 'device'];
 /** The non-domain packages a domain package may use (ADR-032, Task 704b). */
 export const DOMAIN_PACKAGE_USES = ['shared', 'backend', 'device'];
-export const NETWORK_APIS = /\bfetch\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource)\b|\bsendBeacon\b/;
+export const NETWORK_APIS =
+  /(?<!['"`\w-])fetch(?![\w'"`-]|\s*:)|\b(?:XMLHttpRequest|WebSocket|EventSource)\b|\bsendBeacon\b|\b(?:downloadAsync|downloadFileAsync|uploadAsync|createUploadTask|createDownloadTask|createDownloadResumable)\b/;
 export const BACKEND_SDK = /^@supabase\//;
 
 /** Packages each area may import (UI areas: react; tooling-free kernel and model: none). */
@@ -89,7 +90,7 @@ const PACKAGES: Record<string, RegExp> = {
   // picker the owner approved in Question 763 (2026-12-17).
   // react-native-view-shot captures a screen's picture on the device (owner decision 2026-12-23, Tasks 897, 909).
   mobile:
-    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|expo(?:-[a-z-]+)?|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker|react-native-view-shot)$/,
+    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|expo|expo-(?:blur|constants|crypto|dev-client|document-picker|file-system|haptics|keep-awake|linking|network|notifications|print|router|secure-store|sharing|splash-screen|status-bar)|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker|react-native-view-shot)$/,
   model: /^$/,
   'domain-package': /^$/,
 };

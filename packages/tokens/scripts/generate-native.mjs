@@ -12,6 +12,7 @@ import { format, resolveConfig } from 'prettier';
 const tokensPath = fileURLToPath(new URL('../tokens.json', import.meta.url));
 const outputPath = fileURLToPath(new URL('../src/native.ts', import.meta.url));
 const webOutputPath = fileURLToPath(new URL('../src/web.css', import.meta.url));
+const themesCssPath = fileURLToPath(new URL('../src/themes.css', import.meta.url));
 const THEME_IDS = ['dark-glass', 'dark-solid', 'light-glass', 'light-solid'];
 
 const fail = (message) => {
@@ -206,6 +207,30 @@ const cssShadow = (value) => value.replace(/,\s*/g, ', ').replace(/(^|[^\d])\.(\
 
 const toKebab = (name) => name.replace(/[A-Z]|\d+/g, (part) => `-${part.toLowerCase()}`);
 
+/** The source of src/themes.css: the catalogue themes of src/themes.ts over web.css, by `data-theme` on the root. */
+export function renderThemesCss(designs) {
+  const blocks = [];
+  for (const design of Object.values(designs)) {
+    for (const mode of ['dark', 'light']) {
+      const { colors, surfaceSolid } = design[mode];
+      const root = `:root[data-theme='${design.id}'][data-mode='${mode}']`;
+      // --brand is separate so a chosen accent (data-accent) still replaces it.
+      const lines = Object.entries(colors)
+        .filter(([name]) => name !== 'brand')
+        .map(([name, value]) => `  --${toKebab(name)}: ${value};`);
+      lines.push(`  --brand-own: ${colors.brand};`);
+      lines.push(`  --surface-solid: ${surfaceSolid};`);
+      lines.push(`  --radius-md: ${design.radius.md}px;`, `  --radius-lg: ${design.radius.lg}px;`);
+      blocks.push(`${root} {\n${lines.join('\n')}\n}`);
+      blocks.push(`${root}:not([data-accent]) {\n  --brand: ${colors.brand};\n}`);
+      blocks.push(
+        `${root}[data-surface='solid'] {\n  --surface-200: ${surfaceSolid};\n  --glass-edge: none;\n  --glass-blur: none;\n}`,
+      );
+    }
+  }
+  return `/* Generated from packages/tokens/src/themes.ts by \`pnpm --filter @reps/tokens run generate\`. Do not edit. */\n\n${blocks.join('\n\n')}\n`;
+}
+
 /** The source of src/web.css, before formatting: dark glass is the default on :root, the other themes override it. */
 export function renderWeb(values) {
   const { colors, text, spacing, radius, glassBlur, shadows, font } = values;
@@ -257,6 +282,10 @@ async function generate() {
   return {
     native: await format(render(values), { ...config, filepath: outputPath }),
     web: await format(renderWeb(values), { ...config, filepath: webOutputPath }),
+    themesCss: await format(renderThemesCss((await import('../src/themes.ts')).DESIGNS), {
+      ...config,
+      filepath: themesCssPath,
+    }),
   };
 }
 
@@ -265,6 +294,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = [
     [outputPath, content.native, 'packages/tokens/src/native.ts'],
     [webOutputPath, content.web, 'packages/tokens/src/web.css'],
+    [themesCssPath, content.themesCss, 'packages/tokens/src/themes.css'],
   ];
   if (process.argv.includes('--check')) {
     const stale = files.filter(([path, text]) => !existsSync(path) || readFileSync(path, 'utf8') !== text);

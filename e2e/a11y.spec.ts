@@ -177,7 +177,7 @@ test.describe('keyboard only (local stack)', () => {
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';
     });
-    await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(4);
+    await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(5);
     expect(await clippedNavLabels(page)).toEqual([]);
   });
 });

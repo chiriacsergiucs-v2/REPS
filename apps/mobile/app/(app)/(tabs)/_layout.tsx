@@ -1,5 +1,5 @@
-// The bottom tabs of the signed-in app (navigation.md §1; Task 707): Jurnal, Mâncare, Antrenamente (Task 708), Conexiuni
-// and Cont.
+// The bottom tabs of the signed-in app (navigation.md §1; Task 707): Jurnal, Mâncare, Antrenamente (Task 708), Progres
+// (ADR-053), Conexiuni and Cont.
 // The pushed food and workout screens (label, energy, goals, active workout) are in app/(app)/food and strength. The role is not a switch: the connections screen shows the trainer's section once the account
 // has a client relationship or a pending invitation, as the web shell does.
 import { t } from '@reps/i18n';
@@ -29,6 +29,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="journal" options={{ title: t('nav.journal') }} />
       <Tabs.Screen name="food" options={{ title: t('nav.food') }} />
       <Tabs.Screen name="strength" options={{ title: t('nav.workouts') }} />
+      <Tabs.Screen name="progress" options={{ title: t('nav.progress') }} />
       <Tabs.Screen name="connections" options={{ title: t('nav.connections') }} />
       <Tabs.Screen name="account" options={{ title: t('nav.account') }} />
     </Tabs>

@@ -34,12 +34,15 @@ function dismissImportOffer(accountId: string): void {
 export function WorkoutsScreen({
   ctx,
   finishStatus,
+  summary,
   placesLink,
   scheduleLink,
 }: {
   ctx: StrengthContext;
   /** F-059 confirmation state (Task 247), passed only by a build that enables it (T-201). */
   finishStatus?: FinishStatusParts | undefined;
+  /** Training First (ADR-053): the dashboard below the history, composed by the app (UI-D02). */
+  summary?: ReactElement | undefined;
   /** The link to the training places (F-052, Task 294), passed only by a build that enables it (T-201). */
   placesLink?: ReactElement | undefined;
   /** The link to the training schedule (SCR-081, F-108), passed only by a build that enables it (T-201). */
@@ -235,6 +238,7 @@ export function WorkoutsScreen({
           {moreFailed ? t('action.retry') : t('workouts.loadMore')}
         </Button>
       ) : null}
+      {summary}
       <ResumeOrDiscardDialog
         open={conflict !== null}
         unconfirmed={conflict?.status === 'unconfirmed'}

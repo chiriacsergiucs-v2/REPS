@@ -45920,6 +45920,35 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 912,
+      "title": "Themes, the three home layouts, nine catalogue widgets and the Progres tab (web and Expo)",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          763
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the settings screen, when a theme is chosen, then web and app apply it in light and dark and keep it on the device.",
+          "Given a new account, when the home screen opens, then it shows the Daily Command Center layout.",
+          "Given the bottom navigation, when Antrenamente or Progres is opened, then the Training First or Progress Hub layout shows."
+        ],
+        "tests": []
+      },
+      "evidence": "Local, on the branch: pnpm lint, typecheck and test pass; apps/mobile jest passes; SQL suite passes; 151 of 154 selected browser specs passed and the 3 others passed on rerun with a longer timeout and the new five-item count. NOT done: migration 20261231140000 not applied to any database; nothing deployed; not seen on a phone; named custom layouts, duplicate, delete, undo and redo, import and export, the developer gallery, visual regression and theme sync to the server are not built.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request (design systems, themes, widgets, layouts); ADR-053."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

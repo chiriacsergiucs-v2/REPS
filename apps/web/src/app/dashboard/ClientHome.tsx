@@ -3,6 +3,7 @@
 // default layout shows and the stored one is not read, so nothing is dropped by mistake and the start bundle stays within
 // its budget (D-481).
 import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react';
+import { presetLayout } from '@reps/shared/dashboard-presets';
 import { useServices } from '../services.tsx';
 import { CLIENT_HOME_ENABLED, CLIENT_HOME_REGISTRY, CLIENT_HOME_VIEWS, clientHomeTitle } from './client-home.tsx';
 import { DashboardHost } from './DashboardHost.tsx';
@@ -27,6 +28,8 @@ export function ClientHome({ banner = null }: { banner?: ReactNode }): ReactElem
       known: extra ? [...WIDGET_SPECS, ...extra.MORE_KNOWN] : WIDGET_SPECS,
       enabled: extra ? new Set([...CLIENT_HOME_ENABLED, ...extra.MORE_ENABLED]) : CLIENT_HOME_ENABLED,
       titleOf: (type: string) => extra?.moreTitle(type) ?? clientHomeTitle(type),
+      // Daily Command Center (ADR-053). Before the second chunk answers it holds the first chunk's widgets only.
+      defaults: presetLayout('daily', extra ? [...CLIENT_HOME_REGISTRY, ...extra.MORE_REGISTRY] : CLIENT_HOME_REGISTRY),
     };
   }, [more]);
   return account ? (
@@ -41,6 +44,7 @@ export function ClientHome({ banner = null }: { banner?: ReactNode }): ReactElem
       titleOf={set.titleOf}
       ready={more !== null && more !== 'failed'}
       banner={banner}
+      defaults={set.defaults}
     />
   ) : null;
 }

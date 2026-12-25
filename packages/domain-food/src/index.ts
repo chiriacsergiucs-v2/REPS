@@ -38,6 +38,7 @@ export {
 export {
   formatAmount,
   goalProgress,
+  MACRO_KEYS,
   NUTRIENT_KEYS,
   PER_BASIS_FIELDS,
   resolveGoal,

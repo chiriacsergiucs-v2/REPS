@@ -111,8 +111,8 @@
   overflow-wrap: anywhere;
 }
 
-/* On the narrowest phones the longest label gets the width the short ones leave, so it stays on one line. */
-@media (max-width: 359px) {
+/* On phones the longest label gets the width the short ones leave, so it stays on one line (five items, ADR-053). */
+@media (max-width: 479px) {
   .nav__item {
     flex: 1 1 auto;
   }

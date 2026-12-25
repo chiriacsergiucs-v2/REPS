@@ -19,12 +19,13 @@ import type { AccountId } from '@reps/shared/ids';
 import { logUnexpected } from '@reps/shared/logger';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ThemeId } from '@reps/tokens';
+import { parseDesignId, type DesignId } from '@reps/tokens/themes';
 import { ThemeProvider, type BlurComponent } from '@reps/ui-native';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, useColorScheme } from 'react-native';
 
 /** What this device chose; `null` means no choice, so the default applies. */
-export type AppearanceChoice = { mode: Mode | null; surface: Surface | null };
+export type AppearanceChoice = { mode: Mode | null; surface: Surface | null; design?: DesignId };
 
 export const APPEARANCE_KEY = 'reps:device:v1:appearance';
 export const DEFAULTS_KEY = 'reps:device:v1:app-defaults';
@@ -40,9 +41,11 @@ export function parseChoice(raw: string | null): AppearanceChoice {
     const value: unknown = JSON.parse(raw);
     if (typeof value !== 'object' || value === null) return NO_CHOICE;
     const record = value as Record<string, unknown>;
+    const design = parseDesignId(record.design);
     return {
       mode: isMode(record.mode) ? record.mode : null,
       surface: isSurface(record.surface) ? record.surface : null,
+      ...(design && design !== 'reps' ? { design } : {}),
     };
   } catch {
     return NO_CHOICE;
@@ -230,7 +233,12 @@ export function AppearanceProvider({
   );
   return (
     <AppearanceContext.Provider value={value}>
-      <ThemeProvider themeId={resolveThemeId(choice, effective, systemDark, reduced)} blur={blur} accent={accent}>
+      <ThemeProvider
+        themeId={resolveThemeId(choice, effective, systemDark, reduced)}
+        design={choice.design ?? 'reps'}
+        blur={blur}
+        accent={accent}
+      >
         {children}
       </ThemeProvider>
     </AppearanceContext.Provider>

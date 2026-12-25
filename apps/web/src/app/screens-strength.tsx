@@ -36,6 +36,7 @@ import { parseUuid } from '@reps/shared/ids';
 import { civilDateAt, parseCivilMonth, deviceZone } from '@reps/shared/time';
 import { STRENGTH_BASE as BASE, useStrengthContext } from './context-strength.ts';
 import { WithBack } from './BackButton.tsx';
+import { PresetDashboard } from './dashboard/PresetDashboard.tsx';
 import { NotFound } from './NotFound.tsx';
 import { SessionCoachingSlot } from './screens-coaching.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
@@ -77,6 +78,7 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
               render={(ctx) => (
                 <WorkoutsScreen
                   ctx={ctx}
+                  summary={<PresetDashboard preset="training" omit={['workout_start']} />}
                   finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined}
                   placesLink={__FEATURE_F_052__ ? <PlacesLink href={ctx.nav.href(`${BASE}/locuri`)} /> : undefined}
                   scheduleLink={

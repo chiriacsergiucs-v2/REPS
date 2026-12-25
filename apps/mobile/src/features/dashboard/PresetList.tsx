@@ -1,0 +1,32 @@
+// A fixed layout (F-098, ADR-053; web: app/dashboard/PresetDashboard.tsx): Training First below the workouts and
+// Progress Hub on its own tab. The client home's widgets in the preset's order; editing stays on the home screen.
+import { presetLayout, type PresetId } from '@reps/shared/dashboard-presets';
+import { ESTIMATED_1RM } from '@reps/shared/dashboard-specs-more';
+import { AppText, Surface, useTheme } from '@reps/ui-native';
+import { View } from 'react-native';
+import { CLIENT_HOME_REGISTRY } from './registries.ts';
+import { LatestOneRM } from './views-more.tsx';
+import { CLIENT_HOME_VIEWS } from './views.tsx';
+
+export function PresetList({ preset, omit = [] }: { preset: PresetId; omit?: readonly string[] }) {
+  const theme = useTheme();
+  const widgets = presetLayout(preset, CLIENT_HOME_REGISTRY).widgets.filter((w) => !omit.includes(w.type));
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+      {widgets.map((placement) => {
+        const view = CLIENT_HOME_VIEWS[placement.type];
+        const content = placement.type === ESTIMATED_1RM.type ? <LatestOneRM /> : view?.render(placement);
+        return view ? (
+          <View key={placement.id} style={{ width: placement.size === 'S' ? '48.5%' : '100%' }}>
+            <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2, flexGrow: 1 }}>
+              <AppText accessibilityRole="header" color="muted">
+                {view.title()}
+              </AppText>
+              {content}
+            </Surface>
+          </View>
+        ) : null;
+      })}
+    </View>
+  );
+}

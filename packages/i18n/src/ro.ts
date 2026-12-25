@@ -35,6 +35,8 @@ const roBase = {
   'shell.homeLink': 'reps. — Jurnal',
   // The wordmark [B:885]; brand text, set in the UI font (the Reps design-system artifact).
   'shell.wordmark': 'reps.',
+  'nav.progress': 'Progres',
+  'progressHub.title': 'Progres',
   'nav.journal': 'Jurnal',
   'nav.food': 'Mâncare',
   'nav.workouts': 'Antrenamente',

@@ -146,6 +146,24 @@ export function QuickEnergy(): ReactElement | null {
   return linkButton(ctx.nav.href(ctx.nav.energy(ctx.today)), tWidgets('widgets.energy.action'));
 }
 
+/** For a fixed layout (ADR-053), which has no choice of its own: the most recently trained exercise. */
+export function LatestOneRM(): ReactElement | null {
+  const ctx = useStrengthContext();
+  if (!ctx) return null;
+  return (
+    <Loaded read={() => ctx.data.listSessions(null, null, 1)}>
+      {(sessions) => {
+        const first = [...(sessions[0]?.sets ?? [])].sort((a, b) => a.position - b.position)[0];
+        return first ? (
+          <Estimated1RM exerciseId={first.exerciseId} />
+        ) : (
+          <EmptyState text={tWidgets('widgets.oneRm.unset')} />
+        );
+      }}
+    </Loaded>
+  );
+}
+
 /** F-055: the best estimated one-rep max of the chosen exercise; the config holds only its id. */
 export function Estimated1RM({ exerciseId }: { exerciseId: string | undefined }): ReactElement | null {
   const ctx = useStrengthContext();

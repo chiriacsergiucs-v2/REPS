@@ -1,5 +1,14 @@
 // The additional client-home types (Task 763); the data lives in `@reps/shared/dashboard-specs` (Task 759).
 export {
+  ADD_FOOD,
+  EXERCISE_PROGRESS,
+  FASTING,
+  GOALS_SUMMARY,
+  LAST_SESSION,
+  PERSONAL_RECORDS,
+  TRAINER_NOTE,
+  WATER_TODAY,
+  WORKOUT_CALENDAR,
   ESTIMATED_1RM,
   EXERCISE_REMINDERS,
   MORE_SPECS,

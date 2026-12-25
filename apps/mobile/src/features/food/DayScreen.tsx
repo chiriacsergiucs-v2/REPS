@@ -26,6 +26,7 @@ import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useRefocus } from '../use-refocus.ts';
+import { useSingleFlight } from '../use-single-flight.ts';
 import { foodRoutes } from '../routes.ts';
 import {
   FEATURE_F_005,
@@ -94,6 +95,8 @@ type Load =
   | { kind: 'error'; error: { readonly kind: string } }
   | { kind: 'offline' };
 
+type Notice = { key: string; error: string | null; undo: FoodEntry | null };
+
 export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate: (date: CivilDate) => void }) {
   const theme = useTheme();
   const { accountId, online, today } = useJournalContext();
@@ -103,14 +106,26 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const viewKey = `${accountId ?? ''}:${shown}`;
   const load: Load = stored.key === viewKey ? stored.load : { kind: 'loading' };
   const [goals, setGoals] = useState<FoodGoal[]>([]);
+  const [goalsError, setGoalsError] = useState<{ readonly kind: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
   // Back from an entry, goals or another tab: read the day again (Task 777).
   useRefocus(() => setAttempt((n) => n + 1));
-  const [writeError, setWriteError] = useState<string | null>(null);
+  // The write error and the Undo row belong to the date they were made on: another date does not show them, and they
+  // do not come back (D-342).
+  const [notice, setNotice] = useState<Notice>({ key: viewKey, error: null, undo: null });
+  if (notice.key !== viewKey) setNotice({ key: viewKey, error: null, undo: null });
+  const { error: writeError, undo } = notice.key === viewKey ? notice : { error: null, undo: null };
+  // An answer that arrives after the date changed changes nothing on the new date.
+  const note = useCallback(
+    (change: Partial<Omit<Notice, 'key'>>) => setNotice((n) => (n.key === viewKey ? { ...n, ...change } : n)),
+    [viewKey],
+  );
+  const setWriteError = (error: string | null) => note({ error });
+  const setUndo = (entry: FoodEntry | null) => note({ undo: entry });
   const [slots, setSlots] = useState<ReadonlyArray<MealSlot>>([]);
   const [moving, setMoving] = useState<FoodEntry['id'] | null>(null);
-  const [undo, setUndo] = useState<FoodEntry | null>(null);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  const [restoring, restoreOnce] = useSingleFlight();
   // The water total feeds the target progress: a water change reloads the sections that read it (Task 745).
   const [waterKey, setWaterKey] = useState(0);
   const waterChanged = useCallback(() => setWaterKey((n) => n + 1), []);
@@ -133,7 +148,12 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
         );
       } else setStored({ key, load: { kind: 'error', error: day.error } });
     });
-    void foodData.getGoals().then((result) => live && result.ok && setGoals(result.value));
+    void foodData.getGoals().then((result) => {
+      if (!live) return;
+      // A failed read keeps the goals read before and says so.
+      if (result.ok) setGoals(result.value);
+      setGoalsError(result.ok ? null : result.error);
+    });
     return () => {
       live = false;
     };
@@ -190,6 +210,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       <DayStepper date={shown} today={today} onChange={onDate} />
       {day ? <DayTotalsLines totals={day.totals} /> : null}
       {day ? <GoalLines goals={goals} date={shown} totals={day.totals} /> : null}
+      {day && goalsError ? <RetryBlock error={goalsError} onRetry={reload} /> : null}
       {day && day.entries.length > 0 ? (
         <MacroTotals date={shown} accountId={accountId} reloadKey={attempt} totals={day.totals} />
       ) : null}
@@ -227,7 +248,14 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       {undo ? (
         <ListRow
           title={t('food.deleted')}
-          trailing={<Button variant="secondary" label={t('action.undoDelete')} onPress={() => void restore(undo)} />}
+          trailing={
+            <Button
+              variant="secondary"
+              label={t('action.undoDelete')}
+              disabled={restoring}
+              onPress={() => restoreOnce(() => restore(undo))}
+            />
+          }
         />
       ) : null}
       {load.kind === 'loading' ? <LoadingLine /> : null}

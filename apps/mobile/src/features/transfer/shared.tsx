@@ -218,6 +218,10 @@ export const columnName = (index: number, header: ReadonlyArray<string> | null):
   return name ? t('import.columnNamed', { n: String(index + 1), name }) : columnLabel(index);
 };
 
+/** One record as a screen reader should say it: "column: value" for each cell. */
+export const rowSpoken = (cells: ReadonlyArray<string>, header: ReadonlyArray<string> | null): string =>
+  cells.map((cell, i) => t('a11y.itemAction', { action: columnName(i, header), item: cell })).join(', ');
+
 /** CMP-202 RawRowsTable: the cells as they are in the file, as text only (never markup or formulas, T-117), in a side-scrolling grid. */
 export function RawRowsTable({
   rows,
@@ -238,7 +242,12 @@ export function RawRowsTable({
       </AppText>
       <ScrollView horizontal accessibilityLabel={caption}>
         <View>
-          <View style={{ flexDirection: 'row' }}>
+          {/* Each data row says its column names, so the header row is not read by itself. */}
+          <View
+            style={{ flexDirection: 'row' }}
+            accessibilityElementsHidden={rows.length > 0}
+            importantForAccessibility={rows.length > 0 ? 'no-hide-descendants' : 'auto'}
+          >
             {Array.from({ length: width }, (_, i) => (
               <View key={i} style={cell}>
                 <AppText variant="caption" color="muted">
@@ -248,7 +257,7 @@ export function RawRowsTable({
             ))}
           </View>
           {rows.map((row, r) => (
-            <View key={r} style={{ flexDirection: 'row' }}>
+            <View key={r} style={{ flexDirection: 'row' }} accessible accessibilityLabel={rowSpoken(row, header)}>
               {Array.from({ length: width }, (_, i) => (
                 <View key={i} style={cell}>
                   <AppText variant="caption">{row[i] ?? ''}</AppText>

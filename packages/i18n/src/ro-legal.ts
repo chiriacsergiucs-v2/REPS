@@ -62,3 +62,18 @@ export const roLegal = {
   'legal.about.buildValue': '{build} ({sha})',
   'legal.about.controller': 'Operatorul datelor',
 } as const satisfies Record<string, string>;
+
+/** The data and recipient lines of the privacy notice (SCR-058), in order: one list for the web and the phone app. */
+export const PRIVACY_DATA_KEYS = [
+  'legal.data.account',
+  'legal.data.journal',
+  'legal.data.sharing',
+  'legal.data.pilot',
+  'legal.data.email',
+] as const satisfies ReadonlyArray<keyof typeof roLegal>;
+export const PRIVACY_RECIPIENT_KEYS = [
+  'legal.recipients.backend',
+  'legal.recipients.host',
+  'legal.recipients.email',
+  'legal.recipients.trainer',
+] as const satisfies ReadonlyArray<keyof typeof roLegal>;

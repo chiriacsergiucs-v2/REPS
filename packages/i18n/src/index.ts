@@ -3,6 +3,8 @@ import type { CivilDate, CivilMonth } from '@reps/shared/time';
 import type { Decimal } from '@reps/shared/decimal';
 import { ro } from './ro.ts';
 
+export { PRIVACY_DATA_KEYS, PRIVACY_RECIPIENT_KEYS } from './ro-legal.ts';
+
 export const LOCALE = 'ro-RO';
 export type Key = keyof typeof ro;
 /** A copy key (components.md common types). */

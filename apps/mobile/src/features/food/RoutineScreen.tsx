@@ -5,11 +5,12 @@ import { t, type MessageKey } from '@reps/i18n';
 import {
   foodRoutineItems,
   foodSuggestions,
-  readDecimal,
+  validateRoutineItem,
   type Basis,
   type EnergyUnit,
   type RoutineItem,
   type RoutineItemError,
+  type RoutineItemProblems,
   type Weekday,
 } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
@@ -65,7 +66,7 @@ export function RoutineScreen({ itemId }: { itemId: Uuid | null }) {
   return <Routines key={accountId} accountId={accountId} online={online} today={today} itemId={itemId} />;
 }
 
-type Errors = Partial<Record<'energy' | 'unit' | 'basis' | 'portion' | 'days', MessageKey>>;
+type Errors = RoutineItemProblems;
 
 function Routines(props: { accountId: AccountId; online: boolean; today: CivilDate; itemId: Uuid | null }) {
   const { accountId, online, today, itemId } = props;
@@ -91,17 +92,9 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
 
   const save = async (): Promise<void> => {
     if (!form || inFlight.current) return;
-    const next: Errors = {};
-    const energy = readDecimal(form.energy);
-    const portion = readDecimal(form.portion);
-    if (energy === null) next.energy = 'form.number';
-    else if (Number(energy) < 0) next.energy = 'form.notNegative'; // BR-001
-    if (form.unit === null) next.unit = 'food.form.unitRequired';
-    if (form.basis === null) next.basis = 'food.form.basisRequired';
-    if (portion === null || Number(portion) <= 0) next.portion = 'food.form.portionPositive';
-    if (form.days.size === 0) next.days = 'food.routine.needDay';
-    setErrors(next);
-    if (Object.keys(next).length > 0 || energy === null || portion === null || !form.unit || !form.basis) return;
+    const checked = validateRoutineItem(form);
+    setErrors(checked.ok ? {} : checked.error);
+    if (!checked.ok) return;
     if (!online) return setMessage({ tone: 'error', text: t('error.offlineWrite') });
     inFlight.current = true;
     setBusy(true);
@@ -110,12 +103,8 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
       ...(form.itemId ? { itemId: form.itemId } : {}),
       ...(form.revision === undefined ? {} : { baseRevision: form.revision }),
       ...(form.name.trim() === '' ? {} : { foodName: form.name.trim() }),
-      labelEnergyValue: energy,
-      energyUnit: form.unit,
-      basis: form.basis,
+      ...checked.value,
       preparationState: 'not_stated' as const,
-      portionQuantity: portion,
-      weekdays: [...form.days].sort(),
       active: form.active,
     };
     const done = await runWithPending(

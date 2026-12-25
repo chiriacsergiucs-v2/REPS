@@ -4,12 +4,15 @@
 // zone never moves a suggestion to another day. A suggestion is a status, never an entry: nothing here carries energy or
 // reaches a day total, which read entries only (AC 3; the tables are `food_routine_items` and `food_suggestion_states`,
 // Task 195). A skip is its own status, distinct from no response (which has no row). Out: no screen, no notification.
-// Pure: imports only the kernel (EN-4).
+// `validateRoutineItem` checks the editor's raw values for both apps.
+// Pure: imports only the kernel and this model (EN-4).
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
+import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { weekdayOf, type Weekday } from './targets.ts';
 import type { Basis, EnergyUnit, PreparationState } from './types.ts';
+import { readDecimal } from './validate.ts';
 
 /** A routine item: the template of a meal and the weekdays it is due on (ISO 1 = Monday .. 7 = Sunday). */
 export type RoutineItem = {
@@ -59,4 +62,52 @@ export function suggestionsFor(
 /** What the day offers now: a skipped or confirmed item is not offered again that day (AC 2). */
 export function offeredSuggestions(suggestions: readonly Suggestion[]): Suggestion[] {
   return suggestions.filter((suggestion) => suggestion.status === 'due');
+}
+
+/** The editor's raw values: numbers as typed, choices null until chosen (D-301). */
+export type RoutineItemDraft = {
+  energy: string;
+  unit: EnergyUnit | null;
+  basis: Basis | null;
+  portion: string;
+  days: ReadonlySet<Weekday>;
+};
+
+/** Each refused field with the message key id of its problem. */
+export type RoutineItemProblems = {
+  energy?: 'form.number' | 'form.notNegative';
+  unit?: 'food.form.unitRequired';
+  basis?: 'food.form.basisRequired';
+  portion?: 'food.form.portionPositive';
+  days?: 'food.routine.needDay';
+};
+
+export type RoutineItemValues = {
+  labelEnergyValue: Decimal;
+  energyUnit: EnergyUnit;
+  basis: Basis;
+  portionQuantity: Decimal;
+  weekdays: Weekday[];
+};
+
+/** Every failing rule, or the values to save: energy not negative (BR-001), portion above zero, at least one weekday. */
+export function validateRoutineItem(draft: RoutineItemDraft): Result<RoutineItemValues, RoutineItemProblems> {
+  const problems: RoutineItemProblems = {};
+  const energy = readDecimal(draft.energy);
+  const portion = readDecimal(draft.portion);
+  if (energy === null) problems.energy = 'form.number';
+  else if (Number(energy) < 0) problems.energy = 'form.notNegative';
+  if (draft.unit === null) problems.unit = 'food.form.unitRequired';
+  if (draft.basis === null) problems.basis = 'food.form.basisRequired';
+  if (portion === null || Number(portion) <= 0) problems.portion = 'food.form.portionPositive';
+  if (draft.days.size === 0) problems.days = 'food.routine.needDay';
+  if (Object.keys(problems).length > 0 || energy === null || portion === null || !draft.unit || !draft.basis)
+    return err(problems);
+  return ok({
+    labelEnergyValue: energy,
+    energyUnit: draft.unit,
+    basis: draft.basis,
+    portionQuantity: portion,
+    weekdays: [...draft.days].sort(),
+  });
 }

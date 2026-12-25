@@ -124,3 +124,77 @@ describe('a note publication racing a revocation on two connections', () => {
     }
   });
 });
+
+// The trainer's other writes under the same lock order (D-432; BR-023; audit P6-02). The revocation and the write are
+// sent together: each round ends written-before or denied-after. The race window is narrow, so a pass does not prove the
+// lock on its own.
+describe('a trainer write racing a revocation on two connections', () => {
+  async function current(category: string): Promise<Grant> {
+    const grants = await rows<Grant>(client, 'consent_grant_versions', 'id, version, state', {
+      relationship_id: relationshipId,
+      category,
+    });
+    return grants.reduce((a, b) => (b.version > a.version ? b : a));
+  }
+
+  async function setGrant(category: string, state: string) {
+    const grant = await current(category);
+    if (grant.state === state) return;
+    const changed = await call(client, 'consent_change_grant', {
+      p_operation_id: randomUUID(),
+      p_relationship_id: relationshipId,
+      p_category: category,
+      p_state: state,
+      p_base_version: grant.version,
+    });
+    expect(changed).toMatchObject({ ok: true, value: { state } });
+  }
+
+  async function race(category: string, write: () => ReturnType<typeof call>) {
+    for (let round = 1; round <= ROUNDS; round += 1) {
+      await setGrant(category, 'shared');
+      const [, written] = await Promise.all([setGrant(category, 'not_shared'), write()]);
+      if (!written.ok) expect(written.error.kind, `round ${round}`).toBe('denied');
+      expect(await write(), `round ${round} denied after the revocation`).toEqual({
+        ok: false,
+        error: { kind: 'denied' },
+      });
+    }
+  }
+
+  test('a trainer goal is denied once the nutrition grant is revoked', async () => {
+    await race('nutrition', () =>
+      call(trainer, 'food_set_trainer_goal', {
+        p_operation_id: randomUUID(),
+        p_client_id: client.id,
+        p_input: { effectiveFrom: '2026-12-08', energy: { value: 2000, unit: 'kcal' } },
+      }),
+    );
+  });
+
+  test('a note edit is denied once the workouts grant is revoked', async () => {
+    await setGrant('workouts', 'shared');
+    const published = await call(trainer, 'coaching_publish_note', {
+      p_operation_id: randomUUID(),
+      p_session_id: sessionId,
+      p_reviewed_revision: 1,
+      p_body: 'Nota',
+    });
+    if (!published.ok) throw new Error(`publication refused (${published.error.kind})`);
+    const [note] = await rows<{ id: string; revision: number }>(client, 'coaching_session_notes', 'id, revision', {
+      id: published.value.id as string,
+    });
+    if (!note) throw new Error('note not stored');
+    let revision = note.revision;
+    await race('workouts', async () => {
+      const edited = await call(trainer, 'coaching_edit_note', {
+        p_operation_id: randomUUID(),
+        p_note_id: note.id,
+        p_base_revision: revision,
+        p_body: 'Nota noua',
+      });
+      if (edited.ok) revision += 1;
+      return edited;
+    });
+  });
+});

@@ -16,6 +16,8 @@ export interface DialogProps {
   onDiscardRequest?: () => void;
   /** 'alertdialog' for confirmations (CMP-013). */
   role?: 'dialog' | 'alertdialog';
+  /** Id of the text that says what is asked, read out with the title of an alertdialog. */
+  describedBy?: string | undefined;
   /** Hides the "Închide" button (confirmations close through their own buttons). */
   hideClose?: boolean;
 }
@@ -94,6 +96,7 @@ export function Dialog(props: DialogProps): ReactElement | null {
       role={role === 'alertdialog' ? 'alertdialog' : undefined}
       aria-modal="true"
       aria-labelledby={titleId}
+      aria-describedby={props.describedBy}
       onCancel={(event) => {
         if (fromNested(event)) return;
         event.preventDefault();

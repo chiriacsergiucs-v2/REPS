@@ -45940,11 +45940,40 @@
         ],
         "tests": []
       },
-      "evidence": "Local, on the branch: pnpm lint, typecheck and test pass; apps/mobile jest passes; SQL suite passes; 151 of 154 selected browser specs passed and the 3 others passed on rerun with a longer timeout and the new five-item count. NOT done: migration 20261231140000 not applied to any database; nothing deployed; not seen on a phone; named custom layouts, duplicate, delete, undo and redo, import and export, the developer gallery, visual regression and theme sync to the server are not built.",
+      "evidence": "Local, on the branch: pnpm lint, typecheck and test pass; apps/mobile jest passes; SQL suite passes; 151 of 154 selected browser specs passed and the 3 others passed on rerun with a longer timeout and the new five-item count. NOT done: migration 20261231140000 not applied to any database; nothing deployed; not seen on a phone; named custom layouts and the other layout tools moved to Task 913; the developer gallery, visual regression and theme sync to the server are not built.",
       "history": [
         {
           "date": "2026-12-25",
           "note": "Created on the owner's request (design systems, themes, widgets, layouts); ADR-053."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 913,
+      "title": "Layout tools: named layouts, duplicate, delete, undo and redo, import and export (web and Expo)",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          912
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given edit mode, when a layout is saved under a name, then it can be used, updated, renamed, duplicated and deleted on every device of the account.",
+          "Given an edit, when undo or redo is pressed, then the draft steps back or forward.",
+          "Given a layout file, when it is imported, then it is checked like a save and nothing is repaired."
+        ],
+        "tests": []
+      },
+      "evidence": "Local, on the branch: unit, screen and SQL tests pass, including the new ones. NOT done: not seen in a real browser session beyond the screen test or on a phone; Expo tools have no test.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request (build the missing layout tools); ADR-054."
         }
       ],
       "was": [],

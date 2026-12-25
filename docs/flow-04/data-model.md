@@ -174,6 +174,12 @@ granted_at, granted_by)` is readable and writable by no API role; a row is added
 admin role grants nothing on journal tables: `can_read` and every journal policy are unchanged (ADR-031). This does not
 add a role column to the profile (D-318).
 
+### Entity: NamedLayout (`identity_named_layouts`) — owner: identity (F-098; ADR-054, Task 913)
+
+`id`, `account_id` (cascade with the account), `surface`, `name` (1 to 40, unique per account and surface ignoring
+case), `layout` (BR-050), `revision`, `updated_at`. At most 10 per account and surface. Owner-only read; written only by
+C-ID-24 and C-ID-25. Not journal data; no trainer path.
+
 ### Entity: DashboardLayout (`identity_dashboard_layouts`) — owner: identity (F-098; ADR-033, Task 753)
 
 | Field | Type | Null | Notes |

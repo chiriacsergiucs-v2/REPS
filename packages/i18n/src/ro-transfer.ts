@@ -166,6 +166,8 @@ export const roTransfer = {
   'activitySource.list.loadFailed': 'Activitățile nu au putut fi citite.',
   'activitySource.list.caption': 'Activitățile importate, în ordinea sursei preferate',
   'activitySource.source.title': 'Sursa preferată',
+  'activitySource.source.fitFile': 'Fișier FIT',
+  'activitySource.source.fitFileNamed': 'Fișier FIT ({name})',
   'activitySource.source.intro':
     'Alege sursa în care ai încredere. Activitățile ei apar primele în listă. Două surse nu se îmbină într-o singură activitate.',
   'activitySource.source.legend': 'Sursa preferată',

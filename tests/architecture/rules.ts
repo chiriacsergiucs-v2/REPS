@@ -37,9 +37,7 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
 };
 
 /** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022; the kernel is `@reps/shared`). */
-export const KERNEL = ['result', 'errors', 'ids', 'time', 'decimal', 'categories'].map(
-  (n) => `packages/shared/src/${n}.ts`,
-);
+export const KERNEL = ['result', 'errors', 'ids', 'time', 'decimal'].map((n) => `packages/shared/src/${n}.ts`);
 
 /** EN-5: network APIs and the backend SDK; allowed only in `@reps/backend` (Task 704). */
 export const NETWORK_DOOR = 'packages/backend/src/';

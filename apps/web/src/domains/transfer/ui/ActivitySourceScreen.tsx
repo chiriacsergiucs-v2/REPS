@@ -13,7 +13,7 @@ import {
   type ActivitySourcePreference,
   type StoredActivity,
 } from '@reps/domain-transfer/model';
-import { ChoiceGroup, EmptyState, LoadingState, readFailureText } from '../../../ui-kit/index.ts';
+import { ChoiceGroup, EmptyState, LoadingState, readFailureText, useDocumentTitle } from '../../../ui-kit/index.ts';
 import type { ActivityContext } from './activity-context.ts';
 import { formatDuration, formatKcal, formatMetres, formatStart } from './activity-format.ts';
 import './transfer.css';
@@ -26,6 +26,7 @@ type Loaded =
 export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactElement {
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
   const [save, setSave] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
+  useDocumentTitle(t('activitySource.list.title'));
 
   useEffect(() => {
     let live = true;

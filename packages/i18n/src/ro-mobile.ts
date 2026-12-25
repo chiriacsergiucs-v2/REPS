@@ -17,4 +17,6 @@ export const roMobile = {
   'datePicker.done': 'Gata',
   // Screen-reader names that tell repeated buttons apart (audit L-35, L-46).
   'a11y.itemOptions': 'Opțiuni pentru {item}',
+  // Audit P5-08, P5-09: the phone's own wording of web texts that speak of reloading or the browser.
+  'update.required.bodyApp': 'Această versiune nu mai este acceptată. Actualizează aplicația ca să continui.',
 } as const satisfies Record<string, string>;

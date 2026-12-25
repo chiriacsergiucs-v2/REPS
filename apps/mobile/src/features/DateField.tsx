@@ -11,7 +11,7 @@ import DateTimePicker, {
 } from '@react-native-community/datetimepicker';
 import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import { parseCivilDate } from '@reps/shared/time';
-import { AppText, Button, ErrorCaption, Surface, useTheme } from '@reps/ui-native';
+import { AppText, Button, ErrorCaption, Surface, useTheme, MIN_TARGET } from '@reps/ui-native';
 import { useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 
@@ -153,7 +153,7 @@ export function DateField({
         disabled={disabled}
         onPress={open}
         style={({ pressed }) => ({
-          minHeight: 44,
+          minHeight: MIN_TARGET,
           justifyContent: 'center',
           paddingVertical: theme.spacing.space2,
           paddingHorizontal: theme.spacing.space4,

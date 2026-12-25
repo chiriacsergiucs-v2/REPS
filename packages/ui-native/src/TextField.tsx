@@ -3,6 +3,7 @@ import { TextInput, View, type TextInputProps } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
 import { useTheme } from './theme.tsx';
+import { MIN_TARGET } from './target.ts';
 
 export type TextFieldProps = Pick<
   TextInputProps,
@@ -58,7 +59,7 @@ export function TextField({
         placeholder={placeholder}
         placeholderTextColor={theme.colors.muted}
         style={{
-          minHeight: 44,
+          minHeight: MIN_TARGET,
           color: theme.colors.ink,
           fontSize: theme.text.body.fontSize,
           lineHeight: theme.text.body.lineHeight,

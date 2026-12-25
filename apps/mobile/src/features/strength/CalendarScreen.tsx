@@ -11,6 +11,7 @@ import {
   CHECK_MARK,
   DOT_MARK,
   ListRow,
+  MIN_TARGET,
   Screen,
   StatusBanner,
   useAnnounce,
@@ -151,7 +152,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
                     onPress={() => void open(date, n)}
                     style={{
                       flex: 1,
-                      minHeight: 44,
+                      minHeight: MIN_TARGET,
                       alignItems: 'center',
                       justifyContent: 'center',
                       borderRadius: theme.radius.md,

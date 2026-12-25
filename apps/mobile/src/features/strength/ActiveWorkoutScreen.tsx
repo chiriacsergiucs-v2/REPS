@@ -13,7 +13,9 @@ import {
   deleteSet,
   editSet,
   exerciseOrder,
+  findSameName,
   restoreSet,
+  searchExerciseList,
   setEffort,
   strengthData,
   validateDuration,
@@ -73,8 +75,8 @@ function ExercisePicker(props: {
   const [message, setMessage] = useState<string | null>(null);
   const [creating, once] = useSingleFlight();
   const typed = query.trim();
-  const matches = exercises.filter((e) => e.name.toLocaleLowerCase().includes(typed.toLocaleLowerCase()));
-  const exact = exercises.find((e) => e.name.toLocaleLowerCase() === typed.toLocaleLowerCase());
+  const matches = searchExerciseList(typed, exercises);
+  const exact = findSameName(typed, exercises);
 
   const create = async () => {
     if (accountId === null) return;

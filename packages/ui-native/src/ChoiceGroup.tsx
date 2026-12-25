@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { Pressable, View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
@@ -17,6 +18,8 @@ export type ChoiceGroupProps<V extends string> = {
   disabled?: boolean;
   /** `pills` (default) wrap in a row; `stack` draws one full-width row per option, for long labels. */
   layout?: 'pills' | 'stack';
+  /** The first option, for moving screen-reader focus to the group. */
+  ref?: ComponentProps<typeof Pressable>['ref'];
 };
 
 /** A labelled single choice drawn as pills or stacked rows (radio semantics for screen readers). */
@@ -28,6 +31,7 @@ export function ChoiceGroup<V extends string>({
   errorText,
   disabled = false,
   layout = 'pills',
+  ref,
 }: ChoiceGroupProps<V>) {
   const stack = layout === 'stack';
   const theme = useTheme();
@@ -41,11 +45,12 @@ export function ChoiceGroup<V extends string>({
           stack ? { gap: theme.spacing.space1 } : { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }
         }
       >
-        {options.map((option) => {
+        {options.map((option, index) => {
           const selected = option.value === value;
           return (
             <Pressable
               key={option.value}
+              {...(index === 0 && ref ? { ref } : {})}
               accessibilityRole="radio"
               accessibilityLabel={option.label}
               accessibilityHint={errorText}

@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
@@ -23,6 +24,8 @@ export type TextFieldProps = Pick<
   accessibilityLabel?: string;
   /** Already translated error text; shown under the field when set. */
   errorText?: string;
+  /** The input itself, for moving screen-reader focus to it. */
+  ref?: ComponentProps<typeof TextInput>['ref'];
 };
 
 /** A labelled text input on a card surface. */
@@ -33,6 +36,7 @@ export function TextField({
   onChangeText,
   placeholder,
   errorText,
+  ref,
   ...input
 }: TextFieldProps) {
   const theme = useTheme();
@@ -43,6 +47,7 @@ export function TextField({
       </AppText>
       <TextInput
         {...input}
+        {...(ref ? { ref } : {})}
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={errorText}
         value={value}

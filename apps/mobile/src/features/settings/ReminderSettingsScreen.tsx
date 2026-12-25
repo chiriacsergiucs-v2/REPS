@@ -16,7 +16,17 @@ import {
 import { LOCALE, t } from '@reps/i18n';
 import { tReminders, tRemindersText } from '@reps/i18n/reminders';
 import { deviceZone } from '@reps/shared/time';
-import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  Checkbox,
+  ChoiceGroup,
+  ErrorCaption,
+  Screen,
+  useSubmitErrors,
+  type SubmitAttempt,
+  useTheme,
+} from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -56,6 +66,8 @@ export function ReminderSettingsScreen() {
   const [problems, setProblems] = useState<ReadonlyArray<PreferenceProblem>>([]);
   const [status, setStatus] = useState<Status>(null);
   const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState<SubmitAttempt | null>(null);
+  const fieldRef = useSubmitErrors(attempt);
 
   useEffect(() => {
     let live = true;
@@ -78,14 +90,18 @@ export function ReminderSettingsScreen() {
 
   const zone = stored?.timeZone ?? deviceZone();
 
+  const refuse = (problem: PreferenceProblem) => {
+    setProblems([problem]);
+    setStatus(null);
+    setAttempt({ messages: [tRemindersText(preferenceProblemKey(problem))], field: problem.field });
+  };
+
   const send = async (raw: Parameters<typeof validatePreference>[0], done: Status) => {
     const valid = validatePreference(raw);
-    if (!valid.ok) {
-      setProblems([valid.error]);
-      setStatus(null);
-      return;
-    }
+    if (!valid.ok) return refuse(valid.error);
     setProblems([]);
+    // Cleared so the same answer on this attempt is spoken again.
+    setStatus(null);
     const baseRevision = stored?.revision ?? 0;
     const input = { draft: valid.value, baseRevision };
     setBusy(true);
@@ -98,8 +114,7 @@ export function ReminderSettingsScreen() {
       setStatus(done);
       setReads((n) => n + 1);
     } else if (sent.error.kind === 'invalid' && isField(sent.error.field)) {
-      setProblems([{ kind: 'invalid', field: sent.error.field, code: sent.error.code }]);
-      setStatus(null);
+      refuse({ kind: 'invalid', field: sent.error.field, code: sent.error.code });
     } else if (sent.error.kind === 'stale_revision') {
       setStatus('stale');
       setReads((n) => n + 1);
@@ -176,6 +191,7 @@ export function ReminderSettingsScreen() {
         {WEEKDAYS.map((day) => (
           <Checkbox
             key={day}
+            {...(day === WEEKDAYS[0] ? { ref: fieldRef('weekdays') } : {})}
             label={weekdayName(day)}
             checked={days.includes(day)}
             onChange={(on) => toggle(day, on)}
@@ -184,6 +200,7 @@ export function ReminderSettingsScreen() {
         {weekdaysError ? <ErrorCaption text={weekdaysError} /> : null}
       </View>
       <ChoiceGroup<NotificationChannel>
+        ref={fieldRef('channel')}
         legend={tReminders('reminders.field.channel')}
         value={channel}
         options={NOTIFICATION_CHANNELS.map((value) => ({ value, label: tReminders(`reminders.channel.${value}`) }))}

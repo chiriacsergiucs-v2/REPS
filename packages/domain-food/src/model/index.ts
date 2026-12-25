@@ -202,7 +202,23 @@ export {
   type CatalogProduct,
   type CatalogSource,
 } from './catalog.ts';
+export { nutriScore, type NutriScore, type NutriScoreGrade } from './nutriscore.ts';
 export { resolveScannedCode, type ScanResult } from './barcode.ts';
+export {
+  CATALOG_ISSUE_MAX_DESCRIPTION,
+  CATALOG_ISSUE_MAX_PHOTOS,
+  CATALOG_ISSUE_MAX_PHOTO_BYTES,
+  CATALOG_ISSUE_PHOTO_TYPES,
+  catalogIssueProblems,
+  prepareCatalogIssue,
+  type CatalogIssueCode,
+  type CatalogIssueDraft,
+  type CatalogIssueField,
+  type CatalogIssueMessageKey,
+  type CatalogIssueProblem,
+  type CatalogIssueReport,
+  type ReportPhoto,
+} from './catalog-issue.ts';
 export {
   COMPARED_FIELDS,
   compareFoods,

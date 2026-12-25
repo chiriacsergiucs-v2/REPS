@@ -103,7 +103,7 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.food_save_personal_food(uuid,jsonb)'),                  -- C-FO-60 (Tasks 139, 290)
   ('public.food_search_library(text,integer,text)'),               -- C-FO-62 (Tasks 281, 324)
-  ('public.food_meal_ideas(date,numeric,text)');                   -- C-FO-63 (Task 313)
+  ('public.food_meal_ideas(date,numeric,text,integer,text)');      -- C-FO-63 (Tasks 313, 326)
 -- questionnaires and the onboarding mark (Tasks 459, 479); one statement of its own.
 insert into tap.exposed_function values
   ('public.coaching_define_questionnaire(uuid,uuid,text[],integer,integer)'),
@@ -156,6 +156,9 @@ insert into tap.exposed_function values
   ('public.food_save_grocery_list(uuid,jsonb)'),                    -- C-FO-90 (Task 164)
   ('public.food_check_grocery_item(uuid,jsonb)'),                   -- C-FO-91 (Task 164)
   ('public.food_build_grocery_list(uuid,jsonb)');                   -- C-FO-92 (Tasks 165, 173)
+-- prep session read (Task 177); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_prep_session(uuid)');                               -- C-FO-99 (Task 177)
 -- meal targets (Task 208); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_set_meal_target(uuid,jsonb)');                     -- C-FO-69 (Task 208)

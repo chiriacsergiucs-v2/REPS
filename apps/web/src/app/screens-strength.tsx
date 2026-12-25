@@ -27,6 +27,7 @@ import {
   SessionScreen,
   supersetParts,
   warmupParts,
+  effortParts,
   WorkoutsScreen,
   type StrengthContext,
 } from '../domains/strength/index.ts';
@@ -101,6 +102,8 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
                     // F-046 and F-049 (Tasks 237, 240): the grouping and warm-up controls only in a build that enables them (T-201).
                     superset={__FEATURE_F_046__ ? supersetParts : undefined}
                     warmup={__FEATURE_F_049__ ? warmupParts : undefined}
+                    // F-050 (Task 243): the effort control; not selected, so absent from the build.
+                    effort={__FEATURE_F_050__ ? effortParts : undefined}
                     // F-059 (Task 247): the confirmation state of a finish; not selected, so absent from the build.
                     finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined}
                     // F-057 (Task 201): the labelled previous set; not selected, so absent from the build.

@@ -74,6 +74,9 @@ export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
   ...(__FEATURE_F_115__ && __FEATURE_F_017__
     ? ([{ id: 'RT-81', pattern: `${FOOD_PATHS.recipe}/:id`, auth: 'signedIn' }] as const)
     : []),
+  ...(__FEATURE_F_119__ && __FEATURE_F_115__ && __FEATURE_F_017__
+    ? ([{ id: 'RT-83', pattern: `${FOOD_PATHS.recipe}/:id/link`, auth: 'signedIn' }] as const)
+    : []),
   ...(__FEATURE_F_137__ && __FEATURE_F_017__
     ? ([{ id: 'RT-73', pattern: FOOD_PATHS.story, auth: 'signedIn' }] as const)
     : []),

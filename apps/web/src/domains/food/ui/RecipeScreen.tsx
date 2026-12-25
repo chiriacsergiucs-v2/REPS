@@ -3,7 +3,8 @@
 // basis "one portion" with the view's values and quantity 1, so the database computes its energy as every entry's; it
 // names the recipe (Task 145). A chosen number of grams is logged from the values per 100 g (ADR-052). A retry sends the held operation id and writes once (ADR-010). A recipe
 // without a portions count, or whose values cannot be derived, has no values and nothing to log, and says so (audit
-// N55). Not shown from the drawing: the recipe link (F-119, not built) and the example note.
+// N55). The recipe link (F-119) comes in as a slot (RecipeLinkScreen, Task 280). Not shown from the drawing: the example
+// note.
 import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { pluralText, t } from '@reps/i18n';
 import { tRecipe } from '@reps/i18n/food-recipe';
@@ -44,6 +45,8 @@ export interface RecipeScreenProps extends FoodContext {
   missing: ReactNode;
   /** The builder for this recipe (audit S31); absent while F-099 is off. */
   editHref?: string;
+  /** The saved link and the way to SCR-092 (Task 280); absent while F-119 is off. */
+  sourceLinks?(url: string | null): ReactNode;
 }
 
 type Loaded = {
@@ -197,6 +200,7 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
               {tRecipe('food.recipe.perPortion.log')}
             </Button>
           ) : null}
+          {props.sourceLinks?.(recipe.sourceUrl)}
           {props.editHref ? (
             <a className="link link--standalone" href={props.editHref}>
               {tRecipe('food.recipe.edit')}

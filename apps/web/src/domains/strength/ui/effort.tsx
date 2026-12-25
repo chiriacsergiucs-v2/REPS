@@ -1,0 +1,82 @@
+// F-050 perceived effort (Task 243, PF-118): the control on a set row of the active workout, RPE 1 to 10 (Question 114). The
+// row says whether the set is rated; an unrated set is never shown as 0. An empty field clears the rating; other input shows
+// its typed problem and stores nothing (ADR-012). Mounted by src/app only in a build that enables F-050
+// (screens-strength.tsx), so this module is absent from a build without it (T-201).
+import { useState, type ReactElement } from 'react';
+import { t } from '@reps/i18n';
+import { tRunD } from '@reps/i18n/run-d';
+import { validateEffort, type DraftSet, type EffortProblem } from '@reps/domain-strength/model';
+import { Button, Dialog, NumberField } from '../../../ui-kit/index.ts';
+
+export interface EffortParts {
+  Control: (props: {
+    set: DraftSet;
+    /** The set's name for a screen reader, as the other row actions use it. */
+    item: string;
+    frozen: boolean;
+    /** Stores the rating (null clears it); answers false when the draft was not written. */
+    onSave: (effort: number | null) => Promise<boolean>;
+  }) => ReactElement;
+}
+
+const problemText = (problem: EffortProblem): string =>
+  problem.code === 'out_of_range'
+    ? tRunD('strength.effort.outOfRange')
+    : problem.code === 'not_integer'
+      ? tRunD('strength.effort.notInteger')
+      : t('form.number');
+
+export const effortParts: EffortParts = {
+  Control({ set, item, frozen, onSave }) {
+    const [open, setOpen] = useState(false);
+    const [text, setText] = useState('');
+    const [error, setError] = useState<string | null>(null);
+    const state =
+      set.effort === undefined
+        ? tRunD('strength.effort.unrated')
+        : tRunD('strength.effort.rated', { value: String(set.effort) });
+    if (frozen) return <span>{state}</span>;
+    const save = async () => {
+      const valid = validateEffort(text);
+      if (!valid.ok) return setError(problemText(valid.error));
+      if (await onSave(valid.value)) setOpen(false);
+      else setError(t('active.storageFailed'));
+    };
+    return (
+      <>
+        <Button
+          variant="text"
+          accessibleName={t('a11y.itemAction', { action: state, item })}
+          onPress={() => {
+            setText(set.effort === undefined ? '' : String(set.effort));
+            setError(null);
+            setOpen(true);
+          }}
+        >
+          {state}
+        </Button>
+        {open ? (
+          <Dialog
+            title={tRunD('strength.effort.title')}
+            open
+            onClose={() => setOpen(false)}
+            footer={
+              <Button variant="primary" onPress={() => void save()}>
+                {t('action.save')}
+              </Button>
+            }
+          >
+            <NumberField
+              label={tRunD('strength.effort.field')}
+              value={text}
+              integer
+              hint={tRunD('strength.effort.hint')}
+              onChange={setText}
+              {...(error ? { error } : {})}
+            />
+          </Dialog>
+        ) : null}
+      </>
+    );
+  },
+};

@@ -61,7 +61,7 @@ later features that only follow it do not count.
 | ADR-036 | `docs/adr/` | pending (Accepted 2026-12-21, Question 787; built by Tasks 202, 204, 230, 905) |
 | ADR-037 | `docs/adr/` | pending (Accepted 2026-12-21, Question 830; not built; Task 232; F-039 selected) |
 | ADR-038 | `docs/adr/` | pending (Proposed 2026-12-31; not built; Task 159, then 160) |
-| ADR-039 | `docs/adr/` | pending (Proposed 2026-12-31; not built; Task 176, then 177) |
+| ADR-039 | `docs/adr/` | pending (Accepted 2026-12-25; Task 177 built) |
 | ADR-040 | `docs/adr/` | pending (Proposed 2026-12-21; not built; Task 107, then 108 to 111 and 300) |
 | ADR-041 | `docs/adr/` | pending (Accepted 2026-12-24; built by Task 886) |
 | ADR-042 | `docs/adr/` | pending (Proposed 2026-12-21; not built; Task 766, then 767, 339 and 337) |
@@ -118,7 +118,7 @@ Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to AD
 | [ADR-036](ADR-036-food-entry-meal-slot-and-time.md) | FoodEntry meal slot and entry time | Accepted (owner, 2026-12-21, Question 787) | n/a (owner decision) | Meal slots as a renamable reference table; nullable meal slot and time in the owner-only `food_entry_details`; the trainer reads the time only; `food_revise_entry` takes both; four initial slots; OPEN-302 answered by Question 6 | 009, 012, 013, 026, 034 |
 | [ADR-037](ADR-037-food-day-review.md) | Day review | Accepted (owner, 2026-12-21, Question 830) | n/a (owner decision) | `food_day_reviews`; any edit, add or delete lapses the mark; a fingerprint of the live entries' `id:revision` decides (revision 2026-12-23); F-039 selected | 009, 025 |
 | [ADR-038](ADR-038-fuel-rule-type.md) | Carbohydrate timing rule: the FuelRule type | Proposed (Task 159, 2026-12-31; not yet accepted) | n/a | `FuelRule` and its table in food, trainer-written, advisory; weekly cap nullable with no default; Question 101 answered | 009, 025, 034 |
-| [ADR-039](ADR-039-recipe-step-type.md) | Prep ordering rule: the RecipeStep type | Proposed (Task 176, 2026-12-31; not yet accepted) | n/a | `RecipeStep` in table `food_recipe_steps`; ordering by Question 103 in the prep model, manual position wins | 025, 034 |
+| [ADR-039](ADR-039-recipe-step-type.md) | Prep ordering rule: the RecipeStep type | Accepted (owner, 2026-12-25) | n/a | `RecipeStep` in table `food_recipe_steps`; ordering by Question 103 in the prep model, manual position wins | 025, 034 |
 | [ADR-040](ADR-040-notification-delivery-path.md) | Notification delivery path | Proposed (Task 107, 2026-12-21; not yet accepted) | n/a | `pg_cron` job reads due preferences in SQL and calls one Edge Function that sends email through the ADR-008 sender; in-app prompts second; no web push; secrets in the backend secret store; no journal content; `pg_cron` availability OPEN | 002, 006, 008, 009, 013, 015, 021, 025 |
 | [ADR-041](ADR-041-app-shared-helper-home.md) | A legal home for helpers that web and mobile both need | Accepted (2026-12-24) | n/a | New source-only `@reps/app-core` for wording and host helpers that need `shared`, `i18n` and a backend or domain type; kernel and EN-4 unchanged |
 | [ADR-042](ADR-042-strength-routine-entity.md) | One routine entity in strength | Proposed (Task 766, 2026-12-21; not yet accepted) | n/a | One `strength` routine with owner, author and `source_routine_id`; a trainer plan is a routine whose author is not its owner; an athlete's edit makes a personal copy; no coaching plan table |

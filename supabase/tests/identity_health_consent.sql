@@ -161,6 +161,7 @@ create function tap.reads(p_of uuid) returns table (fn text, answer jsonb) langu
     ('food_client_entry_times', format('public.food_client_entry_times(%L, ''2026-12-08'')', p_of)),
     ('food_get_day_review', format('public.food_get_day_review(%L, ''2026-12-08'') #> ''{value,journalDate}''', p_of)),
     ('food_get_goals', 'public.food_get_goals()'),
+    ('food_prep_session', format('public.food_prep_session(%L) #> ''{value,recipes}''', tap.jid(p_of, 'plan'))),
     ('food_recent_entries', 'public.food_recent_entries(10) #> ''{value,entries}'''),
     ('food_meal_ideas', 'public.food_meal_ideas(''2026-12-08'', 2000, ''kcal'') #> ''{value,remaining}'''),
     ('food_week_progress', 'public.food_week_progress(''2026-12-07'')'),

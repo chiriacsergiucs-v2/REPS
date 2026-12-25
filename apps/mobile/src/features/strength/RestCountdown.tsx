@@ -5,7 +5,7 @@ import { t } from '@reps/i18n';
 import type { Instant } from '@reps/shared/time';
 import { AppText, Button, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { useRestEndHaptic, useScreenAwake } from '../../platform/rest-alerts.ts';
 
 export function RestCountdown(props: {
@@ -23,10 +23,14 @@ export function RestCountdown(props: {
   }, [run, now]);
   const countdown = restCountdown({ startedAt: run.startedAt, durationSeconds: run.durationSeconds, now: tick });
   useScreenAwake(!countdown.done);
+  // Spoken explicitly: a live region switched on together with its text is often missed on Android.
+  useEffect(() => {
+    if (countdown.done) AccessibilityInfo.announceForAccessibility(t('timer.done'));
+  }, [countdown.done]);
   useRestEndHaptic(countdown.done ? Date.parse(run.startedAt) + run.durationSeconds * 1000 : null, Date.parse(tick));
   return (
-    <View accessibilityRole="timer" style={{ gap: theme.spacing.space2 }}>
-      <AppText accessibilityLiveRegion={countdown.done ? 'polite' : 'none'}>
+    <View style={{ gap: theme.spacing.space2 }}>
+      <AppText>
         {countdown.done ? t('timer.done') : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
       </AppText>
       {onStop ? <Button variant="secondary" label={t('timer.stop')} onPress={onStop} /> : null}

@@ -181,7 +181,7 @@ export function DashboardHost({
           return (
             <View
               key={placement.id}
-              accessibilityRole="summary"
+              testID="dashboard-widget"
               style={{
                 width: placement.size === 'S' ? '48.5%' : '100%',
                 minHeight: placement.size === 'L' ? 240 : undefined,
@@ -193,7 +193,7 @@ export function DashboardHost({
                 </AppText>
                 {view.render(placement)}
                 {dashboard.editing ? (
-                  <View accessibilityRole="toolbar" style={{ gap: theme.spacing.space2 }}>
+                  <View style={{ gap: theme.spacing.space2 }}>
                     {/* Both stay and are disabled at the ends, so screen-reader focus is not lost. */}
                     <Button
                       label={name(tWidgets('dashboard.moveUp'))}

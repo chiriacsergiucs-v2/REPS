@@ -55,6 +55,10 @@ closed when one is missing (`scripts/staging-checks.mjs`). The mailbox names are
 variables `VITE_CONTROLLER_NAME`, `VITE_CONTROLLER_CUI`, `VITE_CONTROLLER_REG_COM` and `VITE_CONTROLLER_CONTACT` are
 optional: both build workflows pass them, and unset ones give the marked placeholders (§10, ADR-027).
 
+The environment `production` also holds the variable `REPS_ENVIRONMENT` with the value `production`. It is set there and
+nowhere else (not as a repository or organisation variable): the rollback approval job of `deploy.yml` fails closed
+without it, which shows that the environment holding the approval gate was configured (OA-02).
+
 ## 3. Deployment pipeline and permissions
 
 ```mermaid

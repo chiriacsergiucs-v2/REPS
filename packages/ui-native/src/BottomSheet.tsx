@@ -74,7 +74,6 @@ export function BottomSheet({
                 {title}
               </AppText>
               <View
-                accessibilityState={{ disabled, busy: state.kind === 'loading' }}
                 pointerEvents={disabled ? 'none' : 'auto'}
                 style={{ gap: theme.spacing.space2, opacity: disabled ? 0.55 : 1 }}
               >

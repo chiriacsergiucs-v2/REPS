@@ -161,7 +161,7 @@ select is((select claimed_at from public.coaching_scheduled_messages where body 
 
 -- Not once claimed.
 select is(tap.sedit(:t, '2970e000-0000-4000-8000-000000000060', tap.msg_id('due-1'), 2, 'schimbat', '2099-03-01T08:00:00Z') #> '{error}',
-  '{"kind": "invalid", "field": "sentAt", "code": "already_sent"}'::jsonb, 'a message cannot be edited once claimed');
+  '{"kind": "invalid", "field": "sentAt", "code": "in_delivery"}'::jsonb, 'a message cannot be edited once claimed');
 select is((select body from public.coaching_scheduled_messages where created_operation_id = '2970e000-0000-4000-8000-000000000050'), 'due-1',
   'the refused edit changed nothing');
 

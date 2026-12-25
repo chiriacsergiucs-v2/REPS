@@ -93,7 +93,7 @@ describe.each([
   });
   it.each([
     ['failed', 'offline', 'food.report.loadFailed'],
-    ['truncated', 'truncated', 'state.truncated'],
+    ['truncated', 'truncated', 'state.truncatedPeriod'],
   ] as const)('says a %s read and shows no result', async (_name, kind, key) => {
     ports.foodSeriesReads.getNutrientSeries = jest.fn(async () => err({ kind }));
     await open(ui());

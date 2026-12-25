@@ -123,7 +123,7 @@ describe.each(WIDTHS)('SCR-062 Activity at %i px', (width) => {
     const list = await within(screen.getByRole('main')).findByRole('list');
     expect(within(list).getByText('Alergare')).toBeTruthy();
     expect(within(list).getByText(/30 min/)).toBeTruthy();
-    expect(within(list).getByText(/5\.000 pași/)).toBeTruthy();
+    expect(within(list).getByText(/5\.000 de pași/)).toBeTruthy();
     expect(screen.getByText(tActivity('activity.saved'))).toBeTruthy();
     expect(screen.queryByText(tActivity('activity.empty'))).toBeNull();
   });

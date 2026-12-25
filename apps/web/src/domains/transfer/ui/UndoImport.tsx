@@ -3,12 +3,12 @@
 // command. The database decides and answers with ids and counts (C-TR-12); this screen only shows. The action exists
 // only when the app passes `undo` (the app passes it inside the F-023 branch, so a build without F-023 holds none of it,
 // T-201). Typed refusals have their own text (QG-15); nothing is clamped or hidden. Texts through t() (QG-07).
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { formatCivilDate, t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
 import type { TransferUndo, UndoPreview, UndoResult, UndoSession } from '@reps/domain-transfer';
 import type { Uuid } from '@reps/shared/ids';
-import { Button, LoadingState } from '../../../ui-kit/index.ts';
+import { Button, LoadingState, useFocusWhenLost } from '../../../ui-kit/index.ts';
 import { pluralText, type TransferContext } from './shared.tsx';
 import './transfer.css';
 
@@ -59,6 +59,13 @@ export function UndoImport({
 }): ReactElement {
   const [state, setState] = useState<State>({ phase: 'idle' });
 
+  // Each phase replaces the focused button: the new result, heading or action takes focus.
+  const box = useRef<HTMLElement>(null);
+  useFocusWhenLost(
+    state.phase === 'done' ? 'done' : state.phase === 'idle' || state.phase === 'loading' ? 'idle' : 'preview',
+    () => box.current?.querySelector<HTMLElement>('p[role="status"], h2, button'),
+  );
+
   const open = async (): Promise<void> => {
     setState({ phase: 'loading' });
     const read = await undo.previewUndo(sessionIds);
@@ -80,8 +87,10 @@ export function UndoImport({
 
   if (state.phase === 'done') {
     return (
-      <section className="import__undo" aria-label={t('import.undo.action')}>
-        <p role="status">{t('import.undo.done')}</p>
+      <section ref={box} className="import__undo" aria-label={t('import.undo.action')}>
+        <p role="status" tabIndex={-1}>
+          {t('import.undo.done')}
+        </p>
         <ul>
           <li>{t('import.undo.removedCount', { n: String(state.result.removedCount) })}</li>
           <li>{t('import.undo.protectedCount', { n: String(state.result.protectedCount) })}</li>
@@ -92,7 +101,7 @@ export function UndoImport({
 
   if (state.phase === 'idle' || state.phase === 'loading') {
     return (
-      <section className="import__undo" aria-label={t('import.undo.action')}>
+      <section ref={box} className="import__undo" aria-label={t('import.undo.action')}>
         {state.phase === 'idle' && state.failed ? <p role="alert">{t(FAILED_TEXT[state.failed])}</p> : null}
         {state.phase === 'loading' ? <LoadingState rows={2} /> : null}
         <Button
@@ -110,8 +119,10 @@ export function UndoImport({
   const { preview } = state;
   const sending = state.phase === 'sending';
   return (
-    <section className="import__undo" aria-labelledby="import-undo-title">
-      <h2 id="import-undo-title">{t('import.undo.title')}</h2>
+    <section ref={box} className="import__undo" aria-labelledby="import-undo-title">
+      <h2 id="import-undo-title" tabIndex={-1}>
+        {t('import.undo.title')}
+      </h2>
       <p>{t('import.undo.intro')}</p>
       {state.phase === 'preview' && state.failed ? <p role="alert">{t(FAILED_TEXT[state.failed])}</p> : null}
       <SessionList heading={t('import.undo.removeHeading')} sessions={preview.removable} />

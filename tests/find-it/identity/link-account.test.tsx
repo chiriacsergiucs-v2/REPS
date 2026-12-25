@@ -101,7 +101,7 @@ describe.each(WIDTHS)('ADR-050 at %i px: a link this device did not ask for', (w
   };
   const question = () => screen.findByRole('alertdialog', { name: t('auth.link.openTitle') }, { timeout: 5000 });
 
-  test('shows the account and "Renunță" keeps the app signed out', async () => {
+  test('shows the account and "Anulează" keeps the app signed out', async () => {
     const { link, user } = signedOut();
     const dialog = await question();
     expect(within(dialog).getByText(t('auth.link.openBody', { email: other.email }))).toBeTruthy();

@@ -1,7 +1,7 @@
 // Favourite foods adapter (Task 259, PT-511; F-008; contracts C-FO-74, C-FO-75): the owner's marks read under row-level
 // security, and one command to set or remove a mark. A soft-deleted personal food may still have its row, so the list
 // leaves it out here.
-import { query, readError, runCommand, type CommandError } from '@reps/backend';
+import { query, readError, runCommand, type CommandError, overwrites } from '@reps/backend';
 import type { CommonCommandError, Invalid, NotFound } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -55,6 +55,10 @@ export const foodFavourites: FoodFavourites = {
     );
   },
   setFavourite({ reference, on }, opts) {
-    return runCommand<{ on: boolean }, FoodMarkError>('food_set_favourite', { p_reference: reference, p_on: on }, opts);
+    return runCommand<{ on: boolean }, FoodMarkError>(
+      'food_set_favourite',
+      { p_reference: reference, p_on: on },
+      { ...opts, overwrites: overwrites('favourite', reference) },
+    );
   },
 };

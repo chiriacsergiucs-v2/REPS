@@ -19,6 +19,8 @@ jest.mock('expo-router', () => {
       const { Text } = jest.requireActual('react-native');
       return <Text>{`redirect:${href}`}</Text>;
     },
+    useNavigation: () => ({ dispatch: jest.fn() }),
+    usePreventRemove: () => undefined,
     useFocusEffect: (effect: () => (() => void) | undefined) => useEffect(effect, [effect]),
   };
 });
@@ -167,7 +169,11 @@ describe('Task 709 row dialog date through DateField (Question 763)', () => {
     expect(
       await screen.findByText(t('import.counts', { ready: '0', confirm: '1', dup: '0', possible: '0' })),
     ).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: t('import.confirmRow') }));
+    await fireEvent.press(
+      screen.getByRole('button', {
+        name: t('a11y.itemAction', { action: t('import.confirmRow'), item: t('import.row', { n: '1' }) }),
+      }),
+    );
     expect(await screen.findByText(t('import.row', { n: '1' }))).toBeTruthy();
   };
 

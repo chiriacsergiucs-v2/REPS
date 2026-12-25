@@ -1,7 +1,7 @@
 // Recipe model (Task 143, PT-204; PF-004 custom foods and recipes, F-099; contract C-FO-65). A recipe is the client's own
 // personal foods with their grams, and the weight of the cooked batch. The batch totals are the exact unrounded sum of
-// the ingredient values; the values of a weight of cooked food are that total times the weight over the cooked batch
-// weight, kept as a quotient so nothing is rounded before the one display rounding (BR-006, BR-012). Mass and volume are
+// the ingredient values; a value divided for display is kept as a quotient so nothing is rounded before the one display
+// rounding (BR-006, BR-012). Mass and volume are
 // never crossed (BR-004): a food per 100 mL has no grams here. kJ and kcal are never summed or converted (BR-003). A
 // macro that one ingredient lacks is absent from the total, never 0 (BR-008). Nothing is clamped (QG-15, ADR-012). Out:
 // portions count and per-portion values (PF-067), steps, instructions, URL. Pure: imports only the kernel and the food
@@ -24,8 +24,7 @@ export type RecipeFood = Pick<
 export type RecipeLine = { food: RecipeFood; grams: Decimal };
 
 /** The fields a recipe check names; the first four are the server's names (C-FO-65). */
-export type RecipeField =
-  'name' | 'batchWeightGrams' | 'ingredients' | 'grams' | 'basis' | 'energyUnit' | 'portionGrams';
+export type RecipeField = 'name' | 'batchWeightGrams' | 'ingredients' | 'grams' | 'basis' | 'energyUnit';
 
 /** A refusal: the field, the code and, for an ingredient, its 1-based position. */
 export type RecipeProblem = Invalid<RecipeField> & {
@@ -44,14 +43,6 @@ export type RecipeTotals = {
 
 /** An exact quotient: a third of a batch has no finite decimal, so it is divided only when it is displayed. */
 export type RecipeAmount = { numerator: Decimal; denominator: Decimal };
-
-export type RecipePortion = {
-  energyUnit: RecipeFood['energyUnit'];
-  energyValue: RecipeAmount;
-  protein?: RecipeAmount;
-  fat?: RecipeAmount;
-  carbohydrate?: RecipeAmount;
-};
 
 /** The values as typed. */
 export type RecipeDraft = {
@@ -117,26 +108,6 @@ export function recipeTotals(lines: ReadonlyArray<RecipeLine>): Result<RecipeTot
     if (known.length === lines.length) totals[total] = sum(known);
   }
   return ok(totals);
-}
-
-/** The values of `portionGrams` of cooked food: the total times the portion over the cooked batch weight. */
-export function recipePortion(
-  totals: RecipeTotals,
-  batchWeightGrams: Decimal | null,
-  portionGrams: Decimal | null,
-): Result<RecipePortion, RecipeProblem> {
-  if (!positive(batchWeightGrams)) return err(problem('batchWeightGrams', 'positive'));
-  if (!positive(portionGrams)) return err(problem('portionGrams', 'positive'));
-  const part = (total: Decimal): RecipeAmount => ({
-    numerator: multiplyDecimals(total, portionGrams),
-    denominator: batchWeightGrams,
-  });
-  const portion: RecipePortion = { energyUnit: totals.energyUnit, energyValue: part(totals.energyValue) };
-  for (const [key] of MACROS) {
-    const total = totals[key];
-    if (total !== undefined) portion[key] = part(total);
-  }
-  return ok(portion);
 }
 
 /** C-FO-65 input check: every failing rule is returned, with the field names and codes of the server. */

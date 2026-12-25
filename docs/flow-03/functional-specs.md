@@ -1121,13 +1121,13 @@ and, for an account with a client or a pending invitation, the trainer home (SCR
   2. The user chooses "Personalizează"; each widget shows Move up, Move down, Size, Configure (when its type has settings) and Remove (when it is removable).
   3. Each change goes through the shared model (C-PL-06) and is announced; "Adaugă un widget" lists the types not yet present; "Resetează la implicit" restores the default.
   4. "Gata" saves through C-ID-14 with the base revision; the device copy is replaced by the server's answer.
-- **Alternatives:** A1 Drag reorders where the device supports it, through the same move function (Task 760). A2 "Renunță" discards the unsaved changes.
+- **Alternatives:** A1 Drag reorders where the device supports it, through the same move function (Task 760). A2 "Anulează" discards the unsaved changes.
 - **Exceptions:** E1 A layout that breaks BR-050 is refused with a typed error and nothing is stored. E2 A stale base revision returns the current layout; the user sees the conflict message and the server copy. E3 A widget of a disabled feature, or a pinned-client widget whose relationship is no longer among the account's connections or whose needed category is no longer shared (C-CO-07), is dropped by reconcile and listed to the user. E4 One widget's read fails: that widget shows its error and retry; the others stay usable. E5 Offline: the device copy is shown and "Personalizează" is unavailable until online (ADR-010).
 - **Validation:** BR-050.
 - **State transitions:** The layout revision goes from n to n + 1 on each accepted save; the first save creates revision 1.
 - **Postconditions:** At most one row per account and surface, with the layout and its revision.
 - **Failure recovery:** A save that failed in transport is resent with the same operation id (C-PL-04).
-- **Cancellation:** "Renunță" in edit mode; nothing is sent.
+- **Cancellation:** "Anulează" in edit mode; nothing is sent.
 - **Undo:** Reset to the default, then "Gata"; no per-change undo after "Gata".
 - **Persistence:** `identity_dashboard_layouts` on the server; the device copy is a cache and the server wins.
 - **Cross-domain interactions:** Widgets render through each domain's existing reads and slots (UI-D02). Trainer widgets use only consented trainer reads (C-CO-06, C-CO-07, C-CH-11, C-CH-18, C-ST-12, C-FO-08, C-FO-25) and show no total, average or count over a client's entries (AC-F003-04). The layout is not a journal category and is absent from `can_read`.

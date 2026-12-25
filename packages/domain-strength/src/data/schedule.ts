@@ -4,7 +4,7 @@
 // operation id and a retry passes the same id and the same input, so the retry is one operation (BR-019); an answer that
 // never arrived stays `unconfirmed`, never success. A stale revision answers `stale_revision` with the current row
 // (BR-020). The read is one function call; a week with no rows is two empty lists. No screen, no food.
-import { callFunction, readError, runCommand, type CommandError, type CommandName } from '@reps/backend';
+import { callFunction, readError, runCommand, type CommandError, type CommandName, overwrites } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import type {
@@ -50,7 +50,7 @@ export const backendScheduleServer: ScheduleServer = {
     const answer = await runCommand<{ day: ScheduleDay }, ScheduleError>(
       SAVE_DAY,
       { p_base_revision: baseRevision, p_day: { ...day } },
-      opts,
+      { ...opts, overwrites: overwrites('schedule_day', day.weekday) },
     );
     return answer.ok ? ok(answer.value.day) : answer;
   },
@@ -58,7 +58,7 @@ export const backendScheduleServer: ScheduleServer = {
     const answer = await runCommand<{ override: ScheduleOverride }, ScheduleError>(
       SET_OVERRIDE,
       { p_base_revision: baseRevision, p_override: { ...override } },
-      opts,
+      { ...opts, overwrites: overwrites('override', override.date, override.action) },
     );
     return answer.ok ? ok(answer.value.override) : answer;
   },
@@ -66,7 +66,7 @@ export const backendScheduleServer: ScheduleServer = {
     return runCommand<Pick<ScheduleOverride, 'date' | 'action'>, ScheduleError>(
       REMOVE_OVERRIDE,
       { p_base_revision: baseRevision, p_override: { date: override.date, action: override.action } },
-      opts,
+      { ...opts, overwrites: overwrites('override', override.date, override.action) },
     );
   },
   async readWeekSchedule(weekStart) {

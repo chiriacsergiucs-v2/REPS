@@ -24,6 +24,10 @@ export interface InvitationScreenProps {
   initial?: { preview: InvitationPreview | null; error: InvitationError | null };
   onAccepted: (accepted: AcceptedConnection, trainer: string) => void;
   onDeclined: () => void;
+  /** The server answered that this invitation cannot be used: the held secret is to be dropped. */
+  onUnusable?: () => void;
+  /** Leave an unusable invitation and type another code (SCR-031). */
+  onEnterCode?: () => void;
   /** The SCR-033 href of an existing connection with this trainer, when one is listed. */
   sharingHrefFor: (trainerEmail: string) => Promise<string | null>;
 }
@@ -103,6 +107,17 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     };
   }, [alreadyConnected, trainerEmail, sharingHrefFor]);
 
+  const unusable = alreadyConnected || view.kind === 'invalid' || view.kind === 'expired' || view.kind === 'own';
+  const { onUnusable } = props;
+  useEffect(() => {
+    if (unusable) onUnusable?.();
+  }, [unusable, onUnusable]);
+  const enterCode = props.onEnterCode ? (
+    <Button variant="secondary" onPress={props.onEnterCode}>
+      {t('inv.enterCode')}
+    </Button>
+  ) : null;
+
   // A share changed after an unconfirmed accept is a new intended action: it gets a new operation id, so a retry never
   // resends the held id with a different payload (operation_conflict) while the first answer may have landed.
   const changeShare = (set: (v: boolean) => void, v: boolean) => {
@@ -167,6 +182,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
             {t('sharing.title', { trainer: name })}
           </a>
         ) : null}
+        {enterCode}
       </div>
     );
   }
@@ -187,6 +203,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
       <div className="screen consent consent--card">
         <Title>{t('code.title')}</Title>
         {text ? <p role="alert">{text}</p> : <RetryBlock onRetry={() => setAttempt((n) => n + 1)} />}
+        {unusable ? enterCode : null}
       </div>
     );
   }

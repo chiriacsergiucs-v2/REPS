@@ -690,7 +690,7 @@ to copy keys (§1). Lives in `src/app`, the only place that composes domains (UI
 boolean; configurable: boolean; editing: boolean; position: number; total: number; on: { up; down; size; configure;
 remove } }`. A `section` named by `title` with its own error boundary and retry, so one failing widget leaves the
 others usable (Task 757 built `title`, `size` and the boundary). Task 758 built the edit half as `WidgetToolbar` in
-`apps/web/src/app/dashboard/EditMode.tsx`, rendered in the frame's `toolbar` slot: `role=toolbar` named by the title,
+`apps/web/src/app/dashboard/EditMode.tsx`, rendered in the frame's `toolbar` slot: `role=group` named by the title,
 Move up and Move down only where a move is possible, Size as a CMP-026 MenuButton, Remove; Configure is not built while
 no client type has config keys. In edit mode a toolbar of 44 × 44 px buttons whose names include the widget title; Remove is absent when
 `fixed`; Size is absent with one size. Announces each change through the toast region and keeps focus on its toolbar; a fixed widget left alone has no

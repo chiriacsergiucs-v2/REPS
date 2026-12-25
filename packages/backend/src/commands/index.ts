@@ -2,7 +2,15 @@
 // the command name and its input are written to the device store before sending and removed on a definitive answer,
 // so a reload during an unconfirmed save resends the same id and the server keeps one record (BR-019). `Offline` is
 // refused before sending and stores nothing; `Unconfirmed` keeps the pending command for Retry and for the next launch.
-import { backendSettings, callFunction, deviceOnline, withTimeout, type RpcOutcome } from '../backend.ts';
+import {
+  backendConfigured,
+  backendSettings,
+  callFunction,
+  deviceOnline,
+  storedSession,
+  withTimeout,
+  type RpcOutcome,
+} from '../backend.ts';
 import { logUnexpected } from '@reps/shared/logger';
 import { pendingCommands, type DeviceStoreError } from '@reps/device';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -145,7 +153,16 @@ export interface RunOptions {
   send?: Send;
   /** The clock for `createdAt` (ADR-013). */
   now?: () => Instant;
+  /** What the command overwrites (`overwrites(...)`); an older pending command of the same target is dropped. */
+  overwrites?: string;
 }
+
+/**
+ * P1-11: a command that overwrites one thing names it, so that an older pending one is not resent at the next launch
+ * over the newer save. A create names nothing: two creates are two records, and both are resent. Each adapter names its
+ * own target, so a disabled feature leaves no trace in the build (T-201).
+ */
+export const overwrites = (...target: unknown[]): string => JSON.stringify(target);
 
 export { newOperationId, newUuid, setUuidSource } from './operation-id.ts';
 
@@ -201,9 +218,22 @@ export async function runCommand<T, E>(
     name,
     input,
     createdAt: now(),
+    ...(opts.overwrites === undefined ? {} : { overwrites: opts.overwrites }),
   });
   if (!stored.ok) return err(stored.error);
+  if (opts.overwrites !== undefined) await supersede(opts.accountId, opts.operationId, opts.overwrites);
   return deliver<T, E>(name, input, opts.operationId, send);
+}
+
+/** Drops the account's older pending commands of the same target (P1-11). */
+async function supersede(accountId: AccountId, operationId: OperationId, target: string): Promise<void> {
+  const listed = await pendingCommands.list(accountId);
+  if (!listed.ok) return; // the newer command still goes out; the older record stays
+  for (const older of listed.value) {
+    if (older.operationId !== operationId && older.overwrites === target) {
+      await pendingCommands.remove(older.operationId);
+    }
+  }
 }
 
 async function deliver<T, E>(
@@ -261,7 +291,10 @@ export type ResendReport = {
 };
 export type ResendAnswer = { name: string; operationId: OperationId; result: Result<unknown, { kind: string }> };
 
-/** D-427: at launch, resends each pending command of the account with its stored id. */
+/** True while the device's session is still the account's: the server takes the owner from the session. */
+const sessionIs = (accountId: AccountId): boolean => !backendConfigured() || storedSession()?.accountId === accountId;
+
+/** D-427: at launch, resends each pending command of the account with its stored id, while it stays signed in. */
 export async function resendPendingCommands(
   accountId: AccountId,
   send: Send = callFunction,
@@ -270,6 +303,14 @@ export async function resendPendingCommands(
   if (!listed.ok) return listed;
   const report: ResendReport = { resent: 0, answered: 0, stillPending: 0, answers: [] };
   for (const command of listed.value) {
+    // A newer save made while this resend runs removes the record it supersedes (P1-11): it is not sent.
+    const current = await pendingCommands.list(accountId);
+    if (current.ok && !current.value.some((c) => c.operationId === command.operationId)) continue;
+    // Signed out or another account signed in during the resend: the rest waits for this account (P2-02).
+    if (!sessionIs(accountId)) {
+      report.stillPending = listed.value.length - report.answered;
+      break;
+    }
     report.resent += 1;
     const result = await deliver<unknown, { kind: string }>(
       command.name,

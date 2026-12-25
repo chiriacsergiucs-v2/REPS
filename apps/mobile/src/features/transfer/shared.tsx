@@ -2,12 +2,12 @@
 // (Înapoi at the top, Continuă and Anulează importul with its confirmation) and the text helpers (native counterpart of the web's
 // transfer/ui/shared.tsx). Every visible string goes through t() (QG-07). "Anulează importul" and "Înapoi" are not rendered
 // while the import is sending or unconfirmed, because the import may already be committed (RV3-006).
-import { resetWizard, transferData, type TransferData, type WizardState } from '@reps/domain-transfer';
+import { resetWizard, transferData, wizardState, type TransferData, type WizardState } from '@reps/domain-transfer';
 import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, Screen, useScreenPadding, useTheme } from '@reps/ui-native';
-import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { useFocusEffect, useNavigation, usePreventRemove, useRouter, type Href } from 'expo-router';
 import { useCallback, useMemo, type ReactElement, type ReactNode } from 'react';
 import { Alert, FlatList, ScrollView, View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
@@ -144,6 +144,17 @@ export function WizardPage<T>({
 }
 
 /**
+ * While the import is sending or unconfirmed, Android back and the iOS swipe do not leave the step, like the hidden
+ * "Înapoi" (RV3-006). The live store is read: the step leaves for the result in the same tick the phase ends.
+ */
+export function useHoldWhileSending(phase: WizardState['phase']): void {
+  const navigation = useNavigation();
+  usePreventRemove(phase !== 'editing', ({ data }) => {
+    if (wizardState().phase === 'editing') navigation.dispatch(data.action);
+  });
+}
+
+/**
  * A step whose data is gone goes back to step 1, only while it is the screen in front: the earlier steps stay mounted
  * under the later ones, and a cancel on a later step must not be undone by their redirect.
  */
@@ -207,6 +218,10 @@ export const columnName = (index: number, header: ReadonlyArray<string> | null):
   return name ? t('import.columnNamed', { n: String(index + 1), name }) : columnLabel(index);
 };
 
+/** One record as a screen reader should say it: "column: value" for each cell. */
+export const rowSpoken = (cells: ReadonlyArray<string>, header: ReadonlyArray<string> | null): string =>
+  cells.map((cell, i) => t('a11y.itemAction', { action: columnName(i, header), item: cell })).join(', ');
+
 /** CMP-202 RawRowsTable: the cells as they are in the file, as text only (never markup or formulas, T-117), in a side-scrolling grid. */
 export function RawRowsTable({
   rows,
@@ -227,7 +242,12 @@ export function RawRowsTable({
       </AppText>
       <ScrollView horizontal accessibilityLabel={caption}>
         <View>
-          <View style={{ flexDirection: 'row' }}>
+          {/* Each data row says its column names, so the header row is not read by itself. */}
+          <View
+            style={{ flexDirection: 'row' }}
+            accessibilityElementsHidden={rows.length > 0}
+            importantForAccessibility={rows.length > 0 ? 'no-hide-descendants' : 'auto'}
+          >
             {Array.from({ length: width }, (_, i) => (
               <View key={i} style={cell}>
                 <AppText variant="caption" color="muted">
@@ -237,7 +257,7 @@ export function RawRowsTable({
             ))}
           </View>
           {rows.map((row, r) => (
-            <View key={r} style={{ flexDirection: 'row' }}>
+            <View key={r} style={{ flexDirection: 'row' }} accessible accessibilityLabel={rowSpoken(row, header)}>
               {Array.from({ length: width }, (_, i) => (
                 <View key={i} style={cell}>
                   <AppText variant="caption">{row[i] ?? ''}</AppText>

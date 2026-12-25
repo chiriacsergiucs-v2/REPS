@@ -7,7 +7,16 @@
 import { consentData, formatCode, invitationLink } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
-import { AppText, Button, Screen, StatusBanner, TextField, useAnnounce } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  Screen,
+  StatusBanner,
+  TextField,
+  useAnnounce,
+  useSubmitErrors,
+  type SubmitAttempt,
+} from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Share } from 'react-native';
@@ -16,6 +25,7 @@ import { useOnline } from '../../platform/network.ts';
 import { webRoot } from '../../platform/web-origin.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
 import { stillHeld } from '../held-answer.ts';
+import { spellCode } from './spell-code.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 
 export function InviteScreen() {
@@ -28,6 +38,8 @@ export function InviteScreen() {
   const [name, setName] = useState('');
   const [label, setLabel] = useState('');
   const [errors, setErrors] = useState<{ name?: string; label?: string; form?: string }>({});
+  const [attempt, setAttempt] = useState<SubmitAttempt | null>(null);
+  const fieldRef = useSubmitErrors(attempt);
   const [busy, setBusy] = useState(false);
   // Each command keeps its operation id until a definitive answer (`runWithPending`, BR-019).
   const [held, setHeld] = useState(false);
@@ -60,8 +72,15 @@ export function InviteScreen() {
     if (askName && name.trim() === '') next.name = t('invite.nameRequired');
     if (label.trim() === '') next.label = t('invite.labelRequired');
     setErrors(next);
-    if (next.name || next.label) return;
+    if (next.name || next.label) {
+      setAttempt({
+        messages: [next.name, next.label].filter((message) => message !== undefined),
+        field: next.name ? 'name' : 'label',
+      });
+      return;
+    }
     if (!online) {
+      setAttempt({ messages: [t('error.offlineWrite')] });
       setErrors({ form: t('error.offlineWrite') });
       return;
     }
@@ -105,6 +124,8 @@ export function InviteScreen() {
 
   const reissueWithheld = async () => {
     if (!withheld || busy) return;
+    // Cleared so the same failure on this attempt is spoken again.
+    setErrors({});
     setBusy(true);
     const list = await consentData.listPendingInvitations();
     const row = list.ok ? list.value.find((p) => p.id === withheld) : undefined;
@@ -145,7 +166,7 @@ export function InviteScreen() {
       {issued ? (
         <>
           <AppText>{t('invite.code')}</AppText>
-          <AppText variant="display" selectable>
+          <AppText variant="display" selectable accessibilityLabel={spellCode(issued)}>
             {formatCode(issued)}
           </AppText>
           <AppText color="muted">{t('invite.sendHint')}</AppText>
@@ -171,6 +192,7 @@ export function InviteScreen() {
         <>
           {askName ? (
             <TextField
+              ref={fieldRef('name')}
               label={t('invite.displayName')}
               value={name}
               onChangeText={setName}
@@ -180,6 +202,7 @@ export function InviteScreen() {
             />
           ) : null}
           <TextField
+            ref={fieldRef('label')}
             label={t('invite.label')}
             value={label}
             onChangeText={setLabel}

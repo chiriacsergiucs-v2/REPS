@@ -6,11 +6,12 @@
 export const roFoodIdeas = {
   'food.ideas.link': 'Idei de mese',
   'food.ideas.title': 'Idei de mese',
-  'food.ideas.intro': 'Mese care se potrivesc în limita de energie rămasă în ziua aleasă.',
+  'food.ideas.intro': 'Mese care se încadrează în energia rămasă pentru ziua aleasă.',
   'food.ideas.remainingTitle': 'Rămas în ziua aleasă',
   'food.ideas.remaining': '{energy} rămase',
   'food.ideas.listLabel': 'Mese potrivite',
-  'food.ideas.portions': '{energy} pe porție · {n} porții',
+  'food.ideas.portions':
+    '{energy} pe porție · {n} porție | {energy} pe porție · {n} porții | {energy} pe porție · {n} de porții',
   'food.ideas.noGoal': 'Stabilește un obiectiv de energie ca să vezi ideile care se potrivesc zilei.',
   'food.ideas.otherUnit': 'Rețete în cealaltă unitate de energie, nefolosite aici: {n}',
   'food.ideas.empty': 'Nicio idee de masă nu se potrivește energiei rămase.',

@@ -57,7 +57,7 @@ function Routes() {
     return (
       <Screen>
         <AppText variant="title">{t('update.required.title')}</AppText>
-        <AppText>{t('update.required.body')}</AppText>
+        <AppText>{t('update.required.bodyApp')}</AppText>
       </Screen>
     );
   }

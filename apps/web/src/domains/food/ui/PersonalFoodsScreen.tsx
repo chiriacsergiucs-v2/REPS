@@ -28,10 +28,12 @@ import {
   Button,
   ChoiceGroup,
   EmptyState,
+  focusFirstInvalid,
   LoadingState,
   NumberField,
   readFailureText,
   TextField,
+  uniqueNames,
 } from '../../../ui-kit/index.ts';
 import { LogAmount, LogServing, type LogSource } from './LogAmount.tsx';
 import { ServingControls } from './ServingControls.tsx';
@@ -48,6 +50,8 @@ export interface PersonalFoodsScreenProps extends FoodContext {
 
 const BASES: ReadonlyArray<PersonalFoodBasis> = ['per_100_g', 'per_100_ml'];
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
+/** Foods drawn at first and added by each "show more". */
+export const PERSONAL_FOODS_PAGE = 30;
 
 const EMPTY_DRAFT: PersonalFoodDraft = {
   name: '',
@@ -94,12 +98,16 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
   const [servingAttempt, setServingAttempt] = useState(0);
   const [foods, setFoods] = useState<Foods>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [limit, setLimit] = useState(PERSONAL_FOODS_PAGE);
   const [draft, setDraft] = useState<PersonalFoodDraft>(EMPTY_DRAFT);
   const [errors, setErrors] = useState<Partial<Record<PersonalFoodField, MessageKey>>>({});
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const inFlight = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  // A refused submit puts focus on the first field marked invalid.
+  useEffect(() => focusFirstInvalid(formRef.current), [errors]);
   const held = useRef<PersonalFoodInput | null>(null);
 
   useEffect(() => {
@@ -183,6 +191,8 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
     return key ? t(key) : undefined;
   };
 
+  const foodNames = foods.kind === 'ready' ? uniqueNames(foods.foods.map((food) => food.name)) : [];
+
   return (
     <div className="screen food">
       <h1 tabIndex={-1} className="screen__title">
@@ -222,7 +232,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
         {foods.kind === 'ready' && foods.foods.length === 0 ? <EmptyState text={t('food.personal.empty')} /> : null}
         {foods.kind === 'ready' && foods.foods.length > 0 ? (
           <ul className="food__list">
-            {foods.foods.map((food) => (
+            {foods.foods.slice(0, limit).map((food, index) => (
               <li key={food.id} className="food__entry">
                 <span className="food__entry-text">{food.name}</span>
                 <span className="food__meta">
@@ -235,6 +245,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
                 {__FEATURE_F_030__ && servings ? (
                   <ServingControls
                     food={food}
+                    name={foodNames[index] ?? food.name}
                     servings={servings}
                     list={servingRows?.filter((row) => row.foodId === food.id) ?? null}
                     accountId={accountId}
@@ -247,10 +258,16 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
             ))}
           </ul>
         ) : null}
+        {foods.kind === 'ready' && foods.foods.length > limit ? (
+          <Button variant="secondary" onPress={() => setLimit((n) => n + PERSONAL_FOODS_PAGE)}>
+            {t('food.personal.more')}
+          </Button>
+        ) : null}
       </section>
       <section aria-labelledby="personal-food-new">
         <h2 id="personal-food-new">{t('food.personal.formTitle')}</h2>
         <form
+          ref={formRef}
           noValidate
           onSubmit={(event) => {
             event.preventDefault();

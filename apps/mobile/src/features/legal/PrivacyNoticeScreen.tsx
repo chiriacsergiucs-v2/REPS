@@ -2,26 +2,12 @@
 // apps/web/src/app/legal/PrivacyNotice.tsx. Reachable signed out (before an account exists) and signed in. The text is a
 // draft the owner approves before release (OA-13); it states only decided facts. The controller's identity comes from
 // the build (platform/controller.ts, ADR-027).
-import { t, type MessageKey } from '@reps/i18n';
+import { PRIVACY_DATA_KEYS, PRIVACY_RECIPIENT_KEYS, t, type MessageKey } from '@reps/i18n';
 import { AppText, Button, Screen, useTheme } from '@reps/ui-native';
 import { View } from 'react-native';
 import { controller } from '../../platform/controller.ts';
 import { useLegalBack } from './useLegalBack.ts';
 import { ControllerDetails } from './ControllerDetails.tsx';
-
-const DATA: ReadonlyArray<MessageKey> = [
-  'legal.data.account',
-  'legal.data.journal',
-  'legal.data.sharing',
-  'legal.data.pilot',
-  'legal.data.email',
-];
-const RECIPIENTS: ReadonlyArray<MessageKey> = [
-  'legal.recipients.backend',
-  'legal.recipients.host',
-  'legal.recipients.email',
-  'legal.recipients.trainer',
-];
 
 function Section({ title, children }: { title: MessageKey; children: React.ReactNode }) {
   const theme = useTheme();
@@ -57,13 +43,13 @@ export function PrivacyNoticeScreen() {
         <ControllerDetails controller={controller} withContact />
       </Section>
       <Section title="legal.data.title">
-        <List keys={DATA} />
+        <List keys={PRIVACY_DATA_KEYS} />
       </Section>
       <Section title="legal.basis.title">
         <AppText>{t('legal.basis.body')}</AppText>
       </Section>
       <Section title="legal.recipients.title">
-        <List keys={RECIPIENTS} />
+        <List keys={PRIVACY_RECIPIENT_KEYS} />
       </Section>
       <Section title="legal.retention.title">
         <AppText>{t('legal.retention.body')}</AppText>

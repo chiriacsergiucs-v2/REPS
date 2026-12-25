@@ -1,7 +1,9 @@
+import type { ComponentProps } from 'react';
 import { Pressable, View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
 import { useTheme } from './theme.tsx';
+import { MIN_TARGET } from './target.ts';
 
 export type CheckboxProps = {
   /** Already translated label; it is also the accessibility label. */
@@ -11,14 +13,17 @@ export type CheckboxProps = {
   /** Already translated error text; shown under the box when set. */
   errorText?: string;
   disabled?: boolean;
+  /** The box itself, for moving screen-reader focus to it. */
+  ref?: ComponentProps<typeof Pressable>['ref'];
 };
 
 /** A labelled box the person ticks; the state is read out by screen readers, never colour alone. */
-export function Checkbox({ label, checked, onChange, errorText, disabled = false }: CheckboxProps) {
+export function Checkbox({ label, checked, onChange, errorText, disabled = false, ref }: CheckboxProps) {
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space1 }}>
       <Pressable
+        {...(ref ? { ref } : {})}
         accessibilityRole="checkbox"
         accessibilityLabel={label}
         accessibilityHint={errorText}
@@ -28,7 +33,7 @@ export function Checkbox({ label, checked, onChange, errorText, disabled = false
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          minHeight: 44,
+          minHeight: MIN_TARGET,
           gap: theme.spacing.space2,
           opacity: disabled ? 0.4 : 1,
         }}

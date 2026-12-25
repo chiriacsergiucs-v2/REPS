@@ -181,7 +181,7 @@ const SCREENS: ReadonlyArray<Screen> = [
     act: async (user) => {
       await user.type(screen.getByLabelText(t('food.serving.name')), 'cană');
       await user.type(screen.getByLabelText(t('food.serving.grams')), '40');
-      await press(user, t('food.serving.save'));
+      await press(user, t('a11y.itemAction', { action: t('food.serving.save'), item: food.name }));
     },
   },
   {

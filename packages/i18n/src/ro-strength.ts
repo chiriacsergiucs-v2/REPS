@@ -9,7 +9,7 @@ export const roStrength = {
 
   'workouts.title': 'Antrenamente',
   'workouts.calendar': 'Calendar',
-  'workouts.draftUnreadable': 'Antrenamentul nu a putut fi restaurat.',
+  'workouts.draftUnreadable': 'Antrenamentul nu a putut fi restaurat. Închide și redeschide aplicația.',
   'workouts.empty': 'Niciun antrenament încheiat încă.',
   'workouts.history': 'Istoric',
   'workouts.loadMore': 'Arată mai multe',
@@ -41,7 +41,7 @@ export const roStrength = {
   'active.stateDraftKept': 'Antrenament păstrat pe dispozitiv',
   'active.plates': 'Discuri',
   'active.prefillFrom': 'din {date}',
-  'active.rejected': 'Serverul nu a acceptat antrenamentul. Verifică seturile și încearcă din nou.',
+  'active.rejected': 'Antrenamentul nu a fost acceptat. Verifică seturile și încearcă din nou.',
   'active.repsInteger': 'Repetările trebuie să fie un număr întreg.',
   'active.repsMin': 'Repetările trebuie să fie cel puțin 1.',
   'active.resumed': 'Antrenament în desfășurare — reluat',
@@ -73,6 +73,7 @@ export const roStrength = {
   'session.delete': 'Șterge antrenamentul',
   'session.deleteConfirm': 'Ștergi antrenamentul? Notițele și comentariile lui dispar odată cu el.',
   'session.deleted': 'Antrenament șters',
+  'session.setDeleteConfirm': 'Ștergi setul {set}?',
   'session.goToWorkouts': 'Mergi la antrenamente',
   'session.lastSet': 'Ca să ștergi ultimul set, șterge antrenamentul.',
   'session.missing': 'Antrenamentul nu mai există.',
@@ -81,7 +82,8 @@ export const roStrength = {
 
   'calendar.title': 'Calendar',
   'calendar.dayCount': '{date}: {n} antrenament | {date}: {n} antrenamente | {date}: {n} de antrenamente',
-  'calendar.emptyMonth': 'Niciun antrenament înregistrat în această lună',
+  'calendar.loadFailed': 'Luna nu s-a putut încărca. Încearcă din nou.',
+  'calendar.emptyMonth': 'Niciun antrenament înregistrat în această lună.',
   'calendar.noLogged': 'Niciun antrenament înregistrat în această zi',
   'calendar.offlineNotLoaded': 'Luna aceasta nu a fost încărcată înainte. Revino când ai conexiune.',
 
@@ -124,7 +126,6 @@ export const roStrength = {
   'timer.duration': 'Durata pauzei',
   'timer.durationInvalid': 'Durata trebuie să fie mai mare decât 0 secunde.',
   'timer.enable': 'Pornește cronometrul după fiecare set nou',
-  'timer.enableFirst': 'Bifează mai întâi opțiunea de mai sus.',
   'timer.minutes': 'Minute',
   'timer.running': 'Pauză {time}',
   'timer.seconds': 'Secunde',
@@ -153,7 +154,7 @@ export const roStrength = {
   /** proposed here: the per-exercise menu button label. */
   'exercise.menu': 'Opțiuni pentru {exercise}',
 
-  'export.title': 'Exportă antrenamentele (CSV)',
+  'export.title': 'Exportă datele',
   'export.download': 'Descarcă fișierul',
   'export.leaves': 'După descărcare, fișierul nu mai este protejat de controalele de acces din Reps.',
   'export.needsOnline': 'Exportul are nevoie de conexiune.',

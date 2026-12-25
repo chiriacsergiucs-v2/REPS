@@ -1,9 +1,10 @@
 // The mobile feature registry (ADR-015, Task 721): the routes of the identity feature that exist in this app, each under
 // the feature id and route id (RT-nn, navigation.md) the web registers it under (apps/web/src/app/routes.ts). The path is
 // the Expo Router URL; `auth` is who may open it. The route files stay where Expo Router needs them (`app/`); this list
-// is the one place that says which feature each belongs to and is checked against the web's ids by tests/features/
-// registry.test.ts. Only the identity routes are registered here; the food, strength, coaching and transfer routes are
-// not (see the Task 721 evidence).
+// is the one place that says which feature each belongs to and is checked against the web's ids by
+// tests/platform/mobile-registry.test.ts. It is a test manifest: nothing in the app reads MOBILE_ROUTES at runtime. It
+// is partial: only the identity routes are registered here; the food, strength, coaching and transfer routes are not
+// (see the Task 721 evidence).
 export type MobileRoute = {
   id: `RT-${string}`;
   /** The feature the route belongs to, as in apps/web/src/app/features.ts. */

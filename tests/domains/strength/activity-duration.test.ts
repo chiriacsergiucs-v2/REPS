@@ -1,8 +1,12 @@
 // Task 88 (T-243, D-514): durationText turns the minutes and seconds fields into one duration text for validateActivity.
 // Empty both is empty, 1 min 30 s is "90", a non-whole text is passed on so the validator names it, nothing is clamped.
 import { describe, expect, test } from 'vitest';
-import { activityProblemKey, validateActivity, type ActivityFormValues } from '@reps/domain-strength/model';
-import { durationText } from '../../../apps/web/src/domains/strength/ui/ActivityScreen.tsx';
+import {
+  activityDurationText as durationText,
+  activityProblemKey,
+  validateActivity,
+  type ActivityFormValues,
+} from '@reps/domain-strength/model';
 
 const validate = (minutes: string, seconds: string, over: Partial<ActivityFormValues> = {}) =>
   validateActivity({

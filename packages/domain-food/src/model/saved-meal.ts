@@ -81,6 +81,7 @@ export function savedMealLineFromEntry(entry: FoodEntry): SavedMealLineInput | n
     portionPreparationState: preparationState,
     portionQuantity: entry.portionQuantity,
     portionMeasure: entry.portionMeasure,
+    ...(entry.catalogProductId ? { catalogProductId: entry.catalogProductId } : {}),
     ...(entry.personalFoodId ? { personalFoodId: entry.personalFoodId } : {}),
     ...(entry.recipeId ? { recipeId: entry.recipeId } : {}),
     ...optional,

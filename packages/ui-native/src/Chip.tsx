@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { KitStateView, READY, type KitState } from './KitState.tsx';
 import { useTheme } from './theme.tsx';
+import { MIN_TARGET } from './target.ts';
 
 export type ChipProps = {
   text: string;
@@ -19,7 +20,7 @@ export function Chip({ text, selected, onPress, state = READY, disabled = false 
   const pill = (
     <View
       style={{
-        minHeight: 44,
+        minHeight: MIN_TARGET,
         justifyContent: 'center',
         paddingHorizontal: theme.spacing.space4,
         borderRadius: theme.radius.pill,

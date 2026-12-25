@@ -24,10 +24,12 @@ export const roTransfer = {
   'import.localNote': 'Fișierul este citit pe acest dispozitiv. Nimic nu se salvează până nu apeși „Importă”.',
   /** proposed here (G-075, D-453): resume the same-device import draft and the result of a resent import. */
   'import.draftNote': 'Ce ai ales rămâne ca ciornă pe acest dispozitiv, ca să poți continua mai târziu.',
+  'import.draftFailed': 'Ciorna nu s-a salvat pe acest dispozitiv.',
   'import.resume.title': 'Ai un import început pe acest dispozitiv.',
   'import.resume.file': 'Fișier: {name}',
   'import.resume.continue': 'Reia importul',
   'import.resume.discard': 'Renunță la import',
+  'import.resume.discard.title': 'Renunți la importul început? Nu s-a salvat nimic.',
   'import.sentResult': 'Importul trimis înainte a fost încheiat.',
   'import.sentResult.see': 'Vezi rezultatul',
   'import.unreadable':
@@ -114,7 +116,6 @@ export const roTransfer = {
 
   'import.doneTitle': 'Import încheiat',
   'import.doneSummary': 'Seturi importate: {sets} · Antrenamente: {sessions}',
-  'import.sessions': '{n} antrenament | {n} antrenamente | {n} de antrenamente',
   'import.notImported': 'Rânduri neimportate: {n}',
   'import.dupSkipped': 'Duplicate sărite: {n}',
   'import.unlinkedLabels': 'Denumiri nelegate: {labels}',
@@ -162,10 +163,14 @@ export const roTransfer = {
   'activitySource.result.see': 'Vezi activitățile importate',
   'activitySource.list.title': 'Activități importate',
   'activitySource.list.empty': 'Nu ai activități importate încă.',
+  /** The phone's next step under the empty state: file import is web only (Task 900). */
+  'activitySource.list.emptyPhone': 'Le poți importa din aplicația web.',
   'activitySource.list.import': 'Importă un fișier',
   'activitySource.list.loadFailed': 'Activitățile nu au putut fi citite.',
   'activitySource.list.caption': 'Activitățile importate, în ordinea sursei preferate',
   'activitySource.source.title': 'Sursa preferată',
+  'activitySource.source.fitFile': 'Fișier FIT',
+  'activitySource.source.fitFileNamed': 'Fișier FIT ({name})',
   'activitySource.source.intro':
     'Alege sursa în care ai încredere. Activitățile ei apar primele în listă. Două surse nu se îmbină într-o singură activitate.',
   'activitySource.source.legend': 'Sursa preferată',

@@ -6,7 +6,7 @@
 -- batches and sessions are placed as the import would store them (FX-06).
 begin;
 \ir _helpers.psql
-select plan(29);
+select plan(31);
 
 select tap.new_account('e1980000-0000-4000-8000-0000000000a1', 'undo-owner@example.test');
 select tap.new_account('e1980000-0000-4000-8000-0000000000a2', 'undo-other@example.test');
@@ -66,6 +66,15 @@ select is(tap.undo(:c, :b2, 'e1980000-0000-4000-8000-000000000004') #> '{error}'
   'T-187 the owner cannot undo the other account''s batch either');
 select is(tap.session_state(:s1), '{"deleted": false, "revision": 1}'::jsonb, 'T-187 the denied calls removed nothing');
 select is(tap.session_state(:s4), '{"deleted": false, "revision": 1}'::jsonb, 'T-187 the other account''s session is untouched');
+
+-- Ledger P6-22: the preview answers the live sessions of the asked ids, the caller's own only.
+\set preview 'select public.transfer_preview_undo(array[%L, %L, %L, %L]::uuid[])'
+select is(tap.as_role('authenticated', :c, format(:'preview', :s1, :s2, :s3, :s4)) -> 'value', jsonb_build_array(
+  jsonb_build_object('sessionId', :s1::uuid, 'sessionDate', '2026-12-01', 'setCount', 0, 'revision', 1),
+  jsonb_build_object('sessionId', :s2::uuid, 'sessionDate', '2026-12-02', 'setCount', 0, 'revision', 2)),
+  'P6-22 the preview leaves out deleted and other accounts'' sessions');
+select is(tap.as_role('anon', null, format(:'preview', :s1, :s2, :s3, :s4)) ->> 'sqlstate', '42501',
+  'P6-22 an anonymous preview is refused');
 
 -- The undo: s1 removed, s2 protected (revision 2), s3 already deleted: neither.
 create temp table u1 as select tap.undo(:c, :b1, 'e1980000-0000-4000-8000-000000000010') as r;

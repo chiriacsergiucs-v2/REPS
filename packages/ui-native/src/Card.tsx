@@ -29,7 +29,6 @@ export function Card({ title, state = READY, disabled = false, disabledReason, a
         </View>
       ) : null}
       <View
-        accessibilityState={{ disabled, busy: state.kind === 'loading' }}
         pointerEvents={disabled ? 'none' : 'auto'}
         style={{ opacity: disabled ? 0.55 : 1, gap: theme.spacing.space2 }}
       >

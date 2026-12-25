@@ -4,6 +4,7 @@ import { Surface } from './Surface.tsx';
 import { AppText } from './AppText.tsx';
 import { CHEVRON } from './marks.ts';
 import { useTheme } from './theme.tsx';
+import { MIN_TARGET } from './target.ts';
 
 export type ListRowProps = {
   /** Already translated title and optional second line. */
@@ -54,7 +55,7 @@ export function ListRow({ title, subtitle, onPress, onLongPress, trailing }: Lis
         accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')}
         onPress={onPress}
         onLongPress={onLongPress}
-        style={({ pressed }) => ({ ...style, flex: 1, minHeight: 44, opacity: pressed ? 0.6 : 1 })}
+        style={({ pressed }) => ({ ...style, flex: 1, minHeight: MIN_TARGET, opacity: pressed ? 0.6 : 1 })}
       >
         {text}
         {trailing ? null : <AppText color="muted">{CHEVRON}</AppText>}

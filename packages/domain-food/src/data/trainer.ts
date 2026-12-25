@@ -3,7 +3,7 @@
 // trainer may not read answers empty, like a day with no entry (D-424). Entries only: no total, count or average is
 // read or computed for a trainer (BR-025, AC-F090-07).
 import { callFunction, query, readError } from '@reps/backend';
-import { runCommand } from '@reps/backend';
+import { runCommand, overwrites } from '@reps/backend';
 import type { AccountId } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
@@ -42,13 +42,20 @@ export const foodTrainerReads: FoodTrainerReads = {
     const done = await runCommand<FoodGoal, GoalError>(
       'food_set_trainer_goal',
       { p_client_id: clientId, p_input: input },
-      opts,
+      { ...opts, overwrites: overwrites('trainer_goal', clientId, input.effectiveFrom) },
     );
     return done.ok ? ok(toGoal(done.value)) : done;
   },
   async getClientGoals({ clientId }) {
-    const rows = await query<Parameters<typeof toGoalFromRow>[0]>('food_goals', GOAL_COLUMNS, { client_id: clientId });
+    const rows = await query<Parameters<typeof toGoalFromRow>[0]>(
+      'food_goals',
+      GOAL_COLUMNS,
+      { client_id: clientId },
+      undefined,
+      { column: 'created_at', ascending: false },
+    );
     if (!rows.ok) return err(readError(rows.error));
-    return ok(rows.value.map(toGoalFromRow));
+    // Latest start first and, on the same start, the one saved last (a stable sort), as `food_get_goals` answers.
+    return ok(rows.value.map(toGoalFromRow).sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom)));
   },
 };

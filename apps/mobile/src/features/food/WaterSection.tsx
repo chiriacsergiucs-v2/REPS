@@ -1,7 +1,7 @@
 // The native water section of the food day (F-091; web: WaterSection): the day's total in millilitres, the quick amounts and
 // a typed whole number, delete with Undo until leaving. Owner-only; no goal, no advice. The save is confirmed before the
 // total changes. One operation id per amount and date, kept until a definitive answer (platform/journal).
-import { t, type MessageKey } from '@reps/i18n';
+import { t, type MessageKey, uniqueNames } from '@reps/i18n';
 import { foodData, validateWaterAmount, WATER_QUICK_ML, type WaterEntry, type WaterError } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
@@ -11,8 +11,8 @@ import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { mlText } from './shared.ts';
-import { uniqueNames } from '../unique-names.ts';
 import { useLoad } from '../useLoad.ts';
+import { useSingleFlight } from '../use-single-flight.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { baseCommandMessage } from './forms.ts';
@@ -61,6 +61,9 @@ export function WaterSection({
     setMessage(key);
   };
 
+  // One water write at a time: a second tap before the answer would store the amount twice.
+  const [busy, once] = useSingleFlight();
+
   const save = async (ml: number) => {
     if (!online) return refuse('error.offlineWrite');
     setMessage(null);
@@ -81,7 +84,7 @@ export function WaterSection({
   const submitTyped = () => {
     const parsed = validateWaterAmount(amount);
     if (!parsed.ok) return refuse('food.water.invalid');
-    void save(parsed.value);
+    once(() => save(parsed.value));
   };
 
   const restore = async (deleted: WaterEntry) => {
@@ -131,16 +134,24 @@ export function WaterSection({
           key={ml}
           variant="secondary"
           label={t('food.water.quick', { ml: String(ml) })}
-          onPress={() => void save(ml)}
+          disabled={busy}
+          onPress={() => once(() => save(ml))}
         />
       ))}
       <TextField label={t('food.water.amount')} value={amount} keyboardType="number-pad" onChangeText={setAmount} />
-      <Button variant="secondary" label={t('food.water.add')} onPress={submitTyped} />
+      <Button variant="secondary" label={t('food.water.add')} disabled={busy} onPress={submitTyped} />
       {message ? <StatusBanner tone="error" message={t(message)} /> : null}
       {undo ? (
         <ListRow
           title={t('food.water.deleted')}
-          trailing={<Button variant="secondary" label={t('action.undoDelete')} onPress={() => void restore(undo)} />}
+          trailing={
+            <Button
+              variant="secondary"
+              label={t('action.undoDelete')}
+              disabled={busy}
+              onPress={() => once(() => restore(undo))}
+            />
+          }
         />
       ) : null}
       {day && day.entries.length === 0 ? <AppText color="muted">{t('food.water.empty')}</AppText> : null}

@@ -79,6 +79,10 @@ function open(): Promise<IDBDatabase | null> {
         db.close();
         connection = null;
       };
+      // Closed by the browser (storage cleared, an engine fault): the next call opens a new one.
+      db.onclose = () => {
+        connection = null;
+      };
       resolve(db);
     };
     request.onerror = () => resolve(null);

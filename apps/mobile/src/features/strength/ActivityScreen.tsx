@@ -7,18 +7,22 @@
 // no text is added here). The date of an entry is chosen with a day stepper; it was never typed, so the native date picker
 // (DateField, Question 763) did not replace it.
 // The activity adapter is loaded on first use, as on the web. Each day's list is kept with the account it answers for.
-import { formatCivilDate, formatDecimal, t, type MessageKey } from '@reps/i18n';
+import { formatCivilDate, formatDecimal, t, uniqueNames } from '@reps/i18n';
 import { tActivity, tActivityText } from '@reps/i18n/activity';
 import {
   activityProblemKey,
+  activityValuesOf,
+  emptyActivityValues,
   activityProblemMax,
   loadActivityServer,
+  toActivityFormValues,
   validateActivity,
   type ActivityEntry,
   type ActivityError,
   type ActivityField,
   type ActivityProblem,
   type ActivityServer,
+  type ActivityValues,
 } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import { addDays, type CivilDate } from '@reps/shared/time';
@@ -31,21 +35,23 @@ import {
   StatusBanner,
   TextField,
   useAnnounce,
+  useFormFocus,
   useTheme,
 } from '@reps/ui-native';
+import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
-import { uniqueNames } from '../unique-names.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { NoteField, LoadingLine } from '../ui.tsx';
-import { emptyValues, measuresText, toFormValues, typedText, valuesOf, type Values } from './activity-form.ts';
+import { measuresText, typedText } from '@reps/app-core/activity';
 import { ConflictPanel } from '../ConflictPanel.tsx';
 import { activityMessage } from '@reps/app-core/strength';
+import { confirmDiscard } from '../confirm-discard.ts';
 
 /** The text of a problem; a too-long problem names its limit (A10-8). */
 function problemMessage(problem: ActivityProblem): string {
@@ -56,9 +62,17 @@ function problemMessage(problem: ActivityProblem): string {
   );
 }
 
+type Values = ActivityValues<CivilDate>;
+
 /** `baseRevision`: the revision chosen in the conflict panel, kept so a Retry sends the same save. */
-type Form = { editing: ActivityEntry | null; values: Values; problems: ActivityProblem[]; baseRevision?: number };
-type Save = { kind: 'idle' } | { kind: 'saving' } | { kind: 'unconfirmed' } | { kind: 'error'; messageKey: MessageKey };
+type Form = {
+  editing: ActivityEntry | null;
+  values: Values;
+  problems: ActivityProblem[];
+  dirty?: boolean;
+  baseRevision?: number;
+};
+type Save = { kind: 'idle' } | { kind: 'saving' } | { kind: 'unconfirmed' } | { kind: 'error'; message: string };
 type Conflict = { current: ActivityEntry; mine: Values };
 
 const isField = (field: string): field is ActivityField =>
@@ -99,6 +113,19 @@ export function ActivityScreen() {
   const [message, setMessage] = useState<string | null>(null);
 
   useAnnounce(saveState.kind === 'saving' ? t('state.saving') : null);
+  const { headingRef, openerRef } = useFormFocus(form ? (form.editing?.id ?? 'new') : null);
+
+  const close = () => {
+    setForm(null);
+    setConflict(null);
+    setSaveState({ kind: 'idle' });
+  };
+  // Android back closes the open form, not the screen; typed values are dropped only after a yes.
+  usePreventRemove(form !== null, () => {
+    if (saveState.kind === 'saving') return;
+    if (form?.dirty) confirmDiscard(close);
+    else close();
+  });
 
   if (accountId === null) return null;
 
@@ -107,24 +134,18 @@ export function ActivityScreen() {
     setUndo(null);
     setSaveState({ kind: 'idle' });
     setConflict(null);
-    setForm({ editing, values: editing ? valuesOf(editing) : emptyValues(date), problems: [] });
+    setForm({ editing, values: editing ? activityValuesOf(editing) : emptyActivityValues(date), problems: [] });
     // The form opens further down the screen than the press.
     AccessibilityInfo.announceForAccessibility(
       tActivity(editing ? 'activity.form.editTitle' : 'activity.form.newTitle'),
     );
   };
 
-  const close = () => {
-    setForm(null);
-    setConflict(null);
-    setSaveState({ kind: 'idle' });
-  };
-
   const submit = async (current: Form) => {
     if (!server) return;
-    const checked = validateActivity(toFormValues(current.values));
+    const checked = validateActivity(toActivityFormValues(current.values));
     if (!checked.ok) return setForm({ ...current, problems: checked.error });
-    if (!online) return setSaveState({ kind: 'error', messageKey: 'error.offlineWrite' });
+    if (!online) return setSaveState({ kind: 'error', message: t('error.offlineWrite') });
     const entry = checked.value;
     const target = current.editing;
     const revision = current.baseRevision ?? target?.revision ?? 0;
@@ -160,7 +181,7 @@ export function ActivityScreen() {
       return reload();
     }
     if (error.kind === 'unauthenticated') return strengthRoutes.signIn();
-    setSaveState({ kind: 'error', messageKey: activityMessage(error) });
+    setSaveState({ kind: 'error', message: t(activityMessage(error)) });
   };
 
   const remove = async (entry: ActivityEntry) => {
@@ -210,7 +231,8 @@ export function ActivityScreen() {
     setMessage(t(activityMessage(back.error)));
   };
 
-  const set = (patch: Partial<Values>) => form && setForm({ ...form, values: { ...form.values, ...patch } });
+  const set = (patch: Partial<Values>) =>
+    form && setForm({ ...form, dirty: true, values: { ...form.values, ...patch } });
   const problemText = (...fields: ActivityField[]): string | undefined => {
     const found = form?.problems.find((p) => fields.includes(p.field));
     return found ? problemMessage(found) : undefined;
@@ -236,7 +258,7 @@ export function ActivityScreen() {
         </AppText>
         <Button variant="secondary" label={t('date.nextDay')} onPress={() => setDate(addDays(date, 1))} />
       </View>
-      {!form ? <Button label={tActivity('activity.add')} onPress={() => open(null)} /> : null}
+      {!form ? <Button ref={openerRef('new')} label={tActivity('activity.add')} onPress={() => open(null)} /> : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {undo ? (
         <ListRow
@@ -246,7 +268,7 @@ export function ActivityScreen() {
       ) : null}
       {form ? (
         <View style={{ gap: theme.spacing.space2 }}>
-          <AppText accessibilityRole="header">
+          <AppText ref={headingRef} accessibilityRole="header">
             {tActivity(form.editing ? 'activity.form.editTitle' : 'activity.form.newTitle')}
           </AppText>
           <AppText variant="caption" color="muted">
@@ -342,7 +364,7 @@ export function ActivityScreen() {
           ) : null}
           {saveState.kind === 'saving' ? <AppText color="muted">{t('state.saving')}</AppText> : null}
           {saveState.kind === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
-          {saveState.kind === 'error' ? <StatusBanner tone="error" message={t(saveState.messageKey)} /> : null}
+          {saveState.kind === 'error' ? <StatusBanner tone="error" message={saveState.message} /> : null}
           <Button
             label={t(
               saveState.kind === 'unconfirmed' ? 'action.retry' : form.editing ? 'action.saveChanges' : 'action.save',
@@ -371,6 +393,7 @@ export function ActivityScreen() {
               trailing={
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
                   <Button
+                    ref={openerRef(entry.id)}
                     variant="secondary"
                     label={t('action.edit')}
                     accessibilityLabel={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}

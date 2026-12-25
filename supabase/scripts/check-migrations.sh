@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # T-203 migration checks (WP-024; TH-038, QG-10, ADR-019). Run from the repository root.
 #   immutable <base-sha>  files under supabase/migrations that exist at <base-sha> are byte-identical at HEAD (only
-#                         additions are allowed). No usable base (first push, zero sha): nothing to compare.
+#                         additions are allowed), and every added migration has a version above the highest one at
+#                         <base-sha> (`supabase db push` refuses one that sorts before an applied one). No usable base
+#                         (first push, zero sha): nothing to compare.
 #   applied               every migration file is applied to the local stack, in file order, and nothing else is.
 #   remote                the same comparison against the hosted database in $REPS_DB_URL (staging deploy, WP-080:
 #                         "migration list equals main"); needs `psql`; the connection string is never printed.
@@ -21,7 +23,19 @@ case "${1:-}" in
       printf '%s\n' "$changed" >&2
       exit 1
     fi
-    echo "T-203 pass: every migration on $base is byte-identical at HEAD"
+    highest=$(git ls-tree --name-only "$base" -- "$dir/" | sed -n 's#^.*/\([^/_]*\)_[^/]*\.sql$#\1#p' | sort | tail -n 1)
+    late=""
+    while IFS= read -r file; do
+      version="${file##*/}"
+      version="${version%%_*}"
+      if [[ "$file" == *.sql ]] && [[ ! "$version" > "$highest" ]]; then late+="$file"$'\n'; fi
+    done < <(git diff --name-only --no-renames --diff-filter=A "$base" HEAD -- "$dir")
+    if [ -n "$late" ]; then
+      echo "T-203 FAIL: added migrations must sort after $highest, the highest version on the base:" >&2
+      printf '%s' "$late" >&2
+      exit 1
+    fi
+    echo "T-203 pass: every migration on $base is byte-identical at HEAD; added ones sort after it"
     ;;
   applied)
     project=$(sed -n 's/^project_id = "\(.*\)"$/\1/p' supabase/config.toml)

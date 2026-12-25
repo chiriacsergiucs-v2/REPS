@@ -19,6 +19,7 @@ import { clientLabel, dayText, sharedText, todayHere } from './format.ts';
 import { PreparationNote } from './prep-note.tsx';
 import { useTrainerConnection } from './use-trainer-connection.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
+import { useSingleFlight } from '../use-single-flight.ts';
 
 type Rows =
   | { status: 'loading' }
@@ -114,7 +115,7 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
   const today = todayHere();
   // A "load more" answer is dropped when the list was read anew, revoked or left while it was in flight.
   const generation = useRef(0);
-  const loadingMore = useRef(false);
+  const [loadingMore, once] = useSingleFlight();
 
   useEffect(() => {
     if (!shared || !online) return;
@@ -129,12 +130,9 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
   }, [clientId, shared, online, attempt, connection]);
 
   const showMore = async () => {
-    if (loadingMore.current) return;
-    loadingMore.current = true;
     const asked = generation.current;
     readSize.current = shown + PAGE + 1;
     const found = await strengthTrainerReads.listClientSessions(clientId, { limit: readSize.current });
-    loadingMore.current = false;
     if (generation.current !== asked) return;
     setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
     setShown((n) => n + PAGE);
@@ -171,7 +169,12 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
             />
           ))}
           {rows.value.length > shown ? (
-            <Button variant="secondary" label={t('workouts.loadMore')} onPress={() => void showMore()} />
+            <Button
+              variant="secondary"
+              label={t('workouts.loadMore')}
+              disabled={loadingMore}
+              onPress={() => once(showMore)}
+            />
           ) : null}
         </View>
       )}

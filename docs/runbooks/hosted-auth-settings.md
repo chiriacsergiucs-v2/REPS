@@ -18,6 +18,7 @@ because `config.toml` also carries local-only `site_url` and redirect values.
 | Code verifications | `[auth.rate_limit] token_verifications` | 8 per 5 minutes per IP address | At most 100 failed entries per hour (D-439); the provider limit is per IP address, 96 per hour |
 | Session length | `[auth.sessions] timebox` | 720h | A new code at most 30 days after sign-in (D-440) |
 | Inactivity timeout | `[auth.sessions] inactivity_timeout` | not set | No inactivity timeout (D-440) |
+| Email confirmation | `[auth.email] enable_confirmations` | on | No address is confirmed without proof of the mailbox (ADR-007); hosted value unverified (audit P2-01) |
 | Sign-in methods | `[auth] enable_anonymous_sign_ins`, `[auth.sms]`, `[auth.mfa.*]` | off | Emailed code only (ADR-007) |
 
 The file may be stricter than a bound, never looser. A change to a value is a new D row first, then this file, the
@@ -51,7 +52,8 @@ Each needs the owner's provider account or the operator's own access token, so n
 2. Run steps 1 to 4 of the mechanism above against `reps-staging` and keep the diffs with the release evidence.
 3. In the provider dashboard of `reps-staging`, check under Authentication that the email code expiry and the token
    verification rate limit show the values of the table above. The session time-box is not set: the free plan refuses
-   it (see Status).
+   it (see Status). Check also that email confirmation is on, and look for existing users with a password (the app sets
+   none): their address may have been confirmed without proof of the mailbox.
 4. Run the FLOW 11 sign-in check below on staging.
 5. Repeat 2 to 4 for production after the owner approval of ADR-019.
 

@@ -1,10 +1,18 @@
 // Fasting section of SCR-011 (F-092; screens.md › SCR-011; D-478): start and end a fast, the elapsed time of the open
 // fast, the duration of finished fasts in hours and minutes, and a correction of the start or end. Durations only: no
 // target, protocol or advice. Owner-only.
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { LOCALE, t } from '@reps/i18n';
-import { pendingKey, runWithPending } from '@reps/backend';
-import { Button, EmptyState, MenuButton, readFailureText, TextField, uniqueNames } from '../../../ui-kit/index.ts';
+import { hasPending, pendingKey, runWithPending } from '@reps/backend';
+import {
+  Button,
+  EmptyState,
+  MenuButton,
+  readFailureText,
+  TextField,
+  uniqueNames,
+  useFocusWhenLost,
+} from '../../../ui-kit/index.ts';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { fastDuration, type Fast } from '@reps/domain-food/model';
 import { type FoodContext } from './shared.ts';
@@ -12,6 +20,14 @@ import './food.css';
 import { fastMessage } from '@reps/app-core/food';
 
 const HISTORY = 5;
+
+// P1-12: the input holds the clock reading of the first press, so it is kept until a definitive answer: a retry sends
+// the same intent under the same operation id. Module state like the pending store, which says whether it still counts.
+const keptInputs = new Map<string, unknown>();
+const keptInput = <T,>(key: string, make: () => T): T => {
+  if (!hasPending(key) || !keptInputs.has(key)) keptInputs.set(key, make());
+  return keptInputs.get(key) as T;
+};
 
 /** "Durată: 16 h 5 min"; nothing when the end is before the start (the error stays a value, never a clamp). */
 function durationText(fast: Fast, now: Instant): string | null {
@@ -90,6 +106,9 @@ export function FastingSection(props: FoodContext): ReactElement {
   const [message, setMessage] = useState<string | null>(null);
   const [editing, setEditing] = useState<Fast | null>(null);
 
+  // One start or end at a time: a second press would read the clock again and send a second command.
+  const inFlight = useRef(false);
+
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
@@ -97,6 +116,12 @@ export function FastingSection(props: FoodContext): ReactElement {
     void data.getFasts().then((result) => {
       if (!live) return;
       if (result.ok) {
+        // A start whose answer was lost but which is stored is settled: the next start is a new one.
+        const startKey = pendingKey(accountId, 'food_start_fast', 'new');
+        const sent = keptInputs.get(startKey) as { startedAt: Instant } | undefined;
+        if (sent && result.value.some((f) => Date.parse(f.startedAt) === Date.parse(sent.startedAt))) {
+          keptInputs.delete(startKey);
+        }
         setFasts(result.value);
         setFailed(null);
       } else setFailed({ error: result.error });
@@ -104,7 +129,7 @@ export function FastingSection(props: FoodContext): ReactElement {
     return () => {
       live = false;
     };
-  }, [data, attempt]);
+  }, [data, accountId, attempt]);
 
   // The elapsed time is computed on the device from the stored start (ADR-013); a minute is the display resolution.
   useEffect(() => {
@@ -115,6 +140,10 @@ export function FastingSection(props: FoodContext): ReactElement {
   const open = fasts?.find((f) => f.endedAt === null) ?? null;
   const finished = (fasts ?? []).filter((f) => f.endedAt !== null).slice(0, HISTORY);
 
+  // Start, end and the edit form swap controls under the focus: the section heading takes it.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useFocusWhenLost(fasts ? `${open?.id ?? ''}|${editing?.id ?? ''}` : null, () => heading.current);
+
   const guard = (): boolean => {
     setMessage(null);
     if (online) return true;
@@ -123,22 +152,28 @@ export function FastingSection(props: FoodContext): ReactElement {
   };
 
   const start = async () => {
-    if (!guard()) return;
-    const input = { startedAt: nowInstant() };
-    const started = await runWithPending(pendingKey(accountId, 'food_start_fast', 'new'), input, (operationId) =>
+    if (inFlight.current || !guard()) return;
+    inFlight.current = true;
+    const key = pendingKey(accountId, 'food_start_fast', 'new');
+    const input = keptInput(key, () => ({ startedAt: nowInstant() }));
+    const started = await runWithPending(key, input, (operationId) =>
       props.data.startFast(input, { operationId, accountId }),
     );
+    inFlight.current = false;
     if (!started.ok) setMessage(t(fastMessage(started.error)));
     reload();
     setNow(nowInstant());
   };
 
   const end = async (fast: Fast) => {
-    if (!guard()) return;
-    const input = { fastId: fast.id, endedAt: nowInstant() };
-    const ended = await runWithPending(pendingKey(accountId, 'food_end_fast', fast.id), input, (operationId) =>
+    if (inFlight.current || !guard()) return;
+    inFlight.current = true;
+    const key = pendingKey(accountId, 'food_end_fast', fast.id);
+    const input = keptInput(key, () => ({ fastId: fast.id, endedAt: nowInstant() }));
+    const ended = await runWithPending(key, input, (operationId) =>
       props.data.endFast(input, { operationId, accountId }),
     );
+    inFlight.current = false;
     if (!ended.ok) setMessage(t(fastMessage(ended.error)));
     reload();
   };
@@ -175,7 +210,7 @@ export function FastingSection(props: FoodContext): ReactElement {
 
   return (
     <section className="food__section" aria-labelledby="food-fasting-title">
-      <h2 id="food-fasting-title" className="food__section-title">
+      <h2 ref={heading} id="food-fasting-title" tabIndex={-1} className="food__section-title">
         {t('food.fasting.title')}
       </h2>
       {message && editing === null ? (

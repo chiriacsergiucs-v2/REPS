@@ -1,8 +1,10 @@
+import type { ComponentProps } from 'react';
 import { Pressable, View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
 import { CHECK_MARK } from './marks.ts';
 import { useTheme } from './theme.tsx';
+import { MIN_TARGET } from './target.ts';
 
 export type ChoiceGroupProps<V extends string> = {
   /** Already translated group label; it is also the accessibility label of the group. */
@@ -17,6 +19,8 @@ export type ChoiceGroupProps<V extends string> = {
   disabled?: boolean;
   /** `pills` (default) wrap in a row; `stack` draws one full-width row per option, for long labels. */
   layout?: 'pills' | 'stack';
+  /** The first option, for moving screen-reader focus to the group. */
+  ref?: ComponentProps<typeof Pressable>['ref'];
 };
 
 /** A labelled single choice drawn as pills or stacked rows (radio semantics for screen readers). */
@@ -28,6 +32,7 @@ export function ChoiceGroup<V extends string>({
   errorText,
   disabled = false,
   layout = 'pills',
+  ref,
 }: ChoiceGroupProps<V>) {
   const stack = layout === 'stack';
   const theme = useTheme();
@@ -41,14 +46,16 @@ export function ChoiceGroup<V extends string>({
           stack ? { gap: theme.spacing.space1 } : { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }
         }
       >
-        {options.map((option) => {
+        {options.map((option, index) => {
           const selected = option.value === value;
           return (
             <Pressable
               key={option.value}
+              {...(index === 0 && ref ? { ref } : {})}
               accessibilityRole="radio"
               accessibilityLabel={option.label}
-              accessibilityHint={errorText}
+              // The wrapping View is not read by screen readers, so each option names its group; the error is said once.
+              accessibilityHint={index === 0 && errorText ? `${legend}. ${errorText}` : legend}
               accessibilityState={{ selected, checked: selected, disabled }}
               disabled={disabled}
               onPress={() => onChange(option.value)}
@@ -57,7 +64,7 @@ export function ChoiceGroup<V extends string>({
                 alignItems: 'center',
                 justifyContent: stack ? 'flex-start' : 'center',
                 gap: theme.spacing.space1,
-                minHeight: 44,
+                minHeight: MIN_TARGET,
                 paddingVertical: theme.spacing.space2,
                 paddingHorizontal: theme.spacing.space4,
                 borderRadius: stack ? theme.radius.md : theme.radius.pill,

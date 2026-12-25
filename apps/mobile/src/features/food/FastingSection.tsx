@@ -7,9 +7,9 @@ import { LOCALE, t, type MessageKey } from '@reps/i18n';
 import { fastDuration, foodData, type Fast } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
-import { AppText, Button, ListRow, StatusBanner, useTheme } from '@reps/ui-native';
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, View } from 'react-native';
+import { AppText, Button, ListRow, StatusBanner, useFormFocus, useTheme } from '@reps/ui-native';
+import { useEffect, useRef, useState, type ComponentRef, type Ref } from 'react';
+import { AccessibilityInfo, View, type Text } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
@@ -38,12 +38,16 @@ const fromLocalInput = (value: string, zone: IanaZone): Instant | null => {
 const whenText = (instant: Instant, zone: IanaZone): string =>
   new Intl.DateTimeFormat(LOCALE, { timeZone: zone, dateStyle: 'short', timeStyle: 'short' }).format(new Date(instant));
 
-function EditForm(props: {
+function EditForm({
+  headingRef,
+  ...props
+}: {
   fast: Fast;
   zone: IanaZone;
   message: MessageKey | null;
   onSave(startedAt: Instant, endedAt: Instant | null): void;
   onCancel(): void;
+  headingRef: Ref<ComponentRef<typeof Text>>;
 }) {
   const theme = useTheme();
   const { fast, zone } = props;
@@ -62,6 +66,9 @@ function EditForm(props: {
   };
   return (
     <View style={{ gap: theme.spacing.space2 }}>
+      <AppText ref={headingRef} accessibilityRole="header">
+        {t('food.fasting.edit')}
+      </AppText>
       <DateField
         mode="datetime"
         label={t('food.fasting.startedAt')}
@@ -98,6 +105,7 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
   const [now, setNow] = useState<Instant>(clock);
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [editing, setEditing] = useState<Fast | null>(null);
+  const { headingRef, openerRef } = useFormFocus(editing?.id ?? null);
   const fasts = load.status === 'ready' ? load.value : null;
   const failed = load.status === 'error' ? load : null;
   // The instant of a start or end held until the answer is definitive: after an unconfirmed answer the retry sends the
@@ -198,7 +206,12 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
           <AppText>{t('food.fasting.open', { time: whenText(open.startedAt, zone) })}</AppText>
           <AppText>{durationText(open, now) ?? ''}</AppText>
           <Button label={t('food.fasting.end')} onPress={() => void end(open)} />
-          <Button variant="secondary" label={t('food.fasting.edit')} onPress={() => edit(open)} />
+          <Button
+            ref={openerRef(open.id)}
+            variant="secondary"
+            label={t('food.fasting.edit')}
+            onPress={() => edit(open)}
+          />
         </>
       ) : null}
       {fasts && !open ? <Button label={t('food.fasting.start')} onPress={() => void start()} /> : null}
@@ -208,6 +221,7 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
           fast={editing}
           zone={zone}
           message={message}
+          headingRef={headingRef}
           onSave={(s, e) => void revise(editing, s, e)}
           onCancel={() => {
             setEditing(null);
@@ -222,6 +236,7 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
           title={rowText(fast)}
           trailing={
             <Button
+              ref={openerRef(fast.id)}
               variant="secondary"
               label={t('food.fasting.edit')}
               accessibilityLabel={t('a11y.itemAction', { action: t('food.fasting.edit'), item: rowText(fast) })}

@@ -134,8 +134,11 @@ describe('SCR-082 weekly plan', () => {
 
   test('S16 S2 an added meal is announced and a reload is asked about', async () => {
     const { user } = renderApp({ route: '/mancare/plan', account: CLIENT, now: MONDAY });
-    await fill(user);
+    await button(tPlan('food.plan.add'));
     expect(unloadPrevented()).toBe(false);
+    await fill(user);
+    // The half-filled dialog is unsaved input too (audit P5-23).
+    expect(unloadPrevented()).toBe(true);
     await user.click(last(tPlan('food.plan.add')));
     expect(await screen.findByText(tPlan('food.plan.addedUnsaved'))).toBeTruthy();
     expect(unloadPrevented()).toBe(true);

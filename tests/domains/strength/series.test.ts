@@ -1,45 +1,37 @@
-// Task 819 (ledger S38): strengthSeriesReads.getDailySeries counts live sessions and sets per day, drops deleted
-// sessions, out-of-range days and sets excluded from comparison, sorts oldest first and passes a read fault through.
-import { afterEach, describe, expect, test, vi } from 'vitest';
+// Task 819 (ledger S38), ledger P6-21: strengthSeriesReads.getDailySeries reads the day counts from
+// `strength_daily_series` and passes a read fault through. The counting is tested in supabase/tests.
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { CivilDate } from '@reps/shared/time';
-import { backendServer, strengthSeriesReads } from '@reps/domain-strength';
+
+const door = vi.hoisted(() => ({ callFunction: vi.fn() }));
+vi.mock('@reps/backend', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@reps/backend')>()),
+  callFunction: door.callFunction,
+}));
+
+const { strengthSeriesReads } = await import('@reps/domain-strength');
 
 const day = (raw: string) => raw as CivilDate;
-const session = (sessionDate: string, sets: boolean[], deletedAt: string | null = null) => ({
-  sessionDate,
-  deletedAt,
-  sets: sets.map((excludedFromComparison) => ({ excludedFromComparison })),
-});
 
-afterEach(() => vi.restoreAllMocks());
+beforeEach(() => door.callFunction.mockReset());
 
 describe('strengthSeriesReads.getDailySeries', () => {
-  test('counts per day, skips deleted, out-of-range and excluded sets, oldest first', async () => {
-    vi.spyOn(backendServer, 'listSessions').mockResolvedValue({
-      ok: true,
-      value: [
-        session('2026-12-10', [false, true, false]),
-        session('2026-12-08', [false]),
-        session('2026-12-10', [false]),
-        session('2026-12-09', [false], '2026-12-09T10:00:00.000Z'),
-        session('2026-12-20', [false]),
-      ],
-    } as never);
+  test('asks the database for the range and returns its days', async () => {
+    const days = [{ sessionDate: '2026-12-08', sessionCount: 1, setCount: 1 }];
+    door.callFunction.mockResolvedValue({ kind: 'answer', body: days });
     const done = await strengthSeriesReads.getDailySeries(day('2026-12-08'), day('2026-12-12'));
-    expect(done).toEqual({
-      ok: true,
-      value: [
-        { sessionDate: '2026-12-08', sessionCount: 1, setCount: 1 },
-        { sessionDate: '2026-12-10', sessionCount: 2, setCount: 3 },
-      ],
+    expect(done).toEqual({ ok: true, value: days });
+    expect(door.callFunction).toHaveBeenCalledWith('strength_daily_series', {
+      p_from: '2026-12-08',
+      p_to: '2026-12-12',
     });
   });
 
   test('a read fault is passed through', async () => {
-    vi.spyOn(backendServer, 'listSessions').mockResolvedValue({ ok: false, error: { kind: 'transport' } } as never);
+    door.callFunction.mockResolvedValue({ kind: 'offline' });
     expect(await strengthSeriesReads.getDailySeries(day('2026-12-08'), day('2026-12-12'))).toEqual({
       ok: false,
-      error: { kind: 'transport' },
+      error: { kind: 'offline' },
     });
   });
 });

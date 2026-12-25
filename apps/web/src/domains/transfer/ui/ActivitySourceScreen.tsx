@@ -4,8 +4,8 @@
 // Out), no trainer sharing. The repo names no activity-kind list, so the preference is kept for one kind that covers
 // all imported activities (ACTIVITY_KIND_ALL) until the owner answers the kind question. Text through t() (QG-07).
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
-import { newOperationId } from '@reps/backend';
-import { t } from '@reps/i18n';
+import { pendingKey, runWithPending } from '@reps/backend';
+import { t, formatDuration, formatKcal, formatMetres, formatStart } from '@reps/i18n';
 import {
   ACTIVITY_KIND_ALL,
   activitySources,
@@ -13,9 +13,9 @@ import {
   type ActivitySourcePreference,
   type StoredActivity,
 } from '@reps/domain-transfer/model';
-import { ChoiceGroup, EmptyState, LoadingState, readFailureText } from '../../../ui-kit/index.ts';
+import { ChoiceGroup, EmptyState, LoadingState, readFailureText, useDocumentTitle } from '../../../ui-kit/index.ts';
 import type { ActivityContext } from './activity-context.ts';
-import { formatDuration, formatKcal, formatMetres, formatStart } from './activity-format.ts';
+import { formatSource } from './activity-format.ts';
 import './transfer.css';
 
 type Loaded =
@@ -26,6 +26,7 @@ type Loaded =
 export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactElement {
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
   const [save, setSave] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
+  useDocumentTitle(t('activitySource.list.title'));
 
   useEffect(() => {
     let live = true;
@@ -48,9 +49,11 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
   const choose = async (source: string) => {
     if (!ready) return;
     setSave('saving');
-    const answer = await ctx.data.setPreference(
-      { activityKind: ACTIVITY_KIND_ALL, preferredSource: source },
-      { operationId: newOperationId(), accountId: ctx.accountId },
+    const input = { activityKind: ACTIVITY_KIND_ALL, preferredSource: source };
+    // One id per intended choice, kept while the answer is unknown (BR-019, ADR-010).
+    const key = pendingKey(ctx.accountId, 'transfer_set_activity_source_preference', ACTIVITY_KIND_ALL);
+    const answer = await runWithPending(key, input, (operationId) =>
+      ctx.data.setPreference(input, { operationId, accountId: ctx.accountId }),
     );
     if (!answer.ok) return setSave('failed');
     setLoaded({ ...ready, preferred: answer.value.preferredSource });
@@ -85,7 +88,7 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
               appearance="radios"
               value={ready.preferred}
               disabled={save === 'saving'}
-              options={sources.map((s) => ({ value: s, label: s }))}
+              options={sources.map((s) => ({ value: s, label: formatSource(s) }))}
               onChange={(source) => {
                 if (ctx.online) void choose(source);
               }}
@@ -111,7 +114,7 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
                   {ordered.map((a) => (
                     <tr key={a.id}>
                       <td>{formatStart(a.startedAt)}</td>
-                      <td>{a.source}</td>
+                      <td>{formatSource(a.source)}</td>
                       <td>{formatDuration(a.durationSeconds)}</td>
                       <td>{formatMetres(a.distanceM)}</td>
                       <td>{formatKcal(a.energyKcal)}</td>

@@ -1,7 +1,7 @@
 // SCR-090 Meal ideas (web: food/ui/MealIdeasScreen.tsx; F-117): the library recipes that fit the energy left in the chosen
 // day. The limit is the person's own goal (else the trainer's); the database computes what is left and what fits. A day
 // with no goal sends nothing: no limit is invented.
-import { t } from '@reps/i18n';
+import { pluralText, t } from '@reps/i18n';
 import {
   foodData,
   MEAL_IDEAS_EMPTY_KEY,
@@ -93,10 +93,13 @@ function Found({ result }: { result: MealIdeasResult }) {
             <ListRow
               key={idea.id}
               title={idea.title}
-              subtitle={t('food.ideas.portions', {
-                energy: energyText(idea.energyPerPortion, idea.energyUnit),
-                n: String(idea.portions),
-              })}
+              subtitle={pluralText(
+                t('food.ideas.portions', {
+                  energy: energyText(idea.energyPerPortion, idea.energyUnit),
+                  n: String(idea.portions),
+                }),
+                idea.portions,
+              )}
             />
           ))}
         </>

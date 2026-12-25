@@ -5,6 +5,7 @@
 import { t } from '@reps/i18n';
 import { useTheme } from '@reps/ui-native';
 import { Tabs } from 'expo-router';
+import { View } from 'react-native';
 import { consentScreenLayout } from '../../../src/features/identity/ConsentGate.tsx';
 
 export default function TabsLayout() {
@@ -16,9 +17,11 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: theme.colors.focus,
         tabBarInactiveTintColor: theme.colors.muted,
-        // Labels only until the design-system artifact supplies icons: without this every tab draws a placeholder glyph.
-        tabBarIcon: () => null,
-        tabBarIconStyle: { display: 'none' },
+        // Labels only until the design-system artifact supplies icons. The icon slot holds a bar over the current tab, so
+        // it is told apart without colour (WCAG 1.4.1).
+        tabBarIcon: ({ focused, color }) => (
+          <View style={{ width: 24, height: 4, borderRadius: 2, backgroundColor: focused ? color : 'transparent' }} />
+        ),
         // Opaque: the glass themes' surface200 lets whatever is behind the bar through, under the labels.
         tabBarStyle: { backgroundColor: theme.colors.surface100, borderTopColor: theme.colors.cardBorder },
       }}

@@ -14,9 +14,11 @@ import {
   type PreviewRow,
   type RowFix,
   type RowStatus,
+  headerOf,
   mappingOf,
   rowsOf,
   stepReady,
+  tableOf,
   updateWizard,
   wizardState,
 } from '@reps/domain-transfer';
@@ -44,6 +46,8 @@ import { LoadingLine, Row } from '../ui.tsx';
 import {
   pluralText,
   RawRowsTable,
+  rowSpoken,
+  useHoldWhileSending,
   useStepRedirect,
   useTransferContext,
   WizardActions,
@@ -64,12 +68,14 @@ const STATUS_TEXT: Record<RowStatus, MessageKey> = {
 /** CMP-207 RowResolutionDialog: set the date, unit, load and repetitions of one row (reps ≥ 1, load ≥ 0, D-352). */
 function RowDialog({
   row,
+  header,
   today,
   onConfirm,
   onClose,
   reduceMotion,
 }: {
   row: PreviewRow;
+  header: ReadonlyArray<string> | null;
   /** Where the date picker opens when the row has no readable date. */
   today: string;
   onConfirm: (fix: RowFix) => void;
@@ -103,7 +109,7 @@ function RowDialog({
           <AppText accessibilityRole="header" variant="title">
             {t('import.row', { n: String(row.rowNumber) })}
           </AppText>
-          <RawRowsTable rows={[row.cells]} caption={t('import.original')} />
+          <RawRowsTable rows={[row.cells]} caption={t('import.original')} header={header} />
           <DateField
             label={t('import.field.date')}
             initial={today}
@@ -177,6 +183,7 @@ export function PreviewScreen() {
 function PreviewStep({ ctx }: { ctx: TransferContext }) {
   const theme = useTheme();
   const state = useWizard(ctx.accountId);
+  useHoldWhileSending(state.phase);
   const reduceMotion = useReduceMotion();
   const ready = stepReady(state, 4);
   const [candidates, setCandidates] = useState<{ key: string; value: ImportCandidates | 'failed' } | null>(null);
@@ -188,6 +195,7 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
   useAnnounce(state.phase === 'sending' ? t('import.importing') : null);
 
   const rows = rowsOf(state);
+  const header = headerOf(state, tableOf(state));
   const fingerprints = rows?.map((r) => r.fingerprint) ?? [];
   const dates = [...new Set((rows ?? []).flatMap((r) => (r.date ? [r.date] : [])))];
   const key = JSON.stringify([fingerprints, dates]);
@@ -267,6 +275,12 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
   const dialogRow = open === null ? null : (preview?.find((r) => r.rowNumber === open) ?? null);
   const blocked = !ctx.online ? t('import.needsOnline') : n === 0 ? t('import.nothingReady') : undefined;
 
+  /** Every row has the same button texts: the screen-reader name says which row the button acts on. */
+  const named = (row: PreviewRow, action: string) => ({
+    label: action,
+    accessibilityLabel: t('a11y.itemAction', { action, item: t('import.row', { n: String(row.rowNumber) }) }),
+  });
+
   const rowCard = (row: PreviewRow) => (
     <Card>
       <AppText variant="caption" color="muted">
@@ -275,23 +289,25 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
       <AppText variant="caption" color="muted">
         {t('import.original')}
       </AppText>
-      <AppText variant="caption">{row.cells.join(' | ')}</AppText>
+      <AppText variant="caption" accessibilityLabel={rowSpoken(row.cells, header)}>
+        {row.cells.join(' | ')}
+      </AppText>
       <AppText variant="caption" color="muted">
         {t('import.interpreted')}
       </AppText>
       <Interpretation row={row} />
       <AppText color={row.status === 'ready' ? 'ok' : 'muted'}>{t(STATUS_TEXT[row.status])}</AppText>
       {busy ? null : row.status === 'needs_confirmation' ? (
-        <Button label={t('import.confirmRow')} variant="secondary" onPress={() => setOpen(row.rowNumber)} />
+        <Button {...named(row, t('import.confirmRow'))} variant="secondary" onPress={() => setOpen(row.rowNumber)} />
       ) : row.status === 'possible_duplicate' ? (
         <Button
-          label={t('import.importAnyway')}
+          {...named(row, t('import.importAnyway'))}
           variant="secondary"
           onPress={() => fix(row.rowNumber, { importAnyway: true })}
         />
       ) : row.duplicateConfirmed ? (
         <Button
-          label={t('import.leave')}
+          {...named(row, t('import.leave'))}
           variant="secondary"
           onPress={() => fix(row.rowNumber, { importAnyway: false })}
         />
@@ -368,6 +384,7 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
       {dialogRow ? (
         <RowDialog
           row={dialogRow}
+          header={header}
           reduceMotion={reduceMotion}
           today={civilDateAt(ctx.now(), ctx.zone)}
           onClose={() => setOpen(null)}

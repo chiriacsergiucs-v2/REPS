@@ -17,6 +17,7 @@ import { AppText, ChoiceGroup, TextField, useTheme } from '@reps/ui-native';
 import { View } from 'react-native';
 import {
   columnName,
+  useHoldWhileSending,
   useStepRedirect,
   useTransferContext,
   WizardActions,
@@ -83,6 +84,7 @@ export function ColumnsScreen() {
 
 function ColumnsStep({ ctx }: { ctx: TransferContext }) {
   const state = useWizard(ctx.accountId);
+  useHoldWhileSending(state.phase);
   const ready = stepReady(state, 2);
   useStepRedirect(ready, ctx.nav);
   const table = tableOf(state);

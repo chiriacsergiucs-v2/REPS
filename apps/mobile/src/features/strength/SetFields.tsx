@@ -38,7 +38,7 @@ export function SetFields(props: {
         label={t('set.load')}
         value={values.load}
         keyboardType="decimal-pad"
-        {...(hint ? { placeholder: hint } : {})}
+        {...(hint ? { hint } : {})}
         onChangeText={(load) => onChange({ ...values, load })}
         {...problemText(problems, 'loadValue')}
       />

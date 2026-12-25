@@ -32,6 +32,7 @@ import {
   readFailureText,
   StatusTag,
   useDocumentTitle,
+  useFocusWhenLost,
   useLeaveGuard,
   useToast,
 } from '../../../ui-kit/index.ts';
@@ -73,14 +74,6 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   const weekStart = sent?.input.weekStart ?? (added.length > 0 ? addedWeek : null) ?? weekStartOf(today);
   useDocumentTitle(tPlan('food.plan.title'));
   useLeaveGuard(added.length > 0, (proceed) => setLeaving(() => proceed));
-  // The guard covers in-app steps only; a reload or a closed tab is asked about by the browser.
-  const unsaved = added.length > 0;
-  useEffect(() => {
-    if (!unsaved) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [unsaved]);
 
   const data = weeks.load.status === 'ready' ? weeks.load.value : null;
   const plan = data ? weeks.planOf(data, weekStart) : null;
@@ -163,6 +156,8 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   };
 
   const heading = useRef<HTMLHeadingElement>(null);
+  // Removing a meal takes its row menu with it.
+  useFocusWhenLost(data ? items.length : null, () => heading.current);
   const activate = async (draft: MealPlan): Promise<void> => {
     if (inFlight.current) return;
     if (!online) return setError('error.offlineWrite');

@@ -35,6 +35,8 @@ export type DashboardInput = {
 export type Dashboard = {
   layout: DashboardLayout;
   editing: boolean;
+  /** The edit mode holds changes that Cancel would drop. */
+  dirty: boolean;
   saving: boolean;
   /** A status line: the dropped widgets, the conflict, or why a save did not go through. */
   message: string | null;
@@ -82,6 +84,7 @@ export function useDashboard(input: DashboardInput): Dashboard {
   return {
     layout: state.draft ?? state.shown,
     editing: state.draft !== null,
+    dirty: state.draft !== null && JSON.stringify(state.draft) !== JSON.stringify(state.shown),
     saving: state.saving,
     message: state.message,
     edit: () => controller.edit(),

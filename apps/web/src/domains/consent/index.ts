@@ -3,6 +3,7 @@
 export * from '@reps/domain-consent';
 export {
   clearHeldInvitation,
+  dismissAccepted,
   ConnectionBanner,
   ConnectionsScreen,
   MyClientsWidget,

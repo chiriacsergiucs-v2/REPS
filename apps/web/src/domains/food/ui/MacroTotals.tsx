@@ -10,35 +10,16 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { formatPercent, t, type MessageKey } from '@reps/i18n';
 import type { CivilDate } from '@reps/shared/time';
 import {
-  formatAmount,
   macroBreakdown,
   macroSummary,
   type DayMacros,
   type DayTotals,
   type MacroBreakdown,
-  type MacroKey,
-  type MacroSummaryLine,
 } from '@reps/domain-food/model';
-import { withoutText } from './NutrientTotals.tsx';
+import { macroText } from '@reps/app-core/food';
+import { withoutText } from '@reps/i18n/food-keys';
 import type { FoodContext } from './shared.ts';
 import './food.css';
-
-const MACRO_LINE_KEY = {
-  carbohydrate: 'food.day.macros.carbohydrate',
-  protein: 'food.day.macros.protein',
-  fat: 'food.day.macros.fat',
-} as const satisfies Record<MacroKey, MessageKey>;
-const MACRO_NAME_KEY = {
-  carbohydrate: 'nutrient.carbs',
-  protein: 'nutrient.protein',
-  fat: 'nutrient.fat',
-} as const satisfies Record<MacroKey, MessageKey>;
-
-function macroText(line: MacroSummaryLine): string {
-  return line.total === null
-    ? t('food.day.macros.unknown', { macro: t(MACRO_NAME_KEY[line.macro]) })
-    : t(MACRO_LINE_KEY[line.macro], { amount: formatAmount(line.total) });
-}
 
 /** The breakdown's note under the lines: why no share is shown, or that the shares cover only entries with values. */
 function breakdownNote(breakdown: MacroBreakdown): MessageKey | null {

@@ -1,5 +1,5 @@
 // CMP-013 ConfirmDialog: an alertdialog whose initial focus is the safe (cancel) button; Escape cancels.
-import { useRef, type ReactElement } from 'react';
+import { useId, useRef, type ReactElement } from 'react';
 import { Dialog } from './Dialog.tsx';
 
 export interface ConfirmDialogProps {
@@ -15,12 +15,14 @@ export interface ConfirmDialogProps {
 
 export function ConfirmDialog(props: ConfirmDialogProps): ReactElement | null {
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const bodyId = useId();
   return (
     <Dialog
       open={props.open}
       title={props.title}
       onClose={props.onCancel}
       role="alertdialog"
+      describedBy={props.body ? bodyId : undefined}
       hideClose
       initialFocus={cancelRef}
       footer={
@@ -38,7 +40,7 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactElement | null {
         </>
       }
     >
-      {props.body ? <p>{props.body}</p> : null}
+      {props.body ? <p id={bodyId}>{props.body}</p> : null}
     </Dialog>
   );
 }

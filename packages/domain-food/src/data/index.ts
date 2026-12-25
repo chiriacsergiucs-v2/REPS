@@ -3,7 +3,7 @@
 // the database decides, ADR-009). Screens receive this interface; the find-it harness passes an in-memory
 // implementation of the same interface (ui-tests.md §2).
 import { callFunction, query, readError, type ReadError as BackendReadError } from '@reps/backend';
-import { runCommand, type CommandError, type CommandName } from '@reps/backend';
+import { runCommand, type CommandError, type CommandName, overwrites } from '@reps/backend';
 import { canonicalDecimal, type Decimal } from '@reps/shared/decimal';
 import type { Invalid, NotFound } from '@reps/shared/errors';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
@@ -290,7 +290,7 @@ export const foodData: FoodData = {
     const revised = await runCommand<FoodEntry, FoodError>(
       REVISE,
       { p_entry_id: entryId, p_base_revision: baseRevision, p_entry: input },
-      opts,
+      { ...opts, overwrites: overwrites('entry', entryId) },
     );
     if (revised.ok) return ok(toEntry(revised.value as EntryRow));
     const error = revised.error as FoodError;
@@ -397,19 +397,27 @@ export const foodData: FoodData = {
     return ok({ entries, totalMl: total ? Number(total.totalMl) : 0 });
   },
   async startFast(input, opts) {
-    const done = await runCommand<Fast, FastError>(START_FAST, { p_started_at: input.startedAt }, opts);
+    const done = await runCommand<Fast, FastError>(
+      START_FAST,
+      { p_started_at: input.startedAt },
+      { ...opts, overwrites: overwrites('open_fast') },
+    );
     if (done.ok) return ok(toFast(done.value));
     return err(toFastError(done.error as FastError) as typeof done.error);
   },
   async endFast({ fastId, endedAt }, opts) {
-    const done = await runCommand<Fast, FastError>(END_FAST, { p_fast_id: fastId, p_ended_at: endedAt }, opts);
+    const done = await runCommand<Fast, FastError>(
+      END_FAST,
+      { p_fast_id: fastId, p_ended_at: endedAt },
+      { ...opts, overwrites: overwrites('end_fast', fastId) },
+    );
     return done.ok ? ok(toFast(done.value)) : done;
   },
   async reviseFast({ fastId, baseRevision, startedAt, endedAt }, opts) {
     const done = await runCommand<Fast, FastError>(
       REVISE_FAST,
       { p_fast_id: fastId, p_base_revision: baseRevision, p_started_at: startedAt, p_ended_at: endedAt },
-      opts,
+      { ...opts, overwrites: overwrites('revise_fast', fastId) },
     );
     if (done.ok) return ok(toFast(done.value));
     const error = done.error as FastError;
@@ -428,9 +436,11 @@ export const foodData: FoodData = {
     return ok(rows.value.map(toFast).sort((a, b) => b.startedAt.localeCompare(a.startedAt)));
   },
   saveGoal(input, opts) {
-    return runCommand<FoodGoal, GoalError>(SAVE_GOAL, { p_input: input }, opts).then((done) =>
-      done.ok ? ok(toGoal(done.value)) : done,
-    );
+    return runCommand<FoodGoal, GoalError>(
+      SAVE_GOAL,
+      { p_input: input },
+      { ...opts, overwrites: overwrites('goal', input.effectiveFrom) },
+    ).then((done) => (done.ok ? ok(toGoal(done.value)) : done));
   },
   async getGoals() {
     const outcome = await callFunction('food_get_goals', {});
@@ -467,17 +477,29 @@ export const foodData: FoodData = {
     return ok({ journalDate: date, lines });
   },
   saveNutrientTarget(input, opts) {
-    return runCommand<NutrientTarget, TargetError>(SAVE_TARGET, { p_input: input }, opts).then((done) =>
-      done.ok ? ok(toTarget(done.value)) : done,
-    );
+    return runCommand<NutrientTarget, TargetError>(
+      SAVE_TARGET,
+      { p_input: input },
+      { ...opts, overwrites: overwrites('target', input.nutrient, input.weekday, input.effectiveFrom) },
+    ).then((done) => (done.ok ? ok(toTarget(done.value)) : done));
   },
   async getNutrientTargets({ accountId }) {
-    const rows = await query<NutrientTarget>('food_nutrient_targets', TARGET_COLUMNS, { client_id: accountId });
+    const rows = await query<NutrientTarget>(
+      'food_nutrient_targets',
+      TARGET_COLUMNS,
+      { client_id: accountId },
+      undefined,
+      {
+        column: 'created_at',
+        ascending: false,
+      },
+    );
     if (!rows.ok) return err(readError(rows.error));
     return ok(
       rows.value
         .filter((row) => row.clientId === accountId)
         .map(toTarget)
+        // A stable sort: on the same start the one saved last stays first.
         .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom)),
     );
   },

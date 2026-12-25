@@ -12,8 +12,8 @@ import type { WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, deviceZone } from '@reps/shared/time';
-import { Button, DeniedState, LoadingState, readFailureText, useRefocus } from '../ui-kit/index.ts';
-import { clientPath, useTrainerConnection } from './ClientPage.tsx';
+import { Button, LoadingState, readFailureText, useRefocus } from '../ui-kit/index.ts';
+import { clientPath, ConnectionError, DeniedScreen, useTrainerConnection } from './ClientPage.tsx';
 import { href } from './router.tsx';
 import { ScreenTitle } from './ScreenTitle.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
@@ -34,7 +34,7 @@ export function ClientSession({
 }): ReactElement | null {
   const { account, now, data } = useServices();
   const online = useOnlineStatus();
-  const [conn] = useTrainerConnection(relationshipId);
+  const [conn, reload] = useTrainerConnection(relationshipId);
   const [read, setRead] = useState<Read>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const today = civilDateAt(now(), deviceZone());
@@ -49,7 +49,15 @@ export function ClientSession({
       const one = await data.strengthTrainer.getClientSession(sessionId);
       if (!live) return;
       if (!one.ok) {
-        setRead(one.error.kind === 'not_found' ? { status: 'denied' } : { status: 'error', error: one.error });
+        const { error } = one;
+        // A refetch that fails keeps the session already shown, and with it the trainer's unsent text.
+        setRead((prev) =>
+          error.kind === 'not_found'
+            ? { status: 'denied' }
+            : prev.status === 'ready' && prev.session.id === sessionId
+              ? prev
+              : { status: 'error', error },
+        );
         return;
       }
       // Task 782: the server returns, per exercise, only the previous comparable session and its sets, never the whole
@@ -72,10 +80,12 @@ export function ClientSession({
   const onDenied = useCallback(() => setCleared(true), []);
 
   if (!account) return null;
-  if (conn.status === 'missing') return <DeniedState backTo={href('/conexiuni')} />;
+  if (conn.status === 'missing') return <DeniedScreen backTo={href('/conexiuni')} />;
+  if (conn.status === 'error') return <ConnectionError error={conn.error} onRetry={reload} />;
   if (conn.status !== 'ready' || (online && read.status === 'loading')) return <LoadingState rows={3} />;
   const label = clientLabel(conn.value);
-  if (!online) {
+  // Offline after the session was read: its data leaves the screen (ADR-011), the panel with the unsent note stays.
+  if (!online && read.status !== 'ready') {
     return (
       <div className="screen">
         <BackButton parent={clientPath(relationshipId)} />
@@ -84,11 +94,12 @@ export function ClientSession({
       </div>
     );
   }
-  if (read.status === 'denied') return <DeniedState backTo={back} />;
+  if (read.status === 'denied') return <DeniedScreen backTo={back} />;
   if (read.status === 'error') {
     return (
       <div className="screen">
         <BackButton parent={clientPath(relationshipId)} />
+        <ScreenTitle>{label}</ScreenTitle>
         <p role="alert">{readFailureText(read.error)}</p>
         <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
           {t('action.retry')}
@@ -102,10 +113,13 @@ export function ClientSession({
   return (
     <div className="screen client">
       <BackButton parent={clientPath(relationshipId)} />
-      <ScreenTitle>{t('tsession.title', { label, date: dayText(session.sessionDate, today) })}</ScreenTitle>
+      <ScreenTitle>
+        {online ? t('tsession.title', { label, date: dayText(session.sessionDate, today) }) : label}
+      </ScreenTitle>
+      {online ? null : <p>{t('client.offline')}</p>}
       <div className="client__session">
         <div className="client__pane">
-          {(cleared ? [] : exercises).map(([exerciseId, name]) => {
+          {(cleared || !online ? [] : exercises).map(([exerciseId, name]) => {
             const before = previous[exerciseId] ?? null;
             return (
               <section key={exerciseId} className="client__section">
@@ -137,6 +151,7 @@ export function ClientSession({
             sessionRevision={session.revision}
             clientAuthor={t('comment.authorTrainerView', { label, email: conn.value.clientEmail })}
             onDenied={onDenied}
+            offline={!online}
           />
         </div>
       </div>

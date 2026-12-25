@@ -23,10 +23,15 @@ export {
   ACTIVITY_COUNT_MAX,
   ACTIVITY_KIND_MAX,
   ACTIVITY_NOTE_MAX,
+  activityDurationText,
   activityProblemKey,
   activityProblemMax,
+  activityValuesOf,
+  emptyActivityValues,
+  toActivityFormValues,
   validateActivity,
   type ActivityFormValues,
+  type ActivityValues,
   type ActivityMessageKey,
 } from './activity.ts';
 export {

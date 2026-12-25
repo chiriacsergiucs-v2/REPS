@@ -12,7 +12,7 @@ import { WIDGET_SPECS } from '@reps/shared/dashboard-specs';
 import type { AccountId } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
-import { AccessibilityInfo, Text } from 'react-native';
+import { AccessibilityInfo, Alert, Text } from 'react-native';
 import type { TestInstance as ReactTestInstance } from 'test-renderer';
 import { ACCOUNT_ID, OP_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
@@ -82,7 +82,7 @@ const order = () => screen.getAllByRole('header').map((h) => String(h.props.chil
 const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
 /** Queries inside the widget with this title. */
 const toolbarOf = (title: string) =>
-  within(ancestor(screen.getByRole('header', { name: title }), (p) => p.accessibilityRole === 'summary'));
+  within(ancestor(screen.getByRole('header', { name: title }), (p) => p.testID === 'dashboard-widget'));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -100,7 +100,7 @@ describe('native dashboard host edit mode', () => {
     const food = toolbarOf(FOOD);
     expect(food.getByRole('button', { name: action(tWidgets('dashboard.moveDown'), FOOD) })).toBeTruthy();
     expect(food.getByRole('button', { name: action(tWidgets('dashboard.remove'), FOOD) })).toBeTruthy();
-    expect(food.queryByRole('button', { name: action(tWidgets('dashboard.moveUp'), FOOD) })).toBeNull();
+    expect(food.getByRole('button', { name: action(tWidgets('dashboard.moveUp'), FOOD) })).toBeDisabled();
     // Food is M here, so the one other size it offers is Mare.
     expect(
       food.getByRole('button', {
@@ -144,14 +144,20 @@ describe('native dashboard host edit mode', () => {
     expect(mockIdentity.setDashboardLayout).not.toHaveBeenCalled();
   });
 
-  it('Gata saves the edited layout with the stored base revision and one operation id; Renunță sends nothing', async () => {
+  it('Gata saves the edited layout with the stored base revision and one operation id; Anulează sends nothing', async () => {
     mockIdentity.getDashboardLayout.mockImplementation(async () =>
       ok(record(4, layout(['food_today', 'M'], ['workout_start', 'M']))),
     );
     await open();
     await fireEvent.press(await screen.findByRole('button', { name: t('dashboard.edit') }));
     await fireEvent.press(toolbarOf(FOOD).getByRole('button', { name: action(tWidgets('dashboard.moveDown'), FOOD) }));
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     await fireEvent.press(screen.getByRole('button', { name: tWidgets('dashboard.cancel') }));
+    // A moved widget is a change Cancel would drop: it asks first (audit P5-89).
+    expect(alert.mock.calls[0]?.[0]).toBe(t('dialog.discard.title'));
+    expect(order()).toEqual([WORKOUT, FOOD]);
+    await act(async () => alert.mock.calls[0]?.[2]?.find((b) => b.style === 'destructive')?.onPress?.());
+    alert.mockRestore();
     expect(order()).toEqual([FOOD, WORKOUT]);
     expect(mockIdentity.setDashboardLayout).not.toHaveBeenCalled();
 

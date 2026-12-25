@@ -6,10 +6,11 @@ import { pendingCommands, type PendingCommand } from '@reps/device';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
 
-const door = vi.hoisted(() => ({ query: vi.fn() }));
+const door = vi.hoisted(() => ({ query: vi.fn(), queryAll: vi.fn() }));
 vi.mock('@reps/backend', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@reps/backend')>()),
   query: door.query,
+  queryAll: door.queryAll,
 }));
 
 const { backendEquipmentTags, backendServer } = await import('@reps/domain-strength/data');
@@ -44,6 +45,7 @@ function memoryPending() {
 
 beforeEach(() => {
   door.query.mockReset();
+  door.queryAll.mockReset();
   memoryPending();
 });
 
@@ -55,13 +57,14 @@ describe('Task 768 backendEquipmentTags reads', () => {
     expect(door.query).toHaveBeenCalledWith('strength_locations', 'id,name,revision,equipmentTags:equipment_tags');
   });
 
-  test('listExercises reads strength_my_exercises with the equipmentNeeded alias', async () => {
+  test('listExercises reads strength_my_exercises with the equipmentNeeded alias, paged by id', async () => {
     const rows = [{ id: EXERCISE, name: 'Genuflexiuni', revision: 1, equipmentNeeded: ['bara'] }];
-    door.query.mockResolvedValue({ ok: true, value: rows });
+    door.queryAll.mockResolvedValue({ ok: true, value: rows });
     expect(await backendServer.listExercises()).toEqual({ ok: true, value: rows });
-    expect(door.query).toHaveBeenCalledWith(
+    expect(door.queryAll).toHaveBeenCalledWith(
       'strength_my_exercises',
       'id,name,revision,equipmentNeeded:equipment_needed',
+      'id',
     );
   });
 

@@ -1,6 +1,6 @@
 // D-729 catch-up, strength rows: back on the mounted Workouts tab (Task 778), the home widget that starts a workout
 // (audit mobile review), and the finish effect and activity form rules with the activity reapply-then-Retry (Audit L-57..).
-import { t } from '@reps/i18n';
+import { pluralText, t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { WORKOUT_START } from '@reps/shared/dashboard-specs';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -33,13 +33,12 @@ jest.mock('@reps/domain-strength', () => ({
 }));
 
 import { CLIENT_HOME_VIEWS } from '../../src/features/dashboard/views.tsx';
+import { measuresText, typedText } from '@reps/app-core/activity';
 import {
-  emptyValues,
-  measuresText,
-  toFormValues,
-  typedText,
-  valuesOf,
-} from '../../src/features/strength/activity-form.ts';
+  activityValuesOf as valuesOf,
+  emptyActivityValues as emptyValues,
+  toActivityFormValues as toFormValues,
+} from '@reps/domain-strength/model';
 import { ActivityScreen } from '../../src/features/strength/ActivityScreen.tsx';
 import { finishEffect, isFrozen } from '../../src/features/strength/finish-effect.ts';
 import { WorkoutsScreen } from '../../src/features/strength/WorkoutsScreen.tsx';
@@ -178,7 +177,7 @@ describe('activity form rules', () => {
       tActivity('activity.summary.seconds', { value: '0' }),
     );
     expect(typedText(values({ kind: ' Mers ', steps: ' 10 ' }))).toBe(
-      ['Mers', tActivity('activity.summary.steps', { value: '10' })].join(' · '),
+      ['Mers', pluralText(tActivity('activity.summary.steps', { value: '10' }), 10)].join(' · '),
     );
   });
 });

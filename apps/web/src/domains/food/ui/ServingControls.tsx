@@ -5,17 +5,19 @@
 // does nothing and a retry after an unconfirmed answer resends the same id and payload (ADR-010). Out: logging a count
 // of a serving in the journal (no log action for a personal food exists yet), editing and deleting a serving. All text
 // through t() (QG-07).
-import { useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { servingPortion, validateServing, type ServingDraft, type ServingField } from '@reps/domain-food/model';
 import type { FoodServings, PersonalFood, Serving, ServingError, ServingInput } from '@reps/domain-food';
-import { Button, NumberField, TextField } from '../../../ui-kit/index.ts';
+import { Button, focusFirstInvalid, NumberField, TextField } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, decimalText, energyText } from './shared.ts';
 import './food.css';
 
 export interface ServingControlsProps {
   food: PersonalFood;
+  /** The food's name, unique in the list: it tells this food's heading and Save apart from the others. */
+  name?: string;
   servings: FoodServings;
   /** The owner's servings of this food, oldest first; null until they are read. */
   list: ReadonlyArray<Serving> | null;
@@ -41,15 +43,19 @@ function failMessage(error: CommandError<ServingError>): MessageKey {
 }
 
 export function ServingControls(props: ServingControlsProps): ReactElement {
-  const { food, servings, list, accountId, online, onSaved } = props;
+  const { food, name: foodName = food.name, servings, list, accountId, online, onSaved } = props;
   const [draft, setDraft] = useState<ServingDraft>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<ServingField, MessageKey>>>({});
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const inFlight = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  // A refused submit puts focus on the first field marked invalid.
+  useEffect(() => focusFirstInvalid(formRef.current), [errors]);
   const held = useRef<ServingInput | null>(null);
   const heading = `food-serving-title-${food.id}`;
+  const title = t('a11y.itemAction', { action: t('food.serving.title'), item: foodName });
   const nameId = `food-serving-name-${food.id}`;
   const gramsId = `food-serving-grams-${food.id}`;
 
@@ -104,14 +110,18 @@ export function ServingControls(props: ServingControlsProps): ReactElement {
   if (food.basis !== 'per_100_g')
     return (
       <section aria-labelledby={heading} className="food__servings">
-        <h2 id={heading}>{t('food.serving.title')}</h2>
+        <h2 id={heading} aria-label={title}>
+          {t('food.serving.title')}
+        </h2>
         <p className="food__meta">{t('food.serving.basis.mass_only')}</p>
       </section>
     );
 
   return (
     <section aria-labelledby={heading} className="food__servings">
-      <h2 id={heading}>{t('food.serving.title')}</h2>
+      <h2 id={heading} aria-label={title}>
+        {t('food.serving.title')}
+      </h2>
       {list?.length === 0 ? <p className="food__meta">{t('food.serving.empty')}</p> : null}
       {list && list.length > 0 ? (
         <ul className="food__list">
@@ -134,6 +144,7 @@ export function ServingControls(props: ServingControlsProps): ReactElement {
         </ul>
       ) : null}
       <form
+        ref={formRef}
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -168,7 +179,15 @@ export function ServingControls(props: ServingControlsProps): ReactElement {
             {message.text}
           </p>
         ) : null}
-        <Button variant="primary" type="submit" busy={busy}>
+        <Button
+          variant="primary"
+          type="submit"
+          busy={busy}
+          accessibleName={t('a11y.itemAction', {
+            action: unconfirmed ? t('action.retry') : t('food.serving.save'),
+            item: foodName,
+          })}
+        >
           {unconfirmed ? t('action.retry') : t('food.serving.save')}
         </Button>
       </form>

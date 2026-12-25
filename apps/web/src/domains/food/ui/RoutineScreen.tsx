@@ -7,7 +7,14 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
-import { readDecimal, type Basis, type EnergyUnit, type RoutineItem, type Weekday } from '@reps/domain-food/model';
+import {
+  validateRoutineItem,
+  type Basis,
+  type EnergyUnit,
+  type RoutineItem,
+  type RoutineItemProblems,
+  type Weekday,
+} from '@reps/domain-food/model';
 import type { FoodRoutineItems, FoodSuggestions, RoutineItemError } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
 import {
@@ -19,15 +26,7 @@ import {
   readFailureText,
   TextField,
 } from '../../../ui-kit/index.ts';
-import {
-  baseCommandMessage,
-  BASIS_KEY,
-  decimalText,
-  UNIT_KEY,
-  valueMessage,
-  WEEKDAY_KEY,
-  type FoodContext,
-} from './shared.ts';
+import { baseCommandMessage, BASIS_KEY, decimalText, UNIT_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import './food.css';
 
 export interface RoutineScreenProps extends FoodContext {
@@ -85,9 +84,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [form, setForm] = useState<Form | null>(null);
-  const [errors, setErrors] = useState<Partial<Record<'energy' | 'unit' | 'basis' | 'portion' | 'days', MessageKey>>>(
-    {},
-  );
+  const [errors, setErrors] = useState<RoutineItemProblems>({});
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
@@ -117,16 +114,9 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
 
   const save = async (): Promise<void> => {
     if (!form || inFlight.current) return;
-    const next: typeof errors = {};
-    const energy = readDecimal(form.energy);
-    const portion = readDecimal(form.portion);
-    if (energy === null || Number(energy) < 0) next.energy = valueMessage(form.energy); // BR-001: not negative
-    if (form.unit === null) next.unit = 'food.form.unitRequired';
-    if (form.basis === null) next.basis = 'food.form.basisRequired';
-    if (portion === null || Number(portion) <= 0) next.portion = 'food.form.portionPositive';
-    if (form.days.size === 0) next.days = 'food.routine.needDay';
-    setErrors(next);
-    if (Object.keys(next).length > 0 || energy === null || portion === null || !form.unit || !form.basis) return;
+    const checked = validateRoutineItem(form);
+    setErrors(checked.ok ? {} : checked.error);
+    if (!checked.ok) return;
     if (!online) return setMessage({ tone: 'error', text: t('error.offlineWrite') });
     inFlight.current = true;
     setBusy(true);
@@ -135,12 +125,8 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
       ...(form.itemId ? { itemId: form.itemId } : {}),
       ...(form.revision === undefined ? {} : { baseRevision: form.revision }),
       ...(form.name.trim() === '' ? {} : { foodName: form.name.trim() }),
-      labelEnergyValue: energy,
-      energyUnit: form.unit,
-      basis: form.basis,
+      ...checked.value,
       preparationState: 'not_stated' as const,
-      portionQuantity: portion,
-      weekdays: [...form.days].sort(),
       active: form.active,
     };
     const done = await runWithPending(
@@ -272,7 +258,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
             {t('action.save')}
           </Button>
           <Button variant="secondary" onPress={() => setForm(null)}>
-            {t('action.cancel')}
+            {t('food.form.discard')}
           </Button>
         </section>
       )}

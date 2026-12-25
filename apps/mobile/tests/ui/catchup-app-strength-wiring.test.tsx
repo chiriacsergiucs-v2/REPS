@@ -10,6 +10,7 @@ import { err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), setParams: jest.fn(), canGoBack: () => true },
   useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn() }),
+  usePreventRemove: jest.fn(),
   useFocusEffect: (effect: () => undefined) => jest.requireActual('./catchup-app-focus.ts').useFocusEffect(effect),
 }));
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => true, isOnline: () => true }));

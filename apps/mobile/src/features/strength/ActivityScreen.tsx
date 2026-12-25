@@ -7,7 +7,7 @@
 // no text is added here). The date of an entry is chosen with a day stepper; it was never typed, so the native date picker
 // (DateField, Question 763) did not replace it.
 // The activity adapter is loaded on first use, as on the web. Each day's list is kept with the account it answers for.
-import { formatCivilDate, formatDecimal, t, type MessageKey } from '@reps/i18n';
+import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
 import { tActivity, tActivityText } from '@reps/i18n/activity';
 import {
   activityProblemKey,
@@ -33,9 +33,10 @@ import {
   useAnnounce,
   useTheme,
 } from '@reps/ui-native';
+import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
-import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
@@ -45,6 +46,8 @@ import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { NoteField, LoadingLine } from '../ui.tsx';
 import { emptyValues, measuresText, toFormValues, typedText, valuesOf, type Values } from './activity-form.ts';
 import { ConflictPanel } from '../ConflictPanel.tsx';
+import { commandText } from './shared.ts';
+import { confirmDiscard } from '../confirm-discard.ts';
 
 /** The text of a problem; a too-long problem names its limit (A10-8). */
 function problemMessage(problem: ActivityProblem): string {
@@ -56,26 +59,18 @@ function problemMessage(problem: ActivityProblem): string {
 }
 
 /** `baseRevision`: the revision chosen in the conflict panel, kept so a Retry sends the same save. */
-type Form = { editing: ActivityEntry | null; values: Values; problems: ActivityProblem[]; baseRevision?: number };
-type Save = { kind: 'idle' } | { kind: 'saving' } | { kind: 'unconfirmed' } | { kind: 'error'; messageKey: MessageKey };
+type Form = {
+  editing: ActivityEntry | null;
+  values: Values;
+  problems: ActivityProblem[];
+  dirty?: boolean;
+  baseRevision?: number;
+};
+type Save = { kind: 'idle' } | { kind: 'saving' } | { kind: 'unconfirmed' } | { kind: 'error'; message: string };
 type Conflict = { current: ActivityEntry; mine: Values };
 
 const isField = (field: string): field is ActivityField =>
   ['activityDate', 'kind', 'durationSeconds', 'distanceM', 'steps', 'note', 'measures'].includes(field);
-
-/** The message of a command error that has no field of its own (main table keys only). */
-function commandMessage(error: CommandError<ActivityError>): MessageKey {
-  switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unauthenticated':
-      return 'auth.expired';
-    case 'consent_required':
-      return 'consent.required';
-    default:
-      return 'error.generic';
-  }
-}
 
 /** The activity adapter, loaded on first use; null until then. */
 function useActivityServer(): ActivityServer | null {
@@ -113,6 +108,18 @@ export function ActivityScreen() {
 
   useAnnounce(saveState.kind === 'saving' ? t('state.saving') : null);
 
+  const close = () => {
+    setForm(null);
+    setConflict(null);
+    setSaveState({ kind: 'idle' });
+  };
+  // Android back closes the open form, not the screen; typed values are dropped only after a yes.
+  usePreventRemove(form !== null, () => {
+    if (saveState.kind === 'saving') return;
+    if (form?.dirty) confirmDiscard(close);
+    else close();
+  });
+
   if (accountId === null) return null;
 
   const open = (editing: ActivityEntry | null) => {
@@ -127,17 +134,11 @@ export function ActivityScreen() {
     );
   };
 
-  const close = () => {
-    setForm(null);
-    setConflict(null);
-    setSaveState({ kind: 'idle' });
-  };
-
   const submit = async (current: Form) => {
     if (!server) return;
     const checked = validateActivity(toFormValues(current.values));
     if (!checked.ok) return setForm({ ...current, problems: checked.error });
-    if (!online) return setSaveState({ kind: 'error', messageKey: 'error.offlineWrite' });
+    if (!online) return setSaveState({ kind: 'error', message: t('error.offlineWrite') });
     const entry = checked.value;
     const target = current.editing;
     const revision = current.baseRevision ?? target?.revision ?? 0;
@@ -173,7 +174,7 @@ export function ActivityScreen() {
       return reload();
     }
     if (error.kind === 'unauthenticated') return strengthRoutes.signIn();
-    setSaveState({ kind: 'error', messageKey: commandMessage(error) });
+    setSaveState({ kind: 'error', message: commandText(error) });
   };
 
   const remove = async (entry: ActivityEntry) => {
@@ -196,7 +197,7 @@ export function ActivityScreen() {
     if (!done.ok) {
       if (done.error.kind === 'unauthenticated') return strengthRoutes.signIn();
       if (done.error.kind === 'stale_revision') reload();
-      return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : t(commandMessage(done.error)));
+      return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : commandText(done.error));
     }
     reload();
     setUndo({ ...entry, ...done.value });
@@ -220,10 +221,11 @@ export function ActivityScreen() {
       setUndo(null);
       return reload();
     }
-    setMessage(t(commandMessage(back.error)));
+    setMessage(commandText(back.error));
   };
 
-  const set = (patch: Partial<Values>) => form && setForm({ ...form, values: { ...form.values, ...patch } });
+  const set = (patch: Partial<Values>) =>
+    form && setForm({ ...form, dirty: true, values: { ...form.values, ...patch } });
   const problemText = (...fields: ActivityField[]): string | undefined => {
     const found = form?.problems.find((p) => fields.includes(p.field));
     return found ? problemMessage(found) : undefined;
@@ -355,7 +357,7 @@ export function ActivityScreen() {
           ) : null}
           {saveState.kind === 'saving' ? <AppText color="muted">{t('state.saving')}</AppText> : null}
           {saveState.kind === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
-          {saveState.kind === 'error' ? <StatusBanner tone="error" message={t(saveState.messageKey)} /> : null}
+          {saveState.kind === 'error' ? <StatusBanner tone="error" message={saveState.message} /> : null}
           <Button
             label={t(
               saveState.kind === 'unconfirmed' ? 'action.retry' : form.editing ? 'action.saveChanges' : 'action.save',

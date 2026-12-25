@@ -173,7 +173,8 @@ describe.each(WIDTHS)('SCR-072 personal foods at %i px', (width) => {
 
 describe.each(WIDTHS)('F-030 serving controls at %i px', (width) => {
   const one = () => server([{ name: 'Ovăz', basis: 'per_100_g', energy: '380' }]);
-  const saveServing = () => screen.getByRole('button', { name: t('food.serving.save') });
+  const ofOats = (action: string) => t('a11y.itemAction', { action, item: 'Ovăz' });
+  const saveServing = () => screen.getByRole('button', { name: ofOats(t('food.serving.save')) });
   const nameBox = () => screen.getByRole('textbox', { name: t('food.serving.name') });
   const gramsBox = () => screen.getByRole('textbox', { name: t('food.serving.grams') });
 
@@ -213,7 +214,9 @@ describe.each(WIDTHS)('F-030 serving controls at %i px', (width) => {
     server([{ name: 'Lapte', basis: 'per_100_ml', energy: '64' }]);
     open(width);
     expect(await screen.findByText(t('food.serving.basis.mass_only'))).toBeTruthy();
-    expect(screen.queryByRole('button', { name: t('food.serving.save') })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: t('a11y.itemAction', { action: t('food.serving.save'), item: 'Lapte' }) }),
+    ).toBeNull();
   });
 
   test('a lost answer is retried with the same operation id and the serving is written once', async () => {
@@ -225,7 +228,7 @@ describe.each(WIDTHS)('F-030 serving controls at %i px', (width) => {
     await user.type(gramsBox(), '50');
     await user.click(saveServing());
     expect(await screen.findByText(t('food.form.unconfirmed'))).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: t('action.retry') }));
+    await user.click(screen.getByRole('button', { name: ofOats(t('action.retry')) }));
     expect(await screen.findByText(t('food.serving.saved'))).toBeTruthy();
     expect(db.sent.serving[1]).toEqual(db.sent.serving[0]);
     await waitFor(() => expect(db.servings).toHaveLength(1));
@@ -248,7 +251,9 @@ describe.each(WIDTHS)('F-030 serving controls at %i px', (width) => {
     one();
     open(width);
     expect(await screen.findByText('Ovăz')).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: t('food.serving.title') })).toBeNull();
+    expect(
+      screen.queryByRole('heading', { name: t('a11y.itemAction', { action: t('food.serving.title'), item: 'Ovăz' }) }),
+    ).toBeNull();
     expect(foodServings.listServings).not.toHaveBeenCalled();
   });
 });

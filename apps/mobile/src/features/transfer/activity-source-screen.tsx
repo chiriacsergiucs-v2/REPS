@@ -61,7 +61,10 @@ function ActivityList({ accountId }: { accountId: AccountId }) {
       {load.status === 'error' ? <RetryBlock onRetry={reload} error={load.error} /> : null}
       {load.status === 'ready' ? (
         load.value.activities.length === 0 ? (
-          <AppText color="muted">{t('activitySource.list.empty')}</AppText>
+          <>
+            <AppText color="muted">{t('activitySource.list.empty')}</AppText>
+            <AppText color="muted">{t('activitySource.list.emptyPhone')}</AppText>
+          </>
         ) : (
           <>
             <AppText accessibilityRole="header">{t('activitySource.source.title')}</AppText>

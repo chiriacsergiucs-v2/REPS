@@ -163,6 +163,8 @@ export const roTransfer = {
   'activitySource.result.see': 'Vezi activitățile importate',
   'activitySource.list.title': 'Activități importate',
   'activitySource.list.empty': 'Nu ai activități importate încă.',
+  /** The phone's next step under the empty state: file import is web only (Task 900). */
+  'activitySource.list.emptyPhone': 'Le poți importa din aplicația web.',
   'activitySource.list.import': 'Importă un fișier',
   'activitySource.list.loadFailed': 'Activitățile nu au putut fi citite.',
   'activitySource.list.caption': 'Activitățile importate, în ordinea sursei preferate',

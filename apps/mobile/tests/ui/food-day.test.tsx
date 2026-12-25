@@ -87,6 +87,8 @@ beforeEach(() => {
   // The sections under the day read fine here, so the only retry on screen is the day's own.
   mockFood.getNutrientTargets = jest.fn(async () => ok([]));
   mockFood.getWaterDay = jest.fn(async () => ok({ date: TODAY, entries: [], totalMl: 0 }));
+  mockFood.getDayMacros = jest.fn(async () => ok({ journalDate: TODAY, lines: [] }));
+  mockFood.getDayNutrients = jest.fn(async () => ok({ journalDate: TODAY, lines: [] }));
 });
 
 describe('FoodDayScreen', () => {

@@ -28,25 +28,34 @@ import { AMOUNT_UNIT_KEY, mlText, NUTRIENT_LABEL } from './shared.ts';
 
 type Props = { date: CivilDate; accountId: AccountId; reloadKey: number };
 
-/** The result stored with the date and account it belongs to; another key reads as nothing (no stale day). */
+/** The result stored with the date and account it belongs to; another key reads as nothing (no stale day). A failed
+ * read drops the old value and keeps the error, so old totals never stay after a change (QG-15). */
 function useDayRead<T>(
   { date, accountId, reloadKey }: Props,
-  read: (input: { date: CivilDate; accountId: AccountId }) => Promise<{ ok: true; value: T } | { ok: false }>,
-): T | null {
-  const [stored, setStored] = useState<{ key: string; value: T } | null>(null);
+  read: (input: {
+    date: CivilDate;
+    accountId: AccountId;
+  }) => Promise<{ ok: true; value: T } | { ok: false; error: { readonly kind: string } }>,
+): { value: T | null; error: { readonly kind: string } | undefined; retry: () => void } {
+  const [stored, setStored] = useState<{ key: string; value: T | null; error?: { readonly kind: string } } | null>(
+    null,
+  );
+  const [attempt, setAttempt] = useState(0);
   const key = `${accountId}:${date}`;
   useEffect(() => {
     let live = true;
     void read({ date, accountId }).then((result) => {
-      if (live && result.ok) setStored({ key, value: result.value });
+      if (!live) return;
+      setStored(result.ok ? { key, value: result.value } : { key, value: null, error: result.error });
     });
     return () => {
       live = false;
     };
     // `read` is a module-level function of the data object.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date, accountId, reloadKey]);
-  return stored?.key === key ? stored.value : null;
+  }, [date, accountId, reloadKey, attempt]);
+  const view = stored?.key === key ? stored : null;
+  return { value: view?.value ?? null, error: view?.error, retry: () => setAttempt((n) => n + 1) };
 }
 
 export function withoutText(count: number): string {
@@ -77,9 +86,10 @@ function macroText(line: MacroSummaryLine): string {
 
 /** Macro totals of the day with each macro's share of the macro energy (C-FO-32, C-FO-33). */
 export function MacroTotals(props: Props & { totals: DayTotals }) {
-  const day: DayMacros | null = useDayRead(props, (input) => foodData.getDayMacros(input));
+  const { value: day, error, retry } = useDayRead<DayMacros>(props, (input) => foodData.getDayMacros(input));
   const theme = useTheme();
   const lines = day ? macroSummary(day) : [];
+  if (error) return <RetryBlock error={error} onRetry={retry} />;
   if (!day || lines.length === 0) return null;
   const breakdown = macroBreakdown(day, props.totals);
   const shares = breakdown?.shares.kind === 'shares' ? breakdown.shares.values : [];
@@ -127,9 +137,10 @@ export function MacroTotals(props: Props & { totals: DayTotals }) {
 
 /** Nutrient totals of the day (F-094, C-FO-28): the total of entered values and the entries with no value. */
 export function NutrientTotals(props: Props) {
-  const day: DayNutrients | null = useDayRead(props, (input) => foodData.getDayNutrients(input));
+  const { value: day, error, retry } = useDayRead<DayNutrients>(props, (input) => foodData.getDayNutrients(input));
   const theme = useTheme();
   const lines = day?.lines.filter((line) => line.entriesWithValue > 0) ?? [];
+  if (error) return <RetryBlock error={error} onRetry={retry} />;
   if (lines.length === 0) return null;
   return (
     <View style={{ gap: theme.spacing.space1 }}>

@@ -24,8 +24,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  # One deploy at a time; a queued deploy waits instead of cancelling one that is migrating.
-  group: deploy-staging
+  # One deploy at a time; a queued deploy waits instead of cancelling one that is migrating. A CI run that was not a
+  # push (a fork branch named `main`) gets its own group, so it cannot replace a pending real deploy.
+  group: >-
+    deploy-staging${{ github.event_name == 'workflow_run' && github.event.workflow_run.event != 'push' &&
+    format('-ignored-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 jobs:
   guard:

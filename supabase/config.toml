@@ -46,8 +46,9 @@ enabled = true
 port = 54324
 
 [storage]
-# No file storage (D-418, ADR-009).
-enabled = false
+# File storage holds only the catalogue report photos (bucket food-catalog-issue-photos, ADR-025; amends D-418).
+# On locally and in CI, so the SQL tests bind the bucket policies of the migrations.
+enabled = true
 
 [auth]
 enabled = true

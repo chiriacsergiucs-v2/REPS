@@ -1,6 +1,7 @@
 // @reps/ui-native (ADR-032, Task 705): the React Native kit of the mobile app, built from @reps/tokens.
 export { useAnnounce, useReduceMotion } from './a11y.ts';
 export { AppText, type AppTextProps } from './AppText.tsx';
+export { Ambient } from './Ambient.tsx';
 export { Banner, type BannerProps } from './Banner.tsx';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet.tsx';
 export { Card, type CardProps } from './Card.tsx';
@@ -11,6 +12,13 @@ export { Button, type ButtonProps } from './Button.tsx';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog.tsx';
 export { ErrorCaption } from './ErrorCaption.tsx';
 export { KitStateView, READY, type KitState } from './KitState.tsx';
+export { Icon, type IconName } from './Icon.tsx';
+export { IconButton, type IconButtonProps } from './IconButton.tsx';
+export { List } from './List.tsx';
+export { BARS, ChromeInsets, NavBar, TopBar, type NavItem, type TopBarProps } from './Chrome.tsx';
+export { ProgressRing } from './ProgressRing.tsx';
+export { Stepper, type StepperProps } from './Stepper.tsx';
+export { BackControl, TextButton, type TextButtonProps } from './TextButton.tsx';
 export { ListRow, type ListRowProps } from './ListRow.tsx';
 export { Loading } from './Loading.tsx';
 export { CHECK_MARK, DOT_MARK } from './marks.ts';

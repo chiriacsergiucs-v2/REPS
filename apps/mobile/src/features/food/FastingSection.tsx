@@ -7,7 +7,17 @@ import { LOCALE, t, type MessageKey } from '@reps/i18n';
 import { fastDuration, foodData, type Fast } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
-import { AppText, Button, ListRow, StatusBanner, useFormFocus, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  IconButton,
+  List,
+  ListRow,
+  StatusBanner,
+  Surface,
+  useFormFocus,
+  useTheme,
+} from '@reps/ui-native';
 import { useEffect, useRef, useState, type ComponentRef, type Ref } from 'react';
 import { AccessibilityInfo, View, type Text } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -195,10 +205,8 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
     });
 
   return (
-    <View style={{ gap: theme.spacing.space2 }}>
-      <AppText accessibilityRole="header" color="muted">
-        {t('food.fasting.title')}
-      </AppText>
+    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+      <AppText accessibilityRole="header">{t('food.fasting.title')}</AppText>
       {message && editing === null ? <StatusBanner tone="error" message={t(message)} /> : null}
       {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {fasts && open ? (
@@ -230,21 +238,24 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
         />
       ) : null}
       {fasts && fasts.length === 0 ? <AppText color="muted">{t('food.fasting.empty')}</AppText> : null}
-      {finished.map((fast) => (
-        <ListRow
-          key={fast.id}
-          title={rowText(fast)}
-          trailing={
-            <Button
-              ref={openerRef(fast.id)}
-              variant="secondary"
-              label={t('food.fasting.edit')}
-              accessibilityLabel={t('a11y.itemAction', { action: t('food.fasting.edit'), item: rowText(fast) })}
-              onPress={() => edit(fast)}
-            />
-          }
-        />
-      ))}
-    </View>
+      <List>
+        {finished.map((fast) => (
+          <ListRow
+            key={fast.id}
+            title={rowText(fast)}
+            trailing={
+              <IconButton
+                icon="pencil"
+                ref={openerRef(fast.id)}
+                variant="plain"
+
+                label={t('a11y.itemAction', { action: t('food.fasting.edit'), item: rowText(fast) })}
+                onPress={() => edit(fast)}
+              />
+            }
+          />
+        ))}
+      </List>
+    </Surface>
   );
 }

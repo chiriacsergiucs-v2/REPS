@@ -7,7 +7,7 @@ import { t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { sessionExerciseNames, strengthData, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, Button, List, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
@@ -178,32 +178,36 @@ export function WorkoutsScreen() {
       ) : current ? (
         <Button label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
       ) : draft === null ? (
-        <Button label={t('journal.startWorkout')} onPress={() => void start()} />
+        <Button icon="dumbbell" label={t('journal.startWorkout')} onPress={() => void start()} />
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
-      <Button variant="secondary" label={t('workouts.calendar')} onPress={() => strengthRoutes.calendar()} />
-      <Button variant="secondary" label={tActivity('activity.link')} onPress={strengthRoutes.activity} />
-      {FEATURE_F_018 && FEATURE_F_108 ? (
-        <Button variant="secondary" label={t('schedule.title')} onPress={() => router.push(SCHEDULE_HREF)} />
-      ) : null}
+      <List>
+        <ListRow title={t('workouts.calendar')} onPress={() => strengthRoutes.calendar()} />
+        <ListRow title={tActivity('activity.link')} onPress={strengthRoutes.activity} />
+        {FEATURE_F_018 && FEATURE_F_108 ? (
+          <ListRow title={t('schedule.title')} onPress={() => router.push(SCHEDULE_HREF)} />
+        ) : null}
+      </List>
       <AppText variant="body" accessibilityRole="header">
         {t('workouts.history')}
       </AppText>
       {sessions === 'loading' ? <LoadingLine /> : null}
       {sessions === 'failed' ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
       {Array.isArray(sessions) && sessions.length === 0 ? <AppText color="muted">{t('workouts.empty')}</AppText> : null}
-      {Array.isArray(sessions)
-        ? sessions
-            .slice(0, shown)
-            .map((s) => (
-              <ListRow
-                key={s.id}
-                title={shortDate(s.sessionDate, today)}
-                onPress={() => strengthRoutes.session(s.id)}
-                subtitle={[sessionExerciseNames(s.sets), setsText(s.sets.length)].join(' · ')}
-              />
-            ))
-        : null}
+      <List>
+        {Array.isArray(sessions)
+          ? sessions
+              .slice(0, shown)
+              .map((s) => (
+                <ListRow
+                  key={s.id}
+                  title={shortDate(s.sessionDate, today)}
+                  onPress={() => strengthRoutes.session(s.id)}
+                  subtitle={[sessionExerciseNames(s.sets), setsText(s.sets.length)].join(' · ')}
+                />
+              ))
+          : null}
+      </List>
       {Array.isArray(sessions) && sessions.length > shown ? (
         <Button variant="secondary" label={t('workouts.loadMore')} onPress={() => void showMore()} />
       ) : null}

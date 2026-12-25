@@ -6,7 +6,16 @@
 import { CATEGORIES, consentData, type Category, type GrantState } from '@reps/domain-consent';
 import { t, formatDateTime } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
-import { AppText, Button, ConfirmDialog, OfflineBanner, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Button,
+  ConfirmDialog,
+  OfflineBanner,
+  Screen,
+  StatusBanner,
+  useTheme,
+} from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
@@ -47,7 +56,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
   const [confirming, setConfirming] = useState<Pending | null>(null);
   const [stale, setStale] = useState(false);
 
-  const back = <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />;
+  const back = <BackControl label={t('action.back')} onPress={() => router.back()} />;
 
   // A reload that shows the requested state answers the unconfirmed send: the mark is dropped, not just hidden, so a
   // later change of the grant cannot bring it back.

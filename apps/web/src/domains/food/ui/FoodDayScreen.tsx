@@ -17,6 +17,7 @@ import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { readCache } from '../../../platform/read-cache/index.ts';
 import {
+  Icon,
   Button,
   ConfirmDialog,
   DateStepper,
@@ -340,34 +341,51 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
       ) : null}
       <AddFoodMenu {...props} items={props.addItems} />
       {props.addToMeal && slots.length > 0 ? (
-        <ul className="food__menu-items">
+        <ul className="list">
           {slots.map((slot) => (
-            <li key={slot.id}>
-              <a className="link" href={nav.href(nav.add({ date, meal: slot.id }))}>
-                {tSlot('food.entry.slot.add', { slot: slot.label })}
-              </a>
+            <li key={slot.id} className="food__meal">
+              <span className="food__meal-name">{slot.label}</span>
               {props.addItems.includes('search') ? (
-                <a className="link" href={nav.href(nav.search({ date, meal: slot.id }))}>
-                  {t('food.catalog.search.forMeal', { slot: slot.label })}
+                <a
+                  className="btn btn--text btn--icon"
+                  aria-label={t('food.catalog.search.forMeal', { slot: slot.label })}
+                  href={nav.href(nav.search({ date, meal: slot.id }))}
+                >
+                  <Icon name="search" />
                 </a>
               ) : null}
               {props.addItems.includes('scan') ? (
-                <a className="link" href={nav.href(nav.scan({ date, meal: slot.id }))}>
-                  {t('food.scan.forMeal', { slot: slot.label })}
+                <a
+                  className="btn btn--text btn--icon"
+                  aria-label={t('food.scan.forMeal', { slot: slot.label })}
+                  href={nav.href(nav.scan({ date, meal: slot.id }))}
+                >
+                  <Icon name="barcode" />
                 </a>
               ) : null}
+              <a
+                className="btn btn--text btn--icon"
+                aria-label={tSlot('food.entry.slot.add', { slot: slot.label })}
+                href={nav.href(nav.add({ date, meal: slot.id }))}
+              >
+                <Icon name="plus" />
+              </a>
             </li>
           ))}
         </ul>
       ) : null}
-      {props.SaveMealSlot && load.kind === 'ready' ? <props.SaveMealSlot {...props} /> : null}
-      {props.IdeasSlot ? <props.IdeasSlot {...props} /> : null}
-      {props.TrendsSlot ? <props.TrendsSlot /> : null}
-      {props.PlanSlot ? <props.PlanSlot /> : null}
-      {props.OwnFoodsSlot ? <props.OwnFoodsSlot /> : null}
-      {props.ReportSlot ? <props.ReportSlot /> : null}
-      {props.AnalysisSlot ? <props.AnalysisSlot /> : null}
-      {props.ShareSlot && load.kind === 'ready' && load.day.entries.length > 0 ? <props.ShareSlot date={date} /> : null}
+      <div className="list food__more">
+        {props.SaveMealSlot && load.kind === 'ready' ? <props.SaveMealSlot {...props} /> : null}
+        {props.IdeasSlot ? <props.IdeasSlot {...props} /> : null}
+        {props.TrendsSlot ? <props.TrendsSlot /> : null}
+        {props.PlanSlot ? <props.PlanSlot /> : null}
+        {props.OwnFoodsSlot ? <props.OwnFoodsSlot /> : null}
+        {props.ReportSlot ? <props.ReportSlot /> : null}
+        {props.AnalysisSlot ? <props.AnalysisSlot /> : null}
+        {props.ShareSlot && load.kind === 'ready' && load.day.entries.length > 0 ? (
+          <props.ShareSlot date={date} />
+        ) : null}
+      </div>
       {writeError ? (
         <p role="alert" className="field__error">
           {writeError}

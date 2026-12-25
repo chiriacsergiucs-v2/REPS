@@ -24,6 +24,8 @@ const PATHS = {
   calendar: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',
   upload: 'M12 16V4M7 9l5-5 5 5M4 20h16',
   download: 'M12 4v12M7 11l5 5 5-5M4 20h16',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5',
+  barcode: 'M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14',
 } as const;
 
 export type IconName = keyof typeof PATHS;

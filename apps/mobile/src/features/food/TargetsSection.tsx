@@ -75,9 +75,7 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
 
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      <AppText accessibilityRole="header" color="muted">
-        {t('food.targets.title')}
-      </AppText>
+      <AppText accessibilityRole="header">{t('food.targets.title')}</AppText>
       {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {targets && targets.length === 0 ? <AppText color="muted">{t('food.targets.empty')}</AppText> : null}
       {targets?.map((target) => (

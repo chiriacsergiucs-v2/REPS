@@ -96,6 +96,7 @@
 .food__row,
 .food__actions {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-2) var(--space-4);
@@ -129,6 +130,10 @@
 .food__list > li + li {
   border-top: 1px solid var(--card-border);
 }
+/* The list draws the line between entries, so the row draws none. */
+.food__list > li + li > .row {
+  border-top: 0;
+}
 .food__entry > .row {
   flex: 1 1 calc(var(--target) * 4);
 }
@@ -141,6 +146,46 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-4);
+}
+/* One row per meal: its name and the ways to add to it, as icons. */
+.food__meal {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+}
+.food__meal + .food__meal {
+  border-top: 1px solid var(--card-border);
+}
+.food__meal-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* The day's links to other food screens: rows of one card, each with a chevron. */
+.food__more:empty {
+  display: none;
+}
+.food__more > .link {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  color: inherit;
+}
+.food__more > .link + .link {
+  border-top: 1px solid var(--card-border);
+}
+.food__more > .link::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline: var(--space-2);
+  border: solid var(--muted);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
 }
 .food__meta,
 .food__marker {

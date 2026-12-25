@@ -5,7 +5,7 @@ import { useReduceMotion } from './a11y.ts';
 import { AppText } from './AppText.tsx';
 import { KitStateView, READY, type KitState } from './KitState.tsx';
 import { Surface } from './Surface.tsx';
-import { useTheme } from './theme.tsx';
+import { SCRIM, useTheme } from './theme.tsx';
 
 export type BottomSheetProps = {
   open: boolean;
@@ -51,7 +51,7 @@ export function BottomSheet({
         <Pressable
           accessible={false}
           onPress={closeOnBackdrop ? onClose : undefined}
-          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: SCRIM }}
         />
         {/* An opaque base under the glass surface keeps the page from showing through the sheet. */}
         <View

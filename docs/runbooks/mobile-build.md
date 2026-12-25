@@ -71,8 +71,10 @@ Question 173).
   network or telemetry code found in their sources: `expo-print` 58.0.9 (newest patch inside SDK 58's `~58.0.7`) and
   `react-native-view-shot` 6.1.1 (the version `bundledNativeModules.json` names; its optional web peer is not installed).
   Both need a new native build.
-- `react-native-svg` was not added: it brings `mdn-data` (CC0-1.0), which is not on the licence allowlist
-  (`scripts/check-licences.mjs`). The history charts are plain views (`src/features/overview/LineChart.tsx`).
+- `react-native-svg` 15.16.0 (the version `bundledNativeModules.json` names; MIT) draws the icons, the progress ring and
+  the ambient glow of the kit (Task 912). It brings `mdn-data` (CC0-1.0), which the owner allowed on 2026-12-25
+  (`scripts/check-licences.mjs`). It needs a new native build. The history charts are still plain views
+  (`src/features/overview/LineChart.tsx`).
 - Print (nutrition report): the app builds the HTML (`src/features/food/report-html.ts`) and `src/platform/print.ts`
   hands it to the system dialog; the app writes no file.
 - Pictures (weekly summary, story image `/food/share`): `src/platform/picture.ts` captures the view as base64, writes a

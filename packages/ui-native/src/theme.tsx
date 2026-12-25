@@ -6,6 +6,9 @@ import type { StyleProp, ViewStyle } from 'react-native';
 
 export type BarTone = 'brand' | 'accent' | 'fresh';
 
+/** The design-system artifact's sheet scrim. */
+export const SCRIM = 'rgba(0, 0, 0, 0.35)';
+
 const ThemeContext = createContext<NativeTheme>(themes[DEFAULT_THEME_ID]);
 
 /** A blur view the app supplies (expo-blur's BlurView); the kit imports no native module itself (Task 713). */

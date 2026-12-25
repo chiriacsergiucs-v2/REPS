@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { Surface } from './Surface.tsx';
 import { AppText } from './AppText.tsx';
-import { CHEVRON } from './marks.ts';
+import { Icon } from './Icon.tsx';
+import { useInList } from './List.tsx';
 import { useTheme } from './theme.tsx';
 import { MIN_TARGET } from './target.ts';
 
@@ -24,11 +25,13 @@ export type ListRowProps = {
  */
 export function ListRow({ title, subtitle, onPress, onLongPress, trailing }: ListRowProps) {
   const theme = useTheme();
+  // A row of a List shares the list's card.
+  const Frame = useInList() ? View : Surface;
   const text = (
     <View style={{ flex: 1, gap: theme.spacing.space1 }}>
       <AppText>{title}</AppText>
       {subtitle ? (
-        <AppText variant="caption" color="muted">
+        <AppText size={14} color="muted">
           {subtitle}
         </AppText>
       ) : null}
@@ -38,29 +41,31 @@ export function ListRow({ title, subtitle, onPress, onLongPress, trailing }: Lis
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.space2,
-    padding: theme.spacing.space4,
+    paddingVertical: theme.spacing.space2,
+    paddingHorizontal: theme.spacing.space4,
+    minHeight: MIN_TARGET + theme.spacing.space2,
   } as const;
   if (!onPress) {
     return (
-      <Surface style={style}>
+      <Frame style={style}>
         {text}
         {trailing}
-      </Surface>
+      </Frame>
     );
   }
   return (
-    <Surface style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <Frame style={{ flexDirection: 'row', alignItems: 'center' }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')}
         onPress={onPress}
         onLongPress={onLongPress}
-        style={({ pressed }) => ({ ...style, flex: 1, minHeight: MIN_TARGET, opacity: pressed ? 0.6 : 1 })}
+        style={({ pressed }) => ({ ...style, flex: 1, opacity: pressed ? 0.6 : 1 })}
       >
         {text}
-        {trailing ? null : <AppText color="muted">{CHEVRON}</AppText>}
+        {trailing ? null : <Icon name="chevron-right" color={theme.colors.muted} />}
       </Pressable>
-      {trailing ? <View style={{ paddingRight: theme.spacing.space4 }}>{trailing}</View> : null}
-    </Surface>
+      {trailing ? <View style={{ paddingRight: theme.spacing.space2 }}>{trailing}</View> : null}
+    </Frame>
   );
 }

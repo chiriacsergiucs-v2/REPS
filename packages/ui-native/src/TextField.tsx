@@ -46,9 +46,7 @@ export function TextField({
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space1 }}>
-      <AppText variant="caption" color="muted">
-        {label}
-      </AppText>
+      <AppText>{label}</AppText>
       <TextInput
         {...input}
         {...(ref ? { ref } : {})}
@@ -71,11 +69,7 @@ export function TextField({
           backgroundColor: theme.colors.surface200,
         }}
       />
-      {hint ? (
-        <AppText variant="caption" color="muted">
-          {hint}
-        </AppText>
-      ) : null}
+      {hint ? <AppText color="muted">{hint}</AppText> : null}
       {errorText ? <ErrorCaption text={errorText} /> : null}
     </View>
   );

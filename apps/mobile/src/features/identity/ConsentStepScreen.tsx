@@ -4,7 +4,7 @@
 // from the build (platform/controller.ts, EXPO_PUBLIC_CONTROLLER_NAME), like the privacy notice; until the owner sets a
 // name it is the approved placeholder wording (D-491, D-502) (Task 799).
 import { t, type MessageKey } from '@reps/i18n';
-import { AppText, Button, Screen } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { CONTROLLER_PLACEHOLDER } from '@reps/shared/controller';
@@ -66,7 +66,7 @@ export function ConsentStepScreen() {
 
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={notNow} />
+      <BackControl label={t('action.back')} onPress={notNow} />
       <AppText variant="title">{t('consent.title')}</AppText>
       {TEXT.map((key) => (
         <AppText key={key}>{t(key)}</AppText>

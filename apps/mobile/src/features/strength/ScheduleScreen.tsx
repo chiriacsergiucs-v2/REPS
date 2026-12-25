@@ -23,13 +23,16 @@ import { tScheduleRemove } from '@reps/i18n/w2strength';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import {
   AppText,
+  BackControl,
   BottomSheet,
   Button,
   ChoiceGroup,
   ConfirmDialog,
   ErrorCaption,
   Screen,
+  Stepper,
   Surface,
+  TextButton,
   useTheme,
 } from '@reps/ui-native';
 import { useState } from 'react';
@@ -146,22 +149,28 @@ export function ScheduleScreen() {
   const view = week ? weekView(week) : null;
   const sheetDay = sheet && view ? view.find((d) => d.date === sheet.date) : undefined;
 
+  const weekText = t('schedule.week', {
+    start: formatCivilDate(weekStart, 'dayMonth'),
+    end: formatCivilDate(addDays(weekStart, 6), 'dayMonth'),
+  });
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+      <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText accessibilityRole="header" variant="title">
         {t('schedule.title')}
       </AppText>
       <AppText>{t('schedule.intro')}</AppText>
-      <Button variant="secondary" label={t('schedule.weekPrev')} onPress={() => setWeekStart(addDays(weekStart, -7))} />
-      <Button variant="secondary" label={t('schedule.weekNow')} onPress={() => setWeekStart(weekStartOfDate(today))} />
-      <Button variant="secondary" label={t('schedule.weekNext')} onPress={() => setWeekStart(addDays(weekStart, 7))} />
-      <Section
-        title={t('schedule.week', {
-          start: formatCivilDate(weekStart, 'dayMonth'),
-          end: formatCivilDate(addDays(weekStart, 6), 'dayMonth'),
-        })}
-      >
+      <Stepper
+        value={weekText}
+        previousLabel={t('schedule.weekPrev')}
+        nextLabel={t('schedule.weekNext')}
+        onPrevious={() => setWeekStart(addDays(weekStart, -7))}
+        onNext={() => setWeekStart(addDays(weekStart, 7))}
+      />
+      {weekStart !== weekStartOfDate(today) ? (
+        <TextButton label={t('schedule.weekNow')} onPress={() => setWeekStart(weekStartOfDate(today))} />
+      ) : null}
+      <Section>
         {problem ? <ErrorCaption text={problem} /> : null}
         <AppText accessibilityLiveRegion="polite">{saving ? t('state.saving') : status}</AppText>
         {schedule.status === 'loading' ? <LoadingLine /> : null}

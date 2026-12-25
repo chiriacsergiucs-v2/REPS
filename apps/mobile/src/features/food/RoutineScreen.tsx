@@ -15,7 +15,18 @@ import {
 } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, ListRow, Screen, TextField } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Button,
+  Checkbox,
+  ChoiceGroup,
+  ErrorCaption,
+  IconButton,
+  ListRow,
+  Screen,
+  TextField,
+} from '@reps/ui-native';
 import { usePreventRemove } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
@@ -147,7 +158,7 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
 
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+      <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <AppText variant="title" accessibilityRole="header">
         {t('food.routine.title')}
       </AppText>
@@ -169,8 +180,9 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
                     title={[name, days].join(' · ')}
                     {...(item.active ? {} : { subtitle: t('food.routine.inactive') })}
                     trailing={
-                      <Button
-                        variant="secondary"
+                      <IconButton
+                        icon="pencil"
+                        variant="plain"
                         label={t('food.suggestions.edit', { name })}
                         onPress={() => {
                           setErrors({});

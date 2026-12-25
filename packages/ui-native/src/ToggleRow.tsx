@@ -1,5 +1,7 @@
 import { Switch, View } from 'react-native';
 import { AppText } from './AppText.tsx';
+import { useInList } from './List.tsx';
+import { MIN_TARGET } from './target.ts';
 import { Surface } from './Surface.tsx';
 import { useTheme } from './theme.tsx';
 
@@ -15,9 +17,17 @@ export type ToggleRowProps = {
 /** A card row with a label, an optional hint and a switch; the label is also the switch's accessibility label. */
 export function ToggleRow({ label, hint, value, onValueChange, disabled = false }: ToggleRowProps) {
   const theme = useTheme();
+  const Frame = useInList() ? View : Surface;
   return (
-    <Surface
-      style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2, padding: theme.spacing.space4 }}
+    <Frame
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: theme.spacing.space2,
+        minHeight: MIN_TARGET + theme.spacing.space2,
+        paddingVertical: theme.spacing.space2,
+        paddingHorizontal: theme.spacing.space4,
+      }}
     >
       <View style={{ flex: 1, gap: theme.spacing.space1 }}>
         <AppText>{label}</AppText>
@@ -36,6 +46,6 @@ export function ToggleRow({ label, hint, value, onValueChange, disabled = false 
         trackColor={{ true: theme.colors.focus, false: theme.colors.controlBorder }}
         ios_backgroundColor={theme.colors.controlBorder}
       />
-    </Surface>
+    </Frame>
   );
 }

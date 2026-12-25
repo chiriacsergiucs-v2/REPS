@@ -7,13 +7,15 @@ import { lastDayOf, monthGrid, sessionExerciseNames, strengthData, type Calendar
 import { addMonths, type CivilDate, type CivilMonth } from '@reps/shared/time';
 import {
   AppText,
-  Button,
+  BackControl,
   CHECK_MARK,
   DOT_MARK,
+  List,
   ListRow,
   MIN_TARGET,
   Screen,
   StatusBanner,
+  Stepper,
   useAnnounce,
   useTheme,
 } from '@reps/ui-native';
@@ -98,21 +100,15 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
 
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+      <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{t('calendar.title')}</AppText>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Button
-          variant="secondary"
-          label={t('date.prevMonth')}
-          onPress={() => strengthRoutes.setMonth(addMonths(month, -1))}
-        />
-        <AppText accessibilityLiveRegion="polite">{formatMonth(month)}</AppText>
-        <Button
-          variant="secondary"
-          label={t('date.nextMonth')}
-          onPress={() => strengthRoutes.setMonth(addMonths(month, 1))}
-        />
-      </View>
+      <Stepper
+        value={formatMonth(month)}
+        previousLabel={t('date.prevMonth')}
+        nextLabel={t('date.nextMonth')}
+        onPrevious={() => strengthRoutes.setMonth(addMonths(month, -1))}
+        onNext={() => strengthRoutes.setMonth(addMonths(month, 1))}
+      />
       {days.status === 'loading' ? <LoadingLine /> : null}
       {days.status === 'error' ? (
         <RetryBlock
@@ -189,16 +185,18 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
           {sessions.status === 'ready' && sessions.value.length === 0 ? (
             <AppText>{t('calendar.noLogged')}</AppText>
           ) : null}
-          {sessions.status === 'ready'
-            ? sessions.value.map((s) => (
-                <ListRow
-                  key={s.id}
-                  title={sessionExerciseNames(s.sets)}
-                  subtitle={setsText(s.sets.length)}
-                  onPress={() => strengthRoutes.session(s.id)}
-                />
-              ))
-            : null}
+          <List>
+            {sessions.status === 'ready'
+              ? sessions.value.map((s) => (
+                  <ListRow
+                    key={s.id}
+                    title={sessionExerciseNames(s.sets)}
+                    subtitle={setsText(s.sets.length)}
+                    onPress={() => strengthRoutes.session(s.id)}
+                  />
+                ))
+              : null}
+          </List>
         </View>
       ) : null}
     </Screen>

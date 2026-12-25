@@ -3,6 +3,7 @@ import { useAnnounce } from './a11y.ts';
 import { AppText } from './AppText.tsx';
 import { Button } from './Button.tsx';
 import { KitStateView, READY, type KitState } from './KitState.tsx';
+import { Icon } from './Icon.tsx';
 import { Surface } from './Surface.tsx';
 import { useTheme } from './theme.tsx';
 
@@ -15,7 +16,7 @@ export type BannerProps = {
   disabled?: boolean;
 };
 
-const MARK = { info: 'ℹ', warn: '!', ok: '✓', error: '✕' } as const;
+const MARK = { info: 'info', warn: 'alert', ok: 'check', error: 'alert-circle' } as const;
 
 /**
  * CMP-222 Banner (Task 754): a polite notice inside a card or section, with one optional action and a dismiss button.
@@ -42,11 +43,11 @@ export function Banner({ tone, text, action, dismiss, state = READY, disabled = 
         {state.kind === 'ready' ? (
           <>
             <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
-              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <AppText variant="caption">{MARK[tone]}</AppText>
+              <View style={{ paddingTop: 2 }}>
+                <Icon name={MARK[tone]} color={edge} />
               </View>
               <View style={{ flex: 1 }}>
-                <AppText variant="caption">{text}</AppText>
+                <AppText>{text}</AppText>
               </View>
             </View>
             {action || dismiss ? (

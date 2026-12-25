@@ -5,7 +5,19 @@ import { t, type MessageKey, uniqueNames } from '@reps/i18n';
 import { foodData, validateWaterAmount, WATER_QUICK_ML, type WaterEntry, type WaterError } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, StatusBanner, TextField, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  Chip,
+  IconButton,
+  List,
+  ListRow,
+  StatusBanner,
+  TextButton,
+  TextField,
+  useTheme,
+  Surface,
+} from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
@@ -123,21 +135,20 @@ export function WaterSection({
   };
 
   return (
-    <View style={{ gap: theme.spacing.space2 }}>
-      <AppText accessibilityRole="header" color="muted">
-        {t('food.water.title')}
-      </AppText>
+    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+      <AppText accessibilityRole="header">{t('food.water.title')}</AppText>
       {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {day && day.entries.length > 0 ? <AppText>{t('food.water.total', { ml: mlText(day.totalMl) })}</AppText> : null}
-      {WATER_QUICK_ML.map((ml) => (
-        <Button
-          key={ml}
-          variant="secondary"
-          label={t('food.water.quick', { ml: String(ml) })}
-          disabled={busy}
-          onPress={() => once(() => save(ml))}
-        />
-      ))}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+        {WATER_QUICK_ML.map((ml) => (
+          <Chip
+            key={ml}
+            text={t('food.water.quick', { ml: String(ml) })}
+            disabled={busy}
+            onPress={() => once(() => save(ml))}
+          />
+        ))}
+      </View>
       <TextField label={t('food.water.amount')} value={amount} keyboardType="number-pad" onChangeText={setAmount} />
       <Button variant="secondary" label={t('food.water.add')} disabled={busy} onPress={submitTyped} />
       {message ? <StatusBanner tone="error" message={t(message)} /> : null}
@@ -145,33 +156,30 @@ export function WaterSection({
         <ListRow
           title={t('food.water.deleted')}
           trailing={
-            <Button
-              variant="secondary"
-              label={t('action.undoDelete')}
-              disabled={busy}
-              onPress={() => once(() => restore(undo))}
-            />
+            <TextButton label={t('action.undoDelete')} disabled={busy} onPress={() => once(() => restore(undo))} />
           }
         />
       ) : null}
       {day && day.entries.length === 0 ? <AppText color="muted">{t('food.water.empty')}</AppText> : null}
-      {day?.entries.map((entry, index) => (
-        <ListRow
-          key={entry.id}
-          title={t('food.water.row', { ml: mlText(entry.amountMl) })}
-          trailing={
-            <Button
-              variant="danger"
-              label={t('action.delete')}
-              accessibilityLabel={t('a11y.itemAction', {
-                action: t('action.delete'),
-                item: names[index] ?? '',
-              })}
-              onPress={() => confirmDelete(entry)}
-            />
-          }
-        />
-      ))}
-    </View>
+      <List>
+        {day?.entries.map((entry, index) => (
+          <ListRow
+            key={entry.id}
+            title={t('food.water.row', { ml: mlText(entry.amountMl) })}
+            trailing={
+              <IconButton
+                icon="trash"
+                variant="danger"
+                label={t('a11y.itemAction', {
+                  action: t('action.delete'),
+                  item: names[index] ?? '',
+                })}
+                onPress={() => confirmDelete(entry)}
+              />
+            }
+          />
+        ))}
+      </List>
+    </Surface>
   );
 }

@@ -30,7 +30,7 @@ export function Chip({ text, selected, onPress, state = READY, disabled = false 
         opacity: disabled ? 0.55 : 1,
       }}
     >
-      <AppText variant="caption" color={on ? 'brandInk' : 'ink'}>
+      <AppText weight="600" color={on ? 'brandInk' : 'ink'}>
         {on ? ['✓', text].join(' ') : text}
       </AppText>
     </View>

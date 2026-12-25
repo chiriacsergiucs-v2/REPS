@@ -20,11 +20,7 @@ export function Section({ title, children }: { title?: string; children: ReactNo
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      {title ? (
-        <AppText accessibilityRole="header" variant="body" color="muted">
-          {title}
-        </AppText>
-      ) : null}
+      {title ? <AppText accessibilityRole="header">{title}</AppText> : null}
       {children}
     </View>
   );
@@ -59,9 +55,7 @@ export function NoteField({
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space1 }}>
-      <AppText {...(labelRef ? { ref: labelRef } : {})} variant="caption" color="muted">
-        {label}
-      </AppText>
+      <AppText {...(labelRef ? { ref: labelRef } : {})}>{label}</AppText>
       <TextInput
         multiline
         textAlignVertical="top"

@@ -16,7 +16,7 @@ import {
 import { t, formatDateTime } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
-import { AppText, Button, StatusBanner, Card, useFormFocus, useTheme } from '@reps/ui-native';
+import { AppText, Button, Card, IconButton, StatusBanner, TextButton, useFormFocus, useTheme } from '@reps/ui-native';
 import { confirmDiscard } from '../confirm-discard.ts';
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { AccessibilityInfo, Alert, AppState, View, type Text } from 'react-native';
@@ -386,9 +386,9 @@ function ClientComments({
                 })
               }
             />
-            <Button
-              label={t('action.delete')}
-              accessibilityLabel={t('a11y.itemAction', {
+            <IconButton
+              icon="trash"
+              label={t('a11y.itemAction', {
                 action: t('action.delete'),
                 item: formatDateTime(c.createdAt),
               })}
@@ -402,7 +402,7 @@ function ClientComments({
       {undo ? (
         <Card>
           <AppText>{t('comment.deleted')}</AppText>
-          <Button label={t('action.undoDelete')} variant="secondary" onPress={() => undoDelete(undo)} />
+          <TextButton label={t('action.undoDelete')} onPress={() => undoDelete(undo)} />
         </Card>
       ) : null}
       {open ? (

@@ -7,7 +7,7 @@ import { selectComparisonSets, type ComparisonSets } from '@reps/domain-coaching
 import { strengthTrainerReads, type WorkoutSession } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import { parseUuid, type Uuid } from '@reps/shared/ids';
-import { AppText, Button, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, BackControl, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useOnline } from '../../platform/network.ts';
@@ -67,7 +67,7 @@ export function ClientSessionScreen() {
   }, [idsValid, clientId, sessionId, online, attempt]);
 
   if ('redirect' in guard) return guard.redirect;
-  const back = <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />;
+  const back = <BackControl label={t('action.back')} onPress={() => router.back()} />;
   if (!idsValid || conn.status === 'missing') {
     return (
       <Screen>

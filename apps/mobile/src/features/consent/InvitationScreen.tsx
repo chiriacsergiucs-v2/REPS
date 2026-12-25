@@ -5,7 +5,7 @@
 import { consentData, type InvitationError, type InvitationPreview } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
-import { AppText, Button, Screen, StatusBanner, ToggleRow } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, StatusBanner, ToggleRow } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -93,7 +93,7 @@ export function InvitationScreen() {
     // Nothing to open: the secret is held only from the code screen.
     return (
       <Screen>
-        <Button label={t('action.back')} variant="secondary" onPress={leave} />
+        <BackControl label={t('action.back')} onPress={leave} />
         <AppText variant="title">{t('code.title')}</AppText>
         <Button label={t('conn.haveCode')} onPress={() => router.replace('/invitation-code')} />
       </Screen>
@@ -140,7 +140,7 @@ export function InvitationScreen() {
   if (view.kind === 'loading' && !alreadyConnected) {
     return (
       <Screen>
-        <Button label={t('action.back')} variant="secondary" onPress={leave} />
+        <BackControl label={t('action.back')} onPress={leave} />
         <LoadingLine />
       </Screen>
     );
@@ -149,7 +149,7 @@ export function InvitationScreen() {
     const name = view.kind === 'preview' ? trainerOf(view.preview) : '';
     return (
       <Screen>
-        <Button label={t('action.back')} variant="secondary" onPress={leave} />
+        <BackControl label={t('action.back')} onPress={leave} />
         <AppText variant="title">{name ? t('inv.title', { trainer: name }) : t('conn.title')}</AppText>
         <AppText accessibilityRole="alert">
           {name ? t('inv.alreadyConnected', { trainer: name }) : tAuditW4('inv.alreadyConnectedNoName')}
@@ -172,7 +172,7 @@ export function InvitationScreen() {
                 : null;
     return (
       <Screen>
-        <Button label={t('action.back')} variant="secondary" onPress={leave} />
+        <BackControl label={t('action.back')} onPress={leave} />
         <AppText variant="title">{t('code.title')}</AppText>
         {text ? (
           <AppText accessibilityRole="alert">{text}</AppText>
@@ -190,7 +190,7 @@ export function InvitationScreen() {
   const locked = busy || held;
   return (
     <Screen scroll>
-      <Button label={t('action.back')} variant="secondary" onPress={leave} />
+      <BackControl label={t('action.back')} onPress={leave} />
       <AppText variant="title">{t('inv.title', { trainer: name })}</AppText>
       <AppText color="muted">{t('inv.identity', { trainer: name, email: preview.trainerEmail })}</AppText>
       <AppText>{t('inv.intro', { trainer: name })}</AppText>

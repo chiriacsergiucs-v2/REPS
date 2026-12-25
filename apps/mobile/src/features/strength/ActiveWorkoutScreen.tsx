@@ -31,13 +31,16 @@ import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
 import {
   AppText,
+  BackControl,
   BottomSheet,
   Button,
   Checkbox,
+  List,
   ListRow,
   MenuButton,
   Screen,
   StatusBanner,
+  TextButton,
   TextField,
   useTheme,
 } from '@reps/ui-native';
@@ -91,9 +94,11 @@ function ExercisePicker(props: {
       <TextField label={t('picker.search')} value={query} autoCapitalize="none" onChangeText={setQuery} />
       {exercises.length === 0 && typed === '' ? <AppText color="muted">{t('picker.empty')}</AppText> : null}
       {typed !== '' && matches.length === 0 ? <AppText color="muted">{t('picker.noMatch')}</AppText> : null}
-      {matches.map((exercise) => (
-        <ListRow key={exercise.id} title={exercise.name} onPress={() => onPick(exercise)} />
-      ))}
+      <List>
+        {matches.map((exercise) => (
+          <ListRow key={exercise.id} title={exercise.name} onPress={() => onPick(exercise)} />
+        ))}
+      </List>
       {typed !== '' && !exact ? (
         <Button
           variant="secondary"
@@ -313,14 +318,14 @@ export function ActiveWorkoutScreen() {
   if (draft === 'loading')
     return (
       <Screen>
-        <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+        <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
         <LoadingLine />
       </Screen>
     );
   if (draft === 'unreadable') {
     return (
       <Screen>
-        <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+        <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
         <AppText variant="title">{t('active.title')}</AppText>
         <StatusBanner tone="error" message={t('workouts.draftUnreadable')} />
       </Screen>
@@ -329,7 +334,7 @@ export function ActiveWorkoutScreen() {
   if (draft === null)
     return (
       <Screen>
-        <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+        <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
         <LoadingLine />
       </Screen>
     );
@@ -478,7 +483,7 @@ export function ActiveWorkoutScreen() {
 
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+      <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{t('active.title')}</AppText>
       {frozen ? <StatusBanner message={t('workouts.unconfirmedCard')} /> : null}
       {frozen ? <AppText>{t('active.unconfirmedReadOnly')}</AppText> : null}
@@ -510,68 +515,11 @@ export function ActiveWorkoutScreen() {
         const reminder = reminders.find((r) => r.exerciseId === exerciseId && r.deletedAt === null);
         return (
           <View key={exerciseId} style={{ gap: theme.spacing.space2 }}>
-            <AppText accessibilityRole="header">{exercise.name}</AppText>
-            {reminder ? <AppText color="muted">{t('reminder.cue', { text: reminder.body })}</AppText> : null}
-            {reminder ? (
-              <AppText variant="caption" color="muted">
-                {t('reminder.private')}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <AppText accessibilityRole="header" shrink>
+                {exercise.name}
               </AppText>
-            ) : null}
-            {active.sets
-              .filter((s) => s.exerciseId === exerciseId)
-              .map((s, index) => (
-                <ListRow
-                  key={s.id}
-                  title={setSummary(s)}
-                  {...(FEATURE_F_050 ? { subtitle: effortText(s) } : {})}
-                  trailing={
-                    readOnly ? undefined : (
-                      <MenuButton
-                        label={t('a11y.itemOptions', {
-                          item: t('a11y.setItem', {
-                            n: String(index + 1),
-                            summary: setSummary(s),
-                            exercise: exercise.name,
-                          }),
-                        })}
-                        closeLabel={t('action.close')}
-                        items={[
-                          {
-                            label: t('active.editSet'),
-                            onPress: () => {
-                              setMessage(null);
-                              setPanel({ kind: 'edit', set: s, values: toForm(s), problems: [] });
-                            },
-                          },
-                          ...(FEATURE_F_050
-                            ? [
-                                {
-                                  label: tRunD('strength.effort.title'),
-                                  onPress: () => {
-                                    setMessage(null);
-                                    const text = s.effort === undefined ? '' : String(s.effort);
-                                    setPanel({ kind: 'effort', set: s, text, error: null });
-                                  },
-                                },
-                              ]
-                            : []),
-                          { label: t('active.deleteSet'), tone: 'danger', onPress: () => void removeSet(s) },
-                        ]}
-                      />
-                    )
-                  }
-                />
-              ))}
-            {readOnly ? null : (
-              <View style={{ gap: theme.spacing.space2 }}>
-                {current?.id !== exerciseId ? (
-                  <Button
-                    variant="secondary"
-                    label={t('active.addSet')}
-                    accessibilityLabel={t('a11y.itemAction', { action: t('active.addSet'), item: exercise.name })}
-                    onPress={() => void choose(exercise)}
-                  />
-                ) : null}
+              {readOnly ? null : (
                 <MenuButton
                   label={t('exercise.menu', { exercise: exercise.name })}
                   closeLabel={t('action.close')}
@@ -582,6 +530,71 @@ export function ActiveWorkoutScreen() {
                     { label: t('exerciseHistory.title'), onPress: () => strengthRoutes.exerciseHistory(exercise.id) },
                   ]}
                 />
+              )}
+            </View>
+            {reminder ? <AppText color="muted">{t('reminder.cue', { text: reminder.body })}</AppText> : null}
+            {reminder ? (
+              <AppText variant="caption" color="muted">
+                {t('reminder.private')}
+              </AppText>
+            ) : null}
+            <List>
+              {active.sets
+                .filter((s) => s.exerciseId === exerciseId)
+                .map((s, index) => (
+                  <ListRow
+                    key={s.id}
+                    title={setSummary(s)}
+                    {...(FEATURE_F_050 ? { subtitle: effortText(s) } : {})}
+                    trailing={
+                      readOnly ? undefined : (
+                        <MenuButton
+                          label={t('a11y.itemOptions', {
+                            item: t('a11y.setItem', {
+                              n: String(index + 1),
+                              summary: setSummary(s),
+                              exercise: exercise.name,
+                            }),
+                          })}
+                          closeLabel={t('action.close')}
+                          items={[
+                            {
+                              label: t('active.editSet'),
+                              onPress: () => {
+                                setMessage(null);
+                                setPanel({ kind: 'edit', set: s, values: toForm(s), problems: [] });
+                              },
+                            },
+                            ...(FEATURE_F_050
+                              ? [
+                                  {
+                                    label: tRunD('strength.effort.title'),
+                                    onPress: () => {
+                                      setMessage(null);
+                                      const text = s.effort === undefined ? '' : String(s.effort);
+                                      setPanel({ kind: 'effort', set: s, text, error: null });
+                                    },
+                                  },
+                                ]
+                              : []),
+                            { label: t('active.deleteSet'), tone: 'danger', onPress: () => void removeSet(s) },
+                          ]}
+                        />
+                      )
+                    }
+                  />
+                ))}
+            </List>
+            {readOnly ? null : (
+              <View style={{ gap: theme.spacing.space2 }}>
+                {current?.id !== exerciseId ? (
+                  <TextButton
+                    icon="plus"
+                    label={t('active.addSet')}
+                    accessibilityLabel={t('a11y.itemAction', { action: t('active.addSet'), item: exercise.name })}
+                    onPress={() => void choose(exercise)}
+                  />
+                ) : null}
               </View>
             )}
           </View>
@@ -591,7 +604,7 @@ export function ActiveWorkoutScreen() {
       {undo && !readOnly ? (
         <ListRow
           title={t('active.setDeleted')}
-          trailing={<Button variant="secondary" label={t('action.undoDelete')} onPress={() => void restore(undo)} />}
+          trailing={<TextButton label={t('action.undoDelete')} onPress={() => void restore(undo)} />}
         />
       ) : null}
 
@@ -726,8 +739,7 @@ export function ActiveWorkoutScreen() {
         <ListRow
           title={t('reminder.removed')}
           trailing={
-            <Button
-              variant="secondary"
+            <TextButton
               label={t('action.undoDelete')}
               onPress={() => {
                 if (undoingReminder.current) return;
@@ -745,7 +757,12 @@ export function ActiveWorkoutScreen() {
         />
       ) : null}
       {!readOnly && panel === null ? (
-        <Button variant="secondary" label={t('active.addExercise')} onPress={() => setPanel({ kind: 'picker' })} />
+        <Button
+          variant="secondary"
+          icon="plus"
+          label={t('active.addExercise')}
+          onPress={() => setPanel({ kind: 'picker' })}
+        />
       ) : null}
 
       {message ? <StatusBanner tone="error" message={message} /> : null}

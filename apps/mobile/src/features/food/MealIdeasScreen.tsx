@@ -13,7 +13,7 @@ import {
 } from '@reps/domain-food';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, BackControl, Button, List, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { useCallback } from 'react';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -55,7 +55,7 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
   const ideas = load.status === 'ready' ? load.value : null;
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+      <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <AppText variant="title" accessibilityRole="header">
         {t('food.ideas.title')}
       </AppText>
@@ -89,19 +89,21 @@ function Found({ result }: { result: MealIdeasResult }) {
       {result.kind === 'ideas' ? (
         <>
           <AppText accessibilityRole="header">{t('food.ideas.listLabel')}</AppText>
-          {result.ideas.map((idea) => (
-            <ListRow
-              key={idea.id}
-              title={idea.title}
-              subtitle={pluralText(
-                t('food.ideas.portions', {
-                  energy: energyText(idea.energyPerPortion, idea.energyUnit),
-                  n: String(idea.portions),
-                }),
-                idea.portions,
-              )}
-            />
-          ))}
+          <List>
+            {result.ideas.map((idea) => (
+              <ListRow
+                key={idea.id}
+                title={idea.title}
+                subtitle={pluralText(
+                  t('food.ideas.portions', {
+                    energy: energyText(idea.energyPerPortion, idea.energyUnit),
+                    n: String(idea.portions),
+                  }),
+                  idea.portions,
+                )}
+              />
+            ))}
+          </List>
         </>
       ) : null}
       {result.otherUnitRecipes > 0 ? (

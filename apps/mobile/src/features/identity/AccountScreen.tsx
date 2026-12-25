@@ -4,7 +4,7 @@
 // server data (ADR-011). The import and export entries open the Task 709 screens; the appearance section, the privacy notice and About
 // entries are Task 721's. The admin entry shows only when the database says the account is an admin (Task 901).
 import { t } from '@reps/i18n';
-import { AppText, Button, ListRow, OfflineBanner, Screen } from '@reps/ui-native';
+import { AppText, Button, List, ListRow, OfflineBanner, Screen } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useOnline } from '../../platform/network.ts';
@@ -66,17 +66,19 @@ export function AccountScreen() {
       <AppearanceSection />
       {FEATURE_F_124 ? <AccentSection /> : null}
       <RestAlertSetting />
-      <ListRow title={t('account.import')} onPress={() => router.push(IMPORT_HREF)} />
-      <ListRow title={t('account.export')} onPress={() => router.push(EXPORT_HREF)} />
-      {FEATURE_F_009 ? (
-        <ListRow title={t('account.notifications')} onPress={() => router.push(NOTIFICATIONS_HREF)} />
-      ) : null}
-      {FEATURE_F_126 ? (
-        <ListRow title={t('activitySource.accountLink')} onPress={() => router.push(ACTIVITIES_HREF)} />
-      ) : null}
-      {admin ? <ListRow title={t('account.admin')} onPress={() => router.push(ADMIN_HREF)} /> : null}
-      <ListRow title={t('legal.privacyLink')} onPress={() => router.push(PRIVACY_HREF)} />
-      <ListRow title={t('legal.aboutLink')} onPress={() => router.push(ABOUT_HREF)} />
+      <List>
+        <ListRow title={t('account.import')} onPress={() => router.push(IMPORT_HREF)} />
+        <ListRow title={t('account.export')} onPress={() => router.push(EXPORT_HREF)} />
+        {FEATURE_F_009 ? (
+          <ListRow title={t('account.notifications')} onPress={() => router.push(NOTIFICATIONS_HREF)} />
+        ) : null}
+        {FEATURE_F_126 ? (
+          <ListRow title={t('activitySource.accountLink')} onPress={() => router.push(ACTIVITIES_HREF)} />
+        ) : null}
+        {admin ? <ListRow title={t('account.admin')} onPress={() => router.push(ADMIN_HREF)} /> : null}
+        <ListRow title={t('legal.privacyLink')} onPress={() => router.push(PRIVACY_HREF)} />
+        <ListRow title={t('legal.aboutLink')} onPress={() => router.push(ABOUT_HREF)} />
+      </List>
       <Button label={t('account.signOut')} variant="secondary" disabled={leaving} onPress={() => void leave()} />
     </Screen>
   );

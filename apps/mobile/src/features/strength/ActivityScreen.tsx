@@ -28,11 +28,16 @@ import type { Decimal } from '@reps/shared/decimal';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import {
   AppText,
+  BackControl,
   Button,
   ConfirmDialog,
+  IconButton,
+  List,
   ListRow,
   Screen,
   StatusBanner,
+  Stepper,
+  TextButton,
   TextField,
   useAnnounce,
   useFormFocus,
@@ -248,22 +253,22 @@ export function ActivityScreen() {
 
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+      <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{tActivity('activity.title')}</AppText>
       <AppText>{tActivity('activity.intro')}</AppText>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Button variant="secondary" label={t('date.prevDay')} onPress={() => setDate(addDays(date, -1))} />
-        <AppText accessibilityLiveRegion="polite">
-          {formatCivilDate(date, date === today ? 'dayMonth' : 'long')}
-        </AppText>
-        <Button variant="secondary" label={t('date.nextDay')} onPress={() => setDate(addDays(date, 1))} />
-      </View>
+      <Stepper
+        value={formatCivilDate(date, date === today ? 'dayMonth' : 'long')}
+        previousLabel={t('date.prevDay')}
+        nextLabel={t('date.nextDay')}
+        onPrevious={() => setDate(addDays(date, -1))}
+        onNext={() => setDate(addDays(date, 1))}
+      />
       {!form ? <Button ref={openerRef('new')} label={tActivity('activity.add')} onPress={() => open(null)} /> : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {undo ? (
         <ListRow
           title={tActivity('activity.deleted')}
-          trailing={<Button variant="secondary" label={t('action.undoDelete')} onPress={() => void restore(undo)} />}
+          trailing={<TextButton label={t('action.undoDelete')} onPress={() => void restore(undo)} />}
         />
       ) : null}
       {form ? (
@@ -274,21 +279,15 @@ export function ActivityScreen() {
           <AppText variant="caption" color="muted">
             {tActivity('activity.field.date')}
           </AppText>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}>
-            <Button
-              variant="secondary"
-              label={t('date.prevDay')}
-              disabled={locked}
-              onPress={() => set({ date: addDays(form.values.date, -1) })}
-            />
-            <AppText accessibilityLiveRegion="polite">{formatCivilDate(form.values.date, 'long')}</AppText>
-            <Button
-              variant="secondary"
-              label={t('date.nextDay')}
-              disabled={locked}
-              onPress={() => set({ date: addDays(form.values.date, 1) })}
-            />
-          </View>
+          <Stepper
+            value={formatCivilDate(form.values.date, 'long')}
+            previousLabel={t('date.prevDay')}
+            nextLabel={t('date.nextDay')}
+            previousDisabled={locked}
+            nextDisabled={locked}
+            onPrevious={() => set({ date: addDays(form.values.date, -1) })}
+            onNext={() => set({ date: addDays(form.values.date, 1) })}
+          />
           <TextField
             label={tActivity('activity.field.kind')}
             value={form.values.kind}
@@ -384,33 +383,36 @@ export function ActivityScreen() {
       {entries.status === 'loading' ? <LoadingLine /> : null}
       {entries.status === 'error' ? <RetryBlock text={tActivity('activity.loadFailed')} onRetry={reload} /> : null}
       {list && list.length === 0 ? <AppText color="muted">{tActivity('activity.empty')}</AppText> : null}
-      {list
-        ? list.map((entry, index) => (
-            <ListRow
-              key={entry.id}
-              title={entry.kind}
-              subtitle={[measuresText(entry), entry.note ?? ''].filter(Boolean).join(' · ')}
-              trailing={
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
-                  <Button
-                    ref={openerRef(entry.id)}
-                    variant="secondary"
-                    label={t('action.edit')}
-                    accessibilityLabel={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
-                    disabled={saveState.kind === 'saving'}
-                    onPress={() => open(entry)}
-                  />
-                  <Button
-                    variant="danger"
-                    label={t('action.delete')}
-                    accessibilityLabel={t('a11y.itemAction', { action: t('action.delete'), item: names[index] ?? '' })}
-                    onPress={() => setConfirm(entry)}
-                  />
-                </View>
-              }
-            />
-          ))
-        : null}
+      <List>
+        {list
+          ? list.map((entry, index) => (
+              <ListRow
+                key={entry.id}
+                title={entry.kind}
+                subtitle={[measuresText(entry), entry.note ?? ''].filter(Boolean).join(' · ')}
+                trailing={
+                  <View style={{ flexDirection: 'row' }}>
+                    <IconButton
+                      icon="pencil"
+                      ref={openerRef(entry.id)}
+                      variant="plain"
+
+                      label={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
+                      disabled={saveState.kind === 'saving'}
+                      onPress={() => open(entry)}
+                    />
+                    <IconButton
+                      icon="trash"
+                      variant="danger"
+                      label={t('a11y.itemAction', { action: t('action.delete'), item: names[index] ?? '' })}
+                      onPress={() => setConfirm(entry)}
+                    />
+                  </View>
+                }
+              />
+            ))
+          : null}
+      </List>
       <ConfirmDialog
         open={confirm !== null}
         title={tActivity('activity.deleteTitle')}

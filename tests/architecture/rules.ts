@@ -60,7 +60,8 @@ export const PACKAGE_EDGES: Record<string, readonly string[]> = {
 };
 /** The external packages a non-domain package may import besides its @reps edges (default: none). */
 export const PACKAGE_EXTERNALS: Record<string, RegExp> = {
-  'ui-native': /^(?:react|react-native|react-native-safe-area-context)$/,
+  // react-native-svg draws the kit's icons, ring and glow (owner decision 2026-12-25, Task 912).
+  'ui-native': /^(?:react|react-native|react-native-safe-area-context|react-native-svg)$/,
 };
 /**
  * The mobile app (apps/mobile/src and apps/mobile/app, Task 705): which `@reps` packages it imports. Only its

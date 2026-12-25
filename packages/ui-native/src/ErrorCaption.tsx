@@ -12,9 +12,7 @@ export function ErrorCaption({ text }: { text: string }) {
   useAnnounce(text, { everywhere: true });
   return (
     <View style={{ borderLeftWidth: 2, borderLeftColor: theme.colors.error, paddingLeft: theme.spacing.space2 }}>
-      <AppText variant="caption" color="ink">
-        {text}
-      </AppText>
+      <AppText color="ink">{text}</AppText>
     </View>
   );
 }

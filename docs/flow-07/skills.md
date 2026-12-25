@@ -2,6 +2,10 @@
 
 - Stage: RUN FLOW 07, run 2026-12-09. These are specifications only. The files they describe are **to be created** by
   WP-010 in FLOW 11; no `.claude/` file, `CLAUDE.md` or `AGENTS.md` exists in Reps yet, and this stage creates none.
+- Revision 2026-12-25 (audit P4-32): the text of 2026-12-09 ("to be created", "no `.claude/` file, `CLAUDE.md` or
+  `AGENTS.md` exists") is historical. `CLAUDE.md`, `.claude/settings.json`, `.claude/skills/` and `.claude/agents/`
+  exist now. `.claude/agents/` holds 23 vendored agents listed in `.claude/vendored-agents.json`, not the four briefs
+  of §1.1.
 - Rules referenced here live in one place each (`operating-model.md` §1.2). A skill names the rule by id or section and
   never copies its text.
 - Furniture Builder evidence is cited as ER §section (`docs/flow-01/engineering-reference.md`) and DT

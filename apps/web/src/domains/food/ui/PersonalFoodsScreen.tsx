@@ -33,6 +33,7 @@ import {
   NumberField,
   readFailureText,
   TextField,
+  uniqueNames,
 } from '../../../ui-kit/index.ts';
 import { LogAmount } from './LogAmount.tsx';
 import { ServingControls } from './ServingControls.tsx';
@@ -174,6 +175,8 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
     return key ? t(key) : undefined;
   };
 
+  const foodNames = foods.kind === 'ready' ? uniqueNames(foods.foods.map((food) => food.name)) : [];
+
   return (
     <div className="screen food">
       <h1 tabIndex={-1} className="screen__title">
@@ -213,7 +216,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
         {foods.kind === 'ready' && foods.foods.length === 0 ? <EmptyState text={t('food.personal.empty')} /> : null}
         {foods.kind === 'ready' && foods.foods.length > 0 ? (
           <ul className="food__list">
-            {foods.foods.map((food) => (
+            {foods.foods.map((food, index) => (
               <li key={food.id} className="food__entry">
                 <span className="food__entry-text">{food.name}</span>
                 <span className="food__meta">
@@ -241,6 +244,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
                 {__FEATURE_F_030__ && servings ? (
                   <ServingControls
                     food={food}
+                    name={foodNames[index] ?? food.name}
                     servings={servings}
                     list={servingRows?.filter((row) => row.foodId === food.id) ?? null}
                     accountId={accountId}

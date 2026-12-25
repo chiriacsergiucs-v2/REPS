@@ -134,6 +134,18 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
   const screen = useRef<HTMLDivElement>(null);
   useFocusWhenLost(form === null, () => screen.current?.querySelector<HTMLElement>('h2'));
 
+  // A stale revision: the list is read again and the open form takes the new revision; the typed values stay.
+  const refresh = async (itemId: Uuid | undefined): Promise<void> => {
+    const result = await suggestions.getRoutineSources({ date: today, accountId });
+    if (!result.ok) return;
+    setLoad({ kind: 'ready', items: result.value.items });
+    const revision = result.value.items.find((i) => i.id === itemId)?.revision;
+    if (revision === undefined) return;
+    const revised = (f: Form | null): Form | null => (f && f.itemId === itemId ? { ...f, revision } : f);
+    setForm(revised);
+    setOpening(revised);
+  };
+
   const save = async (): Promise<void> => {
     if (!form || inFlight.current) return;
     const checked = validateRoutineItem(form);
@@ -158,7 +170,11 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
     );
     inFlight.current = false;
     setBusy(false);
-    if (!done.ok) return setMessage({ tone: 'error', text: t(failMessage(done.error)) });
+    if (!done.ok) {
+      setMessage({ tone: 'error', text: t(failMessage(done.error)) });
+      if (done.error.kind === 'stale_revision') await refresh(form.itemId);
+      return;
+    }
     setForm(null);
     setAttempt((n) => n + 1);
   };

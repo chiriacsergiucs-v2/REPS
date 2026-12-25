@@ -2,7 +2,15 @@
 // the command name and its input are written to the device store before sending and removed on a definitive answer,
 // so a reload during an unconfirmed save resends the same id and the server keeps one record (BR-019). `Offline` is
 // refused before sending and stores nothing; `Unconfirmed` keeps the pending command for Retry and for the next launch.
-import { backendSettings, callFunction, deviceOnline, withTimeout, type RpcOutcome } from '../backend.ts';
+import {
+  backendConfigured,
+  backendSettings,
+  callFunction,
+  deviceOnline,
+  storedSession,
+  withTimeout,
+  type RpcOutcome,
+} from '../backend.ts';
 import { logUnexpected } from '@reps/shared/logger';
 import { pendingCommands, type DeviceStoreError } from '@reps/device';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -281,7 +289,10 @@ export type ResendReport = {
 };
 export type ResendAnswer = { name: string; operationId: OperationId; result: Result<unknown, { kind: string }> };
 
-/** D-427: at launch, resends each pending command of the account with its stored id. */
+/** True while the device's session is still the account's: the server takes the owner from the session. */
+const sessionIs = (accountId: AccountId): boolean => !backendConfigured() || storedSession()?.accountId === accountId;
+
+/** D-427: at launch, resends each pending command of the account with its stored id, while it stays signed in. */
 export async function resendPendingCommands(
   accountId: AccountId,
   send: Send = callFunction,
@@ -293,6 +304,11 @@ export async function resendPendingCommands(
     // A newer save made while this resend runs removes the record it supersedes (P1-11): it is not sent.
     const current = await pendingCommands.list(accountId);
     if (current.ok && !current.value.some((c) => c.operationId === command.operationId)) continue;
+    // Signed out or another account signed in during the resend: the rest waits for this account (P2-02).
+    if (!sessionIs(accountId)) {
+      report.stillPending = listed.value.length - report.answered;
+      break;
+    }
     report.resent += 1;
     const result = await deliver<unknown, { kind: string }>(
       command.name,

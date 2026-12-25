@@ -15,6 +15,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { coachingData, type CoachingData } from '../domains/coaching/index.ts';
 import { consentData, type ConsentData } from '../domains/consent/index.ts';
 import { foodData, foodTrainerReads, type FoodData, type FoodTrainerReads } from '../domains/food/index.ts';
@@ -194,17 +195,6 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
     };
   }, [restore, identity, resendPending, checkVersion, transfer]);
 
-  useEffect(
-    () =>
-      identity.watchSession((session) => {
-        if (session === null && accountRef.current !== null && !leaving.current) {
-          setAccount(null);
-          setExpired(true);
-        }
-      }),
-    [identity],
-  );
-
   const signedIn = useCallback(
     (session: Session) => {
       setExpired(false);
@@ -214,6 +204,20 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
       });
     },
     [checkVersion],
+  );
+  useEffect(
+    () =>
+      identity.watchSession((session) => {
+        if (accountRef.current === null || leaving.current) return;
+        if (session !== null && session.accountId === accountRef.current.id) return;
+        // Dropped and flushed first, so every screen holding the old account's data unmounts before another account
+        // (signed in from another tab) is adopted (P2-02).
+        accountRef.current = null;
+        flushSync(() => setAccount(null));
+        if (session === null) setExpired(true);
+        else signedIn(session);
+      }),
+    [identity, signedIn],
   );
   const signOut = useCallback(
     async (after?: () => void) => {

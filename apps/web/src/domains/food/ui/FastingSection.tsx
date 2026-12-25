@@ -4,7 +4,15 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { LOCALE, t } from '@reps/i18n';
 import { hasPending, pendingKey, runWithPending } from '@reps/backend';
-import { Button, EmptyState, MenuButton, readFailureText, TextField, uniqueNames } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  EmptyState,
+  MenuButton,
+  readFailureText,
+  TextField,
+  uniqueNames,
+  useFocusWhenLost,
+} from '../../../ui-kit/index.ts';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { fastDuration, type Fast } from '@reps/domain-food/model';
 import { type FoodContext } from './shared.ts';
@@ -132,6 +140,10 @@ export function FastingSection(props: FoodContext): ReactElement {
   const open = fasts?.find((f) => f.endedAt === null) ?? null;
   const finished = (fasts ?? []).filter((f) => f.endedAt !== null).slice(0, HISTORY);
 
+  // Start, end and the edit form swap controls under the focus: the section heading takes it.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useFocusWhenLost(fasts ? `${open?.id ?? ''}|${editing?.id ?? ''}` : null, () => heading.current);
+
   const guard = (): boolean => {
     setMessage(null);
     if (online) return true;
@@ -198,7 +210,7 @@ export function FastingSection(props: FoodContext): ReactElement {
 
   return (
     <section className="food__section" aria-labelledby="food-fasting-title">
-      <h2 id="food-fasting-title" className="food__section-title">
+      <h2 ref={heading} id="food-fasting-title" tabIndex={-1} className="food__section-title">
         {t('food.fasting.title')}
       </h2>
       {message && editing === null ? (

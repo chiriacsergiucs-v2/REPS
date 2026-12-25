@@ -32,6 +32,7 @@ import {
   readFailureText,
   StatusTag,
   useDocumentTitle,
+  useFocusWhenLost,
   useLeaveGuard,
   useToast,
 } from '../../../ui-kit/index.ts';
@@ -155,6 +156,8 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   };
 
   const heading = useRef<HTMLHeadingElement>(null);
+  // Removing a meal takes its row menu with it.
+  useFocusWhenLost(data ? items.length : null, () => heading.current);
   const activate = async (draft: MealPlan): Promise<void> => {
     if (inFlight.current) return;
     if (!online) return setError('error.offlineWrite');

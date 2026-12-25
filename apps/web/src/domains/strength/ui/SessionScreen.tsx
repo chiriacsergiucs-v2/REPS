@@ -18,6 +18,7 @@ import {
   useToast,
   useDocumentTitle,
   useFocusAfterRemoval,
+  useFocusWhenLost,
 } from '../../../ui-kit/index.ts';
 import {
   sessionBlocks,
@@ -95,6 +96,9 @@ export function SessionScreen({
             ? t('error.generic')
             : t('session.title', { date: formatCivilDate(session.sessionDate) }),
   );
+
+  // Deleting and restoring the session swap the whole view: the new heading takes focus.
+  useFocusWhenLost(typeof session === 'object' ? deleted !== null : null, () => heading.current);
 
   // An Undo is pressed later: it works on the session as it is then.
   const latest = useRef<WorkoutSession | null>(null);
@@ -256,7 +260,7 @@ export function SessionScreen({
   if (deleted) {
     return (
       <section className="strength">
-        <h1 tabIndex={-1} className="screen__title">
+        <h1 ref={heading} tabIndex={-1} className="screen__title">
           {t('session.deleted')}
         </h1>
         <Problem text={message} />

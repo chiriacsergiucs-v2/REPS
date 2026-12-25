@@ -5,6 +5,7 @@ import type {
   DashboardLayoutRecord,
   HealthConsent,
   IdentityData,
+  NamedLayout,
   NotificationPreference,
   Profile,
   RecallState,
@@ -30,6 +31,8 @@ export interface FakeIdentity extends IdentityData {
   layouts: Partial<Record<Surface, DashboardLayoutRecord>>;
   /** Each save sent, with its base revision. */
   layoutSaves: { surface: Surface; baseRevision: number | null }[];
+  /** The named layouts (C-ID-23 to C-ID-25). */
+  named: NamedLayout[];
   /** The recall sheet's dismissal state (C-ID-15, C-ID-16); dismissed far ahead by default so other screens are not covered by the sheet. */
   recall: RecallState | null;
   /** The `dismissedOn` of each dismissal sent. */
@@ -77,6 +80,7 @@ export function fakeIdentity(options: FakeIdentityOptions = {}): FakeIdentity {
         : [consentRecord(options.consent === 'withdrawn' ? ('2026-12-05T09:00:00.000Z' as Instant) : null)],
     layouts: {},
     layoutSaves: [],
+    named: [],
     recall: { recallDismissedUntil: '2099-01-01' as CivilDate, revision: 1 },
     recallDismissals: [],
     preferences: [],
@@ -98,6 +102,37 @@ export function fakeIdentity(options: FakeIdentityOptions = {}): FakeIdentity {
     async setAppSetting() {
       fake.calls.push('setAppSetting');
       return err({ kind: 'denied' });
+    },
+    async listNamedLayouts({ surface }) {
+      fake.calls.push('listNamedLayouts');
+      if (options.offline) return err({ kind: 'offline' });
+      return ok(fake.named.filter((n) => n.surface === surface).sort((a, b) => a.name.localeCompare(b.name, 'ro')));
+    },
+    async saveNamedLayout({ surface, name, layout, id }) {
+      fake.calls.push('saveNamedLayout');
+      if (options.offline) return err({ kind: 'offline' });
+      const trimmed = name.trim();
+      const taken = fake.named.some(
+        (n) => n.id !== id && n.surface === surface && n.name.toLowerCase() === trimmed.toLowerCase(),
+      );
+      if (taken) return err({ kind: 'invalid', field: 'name', code: 'duplicate' });
+      const old = fake.named.find((n) => n.id === id);
+      const record: NamedLayout = {
+        id: old?.id ?? (`00000000-0000-4000-8000-0000000000${fake.named.length + 10}` as Uuid),
+        surface,
+        name: trimmed,
+        layout,
+        revision: (old?.revision ?? 0) + 1,
+        updatedAt: new Date().toISOString() as Instant,
+      };
+      fake.named = [...fake.named.filter((n) => n.id !== record.id), record];
+      return ok(record);
+    },
+    async deleteNamedLayout({ id }) {
+      fake.calls.push('deleteNamedLayout');
+      if (options.offline) return err({ kind: 'offline' });
+      fake.named = fake.named.filter((n) => n.id !== id);
+      return ok(null);
     },
     async getDashboardLayout({ surface }) {
       fake.calls.push('getDashboardLayout');

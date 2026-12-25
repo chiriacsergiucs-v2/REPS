@@ -46,6 +46,10 @@ export type Dashboard = {
   change(next: DashboardLayout): void;
   reset(): void;
   cancel(): void;
+  canUndo: boolean;
+  canRedo: boolean;
+  undo(): void;
+  redo(): void;
   done(): Promise<void>;
 };
 
@@ -93,6 +97,10 @@ export function useDashboard(input: DashboardInput): Dashboard {
     change: (next) => controller.change(next, null),
     reset: () => controller.reset(fallback),
     cancel: () => controller.cancel(),
+    canUndo: state.canUndo,
+    canRedo: state.canRedo,
+    undo: () => controller.undo(),
+    redo: () => controller.redo(),
     done: () => controller.done(context),
   };
 }

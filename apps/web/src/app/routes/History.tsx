@@ -21,7 +21,10 @@ import { strengthSeriesReads, type StrengthDay, type StrengthSeriesReads } from 
 import { Button, EmptyState, LineChart, LoadingState, type ChartPoint, type Load } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
+import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
+
+const RANGE_PARAM = 'zile';
 
 const RANGE_KEY = {
   7: 'charts.range.7',
@@ -114,7 +117,9 @@ export interface HistoryProps {
 export function History({ food = foodSeriesReads, strength = strengthSeriesReads }: HistoryProps): ReactElement {
   const { now, data } = useServices();
   const today = useMemo(() => civilDateAt(now(), data.zone ?? deviceZone()), [now, data]);
-  const [range, setRange] = useState<HistoryRange>(7);
+  const { path, search, navigate } = useRouter();
+  const asked = new URLSearchParams(search).get(RANGE_PARAM);
+  const range: HistoryRange = HISTORY_RANGES.find((days) => String(days) === asked) ?? 7;
   const [foodState, setFoodState] = useState<Load<SeriesDay[]>>({ status: 'loading' });
   const [strengthState, setStrengthState] = useState<Load<StrengthDay[]>>({ status: 'loading' });
   const from = addDays(today, -(range - 1));
@@ -135,7 +140,7 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
   const choose = (next: HistoryRange): void => {
     setFoodState({ status: 'loading' });
     setStrengthState({ status: 'loading' });
-    setRange(next);
+    navigate(`${path}?${RANGE_PARAM}=${next}`, { replace: true });
   };
 
   return (
@@ -143,7 +148,7 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
       <BackButton />
       <ScreenTitle>{t('charts.title')}</ScreenTitle>
       <p>{t('charts.intro')}</p>
-      <nav aria-label={t('charts.range')} className="history__range">
+      <div role="group" aria-label={t('charts.range')} className="history__range">
         {HISTORY_RANGES.map((days) => (
           <Button
             key={days}
@@ -154,7 +159,7 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
             {t(RANGE_KEY[days])}
           </Button>
         ))}
-      </nav>
+      </div>
       <p aria-live="polite">
         {t('charts.period', { from: formatCivilDate(from, 'short'), to: formatCivilDate(today, 'short') })}
       </p>

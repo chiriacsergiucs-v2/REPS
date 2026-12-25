@@ -1,7 +1,8 @@
 // CMP-012 Dialog (the Reps design-system artifact; navigation.md §7). Native modal <dialog>; a full-screen sheet below 600 px.
 // Opening pushes one history entry and the system Back closes the dialog (UI-D04); focus is trapped inside and
-// returns to the opener on close. A dirty dialog asks before closing (onDiscardRequest).
-import { useEffect, useId, useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
+// returns to the opener on close. A dirty dialog asks before closing (its own question, or the caller's through
+// onDiscardRequest) and before a reload or a closed tab.
+import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { t } from '@reps/i18n';
 import { Icon } from './Icon.tsx';
 
@@ -42,14 +43,23 @@ export function Dialog(props: DialogProps): ReactElement | null {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const latest = useRef(props);
+  // The built-in discard question of a dirty dialog whose caller brings none.
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    if (!open || !props.dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [open, props.dirty]);
   useEffect(() => {
     latest.current = props;
   });
 
   const requestClose = () => {
     const p = latest.current;
-    if (p.dirty && p.onDiscardRequest) p.onDiscardRequest();
-    else p.onClose();
+    if (!p.dirty) p.onClose();
+    else if (p.onDiscardRequest) p.onDiscardRequest();
+    else setAsking(true);
   };
 
   useEffect(() => {
@@ -69,8 +79,7 @@ export function Dialog(props: DialogProps): ReactElement | null {
       // confirmation over a dirty dialog); only a step below its entry is this dialog's Back (G-051).
       if (markedDepth() >= depth) return;
       // A dirty dialog stays open, so it takes its entry back before asking; the next Back asks again.
-      const { dirty, onDiscardRequest } = latest.current;
-      if (dirty && onDiscardRequest) {
+      if (latest.current.dirty) {
         pushMark(depth);
       } else poppedByBack = true;
       requestClose();
@@ -136,7 +145,48 @@ export function Dialog(props: DialogProps): ReactElement | null {
       </div>
       <div className="dialog__body">{children}</div>
       {footer ? <div className="dialog__footer">{footer}</div> : null}
+      {asking ? (
+        <DiscardConfirm
+          open
+          onKeep={() => setAsking(false)}
+          onDiscard={() => {
+            setAsking(false);
+            afterDialogClosed(() => latest.current.onClose());
+          }}
+        />
+      ) : null}
     </dialog>
+  );
+}
+
+/** "Renunți la modificări?": asked before unsaved input is dropped; the safe button has the focus. */
+export function DiscardConfirm(props: {
+  open: boolean;
+  onKeep: () => void;
+  onDiscard: () => void;
+}): ReactElement | null {
+  const keepRef = useRef<HTMLButtonElement>(null);
+  return (
+    <Dialog
+      open={props.open}
+      title={t('dialog.discard.title')}
+      onClose={props.onKeep}
+      role="alertdialog"
+      hideClose
+      initialFocus={keepRef}
+      footer={
+        <>
+          <button ref={keepRef} type="button" className="btn btn--secondary" onClick={props.onKeep}>
+            <span className="btn__label">{t('dialog.discard.keep')}</span>
+          </button>
+          <button type="button" className="btn btn--danger" onClick={props.onDiscard}>
+            <span className="btn__label">{t('dialog.discard.confirm')}</span>
+          </button>
+        </>
+      }
+    >
+      {null}
+    </Dialog>
   );
 }
 

@@ -96,8 +96,11 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
     document.title = `${t(title)} · ${t('shell.wordmark')}`;
   }, [title]);
 
+  // Lets the move after a save through the route guard; set below, once the guard exists.
+  const releaseLeave = useRef<() => void>(() => undefined);
   const cycle = useSave<FoodEntry>((saved) => {
     setDirty(false);
+    releaseLeave.current();
     nav.go(nav.day(saved.journalDate), { replace: true });
     setTimeout(() => toast.show({ tone: 'ok', text: t('food.saved') }), 0);
   });
@@ -162,13 +165,16 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
     focusField(fieldRefs.current[first]);
   };
 
-  const { back, dialogs } = useFormLeave({
+  const { back, dialogs, release } = useFormLeave({
     nav,
     journalDate: draft.journalDate,
     today,
     unconfirmed: cycle.state.kind === 'unconfirmed',
     dirty,
   });
+  useEffect(() => {
+    releaseLeave.current = release;
+  }, [release]);
 
   const valueError = problems.labelEnergyValue && (showAll || touchedValue) ? t(problems.labelEnergyValue) : undefined;
   const blockedReason = first ? t(problems[first] ?? 'error.generic') : locked ? t('state.unconfirmed') : undefined;

@@ -15,6 +15,7 @@ export { afterDialogClosed, Dialog, type DialogProps } from './Dialog.tsx';
 export { ErrorSummary, FieldError, type ErrorSummaryProps } from './FieldError.tsx';
 export { KitStateView, READY, type KitState } from './KitState.tsx';
 export { Icon, ICON_NAMES, type IconName, type IconProps } from './Icon.tsx';
+export { DiscardConfirm } from './Dialog.tsx';
 export { LeaveGuardContext, useLeaveGuard, type LeaveGuard, type LeaveGuardRegistry } from './LeaveGuard.tsx';
 export { LineChart, type ChartPoint, type LineChartProps } from './LineChart.tsx';
 export { ListRow, type ListRowProps } from './ListRow.tsx';

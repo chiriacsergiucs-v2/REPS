@@ -342,6 +342,14 @@ export function SessionScreen({
         <Dialog
           title={t('active.editSet')}
           open
+          dirty={
+            JSON.stringify(editing.values) !==
+            JSON.stringify({
+              load: inputText(editing.set.loadValue),
+              unit: editing.set.loadUnit,
+              reps: String(editing.set.reps),
+            })
+          }
           onClose={() => setEditing(null)}
           footer={
             <Button variant="primary" onPress={saveEdit}>

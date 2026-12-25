@@ -226,8 +226,11 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, sourceId]);
 
+  // Lets the move after a save through the route guard; set below, once the guard exists.
+  const releaseLeave = useRef<() => void>(() => undefined);
   const cycle = useSave<FoodEntry>((saved) => {
     setDirty(false);
+    releaseLeave.current();
     nav.go(nav.day(saved.journalDate), { replace: true });
     // After the route change, so the toast is not dismissed by it (CMP-015 dismisses on route change).
     setTimeout(() => toast.show({ tone: 'ok', text: t('food.saved') }), 0);
@@ -309,13 +312,16 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     focusField(fieldRefs.current[firstProblem]);
   };
 
-  const { back, dialogs } = useFormLeave({
+  const { back, dialogs, release } = useFormLeave({
     nav,
     journalDate: draft.journalDate,
     today,
     unconfirmed: cycle.state.kind === 'unconfirmed',
     dirty,
   });
+  useEffect(() => {
+    releaseLeave.current = release;
+  }, [release]);
 
   const measure = draft.portionMeasure ?? (draft.basis ? BASIS_MEASURE[draft.basis] : null);
   const copiedMarker =

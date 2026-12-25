@@ -4,7 +4,7 @@
 // through `foodRoutineItems.saveRoutineItem` (C-FO-52) with the held operation id, so a retry writes once (ADR-010);
 // the server checks the values and a bad one comes back typed. Mounted only with F-031 Scheduled food suggestions.
 // No delete (an item is switched off with "active"), no push or email. Texts through t().
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import {
@@ -18,14 +18,17 @@ import {
 import type { FoodRoutineItems, FoodSuggestions, RoutineItemError } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
 import {
+  afterDialogClosed,
   Button,
   Checkbox,
   ChoiceGroup,
+  DiscardConfirm,
   EmptyState,
   LoadingState,
   readFailureText,
   TextField,
   useFocusRefusal,
+  useLeaveGuard,
 } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import './food.css';
@@ -67,6 +70,9 @@ const fromItem = (item: RoutineItem): Form => ({
   active: item.active,
 });
 
+/** The form as one comparable value (the weekdays are a set). */
+const snapshot = (form: Form): string => JSON.stringify({ ...form, days: [...form.days].sort() });
+
 function failMessage(error: CommandError<RoutineItemError>): MessageKey {
   const base = baseCommandMessage(error);
   if (base) return base;
@@ -86,6 +92,16 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [form, setForm] = useState<Form | null>(null);
+  // The form as it was opened, to tell an untouched one from unsaved input.
+  const [opening, setOpening] = useState<Form | null>(null);
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  const openForm = useCallback((next: Form) => {
+    setOpening(next);
+    setForm(next);
+  }, []);
+  const release = useLeaveGuard(form !== null && opening !== null && snapshot(form) !== snapshot(opening), (proceed) =>
+    setLeaving(() => proceed),
+  );
   const [errors, setErrors] = useState<RoutineItemProblems>({});
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -107,13 +123,13 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
         props.itemId && !opened.current ? result.value.items.find((i) => i.id === props.itemId) : undefined;
       if (wanted) {
         opened.current = true;
-        setForm(fromItem(wanted));
+        openForm(fromItem(wanted));
       }
     });
     return () => {
       live = false;
     };
-  }, [suggestions, accountId, today, attempt, props.itemId]);
+  }, [suggestions, accountId, today, attempt, props.itemId, openForm]);
 
   const save = async (): Promise<void> => {
     if (!form || inFlight.current) return;
@@ -181,7 +197,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
                   <li key={item.id} className="food__entry">
                     <span className="food__entry-text">{summary}</span>
                     {item.active ? null : <span className="food__meta">{t('food.routine.inactive')}</span>}
-                    <Button variant="secondary" onPress={() => setForm(fromItem(item))}>
+                    <Button variant="secondary" onPress={() => openForm(fromItem(item))}>
                       {t('food.suggestions.edit', { name })}
                     </Button>
                   </li>
@@ -193,7 +209,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
             variant="primary"
             onPress={() => {
               setErrors({});
-              setForm(EMPTY);
+              openForm(EMPTY);
             }}
           >
             {t('food.routine.add')}
@@ -265,6 +281,19 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
           </Button>
         </section>
       )}
+      <DiscardConfirm
+        open={leaving !== null}
+        onKeep={() => setLeaving(null)}
+        onDiscard={() => {
+          const proceed = leaving;
+          setLeaving(null);
+          if (proceed)
+            afterDialogClosed(() => {
+              release();
+              proceed();
+            });
+        }}
+      />
     </div>
   );
 }

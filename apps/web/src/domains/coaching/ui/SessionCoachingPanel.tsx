@@ -21,6 +21,7 @@ import {
   StatusTag,
   TextField,
   useLeaveGuard,
+  DiscardConfirm,
   useToast,
   useLoad,
   uniqueNames,
@@ -354,6 +355,11 @@ function ClientComments({
     [reload],
   );
   const [send, go, reset] = useSender(run, done, undefined, stale);
+  // Leaving the page with comment text not saved asks first, as for a note (G-051).
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  const release = useLeaveGuard(open !== null && text.trim() !== '' && text !== (open.editing?.body ?? ''), (proceed) =>
+    setLeaving(() => proceed),
+  );
   const close = () => {
     setOpen(null);
     setText('');
@@ -452,6 +458,19 @@ function ClientComments({
           </div>
         </article>
       ))}
+      <DiscardConfirm
+        open={leaving !== null}
+        onKeep={() => setLeaving(null)}
+        onDiscard={() => {
+          const proceed = leaving;
+          setLeaving(null);
+          if (proceed)
+            afterDialogClosed(() => {
+              release();
+              proceed();
+            });
+        }}
+      />
       {open ? (
         <Composer
           focusKey={open.editing?.id ?? 'new'}

@@ -56,6 +56,7 @@ function TextDialog(props: {
     <Dialog
       title={title}
       open
+      dirty={text.trim() !== ''}
       onClose={onClose}
       footer={
         <Button variant="primary" busy={busy} onPress={() => void save()}>

@@ -39,7 +39,7 @@ import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { commandText } from './shared.ts';
-import { LoadingLine } from '../ui.tsx';
+import { LoadingLine, Section } from '../ui.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 
 type Sheet = { date: CivilDate; action: OverrideAction | null };
@@ -156,56 +156,57 @@ export function ScheduleScreen() {
       <Button variant="secondary" label={t('schedule.weekPrev')} onPress={() => setWeekStart(addDays(weekStart, -7))} />
       <Button variant="secondary" label={t('schedule.weekNow')} onPress={() => setWeekStart(weekStartOfDate(today))} />
       <Button variant="secondary" label={t('schedule.weekNext')} onPress={() => setWeekStart(addDays(weekStart, 7))} />
-      <AppText accessibilityRole="header">
-        {t('schedule.week', {
+      <Section
+        title={t('schedule.week', {
           start: formatCivilDate(weekStart, 'dayMonth'),
           end: formatCivilDate(addDays(weekStart, 6), 'dayMonth'),
         })}
-      </AppText>
-      {problem ? <ErrorCaption text={problem} /> : null}
-      <AppText accessibilityLiveRegion="polite">{saving ? t('state.saving') : status}</AppText>
-      {schedule.status === 'loading' ? <LoadingLine /> : null}
-      {schedule.status === 'error' ? <RetryBlock text={t('schedule.loadFailed')} onRetry={reload} /> : null}
-      {view?.map((entry) => {
-        const dayName = t(weekdayKey(entry.weekday));
-        const dateText = formatCivilDate(entry.date, 'dayMonth');
-        return (
-          <Surface key={entry.date} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
-            <AppText accessibilityRole="header">{[dayName, dateText].join(' ')}</AppText>
-            <ChoiceGroup<DayType>
-              legend={t('schedule.dayType.legend', { day: inSentence(dayName) })}
-              value={entry.day?.dayType ?? null}
-              options={DAY_TYPES.map((type) => ({ value: type, label: t(`schedule.dayType.${type}`) }))}
-              disabled={saving}
-              onChange={(type) => void saveDay(entry, type)}
-            />
-            {entry.overrides.map((o) => (
-              <View key={o.action} style={{ gap: theme.spacing.space1 }}>
-                <AppText>
-                  {t('schedule.override.on', { day: dayName, status: inSentence(t(`schedule.status.${o.action}`)) })}
-                </AppText>
-                <Button
-                  variant="danger"
-                  label={tScheduleRemove('schedule.override.remove', {
-                    action: t(`schedule.action.${o.action}`),
-                    day: inSentence(dayName),
-                  })}
-                  disabled={saving}
-                  onPress={() => setRemoving({ override: o, day: dayName })}
-                />
-              </View>
-            ))}
-            <Button
-              variant="secondary"
-              label={t('schedule.changeDay', { day: inSentence(dayName), date: dateText })}
-              onPress={() => {
-                setSheetProblem(null);
-                setSheet({ date: entry.date, action: null });
-              }}
-            />
-          </Surface>
-        );
-      })}
+      >
+        {problem ? <ErrorCaption text={problem} /> : null}
+        <AppText accessibilityLiveRegion="polite">{saving ? t('state.saving') : status}</AppText>
+        {schedule.status === 'loading' ? <LoadingLine /> : null}
+        {schedule.status === 'error' ? <RetryBlock text={t('schedule.loadFailed')} onRetry={reload} /> : null}
+        {view?.map((entry) => {
+          const dayName = t(weekdayKey(entry.weekday));
+          const dateText = formatCivilDate(entry.date, 'dayMonth');
+          return (
+            <Surface key={entry.date} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+              <AppText accessibilityRole="header">{[dayName, dateText].join(' ')}</AppText>
+              <ChoiceGroup<DayType>
+                legend={t('schedule.dayType.legend', { day: inSentence(dayName) })}
+                value={entry.day?.dayType ?? null}
+                options={DAY_TYPES.map((type) => ({ value: type, label: t(`schedule.dayType.${type}`) }))}
+                disabled={saving}
+                onChange={(type) => void saveDay(entry, type)}
+              />
+              {entry.overrides.map((o) => (
+                <View key={o.action} style={{ gap: theme.spacing.space1 }}>
+                  <AppText>
+                    {t('schedule.override.on', { day: dayName, status: inSentence(t(`schedule.status.${o.action}`)) })}
+                  </AppText>
+                  <Button
+                    variant="danger"
+                    label={tScheduleRemove('schedule.override.remove', {
+                      action: t(`schedule.action.${o.action}`),
+                      day: inSentence(dayName),
+                    })}
+                    disabled={saving}
+                    onPress={() => setRemoving({ override: o, day: dayName })}
+                  />
+                </View>
+              ))}
+              <Button
+                variant="secondary"
+                label={t('schedule.changeDay', { day: inSentence(dayName), date: dateText })}
+                onPress={() => {
+                  setSheetProblem(null);
+                  setSheet({ date: entry.date, action: null });
+                }}
+              />
+            </Surface>
+          );
+        })}
+      </Section>
       <ConfirmDialog
         open={removing !== null}
         title={

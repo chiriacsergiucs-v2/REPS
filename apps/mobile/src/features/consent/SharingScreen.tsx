@@ -16,7 +16,7 @@ import { useAccount } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
 import { categoryName, stateName } from './format.ts';
-import { LoadingLine } from '../ui.tsx';
+import { LoadingLine, Section } from '../ui.tsx';
 
 // `unconfirmed` keeps the state asked for, so that a reload that shows it applied clears the mark for good.
 type RowState = 'idle' | 'requested' | 'failed' | 'offline' | { unconfirmed: GrantState };
@@ -168,21 +168,22 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
       <AppText variant="caption" color="muted">
         {t('sharing.endHint')}
       </AppText>
-      <AppText accessibilityRole="header">{t('sharing.history')}</AppText>
-      {history.status === 'loading' ? <LoadingLine /> : null}
-      {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}
-      {history.status === 'ready' && history.value.length === 0 ? <AppText>{t('sharing.noHistory')}</AppText> : null}
-      {history.status === 'ready'
-        ? history.value.map((v) => (
-            <AppText key={v.id}>
-              {t('sharing.historyRow', {
-                datetime: formatDateTime(v.changedAt),
-                category: categoryName(v.category),
-                state: stateName(v.state),
-              })}
-            </AppText>
-          ))
-        : null}
+      <Section title={t('sharing.history')}>
+        {history.status === 'loading' ? <LoadingLine /> : null}
+        {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}
+        {history.status === 'ready' && history.value.length === 0 ? <AppText>{t('sharing.noHistory')}</AppText> : null}
+        {history.status === 'ready'
+          ? history.value.map((v) => (
+              <AppText key={v.id}>
+                {t('sharing.historyRow', {
+                  datetime: formatDateTime(v.changedAt),
+                  category: categoryName(v.category),
+                  state: stateName(v.state),
+                })}
+              </AppText>
+            ))
+          : null}
+      </Section>
       <ConfirmDialog
         open={confirming !== null}
         title={confirming ? t(CONFIRM[confirming.category][confirming.to], { trainer }) : ''}

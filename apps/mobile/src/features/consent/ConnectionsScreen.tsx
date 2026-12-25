@@ -17,7 +17,7 @@ import { useLoad } from '../useLoad.ts';
 import { categoryList, sharingSummary } from './format.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { acceptedNote, dismissAccepted } from './held.ts';
-import { LoadingLine } from '../ui.tsx';
+import { LoadingLine, Section } from '../ui.tsx';
 
 const nameOf = (name: string | null, email: string) => name ?? email;
 
@@ -65,22 +65,23 @@ export function ConnectionsScreen() {
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <AppText variant="title">{t('conn.title')}</AppText>
       <ConnectedBanner onOpen={(id) => router.push(`/sharing/${id}`)} />
-      <AppText accessibilityRole="header">{t('conn.myTrainers')}</AppText>
-      {connections.status === 'loading' ? <LoadingLine /> : null}
-      {connections.status === 'error' ? <RetryBlock onRetry={reloadConnections} error={connections.error} /> : null}
-      {connections.status === 'ready' && trainers.length === 0 ? (
-        <AppText color="muted">{t('conn.noTrainers')}</AppText>
-      ) : null}
-      <View style={{ gap: theme.spacing.space2 }}>
-        {trainers.map((c) => (
-          <ListRow
-            key={c.relationshipId}
-            title={nameOf(c.trainerName, c.trainerEmail)}
-            subtitle={sharingSummary(c, 'client')}
-            onPress={() => router.push(`/sharing/${c.relationshipId}`)}
-          />
-        ))}
-      </View>
+      <Section title={t('conn.myTrainers')}>
+        {connections.status === 'loading' ? <LoadingLine /> : null}
+        {connections.status === 'error' ? <RetryBlock onRetry={reloadConnections} error={connections.error} /> : null}
+        {connections.status === 'ready' && trainers.length === 0 ? (
+          <AppText color="muted">{t('conn.noTrainers')}</AppText>
+        ) : null}
+        <View style={{ gap: theme.spacing.space2 }}>
+          {trainers.map((c) => (
+            <ListRow
+              key={c.relationshipId}
+              title={nameOf(c.trainerName, c.trainerEmail)}
+              subtitle={sharingSummary(c, 'client')}
+              onPress={() => router.push(`/sharing/${c.relationshipId}`)}
+            />
+          ))}
+        </View>
+      </Section>
       <Button label={t('conn.haveCode')} variant="secondary" onPress={() => router.push('/invitation-code')} />
       {showClients ? (
         <>

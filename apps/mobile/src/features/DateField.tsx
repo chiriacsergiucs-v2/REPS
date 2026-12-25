@@ -159,7 +159,7 @@ export function DateField({
           paddingHorizontal: theme.spacing.space4,
           borderRadius: theme.radius.md,
           borderWidth: 1,
-          borderColor: errorText ? theme.colors.accent : theme.colors.controlBorder,
+          borderColor: errorText ? theme.colors.error : theme.colors.controlBorder,
           backgroundColor: theme.colors.surface200,
           opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
         })}

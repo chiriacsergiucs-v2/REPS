@@ -23,7 +23,7 @@ import { tStory } from '@reps/i18n/w2food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, Checkbox, ChoiceGroup, Screen, useTheme } from '@reps/ui-native';
+import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, useTheme } from '@reps/ui-native';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -242,7 +242,9 @@ function Story({ accountId, online, day, macros, initial }: StoryProps) {
         />
       ))}
       {message ? (
-        <AppText accessibilityRole="alert">{[t(message), tStory('food.story.notSaved')].join(' ')}</AppText>
+        <View accessible accessibilityRole="alert">
+          <ErrorCaption text={[t(message), tStory('food.story.notSaved')].join(' ')} />
+        </View>
       ) : null}
       {note ? <AppText accessibilityLiveRegion="polite">{note}</AppText> : null}
     </>

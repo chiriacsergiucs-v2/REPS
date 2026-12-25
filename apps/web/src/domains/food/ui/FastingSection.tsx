@@ -8,7 +8,6 @@ import {
   Button,
   EmptyState,
   MenuButton,
-  readFailureText,
   TextField,
   uniqueNames,
   useFocusWhenLost,
@@ -16,6 +15,7 @@ import {
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { fastDuration, type Fast } from '@reps/domain-food/model';
 import { type FoodContext } from './shared.ts';
+import { ReadError } from './ReadError.tsx';
 import './food.css';
 import { fastMessage } from '@reps/app-core/food';
 
@@ -218,7 +218,15 @@ export function FastingSection(props: FoodContext): ReactElement {
           {message}
         </p>
       ) : null}
-      {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}
+      {failed ? (
+        <ReadError
+          error={failed.error}
+          onRetry={() => {
+            setFailed(null);
+            reload();
+          }}
+        />
+      ) : null}
       {fasts && open ? (
         <div className="food__row">
           <div>

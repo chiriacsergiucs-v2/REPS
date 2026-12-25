@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { LOCALE, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
-import { Button, EmptyState, MenuButton, readFailureText, TextField, useToast } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, MenuButton, TextField, useToast } from '../../../ui-kit/index.ts';
 import type { CivilDate } from '@reps/shared/time';
 import {
   validateWaterAmount,
@@ -14,6 +14,7 @@ import {
   type WaterError,
 } from '@reps/domain-food/model';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
+import { ReadError } from './ReadError.tsx';
 import './food.css';
 
 const mlFormat = new Intl.NumberFormat(LOCALE);
@@ -189,7 +190,15 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
         </p>
       ) : null}
       <p role="status">{added ? t('food.water.added') : ''}</p>
-      {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}
+      {failed ? (
+        <ReadError
+          error={failed.error}
+          onRetry={() => {
+            setFailed(null);
+            reload();
+          }}
+        />
+      ) : null}
       {day && day.entries.length === 0 ? <EmptyState text={t('food.water.empty')} /> : null}
       {day && day.entries.length > 0 ? (
         <ul className="food__list">

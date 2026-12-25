@@ -13,7 +13,7 @@ import {
   type ActivitySourcePreference,
   type StoredActivity,
 } from '@reps/domain-transfer/model';
-import { ChoiceGroup, EmptyState, LoadingState, readFailureText, useDocumentTitle } from '../../../ui-kit/index.ts';
+import { Button, ChoiceGroup, EmptyState, LoadingState, readFailureText, useDocumentTitle } from '../../../ui-kit/index.ts';
 import type { ActivityContext } from './activity-context.ts';
 import { formatSource } from './activity-format.ts';
 import './transfer.css';
@@ -26,6 +26,7 @@ type Loaded =
 export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactElement {
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
   const [save, setSave] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
+  const [attempt, setAttempt] = useState(0);
   useDocumentTitle(t('activitySource.list.title'));
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
     return () => {
       live = false;
     };
-  }, [ctx.data]);
+  }, [ctx.data, attempt]);
 
   const ready = loaded.status === 'ready' ? loaded : null;
   const ordered = useMemo(() => (ready ? orderActivities(ready.activities, ready.preferred) : []), [ready]);
@@ -67,7 +68,18 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
       </h1>
       {loaded.status === 'loading' ? <LoadingState rows={3} /> : null}
       {loaded.status === 'failed' ? (
-        <p role="alert">{readFailureText(loaded.error, t('activitySource.list.loadFailed'))}</p>
+        <div>
+          <p role="alert">{readFailureText(loaded.error, t('activitySource.list.loadFailed'))}</p>
+          <Button
+            variant="secondary"
+            onPress={() => {
+              setLoaded({ status: 'loading' });
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {t('action.retry')}
+          </Button>
+        </div>
       ) : null}
       {ready ? (
         ready.activities.length === 0 ? (

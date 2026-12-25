@@ -4,10 +4,11 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { EmptyState, readFailureText } from '../../../ui-kit/index.ts';
+import { EmptyState } from '../../../ui-kit/index.ts';
 import { resolveGoal, type FoodGoal, type GoalInput } from '@reps/domain-food/model';
 import { GoalForm } from './GoalForm.tsx';
 import { energyText, type FoodContext } from './shared.ts';
+import { ReadError } from './ReadError.tsx';
 import './food.css';
 
 export function GoalSection(props: FoodContext): ReactElement {
@@ -50,7 +51,15 @@ export function GoalSection(props: FoodContext): ReactElement {
       <h2 id="food-goals-title" className="visually-hidden">
         {t('food.goals.title')}
       </h2>
-      {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}
+      {failed ? (
+        <ReadError
+          error={failed.error}
+          onRetry={() => {
+            setFailed(null);
+            reload();
+          }}
+        />
+      ) : null}
       {goals && !own && !trainer ? <EmptyState text={t('food.goals.none')} /> : null}
       {own ? (
         <p className="food__totals">

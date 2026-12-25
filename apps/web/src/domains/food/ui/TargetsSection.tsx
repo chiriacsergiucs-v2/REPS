@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { Button, ChoiceGroup, EmptyState, NumberField, readFailureText, TextField } from '../../../ui-kit/index.ts';
+import { Button, ChoiceGroup, EmptyState, NumberField, TextField } from '../../../ui-kit/index.ts';
 import {
   TARGET_NUTRIENTS,
   validateTargetInput,
@@ -12,6 +12,7 @@ import {
   type TargetDraft,
 } from '@reps/domain-food/model';
 import { AMOUNT_UNIT_KEY, decimalText, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import { ReadError } from './ReadError.tsx';
 import './food.css';
 import { targetMessage } from '@reps/app-core/food';
 
@@ -88,7 +89,15 @@ export function TargetsSection(props: FoodContext): ReactElement {
       <h2 id="food-targets-title" className="food__section-title">
         {t('food.targets.title')}
       </h2>
-      {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}
+      {failed ? (
+        <ReadError
+          error={failed.error}
+          onRetry={() => {
+            setFailed(null);
+            reload();
+          }}
+        />
+      ) : null}
       {targets && targets.length === 0 ? <EmptyState text={t('food.targets.empty')} /> : null}
       {targets && targets.length > 0 ? (
         <ul className="food__list">

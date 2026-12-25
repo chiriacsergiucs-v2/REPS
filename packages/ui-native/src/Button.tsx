@@ -3,6 +3,7 @@ import { Pressable } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { CHECK_MARK } from './marks.ts';
 import { useTheme } from './theme.tsx';
+import { MIN_TARGET } from './target.ts';
 
 type ButtonElement = ComponentRef<typeof Pressable>;
 
@@ -49,7 +50,7 @@ export function Button({
         alignItems: 'center',
         gap: theme.spacing.space1,
         justifyContent: 'center',
-        minHeight: 44,
+        minHeight: MIN_TARGET,
         paddingVertical: theme.spacing.space4,
         paddingHorizontal: theme.spacing.space6,
         borderRadius: theme.radius.pill,

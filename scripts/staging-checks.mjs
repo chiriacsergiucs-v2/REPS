@@ -10,7 +10,8 @@
 //                             inserts, updates or deletes no relation (column grants included); every readable relation is classified in supabase/tests/data_paths.json
 //                             (journal ones name their T-010 test); prints the inventory. Needs REPS_DB_URL, psql
 //   t205 [level]              T-205: the rehearsal from the production migration level; vacuous pass with the
-//                             recorded reason while no production project exists (D-715)
+//                             recorded reason while no production project exists (D-715); without the argument the level
+//                             comes from env PRODUCTION_MIGRATION_LEVEL
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { isMain } from './lib/is-main.mjs';
@@ -195,7 +196,7 @@ async function main() {
     return;
   }
   if (command === 't205') {
-    const result = t205((arg ?? '').trim());
+    const result = t205((arg ?? env.PRODUCTION_MIGRATION_LEVEL ?? '').trim());
     (result.pass ? console.log : console.error)(result.message);
     if (!result.pass) process.exit(1);
     return;

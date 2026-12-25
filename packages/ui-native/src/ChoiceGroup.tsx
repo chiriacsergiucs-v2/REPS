@@ -4,6 +4,7 @@ import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
 import { CHECK_MARK } from './marks.ts';
 import { useTheme } from './theme.tsx';
+import { MIN_TARGET } from './target.ts';
 
 export type ChoiceGroupProps<V extends string> = {
   /** Already translated group label; it is also the accessibility label of the group. */
@@ -63,7 +64,7 @@ export function ChoiceGroup<V extends string>({
                 alignItems: 'center',
                 justifyContent: stack ? 'flex-start' : 'center',
                 gap: theme.spacing.space1,
-                minHeight: 44,
+                minHeight: MIN_TARGET,
                 paddingVertical: theme.spacing.space2,
                 paddingHorizontal: theme.spacing.space4,
                 borderRadius: stack ? theme.radius.md : theme.radius.pill,

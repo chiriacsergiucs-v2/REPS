@@ -31,7 +31,7 @@ function AdminGate({ accountId }: { accountId: AccountId }) {
   const router = useRouter();
   const online = useOnline();
   const read = useCallback(() => identity.isAdmin(), [identity]);
-  const [allowed] = useLoad(read, { key: accountId });
+  const [allowed, reload] = useLoad(read, { key: accountId });
   const admin = allowed.status === 'ready' && allowed.value;
 
   return (
@@ -40,7 +40,8 @@ function AdminGate({ accountId }: { accountId: AccountId }) {
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       {allowed.status === 'loading' ? <LoadingLine /> : null}
       {admin ? <Settings accountId={accountId} /> : null}
-      {allowed.status !== 'loading' && !admin ? (
+      {allowed.status === 'error' ? <RetryBlock onRetry={reload} error={allowed.error} /> : null}
+      {allowed.status === 'ready' && !admin ? (
         <AppText accessibilityRole="header" variant="title">
           {t('notFound.title')}
         </AppText>

@@ -21,6 +21,7 @@ export { Screen, useScreenPadding, type ScreenProps } from './Screen.tsx';
 export { OfflineBanner, StatusBanner, type StatusBannerProps } from './StatusBanner.tsx';
 export { StatTile, type StatTileProps, type Trend } from './StatTile.tsx';
 export { Surface, type SurfaceProps } from './Surface.tsx';
+export { MIN_TARGET } from './target.ts';
 export { TextField, type TextFieldProps } from './TextField.tsx';
 export { ToggleRow, type ToggleRowProps } from './ToggleRow.tsx';
 export { WeekStrip, type WeekDay, type WeekStripProps } from './WeekStrip.tsx';

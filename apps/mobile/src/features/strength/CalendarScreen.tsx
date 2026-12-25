@@ -11,6 +11,7 @@ import {
   CHECK_MARK,
   DOT_MARK,
   ListRow,
+  MIN_TARGET,
   Screen,
   StatusBanner,
   useAnnounce,
@@ -61,6 +62,18 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
   useEffect(() => {
     current.current = accountId;
   });
+
+  // The chosen day and its message belong to the shown month; another month starts without them.
+  const [shownMonth, setShownMonth] = useState(month);
+  if (shownMonth !== month) {
+    setShownMonth(month);
+    setChosen(null);
+    setMessage(null);
+  }
+  // A tap still being read for the month left behind is dropped.
+  useEffect(() => {
+    openSeq.current += 1;
+  }, [month]);
 
   useAnnounce(chosen ? formatCivilDate(chosen, 'long') : null);
 
@@ -139,7 +152,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
                     onPress={() => void open(date, n)}
                     style={{
                       flex: 1,
-                      minHeight: 44,
+                      minHeight: MIN_TARGET,
                       alignItems: 'center',
                       justifyContent: 'center',
                       borderRadius: theme.radius.md,

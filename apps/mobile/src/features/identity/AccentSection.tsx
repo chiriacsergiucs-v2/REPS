@@ -3,7 +3,7 @@
 // once and kept on this device for the account (Task 229); nothing is sent.
 import { t } from '@reps/i18n';
 import { ACCENTS } from '@reps/shared/appearance';
-import { useTheme } from '@reps/ui-native';
+import { useTheme, MIN_TARGET } from '@reps/ui-native';
 import { Pressable, View } from 'react-native';
 import { useAppearance } from '../../platform/appearance.tsx';
 import { themes } from '@reps/tokens';
@@ -32,8 +32,8 @@ export function AccentSection() {
               accessibilityState={{ selected, checked: selected }}
               onPress={() => setAccent(value)}
               style={{
-                width: 44,
-                height: 44,
+                width: MIN_TARGET,
+                height: MIN_TARGET,
                 borderRadius: theme.radius.pill,
                 // The ring tells the chosen dot apart without colour; the hairline keeps a dot visible on a light page.
                 borderWidth: selected ? 4 : 1,

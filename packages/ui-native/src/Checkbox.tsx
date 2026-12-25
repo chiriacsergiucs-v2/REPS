@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
 import { useTheme } from './theme.tsx';
+import { MIN_TARGET } from './target.ts';
 
 export type CheckboxProps = {
   /** Already translated label; it is also the accessibility label. */
@@ -32,7 +33,7 @@ export function Checkbox({ label, checked, onChange, errorText, disabled = false
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          minHeight: 44,
+          minHeight: MIN_TARGET,
           gap: theme.spacing.space2,
           opacity: disabled ? 0.4 : 1,
         }}

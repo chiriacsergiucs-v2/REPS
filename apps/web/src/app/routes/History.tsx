@@ -143,7 +143,7 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
       <BackButton />
       <ScreenTitle>{t('charts.title')}</ScreenTitle>
       <p>{t('charts.intro')}</p>
-      <nav aria-label={t('charts.range')} className="history__range">
+      <div role="group" aria-label={t('charts.range')} className="history__range">
         {HISTORY_RANGES.map((days) => (
           <Button
             key={days}
@@ -154,7 +154,7 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
             {t(RANGE_KEY[days])}
           </Button>
         ))}
-      </nav>
+      </div>
       <p aria-live="polite">
         {t('charts.period', { from: formatCivilDate(from, 'short'), to: formatCivilDate(today, 'short') })}
       </p>

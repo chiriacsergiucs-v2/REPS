@@ -91,7 +91,7 @@ export function WeeklySummary({
       <BackButton />
       <ScreenTitle>{t('weekly.title')}</ScreenTitle>
       <p>{t('weekly.intro')}</p>
-      <nav aria-label={t('weekly.title')} className="weekly__nav">
+      <div role="group" aria-label={t('weekly.title')} className="weekly__nav">
         <Button variant="secondary" icon="chevron-left" onPress={() => goTo(addDays(weekStart, -7))}>
           {t('weekly.previous')}
         </Button>
@@ -102,7 +102,7 @@ export function WeeklySummary({
         >
           {t('weekly.next')}
         </Button>
-      </nav>
+      </div>
       <p aria-live="polite" className="weekly__range">
         {range}
       </p>

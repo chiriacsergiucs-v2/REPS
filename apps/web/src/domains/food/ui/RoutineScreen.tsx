@@ -227,6 +227,14 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
           <h2 id="food-routine-form" tabIndex={-1}>
             {t('food.routine.add')}
           </h2>
+          <form
+            noValidate
+            style={{ display: 'contents' }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void save();
+            }}
+          >
           <TextField label={t('food.form.name')} value={form.name} onChange={(name) => setForm({ ...form, name })} />
           <TextField
             label={t('food.form.value')}
@@ -282,12 +290,13 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
             checked={form.active}
             onChange={(active) => setForm({ ...form, active })}
           />
-          <Button variant="primary" busy={busy} onPress={() => void save()}>
+          <Button variant="primary" type="submit" busy={busy}>
             {t('action.save')}
           </Button>
           <Button variant="secondary" onPress={() => setForm(null)}>
             {t('food.form.discard')}
           </Button>
+          </form>
         </section>
       )}
       <DiscardConfirm

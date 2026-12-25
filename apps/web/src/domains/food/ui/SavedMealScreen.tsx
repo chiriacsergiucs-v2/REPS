@@ -212,6 +212,14 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
   return (
     <section aria-labelledby="saved-meals-save">
       <h2 id="saved-meals-save">{t('food.savedMeal.saveAction')}</h2>
+      <form
+        noValidate
+        style={{ display: 'contents' }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
       <TextField type="date" label={t('food.savedMeal.pickEntries')} value={date} onChange={setDate} />
       {entries === null && !readError ? <LoadingState rows={2} /> : null}
       {readError ? (
@@ -254,9 +262,10 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
           {message.text}
         </p>
       ) : null}
-      <Button variant="primary" busy={busy} onPress={() => void save()}>
+      <Button variant="primary" type="submit" busy={busy}>
         {t('action.save')}
       </Button>
+      </form>
     </section>
   );
 }

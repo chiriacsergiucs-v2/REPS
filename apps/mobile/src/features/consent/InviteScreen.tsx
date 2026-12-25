@@ -25,6 +25,7 @@ import { useOnline } from '../../platform/network.ts';
 import { webRoot } from '../../platform/web-origin.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
 import { stillHeld } from '../held-answer.ts';
+import { spellCode } from './spell-code.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 
 export function InviteScreen() {
@@ -165,7 +166,7 @@ export function InviteScreen() {
       {issued ? (
         <>
           <AppText>{t('invite.code')}</AppText>
-          <AppText variant="display" selectable>
+          <AppText variant="display" selectable accessibilityLabel={spellCode(issued)}>
             {formatCode(issued)}
           </AppText>
           <AppText color="muted">{t('invite.sendHint')}</AppText>

@@ -14,9 +14,11 @@ import {
   type PreviewRow,
   type RowFix,
   type RowStatus,
+  headerOf,
   mappingOf,
   rowsOf,
   stepReady,
+  tableOf,
   updateWizard,
   wizardState,
 } from '@reps/domain-transfer';
@@ -44,6 +46,7 @@ import { LoadingLine, Row } from '../ui.tsx';
 import {
   pluralText,
   RawRowsTable,
+  rowSpoken,
   useHoldWhileSending,
   useStepRedirect,
   useTransferContext,
@@ -65,12 +68,14 @@ const STATUS_TEXT: Record<RowStatus, MessageKey> = {
 /** CMP-207 RowResolutionDialog: set the date, unit, load and repetitions of one row (reps ≥ 1, load ≥ 0, D-352). */
 function RowDialog({
   row,
+  header,
   today,
   onConfirm,
   onClose,
   reduceMotion,
 }: {
   row: PreviewRow;
+  header: ReadonlyArray<string> | null;
   /** Where the date picker opens when the row has no readable date. */
   today: string;
   onConfirm: (fix: RowFix) => void;
@@ -104,7 +109,7 @@ function RowDialog({
           <AppText accessibilityRole="header" variant="title">
             {t('import.row', { n: String(row.rowNumber) })}
           </AppText>
-          <RawRowsTable rows={[row.cells]} caption={t('import.original')} />
+          <RawRowsTable rows={[row.cells]} caption={t('import.original')} header={header} />
           <DateField
             label={t('import.field.date')}
             initial={today}
@@ -190,6 +195,7 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
   useAnnounce(state.phase === 'sending' ? t('import.importing') : null);
 
   const rows = rowsOf(state);
+  const header = headerOf(state, tableOf(state));
   const fingerprints = rows?.map((r) => r.fingerprint) ?? [];
   const dates = [...new Set((rows ?? []).flatMap((r) => (r.date ? [r.date] : [])))];
   const key = JSON.stringify([fingerprints, dates]);
@@ -283,7 +289,9 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
       <AppText variant="caption" color="muted">
         {t('import.original')}
       </AppText>
-      <AppText variant="caption">{row.cells.join(' | ')}</AppText>
+      <AppText variant="caption" accessibilityLabel={rowSpoken(row.cells, header)}>
+        {row.cells.join(' | ')}
+      </AppText>
       <AppText variant="caption" color="muted">
         {t('import.interpreted')}
       </AppText>
@@ -376,6 +384,7 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
       {dialogRow ? (
         <RowDialog
           row={dialogRow}
+          header={header}
           reduceMotion={reduceMotion}
           today={civilDateAt(ctx.now(), ctx.zone)}
           onClose={() => setOpen(null)}

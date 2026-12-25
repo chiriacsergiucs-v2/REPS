@@ -22,6 +22,7 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
 import { LoadingLine } from '../ui.tsx';
+import { spellCode } from './spell-code.ts';
 
 const statusLine = (row: PendingInvitation): string =>
   `${t('pending.status')} · ${row.validity === 'expired' ? t('pending.expired') : t('pending.valid')}`;
@@ -96,7 +97,7 @@ export function PendingInvitationsScreen() {
       {issued ? (
         <>
           <AppText>{issued.label}</AppText>
-          <AppText variant="display" selectable>
+          <AppText variant="display" selectable accessibilityLabel={spellCode(issued.code)}>
             {formatCode(issued.code)}
           </AppText>
           <AppText color="muted">{t('invite.sendHint')}</AppText>

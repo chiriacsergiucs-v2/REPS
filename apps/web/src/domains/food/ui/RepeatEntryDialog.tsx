@@ -8,7 +8,7 @@ import { useRef, useState, type ReactElement } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
-import { Button, Dialog, TextField } from '../../../ui-kit/index.ts';
+import { Button, Dialog, TextField, useFocusRefusal } from '../../../ui-kit/index.ts';
 import type { RepeatError } from '@reps/domain-food/data';
 import { addRepeatDate, type FoodEntry, REPEAT_MAX_DATES, type RepeatDateProblem } from '@reps/domain-food/model';
 import { commandMessage, type FoodContext } from './shared.ts';
@@ -50,17 +50,22 @@ export function RepeatEntryDialog(props: RepeatEntryDialogProps): ReactElement |
   const [saving, setSaving] = useState(false);
   const inFlight = useRef(false);
   const full = dates.length >= REPEAT_MAX_DATES;
+  const [box, refused] = useFocusRefusal<HTMLDivElement>();
+  const refuse = (key: MessageKey) => {
+    setProblem(key);
+    refused();
+  };
 
   const add = () => {
     setMessage(null);
     const date = parseCivilDate(picked);
     if (!date.ok) {
-      setProblem('food.repeat.pickDate');
+      refuse('food.repeat.pickDate');
       return;
     }
     const next = addRepeatDate(dates, entry.journalDate, date.value);
     if (!next.ok) {
-      setProblem(PROBLEM_KEY[next.error]);
+      refuse(PROBLEM_KEY[next.error]);
       return;
     }
     setDates(next.value);
@@ -115,18 +120,20 @@ export function RepeatEntryDialog(props: RepeatEntryDialogProps): ReactElement |
       }
     >
       <p>{t('food.repeat.intro', { max: String(REPEAT_MAX_DATES) })}</p>
-      <TextField
-        label={t('food.repeat.date')}
-        type="date"
-        value={picked}
-        readOnly={full || saving}
-        onChange={(value) => {
-          setPicked(value);
-          setProblem(null);
-        }}
-        {...(full ? { hint: limitText } : {})}
-        {...(problem ? { error: say(problem) } : {})}
-      />
+      <div ref={box} style={{ display: 'contents' }}>
+        <TextField
+          label={t('food.repeat.date')}
+          type="date"
+          value={picked}
+          readOnly={full || saving}
+          onChange={(value) => {
+            setPicked(value);
+            setProblem(null);
+          }}
+          {...(full ? { hint: limitText } : {})}
+          {...(problem ? { error: say(problem) } : {})}
+        />
+      </div>
       <Button variant="secondary" onPress={add} {...(full ? { blockedReason: limitText } : {})}>
         {t('food.repeat.add')}
       </Button>

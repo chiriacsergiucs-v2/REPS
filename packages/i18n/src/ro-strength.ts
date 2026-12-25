@@ -73,6 +73,7 @@ export const roStrength = {
   'session.delete': 'Șterge antrenamentul',
   'session.deleteConfirm': 'Ștergi antrenamentul? Notițele și comentariile lui dispar odată cu el.',
   'session.deleted': 'Antrenament șters',
+  'session.setDeleteConfirm': 'Ștergi setul {set}?',
   'session.goToWorkouts': 'Mergi la antrenamente',
   'session.lastSet': 'Ca să ștergi ultimul set, șterge antrenamentul.',
   'session.missing': 'Antrenamentul nu mai există.',

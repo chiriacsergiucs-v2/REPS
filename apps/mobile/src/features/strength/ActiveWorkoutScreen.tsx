@@ -187,6 +187,7 @@ export function ActiveWorkoutScreen() {
   const [form, setForm] = useState<FormValues>(EMPTY);
   const [prefillHint, setPrefillHint] = useState<string | null>(null);
   const chooseSeq = useRef(0); // only the latest choice's prefill answer fills the form (Task 793)
+  const formTouched = useRef(false); // typed values are never replaced by a late prefill
   const [problems, setProblems] = useState<SetProblem[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -326,13 +327,13 @@ export function ActiveWorkoutScreen() {
     // The set form opens further down the screen than the press.
     AccessibilityInfo.announceForAccessibility(t('active.setForm', { exercise: exercise.name }));
     setProblems([]);
+    // The values of the exercise chosen before are never shown, or saved, under this one.
+    setForm(EMPTY);
+    setPrefillHint(null);
+    formTouched.current = false;
     const seq = ++chooseSeq.current;
     const prefill = await strengthData.resumePrefill(exercise.id, active);
-    if (chooseSeq.current !== seq) return;
-    if (!prefill) {
-      setForm(EMPTY);
-      return setPrefillHint(null);
-    }
+    if (chooseSeq.current !== seq || formTouched.current || !prefill) return;
     setForm(toForm(prefill));
     setPrefillHint(
       prefill.from.kind === 'previous_session'
@@ -554,7 +555,15 @@ export function ActiveWorkoutScreen() {
             {current.name}
           </AppText>
           {FEATURE_F_057 ? <PreviousSetLabel exerciseId={current.id} today={civilDateAt(now(), zone)} /> : null}
-          <SetFields values={form} problems={problems} onChange={setForm} hint={prefillHint ?? undefined} />
+          <SetFields
+            values={form}
+            problems={problems}
+            onChange={(values) => {
+              formTouched.current = true;
+              setForm(values);
+            }}
+            hint={prefillHint ?? undefined}
+          />
           <Button label={t('active.saveSet')} onPress={() => void saveSet()} />
           <Button variant="secondary" label={t('active.plates')} onPress={() => setPanel({ kind: 'plates' })} />
         </View>

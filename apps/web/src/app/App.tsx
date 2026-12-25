@@ -8,6 +8,7 @@ import { AccentSection, AccountScreen, ConsentScreen, SignInScreen, type Session
 import { applyAppearance, restoreAccent, saveDefaults, watchEnvironment } from '../platform/appearance/index.ts';
 import { config } from '../platform/config.ts';
 import type { MessageKey } from '@reps/i18n';
+import { LoadingState } from '../ui-kit/index.ts';
 import { AppShell } from './AppShell.tsx';
 import { WithBack } from './BackButton.tsx';
 import { ConsentRedirect, HealthConsentProvider, isJournalPath, useHealthConsent } from './HealthConsent.tsx';
@@ -29,6 +30,9 @@ import { SETTINGS_PATHS, SETTINGS_ROUTES } from './routes-settings.ts';
 import type { RouteDef } from './route-def.ts';
 import { href, RouterProvider, useRouter } from './router.tsx';
 import { defaultServices, ServicesProvider, useServices, type AppServices } from './services.tsx';
+
+/** How long a session restore or a route chunk may take before the loading state shows. */
+const LOADING_DELAY_MS = 400;
 
 /**
  * SCR-010's banner slot (RV4-018): consent's CMP-169 after an acceptance in this tab (WP-058, UIAC-SCR010-03). Its link
@@ -160,7 +164,7 @@ function LegalRoute({ screen }: { screen: 'privacy' | 'about' }): ReactElement {
 function AccountRoute(): ReactElement {
   const { account, data, signOut } = useServices();
   const { navigate } = useRouter();
-  const { view, set } = useHealthConsent();
+  const { view, set, refresh } = useHealthConsent();
   const draftOnDevice = async () => {
     if (!__FEATURE_F_018__ || !account) return false;
     const draft = await data.strength.loadDraft(account.id);
@@ -182,6 +186,7 @@ function AccountRoute(): ReactElement {
             consent: {
               accountId: account.id,
               latest: 'latest' in view ? view.latest : undefined,
+              onRetry: view.status === 'unknown' ? refresh : undefined,
               giveAgainHref: href(PATHS.consent),
               onChanged: set,
               ...(__FEATURE_F_109__ || __FEATURE_F_118__
@@ -276,7 +281,8 @@ function Outlet(): ReactElement | null {
   useEffect(() => {
     if (journal) refresh();
   }, [path, journal, refresh]);
-  if (restoring) return null;
+  const pending = <LoadingState rows={3} delayMs={LOADING_DELAY_MS} />;
+  if (restoring) return pending;
   const match = matchRoute(path);
   let screen: ReactElement;
   switch (match?.route.id) {
@@ -359,8 +365,9 @@ function Outlet(): ReactElement | null {
   return (
     <RouteErrorBoundary resetKey={path}>
       {/* Keyed by screen (the path, except on a date route): each route's guard and local state start fresh, and a route
-          whose chunk is loading never keeps the previous screen mounted and hidden. Nothing shows while it loads. */}
-      <Suspense key={screenKey(path)} fallback={null}>
+          whose chunk is loading never keeps the previous screen mounted and hidden. A loading state shows only when it
+          takes long. */}
+      <Suspense key={screenKey(path)} fallback={pending}>
         <Fragment key={screenKey(path)}>{screen}</Fragment>
       </Suspense>
     </RouteErrorBoundary>

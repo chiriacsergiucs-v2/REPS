@@ -112,7 +112,8 @@ export function createStrengthData(
       return finishing.has(draft.sessionId) ? err({ kind: 'finish_in_flight' }) : drafts.put(draft);
     },
     async discardDraft(draft) {
-      if (draft.status === 'unconfirmed' || finishing.has(draft.sessionId)) return err({ kind: 'unconfirmed' });
+      const sent = draft.status === 'unconfirmed' || draft.finishOperationId !== null;
+      if (sent || finishing.has(draft.sessionId)) return err({ kind: 'unconfirmed' });
       return drafts.remove(draft.accountId);
     },
     async resumePrefill(exerciseId, draft) {
@@ -130,7 +131,9 @@ export function createStrengthData(
         if (found.value?.sessionId !== draft.sessionId) return { kind: 'superseded' };
       }
       const operationId = draft.finishOperationId ?? makeOperationId();
-      const sending: WorkoutDraft = { ...draft, finishOperationId: operationId };
+      // Stored as unconfirmed before it is sent: a relaunch while the answer is out opens a frozen draft, never one that
+      // takes sets the send does not hold.
+      const sending: WorkoutDraft = { ...draft, status: 'unconfirmed', finishOperationId: operationId };
       if (draft.finishOperationId === null) {
         const stored = await drafts.put(sending);
         if (!stored.ok) return { kind: 'storage_unavailable' };
@@ -182,9 +185,8 @@ export function createStrengthData(
   };
 
   async function freezeDraft(sending: WorkoutDraft): Promise<WorkoutDraft> {
-    const frozen: WorkoutDraft = { ...sending, status: 'unconfirmed' };
-    await putSame(frozen);
-    return frozen;
+    await putSame(sending);
+    return sending;
   }
 
   // An answer can arrive after another call finished this draft and a newer workout was started: every write re-reads

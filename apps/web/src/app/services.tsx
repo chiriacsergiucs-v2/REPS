@@ -17,7 +17,7 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { coachingData, type CoachingData } from '../domains/coaching/index.ts';
-import { consentData, type ConsentData } from '../domains/consent/index.ts';
+import { clearHeldInvitation, consentData, dismissAccepted, type ConsentData } from '../domains/consent/index.ts';
 import { foodData, foodTrainerReads, type FoodData, type FoodTrainerReads } from '../domains/food/index.ts';
 import {
   identityData,
@@ -157,8 +157,13 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
   const [updateRequired, setUpdateRequired] = useState(false);
   const accountRef = useRef(account);
   const leaving = useRef(false);
+  const wasSignedIn = useRef(false);
   useEffect(() => {
     accountRef.current = account;
+    // The invitation secret and the connected note end with a signed-in session, however it ends (P2-03); a secret
+    // captured while signed out stays held until sign-in.
+    if (__FEATURE_F_020__ && account === null && wasSignedIn.current) clearHeldInvitation();
+    wasSignedIn.current = account !== null;
     // G-028: the last-loaded copies end with the session (sign-out, or a session that ended elsewhere).
     if (account === null) {
       readCache.clear();
@@ -179,7 +184,11 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
       // G-133 (D-472): import records of an account that is no longer signed in go; the signed-in account's kept result
       // of a resent import is shown again until it has been seen.
       void transfer.purgeImportRecordsExcept(session ? session.accountId : null);
-      if (!session) return;
+      if (!session) {
+        // Ended while the page was closed: the tab's connected note names the trainer (P2-03).
+        if (__FEATURE_F_020__ && restored.ok) dismissAccepted();
+        return;
+      }
       void transfer.readSentImport(session.accountId).then((kept) => {
         if (live && kept.ok && kept.value) keepSentImport(kept.value.accountId, kept.value.summary);
       });

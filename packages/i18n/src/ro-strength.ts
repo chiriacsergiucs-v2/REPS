@@ -81,7 +81,7 @@ export const roStrength = {
 
   'calendar.title': 'Calendar',
   'calendar.dayCount': '{date}: {n} antrenament | {date}: {n} antrenamente | {date}: {n} de antrenamente',
-  'calendar.emptyMonth': 'Niciun antrenament înregistrat în această lună',
+  'calendar.emptyMonth': 'Niciun antrenament înregistrat în această lună.',
   'calendar.noLogged': 'Niciun antrenament înregistrat în această zi',
   'calendar.offlineNotLoaded': 'Luna aceasta nu a fost încărcată înainte. Revino când ai conexiune.',
 

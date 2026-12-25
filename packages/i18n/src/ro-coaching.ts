@@ -45,7 +45,7 @@ export const roCoaching = {
   'sharing.requested': 'Modificare cerută',
   'sharing.revoke': 'Retrage accesul',
   'sharing.share': 'Partajează',
-  'sharing.failed': 'Modificarea nu a fost aplicată — încearcă din nou',
+  'sharing.failed': 'Modificarea nu a fost aplicată — încearcă din nou.',
   'sharing.stale': 'Între timp, partajarea a fost modificată.',
   'sharing.endHint': 'Pentru a opri complet partajarea, retrage accesul la ambele categorii.',
   'sharing.history': 'Istoricul modificărilor',

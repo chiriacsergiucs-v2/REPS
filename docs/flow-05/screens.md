@@ -1215,7 +1215,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   antrenamente | {date}: {n} de antrenamente" (date: n workouts, plural forms) [P]; `k:calendar.noLogged` "Niciun
   antrenament înregistrat în această zi" (No logged workout on this date) [P] (BR-042: never "niciun antrenament").
 - **States:** Loading — grid with day numbers, counts skeleton; Empty month — grid only and `k:calendar.emptyMonth`
-  "Niciun antrenament înregistrat în această lună" (No logged workout this month) [P]; Error — retry; Partial — n/a;
+  "Niciun antrenament înregistrat în această lună." (No logged workout this month) [P]; Error — retry; Partial — n/a;
   Offline — last loaded month with banner (F-045 E1); a month never loaded shows
   `k:calendar.offlineNotLoaded` "Luna aceasta nu a fost încărcată înainte. Revino când ai conexiune." (This month was not
   loaded before. Come back when you are online.) [P].
@@ -3244,7 +3244,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `auth.verify` | Intră în cont | Sign in | proposed copy |
 | `banner.offline` | Fără conexiune — se afișează ultimele date încărcate | Offline — showing last loaded data | proposed copy |
 | `calendar.dayCount` | {date}: {n} antrenament \| {date}: {n} antrenamente \| {date}: {n} de antrenamente | date: n workouts, plural forms | proposed copy |
-| `calendar.emptyMonth` | Niciun antrenament înregistrat în această lună | No logged workout this month | proposed copy |
+| `calendar.emptyMonth` | Niciun antrenament înregistrat în această lună. | No logged workout this month | proposed copy |
 | `calendar.noLogged` | Niciun antrenament înregistrat în această zi | No logged workout on this date | proposed copy |
 | `calendar.offlineNotLoaded` | Luna aceasta nu a fost încărcată înainte. Revino când ai conexiune. | This month was not loaded before. Come back when you are online. | proposed copy |
 | `calendar.title` | Calendar | Calendar | proposed copy |
@@ -3867,7 +3867,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `sharing.confirmShareFood` | {trainer} va vedea jurnalul tău de mâncare. | {trainer} will see your food journal. | proposed copy |
 | `sharing.confirmShareWorkouts` | {trainer} va vedea antrenamentele tale. | {trainer} will see your workouts. | proposed copy |
 | `sharing.endHint` | Pentru a opri complet partajarea, retrage accesul la ambele categorii. | To stop sharing entirely, revoke access to both categories. | proposed copy |
-| `sharing.failed` | Modificarea nu a fost aplicată — încearcă din nou | Change not applied — try again | proposed copy |
+| `sharing.failed` | Modificarea nu a fost aplicată — încearcă din nou. | Change not applied — try again | proposed copy |
 | `sharing.food` | Jurnal de mâncare | Food journal | proposed copy |
 | `sharing.history` | Istoricul modificărilor | Change history | proposed copy |
 | `sharing.historyRow` | {datetime} · {category}: {state} | date and time · category: state | proposed copy |
@@ -4145,7 +4145,7 @@ Total: 797 keys; 716 proposed copy, 71 approved by the owner, 10 observed in the
 | State | Visible |
 | --- | --- |
 | Loading | CMP-020 skeleton rows |
-| Empty | "Niciun set de mutat pentru acest exercițiu" |
+| Empty | "Niciun set de mutat pentru acest exercițiu." |
 | Invalid | No set chosen, no exercise chosen, or every chosen set already on the target: an inline message, nothing sent |
 | Notes read failed | "Nu am putut verifica notele antrenorului" with "Încearcă din nou"; the confirm stays blocked (QG-15) |
 | Offline | "Confirmă mutarea" is blocked with `k:error.offlineWrite`; nothing is queued (ADR-010) |

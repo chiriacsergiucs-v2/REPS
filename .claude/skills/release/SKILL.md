@@ -37,12 +37,15 @@ one batch, D-728), and the CI run of the candidate sha.
 3. Rehearse rollback and restore where the checklist requires.
 4. Fill the release checklist with run ids.
 5. Ask the owner for approval as operating-model §6 describes; record it.
-6. After the deploy, run the production smoke (S7).
+6. After the deploy, run the production smoke (S7). No S7 job exists yet and production jobs are not enabled
+   (`.github/workflows/deploy.yml` header): while that is so, stop before any production deploy and report it to the
+   owner. Never claim a release or live-verified without the smoke (QG-19).
 7. Report each rung of the evidence ladder separately: pushed, merged, deployed, live-verified.
 
 ## Checks
 
-The CI run of the candidate sha (`verify`), the staging checks (S6) and the production smoke (S7), each by run id.
+The CI run of the candidate sha (`verify`), the staging checks (S6) and the production smoke (S7, not built yet: step 6),
+each by run id.
 
 ## Gates enforced
 

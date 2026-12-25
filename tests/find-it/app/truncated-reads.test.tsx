@@ -40,8 +40,8 @@ afterEach(async () => {
 });
 
 /** Each cut-read alert on the screen, by its text; the generic error must be nowhere. */
-async function expectCut(count = 1) {
-  const found = await screen.findAllByText(t('state.truncated'));
+async function expectCut(count = 1, key: 'state.truncated' | 'state.truncatedPeriod' = 'state.truncated') {
+  const found = await screen.findAllByText(t(key));
   expect(found).toHaveLength(count);
   expect(screen.queryByText(t('error.generic'))).toBeNull();
 }
@@ -53,7 +53,7 @@ describe('truncated reads say so', () => {
   ] as const)('food report %s', async (route, show) => {
     const { user } = renderApp({ route, account: CLIENT });
     await user.click(await screen.findByRole('button', { name: t(show) }));
-    await expectCut();
+    await expectCut(1, 'state.truncatedPeriod');
   });
 
   test('the connections list and the pending invitations', async () => {

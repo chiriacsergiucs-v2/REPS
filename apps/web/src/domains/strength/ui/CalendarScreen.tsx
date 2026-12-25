@@ -31,7 +31,7 @@ function dayName(date: CivilDate): string {
   );
 }
 
-type Days = CalendarDay[] | 'loading' | 'failed' | 'truncated';
+type Days = CalendarDay[] | 'loading' | 'offline' | 'failed' | 'truncated';
 
 export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }): ReactElement {
   const { nav } = ctx;
@@ -53,6 +53,7 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
 function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }): ReactElement {
   const { data, nav, now, zone } = ctx;
   const [days, setDays] = useState<Days>('loading');
+  const [attempt, setAttempt] = useState(0);
   const [chosen, setChosen] = useState<CivilDate | null>(null);
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | null>(null);
   const today = civilDateAt(now(), zone);
@@ -60,12 +61,15 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
   useEffect(() => {
     let live = true;
     void data.calendarDays(month).then((r) => {
-      if (live) setDays(r.ok ? r.value : r.error.kind === 'truncated' ? 'truncated' : 'failed');
+      if (!live) return;
+      if (r.ok) return setDays(r.value);
+      const { kind } = r.error;
+      setDays(kind === 'offline' || kind === 'truncated' ? kind : 'failed');
     });
     return () => {
       live = false;
     };
-  }, [data, month]);
+  }, [data, month, attempt]);
 
   useEffect(() => {
     if (!chosen) return;
@@ -92,7 +96,20 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
   return (
     <>
       {days === 'loading' ? <LoadingState rows={5} /> : null}
-      {days === 'failed' ? <p role="alert">{t('calendar.offlineNotLoaded')}</p> : null}
+      {days === 'offline' || days === 'failed' ? (
+        <div>
+          <p role="alert">{t(days === 'offline' ? 'calendar.offlineNotLoaded' : 'calendar.loadFailed')}</p>
+          <Button
+            variant="secondary"
+            onPress={() => {
+              setDays('loading');
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {t('action.retry')}
+          </Button>
+        </div>
+      ) : null}
       {days === 'truncated' ? <p role="alert">{t('state.truncated')}</p> : null}
       {Array.isArray(days) ? (
         <table className="strength__calendar">

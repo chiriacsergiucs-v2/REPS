@@ -102,7 +102,13 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
       </View>
       {days.status === 'loading' ? <LoadingLine /> : null}
       {days.status === 'error' ? (
-        <RetryBlock text={readFailureText(days.error, t('calendar.offlineNotLoaded'))} onRetry={reloadDays} />
+        <RetryBlock
+          text={readFailureText(
+            days.error,
+            t(days.error.kind === 'offline' ? 'calendar.offlineNotLoaded' : 'calendar.loadFailed'),
+          )}
+          onRetry={reloadDays}
+        />
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {list ? (

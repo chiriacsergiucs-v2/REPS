@@ -20,6 +20,7 @@ import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import type { NativeViews } from './Host.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
+import { CATALOGUE_HOME_VIEWS } from './views-catalogue.tsx';
 import { MORE_HOME_VIEWS } from './views-more.tsx';
 import { TRAINER_MORE_VIEWS } from './views-trainer.tsx';
 import { isFrozen } from '../strength/finish-effect.ts';
@@ -134,6 +135,7 @@ export const CLIENT_HOME_VIEWS: NativeViews = {
   [FOOD_TODAY.type]: { title: () => t('journal.food.heading'), render: () => <FoodToday /> },
   [WORKOUT_START.type]: { title: () => t('journal.workout.heading'), render: () => <WorkoutStart /> },
   ...MORE_HOME_VIEWS,
+  ...CATALOGUE_HOME_VIEWS,
 };
 
 export const TRAINER_HOME_VIEWS: NativeViews = {

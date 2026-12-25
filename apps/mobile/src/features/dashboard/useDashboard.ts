@@ -26,6 +26,8 @@ export type DashboardInput = {
   /** Every type the app knows, so a stored widget of a disabled feature is reported as such. */
   known: WidgetRegistry;
   enabled: ReadonlySet<string>;
+  /** The surface's default layout; without it the registry's `inDefault` types. */
+  defaults?: DashboardLayout;
   /** A widget's title for messages, whether or not its feature is in this build. */
   titleOf: (type: string) => string;
   /** Trainer home: the account's connections, read before a stored layout is shown (AC-F098-12); null when unreadable. */
@@ -54,8 +56,8 @@ const PLATFORM: DashboardPlatform = {
 };
 
 export function useDashboard(input: DashboardInput): Dashboard {
-  const { surface, accountId, identity, registry, known, enabled, titleOf, connections } = input;
-  const fallback = useMemo(() => defaultLayout(surface, registry), [surface, registry]);
+  const { surface, accountId, identity, registry, known, enabled, titleOf, connections, defaults } = input;
+  const fallback = useMemo(() => defaults ?? defaultLayout(surface, registry), [defaults, surface, registry]);
   const [controller] = useState(() => createDashboardController(PLATFORM, { accountId, fallback }));
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   const context = useMemo<DashboardContext>(

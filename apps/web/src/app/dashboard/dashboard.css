@@ -57,3 +57,61 @@
   gap: var(--space-4);
   justify-items: start;
 }
+
+/* The catalogue widgets (ADR-053). */
+.widget__energy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.widget__metric {
+  font-size: 1.75rem;
+  line-height: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.widget__calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.widget__day {
+  display: grid;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+}
+
+.widget__day--done {
+  border-color: var(--control-border);
+  background: var(--brand-tint);
+}
+
+.widget__day[aria-current='date'] {
+  outline: 2px solid var(--focus);
+}
+
+.widget__field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.widget__field select {
+  min-height: var(--target);
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface-100);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+}
+
+.widget__quiet {
+  color: var(--muted);
+}

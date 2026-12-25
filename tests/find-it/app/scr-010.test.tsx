@@ -13,6 +13,7 @@ import { DashboardGrid } from '../../../apps/web/src/app/dashboard/DashboardGrid
 import { href } from '../../../apps/web/src/app/router.tsx';
 import { addSet, newDraft, type WorkoutDraft } from '../../../apps/web/src/domains/strength/index.ts';
 import { t } from '@reps/i18n';
+import { tWidgets } from '../../../packages/i18n/src/ro-widgets.ts';
 import { defaultLayout } from '@reps/shared/dashboard';
 import type { Decimal } from '@reps/shared/decimal';
 import type { OperationId, Uuid } from '@reps/shared/ids';
@@ -199,12 +200,20 @@ describe.each(WIDTHS)('T-322 SCR-010 default layout at %i px', (width) => {
   test('UIAC-SCR010-05 AC-F098-01 a new account sees the food section with "Adaugă mâncare" before the workout card', async () => {
     journal(width, fakeStrength());
     const start = await screen.findByRole('button', { name: t('journal.startWorkout') });
+    // The default layout is the Daily Command Center (ADR-053); its later widgets arrive with the second chunk.
+    await screen.findByRole('region', { name: tWidgets('widgets.note.title') });
     const sections = screen.getAllByRole('region');
     expect(sections.map((section) => within(section).getByRole('heading', { level: 2 }).textContent)).toEqual([
       t('journal.food.heading'),
+      tWidgets('widgets.goals.title'),
+      tWidgets('widgets.addFood.title'),
+      tWidgets('widgets.water.title'),
       t('journal.workout.heading'),
+      tWidgets('widgets.progress.title'),
+      tWidgets('widgets.note.title'),
     ]);
-    const [food, workout] = sections as [HTMLElement, HTMLElement];
+    const food = sections[0] as HTMLElement;
+    const workout = sections[4] as HTMLElement;
     expect(within(food).getByRole('button', { name: t('journal.addFood') })).toBeTruthy();
     expect(workout.contains(start)).toBe(true);
   });

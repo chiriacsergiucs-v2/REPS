@@ -4,6 +4,7 @@
 // glass is not allowed the surface control is replaced by a note.
 import { t } from '@reps/i18n';
 import { MODES, SURFACES, type Mode, type Surface } from '@reps/shared/appearance';
+import { DESIGN_IDS, type DesignId } from '@reps/tokens/themes';
 import { AppText, ChoiceGroup } from '@reps/ui-native';
 import { useAppearance } from '../../platform/appearance.tsx';
 import { Section } from '../ui.tsx';
@@ -12,6 +13,12 @@ export function AppearanceSection() {
   const { choice, defaults, setChoice } = useAppearance();
   return (
     <Section title={t('account.appearance.title')}>
+      <ChoiceGroup<DesignId>
+        legend={t('appearance.design')}
+        value={choice.design ?? 'reps'}
+        options={DESIGN_IDS.map((value) => ({ value, label: t(`appearance.design.${value}`) }))}
+        onChange={(design) => setChoice({ ...choice, design })}
+      />
       <ChoiceGroup<Mode>
         legend={t('appearance.mode')}
         value={choice.mode ?? defaults.mode}

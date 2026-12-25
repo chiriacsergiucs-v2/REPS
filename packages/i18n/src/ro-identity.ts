@@ -43,6 +43,11 @@ export const roIdentity = {
   'account.consent.withdrawn.toast': 'Acordul a fost retras.',
   // Appearance (Task 694, ADR-031): per device, for everyone.
   'account.appearance.title': 'Aspect',
+  'appearance.design': 'Temă',
+  'appearance.design.reps': 'Reps',
+  'appearance.design.quiet-luxury': 'Quiet Luxury',
+  'appearance.design.liquid-glass': 'Liquid Glass',
+  'appearance.design.dark-titanium': 'Dark Titanium',
   'appearance.mode': 'Mod',
   'appearance.mode.system': 'Sistem',
   'appearance.mode.light': 'Luminos',

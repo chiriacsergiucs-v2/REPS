@@ -14,6 +14,7 @@ import {
   type Surface,
 } from '../../../platform/appearance/index.ts';
 import { t } from '@reps/i18n';
+import { DESIGN_IDS, DESIGNS, type DesignId } from '@reps/tokens/themes';
 import { ChoiceGroup } from '../../../ui-kit/index.ts';
 import './identity.css';
 
@@ -30,6 +31,30 @@ export function AppearanceSection(): ReactElement {
       <h2 id="appearance-title" className="screen__subtitle">
         {t('account.appearance.title')}
       </h2>
+      <ChoiceGroup<DesignId>
+        legend={t('appearance.design')}
+        value={choice.design ?? 'reps'}
+        options={DESIGN_IDS.map((value) => ({ value, label: t(`appearance.design.${value}`) }))}
+        onChange={(design) => update({ ...choice, design })}
+      />
+      <ul className="design-previews" aria-hidden="true">
+        {Object.values(DESIGNS).map((design) => (
+          <li key={design.id}>
+            <span>{t(`appearance.design.${design.id}`)}</span>
+            {(['light', 'dark'] as const).map((mode) => (
+              <span
+                key={mode}
+                className="design-preview"
+                style={{ background: design[mode].colors.surface100, borderRadius: design.radius.lg }}
+              >
+                <i style={{ background: design[mode].colors.brand }} />
+                <i style={{ background: design[mode].colors.fresh }} />
+                <i style={{ background: design[mode].colors.ink }} />
+              </span>
+            ))}
+          </li>
+        ))}
+      </ul>
       <ChoiceGroup<Mode>
         legend={t('appearance.mode')}
         value={choice.mode ?? defaults.mode}

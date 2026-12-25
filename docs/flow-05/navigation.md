@@ -46,16 +46,18 @@ Full labels on the phone bar; a label may wrap to two lines (UI-D29).
   navigation and the account button; a signed-in visitor sees the not-found page inside the full shell (RV3-030).
 - The active workout route `/antrenamente/activ` keeps the navigation visible; leaving it does not end the workout
   (the draft is on the device, D-316), and the `Jurnal` and `Antrenamente` screens show "Continuă antrenamentul".
-- Primary navigation, 4 destinations, the same for every account (one account type, ADR-007):
+- Primary navigation, 5 destinations, the same for every account (one account type, ADR-007; "Progres" added by the
+  owner 2026-12-25, ADR-053):
 
 | Order | Label (copy key) | Path | Screen | Icon (bundled SVG) |
 | --- | --- | --- | --- | --- |
 | 1 | `k:nav.journal` "Jurnal" (Journal) [B:873] | `/jurnal` | SCR-010 | notebook |
 | 2 | `k:nav.food` "Mâncare" (Food) [P] | `/mancare` | SCR-011 | bowl |
 | 3 | `k:nav.workouts` "Antrenamente" (Workouts) [P] | `/antrenamente` | SCR-020 | dumbbell |
-| 4 | `k:nav.connections` "Conexiuni" (Connections) [P] | `/conexiuni` | SCR-030 | people |
+| 4 | `k:nav.progress` "Progres" (Progress) [P] | `/progres` | SCR-117 | chart |
+| 5 | `k:nav.connections` "Conexiuni" (Connections) [P] | `/conexiuni` | SCR-030 | people |
 
-- Phone (< 1024 px): a bottom `NavBar` with 4 items of equal width (97.5 px each at 390 px); label under the icon,
+- Phone (< 1024 px): a bottom `NavBar` with 5 items of equal width (78 px each at 390 px); label under the icon,
   never truncated; a label may wrap to two lines and the bar height follows its content, so 200 % text still fits
   (UI-D29, RV3-017). Desktop (≥ 1024 px): a left `NavRail` 200 px wide with icon and label in a row.
 - The current destination is marked by a 3 px `--primary` bar (top edge of the item on the phone bar, left edge in the
@@ -193,6 +195,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-81 | `/mancare/reteta/:id` | SCR-088 | S | client | F-115, F-017 | food | `:id` |
 | RT-82 | `/mancare/cumparaturi` | SCR-091 | S | client | F-118 | food | — |
 | RT-83 | `/mancare/reteta/:id/link` | SCR-092 | S | client | F-119, F-115, F-017 | food | `:id` |
+| RT-84 | `/progres` | SCR-117 | S | client | F-018 | app | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

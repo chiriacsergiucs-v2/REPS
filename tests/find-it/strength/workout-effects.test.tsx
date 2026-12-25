@@ -8,6 +8,7 @@ import { href } from '../../../apps/web/src/app/router.tsx';
 import { addSet, newDraft } from '../../../apps/web/src/domains/strength/index.ts';
 import { pluralText } from '../../../apps/web/src/domains/strength/ui/shared.tsx';
 import { t } from '@reps/i18n';
+import { tWidgets } from '../../../packages/i18n/src/ro-widgets.ts';
 import { tReassign } from '@reps/i18n/reassign';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
@@ -73,13 +74,17 @@ describe.each(WIDTHS)('strength screens at %i px', (width) => {
     let failing = false;
     const limits: (number | undefined)[] = [];
     strength.listSessions = async (from, to, limit) => {
-      limits.push(limit);
+      // The history's own pages; the Training First widgets above it (ADR-053) read one session or a date range.
+      if (from === null && limit !== undefined && limit > 1) limits.push(limit);
       if (failing) return err({ kind: 'offline' });
       const all = await list(from, to);
       return all.ok ? { ok: true, value: all.value.slice(0, limit) } : all;
     };
     const { user } = renderStrength({ route: '/antrenamente', width, strength });
     await waitFor(() => expect(historyRows()).toHaveLength(20));
+    // The widgets above the history (ADR-053) read first, so only the history's next page fails.
+    await screen.findByRole('region', { name: tWidgets('widgets.note.title') });
+    await waitFor(() => expect(screen.queryAllByText(t('state.loading'))).toEqual([]));
     failing = true;
     await user.click(screen.getByRole('button', { name: t('workouts.loadMore') }));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', t('error.generic'));
@@ -99,12 +104,19 @@ describe.each(WIDTHS)('strength screens at %i px', (width) => {
     let failing = true;
     strength.listSessions = async (from, to) => (failing ? err({ kind: 'offline' }) : list(from, to));
     const { user } = renderStrength({ route: '/antrenamente', width, strength });
-    const retry = await screen.findByRole('button', { name: t('action.retry') });
+    // The history's own button: each Training First widget above it (ADR-053) offers its own retry.
+    const retry = await waitFor(() => {
+      const own = screen
+        .getAllByRole('button', { name: t('action.retry') })
+        .find((button) => !button.closest('.dashboard-grid'));
+      expect(own).toBeTruthy();
+      return own as HTMLElement;
+    });
     expect(screen.queryByText(t('workouts.empty'))).toBeNull();
     failing = false;
     await user.click(retry);
     await waitFor(() => expect(historyRows()).toHaveLength(1));
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryAllByRole('alert').filter((a) => !a.closest('.dashboard-grid'))).toEqual([]);
   });
 
   test('SCR-010 with two unread sessions the card links the newest one and reads only unread sessions', async () => {

@@ -25,6 +25,8 @@ export const PATHS = {
   admin: '/admin',
   /** SCR-063 weekly summary (Task 221); behind food and strength, which it composes. */
   weekly: '/saptamana',
+  /** SCR-117 Progress Hub (ADR-053). */
+  progress: '/progres',
   /** SCR-065 history (Task 218); behind food and strength, which it composes. */
   history: '/istoric',
 } as const;
@@ -38,6 +40,7 @@ export const NAV_ITEMS: ReadonlyArray<NavItem> = [
     : []),
   ...(__FEATURE_F_017__ ? [{ to: '/mancare', labelKey: 'nav.food', icon: 'bowl' } as const] : []),
   ...(__FEATURE_F_018__ ? [{ to: '/antrenamente', labelKey: 'nav.workouts', icon: 'dumbbell' } as const] : []),
+  ...(__FEATURE_F_018__ ? [{ to: PATHS.progress, labelKey: 'nav.progress', icon: 'chart' } as const] : []),
   ...(__FEATURE_F_020__ ? [{ to: '/conexiuni', labelKey: 'nav.connections', icon: 'people' } as const] : []),
 ];
 
@@ -81,6 +84,7 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
   ...(__FEATURE_F_017__ && __FEATURE_F_018__
     ? ([{ id: 'RT-41', pattern: PATHS.history, auth: 'signedIn' }] as const)
     : []),
+  ...(__FEATURE_F_018__ ? ([{ id: 'RT-84', pattern: PATHS.progress, auth: 'signedIn' }] as const) : []),
   ...FOOD_ROUTES,
   ...STRENGTH_ROUTES,
   ...COACHING_ROUTES,

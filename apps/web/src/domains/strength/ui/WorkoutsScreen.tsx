@@ -34,12 +34,15 @@ function dismissImportOffer(accountId: string): void {
 export function WorkoutsScreen({
   ctx,
   finishStatus,
+  summary,
   placesLink,
   scheduleLink,
 }: {
   ctx: StrengthContext;
   /** F-059 confirmation state (Task 247), passed only by a build that enables it (T-201). */
   finishStatus?: FinishStatusParts | undefined;
+  /** Training First (ADR-053): the dashboard under the start control, composed by the app (UI-D02). */
+  summary?: ReactElement | undefined;
   /** The link to the training places (F-052, Task 294), passed only by a build that enables it (T-201). */
   placesLink?: ReactElement | undefined;
   /** The link to the training schedule (SCR-081, F-108), passed only by a build that enables it (T-201). */
@@ -166,6 +169,7 @@ export function WorkoutsScreen({
         </Button>
       ) : null}
       <Problem text={message} />
+      {summary}
       {nav.importPath && offerShown && Array.isArray(sessions) && sessions.length > 0 ? (
         <section className="strength__card" aria-labelledby="import-offer">
           <h2 id="import-offer">

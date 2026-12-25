@@ -124,6 +124,9 @@ export function createDashboardController(
   /** A newer read left out because an edit was open; "Renunță" applies it. */
   let skipped: { context: DashboardContext; record: DashboardLayoutRecord } | null = null;
 
+  /** The default last shown. A default that grows (its widgets load after first paint) replaces it (ADR-053). */
+  let defaultShown = initial.fallback;
+
   /** A patch that changes nothing keeps the snapshot and tells no one, so a repeated read does not render again. */
   const set = (patch: Partial<DashboardSnapshot>) => {
     const keys = Object.keys(patch) as (keyof DashboardSnapshot)[];
@@ -191,6 +194,8 @@ export function createDashboardController(
     },
     getSnapshot: () => snapshot,
     load(context) {
+      if (snapshot.shown === defaultShown && snapshot.draft === null) set({ shown: context.fallback });
+      defaultShown = context.fallback;
       let live = true;
       void (async () => {
         const local = await layoutStore.get<CachedLayouts>(context.accountId);

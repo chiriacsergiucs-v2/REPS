@@ -34,6 +34,8 @@ export type DashboardHostProps = {
   banner?: ReactNode;
   /** Shown when the list holds no widget (SCR-069 Empty); rendered by the screen, so first paint does not carry it. */
   empty?: (dashboard: Dashboard, online: boolean) => ReactNode;
+  /** The surface's default layout (the client home: Daily Command Center). */
+  defaults?: DashboardInput['defaults'];
 };
 
 export function DashboardHost({
@@ -48,6 +50,7 @@ export function DashboardHost({
   titleOf,
   banner = null,
   empty,
+  defaults,
 }: DashboardHostProps): ReactElement {
   const { data } = useServices();
   const online = useOnlineStatus();
@@ -61,6 +64,7 @@ export function DashboardHost({
     titleOf,
     ready,
     ...(connections ? { connections } : {}),
+    ...(defaults ? { defaults } : {}),
   });
   const ctx: EditContext = useMemo(
     () => ({ dashboard, registry, titleOf, views }),

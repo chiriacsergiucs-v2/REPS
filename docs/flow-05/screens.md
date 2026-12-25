@@ -166,6 +166,7 @@
 | SCR-114 | Share a day or meal as an image | `/partajare` | composition | F-137 | page |
 | SCR-115 | Membership | `/setari/abonament` | composition | F-138 | page |
 | SCR-116 | Catalog search | `/mancare/cauta` | food | F-005 | page |
+| SCR-117 | Progress Hub | `/progres` | composition | F-098 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3118,6 +3119,19 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **State ownership:** local query and result; the picked product stays in memory only.
 - **Copy:** `k:food.catalog.search.title` "Caută un produs" (Search for a product) [P]; `k:food.catalog.search.label` "Numele produsului" (Product name) [P]; `k:food.catalog.search.submit` "Caută" (Search) [P]; `k:food.catalog.search.open` "Caută un produs după nume" (Search for a product by name) [P]; `k:food.catalog.search.forMeal` "Caută un produs pentru {slot}" (Search for a product for a meal) [P]; `k:food.catalog.search.results` "Rezultate" (Results) [P]; `k:food.catalog.search.none` "Niciun produs găsit." (No product found) [P]; `k:food.catalog.search.short` "Scrie cel puțin 2 litere sau cifre din numele produsului." (Write at least 2 letters or digits) [P]; `k:food.catalog.search.manyWords` "Folosește cel mult 10 cuvinte." (Use at most 10 words) [P]; `k:food.catalog.search.more` "Sunt afișate primele {count} produse. Scrie mai mult din nume." (Only the first products are shown) [P]; `k:food.catalog.search.perHundred` "{energy} la 100 g" (Energy per 100 g) [P]; `k:food.catalog.search.noEnergy` "Energie necunoscută" (Unknown energy) [P]; `k:food.catalog.source.open_food_facts` "Open Food Facts" (Open Food Facts) [P]; `k:food.catalog.source.usda_fdc` "USDA FoodData Central" (USDA FoodData Central) [P]; `k:food.catalog.source.curated` "Listă verificată" (Checked list) [P]; `k:food.catalog.attribution` "Date despre produse din Open Food Facts, sub licența ODbL." (Product data from Open Food Facts under ODbL) [P]; `k:food.catalog.check` "Verifică valorile cu eticheta produsului înainte de a salva." (Check the values against the label before saving) [P].
 
+## SCR-117 Progress Hub
+
+- **Objective:** the athlete's progress first: the Progress Hub layout of the client-home widgets (owner request
+  2026-12-25, ADR-053).
+- **Features:** F-098 and the widgets' own (F-017, F-018). **Route:** RT-84 (signed in). **Entry points:** the "Progres"
+  destination of the primary navigation.
+- **Layout:** h1; the widgets of the fixed preset in order: workout calendar, exercise progress, estimated 1RM, water,
+  food today, goals, workout start, trainer note. No edit mode; the home screen (SCR-010) is the one that is edited.
+- **Components:** CMP-001, CMP-213, CMP-214.
+- **Data dependencies:** each widget's own reads; each loads, empties and fails on its own (AC-F098-06).
+- **State ownership:** widget-local choices (exercise, period); nothing is stored.
+- **Copy:** `k:nav.progress` "Progres" (Progress) [P]; `k:progressHub.title` "Progres" (Progress) [P].
+
 ## Copy register
 
 Generated from the `k:` occurrences above by the validation script (`stage-report.md` › Validation evidence). Columns:
@@ -3759,6 +3773,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `nav.food` | Mâncare | Food | proposed copy (defined in navigation.md) |
 | `nav.journal` | Jurnal | Journal | B:873 (defined in navigation.md) |
 | `nav.primary` | Navigare principală | Main navigation | approved (owner, 2026-12-14) |
+| `nav.progress` | Progres | Progress | proposed copy |
 | `nav.signIn` | Intră în cont | Sign in | proposed copy |
 | `nav.workouts` | Antrenamente | Workouts | proposed copy (defined in navigation.md) |
 | `note.changedAfter` | Antrenamentul a fost modificat după această notiță | Workout changed after this note | proposed copy |
@@ -3833,6 +3848,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `prep.heading` | Notiță de pregătire | Preparation note | proposed copy |
 | `prep.pin` | Fixează o notiță de pregătire | Pin a preparation note | proposed copy |
 | `prep.text` | Ce vrei să-ți amintești despre acest client | What you want to remember about this client | proposed copy |
+| `progressHub.title` | Progres | Progress | proposed copy |
 | `reminder.cue` | Memento: {text} | Reminder: {text} | proposed copy |
 | `reminder.private` | Doar tu vezi asta. | Only you can see this. | proposed copy |
 | `reminder.remove` | Șterge mementoul | Remove the reminder | proposed copy |
@@ -3925,7 +3941,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 797 keys; 716 proposed copy, 71 approved by the owner, 10 observed in the baseline.
+Total: 799 keys; 718 proposed copy, 71 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

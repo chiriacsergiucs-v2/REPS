@@ -93,6 +93,9 @@ describe('generate-native.mjs --check', () => {
   mkdirSync(join(root, 'packages/tokens/src'), { recursive: true });
   cpSync('packages/tokens/scripts', join(root, 'packages/tokens/scripts'), { recursive: true });
   cpSync(tokensFile, join(root, tokensFile));
+  // The catalogue themes are the generator's second input (themes.css, ADR-053).
+  cpSync('packages/tokens/src/themes.ts', join(root, 'packages/tokens/src/themes.ts'));
+  cpSync('packages/tokens/src/themes.css', join(root, 'packages/tokens/src/themes.css'));
   cpSync('.prettierrc', join(root, '.prettierrc'));
   symlinkSync(resolve('node_modules'), join(root, 'node_modules'), 'dir');
   const copy = join(root, nativeFile);

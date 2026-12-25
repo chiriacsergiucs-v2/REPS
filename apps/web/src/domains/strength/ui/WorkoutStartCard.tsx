@@ -127,7 +127,10 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
     if (!conflict) return;
     const done = await data.discardDraft(conflict);
     setConflict(null);
-    if (!done.ok) return setMessage(t('active.unconfirmedNoDiscard'));
+    if (!done.ok)
+      return setMessage(
+        done.error.kind === 'unconfirmed' ? t('active.unconfirmedNoDiscard') : t('active.storageFailed'),
+      );
     setDraft(null);
   };
 

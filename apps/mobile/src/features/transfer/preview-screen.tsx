@@ -267,6 +267,12 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
   const dialogRow = open === null ? null : (preview?.find((r) => r.rowNumber === open) ?? null);
   const blocked = !ctx.online ? t('import.needsOnline') : n === 0 ? t('import.nothingReady') : undefined;
 
+  /** Every row has the same button texts: the screen-reader name says which row the button acts on. */
+  const named = (row: PreviewRow, action: string) => ({
+    label: action,
+    accessibilityLabel: t('a11y.itemAction', { action, item: t('import.row', { n: String(row.rowNumber) }) }),
+  });
+
   const rowCard = (row: PreviewRow) => (
     <Card>
       <AppText variant="caption" color="muted">
@@ -282,16 +288,16 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
       <Interpretation row={row} />
       <AppText color={row.status === 'ready' ? 'ok' : 'muted'}>{t(STATUS_TEXT[row.status])}</AppText>
       {busy ? null : row.status === 'needs_confirmation' ? (
-        <Button label={t('import.confirmRow')} variant="secondary" onPress={() => setOpen(row.rowNumber)} />
+        <Button {...named(row, t('import.confirmRow'))} variant="secondary" onPress={() => setOpen(row.rowNumber)} />
       ) : row.status === 'possible_duplicate' ? (
         <Button
-          label={t('import.importAnyway')}
+          {...named(row, t('import.importAnyway'))}
           variant="secondary"
           onPress={() => fix(row.rowNumber, { importAnyway: true })}
         />
       ) : row.duplicateConfirmed ? (
         <Button
-          label={t('import.leave')}
+          {...named(row, t('import.leave'))}
           variant="secondary"
           onPress={() => fix(row.rowNumber, { importAnyway: false })}
         />

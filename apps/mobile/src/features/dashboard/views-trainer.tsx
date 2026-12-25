@@ -85,9 +85,21 @@ function TagRow({
           message={t(problem === 'denied' ? 'coaching.tags.denied' : 'coaching.tags.failed')}
         />
       ) : null}
-      <Button variant="secondary" label={t('coaching.tags.save')} disabled={busy} onPress={() => void run(false)} />
+      <Button
+        variant="secondary"
+        label={t('coaching.tags.save')}
+        accessibilityLabel={t('a11y.itemAction', { action: t('coaching.tags.save'), item: clientLabel(client) })}
+        disabled={busy}
+        onPress={() => void run(false)}
+      />
       {current ? (
-        <Button variant="secondary" label={t('coaching.tags.clear')} disabled={busy} onPress={() => void run(true)} />
+        <Button
+          variant="secondary"
+          label={t('coaching.tags.clear')}
+          accessibilityLabel={t('a11y.itemAction', { action: t('coaching.tags.clear'), item: clientLabel(client) })}
+          disabled={busy}
+          onPress={() => void run(true)}
+        />
       ) : null}
     </View>
   );

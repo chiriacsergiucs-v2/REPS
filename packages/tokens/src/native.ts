@@ -203,7 +203,7 @@ const raw = {
       cardBorder: '#0b0b0f40',
       controlBorder: '#7c7c85',
       ink: '#0b0b0f',
-      muted: '#6b6b73',
+      muted: '#5f5f68',
       brand: '#92e82a',
       brandInk: '#000000',
       accent: '#fa114f',

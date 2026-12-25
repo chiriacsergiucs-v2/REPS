@@ -46026,7 +46026,7 @@
         ],
         "tests": []
       },
-      "evidence": "Pull request 509. Migration 20261231140200, shared model, web and phone surface choice (Contur) done; web and phone tests pass locally. NOT done: SQL tests of the migration run only in CI and no test covers its changed-or-not rule; not merged.",
+      "evidence": "Pull request 509. Migration 20261231140200, shared model, web and phone surface choice (Contur) done; web and phone tests pass locally. NOT done: no test covers its changed-or-not rule; not merged. CI S3 sql passed on this pull request.",
       "history": [
         {
           "date": "2026-12-25",
@@ -46097,7 +46097,7 @@
       "title": "Verify the outlined surface and redraw screens with the five-item navigation and home layouts",
       "epic": 198,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -46111,7 +46111,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Pull request 509. Outline drawings with the five-item navigation and the three home layouts in docs/ui-inventory/drawings/outline; contrast tests pass; independent review findings fixed. NOT done: the presentation page does not show the outline drawings (it has glass and solid only), no layout check in a signed-in app, not merged.",
       "history": [
         {
           "date": "2026-12-25",

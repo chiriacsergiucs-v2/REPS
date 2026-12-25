@@ -237,7 +237,7 @@ export function renderThemesCss(designs) {
       blocks.push(`${root} {\n${lines.join('\n')}\n}`);
       blocks.push(`${root}:not([data-accent]) {\n  --brand: ${colors.brand};\n}`);
       blocks.push(
-        `${root}[data-surface='solid'] {\n  --surface-200: ${surfaceSolid};\n  --glass-edge: none;\n  --glass-blur: none;\n}`,
+        `${root}[data-surface='solid'],\n${root}[data-surface='outline'] {\n  --surface-200: ${surfaceSolid};\n  --glass-edge: none;\n  --glass-blur: none;\n}`,
       );
     }
   }

@@ -10,6 +10,11 @@
   --glass-blur: none;
 }
 
+/* No card shadow, also over a design that draws its own (designs.css). */
+:root:root[data-surface='outline'] :is(.widget, .card) {
+  box-shadow: none;
+}
+
 @media (max-width: 1023px) {
   [data-surface='outline'] .nav {
     right: 0;

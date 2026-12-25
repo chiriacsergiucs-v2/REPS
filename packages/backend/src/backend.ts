@@ -720,6 +720,7 @@ export async function query<Row>(
   equals: Readonly<Record<string, string>> = {},
   between?: Readonly<{ column: string; from: string; to: string }>,
   order?: Readonly<{ column: string; ascending: boolean }>,
+  page?: Readonly<{ from: number; size: number }>,
 ): Promise<Result<Row[], ReadFault>> {
   if (!backendConfigured() || offline()) return err<Offline>({ kind: 'offline' });
   const api = await sdkOrNull();
@@ -728,7 +729,8 @@ export async function query<Row>(
     let request = api.from(table).select(columns);
     for (const [column, value] of Object.entries(equals)) request = request.eq(column, value);
     if (between) request = request.gte(between.column, between.from).lte(between.column, between.to);
-    const sorted = order ? request.order(order.column, { ascending: order.ascending }) : request;
+    const ordered = order ? request.order(order.column, { ascending: order.ascending }) : request;
+    const sorted = page ? ordered.range(page.from, page.from + page.size - 1) : ordered;
     const answered = await withTimeout((signal) => sorted.abortSignal(signal));
     if (answered.timedOut) return err({ kind: 'unconfirmed' });
     const { data, error, status } = answered.value;
@@ -741,6 +743,26 @@ export async function query<Row>(
     return err({ kind: 'sql_error', sqlstate: error.code });
   } catch {
     return err({ kind: 'unconfirmed' });
+  }
+}
+
+/** Below `MAX_ROWS`, so a page is never cut by the server and never reads as `Truncated`. */
+const PAGE_ROWS = 500;
+
+/**
+ * Every row of a list that may pass `MAX_ROWS`, read page by page under `query`'s rules. `key` is a unique column: the
+ * pages are ordered by it, so no row is answered twice or left out between them. The first failed page fails the read.
+ */
+export async function queryAll<Row>(table: string, columns: string, key: string): Promise<Result<Row[], ReadFault>> {
+  const all: Row[] = [];
+  for (;;) {
+    const page = await query<Row>(table, columns, {}, undefined, { column: key, ascending: true }, {
+      from: all.length,
+      size: PAGE_ROWS,
+    });
+    if (!page.ok) return page;
+    all.push(...page.value);
+    if (page.value.length < PAGE_ROWS) return ok(all);
   }
 }
 

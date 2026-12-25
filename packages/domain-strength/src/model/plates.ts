@@ -115,3 +115,9 @@ export function computePlateBreakdown(input: PlateInput): Result<PlateResult, Pl
     above: above === null ? null : total(above),
   });
 }
+
+/** A typed number of plate pairs: digits only, at least 1 (Number() would read 1e1 and 0x10); else null (QG-15). */
+export function parsePairCount(raw: string): number | null {
+  const n = /^[0-9]+$/.test(raw) ? Number(raw) : 0;
+  return Number.isSafeInteger(n) && n >= 1 ? n : null;
+}

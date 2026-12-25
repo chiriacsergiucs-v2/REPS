@@ -17,6 +17,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import {
   computePlateBreakdown,
+  parsePairCount,
   findSameName,
   LOAD_UNITS,
   searchExerciseList,
@@ -367,9 +368,9 @@ export function PlatesDialog(props: {
     if (!unit || !barMass) return setMessage(t('plates.barRequired'));
     const collarValue = collars === 'yes' ? read(collarMass) : null;
     if (collars === 'yes' && !collarValue) return setMessage(t('form.number'));
-    const platePairs = pairs.map((p) => ({ mass: read(p.mass), pairs: Number(p.pairs) }));
+    const platePairs = pairs.map((p) => ({ mass: read(p.mass), pairs: parsePairCount(p.pairs) }));
     if (platePairs.length === 0) return setMessage(t('plates.noPairs'));
-    if (platePairs.some((p) => !p.mass || !Number.isSafeInteger(p.pairs) || p.pairs < 1)) {
+    if (platePairs.some((p) => !p.mass || p.pairs === null)) {
       return setMessage(t('form.number'));
     }
     const targetValue = read(target);
@@ -379,7 +380,7 @@ export function PlatesDialog(props: {
       barMass,
       collarsCounted: collars === 'yes',
       collarMass: collarValue,
-      platePairs: platePairs.map((p) => ({ mass: p.mass as Decimal, pairs: p.pairs })),
+      platePairs: platePairs.map((p) => ({ mass: p.mass as Decimal, pairs: p.pairs as number })),
     };
     const computed = computePlateBreakdown({ target: targetValue, targetUnit: unit, equipment: typed });
     if (!computed.ok) {

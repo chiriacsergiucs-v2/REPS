@@ -29,7 +29,7 @@ import { baseCommandMessage, type Note } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, UNITS, BASES } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
-import { inputText } from '../input-text.ts';
+import { inputText } from '@reps/shared/decimal';
 
 const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
 

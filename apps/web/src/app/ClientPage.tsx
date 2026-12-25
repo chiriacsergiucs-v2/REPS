@@ -138,6 +138,9 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
   const [attempt, setAttempt] = useState(0);
   const [shown, setShown] = useState(PAGE);
   const readSize = useRef(PAGE + 1);
+  // One "load more" at a time: a second press before the answer would count a page that was never read.
+  const loadingMore = useRef(false);
+  const [busy, setBusy] = useState(false);
   const clientId: AccountId = connection.clientId;
 
   useEffect(() => {
@@ -157,10 +160,15 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
   };
 
   const showMore = async () => {
+    if (loadingMore.current) return;
+    loadingMore.current = true;
+    setBusy(true);
     readSize.current = shown + PAGE + 1;
     const found = await data.strengthTrainer.listClientSessions(clientId, { limit: readSize.current });
     setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
     setShown((n) => n + PAGE);
+    loadingMore.current = false;
+    setBusy(false);
   };
 
   return (
@@ -197,7 +205,7 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
             ))}
           </ul>
           {rows.value.length > shown ? (
-            <Button variant="secondary" onPress={() => void showMore()}>
+            <Button variant="secondary" busy={busy} onPress={() => void showMore()}>
               {t('workouts.loadMore')}
             </Button>
           ) : null}

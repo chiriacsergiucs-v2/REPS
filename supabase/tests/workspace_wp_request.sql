@@ -4,7 +4,7 @@
 -- 20261215120000_workspace_wp_request.sql.
 begin;
 \ir _helpers.psql
-select plan(32);
+select plan(33);
 grant workspace_executor to postgres with set true;
 
 create function tap.ws_call(p_sub uuid, p_sql text) returns text language plpgsql as $$
@@ -109,6 +109,8 @@ select is(tap.ws_value(:owner, :'settle' || :'op2' || ', ''ambiguous'', ''timeou
   'WS-T-OPS-03 an attempt with no answer is recorded as ambiguous');
 select is(tap.ws_value(:owner, :'settle' || :'op2' || ', ''dispatched'', null)')->'value'->>'status', 'dispatched',
   'WS-T-OPS-03 a retry after an ambiguous attempt can be recorded as dispatched');
+select is(tap.ws_value(:owner, :'settle' || :'op2' || ', ''dispatched'', null)')->'value'->>'attempts', '2',
+  'WS-T-OPS-03 a repeated dispatched settle succeeds and counts no new attempt');
 select is(tap.ws_call(:owner, :'settle' || :'op2' || ', ''dispatch_failed'', null)'), '22023:invalid_transition',
   'WS-T-OPS-03 dispatched is final');
 select is(tap.ws_call(:owner, :'settle' || :'op2' || ', ''ambiguous'', ''run_failed'')'), '22023:invalid_transition',

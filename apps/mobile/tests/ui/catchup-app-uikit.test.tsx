@@ -248,7 +248,7 @@ describe('selection, tone and edges without colour', () => {
         <Banner tone="ok" text="bine" />
       </>,
     );
-    // info (StatusBanner): icon-info. error (StatusBanner) and warn (Banner) share the alert icon (Task 913).
+    // info (StatusBanner): icon-info. error (StatusBanner) and warn (Banner) share the alert icon (Task 914).
     const hidden = { includeHiddenElements: true };
     expect(screen.getAllByTestId('icon-info', hidden)).toHaveLength(1);
     expect(screen.getAllByTestId('icon-alert', hidden)).toHaveLength(2);

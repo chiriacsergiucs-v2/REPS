@@ -7,7 +7,7 @@ import { AppText, Icon, type IconName, useTheme } from '@reps/ui-native';
 import { Tabs } from 'expo-router';
 import { consentScreenLayout } from '../../../src/features/identity/ConsentGate.tsx';
 
-// Same icon per tab as the web PrimaryNav (apps/web/src/app/routes.ts) and TopBar's account link (Task 913).
+// Same icon per tab as the web PrimaryNav (apps/web/src/app/routes.ts) and TopBar's account link (Task 914).
 const TAB_ICON: Record<'journal' | 'food' | 'strength' | 'progress' | 'connections' | 'account', IconName> = {
   journal: 'notebook',
   food: 'bowl',
@@ -23,7 +23,7 @@ export default function TabsLayout() {
     <Tabs
       screenLayout={consentScreenLayout}
       screenOptions={({ route }) => ({
-        // The wordmark stands in place of each screen's own title, as the web TopBar does (Task 913).
+        // The wordmark stands in place of each screen's own title, as the web TopBar does (Task 914).
         headerTitle: () => <AppText variant="title">{t('shell.wordmark')}</AppText>,
         headerStyle: { backgroundColor: theme.colors.surface100 },
         headerShadowVisible: false,

@@ -20,7 +20,7 @@ minimumReleaseAge: 4320
 # plist <5.0.1 (xcode > simple-plist, expo) and parse5 >=7 <8.1.1 (jest-expo's jsdom 26). Both patched versions are ESM;
 # their CommonJS parents load them with Node's require(esm) (Node 24). minimatch >=7.4 <11.0.8 (test-exclude,
 # @expo/fingerprint, glob 10) and glob >=9 <14.0.6 (test-exclude) have no fix on their own major; both targets ship
-# CommonJS, and minimatch 11.0.12 is the version eslint already resolves. domutils <=4.0.2 (Task 913's react-native-svg
+# CommonJS, and minimatch 11.0.12 is the version eslint already resolves. domutils <=4.0.2 (Task 914's react-native-svg
 # > css-select) is fixed in its own next minor, no CommonJS/ESM conflict.
 overrides:
   'plist@<5.0.1': 5.0.1

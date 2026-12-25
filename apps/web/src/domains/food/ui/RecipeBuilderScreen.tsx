@@ -8,7 +8,7 @@ import { tRecipe, type FoodRecipeKey } from '@reps/i18n/food-recipe';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import type { FoodPersonalFoods, FoodRecipes, PersonalFood, Recipe, RecipeError, RecipeInput } from '@reps/domain-food';
 import { recipeTotals, roundOnce, validateRecipe, type RecipeProblem } from '@reps/domain-food/model';
-import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
+import { inputText, parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import {
@@ -54,8 +54,6 @@ type Loaded = {
 
 const PORTIONS = /^[1-9]\d{0,8}$/;
 
-/** A stored decimal as editable text: comma decimal mark, no grouping, so it parses back exactly. */
-const inputText = (value: Decimal): string => value.replace('.', ',');
 
 export function RecipeBuilderScreen(props: RecipeBuilderScreenProps): ReactElement {
   // Dropping the typed values after a conflict starts the builder again from a fresh read.

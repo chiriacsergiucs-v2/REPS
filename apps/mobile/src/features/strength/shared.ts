@@ -1,14 +1,8 @@
 // Text helpers shared by the native strength screens: every visible string goes through t() (QG-07, ADR-014); decimals are
 // formatted exactly in ro-RO (D-408), never through a float. The same rules as apps/web/src/domains/strength/ui/shared.tsx.
-import { formatDecimal, pluralText, shortDate, t } from '@reps/i18n';
-import type { LoadUnit, SetProblem } from '@reps/domain-strength';
-import type { Decimal } from '@reps/shared/decimal';
-export { commandText } from '@reps/app-core/strength';
-
-/** "37,5 kg × 8": the stored value and unit, never converted (BR-015, D-310). */
-export function setSummary(set: { loadValue: Decimal; loadUnit: LoadUnit; reps: number }): string {
-  return t('set.summary', { load: formatDecimal(set.loadValue), unit: set.loadUnit, reps: String(set.reps) });
-}
+import { pluralText, shortDate, t } from '@reps/i18n';
+import type { SetProblem } from '@reps/domain-strength';
+export { commandText, setSummary } from '@reps/app-core/strength';
 
 export { pluralText, shortDate };
 
@@ -26,4 +20,4 @@ export function setProblemText(problem: SetProblem): string {
       : t('form.number');
 }
 
-export { inputText } from '../input-text.ts';
+export { inputText } from '@reps/shared/decimal';

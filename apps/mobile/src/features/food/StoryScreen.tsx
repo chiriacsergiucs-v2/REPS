@@ -25,7 +25,7 @@ import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, useTheme } from '@reps/ui-native';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { sharePicture } from '../../platform/picture.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -254,6 +254,7 @@ function Story({ accountId, online, day, macros, initial }: StoryProps) {
 /** The preview, which is the picture, and its share action. */
 function Picture({ content }: { content: StoryContent }) {
   const theme = useTheme();
+  const { fontScale } = useWindowDimensions();
   const picture = useRef<ComponentRef<typeof View>>(null);
   const sharing = useRef(false);
   const title = tStory(content.kind === 'day' ? 'food.story.dayTitle' : 'food.story.mealTitle');
@@ -278,7 +279,7 @@ function Picture({ content }: { content: StoryContent }) {
           collapsable={false}
           style={{
             // Story format, 9 by 16; it grows when the lines need more room, nothing is cut.
-            aspectRatio: lines.length > 14 ? undefined : 9 / 16,
+            aspectRatio: lines.length * fontScale > 14 ? undefined : 9 / 16,
             backgroundColor: theme.colors.surface100,
             padding: theme.spacing.space6,
             gap: theme.spacing.space4,

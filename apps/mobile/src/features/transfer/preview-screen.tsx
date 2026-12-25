@@ -22,6 +22,7 @@ import {
   updateWizard,
   wizardState,
 } from '@reps/domain-transfer';
+import { parseReps } from '@reps/domain-strength/model';
 import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
 import { parseDecimalRo } from '@reps/shared/decimal';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
@@ -82,7 +83,10 @@ function RowDialog({
   const parsedDate = parseCivilDate(date);
   const parsedLoad = parseDecimalRo(load);
   const loadError = !parsedLoad.ok ? t('form.number') : parsedLoad.value.startsWith('-') ? t('form.notNegative') : null;
-  const repsError = !/^\s*\d+\s*$/.test(reps) ? t('active.repsInteger') : Number(reps) < 1 ? t('active.repsMin') : null;
+  const parsedReps = parseReps(reps);
+  const repsError = parsedReps.ok
+    ? null
+    : t(parsedReps.error === 'below_one' ? 'active.repsMin' : 'active.repsInteger');
   const errors = {
     date: parsedDate.ok ? null : t('import.dateRequired'),
     unit: unit ? null : t('active.unitRequired'),
@@ -142,8 +146,8 @@ function RowDialog({
               label={t('import.confirmRow')}
               onPress={() => {
                 setShown(true);
-                if (!valid || !parsedDate.ok || !parsedLoad.ok || !unit) return;
-                onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: Number(reps) });
+                if (!valid || !parsedDate.ok || !parsedLoad.ok || !parsedReps.ok || !unit) return;
+                onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: parsedReps.value });
               }}
             />
             <Button label={t('import.leave')} variant="secondary" onPress={onClose} />

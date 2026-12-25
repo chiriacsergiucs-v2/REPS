@@ -1,22 +1,21 @@
 // What every strength screen gets from the shell, and the text helpers they share. Every visible string goes through
 // t() (QG-07, ADR-014); decimals are formatted exactly in ro-RO (D-408), never through a float.
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
-import { formatDecimal, pluralText, shortDate, t } from '@reps/i18n';
-import { operationIdFor, pendingKey, settlePending } from '@reps/backend';
-import type { Decimal } from '@reps/shared/decimal';
+import { pluralText, shortDate, t } from '@reps/i18n';
+import { pendingKey, runWithPending } from '@reps/backend';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import type { CivilMonth, IanaZone, Instant } from '@reps/shared/time';
 import type { StrengthData } from '@reps/domain-strength/data';
 import type {
   DraftSet,
-  LoadUnit,
   PerformedSet,
   SessionBlock,
   SetProblem,
   WorkoutDraft,
 } from '@reps/domain-strength/model';
-export { baseCommandMessage, commandText } from '@reps/app-core/strength';
+export { baseCommandMessage, commandText, setSummary } from '@reps/app-core/strength';
+export { inputText } from '@reps/shared/decimal';
 
 /** In-app paths of the strength routes, built by src/app from its route constants (UI-D02). */
 export interface StrengthNav {
@@ -119,11 +118,6 @@ export function useUnreadNotes(ctx: StrengthContext): ReadonlyMap<string, number
   return unread;
 }
 
-/** "Set 2 · 37,5 kg × 8": the stored value and unit, never converted (BR-015, D-310). */
-export function setSummary(set: { loadValue: Decimal; loadUnit: LoadUnit; reps: number }): string {
-  return t('set.summary', { load: formatDecimal(set.loadValue), unit: set.loadUnit, reps: String(set.reps) });
-}
-
 export { pluralText, shortDate };
 
 export const setsText = (count: number): string => pluralText(t('workouts.sets', { n: String(count) }), count);
@@ -141,9 +135,6 @@ export function setProblemText(problem: SetProblem): string {
       : t('form.number');
 }
 
-/** A stored decimal as editable text: comma decimal mark, no grouping, so it parses back exactly (D-352). */
-export const inputText = (value: Decimal): string => value.replace('.', ',');
-
 export const newId = (): Uuid => crypto.randomUUID() as Uuid;
 
 /** An inline problem message (announced; never colour alone, the Reps design-system artifact). */
@@ -156,18 +147,16 @@ export function Problem({ text }: { text: string | null }): ReactElement | null 
 }
 
 /**
- * Sends one strength command with the operation id held for this intent: a retry of the same input after an
- * unconfirmed answer reuses the id, so the server keeps one record (BR-019, A3-12); any definitive answer forgets it.
+ * Sends one strength command with the operation id held for this intent (runWithPending, BR-019, A3-12). The key is
+ * the account and the command name.
  */
-export async function sendOnce<T, E extends { kind: string }>(
+export function sendOnce<T, E extends { kind: string }>(
   accountId: AccountId,
   command: string,
   payload: unknown,
   send: (opts: { operationId: OperationId; accountId: AccountId }) => Promise<Result<T, E>>,
 ): Promise<Result<T, E>> {
-  const key = pendingKey(accountId, command);
-  const operationId = operationIdFor(key, payload);
-  const result = await send({ operationId, accountId });
-  settlePending(key, payload, operationId, result.ok ? null : result.error.kind);
-  return result;
+  return runWithPending(pendingKey(accountId, command), payload, (operationId) =>
+    send({ operationId, accountId }),
+  ) as Promise<Result<T, E>>;
 }

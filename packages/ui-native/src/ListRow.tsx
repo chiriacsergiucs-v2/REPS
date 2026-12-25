@@ -26,7 +26,7 @@ export type ListRowProps = {
 export function ListRow({ title, subtitle, onPress, onLongPress, trailing }: ListRowProps) {
   const theme = useTheme();
   const text = (
-    <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+    <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 160, gap: theme.spacing.space1 }}>
       <AppText>{title}</AppText>
       {subtitle ? (
         <AppText variant="caption" color="muted">
@@ -43,7 +43,7 @@ export function ListRow({ title, subtitle, onPress, onLongPress, trailing }: Lis
   } as const;
   if (!onPress) {
     return (
-      <Surface style={style}>
+      <Surface style={{ ...style, flexWrap: 'wrap' }}>
         {text}
         {trailing}
       </Surface>

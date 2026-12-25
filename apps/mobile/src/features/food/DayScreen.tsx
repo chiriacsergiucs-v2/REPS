@@ -94,6 +94,8 @@ type Load =
   | { kind: 'error'; error: { readonly kind: string } }
   | { kind: 'offline' };
 
+type Notice = { key: string; error: string | null; undo: FoodEntry | null };
+
 export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate: (date: CivilDate) => void }) {
   const theme = useTheme();
   const { accountId, online, today } = useJournalContext();
@@ -106,10 +108,20 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const [attempt, setAttempt] = useState(0);
   // Back from an entry, goals or another tab: read the day again (Task 777).
   useRefocus(() => setAttempt((n) => n + 1));
-  const [writeError, setWriteError] = useState<string | null>(null);
+  // The write error and the Undo row belong to the date they were made on: another date does not show them, and they
+  // do not come back (D-342).
+  const [notice, setNotice] = useState<Notice>({ key: viewKey, error: null, undo: null });
+  if (notice.key !== viewKey) setNotice({ key: viewKey, error: null, undo: null });
+  const { error: writeError, undo } = notice.key === viewKey ? notice : { error: null, undo: null };
+  // An answer that arrives after the date changed changes nothing on the new date.
+  const note = useCallback(
+    (change: Partial<Omit<Notice, 'key'>>) => setNotice((n) => (n.key === viewKey ? { ...n, ...change } : n)),
+    [viewKey],
+  );
+  const setWriteError = (error: string | null) => note({ error });
+  const setUndo = (entry: FoodEntry | null) => note({ undo: entry });
   const [slots, setSlots] = useState<ReadonlyArray<MealSlot>>([]);
   const [moving, setMoving] = useState<FoodEntry['id'] | null>(null);
-  const [undo, setUndo] = useState<FoodEntry | null>(null);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   // The water total feeds the target progress: a water change reloads the sections that read it (Task 745).
   const [waterKey, setWaterKey] = useState(0);

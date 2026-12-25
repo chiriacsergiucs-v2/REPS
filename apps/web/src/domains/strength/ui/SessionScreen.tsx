@@ -211,6 +211,31 @@ export function SessionScreen({
     }
   };
 
+  // A restore the server did not take says why and offers the Undo again; a stale revision cannot be sent again.
+  const offerSessionUndo = (removed: { id: Uuid; revision: number }) =>
+    toast.show({
+      text: t('session.deleted'),
+      tone: 'info',
+      action: {
+        label: t('action.undoDelete'),
+        onPress: () => {
+          setMessage(null);
+          void sendOnce(accountId, 'restoreSession', { id: removed.id, rev: removed.revision }, (o) =>
+            data.setSessionDeleted({ sessionId: removed.id, baseRevision: removed.revision, deleted: false }, o),
+          ).then((back) => {
+            if (back.ok) {
+              setDeleted(null);
+              setSession({ ...current, ...back.value });
+              return;
+            }
+            if (back.error.kind === 'stale_revision') return setMessage(t('conflict.title'));
+            setMessage(commandText(back.error));
+            offerSessionUndo(removed);
+          });
+        },
+      },
+    });
+
   const deleteSession = async () => {
     setConfirmDelete(false);
     const done = await sendOnce(accountId, 'deleteSession', { id: current.id, rev: current.revision }, (o) =>
@@ -218,23 +243,9 @@ export function SessionScreen({
     );
     if (!done.ok)
       return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : commandText(done.error));
+    setMessage(null);
     setDeleted({ ...current, ...done.value });
-    toast.show({
-      text: t('session.deleted'),
-      tone: 'info',
-      action: {
-        label: t('action.undoDelete'),
-        onPress: () =>
-          void sendOnce(accountId, 'restoreSession', { id: done.value.id, rev: done.value.revision }, (o) =>
-            data.setSessionDeleted({ sessionId: done.value.id, baseRevision: done.value.revision, deleted: false }, o),
-          ).then((back) => {
-            if (back.ok) {
-              setDeleted(null);
-              setSession({ ...current, ...back.value });
-            }
-          }),
-      },
-    });
+    offerSessionUndo(done.value);
   };
 
   if (deleted) {
@@ -243,6 +254,7 @@ export function SessionScreen({
         <h1 tabIndex={-1} className="screen__title">
           {t('session.deleted')}
         </h1>
+        <Problem text={message} />
         <a className="link" href={nav.href(nav.workouts)}>
           {t('session.goToWorkouts')}
         </a>

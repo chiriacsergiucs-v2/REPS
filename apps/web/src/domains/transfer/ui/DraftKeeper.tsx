@@ -8,8 +8,15 @@ import { t } from '@reps/i18n';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
 import type { ImportDraft } from '@reps/domain-transfer/model';
 import type { TransferContext } from './shared.tsx';
-import { draftOf, restoreWizard, stepReady, wizardState } from '@reps/domain-transfer';
-import { useSentImport, useWizard } from './wizard-hooks.ts';
+import {
+  draftOf,
+  dropRefusedImport,
+  restoreWizard,
+  sentImportFor,
+  stepReady,
+  wizardState,
+} from '@reps/domain-transfer';
+import { useRefusedImport, useSentImport, useWizard } from './wizard-hooks.ts';
 import './transfer.css';
 
 export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
@@ -100,13 +107,30 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | n
 /** SCR-050: the import resent at launch was answered; SCR-054 shows its result. */
 export function SentImportNotice({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const sent = useSentImport(ctx.accountId);
-  if (!sent) return null;
+  const refused = useRefusedImport(ctx.accountId);
+  const close = () => {
+    dropRefusedImport();
+    // One record per account: it is removed only when it does not now hold an unseen result.
+    if (!sentImportFor(ctx.accountId)) void ctx.data.discardSentImport(ctx.accountId);
+  };
   return (
-    <p role="status" className="import__resume">
-      {t('import.sentResult')}{' '}
-      <a className="link" href={ctx.nav.href(ctx.nav.result)}>
-        {t('import.sentResult.see')}
-      </a>
-    </p>
+    <>
+      {refused ? (
+        <p role="alert" className="import__resume">
+          {t(refused === 'consent' ? 'consent.required' : 'import.rejected')}{' '}
+          <Button variant="text" onPress={close}>
+            {t('action.close')}
+          </Button>
+        </p>
+      ) : null}
+      {sent ? (
+        <p role="status" className="import__resume">
+          {t('import.sentResult')}{' '}
+          <a className="link" href={ctx.nav.href(ctx.nav.result)}>
+            {t('import.sentResult.see')}
+          </a>
+        </p>
+      ) : null}
+    </>
   );
 }

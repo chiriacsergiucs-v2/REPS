@@ -2,7 +2,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(20);
+select plan(26);
 
 create function tap.food_of(p_sub uuid, p_name text) returns uuid language sql as $$
   select (tap.call(p_sub, format('select public.food_save_personal_food(gen_random_uuid(), %L::jsonb)',
@@ -101,6 +101,30 @@ select is((select count(*) from public.food_entries where client_id = :c3 and pe
 select is(tap.call(:c4, 'select to_jsonb((select count(*) from public.food_entries where personal_food_id is not null))')
   #>> '{}', '0', 'T-010 another account reads none');
 select col_is_null('public', 'food_entries', 'personal_food_id', 'the column is additive and nullable');
+
+-- A catalog entry keeps its product on a copy, a repeat and a saved meal (audit P3-06).
+insert into public.food_catalog_products (id, source, source_code, name, energy_kcal_per_100g, fetched_at)
+values ('c0000000-0000-4000-8000-000000000001', 'curated', 'sintetic-p306', 'Lapte sintetic', 100, now());
+create temp table c1 as select tap.save(tap.line('2027-07-01',
+  '{"route": "catalog", "catalogProductId": "c0000000-0000-4000-8000-000000000001"}')) r;
+\set c1 '(select (r #>> ''{value,id}'')::uuid from c1)'
+select is((select r #>> '{value,catalogProductId}' from c1), 'c0000000-0000-4000-8000-000000000001', 'a catalog entry');
+select is(tap.save(tap.line('2027-07-02', jsonb_build_object('route', 'copy', 'copiedFrom', :c1)))
+  #>> '{value,catalogProductId}', 'c0000000-0000-4000-8000-000000000001', 'a copy keeps the product');
+select is(tap.call(:c3, format('select public.food_repeat_entry(gen_random_uuid(), %L, '
+  'array[''2027-07-03'']::date[])', :c1)) #>> '{value,entries,0,catalogProductId}',
+  'c0000000-0000-4000-8000-000000000001', 'a repeat keeps the product');
+create temp table cm as select tap.call(:c3, format('select public.food_save_saved_meal(gen_random_uuid(), %L::jsonb)',
+  jsonb_build_object('name', 'Mic dejun', 'lines', jsonb_build_array(tap.line('2027-07-01',
+    '{"catalogProductId": "c0000000-0000-4000-8000-000000000001"}'))))) r;
+select is((select r #>> '{value,lines,0,catalogProductId}' from cm), 'c0000000-0000-4000-8000-000000000001',
+  'a saved line names the product');
+select is(tap.call(:c3, format('select public.food_log_saved_meal(gen_random_uuid(), %L, '
+  '''2027-07-04'', ''Europe/Bucharest'')', (select r #>> '{value,id}' from cm))) #>> '{value,entries,0,catalogProductId}',
+  'c0000000-0000-4000-8000-000000000001', 'the logged entry too');
+select tap.call(:c3, format('select public.food_delete_grocery_list(gen_random_uuid())'));
+create temp table cg as select tap.build('2027-07-01', '2027-07-04') r;
+select is((select jsonb_array_length(r #> '{value,items}') from cg), 1, 'one product, one grocery line');
 
 select * from finish();
 rollback;

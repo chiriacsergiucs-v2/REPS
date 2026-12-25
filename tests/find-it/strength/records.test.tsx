@@ -84,6 +84,7 @@ describe.each(WIDTHS)('SCR-060 records at %i px', (width) => {
     const { user } = renderStrength({ route: `/antrenamente/sesiune/${top.id}`, width, strength });
     await screen.findByText('90 kg × 3');
     await user.click(screen.getAllByRole('button', { name: rowName('active.deleteSet') })[0] as HTMLElement);
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: t('action.delete') }));
     await waitFor(() => expect(screen.queryByText('90 kg × 3')).toBeNull());
     await user.click(screen.getByRole('link', { name: 'Împins la piept' }));
     const section = await recordsOf();

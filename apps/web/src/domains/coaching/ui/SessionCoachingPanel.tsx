@@ -6,7 +6,7 @@
 // the container clears the session (F-022 E1). One operation id per intended action, kept across retries (BR-019,
 // AC-F022-05, RV3-016). Each mode shows only the parts whose feature is enabled (RV2-016).
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import { newOperationId, type CommandError } from '@reps/backend';
+import { newOperationId, pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
@@ -14,6 +14,7 @@ import {
   afterDialogClosed,
   Button,
   ConfirmDialog,
+  ConflictPanel,
   EmptyState,
   LoadingState,
   readFailureText,
@@ -84,6 +85,9 @@ export function SessionCoachingPanel(props: SessionCoachingPanelProps): ReactEle
   );
 }
 
+/** A delete or an undo the server did not take; `retry` resends it with the same operation id. */
+type Failure = { text: string; retry?: () => void };
+
 // ---------------------------------------------------------------------------------------------------------------------
 // One intended send: the text, the operation id kept across retries and the answer state.
 
@@ -94,6 +98,8 @@ function useSender<T>(
   run: (opId: OperationId) => Promise<Result<T, CommandError<CoachingError>>>,
   onDone: (value: T) => void,
   onDenied?: () => void,
+  /** An edit was stale: the server's text and revision (BR-020). */
+  onStale?: (current: T) => void,
 ): [Send, () => void, () => void] {
   const [send, setSend] = useState<Send>(freshSend);
   const inFlight = useRef(false);
@@ -120,11 +126,14 @@ function useSender<T>(
         (wasUnconfirmed && (answer.error.kind === 'offline' || answer.error.kind === 'storage_unavailable'))
       ) {
         setSend((s) => ({ ...s, status: 'unconfirmed', message: commandText(answer.error) }));
+      } else if (answer.error.kind === 'stale_revision' && answer.error.current && onStale) {
+        setSend(freshSend());
+        onStale(answer.error.current as T);
       } else {
         setSend((s) => ({ ...s, opId: newOperationId(), status: 'idle', message: commandText(answer.error) }));
       }
     });
-  }, [run, onDone, onDenied, send.opId, send.status]);
+  }, [run, onDone, onDenied, onStale, send.opId, send.status]);
   const reset = useCallback(() => setSend(freshSend()), []);
   return [send, go, reset];
 }
@@ -162,8 +171,10 @@ function Composer(props: {
   maxLength?: number;
   /** Set when the person opens the composer on a text: the field takes focus, again for another text. */
   focusKey?: string | undefined;
+  /** Set after a stale edit: the server's text now, and how to drop the typed one. */
+  conflict?: { current: string; onDrop(): void } | undefined;
 }): ReactElement {
-  const { label, hint, saveLabel, text, onText, send, onSave, onCancel, maxLength, focusKey } = props;
+  const { label, hint, saveLabel, text, onText, send, onSave, onCancel, maxLength, focusKey, conflict } = props;
   const blocked = blockedTextReason(text, maxLength);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -179,21 +190,30 @@ function Composer(props: {
         readOnly={send.status !== 'idle'}
         {...(hint ? { hint } : {})}
       />
-      <div className="coaching__actions">
-        <Button
-          variant="primary"
-          onPress={onSave}
-          busy={send.status === 'sending'}
-          {...(blocked !== undefined ? { blockedReason: blocked } : {})}
-        >
-          {saveLabel}
-        </Button>
-        {onCancel ? (
-          <Button variant="text" onPress={onCancel}>
-            {t('action.cancel')}
+      {conflict ? (
+        <ConflictPanel
+          current={<p>{conflict.current}</p>}
+          mine={<p>{text}</p>}
+          onReapply={onSave}
+          onDrop={conflict.onDrop}
+        />
+      ) : (
+        <div className="coaching__actions">
+          <Button
+            variant="primary"
+            onPress={onSave}
+            busy={send.status === 'sending'}
+            {...(blocked !== undefined ? { blockedReason: blocked } : {})}
+          >
+            {saveLabel}
           </Button>
-        ) : null}
-      </div>
+          {onCancel ? (
+            <Button variant="text" onPress={onCancel}>
+              {t('action.cancel')}
+            </Button>
+          ) : null}
+        </div>
+      )}
       <SendState send={send} onRetry={onSave} />
     </div>
   );
@@ -295,8 +315,9 @@ function ClientComments({
   const [comments, reload] = useLoad(read);
   const [open, setOpen] = useState<{ editing: SessionComment | null } | null>(null);
   const [text, setText] = useState('');
-  // A delete or an undo the server did not take says why (commandText), instead of only reading again.
-  const [failure, setFailure] = useState<string | null>(null);
+  const [conflict, setConflict] = useState<SessionComment | null>(null);
+  // A delete or an undo the server did not take says why, instead of only reading again.
+  const [failure, setFailure] = useState<Failure | null>(null);
   const unknown = audience === null;
   const visibleTo = unknown
     ? ''
@@ -320,41 +341,64 @@ function ClientComments({
   const done = useCallback(() => {
     setOpen(null);
     setText('');
+    setConflict(null);
     reload();
   }, [reload]);
-  const [send, go, reset] = useSender(run, done);
+  const stale = useCallback(
+    (current: SessionComment) => {
+      // The typed text stays; the next save names the current revision.
+      setOpen({ editing: current });
+      setConflict(current);
+      reload();
+    },
+    [reload],
+  );
+  const [send, go, reset] = useSender(run, done, undefined, stale);
+  const close = () => {
+    setOpen(null);
+    setText('');
+    setConflict(null);
+  };
 
   const watchRemoval = useFocusAfterRemoval();
   const heading = useRef<HTMLHeadingElement>(null);
+  // Delete and undo: one operation id per intended action, kept while the answer is unknown (BR-019, ADR-010).
+  const sending = useRef(new Set<Uuid>());
+  const setDeleted = (c: SessionComment, deleted: boolean): void => {
+    if (sending.current.has(c.id)) return;
+    sending.current.add(c.id);
+    setFailure(null);
+    const input = { commentId: c.id, baseRevision: c.revision, deleted };
+    const key = pendingKey(accountId, 'coaching_set_comment_deleted', c.id, String(c.revision));
+    void runWithPending(key, input, (operationId) =>
+      data.setSessionCommentDeleted(input, { operationId, accountId }),
+    ).then((answer) => {
+      sending.current.delete(c.id);
+      reload();
+      if (!answer.ok) {
+        const kind = answer.error.kind;
+        return setFailure(
+          kind === 'unconfirmed' || kind === 'offline'
+            ? {
+                text: kind === 'unconfirmed' ? t('state.unconfirmed') : commandText(answer.error),
+                retry: () => setDeleted(c, deleted),
+              }
+            : { text: commandText(answer.error) },
+        );
+      }
+      if (!deleted) return;
+      const removed = answer.value;
+      toast.show({
+        text: t('comment.deleted'),
+        tone: 'info',
+        action: { label: t('action.undoDelete'), onPress: () => setDeleted(removed, false) },
+      });
+    });
+  };
   const remove = (c: SessionComment) => {
     watchRemoval(document.querySelector(`[data-comment="${c.id}"]`), () => heading.current);
-    setFailure(null);
-    void data
-      .setSessionCommentDeleted({ commentId: c.id, baseRevision: c.revision, deleted: true }, opts())
-      .then((answer) => {
-        reload();
-        if (!answer.ok) return setFailure(commandText(answer.error));
-        const removed = answer.value;
-        toast.show({
-          text: t('comment.deleted'),
-          tone: 'info',
-          action: {
-            label: t('action.undoDelete'),
-            onPress: () =>
-              void data
-                .setSessionCommentDeleted(
-                  { commentId: removed.id, baseRevision: removed.revision, deleted: false },
-                  opts(),
-                )
-                .then((back) => {
-                  reload();
-                  setFailure(back.ok ? null : commandText(back.error));
-                }),
-          },
-        });
-      });
+    setDeleted(c, true);
   };
-  const opts = () => ({ operationId: newOperationId(), accountId });
 
   const live = comments.status === 'ready' ? comments.value.filter((c) => c.deletedAt === null) : [];
   const names = uniqueNames(live.map((c) => formatDateTime(c.createdAt)));
@@ -366,9 +410,16 @@ function ClientComments({
       {comments.status === 'loading' ? <LoadingState rows={1} /> : null}
       {comments.status === 'error' ? <Retry onRetry={reload} error={comments.error} /> : null}
       {failure ? (
-        <p className="field__error" role="alert">
-          {failure}
-        </p>
+        <>
+          <p className="field__error" role="alert">
+            {failure.text}
+          </p>
+          {failure.retry ? (
+            <Button variant="text" onPress={failure.retry}>
+              {t('action.retry')}
+            </Button>
+          ) : null}
+        </>
       ) : null}
       {live.map((c, index) => (
         <article key={c.id} data-comment={c.id} className="coaching__item">
@@ -384,6 +435,7 @@ function ClientComments({
               accessibleName={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
               onPress={() => {
                 reset();
+                setConflict(null);
                 setText(c.body);
                 setOpen({ editing: c });
               }}
@@ -411,14 +463,8 @@ function ClientComments({
           onText={setText}
           send={send}
           onSave={go}
-          onCancel={
-            send.status === 'idle'
-              ? () => {
-                  setOpen(null);
-                  setText('');
-                }
-              : undefined
-          }
+          onCancel={send.status === 'idle' ? close : undefined}
+          conflict={conflict ? { current: conflict.body, onDrop: close } : undefined}
         />
       ) : (
         <>
@@ -427,6 +473,7 @@ function ClientComments({
             locked={unknown}
             onPress={() => {
               reset();
+              setConflict(null);
               setOpen({ editing: null });
             }}
           >
@@ -458,6 +505,7 @@ function TrainerNotes({
   const [notes, reload] = useLoad(read);
   const [text, setText] = useState('');
   const [editing, setEditing] = useState<SessionNote | null>(null);
+  const [conflict, setConflict] = useState<SessionNote | null>(null);
   const [denied, setDenied] = useState(false);
   const reviewed = useRef<number | null>(null);
   const focusId = useRef<string | null>(null);
@@ -485,6 +533,7 @@ function TrainerNotes({
       if (!editing) toast.show({ text: t('note.published'), tone: 'ok' });
       focusId.current = note.id;
       setEditing(null);
+      setConflict(null);
       setText('');
       reviewed.current = null;
       reload();
@@ -496,7 +545,22 @@ function TrainerNotes({
     onDenied();
     reload();
   }, [onDenied, reload]);
-  const [send, go, reset] = useSender(run, done, deniedNow);
+  const stale = useCallback(
+    (current: SessionNote) => {
+      // Only an edit has a text to compare with; the typed one stays and the next save names the current revision.
+      if (!editing) return;
+      setEditing(current);
+      setConflict(current);
+      reload();
+    },
+    [editing, reload],
+  );
+  const [send, go, reset] = useSender(run, done, deniedNow, stale);
+  const close = () => {
+    setEditing(null);
+    setConflict(null);
+    setText('');
+  };
 
   const mine = notes.status === 'ready' ? notes.value.filter((n) => n.trainerId === accountId) : [];
   const names = uniqueNames(mine.map((n) => formatDateTime(n.firstPublishedAt)));
@@ -525,6 +589,7 @@ function TrainerNotes({
               accessibleName={t('a11y.itemAction', { action: t('note.editAction'), item: names[index] ?? '' })}
               onPress={() => {
                 reset();
+                setConflict(null);
                 setEditing(n);
                 setText(n.body);
               }}
@@ -560,14 +625,8 @@ function TrainerNotes({
         onText={onText}
         send={send}
         onSave={go}
-        onCancel={
-          editing && send.status === 'idle'
-            ? () => {
-                setEditing(null);
-                setText('');
-              }
-            : undefined
-        }
+        onCancel={editing && send.status === 'idle' ? close : undefined}
+        conflict={conflict ? { current: conflict.body, onDrop: close } : undefined}
       />
     </section>
   );

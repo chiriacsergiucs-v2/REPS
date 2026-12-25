@@ -13,6 +13,7 @@ import {
   TextField,
   useToast,
   useFocusAfterRemoval,
+  useFocusRefusal,
 } from '../../../ui-kit/index.ts';
 import {
   computePlateBreakdown,
@@ -117,11 +118,16 @@ export function RenameDialog(props: {
   const [text, setText] = useState(exercise?.name ?? '');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [box, refused] = useFocusRefusal<HTMLDivElement>();
+  const refuse = (message: string) => {
+    setError(message);
+    refused();
+  };
   if (!exercise) return null;
 
   const save = async () => {
     const typed = validateExerciseName(text);
-    if (!typed.ok) return setError(t('exercise.nameRequired'));
+    if (!typed.ok) return refuse(t('exercise.nameRequired'));
     setBusy(true);
     const done = await sendOnce(
       ctx.accountId,
@@ -133,8 +139,8 @@ export function RenameDialog(props: {
     setBusy(false);
     if (done.ok) return onRenamed(done.value);
     const e = done.error;
-    if (e.kind === 'invalid' && e.code === 'name_taken') return setError(t('rename.duplicate'));
-    setError(commandText(e));
+    if (e.kind === 'invalid' && e.code === 'name_taken') return refuse(t('rename.duplicate'));
+    refuse(commandText(e));
   };
 
   return (
@@ -148,13 +154,15 @@ export function RenameDialog(props: {
         </Button>
       }
     >
-      <TextField
-        label={t('rename.label')}
-        value={text}
-        onChange={setText}
-        hint={t('rename.history')}
-        {...(error ? { error } : {})}
-      />
+      <div ref={box} style={{ display: 'contents' }}>
+        <TextField
+          label={t('rename.label')}
+          value={text}
+          onChange={setText}
+          hint={t('rename.history')}
+          {...(error ? { error } : {})}
+        />
+      </div>
     </Dialog>
   );
 }
@@ -172,6 +180,11 @@ export function ReminderDialog(props: {
   const live = reminder && reminder.deletedAt === null ? reminder : null;
   const [text, setText] = useState(live?.body ?? '');
   const [error, setError] = useState<string | null>(null);
+  const [box, refused] = useFocusRefusal<HTMLDivElement>();
+  const refuse = (message: string) => {
+    setError(message);
+    refused();
+  };
   if (!exercise) return null;
 
   const save = async () => {
@@ -182,7 +195,7 @@ export function ReminderDialog(props: {
       { id: exercise.id, rev: reminder?.revision ?? 0, body: text },
       (o) => ctx.data.saveReminder({ exerciseId: exercise.id, baseRevision: reminder?.revision ?? 0, body: text }, o),
     );
-    if (!done.ok) return setError(commandText(done.error));
+    if (!done.ok) return refuse(commandText(done.error));
     onChanged(done.value);
     onClose();
   };
@@ -191,7 +204,7 @@ export function ReminderDialog(props: {
     const done = await sendOnce(ctx.accountId, 'deleteReminder', { id: exercise.id, rev: live.revision }, (o) =>
       ctx.data.setReminderDeleted({ exerciseId: exercise.id, baseRevision: live.revision, deleted: true }, o),
     );
-    if (!done.ok) return setError(commandText(done.error));
+    if (!done.ok) return refuse(commandText(done.error));
     const removed: Reminder = { ...live, ...done.value };
     onChanged(removed);
     onClose();
@@ -235,7 +248,9 @@ export function ReminderDialog(props: {
       }
     >
       <p>{t('reminder.private')}</p>
-      <TextField label={t('reminder.text')} value={text} onChange={setText} multiline {...(error ? { error } : {})} />
+      <div ref={box} style={{ display: 'contents' }}>
+        <TextField label={t('reminder.text')} value={text} onChange={setText} multiline {...(error ? { error } : {})} />
+      </div>
     </Dialog>
   );
 }

@@ -8,7 +8,7 @@
 //
 //   pnpm legal:check [--root <dir>] [--date YYYY-MM-DD]
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { isMain } from '../lib/is-main.mjs';
 import { fileText, loadStore, parseArgs } from './apply.mjs';
 
 export const LEGAL_EPIC = 'Legal compliance';
@@ -340,7 +340,7 @@ function main() {
   );
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   try {
     main();
   } catch (e) {

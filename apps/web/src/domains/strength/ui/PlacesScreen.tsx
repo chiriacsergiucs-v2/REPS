@@ -19,6 +19,7 @@ import {
   TextField,
   useDocumentTitle,
   useFocusAfterRemoval,
+  useFocusRefusal,
   useToast,
 } from '../../../ui-kit/index.ts';
 import { readChosenPlace, saveChosenPlace } from './places.tsx';
@@ -38,13 +39,18 @@ function TextDialog(props: {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [box, refused] = useFocusRefusal<HTMLDivElement>();
+  const refuse = (message: string) => {
+    setError(message);
+    refused();
+  };
   const save = async () => {
-    if (text.trim() === '') return setError(tPlaces('strength.location.required'));
+    if (text.trim() === '') return refuse(tPlaces('strength.location.required'));
     setBusy(true);
-    const refused = await onSave(text.trim());
+    const refusal = await onSave(text.trim());
     setBusy(false);
-    if (refused === null) onClose();
-    else setError(refused);
+    if (refusal === null) onClose();
+    else refuse(refusal);
   };
   return (
     <Dialog
@@ -57,12 +63,14 @@ function TextDialog(props: {
         </Button>
       }
     >
-      <TextField
-        label={label}
-        value={text}
-        onChange={(next) => (setText(next), setError(null))}
-        {...(error ? { error } : {})}
-      />
+      <div ref={box} style={{ display: 'contents' }}>
+        <TextField
+          label={label}
+          value={text}
+          onChange={(next) => (setText(next), setError(null))}
+          {...(error ? { error } : {})}
+        />
+      </div>
     </Dialog>
   );
 }

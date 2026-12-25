@@ -14,8 +14,9 @@ import {
 import { ClientsList, coachingWeekTags, commentAudience, SessionCoachingPanel } from '../domains/coaching/index.ts';
 import type { Connection } from '../domains/consent/index.ts';
 import { ClientFoodDayScreen, TrainerGoalForm } from '../domains/food/index.ts';
+import { pendingKey, runWithPending } from '@reps/backend';
 import { t } from '@reps/i18n';
-import { parseUuid, type OperationId, type Uuid } from '@reps/shared/ids';
+import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { civilDateAt, parseCivilDate, type CivilDate, deviceZone, mondayOf } from '@reps/shared/time';
 import { DeniedState, LoadingState, useToast } from '../ui-kit/index.ts';
 import { BackButton, WithBack } from './BackButton.tsx';
@@ -123,9 +124,9 @@ function InviteRoute(): ReactElement | null {
         accountId={account.id}
         askName={askName}
         saveName={async (displayName) => {
-          const saved = await data.identity.updateDisplayName(
-            { displayName },
-            { operationId: crypto.randomUUID() as OperationId, accountId: account.id },
+          const input = { displayName };
+          const saved = await runWithPending(pendingKey(account.id, 'identity_update_name'), input, (operationId) =>
+            data.identity.updateDisplayName(input, { operationId, accountId: account.id }),
           );
           return saved.ok;
         }}

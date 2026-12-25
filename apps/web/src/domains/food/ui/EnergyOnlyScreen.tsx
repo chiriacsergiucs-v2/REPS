@@ -23,7 +23,7 @@ import {
   type FoodField,
   validateFoodEntryInput,
 } from '@reps/domain-food/model';
-import { dateOr, decimalText, elapsedSince, UNIT_KEY, valueMessage, type FoodContext } from './shared.ts';
+import { dateOr, elapsedSince, UNIT_KEY, valueMessage, type FoodContext } from './shared.ts';
 import { pendingKey } from '@reps/backend';
 import { tSlot } from '@reps/i18n/w4food';
 import { entryDetails, entryTime, type EntryDetailsDraft } from '@reps/domain-food/model';
@@ -55,7 +55,7 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
   const [draft, setDraft] = useState<EnergyOnlyDraft>(() => ({
     route: 'energy_only',
     foodName: entry?.foodName ?? '',
-    labelEnergyValue: entry ? decimalText(entry.labelEnergyValue) : '',
+    labelEnergyValue: entry ? entry.labelEnergyValue.replace('.', ',') : '',
     energyUnit: entry?.energyUnit ?? null,
     wholePortionConfirmed: entry !== undefined,
     journalDate: entry?.journalDate ?? props.date ?? today,

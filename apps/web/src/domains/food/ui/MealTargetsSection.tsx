@@ -10,6 +10,7 @@ import { pendingKey, runWithPending } from '@reps/backend';
 import {
   readOrSeedMealSlots,
   resolveMealTarget,
+  validateGoalInput,
   validateMealTargetInput,
   type FoodEntry,
   type FoodMealSlots,
@@ -18,7 +19,7 @@ import {
   type MealTarget,
   type MealTargetDraft,
 } from '@reps/domain-food';
-import { Button, ChoiceGroup, NumberField, readFailureText, TextField } from '../../../ui-kit/index.ts';
+import { Button, ChoiceGroup, NumberField, readFailureText, TextField, useFocusRefusal } from '../../../ui-kit/index.ts';
 import { mealTargetText } from './MealTargetLines.tsx';
 import { baseCommandMessage, decimalText, type FoodContext } from './shared.ts';
 import './food.css';
@@ -27,6 +28,8 @@ export interface MealTargetsSectionProps extends FoodContext {
   mealTargets: FoodMealTargets;
   mealSlots: FoodMealSlots;
 }
+
+type FormField = 'mealSlotId' | 'energy' | 'proteinG' | 'fatG' | 'carbohydrateG' | 'effectiveFrom';
 
 type Loaded = { slots: MealSlot[]; targets: MealTarget[]; entries: FoodEntry[] };
 
@@ -58,6 +61,12 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+  const [errors, setErrors] = useState<Partial<Record<FormField, string>>>({});
+  const [formBox, refused] = useFocusRefusal<HTMLFormElement>();
+  const errorOf = (field: FormField): { error?: string } => {
+    const error = errors[field];
+    return error ? { error } : {};
+  };
 
   useEffect(() => {
     let live = true;
@@ -83,6 +92,7 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
   const update = (next: Partial<MealTargetDraft>) => {
     setSaved(false);
     setMessage(null);
+    setErrors({});
     setDraft((d) => ({ ...d, ...next }));
   };
 
@@ -92,7 +102,20 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
     setSaved(false);
     if (!online) return setMessage(t('error.offlineWrite'));
     const checked = validateMealTargetInput(draft);
-    if (!checked.ok) return setMessage(tMealTargets('food.mealTargets.invalid'));
+    if (!checked.ok) {
+      const found: Partial<Record<FormField, string>> = {};
+      if (draft.mealSlotId === null) found.mealSlotId = t('food.choiceNeeded');
+      const amounts = validateGoalInput({ ...draft, unit: 'kcal' });
+      for (const { field } of amounts.ok ? [] : amounts.error) {
+        if (field === 'energy') found.energy = t('food.targets.invalid');
+        if (field === 'proteinG' || field === 'fatG' || field === 'carbohydrateG')
+          found[field] = t('food.nutrient.invalid');
+        if (field === 'effectiveFrom') found.effectiveFrom = t('food.dateNeeded');
+      }
+      setErrors(found);
+      setMessage(null);
+      return refused();
+    }
     const input = checked.value;
     inFlight.current = true;
     setBusy(true);
@@ -113,7 +136,8 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
       // The chosen meal is gone: read the meals again and ask for another.
       setDraft((d) => ({ ...d, mealSlotId: null }));
       setAttempt((n) => n + 1);
-      return setMessage(tSlot('food.meals.slotUnknown'));
+      setErrors({ mealSlotId: tSlot('food.meals.slotUnknown') });
+      return refused();
     }
     setDraft((d) => ({ ...d, energy: '', proteinG: '', fatG: '', carbohydrateG: '' }));
     setSaved(true);
@@ -155,6 +179,7 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
             })}
           </ul>
           <form
+            ref={formBox}
             className="food"
             aria-labelledby="food-meal-targets-title"
             noValidate
@@ -170,36 +195,42 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
                 value={draft.mealSlotId}
                 options={loaded.slots.map((slot) => ({ value: slot.id, label: slot.label }))}
                 onChange={(mealSlotId) => update({ mealSlotId })}
+                {...errorOf('mealSlotId')}
               />
               <NumberField
                 id="meal-target-energy"
                 label={tMealTargets('food.mealTargets.energy')}
                 value={draft.energy}
                 onChange={(energy) => update({ energy })}
+                {...errorOf('energy')}
               />
               <NumberField
                 id="meal-target-protein"
                 label={t('food.goals.protein')}
                 value={draft.proteinG}
                 onChange={(proteinG) => update({ proteinG })}
+                {...errorOf('proteinG')}
               />
               <NumberField
                 id="meal-target-carbs"
                 label={t('food.goals.carbs')}
                 value={draft.carbohydrateG}
                 onChange={(carbohydrateG) => update({ carbohydrateG })}
+                {...errorOf('carbohydrateG')}
               />
               <NumberField
                 id="meal-target-fat"
                 label={t('food.goals.fat')}
                 value={draft.fatG}
                 onChange={(fatG) => update({ fatG })}
+                {...errorOf('fatG')}
               />
               <TextField
                 label={t('food.goals.from')}
                 type="date"
                 value={draft.effectiveFrom}
                 onChange={(effectiveFrom) => update({ effectiveFrom })}
+                {...errorOf('effectiveFrom')}
               />
             </fieldset>
             {message ? (

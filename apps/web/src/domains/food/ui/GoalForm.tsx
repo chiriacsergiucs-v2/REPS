@@ -5,7 +5,8 @@ import { useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import type { CommandError } from '@reps/backend';
 import type { CivilDate } from '@reps/shared/time';
-import { Button, ChoiceGroup, NumberField, TextField } from '../../../ui-kit/index.ts';
+import { compareDecimals, parseDecimalRo, type Decimal } from '@reps/shared/decimal';
+import { Button, ChoiceGroup, NumberField, TextField, useFocusRefusal } from '../../../ui-kit/index.ts';
 import {
   validateGoalInput,
   type EnergyUnit,
@@ -17,6 +18,8 @@ import { UNIT_KEY } from './shared.ts';
 import './food.css';
 import { goalMessage } from '@reps/app-core/food';
 export { goalMessage };
+
+type FormField = 'energy' | 'unit' | 'proteinG' | 'fatG' | 'carbohydrateG' | 'effectiveFrom';
 
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 
@@ -51,9 +54,16 @@ export function GoalForm({
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+  const [errors, setErrors] = useState<Partial<Record<FormField, MessageKey>>>({});
+  const [formBox, refused] = useFocusRefusal<HTMLFormElement>();
+  const errorOf = (field: FormField): { error?: string } => {
+    const key = errors[field];
+    return key ? { error: t(key) } : {};
+  };
   const update = (next: Partial<GoalDraft>) => {
     setSaved(false);
     setMessage(null);
+    setErrors({});
     setDraft((d) => ({ ...d, ...next }));
   };
   const submit = async () => {
@@ -65,7 +75,20 @@ export function GoalForm({
     }
     const checked = validateGoalInput(draft);
     if (!checked.ok) {
-      setMessage(t('food.goals.invalid'));
+      const found: Partial<Record<FormField, MessageKey>> = {};
+      for (const { field } of checked.error) {
+        if (field === 'proteinG' || field === 'fatG' || field === 'carbohydrateG') found[field] = 'food.nutrient.invalid';
+        if (field === 'effectiveFrom') found.effectiveFrom = 'food.dateNeeded';
+        if (field === 'energy') {
+          // The model reports a missing unit on the energy: each control says its own part.
+          const energy = parseDecimalRo(draft.energy);
+          if (!energy.ok || compareDecimals(energy.value, '0' as Decimal) <= 0) found.energy = 'food.targets.invalid';
+          if (draft.unit === null) found.unit = 'food.form.unitRequired';
+        }
+      }
+      setErrors(found);
+      setMessage(null);
+      refused();
       return;
     }
     inFlight.current = true;
@@ -81,6 +104,7 @@ export function GoalForm({
   };
   return (
     <form
+      ref={formBox}
       className="food"
       noValidate
       onSubmit={(event) => {
@@ -94,12 +118,14 @@ export function GoalForm({
           label={t('food.goals.energy')}
           value={draft.energy}
           onChange={(energy) => update({ energy })}
+          {...errorOf('energy')}
         />
         <ChoiceGroup
           legend={t('food.form.unit')}
           value={draft.unit}
           options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
           onChange={(unit) => update({ unit })}
+          {...errorOf('unit')}
         />
       </div>
       <NumberField
@@ -107,19 +133,22 @@ export function GoalForm({
         label={t('food.goals.protein')}
         value={draft.proteinG}
         onChange={(proteinG) => update({ proteinG })}
+        {...errorOf('proteinG')}
       />
       <NumberField
         id="goal-carbs"
         label={t('food.goals.carbs')}
         value={draft.carbohydrateG}
         onChange={(carbohydrateG) => update({ carbohydrateG })}
+        {...errorOf('carbohydrateG')}
       />
-      <NumberField id="goal-fat" label={t('food.goals.fat')} value={draft.fatG} onChange={(fatG) => update({ fatG })} />
+      <NumberField id="goal-fat" label={t('food.goals.fat')} value={draft.fatG} onChange={(fatG) => update({ fatG })} {...errorOf('fatG')} />
       <TextField
         label={t('food.goals.from')}
         type="date"
         value={draft.effectiveFrom}
         onChange={(effectiveFrom) => update({ effectiveFrom })}
+        {...errorOf('effectiveFrom')}
       />
       {message ? (
         <p role="alert" className="field__error">

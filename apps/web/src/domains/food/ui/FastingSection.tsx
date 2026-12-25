@@ -11,6 +11,7 @@ import {
   MenuButton,
   TextField,
   uniqueNames,
+  useFocusRefusal,
   useFocusWhenLost,
 } from '../../../ui-kit/index.ts';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
@@ -63,26 +64,42 @@ function EditForm(props: {
   const { fast, zone } = props;
   const [start, setStart] = useState(toLocalInput(fast.startedAt, zone));
   const [end, setEnd] = useState(fast.endedAt ? toLocalInput(fast.endedAt, zone) : '');
-  const [invalid, setInvalid] = useState(false);
+  const [invalid, setInvalid] = useState<{ start: boolean; end: boolean }>({ start: false, end: false });
+  const [formBox, refused] = useFocusRefusal<HTMLDivElement>();
+  const endBeforeStart = props.message === t('food.fasting.endBeforeStart');
+  const endError = invalid.end ? t('food.fasting.invalidTime') : endBeforeStart ? props.message : null;
   const submit = () => {
     const startedAt = fromLocalInput(start, zone);
     const endedAt = fast.endedAt === null ? null : fromLocalInput(end, zone);
     if (!startedAt || (fast.endedAt !== null && !endedAt)) {
-      setInvalid(true);
+      setInvalid({ start: !startedAt, end: fast.endedAt !== null && !endedAt });
+      refused();
       return;
     }
-    setInvalid(false);
+    setInvalid({ start: false, end: false });
     props.onSave(startedAt, endedAt);
   };
   return (
-    <div className="food__edit">
-      <TextField label={t('food.fasting.startedAt')} type="datetime-local" value={start} onChange={setStart} />
+    <div ref={formBox} className="food__edit">
+      <TextField
+        label={t('food.fasting.startedAt')}
+        type="datetime-local"
+        value={start}
+        onChange={setStart}
+        {...(invalid.start ? { error: t('food.fasting.invalidTime') } : {})}
+      />
       {fast.endedAt !== null ? (
-        <TextField label={t('food.fasting.endedAt')} type="datetime-local" value={end} onChange={setEnd} />
+        <TextField
+          label={t('food.fasting.endedAt')}
+          type="datetime-local"
+          value={end}
+          onChange={setEnd}
+          {...(endError ? { error: endError } : {})}
+        />
       ) : null}
-      {invalid || props.message ? (
+      {props.message && !endBeforeStart ? (
         <p role="alert" className="field__error">
-          {invalid ? t('food.fasting.invalidTime') : props.message}
+          {props.message}
         </p>
       ) : null}
       <div className="food__row">

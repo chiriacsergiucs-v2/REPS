@@ -264,7 +264,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
             onChange={(portion) => setForm({ ...form, portion })}
             {...(errors.portion ? { error: t(errors.portion) } : {})}
           />
-          <fieldset>
+          <fieldset {...(errors.days ? { 'aria-invalid': true, 'aria-describedby': 'food-routine-days-error' } : {})}>
             <legend>{t('food.routine.weekdays')}</legend>
             {WEEKDAYS.map((day) => (
               <Checkbox
@@ -280,7 +280,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
               />
             ))}
             {errors.days ? (
-              <p role="alert" className="field__error">
+              <p id="food-routine-days-error" role="alert" className="field__error">
                 {t(errors.days)}
               </p>
             ) : null}

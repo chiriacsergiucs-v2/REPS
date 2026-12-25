@@ -2,7 +2,7 @@
 // replacement of one, from the client's own foods per 100 g, the cooked weight and an optional portions count. The model
 // checks the values (QG-15) and nothing is clamped. The save holds one operation id: a retry after an unconfirmed answer
 // resends the same id and payload (ADR-010). Out: deleting a recipe (there is no command for it). Text via t() (QG-07).
-import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { tRecipe, type FoodRecipeKey } from '@reps/i18n/food-recipe';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
@@ -24,6 +24,7 @@ import {
   useLoad,
   useToast,
   useFocusAfterRemoval,
+  useFocusRefusal,
 } from '../../../ui-kit/index.ts';
 import { DiscardDialog } from './DiscardDialog.tsx';
 import { baseCommandMessage, decimalText, energyText, type FoodContext } from './shared.ts';
@@ -363,6 +364,8 @@ function IngredientSheet(props: {
   const [foodId, setFoodId] = useState('');
   const [grams, setGrams] = useState('');
   const [errors, setErrors] = useState<{ food?: string; grams?: string }>({});
+  const [box, refused] = useFocusRefusal<HTMLDivElement>();
+  const foodErrorId = useId();
   const close = () => {
     setFoodId('');
     setGrams('');
@@ -373,10 +376,11 @@ function IngredientSheet(props: {
     const parsed = parseDecimalRo(grams);
     const positive = parsed.ok && parsed.value !== '0' && !parsed.value.startsWith('-');
     if (!food || !positive) {
-      return setErrors({
+      setErrors({
         ...(food ? {} : { food: tRecipe('food.recipe.builder.chooseFood') }),
         ...(positive ? {} : { grams: tRecipe('food.recipe.builder.weightPositive') }),
       });
+      return refused();
     }
     close();
     props.onAdd({ foodId: food.id, grams: grams.trim() });
@@ -393,10 +397,14 @@ function IngredientSheet(props: {
       {props.foods.length === 0 ? (
         <p>{t('food.personal.empty')}</p>
       ) : (
-        <div>
+        <div ref={box}>
           <label className="field">
             <span className="field__label">{tRecipe('food.recipe.builder.food')}</span>
-            <select value={foodId} onChange={(event) => setFoodId(event.target.value)}>
+            <select
+              value={foodId}
+              onChange={(event) => setFoodId(event.target.value)}
+              {...(errors.food ? { 'aria-invalid': true, 'aria-describedby': foodErrorId } : {})}
+            >
               <option value="">{tRecipe('food.recipe.builder.chooseFood')}</option>
               {props.foods.map((food) => (
                 <option key={food.id} value={food.id}>
@@ -406,7 +414,7 @@ function IngredientSheet(props: {
             </select>
           </label>
           {errors.food ? (
-            <p role="alert" className="field__error">
+            <p id={foodErrorId} role="alert" className="field__error">
               {errors.food}
             </p>
           ) : null}

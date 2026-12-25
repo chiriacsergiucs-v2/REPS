@@ -2,14 +2,15 @@
 // units only; the unit follows the nutrient; an optional weekday. Owner-only. The save is confirmed before the list
 // changes. No recommendation and no reference value.
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import { t } from '@reps/i18n';
+import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { LoadingState, Button, ChoiceGroup, EmptyState, NumberField, TextField } from '../../../ui-kit/index.ts';
+import { LoadingState, Button, ChoiceGroup, EmptyState, NumberField, TextField, useFocusRefusal } from '../../../ui-kit/index.ts';
 import {
   TARGET_NUTRIENTS,
   validateTargetInput,
   type NutrientTarget,
   type TargetDraft,
+  type TargetField,
 } from '@reps/domain-food/model';
 import { AMOUNT_UNIT_KEY, decimalText, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import { ReadError } from './ReadError.tsx';
@@ -31,6 +32,12 @@ export function TargetsSection(props: FoodContext): ReactElement {
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const [saved, setSaved] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<TargetField, MessageKey>>>({});
+  const [formBox, refused] = useFocusRefusal<HTMLFormElement>();
+  const errorOf = (field: TargetField): { error?: string } => {
+    const key = errors[field];
+    return key ? { error: t(key) } : {};
+  };
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
@@ -50,6 +57,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
   const update = (next: Partial<TargetDraft>) => {
     setSaved(false);
     setMessage(null);
+    setErrors({});
     setDraft((d) => ({ ...d, ...next }));
   };
 
@@ -62,7 +70,17 @@ export function TargetsSection(props: FoodContext): ReactElement {
     }
     const checked = validateTargetInput(draft);
     if (!checked.ok) {
-      setMessage(t('food.targets.invalid'));
+      const found: Partial<Record<TargetField, MessageKey>> = {};
+      for (const { field } of checked.error)
+        found[field] =
+          field === 'amount'
+            ? 'food.targets.invalid'
+            : field === 'effectiveFrom'
+              ? 'food.dateNeeded'
+              : 'food.choiceNeeded';
+      setErrors(found);
+      setMessage(null);
+      refused();
       return;
     }
     const input = checked.value;
@@ -117,6 +135,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
         </ul>
       ) : null}
       <form
+        ref={formBox}
         className="food"
         noValidate
         onSubmit={(event) => {
@@ -130,12 +149,14 @@ export function TargetsSection(props: FoodContext): ReactElement {
           value={draft.nutrient}
           options={TARGET_NUTRIENTS.map((n) => ({ value: n, label: t(NUTRIENT_LABEL[n]) }))}
           onChange={(nutrient) => update({ nutrient })}
+          {...errorOf('nutrient')}
         />
         <NumberField
           id="target-amount"
           label={t('food.targets.amount')}
           value={draft.amount}
           onChange={(amount) => update({ amount })}
+          {...errorOf('amount')}
         />
         <ChoiceGroup
           legend={t('food.targets.weekday')}
@@ -146,12 +167,14 @@ export function TargetsSection(props: FoodContext): ReactElement {
             label: w === '' ? t('food.targets.everyDay') : t(WEEKDAY_KEY[Number(w) as 1]),
           }))}
           onChange={(weekday) => update({ weekday })}
+          {...errorOf('weekday')}
         />
         <TextField
           label={t('food.goals.from')}
           type="date"
           value={draft.effectiveFrom}
           onChange={(effectiveFrom) => update({ effectiveFrom })}
+          {...errorOf('effectiveFrom')}
         />
         {message ? (
           <p role="alert" className="field__error">

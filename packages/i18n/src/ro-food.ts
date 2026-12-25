@@ -15,6 +15,8 @@ export const roFood = {
   'date.pick': 'Alege data',
   'date.today': 'Azi',
   'form.number': 'Introdu un număr.',
+  'food.dateNeeded': 'Alege o dată.',
+  'food.choiceNeeded': 'Alege o opțiune.',
   'form.notNegative': 'Valoarea nu poate fi negativă.',
   'journal.addFood': 'Adaugă mâncare',
   'food.add.label': 'Introdu valorile de pe etichetă',

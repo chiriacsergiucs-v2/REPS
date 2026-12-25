@@ -26,6 +26,7 @@ import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useRefocus } from '../use-refocus.ts';
+import { useSingleFlight } from '../use-single-flight.ts';
 import { foodRoutes } from '../routes.ts';
 import {
   FEATURE_F_005,
@@ -124,6 +125,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const [slots, setSlots] = useState<ReadonlyArray<MealSlot>>([]);
   const [moving, setMoving] = useState<FoodEntry['id'] | null>(null);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  const [restoring, restoreOnce] = useSingleFlight();
   // The water total feeds the target progress: a water change reloads the sections that read it (Task 745).
   const [waterKey, setWaterKey] = useState(0);
   const waterChanged = useCallback(() => setWaterKey((n) => n + 1), []);
@@ -246,7 +248,14 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       {undo ? (
         <ListRow
           title={t('food.deleted')}
-          trailing={<Button variant="secondary" label={t('action.undoDelete')} onPress={() => void restore(undo)} />}
+          trailing={
+            <Button
+              variant="secondary"
+              label={t('action.undoDelete')}
+              disabled={restoring}
+              onPress={() => restoreOnce(() => restore(undo))}
+            />
+          }
         />
       ) : null}
       {load.kind === 'loading' ? <LoadingLine /> : null}

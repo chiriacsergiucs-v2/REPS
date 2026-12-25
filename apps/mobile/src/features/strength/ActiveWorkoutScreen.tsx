@@ -47,6 +47,7 @@ import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
 import { cancelRestEndNotification, useRestEndNotification } from '../../platform/rest-alerts.ts';
 import { FEATURE_F_050, FEATURE_F_057 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { useSingleFlight } from '../use-single-flight.ts';
 import { strengthRoutes } from '../routes.ts';
 import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './ExercisePanels.tsx';
 import { queueDraftWrite } from './draft-writes.ts';
@@ -70,6 +71,7 @@ function ExercisePicker(props: {
   const { accountId } = useJournalContext();
   const [query, setQuery] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  const [creating, once] = useSingleFlight();
   const typed = query.trim();
   const matches = exercises.filter((e) => e.name.toLocaleLowerCase().includes(typed.toLocaleLowerCase()));
   const exact = exercises.find((e) => e.name.toLocaleLowerCase() === typed.toLocaleLowerCase());
@@ -93,7 +95,12 @@ function ExercisePicker(props: {
         <ListRow key={exercise.id} title={exercise.name} onPress={() => onPick(exercise)} />
       ))}
       {typed !== '' && !exact ? (
-        <Button variant="secondary" label={t('picker.create', { name: typed })} onPress={() => void create()} />
+        <Button
+          variant="secondary"
+          label={t('picker.create', { name: typed })}
+          disabled={creating}
+          onPress={() => once(create)}
+        />
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
       <Button variant="secondary" label={t('action.close')} onPress={onClose} />

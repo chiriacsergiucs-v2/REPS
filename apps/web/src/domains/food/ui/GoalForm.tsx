@@ -14,14 +14,12 @@ import {
   type GoalError,
   type GoalInput,
 } from '@reps/domain-food/model';
-import { UNIT_KEY } from './shared.ts';
+import { UNIT_KEY, UNITS } from './shared.ts';
 import './food.css';
 import { goalMessage } from '@reps/app-core/food';
 export { goalMessage };
 
 type FormField = 'energy' | 'unit' | 'proteinG' | 'fatG' | 'carbohydrateG' | 'effectiveFrom';
-
-const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 
 export interface GoalFormProps {
   defaultFrom: CivilDate;

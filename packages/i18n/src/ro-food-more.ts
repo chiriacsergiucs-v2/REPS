@@ -28,6 +28,7 @@ export const roFoodMore = {
   'food.routine.title': 'Rutine de mâncare',
   'food.routine.empty': 'Nu ai rutine încă.',
   'food.routine.add': 'Adaugă o rutină',
+  'food.routine.editTitle': 'Editează rutina',
   'food.routine.weekdays': 'Zilele sugestiei',
   'food.routine.active': 'Activă',
   'food.routine.inactive': 'Oprită',

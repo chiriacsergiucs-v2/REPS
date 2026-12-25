@@ -63,6 +63,10 @@ export const BASIS_KEY: Record<Basis, MessageKey> = keys.BASIS_KEY;
 export const PREP_KEY: Record<PreparationState, MessageKey> = keys.PREP_KEY;
 export const MEASURE_KEY: Record<PortionMeasure, MessageKey> = keys.MEASURE_KEY;
 
+export const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
+export const BASES: ReadonlyArray<Basis> = ['per_100_g', 'per_100_ml', 'per_serving'];
+export const mlFormat = new Intl.NumberFormat(LOCALE);
+
 export const NUTRIENT_LABEL: Record<TargetNutrient, MessageKey> = keys.NUTRIENT_LABEL;
 export const AMOUNT_UNIT_KEY: Record<TargetUnit, MessageKey> = keys.AMOUNT_UNIT_KEY;
 export const WEEKDAY_KEY: Record<Weekday, MessageKey> = keys.WEEKDAY_KEY;

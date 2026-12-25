@@ -35,6 +35,7 @@ import {
   useFocusWhenLost,
   useLeaveGuard,
   useToast,
+  uniqueNames,
 } from '../../../ui-kit/index.ts';
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
@@ -205,6 +206,10 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
             {WEEKDAYS.map((weekday) => {
               const day = t(WEEKDAY_KEY[weekday]);
               const meals = dayItems(items, data.slots, weekday);
+              // The same meal twice in a day gets an ordinal, so no two row menus share a name.
+              const mealNames = uniqueNames(
+                meals.map((m) => itemName(data, { recipeId: m.recipeId ?? null, foodId: m.foodId ?? null })),
+              );
               return (
                 <li key={weekday}>
                   <span className="food__plan-day">{day}</span>
@@ -213,13 +218,14 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
                     <ul className="food__plan-meals">
                       {meals.map((item, index) => {
                         const name = itemName(data, { recipeId: item.recipeId ?? null, foodId: item.foodId ?? null });
-                        const remove = removal(item, `${name}, ${day}`);
+                        const named = `${mealNames[index] ?? name}, ${day}`;
+                        const remove = removal(item, named);
                         return (
                           <li key={index}>
                             <span className="food__meta">{name}</span>
                             {remove ? (
                               <MenuButton
-                                label={t('food.entry.menu', { name: `${name}, ${day}` })}
+                                label={t('food.entry.menu', { name: named })}
                                 items={[{ label: t('action.delete'), tone: 'danger', onSelect: remove }]}
                               />
                             ) : null}

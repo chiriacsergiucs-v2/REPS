@@ -186,6 +186,7 @@ export function ReminderDialog(props: {
   const [text, setText] = useState(live?.body ?? '');
   const [error, setError] = useState<string | null>(null);
   const [box, refused] = useFocusRefusal<HTMLDivElement>();
+  const removing = useRef(false);
   const refuse = (message: string) => {
     setError(message);
     refused();
@@ -205,10 +206,12 @@ export function ReminderDialog(props: {
     onClose();
   };
   const remove = async () => {
-    if (!live) return;
+    if (!live || removing.current) return;
+    removing.current = true;
     const done = await sendOnce(ctx.accountId, 'deleteReminder', { id: exercise.id, rev: live.revision }, (o) =>
       ctx.data.setReminderDeleted({ exerciseId: exercise.id, baseRevision: live.revision, deleted: true }, o),
     );
+    removing.current = false;
     if (!done.ok) return refuse(commandText(done.error));
     const removed: Reminder = { ...live, ...done.value };
     onChanged(removed);

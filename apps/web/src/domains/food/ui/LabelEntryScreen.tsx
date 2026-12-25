@@ -21,13 +21,11 @@ import {
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import {
-  type Basis,
   BASIS_MEASURE,
   type CatalogProduct,
   catalogDraft,
   computePortionEnergy,
   draftFromEntry,
-  type EnergyUnit,
   type FoodEntry,
   type FoodField,
   type LabelEntryDraft,
@@ -52,6 +50,8 @@ import {
   UNIT_KEY,
   valueMessage,
   type FoodContext,
+  UNITS,
+  BASES,
 } from './shared.ts';
 import { EnergyOnlyScreen } from './EnergyOnlyScreen.tsx';
 import type { NutrientFieldsProps } from './NutrientFields.tsx';
@@ -88,8 +88,6 @@ export interface LabelEntryScreenProps extends FoodContext {
 
 type AddTab = 'search' | 'recent' | 'manual';
 
-const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
-const BASES: ReadonlyArray<Basis> = ['per_100_g', 'per_100_ml', 'per_serving'];
 const PREPS: ReadonlyArray<PreparationState> = ['not_stated', 'as_sold', 'prepared'];
 const MEASURES: ReadonlyArray<PortionMeasure> = ['g', 'mL', 'serving'];
 

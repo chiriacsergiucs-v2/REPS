@@ -19,12 +19,11 @@ import type { CivilDate } from '@reps/shared/time';
 import {
   type EnergyOnlyDraft,
   type EnergyOnlyInput,
-  type EnergyUnit,
   type FoodEntry,
   type FoodField,
   validateFoodEntryInput,
 } from '@reps/domain-food/model';
-import { dateOr, elapsedSince, energyText, UNIT_KEY, valueMessage, type FoodContext } from './shared.ts';
+import { dateOr, elapsedSince, energyText, UNIT_KEY, valueMessage, type FoodContext, UNITS } from './shared.ts';
 import { pendingKey } from '@reps/backend';
 import { tSlot } from '@reps/i18n/w4food';
 import { entryDetails, entryTime, type EntryDetailsDraft } from '@reps/domain-food/model';
@@ -42,7 +41,6 @@ export interface EnergyOnlyScreenProps extends FoodContext {
   DetailsSlot?: ComponentType<EntryDetailsFieldsProps> | undefined;
 }
 
-const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 const ORDER: ReadonlyArray<FoodField> = ['labelEnergyValue', 'energyUnit', 'wholePortionConfirmed', 'journalDate'];
 
 const emptyDraft = (journalDate: CivilDate, entryZone: string): EnergyOnlyDraft => ({

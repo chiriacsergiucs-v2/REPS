@@ -35,5 +35,4 @@ export function commandText(error: CommandError<StrengthError>): string {
   return t('error.generic');
 }
 
-/** A stored decimal as editable text: comma decimal mark, no grouping, so it parses back exactly (D-352). */
-export const inputText = (value: Decimal): string => value.replace('.', ',');
+export { inputText } from '../input-text.ts';

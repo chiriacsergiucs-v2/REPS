@@ -24,8 +24,9 @@ import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { baseCommandMessage, type Note } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
-import { BASIS_KEY, decimalText, UNIT_KEY, WEEKDAY_KEY, UNITS, BASES } from './shared.ts';
+import { BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, UNITS, BASES } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
+import { inputText } from '../input-text.ts';
 
 const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
 
@@ -46,10 +47,10 @@ const fromItem = (item: RoutineItem): Form => ({
   itemId: item.id,
   ...(item.revision === undefined ? {} : { revision: item.revision }),
   name: item.foodName ?? '',
-  energy: decimalText(item.labelEnergyValue),
+  energy: inputText(item.labelEnergyValue),
   unit: item.energyUnit,
   basis: item.basis,
-  portion: decimalText(item.portionQuantity),
+  portion: inputText(item.portionQuantity),
   days: new Set(item.weekdays),
   active: item.active,
 });

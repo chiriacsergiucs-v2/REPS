@@ -7,7 +7,7 @@ import { ToastProvider, ToastRegion } from '../ui-kit/index.ts';
 import { PrimaryNav } from './PrimaryNav.tsx';
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx';
 import { UpdateRequired } from './pwa/UpdateRequired.tsx';
-import { NAV_ITEMS } from './routes.ts';
+import { NAV_ITEMS, screenKey } from './routes.ts';
 import { useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { StatusBanner } from './StatusBanner.tsx';
@@ -24,8 +24,8 @@ function visibleHeading(main: HTMLElement): HTMLElement | null {
 export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const { account, expired, updateRequired } = useServices();
   const { path, search } = useRouter();
-  // A query can name another screen (the recipes tab and builder of SCR-072).
-  const screen = path + search;
+  // A query can name another screen (the recipes tab and builder of SCR-072); a date step is not another screen.
+  const screen = screenKey(path) + search;
   const online = useOnlineStatus();
   const mainRef = useRef<HTMLElement>(null);
   const firstScreen = useRef(screen);

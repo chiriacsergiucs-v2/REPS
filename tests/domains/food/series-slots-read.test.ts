@@ -156,3 +156,16 @@ describe('per-basis fields', () => {
     ]);
   });
 });
+
+describe('foodSeriesReads.getNutrientSeries', () => {
+  // Audit P1-13: the view gives 6 rows per day, so one read of a long range reaches the 1000-row cap.
+  test('reads a long range in windows of at most 166 days, without gaps or overlap', async () => {
+    door.query.mockResolvedValue({ ok: true, value: [] });
+    await foodSeriesReads.getNutrientSeries(day('2026-01-01'), day('2026-12-31'));
+    expect(door.query.mock.calls.map((call) => call[3])).toEqual([
+      { column: 'journal_date', from: '2026-01-01', to: '2026-06-15' },
+      { column: 'journal_date', from: '2026-06-16', to: '2026-11-28' },
+      { column: 'journal_date', from: '2026-11-29', to: '2026-12-31' },
+    ]);
+  });
+});

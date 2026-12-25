@@ -60,14 +60,17 @@ export type FinishOutcome =
   | { kind: 'rejected'; error: CommandError<StrengthError>; draft: WorkoutDraft }
   | { kind: 'storage_unavailable' };
 
+/** A finish of this session is being sent: its draft takes no other write, which would not be in what was sent. */
+export type FinishInFlight = { kind: 'finish_in_flight' };
+
 export interface StrengthData extends StrengthServer {
   /** C-ST-25 recoverDraft: the account's draft, null when none; an unreadable record is reported and kept. */
   loadDraft(accountId: AccountId): Promise<Result<WorkoutDraft | null, DraftError>>;
   /** C-ST-04: refuses while a draft exists (one draft per account, D-315). */
   startDraft(input: { accountId: AccountId; now: Instant; zone: IanaZone }): Promise<Result<WorkoutDraft, DraftError>>;
   /** C-ST-05..C-ST-07: a full replace of the draft, durable before it resolves (T-082). */
-  saveDraft(draft: WorkoutDraft): Promise<Result<WorkoutDraft, StorageUnavailable>>;
-  /** Explicit discard; refused while a finish is unconfirmed (the session may already be saved). */
+  saveDraft(draft: WorkoutDraft): Promise<Result<WorkoutDraft, StorageUnavailable | FinishInFlight>>;
+  /** Explicit discard; refused while a finish is in flight or unconfirmed (the session may already be saved). */
   discardDraft(draft: WorkoutDraft): Promise<Result<null, StorageUnavailable | { kind: 'unconfirmed' }>>;
   /** C-ST-11: (a) this draft, (b) the most recent confirmed session, (c) empty. Offline falls back to (a) or empty. */
   resumePrefill(exerciseId: Uuid, draft: WorkoutDraft): Promise<ResumePrefill>;
@@ -82,7 +85,8 @@ export function createStrengthData(
   /** The workout session id source (Task 748): the backend's shared id source, which may throw without secure random. */
   makeSessionId: () => string = newUuid,
 ): StrengthData {
-  return {
+  const finishing = new Set<Uuid>();
+  const data: StrengthData = {
     ...server,
     async loadDraft(accountId) {
       const found = await drafts.get(accountId);
@@ -104,9 +108,11 @@ export function createStrengthData(
       const stored = await drafts.put(draft);
       return stored.ok ? stored : err(stored.error);
     },
-    saveDraft: (draft) => drafts.put(draft),
+    async saveDraft(draft) {
+      return finishing.has(draft.sessionId) ? err({ kind: 'finish_in_flight' }) : drafts.put(draft);
+    },
     async discardDraft(draft) {
-      if (draft.status === 'unconfirmed') return err({ kind: 'unconfirmed' });
+      if (draft.status === 'unconfirmed' || finishing.has(draft.sessionId)) return err({ kind: 'unconfirmed' });
       return drafts.remove(draft.accountId);
     },
     async resumePrefill(exerciseId, draft) {
@@ -160,6 +166,17 @@ export function createStrengthData(
           await putSame(editable);
           return { kind: 'rejected', error, draft: editable };
         }
+      }
+    },
+  };
+  return {
+    ...data,
+    async finishDraft(draft, input) {
+      finishing.add(draft.sessionId);
+      try {
+        return await data.finishDraft(draft, input);
+      } finally {
+        finishing.delete(draft.sessionId);
       }
     },
   };

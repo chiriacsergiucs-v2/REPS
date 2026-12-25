@@ -57,6 +57,7 @@ export function MealMovePanel(props: {
           key={slot?.id ?? 'none'}
           variant="secondary"
           label={slot?.label ?? tSlot('food.meals.slotNone')}
+          selected={(slot?.id ?? null) === (entry.mealSlotId ?? null)}
           disabled={busy}
           onPress={() => void move(slot?.id ?? null)}
         />

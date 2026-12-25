@@ -312,5 +312,6 @@ p > .food__energy {
 }
 .food__tab[aria-current='page'] {
   background: color-mix(in srgb, var(--brand) 28%, transparent);
-  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  border: 2px solid var(--focus);
+  font-weight: 800;
 }

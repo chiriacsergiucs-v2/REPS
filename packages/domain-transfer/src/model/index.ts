@@ -60,6 +60,7 @@ export {
   type WizardState,
 } from './wizard.ts';
 export { fitActivitiesFrom } from './fit.ts';
+export { activitySourceName } from './source-name.ts';
 export {
   ACTIVITY_KIND_ALL,
   activitySources,

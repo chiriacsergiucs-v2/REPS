@@ -195,11 +195,22 @@ jobs:
       - name: Per-test summary with T-### ids
         if: always()
         run: bash supabase/scripts/sql-test-summary.sh > reports/sql-summary.md
+      - name: Integration tests on the local stack (sign-in T-001, T-005, T-002, T-184; two connections T-023, T-228)
+        id: integration
+        run: |
+          set -o pipefail
+          pnpm test:integration --reporter=default --reporter=json --outputFile.json=reports/integration.json 2>&1 |
+            tee reports/integration.log
+      # Last, so the output of every test step and the containers' logs of their traffic are scanned.
       - name: Log-marker scan (T-181)
         if: always()
-        run: bash supabase/scripts/scan-log-markers.sh reports/sql-tests.log reports/sql-summary.md
-      - name: Integration tests on the local stack (sign-in T-001, T-005, T-002, T-184; two connections T-023, T-228)
-        run: pnpm test:integration --reporter=default --reporter=json --outputFile.json=reports/integration.json
+        env:
+          INTEGRATION: ${{ steps.integration.outcome }}
+        run: |
+          files=(reports/sql-tests.log reports/sql-summary.md)
+          # A skipped step (an earlier failure) wrote no report; a step that ran must have both.
+          if [ "$INTEGRATION" != skipped ]; then files+=(reports/integration.log reports/integration.json); fi
+          bash supabase/scripts/scan-log-markers.sh "${files[@]}"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

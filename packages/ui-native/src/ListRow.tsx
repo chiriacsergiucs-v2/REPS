@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { Surface } from './Surface.tsx';
 import { AppText } from './AppText.tsx';
-import { CHEVRON } from './marks.ts';
+import { Icon } from './Icon.tsx';
 import { useTheme } from './theme.tsx';
 import { MIN_TARGET } from './target.ts';
 
@@ -58,7 +58,7 @@ export function ListRow({ title, subtitle, onPress, onLongPress, trailing }: Lis
         style={({ pressed }) => ({ ...style, flex: 1, minHeight: MIN_TARGET, opacity: pressed ? 0.6 : 1 })}
       >
         {text}
-        {trailing ? null : <AppText color="muted">{CHEVRON}</AppText>}
+        {trailing ? null : <Icon name="chevron-right" color="muted" />}
       </Pressable>
       {trailing ? <View style={{ paddingRight: theme.spacing.space4 }}>{trailing}</View> : null}
     </Surface>

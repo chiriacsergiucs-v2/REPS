@@ -45920,6 +45920,38 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 912,
+      "title": "Native icon kit, tab icons and header wordmark (close the visual gap vs the web PWA)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          707,
+          708,
+          709
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the signed-in tabs (Jurnal, Mâncare, Antrenamente, Conexiuni, Cont), when a tab is shown, then it carries the same icon as the web PrimaryNav/TopBar for that section (notebook, bowl, dumbbell, people, person).",
+          "Given a tab screen, when it is shown, then its header carries the \"reps.\" wordmark (shell.wordmark), as the web TopBar does.",
+          "Given Banner, StatusBanner, MenuButton and ListRow in packages/ui-native, when they render a tone, a menu button or a chevron, then they use the same Icon set and icon names as their web ui-kit equivalents, not a unicode glyph.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm check:licences, pnpm check:mobile, pnpm --filter @reps/mobile test, pnpm --filter @reps/mobile run export:check, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "Owner's complaint (phone screenshots of the apps/mobile test APK, forwarded from another session): the native app has no icons, almost no visual hierarchy and no branding, next to the web PWA's finished look (amber theme, \"reps.\" header). Root cause, found by reading the Reps design-system artifact (slug b3e13caa-4dd6-408f-9d9d-4ba2b813bfae; its README says iconography was \"None chosen yet\" at the system pick, so native cannot invent one) and the repo: the web app already has a self-authored, licence-free monochrome SVG icon set (apps/web/src/ui-kit/Icon.tsx, CMP-028) wired into its PrimaryNav, TopBar, MenuButton, ListRow, Banner and StatusBanner (docs/flow-05/components.md); packages/ui-native had none of this (apps/mobile/app/(app)/(tabs)/_layout.tsx had a code comment: \"Labels only until the design-system artifact supplies icons\") and its MenuButton, ListRow, Banner and StatusBanner used unicode glyphs (⋯, ›, ℹ, ✕, !) instead. Not a licence/owner-icon-choice question: this ports an asset the repo already owns and ships, 1:1, onto Expo's own bundled SVG renderer. Built: packages/ui-native/src/Icon.tsx, same IconName/paths as the web Icon (react-native-svg, exact pin 15.16.0, MIT, the version Expo SDK 58's bundledNativeModules.json names, added to apps/mobile and packages/ui-native same as react-native-safe-area-context); apps/mobile/app/(app)/(tabs)/_layout.tsx now renders the same per-tab icon as web routes.ts/TopBar (journal→notebook, food→bowl, strength→dumbbell, connections→people, account→person) and a header with the shell.wordmark (\"reps.\") title, reusing the existing key; packages/ui-native Banner (tone→icon: info/alert/check/close, same TONE_ICON map as the web Banner), StatusBanner (info/alert), MenuButton (icon-only \"more-vertical\" button, same as the web MenuButton) and ListRow (chevron-right icon) now use Icon instead of a glyph; marks.ts's now-unused CHEVRON removed. Owner decision 2026-12-25 (asked this session, \"Allow CC0-1.0\"): react-native-svg's css-tree/css-select pull in mdn-data (CC0-1.0, public-domain dedication); added to scripts/check-licences.mjs ALLOWED, same pattern as Task 705's Expo-toolchain exceptions. Fixed two tests in apps/mobile/tests/ui/catchup-app-uikit.test.tsx that asserted the old unicode glyphs, to assert the Icon's testID instead. Local run (Node v22.24.0, pnpm 10.28.0; repo wants Node >=24): pnpm install --frozen-lockfile, pnpm lint, pnpm format:check, pnpm typecheck, pnpm docs:check (13 of 13, after `git fetch --unshallow` so workspace-traceability could read its cited revision), pnpm check:ids, pnpm check:licences (823 installed, 642 runtime), pnpm check:mobile, pnpm tokens:check, pnpm check:workflows, pnpm check:quarantine, pnpm scan:secrets:tracked (2977 tracked files), pnpm test:ci-matchers (392 tests), node .claude/scripts/check-agent-files.mjs, pnpm --filter @reps/mobile test (87 suites, 1076 tests) and pnpm --filter @reps/mobile run export:check (iOS and Android Hermes bundles) all exit 0. NOT built: icons on per-screen components outside the shared kit (StatusTag-style marks inside individual food/strength screens, CMP-028's other \"buttons, tags\" consumers); the pushed (non-tab) screens' own in-screen back affordance is unchanged (out of scope, Stack headerShown stays false there by existing design, \"each screen draws its own back button\"). Unverified: every change on a real device or simulator (no phone attached to this session); the header's layout next to each screen's own content on a small/notched screen. Not pushed, merged, deployed or live-verified.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Handover from session_011zkdKWS6gjwZY3vNRKXr4s (owner's own request): diagnose and close the gap between the Reps design-system artifact and packages/ui-native / apps/mobile screens, starting from Tasks 707-709, without touching branch claude/peaceful-edison-hbje6z or its PRs."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

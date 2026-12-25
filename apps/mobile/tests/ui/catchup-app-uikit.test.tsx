@@ -248,8 +248,11 @@ describe('selection, tone and edges without colour', () => {
         <Banner tone="ok" text="bine" />
       </>,
     );
-    for (const mark of ['ℹ', '✕', '!', '✓'])
-      expect(screen.getAllByText(mark, { includeHiddenElements: true })).toHaveLength(1);
+    // info (StatusBanner): icon-info. error (StatusBanner) and warn (Banner) share the alert icon (Task 912).
+    const hidden = { includeHiddenElements: true };
+    expect(screen.getAllByTestId('icon-info', hidden)).toHaveLength(1);
+    expect(screen.getAllByTestId('icon-alert', hidden)).toHaveLength(2);
+    expect(screen.getAllByTestId('icon-check', hidden)).toHaveLength(1);
   });
 
   it('a field with an error has the error border', async () => {
@@ -266,11 +269,12 @@ describe('labels and the row chevron', () => {
   });
 
   it('a pressable row shows a chevron unless it has its own trailing element; a plain row shows none', async () => {
+    const hidden = { includeHiddenElements: true };
     await themed(<ListRow title="Unu" onPress={jest.fn()} />);
-    expect(screen.getByText('›')).toBeTruthy();
+    expect(screen.getByTestId('icon-chevron-right', hidden)).toBeTruthy();
     await themed(<ListRow title="Doi" onPress={jest.fn()} trailing={<Text>meniu</Text>} />);
-    expect(screen.queryByText('›')).toBeNull();
+    expect(screen.queryByTestId('icon-chevron-right', hidden)).toBeNull();
     await themed(<ListRow title="Trei" />);
-    expect(screen.queryByText('›')).toBeNull();
+    expect(screen.queryByTestId('icon-chevron-right', hidden)).toBeNull();
   });
 });

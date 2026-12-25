@@ -17,6 +17,7 @@ export { CHECK_MARK, DOT_MARK } from './marks.ts';
 export { MenuButton, type MenuButtonProps, type MenuItem } from './MenuButton.tsx';
 export { useFormFocus, useSubmitErrors, type SubmitAttempt } from './form-focus.ts';
 export { drawnFraction, MacroBar, type BarTone, type MacroBarProps } from './MacroBar.tsx';
+export { Icon, ICON_NAMES, type IconName, type IconProps } from './Icon.tsx';
 export { Screen, useScreenPadding, type ScreenProps } from './Screen.tsx';
 export { OfflineBanner, StatusBanner, type StatusBannerProps } from './StatusBanner.tsx';
 export { StatTile, type StatTileProps, type Trend } from './StatTile.tsx';

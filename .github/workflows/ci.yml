@@ -98,6 +98,8 @@ jobs:
       - run: pnpm typecheck
       - name: Docs, features, refs, dashboard, integrated and scope checks
         run: pnpm docs:check
+      - name: Agent files (WP-010, QG-11)
+        run: node .claude/scripts/check-agent-files.mjs
       - name: Id collisions against origin/main (WP-013)
         run: pnpm check:ids
       - name: Secret scan of every tracked file (T-177, QG-12)

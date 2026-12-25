@@ -4,28 +4,28 @@ name: Pages
 # and the feature-plan dashboard (docs/research/dashboard/README.md) at /REPS/dashboard-technical/plan/. The original
 # route /REPS/dashboard/ shows the presentation page (scripts/build-presentation.mjs): milestones and design choices, no
 # delivery state (owner instruction 2026-12-16).
-# It runs after CI succeeds on a push to `main` (ADR-019) and builds that same sha, or by hand. Owner instruction
+# Deploy (deploy.yml) starts it after the staging migrations and S6 of a `main` deploy succeed, with that sha, which is
+# published only while it is still the `main` tip (deploy-guard.mjs --tip); or it runs by hand. Its own run number stays
+# the build number (VITE_CLIENT_BUILD, environments-and-operations.md §10). Owner instruction
 # 2026-12-09 ("Skip prod for now, lets limit to staging and dev"; "point it at staging"): the build talks to the staging
 # project `reps-staging`. The URL and the publishable key are public client settings (ADR-015, ADR-021,
 # scripts/scan-secrets.mjs); repository variables VITE_BACKEND_URL / VITE_BACKEND_PUBLISHABLE_KEY override them.
 # Staging holds test data only: no real participant data until OD-5.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      sha:
+        description: Set by Deploy; publish this sha only while it is the `main` tip. Empty publishes the chosen ref
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
   deploy:
-    # Job level, so a run the `if` skips cannot replace a real publish; a running one is never cancelled half-way.
+    # One publish at a time; a running one is never cancelled half-way.
     concurrency:
       group: pages
       cancel-in-progress: false
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -38,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ inputs.sha || github.sha }}
           persist-credentials: false
           fetch-depth: 0
       - uses: ./.github/actions/setup
@@ -69,7 +69,7 @@ jobs:
         id: tip
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PAGES_SHA: ${{ github.event.workflow_run.head_sha }}
+          PAGES_SHA: ${{ inputs.sha }}
         run: node scripts/ci/deploy-guard.mjs --tip
       - if: steps.tip.outputs.deploy == 'true'
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0

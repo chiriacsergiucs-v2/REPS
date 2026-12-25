@@ -7,6 +7,8 @@ name: Deploy
 #                a forward fix, environments-and-operations.md §8)
 #   4. staging   S6: the client of the same sha is built with the staging settings and served inside the runner (no
 #                hosted staging client, RV4-001 (a)); the browser smoke runs against it and the staging backend
+#   5. publish   `main` only, after 3 and 4 succeed: starts pages.yml for the same sha, so the public app never runs
+#                ahead of its migrations
 # Settings are read only from the GitHub environments (`docs/flow-06/environments-and-operations.md` §2): variables
 # VITE_BACKEND_URL and VITE_BACKEND_PUBLISHABLE_KEY, secret REPS_DB_URL. Missing settings fail closed with the owner
 # action to do (OA-01, OA-02, OA-03). Production jobs are not enabled (WP-080 boundary; WP-090).
@@ -135,3 +137,19 @@ jobs:
           MODE: ${{ needs.guard.outputs.mode }}
         run: |
           echo "staging ${MODE}: sha ${SHA}, run ${GITHUB_RUN_ID}" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Publish the app (Pages)
+    needs: [guard, staging]
+    # `always()` because `approve` is skipped on a main deploy, which would otherwise skip this job too.
+    if: always() && needs.guard.outputs.mode == 'main' && needs.staging.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # actions: write starts pages.yml; a workflow_dispatch from GITHUB_TOKEN does start a run.
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.guard.outputs.sha }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main -f sha="$SHA"

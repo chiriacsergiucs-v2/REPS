@@ -6,19 +6,11 @@ import { t, type MessageKey } from '@reps/i18n';
 import type { CommandError } from '@reps/backend';
 import type { CivilDate } from '@reps/shared/time';
 import { Button, ChoiceGroup, NumberField, TextField } from '../../../ui-kit/index.ts';
-import {
-  validateGoalInput,
-  type EnergyUnit,
-  type GoalDraft,
-  type GoalError,
-  type GoalInput,
-} from '@reps/domain-food/model';
-import { UNIT_KEY } from './shared.ts';
+import { validateGoalInput, type GoalDraft, type GoalError, type GoalInput } from '@reps/domain-food/model';
+import { UNIT_KEY, UNITS } from './shared.ts';
 import './food.css';
 import { goalMessage } from '@reps/app-core/food';
 export { goalMessage };
-
-const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 
 export interface GoalFormProps {
   defaultFrom: CivilDate;

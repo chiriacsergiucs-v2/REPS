@@ -31,7 +31,7 @@ import {
   useFocusWhenLost,
   useLeaveGuard,
 } from '../../../ui-kit/index.ts';
-import { baseCommandMessage, BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import { baseCommandMessage, BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, type FoodContext, UNITS, BASES } from './shared.ts';
 import './food.css';
 
 export interface RoutineScreenProps extends FoodContext {
@@ -42,8 +42,6 @@ export interface RoutineScreenProps extends FoodContext {
 }
 
 const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
-const BASES: ReadonlyArray<Basis> = ['per_100_g', 'per_100_ml', 'per_serving'];
-const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 
 type Form = {
   itemId?: Uuid;

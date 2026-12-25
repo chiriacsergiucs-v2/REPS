@@ -249,19 +249,21 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
         <span className="food__energy">{energyText(entry.energyValue, entry.energyUnit)}</span>
         {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
       </p>
-      {deleted ? (
-        <div role="status">
-          <p>{t('food.detail.deleted')}</p>
-          <div className="food__actions">
-            <Button variant="secondary" onPress={() => void write(false)}>
-              {t('action.undoDelete')}
-            </Button>
-            <a className="link" href={nav.href(nav.day(entry.journalDate))}>
-              {t('food.detail.goToDay', { date: shortDate(entry.journalDate, today) })}
-            </a>
-          </div>
-        </div>
-      ) : null}
+      <div role="status">
+        {deleted ? (
+          <>
+            <p>{t('food.detail.deleted')}</p>
+            <div className="food__actions">
+              <Button variant="secondary" onPress={() => void write(false)}>
+                {t('action.undoDelete')}
+              </Button>
+              <a className="link" href={nav.href(nav.day(entry.journalDate))}>
+                {t('food.detail.goToDay', { date: shortDate(entry.journalDate, today) })}
+              </a>
+            </div>
+          </>
+        ) : null}
+      </div>
       {props.FavouriteSlot && entry.catalogProductId && !deleted ? (
         <props.FavouriteSlot
           key={entry.id}
@@ -314,11 +316,13 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
           ) : null}
         </div>
       )}
-      {repeated !== null ? (
-        <p role="status">
-          {repeated === 1 ? t('food.repeat.savedOne') : t('food.repeat.savedMany', { n: String(repeated) })}
-        </p>
-      ) : null}
+      <p role="status">
+        {repeated === null
+          ? null
+          : repeated === 1
+            ? t('food.repeat.savedOne')
+            : t('food.repeat.savedMany', { n: String(repeated) })}
+      </p>
       {props.canRepeat && !deleted ? (
         <RepeatEntryDialog
           {...props}

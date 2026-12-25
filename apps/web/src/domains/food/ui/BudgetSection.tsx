@@ -148,7 +148,7 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
         <Button variant="primary" onPress={() => void save()}>
           {t('food.budget.save')}
         </Button>
-        {saved ? <p role="status">{t('food.budget.saved')}</p> : null}
+        <p role="status">{saved ? t('food.budget.saved') : null}</p>
       </form>
     </section>
   );

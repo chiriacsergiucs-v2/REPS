@@ -13,7 +13,9 @@ import {
   deleteSet,
   editSet,
   exerciseOrder,
+  findSameName,
   restoreSet,
+  searchExerciseList,
   setEffort,
   strengthData,
   validateDuration,
@@ -46,6 +48,7 @@ import { AccessibilityInfo, Alert, View } from 'react-native';
 import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
 import { cancelRestEndNotification, useRestEndNotification } from '../../platform/rest-alerts.ts';
 import { FEATURE_F_050, FEATURE_F_057 } from '../feature-constants.ts';
+import { confirmDiscard as askDiscard } from '../confirm-discard.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
 import { strengthRoutes } from '../routes.ts';
@@ -73,8 +76,8 @@ function ExercisePicker(props: {
   const [message, setMessage] = useState<string | null>(null);
   const [creating, once] = useSingleFlight();
   const typed = query.trim();
-  const matches = exercises.filter((e) => e.name.toLocaleLowerCase().includes(typed.toLocaleLowerCase()));
-  const exact = exercises.find((e) => e.name.toLocaleLowerCase() === typed.toLocaleLowerCase());
+  const matches = searchExerciseList(typed, exercises);
+  const exact = findSameName(typed, exercises);
 
   const create = async () => {
     if (accountId === null) return;
@@ -113,11 +116,12 @@ function RestTimerPanel(props: {
   exercise: Exercise;
   timer: RestTimer | null;
   onChanged: (timer: RestTimer) => void;
+  onStale: () => void;
   onInput: () => void;
   onClose: () => void;
 }) {
   const theme = useTheme();
-  const { exercise, timer, onChanged, onInput, onClose } = props;
+  const { exercise, timer, onChanged, onStale, onInput, onClose } = props;
   const { accountId } = useJournalContext();
   const seconds = timer?.durationSeconds ?? null;
   const [enabled, setEnabled] = useState(timer?.enabled ?? false);
@@ -144,9 +148,11 @@ function RestTimerPanel(props: {
       timerInput,
       (operationId) => strengthData.setRestTimer(timerInput, { operationId, accountId }),
     );
-    if (!done.ok) return setError(commandText(done.error));
+    if (!done.ok) {
+      if (done.error.kind === 'stale_revision') onStale();
+      return setError(commandText(done.error));
+    }
     onChanged(done.value);
-    onClose();
   };
 
   return (
@@ -308,6 +314,12 @@ export function ActiveWorkoutScreen() {
   }, [updateDraft]);
 
   if (panel === null && typed) setTyped(false);
+
+  /** Android back, "close" and "cancel": typed values are dropped only after a question. */
+  const closeSheet = () => (typed ? askDiscard(() => setPanel(null)) : setPanel(null));
+
+  /** A write refused as stale: read the exercises and their settings again, so the next try has their revisions. */
+  const reload = () => setSettingsAttempt((n) => n + 1);
 
   if (accountId === null) return null;
   if (draft === 'loading')
@@ -616,7 +628,7 @@ export function ActiveWorkoutScreen() {
       ) : null}
 
       {!readOnly && panel ? (
-        <BottomSheet open title={panelTitle(panel)} onClose={() => setPanel(null)} closeOnBackdrop={!typed}>
+        <BottomSheet open title={panelTitle(panel)} onClose={closeSheet} closeOnBackdrop={!typed}>
           {panel?.kind === 'edit' ? (
             <View style={{ gap: theme.spacing.space2 }}>
               <SetFields
@@ -636,7 +648,7 @@ export function ActiveWorkoutScreen() {
                 }}
               />
               {message ? <StatusBanner tone="error" message={message} /> : null}
-              <Button variant="secondary" label={t('action.cancel')} onPress={() => setPanel(null)} />
+              <Button variant="secondary" label={t('action.cancel')} onPress={closeSheet} />
             </View>
           ) : null}
 
@@ -654,7 +666,7 @@ export function ActiveWorkoutScreen() {
               </AppText>
               <Button label={t('action.save')} onPress={() => void saveEffort(panel)} />
               {message ? <StatusBanner tone="error" message={message} /> : null}
-              <Button variant="secondary" label={t('action.cancel')} onPress={() => setPanel(null)} />
+              <Button variant="secondary" label={t('action.cancel')} onPress={closeSheet} />
             </View>
           ) : null}
 
@@ -667,38 +679,43 @@ export function ActiveWorkoutScreen() {
                 setExercises((all) => (all.some((e) => e.id === exercise.id) ? all : [...all, exercise]));
                 void choose(exercise);
               }}
-              onClose={() => setPanel(null)}
+              onClose={closeSheet}
             />
           ) : null}
           {panel?.kind === 'timer' ? (
             <RestTimerPanel
               exercise={panel.exercise}
+              onStale={reload}
               timer={timers.find((x) => x.exerciseId === panel.exercise.id) ?? null}
-              onChanged={(timer) =>
-                setTimers((all) => [...all.filter((x) => x.exerciseId !== timer.exerciseId), timer])
-              }
+              onChanged={(timer) => {
+                setTimers((all) => [...all.filter((x) => x.exerciseId !== timer.exerciseId), timer]);
+                setPanel(null);
+              }}
               onInput={() => setTyped(true)}
-              onClose={() => setPanel(null)}
+              onClose={closeSheet}
             />
           ) : null}
           {panel?.kind === 'reminder' ? (
             <ReminderPanel
               exercise={panel.exercise}
+              onStale={reload}
               reminder={reminders.find((r) => r.exerciseId === panel.exercise.id) ?? null}
-              onChanged={(reminder) =>
-                setReminders((all) => [...all.filter((r) => r.exerciseId !== reminder.exerciseId), reminder])
-              }
+              onChanged={(reminder) => {
+                setReminders((all) => [...all.filter((r) => r.exerciseId !== reminder.exerciseId), reminder]);
+                setPanel(null);
+              }}
               onRemoved={(reminder) => {
                 setRemovedReminder(reminder);
                 AccessibilityInfo.announceForAccessibility(t('reminder.removed'));
               }}
               onInput={() => setTyped(true)}
-              onClose={() => setPanel(null)}
+              onClose={closeSheet}
             />
           ) : null}
           {panel?.kind === 'rename' ? (
             <RenamePanel
-              exercise={panel.exercise}
+              exercise={exerciseOf(panel.exercise.id, panel.exercise.name)}
+              onStale={reload}
               onInput={() => setTyped(true)}
               onRenamed={(renamed) => {
                 setExercises((all) => all.map((e) => (e.id === renamed.id ? renamed : e)));
@@ -708,7 +725,7 @@ export function ActiveWorkoutScreen() {
                 setCurrent((c) => (c?.id === renamed.id ? { id: renamed.id, name: renamed.name } : c));
                 setPanel(null);
               }}
-              onClose={() => setPanel(null)}
+              onClose={closeSheet}
             />
           ) : null}
           {panel?.kind === 'plates' ? (
@@ -716,8 +733,9 @@ export function ActiveWorkoutScreen() {
               equipment={equipment}
               initialTarget={{ value: form.load, unit: form.unit }}
               onSaved={setEquipment}
+              onStale={reload}
               onInput={() => setTyped(true)}
-              onClose={() => setPanel(null)}
+              onClose={closeSheet}
             />
           ) : null}
         </BottomSheet>
@@ -734,7 +752,10 @@ export function ActiveWorkoutScreen() {
                 undoingReminder.current = true;
                 void restoreReminder(accountId, removedReminder).then((back) => {
                   undoingReminder.current = false;
-                  if (!back.ok) return setMessage(commandText(back.error));
+                  if (!back.ok) {
+                    if (back.error.kind === 'stale_revision') reload();
+                    return setMessage(commandText(back.error));
+                  }
                   const restored = { ...removedReminder, ...back.value };
                   setReminders((all) => [...all.filter((r) => r.exerciseId !== restored.exerciseId), restored]);
                   setRemovedReminder(null);

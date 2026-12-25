@@ -405,8 +405,8 @@ export function ActiveWorkoutScreen({
         // Not yet confirmed while a finish is in flight or after any answer that leaves the draft here (D-317).
         <finishStatus.Status state={busy || frozen || finishState !== null ? 'pending' : null} />
       ) : null}
-      {resumed ? <p role="status">{t('active.resumed')}</p> : null}
-      {frozen ? <p role="status">{t('active.unconfirmedReadOnly')}</p> : null}
+      <p role="status">{resumed ? t('active.resumed') : null}</p>
+      <p role="status">{frozen ? t('active.unconfirmedReadOnly') : null}</p>
       {settingsError}
       <TextField
         label={t('active.date')}

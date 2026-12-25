@@ -105,6 +105,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const viewKey = `${accountId ?? ''}:${shown}`;
   const load: Load = stored.key === viewKey ? stored.load : { kind: 'loading' };
   const [goals, setGoals] = useState<FoodGoal[]>([]);
+  const [goalsError, setGoalsError] = useState<{ readonly kind: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
   // Back from an entry, goals or another tab: read the day again (Task 777).
   useRefocus(() => setAttempt((n) => n + 1));
@@ -145,7 +146,12 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
         );
       } else setStored({ key, load: { kind: 'error', error: day.error } });
     });
-    void foodData.getGoals().then((result) => live && result.ok && setGoals(result.value));
+    void foodData.getGoals().then((result) => {
+      if (!live) return;
+      // A failed read keeps the goals read before and says so.
+      if (result.ok) setGoals(result.value);
+      setGoalsError(result.ok ? null : result.error);
+    });
     return () => {
       live = false;
     };
@@ -202,6 +208,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       <DayStepper date={shown} today={today} onChange={onDate} />
       {day ? <DayTotalsLines totals={day.totals} /> : null}
       {day ? <GoalLines goals={goals} date={shown} totals={day.totals} /> : null}
+      {day && goalsError ? <RetryBlock error={goalsError} onRetry={reload} /> : null}
       {day && day.entries.length > 0 ? (
         <MacroTotals date={shown} accountId={accountId} reloadKey={attempt} totals={day.totals} />
       ) : null}

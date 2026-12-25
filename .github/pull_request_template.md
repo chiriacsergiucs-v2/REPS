@@ -7,7 +7,8 @@
 
 ## Proven
 
-- Acceptance criteria (AC) and UI criteria (UIAC) proven, each with the test that proves it:
+- Acceptance criteria (AC) and UI criteria (UIAC) proven, each with the test that proves it (under D-729: its
+  `planning/test-gaps.md` row):
 - T-### tests added or changed:
 
 ## Quality gates (`docs/flow-06/quality-gates.md`)
@@ -18,7 +19,7 @@
 - [ ] QG-06 formatting
 - [ ] QG-07 visible text through `t()`; no JSX text literals
 - [ ] QG-08 dependencies: exact pins, lockfile committed, licences and telemetry checked (see below)
-- [ ] QG-09 tests with the change
+- [ ] QG-09 tests with the change (under D-729: rows in `planning/test-gaps.md`)
 - [ ] QG-11 docs and id integrity (`pnpm docs:check`)
 - [ ] QG-14 workflows: SHA-pinned actions, least privilege, no secrets on `pull_request`
 - [ ] QG-20 quarantine list unchanged, or each new entry has an issue, owner and reason

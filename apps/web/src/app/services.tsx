@@ -35,6 +35,7 @@ import {
 } from '../domains/strength/index.ts';
 import {
   clearImportSession,
+  importSessionGeneration,
   keepResentImports,
   keepSentImport,
   transferData,
@@ -89,8 +90,11 @@ export interface AppServices {
  * SCR-054 (held in memory), and its same-device draft is done with.
  */
 export async function resendAndKeep(accountId: AccountId, send?: Send): Promise<unknown> {
+  const generation = importSessionGeneration();
   const report = await resendPendingCommands(accountId, send);
-  if (report.ok) keepResentImports(transferData, accountId, report.value.answers);
+  // Signed out while the resend was in flight: the account that left keeps nothing in memory or on the device.
+  if (report.ok && generation === importSessionGeneration())
+    keepResentImports(transferData, accountId, report.value.answers);
   return report;
 }
 
@@ -237,6 +241,8 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
   const signOut = useCallback(
     async (after?: () => void) => {
       leaving.current = true;
+      // Bump the import-session generation first: a resend still in flight must not keep its result after the discards.
+      clearImportSession();
       // G-075: the import draft holds journal data and is removed at sign-out (unlike the workout draft, D-453).
       const leaver = accountRef.current;
       if (leaver) {

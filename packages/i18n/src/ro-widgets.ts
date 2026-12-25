@@ -30,6 +30,7 @@ export const roWidgets = {
   'dashboard.added': 'Widget adăugat: {widget}',
   'dashboard.cancel': 'Anulează',
   'dashboard.configure': 'Configurează',
+  'dashboard.moreFailed': 'Nu am putut încărca toate widgeturile.',
   'dashboard.done': 'Gata',
   'dashboard.moved': '{widget}: poziția {position} din {total}',
   'dashboard.moveDown': 'Mută jos',

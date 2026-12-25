@@ -75,7 +75,10 @@ export function SessionScreen({
     problems: SetProblem[];
   } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [conflict, setConflict] = useState<{ current: WorkoutSession; mine: Edit } | null>(null);
+  const [confirmSet, setConfirmSet] = useState<PerformedSet | null>(null);
+  const [conflict, setConflict] = useState<{ current: WorkoutSession; mine: Edit; names: Map<Uuid, string> } | null>(
+    null,
+  );
   const [message, setMessage] = useState<string | null>(null);
   const watchRemoval = useFocusAfterRemoval();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -90,6 +93,12 @@ export function SessionScreen({
             ? t('error.generic')
             : t('session.title', { date: formatCivilDate(session.sessionDate) }),
   );
+
+  // An Undo is pressed later: it works on the session as it is then.
+  const latest = useRef<WorkoutSession | null>(null);
+  useEffect(() => {
+    if (typeof session === 'object') latest.current = session;
+  }, [session]);
 
   useEffect(() => {
     let live = true;
@@ -117,7 +126,12 @@ export function SessionScreen({
   }
   const current = session;
 
-  const revise = async (edit: Edit, base: WorkoutSession) => {
+  /** `restored` is a set that `base` no longer holds (Undo): a conflict still names its exercise. */
+  const revise = async (
+    edit: Edit,
+    base: WorkoutSession,
+    restored?: PerformedSet,
+  ): Promise<'saved' | 'conflict' | 'refused'> => {
     const done = await sendOnce(accountId, 'reviseSession', { id: base.id, rev: base.revision, edit }, (o) =>
       data.reviseSession(
         { sessionId: base.id, baseRevision: base.revision, sessionDate: edit.sessionDate, sets: edit.sets },
@@ -128,24 +142,56 @@ export function SessionScreen({
       setSession(done.value);
       setConflict(null);
       setMessage(null);
-      return true;
+      return 'saved';
     }
     const e = done.error;
     if (e.kind === 'stale_revision') {
-      setConflict({ current: e.current, mine: edit });
+      const known = [...base.sets, ...(restored ? [restored] : [])];
+      const names = new Map(known.map((s) => [s.exerciseId, s.exerciseName]));
+      setConflict({ current: e.current, mine: edit, names });
       setEditing(null);
-      return false;
+      return 'conflict';
     }
     if (e.kind === 'invalid' && e.code === 'delete_session_instead') setMessage(t('session.lastSet'));
     else setMessage(commandText(e));
-    return false;
+    return 'refused';
   };
 
   const removeSet = (set: PerformedSet) => {
     if (current.sets.length === 1) return setMessage(t('session.lastSet'));
+    setConfirmSet(set);
+  };
+
+  // D-342: the set is put back at its former position with everything it held.
+  const restoreSet = async (set: PerformedSet) => {
+    const base = latest.current;
+    if (!base || base.sets.some((s) => s.id === set.id)) return;
+    const { groupId, isWarmup, effort, excludedFromComparison } = set;
+    const sets: RevisedSet[] = base.sets.map(toRevised);
+    sets.splice(Math.min(set.position - 1, sets.length), 0, {
+      ...toRevised(set),
+      ...(groupId === undefined ? {} : { groupId }),
+      ...(isWarmup === undefined ? {} : { isWarmup }),
+      ...(effort === undefined ? {} : { effort }),
+      excludedFromComparison,
+    });
+    const edit = { sets: sets.map((s, i) => ({ ...s, position: i + 1 })), sessionDate: base.sessionDate };
+    // Not saved and no conflict to resolve: the Undo stays on offer.
+    if ((await revise(edit, base, set)) === 'refused') offerUndo(set);
+  };
+
+  const offerUndo = (set: PerformedSet) =>
+    toast.show({
+      text: t('active.setDeleted'),
+      tone: 'info',
+      action: { label: t('action.undoDelete'), onPress: () => void restoreSet(set) },
+    });
+
+  const deleteSet = async (set: PerformedSet) => {
+    setConfirmSet(null);
     const sets = current.sets.filter((s) => s.id !== set.id).map((s, i) => ({ ...toRevised(s), position: i + 1 }));
     watchRemoval(document.querySelector(`[data-set="${set.id}"]`), () => heading.current);
-    void revise({ sets, sessionDate: current.sessionDate }, current);
+    if ((await revise({ sets, sessionDate: current.sessionDate }, current)) === 'saved') offerUndo(set);
   };
 
   const saveEdit = () => {
@@ -155,7 +201,7 @@ export function SessionScreen({
     const sets = current.sets.map((s) =>
       s.id === editing.set.id ? { ...toRevised(s), ...valid.value } : toRevised(s),
     );
-    void revise({ sets, sessionDate: current.sessionDate }, current).then((ok) => ok && setEditing(null));
+    void revise({ sets, sessionDate: current.sessionDate }, current).then((r) => r === 'saved' && setEditing(null));
   };
 
   const changeDate = (raw: string) => {
@@ -245,7 +291,9 @@ export function SessionScreen({
         <ConflictPanel
           current={<SetList sets={conflict.current.sets} />}
           mine={
-            <SetList sets={conflict.mine.sets.map((s) => ({ ...s, exerciseName: nameOf(current, s.exerciseId) }))} />
+            <SetList
+              sets={conflict.mine.sets.map((s) => ({ ...s, exerciseName: conflict.names.get(s.exerciseId) ?? '' }))}
+            />
           }
           onReapply={() => {
             setSession(conflict.current);
@@ -309,6 +357,22 @@ export function SessionScreen({
         </Dialog>
       ) : null}
       <ConfirmDialog
+        open={confirmSet !== null}
+        title={t('active.deleteSet')}
+        body={
+          confirmSet
+            ? t('session.setDeleteConfirm', {
+                set: [confirmSet.exerciseName, setSummary(confirmSet)].join(' · '),
+              })
+            : ''
+        }
+        confirmLabel={t('action.delete')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => confirmSet && void deleteSet(confirmSet)}
+        onCancel={() => setConfirmSet(null)}
+      />
+      <ConfirmDialog
         open={confirmDelete}
         title={t('session.delete')}
         body={t('session.deleteConfirm')}
@@ -321,9 +385,6 @@ export function SessionScreen({
     </section>
   );
 }
-
-const nameOf = (session: WorkoutSession, exerciseId: Uuid): string =>
-  session.sets.find((s) => s.exerciseId === exerciseId)?.exerciseName ?? '';
 
 function SetList({ sets }: { sets: ReadonlyArray<RevisedSet & { exerciseName: string }> }): ReactElement {
   return (

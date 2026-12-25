@@ -25,6 +25,7 @@ import {
   LoadingState,
   readFailureText,
   TextField,
+  useFocusRefusal,
 } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, BASIS_KEY, decimalText, UNIT_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import './food.css';
@@ -89,6 +90,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const opened = useRef(false);
+  const [formBox, refused] = useFocusRefusal<HTMLElement>();
 
   useEffect(() => {
     document.title = `${t('food.routine.title')} · ${t('shell.wordmark')}`;
@@ -116,7 +118,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
     if (!form || inFlight.current) return;
     const checked = validateRoutineItem(form);
     setErrors(checked.ok ? {} : checked.error);
-    if (!checked.ok) return;
+    if (!checked.ok) return refused();
     if (!online) return setMessage({ tone: 'error', text: t('error.offlineWrite') });
     inFlight.current = true;
     setBusy(true);
@@ -197,7 +199,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
           </Button>
         </section>
       ) : (
-        <section aria-labelledby="food-routine-form">
+        <section ref={formBox} aria-labelledby="food-routine-form">
           <h2 id="food-routine-form">{t('food.routine.add')}</h2>
           <TextField label={t('food.form.name')} value={form.name} onChange={(name) => setForm({ ...form, name })} />
           <TextField

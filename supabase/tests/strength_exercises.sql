@@ -3,7 +3,7 @@
 -- only (FX-01).
 begin;
 \ir _helpers.psql
-select plan(23);
+select plan(25);
 
 select tap.new_account('5a000000-0000-4000-8000-000000000001', 'sc@example.test');
 select tap.new_account('5a000000-0000-4000-8000-000000000002', 'sc2@example.test');
@@ -83,6 +83,22 @@ select is(tap.st(:c2, 'select count(*)::int from public.strength_exercises'), '1
   'T-031 a client reads only its own exercises');
 select is(tap.create_ex(null, '5a0e0000-0000-4000-8000-00000000000c', 'X')#>>'{error,kind}', 'unauthenticated',
   'T-030 a create without a signed-in actor is refused');
+
+-- A name taken between the command's read and its write, simulated by a trigger that writes first.
+create function tap.take_name() returns trigger language plpgsql as $$
+begin
+  if pg_trigger_depth() = 1 then
+    insert into public.strength_exercises (client_id, name, name_key) values (new.client_id, new.name, new.name_key);
+  end if;
+  return new;
+end $$;
+create trigger take_name before insert or update on public.strength_exercises
+  for each row execute function tap.take_name();
+select is(tap.create_ex(:c, '5a0e0000-0000-4000-8000-000000000030', 'Race')#>>'{value,created}', 'false',
+  'T-031 a create that loses a name race answers the existing exercise');
+select is(tap.rename_ex(:c, '5a0e0000-0000-4000-8000-000000000031',
+    (select id from public.strength_exercises where client_id = :c and name = 'Race'), 1, 'Race two')#>>'{error,code}',
+  'name_taken', 'T-032 a rename that loses a name race answers name_taken');
 
 select * from finish();
 rollback;

@@ -65,7 +65,7 @@ function Report({ today }: { today: CivilDate }) {
       <AppText variant="title" accessibilityRole="header">
         {t('food.report.title')}
       </AppText>
-      <AppText>{t('food.report.intro')}</AppText>
+      <AppText>{t('food.report.introApp')}</AppText>
       <RangeControls range={range} today={today} showLabel={t('food.report.show')} />
       {view.phase === 'loading' ? <LoadingLine /> : null}
       {view.phase === 'empty' ? (

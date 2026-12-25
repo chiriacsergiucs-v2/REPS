@@ -47,6 +47,12 @@ export type RevisedSet = {
   loadValue: Decimal;
   loadUnit: LoadUnit;
   reps: number;
+  /** Sent to put a deleted set back (D-342). For a set the session holds, an absent key keeps the stored value. */
+  groupId?: Uuid;
+  isWarmup?: boolean;
+  effort?: number;
+  /** Read by the server only when the set is inserted. */
+  excludedFromComparison?: boolean;
 };
 
 /**

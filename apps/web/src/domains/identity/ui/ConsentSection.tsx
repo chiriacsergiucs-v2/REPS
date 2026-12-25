@@ -17,6 +17,8 @@ export interface ConsentSectionProps {
   accountId: AccountId;
   /** The latest record; `undefined` while it loads. */
   latest: HealthConsent | null | undefined;
+  /** Set when the read failed: the section says so and offers to read again. */
+  onRetry?: (() => void) | undefined;
   giveAgainHref: string;
   onChanged(consent: HealthConsent): void;
   /** Shown only while the consent is withdrawn. */
@@ -33,6 +35,7 @@ export function ConsentSection({
   identity,
   accountId,
   latest,
+  onRetry,
   giveAgainHref,
   onChanged,
   withdrawnActions,
@@ -65,7 +68,15 @@ export function ConsentSection({
   return (
     <section className="account__consent" aria-labelledby="account-consent-title">
       <h2 id="account-consent-title">{t('account.consent.title')}</h2>
-      {status === null ? <p>{t('state.loading')}</p> : null}
+      {status === null && !onRetry ? <p>{t('state.loading')}</p> : null}
+      {status === null && onRetry ? (
+        <>
+          <p role="alert">{t('account.consent.loadFailed')}</p>
+          <Button variant="secondary" onPress={onRetry}>
+            {t('action.retry')}
+          </Button>
+        </>
+      ) : null}
       {status === 'none' ? <p>{t('account.consent.none')}</p> : null}
       {status === 'given' && latest ? (
         <>

@@ -35,6 +35,7 @@ export const roIdentity = {
   'account.consent.given': 'Acord dat pe {date}.',
   'account.consent.withdrawn': 'Acord retras pe {date}.',
   'account.consent.none': 'Nu ai dat acordul.',
+  'account.consent.loadFailed': 'Acordul nu s-a putut încărca. Încearcă din nou.',
   'account.consent.withdraw': 'Retrage acordul',
   'account.consent.withdrawTitle': 'Retragi acordul?',
   'account.consent.withdrawBody':

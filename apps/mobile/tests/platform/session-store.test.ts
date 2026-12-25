@@ -1,5 +1,7 @@
 // Task 715 (D-729 catch-up for Task 705, race fix of Task 706): secureSessionStore keeps the session in expo-secure-store
 // (QG-12) and hides a removed key at once, even while the asynchronous delete is pending.
+const deviceOnly = { keychainAccessible: 6 };
+
 type SecureStoreMock = {
   getItem: jest.Mock<string | null, [string]>;
   setItem: jest.Mock<void, [string, string]>;
@@ -10,6 +12,7 @@ jest.mock('expo-secure-store', () => ({
   getItem: jest.fn(),
   setItem: jest.fn(),
   deleteItemAsync: jest.fn(),
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 6,
 }));
 
 /** A delete the test settles by hand. */
@@ -46,7 +49,7 @@ describe('secureSessionStore', () => {
     expect(store.get('reps-auth')).toBe('stored');
     expect(native.getItem).toHaveBeenCalledWith('reps-auth');
     store.set('reps-auth', 'session-json');
-    expect(native.setItem).toHaveBeenCalledWith('reps-auth', 'session-json');
+    expect(native.setItem).toHaveBeenCalledWith('reps-auth', 'session-json', deviceOnly);
   });
 
   it('answers null at once after remove, while the delete is still pending', async () => {
@@ -90,7 +93,7 @@ describe('secureSessionStore', () => {
     await flush();
     expect(store.get('k')).toBeNull();
     store.set('k', 'again');
-    expect(native.setItem).toHaveBeenCalledWith('k', 'again');
+    expect(native.setItem).toHaveBeenCalledWith('k', 'again', deviceOnly);
     native.getItem.mockReturnValue('again');
     expect(store.get('k')).toBe('again');
   });

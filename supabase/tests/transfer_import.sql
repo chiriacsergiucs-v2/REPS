@@ -3,7 +3,7 @@
 -- BR-038..BR-041, D-333, D-346, UI-D12). FX-06 import rows are built here; synthetic accounts only.
 begin;
 \ir _helpers.psql
-select plan(45);
+select plan(46);
 
 select tap.new_account('7a000000-0000-4000-8000-000000000001', 'ic@example.test');
 select tap.new_account('7a000000-0000-4000-8000-000000000002', 'io@example.test');
@@ -248,6 +248,13 @@ select is(tap.import(:c, '7a0f0000-0000-4000-8000-0000000000c5', tap.batch(jsonb
 select is(tap.import(:c, '7a0f0000-0000-4000-8000-0000000000c6', tap.batch('[]', jsonb_build_array(
     tap.irow(1, 'fd6', 'imported'))) || '{"format": {"delimiter": "comma", "dateOrder": null, "decimalMark": "point"}}')
     ->'error'->>'field', 'format', 'BR-038 an import without a confirmed date order is invalid');
+select is(tap.import(:c, '7a0f0000-0000-4000-8000-0000000000c7', tap.batch(jsonb_build_array(
+    tap.session('7a530000-0000-4000-8000-000000000007', '2026-11-21', jsonb_build_array(
+      tap.iset('7a5f0000-0000-4000-8000-000000000047', 1, 'long', 1, '5', 5)))),
+    jsonb_build_array(tap.irow(1, 'fd7', 'imported')),
+    jsonb_build_array(jsonb_build_object('tempId', 'long', 'name', repeat('x', 2001)))))->'error',
+  '{"kind": "invalid", "field": "name", "code": "too_long", "rowNumber": 1}'::jsonb,
+  'QG-15 an imported exercise name over 2,000 characters is a typed error with its row');
 
 -- Owner only: the other account sees none of the client's batches, rows or fingerprints.
 select is(tap.st(:o, 'select count(*)::int from public.transfer_import_batches')::int

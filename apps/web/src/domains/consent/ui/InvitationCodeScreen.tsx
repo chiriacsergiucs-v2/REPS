@@ -2,7 +2,7 @@
 // held in memory and the tab session (UI-D25). The code is read only from this field (TH-048).
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { Button, TextField } from '../../../ui-kit/index.ts';
+import { Button, TextField, useFocusRefusal } from '../../../ui-kit/index.ts';
 import type { ConsentData } from '@reps/domain-consent/data';
 import {
   type InvitationError,
@@ -25,17 +25,22 @@ export function InvitationCodeScreen({
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [form, refused] = useFocusRefusal<HTMLFormElement>();
+  const refuse = (message: string) => {
+    setError(message);
+    refused();
+  };
 
   const submit = async (event?: FormEvent) => {
     event?.preventDefault();
     if (busy) return;
     const secret = readInvitationSecret(null, code);
     if (!secret.ok) {
-      setError(t('code.invalid'));
+      refuse(t('code.invalid'));
       return;
     }
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      setError(t('error.offlineAction'));
+      refuse(t('error.offlineAction'));
       return;
     }
     setBusy(true);
@@ -47,30 +52,30 @@ export function InvitationCodeScreen({
     }
     switch (preview.error.kind) {
       case 'invitation_invalid':
-        setError(t('code.invalid'));
+        refuse(t('code.invalid'));
         return;
       case 'invitation_expired':
-        setError(t('inv.expired'));
+        refuse(t('inv.expired'));
         return;
       case 'own_invitation':
       case 'already_connected':
         onFound({ secret: secret.value, preview: null, error: preview.error });
         return;
       case 'rate_limited':
-        setError(t('auth.tooMany'));
+        refuse(t('auth.tooMany'));
         return;
       case 'offline':
-        setError(t('error.offlineAction'));
+        refuse(t('error.offlineAction'));
         return;
       default:
-        setError(t('error.generic'));
+        refuse(t('error.generic'));
     }
   };
 
   return (
     <div className="screen consent consent--form">
       <Title>{t('code.title')}</Title>
-      <form className="consent__form" noValidate onSubmit={(e) => void submit(e)}>
+      <form ref={form} className="consent__form" noValidate onSubmit={(e) => void submit(e)}>
         <TextField
           label={t('code.label')}
           value={code}

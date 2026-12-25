@@ -5,7 +5,7 @@
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
-import { Button, TextField } from '../../../ui-kit/index.ts';
+import { Button, TextField, useFocusRefusal } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
 import { Title } from './parts.tsx';
@@ -33,6 +33,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
   const [operationId, setOperationId] = useState<OperationId | null>(null);
   const [issued, setIssued] = useState<Issued | null>(null);
   const [withheld, setWithheld] = useState<Uuid | null>(null);
+  const [form, refused] = useFocusRefusal<HTMLFormElement>();
 
   const create = async (event?: FormEvent) => {
     event?.preventDefault();
@@ -41,7 +42,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
     if (props.askName && name.trim() === '') next.name = t('invite.nameRequired');
     if (label.trim() === '') next.label = t('invite.labelRequired');
     setErrors(next);
-    if (next.name || next.label) return;
+    if (next.name || next.label) return refused();
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       setErrors({ form: t('error.offlineWrite') });
       return;
@@ -65,8 +66,10 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
     const e = result.error;
     if (e.kind === 'unconfirmed') return setErrors({ form: t('state.unconfirmed') });
     setOperationId(null);
-    if (e.kind === 'invalid' && e.field === 'label') setErrors({ label: t('invite.labelRequired') });
-    else if (e.kind === 'offline') setErrors({ form: t('error.offlineWrite') });
+    if (e.kind === 'invalid' && e.field === 'label') {
+      setErrors({ label: t('invite.labelRequired') });
+      refused();
+    } else if (e.kind === 'offline') setErrors({ form: t('error.offlineWrite') });
     else setErrors({ form: t('error.generic') });
   };
 
@@ -109,7 +112,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
           </Button>
         </div>
       ) : (
-        <form className="consent__form" noValidate onSubmit={(e) => void create(e)}>
+        <form ref={form} className="consent__form" noValidate onSubmit={(e) => void create(e)}>
           {props.askName ? (
             <TextField
               label={t('invite.displayName')}

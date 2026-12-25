@@ -10,7 +10,15 @@ import type { CoachingWeekTags, WeekTag } from '@reps/domain-coaching';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { connectionLabel, type Connection } from '../../consent/index.ts';
-import { Button, EmptyState, LoadingState, readFailureText, TextField, uniqueNames } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  EmptyState,
+  LoadingState,
+  readFailureText,
+  TextField,
+  uniqueNames,
+  useFocusRefusal,
+} from '../../../ui-kit/index.ts';
 import './coaching.css';
 
 export interface ClientsListProps {
@@ -48,9 +56,13 @@ function ClientRow({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<'empty' | 'denied' | 'failed' | null>(null);
   const id: Uuid = client.relationshipId;
+  const [row, refused] = useFocusRefusal<HTMLLIElement>();
 
   const run = async (clear: boolean): Promise<void> => {
-    if (!clear && draft.trim() === '') return setProblem('empty');
+    if (!clear && draft.trim() === '') {
+      setProblem('empty');
+      return refused();
+    }
     setBusy(true);
     setProblem(null);
     const key = pendingKey(accountId, clear ? 'coaching_clear_week_tag' : 'coaching_set_week_tag', id, weekStart);
@@ -67,7 +79,7 @@ function ClientRow({
   };
 
   return (
-    <li className="clients__row">
+    <li ref={row} className="clients__row">
       <p className="clients__name">
         <strong>{label(client)}</strong>
       </p>

@@ -30,6 +30,7 @@ export const roCoaching = {
   'inv.noLongerValid': 'Această invitație nu mai este valabilă; cere-i antrenorului una nouă.',
   'inv.expired': 'Această invitație a expirat; cere-i antrenorului una nouă.',
   'inv.own': 'Nu poți accepta propria invitație.',
+  'inv.enterCode': 'Introdu alt cod',
   'inv.alreadyConnected': 'Ai deja o conexiune cu {trainer}.',
   'inv.offline': 'Invitația se poate deschide doar cu conexiune.',
   'journal.connected': 'Conexiune cu {trainer} · Partajat: {categories}',

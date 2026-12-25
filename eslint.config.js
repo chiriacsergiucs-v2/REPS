@@ -368,6 +368,23 @@ const NETWORK = [
     message: 'EN-5: requests go through packages/backend.',
   },
   {
+    // An alias of the global (`const f = fetch`, `window.fetch.bind(...)`) passes the two call selectors above.
+    selector:
+      "Identifier[name='fetch']:matches(VariableDeclarator > .init, AssignmentExpression > .right, CallExpression > .arguments, Property > .value, LogicalExpression > *, ConditionalExpression > *, MemberExpression > .object)",
+    message: 'EN-5: requests go through packages/backend.',
+  },
+  {
+    selector:
+      'MemberExpression[object.name=/^(window|globalThis|self|global)$/][property.name="fetch"]:not(CallExpression > .callee)',
+    message: 'EN-5: requests go through packages/backend.',
+  },
+  {
+    // expo-file-system transfers.
+    selector:
+      'CallExpression[callee.property.name=/^(downloadAsync|downloadFileAsync|uploadAsync|createUploadTask|createDownloadTask|createDownloadResumable)$/]',
+    message: 'EN-5: requests go through packages/backend.',
+  },
+  {
     selector: "CallExpression[callee.property.name='sendBeacon']",
     message: 'EN-5: requests go through packages/backend.',
   },

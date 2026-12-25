@@ -54,8 +54,11 @@ select is((tap.save_item(:c3, '7e197000-0000-4000-8000-000000000011', tap.item_i
     'preparationState', 'not_stated', 'portionQuantity', '200', 'weekdays', jsonb_build_array(1, 3), 'active', false, 'revision', 2),
   'C-FO-52 a replace with the current base changes the item, deactivates it and adds one revision');
 select is(tap.items_of('7e000000-0000-4000-8000-0000000000c3'), 1::bigint, 'C-FO-52 the replace stored no second item');
-select is(tap.save_item(:c3, '7e197000-0000-4000-8000-000000000012', tap.item_in(jsonb_build_object('itemId', (select r #>> '{value,id}' from i1),
-  'baseRevision', 1))) #> '{error}', '{"kind": "stale_revision", "currentRevision": 2}'::jsonb, 'T-025 a stale base answers the current revision');
+select is((tap.save_item(:c3, '7e197000-0000-4000-8000-000000000012', tap.item_in(jsonb_build_object('itemId', (select r #>> '{value,id}' from i1),
+  'baseRevision', 1))) #> '{error}') #- '{current,id}', jsonb_build_object('kind', 'stale_revision', 'currentRevision', 2, 'current',
+  jsonb_build_object('foodName', 'Iaurt natural', 'labelEnergyValue', '60', 'energyUnit', 'kcal', 'basis', 'per_100_g',
+    'preparationState', 'not_stated', 'portionQuantity', '200', 'weekdays', jsonb_build_array(1, 3), 'active', false, 'revision', 2)),
+  'T-025 a stale base answers the current revision and item');
 select is((select portion_quantity from public.food_routine_items where id = (select (r #>> '{value,id}')::uuid from i1)), 200::numeric,
   'T-025 the stale save changed nothing');
 select is(tap.save_item(:c3, '7e197000-0000-4000-8000-000000000013', tap.item_in(jsonb_build_object('itemId', (select r #>> '{value,id}' from i1))))

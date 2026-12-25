@@ -12,7 +12,10 @@ import type { Decimal } from '@reps/shared/decimal';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import {
   Button,
+  afterDialogClosed,
   ConfirmDialog,
+  DiscardConfirm,
+  useLeaveGuard,
   ConflictPanel,
   DateStepper,
   EmptyState,
@@ -78,6 +81,11 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const [read, setRead] = useState<{ day: CivilDate; result: ActivityEntry[] | 'failed' } | null>(null);
   const entries: ActivityEntry[] | 'loading' | 'failed' = read && read.day === date ? read.result : 'loading';
   const [form, setForm] = useState<Form | null>(null);
+  // The values as the form opened, to tell an untouched form from unsaved input.
+  const [opening, setOpening] = useState('');
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  const dirty = form !== null && JSON.stringify(form.values) !== opening;
+  const release = useLeaveGuard(dirty, (proceed) => setLeaving(() => proceed));
   const [saveState, setSaveState] = useState<Save>({ kind: 'idle' });
   const [conflict, setConflict] = useState<Conflict | null>(null);
   const [confirm, setConfirm] = useState<ActivityEntry | null>(null);
@@ -132,7 +140,15 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
     setMessage(null);
     setSaveState({ kind: 'idle' });
     setConflict(null);
-    setForm({ editing, values: editing ? activityValuesOf(editing) : emptyActivityValues<string>(date), problems: [] });
+    const values = editing ? activityValuesOf(editing) : emptyActivityValues<string>(date);
+    setOpening(JSON.stringify(values));
+    setForm({ editing, values, problems: [] });
+  };
+
+  /** Another entry's form replaces this one: typed input is dropped only on a yes. */
+  const openAsking = (editing: ActivityEntry | null) => {
+    if (dirty) setLeaving(() => () => open(editing));
+    else open(editing);
   };
 
   const close = () => {
@@ -250,7 +266,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       <p>{tActivity('activity.intro')}</p>
       <DateStepper mode="day" value={date} today={today} onChange={setDate} />
       {!form ? (
-        <Button variant="primary" onPress={() => open(null)} buttonRef={addButton}>
+        <Button variant="primary" onPress={() => openAsking(null)} buttonRef={addButton}>
           {tActivity('activity.add')}
         </Button>
       ) : null}
@@ -393,7 +409,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
                   <>
                     <Button
                       variant="text"
-                      onPress={() => open(entry)}
+                      onPress={() => openAsking(entry)}
                       accessibleName={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
                     >
                       {t('action.edit')}
@@ -412,6 +428,19 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
           ))}
         </ul>
       ) : null}
+      <DiscardConfirm
+        open={leaving !== null}
+        onKeep={() => setLeaving(null)}
+        onDiscard={() => {
+          const proceed = leaving;
+          setLeaving(null);
+          if (proceed)
+            afterDialogClosed(() => {
+              release();
+              proceed();
+            });
+        }}
+      />
       <ConfirmDialog
         open={confirm !== null}
         title={tActivity('activity.deleteTitle')}

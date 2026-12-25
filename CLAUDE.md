@@ -82,6 +82,7 @@ which CI stage.
 | Id collisions    | `pnpm check:ids`                                 | S0                                                 |
 | Licences         | `pnpm check:licences`                            | S0                                                 |
 | Audit            | `pnpm audit --audit-level high`                  | S0                                                 |
+| Secret scan      | `pnpm scan:secrets:tracked`                      | Local, on demand; S0 (all tracked files)           |
 | Workflows        | `pnpm check:workflows`                           | S0                                                 |
 | Quarantine       | `pnpm check:quarantine`                          | S0                                                 |
 | CI matchers      | `pnpm test:ci-matchers`                          | S0                                                 |

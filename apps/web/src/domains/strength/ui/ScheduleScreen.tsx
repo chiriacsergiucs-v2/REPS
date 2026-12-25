@@ -37,6 +37,8 @@ export function scheduleErrorKey(error: ScheduleError | CommandError<ScheduleErr
 
 const dayHeadingId = (date: CivilDate) => `schedule-day-${date}`;
 const weekdayKey = (weekday: number) => `schedule.weekday.${weekday}` as MessageKey;
+/** Romanian writes weekdays in lowercase inside a sentence. */
+const inSentence = (day: string) => day.toLocaleLowerCase('ro-RO');
 
 export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: ScheduleServer }): ReactElement {
   const { accountId, now, zone } = ctx;
@@ -222,24 +224,29 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
                   {dayName} <span className="row__meta">{dateText}</span>
                 </h3>
                 <ChoiceGroup<DayType>
-                  legend={t('schedule.dayType.legend', { day: dayName })}
+                  legend={t('schedule.dayType.legend', { day: inSentence(dayName) })}
                   value={entry.day?.dayType ?? null}
                   options={DAY_TYPES.map((type) => ({ value: type, label: t(`schedule.dayType.${type}`) }))}
                   onChange={(type) => void saveDay(entry, type)}
                 />
                 {entry.overrides.map((o) => (
                   <div key={o.action}>
-                    <p>{t('schedule.override.on', { day: dayName, action: t(`schedule.action.${o.action}`) })}</p>
+                    <p>
+                      {t('schedule.override.on', {
+                        day: dayName,
+                        status: inSentence(t(`schedule.status.${o.action}`)),
+                      })}
+                    </p>
                     <Button variant="text" onPress={() => void removeOverride(o)}>
                       {tScheduleRemove('schedule.override.remove', {
                         action: t(`schedule.action.${o.action}`),
-                        day: dayName,
+                        day: inSentence(dayName),
                       })}
                     </Button>
                   </div>
                 ))}
                 <Button variant="text" onPress={() => openSheet(entry.date)}>
-                  {t('schedule.changeDay', { day: dayName, date: dateText })}
+                  {t('schedule.changeDay', { day: inSentence(dayName), date: dateText })}
                 </Button>
               </li>
             );
@@ -251,7 +258,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
         title={
           sheetDay
             ? t('schedule.sheet.title', {
-                day: t(weekdayKey(sheetDay.weekday)),
+                day: inSentence(t(weekdayKey(sheetDay.weekday))),
                 date: formatCivilDate(sheetDay.date, 'dayMonth'),
               })
             : t('schedule.title')
@@ -281,7 +288,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
             <h3>{t('schedule.sheet.current')}</h3>
             <ul>
               {sheetDay.overrides.map((o) => (
-                <li key={o.action}>{t(`schedule.action.${o.action}`)}</li>
+                <li key={o.action}>{t(`schedule.status.${o.action}`)}</li>
               ))}
             </ul>
           </>

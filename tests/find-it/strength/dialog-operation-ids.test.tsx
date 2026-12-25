@@ -97,16 +97,20 @@ describe('held operation id in the workout dialogs', () => {
       await user.type(field, name);
       await user.click(sheet.getByRole('button', { name: t('action.save') }));
     };
+    // The typed name differs from the saved one, so closing asks first (audit P5-23).
+    const discard = async () => {
+      await user.keyboard('{Escape}');
+      await user.click(await screen.findByRole('button', { name: t('dialog.discard.confirm') }));
+      await closed();
+    };
     calls.lose();
     await rename('Ramat');
     await unconfirmed();
-    await user.keyboard('{Escape}');
-    await closed();
+    await discard();
     calls.lose();
     await rename('Ramat');
     await unconfirmed();
-    await user.keyboard('{Escape}');
-    await closed();
+    await discard();
     await rename('Ramat lat');
     await closed();
     expect(calls.ids).toHaveLength(3);

@@ -28,6 +28,7 @@ export function AccentSection() {
               key={value}
               accessibilityRole="radio"
               accessibilityLabel={t(`account.theme.accent.${value}`)}
+              accessibilityHint={t('account.theme.accent')}
               accessibilityState={{ selected, checked: selected }}
               onPress={() => setAccent(value)}
               style={{

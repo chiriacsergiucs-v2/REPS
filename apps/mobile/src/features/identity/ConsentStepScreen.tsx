@@ -60,7 +60,7 @@ export function ConsentStepScreen() {
     if (kind === 'offline') setError('consent.offline');
     else if (kind === 'unconfirmed') setError('state.unconfirmed');
     else if (kind === 'invalid' && 'field' in given.error && given.error.field === 'textVersion')
-      setError('consent.stale');
+      setError('consent.staleApp');
     else setError('error.generic');
   };
 

@@ -138,12 +138,6 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
 
   const dirty = !saved && JSON.stringify(draft) !== JSON.stringify(start.draft);
   useLeaveGuard(dirty, (proceed) => setLeaving(() => proceed));
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
 
   // Left after the render that clears the leave guard above.
   const leave = useRef(onSaved);

@@ -100,6 +100,8 @@ jobs:
         run: pnpm docs:check
       - name: Id collisions against origin/main (WP-013)
         run: pnpm check:ids
+      - name: Secret scan of every tracked file (T-177, QG-12)
+        run: pnpm scan:secrets:tracked
       - name: Licence allowlist and telemetry denylist (T-179, T-180)
         run: pnpm check:licences
       - name: Dependency audit, high and critical (T-179)

@@ -4,7 +4,7 @@
 // with only its sets, so the whole history is not read); nothing is stored, the raw set is shown unchanged and a set without an
 // estimate shows none, never a zero (AC-F055-02). Owner-only: a trainer never reaches this screen (BR-025, D-500).
 // Personal records (F-096, WP-100) and the progress graph (F-097, WP-101) join this screen through optional slots.
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { formatDecimal, t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
@@ -46,6 +46,9 @@ export type ProgressSlot = {
   }) => ReactElement | null;
 };
 
+/** Sets drawn at a time; records and the graph still come from the whole history. */
+const PAGE = 50;
+
 export function ExerciseHistoryScreen({
   ctx,
   exerciseId,
@@ -62,7 +65,18 @@ export function ExerciseHistoryScreen({
   const today = civilDateAt(now(), zone);
 
   const [attempt, setAttempt] = useState(0);
-  const named = Array.isArray(sessions) ? exerciseRows(sessions, exerciseId)[0]?.set.exerciseName : undefined;
+  const [shown, setShown] = useState(PAGE);
+  const loaded = Array.isArray(sessions) ? sessions : null;
+  const rows = useMemo(() => (loaded ? exerciseRows(loaded, exerciseId) : []), [loaded, exerciseId]);
+  const records = useMemo(
+    () => (slot && loaded ? slot.compute({ exerciseId, sessions: loaded }) : null),
+    [slot, loaded, exerciseId],
+  );
+  const points = useMemo(
+    () => (progress && loaded ? progress.compute({ exerciseId, sessions: loaded }) : []),
+    [progress, loaded, exerciseId],
+  );
+  const named = rows[0]?.set.exerciseName;
   useDocumentTitle(sessions === 'loading' ? null : (named ?? t('exerciseHistory.title')));
 
   useEffect(() => {
@@ -99,13 +113,10 @@ export function ExerciseHistoryScreen({
     );
   }
 
-  const rows = exerciseRows(sessions, exerciseId);
-  const name = rows[0]?.set.exerciseName;
-  const records = slot ? slot.compute({ exerciseId, sessions }) : null;
   return (
     <section className="strength">
       <h1 tabIndex={-1} className="screen__title">
-        {name ?? t('exerciseHistory.title')}
+        {named ?? t('exerciseHistory.title')}
       </h1>
       {rows.length === 0 ? (
         <EmptyState text={t('exerciseHistory.empty')} />
@@ -114,7 +125,7 @@ export function ExerciseHistoryScreen({
           {slot && records ? <slot.Section records={records} today={today} /> : null}
           {progress ? (
             <progress.Graph
-              points={progress.compute({ exerciseId, sessions })}
+              points={points}
               today={today}
               onOpen={(id) => {
                 nav.go(nav.session(id as Uuid));
@@ -123,7 +134,7 @@ export function ExerciseHistoryScreen({
           ) : null}
           <h2>{t('exerciseHistory.sets')}</h2>
           <ol className="strength__sets">
-            {rows.map(({ session, set }) => {
+            {rows.slice(0, shown).map(({ session, set }) => {
               const estimate = estimateForSet(set);
               return (
                 <li key={set.id} className="strength__set strength__set--history">
@@ -149,6 +160,11 @@ export function ExerciseHistoryScreen({
               );
             })}
           </ol>
+          {rows.length > shown ? (
+            <Button variant="secondary" onPress={() => setShown((n) => n + PAGE)}>
+              {t('workouts.loadMore')}
+            </Button>
+          ) : null}
           {nav.reassign ? (
             <a className="link" href={nav.href(nav.reassign(exerciseId))}>
               {tReassign('strength.reassign.link')}

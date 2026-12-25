@@ -95,6 +95,8 @@ function RowDialog({
   const [load, setLoad] = useState<string>(row.load ? row.load.replace('.', ',') : '');
   const [reps, setReps] = useState<string>(row.reps === null ? '' : String(row.reps));
   const [shown, setShown] = useState(false);
+  // What the dialog opened with: anything else is unsaved input.
+  const [opening] = useState(() => JSON.stringify([date, unit, load, reps]));
   const [box, refused] = useFocusRefusal<HTMLDivElement>();
 
   const parsedDate = parseCivilDate(date);
@@ -114,6 +116,7 @@ function RowDialog({
     <Dialog
       open
       title={t('import.row', { n: String(row.rowNumber) })}
+      dirty={JSON.stringify([date, unit, load, reps]) !== opening}
       onClose={onClose}
       footer={
         <>

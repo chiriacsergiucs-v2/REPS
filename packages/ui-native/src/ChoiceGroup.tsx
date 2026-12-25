@@ -53,7 +53,8 @@ export function ChoiceGroup<V extends string>({
               {...(index === 0 && ref ? { ref } : {})}
               accessibilityRole="radio"
               accessibilityLabel={option.label}
-              accessibilityHint={errorText}
+              // The wrapping View is not read by screen readers, so each option names its group; the error is said once.
+              accessibilityHint={index === 0 && errorText ? `${legend}. ${errorText}` : legend}
               accessibilityState={{ selected, checked: selected, disabled }}
               disabled={disabled}
               onPress={() => onChange(option.value)}

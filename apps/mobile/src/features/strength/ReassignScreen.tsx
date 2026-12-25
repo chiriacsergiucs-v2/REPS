@@ -169,7 +169,7 @@ export function ReassignScreen({
       sending.current = false;
       setBusy(false);
       if (done.ok) return setStage({ name: 'done', answer: done.value, targetId: stage.targetId });
-      setProblem(done.error.kind === 'not_found' ? tReassign('strength.reassign.gone') : commandText(done.error));
+      setProblem(done.error.kind === 'not_found' ? t('strength.reassign.goneApp') : commandText(done.error));
     };
     const blocked = !online
       ? t('error.offlineWrite')

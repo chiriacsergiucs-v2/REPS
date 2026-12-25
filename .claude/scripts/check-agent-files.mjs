@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Agent-file check (WP-010; docs/flow-07/skills.md §1-§2, operating-model.md §1.2, QG-11). Fails when:
-// - a `pnpm …` or `node …` command named in CLAUDE.md, AGENTS.md or a skill does not exist (a pnpm script missing from
+// - a `pnpm …` or `node …` command named in CLAUDE.md, AGENTS.md or a skill (vendored ones excepted) does not exist (a pnpm script missing from
 //   package.json, or a node script file missing); pnpm built-ins `install`, `exec` and `audit` are accepted;
 // - the Commands table of CLAUDE.md is missing, or a CLAUDE.md section of skills.md §1.2 is missing;
 // - a permission in .claude/settings.json is not a command of the Commands table (WP-010 boundary);
@@ -142,8 +142,17 @@ export function analyze(d) {
   errors.push(...tableErrors);
   if (rows.length === 0 && tableErrors.length === 0) errors.push('CLAUDE.md: the Commands table is empty');
 
-  // Every command named anywhere in the agent files exists.
-  for (const [file, text] of Object.entries(files))
+  // Every command named anywhere in the agent files and the repo-owned skills exists.
+  let vendored = {};
+  try {
+    vendored = JSON.parse(d.vendored).skills ?? {};
+  } catch (e) {
+    errors.push(`${VENDORED}: not JSON (${e.message})`);
+  }
+  const commandFiles = { ...files };
+  for (const [name, text] of Object.entries(d.skills))
+    if (text !== null && !Object.hasOwn(vendored, name)) commandFiles[`.claude/skills/${name}/SKILL.md`] = text;
+  for (const [file, text] of Object.entries(commandFiles))
     for (const s of spans(text))
       if (/^(pnpm|node)\s/.test(s)) {
         const p = commandProblem(s, d.scripts, d.exists);
@@ -204,12 +213,6 @@ export function analyze(d) {
     if (!text.includes('docs/flow-07/skills.md')) errors.push(`${f}: does not cite docs/flow-07/skills.md`);
   }
   // Vendored third-party skills (D-717).
-  let vendored = {};
-  try {
-    vendored = JSON.parse(d.vendored).skills ?? {};
-  } catch (e) {
-    errors.push(`${VENDORED}: not JSON (${e.message})`);
-  }
   for (const [name, v] of Object.entries(vendored)) {
     if (SKILLS.includes(name)) errors.push(`${VENDORED}: "${name}" is one of the seven skills, not vendored`);
     for (const k of ['source', 'sha', 'licence']) if (!v?.[k]) errors.push(`${VENDORED}: "${name}" has no ${k}`);
@@ -257,6 +260,16 @@ function selfTest(base) {
       'skill section missing',
       { skills: { ...base.skills, test: (base.skills.test ?? '').replace('\n## Done when\n', '\n') } },
       /test\/SKILL\.md: missing section/,
+    ],
+    [
+      'missing script in an owner skill',
+      {
+        skills: {
+          ...base.skills,
+          'no-such-pack': '---\nname: no-such-pack\ndescription: x\n---\n`pnpm no-such-owner-script`\n',
+        },
+      },
+      /no-such-owner-script/,
     ],
     ['AGENTS.md with rules', { agents: `${base.agents}Never push to main.\n` }, /AGENTS\.md: must be one line/],
     [

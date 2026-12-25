@@ -58,6 +58,7 @@ export {
   addRepeatDate,
   BASIS_MEASURE,
   draftFromEntry,
+  macrosOnBasis,
   macroBreakdown,
   macroSummary,
   NUTRIENT_UNIT,

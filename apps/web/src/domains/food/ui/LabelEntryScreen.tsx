@@ -31,6 +31,7 @@ import {
   type FoodField,
   type LabelEntryDraft,
   type LabelEntryInput,
+  macrosOnBasis,
   NUTRIENT_KEYS,
   type NutrientKey,
   type PortionMeasure,
@@ -449,9 +450,13 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
               options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
               onChange={(basis) => {
                 if (locked) return;
-                // A product's macros are per 100 g: on another basis they would be wrong, so they are not saved.
-                const macros = product && catalogDraft(product, initialDate, zone).macros;
-                update({ basis, ...(macros ? { macros: basis === 'per_100_g' ? macros : {} } : {}) });
+                // The hidden macros belong to the basis of the product or of the entry the form started from.
+                const origin = product
+                  ? catalogDraft(product, initialDate, zone)
+                  : source.kind === 'ready'
+                    ? draftFromEntry(source.entry)
+                    : null;
+                update({ basis, ...(origin ? { macros: macrosOnBasis(origin, basis) } : {}) });
               }}
               {...(shown('basis') ? { error: shown('basis') as string } : {})}
             />

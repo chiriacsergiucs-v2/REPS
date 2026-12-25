@@ -24,7 +24,7 @@ export {
   type FoodEntryDraft,
   type LabelEntryDraft,
 } from './validate.ts';
-export { draftFromEntry, prefillCopy, type CopyDraft } from './prefill-copy.ts';
+export { draftFromEntry, macrosOnBasis, prefillCopy, type CopyDraft } from './prefill-copy.ts';
 export { fastDuration, type Fast, type FastError } from './fasting.ts';
 export { entryDetails, entryTime, type EntryDetails, type EntryDetailsDraft } from './entry-details.ts';
 export { slotRevision, validateMealSlot, type MealSlot, type MealSlotList } from './meal-slot.ts';

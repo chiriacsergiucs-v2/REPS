@@ -14,7 +14,7 @@ import {
 import { newOperationId } from '@reps/backend';
 import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
-import { Button, ChoiceGroup, readFailureText } from '../../../ui-kit/index.ts';
+import { Button, ChoiceGroup, LoadingState, readFailureText } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
 import type { AppSettingKey, AppSettings } from '@reps/domain-identity/model';
 import './identity.css';
@@ -55,6 +55,7 @@ export function AdminScreen({ identity, accountId }: AdminScreenProps): ReactEle
 
   const change = async (key: AppSettingKey, value: string) => {
     if (!settings) return;
+    setStatus(null); // the same answer twice must be announced twice
     const sent = await identity.setAppSetting(
       { key, value, baseRevision: settings.revisions[key] },
       { operationId: newOperationId(), accountId },
@@ -78,7 +79,16 @@ export function AdminScreen({ identity, accountId }: AdminScreenProps): ReactEle
       </div>
     );
   }
-  if (!settings) return <div className="screen admin" aria-busy="true" />;
+  if (!settings) {
+    return (
+      <div className="screen admin">
+        <h1 tabIndex={-1} className="screen__title">
+          {t('admin.title')}
+        </h1>
+        <LoadingState rows={3} />
+      </div>
+    );
+  }
   const { defaults } = settings;
   return (
     <div className="screen admin">

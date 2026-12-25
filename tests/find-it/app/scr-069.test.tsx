@@ -176,14 +176,14 @@ describe.each(WIDTHS)('SCR-069 trainer home at %i px', (width) => {
     const world = trainerWorld();
     const { user } = open(world, fakeIdentity(), width);
     await user.click(await screen.findByRole('button', { name: t('dashboard.edit') }));
-    const second = await screen.findByRole('toolbar', { name: PENDING });
+    const second = await screen.findByRole('group', { name: PENDING });
     await user.click(within(second).getByRole('button', { name: action(tWidgets('dashboard.moveUp'), PENDING) }));
     expect(
       await screen.findByText(tWidgets('dashboard.moved', { widget: PENDING, position: '1', total: '2' })),
     ).toBeTruthy();
     expect(order()).toEqual([PENDING, MY_CLIENTS]);
     await waitFor(() =>
-      expect(document.activeElement?.closest('[role="toolbar"]')?.getAttribute('aria-label')).toBe(PENDING),
+      expect(document.activeElement?.closest('[role="group"]')?.getAttribute('aria-label')).toBe(PENDING),
     );
   });
 });
@@ -237,7 +237,7 @@ describe.each(WIDTHS)('SCR-069 add and configure a pinned widget at %i px', (wid
     const { user } = open(world, identity, width);
     await screen.findByRole('region', { name: tWidgets('trainerWidgets.session.title') });
     await user.click(await screen.findByRole('button', { name: t('dashboard.edit') }));
-    const toolbar = await screen.findByRole('toolbar', { name: tWidgets('trainerWidgets.session.title') });
+    const toolbar = await screen.findByRole('group', { name: tWidgets('trainerWidgets.session.title') });
     await user.click(
       within(toolbar).getByRole('button', {
         name: action(tWidgets('dashboard.configure'), tWidgets('trainerWidgets.session.title')),

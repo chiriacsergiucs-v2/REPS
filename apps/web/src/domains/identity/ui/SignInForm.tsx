@@ -15,6 +15,8 @@ export interface SignInFormProps {
   onRequestCode(): void;
   onVerify(): void;
   onResend(): void;
+  /** Answered resends; a new value announces the "code sent" line again. */
+  resends: number;
   onChangeEmail(): void;
   busy: boolean;
   errorKey: MessageKey | null;
@@ -48,7 +50,7 @@ export function SignInForm(props: SignInFormProps): ReactElement {
         </p>
       ) : null}
       <div aria-live="polite" className="signin__sent">
-        {step === 'code' ? t('auth.codeSent', { email: props.email }) : null}
+        {step === 'code' ? <span key={props.resends}>{t('auth.codeSent', { email: props.email })}</span> : null}
       </div>
       {step === 'email' ? (
         <>

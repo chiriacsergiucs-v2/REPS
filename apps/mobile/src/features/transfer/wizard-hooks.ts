@@ -6,6 +6,8 @@ import {
   adoptAccount,
   initialWizard,
   mountWizard,
+  refusedImportFor,
+  refusedImportHeld,
   sentImportFor,
   sentImportHeld,
   subscribeSentImport,
@@ -20,6 +22,12 @@ import type { AccountId } from '@reps/shared/ids';
 export function useSentImport(accountId: AccountId): ImportSummary | null {
   useSyncExternalStore(subscribeSentImport, sentImportHeld);
   return sentImportFor(accountId);
+}
+
+/** Why an import resent at launch was refused, or null. */
+export function useRefusedImport(accountId: AccountId) {
+  useSyncExternalStore(subscribeSentImport, refusedImportHeld);
+  return refusedImportFor(accountId);
 }
 
 /** The wizard state of the signed-in account; another account's state is never shown (it is reset first). */

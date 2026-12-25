@@ -4,7 +4,7 @@
 // din nou"; a stale version refetches and says so, sending nothing again. The trainer's next read is decided by the
 // database at that request. Same states as apps/web/src/domains/consent/ui/SharingScreen.tsx.
 import { CATEGORIES, consentData, type Category, type GrantState } from '@reps/domain-consent';
-import { t } from '@reps/i18n';
+import { t, formatDateTime } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { AppText, Button, ConfirmDialog, OfflineBanner, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
@@ -15,7 +15,6 @@ import { useOnline } from '../../platform/network.ts';
 import { useAccount } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
-import { formatDateTime } from '../date-time.ts';
 import { categoryName, stateName } from './format.ts';
 import { LoadingLine } from '../ui.tsx';
 

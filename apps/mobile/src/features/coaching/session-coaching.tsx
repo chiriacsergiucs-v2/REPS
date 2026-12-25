@@ -13,7 +13,7 @@ import {
   type SessionComment,
   type SessionNote,
 } from '@reps/domain-coaching';
-import { t } from '@reps/i18n';
+import { t, formatDateTime } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { AppText, Button, StatusBanner, Card, useFormFocus, useTheme } from '@reps/ui-native';
@@ -22,7 +22,6 @@ import { AccessibilityInfo, Alert, AppState, View, type Text } from 'react-nativ
 import { newOperationId, type CommandError } from '../../platform/commands.ts';
 import { LoadingLine, NoteField, Row, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
-import { formatDateTime } from '../date-time.ts';
 import { blockedTextReason, commandText } from './text.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 

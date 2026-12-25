@@ -1,0 +1,56 @@
+name: Android test APK
+# Task 911: a sideloadable Android APK built on a GitHub runner, with no Expo account and no secret. Manual, and on a
+# pull request that changes this file so the build is proven before merge. The application id is a temporary test id
+# written into the runner's copy of app.json only; the real id is Question 170 (docs/runbooks/mobile-build.md). The APK
+# is signed with the debug key of the Expo template: it cannot be published to a store (QG-12).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/android-apk.yml
+permissions:
+  contents: read
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: Android test APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Mobile config and package check
+        run: pnpm check:mobile
+      - name: Native theme is fresh
+        run: pnpm tokens:check
+      - name: Test application id and the public settings of the preview profile
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const app = JSON.parse(fs.readFileSync("apps/mobile/app.json", "utf8"));
+            app.expo.android.package = "app.reps.test";
+            fs.writeFileSync("apps/mobile/app.json", JSON.stringify(app, null, 2));
+            const eas = JSON.parse(fs.readFileSync("apps/mobile/eas.json", "utf8"));
+            const vars = Object.entries(eas.build.preview.env).map(([k, v]) => `${k}=${v}\n`);
+            fs.appendFileSync(process.env.GITHUB_ENV, vars.join(""));
+          '
+          echo "EXPO_PUBLIC_BUILD_SHA=${HEAD_SHA::7}" >> "$GITHUB_ENV"
+      - name: Generate the Android project
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform android --no-install
+      - name: Build the release APK (arm64)
+        working-directory: apps/mobile/android
+        run: JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reps-test-apk
+          path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

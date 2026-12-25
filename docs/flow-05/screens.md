@@ -540,7 +540,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   {h} h {m} min) [P]; `k:food.fasting.alreadyOpen` "Ai deja un post început." (A fast is already started.) [P];
   `k:food.fasting.endBeforeStart` "Sfârșitul nu poate fi înainte de început." (The end cannot be before the start.)
   [P]; `k:food.fasting.empty` "Niciun post înregistrat" (No fast recorded) [P];
-  `k:food.water.row` "{ml} ml" ({ml} ml) [P]; `k:food.water.menu` "Opțiuni pentru apă {ml} ml" (Options for water {ml} ml)
+  `k:food.water.row` "{ml} ml" ({ml} ml) [P]; `k:food.water.menu` "Opțiuni pentru {ml} ml de apă" (Options for water {ml} ml)
   [P]; `k:food.fasting.open` "Post început: {time}" (Fast started: {time}) [P]; `k:food.fasting.row` "{start} – {end} ·
   {duration}" ({start} – {end} · {duration}) [P]; `k:food.fasting.notOpen` "Postul nu mai este în desfășurare." (The
   fast is no longer running.) [P]; `k:food.fasting.edit` "Corectează" (Correct) [P]; `k:food.fasting.menu` "Opțiuni
@@ -1509,10 +1509,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
     and B are listed under "Clienții mei" with their shared categories and C appears only under "Invitații în
     așteptare" (AC-F090-01).
   - UIAC-SCR030-05: Given an account with no client relationship and no pending invitation, When SCR-030 opens, Then
-    the "Panou antrenor" link is absent; Given one accepted client, Then the link is found and opens SCR-069
+    the "Panoul antrenorului" link is absent; Given one accepted client, Then the link is found and opens SCR-069
     (AC-F098-11).
 - **Trainer home link (F-098, Question 770):** once the account has a client relationship or a pending invitation, a link
-  `k:conn.trainerHome` "Panou antrenor" (Trainer panel) [P] under the "Clienții mei" heading opens SCR-069.
+  `k:conn.trainerHome` "Panoul antrenorului" (Trainer panel) [P] under the "Clienții mei" heading opens SCR-069.
 - **Weekly tag (Task 342, PF-131):** with F-090 a panel under "Clienții mei" shows, per client, the tag for the shown
   week (previous and next week), set or cleared by the trainer (C-CH-16, C-CH-17, read C-CH-18), and a filter that lists
   only the clients with the chosen tag. Authorization is the policy of `coaching_week_tags` (Task 341).
@@ -3104,7 +3104,7 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **Data dependencies:** `lookupGtin` (C-FO-73) over the local catalog copy; a product found opens the SCR-012 form with
   its values, the day and the meal, and nothing is saved until the person presses Save.
 - **State ownership:** local; no frame or code is stored or logged.
-- **Copy:** `k:food.scan.title` "Scanează codul de bare" (Scan the barcode) [P]; `k:food.scan.open` "Scanează codul de bare" (Scan the barcode) [P]; `k:food.scan.forMeal` "Scanează un produs pentru {slot}" (Scan a product for a meal) [P]; `k:food.scan.hint` "Ține codul de bare în fața camerei." (Hold the barcode in front of the camera) [P]; `k:food.scan.video` "Imaginea camerei" (Camera picture) [P]; `k:food.scan.looking` "Caut produsul…" (Looking for the product) [P]; `k:food.scan.again` "Scanează din nou" (Scan again) [P].
+- **Copy:** `k:food.scan.title` "Scanează codul de bare" (Scan the barcode) [P]; `k:food.scan.open` "Scanează codul de bare" (Scan the barcode) [P]; `k:food.scan.forMeal` "Scanează un produs pentru {slot}" (Scan a product for a meal) [P]; `k:food.scan.hint` "Ține codul de bare în fața camerei." (Hold the barcode in front of the camera) [P]; `k:food.scan.video` "Imaginea camerei" (Camera picture) [P]; `k:food.scan.looking` "Se caută produsul…" (Looking for the product) [P]; `k:food.scan.again` "Scanează din nou" (Scan again) [P].
 
 ## SCR-116 Catalog search
 
@@ -3285,7 +3285,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `conn.sharedWithTrainer` | Partajat: {categories} | Shared: {categories} | proposed copy |
 | `conn.sharedWithYou` | Partajează cu tine: {categories} | Shares with you: {categories} | proposed copy |
 | `conn.title` | Conexiuni | Connections | proposed copy |
-| `conn.trainerHome` | Panou antrenor | Trainer panel | proposed copy |
+| `conn.trainerHome` | Panoul antrenorului | Trainer panel | proposed copy |
 | `consent.agree` | Sunt de acord | I agree | approved (owner, 2026-12-15) |
 | `consent.controller` | Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare. | Controller: {name}, a provisional name. The firm's details will be shown before launch. | approved (owner, 2026-12-15) |
 | `consent.controllerNamed` | Operator: {name}. | Controller: {name}. | approved (owner, 2026-12-15) |
@@ -3529,7 +3529,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.scan.again` | Scanează din nou | Scan again | proposed copy |
 | `food.scan.forMeal` | Scanează un produs pentru {slot} | Scan a product for a meal | proposed copy |
 | `food.scan.hint` | Ține codul de bare în fața camerei. | Hold the barcode in front of the camera | proposed copy |
-| `food.scan.looking` | Caut produsul… | Looking for the product | proposed copy |
+| `food.scan.looking` | Se caută produsul… | Looking for the product | proposed copy |
 | `food.scan.open` | Scanează codul de bare | Scan the barcode | proposed copy |
 | `food.scan.title` | Scanează codul de bare | Scan the barcode | proposed copy |
 | `food.scan.video` | Imaginea camerei | Camera picture | proposed copy |
@@ -3572,7 +3572,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.water.deleted` | Apă ștearsă | Water deleted | proposed copy |
 | `food.water.empty` | Nicio apă înregistrată | No water recorded | proposed copy |
 | `food.water.invalid` | Introdu un număr întreg de mililitri, mai mare decât 0. | Enter a whole number of millilitres, above 0. | proposed copy |
-| `food.water.menu` | Opțiuni pentru apă {ml} ml | Options for water {ml} ml | proposed copy |
+| `food.water.menu` | Opțiuni pentru {ml} ml de apă | Options for water {ml} ml | proposed copy |
 | `food.water.quick` | Adaugă {ml} ml | Add {ml} ml | proposed copy |
 | `food.water.row` | {ml} ml | {ml} ml | proposed copy |
 | `food.water.title` | Apă | Water | proposed copy |
@@ -3909,7 +3909,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `trainer.previousSession` | Data trecută ({date}): | Last time, on {date}: | proposed copy |
 | `trainerHome.empty` | Adaugă un widget ca să-ți vezi clienții aici. | Add a widget to see your clients here. | proposed copy |
 | `trainerHome.pinnedGone` | Am scos un widget: un client nu mai partajează aceste date. | We removed a widget: a client no longer shares this data. | proposed copy |
-| `trainerHome.title` | Panou antrenor | Trainer panel | proposed copy |
+| `trainerHome.title` | Panoul antrenorului | Trainer panel | proposed copy |
 | `tsession.title` | {label} · antrenament din {date} | {label} · workout from {date} | approved (owner, 2026-12-14) |
 | `workouts.calendar` | Calendar | Calendar | proposed copy |
 | `workouts.draftUnreadable` | Antrenamentul nu a putut fi restaurat. | Could not restore the workout. | proposed copy |
@@ -4055,7 +4055,7 @@ Total: 797 keys; 716 proposed copy, 71 approved by the owner, 10 observed in the
 
 ```text
 ┌──────────────────────────────┐
-│ h1 Panou antrenor            │
+│ h1 Panoul antrenorului            │
 │ [ Personalizează ]           │
 │ ┌ My clients (L) ──────────┐ │ CMP-161 rows → SCR-042
 │ └──────────────────────────┘ │
@@ -4074,7 +4074,7 @@ Total: 797 keys; 716 proposed copy, 71 approved by the owner, 10 observed in the
 - **State ownership:** server queries per widget; device — the cached layout; local — edit mode and unsaved changes.
 - **Actions:** the edit mode of SCR-010 with the same keys; a pinned-client widget's `k:dashboard.configure` chooses one
   accepted client and stores only the relationship id (AC-F098-12).
-- **Copy:** `k:trainerHome.title` "Panou antrenor" (Trainer panel) [P]; `k:trainerHome.empty` "Adaugă un widget ca să-ți
+- **Copy:** `k:trainerHome.title` "Panoul antrenorului" (Trainer panel) [P]; `k:trainerHome.empty` "Adaugă un widget ca să-ți
   vezi clienții aici." (Add a widget to see your clients here.) [P]; `k:trainerHome.pinnedGone` "Am scos un widget: un
   client nu mai partajează aceste date." (We removed a widget: a client no longer shares this data.) [P].
 - **States:**

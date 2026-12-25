@@ -1,6 +1,6 @@
 -- Audit P1-72: a name taken by a concurrent call raised a raw 23505, mapped to `operation_conflict`. Create now
 -- answers the existing row (`created: false`) and rename answers `name_taken`, as their read-first paths do.
--- Bodies are copied from 20261231091800_typed_bounds.sql, without the repeated guards 20261231106200 removed. Same signatures; create or replace keeps the grants.
+-- Bodies are copied from 20261231091800_typed_bounds.sql, without the repeated guards 20261231126200 removed. Same signatures; create or replace keeps the grants.
 -- Forward-only (QG-10).
 
 create or replace function public.strength_create_exercise(p_operation_id uuid, p_name text)

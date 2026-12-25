@@ -99,9 +99,9 @@ export const ELIGIBLE_FEATURES = [
  * Registered features the owner has not selected (docs/flow-02/feature-register.md, class conditional): known to the
  * build and defined as `false`, so the code behind them is absent from every build until the owner selects them and
  * the id moves to ELIGIBLE_FEATURES (Task 197, F-031 Scheduled food suggestions; Task 247, F-059 confirmation state of a
- * finish, display only; Task 201, F-057 previous set reference by routine).
+ * finish, display only; Task 201, F-057 previous set reference by routine; Task 243, F-050 perceived effort on a set).
  */
-export const NOT_SELECTED_FEATURES = ['F-031', 'F-057', 'F-059'] as const;
+export const NOT_SELECTED_FEATURES = ['F-031', 'F-050', 'F-057', 'F-059'] as const;
 
 export type FeatureId = (typeof ELIGIBLE_FEATURES)[number] | (typeof NOT_SELECTED_FEATURES)[number];
 
@@ -115,15 +115,13 @@ export const AWAITING_SELECTION: ReadonlyArray<FeatureId> = ['F-046', 'F-049'];
 /**
  * Selected into the scope but with no code behind them yet (owner answer of 2026-12-21, design critique: list them; this
  * revises the D-735 choice of 2026-12-20 that emptied the list). Each has an epic whose tasks are all `todo` and no code,
- * route or constant that names it (`planning/tasks.json`, checked 2026-12-21): F-100, F-105, F-119, F-122,
+ * route or constant that names it (`planning/tasks.json`, checked 2026-12-21): F-105, F-122,
  * F-127, F-129, F-132, F-134, F-136 and F-138. Other selected features whose screens are drawn but not built (F-109, F-110, F-123, F-124, F-128, F-130, F-133, F-135) have at least one done task (a model, a migration or a part of the screen), so they stay out of this list. Listing a feature here keeps the registry true; its drawn screens in
- * `docs/ui-inventory/inventory.md` stay drawn, not built. F-106 left the list with its screens (Task 210). When a feature gets code, remove its id from this list in the
+ * `docs/ui-inventory/inventory.md` stay drawn, not built. F-106 left the list with its screens (Task 210), F-119 with the recipe link (Task 280), F-100 with the grade badge (Task 257). When a feature gets code, remove its id from this list in the
  * same pull request.
  */
 export const NOT_BUILT_FEATURES: ReadonlyArray<FeatureId> = [
-  'F-100',
   'F-105',
-  'F-119',
   'F-122',
   'F-127',
   'F-129',

@@ -1,6 +1,6 @@
 -- Audit P1-74: `food_save_routine_item` answered `stale_revision` without the `current` item that the client type
 -- StaleRevision<RoutineItem> requires. Body copied from 20261231091800_typed_bounds.sql, without the repeated guard
--- that 20261231106200 removed. Same signature; grants kept. Forward-only (QG-10).
+-- that 20261231126200 removed. Same signature; grants kept. Forward-only (QG-10).
 
 create or replace function public.food_save_routine_item(p_operation_id uuid, p_item jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$

@@ -53,6 +53,8 @@ begin
   values (recipe, p, 'Pilaf', 800, 'Europe/Bucharest', '2026-12-08', gen_random_uuid());
   insert into public.food_recipe_ingredients (recipe_id, client_id, food_id, position, grams)
   values (recipe, p, food, 1, 200);
+  insert into public.food_recipe_steps (recipe_id, client_id, position, text)
+  values (recipe, p, 1, 'Fierbe orezul');
   insert into public.food_meal_plans (id, client_id, week_start, created_operation_id)
   values (tap.jid(p, 'plan'), p, '2026-12-07', gen_random_uuid());
   insert into public.food_meal_plan_items (plan_id, client_id, position, weekday, meal_slot_id, recipe_id, portion)

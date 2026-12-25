@@ -35,6 +35,7 @@ import {
   restCountdown,
   assignGroup,
   restoreSet,
+  setEffort,
   setWarmup,
   validateSet,
   type DraftSet,
@@ -49,6 +50,7 @@ import {
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
 import { useWakeLock } from './useWakeLock.ts';
 import { prepareRestEndSound, useRestEndSignal } from './useRestEndSignal.ts';
+import type { EffortParts } from './effort.tsx';
 import type { FinishStatusParts } from './finish-status.tsx';
 import type { PlaceParts } from './places.tsx';
 import type { PreviousSetParts } from './previous-set.tsx';
@@ -125,6 +127,7 @@ export function ActiveWorkoutScreen({
   ctx,
   superset,
   warmup,
+  effort,
   finishStatus,
   previousSet,
   places,
@@ -134,6 +137,8 @@ export function ActiveWorkoutScreen({
   superset?: SupersetParts | undefined;
   /** F-049 parts, passed only by a build that enables it (T-201). */
   warmup?: WarmupParts | undefined;
+  /** F-050 effort control (Task 243), passed only by a build that enables it (T-201). */
+  effort?: EffortParts | undefined;
   /** F-059 confirmation state (Task 247), passed only by a build that enables it (T-201). */
   finishStatus?: FinishStatusParts | undefined;
   /** F-057 label (Task 201), passed only by a build that enables it (T-201). */
@@ -453,6 +458,18 @@ export function ActiveWorkoutScreen({
                 .map((s, index) => (
                   <li key={s.id} data-set={s.id} className="strength__set">
                     <span>{setSummary(s)}</span>
+                    {effort ? (
+                      <effort.Control
+                        set={s}
+                        item={t('a11y.setItem', {
+                          n: String(index + 1),
+                          summary: setSummary(s),
+                          exercise: exercise.name,
+                        })}
+                        frozen={readOnly}
+                        onSave={(value) => persist(setEffort(active, s.id, value))}
+                      />
+                    ) : null}
                     {warmup && readOnly ? <warmup.Marker set={s} /> : null}
                     {warmup && !readOnly ? (
                       <warmup.Toggle set={s} onChange={(isWarmup) => void persist(setWarmup(active, s.id, isWarmup))} />

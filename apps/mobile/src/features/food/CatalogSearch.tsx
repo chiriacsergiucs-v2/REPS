@@ -7,14 +7,17 @@ import {
   catalogQueryProblem,
   catalogReads,
   foodFavourites,
+  nutriScore,
   type CatalogProduct,
 } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
+import { tRunC } from '@reps/i18n/run-c';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, Checkbox, TextField } from '@reps/ui-native';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
+import { FEATURE_F_100 } from '../feature-constants.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
@@ -172,6 +175,7 @@ function Result({
   onPick: (product: CatalogProduct) => void;
   star: ReactNode;
 }) {
+  const score = nutriScore(product.nutriscoreGrade);
   return (
     <>
       <Button
@@ -182,6 +186,8 @@ function Result({
             ? t('food.catalog.search.noEnergy')
             : t('food.catalog.search.perHundred', { energy: energyText(product.energyKcalPer100g, 'kcal') }),
           t(`food.catalog.source.${product.source}`),
+          // No badge without a grade: an "unavailable" one is not drawn.
+          ...(FEATURE_F_100 && score.kind === 'grade' ? [tRunC('food.nutriscore.grade', { grade: score.letter })] : []),
         ].join(' · ')}
         onPress={() => onPick(product)}
       />

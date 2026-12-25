@@ -147,6 +147,12 @@
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+.food__badge {
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  padding: 0 8px;
+  font-weight: 600;
+}
 .food__entry > .food__meta {
   font-size: var(--text-caption-size);
   line-height: var(--text-caption-line);

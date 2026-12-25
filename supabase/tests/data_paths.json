@@ -53,6 +53,7 @@
     "food_personal_servings",
     "food_recipes",
     "food_recipe_ingredients",
+    "food_recipe_steps",
     "food_recipe_nutrition",
     "food_recipe_per_100g",
     "food_plan_item_energy",

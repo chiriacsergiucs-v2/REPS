@@ -1,7 +1,7 @@
 -- Audit P1-70 (parts): a claimed, never confirmed message answered an edit with `already_sent` although nothing was
 -- sent, and `send_at` accepted `infinity`. An edit of a claimed, unsent message now answers `in_delivery`, and both
 -- commands refuse an infinite `send_at` as `invalid`. A limit on delivery attempts is not added: its number is an owner
--- decision (at-least-once delivery, Question 849). Bodies as 20261231104800 with only these checks. Forward-only (QG-10).
+-- decision (at-least-once delivery, Question 849). Bodies as 20261231124800 with only these checks. Forward-only (QG-10).
 
 create or replace function public.coaching_schedule_message(p_operation_id uuid, p_relationship_id uuid, p_body text,
   p_send_at timestamptz)

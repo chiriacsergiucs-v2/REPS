@@ -13413,7 +13413,7 @@
           "T-201"
         ]
       },
-      "evidence": "PR #475: adapter packages/domain-food/src/data/recipes.ts, tests/domains/food/recipes-adapter.test.ts. PARTIAL: screen not built (acceptance 3-5 and the round trip of 1-2): no drawing or screen spec defines the recipe list or builder",
+      "evidence": "PR #475: adapter packages/domain-food/src/data/recipes.ts, tests/domains/food/recipes-adapter.test.ts. PARTIAL: screen not built (acceptance 3-5 and the round trip of 1-2): no drawing or screen spec defines the recipe list or builder 2026-12-25: PR #496 covers acceptance 1, 2, 3 and 5 by code reading; acceptance 4 needs a browser check.",
       "history": [
         {
           "date": "2026-12-19",
@@ -13426,6 +13426,10 @@
         {
           "date": "2026-12-24",
           "note": "Audit N54: validateRecipe (packages/domain-food/src/model/recipe.ts) has no screen yet; the recipe screen of this task uses it. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-25",
+          "note": "PR #496 covers acceptance 1, 2, 3 and 5 by code reading; acceptance 4 needs a browser check."
         }
       ],
       "was": [
@@ -14245,7 +14249,7 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-25: Blocked: ADR-038 is Proposed; bounds, read rule and body-weight source are open.",
       "history": [
         {
           "date": "2026-12-19",
@@ -14254,6 +14258,10 @@
         {
           "date": "2026-12-24",
           "note": "Skipped: ADR-038 is Proposed; needs owner acceptance, its three questions, the bounds and who may read. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-25",
+          "note": "Blocked: ADR-038 is Proposed; bounds, read rule and body-weight source are open."
         }
       ],
       "was": [
@@ -15081,7 +15089,7 @@
       "title": "Add the recipe steps table and the prep session read",
       "epic": 158,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           53
@@ -15109,7 +15117,7 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-25: Table and prep session read built; ADR-039 accepted by the owner 2026-12-25; no step-write command or ordering (Task 178).",
       "history": [
         {
           "date": "2026-12-19",
@@ -15118,6 +15126,10 @@
         {
           "date": "2026-12-24",
           "note": "Skipped: depends on ADR-039 (Proposed). (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-25",
+          "note": "Status set to partly done. Table and prep session read built; ADR-039 accepted by the owner 2026-12-25; no step-write command or ordering (Task 178)."
         }
       ],
       "was": [
@@ -18404,7 +18416,7 @@
       "title": "Add the effort control and Romanian keys",
       "epic": 50,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           114
@@ -18426,8 +18438,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-25: Effort control built on web and mobile behind F-050, which is not selected, so it is off in every build; no history display.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Status set to partly done. Effort control built on web and mobile behind F-050, which is not selected, so it is off in every build; no history display."
+        }
+      ],
       "was": [
         "PT-441"
       ],
@@ -19072,7 +19089,7 @@
       "title": "Add the grade model and badge with an unavailable state",
       "epic": 101,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           119
@@ -19094,7 +19111,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-25: Grade model and badge on search results built; no unavailable badge (no label drawn); day summary and barcode reads carry no grade.",
       "history": [
         {
           "date": "2026-12-19",
@@ -19103,6 +19120,10 @@
         {
           "date": "2026-12-24",
           "note": "Skipped: no drawn \"unavailable\" badge label. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-25",
+          "note": "Status set to partly done. Grade model and badge on search results built; no unavailable badge (no label drawn); day summary and barcode reads carry no grade."
         }
       ],
       "was": [
@@ -19487,8 +19508,13 @@
           "T-198"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-25: Blocked: F-043 is not selected and no describe-meal drawing exists.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Blocked: F-043 is not selected and no describe-meal drawing exists."
+        }
+      ],
       "was": [
         "PT-517"
       ],
@@ -20145,7 +20171,7 @@
       "title": "Add the source link field and anchor to the recipe screen",
       "epic": 148,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -20162,7 +20188,7 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-25: Screen SCR-092 and anchor built; no new test; error copy is proposed; the drawn display name field is left out.",
       "history": [
         {
           "date": "2026-12-19",
@@ -20171,6 +20197,10 @@
         {
           "date": "2026-12-24",
           "note": "Skipped: no recipe screen and no drawn error text. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-25",
+          "note": "Status set to partly done. Screen SCR-092 and anchor built; no new test; error copy is proposed; the drawn display name field is left out."
         }
       ],
       "was": [
@@ -22263,11 +22293,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-25: Blocked: no library screen yet (Task 283), the drawn filter values are examples, and the library search refuses an empty query.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-116 Budget and time-friendly meal options selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-25",
+          "note": "Blocked: no library screen yet (Task 283), the drawn filter values are examples, and the library search refuses an empty query."
         }
       ],
       "was": [
@@ -22285,7 +22319,7 @@
       "title": "Pass the time and budget filters to meal ideas",
       "epic": 164,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -22310,7 +22344,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-25: SQL filters built; the screen filters and adapter arguments wait on Task 325.",
       "history": [
         {
           "date": "2026-12-19",
@@ -22319,6 +22353,10 @@
         {
           "date": "2026-12-24",
           "note": "Skipped: its screen filters are Task 325 (todo) and are not drawn. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-25",
+          "note": "Status set to partly done. SQL filters built; the screen filters and adapter arguments wait on Task 325."
         }
       ],
       "was": [
@@ -22580,7 +22618,7 @@
       "title": "Write the catalog issue model and the photo rules",
       "epic": 190,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           54,
@@ -22600,7 +22638,7 @@
           "T-176"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-25: Model and photo rules built; image pixel, edge and quality bounds undecided; copy is proposed.",
       "history": [
         {
           "date": "2026-12-17",
@@ -22613,6 +22651,10 @@
         {
           "date": "2026-12-20",
           "note": "Not built (BLOCKED) in goal run ready-2026-12-20, batch B6: the photo limits (count, types, size, description length) and the metadata-removal method are still in no repo file or answered question; added Question 833."
+        },
+        {
+          "date": "2026-12-25",
+          "note": "Status set to partly done. Model and photo rules built; image pixel, edge and quality bounds undecided; copy is proposed."
         }
       ],
       "was": [
@@ -41313,7 +41355,7 @@
         ],
         "tests": []
       },
-      "evidence": "PARTIAL: renderer and edit mode on both surfaces, 4 of the 17 widget types drawn natively. Built in PR #311: the Expo app's dashboard on the same layout model and commands as the web. apps/mobile/src/features/dashboard: Host.tsx (the 2-column list in list order, edit mode with buttons only: Mută sus, Mută jos, Mărime, Elimină, Adaugă, Revino la aranjamentul implicit, Gata, Renunță; each change announced with AccessibilityInfo; targets are the kit Button, 44 pt or more), useDashboard.ts and sync.ts (the web hook and reconcile over getDashboardLayout and setDashboardLayout with base revision and the same-device layouts store via platform/layouts.ts), views.tsx (food_today, workout_start, my_clients, pending_invitations), screens.tsx; routes app/(app)/(tabs)/journal.tsx (Journal today tab) and app/(app)/clients/panou.tsx (SCR-069, RT-45) with the Panou antrenor link on the native Connections screen. The widget type data moved to packages/shared (dashboard-specs, -more, -trainer) so web and Expo read one list; the web files re-export it (start bundle unchanged at 119,322 of 119,429 gzip bytes). Types the Expo app cannot draw yet (the Task 762 and 763 widgets except two) stay in a saved layout, are not drawn and cannot be added there, so saving on the phone never loses a web widget. typecheck, lint, check:mobile and mobile:export pass. No new tests (D-729): rows in planning/test-gaps.md. Not done: native views for the other widgets and the pinned-client widgets (follow-up), the Journal tab is not yet the landing screen after sign-in. 2026-12-23: PR #473, merged 2026-12-23. Native views for the other 14 widget types with config choosers (apps/mobile/src/features/dashboard/views-more.tsx, views-trainer.tsx). Not device-verified; most new views have no test (planning/test-gaps.md).",
+      "evidence": "PARTIAL: renderer and edit mode on both surfaces, 4 of the 17 widget types drawn natively. Built in PR #311: the Expo app's dashboard on the same layout model and commands as the web. apps/mobile/src/features/dashboard: Host.tsx (the 2-column list in list order, edit mode with buttons only: Mută sus, Mută jos, Mărime, Elimină, Adaugă, Revino la aranjamentul implicit, Gata, Renunță; each change announced with AccessibilityInfo; targets are the kit Button, 44 pt or more), useDashboard.ts and sync.ts (the web hook and reconcile over getDashboardLayout and setDashboardLayout with base revision and the same-device layouts store via platform/layouts.ts), views.tsx (food_today, workout_start, my_clients, pending_invitations), screens.tsx; routes app/(app)/(tabs)/journal.tsx (Journal today tab) and app/(app)/clients/panou.tsx (SCR-069, RT-45) with the Panou antrenor link on the native Connections screen. The widget type data moved to packages/shared (dashboard-specs, -more, -trainer) so web and Expo read one list; the web files re-export it (start bundle unchanged at 119,322 of 119,429 gzip bytes). Types the Expo app cannot draw yet (the Task 762 and 763 widgets except two) stay in a saved layout, are not drawn and cannot be added there, so saving on the phone never loses a web widget. typecheck, lint, check:mobile and mobile:export pass. No new tests (D-729): rows in planning/test-gaps.md. Not done: native views for the other widgets and the pinned-client widgets (follow-up), the Journal tab is not yet the landing screen after sign-in. 2026-12-23: PR #473, merged 2026-12-23. Native views for the other 14 widget types with config choosers (apps/mobile/src/features/dashboard/views-more.tsx, views-trainer.tsx). Not device-verified; most new views have no test (planning/test-gaps.md). 2026-12-25: Checked: all spec widget types already have native views (PR #473); waits on a device run.",
       "history": [
         {
           "date": "2026-12-18",
@@ -41330,6 +41372,10 @@
         {
           "date": "2026-12-23",
           "note": "All 17 widget types are now drawn natively; the earlier 4-of-17 statement is superseded. Stays partly done until a device run."
+        },
+        {
+          "date": "2026-12-25",
+          "note": "Checked: all spec widget types already have native views (PR #473); waits on a device run."
         }
       ],
       "was": [],

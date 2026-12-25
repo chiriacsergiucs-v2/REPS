@@ -263,6 +263,9 @@ export {
   CATALOG_QUERY_MAX_LENGTH,
   catalogQueryProblem,
   catalogDraft,
+  nutriScore,
+  type NutriScore,
+  type NutriScoreGrade,
   resolveScannedCode,
   type CatalogProduct,
   type CatalogSource,
@@ -376,3 +379,19 @@ export type {
   GroceryUnit,
 } from './model/grocery.ts';
 export { foodGrocery, type FoodGrocery } from './data/grocery.ts';
+// Catalog issue report (Task 332, F-135): the limits, the checks and the photo preparation.
+export {
+  CATALOG_ISSUE_MAX_DESCRIPTION,
+  CATALOG_ISSUE_MAX_PHOTOS,
+  CATALOG_ISSUE_MAX_PHOTO_BYTES,
+  CATALOG_ISSUE_PHOTO_TYPES,
+  catalogIssueProblems,
+  prepareCatalogIssue,
+  type CatalogIssueCode,
+  type CatalogIssueDraft,
+  type CatalogIssueField,
+  type CatalogIssueMessageKey,
+  type CatalogIssueProblem,
+  type CatalogIssueReport,
+  type ReportPhoto,
+} from './model/index.ts';

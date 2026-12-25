@@ -4,10 +4,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
+import { tRunC } from '@reps/i18n/run-c';
 import {
   CATALOG_PAGE,
   CATALOG_QUERY_MAX_LENGTH,
   catalogQueryProblem,
+  nutriScore,
   type CatalogProduct,
   type CatalogReads,
   type FoodFavourites,
@@ -46,6 +48,14 @@ type Load =
   | { kind: 'error'; error: { kind: string } };
 
 const NO_MARKS = async () => ({ ok: true as const, value: [] });
+
+// The letter is in the text, so it never depends on colour. No badge without a grade: an "unavailable" one is not drawn.
+function NutriScoreBadge({ product }: { product: CatalogProduct }): ReactElement | null {
+  const score = nutriScore(product.nutriscoreGrade);
+  return score.kind === 'grade' ? (
+    <span className="food__badge">{tRunC('food.nutriscore.grade', { grade: score.letter })}</span>
+  ) : null;
+}
 
 export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): ReactElement {
   const [query, setQuery] = useState('');
@@ -116,6 +126,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
               t(`food.catalog.source.${product.source}`),
             ].join(' · ')}
           </span>
+          {__FEATURE_F_100__ ? <NutriScoreBadge product={product} /> : null}
         </li>
       ))}
     </ul>

@@ -67,7 +67,7 @@ export function validate(files) {
     [...cmpRef].filter((c) => !cmpDef.has(c)).join(' '),
   );
   const routes = [...N.matchAll(/^\| (RT-\d{2}) \|/gm)].map((m) => m[1]);
-  ok('63 unique routes', routes.length === 63 && new Set(routes).size === 63, `${routes.length}`);
+  ok('64 unique routes', routes.length === 64 && new Set(routes).size === 64, `${routes.length}`);
 
   const acAll = new Set([...FS.matchAll(/^\s*- (AC-F\d{3}-\d{2}):/gm)].map((m) => m[1]));
   const coverage = S.slice(S.indexOf('### Mapped criteria'), S.indexOf('## Decisions of this document'));

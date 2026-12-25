@@ -7,14 +7,17 @@
 // right after a relaunch too (`restCountdown`, the web's function).
 import { t } from '@reps/i18n';
 import { tAuditW3 } from '@reps/i18n/audit-w3';
+import { tRunD } from '@reps/i18n/run-d';
 import {
   addSet,
   deleteSet,
   editSet,
   exerciseOrder,
   restoreSet,
+  setEffort,
   strengthData,
   validateDuration,
+  validateEffort,
   validateSet,
   type DraftSet,
   type Equipment,
@@ -42,7 +45,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
 import { cancelRestEndNotification, useRestEndNotification } from '../../platform/rest-alerts.ts';
-import { FEATURE_F_057 } from '../feature-constants.ts';
+import { FEATURE_F_050, FEATURE_F_057 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './ExercisePanels.tsx';
@@ -171,7 +174,14 @@ type Panel =
   | { kind: 'rename'; exercise: Exercise }
   | { kind: 'plates' }
   | { kind: 'edit'; set: DraftSet; values: FormValues; problems: SetProblem[] }
+  | { kind: 'effort'; set: DraftSet; text: string; error: string | null }
   | null;
+
+/** F-050 (Task 243): what a set row says about its rating; an unrated set is never shown as 0. */
+const effortText = (set: DraftSet): string =>
+  set.effort === undefined
+    ? tRunD('strength.effort.unrated')
+    : tRunD('strength.effort.rated', { value: String(set.effort) });
 
 export function ActiveWorkoutScreen() {
   const theme = useTheme();
@@ -438,7 +448,23 @@ export function ActiveWorkoutScreen() {
         return t('plates.title');
       case 'edit':
         return t('active.editSet');
+      case 'effort':
+        return tRunD('strength.effort.title');
     }
+  };
+  /** F-050: empty clears the rating; anything but a whole number from 1 to 10 shows its problem and stores nothing. */
+  const saveEffort = async (open: Extract<Panel, { kind: 'effort' }>) => {
+    const valid = validateEffort(open.text);
+    if (!valid.ok) {
+      const error =
+        valid.error.code === 'out_of_range'
+          ? tRunD('strength.effort.outOfRange')
+          : valid.error.code === 'not_integer'
+            ? tRunD('strength.effort.notInteger')
+            : t('form.number');
+      return setPanel({ ...open, error });
+    }
+    if (await updateDraft((latest) => setEffort(latest, open.set.id, valid.value))) setPanel(null);
   };
   const exerciseOf = (id: Uuid, name: string): Exercise =>
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
@@ -490,6 +516,7 @@ export function ActiveWorkoutScreen() {
                 <ListRow
                   key={s.id}
                   title={setSummary(s)}
+                  {...(FEATURE_F_050 ? { subtitle: effortText(s) } : {})}
                   trailing={
                     readOnly ? undefined : (
                       <MenuButton
@@ -509,6 +536,18 @@ export function ActiveWorkoutScreen() {
                               setPanel({ kind: 'edit', set: s, values: toForm(s), problems: [] });
                             },
                           },
+                          ...(FEATURE_F_050
+                            ? [
+                                {
+                                  label: tRunD('strength.effort.title'),
+                                  onPress: () => {
+                                    setMessage(null);
+                                    const text = s.effort === undefined ? '' : String(s.effort);
+                                    setPanel({ kind: 'effort', set: s, text, error: null });
+                                  },
+                                },
+                              ]
+                            : []),
                           { label: t('active.deleteSet'), tone: 'danger', onPress: () => void removeSet(s) },
                         ]}
                       />
@@ -589,6 +628,24 @@ export function ActiveWorkoutScreen() {
                   );
                 }}
               />
+              {message ? <StatusBanner tone="error" message={message} /> : null}
+              <Button variant="secondary" label={t('action.cancel')} onPress={() => setPanel(null)} />
+            </View>
+          ) : null}
+
+          {panel?.kind === 'effort' ? (
+            <View style={{ gap: theme.spacing.space2 }}>
+              <TextField
+                label={tRunD('strength.effort.field')}
+                value={panel.text}
+                keyboardType="number-pad"
+                onChangeText={(text) => (setTyped(true), setPanel({ ...panel, text, error: null }))}
+                {...(panel.error ? { errorText: panel.error } : {})}
+              />
+              <AppText variant="caption" color="muted">
+                {tRunD('strength.effort.hint')}
+              </AppText>
+              <Button label={t('action.save')} onPress={() => void saveEffort(panel)} />
               {message ? <StatusBanner tone="error" message={message} /> : null}
               <Button variant="secondary" label={t('action.cancel')} onPress={() => setPanel(null)} />
             </View>

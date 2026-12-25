@@ -52,6 +52,8 @@ import {
   PlanReviewScreen,
   PlanScreen,
   RecipeScreen,
+  RecipeLinkScreen,
+  RecipeSourceLinks,
   RoutineScreen,
   SaveMealLink,
   SavedMealScreen,
@@ -600,7 +602,35 @@ function RecipeRoute({ id }: { id: string }): ReactElement | null {
       recipeId={recipeId}
       missing={<NotFound />}
       {...(__FEATURE_F_099__ ? { editHref: href(`${FOOD_PATHS.personalFoods}?reteta=${recipeId}`) } : {})}
+      {...(__FEATURE_F_119__
+        ? {
+            sourceLinks: (url: string | null) => (
+              <RecipeSourceLinks url={url} linkHref={href(`${FOOD_PATHS.recipe}/${recipeId}/link`)} />
+            ),
+          }
+        : {})}
     />
+  );
+}
+
+/** RT-83 SCR-092 (Task 280): the source link of one recipe. */
+function RecipeLinkRoute({ id }: { id: string }): ReactElement | null {
+  const ctx = useFoodContext();
+  const recipeId = uuidParam(id);
+  if (!recipeId) return <NotFound />;
+  if (!ctx) return null;
+  const parent = `${FOOD_PATHS.recipe}/${recipeId}`;
+  return (
+    <WithBack parent={parent}>
+      <RecipeLinkScreen
+        key={recipeId}
+        recipes={foodRecipes}
+        accountId={ctx.accountId}
+        recipeId={recipeId}
+        online={ctx.online}
+        missing={<NotFound />}
+      />
+    </WithBack>
   );
 }
 
@@ -768,6 +798,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_115__ && __FEATURE_F_017__ ? (
         <RouteGuard auth="signedIn" features={['F-017', 'F-115']}>
           <RecipeRoute id={params.id ?? ''} />
+        </RouteGuard>
+      ) : null;
+    case 'RT-83':
+      return __FEATURE_F_119__ && __FEATURE_F_115__ && __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-115', 'F-119']}>
+          <RecipeLinkRoute id={params.id ?? ''} />
         </RouteGuard>
       ) : null;
     case 'RT-50':

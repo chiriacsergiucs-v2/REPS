@@ -10,6 +10,20 @@
   RV2-008); F-090 composition and the narrower V1 TypeScript edges (RV2-016, RV2-021); EN-9 checks per-group grants
   (D-438, RV2-012); the UI kit sits outside `src/shared` (RV2-022).
 
+- **Revision 2026-12-25 (audit P4-20; change class C2, cites ADR-022 and ADR-032): path mapping.** The `src/...` paths
+  in this file are from the single-package layout. Read them as follows; names, contracts and edges are unchanged.
+  - `src/app`, `src/ui-kit`: `apps/web/src/app`, `apps/web/src/ui-kit`.
+  - `src/domains/<d>/model`, `src/domains/<d>/data` and the domain's public data and model exports:
+    `packages/domain-<d>/src`.
+  - `src/domains/<d>/ui` and the web composition `index.ts`: `apps/web/src/domains/<d>`.
+  - `src/shared`: `packages/shared/src`.
+  - `src/platform/commands`, `src/platform/backend`: `packages/backend/src` (`commands/`, `backend.ts`).
+  - `src/platform/i18n`: `packages/i18n/src`.
+  - `src/platform/device-store`: the port `packages/device/src`; the web adapter
+    `apps/web/src/platform/device-store`.
+  - Other `src/platform` services of the web app: `apps/web/src/platform`.
+  - The native app `apps/mobile` uses the same packages (ADR-032).
+
 ## 1. System context
 
 ```mermaid

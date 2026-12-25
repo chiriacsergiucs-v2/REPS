@@ -19,4 +19,5 @@ export const roMobile = {
   'a11y.itemOptions': 'Opțiuni pentru {item}',
   // Audit P5-08, P5-09: the phone's own wording of web texts that speak of reloading or the browser.
   'update.required.bodyApp': 'Această versiune nu mai este acceptată. Actualizează aplicația ca să continui.',
+  'food.report.introApp': 'Alege perioada și vezi raportul. Îl poți tipări sau salva ca PDF.',
 } as const satisfies Record<string, string>;

@@ -46,7 +46,7 @@
   changes) [P]; `k:action.edit` "Editează" (Edit) [P]; `k:action.delete` "Șterge" (Delete) [P]; `k:action.undoDelete`
   "Anulează ștergerea" (Undo delete) [P]; `k:action.continue` "Continuă" (Continue) [P]; `k:state.loading` "Se încarcă…"
   (Loading…) [P]; `k:error.generic` "Ceva nu a funcționat. Încearcă din nou." (Something went wrong. Try again.) [P];
-  `k:error.offlineWrite` "Fără conexiune. Modificarea nu a fost trimisă." (No connection. The change was not sent.) [P];
+  `k:error.offlineWrite` "Fără conexiune. Modificarea nu a fost trimisă. Încearcă din nou când ai internet." (No connection. The change was not sent. Try again when you are online.) [P];
   `k:error.offlineAction` "Fără conexiune. Încearcă din nou când ai internet." (No connection. Try again when you are
   online.) [P] for requests that change nothing (sign-in code, invitation code lookup; RV3-028);
   `k:error.denied` "Nu mai ai acces la aceste date." (You no longer have access to this data.) [P];
@@ -294,7 +294,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   device) to warn.
 - **State ownership:** server query `['account']`; device — draft presence.
 - **Actions:** `k:account.import` "Importă dintr-o foaie de calcul (CSV)" (Import from a spreadsheet, CSV) [P];
-  `k:account.export` "Exportă antrenamentele mele (CSV)" (Export my workouts, CSV) [P]; `k:legal.privacyLink` (SCR-058)
+  `k:account.export` "Exportă datele mele" (Export my data) [P]; `k:legal.privacyLink` (SCR-058)
   and `k:legal.aboutLink` "Despre Reps" (About Reps) [P] (SCR-059), always present (LEG-04, ADR-027);
   `k:account.signOut` "Ieși din cont" (Sign out) [P]. With a draft on the device, sign out first asks `k:account.signOutDraft` "Antrenamentul în
   desfășurare rămâne pe acest dispozitiv și revine doar când intri din nou în acest cont." (The workout in progress stays
@@ -587,7 +587,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR011-04: Given a deleted entry, When "Anulează ștergerea" is pressed before leaving, Then the row and the
     previous total return; When the person navigates away instead, Then the Undo toast is gone.
   - UIAC-SCR011-05: Given offline with a loaded day, When the day is shown, Then the offline banner text is found and
-    pressing a row's "Șterge" shows "Fără conexiune. Modificarea nu a fost trimisă.".
+    pressing a row's "Șterge" shows "Fără conexiune. Modificarea nu a fost trimisă. Încearcă din nou când ai internet.".
   - UIAC-SCR011-06: Given 20 entries on a day, When the day opens, Then "20 de intrări" is shown (plural rule).
   - UIAC-SCR011-07: Given a day with no water, When "Adaugă 250 ml" is pressed and the save is confirmed, Then "Apă:
     250 ml" is found; When the 250 ml row is deleted, Then "Nicio apă înregistrată" and the Undo button are found.
@@ -911,7 +911,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Copy:** `k:workouts.title` "Antrenamente" (Workouts) [P]; `k:workouts.history` "Istoric" (History) [P]; `k:note.new` "Notiță nouă" (New note) [P] (G-001, C-CH-13);
   `k:workouts.empty` "Niciun antrenament încheiat încă." (No finished workout yet.) [P]; `k:workouts.sets` "{n} set |
   {n} seturi | {n} de seturi" (n sets, plural forms one, few, other) [P]; `k:workouts.loadMore` "Arată mai multe" (Show
-  more) [P]; `k:workouts.draftUnreadable` "Antrenamentul nu a putut fi restaurat." (Could not restore the workout.) [P]
+  more) [P]; `k:workouts.draftUnreadable` "Antrenamentul nu a putut fi restaurat. Închide și redeschide aplicația." (Could not restore the workout. Close and reopen the app.) [P]
   (F-019 validation; the unreadable draft is kept for diagnostics, not deleted).
 - **States:**
 
@@ -922,7 +922,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 | Error | List error with retry; start still works |
 | Partial | Unconfirmed finish: a top row "Neconfirmat încă" with "Încearcă din nou"; the confirmed list below; the start card shows "Antrenament neconfirmat" and no "Începe antrenamentul" (UI-D21, RV3-003) |
 | Offline | Banner; last loaded list; start works (device); retry shows `k:active.offlineFinish` |
-| Draft unreadable | "Antrenamentul nu a putut fi restaurat." in the start card, which then offers "Începe antrenamentul"; the unreadable record stays stored for diagnostics and is never uploaded (F-019 validation) |
+| Draft unreadable | "Antrenamentul nu a putut fi restaurat. Închide și redeschide aplicația." in the start card, which then offers "Începe antrenamentul"; the unreadable record stays stored for diagnostics and is never uploaded (F-019 validation) |
 
 - **Accessibility:** the list is a `ul` of links whose names include date and set count; the import card is a
   `section` with an `h2`; "Nu acum" moves focus to the next card.
@@ -2454,7 +2454,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 - **Objective:** explain the scope, then download the own workouts CSV (F-060, BR-037).
 - **Features:** F-060. **Route:** RT-31. **Entry:** SCR-002.
-- **Layout:** `h1` `k:export.title` "Exportă antrenamentele (CSV)" (Export workouts, CSV) [P]; scope paragraph; warning
+- **Layout:** `h1` `k:export.title` "Exportă datele" (Export the data) [P]; scope paragraph; warning
   paragraph; button `k:export.download` "Descarcă fișierul" (Download the file) [P].
 - **Components:** CMP-209, CMP-010.
 - **Whole journal (Task 908, ADR-044):** below the food export, `h2` `k:exportJournal.title` "Exportă tot jurnalul
@@ -3135,7 +3135,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `account.consent.withdrawn` | Acord retras pe {date}. | Consent withdrawn on {date}. | approved (owner, 2026-12-15) |
 | `account.consent.withdrawn.toast` | Acordul a fost retras. | Consent withdrawn. | approved (owner, 2026-12-15) |
 | `account.consent.withdrawTitle` | Retragi acordul? | Withdraw consent? | approved (owner, 2026-12-15) |
-| `account.export` | Exportă antrenamentele mele (CSV) | Export my workouts, CSV | proposed copy |
+| `account.export` | Exportă datele mele | Export my data | proposed copy |
 | `account.import` | Importă dintr-o foaie de calcul (CSV) | Import from a spreadsheet, CSV | proposed copy |
 | `account.signedInAs` | Cont: {email} | Account: {email} | proposed copy |
 | `account.signOut` | Ieși din cont | Sign out | proposed copy |
@@ -3332,7 +3332,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `error.denied` | Nu mai ai acces la aceste date. | You no longer have access to this data. | proposed copy |
 | `error.generic` | Ceva nu a funcționat. Încearcă din nou. | Something went wrong. Try again. | proposed copy |
 | `error.offlineAction` | Fără conexiune. Încearcă din nou când ai internet. | No connection. Try again when you are online. | proposed copy |
-| `error.offlineWrite` | Fără conexiune. Modificarea nu a fost trimisă. | No connection. The change was not sent. | proposed copy |
+| `error.offlineWrite` | Fără conexiune. Modificarea nu a fost trimisă. Încearcă din nou când ai internet. | No connection. The change was not sent. Try again when you are online. | proposed copy |
 | `exercise.menu` | Opțiuni pentru {exercise} | Options for {exercise} | approved (owner, 2026-12-14) |
 | `exercise.nameRequired` | Scrie un nume. | Write a name. | approved (owner, 2026-12-14) |
 | `exercise.reminder` | Memento personal | Personal reminder | proposed copy |
@@ -3367,7 +3367,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `export.none` | Niciun antrenament de exportat | No workouts to export | proposed copy |
 | `export.preparing` | Se pregătește fișierul… | Preparing the file… | proposed copy |
 | `export.scope` | Fișierul conține doar antrenamentele tale de forță încheiate: identificatorul antrenamentului, data, exercițiul, ordinea setului, greutatea, unitatea și repetările. Nu conține notițe, comentarii sau jurnalul de mâncare. | The file contains only your finished strength workouts: workout identifier, date, exercise, set order, load, unit and repetitions. It contains no notes, comments or food journal. | proposed copy |
-| `export.title` | Exportă antrenamentele (CSV) | Export workouts, CSV | proposed copy |
+| `export.title` | Exportă datele | Export the data | proposed copy |
 | `exportJournal.download` | Descarcă tot jurnalul | Download the whole journal | approved (owner, 2026-12-23) |
 | `exportJournal.none` | Nicio înregistrare de exportat | No records to export | approved (owner, 2026-12-23) |
 | `exportJournal.scope` | Fișierul conține jurnalul tău: antrenamente, exerciții și program, activități introduse și importate, mâncare, alimente și rețete proprii, apă, posturi, obiective, rutine și setări. Nu conține înregistrările șterse, fotografiile trimise cu sesizările și check-in-urile săptămânale. Și nici obiectivele stabilite de un antrenor care nu mai are acces. | The file contains your journal: workouts, exercises and schedule, entered and imported activities, food, own foods and recipes, water, fasts, goals, routines and settings. It contains no deleted records, no photos sent with reports and no weekly check-ins. Nor goals set by a trainer who no longer has access. | approved (owner, 2026-12-23) |
@@ -3912,7 +3912,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `trainerHome.title` | Panoul antrenorului | Trainer panel | proposed copy |
 | `tsession.title` | {label} · antrenament din {date} | {label} · workout from {date} | approved (owner, 2026-12-14) |
 | `workouts.calendar` | Calendar | Calendar | proposed copy |
-| `workouts.draftUnreadable` | Antrenamentul nu a putut fi restaurat. | Could not restore the workout. | proposed copy |
+| `workouts.draftUnreadable` | Antrenamentul nu a putut fi restaurat. Închide și redeschide aplicația. | Could not restore the workout. Close and reopen the app. | proposed copy |
 | `workouts.empty` | Niciun antrenament încheiat încă. | No finished workout yet. | proposed copy |
 | `workouts.export` | Exportă antrenamentele (CSV) | Export the workouts, CSV | approved (owner, 2026-12-14) |
 | `workouts.history` | Istoric | History | proposed copy |

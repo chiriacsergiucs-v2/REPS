@@ -5,6 +5,8 @@ import { fill, type Params } from './index.ts';
 
 export const roScheduleRemove = {
   'schedule.override.remove': 'Elimină: {action}, {day}',
+  'schedule.override.removeConfirm': 'Elimini schimbarea „{action}” din {day}?',
+  'schedule.override.removeYes': 'Elimină',
   'schedule.override.removed': 'Schimbarea a fost eliminată.',
   'schedule.error.gone': 'Schimbarea nu mai există. Am încărcat varianta actuală a programului.',
 } as const satisfies Record<string, string>;

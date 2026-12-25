@@ -14,6 +14,7 @@ import {
   catalogDraft,
   computePortionEnergy,
   draftFromEntry,
+  macrosOnBasis,
   entryDetails,
   entryTime,
   foodData,
@@ -362,9 +363,13 @@ export function FoodEntryScreen({
                 options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
                 disabled={locked}
                 onChange={(basis) => {
-                  // A product's macros are per 100 g: on another basis they would be wrong, so they are not saved.
-                  const macros = product && catalogDraft(product, journalDate, zone).macros;
-                  update({ basis, ...(macros ? { macros: basis === 'per_100_g' ? macros : {} } : {}) });
+                  // The hidden macros belong to the basis of the product or of the entry the form started from.
+                  const origin = product
+                    ? catalogDraft(product, journalDate, zone)
+                    : loaded.kind === 'ready'
+                      ? draftFromEntry(loaded.entry)
+                      : null;
+                  update({ basis, ...(origin ? { macros: macrosOnBasis(origin, basis) } : {}) });
                 }}
                 {...errorProp('basis')}
               />

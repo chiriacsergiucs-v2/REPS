@@ -42,11 +42,13 @@ export function ExercisePicker(props: {
   exercises: ReadonlyArray<Exercise>;
   /** F-052 place choice (Task 294), passed only by a build that enables it (T-201). */
   places?: PlaceParts | undefined;
+  /** A failed read of the exercises or settings, with its Retry: the dialog covers the screen's own message. */
+  loadError?: ReactElement | null;
   onPick: (exercise: Exercise) => void;
   onCreated: (exercise: Exercise) => void;
   onClose: () => void;
 }): ReactElement | null {
-  const { ctx, open, exercises, places, onPick, onCreated, onClose } = props;
+  const { ctx, open, exercises, places, loadError, onPick, onCreated, onClose } = props;
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,7 +78,8 @@ export function ExercisePicker(props: {
         <places.Choice accountId={ctx.accountId} onTags={setPlaceTags} />
       ) : null}
       <TextField label={t('picker.search')} value={text} onChange={(v) => (setText(v), setError(null))} />
-      {exercises.length === 0 && text.trim() === '' ? <p>{t('picker.empty')}</p> : null}
+      {loadError}
+      {exercises.length === 0 && text.trim() === '' && !loadError ? <p>{t('picker.empty')}</p> : null}
       {matches.length > 0 ? (
         <ul className="strength__list">
           {matches.map((exercise) => (

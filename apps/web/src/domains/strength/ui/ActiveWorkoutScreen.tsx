@@ -6,6 +6,7 @@
 // built: the draft stays (D-317).
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
+import { tAuditW3 } from '@reps/i18n/audit-w3';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
 import type { Uuid } from '@reps/shared/ids';
 import type { Decimal } from '@reps/shared/decimal';
@@ -174,6 +175,8 @@ export function ActiveWorkoutScreen({
   >(null);
   const [tick, setTick] = useState(() => now());
   const [resumed, setResumed] = useState(false);
+  const [settingsFailed, setSettingsFailed] = useState(false);
+  const [settingsAttempt, setSettingsAttempt] = useState(0);
   useDocumentTitle(t('active.title'));
   const watchRemoval = useFocusAfterRemoval();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -194,10 +197,6 @@ export function ActiveWorkoutScreen({
       setResumed(found.value !== null && found.value.status === 'in_progress' && found.value.sets.length > 0);
       if (found.value === null) nav.go(nav.workouts, { replace: true });
     });
-    void data.listExercises().then((r) => live && r.ok && setExercises(r.value));
-    if (features.restTimer) void data.restTimers().then((r) => live && r.ok && setTimers(r.value));
-    if (features.reminder) void data.reminders().then((r) => live && r.ok && setReminders(r.value));
-    if (features.plates) void data.equipment().then((r) => live && r.ok && setEquipment(r.value));
     return () => {
       live = false;
     };
@@ -205,6 +204,20 @@ export function ActiveWorkoutScreen({
     // would show the resumed notice again and could replace a newer in-memory draft with the older device copy.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, accountId]);
+
+  useEffect(() => {
+    let live = true;
+    const failed = () => live && setSettingsFailed(true);
+    void data.listExercises().then((r) => (r.ok ? live && setExercises(r.value) : failed()));
+    if (features.restTimer) void data.restTimers().then((r) => (r.ok ? live && setTimers(r.value) : failed()));
+    if (features.reminder) void data.reminders().then((r) => (r.ok ? live && setReminders(r.value) : failed()));
+    if (features.plates) void data.equipment().then((r) => (r.ok ? live && setEquipment(r.value) : failed()));
+    return () => {
+      live = false;
+    };
+    // Read again only on Retry: features changes identity on every connectivity flip.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, accountId, settingsAttempt]);
 
   const run = draft !== null && typeof draft === 'object' ? draft.restTimerRun : null;
   useEffect(() => {
@@ -375,6 +388,21 @@ export function ActiveWorkoutScreen({
     if (parsed.ok) await persist({ ...active, sessionDate: parsed.value });
   };
 
+  const settingsError = settingsFailed ? (
+    <div>
+      <p role="alert">{tAuditW3('active.settingsFailed')}</p>
+      <Button
+        variant="secondary"
+        onPress={() => {
+          setSettingsFailed(false);
+          setSettingsAttempt((n) => n + 1);
+        }}
+      >
+        {tAuditW3('active.settingsRetry')}
+      </Button>
+    </div>
+  ) : null;
+
   const exerciseOf = (id: Uuid, name: string): Exercise =>
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
 
@@ -392,6 +420,7 @@ export function ActiveWorkoutScreen({
       ) : null}
       {resumed ? <p role="status">{t('active.resumed')}</p> : null}
       {frozen ? <p role="status">{t('active.unconfirmedReadOnly')}</p> : null}
+      {settingsError}
       <TextField
         label={t('active.date')}
         type="date"
@@ -564,6 +593,7 @@ export function ActiveWorkoutScreen({
         open={dialog?.kind === 'picker'}
         exercises={exercises}
         places={places}
+        loadError={settingsError}
         onPick={(exercise) => void choose(exercise, active)}
         onCreated={(exercise) => {
           setExercises((all) => (all.some((e) => e.id === exercise.id) ? all : [...all, exercise]));

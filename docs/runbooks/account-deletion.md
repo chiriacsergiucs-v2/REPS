@@ -102,7 +102,10 @@ Record the outcome (date, `ok`, the receipt count) in the request log, then answ
 
 ## 6. What this procedure does not do
 
-- No scheduled purge. The periods for purging soft-deleted rows and old receipts are still open (OPEN-403), so no purge
-  function and no timer exists; soft-deleted rows of other accounts stay until those periods are decided.
+- No scheduled purge. The periods for purging soft-deleted rows and old receipts are still open (OPEN-403), so no timer
+  exists. For soft-deleted workout sessions the function `private.strength_purge_deleted` exists
+  (`supabase/migrations/20261210000220_strength_revise.sql`), but nothing calls it and API roles cannot run it. No purge
+  function exists for other soft-deleted journal rows or for receipts. Soft-deleted rows of other accounts stay until
+  those periods are decided.
 - No deletion of a trainer's clients: deleting a trainer removes the trainer's relationships, notes and cues, never the
   clients' own journals (T-227).

@@ -6,7 +6,7 @@
 // Sign-in is by e-mail code only: no link signs anyone in (owner decision, 2026-12-22). No global store: the account
 // lives in this provider, and signing out drops it, which unmounts every screen holding server data.
 import { identityData, type IdentityData, type Session } from '@reps/domain-identity';
-import { clearImportSession, keepSentImport, transferData } from '@reps/domain-transfer';
+import { clearImportSession, restoreSentImport, transferData } from '@reps/domain-transfer';
 import type { AccountId } from '@reps/shared/ids';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { loadedDays } from '../features/food/loaded-days.ts';
@@ -85,7 +85,7 @@ export function SessionProvider({
       if (restored.ok && !session) clearExportedCsvFiles();
       if (!session) return;
       void transferData.readSentImport(session.accountId).then((kept) => {
-        if (live && kept.ok && kept.value) keepSentImport(kept.value.accountId, kept.value.summary);
+        if (live && kept.ok && kept.value) restoreSentImport(kept.value);
       });
       resendWhenSupported(session.accountId);
     });

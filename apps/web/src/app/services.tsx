@@ -37,7 +37,7 @@ import {
   clearImportSession,
   importSessionGeneration,
   keepResentImports,
-  keepSentImport,
+  restoreSentImport,
   transferData,
   type SaveFile,
   type TransferData,
@@ -194,7 +194,7 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
         return;
       }
       void transfer.readSentImport(session.accountId).then((kept) => {
-        if (live && kept.ok && kept.value) keepSentImport(kept.value.accountId, kept.value.summary);
+        if (live && kept.ok && kept.value) restoreSentImport(kept.value);
       });
       // C-PL-05: the version check comes first; an unsupported build sends no command, so nothing is resent.
       void (checkVersion ? checkVersion() : Promise.resolve(null)).then((checked) => {

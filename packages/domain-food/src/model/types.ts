@@ -115,17 +115,6 @@ export type FoodField =
   | 'mealSlotId'
   | 'eatenAt'
   | NutrientKey;
-export type FoodInvalidCode =
-  | 'required'
-  | 'required_non_negative'
-  | 'positive'
-  | 'non_negative'
-  | 'measure_mismatch'
-  | 'prepared_value_required'
-  | 'unknown_zone'
-  | 'unknown'
-  | 'bad_time'
-  | 'replaced';
 export type FoodError =
   Invalid<FoodField | 'route' | 'macros' | 'baseRevision'> | NotFound | StaleRevision<FoodEntry> | CommonCommandError;
 

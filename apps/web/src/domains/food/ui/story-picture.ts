@@ -4,12 +4,9 @@
 // through the ro-RO formatters (QG-07). Colours come from the theme tokens on the page, with system colours as the
 // fallback, as in app/routes/summary-picture.ts. StoryScreen.tsx shows, shares and downloads
 // the canvas (Task 473).
-import { formatCivilDate, t } from '@reps/i18n';
-import { measuredAmount } from '@reps/i18n/food-keys';
+import { storyLine } from '@reps/app-core/food';
 import { tStory } from '@reps/i18n/w2food';
-import { formatAmount, type MacroKey, type StoryContent, type StoryItem } from '@reps/domain-food/model';
-import { withoutText } from './NutrientTotals.tsx';
-import { decimalText, energyText, entriesText } from './shared.ts';
+import type { StoryContent } from '@reps/domain-food/model';
 
 // Story format: a portrait picture, 9 by 16; it grows downwards when the lines need more room, nothing is cut.
 const WIDTH = 1080;
@@ -18,43 +15,6 @@ const PAD = 72;
 const TITLE_PX = 64;
 const BODY_PX = 44;
 const LINE_GAP = 1.5;
-
-const MACRO_LINE_KEY = {
-  carbohydrate: 'food.day.macros.carbohydrate',
-  protein: 'food.day.macros.protein',
-  fat: 'food.day.macros.fat',
-} as const satisfies Record<MacroKey, string>;
-const MACRO_NAME_KEY = {
-  carbohydrate: 'nutrient.carbs',
-  protein: 'nutrient.protein',
-  fat: 'nutrient.fat',
-} as const satisfies Record<MacroKey, string>;
-
-/** The text of one item; a macro total some entries lack says so, an unknown one is never 0 (BR-008). */
-function storyLine(item: StoryItem): string {
-  switch (item.field) {
-    case 'date':
-      return formatCivilDate(item.date, 'long');
-    case 'energy':
-      return tStory('food.story.energy', { energy: energyText(item.energy, item.unit) });
-    case 'entry_count':
-      return entriesText(item.count);
-    case 'food_names':
-      return item.name ?? t('food.entry.unnamed');
-    case 'portion':
-      return tStory('food.story.portion', {
-        portion: measuredAmount(decimalText(item.quantity), Number(item.quantity), item.measure),
-      });
-    default: {
-      const { macro, total, entriesWithout } = item.line;
-      if (total === null) return t('food.day.macros.unknown', { macro: t(MACRO_NAME_KEY[macro]) });
-      const text = t(MACRO_LINE_KEY[macro], { amount: formatAmount(total) });
-      return entriesWithout > 0
-        ? `${text} (${t('food.day.macros.incomplete', { without: withoutText(entriesWithout) })})`
-        : text;
-    }
-  }
-}
 
 /** The picture's title and lines as text, for the preview's accessible name. */
 export const storyText = (content: StoryContent): string =>

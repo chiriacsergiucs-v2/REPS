@@ -2,7 +2,9 @@
 // owner-only reads that load and fail on their own, so the entry list stays usable when one fails. Amounts only: a nutrient
 // no entry carries is not shown and a missing value is never counted as 0 (BR-008); nothing is converted (D-302).
 import { RetryBlock } from '../RetryBlock.tsx';
-import { plural, formatPercent, t, type MessageKey } from '@reps/i18n';
+import { macroText } from '@reps/app-core/food';
+import { withoutText } from '@reps/i18n/food-keys';
+import { formatPercent, t, type MessageKey } from '@reps/i18n';
 import { tW2Mobile } from '@reps/i18n/w2mobile';
 import {
   foodData,
@@ -15,8 +17,6 @@ import {
   type DayMacros,
   type DayNutrients,
   type DayTotals,
-  type MacroKey,
-  type MacroSummaryLine,
   type NutrientTarget,
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
@@ -58,31 +58,7 @@ function useDayRead<T>(
   return { value: view?.value ?? null, error: view?.error, retry: () => setAttempt((n) => n + 1) };
 }
 
-export function withoutText(count: number): string {
-  const n = String(count);
-  return plural(count, {
-    one: t('food.nutrient.withoutOne'),
-    few: t('food.nutrient.withoutMany', { n }),
-    other: t('food.nutrient.withoutLarge', { n }),
-  });
-}
-
-const MACRO_LINE_KEY = {
-  carbohydrate: 'food.day.macros.carbohydrate',
-  protein: 'food.day.macros.protein',
-  fat: 'food.day.macros.fat',
-} as const satisfies Record<MacroKey, MessageKey>;
-const MACRO_NAME_KEY = {
-  carbohydrate: 'nutrient.carbs',
-  protein: 'nutrient.protein',
-  fat: 'nutrient.fat',
-} as const satisfies Record<MacroKey, MessageKey>;
-
-function macroText(line: MacroSummaryLine): string {
-  return line.total === null
-    ? t('food.day.macros.unknown', { macro: t(MACRO_NAME_KEY[line.macro]) })
-    : t(MACRO_LINE_KEY[line.macro], { amount: formatAmount(line.total) });
-}
+export { withoutText };
 
 /** Macro totals of the day with each macro's share of the macro energy (C-FO-32, C-FO-33). */
 export function MacroTotals(props: Props & { totals: DayTotals }) {

@@ -2,7 +2,7 @@
 // preparation state, a measure, a nutrient, a target unit and a weekday, and the message of the command errors every
 // write shares. The keys are the model's values; each screen types a table with its model type, so a missing value fails
 // the typecheck there.
-import { pluralText, t, type Key } from './index.ts';
+import { plural, pluralText, t, type Key } from './index.ts';
 
 export const UNIT_KEY = { kcal: 'food.unit.kcal', kJ: 'food.unit.kJ' } as const satisfies Record<string, Key>;
 export const BASIS_KEY = {
@@ -34,6 +34,25 @@ export const NUTRIENT_LABEL = {
   sodium: 'food.nutrient.sodium',
   water: 'food.nutrient.water',
 } as const satisfies Record<string, Key>;
+export const MACRO_LINE_KEY = {
+  carbohydrate: 'food.day.macros.carbohydrate',
+  protein: 'food.day.macros.protein',
+  fat: 'food.day.macros.fat',
+} as const satisfies Record<string, Key>;
+export const MACRO_NAME_KEY = {
+  carbohydrate: 'nutrient.carbs',
+  protein: 'nutrient.protein',
+  fat: 'nutrient.fat',
+} as const satisfies Record<string, Key>;
+/** How many entries of a day carry no value for a nutrient (BR-008), in the matching plural form. */
+export function withoutText(count: number): string {
+  const n = String(count);
+  return plural(count, {
+    one: t('food.nutrient.withoutOne'),
+    few: t('food.nutrient.withoutMany', { n }),
+    other: t('food.nutrient.withoutLarge', { n }),
+  });
+}
 export const AMOUNT_UNIT_KEY = {
   g: 'food.measure.g',
   mg: 'food.unit.mg',

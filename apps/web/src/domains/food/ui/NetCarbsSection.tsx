@@ -5,12 +5,12 @@
 // counted as "without a value", and a day with no known entry reads "necunoscut", never 0. Fibre above carbohydrate is
 // the typed error, shown as its message, never clamped. Not shown to a trainer, no settings screen. Texts through t().
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { t } from '@reps/i18n';
+import { readFailureText, t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
 import type { CivilDate } from '@reps/shared/time';
 import { dayNetCarbs, formatAmount, type FoodEntry } from '@reps/domain-food/model';
 import type { FoodSettings, FoodSettingsData } from '@reps/domain-food';
-import { Checkbox } from '../../../ui-kit/index.ts';
+import { Button, Checkbox } from '../../../ui-kit/index.ts';
 import { withoutText } from './NutrientTotals.tsx';
 import type { FoodContext } from './shared.ts';
 import './food.css';
@@ -26,6 +26,9 @@ export function NetCarbsSection(props: NetCarbsSectionProps): ReactElement {
   const { settings, accountId, entries, online } = props;
   const [current, setCurrent] = useState<FoodSettings | null>(null);
   const [problem, setProblem] = useState<'save' | 'offline' | null>(null);
+  // A failed settings read is its own state: the switch is not drawn as off when the stored choice is unknown (QG-15).
+  const [readError, setReadError] = useState<{ readonly kind: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const inFlight = useRef(false);
 
   useEffect(() => {
@@ -33,12 +36,12 @@ export function NetCarbsSection(props: NetCarbsSectionProps): ReactElement {
     void settings.getSettings({ accountId }).then((result) => {
       if (!live) return;
       if (result.ok) setCurrent(result.value);
-      // A failed read leaves the default (off): the athlete can still switch it, and the save reports its own failure.
+      setReadError(result.ok ? null : result.error);
     });
     return () => {
       live = false;
     };
-  }, [settings, accountId]);
+  }, [settings, accountId, attempt]);
 
   const change = async (netCarbsMode: boolean): Promise<void> => {
     if (inFlight.current) return;
@@ -69,7 +72,18 @@ export function NetCarbsSection(props: NetCarbsSectionProps): ReactElement {
   }
   return (
     <section aria-label={t('food.netCarbs.toggle')} className="food__netcarbs">
-      <Checkbox label={t('food.netCarbs.toggle')} checked={on} onChange={(value) => void change(value)} />
+      {readError && current === null ? (
+        <>
+          <p role="alert" className="field__error">
+            {readFailureText(readError)}
+          </p>
+          <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
+            {t('action.retry')}
+          </Button>
+        </>
+      ) : (
+        <Checkbox label={t('food.netCarbs.toggle')} checked={on} onChange={(value) => void change(value)} />
+      )}
       {problem === 'save' || problem === 'offline' ? (
         <p role="alert" className="field__error">
           {t(problem === 'offline' ? 'error.offlineWrite' : 'error.generic')}

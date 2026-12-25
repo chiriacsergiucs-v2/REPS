@@ -3,7 +3,7 @@
 // (D-487, D-488). The controller's identity comes from release configuration (ADR-027).
 import type { ReactElement } from 'react';
 import type { ControllerResult } from '../../platform/controller.ts';
-import { t, type MessageKey } from '@reps/i18n';
+import { PRIVACY_DATA_KEYS, PRIVACY_RECIPIENT_KEYS, t, type MessageKey } from '@reps/i18n';
 import { BackButton } from '../BackButton.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
 import { ControllerDetails } from './ControllerDetails.tsx';
@@ -13,20 +13,6 @@ export interface PrivacyNoticeProps {
   /** Where "Înapoi" leads: the account screen when signed in, sign-in otherwise. */
   parent: string;
 }
-
-const DATA: ReadonlyArray<MessageKey> = [
-  'legal.data.account',
-  'legal.data.journal',
-  'legal.data.sharing',
-  'legal.data.pilot',
-  'legal.data.email',
-];
-const RECIPIENTS: ReadonlyArray<MessageKey> = [
-  'legal.recipients.backend',
-  'legal.recipients.host',
-  'legal.recipients.email',
-  'legal.recipients.trainer',
-];
 
 function Section({ title, children }: { title: MessageKey; children: ReactElement | ReactElement[] }): ReactElement {
   return (
@@ -56,13 +42,13 @@ export function PrivacyNotice({ controller, parent }: PrivacyNoticeProps): React
         <ControllerDetails controller={controller} withContact />
       </Section>
       <Section title="legal.data.title">
-        <List keys={DATA} />
+        <List keys={PRIVACY_DATA_KEYS} />
       </Section>
       <Section title="legal.basis.title">
         <p>{t('legal.basis.body')}</p>
       </Section>
       <Section title="legal.recipients.title">
-        <List keys={RECIPIENTS} />
+        <List keys={PRIVACY_RECIPIENT_KEYS} />
       </Section>
       <Section title="legal.retention.title">
         <p>{t('legal.retention.body')}</p>

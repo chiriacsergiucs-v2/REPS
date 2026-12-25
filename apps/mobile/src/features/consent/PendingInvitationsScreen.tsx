@@ -20,7 +20,9 @@ import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useAccount } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
+import { useSingleFlight } from '../use-single-flight.ts';
 import { LoadingLine } from '../ui.tsx';
+import { spellCode } from './spell-code.ts';
 
 const statusLine = (row: PendingInvitation): string =>
   `${t('pending.status')} · ${row.validity === 'expired' ? t('pending.expired') : t('pending.valid')}`;
@@ -42,6 +44,9 @@ export function PendingInvitationsScreen() {
 
   // The new code shows at the top, away from the button that asked for it.
   useAnnounce(issued ? tAuditW4('a11y.codeIssued', { item: issued.label }) : null, { everywhere: true });
+
+  // One reissue or cancel at a time.
+  const [busy, once] = useSingleFlight();
 
   const run = async ({ kind, row }: Ask) => {
     setAsk(null);
@@ -92,7 +97,7 @@ export function PendingInvitationsScreen() {
       {issued ? (
         <>
           <AppText>{issued.label}</AppText>
-          <AppText variant="display" selectable>
+          <AppText variant="display" selectable accessibilityLabel={spellCode(issued.code)}>
             {formatCode(issued.code)}
           </AppText>
           <AppText color="muted">{t('invite.sendHint')}</AppText>
@@ -105,7 +110,8 @@ export function PendingInvitationsScreen() {
           <Button
             label={t('pending.reissue')}
             accessibilityLabel={t('a11y.itemAction', { action: t('pending.reissue'), item: withheldRow.label })}
-            onPress={() => void run({ kind: 'reissue', row: withheldRow })}
+            disabled={busy}
+            onPress={() => once(() => run({ kind: 'reissue', row: withheldRow }))}
           />
         </>
       ) : null}
@@ -127,12 +133,14 @@ export function PendingInvitationsScreen() {
             label={t('pending.reissue')}
             accessibilityLabel={t('a11y.itemAction', { action: t('pending.reissue'), item: row.label })}
             variant="secondary"
+            disabled={busy}
             onPress={() => setAsk({ kind: 'reissue', row })}
           />
           <Button
             label={t('pending.cancel')}
             accessibilityLabel={t('a11y.itemAction', { action: t('pending.cancel'), item: row.label })}
             variant="danger"
+            disabled={busy}
             onPress={() => setAsk({ kind: 'cancel', row })}
           />
         </View>
@@ -151,7 +159,7 @@ export function PendingInvitationsScreen() {
         cancelLabel={t('action.cancel')}
         tone={ask?.kind === 'cancel' ? 'danger' : 'neutral'}
         onConfirm={() => {
-          if (ask) void run(ask);
+          if (ask) once(() => run(ask));
         }}
         onCancel={() => setAsk(null)}
       />

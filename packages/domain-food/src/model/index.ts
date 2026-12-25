@@ -247,7 +247,6 @@ export {
   type PlanRecipe,
 } from './plan-generator.ts';
 export {
-  recipePortion,
   recipeTotals,
   roundOnce,
   validateRecipe,
@@ -256,7 +255,6 @@ export {
   type RecipeField,
   type RecipeFood,
   type RecipeLine,
-  type RecipePortion,
   type RecipeProblem,
   type RecipeTotals,
   type RecipeValues,

@@ -310,7 +310,6 @@ export {
 } from './model/index.ts';
 // Recipe model (Task 143, C-FO-65): the form check, the batch totals and the values of a weight of cooked food.
 export {
-  recipePortion,
   recipeTotals,
   roundOnce,
   validateRecipe,
@@ -319,7 +318,6 @@ export {
   type RecipeField,
   type RecipeFood,
   type RecipeLine,
-  type RecipePortion,
   type RecipeProblem,
   type RecipeTotals,
   type RecipeValues,

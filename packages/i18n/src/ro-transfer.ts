@@ -116,7 +116,6 @@ export const roTransfer = {
 
   'import.doneTitle': 'Import încheiat',
   'import.doneSummary': 'Seturi importate: {sets} · Antrenamente: {sessions}',
-  'import.sessions': '{n} antrenament | {n} antrenamente | {n} de antrenamente',
   'import.notImported': 'Rânduri neimportate: {n}',
   'import.dupSkipped': 'Duplicate sărite: {n}',
   'import.unlinkedLabels': 'Denumiri nelegate: {labels}',

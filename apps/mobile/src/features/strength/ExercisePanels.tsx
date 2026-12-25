@@ -7,6 +7,7 @@
 import { formatDecimal, t } from '@reps/i18n';
 import {
   computePlateBreakdown,
+  parsePairCount,
   strengthData,
   validateExerciseName,
   type Equipment,
@@ -208,15 +209,13 @@ export function PlatesPanel(props: {
     setNotSaved(false);
     const barMass = read(bar);
     if (!unit || !barMass) return setMessage(t('plates.barRequired'));
+    // Unanswered is not "no": it is neither calculated nor saved.
+    if (collars === null) return setMessage(t('plates.collarsRequired'));
     const collarValue = collars === 'yes' ? read(collarMass) : null;
     if (collars === 'yes' && !collarValue) return setMessage(t('form.number'));
-    // Digits only: Number() would read 1e1 and 0x10; a value that is not a plain positive integer is refused (QG-15).
-    const platePairs = pairs.map((p) => ({
-      mass: read(p.mass),
-      pairs: /^[0-9]+$/.test(p.pairs) ? Number(p.pairs) : Number.NaN,
-    }));
+    const platePairs = pairs.map((p) => ({ mass: read(p.mass), pairs: parsePairCount(p.pairs) }));
     if (platePairs.length === 0) return setMessage(t('plates.noPairs'));
-    if (platePairs.some((p) => !p.mass || !Number.isSafeInteger(p.pairs) || p.pairs < 1)) {
+    if (platePairs.some((p) => !p.mass || p.pairs === null)) {
       return setMessage(t('form.number'));
     }
     const targetValue = read(target);
@@ -226,7 +225,7 @@ export function PlatesPanel(props: {
       barMass,
       collarsCounted: collars === 'yes',
       collarMass: collarValue,
-      platePairs: platePairs.map((p) => ({ mass: p.mass as Decimal, pairs: p.pairs })),
+      platePairs: platePairs.map((p) => ({ mass: p.mass as Decimal, pairs: p.pairs as number })),
     };
     const computed = computePlateBreakdown({ target: targetValue, targetUnit: unit, equipment: typed });
     if (!computed.ok) {

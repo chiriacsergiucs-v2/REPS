@@ -17,6 +17,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import {
   computePlateBreakdown,
+  parsePairCount,
   findSameName,
   LOAD_UNITS,
   searchExerciseList,
@@ -42,11 +43,13 @@ export function ExercisePicker(props: {
   exercises: ReadonlyArray<Exercise>;
   /** F-052 place choice (Task 294), passed only by a build that enables it (T-201). */
   places?: PlaceParts | undefined;
+  /** A failed read of the exercises or settings, with its Retry: the dialog covers the screen's own message. */
+  loadError?: ReactElement | null;
   onPick: (exercise: Exercise) => void;
   onCreated: (exercise: Exercise) => void;
   onClose: () => void;
 }): ReactElement | null {
-  const { ctx, open, exercises, places, onPick, onCreated, onClose } = props;
+  const { ctx, open, exercises, places, loadError, onPick, onCreated, onClose } = props;
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,7 +79,8 @@ export function ExercisePicker(props: {
         <places.Choice accountId={ctx.accountId} onTags={setPlaceTags} />
       ) : null}
       <TextField label={t('picker.search')} value={text} onChange={(v) => (setText(v), setError(null))} />
-      {exercises.length === 0 && text.trim() === '' ? <p>{t('picker.empty')}</p> : null}
+      {loadError}
+      {exercises.length === 0 && text.trim() === '' && !loadError ? <p>{t('picker.empty')}</p> : null}
       {matches.length > 0 ? (
         <ul className="strength__list">
           {matches.map((exercise) => (
@@ -386,11 +390,13 @@ export function PlatesDialog(props: {
     setNotSaved(false);
     const barMass = read(bar);
     if (!unit || !barMass) return setMessage(t('plates.barRequired'));
+    // Unanswered is not "no": it is neither calculated nor saved.
+    if (collars === null) return setMessage(t('plates.collarsRequired'));
     const collarValue = collars === 'yes' ? read(collarMass) : null;
     if (collars === 'yes' && !collarValue) return setMessage(t('form.number'));
-    const platePairs = pairs.map((p) => ({ mass: read(p.mass), pairs: Number(p.pairs) }));
+    const platePairs = pairs.map((p) => ({ mass: read(p.mass), pairs: parsePairCount(p.pairs) }));
     if (platePairs.length === 0) return setMessage(t('plates.noPairs'));
-    if (platePairs.some((p) => !p.mass || !Number.isSafeInteger(p.pairs) || p.pairs < 1)) {
+    if (platePairs.some((p) => !p.mass || p.pairs === null)) {
       return setMessage(t('form.number'));
     }
     const targetValue = read(target);
@@ -400,7 +406,7 @@ export function PlatesDialog(props: {
       barMass,
       collarsCounted: collars === 'yes',
       collarMass: collarValue,
-      platePairs: platePairs.map((p) => ({ mass: p.mass as Decimal, pairs: p.pairs })),
+      platePairs: platePairs.map((p) => ({ mass: p.mass as Decimal, pairs: p.pairs as number })),
     };
     const computed = computePlateBreakdown({ target: targetValue, targetUnit: unit, equipment: typed });
     if (!computed.ok) {

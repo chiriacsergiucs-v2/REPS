@@ -48,10 +48,16 @@ export const roStrength = {
   'active.saveSet': 'Salvează setul',
   'active.setDeleted': 'Set șters',
   'active.setSavedAnnounce': 'Set {n} salvat: {summary}',
-  'active.storageFailed': 'Setul nu a putut fi salvat pe acest dispozitiv.',
+  'active.storageFailed': 'Setul nu a putut fi salvat pe acest dispozitiv. Încearcă din nou.',
+  /** proposed here: the draft could not be removed. */
+  'active.discardFailed': 'La antrenament nu s-a putut renunța pe acest dispozitiv. Încearcă din nou.',
+  /** proposed here: the draft could not be read, so nothing was changed. */
+  'active.readFailed': 'Antrenamentul nu a putut fi citit de pe acest dispozitiv. Încearcă din nou.',
+  /** proposed here: the finish could not read or keep the draft. */
+  'active.finishFailed': 'Antrenamentul nu a putut fi încheiat pe acest dispozitiv. Încearcă din nou.',
   'active.unconfirmed': 'Antrenamentul nu este confirmat încă. Este păstrat pe acest dispozitiv.',
   'active.unconfirmedNoDiscard':
-    'Nu poți folosi „Renunță” până nu primești răspunsul: deschide antrenamentul și apasă „Încearcă din nou”.',
+    'Nu poți folosi „Renunță la antrenament” până nu primești răspunsul: deschide antrenamentul și apasă „Încearcă din nou”.',
   'active.unconfirmedReadOnly':
     'Antrenamentul a fost trimis, dar confirmarea nu a sosit. Seturile nu se mai pot modifica până la răspuns.',
   /** proposed here: open the set form for an exercise already in the workout. */
@@ -83,6 +89,8 @@ export const roStrength = {
   'calendar.title': 'Calendar',
   'calendar.dayCount': '{date}: {n} antrenament | {date}: {n} antrenamente | {date}: {n} de antrenamente',
   'calendar.loadFailed': 'Luna nu s-a putut încărca. Încearcă din nou.',
+  /** proposed here: the chosen day's sessions could not be read. */
+  'calendar.dayFailed': 'Antrenamentele din această zi nu s-au putut încărca.',
   'calendar.emptyMonth': 'Niciun antrenament înregistrat în această lună.',
   'calendar.noLogged': 'Niciun antrenament înregistrat în această zi',
   'calendar.offlineNotLoaded': 'Luna aceasta nu a fost încărcată înainte. Revino când ai conexiune.',
@@ -104,6 +112,8 @@ export const roStrength = {
   'plates.calculate': 'Confirmă și calculează',
   'plates.collarMass': 'Greutatea unui închizător',
   'plates.collars': 'Închizători',
+  /** proposed here: the collars question has no default. */
+  'plates.collarsRequired': 'Alege dacă numeri închizătorii.',
   'plates.collarsNo': 'Nu le număr',
   'plates.collarsYes': 'Le număr',
   'plates.infeasible': 'Nu se poate forma',

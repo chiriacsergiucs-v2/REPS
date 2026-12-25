@@ -24,7 +24,7 @@ export function finishEffect(outcome: FinishOutcome): FinishEffect {
         messageKey: outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected',
       };
     case 'storage_unavailable':
-      return { messageKey: 'active.storageFailed' };
+      return { messageKey: 'active.finishFailed' };
   }
 }
 

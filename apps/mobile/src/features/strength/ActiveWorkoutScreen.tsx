@@ -271,7 +271,7 @@ export function ActiveWorkoutScreen() {
       return queueDraftWrite(async () => {
         const found = await strengthData.loadDraft(accountId);
         if (!found.ok) {
-          setMessage(t('active.storageFailed'));
+          setMessage(t('active.readFailed'));
           return false;
         }
         if (!found.value) {
@@ -430,7 +430,7 @@ export function ActiveWorkoutScreen() {
     });
     if (!done.ok)
       return setMessage(
-        done.error.kind === 'unconfirmed' ? t('active.unconfirmedNoDiscard') : t('active.storageFailed'),
+        done.error.kind === 'unconfirmed' ? t('active.unconfirmedNoDiscard') : t('active.discardFailed'),
       );
     leaveEnded();
   };

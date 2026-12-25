@@ -115,7 +115,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
         setDraft(outcome.draft);
         return setMessage(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
       case 'storage_unavailable':
-        return setMessage(t('active.storageFailed'));
+        return setMessage(t('active.finishFailed'));
     }
   };
 
@@ -123,7 +123,10 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
     if (!conflict) return;
     const done = await data.discardDraft(conflict);
     setConflict(null);
-    if (!done.ok) return setMessage(t('active.unconfirmedNoDiscard'));
+    if (!done.ok)
+      return setMessage(
+        t(done.error.kind === 'unconfirmed' ? 'active.unconfirmedNoDiscard' : 'active.discardFailed'),
+      );
     setDraft(null);
   };
 

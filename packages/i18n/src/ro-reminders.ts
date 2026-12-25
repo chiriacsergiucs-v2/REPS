@@ -29,7 +29,7 @@ export const roReminders = {
   'reminders.stale': 'Setarea s-a schimbat în altă parte. Am încărcat varianta curentă; verific-o și salvează din nou.',
   'reminders.notSaved': 'Nu am putut salva. Încearcă din nou.',
   'reminders.error.kind': 'Tipul de memento nu este valid.',
-  'reminders.error.localTime': 'Scrie ora ca OO:MM, de la 00:00 la 23:59.',
+  'reminders.error.localTime': 'Introdu ora ca OO:MM, de la 00:00 la 23:59.',
   'reminders.error.timeZone': 'Fusul orar nu este valid.',
   'reminders.error.weekdays': 'Alege cel puțin o zi.',
   'reminders.error.weekdaysDuplicate': 'O zi apare de două ori.',

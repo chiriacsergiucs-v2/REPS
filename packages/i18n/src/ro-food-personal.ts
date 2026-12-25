@@ -22,9 +22,9 @@ export const roFoodPersonal = {
   'food.personal.name.required': 'Scrie numele alimentului.',
   'food.personal.basis.required': 'Alege la 100 g sau la 100 ml.',
   'food.personal.energyUnit.required': 'Alege unitatea de energie.',
-  'food.personal.energyValue.required_non_negative': 'Scrie energia ca număr, fără valori negative.',
+  'food.personal.energyValue.required_non_negative': 'Introdu energia ca număr, fără valori negative.',
   'food.personal.proteinPerBasis.non_negative': 'Proteinele trebuie să fie un număr fără valori negative.',
   'food.personal.fatPerBasis.non_negative': 'Grăsimile trebuie să fie un număr fără valori negative.',
   'food.personal.carbohydratePerBasis.non_negative': 'Carbohidrații trebuie să fie un număr fără valori negative.',
-  'food.personal.portionQuantity.positive': 'Scrie o porție mai mare decât 0.',
+  'food.personal.portionQuantity.positive': 'Introdu o porție mai mare decât 0.',
 } as const satisfies Record<string, string>;

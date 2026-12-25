@@ -36,8 +36,8 @@ export const roFoodRecipe = {
   'food.recipe.builder.saved': 'Rețeta a fost salvată.',
   'food.recipe.builder.nameRequired': 'Scrie numele rețetei.',
   'food.recipe.builder.ingredientsRequired': 'Adaugă cel puțin un ingredient.',
-  'food.recipe.builder.weightPositive': 'Scrie o greutate mai mare decât 0.',
-  'food.recipe.builder.portionsWhole': 'Scrie un număr întreg de porții, de la 1.',
+  'food.recipe.builder.weightPositive': 'Introdu o greutate mai mare decât 0.',
+  'food.recipe.builder.portionsWhole': 'Introdu un număr întreg de porții, de la 1.',
   'food.recipe.builder.oneUnit': 'Toate ingredientele trebuie să aibă aceeași unitate de energie (kcal sau kJ).',
 } as const satisfies Record<string, string>;
 

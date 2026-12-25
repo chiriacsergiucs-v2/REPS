@@ -47,8 +47,15 @@ export const foodTrainerReads: FoodTrainerReads = {
     return done.ok ? ok(toGoal(done.value)) : done;
   },
   async getClientGoals({ clientId }) {
-    const rows = await query<Parameters<typeof toGoalFromRow>[0]>('food_goals', GOAL_COLUMNS, { client_id: clientId });
+    const rows = await query<Parameters<typeof toGoalFromRow>[0]>(
+      'food_goals',
+      GOAL_COLUMNS,
+      { client_id: clientId },
+      undefined,
+      { column: 'created_at', ascending: false },
+    );
     if (!rows.ok) return err(readError(rows.error));
-    return ok(rows.value.map(toGoalFromRow));
+    // Latest start first and, on the same start, the one saved last (a stable sort), as `food_get_goals` answers.
+    return ok(rows.value.map(toGoalFromRow).sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom)));
   },
 };

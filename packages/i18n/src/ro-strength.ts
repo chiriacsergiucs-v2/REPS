@@ -41,7 +41,7 @@ export const roStrength = {
   'active.stateDraftKept': 'Antrenament păstrat pe dispozitiv',
   'active.plates': 'Discuri',
   'active.prefillFrom': 'din {date}',
-  'active.rejected': 'Serverul nu a acceptat antrenamentul. Verifică seturile și încearcă din nou.',
+  'active.rejected': 'Antrenamentul nu a fost acceptat. Verifică seturile și încearcă din nou.',
   'active.repsInteger': 'Repetările trebuie să fie un număr întreg.',
   'active.repsMin': 'Repetările trebuie să fie cel puțin 1.',
   'active.resumed': 'Antrenament în desfășurare — reluat',
@@ -82,7 +82,7 @@ export const roStrength = {
   'calendar.title': 'Calendar',
   'calendar.dayCount': '{date}: {n} antrenament | {date}: {n} antrenamente | {date}: {n} de antrenamente',
   'calendar.loadFailed': 'Luna nu s-a putut încărca. Încearcă din nou.',
-  'calendar.emptyMonth': 'Niciun antrenament înregistrat în această lună',
+  'calendar.emptyMonth': 'Niciun antrenament înregistrat în această lună.',
   'calendar.noLogged': 'Niciun antrenament înregistrat în această zi',
   'calendar.offlineNotLoaded': 'Luna aceasta nu a fost încărcată înainte. Revino când ai conexiune.',
 

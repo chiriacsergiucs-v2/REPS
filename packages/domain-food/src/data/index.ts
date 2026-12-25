@@ -472,12 +472,22 @@ export const foodData: FoodData = {
     );
   },
   async getNutrientTargets({ accountId }) {
-    const rows = await query<NutrientTarget>('food_nutrient_targets', TARGET_COLUMNS, { client_id: accountId });
+    const rows = await query<NutrientTarget>(
+      'food_nutrient_targets',
+      TARGET_COLUMNS,
+      { client_id: accountId },
+      undefined,
+      {
+        column: 'created_at',
+        ascending: false,
+      },
+    );
     if (!rows.ok) return err(readError(rows.error));
     return ok(
       rows.value
         .filter((row) => row.clientId === accountId)
         .map(toTarget)
+        // A stable sort: on the same start the one saved last stays first.
         .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom)),
     );
   },

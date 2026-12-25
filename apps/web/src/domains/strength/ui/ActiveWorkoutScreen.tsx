@@ -219,7 +219,7 @@ export function ActiveWorkoutScreen({
     async (next: WorkoutDraft): Promise<boolean> => {
       const stored = await data.saveDraft(next);
       if (!stored.ok) {
-        setMessage(t('active.storageFailed'));
+        if (stored.error.kind !== 'finish_in_flight') setMessage(t('active.storageFailed'));
         return false;
       }
       setDraft(next);
@@ -261,6 +261,8 @@ export function ActiveWorkoutScreen({
   if (draft === null) return <LoadingState rows={1} />;
   const active = draft;
   const frozen = active.status === 'unconfirmed';
+  // While the finish is sent the screen is read-only too: a change now would not be in what was sent.
+  const readOnly = frozen || busy;
 
   const saveSet = async () => {
     if (!current) return;
@@ -384,7 +386,7 @@ export function ActiveWorkoutScreen({
         label={t('active.date')}
         type="date"
         value={active.sessionDate}
-        readOnly={frozen}
+        readOnly={readOnly}
         onChange={(v) => void changeDate(v)}
       />
 
@@ -396,9 +398,11 @@ export function ActiveWorkoutScreen({
               ? t('timer.done')
               : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
           </p>
-          <Button variant="secondary" onPress={() => void persist({ ...active, restTimerRun: null })}>
-            {t('timer.stop')}
-          </Button>
+          {busy ? null : (
+            <Button variant="secondary" onPress={() => void persist({ ...active, restTimerRun: null })}>
+              {t('timer.stop')}
+            </Button>
+          )}
         </div>
       ) : null}
       {/* Mounted before the countdown ends so the polite announcement of "Pauza s-a încheiat" is not missed. */}
@@ -431,7 +435,7 @@ export function ActiveWorkoutScreen({
           <section key={exerciseId} className="strength__block" aria-labelledby={headId}>
             <div className="strength__block-head">
               <h2 id={headId}>{exercise.name}</h2>
-              {items.length > 0 && !frozen ? (
+              {items.length > 0 && !readOnly ? (
                 <MenuButton label={t('exercise.menu', { exercise: exercise.name })} items={items} />
               ) : null}
             </div>
@@ -444,11 +448,11 @@ export function ActiveWorkoutScreen({
                 .map((s, index) => (
                   <li key={s.id} data-set={s.id} className="strength__set">
                     <span>{setSummary(s)}</span>
-                    {warmup && frozen ? <warmup.Marker set={s} /> : null}
-                    {warmup && !frozen ? (
+                    {warmup && readOnly ? <warmup.Marker set={s} /> : null}
+                    {warmup && !readOnly ? (
                       <warmup.Toggle set={s} onChange={(isWarmup) => void persist(setWarmup(active, s.id, isWarmup))} />
                     ) : null}
-                    {frozen ? null : (
+                    {readOnly ? null : (
                       <span className="strength__set-actions">
                         <Button
                           variant="text"
@@ -469,7 +473,7 @@ export function ActiveWorkoutScreen({
                   </li>
                 ))}
             </ol>
-            {!frozen && current?.id !== exerciseId ? (
+            {!readOnly && current?.id !== exerciseId ? (
               <Button
                 variant="secondary"
                 onPress={() => void choose(exercise, active)}
@@ -482,7 +486,7 @@ export function ActiveWorkoutScreen({
         );
       })}
 
-      {!frozen && current ? (
+      {!readOnly && current ? (
         <section ref={formRef} className="strength__form" aria-label={t('active.setForm', { exercise: current.name })}>
           <h2>{current.name}</h2>
           {previousSet ? <previousSet.Label exerciseId={current.id} today={civilDateAt(now(), ctx.zone)} /> : null}
@@ -505,7 +509,7 @@ export function ActiveWorkoutScreen({
         </section>
       ) : null}
 
-      {!frozen ? (
+      {!readOnly ? (
         <Button variant="secondary" icon="plus" onPress={() => setDialog({ kind: 'picker' })}>
           {t('active.addExercise')}
         </Button>
@@ -522,7 +526,7 @@ export function ActiveWorkoutScreen({
         >
           {frozen ? t('action.retry') : t('active.finish')}
         </Button>
-        {frozen ? null : (
+        {readOnly ? null : (
           <Button variant="danger" onPress={() => setDialog({ kind: 'discard' })}>
             {t('active.discard')}
           </Button>

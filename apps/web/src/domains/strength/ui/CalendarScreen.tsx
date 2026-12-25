@@ -55,7 +55,8 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
   const [days, setDays] = useState<Days>('loading');
   const [attempt, setAttempt] = useState(0);
   const [chosen, setChosen] = useState<CivilDate | null>(null);
-  const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | null>(null);
+  const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed' | null>(null);
+  const [dayAttempt, setDayAttempt] = useState(0);
   const today = civilDateAt(now(), zone);
 
   useEffect(() => {
@@ -74,11 +75,11 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
   useEffect(() => {
     if (!chosen) return;
     let live = true;
-    void data.listSessions(chosen, chosen).then((r) => live && setSessions(r.ok ? r.value : []));
+    void data.listSessions(chosen, chosen).then((r) => live && setSessions(r.ok ? r.value : 'failed'));
     return () => {
       live = false;
     };
-  }, [data, chosen]);
+  }, [data, chosen, dayAttempt]);
 
   const counts = new Map(Array.isArray(days) ? days.map((d) => [d.date, d.sessionCount] as const) : []);
   const inMonth = Array.isArray(days) && days.some((d) => d.date >= `${month}-01` && d.date <= lastDayOf(month));
@@ -169,6 +170,20 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
           <>
             <h2>{formatCivilDate(chosen, 'long')}</h2>
             {sessions === 'loading' ? <LoadingState rows={1} /> : null}
+            {sessions === 'failed' ? (
+              <div>
+                <p>{t('calendar.dayFailed')}</p>
+                <Button
+                  variant="secondary"
+                  onPress={() => {
+                    setSessions('loading');
+                    setDayAttempt((n) => n + 1);
+                  }}
+                >
+                  {t('action.retry')}
+                </Button>
+              </div>
+            ) : null}
             {Array.isArray(sessions) && sessions.length === 0 ? <p>{t('calendar.noLogged')}</p> : null}
             {Array.isArray(sessions) ? (
               <ul className="strength__list">

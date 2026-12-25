@@ -89,6 +89,8 @@ export const roStrength = {
   'calendar.title': 'Calendar',
   'calendar.dayCount': '{date}: {n} antrenament | {date}: {n} antrenamente | {date}: {n} de antrenamente',
   'calendar.loadFailed': 'Luna nu s-a putut încărca. Încearcă din nou.',
+  /** proposed here: the chosen day's sessions could not be read. */
+  'calendar.dayFailed': 'Antrenamentele din această zi nu s-au putut încărca.',
   'calendar.emptyMonth': 'Niciun antrenament înregistrat în această lună.',
   'calendar.noLogged': 'Niciun antrenament înregistrat în această zi',
   'calendar.offlineNotLoaded': 'Luna aceasta nu a fost încărcată înainte. Revino când ai conexiune.',

@@ -58,6 +58,19 @@ export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
   return [state, reload];
 }
 
+/** The connection could not be read: why, and a retry. */
+export function ConnectionError({ error, onRetry }: { error: { readonly kind: string }; onRetry(): void }) {
+  return (
+    <div className="screen">
+      <BackButton parent="/conexiuni" />
+      <p role="alert">{readFailureText(error)}</p>
+      <Button variant="secondary" onPress={onRetry}>
+        {t('action.retry')}
+      </Button>
+    </div>
+  );
+}
+
 export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactElement | null {
   const { account, now, data } = useServices();
   const online = useOnlineStatus();
@@ -68,17 +81,7 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
   if (!account) return null;
   if (conn.status === 'loading') return <LoadingState rows={3} />;
   if (conn.status === 'missing') return <DeniedState backTo={href('/conexiuni')} />;
-  if (conn.status === 'error') {
-    return (
-      <div className="screen">
-        <BackButton parent="/conexiuni" />
-        <p role="alert">{readFailureText(conn.error)}</p>
-        <Button variant="secondary" onPress={reload}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
-  }
+  if (conn.status === 'error') return <ConnectionError error={conn.error} onRetry={reload} />;
   const c = conn.value;
   const label = clientLabel(c);
   return (

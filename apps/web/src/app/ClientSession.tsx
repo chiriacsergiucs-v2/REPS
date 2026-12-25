@@ -13,7 +13,7 @@ import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, deviceZone } from '@reps/shared/time';
 import { Button, DeniedState, LoadingState, readFailureText, useRefocus } from '../ui-kit/index.ts';
-import { clientPath, useTrainerConnection } from './ClientPage.tsx';
+import { clientPath, ConnectionError, useTrainerConnection } from './ClientPage.tsx';
 import { href } from './router.tsx';
 import { ScreenTitle } from './ScreenTitle.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
@@ -34,7 +34,7 @@ export function ClientSession({
 }): ReactElement | null {
   const { account, now, data } = useServices();
   const online = useOnlineStatus();
-  const [conn] = useTrainerConnection(relationshipId);
+  const [conn, reload] = useTrainerConnection(relationshipId);
   const [read, setRead] = useState<Read>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const today = civilDateAt(now(), deviceZone());
@@ -73,6 +73,7 @@ export function ClientSession({
 
   if (!account) return null;
   if (conn.status === 'missing') return <DeniedState backTo={href('/conexiuni')} />;
+  if (conn.status === 'error') return <ConnectionError error={conn.error} onRetry={reload} />;
   if (conn.status !== 'ready' || (online && read.status === 'loading')) return <LoadingState rows={3} />;
   const label = clientLabel(conn.value);
   if (!online) {

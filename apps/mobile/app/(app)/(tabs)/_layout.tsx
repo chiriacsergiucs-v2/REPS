@@ -10,6 +10,9 @@ import { consentScreenLayout } from '../../../src/features/identity/ConsentGate.
 
 export default function TabsLayout() {
   const theme = useTheme();
+  // The Outline surface marks the current tab with a wider brand bar (ADR-055); brand on light is too faint, so focus.
+  const outline = theme.id.endsWith('outline');
+  const marker = outline && theme.scheme === 'dark' ? theme.colors.brand : null;
   return (
     <Tabs
       screenLayout={consentScreenLayout}
@@ -20,7 +23,14 @@ export default function TabsLayout() {
         // Labels only until the design-system artifact supplies icons. The icon slot holds a bar over the current tab, so
         // it is told apart without colour (WCAG 1.4.1).
         tabBarIcon: ({ focused, color }) => (
-          <View style={{ width: 24, height: 4, borderRadius: 2, backgroundColor: focused ? color : 'transparent' }} />
+          <View
+            style={{
+              width: outline ? 48 : 24,
+              height: 4,
+              borderRadius: outline ? 0 : 2,
+              backgroundColor: focused ? (marker ?? color) : 'transparent',
+            }}
+          />
         ),
         // Opaque: the glass themes' surface200 lets whatever is behind the bar through, under the labels.
         tabBarStyle: { backgroundColor: theme.colors.surface100, borderTopColor: theme.colors.cardBorder },

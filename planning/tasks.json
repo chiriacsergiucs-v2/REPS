@@ -46069,7 +46069,7 @@
       "title": "Mobile: outlined components, tab bar and surface choice in ui-native and the Expo app",
       "epic": 198,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -46082,7 +46082,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Pull request 509. Phone app: outline radii in the generated native theme, kept under every design theme, and a wider tab marker; phone tests and typecheck pass locally. NOT done: no background glow on the phone (no gradient library), not merged, not built, not seen on a device.",
       "history": [
         {
           "date": "2026-12-25",

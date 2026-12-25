@@ -216,8 +216,19 @@ const raw = {
   },
 } as const;
 
+/** The outline themes draw their own shapes: inputs, cards and buttons take the outline radius tokens (ADR-055). */
+const outlineRadius: Record<RadiusName, number> = {
+  ...radius,
+  md: radius.outlineInput,
+  lg: radius.outlineCard,
+  pill: radius.outlineControl,
+};
+
 export const themes: Record<ThemeId, NativeTheme> = Object.fromEntries(
-  THEME_IDS.map((id) => [id, { ...raw[id], text, spacing, radius, glassBlur }]),
+  THEME_IDS.map((id) => [
+    id,
+    { ...raw[id], text, spacing, radius: id.endsWith('outline') ? outlineRadius : radius, glassBlur },
+  ]),
 ) as Record<ThemeId, NativeTheme>;
 
 /** The default theme: dark glass. */

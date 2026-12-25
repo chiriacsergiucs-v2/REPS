@@ -87,7 +87,8 @@ describe.each(WIDTHS)('SCR-114 at %i px', (width) => {
   test('a saved empty choice shows the food names', async () => {
     saved({ excludedFields: [], revision: 3 });
     open(width);
-    expect((await preview()).getAttribute('aria-label')).toContain(NAME);
+    const image = await preview();
+    await waitFor(() => expect(image.getAttribute('aria-label')).toContain(NAME));
     expect(field('food_names').checked).toBe(true);
     expect(drawn.join('\n')).toContain(NAME);
   });

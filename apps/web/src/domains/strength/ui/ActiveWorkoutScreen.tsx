@@ -151,6 +151,9 @@ export function ActiveWorkoutScreen({
   const [current, setCurrent] = useState<{ id: Uuid; name: string } | null>(null);
   const [form, setForm] = useState<FormValues>(EMPTY);
   const [prefillHint, setPrefillHint] = useState<string | null>(null);
+  // A prefill answers late: it fills the form only for the latest choice, and only while nothing was typed.
+  const chooseSeq = useRef(0);
+  const formTouched = useRef(false);
   const [problems, setProblems] = useState<SetProblem[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   // Task 246: the last finish answer that leaves the draft on the device, shown as its own tag (D-317, ADR-010, ADR-024).
@@ -232,13 +235,14 @@ export function ActiveWorkoutScreen({
     setDialog(null);
     setCurrent({ id: exercise.id, name: exercise.name });
     setProblems([]);
-    const prefill = await data.resumePrefill(exercise.id, active);
+    // The values of the exercise chosen before are never shown, or saved, under this one.
+    setForm(EMPTY);
+    setPrefillHint(null);
+    formTouched.current = false;
     setFormOpened((n) => n + 1);
-    if (!prefill) {
-      setForm(EMPTY);
-      setPrefillHint(null);
-      return;
-    }
+    const seq = ++chooseSeq.current;
+    const prefill = await data.resumePrefill(exercise.id, active);
+    if (chooseSeq.current !== seq || formTouched.current || !prefill) return;
     setForm(toForm(prefill));
     setPrefillHint(
       prefill.from.kind === 'previous_session'
@@ -494,7 +498,10 @@ export function ActiveWorkoutScreen({
           <SetFields
             values={form}
             problems={problems}
-            onChange={setForm}
+            onChange={(values) => {
+              formTouched.current = true;
+              setForm(values);
+            }}
             {...(prefillHint ? { hint: prefillHint } : {})}
           />
           <div className="strength__actions">

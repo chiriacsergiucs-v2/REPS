@@ -156,6 +156,8 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
   const { data, savedMeals, accountId, online, onSaved } = props;
   const [date, setDate] = useState<string>(props.date);
   const [entries, setEntries] = useState<FoodEntry[] | null>(null);
+  const [readError, setReadError] = useState<{ readonly kind: string } | null>(null);
+  const [reads, setReads] = useState(0);
   const [picked, setPicked] = useState<ReadonlySet<Uuid>>(new Set());
   const [name, setName] = useState('');
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
@@ -166,15 +168,19 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
     const parsed = parseCivilDate(date);
     if (!parsed.ok) return;
     let live = true;
+    // The list of the day before is not this day's: it goes while the read runs.
+    setEntries(null);
+    setReadError(null);
+    setPicked(new Set());
     void data.getFoodDay({ date: parsed.value, accountId }).then((day) => {
       if (!live) return;
-      setEntries(day.ok ? day.value.entries : []);
-      setPicked(new Set());
+      if (day.ok) setEntries(day.value.entries);
+      else setReadError(day.error);
     });
     return () => {
       live = false;
     };
-  }, [data, accountId, date]);
+  }, [data, accountId, date, reads]);
 
   const saveable = (entries ?? []).filter((entry) => savedMealLineFromEntry(entry) !== null);
 
@@ -207,7 +213,15 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
     <section aria-labelledby="saved-meals-save">
       <h2 id="saved-meals-save">{t('food.savedMeal.saveAction')}</h2>
       <TextField type="date" label={t('food.savedMeal.pickEntries')} value={date} onChange={setDate} />
-      {entries === null ? <LoadingState rows={2} /> : null}
+      {entries === null && !readError ? <LoadingState rows={2} /> : null}
+      {readError ? (
+        <div>
+          <p role="alert">{readFailureText(readError)}</p>
+          <Button variant="secondary" onPress={() => setReads((n) => n + 1)}>
+            {t('action.retry')}
+          </Button>
+        </div>
+      ) : null}
       {entries !== null && saveable.length === 0 ? <EmptyState text={t('food.day.empty')} /> : null}
       {saveable.length > 0 ? (
         <ul className="food__list">

@@ -27,7 +27,7 @@ import {
   TextField,
   useFocusRefusal,
 } from '../../../ui-kit/index.ts';
-import { baseCommandMessage, BASIS_KEY, decimalText, UNIT_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import { baseCommandMessage, BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import './food.css';
 
 export interface RoutineScreenProps extends FoodContext {
@@ -58,10 +58,11 @@ const fromItem = (item: RoutineItem): Form => ({
   itemId: item.id,
   ...(item.revision === undefined ? {} : { revision: item.revision }),
   name: item.foodName ?? '',
-  energy: decimalText(item.labelEnergyValue),
+  // Input text, never grouped: the parser reads "." as the decimal mark.
+  energy: item.labelEnergyValue.replace('.', ','),
   unit: item.energyUnit,
   basis: item.basis,
-  portion: decimalText(item.portionQuantity),
+  portion: item.portionQuantity.replace('.', ','),
   days: new Set(item.weekdays),
   active: item.active,
 });

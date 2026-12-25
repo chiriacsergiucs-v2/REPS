@@ -123,6 +123,8 @@ describe('ScheduleScreen', () => {
     mockSchedule.removeScheduleOverride.mockImplementation(async () => ok(skip));
     await open(<ScheduleScreen />);
     await press(remove);
+    expect(mockSchedule.removeScheduleOverride).not.toHaveBeenCalled();
+    await press(tScheduleRemove('schedule.override.removeYes'));
     await waitFor(() =>
       expect(mockSchedule.removeScheduleOverride).toHaveBeenCalledWith(
         { override: skip, baseRevision: 2 },
@@ -147,6 +149,8 @@ describe('ScheduleScreen', () => {
     mockSchedule.removeScheduleOverride.mockImplementation(async () => err({ kind: 'not_found' }));
     await open(<ScheduleScreen />);
     await press(remove);
+    expect(mockSchedule.removeScheduleOverride).not.toHaveBeenCalled();
+    await press(tScheduleRemove('schedule.override.removeYes'));
     expect(await screen.findByText(tScheduleRemove('schedule.error.gone'))).toBeTruthy();
     await waitFor(() => expect(mockSchedule.readWeekSchedule).toHaveBeenCalledTimes(2));
   });

@@ -100,7 +100,7 @@ describe('native dashboard host edit mode', () => {
     const food = toolbarOf(FOOD);
     expect(food.getByRole('button', { name: action(tWidgets('dashboard.moveDown'), FOOD) })).toBeTruthy();
     expect(food.getByRole('button', { name: action(tWidgets('dashboard.remove'), FOOD) })).toBeTruthy();
-    expect(food.queryByRole('button', { name: action(tWidgets('dashboard.moveUp'), FOOD) })).toBeNull();
+    expect(food.getByRole('button', { name: action(tWidgets('dashboard.moveUp'), FOOD) })).toBeDisabled();
     // Food is M here, so the one other size it offers is Mare.
     expect(
       food.getByRole('button', {

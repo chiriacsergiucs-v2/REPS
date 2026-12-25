@@ -169,6 +169,7 @@ create function tap.reads(p_of uuid) returns table (fn text, answer jsonb) langu
       (select id from public.food_meal_plan_items where client_id = p_of))),
     ('strength_client_previous_sessions',
       format('public.strength_client_previous_sessions(%L)', tap.jid(p_of, 'session'))),
+    ('strength_daily_series', 'public.strength_daily_series(''2026-12-07'', ''2026-12-09'')'),
     ('strength_get_client_session', format('public.strength_get_client_session(%L)', tap.jid(p_of, 'session'))),
     ('strength_get_session', format('public.strength_get_session(%L)', tap.jid(p_of, 'session'))),
     ('strength_get_week_schedule', 'public.strength_get_week_schedule(''2026-12-07'')'),

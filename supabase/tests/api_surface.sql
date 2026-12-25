@@ -28,6 +28,7 @@ insert into tap.exposed_function values
   ('public.strength_resume_set(uuid)'),                             -- C-ST-11 (WP-042)
   ('public.strength_list_sessions(date,date)'),                     -- C-ST-12 (WP-042)
   ('public.strength_list_sessions(date,date,integer)'),             -- C-ST-12 bounded (Task 782)
+  ('public.strength_daily_series(date,date)'),                      -- PF-051 (ledger P6-21)
   ('public.strength_list_exercise_sessions(uuid,integer)'),         -- C-ST-12 one exercise (Task 782)
   ('public.strength_previous_set(uuid,uuid)'),                      -- C-ST-48 (Task 200)
   ('public.strength_get_session(uuid)'),                            -- C-ST-13 (WP-042)

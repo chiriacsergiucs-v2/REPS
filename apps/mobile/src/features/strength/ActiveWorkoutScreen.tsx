@@ -48,6 +48,7 @@ import { AccessibilityInfo, Alert, View } from 'react-native';
 import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
 import { cancelRestEndNotification, useRestEndNotification } from '../../platform/rest-alerts.ts';
 import { FEATURE_F_050, FEATURE_F_057 } from '../feature-constants.ts';
+import { confirmDiscard as askDiscard } from '../confirm-discard.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
 import { strengthRoutes } from '../routes.ts';
@@ -152,7 +153,6 @@ function RestTimerPanel(props: {
       return setError(commandText(done.error));
     }
     onChanged(done.value);
-    onClose();
   };
 
   return (
@@ -314,6 +314,9 @@ export function ActiveWorkoutScreen() {
   }, [updateDraft]);
 
   if (panel === null && typed) setTyped(false);
+
+  /** Android back, "close" and "cancel": typed values are dropped only after a question. */
+  const closeSheet = () => (typed ? askDiscard(() => setPanel(null)) : setPanel(null));
 
   /** A write refused as stale: read the exercises and their settings again, so the next try has their revisions. */
   const reload = () => setSettingsAttempt((n) => n + 1);
@@ -625,7 +628,7 @@ export function ActiveWorkoutScreen() {
       ) : null}
 
       {!readOnly && panel ? (
-        <BottomSheet open title={panelTitle(panel)} onClose={() => setPanel(null)} closeOnBackdrop={!typed}>
+        <BottomSheet open title={panelTitle(panel)} onClose={closeSheet} closeOnBackdrop={!typed}>
           {panel?.kind === 'edit' ? (
             <View style={{ gap: theme.spacing.space2 }}>
               <SetFields
@@ -645,7 +648,7 @@ export function ActiveWorkoutScreen() {
                 }}
               />
               {message ? <StatusBanner tone="error" message={message} /> : null}
-              <Button variant="secondary" label={t('action.cancel')} onPress={() => setPanel(null)} />
+              <Button variant="secondary" label={t('action.cancel')} onPress={closeSheet} />
             </View>
           ) : null}
 
@@ -663,7 +666,7 @@ export function ActiveWorkoutScreen() {
               </AppText>
               <Button label={t('action.save')} onPress={() => void saveEffort(panel)} />
               {message ? <StatusBanner tone="error" message={message} /> : null}
-              <Button variant="secondary" label={t('action.cancel')} onPress={() => setPanel(null)} />
+              <Button variant="secondary" label={t('action.cancel')} onPress={closeSheet} />
             </View>
           ) : null}
 
@@ -676,7 +679,7 @@ export function ActiveWorkoutScreen() {
                 setExercises((all) => (all.some((e) => e.id === exercise.id) ? all : [...all, exercise]));
                 void choose(exercise);
               }}
-              onClose={() => setPanel(null)}
+              onClose={closeSheet}
             />
           ) : null}
           {panel?.kind === 'timer' ? (
@@ -684,11 +687,12 @@ export function ActiveWorkoutScreen() {
               exercise={panel.exercise}
               onStale={reload}
               timer={timers.find((x) => x.exerciseId === panel.exercise.id) ?? null}
-              onChanged={(timer) =>
-                setTimers((all) => [...all.filter((x) => x.exerciseId !== timer.exerciseId), timer])
-              }
+              onChanged={(timer) => {
+                setTimers((all) => [...all.filter((x) => x.exerciseId !== timer.exerciseId), timer]);
+                setPanel(null);
+              }}
               onInput={() => setTyped(true)}
-              onClose={() => setPanel(null)}
+              onClose={closeSheet}
             />
           ) : null}
           {panel?.kind === 'reminder' ? (
@@ -696,15 +700,16 @@ export function ActiveWorkoutScreen() {
               exercise={panel.exercise}
               onStale={reload}
               reminder={reminders.find((r) => r.exerciseId === panel.exercise.id) ?? null}
-              onChanged={(reminder) =>
-                setReminders((all) => [...all.filter((r) => r.exerciseId !== reminder.exerciseId), reminder])
-              }
+              onChanged={(reminder) => {
+                setReminders((all) => [...all.filter((r) => r.exerciseId !== reminder.exerciseId), reminder]);
+                setPanel(null);
+              }}
               onRemoved={(reminder) => {
                 setRemovedReminder(reminder);
                 AccessibilityInfo.announceForAccessibility(t('reminder.removed'));
               }}
               onInput={() => setTyped(true)}
-              onClose={() => setPanel(null)}
+              onClose={closeSheet}
             />
           ) : null}
           {panel?.kind === 'rename' ? (
@@ -720,7 +725,7 @@ export function ActiveWorkoutScreen() {
                 setCurrent((c) => (c?.id === renamed.id ? { id: renamed.id, name: renamed.name } : c));
                 setPanel(null);
               }}
-              onClose={() => setPanel(null)}
+              onClose={closeSheet}
             />
           ) : null}
           {panel?.kind === 'plates' ? (
@@ -730,7 +735,7 @@ export function ActiveWorkoutScreen() {
               onSaved={setEquipment}
               onStale={reload}
               onInput={() => setTyped(true)}
-              onClose={() => setPanel(null)}
+              onClose={closeSheet}
             />
           ) : null}
         </BottomSheet>

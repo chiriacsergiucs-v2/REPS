@@ -138,7 +138,6 @@ export function ReminderPanel(props: {
     setBusy(false);
     if (!done.ok) return fail(done.error);
     onChanged(done.value);
-    onClose();
   };
 
   const remove = async () => {
@@ -157,7 +156,6 @@ export function ReminderPanel(props: {
     const removed = { ...live, ...done.value };
     onChanged(removed);
     onRemoved(removed);
-    onClose();
   };
 
   return (

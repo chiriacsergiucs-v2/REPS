@@ -94,9 +94,9 @@ check failing outside this work; `docs/flow-07/operating-model.md` §7.2.
 | ID | Title                                                          | Files                                                                      | Needs   | Example                          | Flow     | Checks     | Agent | Mechanical | Status |
 | -- | -------------------------------------------------------------- | -------------------------------------------------------------------------- | ------- | -------------------------------- | -------- | ---------- | ----- | ---------- | ------ |
 | T1 | Bring pull request 495 up to date with `main` and merge it     | this goal file, `goals/README.md`                                          | none    | `goals/README.md:18`             | Records  | C1, C6     | main  | yes        | merged   |
-| T2 | Static audit: `expo-system-ui`, APK permissions, `expo-doctor` | `apps/mobile/{package.json,app.config.ts}`, `pnpm-lock.yaml`, runbook      | T1      | `apps/mobile/app.config.ts:96`   | Build    | C2, C3, C6 | main  | no         | in review   |
-| T3 | Write the phone check table in the runbook and hand over APK   | `docs/runbooks/mobile-build.md`                                            | T2      | `docs/runbooks/mobile-build.md:1` | Records | C4         | main  | yes        | in review   |
-| T4 | Owner runs PH-1 to PH-9; fix each failure and rebuild          | unknown                                                                    | T3      | `apps/mobile/src/platform`       | Bug      | C5, C6     | main  | no         | todo   |
+| T2 | Static audit: `expo-system-ui`, APK permissions, `expo-doctor` | `apps/mobile/{package.json,app.config.ts}`, `pnpm-lock.yaml`, runbook      | T1      | `apps/mobile/app.config.ts:96`   | Build    | C2, C3, C6 | main  | no         | merged      |
+| T3 | Write the phone check table in the runbook and hand over APK   | `docs/runbooks/mobile-build.md`                                            | T2      | `docs/runbooks/mobile-build.md:1` | Records | C4         | main  | yes        | merged      |
+| T4 | Owner runs PH-1 to PH-9; fix each failure and rebuild          | unknown                                                                    | T3      | `apps/mobile/src/platform`       | Bug      | C5, C6     | main  | no         | in progress   |
 | T5 | Record results in the planning tasks and close                 | `planning/tasks.json`, `planning/test-gaps.md`, this file                  | T4      | `planning/tasks.json` task 911   | Records  | C7         | main  | yes        | todo   |
 
 T2 rules: add `expo-system-ui` only after `supermatt:dependency-vetting`, pinned to the Expo SDK version. Remove a
@@ -179,3 +179,5 @@ Max loops: 5 (a loop is one APK build and phone check round).
 - 2026-12-24: built. APK run 51591983776 had passed on pull request 495; nothing was installed on a phone.
 - 2026-12-25: T1 done: pull request 495 merged by the owner. T2: `expo-system-ui` 58.0.6 (Expo's own package, MIT) added,
   `SYSTEM_ALERT_WINDOW` blocked; `expo-doctor` findings left, reasons in the runbook.
+- 2026-12-25: loop 1, PH-1 fail (owner): the app crashes on start. Cause: Hermes has no `Intl.PluralRules` (absent from the
+  APK engine), created at load in `packages/i18n`. Fixed with the Romanian rule in code.

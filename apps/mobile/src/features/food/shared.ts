@@ -49,7 +49,7 @@ export const entrySubtitle = (entry: FoodEntry, before: ReadonlyArray<string | n
 
 export const entryName = (entry: FoodEntry): string => entry.foodName ?? t('food.entry.unnamed');
 
-/** "{n} intrare | {n} intrări | {n} de intrări" (Intl.PluralRules ro: one, few, other). */
+/** "{n} intrare | {n} intrări | {n} de intrări" (CLDR ro: one, few, other). */
 export const entriesText = (count: number): string => pluralText(t('food.entries', { n: String(count) }), count);
 
 export { shortDate };

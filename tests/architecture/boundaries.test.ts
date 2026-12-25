@@ -137,6 +137,10 @@ describe('T-174 domain boundaries on the source', () => {
   test('T-174 EN-7 a matrix that differs from domains.md, or an edge that is no domain edge, fails', () => {
     expect(rules(checkDocs(domainsDoc, { ...MATRIX, transfer: [] }))).toContain('EN-7');
     expect(rules(checkDocs(domainsDoc, { ...MATRIX, identity: ['food'] }))).toContain('EN-7');
+    // Audit P3-02: a row that lost a column separator reads its forbidden list as allowed.
+    const merged = domainsDoc.replace(/^(\| food \|.*) \| ([^|]*\|)$/m, '$1 $2');
+    expect(merged).not.toBe(domainsDoc);
+    expect(rules(checkDocs(merged))).toContain('EN-7');
   });
 
   test('T-174 EN-7 domains.md V1 edges equal the code matrix and each is a domain edge', () => {

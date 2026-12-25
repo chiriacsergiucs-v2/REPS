@@ -290,8 +290,15 @@ export function checkNetwork(tree: SourceTree, door = NETWORK_DOOR, rule = 'EN-5
   return out;
 }
 
-/** EN-7: parse domains.md: the V1 TypeScript edges table and the Domain table's Allowed dependencies column. */
-export function docsMatrix(doc: string): { v1: Record<string, string[]>; domainEdges: Record<string, string[]> } {
+/**
+ * EN-7: parse domains.md: the V1 TypeScript edges table and the Domain table's Allowed dependencies column.
+ * `badRows` names the Domain table rows whose cell count differs from the header's (a lost separator merges cells).
+ */
+export function docsMatrix(doc: string): {
+  v1: Record<string, string[]>;
+  domainEdges: Record<string, string[]>;
+  badRows: string[];
+} {
   const names = [
     'identity',
     'measurement',
@@ -324,17 +331,22 @@ export function docsMatrix(doc: string): { v1: Record<string, string[]>; domainE
   const [header = [], ...body] = lines(table('## Domain table'));
   const allowedColumn = header.indexOf('Allowed dependencies');
   const domainEdges: Record<string, string[]> = {};
+  const badRows: string[] = [];
   for (const cells of body) {
+    if (cells.length !== header.length) badRows.push((cells[1] ?? '').split(/[ (]/)[0] ?? '');
     const domain = words((cells[1] ?? '').split(/[ (]/)[0] ?? '')[0];
     const allowed = cells[allowedColumn] ?? '';
     if (domain) domainEdges[domain] = allowed === 'none' ? [] : words(allowed);
   }
-  return { v1, domainEdges };
+  return { v1, domainEdges, badRows };
 }
 
 export function checkDocs(doc: string, matrix: Record<string, readonly string[]> = MATRIX): Violation[] {
-  const { v1, domainEdges } = docsMatrix(doc);
-  const out: Violation[] = [];
+  const { v1, domainEdges, badRows } = docsMatrix(doc);
+  const out: Violation[] = badRows.map((row) => ({
+    rule: 'EN-7',
+    detail: `domain table: the ${row} row does not have the header's cell count`,
+  }));
   const keys = new Set([...Object.keys(v1), ...Object.keys(matrix)]);
   for (const key of keys) {
     const docs = [...(v1[key] ?? ['(missing)'])].sort().join(', ');

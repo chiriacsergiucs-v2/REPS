@@ -16,6 +16,7 @@ import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate, IanaZone } from '@reps/shared/time';
 import { AppText, Button, ChoiceGroup, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
+import { FlatList, View } from 'react-native';
 import { pendingKey, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -116,99 +117,116 @@ function PersonalFoods({
     return key ? { errorText: t(key) } : {};
   };
 
+  // A FlatList, so a long list of foods is drawn a window at a time. Header and footer are elements, not components,
+  // so a typed value keeps its focus across renders.
   return (
-    <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title" accessibilityRole="header">
-        {t('food.personal.title')}
-      </AppText>
-      {foods.status === 'loading' ? <LoadingLine /> : null}
-      {foods.status === 'error' ? <RetryBlock error={foods.error} onRetry={reload} /> : null}
-      {foods.status === 'ready' && foods.value.length === 0 ? (
-        <AppText color="muted">{t('food.personal.empty')}</AppText>
-      ) : null}
-      {servingLoad.status === 'error' ? <RetryBlock error={servingLoad.error} onRetry={reloadServings} /> : null}
-      {foods.status === 'ready'
-        ? foods.value.map((food) => (
-            <Surface key={food.id} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
-              <AppText>{food.name}</AppText>
-              <AppText variant="caption" color="muted">
-                {t('food.personal.rowMeta', {
-                  energy: energyText(food.energyValue, food.energyUnit),
-                  basis: t(BASIS_KEY[food.basis]),
-                })}
-              </AppText>
-              {FEATURE_F_030 ? (
-                <ServingControls
-                  food={food}
-                  list={servingRows?.filter((row) => row.foodId === food.id) ?? null}
-                  accountId={accountId}
-                  online={online}
-                  onSaved={reloadServings}
-                  renderLog={(serving) => (
-                    <LogServing
-                      food={food}
-                      serving={serving}
-                      accountId={accountId}
-                      online={online}
-                      today={today}
-                      zone={zone}
-                    />
-                  )}
-                />
-              ) : null}
-            </Surface>
-          ))
-        : null}
-      <AppText accessibilityRole="header">{t('food.personal.formTitle')}</AppText>
-      <TextField
-        label={t('food.personal.name')}
-        value={draft.name}
-        editable={!unconfirmed}
-        onChangeText={(name) => update({ name })}
-        {...error('name')}
-      />
-      <ChoiceGroup
-        legend={t('food.personal.basis')}
-        value={draft.basis}
-        options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
-        disabled={unconfirmed}
-        onChange={(basis) => update({ basis })}
-        {...error('basis')}
-      />
-      <TextField
-        label={t('food.personal.energyValue')}
-        value={draft.energyValue}
-        keyboardType="decimal-pad"
-        editable={!unconfirmed}
-        onChangeText={(energyValue) => update({ energyValue })}
-        {...error('energyValue')}
-      />
-      <ChoiceGroup
-        legend={t('food.personal.energyUnit')}
-        value={draft.energyUnit}
-        options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
-        disabled={unconfirmed}
-        onChange={(energyUnit) => update({ energyUnit })}
-        {...error('energyUnit')}
-      />
-      {MACROS.map(([field, label]) => (
-        <TextField
-          key={field}
-          label={t(label)}
-          value={draft[field]}
-          keyboardType="decimal-pad"
-          editable={!unconfirmed}
-          onChangeText={(value) => update({ [field]: value })}
-          {...error(field)}
-        />
-      ))}
-      <NoteLine note={message} />
-      {draft.basis === null ? <AppText color="muted">{t('food.personal.basisNeeded')}</AppText> : null}
-      <Button
-        label={unconfirmed ? t('action.retry') : t('food.personal.save')}
-        disabled={busy || draft.basis === null}
-        onPress={() => submit(checkedInput)}
+    <Screen>
+      <FlatList
+        data={foods.status === 'ready' ? foods.value : []}
+        keyExtractor={(food) => food.id}
+        // The rows also draw the servings, which are read apart from the foods.
+        extraData={[servingRows, online]}
+        contentContainerStyle={{ gap: theme.spacing.space4 }}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        ListHeaderComponent={
+          <View style={{ gap: theme.spacing.space4 }}>
+            <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+            <AppText variant="title" accessibilityRole="header">
+              {t('food.personal.title')}
+            </AppText>
+            {foods.status === 'loading' ? <LoadingLine /> : null}
+            {foods.status === 'error' ? <RetryBlock error={foods.error} onRetry={reload} /> : null}
+            {foods.status === 'ready' && foods.value.length === 0 ? (
+              <AppText color="muted">{t('food.personal.empty')}</AppText>
+            ) : null}
+            {servingLoad.status === 'error' ? <RetryBlock error={servingLoad.error} onRetry={reloadServings} /> : null}
+          </View>
+        }
+        renderItem={({ item: food }) => (
+          <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+            <AppText>{food.name}</AppText>
+            <AppText variant="caption" color="muted">
+              {t('food.personal.rowMeta', {
+                energy: energyText(food.energyValue, food.energyUnit),
+                basis: t(BASIS_KEY[food.basis]),
+              })}
+            </AppText>
+            {FEATURE_F_030 ? (
+              <ServingControls
+                food={food}
+                list={servingRows?.filter((row) => row.foodId === food.id) ?? null}
+                accountId={accountId}
+                online={online}
+                onSaved={reloadServings}
+                renderLog={(serving) => (
+                  <LogServing
+                    food={food}
+                    serving={serving}
+                    accountId={accountId}
+                    online={online}
+                    today={today}
+                    zone={zone}
+                  />
+                )}
+              />
+            ) : null}
+          </Surface>
+        )}
+        ListFooterComponent={
+          <View style={{ gap: theme.spacing.space4 }}>
+            <AppText accessibilityRole="header">{t('food.personal.formTitle')}</AppText>
+            <TextField
+              label={t('food.personal.name')}
+              value={draft.name}
+              editable={!unconfirmed}
+              onChangeText={(name) => update({ name })}
+              {...error('name')}
+            />
+            <ChoiceGroup
+              legend={t('food.personal.basis')}
+              value={draft.basis}
+              options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
+              disabled={unconfirmed}
+              onChange={(basis) => update({ basis })}
+              {...error('basis')}
+            />
+            <TextField
+              label={t('food.personal.energyValue')}
+              value={draft.energyValue}
+              keyboardType="decimal-pad"
+              editable={!unconfirmed}
+              onChangeText={(energyValue) => update({ energyValue })}
+              {...error('energyValue')}
+            />
+            <ChoiceGroup
+              legend={t('food.personal.energyUnit')}
+              value={draft.energyUnit}
+              options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
+              disabled={unconfirmed}
+              onChange={(energyUnit) => update({ energyUnit })}
+              {...error('energyUnit')}
+            />
+            {MACROS.map(([field, label]) => (
+              <TextField
+                key={field}
+                label={t(label)}
+                value={draft[field]}
+                keyboardType="decimal-pad"
+                editable={!unconfirmed}
+                onChangeText={(value) => update({ [field]: value })}
+                {...error(field)}
+              />
+            ))}
+            <NoteLine note={message} />
+            {draft.basis === null ? <AppText color="muted">{t('food.personal.basisNeeded')}</AppText> : null}
+            <Button
+              label={unconfirmed ? t('action.retry') : t('food.personal.save')}
+              disabled={busy || draft.basis === null}
+              onPress={() => submit(checkedInput)}
+            />
+          </View>
+        }
       />
     </Screen>
   );

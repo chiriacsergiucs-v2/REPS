@@ -30,14 +30,14 @@ never approves its own implementation.
 1. List the domains and the edges the diff or plan touches.
 2. Check each edge against the domain table and the V1 TypeScript edges of `domains.md`.
 3. Check each new type, table, function or policy against `contracts.md` and `data-model.md`.
-4. Run the EN checks that exist (EN-1..EN-8; built by WP-023 and the SQL tests).
+4. Run EN-1 locally (`pnpm lint`); CI runs the unit and SQL EN checks (EN-2..EN-8).
 5. Decide whether a stop condition of operating-model §7.2 applies. If it does, report that an ADR is required (next
    number from `docs/adr/ADR-000-index.md`, D-703; created pending in `docs/adr/`, D-731); never self-approve it.
 6. Report findings by severity: blocking, should fix, note.
 
 ## Checks
 
-`pnpm lint` (EN-1) and `pnpm test:unit` (EN-2..EN-7) once WP-023 has built them; `pnpm check:refs`.
+`pnpm lint` (EN-1) and `pnpm check:refs`. CI runs the unit tests (EN-2..EN-7, D-723).
 
 ## Gates enforced
 
@@ -46,7 +46,7 @@ QG-03, QG-23, QG-24 (ADR part of a model, data, schema or network change).
 ## Done when
 
 - [ ] Every touched edge is listed and checked, with file and line.
-- [ ] EN checks that exist are green, with their output.
+- [ ] Local EN checks are green, with their output; the CI ones are reported as run in CI.
 - [ ] Every new public symbol is exported from its domain's `index.ts`.
 - [ ] The ADR question is answered yes or no, with the §7.2 item that decides it.
 - [ ] An unresolvable boundary question is raised through `docs/flow-07/change-management.md` as a question on the

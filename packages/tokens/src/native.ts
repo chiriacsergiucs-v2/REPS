@@ -1,9 +1,16 @@
 // Generated from packages/tokens/tokens.json by `pnpm --filter @reps/tokens run generate`. Do not edit.
-// The typed native theme (ADR-032, Task 705): four themes, colours, spacing, radius and the type scale. Glass surfaces keep
+// The typed native theme (ADR-032, Task 705): six themes, colours, spacing, radius and the type scale. Glass surfaces keep
 // their translucent colours; `glass`, `glassBlur` and `glassEdge` (the inset top highlight and the outer shadow,
-// null in the solid themes) are what the glass surface draws (Task 713). The font is the platform's system font (the token's CSS stack is web-only).
+// null in the solid and outline themes) are what the glass surface draws (Task 713). The font is the platform's system font (the token's CSS stack is web-only).
 
-export const THEME_IDS = ['dark-glass', 'dark-solid', 'light-glass', 'light-solid'] as const;
+export const THEME_IDS = [
+  'dark-glass',
+  'dark-solid',
+  'light-glass',
+  'light-solid',
+  'dark-outline',
+  'light-outline',
+] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 export type ThemeScheme = 'dark' | 'light';
 export type ColorName =
@@ -22,7 +29,7 @@ export type ColorName =
   | 'warn'
   | 'error';
 export type SpacingName = 'space1' | 'space2' | 'space4' | 'space6';
-export type RadiusName = 'md' | 'lg' | 'pill';
+export type RadiusName = 'md' | 'lg' | 'pill' | 'outlineCard' | 'outlineControl' | 'outlineInput';
 export type TextStyleName = 'display' | 'title' | 'body' | 'caption';
 
 export type TextStyle = {
@@ -41,7 +48,7 @@ export type NativeTheme = {
   scheme: ThemeScheme;
   /** True in the two glass themes: their surfaces draw a blur and the glass edge (Task 713). */
   glass: boolean;
-  /** The glass edge: a 1px inset top highlight and an outer drop shadow (iOS shadow props); null in the solid themes. */
+  /** The glass edge: a 1px inset top highlight and an outer drop shadow (iOS shadow props); null in the solid and outline themes. */
   glassEdge: GlassEdge | null;
   colors: Record<ColorName, string>;
   text: Record<TextStyleName, TextStyle>;
@@ -58,7 +65,14 @@ const text: Record<TextStyleName, TextStyle> = {
   caption: { fontSize: 11, lineHeight: 14, fontWeight: '500' },
 };
 const spacing: Record<SpacingName, number> = { space1: 4, space2: 8, space4: 16, space6: 24 };
-const radius: Record<RadiusName, number> = { md: 14, lg: 26, pill: 999 };
+const radius: Record<RadiusName, number> = {
+  md: 14,
+  lg: 26,
+  pill: 999,
+  outlineCard: 16,
+  outlineControl: 8,
+  outlineInput: 10,
+};
 const glassBlur = 22;
 
 const raw = {
@@ -143,6 +157,50 @@ const raw = {
       surface100: '#f2f2f7',
       surface200: '#ffffff',
       cardBorder: '#e5e5ea',
+      controlBorder: '#7c7c85',
+      ink: '#0b0b0f',
+      muted: '#6b6b73',
+      brand: '#92e82a',
+      brandInk: '#000000',
+      accent: '#fa114f',
+      fresh: '#12c5cf',
+      focus: '#2f6b00',
+      ok: '#2f6b00',
+      warn: '#8a5a00',
+      error: '#c4002f',
+    },
+  },
+  'dark-outline': {
+    id: 'dark-outline',
+    scheme: 'dark',
+    glass: false,
+    glassEdge: null,
+    colors: {
+      surface100: '#050507',
+      surface200: '#0d0d0d99',
+      cardBorder: '#f2f2f273',
+      controlBorder: '#76767d',
+      ink: '#ffffff',
+      muted: '#ffffffa0',
+      brand: '#92e82a',
+      brandInk: '#000000',
+      accent: '#fa114f',
+      fresh: '#1eeaef',
+      focus: '#92e82a',
+      ok: '#92e82a',
+      warn: '#ffb340',
+      error: '#ff6b87',
+    },
+  },
+  'light-outline': {
+    id: 'light-outline',
+    scheme: 'light',
+    glass: false,
+    glassEdge: null,
+    colors: {
+      surface100: '#f7f7f9',
+      surface200: '#ffffffd9',
+      cardBorder: '#0b0b0f40',
       controlBorder: '#7c7c85',
       ink: '#0b0b0f',
       muted: '#6b6b73',

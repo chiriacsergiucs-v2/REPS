@@ -45984,7 +45984,7 @@
       "title": "Outlined surface in the design-system artifact and generated tokens, dark and light",
       "epic": 198,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -45997,11 +45997,11 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Pull request 509. Design-system artifact updated to version 4 (themes dark-outline and light-outline, radius-outline tokens) and tokens.json, native.ts and web.css regenerated; contrast and token tests pass locally. NOT done: not merged; the soft background glow and component shapes are built in Tasks 916 and 917; not seen on a device.",
       "history": [
         {
           "date": "2026-12-25",
-          "note": "Created on the owner's request for the outlined style (ADR-054)."
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
         }
       ],
       "was": [],
@@ -46030,7 +46030,7 @@
       "history": [
         {
           "date": "2026-12-25",
-          "note": "Created on the owner's request for the outlined style (ADR-054)."
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
         }
       ],
       "was": [],
@@ -46058,7 +46058,7 @@
       "history": [
         {
           "date": "2026-12-25",
-          "note": "Created on the owner's request for the outlined style (ADR-054)."
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
         }
       ],
       "was": [],
@@ -46086,7 +46086,7 @@
       "history": [
         {
           "date": "2026-12-25",
-          "note": "Created on the owner's request for the outlined style (ADR-054)."
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
         }
       ],
       "was": [],
@@ -46115,7 +46115,7 @@
       "history": [
         {
           "date": "2026-12-25",
-          "note": "Created on the owner's request for the outlined style (ADR-054)."
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
         }
       ],
       "was": [],

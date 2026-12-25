@@ -2,7 +2,7 @@
 // artifact's token file copied unchanged. Follows reserv's generator pattern (packages/tokens/scripts/generate-css.ts):
 // `node scripts/generate-native.mjs` writes the file, `--check` fails when the committed file is stale.
 // tokens.json is data only: its `usage` prose is never read or acted on. The same run also writes src/web.css, the web
-// stylesheet of the four themes (Task 714); `--check` covers both files. Glass blur and the glass edge shadow are not
+// stylesheet of the six themes (Task 714); `--check` covers both files. Glass blur and the glass edge shadow are not
 // drawn natively (solid fallback): the theme carries `glass: true` and the blur radius so a later task can add them
 // (expo-blur decision).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ const tokensPath = fileURLToPath(new URL('../tokens.json', import.meta.url));
 const outputPath = fileURLToPath(new URL('../src/native.ts', import.meta.url));
 const webOutputPath = fileURLToPath(new URL('../src/web.css', import.meta.url));
 const themesCssPath = fileURLToPath(new URL('../src/themes.css', import.meta.url));
-const THEME_IDS = ['dark-glass', 'dark-solid', 'light-glass', 'light-solid'];
+const THEME_IDS = ['dark-glass', 'dark-solid', 'light-glass', 'light-solid', 'dark-outline', 'light-outline'];
 
 const fail = (message) => {
   throw new Error(`tokens.json: ${message}`);
@@ -128,9 +128,9 @@ export function render(values) {
     return `  '${id}': { id: '${id}', scheme: '${scheme}', glass: ${glass}, glassEdge: ${JSON.stringify(glassEdge[id])}, colors: ${JSON.stringify(own)} },`;
   };
   return `// Generated from packages/tokens/tokens.json by \`pnpm --filter @reps/tokens run generate\`. Do not edit.
-// The typed native theme (ADR-032, Task 705): four themes, colours, spacing, radius and the type scale. Glass surfaces keep
+// The typed native theme (ADR-032, Task 705): six themes, colours, spacing, radius and the type scale. Glass surfaces keep
 // their translucent colours; \`glass\`, \`glassBlur\` and \`glassEdge\` (the inset top highlight and the outer shadow,
-// null in the solid themes) are what the glass surface draws (Task 713). The font is the platform's system font (the token's CSS stack is web-only).
+// null in the solid and outline themes) are what the glass surface draws (Task 713). The font is the platform's system font (the token's CSS stack is web-only).
 
 export const THEME_IDS = ${JSON.stringify(THEME_IDS)} as const;
 export type ThemeId = (typeof THEME_IDS)[number];
@@ -164,7 +164,7 @@ export type NativeTheme = {
   scheme: ThemeScheme;
   /** True in the two glass themes: their surfaces draw a blur and the glass edge (Task 713). */
   glass: boolean;
-  /** The glass edge: a 1px inset top highlight and an outer drop shadow (iOS shadow props); null in the solid themes. */
+  /** The glass edge: a 1px inset top highlight and an outer drop shadow (iOS shadow props); null in the solid and outline themes. */
   glassEdge: GlassEdge | null;
   colors: Record<ColorName, string>;
   text: Record<TextStyleName, TextStyle>;
@@ -197,6 +197,8 @@ const THEME_RULES = {
   'dark-solid': ":root[data-mode='dark'][data-surface='solid']",
   'light-glass': ":root[data-mode='light'][data-surface='glass']",
   'light-solid': ":root[data-mode='light'][data-surface='solid']",
+  'dark-outline': ":root[data-mode='dark'][data-surface='outline']",
+  'light-outline': ":root[data-mode='light'][data-surface='outline']",
 };
 const cssLength = (value) => `${value}px`;
 /** Type sizes follow the reader's text-size setting: the artifact's px over the 16px root, the same size by default. */
@@ -243,7 +245,7 @@ export function renderWeb(values) {
       .filter((name) => isDefault || colors[name][id] !== colors[name]['dark-glass'])
       .map((name) => `  --${toKebab(name)}: ${colors[name][id]};`);
     lines.push(`  --glass-edge: ${cssShadow(shadows['glass-edge'][id])};`);
-    if (id.endsWith('solid')) lines.push('  --glass-blur: none;');
+    if (!id.endsWith('glass')) lines.push('  --glass-blur: none;');
     if (isDefault) lines.push(`  --glass-blur: blur(${glassBlur}px) saturate(180%);`);
     lines.push(`  color-scheme: ${id.startsWith('dark') ? 'dark' : 'light'};`);
     return lines;
@@ -267,12 +269,14 @@ export function renderWeb(values) {
   ];
   const block = (id, lines) => `${THEME_RULES[id]} {\n${lines.join('\n')}\n}`;
   return `/* Generated from packages/tokens/tokens.json by \`pnpm --filter @reps/tokens run generate\`. Do not edit.
-   The Reps design-system tokens as CSS custom properties: four themes by the root attributes \`data-mode\` (light | dark)
-   and \`data-surface\` (glass | solid). With no attributes the page shows dark glass, the default (ADR-031, Task 714). */
+   The Reps design-system tokens as CSS custom properties: six themes by the root attributes \`data-mode\` (light | dark)
+   and \`data-surface\` (glass | solid | outline). With no attributes the page shows dark glass, the default (ADR-031, Task 714). */
 
 ${block('dark-glass', [...rule('dark-glass'), '', ...fixed])}
 
-${['dark-solid', 'light-glass', 'light-solid'].map((id) => block(id, rule(id))).join('\n\n')}
+${THEME_IDS.slice(1)
+  .map((id) => block(id, rule(id)))
+  .join('\n\n')}
 `;
 }
 

@@ -1,6 +1,6 @@
 /* Generated from packages/tokens/tokens.json by `pnpm --filter @reps/tokens run generate`. Do not edit.
-   The Reps design-system tokens as CSS custom properties: four themes by the root attributes `data-mode` (light | dark)
-   and `data-surface` (glass | solid). With no attributes the page shows dark glass, the default (ADR-031, Task 714). */
+   The Reps design-system tokens as CSS custom properties: six themes by the root attributes `data-mode` (light | dark)
+   and `data-surface` (glass | solid | outline). With no attributes the page shows dark glass, the default (ADR-031, Task 714). */
 
 :root {
   --surface-100: #050507;
@@ -46,6 +46,9 @@
   --radius-md: 14px;
   --radius-lg: 26px;
   --radius-pill: 999px;
+  --radius-outline-card: 16px;
+  --radius-outline-control: 8px;
+  --radius-outline-input: 10px;
 }
 
 :root[data-mode='dark'][data-surface='solid'] {
@@ -78,6 +81,31 @@
   --surface-100: #f2f2f7;
   --surface-200: #ffffff;
   --card-border: #e5e5ea;
+  --control-border: #7c7c85;
+  --ink: #0b0b0f;
+  --muted: #6b6b73;
+  --fresh: #12c5cf;
+  --focus: #2f6b00;
+  --ok: #2f6b00;
+  --warn: #8a5a00;
+  --error: #c4002f;
+  --glass-edge: none;
+  --glass-blur: none;
+  color-scheme: light;
+}
+
+:root[data-mode='dark'][data-surface='outline'] {
+  --surface-200: #0d0d0d99;
+  --card-border: #f2f2f273;
+  --glass-edge: none;
+  --glass-blur: none;
+  color-scheme: dark;
+}
+
+:root[data-mode='light'][data-surface='outline'] {
+  --surface-100: #f7f7f9;
+  --surface-200: #ffffffd9;
+  --card-border: #0b0b0f40;
   --control-border: #7c7c85;
   --ink: #0b0b0f;
   --muted: #6b6b73;

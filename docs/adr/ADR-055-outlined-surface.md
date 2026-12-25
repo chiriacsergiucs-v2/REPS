@@ -1,6 +1,6 @@
-# ADR-054 Outlined surface as the default look
+# ADR-055 Outlined surface as the default look
 
-- **Status:** Proposed (owner choices 2026-12-25 are recorded below; acceptance of this text is pending)
+- **Status:** Accepted (owner, 2026-12-25)
 - **Tasks:** 914 to 918. **Relates to:** ADR-031 (surface and admin default), ADR-053 (themes).
 
 ## Context

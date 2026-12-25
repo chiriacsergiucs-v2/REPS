@@ -27,7 +27,7 @@ type Values = {
 const colourToken = (json: Json, name: string): Json => json.color.tokens.find((t: Json) => t.name === name);
 
 describe('readTokens', () => {
-  test('P: the committed tokens.json is read into four themes of colours, a type scale, spacing and radius', () => {
+  test('P: the committed tokens.json is read into six themes of colours, a type scale, spacing and radius', () => {
     const values = readTokens(committed) as unknown as Values;
     expect(Object.keys(values.colors).length).toBeGreaterThan(0);
     expect(values.colors.surface100).toEqual({
@@ -35,6 +35,8 @@ describe('readTokens', () => {
       'dark-solid': '#000000',
       'light-glass': '#eef0f5',
       'light-solid': '#f2f2f7',
+      'dark-outline': '#050507',
+      'light-outline': '#f7f7f9',
     });
     expect(values.text.display).toEqual({ fontSize: 34, lineHeight: 36, fontWeight: '800' });
     expect(values.glassBlur).toBe(22);

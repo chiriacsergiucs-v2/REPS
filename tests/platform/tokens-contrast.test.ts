@@ -1,5 +1,5 @@
 // Task 893 (WCAG 2.1 contrast): focus is 3:1 on both surfaces and ok, warn and error are 4.5:1 on the page surface, in
-// each of the four themes of tokens.json. Audit rows L-12..L-49: text (ink, muted, text on brand) is 4.5:1 and the
+// each of the six themes of tokens.json. Audit rows L-12..L-49: text (ink, muted, text on brand) is 4.5:1 and the
 // control border 3:1 on the page surface and on a card.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
@@ -38,7 +38,7 @@ function ratio(a: Rgba, b: Rgba): number {
 }
 
 describe('token contrast', () => {
-  test('there are four themes', () => expect(themes).toHaveLength(4));
+  test('there are six themes', () => expect(themes).toHaveLength(6));
 
   test.each(themes)('%s: focus is 3:1 or more on surface-100 and surface-200', (theme) => {
     const page = colour('surface-100', theme);

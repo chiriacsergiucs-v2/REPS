@@ -31,6 +31,9 @@ its tables and functions (`docs/flow-04/data-model.md`); its threats (`docs/flow
 
 ## Steps
 
+While D-729 holds (`docs/flow-07/operating-model.md` §7.5), steps 2 and 6 and the tests of step 3 are not written: each
+uncovered item is a row in `planning/test-gaps.md`.
+
 1. Migration and SQL functions with row-level security.
 2. SQL tests, authorization first (`test`).
 3. Domain model and pure logic with unit tests.
@@ -55,7 +58,7 @@ QG-03, QG-07, QG-10, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24.
 
 ## Done when
 
-- [ ] Every AC and UIAC of the package is proven by its T id.
+- [ ] Every AC and UIAC of the package is proven by its T id, or traced by a `planning/test-gaps.md` row under D-729.
 - [ ] Authorization is decided in SQL; no client-side access decision.
 - [ ] Every component used is in `docs/flow-05/components.md`; no new origin.
 - [ ] The build passes and disabled features are absent from it.

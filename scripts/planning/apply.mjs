@@ -6,7 +6,7 @@
 //
 //   pnpm plan:apply <file> [--root <dir>] [--date YYYY-MM-DD]
 import { readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { isMain } from '../lib/is-main.mjs';
 
 export const MILESTONES = ['mvp', 'pilot', 'v1', 'v2'];
 export const TASK_STATUS = ['todo', 'in progress', 'partly done', 'done', 'dropped'];
@@ -245,4 +245,4 @@ function main() {
   for (const line of pickText(result.pick)) console.log(line);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();
+if (isMain(import.meta.url)) main();

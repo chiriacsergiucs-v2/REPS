@@ -15,6 +15,8 @@ describe('T-176 one network door', () => {
       'packages/domain-food/src/data/f.ts': "import { createClient } from '@supabase/supabase-js';",
       'packages/shared/src/g.ts': "await fetch('/x');",
       'packages/device/src/h.ts': "navigator.sendBeacon('/x');",
+      'packages/shared/src/i.ts': 'const send = fetch;',
+      'apps/mobile/src/j.ts': 'await File.downloadFileAsync(url, dir);',
     };
     expect(checkNetwork(tree).map((v) => v.detail.split(':')[0])).toEqual([
       'apps/web/src/app/a.ts',
@@ -24,6 +26,8 @@ describe('T-176 one network door', () => {
       'apps/web/src/app/e.ts',
       'packages/shared/src/g.ts',
       'packages/device/src/h.ts',
+      'packages/shared/src/i.ts',
+      'apps/mobile/src/j.ts',
       "packages/domain-food/src/data/f.ts imports '@supabase/supabase-js'",
     ]);
   });

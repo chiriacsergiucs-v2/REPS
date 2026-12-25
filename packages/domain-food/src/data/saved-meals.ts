@@ -40,13 +40,14 @@ export function toSavedMealLine(row: LineRow): SavedMealLine {
       return value === null ? [] : [[key, value]];
     }),
   );
-  const { foodName, personalFoodId, recipeId, ...rest } = row;
+  const { foodName, catalogProductId, personalFoodId, recipeId, ...rest } = row;
   const base = Object.fromEntries(
     Object.entries(rest).filter(([key]) => !(PER_BASIS_FIELDS as readonly string[]).includes(key)),
   );
   return {
     ...base,
     ...(foodName === null ? {} : { foodName }),
+    ...(catalogProductId ? { catalogProductId } : {}),
     ...(personalFoodId ? { personalFoodId } : {}),
     ...(recipeId ? { recipeId } : {}),
     ...nutrients,
@@ -70,6 +71,7 @@ const LINE_COLUMNS = [
   'portionQuantity:portion_quantity::text',
   'portionMeasure:portion_measure',
   'energyValue:energy_value::text',
+  'catalogProductId:catalog_product_id',
   'personalFoodId:personal_food_id',
   'recipeId:recipe_id',
   ...PER_BASIS_COLUMNS,

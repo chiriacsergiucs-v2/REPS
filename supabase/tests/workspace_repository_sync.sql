@@ -5,7 +5,7 @@
 -- 20261215090000_workspace_repository_sync.sql.
 begin;
 \ir _helpers.psql
-select plan(82);
+select plan(83);
 grant workspace_executor to postgres with set true;
 
 -- Typed rejection code of one call, as in workspace_execution_control.sql.
@@ -243,6 +243,8 @@ select is(tap.ws_call(:owner, :'recon' || :'s2' || ', 1)'), '22023:invalid_reque
   'WS-T-20-03 reconciliation to the sha already current is refused');
 select is(tap.ws_value(:owner, :'recon' || :'s1' || ', 2)')->'value'->>'epoch', '2',
   'WS-T-20-03 an approved reconciliation starts a new epoch');
+select is(tap.ws_value(:owner, :'recon' || :'s1' || ', 2)')->'value'->>'epoch', '2',
+  'WS-T-20-03 a repeated reconciliation succeeds and keeps the epoch');
 select is((select sha || ':' || epoch || ':' || sequence from workspace_private.repository_pointer),
   '0000000000000000000000000000000000000001:2:2', 'WS-T-20-03 the pointer moved to the reconciled snapshot with its own sequence');
 select is((select from_sha || '>' || to_sha || ' ' || from_epoch || '>' || to_epoch

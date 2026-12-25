@@ -17,9 +17,8 @@
 // Usage: node .claude/scripts/check-agent-files.mjs [--list-local]
 //   --list-local prints the Commands table rows whose "Runs in" includes Local, one command per line.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
 import process from 'node:process';
-import { fileURLToPath } from 'node:url';
+import { isMain } from '../../scripts/lib/is-main.mjs';
 
 export const SKILLS = ['build', 'architecture-validation', 'test', 'feature', 'review', 'documentation', 'release'];
 const SKILL_SECTIONS = [
@@ -280,8 +279,7 @@ function selfTest(base) {
   return { count: defects.length, missed };
 }
 
-const isMain = Boolean(process.argv[1]) && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+if (isMain(import.meta.url)) {
   const base = load();
   if (process.argv.includes('--list-local')) {
     const { rows, errors } = parseCommands(base.claude);

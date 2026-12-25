@@ -45,6 +45,8 @@ import { RetryBlock } from '../RetryBlock.tsx';
 type Sheet = { date: CivilDate; action: OverrideAction | null };
 
 const weekdayKey = (weekday: number) => `schedule.weekday.${weekday}` as MessageKey;
+/** Romanian writes weekdays in lowercase inside a sentence. */
+const inSentence = (day: string) => day.toLocaleLowerCase('ro-RO');
 
 /** The typed message of a failed save. */
 function errorText(error: ScheduleError | CommandError<ScheduleError>): string {
@@ -171,7 +173,7 @@ export function ScheduleScreen() {
           <Surface key={entry.date} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
             <AppText accessibilityRole="header">{[dayName, dateText].join(' ')}</AppText>
             <ChoiceGroup<DayType>
-              legend={t('schedule.dayType.legend', { day: dayName })}
+              legend={t('schedule.dayType.legend', { day: inSentence(dayName) })}
               value={entry.day?.dayType ?? null}
               options={DAY_TYPES.map((type) => ({ value: type, label: t(`schedule.dayType.${type}`) }))}
               disabled={saving}
@@ -186,7 +188,7 @@ export function ScheduleScreen() {
                   variant="danger"
                   label={tScheduleRemove('schedule.override.remove', {
                     action: t(`schedule.action.${o.action}`),
-                    day: dayName,
+                    day: inSentence(dayName),
                   })}
                   disabled={saving}
                   onPress={() => setRemoving({ override: o, day: dayName })}
@@ -195,7 +197,7 @@ export function ScheduleScreen() {
             ))}
             <Button
               variant="secondary"
-              label={t('schedule.changeDay', { day: dayName, date: dateText })}
+              label={t('schedule.changeDay', { day: inSentence(dayName), date: dateText })}
               onPress={() => {
                 setSheetProblem(null);
                 setSheet({ date: entry.date, action: null });
@@ -210,7 +212,7 @@ export function ScheduleScreen() {
           removing
             ? tScheduleRemove('schedule.override.removeConfirm', {
                 action: t(`schedule.action.${removing.override.action}`),
-                day: removing.day,
+                day: inSentence(removing.day),
               })
             : ''
         }
@@ -228,7 +230,7 @@ export function ScheduleScreen() {
         title={
           sheetDay
             ? t('schedule.sheet.title', {
-                day: t(weekdayKey(sheetDay.weekday)),
+                day: inSentence(t(weekdayKey(sheetDay.weekday))),
                 date: formatCivilDate(sheetDay.date, 'dayMonth'),
               })
             : t('schedule.title')

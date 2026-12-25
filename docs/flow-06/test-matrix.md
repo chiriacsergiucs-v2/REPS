@@ -8,6 +8,8 @@
 - Screen, component and contract names are not used: FLOW 05 (UI) and FLOW 04b (contracts) were written in parallel. A
   UI test names the acceptance criterion whose screen it exercises; FLOW 09 maps each to a screen id. Tests are
   specified, not written: no test file exists yet (FLOW 11-13 build them).
+- **Revision 2026-12-25 (audit P4-32):** "no test file exists yet" above was true on 2026-12-08. Test files exist now
+  (`tests/`, `supabase/tests/`, `e2e/`).
 - Tools follow ADR-017: Vitest (node project for unit, invariant, calculation, contract and architecture tests; jsdom
   project for component, find-it, theme and accessibility-in-jsdom tests), SQL tests against the provider's local stack
   in CI, Playwright on the production build for end-to-end, recovery, real-browser responsive and accessibility checks.

@@ -82,7 +82,7 @@ const order = () => screen.getAllByRole('header').map((h) => String(h.props.chil
 const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
 /** Queries inside the widget with this title. */
 const toolbarOf = (title: string) =>
-  within(ancestor(screen.getByRole('header', { name: title }), (p) => p.accessibilityRole === 'summary'));
+  within(ancestor(screen.getByRole('header', { name: title }), (p) => p.testID === 'dashboard-widget'));
 
 beforeEach(() => {
   jest.clearAllMocks();

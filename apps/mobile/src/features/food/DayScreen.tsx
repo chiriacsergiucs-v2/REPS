@@ -96,6 +96,7 @@ type Load =
   | { kind: 'offline' };
 
 export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate: (date: CivilDate) => void }) {
+  const theme = useTheme();
   const { accountId, online, today } = useJournalContext();
   const shown = date ?? today;
   // The result is stored with the date and account it belongs to; another key reads as loading (no stale day).
@@ -203,24 +204,24 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
         <Button variant="secondary" label={t('food.catalog.search.open')} onPress={() => foodRoutes.search(shown)} />
       ) : null}
       <Button variant="secondary" label={t('food.add.energyOnly')} onPress={() => foodRoutes.addEnergy(shown)} />
+      {/* One block per meal, under its name, instead of two long runs of per-meal buttons. */}
       {FEATURE_F_038
         ? slots.map((slot) => (
-            <Button
-              key={slot.id}
-              variant="secondary"
-              label={tSlot('food.entry.slot.add', { slot: slot.label })}
-              onPress={() => foodRoutes.addLabel(shown, slot.id)}
-            />
-          ))
-        : null}
-      {FEATURE_F_038 && FEATURE_F_005 && FEATURE_F_014
-        ? slots.map((slot) => (
-            <Button
-              key={slot.id}
-              variant="secondary"
-              label={t('food.catalog.search.forMeal', { slot: slot.label })}
-              onPress={() => foodRoutes.search(shown, slot.id)}
-            />
+            <View key={slot.id} style={{ gap: theme.spacing.space2 }}>
+              <AppText accessibilityRole="header">{slot.label}</AppText>
+              <Button
+                variant="secondary"
+                label={tSlot('food.entry.slot.add', { slot: slot.label })}
+                onPress={() => foodRoutes.addLabel(shown, slot.id)}
+              />
+              {FEATURE_F_005 && FEATURE_F_014 ? (
+                <Button
+                  variant="secondary"
+                  label={t('food.catalog.search.forMeal', { slot: slot.label })}
+                  onPress={() => foodRoutes.search(shown, slot.id)}
+                />
+              ) : null}
+            </View>
           ))
         : null}
       {writeError ? <StatusBanner tone="error" message={writeError} /> : null}

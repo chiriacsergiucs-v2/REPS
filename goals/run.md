@@ -1,6 +1,6 @@
 # Goal: run the ready tasks of a target, cheapest plan first
 
-The one live goal file (owner decision 2026-12-15). The frozen goal files listed in `goals/README.md` stay history.
+A live goal file (owner decision 2026-12-15); `goals/README.md` › The live goal files lists them all. The frozen goal files were deleted (same file).
 Work is tracked in `planning/` (`planning/README.md`, D-728); this file only says how a run goes.
 
 ## Target

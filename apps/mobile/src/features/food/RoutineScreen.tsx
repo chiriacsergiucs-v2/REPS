@@ -243,7 +243,7 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
           {errors.days ? <ErrorCaption text={t(errors.days)} /> : null}
           <Checkbox label={t('food.routine.active')} checked={form.active} onChange={(active) => edit({ active })} />
           <Button label={t('action.save')} disabled={busy} onPress={() => void save()} />
-          <Button variant="danger" label={t('food.form.discard')} onPress={() => setForm(null)} />
+          <Button variant="danger" label={t('food.form.discard')} onPress={discard} />
         </>
       )}
     </Screen>

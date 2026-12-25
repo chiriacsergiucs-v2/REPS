@@ -23,7 +23,7 @@ import type {
   MealPlan,
   Recipe,
 } from '@reps/domain-food';
-import { formatAmount, readDecimal, weekStartOf } from '@reps/domain-food/model';
+import { readDecimal, weekStartOf } from '@reps/domain-food/model';
 import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import { ok, type Result } from '@reps/shared/result';
@@ -47,7 +47,7 @@ import {
   useFocusAfterRemoval,
   useLoad,
 } from '../../../ui-kit/index.ts';
-import { baseCommandMessage, type FoodContext } from './shared.ts';
+import { baseCommandMessage, decimalText, type FoodContext } from './shared.ts';
 import { DiscardDialog } from './DiscardDialog.tsx';
 import { weekPlan } from './plan-week.ts';
 import './food.css';
@@ -74,7 +74,7 @@ type Action = {
 
 /** The quantity with its unit, e.g. "600 g", "4 bucăți". */
 function quantityText({ quantity, unit }: GroceryItem): string {
-  const amount = formatAmount(quantity);
+  const amount = decimalText(quantity);
   switch (unit) {
     case 'piece':
       return pluralText(tGrocery('food.grocery.pieceCount', { n: amount }), Number(quantity));

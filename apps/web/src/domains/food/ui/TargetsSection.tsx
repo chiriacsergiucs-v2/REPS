@@ -2,17 +2,16 @@
 // units only; the unit follows the nutrient; an optional weekday. Owner-only. The save is confirmed before the list
 // changes. No recommendation and no reference value.
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import { LOCALE, t } from '@reps/i18n';
+import { t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { Button, ChoiceGroup, EmptyState, NumberField, readFailureText, TextField } from '../../../ui-kit/index.ts';
 import {
-  formatAmount,
   TARGET_NUTRIENTS,
   validateTargetInput,
   type NutrientTarget,
   type TargetDraft,
 } from '@reps/domain-food/model';
-import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import { AMOUNT_UNIT_KEY, decimalText, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import './food.css';
 import { targetMessage } from '@reps/app-core/food';
 
@@ -20,8 +19,6 @@ const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;
 
 const dayText = (weekday: NutrientTarget['weekday']): string =>
   weekday === null ? t('food.targets.everyDay') : t(WEEKDAY_KEY[weekday]);
-
-const mlFormat = new Intl.NumberFormat(LOCALE);
 
 export function TargetsSection(props: FoodContext): ReactElement {
   const { data, accountId, today, online } = props;
@@ -100,8 +97,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
               <span className="food__entry-text">
                 {t('food.targets.row', {
                   nutrient: t(NUTRIENT_LABEL[target.nutrient]),
-                  amount:
-                    target.nutrient === 'water' ? mlFormat.format(Number(target.amount)) : formatAmount(target.amount),
+                  amount: decimalText(target.amount),
                   unit: t(AMOUNT_UNIT_KEY[target.unit]),
                   day: dayText(target.weekday),
                 })}

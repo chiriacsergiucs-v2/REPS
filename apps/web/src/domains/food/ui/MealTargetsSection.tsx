@@ -8,7 +8,6 @@ import { tSlot } from '@reps/i18n/w4food';
 import { tMealTargets } from '@reps/i18n/w6food';
 import { pendingKey, runWithPending } from '@reps/backend';
 import {
-  formatAmount,
   readOrSeedMealSlots,
   resolveMealTarget,
   validateMealTargetInput,
@@ -21,7 +20,7 @@ import {
 } from '@reps/domain-food';
 import { Button, ChoiceGroup, NumberField, readFailureText, TextField } from '../../../ui-kit/index.ts';
 import { mealTargetText } from './MealTargetLines.tsx';
-import { baseCommandMessage, type FoodContext } from './shared.ts';
+import { baseCommandMessage, decimalText, type FoodContext } from './shared.ts';
 import './food.css';
 
 export interface MealTargetsSectionProps extends FoodContext {
@@ -33,9 +32,9 @@ type Loaded = { slots: MealSlot[]; targets: MealTarget[]; entries: FoodEntry[] }
 
 const macrosText = (target: MealTarget): string => {
   const macros = [
-    target.proteinG && tMealTargets('food.mealTargets.protein', { amount: formatAmount(target.proteinG) }),
-    target.carbohydrateG && tMealTargets('food.mealTargets.carbs', { amount: formatAmount(target.carbohydrateG) }),
-    target.fatG && tMealTargets('food.mealTargets.fat', { amount: formatAmount(target.fatG) }),
+    target.proteinG && tMealTargets('food.mealTargets.protein', { amount: decimalText(target.proteinG) }),
+    target.carbohydrateG && tMealTargets('food.mealTargets.carbs', { amount: decimalText(target.carbohydrateG) }),
+    target.fatG && tMealTargets('food.mealTargets.fat', { amount: decimalText(target.fatG) }),
   ]
     .filter(Boolean)
     .join(' · ');

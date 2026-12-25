@@ -18,6 +18,7 @@ import {
   useToast,
   useDocumentTitle,
   useFocusAfterRemoval,
+  useFocusWhenLost,
 } from '../../../ui-kit/index.ts';
 import {
   sessionBlocks,
@@ -80,6 +81,8 @@ export function SessionScreen({
     null,
   );
   const [message, setMessage] = useState<string | null>(null);
+  // The date as typed: a date field reports every step (a year typed digit by digit), so it is saved on blur.
+  const [dateDraft, setDateDraft] = useState<string | null>(null);
   const watchRemoval = useFocusAfterRemoval();
   const heading = useRef<HTMLHeadingElement>(null);
   useDocumentTitle(
@@ -93,6 +96,9 @@ export function SessionScreen({
             ? t('error.generic')
             : t('session.title', { date: formatCivilDate(session.sessionDate) }),
   );
+
+  // Deleting and restoring the session swap the whole view: the new heading takes focus.
+  useFocusWhenLost(typeof session === 'object' ? deleted !== null : null, () => heading.current);
 
   // An Undo is pressed later: it works on the session as it is then.
   const latest = useRef<WorkoutSession | null>(null);
@@ -204,12 +210,40 @@ export function SessionScreen({
     void revise({ sets, sessionDate: current.sessionDate }, current).then((r) => r === 'saved' && setEditing(null));
   };
 
-  const changeDate = (raw: string) => {
-    const parsed = parseCivilDate(raw);
+  const commitDate = async () => {
+    if (dateDraft === null) return;
+    const parsed = parseCivilDate(dateDraft);
     if (parsed.ok && parsed.value !== current.sessionDate) {
-      void revise({ sets: current.sets.map(toRevised), sessionDate: parsed.value }, current);
+      await revise({ sets: current.sets.map(toRevised), sessionDate: parsed.value }, current);
     }
+    // A later edit of the field stays; the one just handled gives way to the stored date.
+    setDateDraft((now) => (now === dateDraft ? null : now));
   };
+
+  // A restore the server did not take says why and offers the Undo again; a stale revision cannot be sent again.
+  const offerSessionUndo = (removed: { id: Uuid; revision: number }) =>
+    toast.show({
+      text: t('session.deleted'),
+      tone: 'info',
+      action: {
+        label: t('action.undoDelete'),
+        onPress: () => {
+          setMessage(null);
+          void sendOnce(accountId, 'restoreSession', { id: removed.id, rev: removed.revision }, (o) =>
+            data.setSessionDeleted({ sessionId: removed.id, baseRevision: removed.revision, deleted: false }, o),
+          ).then((back) => {
+            if (back.ok) {
+              setDeleted(null);
+              setSession({ ...current, ...back.value });
+              return;
+            }
+            if (back.error.kind === 'stale_revision') return setMessage(t('conflict.title'));
+            setMessage(commandText(back.error));
+            offerSessionUndo(removed);
+          });
+        },
+      },
+    });
 
   const deleteSession = async () => {
     setConfirmDelete(false);
@@ -218,31 +252,18 @@ export function SessionScreen({
     );
     if (!done.ok)
       return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : commandText(done.error));
+    setMessage(null);
     setDeleted({ ...current, ...done.value });
-    toast.show({
-      text: t('session.deleted'),
-      tone: 'info',
-      action: {
-        label: t('action.undoDelete'),
-        onPress: () =>
-          void sendOnce(accountId, 'restoreSession', { id: done.value.id, rev: done.value.revision }, (o) =>
-            data.setSessionDeleted({ sessionId: done.value.id, baseRevision: done.value.revision, deleted: false }, o),
-          ).then((back) => {
-            if (back.ok) {
-              setDeleted(null);
-              setSession({ ...current, ...back.value });
-            }
-          }),
-      },
-    });
+    offerSessionUndo(done.value);
   };
 
   if (deleted) {
     return (
       <section className="strength">
-        <h1 tabIndex={-1} className="screen__title">
+        <h1 ref={heading} tabIndex={-1} className="screen__title">
           {t('session.deleted')}
         </h1>
+        <Problem text={message} />
         <a className="link" href={nav.href(nav.workouts)}>
           {t('session.goToWorkouts')}
         </a>
@@ -264,13 +285,14 @@ export function SessionScreen({
       <span className="strength__set-actions">
         <Button
           variant="text"
-          onPress={() =>
+          onPress={() => {
+            setMessage(null);
             setEditing({
               set: s,
               values: { load: inputText(s.loadValue), unit: s.loadUnit, reps: String(s.reps) },
               problems: [],
-            })
-          }
+            });
+          }}
           accessibleName={named(t('active.editSet'), s)}
         >
           {t('active.editSet')}
@@ -286,7 +308,13 @@ export function SessionScreen({
       <h1 ref={heading} tabIndex={-1} className="screen__title">
         {t('session.title', { date: formatCivilDate(current.sessionDate) })}
       </h1>
-      <TextField label={t('active.date')} type="date" value={current.sessionDate} onChange={changeDate} />
+      <TextField
+        label={t('active.date')}
+        type="date"
+        value={dateDraft ?? current.sessionDate}
+        onChange={setDateDraft}
+        onBlur={() => void commitDate()}
+      />
       {conflict ? (
         <ConflictPanel
           current={<SetList sets={conflict.current.sets} />}
@@ -331,7 +359,8 @@ export function SessionScreen({
               </section>
             ),
           )}
-          <Problem text={message} />
+          {/* While the edit dialog is open its own message is inside it: the page is behind the modal. */}
+          <Problem text={editing ? null : message} />
         </div>
         {coaching ? <div className="strength__pane">{coaching}</div> : null}
       </div>
@@ -362,6 +391,7 @@ export function SessionScreen({
             problems={editing.problems}
             onChange={(values) => setEditing({ ...editing, values })}
           />
+          <Problem text={message} />
         </Dialog>
       ) : null}
       <ConfirmDialog

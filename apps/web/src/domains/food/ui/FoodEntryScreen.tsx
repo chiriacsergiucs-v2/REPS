@@ -2,10 +2,17 @@
 // its nutrients — "necunoscut" when not entered, never 0 (BR-008) — and the edit, copy, repeat, replace and delete
 // actions. Repeat (Task 80, BR-049) opens the repeat dialog; the screen says how many entries it added.
 // Delete keeps the screen in a deleted state with Undo until the client leaves (UI-D26, RV3-004, D-342).
-import { Fragment, useEffect, useState, type ComponentType, type ReactElement } from 'react';
+import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { BackControl, Button, ConfirmDialog, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
+import {
+  BackControl,
+  Button,
+  ConfirmDialog,
+  LoadingState,
+  StatusTag,
+  useFocusWhenLost,
+} from '../../../ui-kit/index.ts';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import type { FoodEntry } from '@reps/domain-food/model';
@@ -155,6 +162,12 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
     document.title = `${title} · ${t('shell.wordmark')}`;
   }, [title]);
 
+  // Delete and undo swap the actions under the focused control: the other action, else the heading, takes focus.
+  const screen = useRef<HTMLDivElement>(null);
+  useFocusWhenLost(entry ? entry.deletedAt !== null : null, () =>
+    screen.current?.querySelector<HTMLElement>('[role="status"] button, h1'),
+  );
+
   const write = async (deleted: boolean) => {
     if (!entry) return;
     setMessage(null);
@@ -200,7 +213,7 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
 
   const deleted = entry.deletedAt !== null;
   return (
-    <div className="screen food">
+    <div ref={screen} className="screen food">
       {backButton}
       <h1 tabIndex={-1} className="screen__title">
         {title}

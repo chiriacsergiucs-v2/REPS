@@ -8,7 +8,7 @@ import { useRef, useState, type ReactElement } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
-import { Button, Dialog, TextField, useFocusRefusal } from '../../../ui-kit/index.ts';
+import { Button, Dialog, TextField, useFocusAfterRemoval, useFocusRefusal } from '../../../ui-kit/index.ts';
 import type { RepeatError } from '@reps/domain-food/data';
 import { addRepeatDate, type FoodEntry, REPEAT_MAX_DATES, type RepeatDateProblem } from '@reps/domain-food/model';
 import { commandMessage, type FoodContext } from './shared.ts';
@@ -51,6 +51,7 @@ export function RepeatEntryDialog(props: RepeatEntryDialogProps): ReactElement |
   const inFlight = useRef(false);
   const full = dates.length >= REPEAT_MAX_DATES;
   const [box, refused] = useFocusRefusal<HTMLDivElement>();
+  const watchRemoval = useFocusAfterRemoval();
   const refuse = (key: MessageKey) => {
     setProblem(key);
     refused();
@@ -149,7 +150,10 @@ export function RepeatEntryDialog(props: RepeatEntryDialogProps): ReactElement |
                 <button
                   type="button"
                   className="btn btn--text"
-                  onClick={() => setDates((all) => all.filter((d) => d !== date))}
+                  onClick={(event) => {
+                    watchRemoval(event.currentTarget.closest('li'), () => box.current?.querySelector('input') ?? null);
+                    setDates((all) => all.filter((d) => d !== date));
+                  }}
                 >
                   <span className="btn__label">
                     {t('food.repeat.remove', { date: formatCivilDate(date, 'short') })}

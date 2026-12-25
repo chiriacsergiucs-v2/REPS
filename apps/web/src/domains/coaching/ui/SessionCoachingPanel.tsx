@@ -26,6 +26,7 @@ import {
   useLoad,
   uniqueNames,
   useFocusAfterRemoval,
+  useFocusWhenLost,
 } from '../../../ui-kit/index.ts';
 import type { CoachingData } from '@reps/domain-coaching/data';
 import {
@@ -370,6 +371,8 @@ function ClientComments({
 
   const watchRemoval = useFocusAfterRemoval();
   const heading = useRef<HTMLHeadingElement>(null);
+  // The composer and the "add" button take each other's place.
+  useFocusWhenLost(open !== null, () => heading.current);
   // Delete and undo: one operation id per intended action, kept while the answer is unknown (BR-019, ADR-010).
   const sending = useRef(new Set<Uuid>());
   const setDeleted = (c: SessionComment, deleted: boolean): void => {

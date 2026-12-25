@@ -123,7 +123,7 @@ repository (QG-12); EAS manages credentials.
 ### Build from GitHub on demand (Task 718)
 
 `.github/workflows/eas-build.yml` ("EAS build (manual)") queues an EAS build from the Actions tab. It runs only on
-`workflow_dispatch` (never on a push or pull request), has `contents: read` and no other permission, and is the only
+`workflow_dispatch` (never on a push or pull request), has `contents: read` (and `checks: read` for the verify check), and is the only
 workflow that has an Expo login; `pnpm check:workflows` fails if `EXPO_TOKEN` or an EAS command appears in any other
 workflow, or if this one gains another trigger, another secret, a missing `mobile-build` environment or an unpinned CLI.
 
@@ -135,6 +135,9 @@ Owner setup (once; needs the Expo account of Task 711 and Question 170):
 3. In that environment add the secret `EXPO_TOKEN` with the token. Do not add it as a repository secret.
 4. Replace the Task 711 placeholders (EAS `owner` and `extra.eas.projectId` in `app.config.ts`, the application ids in
    `app.json`, and `ascAppId` in `eas.json`) in a normal pull request.
+
+Before the approval, the `verified` job refuses a sha without a successful `verify` check run (CI on a pull request, a
+push to `main` or a manual CI run).
 
 Start a build: Actions, "EAS build (manual)", Run workflow, choose `platform` (`ios`, `android` or `all`) and `profile`
 (`development`, `preview` or `production`), then approve the run if the environment requires it. If `EXPO_TOKEN` is
@@ -158,9 +161,29 @@ workflow file). Download the `reps-test-apk` artifact, unzip it on the phone and
   Question 170. A build with the real id installs as a separate app.
 - The APK is signed with the debug key of the Expo template, which is public. It is for testing only, never for a store.
 - It uses the backend settings of the `preview` profile in `apps/mobile/eas.json`.
+- Audit 2026-12-25: `expo-system-ui` added so `userInterfaceStyle` applies on Android; `SYSTEM_ALERT_WINDOW` (only for
+  the development overlay) is blocked in `app.json`. `npx expo-doctor` still reports the `[IOS_BUNDLE_ID]` placeholder
+  (Question 170) and SDK version drift against the exact pins; neither was changed.
 - Anyone signed in to GitHub can download the artifact while the repository is public.
 - Install only an APK from a run you started or from a branch of this repository, never from a fork's pull request:
   anyone can sign an APK with the public debug key, and it would install over the test app and take its data.
+
+### Phone check record (goal android-apk-2026-12-24)
+
+Android version of the phone: not recorded. A result is `pass`, `fail` or `not run`. Record no screenshot or value with
+personal data. The app uses the real backend: use your own account and entries.
+
+| Id | Check | Result |
+| --- | --- | --- |
+| PH-1 | The APK installs and the app opens the first screen without a crash | not run |
+| PH-2 | Text is Romanian; dates and decimals are in `ro-RO` form; the decimal keyboard accepts a comma | not run |
+| PH-3 | Sign in with the e-mail code works | not run |
+| PH-4 | After the app is killed the session remains; sign out, then sign in again works | not run |
+| PH-5 | A food entry saves and the day total equals the web's | not run |
+| PH-6 | A workout with sets survives killing the app | not run |
+| PH-7 | One CSV file gives the same import preview on phone and web | not run |
+| PH-8 | The rest timer alert fires with the screen locked | not run |
+| PH-9 | A workout export opens the share sheet with a `.csv` file | not run |
 
 ## Placeholders the owner replaces (Task 711, Question 170)
 

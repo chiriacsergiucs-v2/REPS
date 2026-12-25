@@ -2,10 +2,10 @@
 // has none) creates an invitation; its link and code are shown once (D-410). A create answered from its receipt
 // carries no secret, so the screen offers a new link (C-CO-01 → C-CO-02). Retrying an unconfirmed create reuses the
 // operation id (one invitation).
-import { useState, type FormEvent, type ReactElement } from 'react';
+import { useRef, useState, type FormEvent, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
-import { Button, TextField, useFocusRefusal } from '../../../ui-kit/index.ts';
+import { Button, TextField, useFocusRefusal, useFocusWhenLost } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
 import { Title } from './parts.tsx';
@@ -34,6 +34,11 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
   const [issued, setIssued] = useState<Issued | null>(null);
   const [withheld, setWithheld] = useState<Uuid | null>(null);
   const [form, refused] = useFocusRefusal<HTMLFormElement>();
+
+  const screen = useRef<HTMLDivElement>(null);
+  useFocusWhenLost(issued ? 'issued' : withheld ? 'withheld' : 'form', () =>
+    screen.current?.querySelector<HTMLElement>('.consent__panel textarea, .consent__form button, h1'),
+  );
 
   const create = async (event?: FormEvent) => {
     event?.preventDefault();
@@ -96,7 +101,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
   };
 
   return (
-    <div className="screen consent consent--form">
+    <div ref={screen} className="screen consent consent--form">
       <Title>{t('invite.title')}</Title>
       {issued ? (
         <InviteLinkPanel

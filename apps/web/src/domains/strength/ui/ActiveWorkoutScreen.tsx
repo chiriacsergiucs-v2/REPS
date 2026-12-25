@@ -168,7 +168,7 @@ export function ActiveWorkoutScreen({
     | { kind: 'picker' }
     | { kind: 'plates' }
     | { kind: 'discard' }
-    | { kind: 'edit'; set: DraftSet; values: FormValues; problems: SetProblem[] }
+    | { kind: 'edit'; set: DraftSet; values: FormValues; problems: SetProblem[]; failed?: boolean }
     | { kind: 'timer' | 'reminder' | 'rename'; exercise: Exercise }
     | null
   >(null);
@@ -540,7 +540,8 @@ export function ActiveWorkoutScreen({
         </Button>
       ) : null}
 
-      <Problem text={message} />
+      {/* A failed edit-save says so inside its dialog: the page is behind the modal. */}
+      <Problem text={dialog?.kind === 'edit' && dialog.failed ? null : message} />
 
       <div className="strength__actions">
         <Button
@@ -628,7 +629,11 @@ export function ActiveWorkoutScreen({
               onPress={() => {
                 const valid = validateSet(dialog.values);
                 if (!valid.ok) return setDialog({ ...dialog, problems: valid.error });
-                void persist(editSet(active, dialog.set.id, valid.value)).then((saved) => saved && setDialog(null));
+                setMessage(null);
+                void persist(editSet(active, dialog.set.id, valid.value)).then((saved) => {
+                  if (saved) return setDialog(null);
+                  setDialog((open) => (open?.kind === 'edit' ? { ...open, failed: true } : open));
+                });
               }}
             >
               {t('action.saveChanges')}
@@ -640,6 +645,7 @@ export function ActiveWorkoutScreen({
             problems={dialog.problems}
             onChange={(values) => setDialog({ ...dialog, values })}
           />
+          <Problem text={dialog.failed ? message : null} />
         </Dialog>
       ) : null}
       <ConfirmDialog

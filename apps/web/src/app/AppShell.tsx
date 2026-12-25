@@ -56,7 +56,15 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
   return (
     <ToastProvider routeKey={path}>
       <div className={signedIn ? 'shell shell--nav' : 'shell'}>
-        <a className="skip-link" href="#main">
+        {/* A followed hash link is a history step the router would read as a leave: focus moves without it. */}
+        <a
+          className="skip-link"
+          href="#main"
+          onClick={(event) => {
+            event.preventDefault();
+            mainRef.current?.focus();
+          }}
+        >
           {t('shell.skip')}
         </a>
         <TopBar signedIn={signedIn} />

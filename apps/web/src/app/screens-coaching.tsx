@@ -18,9 +18,9 @@ import { pendingKey, runWithPending } from '@reps/backend';
 import { t } from '@reps/i18n';
 import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { civilDateAt, parseCivilDate, type CivilDate, deviceZone, mondayOf } from '@reps/shared/time';
-import { DeniedState, LoadingState, useToast } from '../ui-kit/index.ts';
+import { LoadingState, useToast } from '../ui-kit/index.ts';
 import { BackButton, WithBack } from './BackButton.tsx';
-import { ClientPage, clientPath, useTrainerConnection } from './ClientPage.tsx';
+import { ClientPage, clientPath, ConnectionError, DeniedScreen, useTrainerConnection } from './ClientPage.tsx';
 import { ClientSession } from './ClientSession.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
@@ -203,9 +203,10 @@ function ClientFoodRoute({ relationshipId, date }: { relationshipId: Uuid; date:
   const { now, data, account } = useServices();
   const { navigate } = useRouter();
   const online = useOnlineStatus();
-  const [conn] = useTrainerConnection(relationshipId);
+  const [conn, reload] = useTrainerConnection(relationshipId);
   const back = useBack(clientPath(relationshipId));
-  if (conn.status === 'missing') return <DeniedState backTo={href('/conexiuni')} />;
+  if (conn.status === 'missing') return <DeniedScreen backTo={href('/conexiuni')} />;
+  if (conn.status === 'error') return <ConnectionError error={conn.error} onRetry={reload} />;
   if (conn.status !== 'ready') return <LoadingState rows={3} />;
   const c = conn.value;
   return (

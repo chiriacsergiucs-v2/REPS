@@ -1924,7 +1924,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Validation:** non-empty after trimming; a second pin is impossible because the existing note opens for editing
   (F-068 E2).
 - **Outcomes:** pinned at the top of SCR-042; never visible to the client; no publication event (AC-F068-04).
-- **States:** Loading — n/a; Empty — empty textarea; Error — server error retry; conflict → CMP-024 (on the phone the typed text stays in the field, the current cue is shown, and the trainer applies their text or drops it for the current cue; owner decision 2026-12-22); Unconfirmed —
+- **States:** Loading — n/a; Empty — empty textarea; Error — server error retry; conflict → CMP-024 (the typed text stays in the field, the current cue is shown, and the trainer applies their text or drops it for the current cue; owner decision 2026-12-22 for the phone, web the same since audit P1-32); Unconfirmed —
   save timed out → `k:state.unconfirmed` + retry with the same id (RV3-016); Offline — `k:error.offlineWrite`.
 - **Accessibility:** focus in the textarea; discard prompt on close with text (`k:form.discardText`).
 - **Responsive:** sheet / 480 px dialog.

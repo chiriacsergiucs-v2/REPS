@@ -46,7 +46,7 @@
   changes) [P]; `k:action.edit` "Editează" (Edit) [P]; `k:action.delete` "Șterge" (Delete) [P]; `k:action.undoDelete`
   "Anulează ștergerea" (Undo delete) [P]; `k:action.continue` "Continuă" (Continue) [P]; `k:state.loading` "Se încarcă…"
   (Loading…) [P]; `k:error.generic` "Ceva nu a funcționat. Încearcă din nou." (Something went wrong. Try again.) [P];
-  `k:error.offlineWrite` "Fără conexiune. Modificarea nu a fost trimisă." (No connection. The change was not sent.) [P];
+  `k:error.offlineWrite` "Fără conexiune. Modificarea nu a fost trimisă. Încearcă din nou când ai internet." (No connection. The change was not sent. Try again when you are online.) [P];
   `k:error.offlineAction` "Fără conexiune. Încearcă din nou când ai internet." (No connection. Try again when you are
   online.) [P] for requests that change nothing (sign-in code, invitation code lookup; RV3-028);
   `k:error.denied` "Nu mai ai acces la aceste date." (You no longer have access to this data.) [P];
@@ -587,7 +587,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR011-04: Given a deleted entry, When "Anulează ștergerea" is pressed before leaving, Then the row and the
     previous total return; When the person navigates away instead, Then the Undo toast is gone.
   - UIAC-SCR011-05: Given offline with a loaded day, When the day is shown, Then the offline banner text is found and
-    pressing a row's "Șterge" shows "Fără conexiune. Modificarea nu a fost trimisă.".
+    pressing a row's "Șterge" shows "Fără conexiune. Modificarea nu a fost trimisă. Încearcă din nou când ai internet.".
   - UIAC-SCR011-06: Given 20 entries on a day, When the day opens, Then "20 de intrări" is shown (plural rule).
   - UIAC-SCR011-07: Given a day with no water, When "Adaugă 250 ml" is pressed and the save is confirmed, Then "Apă:
     250 ml" is found; When the 250 ml row is deleted, Then "Nicio apă înregistrată" and the Undo button are found.
@@ -3332,7 +3332,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `error.denied` | Nu mai ai acces la aceste date. | You no longer have access to this data. | proposed copy |
 | `error.generic` | Ceva nu a funcționat. Încearcă din nou. | Something went wrong. Try again. | proposed copy |
 | `error.offlineAction` | Fără conexiune. Încearcă din nou când ai internet. | No connection. Try again when you are online. | proposed copy |
-| `error.offlineWrite` | Fără conexiune. Modificarea nu a fost trimisă. | No connection. The change was not sent. | proposed copy |
+| `error.offlineWrite` | Fără conexiune. Modificarea nu a fost trimisă. Încearcă din nou când ai internet. | No connection. The change was not sent. Try again when you are online. | proposed copy |
 | `exercise.menu` | Opțiuni pentru {exercise} | Options for {exercise} | approved (owner, 2026-12-14) |
 | `exercise.nameRequired` | Scrie un nume. | Write a name. | approved (owner, 2026-12-14) |
 | `exercise.reminder` | Memento personal | Personal reminder | proposed copy |

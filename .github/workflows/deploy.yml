@@ -126,6 +126,12 @@ jobs:
         run: pnpm scan:secrets
       # Owner decision 2026-12-14 (G-124): the browser smoke is paused for main deploys until the first production
       # release; a manual rollback still runs it (T-207).
+      - name: Cache pinned Playwright browser binaries
+        if: needs.guard.outputs.mode == 'rollback'
+        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install the Playwright browser (Chromium)
         if: needs.guard.outputs.mode == 'rollback'
         run: pnpm exec playwright install --with-deps chromium

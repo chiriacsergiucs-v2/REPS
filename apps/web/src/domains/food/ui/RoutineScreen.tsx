@@ -239,7 +239,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
       ) : (
         <section ref={formBox} aria-labelledby="food-routine-form">
           <h2 id="food-routine-form" tabIndex={-1}>
-            {t('food.routine.add')}
+            {t(form.itemId ? 'food.routine.editTitle' : 'food.routine.add')}
           </h2>
           <TextField label={t('food.form.name')} value={form.name} onChange={(name) => setForm({ ...form, name })} />
           <TextField

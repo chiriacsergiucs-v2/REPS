@@ -63,6 +63,12 @@ export function InvitationEntry(props: InvitationEntryProps): ReactElement | nul
     props.onDeclined();
   };
 
+  const onEnterCode = () => {
+    clearHeldInvitation();
+    setFound(null);
+    setSecret(null);
+  };
+
   if (!secret) {
     return (
       <InvitationCodeScreen
@@ -88,6 +94,8 @@ export function InvitationEntry(props: InvitationEntryProps): ReactElement | nul
           : {})}
       onAccepted={onAccepted}
       onDeclined={onDeclined}
+      onUnusable={clearHeldInvitation}
+      onEnterCode={onEnterCode}
       sharingHrefFor={props.sharingHrefFor}
     />
   );

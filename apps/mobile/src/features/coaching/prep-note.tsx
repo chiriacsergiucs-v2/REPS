@@ -69,10 +69,15 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
         if (e.kind === 'unconfirmed') {
           setEditor({ ...current, status: 'unconfirmed' });
         } else if (e.kind === 'stale_revision') {
-          const cur = e.current as PreparationNote;
+          // F-068 E2: the typed text stays; saving over the current cue is a new payload, so it takes a new id.
+          const cur = e.current as PreparationNote | null;
           setAnswer(cur);
-          // The typed text stays. Saving it over the current revision is a new payload, so it takes a new id.
-          setEditor({ ...current, base: cur.revision, opId: newOperationId(), status: 'idle', conflict: cur });
+          reload();
+          const next = { ...current, opId: newOperationId(), status: 'idle' as const };
+          // No current cue (it went meanwhile): the next save starts from nothing.
+          setEditor(
+            cur ? { ...next, base: cur.revision, conflict: cur } : { ...next, base: 0, message: commandText(e) },
+          );
         } else {
           setEditor({ ...current, opId: newOperationId(), status: 'idle', message: commandText(e) });
         }

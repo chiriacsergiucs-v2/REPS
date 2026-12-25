@@ -1,7 +1,7 @@
 {
   "name": "Reps",
   "short_name": "reps.",
-  "description": "Jurnal de mâncare și antrenamente, împărțit cu antrenorul tău.",
+  "description": "Jurnal de mâncare și antrenamente. Îl partajezi cu antrenorul doar dacă vrei.",
   "lang": "ro",
   "start_url": "./jurnal",
   "scope": "./",

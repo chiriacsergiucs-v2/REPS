@@ -35,6 +35,7 @@ import {
   StatusBanner,
   TextField,
   useAnnounce,
+  useFormFocus,
   useTheme,
 } from '@reps/ui-native';
 import { usePreventRemove } from 'expo-router';
@@ -113,6 +114,7 @@ export function ActivityScreen() {
   const [message, setMessage] = useState<string | null>(null);
 
   useAnnounce(saveState.kind === 'saving' ? t('state.saving') : null);
+  const { headingRef, openerRef } = useFormFocus(form ? (form.editing?.id ?? 'new') : null);
 
   const close = () => {
     setForm(null);
@@ -257,7 +259,7 @@ export function ActivityScreen() {
         </AppText>
         <Button variant="secondary" label={t('date.nextDay')} onPress={() => setDate(addDays(date, 1))} />
       </View>
-      {!form ? <Button label={tActivity('activity.add')} onPress={() => open(null)} /> : null}
+      {!form ? <Button ref={openerRef('new')} label={tActivity('activity.add')} onPress={() => open(null)} /> : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {undo ? (
         <ListRow
@@ -267,7 +269,7 @@ export function ActivityScreen() {
       ) : null}
       {form ? (
         <View style={{ gap: theme.spacing.space2 }}>
-          <AppText accessibilityRole="header">
+          <AppText ref={headingRef} accessibilityRole="header">
             {tActivity(form.editing ? 'activity.form.editTitle' : 'activity.form.newTitle')}
           </AppText>
           <AppText variant="caption" color="muted">
@@ -392,6 +394,7 @@ export function ActivityScreen() {
               trailing={
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
                   <Button
+                    ref={openerRef(entry.id)}
                     variant="secondary"
                     label={t('action.edit')}
                     accessibilityLabel={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}

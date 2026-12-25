@@ -16,9 +16,9 @@ import {
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
-import { AppText, Button, StatusBanner, Card, useTheme } from '@reps/ui-native';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Alert, AppState, View } from 'react-native';
+import { AppText, Button, StatusBanner, Card, useFormFocus, useTheme } from '@reps/ui-native';
+import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { AccessibilityInfo, Alert, AppState, View, type Text } from 'react-native';
 import { newOperationId, type CommandError } from '../../platform/commands.ts';
 import { LoadingLine, NoteField, Row, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
@@ -117,7 +117,10 @@ function useSender<T>(
   return [send, go, reset];
 }
 
-function Composer(props: {
+function Composer({
+  labelRef,
+  ...props
+}: {
   label: string;
   hint?: string;
   saveLabel: string;
@@ -129,12 +132,14 @@ function Composer(props: {
   maxLength?: number;
   /** Shown in place of sending: the save action is disabled while it is present. */
   blocker?: ReactNode;
+  labelRef?: Ref<ComponentRef<typeof Text>>;
 }) {
   const { label, hint, saveLabel, text, onText, send, onSave, onCancel, maxLength, blocker } = props;
   const blocked = blockedTextReason(text, maxLength);
   return (
     <Card>
       <NoteField
+        labelRef={labelRef}
         label={label}
         {...(hint ? { hint } : {})}
         value={text}
@@ -162,11 +167,13 @@ function NoteCard({
   withAuthor,
   onShown,
   action,
+  actionRef,
 }: {
   note: SessionNote;
   withAuthor: boolean;
   onShown?: (id: Uuid) => void;
   action?: { label: string; onPress: () => void };
+  actionRef?: Ref<ComponentRef<typeof View>>;
 }) {
   const theme = useTheme();
   useEffect(() => {
@@ -192,6 +199,7 @@ function NoteCard({
       <AppText>{note.body}</AppText>
       {action ? (
         <Button
+          {...(actionRef ? { ref: actionRef } : {})}
           label={action.label}
           accessibilityLabel={t('a11y.itemAction', { action: action.label, item: time })}
           variant="secondary"
@@ -306,6 +314,7 @@ function ClientComments({
     setOpen({ editing: fresh }),
   );
   const [send, go, reset] = useSender(run, done, undefined, stale);
+  const { headingRef, openerRef } = useFormFocus(open ? (open.editing?.id ?? 'new') : null);
 
   // Delete and Undo: one operation id per pending action (a comment and the direction), kept across retries and dropped
   // after a definitive answer (BR-019); a second press while one is in flight is ignored; a failure shows its typed message.
@@ -360,6 +369,7 @@ function ClientComments({
           <AppText>{c.body}</AppText>
           <Row>
             <Button
+              ref={openerRef(c.id)}
               label={t('action.edit')}
               accessibilityLabel={t('a11y.itemAction', { action: t('action.edit'), item: formatDateTime(c.createdAt) })}
               variant="secondary"
@@ -392,6 +402,7 @@ function ClientComments({
       ) : null}
       {open ? (
         <Composer
+          labelRef={headingRef}
           label={t('comment.label')}
           hint={visibleTo}
           blocker={
@@ -417,6 +428,7 @@ function ClientComments({
       ) : (
         <>
           <Button
+            ref={openerRef('new')}
             label={t('comment.add')}
             variant="secondary"
             disabled={unknown}
@@ -490,6 +502,7 @@ function TrainerNotes({
   }, [onDenied, reload]);
   const stale = useRebase(notes.status === 'ready' ? notes.value : [], editing, reload, setEditing);
   const [send, go, reset] = useSender(run, done, deniedNow, stale);
+  const { headingRef, openerRef } = useFormFocus(editing?.id ?? null);
 
   const startEdit = (n: SessionNote) => {
     reset();
@@ -518,12 +531,14 @@ function TrainerNotes({
           key={n.id}
           note={n}
           withAuthor={false}
+          actionRef={openerRef(n.id)}
           action={{ label: t('note.editAction'), onPress: () => edit(n) }}
         />
       ))}
       {denied ? <StatusBanner tone="error" message={t('note.deniedPublish')} /> : null}
       {published ? <StatusBanner message={t('note.published')} /> : null}
       <Composer
+        labelRef={headingRef}
         label={t('note.label')}
         saveLabel={editing ? t('note.saveEdit') : t('note.publish')}
         text={text}

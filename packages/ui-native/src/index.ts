@@ -15,6 +15,7 @@ export { ListRow, type ListRowProps } from './ListRow.tsx';
 export { Loading } from './Loading.tsx';
 export { CHECK_MARK, DOT_MARK } from './marks.ts';
 export { MenuButton, type MenuButtonProps, type MenuItem } from './MenuButton.tsx';
+export { useFormFocus } from './form-focus.ts';
 export { drawnFraction, MacroBar, type BarTone, type MacroBarProps } from './MacroBar.tsx';
 export { Screen, useScreenPadding, type ScreenProps } from './Screen.tsx';
 export { OfflineBanner, StatusBanner, type StatusBannerProps } from './StatusBanner.tsx';

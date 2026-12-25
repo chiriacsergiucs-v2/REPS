@@ -17,7 +17,7 @@ import {
 } from '@reps/domain-strength';
 import type { Uuid } from '@reps/shared/ids';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, ConfirmDialog, ListRow, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import { AppText, Button, ConfirmDialog, ListRow, Screen, StatusBanner, useTheme, useFormFocus } from '@reps/ui-native';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -60,6 +60,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
     null,
   );
   const [dateDraft, setDateDraft] = useState<CivilDate | null>(null);
+  const { headingRef, openerRef } = useFormFocus(editing?.set.id ?? null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [conflict, setConflict] = useState<{ current: WorkoutSession; mine: Edit } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -275,6 +276,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
                       variant="secondary"
                       label={t('active.editSet')}
                       accessibilityLabel={named(t('active.editSet'), s)}
+                      ref={openerRef(s.id)}
                       disabled={busy}
                       onPress={() => {
                         setEditing({ set: s, values: toForm(s), problems: [] });
@@ -297,7 +299,9 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
 
       {editing ? (
         <View style={{ gap: theme.spacing.space2 }}>
-          <AppText accessibilityRole="header">{t('active.editSet')}</AppText>
+          <AppText ref={headingRef} accessibilityRole="header">
+            {t('active.editSet')}
+          </AppText>
           <SetFields
             values={editing.values}
             problems={editing.problems}

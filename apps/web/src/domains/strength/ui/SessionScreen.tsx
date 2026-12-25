@@ -80,6 +80,8 @@ export function SessionScreen({
     null,
   );
   const [message, setMessage] = useState<string | null>(null);
+  // The date as typed: a date field reports every step (a year typed digit by digit), so it is saved on blur.
+  const [dateDraft, setDateDraft] = useState<string | null>(null);
   const watchRemoval = useFocusAfterRemoval();
   const heading = useRef<HTMLHeadingElement>(null);
   useDocumentTitle(
@@ -204,11 +206,14 @@ export function SessionScreen({
     void revise({ sets, sessionDate: current.sessionDate }, current).then((r) => r === 'saved' && setEditing(null));
   };
 
-  const changeDate = (raw: string) => {
-    const parsed = parseCivilDate(raw);
+  const commitDate = async () => {
+    if (dateDraft === null) return;
+    const parsed = parseCivilDate(dateDraft);
     if (parsed.ok && parsed.value !== current.sessionDate) {
-      void revise({ sets: current.sets.map(toRevised), sessionDate: parsed.value }, current);
+      await revise({ sets: current.sets.map(toRevised), sessionDate: parsed.value }, current);
     }
+    // A later edit of the field stays; the one just handled gives way to the stored date.
+    setDateDraft((now) => (now === dateDraft ? null : now));
   };
 
   // A restore the server did not take says why and offers the Undo again; a stale revision cannot be sent again.
@@ -299,7 +304,13 @@ export function SessionScreen({
       <h1 ref={heading} tabIndex={-1} className="screen__title">
         {t('session.title', { date: formatCivilDate(current.sessionDate) })}
       </h1>
-      <TextField label={t('active.date')} type="date" value={current.sessionDate} onChange={changeDate} />
+      <TextField
+        label={t('active.date')}
+        type="date"
+        value={dateDraft ?? current.sessionDate}
+        onChange={setDateDraft}
+        onBlur={() => void commitDate()}
+      />
       {conflict ? (
         <ConflictPanel
           current={<SetList sets={conflict.current.sets} />}

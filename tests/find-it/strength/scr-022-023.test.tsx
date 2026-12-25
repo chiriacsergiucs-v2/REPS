@@ -175,6 +175,7 @@ describe.each(WIDTHS)('SCR-023 at %i px', (width) => {
     const first = renderStrength({ route: `/antrenamente/sesiune/${session.id}`, width, strength });
     const date = await screen.findByLabelText(t('active.date'));
     fireEvent.change(date, { target: { value: '2026-12-06' } });
+    fireEvent.blur(date);
     await waitFor(() => expect(strength.sessions.get(session.id)?.sessionDate).toBe('2026-12-06'));
     first.unmount();
     renderStrength({ route: '/antrenamente/calendar/2026-12', width, strength });

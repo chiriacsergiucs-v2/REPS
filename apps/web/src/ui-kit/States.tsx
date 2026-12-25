@@ -1,5 +1,5 @@
 // CMP-019 EmptyState, CMP-020 LoadingState, CMP-025 DeniedState, CMP-029 StatusTag (the Reps design-system artifact).
-import type { ReactElement, ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
 import { Icon, type IconName } from './Icon.tsx';
 
@@ -21,14 +21,34 @@ export function EmptyState({
   );
 }
 
-/** Static skeleton blocks (no shimmer, §4) plus a visually hidden "Se încarcă…". */
-export function LoadingState({ rows, label }: { rows: number; label?: string }): ReactElement {
+/**
+ * Static skeleton blocks (no shimmer, §4) plus a visually hidden "Se încarcă…". The status region mounts empty and is
+ * filled after, so a screen reader announces it; `delayMs` holds the content back so a short wait shows nothing.
+ */
+export function LoadingState({
+  rows,
+  label,
+  delayMs = 0,
+}: {
+  rows: number;
+  label?: string;
+  delayMs?: number;
+}): ReactElement {
+  const [shown, setShown] = useState(delayMs === 0);
+  const textRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (shown) return undefined;
+    const timer = setTimeout(() => setShown(true), delayMs);
+    return () => clearTimeout(timer);
+  }, [shown, delayMs]);
+  useEffect(() => {
+    // Written to the DOM after the region is mounted: the change inside the region is what gets announced.
+    if (shown && textRef.current) textRef.current.textContent = label ?? t('state.loading');
+  }, [shown, label]);
   return (
     <div className="loading" role="status">
-      <span className="visually-hidden">{label ?? t('state.loading')}</span>
-      {Array.from({ length: rows }, (_, i) => (
-        <span key={i} className="skeleton" aria-hidden="true" />
-      ))}
+      <span ref={textRef} className="visually-hidden" />
+      {shown ? Array.from({ length: rows }, (_, i) => <span key={i} className="skeleton" aria-hidden="true" />) : null}
     </div>
   );
 }

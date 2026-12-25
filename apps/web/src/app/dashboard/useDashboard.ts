@@ -2,10 +2,11 @@
 // the one dashboard controller of `@reps/domain-identity` (Task 791), which holds the state and the save flow and is
 // shared with the Expo app. This file hands in the web's same-device store, operation ids and the on-demand reading code.
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { newOperationId } from '@reps/backend';
 import { layoutStore } from '@reps/device';
 import { defaultLayout } from '@reps/shared/dashboard-core';
 import type { ConnectionGrants, DashboardLayout, Surface, WidgetRegistry } from '@reps/shared/dashboard';
-import type { AccountId, OperationId } from '@reps/shared/ids';
+import type { AccountId } from '@reps/shared/ids';
 import {
   createDashboardController,
   type DashboardContext,
@@ -47,7 +48,7 @@ export type Dashboard = {
 
 const PLATFORM: DashboardPlatform = {
   layoutStore,
-  newOperationId: () => crypto.randomUUID() as OperationId,
+  newOperationId,
   /** Reading a stored record is not needed for first paint (the default layout is), so it loads on demand (D-481). */
   loadSync: () => import('./dashboard-sync.ts'),
 };

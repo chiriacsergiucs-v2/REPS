@@ -45945,7 +45945,7 @@
         ],
         "tests": []
       },
-      "evidence": "Pull request PRNUM. Built: icons, ring and glow with react-native-svg, top bar, navigation, stepper, lists and text buttons in packages/ui-native; the phone screens moved to them; web food day meal rows and link list. Seen in a browser render of the native app in dark and light. NOT done: not seen on a phone; a new APK is needed.",
+      "evidence": "Pull request 504. Built: icons, ring and glow with react-native-svg, top bar, navigation, stepper, lists and text buttons in packages/ui-native; the phone screens moved to them; web food day meal rows and link list. Seen in a browser render of the native app in dark and light. NOT done: not seen on a phone; a new APK is needed.",
       "history": [
         {
           "date": "2026-12-25",

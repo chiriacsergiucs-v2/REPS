@@ -8,6 +8,7 @@ import {
   Button,
   Checkbox,
   ChoiceGroup,
+  ConflictPanel,
   NumberField,
   SaveStatus,
   TextField,
@@ -23,7 +24,7 @@ import {
   type FoodField,
   validateFoodEntryInput,
 } from '@reps/domain-food/model';
-import { dateOr, elapsedSince, UNIT_KEY, valueMessage, type FoodContext } from './shared.ts';
+import { dateOr, elapsedSince, energyText, UNIT_KEY, valueMessage, type FoodContext } from './shared.ts';
 import { pendingKey } from '@reps/backend';
 import { tSlot } from '@reps/i18n/w4food';
 import { entryDetails, entryTime, type EntryDetailsDraft } from '@reps/domain-food/model';
@@ -44,6 +45,31 @@ export interface EnergyOnlyScreenProps extends FoodContext {
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 const ORDER: ReadonlyArray<FoodField> = ['labelEnergyValue', 'energyUnit', 'wholePortionConfirmed', 'journalDate'];
 
+const emptyDraft = (journalDate: CivilDate, entryZone: string): EnergyOnlyDraft => ({
+  route: 'energy_only',
+  foodName: '',
+  labelEnergyValue: '',
+  energyUnit: null,
+  wholePortionConfirmed: false,
+  journalDate,
+  entryZone,
+});
+
+const draftOf = (entry: FoodEntry): EnergyOnlyDraft => ({
+  route: 'energy_only',
+  foodName: entry.foodName ?? '',
+  labelEnergyValue: entry.labelEnergyValue.replace('.', ','),
+  energyUnit: entry.energyUnit,
+  wholePortionConfirmed: true,
+  journalDate: entry.journalDate,
+  entryZone: entry.entryZone,
+});
+
+const detailsOf = (entry: FoodEntry | undefined): EntryDetailsDraft => ({
+  mealSlotId: entry?.mealSlotId ?? null,
+  time: entry ? entryTime(entry) : '',
+});
+
 export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
   const { data, accountId, nav, today, zone, online, entry } = props;
   const toast = useToast();
@@ -52,19 +78,12 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
   useEffect(() => {
     openedAt.current = performance.now();
   }, []);
-  const [draft, setDraft] = useState<EnergyOnlyDraft>(() => ({
-    route: 'energy_only',
-    foodName: entry?.foodName ?? '',
-    labelEnergyValue: entry ? entry.labelEnergyValue.replace('.', ',') : '',
-    energyUnit: entry?.energyUnit ?? null,
-    wholePortionConfirmed: entry !== undefined,
-    journalDate: entry?.journalDate ?? props.date ?? today,
-    entryZone: entry?.entryZone ?? zone,
-  }));
-  const [details, setDetails] = useState<EntryDetailsDraft>(() => ({
-    mealSlotId: entry?.mealSlotId ?? null,
-    time: entry ? entryTime(entry) : '',
-  }));
+  // The saved entry the form is based on: the opened one, or the current one after "drop mine" on a conflict.
+  const [savedEntry, setSavedEntry] = useState(entry);
+  const [draft, setDraft] = useState<EnergyOnlyDraft>(() =>
+    entry ? draftOf(entry) : emptyDraft(props.date ?? today, zone),
+  );
+  const [details, setDetails] = useState<EntryDetailsDraft>(() => detailsOf(entry));
   const [timeError, setTimeError] = useState<string>();
   const [showAll, setShowAll] = useState(false);
   const [touchedValue, setTouchedValue] = useState(false);
@@ -77,8 +96,11 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
     document.title = `${t(title)} · ${t('shell.wordmark')}`;
   }, [title]);
 
+  // Lets the move after a save through the route guard; set below, once the guard exists.
+  const releaseLeave = useRef<() => void>(() => undefined);
   const cycle = useSave<FoodEntry>((saved) => {
     setDirty(false);
+    releaseLeave.current();
     nav.go(nav.day(saved.journalDate), { replace: true });
     setTimeout(() => toast.show({ tone: 'ok', text: t('food.saved') }), 0);
   });
@@ -116,16 +138,16 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
     const extra = entryDetails(details, {
       journalDate: valid.value.journalDate,
       zone: valid.value.entryZone,
-      saved: entry ?? null,
+      saved: savedEntry ?? null,
     });
     if (!extra.ok) return setTimeError(tSlot('food.entry.time.skipped'));
     const input: EnergyOnlyInput & typeof extra.value = { ...valid.value, ...extra.value };
     const opts = (operationId: OperationId) => ({ operationId, accountId });
-    if (entry) {
-      const base = cycle.conflict?.revision ?? entry.revision;
-      const revise = { entryId: entry.id, baseRevision: base, input };
+    if (savedEntry) {
+      const base = cycle.conflict?.revision ?? savedEntry.revision;
+      const revise = { entryId: savedEntry.id, baseRevision: base, input };
       cycle.save((id) => data.reviseFoodEntry(revise, opts(id)), {
-        key: pendingKey(accountId, 'food_revise_entry', entry.id),
+        key: pendingKey(accountId, 'food_revise_entry', savedEntry.id),
         payload: revise,
       });
     } else {
@@ -143,13 +165,16 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
     focusField(fieldRefs.current[first]);
   };
 
-  const { back, dialogs } = useFormLeave({
+  const { back, dialogs, release } = useFormLeave({
     nav,
     journalDate: draft.journalDate,
     today,
     unconfirmed: cycle.state.kind === 'unconfirmed',
     dirty,
   });
+  useEffect(() => {
+    releaseLeave.current = release;
+  }, [release]);
 
   const valueError = problems.labelEnergyValue && (showAll || touchedValue) ? t(problems.labelEnergyValue) : undefined;
   const blockedReason = first ? t(problems[first] ?? 'error.generic') : locked ? t('state.unconfirmed') : undefined;
@@ -160,7 +185,22 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
       <h1 tabIndex={-1} className="screen__title">
         {t(title)}
       </h1>
-      {cycle.conflict ? <p role="alert">{t('conflict.title')}</p> : null}
+      {cycle.conflict ? (
+        <ConflictPanel
+          current={energyText(cycle.conflict.energyValue, cycle.conflict.energyUnit)}
+          mine={[draft.labelEnergyValue, draft.energyUnit ? t(UNIT_KEY[draft.energyUnit]) : ''].join(' ')}
+          onReapply={() => onSave()}
+          onDrop={() => {
+            if (cycle.conflict) {
+              setSavedEntry(cycle.conflict);
+              setDraft(draftOf(cycle.conflict));
+              setDetails(detailsOf(cycle.conflict));
+              setDirty(false);
+            }
+            cycle.clearConflict();
+          }}
+        />
+      ) : null}
       <form className="food" noValidate onSubmit={(event) => event.preventDefault()}>
         <div className="food__row">
           <div

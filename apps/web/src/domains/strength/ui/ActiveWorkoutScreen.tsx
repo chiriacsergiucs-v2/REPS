@@ -620,6 +620,7 @@ export function ActiveWorkoutScreen({
         <Dialog
           title={t('active.editSet')}
           open
+          dirty={JSON.stringify(dialog.values) !== JSON.stringify(toForm(dialog.set))}
           onClose={() => setDialog(null)}
           footer={
             <Button

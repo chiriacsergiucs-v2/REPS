@@ -226,8 +226,11 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, sourceId]);
 
+  // Lets the move after a save through the route guard; set below, once the guard exists.
+  const releaseLeave = useRef<() => void>(() => undefined);
   const cycle = useSave<FoodEntry>((saved) => {
     setDirty(false);
+    releaseLeave.current();
     nav.go(nav.day(saved.journalDate), { replace: true });
     // After the route change, so the toast is not dismissed by it (CMP-015 dismisses on route change).
     setTimeout(() => toast.show({ tone: 'ok', text: t('food.saved') }), 0);
@@ -285,7 +288,8 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
         payload: revise,
       });
     } else if (mode.kind === 'replace' && source.kind === 'ready') {
-      const replace = { entryId: source.entry.id, baseRevision: source.entry.revision, input };
+      const base = cycle.conflict?.revision ?? source.entry.revision;
+      const replace = { entryId: source.entry.id, baseRevision: base, input };
       cycle.save(
         async (id) => {
           const done = await data.replaceEnergyOnlyEntry(replace, opts(id));
@@ -308,13 +312,16 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     focusField(fieldRefs.current[firstProblem]);
   };
 
-  const { back, dialogs } = useFormLeave({
+  const { back, dialogs, release } = useFormLeave({
     nav,
     journalDate: draft.journalDate,
     today,
     unconfirmed: cycle.state.kind === 'unconfirmed',
     dirty,
   });
+  useEffect(() => {
+    releaseLeave.current = release;
+  }, [release]);
 
   const measure = draft.portionMeasure ?? (draft.basis ? BASIS_MEASURE[draft.basis] : null);
   const copiedMarker =
@@ -386,7 +393,13 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
             onReapply={() => onSave()}
             onDrop={() => {
               if (cycle.conflict) {
-                setDraft(draftFromEntry(cycle.conflict));
+                // Replace mode: the saved entry is energy-only, so dropping mine leaves an empty label form.
+                setDraft(
+                  mode.kind === 'replace'
+                    ? emptyDraft(mode.date ?? cycle.conflict.journalDate, zone)
+                    : draftFromEntry(cycle.conflict),
+                );
+                setDirty(false);
                 setSource({ kind: 'ready', entry: cycle.conflict });
                 setDetails({ mealSlotId: cycle.conflict.mealSlotId ?? null, time: entryTime(cycle.conflict) });
               }

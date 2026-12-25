@@ -65,6 +65,8 @@ function Settings({ accountId }: { accountId: AccountId }) {
   const change = async (key: AppSettingKey, value: string) => {
     if (!settings) return;
     setSending(true);
+    // Cleared so the same answer on this attempt is spoken again.
+    setStatus(null);
     const sent = await identity.setAppSetting(
       { key, value, baseRevision: settings.revisions[key] },
       { operationId: newOperationId(), accountId },

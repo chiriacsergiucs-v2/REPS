@@ -285,7 +285,8 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
         payload: revise,
       });
     } else if (mode.kind === 'replace' && source.kind === 'ready') {
-      const replace = { entryId: source.entry.id, baseRevision: source.entry.revision, input };
+      const base = cycle.conflict?.revision ?? source.entry.revision;
+      const replace = { entryId: source.entry.id, baseRevision: base, input };
       cycle.save(
         async (id) => {
           const done = await data.replaceEnergyOnlyEntry(replace, opts(id));
@@ -386,7 +387,13 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
             onReapply={() => onSave()}
             onDrop={() => {
               if (cycle.conflict) {
-                setDraft(draftFromEntry(cycle.conflict));
+                // Replace mode: the saved entry is energy-only, so dropping mine leaves an empty label form.
+                setDraft(
+                  mode.kind === 'replace'
+                    ? emptyDraft(mode.date ?? cycle.conflict.journalDate, zone)
+                    : draftFromEntry(cycle.conflict),
+                );
+                setDirty(false);
                 setSource({ kind: 'ready', entry: cycle.conflict });
                 setDetails({ mealSlotId: cycle.conflict.mealSlotId ?? null, time: entryTime(cycle.conflict) });
               }

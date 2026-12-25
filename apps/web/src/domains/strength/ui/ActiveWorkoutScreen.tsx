@@ -31,9 +31,7 @@ import {
   deleteSet,
   editSet,
   exerciseOrder,
-  formatCountdown,
   LOAD_UNITS,
-  restCountdown,
   assignGroup,
   restoreSet,
   setEffort,
@@ -49,8 +47,8 @@ import {
   type WorkoutDraft,
 } from '@reps/domain-strength/model';
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
-import { useWakeLock } from './useWakeLock.ts';
-import { prepareRestEndSound, useRestEndSignal } from './useRestEndSignal.ts';
+import { RestTimerCountdown } from './RestTimerCountdown.tsx';
+import { prepareRestEndSound } from './useRestEndSignal.ts';
 import type { EffortParts } from './effort.tsx';
 import type { FinishStatusParts } from './finish-status.tsx';
 import type { PlaceParts } from './places.tsx';
@@ -173,7 +171,6 @@ export function ActiveWorkoutScreen({
     | { kind: 'timer' | 'reminder' | 'rename'; exercise: Exercise }
     | null
   >(null);
-  const [tick, setTick] = useState(() => now());
   const [resumed, setResumed] = useState(false);
   const [settingsFailed, setSettingsFailed] = useState(false);
   const [settingsAttempt, setSettingsAttempt] = useState(0);
@@ -218,23 +215,6 @@ export function ActiveWorkoutScreen({
     // Read again only on Retry: features changes identity on every connectivity flip.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, accountId, settingsAttempt]);
-
-  const run = draft !== null && typeof draft === 'object' ? draft.restTimerRun : null;
-  useEffect(() => {
-    if (!run) return;
-    const id = window.setInterval(() => setTick(now()), 1000);
-    return () => window.clearInterval(id);
-  }, [run, now]);
-  // AC-F048-05: the screen stays awake only while the countdown is running, not after it has ended.
-  const countdown = run
-    ? restCountdown({ startedAt: run.startedAt, durationSeconds: run.durationSeconds, now: tick })
-    : null;
-  useWakeLock(countdown !== null && !countdown.done);
-  // Task 121 (Question 97): vibration and a short tone at the end, only while the app is open.
-  useRestEndSignal(
-    run && countdown?.done ? Date.parse(run.startedAt) + run.durationSeconds * 1000 : null,
-    Date.parse(tick),
-  );
 
   const persist = useCallback(
     async (next: WorkoutDraft): Promise<boolean> => {
@@ -431,25 +411,12 @@ export function ActiveWorkoutScreen({
         onChange={(v) => void changeDate(v)}
       />
 
-      {countdown && run ? (
-        <div className="strength__timer" role="timer" aria-live="off">
-          {/* The end is read once by the status region below (T-193, A-09); the ticking text is never announced. */}
-          <p aria-hidden={countdown.done || undefined}>
-            {countdown.done
-              ? t('timer.done')
-              : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
-          </p>
-          {busy ? null : (
-            <Button variant="secondary" onPress={() => void persist({ ...active, restTimerRun: null })}>
-              {t('timer.stop')}
-            </Button>
-          )}
-        </div>
-      ) : null}
-      {/* Mounted before the countdown ends so the polite announcement of "Pauza s-a încheiat" is not missed. */}
-      <p className="visually-hidden" role="status">
-        {countdown?.done && run ? t('timer.done') : ''}
-      </p>
+      <RestTimerCountdown
+        run={active.restTimerRun}
+        now={now}
+        busy={busy}
+        onStop={() => void persist({ ...active, restTimerRun: null })}
+      />
 
       {exerciseOrder(active).map(({ exerciseId, exerciseName }) => {
         const exercise = exerciseOf(exerciseId, exerciseName);

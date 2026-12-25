@@ -1669,7 +1669,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   confirmată" (State confirmed) [P]; `k:sharing.workouts` "Antrenamente" (Workouts) [P];
   `k:sharing.food` "Jurnal de mâncare" (Food journal) [P]; `k:sharing.shared` "Partajat" (Shared) [P];
   `k:sharing.notShared` "Nepartajat" (Not shared) [P]; `k:sharing.failed` "Modificarea nu a fost aplicată — încearcă din
-  nou" (Change not applied — try again) [P]; `k:sharing.endHint` "Pentru a opri complet partajarea, retrage accesul la
+  nou." (Change not applied — try again) [P]; `k:sharing.endHint` "Pentru a opri complet partajarea, retrage accesul la
   ambele categorii." (To stop sharing entirely, revoke access to both categories.) [P] (OPEN-318 interim);
   `k:sharing.history` "Istoricul modificărilor" (Change history) [P]; `k:sharing.historyRow` "{datetime} · {category}:
   {state}" (date and time · category: state) [P]; `k:sharing.noHistory` "Nicio modificare după acceptare." (No change

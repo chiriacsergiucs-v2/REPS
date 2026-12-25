@@ -55,7 +55,7 @@ describe('CMP-001 AppShell', () => {
   test('signed in, the shell shows the navigation and the account link', () => {
     at('/x');
     withApp(<AppShell>{null}</AppShell>, ACCOUNT);
-    expect(within(screen.getByRole('navigation')).getAllByRole('link')).toHaveLength(4);
+    expect(within(screen.getByRole('navigation')).getAllByRole('link')).toHaveLength(5);
     expect(screen.getByRole('link', { name: t('nav.account') })).toBeTruthy();
   });
 
@@ -204,7 +204,7 @@ describe('CMP-002 TopBar', () => {
 });
 
 describe('CMP-003 PrimaryNav', () => {
-  test('four links by name; the current one by path prefix has aria-current="page"', () => {
+  test('five links by name; the current one by path prefix has aria-current="page"', () => {
     at('/');
     withApp(<PrimaryNav items={NAV_ITEMS} path="/conexiuni/client/abc" />);
     const links = within(screen.getByRole('navigation')).getAllByRole('link');
@@ -212,6 +212,7 @@ describe('CMP-003 PrimaryNav', () => {
       t('nav.journal'),
       t('nav.food'),
       t('nav.workouts'),
+      t('nav.progress'),
       t('nav.connections'),
     ]);
     expect(screen.getByRole('link', { name: t('nav.connections') }).getAttribute('aria-current')).toBe('page');

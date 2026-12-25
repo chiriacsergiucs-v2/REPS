@@ -1,6 +1,6 @@
 // The shell of the signed-in app (navigation.md §1; Task 707; UI-004): the top bar with the wordmark and "Cont", and the
-// floating navigation Jurnal, Mâncare, Antrenamente (Task 708) and Conexiuni, as on the web. "Cont" is a tab route opened
-// from the top bar, so it keeps its place in the tab history without a fifth item in the bar.
+// floating navigation Jurnal, Mâncare, Antrenamente (Task 708), Progres (ADR-053) and Conexiuni, as on the web. "Cont" is a tab route opened
+// from the top bar, so it keeps its place in the tab history without an item in the bar.
 // The pushed food and workout screens (label, energy, goals, active workout) are in app/(app)/food and strength. The role is not a switch: the connections screen shows the trainer's section once the account
 // has a client relationship or a pending invitation, as the web shell does.
 import { t, type MessageKey } from '@reps/i18n';
@@ -13,6 +13,7 @@ const NAV: ReadonlyArray<{ name: string; label: MessageKey; icon: IconName }> = 
   { name: 'journal', label: 'nav.journal', icon: 'notebook' },
   { name: 'food', label: 'nav.food', icon: 'bowl' },
   { name: 'strength', label: 'nav.workouts', icon: 'dumbbell' },
+  { name: 'progress', label: 'nav.progress', icon: 'chart' },
   { name: 'connections', label: 'nav.connections', icon: 'people' },
 ];
 
@@ -55,6 +56,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="journal" options={{ title: t('nav.journal') }} />
         <Tabs.Screen name="food" options={{ title: t('nav.food') }} />
         <Tabs.Screen name="strength" options={{ title: t('nav.workouts') }} />
+        <Tabs.Screen name="progress" options={{ title: t('nav.progress') }} />
         <Tabs.Screen name="connections" options={{ title: t('nav.connections') }} />
         <Tabs.Screen name="account" options={{ title: t('nav.account') }} />
       </Tabs>

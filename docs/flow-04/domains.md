@@ -161,7 +161,7 @@ discovery 6, commerce 9, composition 9; total 138 (script, re-run 2026-12-25).
   now declares; the operation id and the minimum-version check reach the screens through `src/platform/commands.ts`, the
   only new file that imports `@reps/backend`. `@reps/ui-native` adds `ConfirmDialog`, `Loading` and `ToggleRow` and a
   `danger` button. No edge, domain or EN rule changes.
-- **Revision 2026-12-25 (Task 912):** `@reps/ui-native` may also import `react-native-svg`, for its icons, progress ring and
+- **Revision 2026-12-25 (Task 913):** `@reps/ui-native` may also import `react-native-svg`, for its icons, progress ring and
   glow (owner decision 2026-12-25). `@reps/tokens` adds `./icons`, the native kit's icon paths. No other edge changes.
 - No domain depends on transfer, coaching, discovery or commerce, so optional features in those domains can be left out
   of a build without breaking others (ADR-015). Leaving out F-090 removes the trainer's read screens on purpose: the

@@ -31,7 +31,8 @@ function waterMessage(error: CommandError<WaterError>): MessageKey {
   }
 }
 
-export function WaterSection(props: FoodContext & { date: CivilDate }): ReactElement {
+/** `embedded` (the dashboard widget, ADR-053): the widget frame is the titled region, so no second one is drawn. */
+export function WaterSection(props: FoodContext & { date: CivilDate; embedded?: boolean }): ReactElement {
   const { data, accountId, date, zone, online } = props;
   const toast = useToast();
   const [day, setDay] = useState<WaterDay | null>(null);
@@ -140,11 +141,13 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
     reload();
   };
 
+  const Frame = props.embedded ? 'div' : 'section';
+  const Title = props.embedded ? 'h3' : 'h2';
   return (
-    <section className="food__section" aria-labelledby="food-water-title">
-      <h2 id="food-water-title" className="food__section-title">
+    <Frame className="food__section" {...(props.embedded ? {} : { 'aria-labelledby': 'food-water-title' })}>
+      <Title id="food-water-title" className={props.embedded ? 'visually-hidden' : 'food__section-title'}>
         {t('food.water.title')}
-      </h2>
+      </Title>
       {day && day.entries.length > 0 ? (
         <p className="food__totals">{t('food.water.total', { ml: mlFormat.format(day.totalMl) })}</p>
       ) : null}
@@ -199,6 +202,6 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
           })}
         </ul>
       ) : null}
-    </section>
+    </Frame>
   );
 }

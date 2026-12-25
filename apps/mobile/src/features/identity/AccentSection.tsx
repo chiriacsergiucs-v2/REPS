@@ -7,13 +7,14 @@ import { useTheme, MIN_TARGET } from '@reps/ui-native';
 import { Pressable, View } from 'react-native';
 import { useAppearance } from '../../platform/appearance.tsx';
 import { themes } from '@reps/tokens';
+import { applyDesign } from '@reps/tokens/themes';
 import { Section } from '../ui.tsx';
 
 export function AccentSection() {
-  const { accent, setAccent } = useAppearance();
+  const { choice, accent, setAccent } = useAppearance();
   const theme = useTheme();
   // The theme's brand is the chosen accent already, so each dot takes its colour from the untouched token theme.
-  const own = themes[theme.id].colors;
+  const own = applyDesign(themes[theme.id], choice.design ?? 'reps').colors;
   return (
     <Section title={t('account.theme.accent')}>
       <View

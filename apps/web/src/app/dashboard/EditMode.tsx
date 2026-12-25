@@ -18,6 +18,7 @@ import {
   type WidgetRegistry,
   type WidgetSize,
 } from '@reps/shared/dashboard';
+import { editablePreset, PRESET_IDS } from '@reps/shared/dashboard-presets';
 import type { Result } from '@reps/shared/result';
 import { BottomSheet, Button, MenuButton, useToast } from '../../ui-kit/index.ts';
 import type { WidgetViews } from './DashboardGrid.tsx';
@@ -217,6 +218,21 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
       <Button variant="text" locked={dashboard.saving} onPress={dashboard.cancel}>
         {tWidgets('dashboard.cancel')}
       </Button>
+      {dashboard.layout.surface === 'client_home'
+        ? PRESET_IDS.map((preset) => (
+            <Button
+              key={preset}
+              variant="text"
+              locked={dashboard.saving}
+              onPress={() => {
+                dashboard.change(editablePreset(preset, registry), null);
+                toast.show({ text: tWidgets(`dashboard.preset.${preset}`), tone: 'info' });
+              }}
+            >
+              {tWidgets(`dashboard.preset.${preset}`)}
+            </Button>
+          ))
+        : null}
       <BottomSheet open={adding} title={tWidgets('dashboard.add')} onClose={() => setAdding(false)}>
         {full ? (
           <p role="status">{tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) })}</p>

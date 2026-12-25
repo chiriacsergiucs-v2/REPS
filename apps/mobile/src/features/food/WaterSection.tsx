@@ -16,12 +16,12 @@ import {
   TextButton,
   TextField,
   useTheme,
-  Surface,
 } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { SectionCard } from '../ui.tsx';
 import { mlText } from './shared.ts';
 import { useLoad } from '../useLoad.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
@@ -46,11 +46,13 @@ export function WaterSection({
   date,
   accountId,
   onChanged,
+  embedded = false,
 }: {
   date: CivilDate;
   accountId: AccountId;
   /** Tells the day that the water total changed (the target progress reads it). */
   onChanged: () => void;
+  embedded?: boolean;
 }) {
   const theme = useTheme();
   const { zone, online } = useJournalContext();
@@ -135,8 +137,7 @@ export function WaterSection({
   };
 
   return (
-    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
-      <AppText accessibilityRole="header">{t('food.water.title')}</AppText>
+    <SectionCard title={t('food.water.title')} embedded={embedded}>
       {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {day && day.entries.length > 0 ? <AppText>{t('food.water.total', { ml: mlText(day.totalMl) })}</AppText> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
@@ -153,12 +154,14 @@ export function WaterSection({
       <Button variant="secondary" label={t('food.water.add')} disabled={busy} onPress={submitTyped} />
       {message ? <StatusBanner tone="error" message={t(message)} /> : null}
       {undo ? (
-        <ListRow
-          title={t('food.water.deleted')}
-          trailing={
-            <TextButton label={t('action.undoDelete')} disabled={busy} onPress={() => once(() => restore(undo))} />
-          }
-        />
+        <List plain>
+          <ListRow
+            title={t('food.water.deleted')}
+            trailing={
+              <TextButton label={t('action.undoDelete')} disabled={busy} onPress={() => once(() => restore(undo))} />
+            }
+          />
+        </List>
       ) : null}
       {day && day.entries.length === 0 ? <AppText color="muted">{t('food.water.empty')}</AppText> : null}
       <List plain>
@@ -180,6 +183,6 @@ export function WaterSection({
           />
         ))}
       </List>
-    </Surface>
+    </SectionCard>
   );
 }

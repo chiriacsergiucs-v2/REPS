@@ -21,6 +21,7 @@ import {
   type WidgetRegistry,
   type WidgetSize,
 } from '@reps/shared/dashboard';
+import { editablePreset, PRESET_IDS } from '@reps/shared/dashboard-presets';
 import type { ConnectionGrants } from '@reps/shared/dashboard';
 import type { AccountId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
@@ -74,6 +75,8 @@ export type HostProps = {
   enabled: ReadonlySet<string>;
   titleOf: (type: string) => string;
   connections?: () => Promise<readonly ConnectionGrants[] | null>;
+  /** The surface's default layout, when it is not the registry's `inDefault` types. */
+  defaults?: DashboardLayout;
   /** Shown when the list holds no widget (SCR-069 Empty). */
   empty?: string;
 };
@@ -90,6 +93,7 @@ export function DashboardHost({
   titleOf,
   connections,
   empty,
+  defaults,
 }: HostProps) {
   const theme = useTheme();
   const online = useOnline();
@@ -103,6 +107,7 @@ export function DashboardHost({
     enabled,
     titleOf,
     ...(connections ? { connections } : {}),
+    ...(defaults ? { defaults } : {}),
   });
   const { layout } = dashboard;
   const visible = layout.widgets.filter((w) => views[w.type]);
@@ -273,6 +278,20 @@ export function DashboardHost({
             disabled={dashboard.saving}
             onPress={() => setSheet({ kind: 'add' })}
           />
+          {surface === 'client_home'
+            ? PRESET_IDS.map((preset) => (
+                <Button
+                  key={preset}
+                  label={tWidgets(`dashboard.preset.${preset}`)}
+                  variant="secondary"
+                  disabled={dashboard.saving}
+                  onPress={() => {
+                    dashboard.change(editablePreset(preset, registry));
+                    say(tWidgets(`dashboard.preset.${preset}`));
+                  }}
+                />
+              ))
+            : null}
           <Button
             label={tWidgets('dashboard.reset')}
             variant="secondary"

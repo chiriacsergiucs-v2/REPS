@@ -1,6 +1,7 @@
 // The theme the components read (ADR-032, Task 705): one of the four token themes, dark glass by default. Components take
 // every colour, size and radius from it and never branch on the theme id.
 import { DEFAULT_THEME_ID, themes, type NativeTheme, type ThemeId } from '@reps/tokens';
+import { applyDesign, type DesignId } from '@reps/tokens/themes';
 import { createContext, useContext, useMemo, type ComponentType, type ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
@@ -28,17 +29,20 @@ export function ThemeProvider({
   themeId = DEFAULT_THEME_ID,
   blur = null,
   accent = 'brand',
+  design = 'reps',
   children,
 }: {
   themeId?: ThemeId;
   blur?: BlurComponent | null;
   accent?: BarTone;
+  /** The catalogue theme over the token theme (ADR-053); `reps` is the token theme unchanged. */
+  design?: DesignId;
   children: ReactNode;
 }) {
   const theme = useMemo<NativeTheme>(() => {
-    const base = themes[themeId];
+    const base = applyDesign(themes[themeId], design);
     return accent === 'brand' ? base : { ...base, colors: { ...base.colors, brand: base.colors[accent] } };
-  }, [themeId, accent]);
+  }, [themeId, accent, design]);
   return (
     <ThemeContext.Provider value={theme}>
       <BlurContext.Provider value={blur}>{children}</BlurContext.Provider>

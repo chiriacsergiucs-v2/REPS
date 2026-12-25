@@ -72,7 +72,7 @@ Question 173).
   `react-native-view-shot` 6.1.1 (the version `bundledNativeModules.json` names; its optional web peer is not installed).
   Both need a new native build.
 - `react-native-svg` 15.16.0 (the version `bundledNativeModules.json` names; MIT) draws the icons, the progress ring and
-  the ambient glow of the kit (Task 912). It brings `mdn-data` (CC0-1.0), which the owner allowed on 2026-12-25
+  the ambient glow of the kit (Task 913). It brings `mdn-data` (CC0-1.0), which the owner allowed on 2026-12-25
   (`scripts/check-licences.mjs`). It needs a new native build. The history charts are still plain views
   (`src/features/overview/LineChart.tsx`).
 - Print (nutrition report): the app builds the HTML (`src/features/food/report-html.ts`) and `src/platform/print.ts`

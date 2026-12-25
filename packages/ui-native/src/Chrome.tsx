@@ -140,7 +140,10 @@ export function NavBar({ items }: { items: ReadonlyArray<NavItem> }) {
             accessibilityState={{ selected: item.current }}
             onPress={item.onPress}
             style={({ pressed }) => ({
-              flex: 1,
+              // The longest label gets the width the short ones leave, as on the web (five items, ADR-053).
+              flexGrow: 1,
+              flexShrink: 1,
+              paddingHorizontal: 6,
               minHeight: NAV_HEIGHT - 2,
               alignItems: 'center',
               justifyContent: 'center',

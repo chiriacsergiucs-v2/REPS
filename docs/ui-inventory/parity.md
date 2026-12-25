@@ -29,6 +29,6 @@ screen exists in the app; it does not say the screen matches its drawing.
 Not checked: that each native screen has the web's states, text keys and feature constants, and the dashboard widgets'
 parity. Unverified in a render.
 
-Look of the native app (Task 912, 2026-12-25): the native kit has the web's icons (the same paths, in `@reps/tokens/icons`), top
+Look of the native app (Task 913, 2026-12-25): the native kit has the web's icons (the same paths, in `@reps/tokens/icons`), top
 bar, floating navigation, back control, date stepper, text buttons, grouped lists, progress ring and ambient glow. The
 screens were compared with the web in a browser render of the native app, not on a device.

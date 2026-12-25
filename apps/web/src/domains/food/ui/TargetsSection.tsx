@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { Button, ChoiceGroup, EmptyState, NumberField, TextField } from '../../../ui-kit/index.ts';
+import { LoadingState, Button, ChoiceGroup, EmptyState, NumberField, TextField } from '../../../ui-kit/index.ts';
 import {
   TARGET_NUTRIENTS,
   validateTargetInput,
@@ -89,6 +89,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
       <h2 id="food-targets-title" className="food__section-title">
         {t('food.targets.title')}
       </h2>
+      {targets === null && !failed ? <LoadingState rows={2} /> : null}
       {failed ? (
         <ReadError
           error={failed.error}

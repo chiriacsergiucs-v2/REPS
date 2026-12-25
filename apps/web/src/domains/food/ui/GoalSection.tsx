@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { EmptyState } from '../../../ui-kit/index.ts';
+import { LoadingState, EmptyState } from '../../../ui-kit/index.ts';
 import { resolveGoal, type FoodGoal, type GoalInput } from '@reps/domain-food/model';
 import { GoalForm } from './GoalForm.tsx';
 import { energyText, type FoodContext } from './shared.ts';
@@ -51,6 +51,7 @@ export function GoalSection(props: FoodContext): ReactElement {
       <h2 id="food-goals-title" className="visually-hidden">
         {t('food.goals.title')}
       </h2>
+      {goals === null && !failed ? <LoadingState rows={2} /> : null}
       {failed ? (
         <ReadError
           error={failed.error}

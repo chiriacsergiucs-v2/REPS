@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import { LOCALE, t } from '@reps/i18n';
 import { hasPending, pendingKey, runWithPending } from '@reps/backend';
 import {
+  LoadingState,
   Button,
   EmptyState,
   MenuButton,
@@ -218,6 +219,7 @@ export function FastingSection(props: FoodContext): ReactElement {
           {message}
         </p>
       ) : null}
+      {fasts === null && !failed ? <LoadingState rows={2} /> : null}
       {failed ? (
         <ReadError
           error={failed.error}

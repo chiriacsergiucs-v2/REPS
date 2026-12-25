@@ -34,7 +34,7 @@ export function operationIdFor(key: string, payload: unknown): OperationId {
 export function settlePending(key: string, payload: unknown, operationId: OperationId, kind: string | null): void {
   if (kind === 'unconfirmed' || kind === 'unauthenticated') {
     held.set(key, { operationId, fingerprint: fingerprintOf(payload) });
-  } else if (kind !== 'offline') held.delete(key); // offline sent nothing: the held id, if any, stays valid
+  } else if (kind !== 'offline' && kind !== 'storage_unavailable') held.delete(key); // neither sent anything: the held id stays valid
 }
 
 /** True while a command of this key waits for a definitive answer. */

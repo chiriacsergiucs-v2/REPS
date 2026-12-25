@@ -1,8 +1,9 @@
 // Source-text import graph for the architecture checks (ADR-022; domains.md › Enforcement). The technique follows
 // Furniture Builder's tests/core-boundary.test.ts: specifiers are read from the source text with regular expressions
-// and resolved without the bundler, so these checks keep failing even if eslint.config.js changes.
+// (comments blanked by the TypeScript parser first) and resolved without the bundler, so these checks keep failing even if eslint.config.js changes.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { posix } from 'node:path';
+import ts from 'typescript';
 
 /** Repository-relative path → source text. */
 export type SourceTree = Record<string, string>;
@@ -73,10 +74,54 @@ export function readManifests(): Record<string, Manifest> {
   return Object.fromEntries(paths.map((p) => [p, JSON.parse(readFileSync(p, 'utf8')) as Manifest]));
 }
 
+const stripped = new Map<string, string>();
+
+/**
+ * The text with every comment blanked (newlines kept, so line numbers hold). Comments are found by the TypeScript
+ * parser, so `'image/*'` or `'//'` inside a string, template or regular expression is not one.
+ */
+export function stripComments(path: string, text: string): string {
+  const key = `${path}\0${text}`;
+  const known = stripped.get(key);
+  if (known !== undefined) return known;
+  const ranges: ts.CommentRange[] = [];
+  const jsxText: Array<[number, number]> = [];
+  if (path.endsWith('.css')) {
+    for (const m of text.matchAll(/\/\*[\s\S]*?\*\//g))
+      ranges.push({ pos: m.index, end: m.index + m[0].length, kind: ts.SyntaxKind.MultiLineCommentTrivia });
+  } else {
+    const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+    const visit = (node: ts.Node) => {
+      if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) return;
+      if (ts.isJsxText(node)) {
+        jsxText.push([node.pos, node.end]);
+        return;
+      }
+      const children = node.getChildren(file);
+      if (children.length) children.forEach(visit);
+      else
+        ranges.push(
+          ...(ts.getLeadingCommentRanges(text, node.pos) ?? []),
+          ...(ts.getTrailingCommentRanges(text, node.end) ?? []),
+        );
+    };
+    visit(file);
+  }
+  const chars = text.split('');
+  for (const { pos, end } of ranges) {
+    // `//` at the start of JSX text is visible text, not a comment.
+    if (jsxText.some(([from, to]) => pos >= from && pos < to)) continue;
+    for (let i = pos; i < end; i += 1) if (chars[i] !== '\n') chars[i] = ' ';
+  }
+  const result = chars.join('');
+  stripped.set(key, result);
+  return result;
+}
+
 /** Every static, re-export, side-effect, dynamic and CSS @import specifier in a file. */
-export function specifiers(text: string): Array<{ specifier: string; typeOnly: boolean }> {
+export function specifiers(text: string, path = 'snippet.ts'): Array<{ specifier: string; typeOnly: boolean }> {
   const found: Array<{ specifier: string; typeOnly: boolean }> = [];
-  const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const code = stripComments(path, text);
   for (const m of code.matchAll(/\b(import|export)\s+(type\s+)?[^'";]*?\bfrom\s*['"]([^'"]+)['"]/g)) {
     found.push({ specifier: m[3] ?? '', typeOnly: Boolean(m[2]) });
   }
@@ -128,7 +173,7 @@ export function resolve(
 
 export function imports(tree: SourceTree): Import[] {
   return Object.entries(tree).flatMap(([from, text]) =>
-    specifiers(text).map(({ specifier, typeOnly }) => ({
+    specifiers(text, from).map(({ specifier, typeOnly }) => ({
       from,
       specifier,
       typeOnly,

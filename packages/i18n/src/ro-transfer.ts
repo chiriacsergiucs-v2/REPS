@@ -24,6 +24,7 @@ export const roTransfer = {
   'import.localNote': 'Fișierul este citit pe acest dispozitiv. Nimic nu se salvează până nu apeși „Importă”.',
   /** proposed here (G-075, D-453): resume the same-device import draft and the result of a resent import. */
   'import.draftNote': 'Ce ai ales rămâne ca ciornă pe acest dispozitiv, ca să poți continua mai târziu.',
+  'import.draftFailed': 'Ciorna nu s-a salvat pe acest dispozitiv.',
   'import.resume.title': 'Ai un import început pe acest dispozitiv.',
   'import.resume.file': 'Fișier: {name}',
   'import.resume.continue': 'Reia importul',

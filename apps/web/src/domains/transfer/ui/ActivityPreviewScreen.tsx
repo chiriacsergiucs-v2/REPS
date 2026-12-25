@@ -2,10 +2,10 @@
 // result). Shows every record of the file with its state as text plus an icon, never colour only; duplicates are
 // marked and stay out of the batch, so a repeated import adds nothing. Cells are rendered as text only (T-117).
 import type { ReactElement } from 'react';
-import { t } from '@reps/i18n';
+import { t, formatDuration, formatKcal, formatMetres, formatStart } from '@reps/i18n';
 import type { ActivityPreviewRow } from '@reps/domain-transfer/model';
 import { StatusTag } from '../../../ui-kit/index.ts';
-import { formatDuration, formatKcal, formatMetres, formatSource, formatStart } from './activity-format.ts';
+import { formatSource } from './activity-format.ts';
 import './transfer.css';
 
 export function ActivityPreviewTable({ rows }: { rows: ReadonlyArray<ActivityPreviewRow> }): ReactElement {

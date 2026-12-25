@@ -3,7 +3,7 @@
 // first; nothing is merged or hidden. The preference is stored by the database (C-TR-13 family) and needs a connection.
 // File import is not on the phone (owner decision, Task 900): this screen only lists what was imported.
 import { ACTIVITY_KIND_ALL, activityData, activitySources, orderActivities } from '@reps/domain-transfer';
-import { t } from '@reps/i18n';
+import { t, formatStart } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { AppText, Button, ChoiceGroup, ListRow, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
@@ -14,7 +14,7 @@ import { useOnline } from '../../platform/network.ts';
 import { strengthRoutes } from '../routes.ts';
 import { LoadingLine, useAccountGuard } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
-import { activityDetails, formatSource, formatStart } from './activity-format.ts';
+import { activityDetails, formatSource } from './activity-format.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 
 export function ActivitySourceScreen() {

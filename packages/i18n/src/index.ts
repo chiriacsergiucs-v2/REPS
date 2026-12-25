@@ -112,6 +112,54 @@ export function formatPercent(whole: number): string {
   return new Intl.NumberFormat(LOCALE, { style: 'unit', unit: 'percent', maximumFractionDigits: 20 }).format(whole);
 }
 
+// Text mappers the web and mobile screens share. Only mappers that take no domain type are here: the domain-typed
+// ones (category names, activity source, export headers, sign-in errors) have no shared home without an ADR.
+
+/** The items' names for screen readers: a repeated name gets its ordinal, so no two buttons are called the same. */
+export function uniqueNames(names: ReadonlyArray<string>): string[] {
+  return names.map((name, index) =>
+    names.indexOf(name) === names.lastIndexOf(name)
+      ? name
+      : t('a11y.ordinalItem', { item: name, n: String(names.slice(0, index + 1).filter((x) => x === name).length) }),
+  );
+}
+
+/** An instant as "8 dec." in the device's zone. */
+export function formatDay(instant: string): string {
+  return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' }).format(new Date(instant));
+}
+
+/** How many times an invitation's link was reissued. */
+export function reissueText(n: number): string {
+  return plural(n, {
+    one: t('pending.reissues.one', { n: String(n) }),
+    few: t('pending.reissues.few', { n: String(n) }),
+    other: t('pending.reissues.other', { n: String(n) }),
+  });
+}
+
+/** "20 dec. 2026, 10:00" in the device's own zone; an unreadable instant is shown as empty, never guessed. */
+export function formatStart(instant: string): string {
+  const date = new Date(instant);
+  return Number.isNaN(date.getTime())
+    ? ''
+    : new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+}
+
+export function formatDuration(seconds: number | null): string {
+  if (seconds === null) return '';
+  if (seconds < 60) return t('activitySource.duration.s', { s: String(seconds) });
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return t('activitySource.duration.m', { m: String(minutes) });
+  return t('activitySource.duration.hm', { h: String(Math.floor(minutes / 60)), m: String(minutes % 60) });
+}
+
+export const formatMetres = (value: Decimal | null): string =>
+  value === null ? '' : t('activitySource.unit.m', { v: formatDecimal(value) });
+
+export const formatKcal = (value: Decimal | null): string =>
+  value === null ? '' : t('activitySource.unit.kcal', { v: formatDecimal(value) });
+
 // The food export's copy table (SCR-055, Task 98), exported for the native export screen (Task 741). The web keeps
 // importing the file by path so its start bundle does not carry it (QG-18, D-481); a native bundle has no such split.
 export { roExportFood, tFood, type ExportFoodKey } from './ro-export-food.ts';

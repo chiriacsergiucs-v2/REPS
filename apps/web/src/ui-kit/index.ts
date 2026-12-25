@@ -34,5 +34,5 @@ export { WeekStrip, type WeekDay, type WeekStripProps } from './WeekStrip.tsx';
 export { useDocumentTitle } from './useDocumentTitle.ts';
 export { focusControl, focusFirstInvalid } from './focusFirstInvalid.ts';
 export { useFocusRefusal } from './useFocusRefusal.ts';
-export { uniqueNames } from './uniqueNames.ts';
+export { uniqueNames } from '@reps/i18n';
 export { useFocusAfterRemoval } from './useFocusAfterRemoval.ts';

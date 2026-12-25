@@ -3,7 +3,7 @@
 // (F-093), delete with Undo until leaving (D-342) and the add routes. The totals are the server's owner-only view over
 // unrounded values (BR-012, D-409), rounded once for display (BR-006) by the same `formatDayTotals` as the web, so the day
 // totals equal the web's for the same input. Offline: the loaded day stays, writes show the offline message (D-345).
-import { t } from '@reps/i18n';
+import { t, uniqueNames } from '@reps/i18n';
 import { tSlot } from '@reps/i18n/w4food';
 import {
   entryTime,
@@ -43,7 +43,6 @@ import { FastingSection } from './FastingSection.tsx';
 import { loadedDays } from './loaded-days.ts';
 import { MoreLinks } from './MoreLinks.tsx';
 import { WaterSection } from './WaterSection.tsx';
-import { uniqueNames } from '../unique-names.ts';
 import { DayStepper } from './DayStepper.tsx';
 import { commandMessage, energyText, entriesText, entryName, entrySubtitle } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';

@@ -22,7 +22,15 @@ export function MenuButton({ label, items, locked = false }: MenuButtonProps): R
   const menuRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const menu = menuRef.current;
-    if (menu && menu.getBoundingClientRect().left < 0) menu.dataset.align = 'start';
+    if (!menu) return;
+    const box = menu.getBoundingClientRect();
+    if (box.left < 0) menu.dataset.align = 'start';
+    // Near the page end the menu would open under the bottom bar (or off the screen): it flips above the button when
+    // there is room there.
+    const bar = document.querySelector('.nav')?.getBoundingClientRect();
+    const floor = bar && bar.top > window.innerHeight / 2 ? bar.top : window.innerHeight;
+    const above = buttonRef.current?.getBoundingClientRect().top ?? 0;
+    if (box.bottom > floor && above >= box.height) menu.dataset.side = 'up';
   }, [open]);
 
   useEffect(() => {

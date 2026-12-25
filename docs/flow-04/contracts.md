@@ -2,6 +2,19 @@
 
 - Stage: RUN FLOW 04, second pass (04b), 2026-12-08. Data model: `data-model.md`; domains: `domains.md`; decisions:
   `adr/`, reconciled in `reconciliation.md`.
+- **Revision 2026-12-25 (audit P4-20; change class C2, cites ADR-022 and ADR-032): path mapping.** The `src/...` paths
+  in this file are from the single-package layout. Read them as follows; names, contracts and edges are unchanged.
+  - `src/app`, `src/ui-kit`: `apps/web/src/app`, `apps/web/src/ui-kit`.
+  - `src/domains/<d>/model`, `src/domains/<d>/data` and the domain's public data and model exports:
+    `packages/domain-<d>/src`.
+  - `src/domains/<d>/ui` and the web composition `index.ts`: `apps/web/src/domains/<d>`.
+  - `src/shared`: `packages/shared/src`.
+  - `src/platform/commands`, `src/platform/backend`: `packages/backend/src` (`commands/`, `backend.ts`).
+  - `src/platform/i18n`: `packages/i18n/src`.
+  - `src/platform/device-store`: the port `packages/device/src`; the web adapter
+    `apps/web/src/platform/device-store`.
+  - Other `src/platform` services of the web app: `apps/web/src/platform`.
+  - The native app `apps/mobile` uses the same packages (ADR-032).
 - **Revision 2026-12-24 (Tasks 242, 269, 317, 387, 397, 434, 440, 459, 479; change class C4, cites ADR-010, ADR-025, ADR-034):** adds C-ID-22, C-CH-21 to C-CH-23 and C-ST-50. C-FO-56 input gains `planVariant?: 'default' \| 'three_meals'` and `medicationFlag?: boolean \| null` (absent keeps, null clears); the result gains `planVariant`, never the flag. C-FO-65 gains `instructions?` (1 to 2000 characters) and `ingredientLines?` (at most 100, each 1 to 2000); absent keeps, null removes. C-FO-72 gains `verifiedOnly?` (default false). C-FO-81 gains the client helpers `draftToPlanInput` and `saveGeneratedDraft` (`empty_draft`, `missing_slot`, `missing_portion`). New select-only tables with no command yet: `identity_dependent_profiles`, `consent_circles`, `consent_circle_members`, `consent_circle_permissions`, `coaching_ai_settings`, `coaching_ai_guidance`.
 - **Revision 2026-12-24 (audit S29, N48 to N52, owner decisions; change class C4, cites ADR-048 to ADR-052, ADR-034 and ADR-025):** C-FO-81 keeps one plan per client and week: a create, or a replace onto a taken week, answers `StaleRevision` with the current plan (migration `20261231098600`, which deletes the hidden duplicate plans). Adds C-FO-96 `deletePlans` and C-FO-97 `deleteList`, open without a health consent (`20261231098700`). `FoodEntry`, `LabelEntryInput` and `SavedMealLine` gain the optional `personalFoodId` and `recipeId`, at most one reference per row (`20261231098800`); C-FO-92 merges by `catalogProductId`, else `personalFoodId`, and entries with neither by identical name and unit (`20261231098900`, `20261231099100`). Adds the views `food_recipe_per_100g` and `food_plan_item_energy` with C-FO-95 `listItemEnergy` and C-FO-98 `readRecipePer100g` (`20261231099000`). C-ID-21 also waits when no session is stored and this device did not ask a code for the link's email; the requested email is kept on the device until sign-in or sign-out. No server change for C-ID-21.
 - **Revision 2026-12-24 (audit N52, owner decision; change class C4, cites ADR-034 and ADR-025):** C-FO-65, C-FO-81, C-FO-90 and C-FO-92 bound a recipe's lines, a plan's items and `plannedSlots`, and a grocery list's lines at 100: over it the command answers `Invalid` with `too_many` (`ingredients`, `items`, `plannedSlots`, `add`; `items` for a build) and stores nothing. A plan, recipe or list already over the bound stays and may be saved as long as it does not grow. Migration `20261231098500`. Test: `supabase/tests/food_size_caps.sql`.

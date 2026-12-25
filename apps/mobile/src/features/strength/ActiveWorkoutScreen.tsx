@@ -115,11 +115,12 @@ function RestTimerPanel(props: {
   exercise: Exercise;
   timer: RestTimer | null;
   onChanged: (timer: RestTimer) => void;
+  onStale: () => void;
   onInput: () => void;
   onClose: () => void;
 }) {
   const theme = useTheme();
-  const { exercise, timer, onChanged, onInput, onClose } = props;
+  const { exercise, timer, onChanged, onStale, onInput, onClose } = props;
   const { accountId } = useJournalContext();
   const seconds = timer?.durationSeconds ?? null;
   const [enabled, setEnabled] = useState(timer?.enabled ?? false);
@@ -146,7 +147,10 @@ function RestTimerPanel(props: {
       timerInput,
       (operationId) => strengthData.setRestTimer(timerInput, { operationId, accountId }),
     );
-    if (!done.ok) return setError(commandText(done.error));
+    if (!done.ok) {
+      if (done.error.kind === 'stale_revision') onStale();
+      return setError(commandText(done.error));
+    }
     onChanged(done.value);
     onClose();
   };
@@ -310,6 +314,9 @@ export function ActiveWorkoutScreen() {
   }, [updateDraft]);
 
   if (panel === null && typed) setTyped(false);
+
+  /** A write refused as stale: read the exercises and their settings again, so the next try has their revisions. */
+  const reload = () => setSettingsAttempt((n) => n + 1);
 
   if (accountId === null) return null;
   if (draft === 'loading')
@@ -675,6 +682,7 @@ export function ActiveWorkoutScreen() {
           {panel?.kind === 'timer' ? (
             <RestTimerPanel
               exercise={panel.exercise}
+              onStale={reload}
               timer={timers.find((x) => x.exerciseId === panel.exercise.id) ?? null}
               onChanged={(timer) =>
                 setTimers((all) => [...all.filter((x) => x.exerciseId !== timer.exerciseId), timer])
@@ -686,6 +694,7 @@ export function ActiveWorkoutScreen() {
           {panel?.kind === 'reminder' ? (
             <ReminderPanel
               exercise={panel.exercise}
+              onStale={reload}
               reminder={reminders.find((r) => r.exerciseId === panel.exercise.id) ?? null}
               onChanged={(reminder) =>
                 setReminders((all) => [...all.filter((r) => r.exerciseId !== reminder.exerciseId), reminder])
@@ -700,7 +709,8 @@ export function ActiveWorkoutScreen() {
           ) : null}
           {panel?.kind === 'rename' ? (
             <RenamePanel
-              exercise={panel.exercise}
+              exercise={exerciseOf(panel.exercise.id, panel.exercise.name)}
+              onStale={reload}
               onInput={() => setTyped(true)}
               onRenamed={(renamed) => {
                 setExercises((all) => all.map((e) => (e.id === renamed.id ? renamed : e)));
@@ -718,6 +728,7 @@ export function ActiveWorkoutScreen() {
               equipment={equipment}
               initialTarget={{ value: form.load, unit: form.unit }}
               onSaved={setEquipment}
+              onStale={reload}
               onInput={() => setTyped(true)}
               onClose={() => setPanel(null)}
             />
@@ -736,7 +747,10 @@ export function ActiveWorkoutScreen() {
                 undoingReminder.current = true;
                 void restoreReminder(accountId, removedReminder).then((back) => {
                   undoingReminder.current = false;
-                  if (!back.ok) return setMessage(commandText(back.error));
+                  if (!back.ok) {
+                    if (back.error.kind === 'stale_revision') reload();
+                    return setMessage(commandText(back.error));
+                  }
                   const restored = { ...removedReminder, ...back.value };
                   setReminders((all) => [...all.filter((r) => r.exerciseId !== restored.exerciseId), restored]);
                   setRemovedReminder(null);

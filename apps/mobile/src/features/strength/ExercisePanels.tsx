@@ -32,11 +32,13 @@ import { commandText, inputText } from './shared.ts';
 export function RenamePanel(props: {
   exercise: Exercise;
   onRenamed: (exercise: Exercise) => void;
+  /** The server holds a newer revision: the screen reads the lists again, so the next save can pass. */
+  onStale: () => void;
   onInput: () => void;
   onClose: () => void;
 }) {
   const theme = useTheme();
-  const { exercise, onRenamed, onInput, onClose } = props;
+  const { exercise, onRenamed, onStale, onInput, onClose } = props;
   const { accountId } = useJournalContext();
   const [text, setText] = useState(exercise.name);
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +63,10 @@ export function RenamePanel(props: {
     const e = done.error;
     if (e.kind === 'unauthenticated') return strengthRoutes.signIn();
     if (e.kind === 'invalid' && e.code === 'name_taken') return setError(t('rename.duplicate'));
-    if (e.kind === 'stale_revision') return setError(t('conflict.title'));
+    if (e.kind === 'stale_revision') {
+      onStale();
+      return setError(t('conflict.title'));
+    }
     setError(commandText(e));
   };
 
@@ -100,11 +105,12 @@ export function ReminderPanel(props: {
   onChanged: (reminder: Reminder) => void;
   /** The reminder was removed: the screen offers Undo. */
   onRemoved: (reminder: Reminder) => void;
+  onStale: () => void;
   onInput: () => void;
   onClose: () => void;
 }) {
   const theme = useTheme();
-  const { exercise, reminder, onChanged, onRemoved, onInput, onClose } = props;
+  const { exercise, reminder, onChanged, onRemoved, onStale, onInput, onClose } = props;
   const { accountId } = useJournalContext();
   const live = reminder && reminder.deletedAt === null ? reminder : null;
   const [text, setText] = useState(live?.body ?? '');
@@ -114,6 +120,7 @@ export function ReminderPanel(props: {
 
   const fail = (e: Parameters<typeof commandText>[0]) => {
     if (e.kind === 'unauthenticated') return strengthRoutes.signIn();
+    if (e.kind === 'stale_revision') onStale();
     setError(commandText(e));
   };
 
@@ -176,11 +183,12 @@ export function PlatesPanel(props: {
   equipment: Equipment | null;
   initialTarget: { value: string; unit: LoadUnit | null };
   onSaved: (equipment: Equipment) => void;
+  onStale: () => void;
   onInput: () => void;
   onClose: () => void;
 }) {
   const theme = useTheme();
-  const { equipment, initialTarget, onSaved, onInput, onClose } = props;
+  const { equipment, initialTarget, onSaved, onStale, onInput, onClose } = props;
   const { accountId } = useJournalContext();
   const [unit, setUnit] = useState<LoadUnit | null>(equipment?.unit ?? initialTarget.unit);
   const [bar, setBar] = useState(equipment ? inputText(equipment.barMass) : '');
@@ -238,8 +246,9 @@ export function PlatesPanel(props: {
     const saved = await runWithPending(pendingKey(accountId, 'strength_save_equipment'), input, (operationId) =>
       strengthData.saveEquipment(input, { operationId, accountId }),
     );
-    if (saved.ok) onSaved(saved.value);
-    else setNotSaved(true);
+    if (saved.ok) return onSaved(saved.value);
+    if (saved.error.kind === 'stale_revision') onStale();
+    setNotSaved(true);
   };
 
   /** One line per fact: "5 kg pe fiecare parte"; "Nu se poate forma" then "Cele mai apropiate: …". */

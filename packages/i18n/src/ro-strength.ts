@@ -112,6 +112,8 @@ export const roStrength = {
   'plates.calculate': 'Confirmă și calculează',
   'plates.collarMass': 'Greutatea unui închizător',
   'plates.collars': 'Închizători',
+  /** proposed here: the collars question has no default. */
+  'plates.collarsRequired': 'Alege dacă numeri închizătorii.',
   'plates.collarsNo': 'Nu le număr',
   'plates.collarsYes': 'Le număr',
   'plates.infeasible': 'Nu se poate forma',

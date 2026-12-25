@@ -366,6 +366,8 @@ export function PlatesDialog(props: {
     setNotSaved(false);
     const barMass = read(bar);
     if (!unit || !barMass) return setMessage(t('plates.barRequired'));
+    // Unanswered is not "no": it is neither calculated nor saved.
+    if (collars === null) return setMessage(t('plates.collarsRequired'));
     const collarValue = collars === 'yes' ? read(collarMass) : null;
     if (collars === 'yes' && !collarValue) return setMessage(t('form.number'));
     const platePairs = pairs.map((p) => ({ mass: read(p.mass), pairs: parsePairCount(p.pairs) }));

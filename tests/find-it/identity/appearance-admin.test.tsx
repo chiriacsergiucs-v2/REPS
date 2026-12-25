@@ -131,7 +131,8 @@ describe.each(WIDTHS)('SCR-061 Admin at %i px', (width) => {
   test('UIAC-SCR061-01 an admin sees three groups; one press sends one command and shows "Salvat."', async () => {
     const id = identity({ admin: true });
     const { user } = renderApp({ route: '/admin', width, account: CLIENT, data: { identity: id } });
-    expect(await screen.findByRole('heading', { level: 1, name: t('admin.title') })).toBeTruthy();
+    expect(await screen.findByRole('radiogroup', { name: t('admin.defaultMode') })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: t('admin.title') })).toBeTruthy();
     for (const legend of ['admin.defaultMode', 'admin.defaultSurface', 'admin.glassAllowed'] as const) {
       expect(screen.getByRole('radiogroup', { name: t(legend) })).toBeTruthy();
     }
@@ -150,7 +151,7 @@ describe.each(WIDTHS)('SCR-061 Admin at %i px', (width) => {
   test('UIAC-SCR061-01 each group sends its own key and the next press uses the new revision', async () => {
     const id = identity({ admin: true });
     const { user } = renderApp({ route: '/admin', width, account: CLIENT, data: { identity: id } });
-    await screen.findByRole('heading', { level: 1, name: t('admin.title') });
+    await screen.findByRole('radiogroup', { name: t('admin.defaultMode') });
     const group = (legend: Parameters<typeof t>[0]) => within(screen.getByRole('radiogroup', { name: t(legend) }));
     await user.click(group('admin.defaultSurface').getByRole('radio', { name: t('appearance.surface.solid') }));
     await user.click(group('admin.glassAllowed').getByRole('radio', { name: t('admin.no') }));

@@ -7,16 +7,19 @@
 // the views do not give; they are recorded on the task, not drawn here.
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { addDays, civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
+import { addDays, civilDateAt, type CivilDate, deviceZone, parseCivilDate } from '@reps/shared/time';
 import { foodWeekReads, type FoodWeekReads, type WeekTotals } from '../../domains/food/index.ts';
 import { strengthWeekReads, type StrengthWeekReads, type WeekSummary } from '../../domains/strength/index.ts';
 import { Button, EmptyState, type Load } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
+import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
 import { mondayOf } from '../week.ts';
 import { saveSummaryPicture } from './summary-picture.ts';
 import { FoodPart, foodLineText, StrengthPart, strengthLineTexts, weekLines, weekRangeText } from './week-parts.tsx';
+
+const WEEK_PARAM = 'saptamana';
 
 export interface WeeklySummaryProps {
   food?: FoodWeekReads;
@@ -29,7 +32,10 @@ export function WeeklySummary({
 }: WeeklySummaryProps): ReactElement {
   const { now, data } = useServices();
   const thisWeek = useMemo(() => mondayOf(civilDateAt(now(), data.zone ?? deviceZone())), [now, data]);
-  const [weekStart, setWeekStart] = useState<CivilDate>(thisWeek);
+  const { path, search, navigate } = useRouter();
+  const asked = parseCivilDate(new URLSearchParams(search).get(WEEK_PARAM) ?? '');
+  // Any day names its week; a missing, unreadable or future one shows this week.
+  const weekStart = asked.ok && mondayOf(asked.value) <= thisWeek ? mondayOf(asked.value) : thisWeek;
   const [foodState, setFoodState] = useState<Load<WeekTotals>>({ status: 'loading' });
   const [strengthState, setStrengthState] = useState<Load<WeekSummary | null>>({ status: 'loading' });
   const [pictureNote, setPictureNote] = useState<string | null>(null);
@@ -50,7 +56,7 @@ export function WeeklySummary({
   const goTo = (week: CivilDate): void => {
     setFoodState({ status: 'loading' });
     setStrengthState({ status: 'loading' });
-    setWeekStart(week);
+    navigate(`${path}?${WEEK_PARAM}=${week}`, { replace: true, sameScreen: true });
   };
   const noData =
     foodState.status === 'ready' &&

@@ -29,16 +29,21 @@ function currentPath(): string {
 }
 
 type HistoryState = { repsPrev?: string; repsPrevQuery?: string } | null;
-type Navigate = (to: string, options?: { replace?: boolean }) => void;
+/** `sameScreen`: the URL changes the view of the screen shown (a range, a week), so focus stays where it is. */
+type Navigate = (to: string, options?: { replace?: boolean; sameScreen?: boolean }) => void;
 /**
  * `launch` is true while the first path of this app start is shown: no in-app navigation and no history step has
  * happened yet. A launch at `/jurnal` with a draft opens SCR-021, an in-app visit does not (UI-D23, RV3-008).
  */
-type RouterValue = { path: string; search: string; navigate: Navigate; launch: boolean };
+type RouterValue = { path: string; search: string; screen: string; navigate: Navigate; launch: boolean };
 const RouterContext = createContext<RouterValue | null>(null);
 
 export function RouterProvider({ children }: { children: ReactNode }): ReactElement {
-  const [location, setLocation] = useState(() => ({ path: currentPath(), search: window.location.search }));
+  const [location, setLocation] = useState(() => ({
+    path: currentPath(),
+    search: window.location.search,
+    screen: currentPath() + window.location.search,
+  }));
   const [launch, setLaunch] = useState(true);
 
   // The screen's leave guard (G-051): asked before any in-app navigation or history step while it holds a draft.
@@ -70,7 +75,9 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
     shownRef.current = window.location.href;
     shownState.current = (window.history.state as HistoryState) ?? null;
     setLaunch(false);
-    setLocation({ path: currentPath(), search: window.location.search });
+    const path = currentPath();
+    const search = window.location.search;
+    setLocation((shown) => ({ path, search, screen: options?.sameScreen ? shown.screen : path + search }));
   }, []);
 
   const navigate = useCallback<Navigate>(
@@ -96,7 +103,9 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
       shownRef.current = window.location.href;
       shownState.current = (window.history.state as HistoryState) ?? null;
       setLaunch(false);
-      setLocation({ path: currentPath(), search: window.location.search });
+      const path = currentPath();
+      const search = window.location.search;
+      setLocation({ path, search, screen: path + search });
     };
     const onClick = (event: MouseEvent) => {
       if (

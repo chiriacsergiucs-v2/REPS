@@ -23,9 +23,8 @@ function visibleHeading(main: HTMLElement): HTMLElement | null {
 
 export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const { account, expired, updateRequired } = useServices();
-  const { path, search } = useRouter();
   // A query can name another screen (the recipes tab and builder of SCR-072).
-  const screen = path + search;
+  const { path, screen } = useRouter();
   const online = useOnlineStatus();
   const mainRef = useRef<HTMLElement>(null);
   const firstScreen = useRef(screen);

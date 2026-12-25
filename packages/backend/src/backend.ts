@@ -756,10 +756,17 @@ const PAGE_ROWS = 500;
 export async function queryAll<Row>(table: string, columns: string, key: string): Promise<Result<Row[], ReadFault>> {
   const all: Row[] = [];
   for (;;) {
-    const page = await query<Row>(table, columns, {}, undefined, { column: key, ascending: true }, {
-      from: all.length,
-      size: PAGE_ROWS,
-    });
+    const page = await query<Row>(
+      table,
+      columns,
+      {},
+      undefined,
+      { column: key, ascending: true },
+      {
+        from: all.length,
+        size: PAGE_ROWS,
+      },
+    );
     if (!page.ok) return page;
     all.push(...page.value);
     if (page.value.length < PAGE_ROWS) return ok(all);

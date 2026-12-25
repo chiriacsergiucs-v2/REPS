@@ -78,7 +78,14 @@ const LINE_COLUMNS = [
 // to the server's row cap, and a replace between two reads cannot mix revisions.
 const MEAL_COLUMNS = `id,clientId:client_id,name,revision,createdAt:created_at,lines:food_saved_meal_lines(${LINE_COLUMNS})`;
 
-type MealRow = { id: Uuid; clientId: AccountId; name: string; revision: number; createdAt: string; lines: StoredLineRow[] };
+type MealRow = {
+  id: Uuid;
+  clientId: AccountId;
+  name: string;
+  revision: number;
+  createdAt: string;
+  lines: StoredLineRow[];
+};
 type StoredLineRow = LineRow & { position: number };
 
 export const foodSavedMeals: FoodSavedMeals = {

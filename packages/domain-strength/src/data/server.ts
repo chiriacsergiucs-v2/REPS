@@ -2,7 +2,14 @@
 // `runCommand` (C-PL-01: operation id, pending record, typed errors); reads go through the backend door under
 // row-level security (the owner's rows only; the database decides, ADR-009). The find-it harness passes an in-memory
 // implementation of `StrengthServer` (ui-tests.md §2).
-import { callFunction, query, queryAll, readError, type RpcOutcome, type ReadError as BackendReadError } from '@reps/backend';
+import {
+  callFunction,
+  query,
+  queryAll,
+  readError,
+  type RpcOutcome,
+  type ReadError as BackendReadError,
+} from '@reps/backend';
 import { runCommand, type CommandError, type CommandName } from '@reps/backend';
 import { canonicalDecimal as canonical, type Decimal } from '@reps/shared/decimal';
 import type { NotFound } from '@reps/shared/errors';

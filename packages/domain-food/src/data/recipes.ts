@@ -135,17 +135,15 @@ export const foodRecipes: FoodRecipes = {
   },
   async listSummaries({ accountId }) {
     type Row = { recipeId: Uuid; energyUnit: EnergyUnit | null; energy: string | null };
-    const portion = await query<Row>(
-      'food_recipe_nutrition',
-      'recipeId:recipe_id,energyUnit:energy_unit,energy:energy_per_portion::text',
-      { client_id: accountId },
-    );
+    const [portion, per100g] = await Promise.all([
+      query<Row>('food_recipe_nutrition', 'recipeId:recipe_id,energyUnit:energy_unit,energy:energy_per_portion::text', {
+        client_id: accountId,
+      }),
+      query<Row>('food_recipe_per_100g', 'recipeId:recipe_id,energyUnit:energy_unit,energy:energy_per_100g::text', {
+        client_id: accountId,
+      }),
+    ]);
     if (!portion.ok) return err(readError(portion.error));
-    const per100g = await query<Row>(
-      'food_recipe_per_100g',
-      'recipeId:recipe_id,energyUnit:energy_unit,energy:energy_per_100g::text',
-      { client_id: accountId },
-    );
     if (!per100g.ok) return err(readError(per100g.error));
     const found = new Map<Uuid, RecipeSummary>();
     for (const [rows, per] of [

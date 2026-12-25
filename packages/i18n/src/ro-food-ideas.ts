@@ -6,7 +6,7 @@
 export const roFoodIdeas = {
   'food.ideas.link': 'Idei de mese',
   'food.ideas.title': 'Idei de mese',
-  'food.ideas.intro': 'Mese care se potrivesc în limita de energie rămasă în ziua aleasă.',
+  'food.ideas.intro': 'Mese care se încadrează în energia rămasă pentru ziua aleasă.',
   'food.ideas.remainingTitle': 'Rămas în ziua aleasă',
   'food.ideas.remaining': '{energy} rămase',
   'food.ideas.listLabel': 'Mese potrivite',

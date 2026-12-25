@@ -57,7 +57,7 @@ export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share:
       <DateField label={tFood('exportFood.to')} initial={from || today} value={to} onChange={change(setTo)} />
       {reason ? <AppText color="muted">{reason}</AppText> : null}
       <Button
-        label={tFood('exportFood.download')}
+        label={t('export.sendFood')}
         onPress={() => void send(build)}
         disabled={reason !== undefined || state === 'preparing'}
       />

@@ -19,7 +19,8 @@ begin
       join pg_namespace ns on ns.oid = c.relnamespace
       join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
      where ns.nspname = 'public' and c.relkind in ('r', 'p') and a.atttypid = 'uuid'::regtype
-       and (a.attname in ('client_id', 'trainer_id', 'actor_id', 'account_id', 'changed_by', 'set_by', 'accepted_by')
+       and (a.attname in ('client_id', 'trainer_id', 'actor_id', 'account_id', 'changed_by', 'set_by', 'accepted_by',
+                            'updated_by', 'granted_by')
             or (c.relname = 'identity_profiles' and a.attname = 'id'))
      group by c.relname
   loop

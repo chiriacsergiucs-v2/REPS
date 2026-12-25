@@ -24,7 +24,7 @@ import {
   type WeekSchedule,
   type WeekViewDay,
 } from '@reps/domain-strength/model';
-import { BottomSheet, Button, ChoiceGroup, LoadingState } from '../../../ui-kit/index.ts';
+import { BottomSheet, Button, ChoiceGroup, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, Problem, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
@@ -50,6 +50,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const [problem, setProblem] = useState<string | null>(null);
   const [sheetProblem, setSheetProblem] = useState<string | null>(null);
   const [status, setStatus] = useState<string>('');
+  useDocumentTitle(t('schedule.title'));
 
   // A save can outlive a week change, so the reload after it asks for the week on screen now, and an answer for a week
   // the person has left is dropped.

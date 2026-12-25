@@ -54,6 +54,14 @@ describe('WP-080 deploy.yml', () => {
     expect(jobBlock(deploy, 'staging')).toContain('ref: ${{ needs.guard.outputs.sha }}');
     expect(deploy).not.toMatch(/environment: production\n[\s\S]*secrets\./);
   });
+  test('P: Pages is published only after a successful main deploy, and only from here', () => {
+    const publish = jobBlock(deploy, 'publish');
+    expect(publish).toContain("needs.guard.outputs.mode == 'main' && needs.staging.result == 'success'");
+    expect(publish).toContain('gh workflow run pages.yml');
+    const pages = readFileSync('.github/workflows/pages.yml', 'utf8');
+    expect(onBlock(pages)).not.toContain('workflow_run');
+    expect(pages).toContain('deploy-guard.mjs --tip');
+  });
   test('P: settings fail closed before any use', () => {
     expect(jobBlock(deploy, 'staging')).toContain('staging-checks.mjs settings build');
     expect(jobBlock(deploy, 'staging')).toContain('staging-checks.mjs health');

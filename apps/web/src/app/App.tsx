@@ -160,7 +160,7 @@ function LegalRoute({ screen }: { screen: 'privacy' | 'about' }): ReactElement {
 function AccountRoute(): ReactElement {
   const { account, data, signOut } = useServices();
   const { navigate } = useRouter();
-  const { view, set } = useHealthConsent();
+  const { view, set, refresh } = useHealthConsent();
   const draftOnDevice = async () => {
     if (!__FEATURE_F_018__ || !account) return false;
     const draft = await data.strength.loadDraft(account.id);
@@ -182,6 +182,7 @@ function AccountRoute(): ReactElement {
             consent: {
               accountId: account.id,
               latest: 'latest' in view ? view.latest : undefined,
+              onRetry: view.status === 'unknown' ? refresh : undefined,
               giveAgainHref: href(PATHS.consent),
               onChanged: set,
               ...(__FEATURE_F_109__ || __FEATURE_F_118__

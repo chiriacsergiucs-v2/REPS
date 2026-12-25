@@ -62,6 +62,18 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
     current.current = accountId;
   });
 
+  // The chosen day and its message belong to the shown month; another month starts without them.
+  const [shownMonth, setShownMonth] = useState(month);
+  if (shownMonth !== month) {
+    setShownMonth(month);
+    setChosen(null);
+    setMessage(null);
+  }
+  // A tap still being read for the month left behind is dropped.
+  useEffect(() => {
+    openSeq.current += 1;
+  }, [month]);
+
   useAnnounce(chosen ? formatCivilDate(chosen, 'long') : null);
 
   if (accountId === null) return null;

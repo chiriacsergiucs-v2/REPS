@@ -11,6 +11,7 @@ import { FlatList, Modal, View } from 'react-native';
 import { LoadingLine } from '../ui.tsx';
 import {
   pluralText,
+  useHoldWhileSending,
   useStepRedirect,
   useTransferContext,
   WizardActions,
@@ -31,6 +32,7 @@ export function ExercisesScreen() {
 
 function ExercisesStep({ ctx }: { ctx: TransferContext }) {
   const state = useWizard(ctx.accountId);
+  useHoldWhileSending(state.phase);
   const ready = stepReady(state, 3);
   const [read, reload] = useLoad(useCallback(() => ctx.data.listExercises(), [ctx.data]));
   const exercises =

@@ -44,6 +44,7 @@ import { LoadingLine, Row } from '../ui.tsx';
 import {
   pluralText,
   RawRowsTable,
+  useHoldWhileSending,
   useStepRedirect,
   useTransferContext,
   WizardActions,
@@ -177,6 +178,7 @@ export function PreviewScreen() {
 function PreviewStep({ ctx }: { ctx: TransferContext }) {
   const theme = useTheme();
   const state = useWizard(ctx.accountId);
+  useHoldWhileSending(state.phase);
   const reduceMotion = useReduceMotion();
   const ready = stepReady(state, 4);
   const [candidates, setCandidates] = useState<{ key: string; value: ImportCandidates | 'failed' } | null>(null);

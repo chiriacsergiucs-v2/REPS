@@ -23,6 +23,8 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, back: mockBack, replace: mockReplace, canGoBack: () => true }),
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
   Redirect: () => null,
+  useNavigation: () => ({ dispatch: jest.fn() }),
+  usePreventRemove: () => undefined,
   useFocusEffect: (effect: () => undefined) => jest.requireActual('./catchup-app-focus.ts').useFocusEffect(effect),
 }));
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));

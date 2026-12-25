@@ -2,12 +2,12 @@
 // (Înapoi at the top, Continuă and Anulează importul with its confirmation) and the text helpers (native counterpart of the web's
 // transfer/ui/shared.tsx). Every visible string goes through t() (QG-07). "Anulează importul" and "Înapoi" are not rendered
 // while the import is sending or unconfirmed, because the import may already be committed (RV3-006).
-import { resetWizard, transferData, type TransferData, type WizardState } from '@reps/domain-transfer';
+import { resetWizard, transferData, wizardState, type TransferData, type WizardState } from '@reps/domain-transfer';
 import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, Screen, useScreenPadding, useTheme } from '@reps/ui-native';
-import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { useFocusEffect, useNavigation, usePreventRemove, useRouter, type Href } from 'expo-router';
 import { useCallback, useMemo, type ReactElement, type ReactNode } from 'react';
 import { Alert, FlatList, ScrollView, View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
@@ -141,6 +141,17 @@ export function WizardPage<T>({
       ListFooterComponent={<View style={{ gap }}>{list.footer}</View>}
     />
   );
+}
+
+/**
+ * While the import is sending or unconfirmed, Android back and the iOS swipe do not leave the step, like the hidden
+ * "Înapoi" (RV3-006). The live store is read: the step leaves for the result in the same tick the phase ends.
+ */
+export function useHoldWhileSending(phase: WizardState['phase']): void {
+  const navigation = useNavigation();
+  usePreventRemove(phase !== 'editing', ({ data }) => {
+    if (wizardState().phase === 'editing') navigation.dispatch(data.action);
+  });
 }
 
 /**

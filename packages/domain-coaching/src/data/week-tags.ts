@@ -9,6 +9,7 @@ import {
   type RunOptions,
   type ReadError as BackendReadError,
   readError,
+  overwrites,
 } from '@reps/backend';
 import type { Denied, Invalid } from '@reps/shared/errors';
 import type { Uuid } from '@reps/shared/ids';
@@ -47,12 +48,12 @@ export const coachingWeekTags: CoachingWeekTags = {
     runCommand<WeekTag, WeekTagError>(
       'coaching_set_week_tag',
       { p_relationship_id: input.relationshipId, p_week_start: input.weekStart, p_tag: input.tag },
-      opts,
+      { ...opts, overwrites: overwrites('week_tag', input.relationshipId, input.weekStart) },
     ),
   clearWeekTag: (input, opts) =>
     runCommand<{ relationshipId: Uuid; weekStart: CivilDate }, WeekTagError>(
       'coaching_clear_week_tag',
       { p_relationship_id: input.relationshipId, p_week_start: input.weekStart },
-      opts,
+      { ...opts, overwrites: overwrites('week_tag', input.relationshipId, input.weekStart) },
     ),
 };

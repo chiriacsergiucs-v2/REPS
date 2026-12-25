@@ -175,6 +175,7 @@ const SCREENS: ReadonlyArray<Screen> = [
         accountId={OWNER}
         online
         onSaved={() => undefined}
+        renderLog={() => null}
       />
     ),
     act: async (user) => {

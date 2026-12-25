@@ -4,37 +4,20 @@
 // picks the date and time in the native date and time picker (DateField, Question 763) as YYYY-MM-DDTHH:MM in the journal's
 // zone; an unreadable value still shows the invalid-time message.
 import { LOCALE, t, type MessageKey } from '@reps/i18n';
-import { fastDuration, foodData, type Fast, type FastError } from '@reps/domain-food';
+import { fastDuration, foodData, type Fast } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, ListRow, StatusBanner, useTheme } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
-import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
-import { baseCommandMessage } from './forms.ts';
+import { fastMessage } from '@reps/app-core/food';
 
 const HISTORY = 5;
-
-function fastMessage(error: CommandError<FastError>): MessageKey {
-  const shared = baseCommandMessage(error);
-  if (shared) return shared;
-  switch (error.kind) {
-    case 'stale_revision':
-      return 'conflict.title';
-    case 'already_open':
-      return 'food.fasting.alreadyOpen';
-    case 'end_before_start':
-      return 'food.fasting.endBeforeStart';
-    case 'not_open':
-      return 'food.fasting.notOpen';
-    default:
-      return 'error.generic';
-  }
-}
 
 /** "Durată: 16 h 5 min"; nothing when the end is before the start (the error stays a value, never a clamp). */
 function durationText(fast: Fast, now: Instant): string | null {

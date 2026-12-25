@@ -14,7 +14,7 @@ import {
 } from '@reps/domain-identity';
 import { layoutStore } from '../../platform/layouts.ts';
 import { newOperationId } from '../../platform/commands.ts';
-import * as sync from '@reps/i18n/dashboard-sync';
+import * as sync from '@reps/app-core/dashboard-sync';
 import { useRefocus } from '../use-refocus.ts';
 
 export type DashboardInput = {

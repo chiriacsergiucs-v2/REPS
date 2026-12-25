@@ -73,7 +73,8 @@ export function WeekStrip({ label, days, selected, onSelect, state = READY, disa
                 height: 8,
                 borderRadius: theme.radius.pill,
                 borderWidth: 2,
-                borderColor: mark,
+                // Brand and fresh are under 3:1 on a light surface: the edge there is the control border (WCAG 1.4.11).
+                borderColor: theme.scheme === 'light' && day.status !== 'none' ? theme.colors.controlBorder : mark,
                 backgroundColor: day.status === 'goal' ? mark : 'transparent',
               }}
             />

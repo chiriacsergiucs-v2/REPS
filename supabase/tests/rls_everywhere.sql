@@ -10,7 +10,7 @@ create table tap.domain_prefix (prefix text primary key, domain text not null);
 insert into tap.domain_prefix values
   ('identity_', 'identity'), ('platform_', 'identity'), ('measurement_', 'measurement'), ('consent_', 'consent'),
   ('food_', 'food'), ('strength_', 'strength'), ('coaching_', 'coaching'), ('transfer_', 'transfer'),
-  ('discovery_', 'discovery'), ('commerce_', 'commerce');
+  ('discovery_', 'discovery'), ('commerce_', 'commerce'), ('social_', 'social');
 create table tap.allowed_edge (from_domain text, to_domain text, primary key (from_domain, to_domain));
 insert into tap.allowed_edge values
   ('measurement', 'identity'),

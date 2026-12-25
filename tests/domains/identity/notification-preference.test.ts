@@ -103,7 +103,7 @@ describe('identityData.saveNotificationPreference', () => {
     expect(door.runCommand).toHaveBeenCalledWith(
       'identity_save_notification_preference',
       { p_input: { ...draft, baseRevision: 3 } },
-      opts,
+      { ...opts, overwrites: JSON.stringify(['notification', draft.kind]) },
     );
   });
 

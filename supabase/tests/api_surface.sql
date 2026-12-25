@@ -28,6 +28,7 @@ insert into tap.exposed_function values
   ('public.strength_resume_set(uuid)'),                             -- C-ST-11 (WP-042)
   ('public.strength_list_sessions(date,date)'),                     -- C-ST-12 (WP-042)
   ('public.strength_list_sessions(date,date,integer)'),             -- C-ST-12 bounded (Task 782)
+  ('public.strength_daily_series(date,date)'),                      -- PF-051 (ledger P6-21)
   ('public.strength_list_exercise_sessions(uuid,integer)'),         -- C-ST-12 one exercise (Task 782)
   ('public.strength_previous_set(uuid,uuid)'),                      -- C-ST-48 (Task 200)
   ('public.strength_get_session(uuid)'),                            -- C-ST-13 (WP-042)
@@ -104,9 +105,15 @@ insert into tap.exposed_function values
   ('public.food_save_personal_food(uuid,jsonb)'),                  -- C-FO-60 (Tasks 139, 290)
   ('public.food_search_library(text,integer,text)'),               -- C-FO-62 (Tasks 281, 324)
   ('public.food_meal_ideas(date,numeric,text)');                   -- C-FO-63 (Task 313)
+-- questionnaires and the onboarding mark (Tasks 459, 479); one statement of its own.
+insert into tap.exposed_function values
+  ('public.coaching_define_questionnaire(uuid,uuid,text[],integer,integer)'),
+  ('public.coaching_answer_questionnaire(uuid,uuid,date,text[],integer)'),
+  ('public.coaching_skip_questionnaire(uuid,uuid,date)'),
+  ('public.identity_mark_onboarding_seen(uuid)');
 -- food catalog reads (Tasks 248, 252); one statement of its own.
 insert into tap.exposed_function values
-  ('public.food_search_catalog(text,integer)'),                   -- C-FO-72 (Task 248)
+  ('public.food_search_catalog(text,integer,boolean)'),                   -- C-FO-72 (Task 248)
   ('public.food_lookup_gtin(text)');                              -- C-FO-73 (Task 252)
 -- food recent entries and text match (Tasks 262, 264); one statement of its own.
 insert into tap.exposed_function values
@@ -197,6 +204,7 @@ insert into tap.exposed_function values
   ('public.coaching_edit_scheduled_message(uuid,uuid,integer,text,timestamp with time zone)'), -- C-CH-15 (Task 297)
   ('public.coaching_set_week_tag(uuid,uuid,date,text)'),            -- C-CH-16 (Task 341)
   ('public.coaching_clear_week_tag(uuid,uuid,date)'),               -- C-CH-17 (Task 341)
+  ('public.transfer_preview_undo(uuid[])'),                         -- PF-120 (ledger P6-22)
   ('public.transfer_undo_import(uuid,uuid)');                       -- C-TR-12 (Task 198)
 
 -- DP-01 private Workspace planning RPC boundary.

@@ -25,17 +25,17 @@
   --brand-own: #92e82a;
 
   --font-sans: -apple-system, system-ui, 'Segoe UI', sans-serif;
-  --text-display-size: 34px;
-  --text-display-line: 36px;
+  --text-display-size: 2.125rem;
+  --text-display-line: 2.25rem;
   --text-display-weight: 800;
-  --text-title-size: 30px;
-  --text-title-line: 34px;
+  --text-title-size: 1.875rem;
+  --text-title-line: 2.125rem;
   --text-title-weight: 800;
-  --text-body-size: 16px;
-  --text-body-line: 24px;
+  --text-body-size: 1rem;
+  --text-body-line: 1.5rem;
   --text-body-weight: 400;
-  --text-caption-size: 11px;
-  --text-caption-line: 14px;
+  --text-caption-size: 0.6875rem;
+  --text-caption-line: 0.875rem;
   --text-caption-weight: 500;
 
   --space-1: 4px;

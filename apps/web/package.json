@@ -16,6 +16,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@reps/app-core": "workspace:*",
     "@reps/backend": "workspace:*",
     "@reps/device": "workspace:*",
     "@reps/domain-coaching": "workspace:*",
@@ -23,6 +24,7 @@
     "@reps/domain-food": "workspace:*",
     "@reps/domain-identity": "workspace:*",
     "@reps/domain-measurement": "workspace:*",
+    "@reps/domain-social": "workspace:*",
     "@reps/domain-strength": "workspace:*",
     "@reps/domain-transfer": "workspace:*",
     "@reps/i18n": "workspace:*",

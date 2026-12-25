@@ -11,27 +11,22 @@ import {
   validateTargetInput,
   type NutrientTarget,
   type TargetDraft,
-  type TargetError,
   type TargetField,
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { AMOUNT_UNIT_KEY, mlText, NUTRIENT_LABEL, WEEKDAY_KEY } from './shared.ts';
 import { useLoad } from '../useLoad.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
-import { baseCommandMessage } from './forms.ts';
+import { targetMessage } from '@reps/app-core/food';
 
 const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;
-
-function targetMessage(error: CommandError<TargetError>): MessageKey {
-  return baseCommandMessage(error) ?? (error.kind === 'invalid' ? 'food.targets.invalid' : 'error.generic');
-}
 
 const dayText = (weekday: NutrientTarget['weekday']): string =>
   weekday === null ? t('food.targets.everyDay') : t(WEEKDAY_KEY[weekday]);

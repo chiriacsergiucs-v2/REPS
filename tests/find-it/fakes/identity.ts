@@ -152,6 +152,11 @@ export function fakeIdentity(options: FakeIdentityOptions = {}): FakeIdentity {
       };
       return ok(fake.recall);
     },
+    async markOnboardingSeen() {
+      fake.calls.push('markOnboardingSeen');
+      if (options.offline) return err({ kind: 'offline' });
+      return ok({ onboardingSeenAt: '2027-01-07T10:00:00.000Z' as Instant });
+    },
     async requestSignInCode() {
       fake.calls.push('requestSignInCode');
       if (options.offline) return err({ kind: 'offline' });

@@ -1,11 +1,10 @@
 // transfer undo of one import batch (Task 199 over Task 198; PF-120 / F-053): the preview and the confirmed undo.
 // The undo is the command `transfer_undo_import` (C-TR-12): the database soft-deletes the batch's sessions still at
-// revision 1 and keeps the revised ones (protected); it decides, the device only shows. The preview reads the live
-// sessions through strength's own list (transfer → strength is a V1 edge) and sorts the batch's sessions the same way
-// (revision 1 = untouched), so the confirm shows what the server is about to do; the server's answer is the result.
+// revision 1 and keeps the revised ones (protected); it decides, the device only shows. The preview reads the batch's
+// live sessions through `transfer_preview_undo` (row-level security) and sorts them the same way (revision 1 =
+// untouched), so the confirm shows what the server is about to do; the server's answer is the result.
 // Kept apart from `TransferData` so the wizard screens and their fakes are unchanged; the result screen takes it as a prop.
-import { runCommand, type CommandError } from '@reps/backend';
-import { backendServer } from '@reps/domain-strength';
+import { callFunction, readError, runCommand, type CommandError } from '@reps/backend';
 import type { CommonCommandError, Denied } from '@reps/shared/errors';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -37,18 +36,15 @@ export interface TransferUndo {
 
 export const transferUndo: TransferUndo = {
   async previewUndo(sessionIds) {
-    const live = await backendServer.listSessions(null, null);
-    if (!live.ok) return err(live.error);
-    const batch = new Set<string>(sessionIds);
+    const outcome = await callFunction('transfer_preview_undo', { p_session_ids: sessionIds });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
     const removable: UndoSession[] = [];
     const protectedSessions: UndoSession[] = [];
-    for (const s of live.value) {
-      if (!batch.has(s.id) || s.deletedAt !== null) continue;
-      const row = { sessionId: s.id, sessionDate: s.sessionDate, setCount: s.sets.length };
-      (s.revision === 1 ? removable : protectedSessions).push(row);
+    // The function answers oldest first.
+    for (const { revision, ...row } of outcome.body as (UndoSession & { revision: number })[]) {
+      (revision === 1 ? removable : protectedSessions).push(row);
     }
-    const byDate = (a: UndoSession, b: UndoSession) => a.sessionDate.localeCompare(b.sessionDate);
-    return ok({ removable: removable.sort(byDate), protectedSessions: protectedSessions.sort(byDate) });
+    return ok({ removable, protectedSessions });
   },
   undoImport: (batchId, opts) =>
     runCommand<UndoResult, UndoError>('transfer_undo_import', { p_batch_id: batchId }, opts),

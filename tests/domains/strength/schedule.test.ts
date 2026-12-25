@@ -120,7 +120,7 @@ describe('backendScheduleServer', () => {
     expect(door.runCommand.mock.calls[0]).toEqual([
       'strength_save_schedule_day',
       { p_base_revision: 0, p_day: input.day },
-      opts,
+      { ...opts, overwrites: JSON.stringify(['schedule_day', 1]) },
     ]);
     expect(door.runCommand.mock.calls[1]).toEqual(door.runCommand.mock.calls[0]);
   });

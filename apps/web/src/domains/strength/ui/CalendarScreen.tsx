@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import type { CivilDate, CivilMonth } from '@reps/shared/time';
 import { civilDateAt } from '@reps/shared/time';
-import { DateStepper, EmptyState, ListRow, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
+import { Button, DateStepper, EmptyState, ListRow, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
 import {
   lastDayOf,
   monthGrid,
@@ -31,22 +31,36 @@ function dayName(date: CivilDate): string {
   );
 }
 
+type Days = CalendarDay[] | 'loading' | 'failed' | 'truncated';
+
 export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }): ReactElement {
-  const { data, nav, now, zone } = ctx;
-  // The answer is kept with its month: another month's answer reads as loading.
-  const [stored, setStored] = useState<{ month: CivilMonth; days: CalendarDay[] | 'failed' | 'truncated' } | null>(
-    null,
+  const { nav } = ctx;
+  useDocumentTitle(t('calendar.title'));
+  const go = (m: CivilMonth) => nav.calendar && nav.go(nav.calendar(m), { replace: true });
+
+  return (
+    <section className="strength">
+      <h1 tabIndex={-1} className="screen__title">
+        {t('calendar.title')}
+      </h1>
+      <DateStepper mode="month" value={month} onChange={go} />
+      {/* The stepper stays mounted across months, so it keeps focus and announces; the month below starts fresh. */}
+      <MonthBody key={month} ctx={ctx} month={month} />
+    </section>
   );
-  const days = stored?.month === month ? stored.days : 'loading';
+}
+
+function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }): ReactElement {
+  const { data, nav, now, zone } = ctx;
+  const [days, setDays] = useState<Days>('loading');
   const [chosen, setChosen] = useState<CivilDate | null>(null);
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | null>(null);
   const today = civilDateAt(now(), zone);
-  useDocumentTitle(t('calendar.title'));
 
   useEffect(() => {
     let live = true;
     void data.calendarDays(month).then((r) => {
-      if (live) setStored({ month, days: r.ok ? r.value : r.error.kind === 'truncated' ? 'truncated' : 'failed' });
+      if (live) setDays(r.ok ? r.value : r.error.kind === 'truncated' ? 'truncated' : 'failed');
     });
     return () => {
       live = false;
@@ -74,14 +88,9 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
     setChosen(date);
     setSessions('loading');
   };
-  const go = (m: CivilMonth) => nav.calendar && nav.go(nav.calendar(m), { replace: true });
 
   return (
-    <section className="strength">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('calendar.title')}
-      </h1>
-      <DateStepper mode="month" value={month} onChange={go} />
+    <>
       {days === 'loading' ? <LoadingState rows={5} /> : null}
       {days === 'failed' ? <p role="alert">{t('calendar.offlineNotLoaded')}</p> : null}
       {days === 'truncated' ? <p role="alert">{t('state.truncated')}</p> : null}
@@ -158,6 +167,6 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
           </>
         ) : null}
       </section>
-    </section>
+    </>
   );
 }

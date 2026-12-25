@@ -45940,7 +45940,7 @@
         ],
         "tests": []
       },
-      "evidence": "Local, on the branch: pnpm lint, typecheck and test pass; apps/mobile jest passes. NOT done: migration 20261231140000 not applied to any database; nothing deployed; not seen on a phone; named custom layouts, duplicate, delete, undo and redo, import and export, the developer gallery, visual regression and theme sync to the server are not built.",
+      "evidence": "Local, on the branch: pnpm lint, typecheck and test pass; apps/mobile jest passes; SQL suite passes; 151 of 154 selected browser specs passed and the 3 others passed on rerun with a longer timeout and the new five-item count. NOT done: migration 20261231140000 not applied to any database; nothing deployed; not seen on a phone; named custom layouts, duplicate, delete, undo and redo, import and export, the developer gallery, visual regression and theme sync to the server are not built.",
       "history": [
         {
           "date": "2026-12-25",

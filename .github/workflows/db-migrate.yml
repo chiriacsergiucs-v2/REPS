@@ -65,4 +65,7 @@ jobs:
           REPS_DB_URL: ${{ secrets.REPS_DB_URL }}
         run: node scripts/staging-checks.mjs api-surface
       - name: T-205 rehearsal from the production level (vacuous until production exists, D-715)
+        env:
+          # Unset until a production project exists (WP-090); once set, T-205 fails until the rehearsal is built (G-104).
+          PRODUCTION_MIGRATION_LEVEL: ${{ vars.PRODUCTION_MIGRATION_LEVEL }}
         run: node scripts/staging-checks.mjs t205

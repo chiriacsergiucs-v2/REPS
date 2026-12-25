@@ -54,6 +54,9 @@ Names in the GitHub environments `staging` and `production` (WP-080; the same na
 closed when one is missing (`scripts/staging-checks.mjs`). The mailbox names are set with OA-08. The firm identity
 variables `VITE_CONTROLLER_NAME`, `VITE_CONTROLLER_CUI`, `VITE_CONTROLLER_REG_COM` and `VITE_CONTROLLER_CONTACT` are
 optional: both build workflows pass them, and unset ones give the marked placeholders (§10, ADR-027).
+The `staging` variable `PRODUCTION_MIGRATION_LEVEL` is the newest migration version applied to production. It stays unset
+until a production project exists (T-205 passes as vacuous, D-715); once set, T-205 fails until WP-090 builds the
+rehearsal.
 
 The environment `production` also holds the variable `REPS_ENVIRONMENT` with the value `production`. It is set there and
 nowhere else (not as a repository or organisation variable): the rollback approval job of `deploy.yml` fails closed

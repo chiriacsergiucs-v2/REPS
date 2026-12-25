@@ -47,7 +47,15 @@ export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
         setState(
           found.value.myPosition === 'trainer' ? { status: 'ready', value: found.value } : { status: 'missing' },
         );
-      else setState(found.error.kind === 'not_found' ? { status: 'missing' } : { status: 'error', error: found.error });
+      else if (found.error.kind === 'not_found') setState({ status: 'missing' });
+      else {
+        // A refetch that fails keeps the pair already shown, and with it the trainer's unsent text.
+        setState((prev) =>
+          prev.status === 'ready' && prev.value.relationshipId === relationshipId
+            ? prev
+            : { status: 'error', error: found.error },
+        );
+      }
     });
     return () => {
       live = false;

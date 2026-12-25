@@ -92,7 +92,7 @@ export function WidgetToolbar({
     );
 
   return (
-    <div ref={ref} role="toolbar" aria-label={title} tabIndex={-1} className="widget__toolbar">
+    <div ref={ref} role="group" aria-label={title} tabIndex={-1} className="widget__toolbar">
       {index > 0 ? (
         <Button variant="secondary" locked={saving} onPress={() => move(index - 1)}>
           {name(tWidgets('dashboard.moveUp'))}

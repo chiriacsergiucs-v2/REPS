@@ -331,7 +331,9 @@ export function ActiveWorkoutScreen({
         label: t('action.undoDelete'),
         onPress: () =>
           void data.loadDraft(accountId).then((found) => {
-            if (found.ok && found.value) void persist(restoreSet(found.value, set));
+            // A finish that was sent or is unconfirmed keeps the draft as it is under its operation id (D-426).
+            if (found.ok && found.value?.status === 'in_progress' && found.value.finishOperationId === null)
+              void persist(restoreSet(found.value, set));
           }),
       },
     });

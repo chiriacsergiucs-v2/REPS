@@ -19,7 +19,7 @@ import {
   readError,
   retryCommand,
 } from '@reps/backend';
-import { runCommand, type CommandError } from '@reps/backend';
+import { runCommand, type CommandError, overwrites } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { Denied, Invalid, NotFound, StaleRevision, Transport, Unauthenticated } from '@reps/shared/errors';
 import type { DashboardLayout, Surface } from '@reps/shared/dashboard';
@@ -228,7 +228,7 @@ export const identityData: IdentityData = {
     return runCommand<Profile, Invalid<'displayName'>>(
       'identity_update_display_name',
       { p_display_name: displayName },
-      opts,
+      { ...opts, overwrites: overwrites('display_name') },
     );
   },
   async getHealthConsents() {
@@ -273,7 +273,7 @@ export const identityData: IdentityData = {
     return runCommand<AppSetting, Denied | Invalid<'key' | 'value' | 'baseRevision'> | StaleRevision<AppSetting>>(
       'admin_set_app_setting',
       { p_key: key, p_value: value, p_base_revision: baseRevision },
-      opts,
+      { ...opts, overwrites: overwrites('app_setting', key) },
     );
   },
   async getDashboardLayout({ surface }) {
@@ -289,7 +289,7 @@ export const identityData: IdentityData = {
     const saved = await runCommand<unknown, LayoutRefusal | StaleRevision<DashboardLayoutRecord>>(
       'identity_set_dashboard_layout',
       { p_surface: surface, p_layout: layout, p_base_revision: baseRevision },
-      opts,
+      { ...opts, overwrites: overwrites('layout', surface) },
     );
     if (!saved.ok && saved.error.kind !== 'stale_revision') return saved;
     const { toLayoutRecord } = await loadRecord();
@@ -315,7 +315,7 @@ export const identityData: IdentityData = {
     return runCommand<RecallState, Invalid<'dismissedOn'>>(
       'identity_dismiss_recall',
       { p_input: { dismissedOn } },
-      opts,
+      { ...opts, overwrites: overwrites('recall') },
     );
   },
   async getNotificationPreferences() {
@@ -330,7 +330,7 @@ export const identityData: IdentityData = {
     const saved = await runCommand<unknown, Invalid<PreferenceField> | StaleRevision<unknown>>(
       'identity_save_notification_preference',
       { p_input: { ...draft, baseRevision } },
-      opts,
+      { ...opts, overwrites: overwrites('notification', draft.kind) },
     );
     if (saved.ok) {
       const row = toPreference(saved.value);

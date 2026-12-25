@@ -177,7 +177,11 @@ describe('foodMealTargets', () => {
       value: target('t', '2026-12-08', { energyKcal: '500.0', carbohydrateG: '10.50' }),
     });
     const done = await foodMealTargets.setMealTarget(input, opts);
-    expect(door.runCommand).toHaveBeenCalledWith('food_set_meal_target', { p_input: input }, opts);
+    expect(door.runCommand).toHaveBeenCalledWith(
+      'food_set_meal_target',
+      { p_input: input },
+      { ...opts, overwrites: JSON.stringify(['meal_target', input.mealSlotId, input.effectiveFrom]) },
+    );
     expect(done.ok && done.value).toMatchObject({ energyKcal: '500', carbohydrateG: '10.5', proteinG: null });
   });
 

@@ -3,7 +3,7 @@
 // row-level security (the owner's rows only; the database decides, ADR-009). The find-it harness passes an in-memory
 // implementation of `StrengthServer` (ui-tests.md §2).
 import { callFunction, query, readError, type RpcOutcome, type ReadError as BackendReadError } from '@reps/backend';
-import { runCommand, type CommandError, type CommandName } from '@reps/backend';
+import { runCommand, type CommandError, type CommandName, overwrites } from '@reps/backend';
 import { canonicalDecimal as canonical, type Decimal } from '@reps/shared/decimal';
 import type { NotFound } from '@reps/shared/errors';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
@@ -234,7 +234,7 @@ export const backendServer: StrengthServer = {
     const done = await runCommand<RawSession, StrengthError>(
       REVISE,
       { p_session_id: sessionId, p_base_revision: baseRevision, p_session: { sessionDate, sets } },
-      opts,
+      { ...opts, overwrites: overwrites('session', sessionId) },
     );
     return done.ok ? ok(toSession(done.value)) : done;
   },
@@ -267,7 +267,7 @@ export const backendServer: StrengthServer = {
         p_enabled: enabled,
         p_duration_seconds: durationSeconds,
       },
-      opts,
+      { ...opts, overwrites: overwrites('rest_timer', exerciseId) },
     );
   },
   async equipment() {
@@ -283,14 +283,18 @@ export const backendServer: StrengthServer = {
     const done = await runCommand<RawEquipment, StrengthError>(
       SAVE_EQUIPMENT,
       { p_base_revision: baseRevision, p_equipment: equipment },
-      opts,
+      { ...opts, overwrites: overwrites('equipment') },
     );
     return done.ok ? ok(toEquipment(done.value)) : done;
   },
   reminders: () =>
     rows<Reminder>('strength_exercise_reminders', 'exerciseId:exercise_id,body,revision,deletedAt:deleted_at'),
   async saveReminder({ exerciseId, baseRevision, body }, opts) {
-    return runCommand(SAVE_REMINDER, { p_exercise_id: exerciseId, p_base_revision: baseRevision, p_body: body }, opts);
+    return runCommand(
+      SAVE_REMINDER,
+      { p_exercise_id: exerciseId, p_base_revision: baseRevision, p_body: body },
+      { ...opts, overwrites: overwrites('reminder', exerciseId) },
+    );
   },
   async setReminderDeleted({ exerciseId, baseRevision, deleted }, opts) {
     return runCommand(

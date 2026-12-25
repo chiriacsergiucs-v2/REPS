@@ -143,7 +143,16 @@ export interface RunOptions {
   send?: Send;
   /** The clock for `createdAt` (ADR-013). */
   now?: () => Instant;
+  /** What the command overwrites (`overwrites(...)`); an older pending command of the same target is dropped. */
+  overwrites?: string;
 }
+
+/**
+ * P1-11: a command that overwrites one thing names it, so that an older pending one is not resent at the next launch
+ * over the newer save. A create names nothing: two creates are two records, and both are resent. Each adapter names its
+ * own target, so a disabled feature leaves no trace in the build (T-201).
+ */
+export const overwrites = (...target: unknown[]): string => JSON.stringify(target);
 
 export { newOperationId, newUuid, setUuidSource } from './operation-id.ts';
 
@@ -199,9 +208,22 @@ export async function runCommand<T, E>(
     name,
     input,
     createdAt: now(),
+    ...(opts.overwrites === undefined ? {} : { overwrites: opts.overwrites }),
   });
   if (!stored.ok) return err(stored.error);
+  if (opts.overwrites !== undefined) await supersede(opts.accountId, opts.operationId, opts.overwrites);
   return deliver<T, E>(name, input, opts.operationId, send);
+}
+
+/** Drops the account's older pending commands of the same target (P1-11). */
+async function supersede(accountId: AccountId, operationId: OperationId, target: string): Promise<void> {
+  const listed = await pendingCommands.list(accountId);
+  if (!listed.ok) return; // the newer command still goes out; the older record stays
+  for (const older of listed.value) {
+    if (older.operationId !== operationId && older.overwrites === target) {
+      await pendingCommands.remove(older.operationId);
+    }
+  }
 }
 
 async function deliver<T, E>(
@@ -268,6 +290,9 @@ export async function resendPendingCommands(
   if (!listed.ok) return listed;
   const report: ResendReport = { resent: 0, answered: 0, stillPending: 0, answers: [] };
   for (const command of listed.value) {
+    // A newer save made while this resend runs removes the record it supersedes (P1-11): it is not sent.
+    const current = await pendingCommands.list(accountId);
+    if (current.ok && !current.value.some((c) => c.operationId === command.operationId)) continue;
     report.resent += 1;
     const result = await deliver<unknown, { kind: string }>(
       command.name,

@@ -100,7 +100,11 @@ describe('foodMealSlots', () => {
     const opts = { operationId: 'op' as OperationId, accountId: 'me' as AccountId };
     door.runCommand.mockResolvedValue({ ok: true, value: { slots: [], revision: 1 } });
     await foodMealSlots.saveMealSlots({}, opts);
-    expect(door.runCommand).toHaveBeenCalledWith('food_save_meal_slots', { p_input: {} }, opts);
+    expect(door.runCommand).toHaveBeenCalledWith(
+      'food_save_meal_slots',
+      { p_input: {} },
+      { ...opts, overwrites: JSON.stringify(['meal_slots']) },
+    );
   });
 });
 

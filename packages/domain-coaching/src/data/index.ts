@@ -5,7 +5,7 @@
 // the door's equality filter (G-026) for the asked session or pair, and keep the same filter on the device as a guard. Screens receive this
 // interface; the find-it harness passes an in-memory implementation (ui-tests.md §2).
 import { callFunction, query, readError, type ReadError as BackendReadError } from '@reps/backend';
-import { runCommand, type CommandError, type RunOptions } from '@reps/backend';
+import { runCommand, type CommandError, type RunOptions, overwrites } from '@reps/backend';
 import type { Denied } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -121,7 +121,7 @@ export const coachingData: CoachingData = {
     return runCommand<SessionNote, CoachingError>(
       'coaching_edit_note',
       { p_note_id: noteId, p_base_revision: baseRevision, p_body: body },
-      opts,
+      { ...opts, overwrites: overwrites('note', noteId) },
     );
   },
   async listUnreadNotes() {
@@ -152,7 +152,7 @@ export const coachingData: CoachingData = {
     return runCommand<SessionComment, CoachingError>(
       'coaching_edit_comment',
       { p_comment_id: commentId, p_base_revision: baseRevision, p_body: body },
-      opts,
+      { ...opts, overwrites: overwrites('comment', commentId) },
     );
   },
   setSessionCommentDeleted({ commentId, baseRevision, deleted }, opts) {
@@ -174,7 +174,7 @@ export const coachingData: CoachingData = {
     return runCommand<PreparationNote, CoachingError>(
       'coaching_save_prep_note',
       { p_relationship_id: relationshipId, p_base_revision: baseRevision, p_body: body },
-      opts,
+      { ...opts, overwrites: overwrites('prep_note', relationshipId) },
     );
   },
   setPreparationNoteHidden({ relationshipId, baseRevision, hidden }, opts) {

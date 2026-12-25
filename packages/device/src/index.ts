@@ -19,6 +19,8 @@ export type PendingCommand = {
   name: string;
   input: unknown;
   createdAt: Instant;
+  /** What the command overwrites; a newer command of the same target removes this record (BR-019). */
+  overwrites?: string;
 };
 
 /** The minimum a stored draft carries: its owning account (the key). The content belongs to `strength`. */

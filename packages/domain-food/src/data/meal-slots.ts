@@ -1,7 +1,7 @@
 // Meal slot adapter (ADR-036; Tasks 202, 231; F-124): the owner's slots through the backend door under row-level
 // security, and the one save command `food_save_meal_slots` (C-PL-01). The command also seeds a new owner with the
 // first slots; the names live in the database, never here. Imports only the backend door and the kernel (EN-3).
-import { pendingKey, query, readError, runCommand, runWithPending, type CommandError } from '@reps/backend';
+import { pendingKey, query, readError, runCommand, runWithPending, type CommandError, overwrites } from '@reps/backend';
 import type { CommonCommandError, Invalid, StaleRevision } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -37,7 +37,11 @@ export const foodMealSlots: FoodMealSlots = {
     return ok([...rows.value].sort((a, b) => a.position - b.position));
   },
   saveMealSlots(input, opts) {
-    return runCommand<MealSlotSet, MealSlotError>('food_save_meal_slots', { p_input: input }, opts);
+    return runCommand<MealSlotSet, MealSlotError>(
+      'food_save_meal_slots',
+      { p_input: input },
+      { ...opts, overwrites: overwrites('meal_slots') },
+    );
   },
 };
 

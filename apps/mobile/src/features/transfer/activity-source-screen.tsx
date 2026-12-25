@@ -14,7 +14,7 @@ import { useOnline } from '../../platform/network.ts';
 import { strengthRoutes } from '../routes.ts';
 import { LoadingLine, useAccountGuard } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
-import { activityDetails, formatStart } from './activity-format.ts';
+import { activityDetails, formatSource, formatStart } from './activity-format.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 
 export function ActivitySourceScreen() {
@@ -68,7 +68,7 @@ function ActivityList({ accountId }: { accountId: AccountId }) {
               layout="stack"
               legend={t('activitySource.source.legend')}
               value={load.value.preferred}
-              options={activitySources(load.value.activities).map((s) => ({ value: s, label: s }))}
+              options={activitySources(load.value.activities).map((s) => ({ value: s, label: formatSource(s) }))}
               disabled={!online || save === 'saving'}
               onChange={(source) => void choose(source)}
             />

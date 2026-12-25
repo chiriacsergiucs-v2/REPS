@@ -56,7 +56,7 @@ export function WeeklySummary({
   const goTo = (week: CivilDate): void => {
     setFoodState({ status: 'loading' });
     setStrengthState({ status: 'loading' });
-    navigate(`${path}?${WEEK_PARAM}=${week}`, { replace: true, sameScreen: true });
+    navigate(`${path}?${WEEK_PARAM}=${week}`, { replace: true });
   };
   const noData =
     foodState.status === 'ready' &&

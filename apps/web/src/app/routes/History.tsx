@@ -140,7 +140,7 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
   const choose = (next: HistoryRange): void => {
     setFoodState({ status: 'loading' });
     setStrengthState({ status: 'loading' });
-    navigate(`${path}?${RANGE_PARAM}=${next}`, { replace: true, sameScreen: true });
+    navigate(`${path}?${RANGE_PARAM}=${next}`, { replace: true });
   };
 
   return (

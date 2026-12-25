@@ -120,6 +120,26 @@ export function matchRoute(path: string, routes: ReadonlyArray<RouteDef> = ROUTE
   return null;
 }
 
+/** The routes whose path differs only by the date a DateStepper moves: the food day and the workout calendar month. */
+const DATE_ROUTES: ReadonlySet<string> = new Set(['RT-07', 'RT-16']);
+
+/**
+ * What identifies the mounted screen: the path, except on a date route, where stepping keeps the screen and the focus
+ * on the control that was used (WCAG 3.2.2). Such a screen resets its own per-date state.
+ */
+export function screenKey(path: string): string {
+  const id = matchRoute(path)?.route.id;
+  return id && DATE_ROUTES.has(id) ? id : path;
+}
+
+/** Routes whose query only picks what the screen shows (a history range, a summary week). */
+const VIEW_QUERY_PATHS: readonly string[] = [PATHS.history, PATHS.weekly];
+
+/** The part of the query that names another screen: none where it only picks a view, so focus stays on the control. */
+export function screenQuery(path: string, search: string): string {
+  return VIEW_QUERY_PATHS.includes(path) ? '' : search;
+}
+
 /**
  * Same-origin `next` guard (navigation.md §8, UIAC-SCR001-03): a path that starts with one '/' and is not a
  * protocol-relative URL; no fragment (an invitation token never travels in `next`, UI-D25); the sign-in route itself is

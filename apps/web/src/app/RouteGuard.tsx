@@ -4,7 +4,7 @@
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { ENABLED_FEATURES, type FeatureId } from './features.ts';
 import { NotFound } from './NotFound.tsx';
-import { PATHS } from './routes.ts';
+import { PATHS, screenKey } from './routes.ts';
 import { useRouter } from './router.tsx';
 import { useServices } from './services.tsx';
 
@@ -25,10 +25,11 @@ export function RouteGuard({
   const { account } = useServices();
   const { path, search, navigate } = useRouter();
   const featureOn = features.every((id) => enabled.includes(id));
-  // Redirect only from the path this guard was mounted for: after a redirect the guard never fires again.
-  const [guarded] = useState(path);
+  // Redirect only from the screen this guard was mounted for: after a redirect the guard never fires again.
+  const shown = screenKey(path);
+  const [guarded] = useState(shown);
   const redirect =
-    !featureOn || path !== guarded
+    !featureOn || shown !== guarded
       ? null
       : auth === 'signedIn' && !account
         ? `${PATHS.signIn}?next=${encodeURIComponent(`${path}${search}`)}`
@@ -41,6 +42,6 @@ export function RouteGuard({
   }, [redirect, navigate]);
 
   if (!featureOn) return <NotFound />;
-  if (redirect || path !== guarded) return null;
+  if (redirect || shown !== guarded) return null;
   return <>{children}</>;
 }

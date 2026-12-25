@@ -24,3 +24,10 @@ apps/mobile/expo-env.d.ts
 *.mobileprovision
 # Parallel batch workers write hot-file fragments here; the host applies them (scripts/batch/claim.mjs).
 .batch-out/
+
+# Local secrets, keys and database dumps (public repository; QG-12).
+.env*
+!.env.example
+*.pem
+*.key
+*.dump

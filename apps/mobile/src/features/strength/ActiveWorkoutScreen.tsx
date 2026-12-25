@@ -312,14 +312,14 @@ export function ActiveWorkoutScreen() {
   if (accountId === null) return null;
   if (draft === 'loading')
     return (
-      <Screen>
+      <Screen scroll>
         <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
         <LoadingLine />
       </Screen>
     );
   if (draft === 'unreadable') {
     return (
-      <Screen>
+      <Screen scroll>
         <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
         <AppText variant="title">{t('active.title')}</AppText>
         <StatusBanner tone="error" message={t('workouts.draftUnreadable')} />
@@ -328,7 +328,7 @@ export function ActiveWorkoutScreen() {
   }
   if (draft === null)
     return (
-      <Screen>
+      <Screen scroll>
         <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
         <LoadingLine />
       </Screen>

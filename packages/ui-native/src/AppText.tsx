@@ -36,7 +36,7 @@ export function AppText({
       {...rest}
       accessibilityRole={role}
       accessibilityLiveRegion={live}
-      style={{ color: theme.colors[color], fontSize, lineHeight, fontWeight }}
+      style={{ color: theme.colors[color], fontSize, lineHeight, fontWeight, flexShrink: 1 }}
     >
       {children}
     </Text>

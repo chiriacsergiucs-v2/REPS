@@ -15,7 +15,7 @@ export const roRunA = {
   'food.recipe.link.save': 'Salvează linkul',
   'food.recipe.link.delete': 'Șterge linkul',
   // proposed
-  'food.recipe.link.invalid': 'Scrie o adresă completă, care începe cu https://.',
+  'food.recipe.link.invalid': 'Scrie o adresă completă, care începe cu „https”.',
   // proposed
   'food.recipe.link.tooLong': 'Adresa este prea lungă: cel mult 2000 de caractere.',
   // proposed

@@ -163,7 +163,7 @@ workflow file). Download the `reps-test-apk` artifact, unzip it on the phone and
 - It uses the backend settings of the `preview` profile in `apps/mobile/eas.json`.
 - Audit 2026-12-25: `expo-system-ui` added so `userInterfaceStyle` applies on Android; `SYSTEM_ALERT_WINDOW` (only for
   the development overlay) is blocked in `app.json`. `npx expo-doctor` still reports the `[IOS_BUNDLE_ID]` placeholder
-  (Question 170) and SDK version drift against the exact pins; neither was changed.
+  (Question 170) and version drift from the newest SDK 58 patches it looks up online; neither was changed.
 - Anyone signed in to GitHub can download the artifact while the repository is public.
 - Install only an APK from a run you started or from a branch of this repository, never from a fork's pull request:
   anyone can sign an APK with the public debug key, and it would install over the test app and take its data.
@@ -175,14 +175,14 @@ personal data. The app uses the real backend: use your own account and entries.
 
 | Id | Check | Result |
 | --- | --- | --- |
-| PH-1 | The APK installs and the app opens the first screen without a crash | not run |
+| PH-1 | The APK installs and the app opens the first screen without a crash | fail |
 | PH-2 | Text is Romanian; dates and decimals are in `ro-RO` form; the decimal keyboard accepts a comma | not run |
 | PH-3 | Sign in with the e-mail code works | not run |
 | PH-4 | After the app is killed the session remains; sign out, then sign in again works | not run |
 | PH-5 | A food entry saves and the day total equals the web's | not run |
 | PH-6 | A workout with sets survives killing the app | not run |
 | PH-7 | One CSV file gives the same import preview on phone and web | not run |
-| PH-8 | The rest timer alert fires with the screen locked | not run |
+| PH-8 | The rest timer alert fires with the screen locked (late is a pass; note the delay) | not run |
 | PH-9 | A workout export opens the share sheet with a `.csv` file | not run |
 
 ## Placeholders the owner replaces (Task 711, Question 170)
@@ -202,7 +202,7 @@ whole number).
 ## Unverified
 
 Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check,
-the lint and the Android release build on a GitHub runner (Task 911). Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`t()` uses `Intl.PluralRules` at load);
+the lint and the Android release build on a GitHub runner (Task 911). Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`Intl.PluralRules` is missing there, so `packages/i18n` has its own Romanian rule);
 `@supabase/supabase-js` in React Native (URL handling); `crypto.randomUUID` for operation ids (`newOperationId` in `@reps/backend` calls it; React Native does not define it in the installed Expo, Task 720); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); that the
 EAS CLI honours `EXPO_NO_TELEMETRY`; and the EAS profiles
 themselves.

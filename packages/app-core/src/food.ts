@@ -29,7 +29,7 @@ const decimalFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 20 
 /** A stored input exactly as entered, in ro-RO notation ("1,5"). */
 export const decimalText = (value: Decimal): string => decimalFormat.format(value as Intl.StringNumericLiteral);
 
-/** "{n} intrare | {n} intrări | {n} de intrări" (Intl.PluralRules ro: one, few, other). */
+/** "{n} intrare | {n} intrări | {n} de intrări" (CLDR ro: one, few, other). */
 export const entriesText = (count: number): string => pluralText(t('food.entries', { n: String(count) }), count);
 
 /** One macro total of a day; an unknown one reads "necunoscut", never 0 (BR-008). */

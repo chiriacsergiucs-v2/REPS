@@ -1,6 +1,6 @@
 // Romanian text of the reassign screen (SCR-070, Task 245, F-054; proposed here, for the copy review). Kept out of the
 // merged `ro` table and loaded with the strength route chunk, so the start bundle stays within its budget (QG-18, D-481).
-// Typed keys as `t()` (QG-07). Plural forms are "one | few | other" (Intl.PluralRules ro).
+// Typed keys as `t()` (QG-07). Plural forms are "one | few | other" (CLDR ro, `pluralCategory`).
 import { fill, type Params } from './index.ts';
 export const roReassign = {
   'strength.reassign.link': 'Mută seturi la alt exercițiu',

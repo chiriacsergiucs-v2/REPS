@@ -84,16 +84,26 @@ export function readFailureText(
 
 /** Romanian plural forms: one (1), few (0, 2-19, …02-…19) and other (20+, "de" form). */
 export type PluralForms = { one: string; few: string; other: string };
-const plurals = new Intl.PluralRules(LOCALE);
+/**
+ * The CLDR plural category of a count in Romanian. Written here because Hermes, the Android app's engine, has no
+ * `Intl.PluralRules`, and creating one at load stopped the app.
+ */
+export function pluralCategory(count: number): keyof PluralForms {
+  const n = Math.abs(count);
+  if (n === 1) return 'one';
+  if (!Number.isFinite(n)) return 'other';
+  if (!Number.isInteger(n) || n === 0) return 'few';
+  const lastTwo = n % 100;
+  return lastTwo >= 1 && lastTwo <= 19 ? 'few' : 'other';
+}
 export function plural(count: number, forms: PluralForms): string {
-  const category = plurals.select(count);
-  return category === 'one' || category === 'few' ? forms[category] : forms.other;
+  return forms[pluralCategory(count)];
 }
 
 /** A register text with ` | `-separated one, few and other forms (RV3-012), e.g. t('food.entries', { n }). */
 export function pluralText(text: string, count: number): string {
   const [one = '', few = '', other = ''] = text.split(' | ');
-  const category = plurals.select(count);
+  const category = pluralCategory(count);
   return category === 'one' ? one : category === 'few' ? few : other;
 }
 

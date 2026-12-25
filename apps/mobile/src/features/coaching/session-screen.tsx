@@ -70,7 +70,7 @@ export function ClientSessionScreen() {
   const back = <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />;
   if (!idsValid || conn.status === 'missing') {
     return (
-      <Screen>
+      <Screen scroll>
         {back}
         <StatusBanner tone="error" message={t('error.denied')} />
       </Screen>
@@ -79,7 +79,7 @@ export function ClientSessionScreen() {
   if (conn.status === 'error') {
     // A failed connection read offers Retry and Back, as the client screens do (Task 780).
     return (
-      <Screen>
+      <Screen scroll>
         {back}
         <RetryBlock onRetry={reloadConnection} error={conn.error} />
       </Screen>
@@ -87,7 +87,7 @@ export function ClientSessionScreen() {
   }
   if (conn.status !== 'ready' || (online && read.status === 'loading')) {
     return (
-      <Screen>
+      <Screen scroll>
         {back}
         <LoadingLine />
       </Screen>
@@ -96,7 +96,7 @@ export function ClientSessionScreen() {
   const label = clientLabel(conn.value);
   if (!online) {
     return (
-      <Screen>
+      <Screen scroll>
         {back}
         <OfflineBanner message={t('banner.offline')} />
         <AppText accessibilityRole="header" variant="title">
@@ -108,7 +108,7 @@ export function ClientSessionScreen() {
   }
   if (read.status === 'denied') {
     return (
-      <Screen>
+      <Screen scroll>
         {back}
         <StatusBanner tone="error" message={t('error.denied')} />
       </Screen>
@@ -116,7 +116,7 @@ export function ClientSessionScreen() {
   }
   if (read.status === 'error') {
     return (
-      <Screen>
+      <Screen scroll>
         {back}
         <RetryBlock onRetry={reload} error={read.error} />
       </Screen>

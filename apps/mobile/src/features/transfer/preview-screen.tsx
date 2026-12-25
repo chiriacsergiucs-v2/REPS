@@ -25,20 +25,9 @@ import {
 import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
 import { parseDecimalRo } from '@reps/shared/decimal';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
-import {
-  AppText,
-  Button,
-  ChoiceGroup,
-  Screen,
-  StatusBanner,
-  TextField,
-  useReduceMotion,
-  Card,
-  useAnnounce,
-  useTheme,
-} from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, Screen, StatusBanner, TextField, useReduceMotion, Card, useAnnounce, useTheme, useModalFocus } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
-import { Modal, View } from 'react-native';
+import { Modal, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { newId } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
@@ -88,6 +77,7 @@ function RowDialog({
   const [load, setLoad] = useState<string>(row.load ? row.load.replace('.', ',') : '');
   const [reps, setReps] = useState<string>(row.reps === null ? '' : String(row.reps));
   const [shown, setShown] = useState(false);
+  const { titleRef, focusTitle } = useModalFocus(true);
 
   const parsedDate = parseCivilDate(date);
   const parsedLoad = parseDecimalRo(load);
@@ -103,10 +93,15 @@ function RowDialog({
   const show = (e: string | null) => (shown && e ? { errorText: e } : {});
 
   return (
-    <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose}>
-      <View style={{ flex: 1 }} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+    <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose} onShow={focusTitle}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        style={{ flex: 1 }}
+        accessibilityViewIsModal
+        onAccessibilityEscape={onClose}
+      >
         <Screen scroll>
-          <AppText accessibilityRole="header" variant="title">
+          <AppText ref={titleRef} accessibilityRole="header" variant="title">
             {t('import.row', { n: String(row.rowNumber) })}
           </AppText>
           <RawRowsTable rows={[row.cells]} caption={t('import.original')} header={header} />
@@ -154,7 +149,7 @@ function RowDialog({
             <Button label={t('import.leave')} variant="secondary" onPress={onClose} />
           </Row>
         </Screen>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

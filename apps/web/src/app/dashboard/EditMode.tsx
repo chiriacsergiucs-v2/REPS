@@ -19,7 +19,7 @@ import {
   type WidgetSize,
 } from '@reps/shared/dashboard';
 import type { Result } from '@reps/shared/result';
-import { BottomSheet, Button, MenuButton, useToast } from '../../ui-kit/index.ts';
+import { afterDialogClosed, BottomSheet, Button, MenuButton, useToast } from '../../ui-kit/index.ts';
 import type { WidgetViews } from './DashboardGrid.tsx';
 import type { Dashboard } from './useDashboard.ts';
 
@@ -226,9 +226,12 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
               <li key={spec.type}>
                 <Button
                   variant="secondary"
-                  onPress={() =>
-                    spec.configKeys?.length ? (setAdding(false), setChoosing(spec.type)) : add(spec.type)
-                  }
+                  onPress={() => {
+                    if (!spec.configKeys?.length) return add(spec.type);
+                    // The chooser pushes its own history entry: open it only once this sheet has taken back its own.
+                    afterDialogClosed(() => setChoosing(spec.type));
+                    setAdding(false);
+                  }}
                 >
                   {ctx.titleOf(spec.type)}
                 </Button>

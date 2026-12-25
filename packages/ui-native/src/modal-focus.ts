@@ -1,0 +1,28 @@
+import { useEffect, useRef, type ComponentRef } from 'react';
+import { AccessibilityInfo, type GestureResponderEvent, type HostInstance, type Text } from 'react-native';
+
+// The control last pressed in the kit: what opened a modal, when one opens next.
+let lastPressed: HostInstance | null = null;
+
+export function notePress(event?: GestureResponderEvent) {
+  lastPressed = (event?.currentTarget as unknown as HostInstance | undefined) ?? null;
+}
+
+/**
+ * Screen-reader focus around a modal (WCAG 2.4.3): `focusTitle`, given to the Modal's `onShow`, moves it to the element
+ * holding `titleRef`; when the modal closes it returns to the control that opened it, once the modal is gone.
+ */
+export function useModalFocus(open: boolean) {
+  const titleRef = useRef<ComponentRef<typeof Text>>(null);
+  useEffect(() => {
+    if (!open) return;
+    const opener = lastPressed;
+    return () => {
+      if (opener) setTimeout(() => AccessibilityInfo.sendAccessibilityEvent(opener, 'focus'), 500);
+    };
+  }, [open]);
+  const focusTitle = () => {
+    if (titleRef.current) AccessibilityInfo.sendAccessibilityEvent(titleRef.current, 'focus');
+  };
+  return { titleRef, focusTitle };
+}

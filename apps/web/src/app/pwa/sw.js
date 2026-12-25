@@ -15,7 +15,9 @@ const NOT_APP = [`${SCOPE}dashboard/`, `${SCOPE}dashboard-technical/`];
 
 self.addEventListener('install', (event) => {
   // No skipWaiting here: a new version waits until the person presses "Reîncarcă" (D-428).
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));
+  // `reload` skips the HTTP cache: a stale index.html would name assets that are gone.
+  const requests = PRECACHE.map((url) => new Request(url, { cache: 'reload' }));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests)));
 });
 
 self.addEventListener('activate', (event) => {

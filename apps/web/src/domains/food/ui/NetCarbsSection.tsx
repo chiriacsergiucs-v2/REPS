@@ -5,7 +5,7 @@
 // counted as "without a value", and a day with no known entry reads "necunoscut", never 0. Fibre above carbohydrate is
 // the typed error, shown as its message, never clamped. Not shown to a trainer, no settings screen. Texts through t().
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { readFailureText, t } from '@reps/i18n';
+import { t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
 import type { CivilDate } from '@reps/shared/time';
 import { dayNetCarbs, formatAmount, type FoodEntry } from '@reps/domain-food/model';
@@ -74,10 +74,15 @@ export function NetCarbsSection(props: NetCarbsSectionProps): ReactElement {
     <section aria-label={t('food.netCarbs.toggle')} className="food__netcarbs">
       {readError && current === null ? (
         <>
-          <p role="alert" className="field__error">
-            {readFailureText(readError)}
+          {/* Offline is the banner's news: the line adds no alert of its own then. */}
+          <p role={readError.kind === 'offline' ? undefined : 'alert'} className="field__error">
+            {t('food.netCarbs.readFailed')}
           </p>
-          <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
+          <Button
+            variant="secondary"
+            accessibleName={t('a11y.itemAction', { action: t('action.retry'), item: t('food.netCarbs.toggle') })}
+            onPress={() => setAttempt((n) => n + 1)}
+          >
             {t('action.retry')}
           </Button>
         </>

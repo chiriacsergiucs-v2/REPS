@@ -20,12 +20,14 @@ import {
   type LoadUnit,
   type OneRepMaxEstimate,
   type ProgressPoint,
+  type WorkoutSession,
 } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, Button, ListRow, Screen, useTheme } from '@reps/ui-native';
-import { View } from 'react-native';
+import { useMemo } from 'react';
+import { FlatList, View } from 'react-native';
 import { tReassign } from '@reps/i18n/reassign';
 import { router } from 'expo-router';
 import { useJournalContext } from '../journal-context.ts';
@@ -78,41 +80,49 @@ function RecordsSection({ records, today }: { records: ExerciseRecords; today: C
   );
 }
 
-/** The progress points as text (F-097): date and heaviest load of each session; one unit when they share one, else kg. */
-function ProgressSection({ points, today }: { points: ReadonlyArray<ProgressPoint>; today: CivilDate }) {
-  const theme = useTheme();
-  if (points.length === 0) return null;
-  const unit: LoadUnit = points.every((p) => p.loadUnit === points[0]?.loadUnit) ? (points[0]?.loadUnit ?? 'kg') : 'kg';
-  return (
-    <View style={{ gap: theme.spacing.space2 }}>
-      <AppText accessibilityRole="header">{t('exerciseHistory.progress')}</AppText>
-      <AppText variant="caption" color="muted">
-        {t('exerciseHistory.progressAxis', { unit })}
-      </AppText>
-      {points.map((p) => {
-        const value = convertLoadForDisplay({ value: p.loadValue, from: p.loadUnit, to: unit });
-        return (
-          <ListRow
-            key={p.sessionId}
-            title={shortDate(p.sessionDate, today)}
-            subtitle={load(value, unit)}
-            onPress={() => strengthRoutes.session(p.sessionId)}
-          />
-        );
-      })}
-    </View>
-  );
+/** The one unit of the progress points (F-097): the shared one, else kg. */
+const progressUnit = (points: ReadonlyArray<ProgressPoint>): LoadUnit =>
+  points.every((p) => p.loadUnit === points[0]?.loadUnit) ? (points[0]?.loadUnit ?? 'kg') : 'kg';
+
+/** One row of the list: the progress points (as text, F-097) come first, then the sets. */
+type Item =
+  | { kind: 'progressHeader'; unit: LoadUnit }
+  | { kind: 'point'; point: ProgressPoint; unit: LoadUnit }
+  | { kind: 'setsHeader' }
+  | { kind: 'set'; row: ReturnType<typeof exerciseRows>[number]; estimate: OneRepMaxEstimate | null };
+
+const itemKey = (item: Item): string =>
+  item.kind === 'point' ? `p-${item.point.sessionId}` : item.kind === 'set' ? `s-${item.row.set.id}` : item.kind;
+
+function historyOf(sessions: ReadonlyArray<WorkoutSession>, exerciseId: Uuid) {
+  const rows = exerciseRows(sessions, exerciseId);
+  const records = exerciseRecords({ exerciseId, sessions });
+  const points = exerciseProgress({ exerciseId, sessions });
+  const unit = progressUnit(points);
+  const progress: Item[] = points.map((point) => ({ kind: 'point', point, unit }));
+  const items: Item[] =
+    rows.length === 0
+      ? []
+      : [
+          ...(progress.length > 0 ? [{ kind: 'progressHeader', unit } as const, ...progress] : []),
+          { kind: 'setsHeader' },
+          ...rows.map((row): Item => ({ kind: 'set', row, estimate: estimateForSet(row.set) })),
+        ];
+  return { name: rows[0]?.set.exerciseName, records, items };
 }
 
 export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
+  const theme = useTheme();
   const { accountId, today } = useJournalContext();
   const [sessions, reload] = useLoad(() => strengthData.listExerciseSessions(exerciseId), {
     key: accountId === null ? null : `${accountId}|history|${exerciseId}`,
     onUnauthenticated: strengthRoutes.signIn,
   });
+  const loaded = sessions.status === 'ready' ? sessions.value : null;
+  const history = useMemo(() => (loaded ? historyOf(loaded, exerciseId) : null), [loaded, exerciseId]);
   if (accountId === null) return null;
 
-  if (sessions.status !== 'ready') {
+  if (!history) {
     return (
       <Screen scroll>
         <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
@@ -123,47 +133,81 @@ export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
     );
   }
 
-  const rows = exerciseRows(sessions.value, exerciseId);
-  const name = rows[0]?.set.exerciseName;
-  const records = exerciseRecords({ exerciseId, sessions: sessions.value });
+  const renderItem = (item: Item) => {
+    switch (item.kind) {
+      case 'progressHeader':
+        return (
+          <View style={{ gap: theme.spacing.space2 }}>
+            <AppText accessibilityRole="header">{t('exerciseHistory.progress')}</AppText>
+            <AppText variant="caption" color="muted">
+              {t('exerciseHistory.progressAxis', { unit: item.unit })}
+            </AppText>
+          </View>
+        );
+      case 'point': {
+        const p = item.point;
+        const value = convertLoadForDisplay({ value: p.loadValue, from: p.loadUnit, to: item.unit });
+        return (
+          <ListRow
+            title={shortDate(p.sessionDate, today)}
+            subtitle={load(value, item.unit)}
+            onPress={() => strengthRoutes.session(p.sessionId)}
+          />
+        );
+      }
+      case 'setsHeader':
+        return <AppText accessibilityRole="header">{t('exerciseHistory.sets')}</AppText>;
+      case 'set': {
+        const { session, set } = item.row;
+        const { estimate } = item;
+        const parts = [
+          setSummary(set),
+          history.records.newRecordSetIds.has(set.id) ? t('exerciseHistory.newRecord') : '',
+          estimate
+            ? `${t('exerciseHistory.estimate', { model: EPLEY_MODEL.name, version: `v${estimate.version}` })} ${estimateValue(estimate)}`
+            : '',
+        ].filter(Boolean);
+        return (
+          <ListRow
+            title={shortDate(session.sessionDate, today)}
+            subtitle={parts.join(' · ')}
+            onPress={() => strengthRoutes.session(session.id)}
+          />
+        );
+      }
+    }
+  };
+
+  // A FlatList, so a long history is drawn a window at a time.
   return (
-    <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
-      <AppText variant="title">{name ?? t('exerciseHistory.title')}</AppText>
-      {rows.length === 0 ? (
-        <AppText color="muted">{t('exerciseHistory.empty')}</AppText>
-      ) : (
-        <>
-          <RecordsSection records={records} today={today} />
-          <ProgressSection points={exerciseProgress({ exerciseId, sessions: sessions.value })} today={today} />
-          <AppText accessibilityRole="header">{t('exerciseHistory.sets')}</AppText>
-          {rows.map(({ session, set }) => {
-            const estimate = estimateForSet(set);
-            const parts = [
-              setSummary(set),
-              records.newRecordSetIds.has(set.id) ? t('exerciseHistory.newRecord') : '',
-              estimate
-                ? `${t('exerciseHistory.estimate', { model: EPLEY_MODEL.name, version: `v${estimate.version}` })} ${estimateValue(estimate)}`
-                : '',
-            ].filter(Boolean);
-            return (
-              <ListRow
-                key={set.id}
-                title={shortDate(session.sessionDate, today)}
-                subtitle={parts.join(' · ')}
-                onPress={() => strengthRoutes.session(session.id)}
-              />
-            );
-          })}
-          {FEATURE_F_054 ? (
+    <Screen>
+      <FlatList
+        data={history.items}
+        keyExtractor={itemKey}
+        extraData={today}
+        contentContainerStyle={{ gap: theme.spacing.space4 }}
+        ListHeaderComponent={
+          <View style={{ gap: theme.spacing.space4 }}>
+            <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+            <AppText variant="title">{history.name ?? t('exerciseHistory.title')}</AppText>
+            {history.items.length === 0 ? (
+              <AppText color="muted">{t('exerciseHistory.empty')}</AppText>
+            ) : (
+              <RecordsSection records={history.records} today={today} />
+            )}
+          </View>
+        }
+        renderItem={({ item }) => renderItem(item)}
+        ListFooterComponent={
+          FEATURE_F_054 && history.items.length > 0 ? (
             <Button
               variant="secondary"
               label={tReassign('strength.reassign.link')}
               onPress={() => router.push(reassignHref(exerciseId))}
             />
-          ) : null}
-        </>
-      )}
+          ) : undefined
+        }
+      />
     </Screen>
   );
 }

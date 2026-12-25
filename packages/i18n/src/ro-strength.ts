@@ -126,7 +126,6 @@ export const roStrength = {
   'timer.duration': 'Durata pauzei',
   'timer.durationInvalid': 'Durata trebuie să fie mai mare decât 0 secunde.',
   'timer.enable': 'Pornește cronometrul după fiecare set nou',
-  'timer.enableFirst': 'Bifează mai întâi opțiunea de mai sus.',
   'timer.minutes': 'Minute',
   'timer.running': 'Pauză {time}',
   'timer.seconds': 'Secunde',

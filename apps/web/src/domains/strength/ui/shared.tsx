@@ -2,7 +2,7 @@
 // t() (QG-07, ADR-014); decimals are formatted exactly in ro-RO (D-408), never through a float.
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
 import { formatDecimal, pluralText, shortDate, t } from '@reps/i18n';
-import { operationIdFor, pendingKey, settlePending } from '@reps/backend';
+import { pendingKey, runWithPending } from '@reps/backend';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
@@ -156,18 +156,16 @@ export function Problem({ text }: { text: string | null }): ReactElement | null 
 }
 
 /**
- * Sends one strength command with the operation id held for this intent: a retry of the same input after an
- * unconfirmed answer reuses the id, so the server keeps one record (BR-019, A3-12); any definitive answer forgets it.
+ * Sends one strength command with the operation id held for this intent (runWithPending, BR-019, A3-12). The key is
+ * the account and the command name.
  */
-export async function sendOnce<T, E extends { kind: string }>(
+export function sendOnce<T, E extends { kind: string }>(
   accountId: AccountId,
   command: string,
   payload: unknown,
   send: (opts: { operationId: OperationId; accountId: AccountId }) => Promise<Result<T, E>>,
 ): Promise<Result<T, E>> {
-  const key = pendingKey(accountId, command);
-  const operationId = operationIdFor(key, payload);
-  const result = await send({ operationId, accountId });
-  settlePending(key, payload, operationId, result.ok ? null : result.error.kind);
-  return result;
+  return runWithPending(pendingKey(accountId, command), payload, (operationId) =>
+    send({ operationId, accountId }),
+  ) as Promise<Result<T, E>>;
 }

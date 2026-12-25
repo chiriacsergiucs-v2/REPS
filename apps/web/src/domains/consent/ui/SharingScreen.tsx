@@ -49,6 +49,9 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
   const [rows, setRows] = useState<Record<Category, RowState>>({ workouts: 'idle', nutrition: 'idle' });
   const [confirming, setConfirming] = useState<Pending | null>(null);
   const [stale, setStale] = useState(false);
+  // What the server answered to a change sent here. It overlays the read until the read reaches that version: a
+  // refetch that fails keeps the older read, which must not show as confirmed.
+  const [answered, setAnswered] = useState<Partial<Record<Category, { version: number; state: GrantState }>>>({});
   const [announce, setAnnounce] = useState('');
   // The confirmed row loses its button while the change is pending: its group takes focus.
   const [changing, setChanging] = useState<{ category: Category } | null>(null);
@@ -96,6 +99,11 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
     );
   }
   const trainer = c.trainerName ?? c.trainerEmail;
+  const grantOf = (category: Category) => {
+    const read = c.grants[category];
+    const answer = answered[category];
+    return answer && answer.version > read.version ? answer : read;
+  };
 
   const send = async ({ category, to }: Pending) => {
     setConfirming(null);
@@ -107,10 +115,11 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
     setRows((r) => ({ ...r, [category]: 'requested' }));
     setAnnounce(t('sharing.requested'));
     const result = await data.changeGrant(
-      { relationshipId: c.relationshipId as Uuid, category, state: to, baseVersion: c.grants[category].version },
+      { relationshipId: c.relationshipId as Uuid, category, state: to, baseVersion: grantOf(category).version },
       { operationId: newConsentOperationId(), accountId },
     );
     if (result.ok) {
+      setAnswered((a) => ({ ...a, [category]: result.value }));
       setRows((r) => ({ ...r, [category]: 'idle' }));
       setAnnounce(`${categoryName(category)}: ${stateName(result.value.state)}`);
     } else if (result.error.kind === 'stale_revision') {
@@ -141,7 +150,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
       <p className="consent__label">{t('sharing.confirmedLabel')}</p>
       <div className="consent__grants">
         {CATEGORIES.map((category) => {
-          const confirmed = c.grants[category].state;
+          const confirmed = grantOf(category).state;
           const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';
           const row = rows[category];
           const state = typeof row === 'string' ? row : 'unconfirmed';

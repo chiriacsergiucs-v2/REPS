@@ -24,6 +24,8 @@ export type TextFieldProps = Pick<
   accessibilityLabel?: string;
   /** Already translated error text; shown under the field when set. */
   errorText?: string;
+  /** Already translated help; shown under the field and read with it. */
+  hint?: string;
   /** The input itself, for moving screen-reader focus to it. */
   ref?: ComponentProps<typeof TextInput>['ref'];
 };
@@ -36,6 +38,7 @@ export function TextField({
   onChangeText,
   placeholder,
   errorText,
+  hint,
   ref,
   ...input
 }: TextFieldProps) {
@@ -49,7 +52,7 @@ export function TextField({
         {...input}
         {...(ref ? { ref } : {})}
         accessibilityLabel={accessibilityLabel}
-        accessibilityHint={errorText}
+        accessibilityHint={[errorText, hint].filter(Boolean).join(' ') || undefined}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
@@ -67,6 +70,11 @@ export function TextField({
           backgroundColor: theme.colors.surface200,
         }}
       />
+      {hint ? (
+        <AppText variant="caption" color="muted">
+          {hint}
+        </AppText>
+      ) : null}
       {errorText ? <ErrorCaption text={errorText} /> : null}
     </View>
   );

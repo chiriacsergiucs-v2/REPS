@@ -5,7 +5,7 @@
 // screens.md define none, so the sheet carries no detail.
 export const roStrengthSchedule = {
   'schedule.title': 'Program de antrenament',
-  'schedule.intro': 'Zilele în care antrenezi. Poți schimba o zi doar pentru săptămâna aceasta.',
+  'schedule.intro': 'Zilele în care te antrenezi. Poți schimba o zi doar pentru săptămâna aceasta.',
   'schedule.week': 'Săptămâna {start} – {end}',
   'schedule.weekPrev': 'Săptămâna anterioară',
   'schedule.weekNext': 'Săptămâna următoare',

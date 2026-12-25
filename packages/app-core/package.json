@@ -6,6 +6,7 @@
   "sideEffects": false,
   "description": "Reps app-level, platform-neutral helpers the web and mobile apps both need (ADR-041, source-only).",
   "exports": {
+    "./activity": "./src/activity.ts",
     "./coaching": "./src/coaching.ts",
     "./dashboard-sync": "./src/dashboard-sync.ts",
     "./food": "./src/food.ts",

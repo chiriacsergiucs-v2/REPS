@@ -30,16 +30,20 @@ import type { ActivityServer } from '@reps/domain-strength/data';
 import {
   activityProblemKey,
   activityProblemMax,
+  activityValuesOf,
+  emptyActivityValues,
+  toActivityFormValues,
   validateActivity,
   type ActivityEntry,
   type ActivityError,
   type ActivityField,
-  type ActivityFormValues,
+  type ActivityValues,
   type ActivityProblem,
 } from '@reps/domain-strength/model';
-import { inputText, type StrengthContext } from './shared.tsx';
+import type { StrengthContext } from './shared.tsx';
 import './strength.css';
 import { activityMessage } from '@reps/app-core/strength';
+import { measuresText, typedText } from '@reps/app-core/activity';
 
 /** The text of a problem; a too-long problem names its limit (A10-8). */
 function problemText(problem: ActivityProblem): string {
@@ -50,15 +54,7 @@ function problemText(problem: ActivityProblem): string {
   );
 }
 
-type Values = {
-  date: string;
-  kind: string;
-  minutes: string;
-  seconds: string;
-  distance: string;
-  steps: string;
-  note: string;
-};
+type Values = ActivityValues;
 
 type Form = { editing: ActivityEntry | null; values: Values; problems: ActivityProblem[] };
 /** The save cycle of the form (SM-4): the status line of the form shows it. */
@@ -69,65 +65,6 @@ type Save =
   | { kind: 'conflict' }
   | { kind: 'error'; messageKey: MessageKey };
 type Conflict = { current: ActivityEntry; mine: Values };
-
-const emptyValues = (date: CivilDate): Values => ({
-  date,
-  kind: '',
-  minutes: '',
-  seconds: '',
-  distance: '',
-  steps: '',
-  note: '',
-});
-
-const valuesOf = (entry: ActivityEntry): Values => ({
-  date: entry.activityDate,
-  kind: entry.kind,
-  minutes: entry.durationSeconds === null ? '' : String(Math.floor(entry.durationSeconds / 60)),
-  seconds: entry.durationSeconds === null ? '' : String(entry.durationSeconds % 60),
-  distance: entry.distanceM === null ? '' : inputText(entry.distanceM),
-  steps: entry.steps === null ? '' : String(entry.steps),
-  note: entry.note ?? '',
-});
-
-/**
- * The duration the form sends, in seconds, as text for `validateActivity`: minutes and seconds combined when both are
- * whole numbers; anything else is passed on as typed so the validator names the problem (never clamped, ADR-012).
- */
-export function durationText(minutes: string, seconds: string): string {
-  const m = minutes.trim();
-  const s = seconds.trim();
-  if (m === '' && s === '') return '';
-  const whole = (text: string) => /^\d+$/.test(text);
-  if (m !== '' && !whole(m)) return m;
-  if (s !== '' && !whole(s)) return s;
-  return String((m === '' ? 0 : Number(m)) * 60 + (s === '' ? 0 : Number(s)));
-}
-
-const toFormValues = (v: Values): ActivityFormValues => ({
-  activityDate: v.date,
-  kind: v.kind,
-  durationSeconds: durationText(v.minutes, v.seconds),
-  distanceM: v.distance,
-  steps: v.steps,
-  note: v.note,
-});
-
-/** The measures of an entry as one line: duration, distance and steps, whichever are given. */
-function measuresText(entry: Pick<ActivityEntry, 'durationSeconds' | 'distanceM' | 'steps'>): string {
-  const parts: string[] = [];
-  if (entry.durationSeconds !== null) {
-    const m = Math.floor(entry.durationSeconds / 60);
-    const s = entry.durationSeconds % 60;
-    if (m > 0) parts.push(tActivity('activity.summary.minutes', { value: formatDecimal(String(m) as Decimal) }));
-    if (s > 0 || m === 0) parts.push(tActivity('activity.summary.seconds', { value: String(s) }));
-  }
-  if (entry.distanceM !== null)
-    parts.push(tActivity('activity.summary.distance', { value: formatDecimal(entry.distanceM) }));
-  if (entry.steps !== null)
-    parts.push(tActivity('activity.summary.steps', { value: formatDecimal(String(entry.steps) as Decimal) }));
-  return parts.join(' · ');
-}
 
 const isField = (field: string): field is ActivityField =>
   ['activityDate', 'kind', 'durationSeconds', 'distanceM', 'steps', 'note', 'measures'].includes(field);
@@ -195,7 +132,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
     setMessage(null);
     setSaveState({ kind: 'idle' });
     setConflict(null);
-    setForm({ editing, values: editing ? valuesOf(editing) : emptyValues(date), problems: [] });
+    setForm({ editing, values: editing ? activityValuesOf(editing) : emptyActivityValues<string>(date), problems: [] });
   };
 
   const close = () => {
@@ -205,7 +142,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   };
 
   const submit = async (current: Form, baseRevision?: number) => {
-    const checked = validateActivity(toFormValues(current.values));
+    const checked = validateActivity(toActivityFormValues(current.values));
     if (!checked.ok) return setForm({ ...current, problems: checked.error });
     const entry = checked.value;
     const target = current.editing;
@@ -487,14 +424,4 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       />
     </section>
   );
-}
-
-/** The typed values as one line, as typed and not validated, for the "mine" side of the conflict panel. */
-function typedText(v: Values): string {
-  const parts = [v.kind.trim()];
-  if (v.minutes.trim() !== '') parts.push(tActivity('activity.summary.minutes', { value: v.minutes.trim() }));
-  if (v.seconds.trim() !== '') parts.push(tActivity('activity.summary.seconds', { value: v.seconds.trim() }));
-  if (v.distance.trim() !== '') parts.push(tActivity('activity.summary.distance', { value: v.distance.trim() }));
-  if (v.steps.trim() !== '') parts.push(tActivity('activity.summary.steps', { value: v.steps.trim() }));
-  return parts.filter(Boolean).join(' · ');
 }

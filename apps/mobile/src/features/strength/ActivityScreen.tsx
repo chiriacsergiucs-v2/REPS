@@ -11,14 +11,18 @@ import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
 import { tActivity, tActivityText } from '@reps/i18n/activity';
 import {
   activityProblemKey,
+  activityValuesOf,
+  emptyActivityValues,
   activityProblemMax,
   loadActivityServer,
+  toActivityFormValues,
   validateActivity,
   type ActivityEntry,
   type ActivityError,
   type ActivityField,
   type ActivityProblem,
   type ActivityServer,
+  type ActivityValues,
 } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import { addDays, type CivilDate } from '@reps/shared/time';
@@ -44,7 +48,7 @@ import { uniqueNames } from '../unique-names.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { NoteField, LoadingLine } from '../ui.tsx';
-import { emptyValues, measuresText, toFormValues, typedText, valuesOf, type Values } from './activity-form.ts';
+import { measuresText, typedText } from '@reps/app-core/activity';
 import { ConflictPanel } from '../ConflictPanel.tsx';
 import { activityMessage } from '@reps/app-core/strength';
 import { confirmDiscard } from '../confirm-discard.ts';
@@ -57,6 +61,8 @@ function problemMessage(problem: ActivityProblem): string {
     max === null ? undefined : { max: formatDecimal(String(max) as Decimal) },
   );
 }
+
+type Values = ActivityValues<CivilDate>;
 
 /** `baseRevision`: the revision chosen in the conflict panel, kept so a Retry sends the same save. */
 type Form = {
@@ -127,7 +133,7 @@ export function ActivityScreen() {
     setUndo(null);
     setSaveState({ kind: 'idle' });
     setConflict(null);
-    setForm({ editing, values: editing ? valuesOf(editing) : emptyValues(date), problems: [] });
+    setForm({ editing, values: editing ? activityValuesOf(editing) : emptyActivityValues(date), problems: [] });
     // The form opens further down the screen than the press.
     AccessibilityInfo.announceForAccessibility(
       tActivity(editing ? 'activity.form.editTitle' : 'activity.form.newTitle'),
@@ -136,7 +142,7 @@ export function ActivityScreen() {
 
   const submit = async (current: Form) => {
     if (!server) return;
-    const checked = validateActivity(toFormValues(current.values));
+    const checked = validateActivity(toActivityFormValues(current.values));
     if (!checked.ok) return setForm({ ...current, problems: checked.error });
     if (!online) return setSaveState({ kind: 'error', message: t('error.offlineWrite') });
     const entry = checked.value;

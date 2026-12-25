@@ -33,13 +33,12 @@ jest.mock('@reps/domain-strength', () => ({
 }));
 
 import { CLIENT_HOME_VIEWS } from '../../src/features/dashboard/views.tsx';
+import { measuresText, typedText } from '@reps/app-core/activity';
 import {
-  emptyValues,
-  measuresText,
-  toFormValues,
-  typedText,
-  valuesOf,
-} from '../../src/features/strength/activity-form.ts';
+  activityValuesOf as valuesOf,
+  emptyActivityValues as emptyValues,
+  toActivityFormValues as toFormValues,
+} from '@reps/domain-strength/model';
 import { ActivityScreen } from '../../src/features/strength/ActivityScreen.tsx';
 import { finishEffect, isFrozen } from '../../src/features/strength/finish-effect.ts';
 import { WorkoutsScreen } from '../../src/features/strength/WorkoutsScreen.tsx';

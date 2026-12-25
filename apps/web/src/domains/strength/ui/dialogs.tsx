@@ -13,6 +13,7 @@ import {
   TextField,
   useToast,
   useFocusAfterRemoval,
+  useFocusRefusal,
 } from '../../../ui-kit/index.ts';
 import {
   computePlateBreakdown,
@@ -117,11 +118,16 @@ export function RenameDialog(props: {
   const [text, setText] = useState(exercise?.name ?? '');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [box, refused] = useFocusRefusal<HTMLDivElement>();
+  const refuse = (message: string) => {
+    setError(message);
+    refused();
+  };
   if (!exercise) return null;
 
   const save = async () => {
     const typed = validateExerciseName(text);
-    if (!typed.ok) return setError(t('exercise.nameRequired'));
+    if (!typed.ok) return refuse(t('exercise.nameRequired'));
     setBusy(true);
     const done = await sendOnce(
       ctx.accountId,
@@ -133,14 +139,15 @@ export function RenameDialog(props: {
     setBusy(false);
     if (done.ok) return onRenamed(done.value);
     const e = done.error;
-    if (e.kind === 'invalid' && e.code === 'name_taken') return setError(t('rename.duplicate'));
-    setError(commandText(e));
+    if (e.kind === 'invalid' && e.code === 'name_taken') return refuse(t('rename.duplicate'));
+    refuse(commandText(e));
   };
 
   return (
     <Dialog
       title={t('rename.title')}
       open
+      dirty={text !== exercise.name}
       onClose={onClose}
       footer={
         <Button variant="primary" busy={busy} onPress={() => void save()}>
@@ -148,13 +155,15 @@ export function RenameDialog(props: {
         </Button>
       }
     >
-      <TextField
-        label={t('rename.label')}
-        value={text}
-        onChange={setText}
-        hint={t('rename.history')}
-        {...(error ? { error } : {})}
-      />
+      <div ref={box} style={{ display: 'contents' }}>
+        <TextField
+          label={t('rename.label')}
+          value={text}
+          onChange={setText}
+          hint={t('rename.history')}
+          {...(error ? { error } : {})}
+        />
+      </div>
     </Dialog>
   );
 }
@@ -172,6 +181,11 @@ export function ReminderDialog(props: {
   const live = reminder && reminder.deletedAt === null ? reminder : null;
   const [text, setText] = useState(live?.body ?? '');
   const [error, setError] = useState<string | null>(null);
+  const [box, refused] = useFocusRefusal<HTMLDivElement>();
+  const refuse = (message: string) => {
+    setError(message);
+    refused();
+  };
   if (!exercise) return null;
 
   const save = async () => {
@@ -182,7 +196,7 @@ export function ReminderDialog(props: {
       { id: exercise.id, rev: reminder?.revision ?? 0, body: text },
       (o) => ctx.data.saveReminder({ exerciseId: exercise.id, baseRevision: reminder?.revision ?? 0, body: text }, o),
     );
-    if (!done.ok) return setError(commandText(done.error));
+    if (!done.ok) return refuse(commandText(done.error));
     onChanged(done.value);
     onClose();
   };
@@ -191,7 +205,7 @@ export function ReminderDialog(props: {
     const done = await sendOnce(ctx.accountId, 'deleteReminder', { id: exercise.id, rev: live.revision }, (o) =>
       ctx.data.setReminderDeleted({ exerciseId: exercise.id, baseRevision: live.revision, deleted: true }, o),
     );
-    if (!done.ok) return setError(commandText(done.error));
+    if (!done.ok) return refuse(commandText(done.error));
     const removed: Reminder = { ...live, ...done.value };
     onChanged(removed);
     onClose();
@@ -220,6 +234,7 @@ export function ReminderDialog(props: {
     <Dialog
       title={t('reminder.title', { exercise: exercise.name })}
       open
+      dirty={text !== (live?.body ?? '')}
       onClose={onClose}
       footer={
         <>
@@ -235,7 +250,9 @@ export function ReminderDialog(props: {
       }
     >
       <p>{t('reminder.private')}</p>
-      <TextField label={t('reminder.text')} value={text} onChange={setText} multiline {...(error ? { error } : {})} />
+      <div ref={box} style={{ display: 'contents' }}>
+        <TextField label={t('reminder.text')} value={text} onChange={setText} multiline {...(error ? { error } : {})} />
+      </div>
     </Dialog>
   );
 }
@@ -254,6 +271,8 @@ export function RestTimerDialog(props: {
   const [min, setMin] = useState(seconds === null ? '' : String(Math.floor(seconds / 60)));
   const [sec, setSec] = useState(seconds === null ? '' : String(seconds % 60));
   const [error, setError] = useState<string | null>(null);
+  // What the dialog opened with: anything else is unsaved input.
+  const [opening] = useState(() => JSON.stringify([enabled, min, sec]));
   if (!exercise) return null;
 
   const save = async () => {
@@ -282,6 +301,7 @@ export function RestTimerDialog(props: {
     <Dialog
       title={t('timer.title', { exercise: exercise.name })}
       open
+      dirty={JSON.stringify([enabled, min, sec]) !== opening}
       onClose={onClose}
       footer={
         <Button variant="primary" onPress={() => void save()}>
@@ -325,6 +345,9 @@ export function PlatesDialog(props: {
   const [result, setResult] = useState<PlateResult | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [notSaved, setNotSaved] = useState(false);
+  // The inputs as opened or last saved: anything else is unsaved input.
+  const inputs = JSON.stringify([unit, bar, collars, collarMass, pairs, target]);
+  const [kept, setKept] = useState(inputs);
   const watchRemoval = useFocusAfterRemoval();
   const pairList = useRef<HTMLFieldSetElement>(null);
 
@@ -364,8 +387,10 @@ export function PlatesDialog(props: {
     const saved = await sendOnce(ctx.accountId, 'saveEquipment', { rev: equipment?.revision ?? 0, typed }, (o) =>
       ctx.data.saveEquipment({ baseRevision: equipment?.revision ?? 0, equipment: typed }, o),
     );
-    if (saved.ok) onSaved(saved.value);
-    else setNotSaved(true);
+    if (saved.ok) {
+      setKept(inputs);
+      onSaved(saved.value);
+    } else setNotSaved(true);
   };
 
   /** One line per fact: "5 kg pe fiecare parte"; "Nu se poate forma" then "Cele mai apropiate: …" (UIAC-SCR025-01/02). */
@@ -404,6 +429,7 @@ export function PlatesDialog(props: {
     <Dialog
       title={t('plates.title')}
       open={open}
+      dirty={inputs !== kept}
       onClose={onClose}
       footer={
         <Button variant="primary" onPress={() => void calculate()}>

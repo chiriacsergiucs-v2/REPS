@@ -24,7 +24,7 @@ export {
   type FoodEntryDraft,
   type LabelEntryDraft,
 } from './validate.ts';
-export { draftFromEntry, prefillCopy, type CopyDraft } from './prefill-copy.ts';
+export { draftFromEntry, macrosOnBasis, prefillCopy, type CopyDraft } from './prefill-copy.ts';
 export { fastDuration, type Fast, type FastError } from './fasting.ts';
 export { entryDetails, entryTime, type EntryDetails, type EntryDetailsDraft } from './entry-details.ts';
 export { slotRevision, validateMealSlot, type MealSlot, type MealSlotList } from './meal-slot.ts';
@@ -115,7 +115,11 @@ export {
   isDueOn,
   offeredSuggestions,
   suggestionsFor,
+  validateRoutineItem,
   type RoutineItem,
+  type RoutineItemDraft,
+  type RoutineItemProblems,
+  type RoutineItemValues,
   type Suggestion,
   type SuggestionState,
   type SuggestionStatus,
@@ -243,7 +247,6 @@ export {
   type PlanRecipe,
 } from './plan-generator.ts';
 export {
-  recipePortion,
   recipeTotals,
   roundOnce,
   validateRecipe,
@@ -252,7 +255,6 @@ export {
   type RecipeField,
   type RecipeFood,
   type RecipeLine,
-  type RecipePortion,
   type RecipeProblem,
   type RecipeTotals,
   type RecipeValues,

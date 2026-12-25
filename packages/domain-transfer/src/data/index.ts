@@ -80,9 +80,9 @@ export const transferData: TransferData = {
   },
   async importWorkouts(batch, opts) {
     const sent = await runCommand<ImportSummary, TransferError>(IMPORT, { p_batch: batch }, opts);
-    // G-075: once the command is recorded on the device the import is "sent" and the draft goes. A command that could
-    // not be recorded, or was refused as offline before that, was not sent: the draft stays for the next try.
-    let recorded = sent.ok || sent.error.kind !== 'storage_unavailable';
+    // G-075: the draft goes once the import is stored, or is recorded on the device and still pending. A refused command,
+    // one that could not be recorded, or one refused as offline before that keeps the draft for the next try (P1-40).
+    let recorded = sent.ok || sent.error.kind === 'unconfirmed' || sent.error.kind === 'unauthenticated';
     if (!sent.ok && sent.error.kind === 'offline') {
       const pending = await pendingCommands.list(opts.accountId);
       recorded = pending.ok && pending.value.some((c) => c.operationId === opts.operationId);

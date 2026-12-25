@@ -221,7 +221,7 @@ describe('prefill hint', () => {
     );
     expect(await screen.findByDisplayValue('90')).toBeTruthy();
     expect(screen.getByDisplayValue('6')).toBeTruthy();
-    expect(screen.getByPlaceholderText(/Data|10 dec/)).toBeTruthy();
+    expect(screen.getByText(/10 dec/)).toBeTruthy();
   });
 });
 

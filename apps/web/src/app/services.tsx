@@ -15,8 +15,9 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { coachingData, type CoachingData } from '../domains/coaching/index.ts';
-import { consentData, type ConsentData } from '../domains/consent/index.ts';
+import { clearHeldInvitation, consentData, dismissAccepted, type ConsentData } from '../domains/consent/index.ts';
 import { foodData, foodTrainerReads, type FoodData, type FoodTrainerReads } from '../domains/food/index.ts';
 import {
   identityData,
@@ -34,8 +35,9 @@ import {
 } from '../domains/strength/index.ts';
 import {
   clearImportSession,
+  importSessionGeneration,
   keepResentImports,
-  keepSentImport,
+  restoreSentImport,
   transferData,
   type SaveFile,
   type TransferData,
@@ -88,8 +90,11 @@ export interface AppServices {
  * SCR-054 (held in memory), and its same-device draft is done with.
  */
 export async function resendAndKeep(accountId: AccountId, send?: Send): Promise<unknown> {
+  const generation = importSessionGeneration();
   const report = await resendPendingCommands(accountId, send);
-  if (report.ok) keepResentImports(transferData, accountId, report.value.answers);
+  // Signed out while the resend was in flight: the account that left keeps nothing in memory or on the device.
+  if (report.ok && generation === importSessionGeneration())
+    keepResentImports(transferData, accountId, report.value.answers);
   return report;
 }
 
@@ -156,8 +161,13 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
   const [updateRequired, setUpdateRequired] = useState(false);
   const accountRef = useRef(account);
   const leaving = useRef(false);
+  const wasSignedIn = useRef(false);
   useEffect(() => {
     accountRef.current = account;
+    // The invitation secret and the connected note end with a signed-in session, however it ends (P2-03); a secret
+    // captured while signed out stays held until sign-in.
+    if (__FEATURE_F_020__ && account === null && wasSignedIn.current) clearHeldInvitation();
+    wasSignedIn.current = account !== null;
     // G-028: the last-loaded copies end with the session (sign-out, or a session that ended elsewhere).
     if (account === null) {
       readCache.clear();
@@ -178,9 +188,13 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
       // G-133 (D-472): import records of an account that is no longer signed in go; the signed-in account's kept result
       // of a resent import is shown again until it has been seen.
       void transfer.purgeImportRecordsExcept(session ? session.accountId : null);
-      if (!session) return;
+      if (!session) {
+        // Ended while the page was closed: the tab's connected note names the trainer (P2-03).
+        if (__FEATURE_F_020__ && restored.ok) dismissAccepted();
+        return;
+      }
       void transfer.readSentImport(session.accountId).then((kept) => {
-        if (live && kept.ok && kept.value) keepSentImport(kept.value.accountId, kept.value.summary);
+        if (live && kept.ok && kept.value) restoreSentImport(kept.value);
       });
       // C-PL-05: the version check comes first; an unsupported build sends no command, so nothing is resent.
       void (checkVersion ? checkVersion() : Promise.resolve(null)).then((checked) => {
@@ -194,30 +208,41 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
     };
   }, [restore, identity, resendPending, checkVersion, transfer]);
 
-  useEffect(
-    () =>
-      identity.watchSession((session) => {
-        if (session === null && accountRef.current !== null && !leaving.current) {
-          setAccount(null);
-          setExpired(true);
-        }
-      }),
-    [identity],
-  );
-
   const signedIn = useCallback(
     (session: Session) => {
       setExpired(false);
-      setAccount(toAccount(session));
-      void checkVersion?.().then((checked) => {
-        if (checked.ok && !checked.value.supported) setUpdateRequired(true);
+      accountRef.current = toAccount(session);
+      setAccount(accountRef.current);
+      // G-133 (D-472): an account that expired earlier in this tab leaves no import records to the next one.
+      void transfer.purgeImportRecordsExcept(session.accountId);
+      // D-427, C-PL-05: the version check first; then what this account left pending goes out.
+      void (checkVersion ? checkVersion() : Promise.resolve(null)).then((checked) => {
+        if (checked?.ok && !checked.value.supported) setUpdateRequired(true);
+        // Not for an account that left while the version check ran.
+        else if (accountRef.current?.id === session.accountId) void resendPending(session.accountId);
       });
     },
-    [checkVersion],
+    [checkVersion, resendPending, transfer],
+  );
+  useEffect(
+    () =>
+      identity.watchSession((session) => {
+        if (accountRef.current === null || leaving.current) return;
+        if (session !== null && session.accountId === accountRef.current.id) return;
+        // Dropped and flushed first, so every screen holding the old account's data unmounts before another account
+        // (signed in from another tab) is adopted (P2-02).
+        accountRef.current = null;
+        flushSync(() => setAccount(null));
+        if (session === null) setExpired(true);
+        else signedIn(session);
+      }),
+    [identity, signedIn],
   );
   const signOut = useCallback(
     async (after?: () => void) => {
       leaving.current = true;
+      // Bump the import-session generation first: a resend still in flight must not keep its result after the discards.
+      clearImportSession();
       // G-075: the import draft holds journal data and is removed at sign-out (unlike the workout draft, D-453).
       const leaver = accountRef.current;
       if (leaver) {

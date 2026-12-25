@@ -4,8 +4,8 @@
 // passed in already translated (QG-07).
 import { AppText, ErrorCaption, Loading, useTheme } from '@reps/ui-native';
 import { Redirect } from 'expo-router';
-import { type ReactNode } from 'react';
-import { TextInput, View } from 'react-native';
+import { type ComponentRef, type ReactNode, type Ref } from 'react';
+import { TextInput, View, type Text } from 'react-native';
 import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { useSession } from '../session/session.tsx';
@@ -44,6 +44,7 @@ export function NoteField({
   editable = true,
   errorText,
   minLines = 4,
+  labelRef,
 }: {
   label: string;
   hint?: string;
@@ -52,11 +53,13 @@ export function NoteField({
   editable?: boolean;
   errorText?: string | undefined;
   minLines?: number;
+  /** The label, for a screen that moves screen-reader focus to the field's form. */
+  labelRef?: Ref<ComponentRef<typeof Text>> | undefined;
 }) {
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space1 }}>
-      <AppText variant="caption" color="muted">
+      <AppText {...(labelRef ? { ref: labelRef } : {})} variant="caption" color="muted">
         {label}
       </AppText>
       <TextInput

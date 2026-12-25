@@ -26,5 +26,4 @@ export function setProblemText(problem: SetProblem): string {
       : t('form.number');
 }
 
-/** A stored decimal as editable text: comma decimal mark, no grouping, so it parses back exactly (D-352). */
-export const inputText = (value: Decimal): string => value.replace('.', ',');
+export { inputText } from '../input-text.ts';

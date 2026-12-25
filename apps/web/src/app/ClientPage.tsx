@@ -47,7 +47,15 @@ export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
         setState(
           found.value.myPosition === 'trainer' ? { status: 'ready', value: found.value } : { status: 'missing' },
         );
-      else setState(found.error.kind === 'not_found' ? { status: 'missing' } : { status: 'error', error: found.error });
+      else if (found.error.kind === 'not_found') setState({ status: 'missing' });
+      else {
+        // A refetch that fails keeps the pair already shown, and with it the trainer's unsent text.
+        setState((prev) =>
+          prev.status === 'ready' && prev.value.relationshipId === relationshipId
+            ? prev
+            : { status: 'error', error: found.error },
+        );
+      }
     });
     return () => {
       live = false;
@@ -56,6 +64,30 @@ export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
   useRefocus(() => setAttempt((n) => n + 1));
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   return [state, reload];
+}
+
+/** A denial that replaces a whole screen: it keeps an h1 and names the document. */
+export function DeniedScreen({ backTo }: { backTo: string }) {
+  return (
+    <div className="screen">
+      <ScreenTitle>{t('conn.title')}</ScreenTitle>
+      <DeniedState backTo={backTo} />
+    </div>
+  );
+}
+
+/** The connection could not be read: why, and a retry. */
+export function ConnectionError({ error, onRetry }: { error: { readonly kind: string }; onRetry(): void }) {
+  return (
+    <div className="screen">
+      <BackButton parent="/conexiuni" />
+      <ScreenTitle>{t('conn.title')}</ScreenTitle>
+      <p role="alert">{readFailureText(error)}</p>
+      <Button variant="secondary" onPress={onRetry}>
+        {t('action.retry')}
+      </Button>
+    </div>
+  );
 }
 
 export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactElement | null {
@@ -67,18 +99,8 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
 
   if (!account) return null;
   if (conn.status === 'loading') return <LoadingState rows={3} />;
-  if (conn.status === 'missing') return <DeniedState backTo={href('/conexiuni')} />;
-  if (conn.status === 'error') {
-    return (
-      <div className="screen">
-        <BackButton parent="/conexiuni" />
-        <p role="alert">{readFailureText(conn.error)}</p>
-        <Button variant="secondary" onPress={reload}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
-  }
+  if (conn.status === 'missing') return <DeniedScreen backTo={href('/conexiuni')} />;
+  if (conn.status === 'error') return <ConnectionError error={conn.error} onRetry={reload} />;
   const c = conn.value;
   const label = clientLabel(c);
   return (
@@ -137,7 +159,18 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
   const [rows, setRows] = useState<Rows>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [shown, setShown] = useState(PAGE);
+  // The last page removes "load more": the focus it held goes to the first row that page added.
+  const list = useRef<HTMLUListElement>(null);
+  const firstAdded = useRef<number | null>(null);
+  useEffect(() => {
+    if (firstAdded.current === null || firstAdded.current >= shown) return;
+    if (document.activeElement === document.body) list.current?.querySelectorAll('a')[firstAdded.current]?.focus();
+    firstAdded.current = null;
+  }, [shown, rows]);
   const readSize = useRef(PAGE + 1);
+  // One "load more" at a time: a second press before the answer would count a page that was never read.
+  const loadingMore = useRef(false);
+  const [busy, setBusy] = useState(false);
   const clientId: AccountId = connection.clientId;
 
   useEffect(() => {
@@ -157,10 +190,16 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
   };
 
   const showMore = async () => {
+    if (loadingMore.current) return;
+    loadingMore.current = true;
+    setBusy(true);
     readSize.current = shown + PAGE + 1;
     const found = await data.strengthTrainer.listClientSessions(clientId, { limit: readSize.current });
     setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
+    firstAdded.current = shown;
     setShown((n) => n + PAGE);
+    loadingMore.current = false;
+    setBusy(false);
   };
 
   return (
@@ -185,7 +224,7 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
         <EmptyState text={t('client.noSessions')} />
       ) : (
         <>
-          <ul className="list">
+          <ul ref={list} className="list">
             {rows.value.slice(0, shown).map((s) => (
               <li key={s.id}>
                 <ListRow
@@ -197,7 +236,7 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
             ))}
           </ul>
           {rows.value.length > shown ? (
-            <Button variant="secondary" onPress={() => void showMore()}>
+            <Button variant="secondary" busy={busy} onPress={() => void showMore()}>
               {t('workouts.loadMore')}
             </Button>
           ) : null}

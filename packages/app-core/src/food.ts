@@ -1,8 +1,68 @@
-// The wording of a failed food command, once for the web and the Expo app (ADR-041, QG-15).
+// Food wording the web and the Expo app share (ADR-041): a failed command (QG-15), amounts, macro and story lines.
 import type { CommandError } from '@reps/backend';
-import type { FastError, FoodError, TargetError } from '@reps/domain-food';
-import type { MessageKey } from '@reps/i18n';
-import { baseCommandMessage } from '@reps/i18n/food-keys';
+import {
+  formatAmount,
+  formatEnergy,
+  type EnergyUnit,
+  type FastError,
+  type FoodError,
+  type MacroSummaryLine,
+  type StoryItem,
+  type TargetError,
+} from '@reps/domain-food';
+import type { Decimal } from '@reps/shared/decimal';
+import { formatCivilDate, LOCALE, pluralText, t, type MessageKey } from '@reps/i18n';
+import {
+  baseCommandMessage,
+  MACRO_LINE_KEY,
+  MACRO_NAME_KEY,
+  measuredAmount,
+  UNIT_KEY,
+  withoutText,
+} from '@reps/i18n/food-keys';
+import { tStory } from '@reps/i18n/w2food';
+
+/** "90 kcal": the unrounded E rounded once for display (BR-006). */
+export const energyText = (value: Decimal, unit: EnergyUnit): string => `${formatEnergy(value)} ${t(UNIT_KEY[unit])}`;
+
+const decimalFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 20 });
+/** A stored input exactly as entered, in ro-RO notation ("1,5"). */
+export const decimalText = (value: Decimal): string => decimalFormat.format(value as Intl.StringNumericLiteral);
+
+/** "{n} intrare | {n} intrări | {n} de intrări" (CLDR ro: one, few, other). */
+export const entriesText = (count: number): string => pluralText(t('food.entries', { n: String(count) }), count);
+
+/** One macro total of a day; an unknown one reads "necunoscut", never 0 (BR-008). */
+export function macroText(line: MacroSummaryLine): string {
+  return line.total === null
+    ? t('food.day.macros.unknown', { macro: t(MACRO_NAME_KEY[line.macro]) })
+    : t(MACRO_LINE_KEY[line.macro], { amount: formatAmount(line.total) });
+}
+
+/** The text of one story item; a macro total some entries lack says so. */
+export function storyLine(item: StoryItem): string {
+  switch (item.field) {
+    case 'date':
+      return formatCivilDate(item.date, 'long');
+    case 'energy':
+      return tStory('food.story.energy', { energy: energyText(item.energy, item.unit) });
+    case 'entry_count':
+      return entriesText(item.count);
+    case 'food_names':
+      return item.name ?? t('food.entry.unnamed');
+    case 'portion':
+      return tStory('food.story.portion', {
+        portion: measuredAmount(decimalText(item.quantity), Number(item.quantity), item.measure),
+      });
+    default: {
+      const { total, entriesWithout } = item.line;
+      const text = macroText(item.line);
+      return total !== null && entriesWithout > 0
+        ? `${text} (${t('food.day.macros.incomplete', { without: withoutText(entriesWithout) })})`
+        : text;
+    }
+  }
+}
 
 /** The message a failed command shows next to its control (screens.md › States; QG-15). */
 export function commandMessage(error: CommandError<FoodError>): MessageKey {

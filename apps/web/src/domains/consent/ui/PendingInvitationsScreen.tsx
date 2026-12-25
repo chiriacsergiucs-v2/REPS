@@ -4,13 +4,20 @@
 // "Invitația nu mai este în așteptare."; a stale revision refetches the list (RV3-011). Task 123: "Invită un client"
 // (SCR-040) under the list sends a new invitation from it; the database returns pending rows only (an accepted one is
 // absent) and only the issuer's own (BR-043).
-import { useCallback, useState, type ReactElement } from 'react';
-import { t } from '@reps/i18n';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { t, formatDay, reissueText } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
-import { ConfirmDialog, EmptyState, LoadingState, StatusTag, useToast, useLoad } from '../../../ui-kit/index.ts';
+import {
+  ConfirmDialog,
+  EmptyState,
+  LoadingState,
+  StatusTag,
+  useToast,
+  useLoad,
+  useFocusAfterRemoval,
+} from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import type { PendingInvitation } from '@reps/domain-consent/model';
-import { formatDay, reissueText } from './format.ts';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
 import { RetryBlock, Title } from './parts.tsx';
 import './consent.css';
@@ -34,10 +41,18 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
   const [ask, setAsk] = useState<Ask | null>(null);
   const [issued, setIssued] = useState<{ token: string; code: string } | null>(null);
   const [failed, setFailed] = useState(false);
+  const screen = useRef<HTMLDivElement>(null);
+  const watchRemoval = useFocusAfterRemoval();
+  const heading = () => screen.current?.querySelector<HTMLElement>('h1') ?? null;
+  // A new link is the result of the action: its first field takes focus.
+  useEffect(() => {
+    if (issued) screen.current?.querySelector<HTMLElement>('.consent__panel textarea')?.focus();
+  }, [issued]);
 
   const run = async ({ kind, row }: Ask) => {
     setAsk(null);
     setFailed(false);
+    watchRemoval(screen.current?.querySelector(`[data-invitation="${row.id}"]`) ?? null, heading);
     const opts = { operationId: newConsentOperationId(), accountId };
     const input = { invitationId: row.id, baseRevision: row.revision };
     const result =
@@ -63,7 +78,7 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
 
   const rows = list.status === 'ready' ? list.value.filter((r) => !gone.has(r.id)) : [];
   return (
-    <div className="screen consent">
+    <div ref={screen} className="screen consent">
       <Title>{t('pending.title')}</Title>
       {issued ? (
         <InviteLinkPanel
@@ -80,7 +95,7 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
       {rows.length > 0 ? (
         <ul className="consent__list consent__pending">
           {rows.map((row) => (
-            <li key={row.id} className="consent__invitation">
+            <li key={row.id} data-invitation={row.id} className="consent__invitation">
               <h2>{row.label}</h2>
               <p className="consent__meta">
                 {row.reissueCount > 0

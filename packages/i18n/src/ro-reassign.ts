@@ -7,7 +7,7 @@ export const roReassign = {
   'strength.reassign.title': 'Mută seturile',
   'strength.reassign.pick': 'Seturile de mutat',
   'strength.reassign.target': 'Exercițiul corect',
-  'strength.reassign.noSets': 'Niciun set de mutat pentru acest exercițiu',
+  'strength.reassign.noSets': 'Niciun set de mutat pentru acest exercițiu.',
   'strength.reassign.noneSelected': 'Alege cel puțin un set.',
   'strength.reassign.noTarget': 'Alege exercițiul corect.',
   'strength.reassign.nothingToMove': 'Toate seturile alese sunt deja la acest exercițiu.',

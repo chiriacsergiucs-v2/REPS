@@ -9,10 +9,18 @@ export const roMobile = {
   'import.paste.hint': 'Sau deschide foaia de calcul, copiază toate rândurile (cu antet, dacă are) și lipește-le aici.',
   'import.paste.use': 'Folosește textul',
   'export.send': 'Trimite fișierul CSV',
+  'export.sendFood': 'Trimite mâncarea',
+  'export.sendJournal': 'Trimite tot jurnalul',
   // The native date picker (Question 763): the field opens the system calendar; iOS shows it in a sheet with Gata.
   'datePicker.pickDateTime': 'Alege data și ora',
   'datePicker.hint': 'Deschide calendarul',
   'datePicker.done': 'Gata',
   // Screen-reader names that tell repeated buttons apart (audit L-35, L-46).
   'a11y.itemOptions': 'Opțiuni pentru {item}',
+  // Audit P5-08, P5-09: the phone's own wording of web texts that speak of reloading or the browser.
+  'update.required.bodyApp': 'Această versiune nu mai este acceptată. Actualizează aplicația ca să continui.',
+  'food.report.introApp': 'Alege perioada și vezi raportul. Îl poți tipări sau salva ca PDF.',
+  // Audit P5-56: the phone cannot reload a page, and its texts ship inside the app, so new text needs an app update.
+  'consent.staleApp': 'Textul acordului s-a schimbat. Actualizează aplicația ca să vezi textul nou.',
+  'strength.reassign.goneApp': 'Unele seturi nu mai există. Închide ecranul, deschide-l din nou și reia mutarea.',
 } as const satisfies Record<string, string>;

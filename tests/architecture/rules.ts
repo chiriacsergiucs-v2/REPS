@@ -3,7 +3,7 @@
 // Task 704 (ADR-032) the tree is apps/web/src plus every packages/*/src (`readWorkspaceTree`), and `@reps/*` specifiers
 // resolve to the package files their `exports` name. Since Task 704b a domain is the package `@reps/domain-<d>`
 // (`model/`, `data/`) plus its screens in apps/web/src/domains/<d>/ui; both are the same domain here.
-import { cycles, imports, specifiers, type Import, type Manifest, type SourceTree } from './source.ts';
+import { cycles, imports, specifiers, stripComments, type Import, type Manifest, type SourceTree } from './source.ts';
 
 /**
  * Domains with a src folder in V1 (measurement since Task 115 and social since Task 402, with no edge; discovery and
@@ -37,9 +37,7 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
 };
 
 /** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022; the kernel is `@reps/shared`). */
-export const KERNEL = ['result', 'errors', 'ids', 'time', 'decimal', 'categories'].map(
-  (n) => `packages/shared/src/${n}.ts`,
-);
+export const KERNEL = ['result', 'errors', 'ids', 'time', 'decimal'].map((n) => `packages/shared/src/${n}.ts`);
 
 /** EN-5: network APIs and the backend SDK; allowed only in `@reps/backend` (Task 704). */
 export const NETWORK_DOOR = 'packages/backend/src/';
@@ -72,7 +70,8 @@ export const MOBILE_PACKAGES = ['shared', 'i18n', 'tokens', 'ui-native', 'app-co
 export const MOBILE_PLATFORM_PACKAGES = ['backend', 'device'];
 /** The non-domain packages a domain package may use (ADR-032, Task 704b). */
 export const DOMAIN_PACKAGE_USES = ['shared', 'backend', 'device'];
-export const NETWORK_APIS = /\bfetch\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource)\b|\bsendBeacon\b/;
+export const NETWORK_APIS =
+  /(?<!['"`\w-])fetch(?![\w'"`-]|\s*:)|\b(?:XMLHttpRequest|WebSocket|EventSource)\b|\bsendBeacon\b|\b(?:downloadAsync|downloadFileAsync|uploadAsync|createUploadTask|createDownloadTask|createDownloadResumable)\b/;
 export const BACKEND_SDK = /^@supabase\//;
 
 /** Packages each area may import (UI areas: react; tooling-free kernel and model: none). */
@@ -89,7 +88,7 @@ const PACKAGES: Record<string, RegExp> = {
   // picker the owner approved in Question 763 (2026-12-17).
   // react-native-view-shot captures a screen's picture on the device (owner decision 2026-12-23, Tasks 897, 909).
   mobile:
-    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|expo(?:-[a-z-]+)?|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker|react-native-view-shot)$/,
+    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|expo|expo-(?:blur|constants|crypto|dev-client|document-picker|file-system|haptics|keep-awake|linking|network|notifications|print|router|secure-store|sharing|splash-screen|status-bar)|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker|react-native-view-shot)$/,
   model: /^$/,
   'domain-package': /^$/,
 };
@@ -138,6 +137,30 @@ const mobileDomainOf = (path: string): string | null => {
   return folder !== undefined && (SRC_DOMAINS as readonly string[]).includes(folder) ? folder : null;
 };
 
+/**
+ * The domains a mobile domain folder reaches through the files of apps/mobile/src/features that are in no domain folder
+ * (shared files and composing folders), however many steps away. src/platform and src/session are app-wide services and
+ * are not followed.
+ */
+function mobileReach(start: string, all: readonly Import[]): string[] {
+  const shared = (path: string) => path.startsWith('apps/mobile/src/features/') && mobileDomainOf(path) === null;
+  const reached = new Set<string>();
+  const seen = new Set<string>();
+  const queue = shared(start) ? [start] : [];
+  for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
+    if (seen.has(file)) continue;
+    seen.add(file);
+    for (const i of all) {
+      if (i.from !== file || i.target === null) continue;
+      const to = areaOf(i.target);
+      const domain = to.kind === 'domain' ? to.domain : mobileDomainOf(i.target);
+      if (domain) reached.add(domain);
+      else if (shared(i.target)) queue.push(i.target);
+    }
+  }
+  return [...reached];
+}
+
 /** EN-1/EN-2 (matrix), EN-3 (public index), EN-4 (pure model), layer rules and folder names. */
 export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonly string[]> = MATRIX): Violation[] {
   const out: Violation[] = [];
@@ -158,7 +181,8 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
       });
     }
   }
-  for (const i of imports(tree)) {
+  const all = imports(tree);
+  for (const i of all) {
     const from = areaOf(i.from);
     const model = from.kind === 'domain' && from.sub === 'model';
     if (i.external !== null) {
@@ -263,6 +287,12 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
     if (folder && reached && reached !== folder && !(matrix[folder] ?? []).includes(reached)) {
       out.push({ rule: 'EN-1/EN-2', detail: `${describe(i)}: ${folder} → ${reached} is not a V1 TypeScript edge` });
     }
+    if (folder) {
+      for (const via of mobileReach(target, all)) {
+        if (via === folder || (matrix[folder] ?? []).includes(via)) continue;
+        out.push({ rule: 'EN-1/EN-2', detail: `${describe(i)}: ${folder} → ${via} through shared mobile files` });
+      }
+    }
     if (from.kind === 'domain' && to.kind === 'domain' && to.domain !== from.domain) {
       if (!(matrix[from.domain] ?? []).includes(to.domain)) {
         out.push({
@@ -296,10 +326,7 @@ export function checkNetwork(tree: SourceTree, door = NETWORK_DOOR, rule = 'EN-5
   const out: Violation[] = [];
   for (const [path, text] of Object.entries(tree)) {
     if (inDoor(path) || path.endsWith('.css')) continue;
-    const code = text
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/^\s*\/\/.*$/gm, '')
-      .replace(/\s\/\/.*$/gm, '');
+    const code = stripComments(path, text);
     code.split('\n').forEach((line, n) => {
       if (NETWORK_APIS.test(line)) out.push({ rule, detail: `${path}:${n + 1}: network API outside ${door}` });
     });
@@ -312,8 +339,15 @@ export function checkNetwork(tree: SourceTree, door = NETWORK_DOOR, rule = 'EN-5
   return out;
 }
 
-/** EN-7: parse domains.md: the V1 TypeScript edges table and the Domain table's Allowed dependencies column. */
-export function docsMatrix(doc: string): { v1: Record<string, string[]>; domainEdges: Record<string, string[]> } {
+/**
+ * EN-7: parse domains.md: the V1 TypeScript edges table and the Domain table's Allowed dependencies column.
+ * `badRows` names the Domain table rows whose cell count differs from the header's (a lost separator merges cells).
+ */
+export function docsMatrix(doc: string): {
+  v1: Record<string, string[]>;
+  domainEdges: Record<string, string[]>;
+  badRows: string[];
+} {
   const names = [
     'identity',
     'measurement',
@@ -347,17 +381,22 @@ export function docsMatrix(doc: string): { v1: Record<string, string[]>; domainE
   const [header = [], ...body] = lines(table('## Domain table'));
   const allowedColumn = header.indexOf('Allowed dependencies');
   const domainEdges: Record<string, string[]> = {};
+  const badRows: string[] = [];
   for (const cells of body) {
+    if (cells.length !== header.length) badRows.push((cells[1] ?? '').split(/[ (]/)[0] ?? '');
     const domain = words((cells[1] ?? '').split(/[ (]/)[0] ?? '')[0];
     const allowed = cells[allowedColumn] ?? '';
     if (domain) domainEdges[domain] = allowed === 'none' ? [] : words(allowed);
   }
-  return { v1, domainEdges };
+  return { v1, domainEdges, badRows };
 }
 
 export function checkDocs(doc: string, matrix: Record<string, readonly string[]> = MATRIX): Violation[] {
-  const { v1, domainEdges } = docsMatrix(doc);
-  const out: Violation[] = [];
+  const { v1, domainEdges, badRows } = docsMatrix(doc);
+  const out: Violation[] = badRows.map((row) => ({
+    rule: 'EN-7',
+    detail: `domain table: the ${row} row does not have the header's cell count`,
+  }));
   const keys = new Set([...Object.keys(v1), ...Object.keys(matrix)]);
   for (const key of keys) {
     const docs = [...(v1[key] ?? ['(missing)'])].sort().join(', ');
@@ -458,7 +497,7 @@ export function checkDeclaredImports(manifests: Record<string, Manifest>, tree: 
     const used = new Set<string>();
     for (const file of files.sort()) {
       const lines = (tree[file] ?? '').split('\n');
-      for (const { specifier } of specifiers(tree[file] ?? '')) {
+      for (const { specifier } of specifiers(tree[file] ?? '', file)) {
         const name = /^(@reps\/[^/]+)/.exec(specifier)?.[1];
         if (!name) continue;
         used.add(name);

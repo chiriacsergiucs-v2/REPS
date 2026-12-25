@@ -2,7 +2,7 @@
 // registers a guard; the shell's router asks it before a navigation (a link, "Înapoi", the system Back) and lets the
 // screen show its discard prompt first. The kit holds only the contract and the hook: the shell provides the registry
 // (src/app/router.tsx), and a screen mounted without a provider has no guard (a harness, a unit test).
-import { createContext, useContext, useEffect, useRef } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 
 /** `dirty` is read at the moment of the navigation; `ask` shows the prompt and calls `proceed` once the person agrees. */
 export type LeaveGuard = { dirty: () => boolean; ask: (proceed: () => void) => void };
@@ -12,13 +12,24 @@ export type LeaveGuardRegistry = { register: (guard: LeaveGuard) => () => void }
 
 export const LeaveGuardContext = createContext<LeaveGuardRegistry | null>(null);
 
-/** Registers a guard while the screen is mounted; `dirty` and `ask` are read through refs, so they may change freely. */
-export function useLeaveGuard(dirty: boolean, ask: (proceed: () => void) => void): void {
+/**
+ * Guards unsaved input while the screen is mounted: in-app navigation asks first (through the registry) and a reload or
+ * a closed tab is asked about by the browser. `dirty` and `ask` are read through refs, so they may change freely.
+ * The returned `release` lets a navigation through before the next render: call it right before leaving on purpose.
+ */
+export function useLeaveGuard(dirty: boolean, ask: (proceed: () => void) => void): () => void {
   const registry = useContext(LeaveGuardContext);
   const latest = useRef({ dirty, ask });
   useEffect(() => {
     latest.current = { dirty, ask };
   });
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (latest.current.dirty) event.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, []);
   useEffect(() => {
     if (!registry) return;
     const guard: LeaveGuard = {
@@ -27,4 +38,7 @@ export function useLeaveGuard(dirty: boolean, ask: (proceed: () => void) => void
     };
     return registry.register(guard);
   }, [registry]);
+  return useCallback(() => {
+    latest.current = { ...latest.current, dirty: false };
+  }, []);
 }

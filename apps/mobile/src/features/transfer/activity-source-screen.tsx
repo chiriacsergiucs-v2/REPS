@@ -3,18 +3,18 @@
 // first; nothing is merged or hidden. The preference is stored by the database (C-TR-13 family) and needs a connection.
 // File import is not on the phone (owner decision, Task 900): this screen only lists what was imported.
 import { ACTIVITY_KIND_ALL, activityData, activitySources, orderActivities } from '@reps/domain-transfer';
-import { t } from '@reps/i18n';
+import { t, formatStart } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { AppText, Button, ChoiceGroup, ListRow, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { newOperationId } from '../../platform/commands.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useOnline } from '../../platform/network.ts';
 import { strengthRoutes } from '../routes.ts';
 import { LoadingLine, useAccountGuard } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
-import { activityDetails, formatStart } from './activity-format.ts';
+import { activityDetails, formatSource } from './activity-format.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 
 export function ActivitySourceScreen() {
@@ -39,9 +39,11 @@ function ActivityList({ accountId }: { accountId: AccountId }) {
 
   const choose = async (source: string) => {
     setSave('saving');
-    const answer = await activityData.setPreference(
-      { activityKind: ACTIVITY_KIND_ALL, preferredSource: source },
-      { operationId: newOperationId(), accountId },
+    const input = { activityKind: ACTIVITY_KIND_ALL, preferredSource: source };
+    // One id per intended choice, kept while the answer is unknown (BR-019, ADR-010).
+    const key = pendingKey(accountId, 'transfer_set_activity_source_preference', ACTIVITY_KIND_ALL);
+    const answer = await runWithPending(key, input, (operationId) =>
+      activityData.setPreference(input, { operationId, accountId }),
     );
     if (!answer.ok) return setSave('failed');
     setSave('saved');
@@ -59,7 +61,10 @@ function ActivityList({ accountId }: { accountId: AccountId }) {
       {load.status === 'error' ? <RetryBlock onRetry={reload} error={load.error} /> : null}
       {load.status === 'ready' ? (
         load.value.activities.length === 0 ? (
-          <AppText color="muted">{t('activitySource.list.empty')}</AppText>
+          <>
+            <AppText color="muted">{t('activitySource.list.empty')}</AppText>
+            <AppText color="muted">{t('activitySource.list.emptyPhone')}</AppText>
+          </>
         ) : (
           <>
             <AppText accessibilityRole="header">{t('activitySource.source.title')}</AppText>
@@ -68,7 +73,7 @@ function ActivityList({ accountId }: { accountId: AccountId }) {
               layout="stack"
               legend={t('activitySource.source.legend')}
               value={load.value.preferred}
-              options={activitySources(load.value.activities).map((s) => ({ value: s, label: s }))}
+              options={activitySources(load.value.activities).map((s) => ({ value: s, label: formatSource(s) }))}
               disabled={!online || save === 'saving'}
               onChange={(source) => void choose(source)}
             />

@@ -23,9 +23,10 @@ const MARK = { info: 'ℹ', warn: '!', ok: '✓', error: '✕' } as const;
  */
 export function Banner({ tone, text, action, dismiss, state = READY, disabled = false }: BannerProps) {
   const theme = useTheme();
+  // `ok` is the brand on dark and 3:1 or more on light; fresh is not on light (WCAG 1.4.11).
   const edges = {
-    ok: theme.colors.brand,
-    info: theme.colors.fresh,
+    ok: theme.colors.ok,
+    info: theme.scheme === 'light' ? theme.colors.controlBorder : theme.colors.fresh,
     warn: theme.colors.accent,
     error: theme.colors.error,
   };
@@ -49,7 +50,7 @@ export function Banner({ tone, text, action, dismiss, state = READY, disabled = 
               </View>
             </View>
             {action || dismiss ? (
-              <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
                 {action ? (
                   <Button label={action.label} variant="secondary" disabled={disabled} onPress={action.onPress} />
                 ) : null}

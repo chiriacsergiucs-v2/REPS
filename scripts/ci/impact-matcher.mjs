@@ -221,7 +221,8 @@ const MOBILE_FREE = [
   /^e2e\//,
   /^supabase\//,
   /^planning\//,
-  /^apps\/web\//,
+  // A mobile test reads the web's feature flags, so that one web file runs S4 mobile.
+  /^apps\/web\/(?!src\/app\/features\.ts$)/,
   /^docs\/(?!runbooks\/mobile-build\.md$)/,
   /^tests\//,
   /^scripts\/(?!check-mobile\.mjs$|check-licences\.mjs$|scan-secrets\.mjs$)/,

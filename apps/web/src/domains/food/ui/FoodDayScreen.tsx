@@ -2,7 +2,16 @@
 // ("coverage not confirmed", D-308; no combined kcal+kJ figure, D-302), delete with Undo until leaving (D-342), and the
 // add menu. The totals come from the server's owner-only view over unrounded values (BR-012, D-409) and are rounded
 // once for display (BR-006). Offline: the loaded day stays (also on a revisit, G-028), writes show the offline message (F-017 E2, D-345).
-import { useCallback, useEffect, useId, useState, type ComponentType, type ReactElement, useRef } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+  type ComponentType,
+  type ReactElement,
+  useRef,
+  type RefObject,
+} from 'react';
 import { t } from '@reps/i18n';
 import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
@@ -199,7 +208,52 @@ type Load =
   | { kind: 'offline' };
 
 export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
-  const { data, accountId, nav, date, today, online } = props;
+  const { nav, date, today } = props;
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    document.title = `${t('food.day.title')} · ${t('shell.wordmark')}`;
+  }, []);
+
+  const go = (d: CivilDate) => nav.go(nav.day(d), { replace: true });
+
+  return (
+    <div className="screen food">
+      <h1 ref={heading} tabIndex={-1} className="screen__title">
+        {t('food.day.title')}
+      </h1>
+      <DateStepper
+        mode="day"
+        value={date}
+        today={today}
+        onChange={go}
+        onPick={(raw) => {
+          const picked = parseCivilDate(raw);
+          if (picked.ok) go(picked.value);
+        }}
+        after={
+          date !== today ? (
+            <Button
+              variant="secondary"
+              onPress={() => {
+                go(today);
+                // "Azi" leaves with the step: focus goes to the heading, not to the page.
+                heading.current?.focus();
+              }}
+            >
+              {t('date.today')}
+            </Button>
+          ) : null
+        }
+      />
+      {/* The stepper above stays mounted across dates, so it keeps focus and announces; the day below starts fresh. */}
+      <DayBody key={date} {...props} heading={heading} />
+    </div>
+  );
+}
+
+function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingElement | null> }): ReactElement {
+  const { data, accountId, nav, date, online, heading } = props;
   const toast = useToast();
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -208,14 +262,8 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
   const [slots, setSlots] = useState<ReadonlyArray<MealSlot>>([]);
   const [moving, setMoving] = useState<FoodEntry['id'] | null>(null);
 
-  useEffect(() => {
-    document.title = `${t('food.day.title')} · ${t('shell.wordmark')}`;
-  }, []);
-
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   const watchRemoval = useFocusAfterRemoval();
-  const heading = useRef<HTMLHeadingElement>(null);
-
   useEffect(() => {
     let live = true;
     void data.getFoodDay({ date, accountId }).then((day) => {
@@ -274,30 +322,8 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
     reload();
   };
 
-  const go = (d: CivilDate) => nav.go(nav.day(d), { replace: true });
-
   return (
-    <div className="screen food">
-      <h1 ref={heading} tabIndex={-1} className="screen__title">
-        {t('food.day.title')}
-      </h1>
-      <DateStepper
-        mode="day"
-        value={date}
-        today={today}
-        onChange={go}
-        onPick={(raw) => {
-          const picked = parseCivilDate(raw);
-          if (picked.ok) go(picked.value);
-        }}
-        after={
-          date !== today ? (
-            <Button variant="secondary" onPress={() => go(today)}>
-              {t('date.today')}
-            </Button>
-          ) : null
-        }
-      />
+    <>
       {load.kind === 'ready' ? <DayTotalsLines totals={load.day.totals} /> : null}
       {load.kind === 'ready' && load.day.entries.length > 0 ? <MacroTotals {...props} reloadKey={attempt} /> : null}
       {props.NetCarbsSlot && load.kind === 'ready' ? (
@@ -407,6 +433,6 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
         }}
         onCancel={() => setConfirm(null)}
       />
-    </div>
+    </>
   );
 }

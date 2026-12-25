@@ -7,6 +7,8 @@ name: Deploy
 #                a forward fix, environments-and-operations.md §8)
 #   4. staging   S6: the client of the same sha is built with the staging settings and served inside the runner (no
 #                hosted staging client, RV4-001 (a)); the browser smoke runs against it and the staging backend
+#   5. publish   `main` only, after 3 and 4 succeed: starts pages.yml for the same sha, so the public app never runs
+#                ahead of its migrations
 # Settings are read only from the GitHub environments (`docs/flow-06/environments-and-operations.md` §2): variables
 # VITE_BACKEND_URL and VITE_BACKEND_PUBLISHABLE_KEY, secret REPS_DB_URL. Missing settings fail closed with the owner
 # action to do (OA-01, OA-02, OA-03). Production jobs are not enabled (WP-080 boundary; WP-090).
@@ -24,8 +26,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  # One deploy at a time; a queued deploy waits instead of cancelling one that is migrating.
-  group: deploy-staging
+  # One deploy at a time; a queued deploy waits instead of cancelling one that is migrating. A CI run that was not a
+  # push (a fork branch named `main`) gets its own group, so it cannot replace a pending real deploy.
+  group: >-
+    deploy-staging${{ github.event_name == 'workflow_run' && github.event.workflow_run.event != 'push' &&
+    format('-ignored-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 jobs:
   guard:
@@ -57,15 +62,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # The owner is the required reviewer of `production` (OA-03). An environment GitHub created on first use has no
-    # settings, so the job fails closed until OA-02 has stored the production settings.
+    # settings, so the job fails closed until OA-02 has stored the production variable `REPS_ENVIRONMENT`.
     environment: production
     steps:
       - name: The production environment is configured (OA-02, OA-03)
         env:
-          VITE_BACKEND_URL: ${{ vars.VITE_BACKEND_URL }}
+          # Set in the `production` environment only, never at repository or organisation level: any other variable
+          # can resolve from there and would pass with no environment behind it.
+          REPS_ENVIRONMENT: ${{ vars.REPS_ENVIRONMENT }}
           SHA: ${{ needs.guard.outputs.sha }}
         run: |
-          if [ -z "$VITE_BACKEND_URL" ]; then
+          if [ "$REPS_ENVIRONMENT" != production ]; then
             echo "::error::environment 'production' is not configured: no approval gate can be trusted (OA-02, OA-03)"
             exit 1
           fi
@@ -119,6 +126,12 @@ jobs:
         run: pnpm scan:secrets
       # Owner decision 2026-12-14 (G-124): the browser smoke is paused for main deploys until the first production
       # release; a manual rollback still runs it (T-207).
+      - name: Cache pinned Playwright browser binaries
+        if: needs.guard.outputs.mode == 'rollback'
+        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install the Playwright browser (Chromium)
         if: needs.guard.outputs.mode == 'rollback'
         run: pnpm exec playwright install --with-deps chromium
@@ -132,3 +145,19 @@ jobs:
           MODE: ${{ needs.guard.outputs.mode }}
         run: |
           echo "staging ${MODE}: sha ${SHA}, run ${GITHUB_RUN_ID}" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Publish the app (Pages)
+    needs: [guard, staging]
+    # `always()` because `approve` is skipped on a main deploy, which would otherwise skip this job too.
+    if: always() && needs.guard.outputs.mode == 'main' && needs.staging.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # actions: write starts pages.yml; a workflow_dispatch from GITHUB_TOKEN does start a run.
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.guard.outputs.sha }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main -f sha="$SHA"

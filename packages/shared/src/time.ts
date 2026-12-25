@@ -34,6 +34,19 @@ export function addDays(date: CivilDate, days: number): CivilDate {
   return `${pad(t.getUTCFullYear(), 4)}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}` as CivilDate;
 }
 
+export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+/** The ISO weekday of a civil date, Monday = 1 .. Sunday = 7. */
+export function isoWeekday(date: CivilDate): IsoWeekday {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return (day === 0 ? 7 : day) as IsoWeekday;
+}
+
+/** The Monday of the week that holds a civil date (D-334). */
+export function mondayOf(date: CivilDate): CivilDate {
+  return addDays(date, 1 - isoWeekday(date));
+}
+
 export function isIanaZone(raw: string): raw is IanaZone {
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: raw });

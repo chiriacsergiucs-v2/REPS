@@ -18,6 +18,7 @@ import {
   useToast,
   useDocumentTitle,
   useFocusAfterRemoval,
+  useFocusWhenLost,
 } from '../../../ui-kit/index.ts';
 import {
   sessionBlocks,
@@ -75,8 +76,13 @@ export function SessionScreen({
     problems: SetProblem[];
   } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [conflict, setConflict] = useState<{ current: WorkoutSession; mine: Edit } | null>(null);
+  const [confirmSet, setConfirmSet] = useState<PerformedSet | null>(null);
+  const [conflict, setConflict] = useState<{ current: WorkoutSession; mine: Edit; names: Map<Uuid, string> } | null>(
+    null,
+  );
   const [message, setMessage] = useState<string | null>(null);
+  // The date as typed: a date field reports every step (a year typed digit by digit), so it is saved on blur.
+  const [dateDraft, setDateDraft] = useState<string | null>(null);
   const watchRemoval = useFocusAfterRemoval();
   const heading = useRef<HTMLHeadingElement>(null);
   useDocumentTitle(
@@ -90,6 +96,15 @@ export function SessionScreen({
             ? t('error.generic')
             : t('session.title', { date: formatCivilDate(session.sessionDate) }),
   );
+
+  // Deleting and restoring the session swap the whole view: the new heading takes focus.
+  useFocusWhenLost(typeof session === 'object' ? deleted !== null : null, () => heading.current);
+
+  // An Undo is pressed later: it works on the session as it is then.
+  const latest = useRef<WorkoutSession | null>(null);
+  useEffect(() => {
+    if (typeof session === 'object') latest.current = session;
+  }, [session]);
 
   useEffect(() => {
     let live = true;
@@ -117,7 +132,12 @@ export function SessionScreen({
   }
   const current = session;
 
-  const revise = async (edit: Edit, base: WorkoutSession) => {
+  /** `restored` is a set that `base` no longer holds (Undo): a conflict still names its exercise. */
+  const revise = async (
+    edit: Edit,
+    base: WorkoutSession,
+    restored?: PerformedSet,
+  ): Promise<'saved' | 'conflict' | 'refused'> => {
     const done = await sendOnce(accountId, 'reviseSession', { id: base.id, rev: base.revision, edit }, (o) =>
       data.reviseSession(
         { sessionId: base.id, baseRevision: base.revision, sessionDate: edit.sessionDate, sets: edit.sets },
@@ -128,24 +148,56 @@ export function SessionScreen({
       setSession(done.value);
       setConflict(null);
       setMessage(null);
-      return true;
+      return 'saved';
     }
     const e = done.error;
     if (e.kind === 'stale_revision') {
-      setConflict({ current: e.current, mine: edit });
+      const known = [...base.sets, ...(restored ? [restored] : [])];
+      const names = new Map(known.map((s) => [s.exerciseId, s.exerciseName]));
+      setConflict({ current: e.current, mine: edit, names });
       setEditing(null);
-      return false;
+      return 'conflict';
     }
     if (e.kind === 'invalid' && e.code === 'delete_session_instead') setMessage(t('session.lastSet'));
     else setMessage(commandText(e));
-    return false;
+    return 'refused';
   };
 
   const removeSet = (set: PerformedSet) => {
     if (current.sets.length === 1) return setMessage(t('session.lastSet'));
+    setConfirmSet(set);
+  };
+
+  // D-342: the set is put back at its former position with everything it held.
+  const restoreSet = async (set: PerformedSet) => {
+    const base = latest.current;
+    if (!base || base.sets.some((s) => s.id === set.id)) return;
+    const { groupId, isWarmup, effort, excludedFromComparison } = set;
+    const sets: RevisedSet[] = base.sets.map(toRevised);
+    sets.splice(Math.min(set.position - 1, sets.length), 0, {
+      ...toRevised(set),
+      ...(groupId === undefined ? {} : { groupId }),
+      ...(isWarmup === undefined ? {} : { isWarmup }),
+      ...(effort === undefined ? {} : { effort }),
+      excludedFromComparison,
+    });
+    const edit = { sets: sets.map((s, i) => ({ ...s, position: i + 1 })), sessionDate: base.sessionDate };
+    // Not saved and no conflict to resolve: the Undo stays on offer.
+    if ((await revise(edit, base, set)) === 'refused') offerUndo(set);
+  };
+
+  const offerUndo = (set: PerformedSet) =>
+    toast.show({
+      text: t('active.setDeleted'),
+      tone: 'info',
+      action: { label: t('action.undoDelete'), onPress: () => void restoreSet(set) },
+    });
+
+  const deleteSet = async (set: PerformedSet) => {
+    setConfirmSet(null);
     const sets = current.sets.filter((s) => s.id !== set.id).map((s, i) => ({ ...toRevised(s), position: i + 1 }));
     watchRemoval(document.querySelector(`[data-set="${set.id}"]`), () => heading.current);
-    void revise({ sets, sessionDate: current.sessionDate }, current);
+    if ((await revise({ sets, sessionDate: current.sessionDate }, current)) === 'saved') offerUndo(set);
   };
 
   const saveEdit = () => {
@@ -155,15 +207,43 @@ export function SessionScreen({
     const sets = current.sets.map((s) =>
       s.id === editing.set.id ? { ...toRevised(s), ...valid.value } : toRevised(s),
     );
-    void revise({ sets, sessionDate: current.sessionDate }, current).then((ok) => ok && setEditing(null));
+    void revise({ sets, sessionDate: current.sessionDate }, current).then((r) => r === 'saved' && setEditing(null));
   };
 
-  const changeDate = (raw: string) => {
-    const parsed = parseCivilDate(raw);
+  const commitDate = async () => {
+    if (dateDraft === null) return;
+    const parsed = parseCivilDate(dateDraft);
     if (parsed.ok && parsed.value !== current.sessionDate) {
-      void revise({ sets: current.sets.map(toRevised), sessionDate: parsed.value }, current);
+      await revise({ sets: current.sets.map(toRevised), sessionDate: parsed.value }, current);
     }
+    // A later edit of the field stays; the one just handled gives way to the stored date.
+    setDateDraft((now) => (now === dateDraft ? null : now));
   };
+
+  // A restore the server did not take says why and offers the Undo again; a stale revision cannot be sent again.
+  const offerSessionUndo = (removed: { id: Uuid; revision: number }) =>
+    toast.show({
+      text: t('session.deleted'),
+      tone: 'info',
+      action: {
+        label: t('action.undoDelete'),
+        onPress: () => {
+          setMessage(null);
+          void sendOnce(accountId, 'restoreSession', { id: removed.id, rev: removed.revision }, (o) =>
+            data.setSessionDeleted({ sessionId: removed.id, baseRevision: removed.revision, deleted: false }, o),
+          ).then((back) => {
+            if (back.ok) {
+              setDeleted(null);
+              setSession({ ...current, ...back.value });
+              return;
+            }
+            if (back.error.kind === 'stale_revision') return setMessage(t('conflict.title'));
+            setMessage(commandText(back.error));
+            offerSessionUndo(removed);
+          });
+        },
+      },
+    });
 
   const deleteSession = async () => {
     setConfirmDelete(false);
@@ -172,31 +252,18 @@ export function SessionScreen({
     );
     if (!done.ok)
       return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : commandText(done.error));
+    setMessage(null);
     setDeleted({ ...current, ...done.value });
-    toast.show({
-      text: t('session.deleted'),
-      tone: 'info',
-      action: {
-        label: t('action.undoDelete'),
-        onPress: () =>
-          void sendOnce(accountId, 'restoreSession', { id: done.value.id, rev: done.value.revision }, (o) =>
-            data.setSessionDeleted({ sessionId: done.value.id, baseRevision: done.value.revision, deleted: false }, o),
-          ).then((back) => {
-            if (back.ok) {
-              setDeleted(null);
-              setSession({ ...current, ...back.value });
-            }
-          }),
-      },
-    });
+    offerSessionUndo(done.value);
   };
 
   if (deleted) {
     return (
       <section className="strength">
-        <h1 tabIndex={-1} className="screen__title">
+        <h1 ref={heading} tabIndex={-1} className="screen__title">
           {t('session.deleted')}
         </h1>
+        <Problem text={message} />
         <a className="link" href={nav.href(nav.workouts)}>
           {t('session.goToWorkouts')}
         </a>
@@ -218,13 +285,14 @@ export function SessionScreen({
       <span className="strength__set-actions">
         <Button
           variant="text"
-          onPress={() =>
+          onPress={() => {
+            setMessage(null);
             setEditing({
               set: s,
               values: { load: inputText(s.loadValue), unit: s.loadUnit, reps: String(s.reps) },
               problems: [],
-            })
-          }
+            });
+          }}
           accessibleName={named(t('active.editSet'), s)}
         >
           {t('active.editSet')}
@@ -240,12 +308,20 @@ export function SessionScreen({
       <h1 ref={heading} tabIndex={-1} className="screen__title">
         {t('session.title', { date: formatCivilDate(current.sessionDate) })}
       </h1>
-      <TextField label={t('active.date')} type="date" value={current.sessionDate} onChange={changeDate} />
+      <TextField
+        label={t('active.date')}
+        type="date"
+        value={dateDraft ?? current.sessionDate}
+        onChange={setDateDraft}
+        onBlur={() => void commitDate()}
+      />
       {conflict ? (
         <ConflictPanel
           current={<SetList sets={conflict.current.sets} />}
           mine={
-            <SetList sets={conflict.mine.sets.map((s) => ({ ...s, exerciseName: nameOf(current, s.exerciseId) }))} />
+            <SetList
+              sets={conflict.mine.sets.map((s) => ({ ...s, exerciseName: conflict.names.get(s.exerciseId) ?? '' }))}
+            />
           }
           onReapply={() => {
             setSession(conflict.current);
@@ -283,7 +359,8 @@ export function SessionScreen({
               </section>
             ),
           )}
-          <Problem text={message} />
+          {/* While the edit dialog is open its own message is inside it: the page is behind the modal. */}
+          <Problem text={editing ? null : message} />
         </div>
         {coaching ? <div className="strength__pane">{coaching}</div> : null}
       </div>
@@ -294,6 +371,14 @@ export function SessionScreen({
         <Dialog
           title={t('active.editSet')}
           open
+          dirty={
+            JSON.stringify(editing.values) !==
+            JSON.stringify({
+              load: inputText(editing.set.loadValue),
+              unit: editing.set.loadUnit,
+              reps: String(editing.set.reps),
+            })
+          }
           onClose={() => setEditing(null)}
           footer={
             <Button variant="primary" onPress={saveEdit}>
@@ -306,8 +391,25 @@ export function SessionScreen({
             problems={editing.problems}
             onChange={(values) => setEditing({ ...editing, values })}
           />
+          <Problem text={message} />
         </Dialog>
       ) : null}
+      <ConfirmDialog
+        open={confirmSet !== null}
+        title={t('active.deleteSet')}
+        body={
+          confirmSet
+            ? t('session.setDeleteConfirm', {
+                set: [confirmSet.exerciseName, setSummary(confirmSet)].join(' · '),
+              })
+            : ''
+        }
+        confirmLabel={t('action.delete')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => confirmSet && void deleteSet(confirmSet)}
+        onCancel={() => setConfirmSet(null)}
+      />
       <ConfirmDialog
         open={confirmDelete}
         title={t('session.delete')}
@@ -321,9 +423,6 @@ export function SessionScreen({
     </section>
   );
 }
-
-const nameOf = (session: WorkoutSession, exerciseId: Uuid): string =>
-  session.sets.find((s) => s.exerciseId === exerciseId)?.exerciseName ?? '';
 
 function SetList({ sets }: { sets: ReadonlyArray<RevisedSet & { exerciseName: string }> }): ReactElement {
   return (

@@ -25,6 +25,7 @@ import type { ConnectionGrants } from '@reps/shared/dashboard';
 import type { AccountId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { AppText, BottomSheet, Button, OfflineBanner, Surface, useTheme } from '@reps/ui-native';
+import { confirmDiscard } from '../confirm-discard.ts';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
@@ -181,7 +182,7 @@ export function DashboardHost({
           return (
             <View
               key={placement.id}
-              accessibilityRole="summary"
+              testID="dashboard-widget"
               style={{
                 width: placement.size === 'S' ? '48.5%' : '100%',
                 minHeight: placement.size === 'L' ? 240 : undefined,
@@ -193,23 +194,20 @@ export function DashboardHost({
                 </AppText>
                 {view.render(placement)}
                 {dashboard.editing ? (
-                  <View accessibilityRole="toolbar" style={{ gap: theme.spacing.space2 }}>
-                    {index > 0 ? (
-                      <Button
-                        label={name(tWidgets('dashboard.moveUp'))}
-                        variant="secondary"
-                        disabled={dashboard.saving}
-                        onPress={() => move(placement, -1)}
-                      />
-                    ) : null}
-                    {index < visible.length - 1 ? (
-                      <Button
-                        label={name(tWidgets('dashboard.moveDown'))}
-                        variant="secondary"
-                        disabled={dashboard.saving}
-                        onPress={() => move(placement, 1)}
-                      />
-                    ) : null}
+                  <View style={{ gap: theme.spacing.space2 }}>
+                    {/* Both stay and are disabled at the ends, so screen-reader focus is not lost. */}
+                    <Button
+                      label={name(tWidgets('dashboard.moveUp'))}
+                      variant="secondary"
+                      disabled={dashboard.saving || index === 0}
+                      onPress={() => move(placement, -1)}
+                    />
+                    <Button
+                      label={name(tWidgets('dashboard.moveDown'))}
+                      variant="secondary"
+                      disabled={dashboard.saving || index === visible.length - 1}
+                      onPress={() => move(placement, 1)}
+                    />
                     {spec && spec.sizes.length > 1
                       ? spec.sizes
                           .filter((size) => size !== placement.size)
@@ -279,7 +277,9 @@ export function DashboardHost({
             label={tWidgets('dashboard.cancel')}
             variant="secondary"
             disabled={dashboard.saving}
-            onPress={dashboard.cancel}
+            onPress={() =>
+              dashboard.dirty ? confirmDiscard(dashboard.cancel, t('dialog.discard.title')) : dashboard.cancel()
+            }
           />
           <BottomSheet
             open={sheet !== null}

@@ -46,7 +46,7 @@
   changes) [P]; `k:action.edit` "Editează" (Edit) [P]; `k:action.delete` "Șterge" (Delete) [P]; `k:action.undoDelete`
   "Anulează ștergerea" (Undo delete) [P]; `k:action.continue` "Continuă" (Continue) [P]; `k:state.loading` "Se încarcă…"
   (Loading…) [P]; `k:error.generic` "Ceva nu a funcționat. Încearcă din nou." (Something went wrong. Try again.) [P];
-  `k:error.offlineWrite` "Fără conexiune. Modificarea nu a fost trimisă." (No connection. The change was not sent.) [P];
+  `k:error.offlineWrite` "Fără conexiune. Modificarea nu a fost trimisă. Încearcă din nou când ai internet." (No connection. The change was not sent. Try again when you are online.) [P];
   `k:error.offlineAction` "Fără conexiune. Încearcă din nou când ai internet." (No connection. Try again when you are
   online.) [P] for requests that change nothing (sign-in code, invitation code lookup; RV3-028);
   `k:error.denied` "Nu mai ai acces la aceste date." (You no longer have access to this data.) [P];
@@ -294,7 +294,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   device) to warn.
 - **State ownership:** server query `['account']`; device — draft presence.
 - **Actions:** `k:account.import` "Importă dintr-o foaie de calcul (CSV)" (Import from a spreadsheet, CSV) [P];
-  `k:account.export` "Exportă antrenamentele mele (CSV)" (Export my workouts, CSV) [P]; `k:legal.privacyLink` (SCR-058)
+  `k:account.export` "Exportă datele mele" (Export my data) [P]; `k:legal.privacyLink` (SCR-058)
   and `k:legal.aboutLink` "Despre Reps" (About Reps) [P] (SCR-059), always present (LEG-04, ADR-027);
   `k:account.signOut` "Ieși din cont" (Sign out) [P]. With a draft on the device, sign out first asks `k:account.signOutDraft` "Antrenamentul în
   desfășurare rămâne pe acest dispozitiv și revine doar când intri din nou în acest cont." (The workout in progress stays
@@ -418,7 +418,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:dashboard.remove` "Elimină" (Remove) [P] unless the widget is fixed (start or continue workout, the trainer-note
   link; AC-F098-09). Under the list: `k:dashboard.add` "Adaugă un widget" (Add a widget) [P] opens CMP-215
   AddWidgetSheet; `k:dashboard.reset` "Revino la aranjamentul implicit" (Back to the default layout) [P]; `k:dashboard.done` "Gata" (Done)
-  [P] saves (C-ID-14); `k:dashboard.cancel` "Renunță" (Cancel) [P] discards. Each change is announced in the toast
+  [P] saves (C-ID-14); `k:dashboard.cancel` "Anulează" (Cancel) [P] discards. Each change is announced in the toast
   region: `k:dashboard.moved` "{widget}: poziția {position} din {total}" ({widget}: position {position} of {total}) [P],
   `k:dashboard.resized` "{widget}: {size}" ({widget}: {size}) [P], `k:dashboard.added` "Widget adăugat: {widget}"
   (Widget added: {widget}) [P], `k:dashboard.removed` "Widget eliminat: {widget}" (Widget removed: {widget}) [P]; focus stays on the moved
@@ -540,7 +540,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   {h} h {m} min) [P]; `k:food.fasting.alreadyOpen` "Ai deja un post început." (A fast is already started.) [P];
   `k:food.fasting.endBeforeStart` "Sfârșitul nu poate fi înainte de început." (The end cannot be before the start.)
   [P]; `k:food.fasting.empty` "Niciun post înregistrat" (No fast recorded) [P];
-  `k:food.water.row` "{ml} ml" ({ml} ml) [P]; `k:food.water.menu` "Opțiuni pentru apă {ml} ml" (Options for water {ml} ml)
+  `k:food.water.row` "{ml} ml" ({ml} ml) [P]; `k:food.water.menu` "Opțiuni pentru {ml} ml de apă" (Options for water {ml} ml)
   [P]; `k:food.fasting.open` "Post început: {time}" (Fast started: {time}) [P]; `k:food.fasting.row` "{start} – {end} ·
   {duration}" ({start} – {end} · {duration}) [P]; `k:food.fasting.notOpen` "Postul nu mai este în desfășurare." (The
   fast is no longer running.) [P]; `k:food.fasting.edit` "Corectează" (Correct) [P]; `k:food.fasting.menu` "Opțiuni
@@ -587,7 +587,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR011-04: Given a deleted entry, When "Anulează ștergerea" is pressed before leaving, Then the row and the
     previous total return; When the person navigates away instead, Then the Undo toast is gone.
   - UIAC-SCR011-05: Given offline with a loaded day, When the day is shown, Then the offline banner text is found and
-    pressing a row's "Șterge" shows "Fără conexiune. Modificarea nu a fost trimisă.".
+    pressing a row's "Șterge" shows "Fără conexiune. Modificarea nu a fost trimisă. Încearcă din nou când ai internet.".
   - UIAC-SCR011-06: Given 20 entries on a day, When the day opens, Then "20 de intrări" is shown (plural rule).
   - UIAC-SCR011-07: Given a day with no water, When "Adaugă 250 ml" is pressed and the save is confirmed, Then "Apă:
     250 ml" is found; When the 250 ml row is deleted, Then "Nicio apă înregistrată" and the Undo button are found.
@@ -911,7 +911,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Copy:** `k:workouts.title` "Antrenamente" (Workouts) [P]; `k:workouts.history` "Istoric" (History) [P]; `k:note.new` "Notiță nouă" (New note) [P] (G-001, C-CH-13);
   `k:workouts.empty` "Niciun antrenament încheiat încă." (No finished workout yet.) [P]; `k:workouts.sets` "{n} set |
   {n} seturi | {n} de seturi" (n sets, plural forms one, few, other) [P]; `k:workouts.loadMore` "Arată mai multe" (Show
-  more) [P]; `k:workouts.draftUnreadable` "Antrenamentul nu a putut fi restaurat." (Could not restore the workout.) [P]
+  more) [P]; `k:workouts.draftUnreadable` "Antrenamentul nu a putut fi restaurat. Închide și redeschide aplicația." (Could not restore the workout. Close and reopen the app.) [P]
   (F-019 validation; the unreadable draft is kept for diagnostics, not deleted).
 - **States:**
 
@@ -922,7 +922,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 | Error | List error with retry; start still works |
 | Partial | Unconfirmed finish: a top row "Neconfirmat încă" with "Încearcă din nou"; the confirmed list below; the start card shows "Antrenament neconfirmat" and no "Începe antrenamentul" (UI-D21, RV3-003) |
 | Offline | Banner; last loaded list; start works (device); retry shows `k:active.offlineFinish` |
-| Draft unreadable | "Antrenamentul nu a putut fi restaurat." in the start card, which then offers "Începe antrenamentul"; the unreadable record stays stored for diagnostics and is never uploaded (F-019 validation) |
+| Draft unreadable | "Antrenamentul nu a putut fi restaurat. Închide și redeschide aplicația." in the start card, which then offers "Începe antrenamentul"; the unreadable record stays stored for diagnostics and is never uploaded (F-019 validation) |
 
 - **Accessibility:** the list is a `ul` of links whose names include date and set count; the import card is a
   `section` with an `h2`; "Nu acum" moves focus to the next card.
@@ -1021,7 +1021,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:set.unit` "Unitate" (Unit) [P]; `k:set.reps` "Repetări" (Repetitions) [P]; `k:set.summary` "{load} {unit} ×
   {reps}" (load unit × reps, e.g. 30 kg × 10) [B:873]; `k:active.unconfirmed` "Antrenamentul nu este confirmat încă.
   Este păstrat pe acest dispozitiv." (The workout is not confirmed yet. It is kept on this device.) [P];
-  `k:active.rejected` "Serverul nu a acceptat antrenamentul. Verifică seturile și încearcă din nou." (The server did
+  `k:active.rejected` "Antrenamentul nu a fost acceptat. Verifică seturile și încearcă din nou." (The server did
   not accept the workout. Check the sets and try again.) [P] (SM-3 row 11); `k:timer.running` "Pauză {time}" (Rest
   {time}) [P]; `k:timer.stop` "Oprește" (Stop) [P]; `k:timer.done` "Pauza s-a încheiat" (Rest over) [P];
   `k:reminder.cue` "Memento: {text}" (Reminder: {text}) [P]; `k:reminder.private` "Doar tu vezi asta." (Only you can
@@ -1215,7 +1215,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   antrenamente | {date}: {n} de antrenamente" (date: n workouts, plural forms) [P]; `k:calendar.noLogged` "Niciun
   antrenament înregistrat în această zi" (No logged workout on this date) [P] (BR-042: never "niciun antrenament").
 - **States:** Loading — grid with day numbers, counts skeleton; Empty month — grid only and `k:calendar.emptyMonth`
-  "Niciun antrenament înregistrat în această lună" (No logged workout this month) [P]; Error — retry; Partial — n/a;
+  "Niciun antrenament înregistrat în această lună." (No logged workout this month) [P]; Error — retry; Partial — n/a;
   Offline — last loaded month with banner (F-045 E1); a month never loaded shows
   `k:calendar.offlineNotLoaded` "Luna aceasta nu a fost încărcată înainte. Revino când ai conexiune." (This month was not
   loaded before. Come back when you are online.) [P].
@@ -1509,10 +1509,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
     and B are listed under "Clienții mei" with their shared categories and C appears only under "Invitații în
     așteptare" (AC-F090-01).
   - UIAC-SCR030-05: Given an account with no client relationship and no pending invitation, When SCR-030 opens, Then
-    the "Panou antrenor" link is absent; Given one accepted client, Then the link is found and opens SCR-069
+    the "Panoul antrenorului" link is absent; Given one accepted client, Then the link is found and opens SCR-069
     (AC-F098-11).
 - **Trainer home link (F-098, Question 770):** once the account has a client relationship or a pending invitation, a link
-  `k:conn.trainerHome` "Panou antrenor" (Trainer panel) [P] under the "Clienții mei" heading opens SCR-069.
+  `k:conn.trainerHome` "Panoul antrenorului" (Trainer panel) [P] under the "Clienții mei" heading opens SCR-069.
 - **Weekly tag (Task 342, PF-131):** with F-090 a panel under "Clienții mei" shows, per client, the tag for the shown
   week (previous and next week), set or cleared by the trainer (C-CH-16, C-CH-17, read C-CH-18), and a filter that lists
   only the clients with the chosen tag. Authorization is the policy of `coaching_week_tags` (Task 341).
@@ -1640,7 +1640,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ┌──────────────────────────────┐
 │ h1 Partajare cu Alex         │
 │ Alex · alex@exemplu.ro       │
-│ Starea confirmată de server  │
+│ Starea confirmată            │
 │ CMP-164 Antrenamente         │
 │   Partajat    [ Retrage accesul ] │ [B:875]
 │ CMP-164 Jurnal de mâncare    │
@@ -1666,10 +1666,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Validation:** only the owning client reaches this route (server-enforced; others get SCR-003-like not found).
 - **Outcomes:** new grant version; next trainer request evaluated against it (BR-024).
 - **Copy:** `k:sharing.title` "Partajare cu {trainer}" (Sharing with {trainer}) [P]; `k:sharing.confirmedLabel` "Starea
-  confirmată de server" (State confirmed by the server) [P]; `k:sharing.workouts` "Antrenamente" (Workouts) [P];
+  confirmată" (State confirmed) [P]; `k:sharing.workouts` "Antrenamente" (Workouts) [P];
   `k:sharing.food` "Jurnal de mâncare" (Food journal) [P]; `k:sharing.shared` "Partajat" (Shared) [P];
   `k:sharing.notShared` "Nepartajat" (Not shared) [P]; `k:sharing.failed` "Modificarea nu a fost aplicată — încearcă din
-  nou" (Change not applied — try again) [P]; `k:sharing.endHint` "Pentru a opri complet partajarea, retrage accesul la
+  nou." (Change not applied — try again) [P]; `k:sharing.endHint` "Pentru a opri complet partajarea, retrage accesul la
   ambele categorii." (To stop sharing entirely, revoke access to both categories.) [P] (OPEN-318 interim);
   `k:sharing.history` "Istoricul modificărilor" (Change history) [P]; `k:sharing.historyRow` "{datetime} · {category}:
   {state}" (date and time · category: state) [P]; `k:sharing.noHistory` "Nicio modificare după acceptare." (No change
@@ -1924,7 +1924,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Validation:** non-empty after trimming; a second pin is impossible because the existing note opens for editing
   (F-068 E2).
 - **Outcomes:** pinned at the top of SCR-042; never visible to the client; no publication event (AC-F068-04).
-- **States:** Loading — n/a; Empty — empty textarea; Error — server error retry; conflict → CMP-024 (on the phone the typed text stays in the field, the current cue is shown, and the trainer applies their text or drops it for the current cue; owner decision 2026-12-22); Unconfirmed —
+- **States:** Loading — n/a; Empty — empty textarea; Error — server error retry; conflict → CMP-024 (the typed text stays in the field, the current cue is shown, and the trainer applies their text or drops it for the current cue; owner decision 2026-12-22 for the phone, web the same since audit P1-32); Unconfirmed —
   save timed out → `k:state.unconfirmed` + retry with the same id (RV3-016); Offline — `k:error.offlineWrite`.
 - **Accessibility:** focus in the textarea; discard prompt on close with text (`k:form.discardText`).
 - **Responsive:** sheet / 480 px dialog.
@@ -2454,7 +2454,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 - **Objective:** explain the scope, then download the own workouts CSV (F-060, BR-037).
 - **Features:** F-060. **Route:** RT-31. **Entry:** SCR-002.
-- **Layout:** `h1` `k:export.title` "Exportă antrenamentele (CSV)" (Export workouts, CSV) [P]; scope paragraph; warning
+- **Layout:** `h1` `k:export.title` "Exportă datele" (Export the data) [P]; scope paragraph; warning
   paragraph; button `k:export.download` "Descarcă fișierul" (Download the file) [P].
 - **Components:** CMP-209, CMP-010.
 - **Whole journal (Task 908, ADR-044):** below the food export, `h2` `k:exportJournal.title` "Exportă tot jurnalul
@@ -2746,8 +2746,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   characters) [P]); at least one of duration, distance or steps (`k:activity.measuresRequired` "Completează durata,
   distanța sau pașii." (Fill in the duration, the distance or the steps) [P]); a value below 0 is refused
   (`k:activity.notNegative` "Valoarea nu poate fi negativă." (The value cannot be negative) [P]); duration and steps are
-  whole numbers (`k:activity.wholeNumber` "Scrie un număr întreg." (Write a whole number) [P]); the distance is a number
-  in metres (`k:activity.number` "Scrie un număr." (Write a number) [P]). Minutes and seconds are added into one
+  whole numbers (`k:activity.wholeNumber` "Introdu un număr întreg." (Enter a whole number) [P]); the distance is a number
+  in metres (`k:activity.number` "Introdu un număr." (Enter a number) [P]). Minutes and seconds are added into one
   duration in seconds. Nothing is clamped or rounded (ADR-012); each problem shows under its field.
 - **Outcomes:** saved (toast, the list shows the entry on its date); the server's Invalid answer shows under the same
   field; offline, unconfirmed (status line with "Încearcă din nou", same operation id), stale revision (CMP-024 with the
@@ -3104,7 +3104,7 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **Data dependencies:** `lookupGtin` (C-FO-73) over the local catalog copy; a product found opens the SCR-012 form with
   its values, the day and the meal, and nothing is saved until the person presses Save.
 - **State ownership:** local; no frame or code is stored or logged.
-- **Copy:** `k:food.scan.title` "Scanează codul de bare" (Scan the barcode) [P]; `k:food.scan.open` "Scanează codul de bare" (Scan the barcode) [P]; `k:food.scan.forMeal` "Scanează un produs pentru {slot}" (Scan a product for a meal) [P]; `k:food.scan.hint` "Ține codul de bare în fața camerei." (Hold the barcode in front of the camera) [P]; `k:food.scan.video` "Imaginea camerei" (Camera picture) [P]; `k:food.scan.looking` "Caut produsul…" (Looking for the product) [P]; `k:food.scan.again` "Scanează din nou" (Scan again) [P].
+- **Copy:** `k:food.scan.title` "Scanează codul de bare" (Scan the barcode) [P]; `k:food.scan.open` "Scanează codul de bare" (Scan the barcode) [P]; `k:food.scan.forMeal` "Scanează un produs pentru {slot}" (Scan a product for a meal) [P]; `k:food.scan.hint` "Ține codul de bare în fața camerei." (Hold the barcode in front of the camera) [P]; `k:food.scan.video` "Imaginea camerei" (Camera picture) [P]; `k:food.scan.looking` "Se caută produsul…" (Looking for the product) [P]; `k:food.scan.again` "Scanează din nou" (Scan again) [P].
 
 ## SCR-116 Catalog search
 
@@ -3135,7 +3135,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `account.consent.withdrawn` | Acord retras pe {date}. | Consent withdrawn on {date}. | approved (owner, 2026-12-15) |
 | `account.consent.withdrawn.toast` | Acordul a fost retras. | Consent withdrawn. | approved (owner, 2026-12-15) |
 | `account.consent.withdrawTitle` | Retragi acordul? | Withdraw consent? | approved (owner, 2026-12-15) |
-| `account.export` | Exportă antrenamentele mele (CSV) | Export my workouts, CSV | proposed copy |
+| `account.export` | Exportă datele mele | Export my data | proposed copy |
 | `account.import` | Importă dintr-o foaie de calcul (CSV) | Import from a spreadsheet, CSV | proposed copy |
 | `account.signedInAs` | Cont: {email} | Account: {email} | proposed copy |
 | `account.signOut` | Ieși din cont | Sign out | proposed copy |
@@ -3166,7 +3166,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `active.offlineFinish` | Fără conexiune — antrenamentul rămâne pe acest dispozitiv. | No connection — your workout is kept on this device. | proposed copy |
 | `active.plates` | Discuri | Plates | proposed copy |
 | `active.prefillFrom` | din {date} | from {date} | proposed copy |
-| `active.rejected` | Serverul nu a acceptat antrenamentul. Verifică seturile și încearcă din nou. | The server did not accept the workout. Check the sets and try again. | proposed copy |
+| `active.rejected` | Antrenamentul nu a fost acceptat. Verifică seturile și încearcă din nou. | The server did not accept the workout. Check the sets and try again. | proposed copy |
 | `active.repsInteger` | Repetările trebuie să fie un număr întreg. | Repetitions must be a whole number. | proposed copy |
 | `active.repsMin` | Repetările trebuie să fie cel puțin 1. | Repetitions must be 1 or more. | proposed copy |
 | `active.resumed` | Antrenament în desfășurare — reluat | Workout in progress — resumed | proposed copy |
@@ -3207,14 +3207,14 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `activity.noteTooLong` | Notița poate avea cel mult 2.000 de caractere. | The note can have at most 2,000 characters | proposed copy |
 | `activity.notFound` | Activitatea nu mai există. | The activity no longer exists | proposed copy |
 | `activity.notNegative` | Valoarea nu poate fi negativă. | The value cannot be negative | proposed copy |
-| `activity.number` | Scrie un număr. | Write a number | proposed copy |
+| `activity.number` | Introdu un număr. | Enter a number | proposed copy |
 | `activity.saved` | Activitate salvată. | Activity saved | proposed copy |
 | `activity.summary.distance` | Distanță {value} m | metres of an entry | proposed copy |
 | `activity.summary.minutes` | {value} min | minutes of an entry | proposed copy |
 | `activity.summary.seconds` | {value} s | seconds of an entry | proposed copy |
 | `activity.summary.steps` | {value} pași | steps of an entry | proposed copy |
 | `activity.title` | Activitate | Activity | proposed copy |
-| `activity.wholeNumber` | Scrie un număr întreg. | Write a whole number | proposed copy |
+| `activity.wholeNumber` | Introdu un număr întreg. | Enter a whole number | proposed copy |
 | `admin.defaultMode` | Mod implicit | default mode | proposed copy |
 | `admin.defaultSurface` | Suprafață implicită | default surface | proposed copy |
 | `admin.denied` | Nu ai acces la această acțiune. | no access | proposed copy |
@@ -3244,7 +3244,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `auth.verify` | Intră în cont | Sign in | proposed copy |
 | `banner.offline` | Fără conexiune — se afișează ultimele date încărcate | Offline — showing last loaded data | proposed copy |
 | `calendar.dayCount` | {date}: {n} antrenament \| {date}: {n} antrenamente \| {date}: {n} de antrenamente | date: n workouts, plural forms | proposed copy |
-| `calendar.emptyMonth` | Niciun antrenament înregistrat în această lună | No logged workout this month | proposed copy |
+| `calendar.emptyMonth` | Niciun antrenament înregistrat în această lună. | No logged workout this month | proposed copy |
 | `calendar.noLogged` | Niciun antrenament înregistrat în această zi | No logged workout on this date | proposed copy |
 | `calendar.offlineNotLoaded` | Luna aceasta nu a fost încărcată înainte. Revino când ai conexiune. | This month was not loaded before. Come back when you are online. | proposed copy |
 | `calendar.title` | Calendar | Calendar | proposed copy |
@@ -3285,7 +3285,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `conn.sharedWithTrainer` | Partajat: {categories} | Shared: {categories} | proposed copy |
 | `conn.sharedWithYou` | Partajează cu tine: {categories} | Shares with you: {categories} | proposed copy |
 | `conn.title` | Conexiuni | Connections | proposed copy |
-| `conn.trainerHome` | Panou antrenor | Trainer panel | proposed copy |
+| `conn.trainerHome` | Panoul antrenorului | Trainer panel | proposed copy |
 | `consent.agree` | Sunt de acord | I agree | approved (owner, 2026-12-15) |
 | `consent.controller` | Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare. | Controller: {name}, a provisional name. The firm's details will be shown before launch. | approved (owner, 2026-12-15) |
 | `consent.controllerNamed` | Operator: {name}. | Controller: {name}. | approved (owner, 2026-12-15) |
@@ -3302,7 +3302,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `dashboard.action` | {action}: {widget} | {action}: {widget} | proposed copy |
 | `dashboard.add` | Adaugă un widget | Add a widget | proposed copy |
 | `dashboard.added` | Widget adăugat: {widget} | Widget added: {widget} | proposed copy |
-| `dashboard.cancel` | Renunță | Cancel | proposed copy |
+| `dashboard.cancel` | Anulează | Cancel | proposed copy |
 | `dashboard.configure` | Configurează | Configure | proposed copy |
 | `dashboard.conflict` | Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată. | The layout was changed on another device. We loaded the saved version. | proposed copy |
 | `dashboard.done` | Gata | Done | proposed copy |
@@ -3332,7 +3332,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `error.denied` | Nu mai ai acces la aceste date. | You no longer have access to this data. | proposed copy |
 | `error.generic` | Ceva nu a funcționat. Încearcă din nou. | Something went wrong. Try again. | proposed copy |
 | `error.offlineAction` | Fără conexiune. Încearcă din nou când ai internet. | No connection. Try again when you are online. | proposed copy |
-| `error.offlineWrite` | Fără conexiune. Modificarea nu a fost trimisă. | No connection. The change was not sent. | proposed copy |
+| `error.offlineWrite` | Fără conexiune. Modificarea nu a fost trimisă. Încearcă din nou când ai internet. | No connection. The change was not sent. Try again when you are online. | proposed copy |
 | `exercise.menu` | Opțiuni pentru {exercise} | Options for {exercise} | approved (owner, 2026-12-14) |
 | `exercise.nameRequired` | Scrie un nume. | Write a name. | approved (owner, 2026-12-14) |
 | `exercise.reminder` | Memento personal | Personal reminder | proposed copy |
@@ -3367,7 +3367,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `export.none` | Niciun antrenament de exportat | No workouts to export | proposed copy |
 | `export.preparing` | Se pregătește fișierul… | Preparing the file… | proposed copy |
 | `export.scope` | Fișierul conține doar antrenamentele tale de forță încheiate: identificatorul antrenamentului, data, exercițiul, ordinea setului, greutatea, unitatea și repetările. Nu conține notițe, comentarii sau jurnalul de mâncare. | The file contains only your finished strength workouts: workout identifier, date, exercise, set order, load, unit and repetitions. It contains no notes, comments or food journal. | proposed copy |
-| `export.title` | Exportă antrenamentele (CSV) | Export workouts, CSV | proposed copy |
+| `export.title` | Exportă datele | Export the data | proposed copy |
 | `exportJournal.download` | Descarcă tot jurnalul | Download the whole journal | approved (owner, 2026-12-23) |
 | `exportJournal.none` | Nicio înregistrare de exportat | No records to export | approved (owner, 2026-12-23) |
 | `exportJournal.scope` | Fișierul conține jurnalul tău: antrenamente, exerciții și program, activități introduse și importate, mâncare, alimente și rețete proprii, apă, posturi, obiective, rutine și setări. Nu conține înregistrările șterse, fotografiile trimise cu sesizările și check-in-urile săptămânale. Și nici obiectivele stabilite de un antrenor care nu mai are acces. | The file contains your journal: workouts, exercises and schedule, entered and imported activities, food, own foods and recipes, water, fasts, goals, routines and settings. It contains no deleted records, no photos sent with reports and no weekly check-ins. Nor goals set by a trainer who no longer has access. | approved (owner, 2026-12-23) |
@@ -3529,7 +3529,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.scan.again` | Scanează din nou | Scan again | proposed copy |
 | `food.scan.forMeal` | Scanează un produs pentru {slot} | Scan a product for a meal | proposed copy |
 | `food.scan.hint` | Ține codul de bare în fața camerei. | Hold the barcode in front of the camera | proposed copy |
-| `food.scan.looking` | Caut produsul… | Looking for the product | proposed copy |
+| `food.scan.looking` | Se caută produsul… | Looking for the product | proposed copy |
 | `food.scan.open` | Scanează codul de bare | Scan the barcode | proposed copy |
 | `food.scan.title` | Scanează codul de bare | Scan the barcode | proposed copy |
 | `food.scan.video` | Imaginea camerei | Camera picture | proposed copy |
@@ -3572,7 +3572,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.water.deleted` | Apă ștearsă | Water deleted | proposed copy |
 | `food.water.empty` | Nicio apă înregistrată | No water recorded | proposed copy |
 | `food.water.invalid` | Introdu un număr întreg de mililitri, mai mare decât 0. | Enter a whole number of millilitres, above 0. | proposed copy |
-| `food.water.menu` | Opțiuni pentru apă {ml} ml | Options for water {ml} ml | proposed copy |
+| `food.water.menu` | Opțiuni pentru {ml} ml de apă | Options for water {ml} ml | proposed copy |
 | `food.water.quick` | Adaugă {ml} ml | Add {ml} ml | proposed copy |
 | `food.water.row` | {ml} ml | {ml} ml | proposed copy |
 | `food.water.title` | Apă | Water | proposed copy |
@@ -3861,13 +3861,13 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `set.reps` | Repetări | Repetitions | proposed copy |
 | `set.summary` | {load} {unit} × {reps} | load unit × reps, e.g. 30 kg × 10 | B:873 |
 | `set.unit` | Unitate | Unit | proposed copy |
-| `sharing.confirmedLabel` | Starea confirmată de server | State confirmed by the server | proposed copy |
+| `sharing.confirmedLabel` | Starea confirmată | State confirmed | proposed copy |
 | `sharing.confirmRevokeFood` | {trainer} nu va mai vedea jurnalul tău de mâncare. | {trainer} will no longer see your food journal. | proposed copy |
 | `sharing.confirmRevokeWorkouts` | {trainer} nu va mai vedea antrenamentele tale. | {trainer} will no longer see your workouts. | proposed copy |
 | `sharing.confirmShareFood` | {trainer} va vedea jurnalul tău de mâncare. | {trainer} will see your food journal. | proposed copy |
 | `sharing.confirmShareWorkouts` | {trainer} va vedea antrenamentele tale. | {trainer} will see your workouts. | proposed copy |
 | `sharing.endHint` | Pentru a opri complet partajarea, retrage accesul la ambele categorii. | To stop sharing entirely, revoke access to both categories. | proposed copy |
-| `sharing.failed` | Modificarea nu a fost aplicată — încearcă din nou | Change not applied — try again | proposed copy |
+| `sharing.failed` | Modificarea nu a fost aplicată — încearcă din nou. | Change not applied — try again | proposed copy |
 | `sharing.food` | Jurnal de mâncare | Food journal | proposed copy |
 | `sharing.history` | Istoricul modificărilor | Change history | proposed copy |
 | `sharing.historyRow` | {datetime} · {category}: {state} | date and time · category: state | proposed copy |
@@ -3909,10 +3909,10 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `trainer.previousSession` | Data trecută ({date}): | Last time, on {date}: | proposed copy |
 | `trainerHome.empty` | Adaugă un widget ca să-ți vezi clienții aici. | Add a widget to see your clients here. | proposed copy |
 | `trainerHome.pinnedGone` | Am scos un widget: un client nu mai partajează aceste date. | We removed a widget: a client no longer shares this data. | proposed copy |
-| `trainerHome.title` | Panou antrenor | Trainer panel | proposed copy |
+| `trainerHome.title` | Panoul antrenorului | Trainer panel | proposed copy |
 | `tsession.title` | {label} · antrenament din {date} | {label} · workout from {date} | approved (owner, 2026-12-14) |
 | `workouts.calendar` | Calendar | Calendar | proposed copy |
-| `workouts.draftUnreadable` | Antrenamentul nu a putut fi restaurat. | Could not restore the workout. | proposed copy |
+| `workouts.draftUnreadable` | Antrenamentul nu a putut fi restaurat. Închide și redeschide aplicația. | Could not restore the workout. Close and reopen the app. | proposed copy |
 | `workouts.empty` | Niciun antrenament încheiat încă. | No finished workout yet. | proposed copy |
 | `workouts.export` | Exportă antrenamentele (CSV) | Export the workouts, CSV | approved (owner, 2026-12-14) |
 | `workouts.history` | Istoric | History | proposed copy |
@@ -4055,7 +4055,7 @@ Total: 797 keys; 716 proposed copy, 71 approved by the owner, 10 observed in the
 
 ```text
 ┌──────────────────────────────┐
-│ h1 Panou antrenor            │
+│ h1 Panoul antrenorului            │
 │ [ Personalizează ]           │
 │ ┌ My clients (L) ──────────┐ │ CMP-161 rows → SCR-042
 │ └──────────────────────────┘ │
@@ -4074,7 +4074,7 @@ Total: 797 keys; 716 proposed copy, 71 approved by the owner, 10 observed in the
 - **State ownership:** server queries per widget; device — the cached layout; local — edit mode and unsaved changes.
 - **Actions:** the edit mode of SCR-010 with the same keys; a pinned-client widget's `k:dashboard.configure` chooses one
   accepted client and stores only the relationship id (AC-F098-12).
-- **Copy:** `k:trainerHome.title` "Panou antrenor" (Trainer panel) [P]; `k:trainerHome.empty` "Adaugă un widget ca să-ți
+- **Copy:** `k:trainerHome.title` "Panoul antrenorului" (Trainer panel) [P]; `k:trainerHome.empty` "Adaugă un widget ca să-ți
   vezi clienții aici." (Add a widget to see your clients here.) [P]; `k:trainerHome.pinnedGone` "Am scos un widget: un
   client nu mai partajează aceste date." (We removed a widget: a client no longer shares this data.) [P].
 - **States:**
@@ -4145,7 +4145,7 @@ Total: 797 keys; 716 proposed copy, 71 approved by the owner, 10 observed in the
 | State | Visible |
 | --- | --- |
 | Loading | CMP-020 skeleton rows |
-| Empty | "Niciun set de mutat pentru acest exercițiu" |
+| Empty | "Niciun set de mutat pentru acest exercițiu." |
 | Invalid | No set chosen, no exercise chosen, or every chosen set already on the target: an inline message, nothing sent |
 | Notes read failed | "Nu am putut verifica notele antrenorului" with "Încearcă din nou"; the confirm stays blocked (QG-15) |
 | Offline | "Confirmă mutarea" is blocked with `k:error.offlineWrite`; nothing is queued (ADR-010) |

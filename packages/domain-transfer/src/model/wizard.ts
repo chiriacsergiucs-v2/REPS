@@ -17,7 +17,7 @@ import type {
 import type { ImportBatchPayload } from './preview.ts';
 import type { ImportDraft, LoadReadingDraft, MappingDraft } from './import-draft.ts';
 import { parseCsvText } from './csv.ts';
-import { applyLoadInterpretation, applyRowFix, interpretRows } from './interpret.ts';
+import { applyLoadInterpretation, applyRowFix, interpretRows, numberSets } from './interpret.ts';
 
 export type { MappingDraft };
 
@@ -175,10 +175,11 @@ export function rowsOf(s: WizardState): PreviewRow[] | null {
   if (!table || !mapping) return null;
   const reading = loadInterpretationOf(s.loadReading);
   if (!reading.ok) return null;
-  return applyLoadInterpretation(interpretRows(table, s.format, mapping), reading.value).map((row) => {
+  const fixed = applyLoadInterpretation(interpretRows(table, s.format, mapping), reading.value).map((row) => {
     const fix = s.fixes[row.rowNumber];
     return fix ? applyRowFix(row, fix) : row;
   });
+  return numberSets(fixed, mapping);
 }
 
 /** The step a deep link may open: a later step without its earlier choices redirects to the first (navigation.md). */

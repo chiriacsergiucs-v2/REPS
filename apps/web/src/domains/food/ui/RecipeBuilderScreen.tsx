@@ -23,6 +23,7 @@ import {
   useLeaveGuard,
   useLoad,
   useToast,
+  useFocusAfterRemoval,
 } from '../../../ui-kit/index.ts';
 import { DiscardDialog } from './DiscardDialog.tsx';
 import { baseCommandMessage, decimalText, energyText, type FoodContext } from './shared.ts';
@@ -134,16 +135,12 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
   const held = useRef<RecipeInput | null>(null);
   const [saved, setSaved] = useState(false);
   const toast = useToast();
+  const watchRemoval = useFocusAfterRemoval();
+  const linesHeading = useRef<HTMLHeadingElement>(null);
   const foods = new Map(loaded.foods.map((f) => [f.id as string, f]));
 
   const dirty = !saved && JSON.stringify(draft) !== JSON.stringify(start.draft);
   useLeaveGuard(dirty, (proceed) => setLeaving(() => proceed));
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
 
   // Left after the render that clears the leave guard above.
   const leave = useRef(onSaved);
@@ -245,7 +242,9 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
             {...withError(errors.name)}
           />
           <section aria-labelledby="recipe-lines">
-            <h2 id="recipe-lines">{tRecipe('food.recipe.ingredients')}</h2>
+            <h2 ref={linesHeading} id="recipe-lines" tabIndex={-1}>
+              {tRecipe('food.recipe.ingredients')}
+            </h2>
             <ul className="food__list">
               {draft.lines.map((line, index) => {
                 const food = foods.get(line.foodId);
@@ -258,7 +257,11 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
                       variant="text"
                       icon="close"
                       accessibleName={t('a11y.itemAction', { action: t('action.delete'), item: name })}
-                      onPress={() => update({ lines: draft.lines.filter((_, at) => at !== index) })}
+                      onPress={() => {
+                        // Rows are keyed by position, so only the last one leaves the page.
+                        watchRemoval(document.activeElement?.closest('li') ?? null, () => linesHeading.current);
+                        update({ lines: draft.lines.filter((_, at) => at !== index) });
+                      }}
                     >
                       {''}
                     </Button>

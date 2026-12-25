@@ -6,6 +6,7 @@
 // existing texts.
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { pluralText, t } from '@reps/i18n';
+import { measuredAmount } from '@reps/i18n/food-keys';
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
@@ -78,7 +79,7 @@ function quantityText({ quantity, unit }: GroceryItem): string {
     case 'piece':
       return pluralText(tGrocery('food.grocery.pieceCount', { n: amount }), Number(quantity));
     case 'serving':
-      return `${amount} ${t('food.measure.servings')}`;
+      return measuredAmount(amount, Number(quantity), 'serving');
     case 'g':
       return `${amount} ${t('food.measure.g')}`;
     case 'ml':

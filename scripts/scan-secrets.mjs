@@ -2,7 +2,9 @@
 // Secret scan (T-177; QG-12, TH-039): no service key, secret variable or private key pattern in apps/web/src/, packages/, the mobile app's source and config (Task 705) or the build
 // output. Only the publishable key and the backend URL are public settings (ADR-015, ADR-021). A negative self-test
 // runs first on synthetic fixtures, so a broken scanner cannot pass silently.
-// Usage: node scripts/scan-secrets.mjs [dir ...] (default: apps/web/src packages apps/web/dist and the mobile app's app/, src/, app.json, app.config.ts and eas.json). Exit 0 = no match.
+// `--tracked` (CI S0) scans every file git tracks, binaries aside; only the exact synthetic fixtures of FIXTURES pass.
+// Usage: node scripts/scan-secrets.mjs --tracked | [dir ...] (default: apps/web/src packages apps/web/dist and the mobile app's app/, src/, app.json, app.config.ts and eas.json). Exit 0 = no match.
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { isMain } from './lib/is-main.mjs';
@@ -45,6 +47,56 @@ export function scan(dirs) {
   return hits;
 }
 
+// Synthetic secrets the repository holds on purpose: by file, the exact matched text. Any other match in the same file,
+// and the same text in another file, still fails.
+export const FIXTURES = {
+  'scripts/check-mobile.mjs': ['-----BEGIN PRIVATE KEY-----', 'sb_secret_abcdefghijklmnop'],
+  'scripts/maestro-check.mjs': ['AKIAABCDEFGHIJKLMNOP'],
+  'scripts/scan-secrets.mjs': [
+    '-----BEGIN PRIVATE KEY-----',
+    '-----BEGIN RSA PRIVATE KEY-----',
+    'SERVICE_ROLE_KEY',
+    'sb_secret_abcdefghijklmnop',
+    'AKIAABCDEFGHIJKLMNOP',
+    'VITE_SERVICE_KEY',
+    'ghp_abcdefghijklmnopqrstuvwxyz0123',
+    'postgres://user:pw@',
+    'postgres://dump-user:s3cr%3At@',
+    'postgresql://user:pass@',
+  ],
+  'tests/ci/check-mobile.test.ts': ['SERVICE_ROLE_KEY'],
+  'tests/ci/pre-migration-dump.test.ts': ['postgres://dump-user:s3cr%3At@'],
+  'tests/ci/staging-checks.test.ts': ['postgresql://user:pass@'],
+};
+
+/** `{ file, line, pattern }` for every match in the tracked files under `root` that is not a listed fixture. */
+export function scanTracked(root = '.') {
+  const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 2 ** 26 })
+    .split('\0')
+    .filter(Boolean);
+  const hits = [];
+  let scanned = 0;
+  for (const file of files) {
+    const path = join(root, file);
+    // Deleted in the working tree, or a submodule entry.
+    if (!existsSync(path) || !statSync(path).isFile()) continue;
+    const content = readFileSync(path);
+    if (content.includes(0)) continue;
+    scanned += 1;
+    const allowed = FIXTURES[file] ?? [];
+    content
+      .toString('utf8')
+      .split('\n')
+      .forEach((text, i) => {
+        for (const { name, re } of PATTERNS) {
+          const found = text.matchAll(new RegExp(re.source, `${re.flags}g`));
+          if ([...found].some((m) => !allowed.includes(m[0]))) hits.push({ file, line: i + 1, pattern: name });
+        }
+      });
+  }
+  return { hits, scanned };
+}
+
 /** The scanner must catch each synthetic secret and pass a clean public setting. */
 export function selfTest() {
   const header = Buffer.from('{"alg":"HS256","typ":"JWT"}').toString('base64url');
@@ -76,6 +128,13 @@ if (isMain(import.meta.url)) {
   if (missed.length || falsePositives.length) {
     console.error('scan-secrets: self-test FAILED', { missed, falsePositives });
     process.exit(2);
+  }
+  if (process.argv[2] === '--tracked') {
+    const { hits, scanned } = scanTracked();
+    for (const hit of hits) console.error(`T-177 secret pattern "${hit.pattern}" at ${hit.file}:${hit.line}`);
+    console.log(`scan-secrets: self-test pass; ${scanned} tracked files: ${hits.length} match(es)`);
+    // No file read is a broken run, not a clean one.
+    process.exit(hits.length || !scanned ? 1 : 0);
   }
   const dirs = process.argv.slice(2).length
     ? process.argv.slice(2)

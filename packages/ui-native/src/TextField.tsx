@@ -1,7 +1,9 @@
+import type { ComponentProps } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
 import { useTheme } from './theme.tsx';
+import { MIN_TARGET } from './target.ts';
 
 export type TextFieldProps = Pick<
   TextInputProps,
@@ -23,6 +25,10 @@ export type TextFieldProps = Pick<
   accessibilityLabel?: string;
   /** Already translated error text; shown under the field when set. */
   errorText?: string;
+  /** Already translated help; shown under the field and read with it. */
+  hint?: string;
+  /** The input itself, for moving screen-reader focus to it. */
+  ref?: ComponentProps<typeof TextInput>['ref'];
 };
 
 /** A labelled text input on a card surface. */
@@ -33,6 +39,8 @@ export function TextField({
   onChangeText,
   placeholder,
   errorText,
+  hint,
+  ref,
   ...input
 }: TextFieldProps) {
   const theme = useTheme();
@@ -43,14 +51,15 @@ export function TextField({
       </AppText>
       <TextInput
         {...input}
+        {...(ref ? { ref } : {})}
         accessibilityLabel={accessibilityLabel}
-        accessibilityHint={errorText}
+        accessibilityHint={[errorText, hint].filter(Boolean).join(' ') || undefined}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={theme.colors.muted}
         style={{
-          minHeight: 44,
+          minHeight: MIN_TARGET,
           color: theme.colors.ink,
           fontSize: theme.text.body.fontSize,
           lineHeight: theme.text.body.lineHeight,
@@ -62,6 +71,11 @@ export function TextField({
           backgroundColor: theme.colors.surface200,
         }}
       />
+      {hint ? (
+        <AppText variant="caption" color="muted">
+          {hint}
+        </AppText>
+      ) : null}
       {errorText ? <ErrorCaption text={errorText} /> : null}
     </View>
   );

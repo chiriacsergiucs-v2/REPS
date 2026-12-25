@@ -3,7 +3,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
-import { recipePortion, recipeTotals, roundOnce, validateRecipe } from '@reps/domain-food/model';
+import { recipeTotals, roundOnce, validateRecipe } from '@reps/domain-food/model';
 import type { RecipeFood } from '@reps/domain-food/model';
 
 const D = (v: string) => v as Decimal;
@@ -55,39 +55,11 @@ describe('recipe totals', () => {
   });
 });
 
-describe('recipe portion of cooked food', () => {
-  const totals = totalsOf(line(food('100', { proteinPerBasis: D('10') }), '1000'));
-
-  test('a zero or missing batch weight is a typed error', () => {
-    for (const batch of [D('0'), D('-1'), null]) {
-      expect(recipePortion(totals, batch, D('100'))).toEqual({
-        ok: false,
-        error: { kind: 'invalid', field: 'batchWeightGrams', code: 'positive' },
-      });
-    }
-    expect(recipePortion(totals, D('800'), D('0'))).toEqual({
-      ok: false,
-      error: { kind: 'invalid', field: 'portionGrams', code: 'positive' },
-    });
-  });
-
-  test('the result is proportional to the cooked batch weight and rounded once', () => {
-    const at = (batch: string, grams: string, places = 0) => {
-      const done = recipePortion(totals, D(batch), D(grams));
-      if (!done.ok) throw new Error(done.error.code);
-      return [done.value.energyValue, done.value.protein].map((a) => a && roundOnce(a, places));
-    };
-    expect(at('800', '200')).toEqual(['250', '25']);
-    expect(at('800', '400')).toEqual(['500', '50']);
-    expect(at('1600', '200')).toEqual(['125', '13']);
-    expect(at('300', '100', 1)).toEqual(['333.3', '33.3']);
-    expect(at('300', '300')).toEqual(['1000', '100']);
-  });
-
-  test('a repeating quotient is not rounded before the display rounds it', () => {
-    // 3 kcal in a batch of 7 g: 3.5 g of it is exactly 1.5 kcal, which a rounded per gram value would not give.
-    const done = recipePortion(totalsOf(line(food('3'), '100')), D('7'), D('3.5'));
-    expect(done.ok && roundOnce(done.value.energyValue, 0)).toBe('2');
+describe('display rounding', () => {
+  test('a repeating quotient is rounded once', () => {
+    // 10/3 and the exact half 10.5/7 = 1.5.
+    expect(roundOnce({ numerator: D('10'), denominator: D('3') }, 1)).toBe('3.3');
+    expect(roundOnce({ numerator: D('10.5'), denominator: D('7') }, 0)).toBe('2');
   });
 });
 

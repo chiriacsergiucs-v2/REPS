@@ -3,6 +3,7 @@
 // (F-098, AC-F098-06), with its own class, so a failing widget leaves the others usable.
 import { Component, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
+import { retryFailedRoutes } from './lazy-route.tsx';
 
 type Props = { children: ReactNode; resetKey: string; className?: string };
 type State = { failed: boolean; resetKey: string };
@@ -19,6 +20,8 @@ export class RouteErrorBoundary extends Component<Props, State> {
   }
 
   override componentDidCatch(): void {
+    // The fallback is committed: a chunk that failed to load may be asked for again.
+    retryFailedRoutes();
     // The error-kind logger arrives with WP-071 (QG-05); nothing is logged before it exists.
   }
 

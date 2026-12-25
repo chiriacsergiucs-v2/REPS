@@ -4,8 +4,17 @@
 // on the phone (owner decision, 2026-12-22).
 import { t, type MessageKey } from '@reps/i18n';
 import { validateCode, validateEmail, type SignInError } from '@reps/domain-identity';
-import { AppText, Button, OfflineBanner, Screen, StatusBanner, TextField } from '@reps/ui-native';
-import { useRouter } from 'expo-router';
+import {
+  AppText,
+  Button,
+  OfflineBanner,
+  Screen,
+  StatusBanner,
+  TextField,
+  useSubmitErrors,
+  type SubmitAttempt,
+} from '@reps/ui-native';
+import { usePreventRemove, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
@@ -28,13 +37,15 @@ function messageFor(error: SignInError): MessageKey {
 export function SignInScreen() {
   const router = useRouter();
   const online = useOnline();
-  const { identity, signedIn, expired } = useSession();
+  const { account, identity, signedIn, expired } = useSession();
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
   const [fieldErrorKey, setFieldErrorKey] = useState<MessageKey | null>(null);
+  const [attempt, setAttempt] = useState<SubmitAttempt | null>(null);
+  const fieldRef = useSubmitErrors(attempt);
 
   const send = async (then: () => void) => {
     if (busy) return;
@@ -42,6 +53,7 @@ export function SignInScreen() {
     if (!checked.ok) {
       setFieldErrorKey('auth.email.invalid');
       setErrorKey(null);
+      setAttempt({ messages: [t('auth.email.invalid')], field: 'email' });
       return;
     }
     setFieldErrorKey(null);
@@ -65,6 +77,7 @@ export function SignInScreen() {
     if (!checked.ok) {
       setFieldErrorKey('auth.code.invalid');
       setErrorKey(null);
+      setAttempt({ messages: [t('auth.code.invalid')], field: 'code' });
       return;
     }
     setFieldErrorKey(null);
@@ -85,6 +98,8 @@ export function SignInScreen() {
     setErrorKey(null);
     setFieldErrorKey(null);
   };
+  // Android back on the code step returns to the e-mail step, as the Back button does.
+  usePreventRemove(step === 'code' && account === null, toEmail);
 
   const fieldError = fieldErrorKey ? t(fieldErrorKey) : undefined;
   return (
@@ -98,6 +113,7 @@ export function SignInScreen() {
       {step === 'email' ? (
         <>
           <TextField
+            ref={fieldRef('email')}
             label={t('auth.email.label')}
             value={email}
             onChangeText={setEmail}
@@ -115,6 +131,7 @@ export function SignInScreen() {
       ) : (
         <>
           <TextField
+            ref={fieldRef('code')}
             label={t('auth.code.label')}
             value={code}
             onChangeText={setCode}

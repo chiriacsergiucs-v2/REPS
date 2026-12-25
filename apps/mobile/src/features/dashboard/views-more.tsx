@@ -4,7 +4,7 @@
 import { coachingData } from '@reps/domain-coaching';
 import { foodData, foodSeriesReads, type SeriesDay } from '@reps/domain-food';
 import { EPLEY_MODEL, exerciseRecords, strengthData, type Equipment } from '@reps/domain-strength';
-import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
+import { formatCivilDate, formatDateTime, formatDecimal, t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import {
   ESTIMATED_1RM,
@@ -281,6 +281,14 @@ function RecentTrainerNotes() {
                 <Button
                   variant="secondary"
                   label={tWidgets('widgets.notes.open')}
+                  {...(note
+                    ? {
+                        accessibilityLabel: t('a11y.itemAction', {
+                          action: tWidgets('widgets.notes.open'),
+                          item: [note.authorName ?? note.authorEmail, formatDateTime(note.firstPublishedAt)].join(', '),
+                        }),
+                      }
+                    : {})}
                   onPress={() => strengthRoutes.session(sessionId)}
                 />
               </View>

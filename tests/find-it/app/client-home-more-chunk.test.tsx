@@ -156,7 +156,7 @@ describe.each(WIDTHS)('SCR-010 additional widgets at %i px', (width) => {
 
     // "Configurează" on the existing widget opens the same chooser and replaces the config.
     await user.click(screen.getByRole('button', { name: t('dashboard.edit') }));
-    const toolbar = await screen.findByRole('toolbar', { name: ONE_RM() });
+    const toolbar = await screen.findByRole('group', { name: ONE_RM() });
     await user.click(within(toolbar).getByRole('button', { name: action(tWidgets('dashboard.configure'), ONE_RM()) }));
     const again = await screen.findByRole('dialog', { name: action(tWidgets('dashboard.configure'), ONE_RM()) });
     await user.click(await within(again).findByRole('button', { name: 'Genuflexiuni' }));
@@ -168,7 +168,7 @@ describe.each(WIDTHS)('SCR-010 additional widgets at %i px', (width) => {
     expect(Object.keys(configured?.config ?? {})).toEqual(['exerciseId']);
   });
 
-  test('with no exercise the chooser says so, adds nothing and Renunță leaves the layout', async () => {
+  test('with no exercise the chooser says so, adds nothing and Anulează leaves the layout', async () => {
     gate.release();
     const identity = fakeIdentity();
     const { user } = home(width, identity);

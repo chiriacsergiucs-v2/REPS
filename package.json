@@ -48,6 +48,7 @@
     "docs:integrated": "node scripts/build-integrated.mjs",
     "check:licences": "node scripts/check-licences.mjs",
     "scan:secrets": "node scripts/scan-secrets.mjs",
+    "scan:secrets:tracked": "node scripts/scan-secrets.mjs --tracked",
     "check:mobile": "node scripts/check-mobile.mjs",
     "check:maestro": "node scripts/maestro-check.mjs",
     "check:workflows": "node scripts/ci/check-workflows.mjs",

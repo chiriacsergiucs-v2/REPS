@@ -40,13 +40,14 @@ export function toSavedMealLine(row: LineRow): SavedMealLine {
       return value === null ? [] : [[key, value]];
     }),
   );
-  const { foodName, personalFoodId, recipeId, ...rest } = row;
+  const { foodName, catalogProductId, personalFoodId, recipeId, ...rest } = row;
   const base = Object.fromEntries(
     Object.entries(rest).filter(([key]) => !(PER_BASIS_FIELDS as readonly string[]).includes(key)),
   );
   return {
     ...base,
     ...(foodName === null ? {} : { foodName }),
+    ...(catalogProductId ? { catalogProductId } : {}),
     ...(personalFoodId ? { personalFoodId } : {}),
     ...(recipeId ? { recipeId } : {}),
     ...nutrients,
@@ -60,9 +61,7 @@ export function toSavedMeal(meal: SavedMeal): SavedMeal {
   return { ...meal, lines: (meal.lines as unknown as LineRow[]).map(toSavedMealLine) };
 }
 
-const MEAL_COLUMNS = 'id,clientId:client_id,name,revision,createdAt:created_at';
 const LINE_COLUMNS = [
-  'mealId:meal_id',
   'position',
   'foodName:food_name',
   'labelEnergyValue:label_energy_value::text',
@@ -72,22 +71,29 @@ const LINE_COLUMNS = [
   'portionQuantity:portion_quantity::text',
   'portionMeasure:portion_measure',
   'energyValue:energy_value::text',
+  'catalogProductId:catalog_product_id',
   'personalFoodId:personal_food_id',
   'recipeId:recipe_id',
   ...PER_BASIS_COLUMNS,
 ].join(',');
+// The lines come embedded in their meal, as the recipes do: one read per meal list, so the lines of all meals never add up
+// to the server's row cap, and a replace between two reads cannot mix revisions.
+const MEAL_COLUMNS = `id,clientId:client_id,name,revision,createdAt:created_at,lines:food_saved_meal_lines(${LINE_COLUMNS})`;
 
-type MealRow = { id: Uuid; clientId: AccountId; name: string; revision: number; createdAt: string };
-type StoredLineRow = LineRow & { mealId: Uuid; position: number };
+type MealRow = {
+  id: Uuid;
+  clientId: AccountId;
+  name: string;
+  revision: number;
+  createdAt: string;
+  lines: StoredLineRow[];
+};
+type StoredLineRow = LineRow & { position: number };
 
 export const foodSavedMeals: FoodSavedMeals = {
   async listSavedMeals({ accountId }) {
-    const [meals, lines] = await Promise.all([
-      query<MealRow>('food_saved_meals', MEAL_COLUMNS, { client_id: accountId }),
-      query<StoredLineRow>('food_saved_meal_lines', LINE_COLUMNS, { client_id: accountId }),
-    ]);
+    const meals = await query<MealRow>('food_saved_meals', MEAL_COLUMNS, { client_id: accountId });
     if (!meals.ok) return err(readError(meals.error));
-    if (!lines.ok) return err(readError(lines.error));
     return ok(
       meals.value
         .filter((m) => m.clientId === accountId)
@@ -97,12 +103,10 @@ export const foodSavedMeals: FoodSavedMeals = {
           clientId: m.clientId,
           name: m.name,
           revision: Number(m.revision),
-          lines: lines.value
-            .filter((l) => l.mealId === m.id)
+          lines: [...m.lines]
             .sort((a, b) => a.position - b.position)
             .map((stored) => {
-              const row: LineRow & Partial<Pick<StoredLineRow, 'mealId' | 'position'>> = { ...stored };
-              delete row.mealId;
+              const row: LineRow & Partial<Pick<StoredLineRow, 'position'>> = { ...stored };
               delete row.position;
               return toSavedMealLine(row);
             }),

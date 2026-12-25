@@ -14,6 +14,7 @@ import {
   catalogDraft,
   computePortionEnergy,
   draftFromEntry,
+  macrosOnBasis,
   entryDetails,
   entryTime,
   foodData,
@@ -34,7 +35,17 @@ import {
 } from '@reps/domain-food';
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, Checkbox, ChoiceGroup, Screen, StatusBanner, TextField } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  Checkbox,
+  ChoiceGroup,
+  Screen,
+  StatusBanner,
+  TextField,
+  useSubmitErrors,
+  type SubmitAttempt,
+} from '@reps/ui-native';
 import { useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
@@ -67,11 +78,30 @@ import { ConflictPanel } from '../ConflictPanel.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
 
+/** What a refused draft says, in form order: the banner's key, every message and the field that takes focus. */
+function refusal(problems: Partial<Record<FoodField, MessageKey>>) {
+  const field = FIELD_ORDER.find((name) => problems[name]);
+  const ordered = FIELD_ORDER.flatMap((name) => problems[name] ?? []);
+  const keys = ordered.length > 0 ? ordered : Object.values(problems);
+  const first: MessageKey = keys[0] ?? 'error.generic';
+  return { first, field, messages: keys.length > 0 ? keys.map((key) => t(key)) : [t(first)] };
+}
+
 /** The saved entry a form starts from: edited, copied or replaced. */
 export type EntrySource = { kind: 'edit' | 'copy' | 'replace'; id: Uuid };
 
 const PREPS: ReadonlyArray<PreparationState> = ['not_stated', 'as_sold', 'prepared'];
 const MEASURES: ReadonlyArray<PortionMeasure> = ['g', 'mL', 'serving'];
+/** The fields in the order the form shows them: the first invalid one takes focus. */
+const FIELD_ORDER: ReadonlyArray<FoodField> = [
+  'labelEnergyValue',
+  'energyUnit',
+  'basis',
+  'preparationState',
+  'portionQuantity',
+  ...NUTRIENT_KEYS,
+  'wholePortionConfirmed',
+];
 
 export function FoodEntryScreen({
   mode,
@@ -119,6 +149,8 @@ export function FoodEntryScreen({
   const [blocked, setBlocked] = useState<MessageKey | null>(null);
   // A confirmed exit: the guard comes off in this render, then the effect below navigates.
   const [leave, setLeave] = useState<(() => void) | null>(null);
+  const [attempt, setAttempt] = useState<SubmitAttempt | null>(null);
+  const fieldRef = useSubmitErrors(attempt);
   const cycle = useSave<FoodEntry>((saved) => {
     setDirty(false);
     setLeave(() => () => foodRoutes.day(saved.journalDate));
@@ -169,6 +201,7 @@ export function FoodEntryScreen({
   const isLabel = mode === 'label' && !energyEdit;
   const draft = isLabel ? label : energy;
   const problems = problemMessages(draft);
+  const refused = refusal(problems);
   // Without its source a form would save a new entry instead of the edit, copy or replacement.
   const locked = cycle.locked || (loaded.kind !== 'none' && loaded.kind !== 'ready');
   const update = (next: Partial<LabelEntryDraft> & Partial<EnergyOnlyDraft>) => {
@@ -205,21 +238,27 @@ export function FoodEntryScreen({
       : null;
 
   const onSave = () => {
-    if (!online) return setBlocked('error.offlineWrite');
+    if (!online) {
+      setAttempt({ messages: [t('error.offlineWrite')] });
+      return setBlocked('error.offlineWrite');
+    }
     const entry = loaded.kind === 'ready' ? loaded.entry : null;
     const editing = sourceKind === 'edit' && entry !== null;
     const checked = validateFoodEntryInput(draft, editing ? {} : { elapsedMs: Math.max(0, Date.now() - openedAt) });
     if (!checked.ok) {
       setShowAll(true);
-      const first = Object.values(problems)[0];
-      return setBlocked(first ?? 'error.generic');
+      setAttempt({ messages: refused.messages, field: refused.field });
+      return setBlocked(refused.first);
     }
     const extra = entryDetails(details, {
       journalDate: checked.value.journalDate,
       zone: checked.value.entryZone,
       saved: sourceKind === 'copy' ? null : entry,
     });
-    if (!extra.ok) return setTimeError(tSlot('food.entry.time.skipped'));
+    if (!extra.ok) {
+      setAttempt({ messages: [tSlot('food.entry.time.skipped')] });
+      return setTimeError(tSlot('food.entry.time.skipped'));
+    }
     const input = { ...checked.value, ...extra.value };
     const opts = (operationId: OperationId) => ({ operationId, accountId });
     if (editing) {
@@ -344,9 +383,11 @@ export function FoodEntryScreen({
             keyboardType="decimal-pad"
             editable={!locked}
             onChangeText={(labelEnergyValue) => update({ labelEnergyValue })}
+            ref={fieldRef('labelEnergyValue')}
             {...errorProp('labelEnergyValue')}
           />
           <ChoiceGroup
+            ref={fieldRef('energyUnit')}
             legend={t('food.form.unit')}
             value={draft.energyUnit}
             options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
@@ -357,18 +398,24 @@ export function FoodEntryScreen({
           {isLabel ? (
             <>
               <ChoiceGroup
+                ref={fieldRef('basis')}
                 legend={t('food.form.basis')}
                 value={label.basis}
                 options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
                 disabled={locked}
                 onChange={(basis) => {
-                  // A product's macros are per 100 g: on another basis they would be wrong, so they are not saved.
-                  const macros = product && catalogDraft(product, journalDate, zone).macros;
-                  update({ basis, ...(macros ? { macros: basis === 'per_100_g' ? macros : {} } : {}) });
+                  // The hidden macros belong to the basis of the product or of the entry the form started from.
+                  const origin = product
+                    ? catalogDraft(product, journalDate, zone)
+                    : loaded.kind === 'ready'
+                      ? draftFromEntry(loaded.entry)
+                      : null;
+                  update({ basis, ...(origin ? { macros: macrosOnBasis(origin, basis) } : {}) });
                 }}
                 {...errorProp('basis')}
               />
               <ChoiceGroup
+                ref={fieldRef('preparationState')}
                 legend={t('food.form.prep')}
                 value={label.preparationState}
                 options={PREPS.map((p) => ({ value: p, label: t(PREP_KEY[p]) }))}
@@ -379,6 +426,7 @@ export function FoodEntryScreen({
                 {...errorProp('preparationState')}
               />
               <TextField
+                ref={fieldRef('portionQuantity')}
                 label={t('food.form.portion')}
                 placeholder={t('food.form.sameState')}
                 value={label.portionQuantity}
@@ -417,6 +465,7 @@ export function FoodEntryScreen({
               {NUTRIENT_KEYS.map((key) => (
                 <TextField
                   key={key}
+                  ref={fieldRef(key)}
                   label={[t(NUTRIENT_LABEL[key]), t(AMOUNT_UNIT_KEY[NUTRIENT_UNIT[key]])].join(', ')}
                   value={label.nutrients?.[key] ?? ''}
                   keyboardType="decimal-pad"
@@ -428,6 +477,7 @@ export function FoodEntryScreen({
             </>
           ) : (
             <Checkbox
+              ref={fieldRef('wholePortionConfirmed')}
               label={t('food.energy.confirm')}
               checked={energy.wholePortionConfirmed}
               disabled={locked}

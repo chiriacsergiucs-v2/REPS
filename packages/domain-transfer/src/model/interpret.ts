@@ -114,25 +114,14 @@ export function interpretRows(
   format: Pick<FormatChoices, 'dateOrder' | 'decimalMark' | 'headerRow'>,
   mapping: ColumnMapping,
 ): PreviewRow[] {
-  const seen = new Map<string, number>();
   // G-074: with "Prima linie este antet" record 1 holds column names, not data; row numbers stay the file's lines.
   const skip = format.headerRow === true ? 1 : 0;
-  return table.rows.slice(skip).map((cells, at) => {
+  const rows = table.rows.slice(skip).map((cells, at) => {
     const index = at + skip;
-    const dateCell = cellAt(cells, mapping.date);
-    const date = parseDateCell(dateCell, format.dateOrder);
+    const date = parseDateCell(cellAt(cells, mapping.date), format.dateOrder);
     const exerciseLabel = cleanLabel(cellAt(cells, mapping.exercise));
     const sessionLabel = cellAt(cells, mapping.session).trim();
     const unit = 'fixed' in mapping.unit ? mapping.unit.fixed : parseUnitCell(cellAt(cells, mapping.unit.column));
-    let setOrder: number | null;
-    if (mapping.setOrder !== undefined) {
-      setOrder = parseRepsCell(cellAt(cells, mapping.setOrder));
-    } else {
-      // No set-order column: the row's place among rows of the same date, session and label (stable on re-import).
-      const key = JSON.stringify([date ?? dateCell.trim(), sessionLabel, exerciseNameKey(exerciseLabel)]);
-      setOrder = (seen.get(key) ?? 0) + 1;
-      seen.set(key, setOrder);
-    }
     return finish({
       rowNumber: table.lines[index] ?? index + 1,
       cells: [...cells],
@@ -140,13 +129,31 @@ export function interpretRows(
       load: parseNumberCell(cellAt(cells, mapping.load), format.decimalMark),
       unit,
       reps: parseRepsCell(cellAt(cells, mapping.reps)),
-      setOrder,
+      setOrder: mapping.setOrder === undefined ? null : parseRepsCell(cellAt(cells, mapping.setOrder)),
       sessionLabel,
       exerciseLabel,
       exerciseRef: null,
       confirmedByClient: false,
       duplicateConfirmed: false,
     });
+  });
+  return numberSets(rows, mapping);
+}
+
+/**
+ * Without a set-order column a row's set order is its place among the rows of the same date, session and label (stable
+ * on re-import). It depends on the other rows, so it is derived again after the client's row corrections: a corrected
+ * date must number the row among the sets of its final date, never as a repeat of one of them.
+ */
+export function numberSets(rows: ReadonlyArray<PreviewRow>, mapping: ColumnMapping): PreviewRow[] {
+  if (mapping.setOrder !== undefined) return [...rows];
+  const seen = new Map<string, number>();
+  return rows.map((row) => {
+    const date = row.date ?? cellAt(row.cells, mapping.date).trim();
+    const key = JSON.stringify([date, row.sessionLabel, exerciseNameKey(row.exerciseLabel)]);
+    const setOrder = (seen.get(key) ?? 0) + 1;
+    seen.set(key, setOrder);
+    return finish({ ...row, setOrder });
   });
 }
 

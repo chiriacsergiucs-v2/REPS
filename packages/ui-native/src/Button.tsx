@@ -1,7 +1,9 @@
 import type { ComponentRef, Ref } from 'react';
 import { Pressable } from 'react-native';
 import { AppText } from './AppText.tsx';
+import { CHECK_MARK } from './marks.ts';
 import { useTheme } from './theme.tsx';
+import { MIN_TARGET } from './target.ts';
 
 type ButtonElement = ComponentRef<typeof Pressable>;
 
@@ -17,6 +19,8 @@ export type ButtonProps = {
    */
   variant?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
+  /** The current choice among sibling buttons: announced as selected and marked with a check, not colour alone. */
+  selected?: boolean;
   /** The pressable itself, for a screen that moves screen-reader focus to it. */
   ref?: Ref<ButtonElement>;
 };
@@ -28,6 +32,7 @@ export function Button({
   accessibilityLabel = label,
   variant = 'primary',
   disabled = false,
+  selected,
   ref,
 }: ButtonProps) {
   const theme = useTheme();
@@ -37,13 +42,15 @@ export function Button({
       {...(ref ? { ref } : {})}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, ...(selected === undefined ? {} : { selected }) }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
+        flexDirection: 'row',
         alignItems: 'center',
+        gap: theme.spacing.space1,
         justifyContent: 'center',
-        minHeight: 44,
+        minHeight: MIN_TARGET,
         paddingVertical: theme.spacing.space4,
         paddingHorizontal: theme.spacing.space6,
         borderRadius: theme.radius.pill,
@@ -54,6 +61,7 @@ export function Button({
         opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
       })}
     >
+      {selected ? <AppText color={primary ? 'brandInk' : 'ink'}>{CHECK_MARK}</AppText> : null}
       <AppText color={primary ? 'brandInk' : 'ink'}>{label}</AppText>
     </Pressable>
   );

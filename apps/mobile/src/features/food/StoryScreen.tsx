@@ -8,24 +8,22 @@ import {
   dayStory,
   foodData,
   foodStorySettings,
-  formatAmount,
   mealStory,
   STORY_FIELDS,
   storyExclusions,
   type DayMacros,
   type FoodDay,
-  type MacroKey,
   type StoryContent,
   type StoryField,
-  type StoryItem,
   type StorySettings,
 } from '@reps/domain-food';
-import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
+import { t, type MessageKey } from '@reps/i18n';
+import { storyLine } from '@reps/app-core/food';
 import { tStory } from '@reps/i18n/w2food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, Checkbox, ChoiceGroup, Screen, useTheme } from '@reps/ui-native';
+import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, useTheme } from '@reps/ui-native';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -36,50 +34,14 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
-import { withoutText } from './DaySections.tsx';
 import { baseCommandMessage } from './forms.ts';
-import { decimalText, energyText, entriesText, entryName, MEASURE_KEY } from './shared.ts';
+import { energyText, entryName } from './shared.ts';
 
 /** The fields each variant can carry (`dayStory`, `mealStory`). */
 const FIELDS: Record<StoryContent['kind'], ReadonlyArray<StoryField>> = {
   day: STORY_FIELDS.filter((field) => field !== 'portion'),
   meal: ['date', 'food_names', 'energy', 'portion'],
 };
-
-const MACRO_LINE_KEY = {
-  carbohydrate: 'food.day.macros.carbohydrate',
-  protein: 'food.day.macros.protein',
-  fat: 'food.day.macros.fat',
-} as const satisfies Record<MacroKey, string>;
-const MACRO_NAME_KEY = {
-  carbohydrate: 'nutrient.carbs',
-  protein: 'nutrient.protein',
-  fat: 'nutrient.fat',
-} as const satisfies Record<MacroKey, string>;
-
-/** The text of one item; a macro total some entries lack says so, an unknown one is never 0 (BR-008). */
-function storyLine(item: StoryItem): string {
-  switch (item.field) {
-    case 'date':
-      return formatCivilDate(item.date, 'long');
-    case 'energy':
-      return tStory('food.story.energy', { energy: energyText(item.energy, item.unit) });
-    case 'entry_count':
-      return entriesText(item.count);
-    case 'food_names':
-      return item.name ?? t('food.entry.unnamed');
-    case 'portion':
-      return tStory('food.story.portion', { portion: `${decimalText(item.quantity)} ${t(MEASURE_KEY[item.measure])}` });
-    default: {
-      const { macro, total, entriesWithout } = item.line;
-      if (total === null) return t('food.day.macros.unknown', { macro: t(MACRO_NAME_KEY[macro]) });
-      const text = t(MACRO_LINE_KEY[macro], { amount: formatAmount(total) });
-      return entriesWithout > 0
-        ? `${text} (${t('food.day.macros.incomplete', { without: withoutText(entriesWithout) })})`
-        : text;
-    }
-  }
-}
 
 export function StoryScreen({ date }: { date: CivilDate | null }) {
   const { accountId, online, today } = useJournalContext();
@@ -280,7 +242,9 @@ function Story({ accountId, online, day, macros, initial }: StoryProps) {
         />
       ))}
       {message ? (
-        <AppText accessibilityRole="alert">{[t(message), tStory('food.story.notSaved')].join(' ')}</AppText>
+        <View accessible accessibilityRole="alert">
+          <ErrorCaption text={[t(message), tStory('food.story.notSaved')].join(' ')} />
+        </View>
       ) : null}
       {note ? <AppText accessibilityLiveRegion="polite">{note}</AppText> : null}
     </>

@@ -123,7 +123,7 @@ repository (QG-12); EAS manages credentials.
 ### Build from GitHub on demand (Task 718)
 
 `.github/workflows/eas-build.yml` ("EAS build (manual)") queues an EAS build from the Actions tab. It runs only on
-`workflow_dispatch` (never on a push or pull request), has `contents: read` and no other permission, and is the only
+`workflow_dispatch` (never on a push or pull request), has `contents: read` (and `checks: read` for the verify check), and is the only
 workflow that has an Expo login; `pnpm check:workflows` fails if `EXPO_TOKEN` or an EAS command appears in any other
 workflow, or if this one gains another trigger, another secret, a missing `mobile-build` environment or an unpinned CLI.
 
@@ -135,6 +135,9 @@ Owner setup (once; needs the Expo account of Task 711 and Question 170):
 3. In that environment add the secret `EXPO_TOKEN` with the token. Do not add it as a repository secret.
 4. Replace the Task 711 placeholders (EAS `owner` and `extra.eas.projectId` in `app.config.ts`, the application ids in
    `app.json`, and `ascAppId` in `eas.json`) in a normal pull request.
+
+Before the approval, the `verified` job refuses a sha without a successful `verify` check run (CI on a pull request, a
+push to `main` or a manual CI run).
 
 Start a build: Actions, "EAS build (manual)", Run workflow, choose `platform` (`ios`, `android` or `all`) and `profile`
 (`development`, `preview` or `production`), then approve the run if the environment requires it. If `EXPO_TOKEN` is
@@ -206,7 +209,7 @@ themselves.
 
 ## Coaching and transfer screens (Task 709)
 
-Routes sit inside the signed-in group `app/(app)/`, so only a signed-in account reaches them: `/clients`, `/clients/:relationshipId`, `/clients/:relationshipId/session/:sessionId` (trainer) and `/import`, `/import/columns`, `/import/exercises`, `/import/preview`, `/import/result`, `/export` (athlete). Screens are in `apps/mobile/src/features/{coaching,transfer}`; `src/features/routes.ts` (one file with the food and strength routes) lists the paths. Links: Connections opens the client list and each client; Account opens import and export. The session provider (`src/session/session.tsx`) calls `resendAndKeep` once after the session is restored or sign-in, and `clearImportSession` at sign-out and expiry. The screens take operation ids from `src/platform/commands.ts` (`newOperationId`); the resend is `src/features/transfer/resend.ts`; the account comes from `useSession`. Files (Task 740, Question 760): `src/platform/files.ts` picks the import's CSV with `expo-document-picker` and reads its bytes with `expo-file-system` (the same decode and SHA-256 fingerprint as the web's chosen file, Question 761; pasting the text stays as a separate path), and hands each export (workouts and food) to the system share sheet as a `.csv` file named by `formatExportCsv` or `formatFoodExportCsv`, written to the app cache by `expo-file-system` and shared by `expo-sharing`. No config plugin of these packages is added: the picker does not use iCloud and the app receives no shares. Not done: mounting `SessionCoaching` (Task 743). Unverified on a device: operation ids (Question 178), `Intl` ro-RO, the row dialog, the file picker and the file share sheet (Tasks 744, 747).
+Routes sit inside the signed-in group `app/(app)/`, so only a signed-in account reaches them: `/clients`, `/clients/:relationshipId`, `/clients/:relationshipId/session/:sessionId` (trainer) and `/import`, `/import/columns`, `/import/exercises`, `/import/preview`, `/import/result`, `/export` (athlete). Screens are in `apps/mobile/src/features/{coaching,transfer}`; `src/features/routes.ts` (one file with the food and strength routes) lists the paths. Links: Connections opens the client list and each client; Account opens import and export. The session provider (`src/session/session.tsx`) calls `resendAndKeep` once after the session is restored or sign-in, and `clearImportSession` at sign-out and expiry. The screens take operation ids from `src/platform/commands.ts` (`newOperationId`); the resend is `src/features/transfer/resend.ts`; the account comes from `useSession`. Files (Task 740, Question 760): `src/platform/files.ts` picks the import's CSV with `expo-document-picker` and reads its bytes with `expo-file-system` (the same decode and SHA-256 fingerprint as the web's chosen file, Question 761; pasting the text stays as a separate path), and hands each export (workouts and food) to the system share sheet as a `.csv` file named by `formatExportCsv` or `formatFoodExportCsv`, written to the app cache by `expo-file-system` and shared by `expo-sharing`. No config plugin of these packages is added: the picker does not use iCloud and the app receives no shares. `SessionCoaching` is mounted on the athlete's session screen `/strength/session/:sessionId` through `AthleteSessionCoaching` (Task 743, partly done, not verified on a device). Unverified on a device: operation ids (Question 178), `Intl` ro-RO, the row dialog, the file picker and the file share sheet (Tasks 744, 747).
 
 ## Maestro flows (Task 716)
 

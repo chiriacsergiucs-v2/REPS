@@ -3,13 +3,21 @@
 // `SentImportNotice` points to the step 5 result of an import that was resent at launch and answered. The draft holds
 // journal data: it is removed when the import is sent, on "Anulează importul" and at an explicit sign-out (the session provider
 // discards it with the kept result, D-453), and it is never logged (QG-05). An ended session elsewhere leaves it, keyed by account.
-import { type ImportDraft, draftOf, restoreWizard, stepReady, wizardState } from '@reps/domain-transfer';
+import {
+  type ImportDraft,
+  draftOf,
+  dropRefusedImport,
+  restoreWizard,
+  sentImportFor,
+  stepReady,
+  wizardState,
+} from '@reps/domain-transfer';
 import { t } from '@reps/i18n';
-import { AppText, Button, Card } from '@reps/ui-native';
+import { AppText, Button, Card, ConfirmDialog, StatusBanner } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Row } from '../ui.tsx';
 import type { TransferContext } from './shared.tsx';
-import { useSentImport, useWizard } from './wizard-hooks.ts';
+import { useRefusedImport, useSentImport, useWizard } from './wizard-hooks.ts';
 
 export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
   const state = useWizard(ctx.accountId);
@@ -25,6 +33,7 @@ export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
 export function ResumePanel({ ctx }: { ctx: TransferContext }) {
   const state = useWizard(ctx.accountId);
   const [draft, setDraft] = useState<ImportDraft | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const { data, accountId } = ctx;
   const empty = state.file === null;
   useEffect(() => {
@@ -48,6 +57,7 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }) {
   const discard = () => {
     void data.discardImportDraft(accountId);
     setDraft(null);
+    setConfirming(false);
   };
   return (
     <Card>
@@ -57,8 +67,17 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }) {
       </AppText>
       <Row>
         <Button label={t('import.resume.continue')} onPress={resume} />
-        <Button label={t('import.resume.discard')} variant="danger" onPress={discard} />
+        <Button label={t('import.resume.discard')} variant="danger" onPress={() => setConfirming(true)} />
       </Row>
+      <ConfirmDialog
+        open={confirming}
+        title={t('import.resume.discard.title')}
+        confirmLabel={t('import.resume.discard')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={discard}
+        onCancel={() => setConfirming(false)}
+      />
     </Card>
   );
 }
@@ -66,11 +85,26 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }) {
 /** Step 1: the import resent at launch was answered; step 5 shows its result. */
 export function SentImportNotice({ ctx }: { ctx: TransferContext }) {
   const sent = useSentImport(ctx.accountId);
-  if (!sent) return null;
+  const refused = useRefusedImport(ctx.accountId);
+  const close = () => {
+    dropRefusedImport();
+    // One record per account: it is removed only when it does not now hold an unseen result.
+    if (!sentImportFor(ctx.accountId)) void ctx.data.discardSentImport(ctx.accountId);
+  };
   return (
-    <Card>
-      <AppText>{t('import.sentResult')}</AppText>
-      <Button label={t('import.sentResult.see')} variant="secondary" onPress={() => ctx.nav.go(ctx.nav.result)} />
-    </Card>
+    <>
+      {refused ? (
+        <Card>
+          <StatusBanner tone="error" message={t(refused === 'consent' ? 'consent.required' : 'import.rejected')} />
+          <Button label={t('action.close')} variant="secondary" onPress={close} />
+        </Card>
+      ) : null}
+      {sent ? (
+        <Card>
+          <AppText>{t('import.sentResult')}</AppText>
+          <Button label={t('import.sentResult.see')} variant="secondary" onPress={() => ctx.nav.go(ctx.nav.result)} />
+        </Card>
+      ) : null}
+    </>
   );
 }

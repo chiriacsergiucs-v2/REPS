@@ -67,8 +67,12 @@ describe('ScheduleScreen', () => {
   const rule = { weekday: 1, dayType: 'hard', plannedRoutineId: 'r1', revision: 3 };
   const skip = { date: monday, action: 'skip', detail: null, revision: 2 };
   const week = (over: object = {}) => ({ weekStart: monday, days: [rule], overrides: [], ...over });
-  const changeDay = t('schedule.changeDay', { day: dayName, date: dateText });
-  const remove = tScheduleRemove('schedule.override.remove', { action: t('schedule.action.skip'), day: dayName });
+  // Weekdays are lowercase inside a sentence.
+  const changeDay = t('schedule.changeDay', { day: dayName.toLowerCase(), date: dateText });
+  const remove = tScheduleRemove('schedule.override.remove', {
+    action: t('schedule.action.skip'),
+    day: dayName.toLowerCase(),
+  });
   const easy = async () =>
     fireEvent.press((await screen.findAllByRole('radio', { name: t('schedule.dayType.easy') }))[0] as never);
 
@@ -123,6 +127,8 @@ describe('ScheduleScreen', () => {
     mockSchedule.removeScheduleOverride.mockImplementation(async () => ok(skip));
     await open(<ScheduleScreen />);
     await press(remove);
+    expect(mockSchedule.removeScheduleOverride).not.toHaveBeenCalled();
+    await press(tScheduleRemove('schedule.override.removeYes'));
     await waitFor(() =>
       expect(mockSchedule.removeScheduleOverride).toHaveBeenCalledWith(
         { override: skip, baseRevision: 2 },
@@ -147,6 +153,8 @@ describe('ScheduleScreen', () => {
     mockSchedule.removeScheduleOverride.mockImplementation(async () => err({ kind: 'not_found' }));
     await open(<ScheduleScreen />);
     await press(remove);
+    expect(mockSchedule.removeScheduleOverride).not.toHaveBeenCalled();
+    await press(tScheduleRemove('schedule.override.removeYes'));
     expect(await screen.findByText(tScheduleRemove('schedule.error.gone'))).toBeTruthy();
     await waitFor(() => expect(mockSchedule.readWeekSchedule).toHaveBeenCalledTimes(2));
   });
@@ -300,6 +308,6 @@ describe('ReassignScreen', () => {
     await toPreview();
     await waitFor(() => expect(screen.getByRole('button', { name: confirmName })).not.toBeDisabled());
     await press(confirmName);
-    expect(await screen.findByText(tReassign('strength.reassign.gone'))).toBeTruthy();
+    expect(await screen.findByText(t('strength.reassign.goneApp'))).toBeTruthy();
   });
 });

@@ -14,7 +14,7 @@
 import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import { err, ok, type Result } from '@reps/shared/result';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
-import type { ActivityInput, ActivityProblem } from './types.ts';
+import type { ActivityEntry, ActivityInput, ActivityProblem } from './types.ts';
 
 /** D-514: the upper bound of an activity kind, in code points after trimming. */
 export const ACTIVITY_KIND_MAX = 200;
@@ -32,6 +32,61 @@ export type ActivityFormValues = {
   steps: string;
   note: string;
 };
+
+/** What the activity form of the web and the phone holds, as typed; the duration is two fields. */
+export type ActivityValues<D extends string = string> = {
+  date: D;
+  kind: string;
+  minutes: string;
+  seconds: string;
+  distance: string;
+  steps: string;
+  note: string;
+};
+
+export const emptyActivityValues = <D extends string>(date: D): ActivityValues<D> => ({
+  date,
+  kind: '',
+  minutes: '',
+  seconds: '',
+  distance: '',
+  steps: '',
+  note: '',
+});
+
+/** The form of a stored entry, in ro-RO typing: a decimal comma and no grouping. */
+export const activityValuesOf = (entry: ActivityEntry): ActivityValues<CivilDate> => ({
+  date: entry.activityDate,
+  kind: entry.kind,
+  minutes: entry.durationSeconds === null ? '' : String(Math.floor(entry.durationSeconds / 60)),
+  seconds: entry.durationSeconds === null ? '' : String(entry.durationSeconds % 60),
+  distance: entry.distanceM === null ? '' : entry.distanceM.replace('.', ','),
+  steps: entry.steps === null ? '' : String(entry.steps),
+  note: entry.note ?? '',
+});
+
+/**
+ * The duration the form sends, in seconds, as text for `validateActivity`: minutes and seconds combined when both are
+ * whole numbers; anything else is passed on as typed so the validator names the problem (never clamped, ADR-012).
+ */
+export function activityDurationText(minutes: string, seconds: string): string {
+  const m = minutes.trim();
+  const s = seconds.trim();
+  if (m === '' && s === '') return '';
+  const whole = (text: string) => /^\d+$/.test(text);
+  if (m !== '' && !whole(m)) return m;
+  if (s !== '' && !whole(s)) return s;
+  return String((m === '' ? 0 : Number(m)) * 60 + (s === '' ? 0 : Number(s)));
+}
+
+export const toActivityFormValues = (v: ActivityValues): ActivityFormValues => ({
+  activityDate: v.date,
+  kind: v.kind,
+  durationSeconds: activityDurationText(v.minutes, v.seconds),
+  distanceM: v.distance,
+  steps: v.steps,
+  note: v.note,
+});
 
 /** The message key of each problem the validator can return (the copy is added with the screen, Task 88). */
 export type ActivityMessageKey =

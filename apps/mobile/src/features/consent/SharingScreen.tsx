@@ -4,20 +4,19 @@
 // din nou"; a stale version refetches and says so, sending nothing again. The trainer's next read is decided by the
 // database at that request. Same states as apps/web/src/domains/consent/ui/SharingScreen.tsx.
 import { CATEGORIES, consentData, type Category, type GrantState } from '@reps/domain-consent';
-import { t } from '@reps/i18n';
+import { t, formatDateTime } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { AppText, Button, ConfirmDialog, OfflineBanner, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useOnline } from '../../platform/network.ts';
 import { useAccount } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
-import { formatDateTime } from '../date-time.ts';
 import { categoryName, stateName } from './format.ts';
-import { LoadingLine } from '../ui.tsx';
+import { LoadingLine, Section } from '../ui.tsx';
 
 // `unconfirmed` keeps the state asked for, so that a reload that shows it applied clears the mark for good.
 type RowState = 'idle' | 'requested' | 'failed' | 'offline' | { unconfirmed: GrantState };
@@ -27,6 +26,9 @@ const CONFIRM = {
   workouts: { shared: 'sharing.confirmShareWorkouts', not_shared: 'sharing.confirmRevokeWorkouts' },
   nutrition: { shared: 'sharing.confirmShareFood', not_shared: 'sharing.confirmRevokeFood' },
 } as const satisfies Record<Category, Record<GrantState, string>>;
+
+const say = (category: Category, text: string) =>
+  AccessibilityInfo.announceForAccessibility([categoryName(category), text].join(': '));
 
 const actionLabel = (to: GrantState) => (to === 'shared' ? t('sharing.share') : t('sharing.revoke'));
 
@@ -97,6 +99,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
       return;
     }
     setRows((r) => ({ ...r, [category]: 'requested' }));
+    say(category, t('sharing.requested'));
     // The operation id is kept until a definitive answer (`runWithPending`, BR-019); the base version is part of the
     // intent, so sharing again after a later change is a new command.
     const input = {
@@ -111,6 +114,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
       (operationId) => consentData.changeGrant(input, { operationId, accountId: account.id }),
     );
     if (result.ok) {
+      say(category, stateName(to));
       setRows((r) => ({ ...r, [category]: 'idle' }));
     } else if (result.error.kind === 'stale_revision') {
       setRows((r) => ({ ...r, [category]: 'idle' }));
@@ -143,16 +147,18 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
         const state = typeof row === 'string' ? row : 'unconfirmed';
         return (
           <View key={category} style={{ gap: theme.spacing.space2 }}>
-            <AppText>{categoryName(category)}</AppText>
-            <AppText color="muted">{state === 'requested' ? t('sharing.requested') : stateName(confirmed)}</AppText>
-            {state === 'requested' ? null : (
-              <Button
-                label={actionLabel(to)}
-                accessibilityLabel={t('a11y.itemAction', { action: actionLabel(to), item: categoryName(category) })}
-                variant={to === 'shared' ? 'secondary' : 'danger'}
-                onPress={() => setConfirming({ category, to })}
-              />
-            )}
+            <View accessible style={{ gap: theme.spacing.space2 }}>
+              <AppText>{categoryName(category)}</AppText>
+              <AppText color="muted">{state === 'requested' ? t('sharing.requested') : stateName(confirmed)}</AppText>
+            </View>
+            {/* Kept while the change is requested, so screen-reader focus is not lost. */}
+            <Button
+              label={actionLabel(to)}
+              accessibilityLabel={t('a11y.itemAction', { action: actionLabel(to), item: categoryName(category) })}
+              variant={to === 'shared' ? 'secondary' : 'danger'}
+              disabled={state === 'requested'}
+              onPress={() => setConfirming({ category, to })}
+            />
             {state === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
             {state === 'failed' ? <StatusBanner tone="error" message={t('sharing.failed')} /> : null}
             {state === 'offline' ? <StatusBanner tone="error" message={t('error.offlineWrite')} /> : null}
@@ -162,21 +168,22 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
       <AppText variant="caption" color="muted">
         {t('sharing.endHint')}
       </AppText>
-      <AppText accessibilityRole="header">{t('sharing.history')}</AppText>
-      {history.status === 'loading' ? <LoadingLine /> : null}
-      {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}
-      {history.status === 'ready' && history.value.length === 0 ? <AppText>{t('sharing.noHistory')}</AppText> : null}
-      {history.status === 'ready'
-        ? history.value.map((v) => (
-            <AppText key={v.id}>
-              {t('sharing.historyRow', {
-                datetime: formatDateTime(v.changedAt),
-                category: categoryName(v.category),
-                state: stateName(v.state),
-              })}
-            </AppText>
-          ))
-        : null}
+      <Section title={t('sharing.history')}>
+        {history.status === 'loading' ? <LoadingLine /> : null}
+        {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}
+        {history.status === 'ready' && history.value.length === 0 ? <AppText>{t('sharing.noHistory')}</AppText> : null}
+        {history.status === 'ready'
+          ? history.value.map((v) => (
+              <AppText key={v.id}>
+                {t('sharing.historyRow', {
+                  datetime: formatDateTime(v.changedAt),
+                  category: categoryName(v.category),
+                  state: stateName(v.state),
+                })}
+              </AppText>
+            ))
+          : null}
+      </Section>
       <ConfirmDialog
         open={confirming !== null}
         title={confirming ? t(CONFIRM[confirming.category][confirming.to], { trainer }) : ''}

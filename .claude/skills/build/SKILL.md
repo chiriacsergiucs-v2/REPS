@@ -58,8 +58,7 @@ Implements `docs/flow-07/skills.md` §2.1 and the lifecycle of `docs/flow-07/ope
 
 ## Checks
 
-Every row of the `CLAUDE.md` Commands table whose _Runs in_ includes Local; list them with
-`node .claude/scripts/check-agent-files.mjs --list-local`. CI runs the rest.
+The commands under `CLAUDE.md` "Verify before done". CI runs the rest.
 
 ## Gates enforced
 
@@ -67,8 +66,8 @@ QG-01, QG-02, QG-04, QG-06, QG-08, QG-09, QG-11, QG-24, QG-25 (self-review part)
 
 ## Done when
 
-- [ ] Every local command of the Commands table exits 0, with the output in the pull request.
+- [ ] Every command under `CLAUDE.md` "Verify before done" exits 0, with the output in the pull request.
 - [ ] `verify` is green on the head sha, with its run id.
-- [ ] Every AC id of the package is ticked with the T id that proves it.
+- [ ] Every AC id of the package is ticked with the T id that proves it, or its `planning/test-gaps.md` row under D-729.
 - [ ] The task's status, evidence and history are updated in `planning/tasks.json`; unbuilt items are tasks there.
 - [ ] The reply reports pushed, merged, deployed and live-verified separately, or opens with `PARTIAL: X of Y`.

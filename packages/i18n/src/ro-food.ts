@@ -39,10 +39,11 @@ export const roFood = {
   'food.water.quick': 'Adaugă {ml} ml',
   'food.water.amount': 'Cantitate în ml',
   'food.water.invalid': 'Introdu un număr întreg de mililitri, mai mare decât 0.',
+  'food.water.added': 'Apă adăugată',
   'food.water.deleted': 'Apă ștearsă',
   'food.water.empty': 'Nicio apă înregistrată',
   'food.water.row': '{ml} ml',
-  'food.water.menu': 'Opțiuni pentru apă {ml} ml',
+  'food.water.menu': 'Opțiuni pentru {ml} ml de apă',
   'food.fasting.title': 'Post',
   'food.fasting.start': 'Începe postul',
   'food.fasting.end': 'Încheie postul',
@@ -77,6 +78,7 @@ export const roFood = {
   'food.measure.g': 'g',
   'food.measure.ml': 'ml',
   'food.measure.servings': 'porții',
+  'food.measure.servingsCount': '{n} porție | {n} porții | {n} de porții',
   // Proposed here (WP-032): the accessible name of the portion's measure group, which the register leaves unnamed.
   'food.form.measure': 'Unitatea porției',
   // Proposed here (WP-032): the unit choices kcal and kJ as visible text (QG-07); the register names only the group.

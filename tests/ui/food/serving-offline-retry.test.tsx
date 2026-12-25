@@ -25,10 +25,16 @@ test('an offline retry keeps the unconfirmed serving held', async () => {
   );
   await user.type(screen.getByLabelText(t('food.serving.name')), 'Bol');
   await user.type(screen.getByLabelText(t('food.serving.grams')), '40');
-  await user.click(screen.getByRole('button', { name: t('food.serving.save') }));
-  await user.click(screen.getByRole('button', { name: t('action.retry') }));
+  await user.click(
+    screen.getByRole('button', { name: t('a11y.itemAction', { action: t('food.serving.save'), item: 'Ovăz' }) }),
+  );
+  await user.click(
+    screen.getByRole('button', { name: t('a11y.itemAction', { action: t('action.retry'), item: 'Ovăz' }) }),
+  );
   expect(screen.getByRole('alert').textContent).toBe(t('error.offlineWrite'));
-  await user.click(screen.getByRole('button', { name: t('action.retry') }));
+  await user.click(
+    screen.getByRole('button', { name: t('a11y.itemAction', { action: t('action.retry'), item: 'Ovăz' }) }),
+  );
   const sent = saveServing.mock.calls as unknown as [unknown, { operationId: string }][];
   expect(sent).toHaveLength(3);
   expect(sent[2]).toEqual(sent[0]);

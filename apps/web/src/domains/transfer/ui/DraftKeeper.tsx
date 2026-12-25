@@ -3,19 +3,40 @@
 // stored draft after a reload or after leaving, and `SentImportNotice` points to the SCR-054 result of an import that
 // was resent at launch and answered. The draft holds journal data: it is removed when the import is sent, on
 // "Anulează importul" and at sign-out, and it is never logged (QG-05).
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { Button } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
 import type { ImportDraft } from '@reps/domain-transfer/model';
 import type { TransferContext } from './shared.tsx';
-import { draftOf, restoreWizard, stepReady, wizardState } from '@reps/domain-transfer';
-import { useSentImport, useWizard } from './wizard-hooks.ts';
+import {
+  draftOf,
+  dropRefusedImport,
+  restoreWizard,
+  sentImportFor,
+  stepReady,
+  wizardState,
+} from '@reps/domain-transfer';
+import { useRefusedImport, useSentImport, useWizard } from './wizard-hooks.ts';
 import './transfer.css';
 
-export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
+export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const state = useWizard(ctx.accountId);
   const { data } = ctx;
   const saved = useRef<ImportDraft | null>(null);
+  const [failed, setFailed] = useState(false);
+  const save = useCallback(
+    (draft: ImportDraft) => {
+      saved.current = draft;
+      void data.saveImportDraft(draft).then((result) => {
+        // A newer draft, or none, has taken this one's place: its answer says nothing about what is shown now.
+        if (saved.current !== draft) return;
+        // A draft that did not reach the device does not count as saved, so the next run writes it again.
+        if (!result.ok) saved.current = null;
+        setFailed(!result.ok);
+      });
+    },
+    [data],
+  );
   useEffect(() => {
     const draft = draftOf(state);
     // The draft carries the whole file text: write it only when one of its pieces changed, not on every wizard change.
@@ -24,10 +45,22 @@ export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
       return;
     }
     if (sameDraft(saved.current, draft)) return;
-    saved.current = draft;
-    void data.saveImportDraft(draft);
-  }, [state, data]);
-  return null;
+    save(draft);
+  }, [state, save]);
+  // A draft that was since sent or cancelled has nothing left to save.
+  if (!failed || !draftOf(state)) return null;
+  const retry = () => {
+    const draft = draftOf(state);
+    if (draft) save(draft);
+  };
+  return (
+    <p role="alert" className="import__resume">
+      {t('import.draftFailed')}{' '}
+      <Button variant="text" onPress={retry}>
+        {t('action.retry')}
+      </Button>
+    </p>
+  );
 }
 
 /** The wizard store replaces a piece when it changes, so the same references mean the same draft. */
@@ -48,6 +81,7 @@ function sameDraft(a: ImportDraft | null, b: ImportDraft): boolean {
 export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const state = useWizard(ctx.accountId);
   const [draft, setDraft] = useState<ImportDraft | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const { data, accountId } = ctx;
   const empty = state.file === null;
   useEffect(() => {
@@ -71,6 +105,7 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | n
   const discard = () => {
     void data.discardImportDraft(accountId);
     setDraft(null);
+    setConfirming(false);
   };
   return (
     <section aria-label={t('import.resume.title')} className="import__resume">
@@ -79,9 +114,18 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | n
       <Button variant="primary" onPress={resume}>
         {t('import.resume.continue')}
       </Button>
-      <Button variant="text" onPress={discard}>
+      <Button variant="text" onPress={() => setConfirming(true)}>
         {t('import.resume.discard')}
       </Button>
+      <ConfirmDialog
+        open={confirming}
+        title={t('import.resume.discard.title')}
+        confirmLabel={t('import.resume.discard')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={discard}
+        onCancel={() => setConfirming(false)}
+      />
     </section>
   );
 }
@@ -89,13 +133,30 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | n
 /** SCR-050: the import resent at launch was answered; SCR-054 shows its result. */
 export function SentImportNotice({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const sent = useSentImport(ctx.accountId);
-  if (!sent) return null;
+  const refused = useRefusedImport(ctx.accountId);
+  const close = () => {
+    dropRefusedImport();
+    // One record per account: it is removed only when it does not now hold an unseen result.
+    if (!sentImportFor(ctx.accountId)) void ctx.data.discardSentImport(ctx.accountId);
+  };
   return (
-    <p role="status" className="import__resume">
-      {t('import.sentResult')}{' '}
-      <a className="link" href={ctx.nav.href(ctx.nav.result)}>
-        {t('import.sentResult.see')}
-      </a>
-    </p>
+    <>
+      {refused ? (
+        <p role="alert" className="import__resume">
+          {t(refused === 'consent' ? 'consent.required' : 'import.rejected')}{' '}
+          <Button variant="text" onPress={close}>
+            {t('action.close')}
+          </Button>
+        </p>
+      ) : null}
+      {sent ? (
+        <p role="status" className="import__resume">
+          {t('import.sentResult')}{' '}
+          <a className="link" href={ctx.nav.href(ctx.nav.result)}>
+            {t('import.sentResult.see')}
+          </a>
+        </p>
+      ) : null}
+    </>
   );
 }

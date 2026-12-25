@@ -20,7 +20,15 @@ import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } fr
 import { parseDecimalRo } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { parseCivilDate } from '@reps/shared/time';
-import { Button, ChoiceGroup, Dialog, LoadingState, StatusTag, TextField } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  ChoiceGroup,
+  Dialog,
+  LoadingState,
+  StatusTag,
+  TextField,
+  useFocusRefusal,
+} from '../../../ui-kit/index.ts';
 import {
   buildImportPayload,
   buildImportPreview,
@@ -87,6 +95,9 @@ function RowDialog({
   const [load, setLoad] = useState<string>(row.load ? row.load.replace('.', ',') : '');
   const [reps, setReps] = useState<string>(row.reps === null ? '' : String(row.reps));
   const [shown, setShown] = useState(false);
+  // What the dialog opened with: anything else is unsaved input.
+  const [opening] = useState(() => JSON.stringify([date, unit, load, reps]));
+  const [box, refused] = useFocusRefusal<HTMLDivElement>();
 
   const parsedDate = parseCivilDate(date);
   const parsedLoad = parseDecimalRo(load);
@@ -105,6 +116,7 @@ function RowDialog({
     <Dialog
       open
       title={t('import.row', { n: String(row.rowNumber) })}
+      dirty={JSON.stringify([date, unit, load, reps]) !== opening}
       onClose={onClose}
       footer={
         <>
@@ -115,7 +127,7 @@ function RowDialog({
             variant="primary"
             onPress={() => {
               setShown(true);
-              if (!valid || !parsedDate.ok || !parsedLoad.ok || !unit) return;
+              if (!valid || !parsedDate.ok || !parsedLoad.ok || !unit) return refused();
               onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: Number(reps) });
             }}
           >
@@ -125,31 +137,33 @@ function RowDialog({
       }
     >
       <RawRowsTable rows={[row.cells]} caption={t('import.original')} />
-      <TextField label={t('import.field.date')} type="date" value={date} onChange={setDate} {...show(errors.date)} />
-      <ChoiceGroup<LoadUnit>
-        legend={t('import.field.unit')}
-        value={unit}
-        options={[
-          { value: 'kg', label: 'kg' },
-          { value: 'lb', label: 'lb' },
-        ]}
-        onChange={setUnit}
-        {...show(errors.unit)}
-      />
-      <TextField
-        label={t('import.field.load')}
-        inputMode="decimal"
-        value={load}
-        onChange={setLoad}
-        {...show(errors.load)}
-      />
-      <TextField
-        label={t('import.field.reps')}
-        inputMode="numeric"
-        value={reps}
-        onChange={setReps}
-        {...show(errors.reps)}
-      />
+      <div ref={box} style={{ display: 'contents' }}>
+        <TextField label={t('import.field.date')} type="date" value={date} onChange={setDate} {...show(errors.date)} />
+        <ChoiceGroup<LoadUnit>
+          legend={t('import.field.unit')}
+          value={unit}
+          options={[
+            { value: 'kg', label: 'kg' },
+            { value: 'lb', label: 'lb' },
+          ]}
+          onChange={setUnit}
+          {...show(errors.unit)}
+        />
+        <TextField
+          label={t('import.field.load')}
+          inputMode="decimal"
+          value={load}
+          onChange={setLoad}
+          {...show(errors.load)}
+        />
+        <TextField
+          label={t('import.field.reps')}
+          inputMode="numeric"
+          value={reps}
+          onChange={setReps}
+          {...show(errors.reps)}
+        />
+      </div>
     </Dialog>
   );
 }

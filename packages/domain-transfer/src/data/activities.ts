@@ -4,7 +4,7 @@
 // row-level security returns the caller's own rows only (ADR-009, ADR-030). No raw file leaves the device: only the
 // parsed records are sent (Task 275 Out). Kept apart from `TransferData` so the CSV wizard and its fakes are unchanged;
 // the activity screens take it as a prop, passed by the app only while F-126 is enabled.
-import { callFunction, readError, runCommand, type CommandError } from '@reps/backend';
+import { callFunction, readError, runCommand, type CommandError, overwrites } from '@reps/backend';
 import { canonicalDecimal } from '@reps/shared/decimal';
 import type { OperationId, AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -88,6 +88,6 @@ export const activityData: ActivityData = {
     runCommand<ActivitySourcePreference, ActivityPreferenceError>(
       'transfer_set_activity_source_preference',
       { p_activity_kind: pref.activityKind, p_preferred_source: pref.preferredSource },
-      opts,
+      { ...opts, overwrites: overwrites('source_preference', pref.activityKind) },
     ),
 };

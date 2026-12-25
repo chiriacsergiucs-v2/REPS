@@ -156,6 +156,9 @@ export function ActiveWorkoutScreen({
   const [current, setCurrent] = useState<{ id: Uuid; name: string } | null>(null);
   const [form, setForm] = useState<FormValues>(EMPTY);
   const [prefillHint, setPrefillHint] = useState<string | null>(null);
+  // A prefill answers late: it fills the form only for the latest choice, and only while nothing was typed.
+  const chooseSeq = useRef(0);
+  const formTouched = useRef(false);
   const [problems, setProblems] = useState<SetProblem[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   // Task 246: the last finish answer that leaves the draft on the device, shown as its own tag (D-317, ADR-010, ADR-024).
@@ -165,7 +168,7 @@ export function ActiveWorkoutScreen({
     | { kind: 'picker' }
     | { kind: 'plates' }
     | { kind: 'discard' }
-    | { kind: 'edit'; set: DraftSet; values: FormValues; problems: SetProblem[] }
+    | { kind: 'edit'; set: DraftSet; values: FormValues; problems: SetProblem[]; failed?: boolean }
     | { kind: 'timer' | 'reminder' | 'rename'; exercise: Exercise }
     | null
   >(null);
@@ -224,7 +227,7 @@ export function ActiveWorkoutScreen({
     async (next: WorkoutDraft): Promise<boolean> => {
       const stored = await data.saveDraft(next);
       if (!stored.ok) {
-        setMessage(t('active.storageFailed'));
+        if (stored.error.kind !== 'finish_in_flight') setMessage(t('active.storageFailed'));
         return false;
       }
       setDraft(next);
@@ -237,13 +240,14 @@ export function ActiveWorkoutScreen({
     setDialog(null);
     setCurrent({ id: exercise.id, name: exercise.name });
     setProblems([]);
-    const prefill = await data.resumePrefill(exercise.id, active);
+    // The values of the exercise chosen before are never shown, or saved, under this one.
+    setForm(EMPTY);
+    setPrefillHint(null);
+    formTouched.current = false;
     setFormOpened((n) => n + 1);
-    if (!prefill) {
-      setForm(EMPTY);
-      setPrefillHint(null);
-      return;
-    }
+    const seq = ++chooseSeq.current;
+    const prefill = await data.resumePrefill(exercise.id, active);
+    if (chooseSeq.current !== seq || formTouched.current || !prefill) return;
     setForm(toForm(prefill));
     setPrefillHint(
       prefill.from.kind === 'previous_session'
@@ -265,7 +269,10 @@ export function ActiveWorkoutScreen({
   }
   if (draft === null) return <LoadingState rows={1} />;
   const active = draft;
-  const frozen = active.status === 'unconfirmed';
+  // A stored finish id means the finish may have been sent, whatever the status says (D-426, BR-019).
+  const frozen = active.status === 'unconfirmed' || active.finishOperationId !== null;
+  // While the finish is sent the screen is read-only too: a change now would not be in what was sent.
+  const readOnly = frozen || busy;
 
   const saveSet = async () => {
     if (!current) return;
@@ -389,7 +396,7 @@ export function ActiveWorkoutScreen({
         label={t('active.date')}
         type="date"
         value={active.sessionDate}
-        readOnly={frozen}
+        readOnly={readOnly}
         onChange={(v) => void changeDate(v)}
       />
 
@@ -401,9 +408,11 @@ export function ActiveWorkoutScreen({
               ? t('timer.done')
               : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
           </p>
-          <Button variant="secondary" onPress={() => void persist({ ...active, restTimerRun: null })}>
-            {t('timer.stop')}
-          </Button>
+          {busy ? null : (
+            <Button variant="secondary" onPress={() => void persist({ ...active, restTimerRun: null })}>
+              {t('timer.stop')}
+            </Button>
+          )}
         </div>
       ) : null}
       {/* Mounted before the countdown ends so the polite announcement of "Pauza s-a încheiat" is not missed. */}
@@ -436,7 +445,7 @@ export function ActiveWorkoutScreen({
           <section key={exerciseId} className="strength__block" aria-labelledby={headId}>
             <div className="strength__block-head">
               <h2 id={headId}>{exercise.name}</h2>
-              {items.length > 0 && !frozen ? (
+              {items.length > 0 && !readOnly ? (
                 <MenuButton label={t('exercise.menu', { exercise: exercise.name })} items={items} />
               ) : null}
             </div>
@@ -457,15 +466,15 @@ export function ActiveWorkoutScreen({
                           summary: setSummary(s),
                           exercise: exercise.name,
                         })}
-                        frozen={frozen}
+                        frozen={readOnly}
                         onSave={(value) => persist(setEffort(active, s.id, value))}
                       />
                     ) : null}
-                    {warmup && frozen ? <warmup.Marker set={s} /> : null}
-                    {warmup && !frozen ? (
+                    {warmup && readOnly ? <warmup.Marker set={s} /> : null}
+                    {warmup && !readOnly ? (
                       <warmup.Toggle set={s} onChange={(isWarmup) => void persist(setWarmup(active, s.id, isWarmup))} />
                     ) : null}
-                    {frozen ? null : (
+                    {readOnly ? null : (
                       <span className="strength__set-actions">
                         <Button
                           variant="text"
@@ -486,7 +495,7 @@ export function ActiveWorkoutScreen({
                   </li>
                 ))}
             </ol>
-            {!frozen && current?.id !== exerciseId ? (
+            {!readOnly && current?.id !== exerciseId ? (
               <Button
                 variant="secondary"
                 onPress={() => void choose(exercise, active)}
@@ -499,14 +508,17 @@ export function ActiveWorkoutScreen({
         );
       })}
 
-      {!frozen && current ? (
+      {!readOnly && current ? (
         <section ref={formRef} className="strength__form" aria-label={t('active.setForm', { exercise: current.name })}>
           <h2>{current.name}</h2>
           {previousSet ? <previousSet.Label exerciseId={current.id} today={civilDateAt(now(), ctx.zone)} /> : null}
           <SetFields
             values={form}
             problems={problems}
-            onChange={setForm}
+            onChange={(values) => {
+              formTouched.current = true;
+              setForm(values);
+            }}
             {...(prefillHint ? { hint: prefillHint } : {})}
           />
           <div className="strength__actions">
@@ -522,13 +534,14 @@ export function ActiveWorkoutScreen({
         </section>
       ) : null}
 
-      {!frozen ? (
+      {!readOnly ? (
         <Button variant="secondary" icon="plus" onPress={() => setDialog({ kind: 'picker' })}>
           {t('active.addExercise')}
         </Button>
       ) : null}
 
-      <Problem text={message} />
+      {/* A failed edit-save says so inside its dialog: the page is behind the modal. */}
+      <Problem text={dialog?.kind === 'edit' && dialog.failed ? null : message} />
 
       <div className="strength__actions">
         <Button
@@ -539,7 +552,7 @@ export function ActiveWorkoutScreen({
         >
           {frozen ? t('action.retry') : t('active.finish')}
         </Button>
-        {frozen ? null : (
+        {readOnly ? null : (
           <Button variant="danger" onPress={() => setDialog({ kind: 'discard' })}>
             {t('active.discard')}
           </Button>
@@ -608,6 +621,7 @@ export function ActiveWorkoutScreen({
         <Dialog
           title={t('active.editSet')}
           open
+          dirty={JSON.stringify(dialog.values) !== JSON.stringify(toForm(dialog.set))}
           onClose={() => setDialog(null)}
           footer={
             <Button
@@ -615,7 +629,11 @@ export function ActiveWorkoutScreen({
               onPress={() => {
                 const valid = validateSet(dialog.values);
                 if (!valid.ok) return setDialog({ ...dialog, problems: valid.error });
-                void persist(editSet(active, dialog.set.id, valid.value)).then((saved) => saved && setDialog(null));
+                setMessage(null);
+                void persist(editSet(active, dialog.set.id, valid.value)).then((saved) => {
+                  if (saved) return setDialog(null);
+                  setDialog((open) => (open?.kind === 'edit' ? { ...open, failed: true } : open));
+                });
               }}
             >
               {t('action.saveChanges')}
@@ -627,6 +645,7 @@ export function ActiveWorkoutScreen({
             problems={dialog.problems}
             onChange={(values) => setDialog({ ...dialog, values })}
           />
+          <Problem text={dialog.failed ? message : null} />
         </Dialog>
       ) : null}
       <ConfirmDialog

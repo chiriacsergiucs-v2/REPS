@@ -12,6 +12,11 @@ onlyBuiltDependencies:
   # strictDepBuilds also fails on a script marked as ignored (ignoredBuiltDependencies and allowBuilds were tried);
   # reserv marks it false on its newer pnpm. No network access, no compilation.
   - '@parcel/watcher'
+# Install scripts of eas-cli's dependencies that are never run: dtrace-provider (optional native tracing of bunyan) and
+# protobufjs (a version notice).
+ignoredBuiltDependencies:
+  - dtrace-provider
+  - protobufjs
 strictDepBuilds: true
 # A version must be 3 days old (in minutes) before it can be resolved into the lockfile, so a just-published malicious
 # release has time to be found and removed (QG-08).

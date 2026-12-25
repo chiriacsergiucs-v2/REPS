@@ -30,8 +30,8 @@ describe('Task 718 eas-build.yml', () => {
     const at = (s: string) => eas.indexOf(s);
     expect(at('pnpm check:mobile')).toBeGreaterThan(-1);
     expect(at('pnpm tokens:check')).toBeGreaterThan(at('pnpm check:mobile'));
-    expect(at('pnpm dlx eas-cli@')).toBeGreaterThan(at('pnpm tokens:check'));
-    expect(eas).toMatch(/eas-cli@\d+\.\d+\.\d+ build /);
+    expect(at('pnpm exec eas build')).toBeGreaterThan(at('pnpm tokens:check'));
+    expect(readFileSync('pnpm-lock.yaml', 'utf8')).toMatch(/^ {6}eas-cli:\n {8}specifier: \d+\.\d+\.\d+\n/m);
     expect(eas).toContain('--non-interactive --no-wait');
   });
 

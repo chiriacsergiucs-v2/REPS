@@ -10,7 +10,11 @@ import { join } from 'node:path';
 export const EAS_WORKFLOW = '.github/workflows/eas-build.yml';
 const EXPO_LOGIN = /EXPO_TOKEN|\beas-cli\b|\beas (?:login|build|submit)\b|\bexpo login\b/;
 
-export function lintWorkflow(file, text, { isWorkflow }) {
+// The CLI is the exact devDependency of apps/mobile: the lockfile holds its pin and those of its dependencies.
+const EAS_PIN = /^ {6}eas-cli:\n {8}specifier: \d+\.\d+\.\d+\n/m;
+const readLock = () => (existsSync('pnpm-lock.yaml') ? readFileSync('pnpm-lock.yaml', 'utf8') : '');
+
+export function lintWorkflow(file, text, { isWorkflow, lock = readLock() }) {
   const errors = [];
   const lines = text.split('\n');
   lines.forEach((line, i) => {
@@ -45,8 +49,15 @@ export function lintWorkflow(file, text, { isWorkflow }) {
       errors.push(`${file}: the job must use environment mobile-build`);
     if (/^permissions:\n {2}contents: read\n(?! {2}\S)/m.test(text) === false)
       errors.push(`${file}: top-level permissions must be contents: read only`);
-    if (/--no-wait/.test(text) === false || /eas-cli@\d+\.\d+\.\d+\b/.test(text) === false)
-      errors.push(`${file}: eas build must use an exact pinned eas-cli version and --no-wait`);
+    if (
+      !/--no-wait/.test(text) ||
+      !/\bpnpm exec eas build\b/.test(text) ||
+      /\bdlx\b|eas-cli@/.test(text) ||
+      !EAS_PIN.test(lock)
+    )
+      errors.push(
+        `${file}: eas build must be \`pnpm exec eas\` with an exact eas-cli pin in the lockfile and --no-wait`,
+      );
     const tokens = [...text.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]);
     if (tokens.some((n) => n !== 'EXPO_TOKEN')) errors.push(`${file}: EXPO_TOKEN must be the only secret`);
   }
@@ -79,7 +90,7 @@ function selfTest() {
       on: 'on:\n  workflow_dispatch:\n    inputs:\n      a:\n        type: string\n',
       perm: 'permissions:\n  contents: read\n',
       env: '    environment: mobile-build\n',
-      run: '        run: pnpm dlx eas-cli@28.5.0 build --no-wait\n          # x\n',
+      run: '        run: pnpm exec eas build --no-wait\n          # x\n',
       secret: '        EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}\n',
       ...over,
     };
@@ -89,8 +100,8 @@ function selfTest() {
     ['eas: push trigger', eas({ on: 'on:\n  workflow_dispatch:\n  push:\n' })],
     ['eas: no environment', eas({ env: '' })],
     ['eas: extra permission', eas({ perm: 'permissions:\n  contents: read\n  id-token: write\n' })],
-    ['eas: unpinned cli', eas({ run: '        run: pnpm dlx eas-cli build --no-wait\n' })],
-    ['eas: waits', eas({ run: '        run: pnpm dlx eas-cli@28.5.0 build\n' })],
+    ['eas: cli outside the lockfile', eas({ run: '        run: pnpm dlx eas-cli@28.5.0 build --no-wait\n' })],
+    ['eas: waits', eas({ run: '        run: pnpm exec eas build\n' })],
     ['eas: other secret', eas({ secret: '        K: ${{ secrets.OTHER }}\n' })],
   ];
   const good = `on:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  a:\n    steps:\n      - uses: ./.github/actions/setup\n      - uses: a/b@${'a'.repeat(40)} # v1.2.3\n`;

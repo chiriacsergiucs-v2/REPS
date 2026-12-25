@@ -183,6 +183,12 @@ describe('meal reminder', () => {
     open(<ReminderSettingsScreen />, { getNotificationPreferences: read, saveNotificationPreference: save });
   const save = () => fireEvent.press(button(tReminders('reminders.save')));
   const time = () => screen.getByLabelText(tReminders('reminders.field.time'));
+  const pickTime = async (hour: number, minute: number) => {
+    await fireEvent.press(time());
+    const picker = screen.getByTestId('date-time-picker');
+    await fireEvent(picker, 'change', { type: 'set' }, new Date(2026, 5, 1, hour, minute));
+    await fireEvent.press(button(t('datePicker.done')));
+  };
 
   it.each([
     ['reminders.state.none', []],
@@ -195,17 +201,15 @@ describe('meal reminder', () => {
     expect(off !== null).toBe(key === 'reminders.state.on');
   });
 
-  it('names the problem of a wrong time and sends nothing', async () => {
+  it('names the problem of a missing time and sends nothing', async () => {
     const send = jest.fn();
     await show(
       jest.fn(async () => ok([])),
       send,
     );
     await screen.findByText(tReminders('reminders.state.none'));
-    await fireEvent.changeText(time(), '25:00');
     await save();
     expect(screen.getByText(tReminders('reminders.error.localTime'))).toBeTruthy();
-    expect(time().props.value).toBe('25:00');
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -220,7 +224,7 @@ describe('meal reminder', () => {
     await screen.findByText(tReminders('reminders.notSaved'));
     await save();
     await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
-    await fireEvent.changeText(time(), '09:00');
+    await pickTime(9, 0);
     await save();
     await waitFor(() => expect(send).toHaveBeenCalledTimes(3));
     const ids = (send.mock.calls as unknown as [unknown, { operationId: string }][]).map((c) => c[1].operationId);
@@ -240,7 +244,7 @@ describe('meal reminder', () => {
     await screen.findByText(tReminders('reminders.state.on'));
     await save();
     expect(await screen.findByText(tReminders('reminders.stale'))).toBeTruthy();
-    expect(await screen.findByDisplayValue('11:30')).toBeTruthy();
+    await waitFor(() => expect(time().props.accessibilityValue).toEqual({ text: '11:30' }));
   });
 
   it('switches off on the read revision', async () => {

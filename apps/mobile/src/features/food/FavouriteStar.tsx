@@ -43,6 +43,7 @@ export function FavouriteStar(props: {
         variant="secondary"
         label={on ? '★' : '☆'}
         accessibilityLabel={tFoodMarks(on ? 'food.favourite.remove' : 'food.favourite.add', { name })}
+        selected={on}
         disabled={busy}
         onPress={() => void toggle()}
       />

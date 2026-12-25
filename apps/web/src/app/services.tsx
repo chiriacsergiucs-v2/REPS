@@ -207,12 +207,18 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
   const signedIn = useCallback(
     (session: Session) => {
       setExpired(false);
-      setAccount(toAccount(session));
-      void checkVersion?.().then((checked) => {
-        if (checked.ok && !checked.value.supported) setUpdateRequired(true);
+      accountRef.current = toAccount(session);
+      setAccount(accountRef.current);
+      // G-133 (D-472): an account that expired earlier in this tab leaves no import records to the next one.
+      void transfer.purgeImportRecordsExcept(session.accountId);
+      // D-427, C-PL-05: the version check first; then what this account left pending goes out.
+      void (checkVersion ? checkVersion() : Promise.resolve(null)).then((checked) => {
+        if (checked?.ok && !checked.value.supported) setUpdateRequired(true);
+        // Not for an account that left while the version check ran.
+        else if (accountRef.current?.id === session.accountId) void resendPending(session.accountId);
       });
     },
-    [checkVersion],
+    [checkVersion, resendPending, transfer],
   );
   useEffect(
     () =>

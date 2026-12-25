@@ -9,7 +9,7 @@ import { err, ok } from '@reps/shared/result';
 import { AppText, Button, ChoiceGroup, ListRow, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { newOperationId } from '../../platform/commands.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useOnline } from '../../platform/network.ts';
 import { strengthRoutes } from '../routes.ts';
 import { LoadingLine, useAccountGuard } from '../ui.tsx';
@@ -39,9 +39,11 @@ function ActivityList({ accountId }: { accountId: AccountId }) {
 
   const choose = async (source: string) => {
     setSave('saving');
-    const answer = await activityData.setPreference(
-      { activityKind: ACTIVITY_KIND_ALL, preferredSource: source },
-      { operationId: newOperationId(), accountId },
+    const input = { activityKind: ACTIVITY_KIND_ALL, preferredSource: source };
+    // One id per intended choice, kept while the answer is unknown (BR-019, ADR-010).
+    const key = pendingKey(accountId, 'transfer_set_activity_source_preference', ACTIVITY_KIND_ALL);
+    const answer = await runWithPending(key, input, (operationId) =>
+      activityData.setPreference(input, { operationId, accountId }),
     );
     if (!answer.ok) return setSave('failed');
     setSave('saved');

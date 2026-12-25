@@ -4,7 +4,7 @@
 // Out), no trainer sharing. The repo names no activity-kind list, so the preference is kept for one kind that covers
 // all imported activities (ACTIVITY_KIND_ALL) until the owner answers the kind question. Text through t() (QG-07).
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
-import { newOperationId } from '@reps/backend';
+import { pendingKey, runWithPending } from '@reps/backend';
 import { t } from '@reps/i18n';
 import {
   ACTIVITY_KIND_ALL,
@@ -49,9 +49,11 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
   const choose = async (source: string) => {
     if (!ready) return;
     setSave('saving');
-    const answer = await ctx.data.setPreference(
-      { activityKind: ACTIVITY_KIND_ALL, preferredSource: source },
-      { operationId: newOperationId(), accountId: ctx.accountId },
+    const input = { activityKind: ACTIVITY_KIND_ALL, preferredSource: source };
+    // One id per intended choice, kept while the answer is unknown (BR-019, ADR-010).
+    const key = pendingKey(ctx.accountId, 'transfer_set_activity_source_preference', ACTIVITY_KIND_ALL);
+    const answer = await runWithPending(key, input, (operationId) =>
+      ctx.data.setPreference(input, { operationId, accountId: ctx.accountId }),
     );
     if (!answer.ok) return setSave('failed');
     setLoaded({ ...ready, preferred: answer.value.preferredSource });

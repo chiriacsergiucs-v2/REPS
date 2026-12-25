@@ -10,7 +10,7 @@
 import { formatDecimal, t } from '@reps/i18n';
 import {
   exerciseRows,
-  convertLoad,
+  convertLoadForDisplay,
   EPLEY_MODEL,
   estimateForSet,
   exerciseProgress,
@@ -90,7 +90,7 @@ function ProgressSection({ points, today }: { points: ReadonlyArray<ProgressPoin
         {t('exerciseHistory.progressAxis', { unit })}
       </AppText>
       {points.map((p) => {
-        const value = p.loadUnit === unit ? p.loadValue : (convertLoad(p.loadValue, p.loadUnit, unit) as Decimal);
+        const value = convertLoadForDisplay({ value: p.loadValue, from: p.loadUnit, to: unit });
         return (
           <ListRow
             key={p.sessionId}

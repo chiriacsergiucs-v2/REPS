@@ -175,7 +175,7 @@ describe('failed history and week reads (Audit L-75)', () => {
   it('history: a cut read says the list is too long', async () => {
     ports.foodSeriesReads.getDailySeries = jest.fn(async () => err({ kind: 'truncated' }));
     await open(<HistoryScreen />);
-    expect(await screen.findByText(t('state.truncated'))).toBeTruthy();
+    expect(await screen.findByText(t('state.truncatedPeriod'))).toBeTruthy();
   });
   it('week food part: never an empty week, and Retry reads again', async () => {
     ports.foodWeekReads.getWeekTotals = flaky({ weekStart: '2026-12-07', lines: [] });

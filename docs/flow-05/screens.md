@@ -418,7 +418,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:dashboard.remove` "Elimină" (Remove) [P] unless the widget is fixed (start or continue workout, the trainer-note
   link; AC-F098-09). Under the list: `k:dashboard.add` "Adaugă un widget" (Add a widget) [P] opens CMP-215
   AddWidgetSheet; `k:dashboard.reset` "Revino la aranjamentul implicit" (Back to the default layout) [P]; `k:dashboard.done` "Gata" (Done)
-  [P] saves (C-ID-14); `k:dashboard.cancel` "Renunță" (Cancel) [P] discards. Each change is announced in the toast
+  [P] saves (C-ID-14); `k:dashboard.cancel` "Anulează" (Cancel) [P] discards. Each change is announced in the toast
   region: `k:dashboard.moved` "{widget}: poziția {position} din {total}" ({widget}: position {position} of {total}) [P],
   `k:dashboard.resized` "{widget}: {size}" ({widget}: {size}) [P], `k:dashboard.added` "Widget adăugat: {widget}"
   (Widget added: {widget}) [P], `k:dashboard.removed` "Widget eliminat: {widget}" (Widget removed: {widget}) [P]; focus stays on the moved
@@ -2746,8 +2746,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   characters) [P]); at least one of duration, distance or steps (`k:activity.measuresRequired` "Completează durata,
   distanța sau pașii." (Fill in the duration, the distance or the steps) [P]); a value below 0 is refused
   (`k:activity.notNegative` "Valoarea nu poate fi negativă." (The value cannot be negative) [P]); duration and steps are
-  whole numbers (`k:activity.wholeNumber` "Scrie un număr întreg." (Write a whole number) [P]); the distance is a number
-  in metres (`k:activity.number` "Scrie un număr." (Write a number) [P]). Minutes and seconds are added into one
+  whole numbers (`k:activity.wholeNumber` "Introdu un număr întreg." (Enter a whole number) [P]); the distance is a number
+  in metres (`k:activity.number` "Introdu un număr." (Enter a number) [P]). Minutes and seconds are added into one
   duration in seconds. Nothing is clamped or rounded (ADR-012); each problem shows under its field.
 - **Outcomes:** saved (toast, the list shows the entry on its date); the server's Invalid answer shows under the same
   field; offline, unconfirmed (status line with "Încearcă din nou", same operation id), stale revision (CMP-024 with the
@@ -3207,14 +3207,14 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `activity.noteTooLong` | Notița poate avea cel mult 2.000 de caractere. | The note can have at most 2,000 characters | proposed copy |
 | `activity.notFound` | Activitatea nu mai există. | The activity no longer exists | proposed copy |
 | `activity.notNegative` | Valoarea nu poate fi negativă. | The value cannot be negative | proposed copy |
-| `activity.number` | Scrie un număr. | Write a number | proposed copy |
+| `activity.number` | Introdu un număr. | Enter a number | proposed copy |
 | `activity.saved` | Activitate salvată. | Activity saved | proposed copy |
 | `activity.summary.distance` | Distanță {value} m | metres of an entry | proposed copy |
 | `activity.summary.minutes` | {value} min | minutes of an entry | proposed copy |
 | `activity.summary.seconds` | {value} s | seconds of an entry | proposed copy |
 | `activity.summary.steps` | {value} pași | steps of an entry | proposed copy |
 | `activity.title` | Activitate | Activity | proposed copy |
-| `activity.wholeNumber` | Scrie un număr întreg. | Write a whole number | proposed copy |
+| `activity.wholeNumber` | Introdu un număr întreg. | Enter a whole number | proposed copy |
 | `admin.defaultMode` | Mod implicit | default mode | proposed copy |
 | `admin.defaultSurface` | Suprafață implicită | default surface | proposed copy |
 | `admin.denied` | Nu ai acces la această acțiune. | no access | proposed copy |
@@ -3302,7 +3302,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `dashboard.action` | {action}: {widget} | {action}: {widget} | proposed copy |
 | `dashboard.add` | Adaugă un widget | Add a widget | proposed copy |
 | `dashboard.added` | Widget adăugat: {widget} | Widget added: {widget} | proposed copy |
-| `dashboard.cancel` | Renunță | Cancel | proposed copy |
+| `dashboard.cancel` | Anulează | Cancel | proposed copy |
 | `dashboard.configure` | Configurează | Configure | proposed copy |
 | `dashboard.conflict` | Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată. | The layout was changed on another device. We loaded the saved version. | proposed copy |
 | `dashboard.done` | Gata | Done | proposed copy |

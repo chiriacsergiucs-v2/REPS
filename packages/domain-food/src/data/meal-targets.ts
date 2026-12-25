@@ -1,7 +1,15 @@
 // Meal target adapter (Task 209, PT-407; F-106): the owner's targets through the backend door under row-level security
 // (`food_meal_targets`, no trainer read) and the save command `food_set_meal_target` (C-FO-69, C-PL-01). The caller
 // holds the operation id and passes the same one on a retry (ADR-010). Imports only the backend door and the kernel.
-import { query, readError, runCommand, type CommandError, type CommandName, type ReadError } from '@reps/backend';
+import {
+  query,
+  readError,
+  runCommand,
+  type CommandError,
+  type CommandName,
+  type ReadError,
+  overwrites,
+} from '@reps/backend';
 import { canonicalDecimal, type Decimal } from '@reps/shared/decimal';
 import type { AccountId } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -34,7 +42,11 @@ const toTarget = (target: MealTarget): MealTarget => ({
 
 export const foodMealTargets: FoodMealTargets = {
   async setMealTarget(input, opts) {
-    const done = await runCommand<MealTarget, MealTargetError>(SET, { p_input: input }, opts);
+    const done = await runCommand<MealTarget, MealTargetError>(
+      SET,
+      { p_input: input },
+      { ...opts, overwrites: overwrites('meal_target', input.mealSlotId, input.effectiveFrom) },
+    );
     return done.ok ? ok(toTarget(done.value)) : done;
   },
   async getMealTargets({ accountId }) {

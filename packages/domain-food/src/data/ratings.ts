@@ -1,7 +1,7 @@
 // Food rating adapter (Task 268, PT-520; F-104; contracts C-FO-76, C-FO-77; Question 118: taste, 1 to 5 whole stars):
 // the owner's own rating of a food, read under row-level security, and one command to set it. A soft-deleted personal
 // food may still have its row, so it reads as not rated.
-import { query, readError, runCommand, type CommandError } from '@reps/backend';
+import { query, readError, runCommand, type CommandError, overwrites } from '@reps/backend';
 import type { AccountId } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { FoodMarkError, FoodReference } from './favourites.ts';
@@ -42,7 +42,7 @@ export const foodRatings: FoodRatings = {
     return runCommand<{ rating: Rating }, FoodMarkError>(
       'food_set_rating',
       { p_reference: reference, p_rating: rating },
-      opts,
+      { ...opts, overwrites: overwrites('rating', reference) },
     );
   },
 };

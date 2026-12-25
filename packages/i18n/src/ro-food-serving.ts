@@ -12,6 +12,6 @@ export const roFoodServing = {
   'food.serving.notFound': 'Alimentul nu mai există.',
   'food.serving.rowMeta': '{grams} g · {energy}',
   'food.serving.name.required': 'Scrie numele porției.',
-  'food.serving.grams.positive': 'Scrie gramele ca număr mai mare decât 0.',
+  'food.serving.grams.positive': 'Introdu gramele ca număr mai mare decât 0.',
   'food.serving.basis.mass_only': 'Porțiile se salvează doar pentru alimente la 100 g.',
 } as const satisfies Record<string, string>;

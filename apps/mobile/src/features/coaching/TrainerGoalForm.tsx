@@ -4,31 +4,16 @@
 // carbohydrate and fat in grams, a start date; nothing is suggested, computed or prefilled, and nothing is clamped (QG-15).
 // One operation id per intended action is kept across an unconfirmed or offline retry (ADR-010).
 import { foodTrainerReads, validateGoalInput, type GoalField, type GoalInput } from '@reps/domain-food';
-import { t, type MessageKey } from '@reps/i18n';
+import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { Button, StatusBanner } from '@reps/ui-native';
 import { useState } from 'react';
-import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { Section } from '../ui.tsx';
 import { useSingleFlight } from '../use-single-flight.ts';
-import { baseCommandMessage } from '../food/forms.ts';
 import { emptyGoalDraft, GoalFields, type GoalDraft } from '../food/GoalFields.tsx';
-
-/** The message of a failed trainer goal command (QG-15); `consent_required` is the client's missing consent. */
-function goalMessage(error: CommandError<{ kind: string }>): MessageKey {
-  if (error.kind === 'consent_required') return 'tfood.goal.clientConsent';
-  const shared = baseCommandMessage(error);
-  if (shared) return shared;
-  switch (error.kind) {
-    case 'denied':
-      return 'error.denied';
-    case 'invalid':
-      return 'food.goals.invalid';
-    default:
-      return 'error.generic';
-  }
-}
+import { goalMessage } from '@reps/app-core/food';
 
 export function TrainerGoalForm(props: {
   accountId: AccountId;
@@ -63,7 +48,7 @@ export function TrainerGoalForm(props: {
     if (!done.ok) {
       const error = done.error;
       if (error.kind === 'invalid' && 'field' in error) setProblems([error.field as GoalField]);
-      return setMessage(t(goalMessage(error)));
+      return setMessage(t(goalMessage(error, 'tfood.goal.clientConsent')));
     }
     setMessage(null);
     setSaved(true);

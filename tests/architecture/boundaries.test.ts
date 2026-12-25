@@ -156,7 +156,7 @@ describe('T-174 domain boundaries on the source', () => {
 
   test('T-174 EN-7 domains.md V1 edges equal the code matrix and each is a domain edge', () => {
     const { v1, domainEdges } = docsMatrix(domainsDoc);
-    expect(Object.keys(domainEdges)).toHaveLength(9);
+    expect(Object.keys(domainEdges)).toHaveLength(10);
     const sorted = (m: Record<string, readonly string[]>) =>
       Object.fromEntries(Object.entries(m).map(([k, v]) => [k, [...v].sort()]));
     expect(sorted(v1)).toEqual(sorted(MATRIX));

@@ -287,7 +287,7 @@ describe('SCR-069 Client food today widget (Task 762)', () => {
     expect(document.body.textContent ?? '').not.toMatch(/kcal|kJ|total|90|375/i);
     expect(new Set(w.reads.calls.map((c) => c.name))).toEqual(new Set(['getClientFoodDay']));
   });
-  test('an entry without a name shows "Intrare fără nume"', async () => {
+  test('an entry without a name shows "Fără denumire"', async () => {
     const w = trainerWorld();
     for (const entry of w.reads.entries) entry.foodName = null;
     mount(<ClientFoodToday relationshipId={w.pair.relationshipId} />, w);

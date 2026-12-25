@@ -53,7 +53,11 @@ describe('favourites', () => {
 
   test('setting sends the reference, the wanted state and the operation id', async () => {
     await foodFavourites.setFavourite({ reference: catalog, on: false }, opts);
-    expect(door.runCommand).toHaveBeenCalledWith('food_set_favourite', { p_reference: catalog, p_on: false }, opts);
+    expect(door.runCommand).toHaveBeenCalledWith(
+      'food_set_favourite',
+      { p_reference: catalog, p_on: false },
+      { ...opts, overwrites: JSON.stringify(['favourite', catalog]) },
+    );
   });
 });
 
@@ -78,6 +82,10 @@ describe('ratings', () => {
     failed();
     expect((await foodRatings.getRating({ accountId: ME, reference: own })).ok).toBe(false);
     await foodRatings.setRating({ reference: own, rating: 5 }, opts);
-    expect(door.runCommand).toHaveBeenCalledWith('food_set_rating', { p_reference: own, p_rating: 5 }, opts);
+    expect(door.runCommand).toHaveBeenCalledWith(
+      'food_set_rating',
+      { p_reference: own, p_rating: 5 },
+      { ...opts, overwrites: JSON.stringify(['rating', own]) },
+    );
   });
 });

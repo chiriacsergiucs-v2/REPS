@@ -168,7 +168,7 @@ describe.each(WIDTHS)('SCR-010 additional widgets at %i px', (width) => {
     expect(Object.keys(configured?.config ?? {})).toEqual(['exerciseId']);
   });
 
-  test('with no exercise the chooser says so, adds nothing and Renunță leaves the layout', async () => {
+  test('with no exercise the chooser says so, adds nothing and Anulează leaves the layout', async () => {
     gate.release();
     const identity = fakeIdentity();
     const { user } = home(width, identity);

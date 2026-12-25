@@ -3,7 +3,7 @@
 // operation id and passes the same one on a retry (ADR-010). A missing row is the default, off. Owner-only: row-level
 // security decides the read (ADR-009). Kept apart from `FoodData` so the day screens and their fakes are unchanged.
 // Imports only the backend door and the kernel, no other domain (EN-3).
-import { query, runCommand, type CommandError, type CommandName, readError } from '@reps/backend';
+import { query, runCommand, type CommandError, type CommandName, readError, overwrites } from '@reps/backend';
 import type { Invalid } from '@reps/shared/errors';
 import type { AccountId } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -41,7 +41,7 @@ export const foodSettings: FoodSettingsData = {
     const done = await runCommand<{ clientId: AccountId; netCarbsMode: boolean; revision: number }, FoodSettingsError>(
       SET,
       { p_input: { netCarbsMode } },
-      opts,
+      { ...opts, overwrites: overwrites('food_settings') },
     );
     return done.ok ? ok({ netCarbsMode: done.value.netCarbsMode, revision: Number(done.value.revision) }) : done;
   },

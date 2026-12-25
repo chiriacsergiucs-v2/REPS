@@ -30,7 +30,7 @@ export const roFoodMore = {
   'food.routine.add': 'Adaugă o rutină',
   'food.routine.weekdays': 'Zilele sugestiei',
   'food.routine.active': 'Activă',
-  'food.routine.inactive': 'oprită',
+  'food.routine.inactive': 'Oprită',
   'food.routine.needDay': 'Alege o zi.',
   'food.netCarbs.toggle': 'Arată carbohidrații neți',
   'food.netCarbs.label': 'Carbohidrați neți: {value}',

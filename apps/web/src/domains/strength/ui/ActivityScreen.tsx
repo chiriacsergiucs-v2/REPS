@@ -5,7 +5,7 @@
 // conflict panel (BR-020), a delete has Undo (D-342). No calorie estimate and no activity kind list: both are open
 // (ADR-030, Question 53). The copy is in its own table (ro-activity.ts) loaded with this chunk (QG-18, D-481).
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { pendingKey, runWithPending } from '@reps/backend';
 import { formatCivilDate, formatDecimal, t, type MessageKey } from '@reps/i18n';
 import { tActivity, tActivityText } from '@reps/i18n/activity';
 import type { Decimal } from '@reps/shared/decimal';
@@ -37,8 +37,9 @@ import {
   type ActivityFormValues,
   type ActivityProblem,
 } from '@reps/domain-strength/model';
-import { baseCommandMessage, inputText, type StrengthContext } from './shared.tsx';
+import { inputText, type StrengthContext } from './shared.tsx';
 import './strength.css';
+import { activityMessage } from '@reps/app-core/strength';
 
 /** The text of a problem; a too-long problem names its limit (A10-8). */
 function problemText(problem: ActivityProblem): string {
@@ -130,11 +131,6 @@ function measuresText(entry: Pick<ActivityEntry, 'durationSeconds' | 'distanceM'
 
 const isField = (field: string): field is ActivityField =>
   ['activityDate', 'kind', 'durationSeconds', 'distanceM', 'steps', 'note', 'measures'].includes(field);
-
-/** The message of a command error that has no field of its own (main table keys only). */
-function commandMessage(error: CommandError<ActivityError>): MessageKey {
-  return baseCommandMessage(error) ?? 'error.generic';
-}
 
 export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: ActivityServer }): ReactElement {
   const { accountId, now, zone } = ctx;
@@ -253,7 +249,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       return;
     }
     if (error.kind === 'unauthenticated') ctx.sessionEnded();
-    setSaveState({ kind: 'error', messageKey: commandMessage(error) });
+    setSaveState({ kind: 'error', messageKey: activityMessage(error) });
   };
 
   const remove = async (entry: ActivityEntry) => {
@@ -271,7 +267,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
     );
     if (!done.ok) {
       if (done.error.kind === 'unauthenticated') ctx.sessionEnded();
-      setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : t(commandMessage(done.error)));
+      setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : t(activityMessage(done.error)));
       if (done.error.kind === 'stale_revision') await load(date);
       return;
     }
@@ -292,7 +288,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
               ),
           ).then((back) => {
             if (back.ok) void load(date);
-            else setMessage(t(commandMessage(back.error)));
+            else setMessage(t(activityMessage(back.error)));
           }),
       },
     });

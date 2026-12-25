@@ -10,8 +10,8 @@ import {
   type DroppedWidget,
   type WidgetRegistry,
 } from '@reps/shared/dashboard';
-import { t } from './index.ts';
-import { tWidgets } from './ro-widgets.ts';
+import { t } from '@reps/i18n';
+import { tWidgets } from '@reps/i18n/widgets';
 
 export type ReadContext = {
   registry: WidgetRegistry;

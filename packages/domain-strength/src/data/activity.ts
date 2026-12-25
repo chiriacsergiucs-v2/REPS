@@ -5,7 +5,7 @@
 // `unconfirmed`, never success (AC 2). A stale revision answers `stale_revision` with the current record (AC 3,
 // BR-020). The distance comes back as numeric text and is turned into a canonical decimal (D-408).
 import { callFunction, readError } from '@reps/backend';
-import { runCommand, type CommandError, type CommandName } from '@reps/backend';
+import { runCommand, type CommandError, type CommandName, overwrites } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
@@ -63,7 +63,7 @@ export const backendActivityServer: ActivityServer = {
       runCommand<RawActivity, ActivityError>(
         REVISE,
         { p_activity_id: activityId, p_base_revision: baseRevision, p_entry: wire(entry) },
-        opts,
+        { ...opts, overwrites: overwrites('activity', activityId) },
       ),
     ),
   async setActivityDeleted({ activityId, baseRevision, deleted }, opts) {

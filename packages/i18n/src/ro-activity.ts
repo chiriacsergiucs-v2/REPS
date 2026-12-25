@@ -35,8 +35,8 @@ export const roActivity = {
   'activity.noteTooLong': 'Notița poate avea cel mult {max} de caractere.',
   'activity.measuresRequired': 'Completează durata, distanța sau pașii.',
   'activity.notNegative': 'Valoarea nu poate fi negativă.',
-  'activity.wholeNumber': 'Scrie un număr întreg.',
-  'activity.number': 'Scrie un număr.',
+  'activity.wholeNumber': 'Introdu un număr întreg.',
+  'activity.number': 'Introdu un număr.',
 } as const satisfies Record<string, string>;
 
 export type ActivityKey = keyof typeof roActivity;

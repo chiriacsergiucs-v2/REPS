@@ -4,6 +4,7 @@ import { useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { validateFoodEntryInput, type LabelEntryDraft } from '@reps/domain-food/model';
+import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { Button, NumberField, useToast } from '../../../ui-kit/index.ts';
 import { commandMessage, type FoodContext } from './shared.ts';
@@ -14,26 +15,15 @@ export type LogSource = Pick<
   'foodName' | 'labelEnergyValue' | 'energyUnit' | 'basis' | 'macros' | 'personalFoodId' | 'recipeId'
 > & { foodName: string; basis: 'per_100_g' | 'per_100_ml' };
 
-export function LogAmount({
-  source,
-  sourceId,
-  ctx,
-  onLogged,
-}: {
-  source: LogSource;
-  sourceId: Uuid;
-  ctx: FoodContext;
-  onLogged?: () => void;
-}): ReactElement {
+/** The one way an entry is made from a source and an amount of it, with the command held across a retry. */
+function useLogPortion(source: LogSource, sourceId: Uuid, ctx: FoodContext, onLogged?: () => void) {
   const { data, accountId, today, zone, online } = ctx;
-  const [amount, setAmount] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const toast = useToast();
-  const fieldId = `log-${sourceId}`;
 
-  const log = async (): Promise<void> => {
+  const log = async (amount: string): Promise<void> => {
     if (inFlight.current) return;
     const checked = validateFoodEntryInput({
       ...source,
@@ -61,10 +51,30 @@ export function LogAmount({
     inFlight.current = false;
     setBusy(false);
     if (!done.ok) return setError(t(commandMessage(done.error)));
-    setAmount('');
     toast.show({ tone: 'ok', text: t('food.saved') });
     onLogged?.();
   };
+
+  return { log, busy, error, setError };
+}
+
+export function LogAmount({
+  source,
+  sourceId,
+  ctx,
+  onLogged,
+}: {
+  source: LogSource;
+  sourceId: Uuid;
+  ctx: FoodContext;
+  onLogged?: () => void;
+}): ReactElement {
+  const [amount, setAmount] = useState('');
+  const { log, busy, error, setError } = useLogPortion(source, sourceId, ctx, () => {
+    setAmount('');
+    onLogged?.();
+  });
+  const fieldId = `log-${sourceId}`;
 
   return (
     <form
@@ -73,7 +83,7 @@ export function LogAmount({
       aria-label={source.foodName}
       onSubmit={(event) => {
         event.preventDefault();
-        void log();
+        void log(amount);
       }}
     >
       <NumberField
@@ -96,5 +106,38 @@ export function LogAmount({
         {t('food.form.save')}
       </Button>
     </form>
+  );
+}
+
+/** Logs one named serving: the same entry as typing its grams of the food (Task 194, AC 1). */
+export function LogServing({
+  source,
+  serving,
+  ctx,
+}: {
+  source: LogSource;
+  serving: { id: Uuid; name: string; grams: Decimal };
+  ctx: FoodContext;
+}): ReactElement {
+  const { log, busy, error } = useLogPortion(source, serving.id, ctx);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        busy={busy}
+        accessibleName={t('a11y.itemAction', {
+          action: t('food.form.save'),
+          item: `${source.foodName}, ${serving.name}`,
+        })}
+        onPress={() => void log(serving.grams)}
+      >
+        {t('food.form.save')}
+      </Button>
+      {error ? (
+        <p role="alert" className="field__error">
+          {error}
+        </p>
+      ) : null}
+    </>
   );
 }

@@ -16,7 +16,7 @@ export const roW6Food = {
   'food.mealTargets.save': 'Salvează ținta mesei',
   'food.mealTargets.saved': 'Ținta mesei a fost salvată.',
   'food.mealTargets.invalid':
-    'Alege masa și scrie o energie mai mare ca zero. Proteinele, carbohidrații și grăsimile pot rămâne goale.',
+    'Alege masa și introdu o energie mai mare decât 0. Proteinele, carbohidrații și grăsimile pot rămâne goale.',
 } as const satisfies Record<string, string>;
 
 export type W6FoodKey = keyof typeof roW6Food;

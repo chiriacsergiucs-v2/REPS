@@ -156,6 +156,9 @@ insert into tap.exposed_function values
   ('public.food_save_grocery_list(uuid,jsonb)'),                    -- C-FO-90 (Task 164)
   ('public.food_check_grocery_item(uuid,jsonb)'),                   -- C-FO-91 (Task 164)
   ('public.food_build_grocery_list(uuid,jsonb)');                   -- C-FO-92 (Tasks 165, 173)
+-- prep session read (Task 177); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_prep_session(uuid)');                               -- C-FO-99 (Task 177)
 -- meal targets (Task 208); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_set_meal_target(uuid,jsonb)');                     -- C-FO-69 (Task 208)

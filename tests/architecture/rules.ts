@@ -122,6 +122,30 @@ const mobileDomainOf = (path: string): string | null => {
   return folder !== undefined && (SRC_DOMAINS as readonly string[]).includes(folder) ? folder : null;
 };
 
+/**
+ * The domains a mobile domain folder reaches through the files of apps/mobile/src/features that are in no domain folder
+ * (shared files and composing folders), however many steps away. src/platform and src/session are app-wide services and
+ * are not followed.
+ */
+function mobileReach(start: string, all: readonly Import[]): string[] {
+  const shared = (path: string) => path.startsWith('apps/mobile/src/features/') && mobileDomainOf(path) === null;
+  const reached = new Set<string>();
+  const seen = new Set<string>();
+  const queue = shared(start) ? [start] : [];
+  for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
+    if (seen.has(file)) continue;
+    seen.add(file);
+    for (const i of all) {
+      if (i.from !== file || i.target === null) continue;
+      const to = areaOf(i.target);
+      const domain = to.kind === 'domain' ? to.domain : mobileDomainOf(i.target);
+      if (domain) reached.add(domain);
+      else if (shared(i.target)) queue.push(i.target);
+    }
+  }
+  return [...reached];
+}
+
 /** EN-1/EN-2 (matrix), EN-3 (public index), EN-4 (pure model), layer rules and folder names. */
 export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonly string[]> = MATRIX): Violation[] {
   const out: Violation[] = [];
@@ -142,7 +166,8 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
       });
     }
   }
-  for (const i of imports(tree)) {
+  const all = imports(tree);
+  for (const i of all) {
     const from = areaOf(i.from);
     const model = from.kind === 'domain' && from.sub === 'model';
     if (i.external !== null) {
@@ -240,6 +265,12 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
     const reached = to.kind === 'domain' ? to.domain : mobileDomainOf(target);
     if (folder && reached && reached !== folder && !(matrix[folder] ?? []).includes(reached)) {
       out.push({ rule: 'EN-1/EN-2', detail: `${describe(i)}: ${folder} → ${reached} is not a V1 TypeScript edge` });
+    }
+    if (folder) {
+      for (const via of mobileReach(target, all)) {
+        if (via === folder || (matrix[folder] ?? []).includes(via)) continue;
+        out.push({ rule: 'EN-1/EN-2', detail: `${describe(i)}: ${folder} → ${via} through shared mobile files` });
+      }
     }
     if (from.kind === 'domain' && to.kind === 'domain' && to.domain !== from.domain) {
       if (!(matrix[from.domain] ?? []).includes(to.domain)) {

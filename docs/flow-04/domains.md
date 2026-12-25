@@ -163,7 +163,9 @@ discovery 6, commerce 9; total 90 (script, re-run 2026-12-09 after F-090 was add
 
 The table above lists domain edges, which the SQL schema also follows (EN-8). The TypeScript matrix used by EN-1 and
 EN-2 is narrower: only imports that a V1 contract needs are allowed, so an accidental import fails. The mobile app's domain
-folders (`apps/mobile/src/features/<domain>`) follow the same matrix; its other folders compose several domains.
+folders (`apps/mobile/src/features/<domain>`) follow the same matrix; its other folders compose several domains. A domain
+folder also may not reach a domain outside its row through the files of `features/` that are in no domain folder;
+`src/platform` and `src/session` are app-wide services and are not followed.
 
 | From | May import (V1) | Needed by |
 | --- | --- | --- |

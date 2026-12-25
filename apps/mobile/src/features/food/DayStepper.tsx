@@ -25,7 +25,7 @@ export function DayStepper({
         onNext={() => onChange(addDays(date, 1))}
       />
       {date !== today ? (
-        <View style={{ alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
           <TextButton label={t('date.today')} onPress={() => onChange(today)} />
         </View>
       ) : null}

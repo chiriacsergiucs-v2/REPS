@@ -161,6 +161,7 @@ export function ScheduleScreen() {
       </AppText>
       <AppText>{t('schedule.intro')}</AppText>
       <Stepper
+        header
         value={weekText}
         previousLabel={t('schedule.weekPrev')}
         nextLabel={t('schedule.weekNext')}

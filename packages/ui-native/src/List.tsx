@@ -10,23 +10,23 @@ export function useInList(): boolean {
   return useContext(InList);
 }
 
-/** One card that holds rows with a hairline between them (the web's `list`). Empty children draw nothing. */
-export function List({ children }: { children: ReactNode }) {
+/** One card that holds rows with a hairline between them (the web's `list`). Empty children draw nothing.
+ * `plain` is for a list inside a card: no second card, and the rows reach the card's edges. */
+export function List({ children, plain = false }: { children: ReactNode; plain?: boolean }) {
   const theme = useTheme();
   const rows = Children.toArray(children);
   if (rows.length === 0) return null;
+  const drawn = rows.map((row, index) => (
+    <View
+      key={isValidElement(row) ? row.key : index}
+      style={index === 0 ? null : { borderTopWidth: 1, borderTopColor: theme.colors.cardBorder }}
+    >
+      {row}
+    </View>
+  ));
   return (
     <InList.Provider value={true}>
-      <Surface>
-        {rows.map((row, index) => (
-          <View
-            key={isValidElement(row) ? row.key : index}
-            style={index === 0 ? null : { borderTopWidth: 1, borderTopColor: theme.colors.cardBorder }}
-          >
-            {row}
-          </View>
-        ))}
-      </Surface>
+      {plain ? <View style={{ marginHorizontal: -theme.spacing.space4 }}>{drawn}</View> : <Surface>{drawn}</Surface>}
     </InList.Provider>
   );
 }

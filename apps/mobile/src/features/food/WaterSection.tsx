@@ -161,7 +161,7 @@ export function WaterSection({
         />
       ) : null}
       {day && day.entries.length === 0 ? <AppText color="muted">{t('food.water.empty')}</AppText> : null}
-      <List>
+      <List plain>
         {day?.entries.map((entry, index) => (
           <ListRow
             key={entry.id}

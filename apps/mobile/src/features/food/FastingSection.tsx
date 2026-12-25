@@ -238,7 +238,7 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
         />
       ) : null}
       {fasts && fasts.length === 0 ? <AppText color="muted">{t('food.fasting.empty')}</AppText> : null}
-      <List>
+      <List plain>
         {finished.map((fast) => (
           <ListRow
             key={fast.id}

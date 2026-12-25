@@ -1,7 +1,7 @@
 // The signed-in shell's bars (CMP-002 TopBar, CMP-003 PrimaryNav): the top bar with the wordmark and the account, and the
 // floating pill navigation. Both lie over the screen; `ChromeInsets` tells the screens below how much room they take.
-import { createContext, useContext, type ReactNode } from 'react';
-import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Keyboard, Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from './AppText.tsx';
 import { Icon, type IconName } from './Icon.tsx';
@@ -72,7 +72,7 @@ export function TopBar({ wordmark, accountLabel, onAccount, accountCurrent = fal
         borderBottomWidth: 1,
       }}
     >
-      <AppText size={22} weight="800">
+      <AppText size={22} weight="800" maxFontSizeMultiplier={1.3}>
         {wordmark}
       </AppText>
       <Pressable
@@ -89,7 +89,7 @@ export function TopBar({ wordmark, accountLabel, onAccount, accountCurrent = fal
         })}
       >
         <Icon name="person" size={24} color={accountCurrent ? theme.colors.focus : theme.colors.ink} />
-        <AppText weight="600" color={accountCurrent ? 'focus' : 'ink'}>
+        <AppText weight="600" color={accountCurrent ? 'focus' : 'ink'} maxFontSizeMultiplier={1.3}>
           {accountLabel}
         </AppText>
       </Pressable>
@@ -99,9 +99,26 @@ export function TopBar({ wordmark, accountLabel, onAccount, accountCurrent = fal
 
 export type NavItem = { key: string; label: string; icon: IconName; current: boolean; onPress: () => void };
 
+/** Android moves the window's bottom edge above the keyboard, which would put the navigation over the focused field. */
+function useAndroidKeyboard(): boolean {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const show = Keyboard.addListener('keyboardDidShow', () => setShown(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setShown(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return shown;
+}
+
 export function NavBar({ items }: { items: ReadonlyArray<NavItem> }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const typing = useAndroidKeyboard();
+  if (typing) return null;
   return (
     <Raised
       radius={NAV_HEIGHT / 2}
@@ -155,6 +172,8 @@ export function NavBar({ items }: { items: ReadonlyArray<NavItem> }) {
               color={item.current ? 'ink' : 'muted'}
               weight={item.current ? '700' : '500'}
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
               maxFontSizeMultiplier={1.3}
             >
               {item.label}

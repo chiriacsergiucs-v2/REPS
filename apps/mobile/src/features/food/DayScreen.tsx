@@ -312,17 +312,19 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
                 }
               />
               {moving === entry.id ? (
-                <MealMovePanel
-                  accountId={accountId}
-                  online={online}
-                  entry={entry}
-                  slots={slots}
-                  onStale={reload}
-                  onClose={(moved) => {
-                    setMoving(null);
-                    if (moved) reload();
-                  }}
-                />
+                <View style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+                  <MealMovePanel
+                    accountId={accountId}
+                    online={online}
+                    entry={entry}
+                    slots={slots}
+                    onStale={reload}
+                    onClose={(moved) => {
+                      setMoving(null);
+                      if (moved) reload();
+                    }}
+                  />
+                </View>
               ) : null}
             </Fragment>
           );

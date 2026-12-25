@@ -92,7 +92,7 @@ export function WidgetToolbar({
     );
 
   return (
-    <div ref={ref} role="toolbar" aria-label={title} tabIndex={-1} className="widget__toolbar">
+    <div ref={ref} role="group" aria-label={title} tabIndex={-1} className="widget__toolbar">
       {index > 0 ? (
         <Button variant="secondary" locked={saving} onPress={() => move(index - 1)}>
           {name(tWidgets('dashboard.moveUp'))}
@@ -179,14 +179,13 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
   const present = new Set(dashboard.layout.widgets.map((w) => w.type));
   const available = registry.filter((spec) => !spec.singleton || !present.has(spec.type));
   const full = dashboard.layout.widgets.length >= MAX_WIDGETS;
-  // With no widget there is no toolbar: the first control here takes the focus instead.
+  // With no widget there is no toolbar: the first control here takes the focus instead, when edit mode opens with none
+  // and when the last one is removed.
+  const empty = dashboard.layout.widgets.length === 0;
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (dashboard.layout.widgets.length === 0 && document.activeElement === document.body)
-      box.current?.querySelector('button')?.focus();
-    // Only when edit mode opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (empty && document.activeElement === document.body) box.current?.querySelector('button')?.focus();
+  }, [empty]);
 
   const add = (type: string, config: Readonly<Record<string, string>> = {}) => {
     const spec = registry.find((s) => s.type === type);

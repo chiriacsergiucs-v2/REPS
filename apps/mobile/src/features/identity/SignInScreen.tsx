@@ -5,7 +5,7 @@
 import { t, type MessageKey } from '@reps/i18n';
 import { validateCode, validateEmail, type SignInError } from '@reps/domain-identity';
 import { AppText, Button, OfflineBanner, Screen, StatusBanner, TextField } from '@reps/ui-native';
-import { useRouter } from 'expo-router';
+import { usePreventRemove, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
@@ -28,7 +28,7 @@ function messageFor(error: SignInError): MessageKey {
 export function SignInScreen() {
   const router = useRouter();
   const online = useOnline();
-  const { identity, signedIn, expired } = useSession();
+  const { account, identity, signedIn, expired } = useSession();
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -85,6 +85,8 @@ export function SignInScreen() {
     setErrorKey(null);
     setFieldErrorKey(null);
   };
+  // Android back on the code step returns to the e-mail step, as the Back button does.
+  usePreventRemove(step === 'code' && account === null, toEmail);
 
   const fieldError = fieldErrorKey ? t(fieldErrorKey) : undefined;
   return (

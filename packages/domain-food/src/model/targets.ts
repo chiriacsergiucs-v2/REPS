@@ -5,7 +5,7 @@ import { parseDecimalRo } from '@reps/shared/decimal';
 import type { CommonCommandError, Invalid } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
-import { parseCivilDate, type CivilDate } from '@reps/shared/time';
+import { parseCivilDate, type CivilDate, isoWeekday } from '@reps/shared/time';
 import { NUTRIENT_KEYS, NUTRIENT_UNIT, type NutrientKey } from './nutrients.ts';
 
 export type TargetNutrient = NutrientKey | 'water';
@@ -62,10 +62,7 @@ export function validateTargetInput(draft: TargetDraft): Result<TargetInput, Inv
 }
 
 /** Monday = 1 … Sunday = 7 of a calendar date. */
-export function weekdayOf(date: CivilDate): Weekday {
-  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
-  return (day === 0 ? 7 : day) as Weekday;
-}
+export const weekdayOf: (date: CivilDate) => Weekday = isoWeekday;
 
 /** C-FO-31: a target of the date's weekday wins over an every-day target; then the latest start not after the date. */
 export function resolveTarget(input: {

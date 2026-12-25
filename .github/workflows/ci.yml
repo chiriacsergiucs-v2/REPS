@@ -164,8 +164,8 @@ jobs:
     # First run pulls the local stack's images (several hundred MB); later steps take about a minute.
     timeout-minutes: 20
     env:
-      # Services the SQL tests do not use (WP-024); the database, auth, REST, gateway and mail catcher start.
-      SUPABASE_EXCLUDE: studio,imgproxy,vector,logflare,realtime,storage-api,edge-runtime,supavisor
+      # Services the SQL tests do not use (WP-024); the database, auth, REST, storage, gateway and mail catcher start.
+      SUPABASE_EXCLUDE: studio,imgproxy,vector,logflare,realtime,edge-runtime,supavisor
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

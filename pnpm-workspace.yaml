@@ -13,6 +13,9 @@ onlyBuiltDependencies:
   # reserv marks it false on its newer pnpm. No network access, no compilation.
   - '@parcel/watcher'
 strictDepBuilds: true
+# A version must be 3 days old (in minutes) before it can be resolved into the lockfile, so a just-published malicious
+# release has time to be found and removed (QG-08).
+minimumReleaseAge: 4320
 # Security pins (pnpm audit, T-179), all only under apps/mobile. Remove each once its parents ask for the patched range:
 # plist <5.0.1 (xcode > simple-plist, expo) and parse5 >=7 <8.1.1 (jest-expo's jsdom 26). Both patched versions are ESM;
 # their CommonJS parents load them with Node's require(esm) (Node 24). minimatch >=7.4 <11.0.8 (test-exclude,

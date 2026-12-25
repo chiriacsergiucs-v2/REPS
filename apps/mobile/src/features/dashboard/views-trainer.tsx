@@ -21,6 +21,7 @@ import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { AppText, Button, ChoiceGroup, ListRow, StatusBanner, TextField, useTheme } from '@reps/ui-native';
+import { confirmDiscard } from '../confirm-discard.ts';
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
@@ -98,7 +99,12 @@ function TagRow({
           label={t('coaching.tags.clear')}
           accessibilityLabel={t('a11y.itemAction', { action: t('coaching.tags.clear'), item: clientLabel(client) })}
           disabled={busy}
-          onPress={() => void run(true)}
+          onPress={() => {
+            // Clearing remounts the row: ask when the field holds a tag not saved yet.
+            const typed = draft.trim();
+            if (typed === '' || typed === current.tag) void run(true);
+            else confirmDiscard(() => void run(true));
+          }}
         />
       ) : null}
     </View>

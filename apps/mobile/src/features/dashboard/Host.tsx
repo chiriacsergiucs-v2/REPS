@@ -25,6 +25,7 @@ import type { ConnectionGrants } from '@reps/shared/dashboard';
 import type { AccountId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { AppText, BottomSheet, Button, OfflineBanner, Surface, useTheme } from '@reps/ui-native';
+import { confirmDiscard } from '../confirm-discard.ts';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
@@ -276,7 +277,9 @@ export function DashboardHost({
             label={tWidgets('dashboard.cancel')}
             variant="secondary"
             disabled={dashboard.saving}
-            onPress={dashboard.cancel}
+            onPress={() =>
+              dashboard.dirty ? confirmDiscard(dashboard.cancel, t('dialog.discard.title')) : dashboard.cancel()
+            }
           />
           <BottomSheet
             open={sheet !== null}

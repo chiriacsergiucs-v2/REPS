@@ -17,6 +17,7 @@ import { t, formatDateTime } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { AppText, Button, StatusBanner, Card, useFormFocus, useTheme } from '@reps/ui-native';
+import { confirmDiscard } from '../confirm-discard.ts';
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { AccessibilityInfo, Alert, AppState, View, type Text } from 'react-native';
 import { newOperationId, type CommandError } from '../../platform/commands.ts';
@@ -347,6 +348,9 @@ function ClientComments({
     }
     reload();
   };
+  // Cancel, or editing another comment, replaces the composer's text: ask when it holds unsent words.
+  const unsent = open !== null && text.trim() !== '' && text !== (open.editing?.body ?? '');
+  const orAsk = (leave: () => void) => (unsent ? confirmDiscard(leave) : leave());
   const remove = (c: SessionComment) => void setDeleted(c, true);
   const undoDelete = (c: SessionComment) => void setDeleted(c, false);
 
@@ -373,12 +377,14 @@ function ClientComments({
               accessibilityLabel={t('a11y.itemAction', { action: t('action.edit'), item: formatDateTime(c.createdAt) })}
               variant="secondary"
               disabled={unknown}
-              onPress={() => {
-                reset();
-                setText(c.body);
-                setOpen({ editing: c });
-                AccessibilityInfo.announceForAccessibility(t('comment.label'));
-              }}
+              onPress={() =>
+                orAsk(() => {
+                  reset();
+                  setText(c.body);
+                  setOpen({ editing: c });
+                  AccessibilityInfo.announceForAccessibility(t('comment.label'));
+                })
+              }
             />
             <Button
               label={t('action.delete')}
@@ -417,10 +423,11 @@ function ClientComments({
           onSave={go}
           onCancel={
             send.status === 'idle'
-              ? () => {
-                  setOpen(null);
-                  setText('');
-                }
+              ? () =>
+                  orAsk(() => {
+                    setOpen(null);
+                    setText('');
+                  })
               : undefined
           }
         />
@@ -547,9 +554,13 @@ function TrainerNotes({
         onCancel={
           editing && send.status === 'idle'
             ? () => {
-                setEditing(null);
-                setText('');
-                reviewed.current = null; // D-326: the next note reviews the session anew
+                const leave = () => {
+                  setEditing(null);
+                  setText('');
+                  reviewed.current = null; // D-326: the next note reviews the session anew
+                };
+                if (text.trim() === '' || text === editing.body) leave();
+                else confirmDiscard(leave);
               }
             : undefined
         }

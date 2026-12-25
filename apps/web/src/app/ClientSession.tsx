@@ -12,8 +12,8 @@ import type { WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, deviceZone } from '@reps/shared/time';
-import { Button, DeniedState, LoadingState, readFailureText, useRefocus } from '../ui-kit/index.ts';
-import { clientPath, ConnectionError, useTrainerConnection } from './ClientPage.tsx';
+import { Button, LoadingState, readFailureText, useRefocus } from '../ui-kit/index.ts';
+import { clientPath, ConnectionError, DeniedScreen, useTrainerConnection } from './ClientPage.tsx';
 import { href } from './router.tsx';
 import { ScreenTitle } from './ScreenTitle.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
@@ -80,7 +80,7 @@ export function ClientSession({
   const onDenied = useCallback(() => setCleared(true), []);
 
   if (!account) return null;
-  if (conn.status === 'missing') return <DeniedState backTo={href('/conexiuni')} />;
+  if (conn.status === 'missing') return <DeniedScreen backTo={href('/conexiuni')} />;
   if (conn.status === 'error') return <ConnectionError error={conn.error} onRetry={reload} />;
   if (conn.status !== 'ready' || (online && read.status === 'loading')) return <LoadingState rows={3} />;
   const label = clientLabel(conn.value);
@@ -94,11 +94,12 @@ export function ClientSession({
       </div>
     );
   }
-  if (read.status === 'denied') return <DeniedState backTo={back} />;
+  if (read.status === 'denied') return <DeniedScreen backTo={back} />;
   if (read.status === 'error') {
     return (
       <div className="screen">
         <BackButton parent={clientPath(relationshipId)} />
+        <ScreenTitle>{label}</ScreenTitle>
         <p role="alert">{readFailureText(read.error)}</p>
         <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
           {t('action.retry')}

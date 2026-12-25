@@ -66,11 +66,22 @@ export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
   return [state, reload];
 }
 
+/** A denial that replaces a whole screen: it keeps an h1 and names the document. */
+export function DeniedScreen({ backTo }: { backTo: string }) {
+  return (
+    <div className="screen">
+      <ScreenTitle>{t('conn.title')}</ScreenTitle>
+      <DeniedState backTo={backTo} />
+    </div>
+  );
+}
+
 /** The connection could not be read: why, and a retry. */
 export function ConnectionError({ error, onRetry }: { error: { readonly kind: string }; onRetry(): void }) {
   return (
     <div className="screen">
       <BackButton parent="/conexiuni" />
+      <ScreenTitle>{t('conn.title')}</ScreenTitle>
       <p role="alert">{readFailureText(error)}</p>
       <Button variant="secondary" onPress={onRetry}>
         {t('action.retry')}
@@ -88,7 +99,7 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
 
   if (!account) return null;
   if (conn.status === 'loading') return <LoadingState rows={3} />;
-  if (conn.status === 'missing') return <DeniedState backTo={href('/conexiuni')} />;
+  if (conn.status === 'missing') return <DeniedScreen backTo={href('/conexiuni')} />;
   if (conn.status === 'error') return <ConnectionError error={conn.error} onRetry={reload} />;
   const c = conn.value;
   const label = clientLabel(c);

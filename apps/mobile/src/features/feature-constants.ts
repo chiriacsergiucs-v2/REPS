@@ -13,6 +13,8 @@ export const FEATURE_F_031: boolean = false;
 export const FEATURE_F_036: boolean = true;
 export const FEATURE_F_038: boolean = true;
 export const FEATURE_F_040: boolean = true;
+/** F-050 Record perceived effort on a set is registered but not selected, as in every web build (Task 243). */
+export const FEATURE_F_050: boolean = false;
 export const FEATURE_F_054: boolean = true;
 /** F-057 Previous set reference by routine is registered but not selected, as in every web build (Task 201). */
 export const FEATURE_F_057: boolean = false;

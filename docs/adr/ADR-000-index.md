@@ -61,7 +61,7 @@ later features that only follow it do not count.
 | ADR-036 | `docs/adr/` | pending (Accepted 2026-12-21, Question 787; built by Tasks 202, 204, 230, 905) |
 | ADR-037 | `docs/adr/` | pending (Accepted 2026-12-21, Question 830; not built; Task 232; F-039 selected) |
 | ADR-038 | `docs/adr/` | pending (Proposed 2026-12-31; not built; Task 159, then 160) |
-| ADR-039 | `docs/adr/` | pending (Proposed 2026-12-31; not built; Task 176, then 177) |
+| ADR-039 | `docs/adr/` | pending (Accepted 2026-12-25; Task 177 built) |
 | ADR-040 | `docs/adr/` | pending (Proposed 2026-12-21; not built; Task 107, then 108 to 111 and 300) |
 | ADR-041 | `docs/adr/` | pending (Accepted 2026-12-24; built by Task 886) |
 | ADR-042 | `docs/adr/` | pending (Proposed 2026-12-21; not built; Task 766, then 767, 339 and 337) |

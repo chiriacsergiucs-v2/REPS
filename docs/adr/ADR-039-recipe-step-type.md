@@ -1,6 +1,6 @@
 # ADR-039: Prep ordering rule: the RecipeStep type and its table
 
-- Status: Proposed (written by Task 176 for the owner to accept; nothing is built and no ordering is coded)
+- Status: Accepted (owner, 2026-12-25; the table and read are built by Task 177; no ordering is coded)
 - Date: 2026-12-31 · Stage: decision record; change class C4 (a new table and type)
 - Evidence: `planning/tasks.json` Task 176 (was PT-237), Tasks 177 to 179; `planning/questions.json` Question 103 (the
   OPEN item for the prep ordering), Questions 52, 53 and 64; `planning/epics.json` Epic 158 (F-114 Batch-prep plan);

@@ -18,7 +18,7 @@ export const roWidgets = {
   'trainerWidgets.food.title': 'Mâncarea clientului azi',
   'trainerWidgets.food.none': 'Clientul nu a înregistrat nimic azi.',
   'trainerWidgets.food.open': 'Deschide ziua',
-  'trainerWidgets.food.unnamed': 'Intrare fără nume',
+  'trainerWidgets.food.unnamed': 'Fără denumire',
   'trainerWidgets.prep.title': 'Notița de pregătire a clientului',
   'trainerWidgets.prep.none': 'Nu ai o notiță de pregătire pentru acest client.',
   'trainerWidgets.goal.title': 'Obiectivul curent al clientului',

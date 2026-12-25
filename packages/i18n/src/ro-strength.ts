@@ -9,7 +9,7 @@ export const roStrength = {
 
   'workouts.title': 'Antrenamente',
   'workouts.calendar': 'Calendar',
-  'workouts.draftUnreadable': 'Antrenamentul nu a putut fi restaurat.',
+  'workouts.draftUnreadable': 'Antrenamentul nu a putut fi restaurat. Închide și redeschide aplicația.',
   'workouts.empty': 'Niciun antrenament încheiat încă.',
   'workouts.history': 'Istoric',
   'workouts.loadMore': 'Arată mai multe',

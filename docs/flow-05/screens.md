@@ -911,7 +911,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Copy:** `k:workouts.title` "Antrenamente" (Workouts) [P]; `k:workouts.history` "Istoric" (History) [P]; `k:note.new` "Notiță nouă" (New note) [P] (G-001, C-CH-13);
   `k:workouts.empty` "Niciun antrenament încheiat încă." (No finished workout yet.) [P]; `k:workouts.sets` "{n} set |
   {n} seturi | {n} de seturi" (n sets, plural forms one, few, other) [P]; `k:workouts.loadMore` "Arată mai multe" (Show
-  more) [P]; `k:workouts.draftUnreadable` "Antrenamentul nu a putut fi restaurat." (Could not restore the workout.) [P]
+  more) [P]; `k:workouts.draftUnreadable` "Antrenamentul nu a putut fi restaurat. Închide și redeschide aplicația." (Could not restore the workout. Close and reopen the app.) [P]
   (F-019 validation; the unreadable draft is kept for diagnostics, not deleted).
 - **States:**
 
@@ -922,7 +922,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 | Error | List error with retry; start still works |
 | Partial | Unconfirmed finish: a top row "Neconfirmat încă" with "Încearcă din nou"; the confirmed list below; the start card shows "Antrenament neconfirmat" and no "Începe antrenamentul" (UI-D21, RV3-003) |
 | Offline | Banner; last loaded list; start works (device); retry shows `k:active.offlineFinish` |
-| Draft unreadable | "Antrenamentul nu a putut fi restaurat." in the start card, which then offers "Începe antrenamentul"; the unreadable record stays stored for diagnostics and is never uploaded (F-019 validation) |
+| Draft unreadable | "Antrenamentul nu a putut fi restaurat. Închide și redeschide aplicația." in the start card, which then offers "Începe antrenamentul"; the unreadable record stays stored for diagnostics and is never uploaded (F-019 validation) |
 
 - **Accessibility:** the list is a `ul` of links whose names include date and set count; the import card is a
   `section` with an `h2`; "Nu acum" moves focus to the next card.
@@ -3912,7 +3912,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `trainerHome.title` | Panou antrenor | Trainer panel | proposed copy |
 | `tsession.title` | {label} · antrenament din {date} | {label} · workout from {date} | approved (owner, 2026-12-14) |
 | `workouts.calendar` | Calendar | Calendar | proposed copy |
-| `workouts.draftUnreadable` | Antrenamentul nu a putut fi restaurat. | Could not restore the workout. | proposed copy |
+| `workouts.draftUnreadable` | Antrenamentul nu a putut fi restaurat. Închide și redeschide aplicația. | Could not restore the workout. Close and reopen the app. | proposed copy |
 | `workouts.empty` | Niciun antrenament încheiat încă. | No finished workout yet. | proposed copy |
 | `workouts.export` | Exportă antrenamentele (CSV) | Export the workouts, CSV | approved (owner, 2026-12-14) |
 | `workouts.history` | Istoric | History | proposed copy |

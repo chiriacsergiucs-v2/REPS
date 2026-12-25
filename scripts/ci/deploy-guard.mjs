@@ -6,10 +6,18 @@
 //     otherwise `deploy=false` with the reason (not a failure: a newer push deploys instead).
 //   workflow_dispatch (rollback, input `sha`): the sha must be a full 40-hex commit, an ancestor of (or equal to) `main`,
 //     with a recorded successful `verify` check run; otherwise exit 1 with the reason (fail closed).
+//   --tip (pages.yml, env PAGES_SHA): `deploy=true` when PAGES_SHA is empty (a run by hand) or is the `main` tip now.
 import { appendFileSync, readFileSync } from 'node:fs';
 import { isMain } from '../lib/is-main.mjs';
 
 const SHA = /^[0-9a-f]{40}$/;
+
+/** A sha and the current main tip → { deploy, reason }. */
+export function decideTip({ sha, mainTip }) {
+  if (sha !== mainTip)
+    return { deploy: false, reason: `CI sha ${sha} is no longer the main tip (${mainTip}); a newer run deploys` };
+  return { deploy: true, reason: `${sha} is the main tip` };
+}
 
 /** workflow_run payload + current main tip → { deploy, sha, reason }. */
 export function decideMain({ conclusion, event, headBranch, headSha, mainTip }) {
@@ -17,8 +25,8 @@ export function decideMain({ conclusion, event, headBranch, headSha, mainTip }) 
     return { deploy: false, reason: `CI run is not a push to main (${event} on ${headBranch})` };
   if (conclusion !== 'success') return { deploy: false, reason: `CI on ${headSha} concluded ${conclusion}` };
   if (!SHA.test(headSha ?? '')) return { deploy: false, reason: `CI run has no usable head sha (${headSha})` };
-  if (headSha !== mainTip)
-    return { deploy: false, reason: `CI sha ${headSha} is no longer the main tip (${mainTip}); a newer run deploys` };
+  const tip = decideTip({ sha: headSha, mainTip });
+  if (!tip.deploy) return tip;
   return { deploy: true, sha: headSha, reason: `CI succeeded on the main tip ${headSha}` };
 }
 
@@ -55,6 +63,15 @@ function output(values) {
 async function main() {
   const { GITHUB_EVENT_NAME: eventName, GITHUB_REPOSITORY: repo, GITHUB_EVENT_PATH } = process.env;
   if (!repo) throw new Error('GITHUB_REPOSITORY is not set');
+  if (process.argv[2] === '--tip') {
+    const sha = (process.env.PAGES_SHA ?? '').trim();
+    const decision = sha
+      ? decideTip({ sha, mainTip: (await api(`/repos/${repo}/branches/main`))?.commit?.sha })
+      : { deploy: true, reason: 'run by hand: publishing the chosen ref' };
+    console.log(decision.reason);
+    output({ deploy: decision.deploy });
+    return;
+  }
   if (eventName === 'workflow_run') {
     const run = JSON.parse(readFileSync(GITHUB_EVENT_PATH, 'utf8')).workflow_run;
     const branch = await api(`/repos/${repo}/branches/main`);

@@ -1,7 +1,7 @@
 # ADR-036: Meal slots as a reference table; widen FoodEntry with slot and entry time; extend `food_revise_entry`
 
-- Status: Accepted (owner decision 2026-12-21, Question 787; the slot model was fixed by decision G4, 2026-12-20). Nothing
-  is built.
+- Status: Accepted (owner decision 2026-12-21, Question 787; the slot model was fixed by decision G4, 2026-12-20). Built: Tasks
+  202, 204, 230 and 905.
 - Date: 2026-12-20 · Stage: decision record; change class C4 (FoodEntry contract type, a new reference table, migration on
   an existing table)
 - Evidence: `planning/tasks.json` Tasks 202 and 230; `planning/questions.json` Questions 63, 52, 53, 6; `planning/epics.json`

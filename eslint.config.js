@@ -54,7 +54,12 @@ const NO_DOM = [
 ];
 const PACKAGE_FILES = ['packages/*/src/**/*.{ts,tsx}'];
 
-// QG-07: visible text goes through t(); no text literal inside JSX.
+// QG-07: visible text goes through t(); no text literal inside JSX or in a prop that carries text. A literal shaped like
+// a message key ('legal.data.title') is allowed: the component passes it to t(), which the type check holds to real keys.
+// A literal with no letter (an icon such as '★' or '⋯') is not text.
+const TEXT_PROPS =
+  '/^(label|title|subtitle|text|message|hint|heading|caption|placeholder|alt|aria-label|aria-description|aria-roledescription|aria-valuetext)$|(Label|Text|Title|Hint)$/';
+const PROP_TEXT = 'Literal[value=/[A-Za-zĂÂÎȘȚăâîșț]/][value!=/^[a-z][A-Za-z0-9_-]*([.][A-Za-z0-9_-]+)+$/]';
 const JSX_TEXT = [
   { selector: 'JSXText[value=/\\S/]', message: 'Visible text goes through t() (QG-07); no JSX text literals.' },
   {
@@ -64,6 +69,14 @@ const JSX_TEXT = [
   {
     selector: 'JSXExpressionContainer > TemplateLiteral',
     message: 'Visible text goes through t() (QG-07); no template literals inside JSX.',
+  },
+  {
+    selector: `JSXAttribute[name.name=${TEXT_PROPS}] > ${PROP_TEXT}`,
+    message: 'Visible text goes through t() (QG-07); no text literal in a prop.',
+  },
+  {
+    selector: `JSXAttribute[name.name=${TEXT_PROPS}] > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > ${PROP_TEXT}`,
+    message: 'Visible text goes through t() (QG-07); no text literal in a prop.',
   },
 ];
 

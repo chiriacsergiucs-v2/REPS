@@ -5,27 +5,31 @@ import { t, type MessageKey } from '@reps/i18n';
 import {
   foodRoutineItems,
   foodSuggestions,
-  readDecimal,
+  validateRoutineItem,
   type Basis,
   type EnergyUnit,
   type RoutineItem,
   type RoutineItemError,
+  type RoutineItemProblems,
   type Weekday,
 } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, ListRow, Screen, TextField } from '@reps/ui-native';
+import { usePreventRemove } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
+import { confirmDiscard } from '../confirm-discard.ts';
 import { useLoad } from '../useLoad.ts';
 import { baseCommandMessage, type Note } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
-import { BASIS_KEY, decimalText, UNIT_KEY, WEEKDAY_KEY, UNITS, BASES } from './shared.ts';
+import { BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, UNITS, BASES } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
+import { inputText } from '../input-text.ts';
 
 const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
 
@@ -39,6 +43,8 @@ type Form = {
   portion: string;
   days: ReadonlySet<Weekday>;
   active: boolean;
+  /** Something was typed or chosen since the editor opened. */
+  dirty?: boolean;
 };
 const EMPTY: Form = { name: '', energy: '', unit: null, basis: null, portion: '', days: new Set(), active: true };
 
@@ -46,10 +52,10 @@ const fromItem = (item: RoutineItem): Form => ({
   itemId: item.id,
   ...(item.revision === undefined ? {} : { revision: item.revision }),
   name: item.foodName ?? '',
-  energy: decimalText(item.labelEnergyValue),
+  energy: inputText(item.labelEnergyValue),
   unit: item.energyUnit,
   basis: item.basis,
-  portion: decimalText(item.portionQuantity),
+  portion: inputText(item.portionQuantity),
   days: new Set(item.weekdays),
   active: item.active,
 });
@@ -64,7 +70,7 @@ export function RoutineScreen({ itemId }: { itemId: Uuid | null }) {
   return <Routines key={accountId} accountId={accountId} online={online} today={today} itemId={itemId} />;
 }
 
-type Errors = Partial<Record<'energy' | 'unit' | 'basis' | 'portion' | 'days', MessageKey>>;
+type Errors = RoutineItemProblems;
 
 function Routines(props: { accountId: AccountId; online: boolean; today: CivilDate; itemId: Uuid | null }) {
   const { accountId, online, today, itemId } = props;
@@ -88,19 +94,20 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
 
+  const edit = (patch: Partial<Form>) => form && setForm({ ...form, ...patch, dirty: true });
+  const discard = () => {
+    if (inFlight.current) return;
+    if (form?.dirty) confirmDiscard(() => setForm(null));
+    else setForm(null);
+  };
+  // Android back closes the open editor, not the screen.
+  usePreventRemove(form !== null, discard);
+
   const save = async (): Promise<void> => {
     if (!form || inFlight.current) return;
-    const next: Errors = {};
-    const energy = readDecimal(form.energy);
-    const portion = readDecimal(form.portion);
-    if (energy === null) next.energy = 'form.number';
-    else if (Number(energy) < 0) next.energy = 'form.notNegative'; // BR-001
-    if (form.unit === null) next.unit = 'food.form.unitRequired';
-    if (form.basis === null) next.basis = 'food.form.basisRequired';
-    if (portion === null || Number(portion) <= 0) next.portion = 'food.form.portionPositive';
-    if (form.days.size === 0) next.days = 'food.routine.needDay';
-    setErrors(next);
-    if (Object.keys(next).length > 0 || energy === null || portion === null || !form.unit || !form.basis) return;
+    const checked = validateRoutineItem(form);
+    setErrors(checked.ok ? {} : checked.error);
+    if (!checked.ok) return;
     if (!online) return setMessage({ tone: 'error', text: t('error.offlineWrite') });
     inFlight.current = true;
     setBusy(true);
@@ -109,12 +116,8 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
       ...(form.itemId ? { itemId: form.itemId } : {}),
       ...(form.revision === undefined ? {} : { baseRevision: form.revision }),
       ...(form.name.trim() === '' ? {} : { foodName: form.name.trim() }),
-      labelEnergyValue: energy,
-      energyUnit: form.unit,
-      basis: form.basis,
+      ...checked.value,
       preparationState: 'not_stated' as const,
-      portionQuantity: portion,
-      weekdays: [...form.days].sort(),
       active: form.active,
     };
     const done = await runWithPending(
@@ -192,37 +195,33 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
       ) : (
         <>
           <AppText accessibilityRole="header">{t('food.routine.add')}</AppText>
-          <TextField
-            label={t('food.form.name')}
-            value={form.name}
-            onChangeText={(name) => setForm({ ...form, name })}
-          />
+          <TextField label={t('food.form.name')} value={form.name} onChangeText={(name) => edit({ name })} />
           <TextField
             label={t('food.form.value')}
             keyboardType="decimal-pad"
             value={form.energy}
-            onChangeText={(energy) => setForm({ ...form, energy })}
+            onChangeText={(energy) => edit({ energy })}
             {...error('energy')}
           />
           <ChoiceGroup
             legend={t('food.form.unit')}
             value={form.unit}
             options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
-            onChange={(unit) => setForm({ ...form, unit })}
+            onChange={(unit) => edit({ unit })}
             {...error('unit')}
           />
           <ChoiceGroup
             legend={t('food.form.basis')}
             value={form.basis}
             options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
-            onChange={(basis) => setForm({ ...form, basis })}
+            onChange={(basis) => edit({ basis })}
             {...error('basis')}
           />
           <TextField
             label={t('food.form.portion')}
             keyboardType="decimal-pad"
             value={form.portion}
-            onChangeText={(portion) => setForm({ ...form, portion })}
+            onChangeText={(portion) => edit({ portion })}
             {...error('portion')}
           />
           <AppText variant="caption" color="muted">
@@ -237,18 +236,14 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
                 const days = new Set(form.days);
                 if (on) days.add(day);
                 else days.delete(day);
-                setForm({ ...form, days });
+                edit({ days });
               }}
             />
           ))}
           {errors.days ? <ErrorCaption text={t(errors.days)} /> : null}
-          <Checkbox
-            label={t('food.routine.active')}
-            checked={form.active}
-            onChange={(active) => setForm({ ...form, active })}
-          />
+          <Checkbox label={t('food.routine.active')} checked={form.active} onChange={(active) => edit({ active })} />
           <Button label={t('action.save')} disabled={busy} onPress={() => void save()} />
-          <Button variant="danger" label={t('food.form.discard')} onPress={() => setForm(null)} />
+          <Button variant="danger" label={t('food.form.discard')} onPress={discard} />
         </>
       )}
     </Screen>

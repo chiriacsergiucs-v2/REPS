@@ -67,6 +67,10 @@ describe('T-183 auth configuration (D-439, D-440)', () => {
     expect(value('auth.mfa.phone', 'enroll_enabled')).toBe('false');
   });
 
+  test('T-183 ADR-007 no address is confirmed without proof of the mailbox', () => {
+    expect(value('auth.email', 'enable_confirmations')).toBe('true');
+  });
+
   test('T-183 the parser reads a looser file as looser (negative self-test)', () => {
     const loose = parseToml('[auth.email]\notp_expiry = 3600 # one hour\n[auth.sessions]\ntimebox = "800h"\n');
     expect(Number(loose.get('auth.email')?.get('otp_expiry'))).toBeGreaterThan(600);

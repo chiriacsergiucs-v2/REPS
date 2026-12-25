@@ -14,7 +14,7 @@ import { formatCivilDate, t } from '@reps/i18n';
 import { tReassign } from '@reps/i18n/reassign';
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, useAnnounce } from '@reps/ui-native';
-import { router } from 'expo-router';
+import { router, usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { newOperationId } from '../../platform/commands.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -92,6 +92,14 @@ export function ReassignScreen({
   }, [sessionNoteCounts, previewKey, noteAttempt]);
 
   useAnnounce(busy ? tReassign('strength.reassign.sending') : null);
+
+  const toPick = () => {
+    if (sending.current) return;
+    setProblem(null);
+    setStage({ name: 'pick' });
+  };
+  // Android back on the preview returns to the selection; while the change is being sent it does nothing.
+  usePreventRemove(stage.name === 'preview', toPick);
 
   if (accountId === null) return null;
 
@@ -243,15 +251,7 @@ export function ReassignScreen({
             {tReassign('strength.reassign.sending')}
           </AppText>
         ) : null}
-        <Button
-          variant="secondary"
-          label={tReassign('strength.reassign.edit')}
-          disabled={busy}
-          onPress={() => {
-            setProblem(null);
-            setStage({ name: 'pick' });
-          }}
-        />
+        <Button variant="secondary" label={tReassign('strength.reassign.edit')} disabled={busy} onPress={toPick} />
       </Layout>
     );
   }

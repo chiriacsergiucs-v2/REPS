@@ -424,8 +424,8 @@ export type SavedMealInput = { mealId?: Uuid; baseRevision?: number; name: strin
 export type NutrientKey = 'fibre' | 'sugars' | 'salt' | 'saturatedFat' | 'cholesterol' | 'sodium';
 export type FoodField = 'labelEnergyValue' | 'energyUnit' | 'basis' | 'portionQuantity' | 'preparationState'
   | 'wholePortionConfirmed' | 'journalDate' | 'entryZone' | NutrientKey | 'mealSlotId' | 'eatenAt';
-export type FoodInvalidCode = 'required' | 'required_non_negative' | 'positive' | 'measure_mismatch'
-  | 'prepared_value_required' | 'unknown_zone' | 'replaced' | 'unknown' | 'bad_time';   // last two: ADR-036
+// `code` of a food Invalid: 'required' | 'required_non_negative' | 'positive' | 'non_negative' | 'measure_mismatch'
+//   | 'prepared_value_required' | 'unknown_zone' | 'replaced' | 'unknown' | 'bad_time' (last two: ADR-036).
 export type FoodError = Invalid<FoodField | 'route' | 'macros' | 'baseRevision'> | NotFound | StaleRevision<FoodEntry>
   | CommonCommandError;   // Offline: nothing stored, the form keeps its values (D-345)
 export type DayTotals = { journalDate: CivilDate; lines: { unit: EnergyUnit; totalUnrounded: Decimal; entryCount: number }[] };

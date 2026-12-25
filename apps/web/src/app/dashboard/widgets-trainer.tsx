@@ -9,7 +9,7 @@ import { tWidgets } from '@reps/i18n/widgets';
 import { err, ok } from '@reps/shared/result';
 import type { PinnedCategory } from '@reps/shared/dashboard';
 import type { Uuid } from '@reps/shared/ids';
-import { civilDateAt, deviceZone } from '@reps/shared/time';
+import { civilDateAt, deviceZone, mondayOf } from '@reps/shared/time';
 import { ClientsList, coachingWeekTags } from '../../domains/coaching/index.ts';
 import type { Connection } from '../../domains/consent/index.ts';
 import { sessionExerciseNames } from '../../domains/strength/index.ts';
@@ -18,7 +18,6 @@ import { clientPath } from '../ClientPage.tsx';
 import { href } from '../router.tsx';
 import { useServices } from '../services.tsx';
 import { clientLabel, dayText } from '../trainer-shared.ts';
-import { mondayOf } from '../week.ts';
 import { Loaded } from './loaded.tsx';
 
 const link = (to: string, label: string) => (

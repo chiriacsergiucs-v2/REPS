@@ -26,6 +26,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    needs: verified
     name: EAS build ${{ inputs.platform }} ${{ inputs.profile }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -58,3 +59,19 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: pnpm dlx eas-cli@28.5.0 build --platform "$EAS_BUILD_PLATFORM" --profile "$EAS_BUILD_PROFILE" --non-interactive --no-wait
+
+  # No environment and no secret: a ref without a green `verify` fails before the approval is asked for.
+  verified:
+    name: Green verify on the sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/ci/deploy-guard.mjs --verified

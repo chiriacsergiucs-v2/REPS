@@ -6,6 +6,7 @@
 //     otherwise `deploy=false` with the reason (not a failure: a newer push deploys instead).
 //   workflow_dispatch (rollback, input `sha`): the sha must be a full 40-hex commit, an ancestor of (or equal to) `main`,
 //     with a recorded successful `verify` check run; otherwise exit 1 with the reason (fail closed).
+//   --verified (eas-build.yml): exit 1 unless GITHUB_SHA has a successful `verify` check run (fail closed).
 //   --tip (pages.yml, env PAGES_SHA): `deploy=true` when PAGES_SHA is empty (a run by hand) or is the `main` tip now.
 import { appendFileSync, readFileSync } from 'node:fs';
 import { isMain } from '../lib/is-main.mjs';
@@ -17,6 +18,16 @@ export function decideTip({ sha, mainTip }) {
   if (sha !== mainTip)
     return { deploy: false, reason: `CI sha ${sha} is no longer the main tip (${mainTip}); a newer run deploys` };
   return { deploy: true, reason: `${sha} is the main tip` };
+}
+
+/** Conclusions of a sha's `verify` check runs → { ok, reason }. */
+export function checkVerified({ sha, verifyConclusions }) {
+  if (!verifyConclusions.includes('success'))
+    return {
+      ok: false,
+      reason: `${sha} has no successful verify check run (found: ${verifyConclusions.join(', ') || 'none'})`,
+    };
+  return { ok: true, reason: `${sha} has a green verify` };
 }
 
 /** workflow_run payload + current main tip → { deploy, sha, reason }. */
@@ -35,11 +46,8 @@ export function checkRollback({ sha, compareStatus, verifyConclusions }) {
   if (!SHA.test(sha ?? '')) return { ok: false, reason: `rollback sha must be a full 40-hex commit id, got "${sha}"` };
   if (compareStatus !== 'ahead' && compareStatus !== 'identical')
     return { ok: false, reason: `${sha} is not an ancestor of main (compare status: ${compareStatus})` };
-  if (!verifyConclusions.includes('success'))
-    return {
-      ok: false,
-      reason: `${sha} has no successful verify check run (found: ${verifyConclusions.join(', ') || 'none'})`,
-    };
+  const verified = checkVerified({ sha, verifyConclusions });
+  if (!verified.ok) return verified;
   return { ok: true, reason: `${sha} is on main with a green verify` };
 }
 
@@ -54,6 +62,11 @@ async function api(path) {
   return res.json();
 }
 
+async function verifyConclusionsOf(repo, sha) {
+  const checks = await api(`/repos/${repo}/commits/${sha}/check-runs?check_name=verify&per_page=100`);
+  return (checks?.check_runs ?? []).map((c) => c.conclusion ?? c.status);
+}
+
 function output(values) {
   const lines = Object.entries(values).map(([k, v]) => `${k}=${v}`);
   console.log(lines.join('\n'));
@@ -63,6 +76,16 @@ function output(values) {
 async function main() {
   const { GITHUB_EVENT_NAME: eventName, GITHUB_REPOSITORY: repo, GITHUB_EVENT_PATH } = process.env;
   if (!repo) throw new Error('GITHUB_REPOSITORY is not set');
+  if (process.argv[2] === '--verified') {
+    const sha = process.env.GITHUB_SHA ?? '';
+    const result = checkVerified({ sha, verifyConclusions: await verifyConclusionsOf(repo, sha) });
+    if (!result.ok) {
+      console.error(`::error::build refused: ${result.reason}`);
+      process.exit(1);
+    }
+    console.log(result.reason);
+    return;
+  }
   if (process.argv[2] === '--tip') {
     const sha = (process.env.PAGES_SHA ?? '').trim();
     const decision = sha
@@ -93,8 +116,7 @@ async function main() {
     if (SHA.test(sha)) {
       const compare = await api(`/repos/${repo}/compare/${sha}...main`);
       compareStatus = compare?.status ?? 'not found';
-      const checks = await api(`/repos/${repo}/commits/${sha}/check-runs?check_name=verify&per_page=100`);
-      verifyConclusions = (checks?.check_runs ?? []).map((c) => c.conclusion ?? c.status);
+      verifyConclusions = await verifyConclusionsOf(repo, sha);
     }
     const result = checkRollback({ sha, compareStatus, verifyConclusions });
     if (!result.ok) {

@@ -102,7 +102,7 @@ which CI stage.
 | Maestro check    | `pnpm check:maestro`                             | Local, on demand; CI S4 `mobile`                   |
 
 Before a pull request only the fast Local set runs; the rest runs in CI (D-723). SQL tests need the local stack
-(`pnpm exec supabase start`, Docker) and run when asked (D-714). The agent-file check is `node .claude/scripts/check-agent-files.mjs` (WP-010).
+(`pnpm exec supabase start`, Docker) and run when asked (D-714). The agent-file check is `node .claude/scripts/check-agent-files.mjs` (WP-010; also CI S0).
 
 ## Verify before done
 

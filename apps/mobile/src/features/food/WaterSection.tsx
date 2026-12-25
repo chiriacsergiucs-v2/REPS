@@ -6,7 +6,7 @@ import { foodData, validateWaterAmount, WATER_QUICK_ML, type WaterEntry, type Wa
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, Button, ListRow, StatusBanner, TextField, useTheme } from '@reps/ui-native';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -78,10 +78,16 @@ export function WaterSection({
     reload();
   };
 
+  // One typed add at a time: a second tap before the answer would store the amount twice.
+  const adding = useRef(false);
   const submitTyped = () => {
+    if (adding.current) return;
     const parsed = validateWaterAmount(amount);
     if (!parsed.ok) return refuse('food.water.invalid');
-    void save(parsed.value);
+    adding.current = true;
+    void save(parsed.value).finally(() => {
+      adding.current = false;
+    });
   };
 
   const restore = async (deleted: WaterEntry) => {

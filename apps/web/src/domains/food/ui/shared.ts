@@ -1,7 +1,7 @@
 // Text and error helpers shared by the food screens: every visible string goes through t() (QG-07, ADR-014), every
 // number through the model's formatters (BR-006) or Intl in ro-RO.
 import * as keys from '@reps/i18n/food-keys';
-import { baseCommandMessage } from '@reps/i18n/food-keys';
+import { baseCommandMessage, measuredAmount } from '@reps/i18n/food-keys';
 import { LOCALE, pluralText, shortDate, t, type MessageKey } from '@reps/i18n';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, Uuid } from '@reps/shared/ids';
@@ -76,7 +76,7 @@ export const decimalText = (value: Decimal): string => decimalFormat.format(valu
 /** "150 g" — the portion in its measure. */
 export function portionText(entry: FoodEntry): string | null {
   if (entry.portionQuantity === null || entry.portionMeasure === null) return null;
-  return `${decimalText(entry.portionQuantity)} ${t(MEASURE_KEY[entry.portionMeasure])}`;
+  return measuredAmount(decimalText(entry.portionQuantity), Number(entry.portionQuantity), entry.portionMeasure);
 }
 
 export const entryName = (entry: FoodEntry): string => entry.foodName ?? t('food.entry.unnamed');

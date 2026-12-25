@@ -20,7 +20,7 @@ export const roActivity = {
   'activity.field.note': 'Notiță',
   'activity.measuresHint': 'Completează cel puțin una dintre durată, distanță sau pași.',
   'activity.summary.distance': 'Distanță {value} m',
-  'activity.summary.steps': '{value} pași',
+  'activity.summary.steps': '{value} pas | {value} pași | {value} de pași',
   'activity.summary.minutes': '{value} min',
   'activity.summary.seconds': '{value} s',
   'activity.saved': 'Activitate salvată.',

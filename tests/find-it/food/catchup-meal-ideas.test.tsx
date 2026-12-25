@@ -2,7 +2,7 @@
 // The ideas read is the app's own object with its call replaced; the goal comes from the food fake.
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { t } from '@reps/i18n';
+import { pluralText, t } from '@reps/i18n';
 import type { MealIdeasResult } from '@reps/domain-food';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
@@ -73,7 +73,7 @@ describe.each(WIDTHS)('SCR-090 meal ideas at %i px', (width) => {
       await user.click(await screen.findByRole('link', { name: t('food.ideas.link') }));
       expect(await title()).toBeTruthy();
       expect(await screen.findByText('Supă de linte')).toBeTruthy();
-      expect(screen.getByText(t('food.ideas.portions', { energy: '320 kcal', n: '4' }))).toBeTruthy();
+      expect(screen.getByText(pluralText(t('food.ideas.portions', { energy: '320 kcal', n: '4' }), 4))).toBeTruthy();
       expect(screen.getByText(t('food.ideas.remaining', { energy: '650 kcal' }))).toBeTruthy();
       expect(spy).toHaveBeenCalledWith({ journalDate: DAY, limitEnergy: '2000', energyUnit: 'kcal' });
       expectHeadingOutline();

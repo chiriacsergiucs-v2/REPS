@@ -5,7 +5,7 @@
 // value and shows its typed message. Out (Task 315): saving an idea to the diary, filters by time or budget, the
 // preparation time (the data has none). All text through t() (QG-07).
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
-import { t } from '@reps/i18n';
+import { pluralText, t } from '@reps/i18n';
 import type { CivilDate } from '@reps/shared/time';
 import { resolveGoal, type FoodGoal } from '@reps/domain-food/model';
 import {
@@ -137,10 +137,13 @@ function Ideas({ result }: { result: MealIdeasResult }): ReactElement {
               <li key={idea.id} className="food__entry">
                 <span className="food__entry-text">{idea.title}</span>
                 <span className="food__meta">
-                  {t('food.ideas.portions', {
-                    energy: energyText(idea.energyPerPortion, idea.energyUnit),
-                    n: String(idea.portions),
-                  })}
+                  {pluralText(
+                    t('food.ideas.portions', {
+                      energy: energyText(idea.energyPerPortion, idea.energyUnit),
+                      n: String(idea.portions),
+                    }),
+                    idea.portions,
+                  )}
                 </span>
               </li>
             ))}

@@ -5,10 +5,11 @@
 // fallback, as in app/routes/summary-picture.ts. StoryScreen.tsx shows, shares and downloads
 // the canvas (Task 473).
 import { formatCivilDate, t } from '@reps/i18n';
+import { measuredAmount } from '@reps/i18n/food-keys';
 import { tStory } from '@reps/i18n/w2food';
 import { formatAmount, type MacroKey, type StoryContent, type StoryItem } from '@reps/domain-food/model';
 import { withoutText } from './NutrientTotals.tsx';
-import { decimalText, energyText, entriesText, MEASURE_KEY } from './shared.ts';
+import { decimalText, energyText, entriesText } from './shared.ts';
 
 // Story format: a portrait picture, 9 by 16; it grows downwards when the lines need more room, nothing is cut.
 const WIDTH = 1080;
@@ -41,7 +42,9 @@ function storyLine(item: StoryItem): string {
     case 'food_names':
       return item.name ?? t('food.entry.unnamed');
     case 'portion':
-      return tStory('food.story.portion', { portion: `${decimalText(item.quantity)} ${t(MEASURE_KEY[item.measure])}` });
+      return tStory('food.story.portion', {
+        portion: measuredAmount(decimalText(item.quantity), Number(item.quantity), item.measure),
+      });
     default: {
       const { macro, total, entriesWithout } = item.line;
       if (total === null) return t('food.day.macros.unknown', { macro: t(MACRO_NAME_KEY[macro]) });

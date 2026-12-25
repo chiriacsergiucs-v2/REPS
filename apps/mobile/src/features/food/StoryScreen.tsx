@@ -21,6 +21,7 @@ import {
   type StorySettings,
 } from '@reps/domain-food';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
+import { measuredAmount } from '@reps/i18n/food-keys';
 import { tStory } from '@reps/i18n/w2food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
@@ -38,7 +39,7 @@ import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { withoutText } from './DaySections.tsx';
 import { baseCommandMessage } from './forms.ts';
-import { decimalText, energyText, entriesText, entryName, MEASURE_KEY } from './shared.ts';
+import { decimalText, energyText, entriesText, entryName } from './shared.ts';
 
 /** The fields each variant can carry (`dayStory`, `mealStory`). */
 const FIELDS: Record<StoryContent['kind'], ReadonlyArray<StoryField>> = {
@@ -69,7 +70,9 @@ function storyLine(item: StoryItem): string {
     case 'food_names':
       return item.name ?? t('food.entry.unnamed');
     case 'portion':
-      return tStory('food.story.portion', { portion: `${decimalText(item.quantity)} ${t(MEASURE_KEY[item.measure])}` });
+      return tStory('food.story.portion', {
+        portion: measuredAmount(decimalText(item.quantity), Number(item.quantity), item.measure),
+      });
     default: {
       const { macro, total, entriesWithout } = item.line;
       if (total === null) return t('food.day.macros.unknown', { macro: t(MACRO_NAME_KEY[macro]) });

@@ -2,7 +2,7 @@
 // preparation state, a measure, a nutrient, a target unit and a weekday, and the message of the command errors every
 // write shares. The keys are the model's values; each screen types a table with its model type, so a missing value fails
 // the typecheck there.
-import type { Key } from './index.ts';
+import { pluralText, t, type Key } from './index.ts';
 
 export const UNIT_KEY = { kcal: 'food.unit.kcal', kJ: 'food.unit.kJ' } as const satisfies Record<string, Key>;
 export const BASIS_KEY = {
@@ -20,6 +20,11 @@ export const MEASURE_KEY = {
   mL: 'food.measure.ml',
   serving: 'food.measure.servings',
 } as const satisfies Record<string, Key>;
+/** "150 g", "1 porție", "20 de porții": an amount as formatted by the caller, with its measure in the matching form. */
+export function measuredAmount(amount: string, count: number, measure: keyof typeof MEASURE_KEY): string {
+  if (measure === 'serving') return pluralText(t('food.measure.servingsCount', { n: amount }), count);
+  return `${amount} ${t(MEASURE_KEY[measure])}`;
+}
 export const NUTRIENT_LABEL = {
   fibre: 'food.nutrient.fibre',
   sugars: 'food.nutrient.sugars',

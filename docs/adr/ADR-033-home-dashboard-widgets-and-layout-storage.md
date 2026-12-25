@@ -1,6 +1,6 @@
 # ADR-033: Customizable home dashboard: a widget registry, a platform-neutral layout model in `@reps/shared` and a per-account layout stored by an idempotent command
 
-- Status: Accepted (owner, 2026-12-18, Question 764: "Approve the scope change and ADR-033"). Nothing is built. Feature F-098 Customizable home dashboard, Epic 198.
+- Status: Accepted (owner, 2026-12-18, Question 764: "Approve the scope change and ADR-033"). Partly built: Tasks 752 to 758 are done; Task 759 (phone renderer and edit mode) is partly done and Task 760 (drag) is todo. Feature F-098 Customizable home dashboard, Epic 198.
 - Revision 2026-12-18 (owner answers to Questions 766, 767 and 768): a separate trainer home layout on a new route
   (SCR-069, Task 761) with its own widget catalogue; the layout is stored per account and surface; limits 24 widgets and
   8 KB per layout; a 2-column phone grid with S, M and L. Decisions 2, 4, 5 and 10, Not in this change and Defaults

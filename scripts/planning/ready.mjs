@@ -4,6 +4,7 @@
 // dropped, and not every task it needs is dropped (owner 2026-12-15, D-515: a task whose needed tasks were all dropped
 // has nothing to build on; a mix of done and dropped is ready). Legal items are warnings and never make a task unready
 // (operating-model §7.4). `goals/run.md` reads this list at the start of a run.
+import { MILESTONES } from './apply.mjs';
 import { readJson } from './lib.mjs';
 import { isMain } from '../lib/is-main.mjs';
 
@@ -23,6 +24,10 @@ export function readyTasks(store, milestone) {
 if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const milestone = args.includes('--milestone') ? args[args.indexOf('--milestone') + 1] : undefined;
+  if (args.includes('--milestone') && !MILESTONES.includes(milestone)) {
+    console.error(`plan:ready: --milestone must be one of ${MILESTONES.join(', ')}, got ${milestone ?? 'nothing'}`);
+    process.exit(1);
+  }
   const store = {
     tasks: readJson('planning/tasks.json').tasks,
     questions: readJson('planning/questions.json').questions,

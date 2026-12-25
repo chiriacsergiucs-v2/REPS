@@ -91,7 +91,10 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
         setMessage(null);
         return show({ ...deleted.session, ...back.value });
       }
-      setMessage(back.error.kind === 'stale_revision' ? t('conflict.title') : commandText(back.error));
+      if (back.error.kind !== 'stale_revision') return setMessage(commandText(back.error));
+      // The next Undo press sends the revision the database holds now.
+      setDeleted({ ...deleted, session: { ...deleted.session, revision: back.error.currentRevision } });
+      setMessage(t('conflict.title'));
     };
     return (
       <Screen scroll>

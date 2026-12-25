@@ -55,6 +55,7 @@ export function AdminScreen({ identity, accountId }: AdminScreenProps): ReactEle
 
   const change = async (key: AppSettingKey, value: string) => {
     if (!settings) return;
+    setStatus(null); // the same answer twice must be announced twice
     const sent = await identity.setAppSetting(
       { key, value, baseRevision: settings.revisions[key] },
       { operationId: newOperationId(), accountId },

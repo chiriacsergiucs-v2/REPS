@@ -1,4 +1,4 @@
-// A fixed layout (F-098, ADR-053): Training First above the workout list and Progress Hub on its own page. It draws the
+// A fixed layout (F-098, ADR-053): Training First below the workout history and Progress Hub on its own page. It draws the
 // client home's widgets in the preset's order; editing stays on the home page. Like the home page it loads the widget
 // chunk after first paint, so a chunk that does not load leaves the screen around it usable.
 import { useEffect, useState, type ReactElement } from 'react';

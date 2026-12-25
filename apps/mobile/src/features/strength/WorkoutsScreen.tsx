@@ -25,7 +25,7 @@ import { LoadingLine } from '../ui.tsx';
 type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
 const PAGE = 20;
 
-/** `summary`: what the route shows above the workouts (Training First, ADR-053); it composes other domains. */
+/** `summary`: what the route shows below the workouts (Training First, ADR-053); it composes other domains. */
 export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   const { accountId, online, now, zone, today } = useJournalContext();
   const [draft, setDraft] = useState<DraftState>('loading');
@@ -168,7 +168,6 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   return (
     <Screen scroll>
       <AppText variant="title">{t('workouts.title')}</AppText>
-      {summary}
       {draft === 'loading' ? <LoadingLine /> : null}
       {draft === 'unreadable' ? <StatusBanner tone="error" message={t('workouts.draftUnreadable')} /> : null}
       {current && current.status === 'unconfirmed' ? (
@@ -209,6 +208,7 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
       {Array.isArray(sessions) && sessions.length > shown ? (
         <Button variant="secondary" label={t('workouts.loadMore')} onPress={() => void showMore()} />
       ) : null}
+      {summary}
     </Screen>
   );
 }

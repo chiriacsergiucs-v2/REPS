@@ -1,4 +1,4 @@
-// A fixed layout (F-098, ADR-053; web: app/dashboard/PresetDashboard.tsx): Training First above the workouts and
+// A fixed layout (F-098, ADR-053; web: app/dashboard/PresetDashboard.tsx): Training First below the workouts and
 // Progress Hub on its own tab. The client home's widgets in the preset's order; editing stays on the home screen.
 import { presetLayout, type PresetId } from '@reps/shared/dashboard-presets';
 import { ESTIMATED_1RM } from '@reps/shared/dashboard-specs-more';

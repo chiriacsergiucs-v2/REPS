@@ -82,7 +82,7 @@ describe.each(WIDTHS)('strength screens at %i px', (width) => {
     };
     const { user } = renderStrength({ route: '/antrenamente', width, strength });
     await waitFor(() => expect(historyRows()).toHaveLength(20));
-    // The widgets above the history (ADR-053) read first, so only the history's next page fails.
+    // The widgets below the history (ADR-053) read first, so only the history's next page fails.
     await screen.findByRole('region', { name: tWidgets('widgets.note.title') });
     await waitFor(() => expect(screen.queryAllByText(t('state.loading'))).toEqual([]));
     failing = true;

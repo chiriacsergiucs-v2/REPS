@@ -16,7 +16,7 @@ and three layouts: Daily Command Center as the home page, Training First and Pro
    look (`reps`) stays the default and is still defined by the design-system artifact, which wins for that look.
 2. The chosen theme is part of the appearance preference on the device; it is not sent to the server.
 3. A layout is a preset of the existing widget model (`@reps/shared/dashboard-presets`). Daily is the default of the home
-   page and stays editable; Training First (above the workout list) and Progress Hub (`/progres`, RT-84) are fixed.
+   page and stays editable; Training First (below the workout history, owner choice 2026-12-25) and Progress Hub (`/progres`, RT-84) are fixed.
 4. New widgets are new types of ADR-033's registry with a forward-only migration for the server's list.
 
 ## Alternatives

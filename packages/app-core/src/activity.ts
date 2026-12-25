@@ -1,6 +1,6 @@
 // The one-line texts of an activity entry, once for the web and the Expo app (ADR-041). Its own subpath, so the activity
 // copy table loads only with the activity screen (QG-18, D-481).
-import type { ActivityEntry, ActivityValues } from '@reps/domain-strength/model';
+import type { ActivityEntry, ActivityValues } from '@reps/domain-strength';
 import { formatDecimal } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import type { Decimal } from '@reps/shared/decimal';

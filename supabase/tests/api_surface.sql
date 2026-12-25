@@ -198,6 +198,7 @@ insert into tap.exposed_function values
   ('public.coaching_edit_scheduled_message(uuid,uuid,integer,text,timestamp with time zone)'), -- C-CH-15 (Task 297)
   ('public.coaching_set_week_tag(uuid,uuid,date,text)'),            -- C-CH-16 (Task 341)
   ('public.coaching_clear_week_tag(uuid,uuid,date)'),               -- C-CH-17 (Task 341)
+  ('public.transfer_preview_undo(uuid[])'),                         -- PF-120 (ledger P6-22)
   ('public.transfer_undo_import(uuid,uuid)');                       -- C-TR-12 (Task 198)
 
 -- DP-01 private Workspace planning RPC boundary.

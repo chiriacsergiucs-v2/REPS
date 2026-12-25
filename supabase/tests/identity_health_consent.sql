@@ -183,6 +183,7 @@ create function tap.reads(p_of uuid) returns table (fn text, answer jsonb) langu
     ('strength_previous_set', format('public.strength_previous_set(%L, null)', tap.jid(p_of, 'exercise'))),
     ('strength_resume_set', format('public.strength_resume_set(%L)', tap.jid(p_of, 'exercise'))),
     ('transfer_import_candidates', 'public.transfer_import_candidates(''{jf-fp}'', ''{2026-12-07,2026-12-08}'')'),
+    ('transfer_preview_undo', format('public.transfer_preview_undo(array[%L::uuid])', tap.jid(p_of, 'session'))),
     ('transfer_list_activity_source_preferences', 'public.transfer_list_activity_source_preferences()'),
     ('transfer_list_imported_activities', 'public.transfer_list_imported_activities()')) q(fn, call)
 $$;

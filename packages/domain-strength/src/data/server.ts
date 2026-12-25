@@ -2,7 +2,14 @@
 // `runCommand` (C-PL-01: operation id, pending record, typed errors); reads go through the backend door under
 // row-level security (the owner's rows only; the database decides, ADR-009). The find-it harness passes an in-memory
 // implementation of `StrengthServer` (ui-tests.md §2).
-import { callFunction, query, readError, type RpcOutcome, type ReadError as BackendReadError } from '@reps/backend';
+import {
+  callFunction,
+  query,
+  queryAll,
+  readError,
+  type RpcOutcome,
+  type ReadError as BackendReadError,
+} from '@reps/backend';
 import { runCommand, type CommandError, type CommandName } from '@reps/backend';
 import { canonicalDecimal as canonical, type Decimal } from '@reps/shared/decimal';
 import type { NotFound } from '@reps/shared/errors';
@@ -193,7 +200,15 @@ const toEquipment = (e: RawEquipment): Equipment => ({
 
 export const backendServer: StrengthServer = {
   // The owner-only view: the table also holds the exercise names of readable clients (D-433, WP-059).
-  listExercises: () => rows<Exercise>('strength_my_exercises', 'id,name,revision,equipmentNeeded:equipment_needed'),
+  // Paged: an account's exercise list has no bound (imports add to it).
+  async listExercises() {
+    const found = await queryAll<Exercise>(
+      'strength_my_exercises',
+      'id,name,revision,equipmentNeeded:equipment_needed',
+      'id',
+    );
+    return found.ok ? found : err(readError(found.error));
+  },
   async createExercise(nameText, opts) {
     return runCommand(CREATE, { p_name: nameText }, opts);
   },

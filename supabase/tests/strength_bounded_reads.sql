@@ -5,7 +5,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(38);
+select plan(40);
 
 -- Sessions of c2 before the fixture's 7 and 8 December ones: 1 Dec (A included), 3 Dec (A excluded, B included),
 -- 5 Dec (A, deleted). The viewed session (8 Dec) gets sets of A and B beside the fixture exercise.
@@ -104,6 +104,13 @@ select tap.revoke_workouts(:c2, :r2);
 select is(tap.cl(:t, :c2, 'null'), '[]'::jsonb, 'BR-024 after revocation the bounded read is []');
 select is(tap.prev(:t, tap.s('c2', 8)), '[]'::jsonb, 'BR-024 after revocation the previous read is []');
 select is(jsonb_array_length(tap.own(:c2, 'null')), 4, 'the owner still reads her sessions');
+
+-- Ledger P6-21: the day counts of c2's live sessions; the deleted 5 December session and excluded sets are not counted.
+select is(tap.call(:c2, $$ select public.strength_daily_series('2026-12-01', '2026-12-05') $$),
+  '[{"setCount": 1, "sessionDate": "2026-12-01", "sessionCount": 1}, {"setCount": 1, "sessionDate": "2026-12-03", "sessionCount": 1}]'::jsonb,
+  'P6-21 sessions and counted sets per date');
+select is(tap.call(:t, $$ select public.strength_daily_series('2026-12-01', '2026-12-08') $$), '[]'::jsonb,
+  'P6-21 the series answers only the caller''s own sessions');
 
 select * from finish();
 rollback;

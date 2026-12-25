@@ -179,11 +179,13 @@ export function FastingSection(props: FoodContext): ReactElement {
   };
 
   const revise = async (fast: Fast, startedAt: Instant, endedAt: Instant | null) => {
-    if (!guard()) return;
+    if (inFlight.current || !guard()) return;
+    inFlight.current = true;
     const input = { fastId: fast.id, baseRevision: fast.revision, startedAt, endedAt };
     const revised = await runWithPending(pendingKey(accountId, 'food_revise_fast', fast.id), input, (operationId) =>
       props.data.reviseFast(input, { operationId, accountId }),
     );
+    inFlight.current = false;
     if (!revised.ok) {
       setMessage(t(fastMessage(revised.error)));
       if (revised.error.kind === 'stale_revision') reload();

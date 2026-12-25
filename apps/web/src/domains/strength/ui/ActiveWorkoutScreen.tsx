@@ -158,6 +158,8 @@ export function ActiveWorkoutScreen({
   const [prefillHint, setPrefillHint] = useState<string | null>(null);
   // A prefill answers late: it fills the form only for the latest choice, and only while nothing was typed.
   const chooseSeq = useRef(0);
+  // One set save at a time: a double press would add the set twice.
+  const savingSet = useRef(false);
   const formTouched = useRef(false);
   const [problems, setProblems] = useState<SetProblem[]>([]);
   const [message, setMessage] = useState<string | null>(null);
@@ -275,7 +277,7 @@ export function ActiveWorkoutScreen({
   const readOnly = frozen || busy;
 
   const saveSet = async () => {
-    if (!current) return;
+    if (!current || savingSet.current) return;
     const valid = validateSet(form);
     if (!valid.ok) return setProblems(valid.error);
     setProblems([]);
@@ -299,7 +301,10 @@ export function ActiveWorkoutScreen({
         restTimerRun: { exerciseId: current.id, startedAt: savedAt, durationSeconds: timer.durationSeconds },
       };
     }
-    if (!(await persist(next))) return;
+    savingSet.current = true;
+    const stored = await persist(next);
+    savingSet.current = false;
+    if (!stored) return;
     setMessage(null);
     setPrefillHint(null);
     toast.show({

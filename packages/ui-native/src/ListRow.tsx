@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Surface } from './Surface.tsx';
 import { AppText } from './AppText.tsx';
 import { CHEVRON } from './marks.ts';
+import { notePress } from './modal-focus.ts';
 import { useTheme } from './theme.tsx';
 import { MIN_TARGET } from './target.ts';
 
@@ -53,7 +54,10 @@ export function ListRow({ title, subtitle, onPress, onLongPress, trailing }: Lis
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')}
-        onPress={onPress}
+        onPress={(event) => {
+          notePress(event);
+          onPress();
+        }}
         onLongPress={onLongPress}
         style={({ pressed }) => ({ ...style, flex: 1, minHeight: MIN_TARGET, opacity: pressed ? 0.6 : 1 })}
       >

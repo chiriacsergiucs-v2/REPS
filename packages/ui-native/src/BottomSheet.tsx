@@ -4,6 +4,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useReduceMotion } from './a11y.ts';
 import { AppText } from './AppText.tsx';
 import { KitStateView, READY, type KitState } from './KitState.tsx';
+import { useModalFocus } from './modal-focus.ts';
 import { Surface } from './Surface.tsx';
 import { useTheme } from './theme.tsx';
 
@@ -38,6 +39,7 @@ export function BottomSheet({
 }: BottomSheetProps) {
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
+  const { titleRef, focusTitle } = useModalFocus(open);
   const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   return (
     <Modal
@@ -45,6 +47,7 @@ export function BottomSheet({
       transparent
       animationType={reduceMotion ? 'fade' : 'slide'}
       onRequestClose={onClose}
+      onShow={focusTitle}
       onDismiss={onDismiss}
     >
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
@@ -70,7 +73,7 @@ export function BottomSheet({
               keyboardShouldPersistTaps="handled"
               automaticallyAdjustKeyboardInsets
             >
-              <AppText accessibilityRole="header" variant="body">
+              <AppText ref={titleRef} accessibilityRole="header" variant="body">
                 {title}
               </AppText>
               <View

@@ -276,13 +276,14 @@ export function SessionScreen({
       <span className="strength__set-actions">
         <Button
           variant="text"
-          onPress={() =>
+          onPress={() => {
+            setMessage(null);
             setEditing({
               set: s,
               values: { load: inputText(s.loadValue), unit: s.loadUnit, reps: String(s.reps) },
               problems: [],
-            })
-          }
+            });
+          }}
           accessibleName={named(t('active.editSet'), s)}
         >
           {t('active.editSet')}
@@ -343,7 +344,8 @@ export function SessionScreen({
               </section>
             ),
           )}
-          <Problem text={message} />
+          {/* While the edit dialog is open its own message is inside it: the page is behind the modal. */}
+          <Problem text={editing ? null : message} />
         </div>
         {coaching ? <div className="strength__pane">{coaching}</div> : null}
       </div>
@@ -374,6 +376,7 @@ export function SessionScreen({
             problems={editing.problems}
             onChange={(values) => setEditing({ ...editing, values })}
           />
+          <Problem text={message} />
         </Dialog>
       ) : null}
       <ConfirmDialog

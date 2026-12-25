@@ -382,6 +382,10 @@ button.row__main {
   max-width: 100%;
   overflow-x: auto;
 }
+/* The table scrolls sideways, which clips an outline drawn outside the summary. */
+.chart__table summary:focus-visible {
+  outline-offset: -2px;
+}
 .chart__table table {
   width: 100%;
   font-variant-numeric: tabular-nums;

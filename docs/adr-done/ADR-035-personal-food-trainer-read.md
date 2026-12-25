@@ -1,6 +1,6 @@
 # ADR-035: Personal foods: trainer read through the nutrition grant
 
-- Status: Accepted (owner decision 2026-12-20, goal unblock-v1, decision G5). Nothing is built.
+- Status: Accepted (owner decision 2026-12-20, goal unblock-v1, decision G5). Built: Tasks 139 and 290.
 - Date: 2026-12-20 · Stage: decision record; change class C4 (a new trainer read path, ADR-009)
 - Evidence: `planning/tasks.json` Task 139; `planning/questions.json` Question 67 (was PA-020); `planning/epics.json`
   Epic 99; ADR-009, ADR-025, ADR-026.

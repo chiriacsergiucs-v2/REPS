@@ -43,7 +43,7 @@ export const roFood = {
   'food.water.deleted': 'Apă ștearsă',
   'food.water.empty': 'Nicio apă înregistrată',
   'food.water.row': '{ml} ml',
-  'food.water.menu': 'Opțiuni pentru apă {ml} ml',
+  'food.water.menu': 'Opțiuni pentru {ml} ml de apă',
   'food.fasting.title': 'Post',
   'food.fasting.start': 'Începe postul',
   'food.fasting.end': 'Încheie postul',

@@ -9,7 +9,7 @@ import type { Uuid } from '@reps/shared/ids';
 import { AppText, Button, ConfirmDialog, OfflineBanner, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useOnline } from '../../platform/network.ts';
 import { useAccount } from '../../session/session.tsx';
@@ -27,6 +27,9 @@ const CONFIRM = {
   workouts: { shared: 'sharing.confirmShareWorkouts', not_shared: 'sharing.confirmRevokeWorkouts' },
   nutrition: { shared: 'sharing.confirmShareFood', not_shared: 'sharing.confirmRevokeFood' },
 } as const satisfies Record<Category, Record<GrantState, string>>;
+
+const say = (category: Category, text: string) =>
+  AccessibilityInfo.announceForAccessibility([categoryName(category), text].join(': '));
 
 const actionLabel = (to: GrantState) => (to === 'shared' ? t('sharing.share') : t('sharing.revoke'));
 
@@ -97,6 +100,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
       return;
     }
     setRows((r) => ({ ...r, [category]: 'requested' }));
+    say(category, t('sharing.requested'));
     // The operation id is kept until a definitive answer (`runWithPending`, BR-019); the base version is part of the
     // intent, so sharing again after a later change is a new command.
     const input = {
@@ -111,6 +115,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
       (operationId) => consentData.changeGrant(input, { operationId, accountId: account.id }),
     );
     if (result.ok) {
+      say(category, stateName(to));
       setRows((r) => ({ ...r, [category]: 'idle' }));
     } else if (result.error.kind === 'stale_revision') {
       setRows((r) => ({ ...r, [category]: 'idle' }));
@@ -143,16 +148,18 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
         const state = typeof row === 'string' ? row : 'unconfirmed';
         return (
           <View key={category} style={{ gap: theme.spacing.space2 }}>
-            <AppText>{categoryName(category)}</AppText>
-            <AppText color="muted">{state === 'requested' ? t('sharing.requested') : stateName(confirmed)}</AppText>
-            {state === 'requested' ? null : (
-              <Button
-                label={actionLabel(to)}
-                accessibilityLabel={t('a11y.itemAction', { action: actionLabel(to), item: categoryName(category) })}
-                variant={to === 'shared' ? 'secondary' : 'danger'}
-                onPress={() => setConfirming({ category, to })}
-              />
-            )}
+            <View accessible style={{ gap: theme.spacing.space2 }}>
+              <AppText>{categoryName(category)}</AppText>
+              <AppText color="muted">{state === 'requested' ? t('sharing.requested') : stateName(confirmed)}</AppText>
+            </View>
+            {/* Kept while the change is requested, so screen-reader focus is not lost. */}
+            <Button
+              label={actionLabel(to)}
+              accessibilityLabel={t('a11y.itemAction', { action: actionLabel(to), item: categoryName(category) })}
+              variant={to === 'shared' ? 'secondary' : 'danger'}
+              disabled={state === 'requested'}
+              onPress={() => setConfirming({ category, to })}
+            />
             {state === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
             {state === 'failed' ? <StatusBanner tone="error" message={t('sharing.failed')} /> : null}
             {state === 'offline' ? <StatusBanner tone="error" message={t('error.offlineWrite')} /> : null}

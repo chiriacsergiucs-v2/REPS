@@ -64,7 +64,9 @@ describe.each(WIDTHS)('T-245 Update required at %i px', (width) => {
     await user.click(screen.getByRole('button', { name: t('auth.sendCode') }));
     await user.type(await screen.findByLabelText(t('auth.code.label')), GOOD_CODE);
     await user.click(screen.getByRole('button', { name: t('auth.verify') }));
-    expect(await screen.findByRole('heading', { level: 1, name: t('update.required.title') })).toBeTruthy();
+    const heading = await screen.findByRole('heading', { level: 1, name: t('update.required.title') });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    expect(document.title).toContain(t('update.required.title'));
     expect(checkClientVersion).toHaveBeenCalledTimes(1);
   });
 });

@@ -13,9 +13,9 @@ import {
   type ActivitySourcePreference,
   type StoredActivity,
 } from '@reps/domain-transfer/model';
-import { ChoiceGroup, EmptyState, LoadingState, readFailureText } from '../../../ui-kit/index.ts';
+import { ChoiceGroup, EmptyState, LoadingState, readFailureText, useDocumentTitle } from '../../../ui-kit/index.ts';
 import type { ActivityContext } from './activity-context.ts';
-import { formatDuration, formatKcal, formatMetres, formatStart } from './activity-format.ts';
+import { formatDuration, formatKcal, formatMetres, formatSource, formatStart } from './activity-format.ts';
 import './transfer.css';
 
 type Loaded =
@@ -26,6 +26,7 @@ type Loaded =
 export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactElement {
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
   const [save, setSave] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
+  useDocumentTitle(t('activitySource.list.title'));
 
   useEffect(() => {
     let live = true;
@@ -85,7 +86,7 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
               appearance="radios"
               value={ready.preferred}
               disabled={save === 'saving'}
-              options={sources.map((s) => ({ value: s, label: s }))}
+              options={sources.map((s) => ({ value: s, label: formatSource(s) }))}
               onChange={(source) => {
                 if (ctx.online) void choose(source);
               }}
@@ -111,7 +112,7 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
                   {ordered.map((a) => (
                     <tr key={a.id}>
                       <td>{formatStart(a.startedAt)}</td>
-                      <td>{a.source}</td>
+                      <td>{formatSource(a.source)}</td>
                       <td>{formatDuration(a.durationSeconds)}</td>
                       <td>{formatMetres(a.distanceM)}</td>
                       <td>{formatKcal(a.energyKcal)}</td>

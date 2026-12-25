@@ -59,7 +59,7 @@ export function Series({
 const loading = () => <LoadingLine />;
 const failed = (error: unknown, onRetry: () => void) => {
   const read = error as { kind: string };
-  return <RetryBlock text={readFailureText(read, t('charts.loadFailed'))} onRetry={onRetry} />;
+  return <RetryBlock text={readFailureText(read, t('charts.loadFailed'), { hasPeriod: true })} onRetry={onRetry} />;
 };
 
 function FoodPart({ state, to, onRetry }: { state: Load<SeriesDay[], unknown>; to: CivilDate; onRetry: () => void }) {

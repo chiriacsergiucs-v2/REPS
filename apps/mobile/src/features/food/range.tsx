@@ -22,7 +22,7 @@ const PROBLEM_KEY = {
   invalid: 'food.report.rangeInvalid',
   missing: 'food.report.rangeMissing',
   failed: 'food.report.loadFailed',
-  truncated: 'state.truncated',
+  truncated: 'state.truncatedPeriod',
 } as const satisfies Record<RangeProblem, MessageKey>;
 
 export const rangeText = (a: CivilDate, b: CivilDate): string =>

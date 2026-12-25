@@ -20,7 +20,7 @@ import { lazyRoute } from './lazy-route.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { JournalToday } from './routes/JournalToday.tsx';
 import { LinkAccountGate } from './LinkAccountGate.tsx';
-import { matchRoute, PATHS, safeNext } from './routes.ts';
+import { matchRoute, PATHS, safeNext, screenKey } from './routes.ts';
 import { COACHING_ROUTES } from './routes-coaching.ts';
 import { FOOD_ROUTES } from './routes-food.ts';
 import { STRENGTH_ROUTES } from './routes-strength.ts';
@@ -350,10 +350,10 @@ function Outlet(): ReactElement | null {
   }
   return (
     <RouteErrorBoundary resetKey={path}>
-      {/* Keyed by path: each route's guard and local state start fresh, and a route whose chunk is loading never keeps
-          the previous screen mounted and hidden. Nothing shows while a route chunk loads. */}
-      <Suspense key={path} fallback={null}>
-        <Fragment key={path}>{screen}</Fragment>
+      {/* Keyed by screen (the path, except on a date route): each route's guard and local state start fresh, and a route
+          whose chunk is loading never keeps the previous screen mounted and hidden. Nothing shows while it loads. */}
+      <Suspense key={screenKey(path)} fallback={null}>
+        <Fragment key={screenKey(path)}>{screen}</Fragment>
       </Suspense>
     </RouteErrorBoundary>
   );

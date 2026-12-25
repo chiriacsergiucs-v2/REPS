@@ -47,6 +47,8 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
   const messageId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const inFlight = useRef(false);
+  // Rows with a delete or undo on its way: a second tap would report a false conflict.
+  const writing = useRef(new Set<string>());
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -104,12 +106,15 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
   };
 
   const undo = async (deleted: WaterEntry) => {
+    if (writing.current.has(deleted.id)) return;
+    writing.current.add(deleted.id);
     const input = { entryId: deleted.id, baseRevision: deleted.revision, deleted: false };
     const restored = await runWithPending(
       pendingKey(accountId, 'food_set_water_deleted', deleted.id, 'undo'),
       input,
       (operationId) => data.deleteWaterEntry(input, { operationId, accountId }),
     );
+    writing.current.delete(deleted.id);
     if (!restored.ok) setMessage(t(waterMessage(restored.error)));
     reload();
   };
@@ -122,12 +127,15 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
       setMessage(t('error.offlineWrite'));
       return;
     }
+    if (writing.current.has(entry.id)) return;
+    writing.current.add(entry.id);
     const input = { entryId: entry.id, baseRevision: entry.revision, deleted: true };
     const deleted = await runWithPending(
       pendingKey(accountId, 'food_set_water_deleted', entry.id, 'delete'),
       input,
       (operationId) => data.deleteWaterEntry(input, { operationId, accountId }),
     );
+    writing.current.delete(entry.id);
     if (!deleted.ok) {
       setMessage(t(waterMessage(deleted.error)));
       return;

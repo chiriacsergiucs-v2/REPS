@@ -180,8 +180,10 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
     screen.current?.querySelector<HTMLElement>('[role="status"] button, h1'),
   );
 
+  // A second tap on Undo or Delete would send the old revision again and report a false conflict.
+  const inFlight = useRef(false);
   const write = async (deleted: boolean) => {
-    if (!entry) return;
+    if (!entry || inFlight.current) return;
     setMessage(null);
     if (!online) {
       setMessage('error.offlineWrite');
@@ -189,10 +191,12 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
     }
     const input = { entryId: entry.id, baseRevision: entry.revision };
     const key = pendingKey(accountId, 'food_set_entry_deleted', entry.id, deleted ? 'delete' : 'undo');
+    inFlight.current = true;
     const result = await runWithPending(key, input, (operationId) => {
       const opts = { operationId, accountId };
       return deleted ? data.deleteFoodEntry(input, opts) : data.undoDeleteFoodEntry(input, opts);
     });
+    inFlight.current = false;
     // Without a health consent the delete answers no record (ADR-044): the shown entry keeps its own values.
     if (result.ok) setLoad({ kind: 'ready', entry: { ...entry, ...result.value } });
     else setMessage(commandMessage(result.error));

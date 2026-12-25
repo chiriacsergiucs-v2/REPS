@@ -11,4 +11,7 @@
 In edit mode on the home screen, three buttons replace the draft with a preset; "Gata" saves it and "Anulează" drops it.
 The editable copy leaves out widgets that need a choice first (estimated 1RM).
 
+Edit mode also has undo and redo, and "Aranjamentele mele": save the current layout under a name, use, update, rename,
+duplicate or delete a saved one, and export or import a layout file (ADR-054).
+
 A saved home layout is never replaced: only accounts without one see the Daily default.

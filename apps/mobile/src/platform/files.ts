@@ -97,3 +97,28 @@ export async function shareCsvFile(file: { fileName: string; text: string }): Pr
     return false;
   }
 }
+
+/**
+ * Picks one layout file (F-098, ADR-054) and reads its text. `'too_large'` is decided from the size, before the read.
+ */
+export async function pickJsonFile(maxBytes: number): Promise<{ text: string } | null | 'too_large' | 'unreadable'> {
+  let copy: File | null = null;
+  try {
+    const picked = await DocumentPicker.getDocumentAsync({
+      type: ['application/json', 'text/plain', 'application/octet-stream'],
+      copyToCacheDirectory: true,
+      multiple: false,
+    });
+    if (picked.canceled) return null;
+    const asset = picked.assets[0];
+    if (!asset) return null;
+    copy = new File(asset.uri);
+    if (copy.size > maxBytes) return 'too_large';
+    return { text: await copy.text() };
+  } catch {
+    logUnexpected({ source: 'transfer.import', code: 'file_read_failed' });
+    return 'unreadable';
+  } finally {
+    if (copy) removeCopy(copy);
+  }
+}

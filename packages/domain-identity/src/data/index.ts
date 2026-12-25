@@ -25,7 +25,7 @@ import type { Denied, Invalid, NotFound, StaleRevision, Transport, Unauthenticat
 import type { DashboardLayout, Surface } from '@reps/shared/dashboard';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { CivilDate, Instant } from '@reps/shared/time';
-import type { DashboardLayoutRecord, LayoutRefusal } from './layout-types.ts';
+import type { DashboardLayoutRecord, LayoutRefusal, NamedLayout, NamedLayoutRefusal } from './layout-types.ts';
 import { HEALTH_CONSENT_VERSION, type HealthConsent } from '../model/consent.ts';
 import type {
   AppDefaults,
@@ -42,7 +42,7 @@ import type { NotificationDraft, NotificationPreference, PreferenceField } from 
 import { toPreference } from './notification.ts';
 import { FALLBACK_DEFAULTS, MODES, SURFACES } from '@reps/shared/appearance';
 
-export type { DashboardLayoutRecord, LayoutRefusal } from './layout-types.ts';
+export type { DashboardLayoutRecord, LayoutRefusal, NamedLayout, NamedLayoutRefusal } from './layout-types.ts';
 export {
   createDashboardController,
   type CachedLayouts,
@@ -107,6 +107,20 @@ export interface IdentityData {
     input: { surface: Surface; layout: DashboardLayout; baseRevision: number | null },
     opts: { operationId: OperationId; accountId: AccountId },
   ): Promise<Result<DashboardLayoutRecord, CommandError<LayoutRefusal | StaleRevision<DashboardLayoutRecord>>>>;
+  /** C-ID-23: the named layouts of one surface, by name (ADR-054). */
+  listNamedLayouts(input: {
+    surface: Surface;
+  }): Promise<Result<NamedLayout[], Unauthenticated | Transport | Invalid<'layout'>>>;
+  /** C-ID-24: without `id` a new one; with `id` and its revision, a new name or widgets for it. */
+  saveNamedLayout(
+    input: { surface: Surface; name: string; layout: DashboardLayout; id: Uuid | null; baseRevision: number | null },
+    opts: { operationId: OperationId; accountId: AccountId },
+  ): Promise<Result<NamedLayout, CommandError<NamedLayoutRefusal>>>;
+  /** C-ID-25: a layout already gone answers the same. */
+  deleteNamedLayout(
+    input: { id: Uuid },
+    opts: { operationId: OperationId; accountId: AccountId },
+  ): Promise<Result<null, CommandError<Invalid<'operationId'>>>>;
   /** C-ID-15 (Task 222). The recall sheet's dismissal state of the account, or null when it was never dismissed. */
   getRecallState(): Promise<Result<RecallState | null, Unauthenticated | Transport>>;
   /**
@@ -309,6 +323,33 @@ export const identityData: IdentityData = {
     }
     const record = toLayoutRecord(saved.value);
     return record.ok ? record : err(record.error);
+  },
+  async listNamedLayouts({ surface }) {
+    const outcome = await callFunction('identity_list_named_layouts', { p_surface: surface });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
+    const body = outcome.body as { ok?: boolean; value?: unknown };
+    if (body.ok !== true) return err({ kind: 'unauthenticated' });
+    const { toNamedLayouts } = await loadRecord();
+    return toNamedLayouts(body.value);
+  },
+  async saveNamedLayout({ surface, name, layout, id, baseRevision }, opts) {
+    const saved = await runCommand<unknown, NamedLayoutRefusal>(
+      'identity_save_named_layout',
+      { p_surface: surface, p_name: name, p_layout: layout, p_id: id, p_base_revision: baseRevision },
+      { ...opts, overwrites: overwrites('named_layout', surface, id ?? name) },
+    );
+    if (!saved.ok) return saved;
+    const { toNamedLayout } = await loadRecord();
+    const named = toNamedLayout(saved.value);
+    return named.ok ? named : err(named.error);
+  },
+  async deleteNamedLayout({ id }, opts) {
+    const gone = await runCommand<unknown, Invalid<'operationId'>>(
+      'identity_delete_named_layout',
+      { p_id: id },
+      { ...opts, overwrites: overwrites('named_layout_delete', id) },
+    );
+    return gone.ok ? ok(null) : gone;
   },
   async getRecallState() {
     const outcome = await callFunction('identity_get_recall_state', {});

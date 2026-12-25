@@ -11,7 +11,7 @@ import { Button } from '../../ui-kit/index.ts';
 import { useOnlineStatus, useServices } from '../services.tsx';
 import { DashboardGrid, type WidgetViews } from './DashboardGrid.tsx';
 import type { Dashboard } from './useDashboard.ts';
-import type { EditContext } from './EditMode.tsx';
+import type { EditContext } from './edit-context.ts';
 import { WIDGET_SPECS } from './specs.ts';
 import { useDashboard, type DashboardInput } from './useDashboard.ts';
 
@@ -67,8 +67,8 @@ export function DashboardHost({
     ...(defaults ? { defaults } : {}),
   });
   const ctx: EditContext = useMemo(
-    () => ({ dashboard, registry, titleOf, views }),
-    [dashboard, registry, titleOf, views],
+    () => ({ dashboard, registry, titleOf, views, accountId, enabled, connections }),
+    [dashboard, registry, titleOf, views, accountId, enabled, connections],
   );
   // Leaving edit mode removes the focused control: focus goes back to "Personalizează".
   const editButton = useRef<HTMLButtonElement>(null);

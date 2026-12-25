@@ -173,6 +173,11 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.identity_get_dashboard_layout(text)'),                    -- C-ID-13 (Task 756)
   ('public.identity_set_dashboard_layout(uuid,text,jsonb,integer)'); -- C-ID-14 (Task 756)
+-- named layouts (Task 913, F-098); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.identity_list_named_layouts(text)'),                              -- C-ID-23 (Task 913)
+  ('public.identity_save_named_layout(uuid,text,text,jsonb,uuid,integer)'), -- C-ID-24 (Task 913)
+  ('public.identity_delete_named_layout(uuid,uuid)');                        -- C-ID-25 (Task 913)
 -- recall state (Task 222, F-121); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.identity_get_recall_state()'),                           -- C-ID-15 (Task 222)

@@ -1021,7 +1021,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:set.unit` "Unitate" (Unit) [P]; `k:set.reps` "Repetări" (Repetitions) [P]; `k:set.summary` "{load} {unit} ×
   {reps}" (load unit × reps, e.g. 30 kg × 10) [B:873]; `k:active.unconfirmed` "Antrenamentul nu este confirmat încă.
   Este păstrat pe acest dispozitiv." (The workout is not confirmed yet. It is kept on this device.) [P];
-  `k:active.rejected` "Serverul nu a acceptat antrenamentul. Verifică seturile și încearcă din nou." (The server did
+  `k:active.rejected` "Antrenamentul nu a fost acceptat. Verifică seturile și încearcă din nou." (The server did
   not accept the workout. Check the sets and try again.) [P] (SM-3 row 11); `k:timer.running` "Pauză {time}" (Rest
   {time}) [P]; `k:timer.stop` "Oprește" (Stop) [P]; `k:timer.done` "Pauza s-a încheiat" (Rest over) [P];
   `k:reminder.cue` "Memento: {text}" (Reminder: {text}) [P]; `k:reminder.private` "Doar tu vezi asta." (Only you can
@@ -1640,7 +1640,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ┌──────────────────────────────┐
 │ h1 Partajare cu Alex         │
 │ Alex · alex@exemplu.ro       │
-│ Starea confirmată de server  │
+│ Starea confirmată            │
 │ CMP-164 Antrenamente         │
 │   Partajat    [ Retrage accesul ] │ [B:875]
 │ CMP-164 Jurnal de mâncare    │
@@ -1666,7 +1666,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Validation:** only the owning client reaches this route (server-enforced; others get SCR-003-like not found).
 - **Outcomes:** new grant version; next trainer request evaluated against it (BR-024).
 - **Copy:** `k:sharing.title` "Partajare cu {trainer}" (Sharing with {trainer}) [P]; `k:sharing.confirmedLabel` "Starea
-  confirmată de server" (State confirmed by the server) [P]; `k:sharing.workouts` "Antrenamente" (Workouts) [P];
+  confirmată" (State confirmed) [P]; `k:sharing.workouts` "Antrenamente" (Workouts) [P];
   `k:sharing.food` "Jurnal de mâncare" (Food journal) [P]; `k:sharing.shared` "Partajat" (Shared) [P];
   `k:sharing.notShared` "Nepartajat" (Not shared) [P]; `k:sharing.failed` "Modificarea nu a fost aplicată — încearcă din
   nou" (Change not applied — try again) [P]; `k:sharing.endHint` "Pentru a opri complet partajarea, retrage accesul la
@@ -3166,7 +3166,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `active.offlineFinish` | Fără conexiune — antrenamentul rămâne pe acest dispozitiv. | No connection — your workout is kept on this device. | proposed copy |
 | `active.plates` | Discuri | Plates | proposed copy |
 | `active.prefillFrom` | din {date} | from {date} | proposed copy |
-| `active.rejected` | Serverul nu a acceptat antrenamentul. Verifică seturile și încearcă din nou. | The server did not accept the workout. Check the sets and try again. | proposed copy |
+| `active.rejected` | Antrenamentul nu a fost acceptat. Verifică seturile și încearcă din nou. | The server did not accept the workout. Check the sets and try again. | proposed copy |
 | `active.repsInteger` | Repetările trebuie să fie un număr întreg. | Repetitions must be a whole number. | proposed copy |
 | `active.repsMin` | Repetările trebuie să fie cel puțin 1. | Repetitions must be 1 or more. | proposed copy |
 | `active.resumed` | Antrenament în desfășurare — reluat | Workout in progress — resumed | proposed copy |
@@ -3861,7 +3861,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `set.reps` | Repetări | Repetitions | proposed copy |
 | `set.summary` | {load} {unit} × {reps} | load unit × reps, e.g. 30 kg × 10 | B:873 |
 | `set.unit` | Unitate | Unit | proposed copy |
-| `sharing.confirmedLabel` | Starea confirmată de server | State confirmed by the server | proposed copy |
+| `sharing.confirmedLabel` | Starea confirmată | State confirmed | proposed copy |
 | `sharing.confirmRevokeFood` | {trainer} nu va mai vedea jurnalul tău de mâncare. | {trainer} will no longer see your food journal. | proposed copy |
 | `sharing.confirmRevokeWorkouts` | {trainer} nu va mai vedea antrenamentele tale. | {trainer} will no longer see your workouts. | proposed copy |
 | `sharing.confirmShareFood` | {trainer} va vedea jurnalul tău de mâncare. | {trainer} will see your food journal. | proposed copy |

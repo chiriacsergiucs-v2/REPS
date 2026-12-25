@@ -41,7 +41,7 @@ export const roStrength = {
   'active.stateDraftKept': 'Antrenament păstrat pe dispozitiv',
   'active.plates': 'Discuri',
   'active.prefillFrom': 'din {date}',
-  'active.rejected': 'Serverul nu a acceptat antrenamentul. Verifică seturile și încearcă din nou.',
+  'active.rejected': 'Antrenamentul nu a fost acceptat. Verifică seturile și încearcă din nou.',
   'active.repsInteger': 'Repetările trebuie să fie un număr întreg.',
   'active.repsMin': 'Repetările trebuie să fie cel puțin 1.',
   'active.resumed': 'Antrenament în desfășurare — reluat',

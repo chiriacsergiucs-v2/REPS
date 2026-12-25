@@ -10,8 +10,8 @@ export const roScheduleRemove = {
 } as const satisfies Record<string, string>;
 
 export const roFinishStatus = {
-  'strength.finish.pending.waiting': 'Antrenamentul nu este încă confirmat de server.',
-  'strength.finish.pending.confirmed': 'Antrenament confirmat de server.',
+  'strength.finish.pending.waiting': 'Antrenamentul nu este încă confirmat.',
+  'strength.finish.pending.confirmed': 'Antrenament confirmat.',
 } as const satisfies Record<string, string>;
 
 /** The text of an override removal key; `{name}` placeholders are filled from `params` (never parsed as markup). */

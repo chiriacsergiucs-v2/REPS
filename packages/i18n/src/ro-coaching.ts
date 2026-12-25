@@ -37,7 +37,7 @@ export const roCoaching = {
   'category.workouts': 'antrenamente',
   'category.food': 'jurnalul de mâncare',
   'sharing.title': 'Partajare cu {trainer}',
-  'sharing.confirmedLabel': 'Starea confirmată de server',
+  'sharing.confirmedLabel': 'Starea confirmată',
   'sharing.workouts': 'Antrenamente',
   'sharing.food': 'Jurnal de mâncare',
   'sharing.shared': 'Partajat',

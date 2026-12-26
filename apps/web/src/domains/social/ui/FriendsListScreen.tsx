@@ -162,9 +162,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
             <ul className="social__list">
               {overview.value.groups.map((group) => (
                 <li key={group.groupId} className="social__item">
-                  <h3>
-                    {group.state === 'member' ? <a href={groupHref(group.groupId)}>{group.name}</a> : group.name}
-                  </h3>
+                  <h3>{group.state === 'member' ? <a href={groupHref(group.groupId)}>{group.name}</a> : group.name}</h3>
                   {group.state === 'invited' ? (
                     <>
                       <p>{tSocial('social.group.invited')}</p>
@@ -208,7 +206,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                 label={tSocial('social.group.name')}
                 value={groupName}
                 onChange={setGroupName}
-                error={groupError}
+                {...(groupError ? { error: groupError } : {})}
               />
               <Button variant="secondary" type="submit" busy={busy}>
                 {tSocial('social.group.create')}

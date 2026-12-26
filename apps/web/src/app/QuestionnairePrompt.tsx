@@ -63,7 +63,7 @@ export function QuestionnairePrompt(): ReactElement | null {
     <>
       {due.map((item) => (
         <DueCard
-          key={`${item.questionnaire.relationshipId}:${item.dueDate}:${item.questionnaire.revision}`}
+          key={[item.questionnaire.relationshipId, item.dueDate, item.questionnaire.revision].join()}
           item={item}
           source={source}
           accountId={accountId}

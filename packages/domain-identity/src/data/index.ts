@@ -154,7 +154,7 @@ export interface IdentityData {
     accountId: AccountId;
   }): Promise<Result<OnboardingSeen, CommandError<never>>>;
   /** Task 480. Whether the account has seen the onboarding. Absent in fakes that do not exercise it. */
-  getOnboardingSeen?(): Promise<Result<boolean, ReadError>>;
+  getOnboardingSeen?(): Promise<Result<boolean, Unauthenticated | Transport | Truncated>>;
   /** Calls `notify(null)` when the session ends without a sign-out from this app (expiry, revocation). */
   watchSession(notify: (session: Session | null) => void): () => void;
 }

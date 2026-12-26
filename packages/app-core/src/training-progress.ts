@@ -1,11 +1,6 @@
 // The session lists behind the personal-records and exercise-progress widgets, once for the web and the Expo app
 // (ADR-041).
-import {
-  estimateForSet,
-  exerciseRecords,
-  type ExerciseRecords,
-  type WorkoutSession,
-} from '@reps/domain-strength';
+import { estimateForSet, exerciseRecords, type ExerciseRecords, type WorkoutSession } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { ok, type Result } from '@reps/shared/result';

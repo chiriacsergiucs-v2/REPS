@@ -32,10 +32,7 @@ export const newSocialOperationId = (): OperationId => newOperationId();
 type Body<T> = { ok: true; value: T } | { ok: false; error: { kind: string } };
 
 /** A read function's typed answer; a server error other than `not_found` reads as `unconfirmed`. */
-async function read<T>(
-  name: string,
-  args: Record<string, unknown>,
-): Promise<Result<T, NotFound | SocialReadError>> {
+async function read<T>(name: string, args: Record<string, unknown>): Promise<Result<T, NotFound | SocialReadError>> {
   const outcome = await callFunction(name, args);
   if (outcome.kind !== 'answer') return err(readError(outcome));
   const body = outcome.body as Body<T>;
@@ -45,11 +42,8 @@ async function read<T>(
   return err({ kind: 'unconfirmed' });
 }
 
-const send = (
-  name: Parameters<typeof retryCommand>[0],
-  args: Record<string, unknown>,
-  opts: SocialCommandOpts,
-): Done => retryCommand<unknown, NotFound | Invalid>(name, args, opts.operationId);
+const send = (name: Parameters<typeof retryCommand>[0], args: Record<string, unknown>, opts: SocialCommandOpts): Done =>
+  retryCommand<unknown, NotFound | Invalid>(name, args, opts.operationId);
 
 export const socialData: SocialData = {
   overview: async () => {

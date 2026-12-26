@@ -37,8 +37,4 @@ export {
   type Questionnaire,
   type QuestionnaireAnswer,
 } from './model/questionnaire.ts';
-export {
-  coachingQuestionnaire,
-  type CoachingQuestionnaire,
-  type QuestionnaireError,
-} from './data/questionnaire.ts';
+export { coachingQuestionnaire, type CoachingQuestionnaire, type QuestionnaireError } from './data/questionnaire.ts';

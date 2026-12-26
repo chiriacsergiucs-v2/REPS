@@ -5,11 +5,7 @@
 import { exerciseIds, newestFirst, PERIODS, progressPoints, readRecentRecords } from '@reps/app-core/training-progress';
 import { coachingData } from '@reps/domain-coaching';
 import { foodData, goalProgress, MACRO_KEYS, macroSummary, resolveGoal, formatEnergy } from '@reps/domain-food';
-import {
-  strengthData,
-  type Exercise,
-  type WorkoutSession,
-} from '@reps/domain-strength';
+import { strengthData, type Exercise, type WorkoutSession } from '@reps/domain-strength';
 import { formatCivilDate, formatDecimal, pluralText } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import {

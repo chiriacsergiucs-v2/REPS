@@ -74,7 +74,7 @@ function Row({ row, foods, onRow, onConfirm, onDiscard }: IngredientLinesProps &
         </select>
       </label>
       <NumberField
-        id={`recipe-row-${row.key}`}
+        id={['recipe-row', row.key].join('-')}
         label={tRecipe('food.recipe.builder.grams')}
         unitSuffix={t('food.measure.g')}
         value={row.grams}

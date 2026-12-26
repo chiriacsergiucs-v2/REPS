@@ -86,7 +86,9 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
                   input,
                   (opts) => data.inviteToGroup(input, opts),
                   (error) =>
-                    error.kind === 'invalid' && error.code === 'already_member' ? tSocial('social.group.already') : null,
+                    error.kind === 'invalid' && error.code === 'already_member'
+                      ? tSocial('social.group.already')
+                      : null,
                 ).then((ok) => {
                   if (!ok) return;
                   setInvited(true);

@@ -69,9 +69,7 @@ export function CircleScreen({ data, accountId, circleHref }: CircleScreenProps)
       </form>
       <form
         className="consent__form"
-        onSubmit={(e) =>
-          void run('join', e, () => data.acceptInvitation({ code }, { operationId: newOperationId() }))
-        }
+        onSubmit={(e) => void run('join', e, () => data.acceptInvitation({ code }, { operationId: newOperationId() }))}
       >
         <h2>{tCircle('circle.join')}</h2>
         <TextField

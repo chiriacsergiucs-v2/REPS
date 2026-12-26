@@ -93,9 +93,7 @@ function Events({ data, accountId, circle, now }: FeedingEventScreenProps & { ci
         <ul className="consent__list">
           {list.value.map((event) => (
             <li key={event.id} className="consent__invitation">
-              <p>
-                {tCircle(`circle.kind.${event.kind}`)} · {formatDateTime(event.occurredAt)}
-              </p>
+              <p>{[tCircle(`circle.kind.${event.kind}`), formatDateTime(event.occurredAt)].join(' · ')}</p>
               <p className="consent__meta">
                 {tCircle(event.recordedByMe ? 'circle.recordedByMe' : 'circle.recordedBy', {
                   role: event.recordedRole,

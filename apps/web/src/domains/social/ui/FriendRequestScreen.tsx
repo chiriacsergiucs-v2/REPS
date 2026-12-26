@@ -50,7 +50,7 @@ export function FriendRequestScreen({ data, accountId, onSent }: FriendRequestSc
           autoCapitalize="off"
           autoComplete="off"
           spellCheck={false}
-          error={missing ? tSocial('social.request.required') : undefined}
+          {...(missing ? { error: tSocial('social.request.required') } : {})}
         />
         <Checkbox label={tSocial('social.friends.shareName')} checked={shareName} onChange={setShareName} />
         {failure ? <p role="alert">{failure}</p> : null}

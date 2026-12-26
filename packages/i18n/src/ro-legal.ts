@@ -61,6 +61,11 @@ export const roLegal = {
   'legal.about.build': 'Versiunea',
   'legal.about.buildValue': '{build} ({sha})',
   'legal.about.controller': 'Operatorul datelor',
+  'legal.about.sources': 'Surse de date',
+  'legal.about.sourcesFood':
+    'Alimente: Open Food Facts (licența ODbL), USDA FoodData Central și instrucțiunea alimentară L-12.',
+  'legal.about.sourcesExercises':
+    'Exerciții: Open Exercise Atlas, free-exercise-db și „Exercise data by MoveKit (movekit.com), CC BY 4.0”.',
 } as const satisfies Record<string, string>;
 
 /** The data and recipient lines of the privacy notice (SCR-058), in order: one list for the web and the phone app. */

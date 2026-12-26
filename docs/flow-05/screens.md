@@ -2629,7 +2629,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Actions:** "Înapoi"; the notice link.
 - **Copy:** `k:legal.about.title` "Despre Reps" (About Reps) [P]; `k:legal.about.app` "Aplicația" (The app) [P];
   `k:legal.about.appName` "Reps" (Reps, the product name) [P]; `k:legal.about.build` "Versiunea" (Version) [P];
-  `k:legal.about.buildValue` "{build} ({sha})" (build number and commit) [P]; `k:legal.about.controller` "Operatorul
+  `k:legal.about.buildValue` "{build} ({sha})" (build number and commit) [P]; `k:legal.about.sources` "Surse de date" (Data sources) [P]; `k:legal.about.sourcesFood` "Alimente: Open Food Facts (licența ODbL), USDA FoodData Central și instrucțiunea alimentară L-12." (food data credits) [P];
+  `k:legal.about.sourcesExercises` "Exerciții: Open Exercise Atlas, free-exercise-db și „Exercise data by MoveKit (movekit.com), CC BY 4.0”." (exercise data credits) [P]; `k:legal.about.controller` "Operatorul
   datelor" (The data controller) [P]; the identity labels and the notice link as SCR-058.
 - **Validation:** none.
 - **Outcomes:** none; reading only.
@@ -3753,6 +3754,9 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `legal.about.build` | Versiunea | Version | proposed copy |
 | `legal.about.buildValue` | {build} ({sha}) | build number and commit | proposed copy |
 | `legal.about.controller` | Operatorul datelor | The data controller | proposed copy |
+| `legal.about.sources` | Surse de date | Data sources | proposed copy |
+| `legal.about.sourcesExercises` | Exerciții: Open Exercise Atlas, free-exercise-db și „Exercise data by MoveKit (movekit.com), CC BY 4.0”. | exercise data credits | proposed copy |
+| `legal.about.sourcesFood` | Alimente: Open Food Facts (licența ODbL), USDA FoodData Central și instrucțiunea alimentară L-12. | food data credits | proposed copy |
 | `legal.about.title` | Despre Reps | About Reps | proposed copy |
 | `legal.aboutLink` | Despre Reps | About Reps | proposed copy |
 | `legal.basis.body` | Datele din jurnal le prelucrăm pe baza consimțământului tău explicit, conform art. 9 alin. (2) lit. a) din Regulamentul (UE) 2016/679 (RGPD), pe care îl dai înainte de prima înregistrare. Îți poți retrage consimțământul oricând, din Cont. După retragere nu mai poți adăuga înregistrări noi, iar datele existente rămân până la ștergerea contului. | We process the journal data on your explicit consent under GDPR Art. 9 2 a, which you give before the first entry. You can withdraw it at any time, from Account. After withdrawal you cannot add new entries, and the existing data stays until the account is deleted. | proposed copy |
@@ -3959,7 +3963,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 799 keys; 718 proposed copy, 71 approved by the owner, 10 observed in the baseline.
+Total: 802 keys; 721 proposed copy, 71 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

@@ -35,6 +35,9 @@ export function AboutScreen() {
       </View>
       <AppText accessibilityRole="header">{t('legal.about.controller')}</AppText>
       <ControllerDetails controller={controller} />
+      <AppText accessibilityRole="header">{t('legal.about.sources')}</AppText>
+      <AppText>{t('legal.about.sourcesFood')}</AppText>
+      <AppText>{t('legal.about.sourcesExercises')}</AppText>
       <ListRow title={t('legal.privacyLink')} onPress={() => router.push(PRIVACY_HREF)} />
     </Screen>
   );

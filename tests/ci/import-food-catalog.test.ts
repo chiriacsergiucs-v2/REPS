@@ -22,6 +22,7 @@ const HEADER = [
   'data_quality_errors_tags',
   'generic_name',
   'stores',
+  'brands',
 ];
 const line = (cells: Partial<Record<string, string>>) =>
   HEADER.map(
@@ -60,6 +61,8 @@ describe('column mapping', () => {
         carbohydratePer100g: null,
         nutriscoreGrade: null,
         verification: null,
+        brand: null,
+        aliases: null,
       },
     });
   });

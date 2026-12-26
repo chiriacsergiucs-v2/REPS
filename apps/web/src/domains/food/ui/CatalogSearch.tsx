@@ -129,11 +129,14 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
           ) : null}
           <span className="food__meta">
             {[
+              product.brand,
               product.energyKcalPer100g === null
                 ? t('food.catalog.search.noEnergy')
                 : t('food.catalog.search.perHundred', { energy: energyText(product.energyKcalPer100g, 'kcal') }),
               t(`food.catalog.source.${product.source}`),
-            ].join(' · ')}
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </span>
           {__FEATURE_F_105__ && product.verification === 'verified' ? (
             <span className="food__badge">{t('food.catalog.verified')}</span>

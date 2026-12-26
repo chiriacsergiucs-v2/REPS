@@ -46,24 +46,31 @@ function Routes() {
   }, [account]);
   useInvitationLinks(account !== null);
 
+  const statusBar = <StatusBar style={statusBarStyle(theme)} />;
   if (restoring) {
     return (
-      <Screen>
-        <Loading label={t('state.loading')} />
-      </Screen>
+      <>
+        {statusBar}
+        <Screen>
+          <Loading label={t('state.loading')} />
+        </Screen>
+      </>
     );
   }
   if (updateRequired) {
     return (
-      <Screen>
-        <AppText variant="title">{t('update.required.title')}</AppText>
-        <AppText>{t('update.required.bodyApp')}</AppText>
-      </Screen>
+      <>
+        {statusBar}
+        <Screen>
+          <AppText variant="title">{t('update.required.title')}</AppText>
+          <AppText>{t('update.required.bodyApp')}</AppText>
+        </Screen>
+      </>
     );
   }
   return (
     <>
-      <StatusBar style={statusBarStyle(theme)} />
+      {statusBar}
       <Stack
         screenOptions={{
           headerShown: false,

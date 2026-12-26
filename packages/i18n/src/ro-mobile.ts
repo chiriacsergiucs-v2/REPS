@@ -23,4 +23,9 @@ export const roMobile = {
   // Audit P5-56: the phone cannot reload a page, and its texts ship inside the app, so new text needs an app update.
   'consent.staleApp': 'Textul acordului s-a schimbat. Actualizează aplicația ca să vezi textul nou.',
   'strength.reassign.goneApp': 'Unele seturi nu mai există. Închide ecranul, deschide-l din nou și reia mutarea.',
+  // The searchable own-food picker and the stored lines of a copied recipe in the builder.
+  'food.picker.search': 'Caută în listă',
+  'food.picker.none': 'Nu am găsit nimic.',
+  'food.picker.more': 'Afișate {shown} din {total}. Scrie mai mult ca să restrângi lista.',
+  'food.recipe.storedLines': 'Ingrediente salvate ca text',
 } as const satisfies Record<string, string>;

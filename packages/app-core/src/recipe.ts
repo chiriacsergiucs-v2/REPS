@@ -76,6 +76,8 @@ function recipeIngredientLines(
   start: { draft: RecipeDraft; staleLines: boolean },
   names: ReadonlyMap<string, string>,
 ): { ingredientLines?: string[] | null } {
+  // A copied library recipe has its lines as text only (C-FO-101): no save replaces or clears them.
+  if (start.staleLines && start.draft.lines.length === 0) return {};
   if (draft.lines.some((l) => l.text !== undefined)) {
     return {
       ingredientLines: draft.lines.map(

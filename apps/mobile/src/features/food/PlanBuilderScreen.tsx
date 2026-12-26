@@ -11,7 +11,7 @@ import {
   type PlanVariant,
   type TrainingWeek,
 } from '@reps/app-core/plan';
-import { t } from '@reps/i18n';
+import { t, uniqueNames } from '@reps/i18n';
 import { baseCommandMessage } from '@reps/i18n/food-keys';
 import { tPlan } from '@reps/i18n/food-plan';
 import {
@@ -38,8 +38,9 @@ import {
   StatusBanner,
   TextButton,
   TextField,
+  useFormFocus,
 } from '@reps/ui-native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { readFailureText } from '../read-failure.ts';
@@ -102,7 +103,8 @@ export function PlanBuilderScreen(props: PlanBuilderScreenProps) {
   );
 }
 
-type Preview = { draft: DraftPlan; input: MealPlanInput };
+/** `shown`: a new number for each generated draft, so screen-reader focus moves to it again. */
+type Preview = { draft: DraftPlan; input: MealPlanInput; shown: number };
 
 function Builder(
   props: PlanBuilderScreenProps & {
@@ -133,6 +135,8 @@ function Builder(
   const [portions, setPortions] = useState<Readonly<Record<string, string>>>({});
   const [preview, setPreview] = useState<Preview | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const generated = useRef(0);
+  const { headingRef } = useFormFocus(preview ? String(preview.shown) : null);
   const [state, setState] = useState<'idle' | 'saving' | 'unconfirmed' | 'saved'>('idle');
   const exists = state !== 'saved' && state !== 'unconfirmed' && props.hasPlan(weekStart);
   const held = state === 'saving' || state === 'unconfirmed';
@@ -168,6 +172,9 @@ function Builder(
 
   const mealName = (index: number): string => loaded.slots[index]?.label ?? '';
   const recipesChosen = chosenRecipes(loaded.recipes, loaded.slots, chosen);
+  // Every meal lists the same recipes, so a checkbox's spoken name carries its meal; repeated names get an ordinal.
+  const slotNames = uniqueNames(loaded.slots.map((slot) => slot.label));
+  const recipeNames = uniqueNames(loaded.recipes.map((recipe) => recipe.name));
 
   const toggle = (set: ReadonlySet<string>, key: string, on: boolean): Set<string> => {
     const next = new Set(set);
@@ -193,7 +200,7 @@ function Builder(
       recipes: loaded.recipes,
     });
     if (!built.ok) return setError(built.error);
-    setPreview(built.value);
+    setPreview({ ...built.value, shown: ++generated.current });
   };
 
   const save = async (): Promise<void> => {
@@ -335,14 +342,17 @@ function Builder(
 
       {loaded.recipes.length === 0 ? <AppText>{tPlan('food.plan.generate.noRecipes')}</AppText> : null}
       {loaded.recipes.length > 0
-        ? loaded.slots.map((slot) => (
+        ? loaded.slots.map((slot, slotAt) => (
             <Section key={slot.id} title={tPlan('food.plan.generate.recipes', { meal: slot.label })}>
-              {loaded.recipes.map((recipe) => {
+              {loaded.recipes.map((recipe, recipeAt) => {
                 const key = `${slot.id} ${recipe.id}`;
                 return (
                   <Checkbox
                     key={recipe.id}
                     label={recipe.name}
+                    accessibilityLabel={[recipeNames[recipeAt] ?? recipe.name, slotNames[slotAt] ?? slot.label].join(
+                      ', ',
+                    )}
                     checked={chosen.has(key)}
                     disabled={held}
                     onChange={(on) => edit(() => setChosen(toggle(chosen, key, on)))}
@@ -368,7 +378,10 @@ function Builder(
       <Button label={tPlan('food.plan.generate.submit')} disabled={exists || held} onPress={generate} />
 
       {preview ? (
-        <Section title={tPlan('food.plan.generate.preview')}>
+        <Section>
+          <AppText ref={headingRef} accessibilityRole="header">
+            {tPlan('food.plan.generate.preview')}
+          </AppText>
           {preview.draft.days.map((day) => (
             <Section
               key={day.date}

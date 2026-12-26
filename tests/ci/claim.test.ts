@@ -192,3 +192,12 @@ describe('Task 876 claim.mjs lock', () => {
     expect(await exit).toBe(0);
   });
 });
+
+describe('Audit P1-80 next-migration without the base', () => {
+  test('exits 1 with a message and hands out no timestamp', () => {
+    const result = claim('next-migration', 'one', 'no-such-ref');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('next-migration: cannot read');
+    expect(result.stdout).toBe('');
+  });
+});

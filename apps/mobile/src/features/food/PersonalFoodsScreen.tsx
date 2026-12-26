@@ -27,6 +27,7 @@ import { FEATURE_F_028, FEATURE_F_030 } from '../feature-constants.ts';
 import { baseCommandMessage } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { LogServing } from './LogServing.tsx';
+import { RecipeTabs } from './RecipeTabs.tsx';
 import { ServingControls } from './ServingControls.tsx';
 import { BASIS_KEY, energyText, UNIT_KEY, UNITS } from './shared.ts';
 import { useHeldCommand } from './use-held-command.ts';
@@ -144,6 +145,7 @@ function PersonalFoods({
             <AppText variant="title" accessibilityRole="header">
               {t('food.personal.title')}
             </AppText>
+            <RecipeTabs current="foods" />
             {foods.status === 'loading' ? <LoadingLine /> : null}
             {foods.status === 'error' ? <RetryBlock error={foods.error} onRetry={reload} /> : null}
             {foods.status === 'ready' && foods.value.length === 0 ? (

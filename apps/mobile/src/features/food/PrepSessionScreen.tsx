@@ -6,7 +6,7 @@ import { buildPrepSession, foodPlans, foodPrep, weekPlan, weekStartOf, type Prep
 import type { AccountId } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, Card, Checkbox, ListRow, Screen } from '@reps/ui-native';
+import { AppText, BackControl, Card, Checkbox, ListRow, Screen, TextButton } from '@reps/ui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
@@ -57,6 +57,9 @@ function Prep({ accountId, today }: { accountId: AccountId; today: CivilDate }) 
       {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
       {answer === null ? <AppText color="muted">{tPrep('food.prep.noPlan')}</AppText> : null}
       {session && !session.ok ? <AppText color="muted">{tPrep('food.prep.noRecipes')}</AppText> : null}
+      {answer === null || (session && !session.ok) ? (
+        <TextButton label={tPrep('food.prep.toPlan')} onPress={foodRoutes.plan} />
+      ) : null}
       {session?.ok ? (
         <>
           {session.value.tasks.length === 0 ? (
@@ -88,7 +91,7 @@ function Prep({ accountId, today }: { accountId: AccountId; today: CivilDate }) 
               <ListRow
                 key={batch.recipeId}
                 title={tPrep('food.prep.batch', { grams: decimalText(batch.batchGrams), name: batch.name })}
-                onPress={() => foodRoutes.recipeSteps(batch.recipeId)}
+                onPress={() => foodRoutes.recipe(batch.recipeId)}
               />
             ))}
           </Card>

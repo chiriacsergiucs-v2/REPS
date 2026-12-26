@@ -31,7 +31,7 @@ import {
   useFocusAfterRemoval,
 } from '../../../ui-kit/index.ts';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
-import { type DayTotals, entryTime, type FoodEntry, formatDayTotals } from '@reps/domain-food/model';
+import { type DayTotals, type EnergyUnit, entryTime, type FoodEntry, formatDayTotals } from '@reps/domain-food/model';
 import type { FoodDay } from '@reps/domain-food/data';
 import type { MealSlot } from '@reps/domain-food';
 import type { MealMovePanelProps } from './MealMovePanel.tsx';
@@ -97,20 +97,32 @@ export interface FoodDayScreenProps extends FoodContext {
 }
 
 /** CMP-100 DayTotals: nothing numeric for a day with no entries (AC-F017-05). */
-export function DayTotalsLines({ totals }: { totals: DayTotals }): ReactElement | null {
+export function DayTotalsLines({
+  totals,
+  shown,
+}: {
+  totals: DayTotals;
+  /** Units whose figure a goal block already shows: these are not written again. */
+  shown?: ReadonlySet<EnergyUnit>;
+}): ReactElement | null {
   const lines = formatDayTotals(totals);
   if (lines.length === 0) return null;
   const count = lines.reduce((n, line) => n + line.entryCount, 0);
   const kcal = lines.find((line) => line.unit === 'kcal');
   const kj = lines.find((line) => line.unit === 'kJ');
+  const entries = entriesText(count);
+  const head =
+    kcal && !shown?.has('kcal')
+      ? t('food.day.total', { kcal: kcal.displayTotal, entries })
+      : !kcal && kj && !shown?.has('kJ')
+        ? t('food.day.totalKjOnly', { kj: kj.displayTotal, entries })
+        : t('food.day.entriesOnly', { entries });
   return (
     <>
-      <p className="food__totals">
-        {kcal
-          ? t('food.day.total', { kcal: kcal.displayTotal, entries: entriesText(count) })
-          : t('food.day.totalKjOnly', { kj: kj?.displayTotal ?? '', entries: entriesText(count) })}
-      </p>
-      {kcal && kj ? <p className="food__totals">{t('food.day.totalKj', { kj: kj.displayTotal })}</p> : null}
+      <p className="food__totals">{head}</p>
+      {kcal && kj && !shown?.has('kJ') ? (
+        <p className="food__totals">{t('food.day.totalKj', { kj: kj.displayTotal })}</p>
+      ) : null}
     </>
   );
 }
@@ -191,7 +203,7 @@ function EntryRow(props: {
     { label: t('action.delete'), tone: 'danger' as const, onSelect: () => onDelete(entry) },
   ];
   return (
-    <li className="food__entry" data-entry={entry.id}>
+    <li className="food__entry food__entry--logged" data-entry={entry.id}>
       <ListRow to={ctx.nav.href(ctx.nav.entry(entry.id))} title={name} meta={meta} linkProps={longPress} />
       {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
       <MenuButton label={t('food.entry.menu', { name })} items={items} />
@@ -325,15 +337,17 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
 
   return (
     <>
-      {load.kind === 'ready' ? <DayTotalsLines totals={load.day.totals} /> : null}
+      {/* With goals on, the goal block writes the totals, so the logged energy is shown once. */}
+      {props.GoalSlot ? (
+        <props.GoalSlot {...props} totals={load.kind === 'ready' ? load.day.totals : null} reloadKey={attempt} />
+      ) : load.kind === 'ready' ? (
+        <DayTotalsLines totals={load.day.totals} />
+      ) : null}
       {load.kind === 'ready' && load.day.entries.length > 0 ? <MacroTotals {...props} reloadKey={attempt} /> : null}
       {props.NetCarbsSlot && load.kind === 'ready' ? (
         <props.NetCarbsSlot {...props} entries={load.day.entries} />
       ) : null}
       {props.SuggestionsSlot ? <props.SuggestionsSlot {...props} reloadKey={attempt} onChanged={reload} /> : null}
-      {props.GoalSlot ? (
-        <props.GoalSlot {...props} totals={load.kind === 'ready' ? load.day.totals : null} reloadKey={attempt} />
-      ) : null}
       {props.NutrientSlot && load.kind === 'ready' ? <props.NutrientSlot {...props} reloadKey={attempt} /> : null}
       {props.TargetSlot && load.kind === 'ready' ? <props.TargetSlot {...props} reloadKey={attempt} /> : null}
       {props.MealTargetSlot && load.kind === 'ready' && slots.length > 0 ? (

@@ -21,6 +21,7 @@ export const roFood = {
   'food.add.energyOnly': 'Doar energie',
   'food.day.title': 'Mâncare',
   'food.day.total': 'Energie înregistrată {kcal} kcal · {entries} · ziua poate fi incompletă',
+  'food.day.entriesOnly': '{entries} · ziua poate fi incompletă',
   'food.day.totalKj': 'Energie înregistrată {kj} kJ',
   'food.day.totalKjOnly': 'Energie înregistrată {kj} kJ · {entries} · ziua poate fi incompletă',
   // Plural forms one | few | other (screens.md › Conventions).
@@ -169,6 +170,7 @@ export const roFood = {
   'food.repeat.savedOne': 'Intrarea a fost adăugată într-o zi.',
   'food.repeat.savedMany': 'Intrarea a fost adăugată în {n} zile.',
   'food.progress.goal': 'Obiectiv: {logged} din {goal}',
+  'food.progress.of': 'din {goal}',
   'food.progress.target': '{nutrient}: {logged} din {target} {unit}',
   'food.progress.targetNone': '{nutrient}: nu este introdus · țintă {target} {unit}',
   'food.goals.link': 'Obiective și ținte',

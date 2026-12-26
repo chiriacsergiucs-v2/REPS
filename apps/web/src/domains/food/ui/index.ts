@@ -2,6 +2,7 @@ export { ClientFoodDayScreen, type ClientFoodDayScreenProps } from './ClientFood
 export { EnergyOnlyScreen, type EnergyOnlyScreenProps } from './EnergyOnlyScreen.tsx';
 export { FastingSection } from './FastingSection.tsx';
 export { FoodDayScreen, type FoodDayScreenProps } from './FoodDayScreen.tsx';
+export { EnergyGoal } from './EnergyGoal.tsx';
 export { FoodDaySummary, type FoodDaySummaryProps } from './FoodDaySummary.tsx';
 export { FoodEntryScreen, type FoodEntryScreenProps } from './FoodEntryScreen.tsx';
 export { LabelEntryScreen, type LabelEntryMode, type LabelEntryScreenProps } from './LabelEntryScreen.tsx';

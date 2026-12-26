@@ -59,19 +59,6 @@
 }
 
 /* The catalogue widgets (ADR-053). */
-.widget__energy {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.widget__metric {
-  font-size: 1.75rem;
-  line-height: 2rem;
-  font-variant-numeric: tabular-nums;
-}
-
 .widget__calendar {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

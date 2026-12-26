@@ -10,6 +10,7 @@ import type { Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { addDays, civilDateAt, deviceZone, type CivilDate } from '@reps/shared/time';
 import {
+  EnergyGoal,
   FastingSection,
   formatEnergy,
   goalProgress,
@@ -19,7 +20,7 @@ import {
   WaterSection,
 } from '../../domains/food/index.ts';
 import { estimateForSet, exerciseRecords, type Exercise, type WorkoutSession } from '../../domains/strength/index.ts';
-import { EmptyState, LineChart, MacroBar, ProgressRing, type ChartPoint } from '../../ui-kit/index.ts';
+import { EmptyState, LineChart, MacroBar, type ChartPoint } from '../../ui-kit/index.ts';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
@@ -57,15 +58,14 @@ export function GoalsSummary(): ReactElement | null {
         return (
           <>
             {goal ? (
-              <div className="widget__energy">
-                {progress ? <ProgressRing fraction={Number(progress.total) / Number(progress.goal)} size={96} /> : null}
-                <p>
-                  <strong className="widget__metric">
-                    {progress ? formatEnergy(progress.total) : tWidgets('widgets.goals.nothing')}
-                  </strong>{' '}
-                  {tWidgets('widgets.goals.of', { goal: formatDecimal(goal.energy.value), unit: goal.energy.unit })}
-                </p>
-              </div>
+              <EnergyGoal
+                fraction={progress ? Number(progress.total) / Number(progress.goal) : null}
+                figure={progress ? formatEnergy(progress.total) : tWidgets('widgets.goals.nothing')}
+                caption={tWidgets('widgets.goals.of', {
+                  goal: formatDecimal(goal.energy.value),
+                  unit: goal.energy.unit,
+                })}
+              />
             ) : (
               <EmptyState text={tWidgets('widgets.goals.unset')} />
             )}

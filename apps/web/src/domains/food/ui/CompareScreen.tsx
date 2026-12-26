@@ -138,30 +138,32 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
       {picking === null ? (
         <>
           <p>{tFoodMarks('food.compare.hint')}</p>
-          <table className="food__compare">
-            <caption>{tFoodMarks('food.compare.per100g')}</caption>
-            <thead>
-              <tr>
-                <th scope="col">
-                  <span className="visually-hidden">{tFoodMarks('food.compare.food')}</span>
-                </th>
-                {chosen.map((food, index) => (
-                  <th key={index} scope="col">
-                    {food?.name ?? tFoodMarks('food.compare.notChosen')}
+          {chosen[0] || chosen[1] ? (
+            <table className="food__compare">
+              <caption>{tFoodMarks('food.compare.per100g')}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <span className="visually-hidden">{tFoodMarks('food.compare.food')}</span>
                   </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARED_FIELDS.map((field) => (
-                <tr key={field}>
-                  <th scope="row">{tFoodMarks(LABEL[field])}</th>
-                  <td>{value(chosen[0], field)}</td>
-                  <td>{value(chosen[1], field)}</td>
+                  {chosen.map((food, index) => (
+                    <th key={index} scope="col">
+                      {food?.name ?? tFoodMarks('food.compare.notChosen')}
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {COMPARED_FIELDS.map((field) => (
+                  <tr key={field}>
+                    <th scope="row">{tFoodMarks(LABEL[field])}</th>
+                    <td>{value(chosen[0], field)}</td>
+                    <td>{value(chosen[1], field)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
           <div ref={actionsRef} className="food__actions">
             <Button variant="secondary" onPress={() => setPicking(0)}>
               {tFoodMarks(chosen[0] ? 'food.compare.changeFirst' : 'food.compare.chooseFirst')}

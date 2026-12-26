@@ -36,13 +36,16 @@ describe.each(WIDTHS)('SCR-011 goals at %i px', (width) => {
     food.seed({ journalDate: '2026-12-08', energyValue: '150' });
     food.seed({ journalDate: '2026-12-09', energyValue: '600', energyUnit: 'kJ' });
     const { unmount } = renderApp({ route: ROUTE, width, account: CLIENT, data: { food } });
-    expect(await screen.findByText(t('food.progress.goal', { logged: '150', goal: '2.000 kcal' }))).toBeTruthy();
+    const caption = t('food.progress.of', { goal: '2.000 kcal' });
+    expect(await screen.findByText((_, el) => el?.tagName === 'P' && el.textContent === `150 ${caption}`)).toBeTruthy();
+    // The logged energy is written once: the totals line keeps only the count and the coverage note.
+    expect(screen.getByText(t('food.day.entriesOnly', { entries: '1 intrare' }))).toBeTruthy();
     expect(screen.getByRole('link', { name: t('food.goals.link') })).toBeTruthy();
     expectHeadingOutline();
     unmount();
     renderApp({ route: '/mancare/2026-12-09', width, account: CLIENT, data: { food } });
     expect(await screen.findByText(t('food.day.totalKjOnly', { kj: '600', entries: '1 intrare' }))).toBeTruthy();
-    expect(screen.queryByText(/Obiectiv: /)).toBeNull();
+    expect(screen.queryByText(/din 2\.000 kcal/)).toBeNull();
   });
 
   test('UIAC-SCR011-13 T-268 fibre 4 g and 2 g with one entry without: "Fibre: 6 g" and "1 intrare fără valoare"', async () => {

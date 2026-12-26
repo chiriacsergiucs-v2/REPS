@@ -68,6 +68,10 @@ function renderProgress(goals: FoodGoal[], dayTotals: DayTotals | null) {
   );
 }
 
+/** The goal block reads "<logged> din <goal>": the numeral and its caption in one paragraph. */
+const block = (logged: string, goalText: string) => (_: string, element: Element | null) =>
+  element?.tagName === 'P' && element.textContent === `${logged} ${t('food.progress.of', { goal: goalText })}`;
+
 const offsets = (container: HTMLElement) =>
   [...container.querySelectorAll('svg.ring')].map((ring) => ({
     tone: [...ring.classList].find((c) => c.startsWith('ring--')),
@@ -77,7 +81,7 @@ const offsets = (container: HTMLElement) =>
 describe('GoalProgress ring', () => {
   test('the fraction is logged over goal: 500 of 2.000 kcal draws a quarter of the ring, in the move tone', async () => {
     const { container } = renderProgress([goal('00000000-0000-4000-8000-0000000000f1', OWNER, '2000')], totals('500'));
-    expect(await screen.findByText(t('food.progress.goal', { logged: '500', goal: '2.000 kcal' }))).toBeTruthy();
+    expect(await screen.findByText(block('500', '2.000 kcal'))).toBeTruthy();
     const rings = offsets(container);
     expect(rings).toHaveLength(1);
     expect(rings[0]?.tone).toBe('ring--move');
@@ -100,7 +104,7 @@ describe('GoalProgress ring', () => {
 
   test('a day above its goal draws a full ring while the text keeps the real figure', async () => {
     const { container } = renderProgress([goal('00000000-0000-4000-8000-0000000000f1', OWNER, '1000')], totals('1500'));
-    expect(await screen.findByText(t('food.progress.goal', { logged: '1.500', goal: '1.000 kcal' }))).toBeTruthy();
+    expect(await screen.findByText(block('1.500', '1.000 kcal'))).toBeTruthy();
     expect(offsets(container)[0]?.offset).toBeCloseTo(0, 6);
   });
 
@@ -117,6 +121,6 @@ describe('GoalProgress ring', () => {
     const second = renderProgress(goals, kj);
     await screen.findByRole('link', { name: t('food.goals.link') });
     expect(offsets(second.container)).toHaveLength(0);
-    expect(screen.queryByText(/Obiectiv: /)).toBeNull();
+    expect(screen.queryByText(/din 2\.000 kcal/)).toBeNull();
   });
 });

@@ -187,6 +187,8 @@ uncovered items go to `planning/test-gaps.md` (operating-model §7.5, D-729).
 
 Name work by pull request number and title or by task number ("Task 44"), never by commit id or sha or subagent
 label (D-721, D-728, `docs/flow-07/operating-model.md` §6).
+Give the clickable link for every commit, pull request, session, CI run and
+artifact you mention; never write a commit id or hash.
 A feature id in a reply is followed by its name, for example "F-017 Food journal day view and daily totals" (D-727, same section).
 
 ## Skills

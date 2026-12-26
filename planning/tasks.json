@@ -20350,7 +20350,7 @@
           "T-244"
         ]
       },
-      "evidence": "Fix-and-clean run 3: RecipeLibraryScreen at /mancare/retete, food_copy_library_recipe; tests/find-it/food/recipe-library.test.tsx and supabase/tests/food_copy_library_recipe.sql pass locally.",
+      "evidence": "PR #534, merged 2026-12-26: RecipeLibraryScreen at /mancare/retete, food_copy_library_recipe; tests/find-it/food/recipe-library.test.tsx and supabase/tests/food_copy_library_recipe.sql pass locally.",
       "history": [
         {
           "date": "2026-12-20",
@@ -22329,7 +22329,7 @@
           "T-201"
         ]
       },
-      "evidence": "Fix-and-clean run 3: cook time and cost filters on the library and the plan add dialog; tests/find-it/food/recipe-library.test.tsx passes locally.",
+      "evidence": "PR #534, merged 2026-12-26: cook time and cost filters on the library and the plan add dialog; tests/find-it/food/recipe-library.test.tsx passes locally.",
       "history": [
         {
           "date": "2026-12-19",
@@ -46484,7 +46484,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Fix-and-clean run 3: catalog search in the add-exercise picker, web and phone; tests/find-it/strength/exercise-catalog.test.tsx passes locally.",
+      "evidence": "PR #534, merged 2026-12-26: catalog search in the add-exercise picker, web and phone; tests/find-it/strength/exercise-catalog.test.tsx passes locally.",
       "history": [
         {
           "date": "2026-12-26",

@@ -60,6 +60,8 @@ export type CommandName =
   // food personal foods (Task 141, C-FO-60)
   | 'food_save_personal_food'
   | 'food_save_serving'
+  // food catalog issue report (Task 333, C-FO-48)
+  | 'food_report_catalog_issue'
   // food recipes (Task 144, C-FO-65)
   | 'food_save_recipe'
   // food meal plan (Task 171, C-FO-81, C-FO-82; Task 175, C-FO-86, C-FO-87; C-FO-89)

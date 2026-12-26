@@ -4,7 +4,8 @@
 // request was sent and no answer came, D-317), `unauthenticated`, a raised SQLSTATE, or the function's JSON body.
 // No business rule lives here (WP-025 boundaries); authorization is the database's (ADR-009).
 // The SDK is loaded on first use in its own on-demand chunk (G-012), so its realtime, storage and functions clients,
-// which this app never uses, are not in the start chunk (they are still in the SDK chunk). It is still imported only
+// which only uploadFile (storage) uses or nothing does, are not in the start chunk (they are still in the SDK chunk).
+// It is still imported only
 // here, and it talks only to the backend origin.
 import type { Session as SdkSession, SupabaseClient } from '@supabase/supabase-js';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -693,6 +694,39 @@ export async function callFunction(name: string, args: Record<string, unknown>):
     // answer about the command. Raised SQLSTATEs stay with the D-437 map.
     if (status === 0 || !error.code || isTransportFault(status, error.code)) return { kind: 'unconfirmed' };
     return { kind: 'sql_error', sqlstate: error.code };
+  } catch {
+    return { kind: 'unconfirmed' };
+  }
+}
+
+/** The answer to one file upload. `refused`: the storage service said no (policy, type, size); nothing was stored. */
+export type UploadOutcome = { kind: 'stored' } | { kind: 'refused' } | Unauthenticated | Transport;
+
+/**
+ * Uploads one file to a private bucket under the session's own rights (the storage policies decide, ADR-009). A file is
+ * never overwritten, and a path that already holds one answers `stored`, so a retry with the same path is safe
+ * (ADR-010): a caller must never use one path for two contents. Nothing is logged (QG-05).
+ */
+export async function uploadFile(
+  bucket: string,
+  path: string,
+  body: Blob | ArrayBuffer,
+  contentType: string,
+): Promise<UploadOutcome> {
+  if (!backendConfigured() || offline()) return { kind: 'offline' };
+  const api = await sdkOrNull();
+  if (!api) return { kind: 'offline' };
+  try {
+    // The storage client takes no abort signal: the race alone ends the wait (D-451).
+    const answered = await withTimeout(() => api.storage.from(bucket).upload(path, body, { contentType, upsert: false }));
+    if (answered.timedOut) return { kind: 'unconfirmed' };
+    const { error } = answered.value;
+    if (!error) return { kind: 'stored' };
+    const { status, statusCode } = error as { status?: number; statusCode?: string };
+    if (statusCode === '409' || status === 409) return { kind: 'stored' };
+    if (status === 401) return { kind: api === client ? 'unauthenticated' : 'unconfirmed' };
+    if (status === undefined || status === 0 || status >= 500) return { kind: 'unconfirmed' };
+    return { kind: 'refused' };
   } catch {
     return { kind: 'unconfirmed' };
   }

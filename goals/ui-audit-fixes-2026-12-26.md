@@ -36,8 +36,8 @@ Ids: EX expo, WG web guidelines, PM ui-ux-pro-max, IM impeccable, DC design-crit
 | T3 | B1 | Web read errors use the read text, not the unconfirmed-save text | PM-1, DC-7 | - | integrated |
 | T4 | B1 | Web set rows: compact edit and danger delete, names kept | IM-4, DC-12 | - | integrated |
 | T5 | B1 | Food summary reuses ring and numeral; energy-only row at 320 px; compare table hidden before a pick (web) | DC-11, IM-11, IM-5, IU-11 | - | integrated |
-| T6 | B2 | Web leave guard on dirty forms; Enter submits | WG-1, WG-2, WG-4 | B1 | todo |
-| T7 | B2 | Web scroll restore, URL state, invitation spellcheck, undo on tag removal | WG-3, WG-6, WG-8, WG-5 | B1 | todo |
+| T6 | B2 | Web leave guard on dirty forms; Enter submits | WG-1, WG-2, WG-4 | B1 | integrated |
+| T7 | B2 | Web scroll restore, URL state, invitation spellcheck, undo on tag removal | WG-3, WG-6, WG-8, WG-5 | B1 | integrated |
 | T8 | B3 | Web strength layout: week buttons, grouped link list, chart colours, chart axis and labels | IM-3, IM-9, IU-10, IU-9, IM-6, IM-14 | B1 | todo |
 | T9 | B3 | Web kit and dashboard: nav at large text, half widgets, retry names, error banner, choice style, client row, import steps, sign-out place, back label | PM-2, IM-13, WG-9, DC-9, PM-3, DC-8, DC-13, DC-5, IM-15, IM-16, DC-14, DC-15 | B1 | todo |
 | T10 | B4 | Web one solid button per screen | DC-3, IU-2, IM-7 | B2, B3 | todo |
@@ -74,3 +74,4 @@ Max loops 5.
 - Ruling: goal file pushed early — the stop hook requires no untracked files — one extra CI run on PR #512.
 - B1 integrated (tree hash matched the child's); pushed early so B2, B3, B5 start from it. Child archived. Ruling: push per wave — children start from a pushed base and the stop hook requires it — extra CI runs.
 - B5 integrated (tree hash matched). Unverified without a device: sheet keyboard lift, pressed and tint looks, scroll-to-top. Child archived.
+- B2 integrated (tree hash matched). Unverified in a real browser: scroll restore. New copy 'strength.location.tagRemoved' needs review. Child archived. Debt: SCR011-05 offline test is intermittent in CI.

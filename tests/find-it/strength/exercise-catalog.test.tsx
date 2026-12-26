@@ -29,7 +29,7 @@ describe('shared exercise catalog in the picker', () => {
     const Catalog = catalogParts({ setExerciseEquipment: tags } as unknown as EquipmentTagServer);
     const onCreated = vi.fn();
     render(
-      <ToastProvider>
+      <ToastProvider routeKey="picker">
         <Catalog
           ctx={{ online: true, accountId: CLIENT.id, data } as never}
           query="genu"
@@ -49,7 +49,7 @@ describe('shared exercise catalog in the picker', () => {
     const own = data.seedExercise(ENTRY.name);
     const Catalog = catalogParts();
     render(
-      <ToastProvider>
+      <ToastProvider routeKey="picker">
         <Catalog
           ctx={{ online: true, accountId: CLIENT.id, data } as never}
           query="genu"

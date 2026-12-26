@@ -20329,7 +20329,7 @@
       "title": "Add the library screen and copy to my recipes",
       "epic": 162,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -20350,11 +20350,15 @@
           "T-244"
         ]
       },
-      "evidence": "",
+      "evidence": "Fix-and-clean run 3: RecipeLibraryScreen at /mancare/retete, food_copy_library_recipe; tests/find-it/food/recipe-library.test.tsx and supabase/tests/food_copy_library_recipe.sql pass locally.",
       "history": [
         {
           "date": "2026-12-20",
           "note": "F-128 In-app recipe library selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Built on web. A copy keeps the library lines as text and has no batch weight or nutrient values. The library lists only after a search; the drawn Favorite and Ale mele chips are not built."
         }
       ],
       "was": [
@@ -22302,7 +22306,7 @@
       "title": "Add the time and budget filters to the library and plan screens",
       "epic": 164,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -22325,7 +22329,7 @@
           "T-201"
         ]
       },
-      "evidence": "2026-12-25: Blocked: no library screen yet (Task 283), the drawn filter values are examples, and the library search refuses an empty query.",
+      "evidence": "Fix-and-clean run 3: cook time and cost filters on the library and the plan add dialog; tests/find-it/food/recipe-library.test.tsx passes locally.",
       "history": [
         {
           "date": "2026-12-19",
@@ -22334,6 +22338,10 @@
         {
           "date": "2026-12-25",
           "note": "Blocked: no library screen yet (Task 283), the drawn filter values are examples, and the library search refuses an empty query."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Thresholds 15 and 30 minutes from drawing UI-165 (accepted at 80% confidence). Not built: the options screen SCR-089. L-12 library rows with no cook time or cost do not match a filter."
         }
       ],
       "was": [
@@ -46468,7 +46476,7 @@
       "title": "Offer the shared exercise catalog when a person adds an exercise, with its equipment",
       "epic": 7,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -46476,11 +46484,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "Fix-and-clean run 3: catalog search in the add-exercise picker, web and phone; tests/find-it/strength/exercise-catalog.test.tsx passes locally.",
       "history": [
         {
           "date": "2026-12-26",
           "note": "Created from the outside-data research and import requested by the owner on 2026-12-26."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Equipment is saved as Romanian tag words. Not tried on a device or a hosted project."
         }
       ],
       "was": [],
@@ -46542,7 +46554,7 @@
       "title": "Show the attribution of EFSA and USDA data on the screens that use it",
       "epic": 5,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -46552,11 +46564,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "USDA FoodData Central is named in food.catalog.attribution on the web and phone catalog search.",
       "history": [
         {
           "date": "2026-12-26",
           "note": "Created from the outside-data research and import requested by the owner on 2026-12-26."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "EFSA reference values are on no screen yet (Task 933)."
         }
       ],
       "was": [],

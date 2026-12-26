@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { tPlan } from '@reps/i18n/food-plan';
-import { tSlot } from '@reps/i18n/w4food';
+import { planItemMeta, planRowTitle } from '@reps/app-core/plan';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import {
   planDates,
@@ -32,8 +32,8 @@ import {
   useDocumentTitle,
   ReadError,
 } from '../../../ui-kit/index.ts';
-import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
-import { baseCommandMessage, decimalText, energyText, MEASURE_KEY, shortDate, type FoodContext } from './shared.ts';
+import { dayItems, usePlanWeeks, type PlanAdapters } from './plan-week.ts';
+import { baseCommandMessage, shortDate, type FoodContext } from './shared.ts';
 import './food.css';
 
 export interface PlanReviewScreenProps extends FoodContext, PlanAdapters {
@@ -41,21 +41,6 @@ export interface PlanReviewScreenProps extends FoodContext, PlanAdapters {
   planPath: string;
   /** C-FO-85 (Task 323), passed only while F-129 is enabled. */
   diary?: FoodPlanDiary;
-}
-
-/** "250 g · 420 kcal": the planned amount, and its energy when the view has one (ADR-052). */
-function itemMeta(data: PlanData, item: MealPlanItem, energy: PlanItemEnergy | undefined): string {
-  const food = data.foods.find((f) => f.id === item.foodId);
-  const amount = `${decimalText(item.portion)} ${t(MEASURE_KEY[food?.basis === 'per_100_ml' ? 'mL' : 'g'])}`;
-  return energy?.energyValue && energy.energyUnit
-    ? `${amount} · ${energyText(energy.energyValue, energy.energyUnit)}`
-    : amount;
-}
-
-/** "Mic dejun · Terci": the meal and what is planned in it. */
-function rowTitle(data: PlanData, item: MealPlanItem): string {
-  const slot = data.slots.find((s) => s.id === item.mealSlotId)?.label ?? tSlot('food.meals.slotNone');
-  return `${slot} · ${itemName(data, item)}`;
 }
 
 export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
@@ -126,7 +111,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
       else {
         // The row's new text, "meal · recipe", is what a swap changes.
         const swapped = done.value.items.find((item) => item.id === itemId);
-        if (data && swapped) setSaid(rowTitle(data, swapped));
+        if (data && swapped) setSaid(planRowTitle(data, swapped));
       }
       return weeks.adopt(done.value);
     }
@@ -209,7 +194,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
       {data && plan && items.length > 0 ? (
         <ul className="food__list">
           {items.map((item) => {
-            const title = rowTitle(data, item);
+            const title = planRowTitle(data, item);
             // Each row's buttons share their visible text, so the name adds the meal.
             const lockName = `${tPlan('food.plan.lock')}: ${title}`;
             const swapName = `${tPlan('food.plan.swap')}: ${title}`;
@@ -218,7 +203,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
               <li key={item.id} className="food__entry">
                 <span className="food__entry-text">
                   {title}
-                  <span className="food__plan-meta">{itemMeta(data, item, energies?.get(item.id))}</span>
+                  <span className="food__plan-meta">{planItemMeta(data, item, energies?.get(item.id))}</span>
                 </span>
                 {item.locked ? (
                   <>

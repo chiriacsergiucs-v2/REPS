@@ -89,3 +89,16 @@ describe('consentData.getGrantHistory', () => {
     });
   });
 });
+
+const { circleData } = await import('@reps/domain-consent');
+
+describe('circleData.roster refusals', () => {
+  test.each([
+    ['not_found', 'not_found'],
+    ['unauthenticated', 'unauthenticated'],
+    ['forbidden', 'unconfirmed'],
+  ])('%s reads as %s', async (kind, expected) => {
+    door.callFunction.mockResolvedValue({ kind: 'answer', body: { ok: false, error: { kind } } });
+    expect(await circleData.roster({ circleId: REL })).toEqual({ ok: false, error: { kind: expected } });
+  });
+});

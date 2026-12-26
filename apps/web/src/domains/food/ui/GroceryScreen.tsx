@@ -5,8 +5,8 @@
 // row menu that removes it after a question (audit S33). The dialogs and the menu are not drawn: they are the kit's over
 // existing texts.
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import { pluralText, t } from '@reps/i18n';
-import { measuredAmount } from '@reps/i18n/food-keys';
+import { t } from '@reps/i18n';
+import { GROCERY_UNITS, groceryQuantityText, groceryUnitLabel } from '@reps/app-core/grocery';
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
@@ -23,7 +23,7 @@ import type {
   MealPlan,
   Recipe,
 } from '@reps/domain-food';
-import { readDecimal, weekStartOf } from '@reps/domain-food/model';
+import { readDecimal, weekPlan, weekStartOf } from '@reps/domain-food/model';
 import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import { ok, type Result } from '@reps/shared/result';
@@ -48,9 +48,8 @@ import {
   useLoad,
   ReadError,
 } from '../../../ui-kit/index.ts';
-import { baseCommandMessage, decimalText, type FoodContext } from './shared.ts';
+import { baseCommandMessage, type FoodContext } from './shared.ts';
 import { DiscardDialog } from './DiscardDialog.tsx';
-import { weekPlan } from './plan-week.ts';
 import './food.css';
 
 export interface GroceryScreenProps extends FoodContext {
@@ -72,25 +71,6 @@ type Action = {
   /** Runs on the confirmed answer. */
   done?: (list: GroceryList) => void;
 };
-
-/** The quantity with its unit, e.g. "600 g", "4 bucăți". */
-function quantityText({ quantity, unit }: GroceryItem): string {
-  const amount = decimalText(quantity);
-  switch (unit) {
-    case 'piece':
-      return pluralText(tGrocery('food.grocery.pieceCount', { n: amount }), Number(quantity));
-    case 'serving':
-      return measuredAmount(amount, Number(quantity), 'serving');
-    case 'g':
-      return `${amount} ${t('food.measure.g')}`;
-    case 'ml':
-      return `${amount} ${t('food.measure.ml')}`;
-    case 'kg':
-      return `${amount} ${tGrocery('food.grocery.kg')}`;
-    case 'l':
-      return `${amount} ${tGrocery('food.grocery.l')}`;
-  }
-}
 
 export function GroceryScreen(props: GroceryScreenProps): ReactElement {
   const { accountId, today, online, nav, grocery, recipes, plans } = props;
@@ -228,7 +208,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
             <li key={item.id} className="food__grocery" data-item={item.id}>
               <Checkbox
                 label={item.label ?? t('food.entry.unnamed')}
-                hint={quantityText(item)}
+                hint={groceryQuantityText(item)}
                 checked={item.checked}
                 locked={locked}
                 onChange={(on) => check(item, on, document.activeElement?.closest('li') ?? null)}
@@ -373,17 +353,6 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
   );
 }
 
-const UNIT_OPTIONS: ReadonlyArray<GroceryUnit> = ['g', 'kg', 'ml', 'l', 'piece'];
-
-const unitLabel = (unit: GroceryUnit): string =>
-  unit === 'g'
-    ? t('food.measure.g')
-    : unit === 'ml'
-      ? t('food.measure.ml')
-      : unit === 'piece'
-        ? tGrocery('food.grocery.pieces')
-        : tGrocery(unit === 'kg' ? 'food.grocery.kg' : 'food.grocery.l');
-
 type DialogBase = { busy: boolean; error: string | null; onClose(): void };
 
 type AddErrors = Partial<Record<'name' | 'quantity' | 'unit', string>>;
@@ -442,7 +411,7 @@ function AddItemDialog(
         <ChoiceGroup
           legend={t('food.form.unit')}
           value={unit}
-          options={UNIT_OPTIONS.map((value) => ({ value, label: unitLabel(value) }))}
+          options={GROCERY_UNITS.map((value) => ({ value, label: groceryUnitLabel(value) }))}
           onChange={setUnit}
           {...(errors.unit ? { error: errors.unit } : {})}
         />

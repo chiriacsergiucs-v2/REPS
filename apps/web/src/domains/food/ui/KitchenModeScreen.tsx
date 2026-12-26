@@ -5,6 +5,7 @@
 import { useCallback, useState, type ReactElement, type ReactNode } from 'react';
 import { tPrep } from '@reps/i18n/food-prep';
 import type { FoodPrep, FoodRecipes, PrepStep, Recipe } from '@reps/domain-food';
+import { clockText } from '@reps/domain-food/model';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import {
@@ -61,7 +62,6 @@ export function KitchenModeScreen(props: KitchenModeScreenProps): ReactElement {
     setAt(to);
   };
   const minutes = step?.minutes ?? null;
-  const clock = (seconds: number) => `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, '0')}`;
 
   return (
     <div className="screen food">
@@ -83,7 +83,7 @@ export function KitchenModeScreen(props: KitchenModeScreenProps): ReactElement {
           {minutes !== null && minutes > 0 ? (
             <>
               {timer.remaining === null ? null : timer.running ? (
-                <p className="food__step">{tPrep('food.kitchen.timer.left', { time: clock(timer.remaining) })}</p>
+                <p className="food__step">{tPrep('food.kitchen.timer.left', { time: clockText(timer.remaining) })}</p>
               ) : null}
               {/* Announced once, when the time is up. */}
               <p role="status">{timer.remaining === 0 ? tPrep('food.kitchen.timer.done') : ''}</p>

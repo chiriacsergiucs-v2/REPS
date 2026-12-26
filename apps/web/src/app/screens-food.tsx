@@ -367,6 +367,7 @@ function CatalogRoute({ scan }: { scan: boolean }): ReactElement | null {
         searchPath={ctx.nav.search(params)}
         labelPath={ctx.nav.add(params)}
         onPick={setProduct}
+        {...(__FEATURE_F_028__ ? { personalFoods: foodPersonalFoods } : {})}
       />
     );
   }

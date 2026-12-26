@@ -108,3 +108,9 @@ export type MealPlanError =
   | (NotFound & { line?: number })
   | StaleRevision<MealPlan>
   | CommonCommandError;
+
+/** The plan of the week that starts on `weekStart`: the active one, else the newest. */
+export function weekPlan(plans: ReadonlyArray<MealPlan>, weekStart: string): MealPlan | null {
+  const week = plans.filter((plan) => plan.weekStart === weekStart);
+  return week.find((plan) => plan.status === 'active') ?? week.at(-1) ?? null;
+}

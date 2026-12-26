@@ -4,7 +4,7 @@ import { useState, type ReactElement } from 'react';
 import { tSocial } from '@reps/i18n/social';
 import type { SocialCommandError, SocialData } from '@reps/domain-social/data';
 import type { AccountId } from '@reps/shared/ids';
-import { Button, Checkbox, TextField } from '../../../ui-kit/index.ts';
+import { Button, Checkbox, TextField, useToast } from '../../../ui-kit/index.ts';
 import { Title, useSocialCommand } from './shared.tsx';
 
 export interface FriendRequestScreenProps {
@@ -22,6 +22,7 @@ const refusal = (error: SocialCommandError): string | null => {
 
 export function FriendRequestScreen({ data, accountId, onSent }: FriendRequestScreenProps): ReactElement {
   const { run, busy, failure } = useSocialCommand(accountId);
+  const toast = useToast();
   const [code, setCode] = useState('');
   const [shareName, setShareName] = useState(false);
   const [missing, setMissing] = useState(false);
@@ -29,9 +30,11 @@ export function FriendRequestScreen({ data, accountId, onSent }: FriendRequestSc
     const input = { code: code.trim(), shareName };
     setMissing(input.code === '');
     if (input.code === '') return;
-    void run('social_request_friend', input, (opts) => data.requestFriend(input, opts), refusal).then(
-      (ok) => ok && onSent(),
-    );
+    void run('social_request_friend', input, (opts) => data.requestFriend(input, opts), refusal).then((ok) => {
+      if (!ok) return;
+      toast.show({ text: tSocial('social.request.sent'), tone: 'info' }, { afterNavigation: true });
+      onSent();
+    });
   };
   return (
     <div className="screen social">

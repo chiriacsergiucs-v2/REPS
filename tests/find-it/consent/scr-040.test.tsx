@@ -1,6 +1,6 @@
 // SCR-040 Invite a client (screens.md; ui-tests.md §3): UIAC-SCR040-01..03 at 390 and 1280 px. The created link is
 // `<origin><base>/invitatie#<token>` (T-225, D-410) and the code is shown once in two groups of five (D-441).
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
 import { t } from '@reps/i18n';
@@ -68,6 +68,8 @@ describe.each(WIDTHS)('SCR-040 at %i px', (width) => {
     expect(link.value).toBe(`${window.location.origin}${href('/invitatie')}#${issued?.token}`);
     expect(link.value).not.toMatch(/[?&]/);
     expect(link.readOnly).toBe(true);
+    // The pressed button left with the form: the link takes focus, not the heading above it.
+    await waitFor(() => expect(document.activeElement).toBe(link));
     const code = screen.getByLabelText(t('invite.code')) as HTMLInputElement;
     expect(code.value).toBe(`${issued?.code.slice(0, 5)}-${issued?.code.slice(5)}`);
     expect(screen.getByText(t('invite.sendHint'))).toBeTruthy();

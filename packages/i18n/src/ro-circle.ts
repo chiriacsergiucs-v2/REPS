@@ -18,6 +18,7 @@ export const roCircle = {
   'circle.kind.nappy': 'Scutec',
   'circle.events': 'Evenimente',
   'circle.noEvents': 'Nu există evenimente.',
+  'circle.eventsCapped': 'Sunt afișate doar ultimele {n} de evenimente.',
   'circle.recordedBy': 'Înregistrat de: {role}',
   'circle.recordedByMe': 'Înregistrat de tine ({role})',
   'circle.invite': 'Invită un îngrijitor',

@@ -34,6 +34,8 @@ export const roFoodPrep = {
   'food.steps.textTooLong': 'Pasul are cel mult 2000 de caractere.',
   'food.steps.minutesWhole': 'Introdu un număr întreg de minute, cel mult 99999.',
   'food.steps.tooMany': 'O rețetă are cel mult 100 de pași.',
+  'food.steps.rereadFailed':
+    'Rețeta a fost modificată între timp și nu a putut fi citită din nou. Pașii scriși aici rămân. Salvează din nou.',
   'food.steps.stale': 'Rețeta a fost modificată între timp. Salvează din nou ca să păstrezi pașii scriși aici.',
 
   'food.kitchen.title': 'Mod bucătărie',

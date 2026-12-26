@@ -2,20 +2,21 @@
 // day. The day's limit and unit are the person's own goal (the client's goal, else the one a trainer set); the database
 // computes the remaining energy from the day totals and returns the ideas that fit, so nothing is recomputed or converted
 // here (BR-003). A day with no goal shows the no-goal state and sends nothing: no limit is invented. An empty list is a
-// value and shows its typed message. Out (Task 315): saving an idea to the diary, filters by time or budget, the
-// preparation time (the data has none). All text through t() (QG-07).
+// value and shows its typed message. The cook time and cost filters (Task 326) are applied by the database. Out: saving
+// an idea to the diary. All text through t() (QG-07).
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
 import { pluralText, t } from '@reps/i18n';
 import type { CivilDate } from '@reps/shared/time';
 import { resolveGoal, type FoodGoal } from '@reps/domain-food/model';
 import {
   MEAL_IDEAS_EMPTY_KEY,
+  type CostLevel,
   mealIdeasMessageKey,
   type MealIdeasError,
   type MealIdeasReads,
   type MealIdeasResult,
 } from '@reps/domain-food';
-import { EmptyState, LoadingState, readFailureText, ReadError } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, LoadingState, NumberField, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import { energyText, type FoodContext } from './shared.ts';
 import './food.css';
 
@@ -47,10 +48,31 @@ type Load =
 const limitGoal = (goals: ReadonlyArray<FoodGoal>, date: CivilDate): FoodGoal | null =>
   resolveGoal({ goals, date, setBy: 'client' }) ?? resolveGoal({ goals, date, setBy: 'trainer' });
 
+const COST_LEVELS: ReadonlyArray<CostLevel> = ['cheap', 'medium', 'expensive'];
+const WHOLE_MINUTES = /^\d{1,9}$/;
+
+type Filters = { maxCookMinutes?: number; maxCostLevel?: CostLevel };
+
 export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
   const { data, mealIdeas, date } = props;
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [minutes, setMinutes] = useState('');
+  const [cost, setCost] = useState<CostLevel | ''>('');
+  const [minutesRefused, setMinutesRefused] = useState(false);
+  // What was last applied; typing alone asks nothing.
+  const [filters, setFilters] = useState<Filters>({});
+
+  const apply = (): void => {
+    const typed = minutes.trim();
+    if (typed !== '' && !WHOLE_MINUTES.test(typed)) return setMinutesRefused(true);
+    setMinutesRefused(false);
+    setFilters({
+      ...(typed === '' ? {} : { maxCookMinutes: Number(typed) }),
+      ...(cost === '' ? {} : { maxCostLevel: cost }),
+    });
+    retry();
+  };
 
   const retry = (): void => {
     setLoad({ kind: 'loading' });
@@ -73,13 +95,14 @@ export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
         journalDate: date,
         limitEnergy: goal.energy.value,
         energyUnit: goal.energy.unit,
+        ...filters,
       });
       if (live) setLoad(ideas.ok ? { kind: 'ready', result: ideas.value } : { kind: 'refused', error: ideas.error });
     })();
     return () => {
       live = false;
     };
-  }, [data, mealIdeas, date, attempt]);
+  }, [data, mealIdeas, date, filters, attempt]);
 
   return (
     <div className="screen food">
@@ -87,6 +110,38 @@ export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
         {t('food.ideas.title')}
       </h1>
       <p>{t('food.ideas.intro')}</p>
+      {load.kind !== 'noGoal' ? (
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            apply();
+          }}
+        >
+          <NumberField
+            id="meal-ideas-minutes"
+            label={t('food.ideas.filter.cookMinutes')}
+            integer
+            value={minutes}
+            onChange={setMinutes}
+            {...(minutesRefused ? { error: t('food.ideas.invalid.maxCookMinutes') } : {})}
+          />
+          <label className="field">
+            <span className="field__label">{t('food.ideas.filter.cost')}</span>
+            <select value={cost} onChange={(event) => setCost(event.target.value as CostLevel | '')}>
+              <option value="">{t('food.ideas.filter.anyCost')}</option>
+              {COST_LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  {t(`food.ideas.cost.${level}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button variant="secondary" type="submit">
+            {t('food.ideas.filter.apply')}
+          </Button>
+        </form>
+      ) : null}
       {load.kind === 'loading' ? <LoadingState rows={3} /> : null}
       {load.kind === 'noGoal' ? (
         <div>
@@ -103,12 +158,12 @@ export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
           onRetry={load.error.kind === 'unit_mismatch' ? undefined : retry}
         />
       ) : null}
-      {load.kind === 'ready' ? <Ideas result={load.result} /> : null}
+      {load.kind === 'ready' ? <Ideas result={load.result} filtered={Object.keys(filters).length > 0} /> : null}
     </div>
   );
 }
 
-function Ideas({ result }: { result: MealIdeasResult }): ReactElement {
+function Ideas({ result, filtered }: { result: MealIdeasResult; filtered: boolean }): ReactElement {
   return (
     <>
       <section aria-labelledby="meal-ideas-remaining">
@@ -117,7 +172,9 @@ function Ideas({ result }: { result: MealIdeasResult }): ReactElement {
           {t('food.ideas.remaining', { energy: energyText(result.remaining, result.energyUnit) })}
         </p>
       </section>
-      {result.kind === 'none' ? <EmptyState text={t(MEAL_IDEAS_EMPTY_KEY)} /> : null}
+      {result.kind === 'none' ? (
+        <EmptyState text={t(filtered ? 'food.ideas.emptyFiltered' : MEAL_IDEAS_EMPTY_KEY)} />
+      ) : null}
       {result.kind === 'ideas' ? (
         <section aria-labelledby="meal-ideas-list">
           <h2 id="meal-ideas-list">{t('food.ideas.listLabel')}</h2>

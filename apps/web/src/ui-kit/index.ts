@@ -40,3 +40,4 @@ export { useFocusWhenLost } from './useFocusWhenLost.ts';
 export { useFocusRefusal } from './useFocusRefusal.ts';
 export { uniqueNames } from '@reps/i18n';
 export { useFocusAfterRemoval } from './useFocusAfterRemoval.ts';
+export { repeatedNames } from './repeatedNames.ts';

@@ -8,11 +8,12 @@ import { tRecipe } from '@reps/i18n/food-recipe';
 import { readDecimal } from '@reps/domain-food/model';
 import type { PersonalFood } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
-import { Button, NumberField, TextField } from '../../../ui-kit/index.ts';
+import { Button, NumberField, TextField, useFocusAfterRemoval } from '../../../ui-kit/index.ts';
 import { VoiceInput } from './VoiceInput.tsx';
 
-/** A row not yet confirmed; `foodId` is empty and `grams` blank where the line was not recognised. */
-export type PendingLine = { key: number; text: string; foodId: string; grams: string };
+import type { PendingLine } from '@reps/app-core/recipe';
+
+export type { PendingLine };
 
 export interface IngredientLinesProps {
   typed: string;
@@ -28,6 +29,10 @@ export interface IngredientLinesProps {
 }
 
 export function IngredientLines(props: IngredientLinesProps): ReactElement {
+  // Confirm and discard remove their row: the next row takes focus, else the field the lines are typed in.
+  const watchRemoval = useFocusAfterRemoval();
+  const leaving = () =>
+    watchRemoval(document.activeElement?.closest('li') ?? null, () => document.getElementById('recipe-typed-lines'));
   return (
     <div>
       <TextField
@@ -45,7 +50,19 @@ export function IngredientLines(props: IngredientLinesProps): ReactElement {
       {props.pending.length > 0 ? (
         <ul className="food__list" aria-label={tLines('food.recipe.lines.proposed')}>
           {props.pending.map((row) => (
-            <Row key={row.key} row={row} {...props} />
+            <Row
+              key={row.key}
+              row={row}
+              {...props}
+              onConfirm={(confirmed, foodId) => {
+                leaving();
+                props.onConfirm(confirmed, foodId);
+              }}
+              onDiscard={(key) => {
+                leaving();
+                props.onDiscard(key);
+              }}
+            />
           ))}
         </ul>
       ) : null}
@@ -64,7 +81,11 @@ function Row({ row, foods, onRow, onConfirm, onDiscard }: IngredientLinesProps &
       {complete ? null : <span className="food__meta">{tLines('food.recipe.lines.unresolved')}</span>}
       <label className="field">
         <span className="field__label">{tRecipe('food.recipe.builder.food')}</span>
-        <select value={row.foodId} onChange={(event) => onRow({ ...row, foodId: event.target.value })}>
+        <select
+          aria-label={named(tRecipe('food.recipe.builder.food'))}
+          value={row.foodId}
+          onChange={(event) => onRow({ ...row, foodId: event.target.value })}
+        >
           <option value="">{tRecipe('food.recipe.builder.chooseFood')}</option>
           {foods.map((f) => (
             <option key={f.id} value={f.id}>
@@ -76,6 +97,7 @@ function Row({ row, foods, onRow, onConfirm, onDiscard }: IngredientLinesProps &
       <NumberField
         id={['recipe-row', row.key].join('-')}
         label={tRecipe('food.recipe.builder.grams')}
+        accessibleName={named(tRecipe('food.recipe.builder.grams'))}
         unitSuffix={t('food.measure.g')}
         value={row.grams}
         onChange={(value) => onRow({ ...row, grams: value })}

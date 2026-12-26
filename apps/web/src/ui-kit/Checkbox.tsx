@@ -10,9 +10,19 @@ export interface CheckboxProps {
   error?: string;
   /** Sets aria-disabled and ignores changes, so focus stays while another action runs (as Button's). */
   locked?: boolean;
+  /** Only where several checkboxes share the visible label: it starts with that label. */
+  accessibleName?: string;
 }
 
-export function Checkbox({ label, checked, onChange, hint, error, locked }: CheckboxProps): ReactElement {
+export function Checkbox({
+  label,
+  checked,
+  onChange,
+  hint,
+  error,
+  locked,
+  accessibleName,
+}: CheckboxProps): ReactElement {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -23,6 +33,7 @@ export function Checkbox({ label, checked, onChange, hint, error, locked }: Chec
         <input
           id={id}
           type="checkbox"
+          aria-label={accessibleName}
           checked={checked}
           aria-disabled={locked || undefined}
           aria-invalid={error ? true : undefined}

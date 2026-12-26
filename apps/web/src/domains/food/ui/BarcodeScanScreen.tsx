@@ -4,12 +4,20 @@
 // or code leaves the device except the code sent to the database lookup, and none is logged (QG-05, QG-08).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { resolveScannedCode, type CatalogProduct, type CatalogReads } from '@reps/domain-food';
+import {
+  resolveScannedCode,
+  type CatalogProduct,
+  type CatalogReads,
+  type FoodPersonalFoods,
+  type PersonalFood,
+} from '@reps/domain-food';
+import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { nativeDecoder, openCamera, startScan } from '../../../platform/camera/index.ts';
-import { BackControl, readFailureText, ReadError } from '../../../ui-kit/index.ts';
+import { loadDecoder, openCamera, startScan } from '../../../platform/camera/index.ts';
+import { BackControl, Button, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import { ScanFallbackSheet, type ScanFallbackReason } from './ScanFallbackSheet.tsx';
-import type { FoodContext } from './shared.ts';
+import { LogAmount, personalLogSource } from './LogAmount.tsx';
+import { BASIS_KEY, energyText, type FoodContext } from './shared.ts';
 import './food.css';
 
 export interface BarcodeScanScreenProps extends FoodContext {
@@ -18,16 +26,19 @@ export interface BarcodeScanScreenProps extends FoodContext {
   searchPath: string;
   labelPath: string;
   onPick(product: CatalogProduct): void;
+  /** The own foods, asked before the catalog (Task 291); absent while F-028 is off. */
+  personalFoods?: Pick<FoodPersonalFoods, 'listPersonalFoods'>;
 }
 
 type State =
   | { kind: 'scanning' }
   | { kind: 'looking' }
+  | { kind: 'own'; food: PersonalFood }
   | { kind: 'fallback'; reason: ScanFallbackReason }
   | { kind: 'error'; message: string };
 
 export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
-  const { reads, nav, date, searchPath, labelPath, onPick } = props;
+  const { reads, nav, date, searchPath, labelPath, onPick, personalFoods, accountId } = props;
   const video = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<State>({ kind: 'scanning' });
   const [attempt, setAttempt] = useState(0);
@@ -41,7 +52,8 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
     let release = (): void => undefined;
     const run = async (): Promise<void> => {
       // Without a code reader the camera is not asked for at all.
-      const decoder = nativeDecoder();
+      const decoder = await loadDecoder();
+      if (controller.signal.aborted) return;
       if (!decoder.ok) return setState({ kind: 'error', message: decoder.error.message });
       const camera = await openCamera(undefined, controller.signal);
       if (controller.signal.aborted) return;
@@ -59,12 +71,25 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
           release();
           if (event.kind === 'failed') return setState({ kind: 'error', message: event.error.message });
           setState({ kind: 'looking' });
-          void resolveScannedCode(event.code.value, (code) => reads.lookupGtin(code)).then((result) => {
-            if (controller.signal.aborted) return;
-            if (result.kind === 'found') return onPick(result.product);
-            if (result.kind === 'failed') return setState({ kind: 'error', message: readFailureText(result.error) });
-            setState({ kind: 'fallback', reason: result.kind });
-          });
+          // Codes compare in the 14-digit form, as the catalog lookup does.
+          const ownLookup =
+            __FEATURE_F_028__ && personalFoods
+              ? async (code: string) => {
+                  const list = await personalFoods.listPersonalFoods({ accountId });
+                  if (!list.ok) return list;
+                  const wanted = code.padStart(14, '0');
+                  return ok(list.value.find((f) => f.code?.padStart(14, '0') === wanted) ?? null);
+                }
+              : undefined;
+          void resolveScannedCode<PersonalFood>(event.code.value, (code) => reads.lookupGtin(code), ownLookup).then(
+            (result) => {
+              if (controller.signal.aborted) return;
+              if (result.kind === 'own') return setState({ kind: 'own', food: result.food });
+              if (result.kind === 'found') return onPick(result.product);
+              if (result.kind === 'failed') return setState({ kind: 'error', message: readFailureText(result.error) });
+              setState({ kind: 'fallback', reason: result.kind });
+            },
+          );
         },
       });
       const stop = camera.value.stop;
@@ -78,7 +103,7 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
       controller.abort();
       release();
     };
-  }, [attempt, reads, onPick]);
+  }, [attempt, reads, onPick, personalFoods, accountId]);
 
   const again = () => {
     setState({ kind: 'scanning' });
@@ -98,6 +123,22 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
         </>
       ) : null}
       {state.kind === 'looking' ? <p role="status">{t('food.scan.looking')}</p> : null}
+      {__FEATURE_F_028__ && state.kind === 'own' ? (
+        <section aria-labelledby="scan-own">
+          <h2 id="scan-own">{t('food.scan.own')}</h2>
+          <p>{state.food.name}</p>
+          <p className="food__meta">
+            {t('food.personal.rowMeta', {
+              energy: energyText(state.food.energyValue, state.food.energyUnit),
+              basis: t(BASIS_KEY[state.food.basis]),
+            })}
+          </p>
+          <LogAmount sourceId={state.food.id} ctx={props} source={personalLogSource(state.food)} />
+          <Button variant="secondary" onPress={again}>
+            {t('food.scan.again')}
+          </Button>
+        </section>
+      ) : null}
       {state.kind === 'error' ? (
         <ReadError text={state.message} onRetry={again} retryLabel={t('food.scan.again')} />
       ) : null}

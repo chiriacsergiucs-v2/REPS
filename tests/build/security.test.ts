@@ -61,7 +61,8 @@ describe('T-178 CSP and origins', () => {
     for (const page of ['index.html', '404.html']) {
       const policy = csp(built.files[page] ?? '');
       for (const [directive, sources] of Object.entries(policy)) {
-        expect(sources, directive).toEqual(directive === 'object-src' ? ["'none'"] : ["'self'"]);
+        const own = directive === 'script-src' ? ["'self'", "'wasm-unsafe-eval'"] : ["'self'"];
+        expect(sources, directive).toEqual(directive === 'object-src' ? ["'none'"] : own);
       }
       expect(Object.keys(policy)).toEqual(expect.arrayContaining(['default-src', 'script-src', 'connect-src']));
       expect(built.files[page]).toContain('<meta name="referrer" content="no-referrer" />');
@@ -76,7 +77,7 @@ describe('T-178 CSP and origins', () => {
     for (const [directive, sources] of Object.entries(policy)) {
       if (directive !== 'connect-src')
         expect(
-          sources.every((s) => s === "'self'" || s === "'none'"),
+          sources.every((s) => s === "'self'" || s === "'none'" || s === "'wasm-unsafe-eval'"),
           directive,
         ).toBe(true);
     }

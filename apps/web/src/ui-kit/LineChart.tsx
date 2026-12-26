@@ -3,6 +3,7 @@
 // technology and carries no meaning of its own (WCAG 1.4.1): the table beside it holds every value (QG-16). Axis numbers
 // are formatted in ro-RO (QG-07); axis and category text arrive already translated. Colours are token variables, so
 // light and dark follow the theme. A series with no point shows the empty text instead of an axis.
+import { niceMax } from '@reps/shared/chart';
 import type { ReactElement } from 'react';
 import { LOCALE, t } from '@reps/i18n';
 
@@ -33,13 +34,6 @@ const HEIGHT = 160;
 const PAD = { left: 44, right: 12, top: 12, bottom: 28 };
 const TICKS = 3;
 const VIEW_BOX = `0 0 ${WIDTH} ${HEIGHT}`;
-
-function niceMax(max: number): number {
-  if (!(max > 0)) return 1;
-  const magnitude = 10 ** Math.floor(Math.log10(max));
-  const step = [1, 2, 5, 10].map((m) => m * magnitude).find((s) => s >= max) ?? max;
-  return step;
-}
 
 export function LineChart({ title, xLabel, yLabel, points, range, fractionDigits = 0 }: LineChartProps): ReactElement {
   const finite = points.filter((p) => Number.isFinite(p.value));

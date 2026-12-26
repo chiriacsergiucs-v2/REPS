@@ -57,3 +57,15 @@ describe('parseIngredientLines', () => {
     ]);
   });
 });
+
+describe('parseIngredientLines ranges', () => {
+  test.each(['sare 2-3 g', 'orez 1 - 2 kg', 'orez 100–150 g', 'orez 1,5-2 kg'])('%s reads no amount', (line) => {
+    expect(one(line)?.grams).toBeNull();
+    expect(one(line)?.text).toBe(line);
+  });
+
+  test('a dash before a single amount is still a separator, not a range', () => {
+    expect(read('orez - 2 kg')).toEqual(['r', '2000']);
+    expect(read('orez – 150 g')).toEqual(['r', '150']);
+  });
+});

@@ -14363,7 +14363,7 @@
       "title": "Raise the OPEN item for the unit rule and the grocery types",
       "epic": 147,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -14382,7 +14382,7 @@
         ],
         "tests": []
       },
-      "evidence": "Open unit-rule points recorded as questions",
+      "evidence": "Open unit-rule points recorded as questions 2026-12-26: status corrected: unit-rule points are recorded as questions.",
       "history": [
         {
           "date": "2026-12-19",
@@ -15089,7 +15089,7 @@
       "title": "Add the recipe steps table and the prep session read",
       "epic": 158,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           53
@@ -15117,7 +15117,7 @@
           "T-181"
         ]
       },
-      "evidence": "2026-12-25: Table and prep session read built; ADR-039 accepted by the owner 2026-12-25; no step-write command or ordering (Task 178).",
+      "evidence": "2026-12-25: Table and prep session read built; ADR-039 accepted by the owner 2026-12-25; no step-write command or ordering (Task 178). 2026-12-26: status corrected: the step write is built (20261231150000_food_save_recipe_steps.sql).",
       "history": [
         {
           "date": "2026-12-19",
@@ -18930,7 +18930,7 @@
           "T-201"
         ]
       },
-      "evidence": "#300 wrapper, now used by SCR-071. Not done: the library decoder (Question 782), which needs 'wasm-unsafe-eval' in the CSP (owner decision), so browsers without BarcodeDetector cannot scan. Not tried on a device.",
+      "evidence": "#300 wrapper, now used by SCR-071. Not done: the library decoder (Question 782), which needs 'wasm-unsafe-eval' in the CSP (owner decision), so browsers without BarcodeDetector cannot scan. Not tried on a device. 2026-12-26: library decoder for browsers without BarcodeDetector (barcode-detector, self-hosted .wasm); owner allowed wasm-unsafe-eval. Not tried in such a browser.",
       "history": [
         {
           "date": "2026-12-18",
@@ -18993,7 +18993,7 @@
           "T-216"
         ]
       },
-      "evidence": "model/barcode.ts and web SCR-071 /mancare/scaneaza with the fallback sheet. Not built: phone scan (needs a camera library, expo-camera, not added); e2e smoke (D-729). Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data.",
+      "evidence": "model/barcode.ts and web SCR-071 /mancare/scaneaza with the fallback sheet. Not built: phone scan (needs a camera library, expo-camera, not added); e2e smoke (D-729). Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data. 2026-12-26: phone scan screen held: expo-camera on Android uses Google ML Kit, which sends usage metrics with no off switch (QG-08).",
       "history": [
         {
           "date": "2026-12-23",
@@ -19123,7 +19123,7 @@
           "T-216"
         ]
       },
-      "evidence": "2026-12-25: Grade model and badge on search results built; no unavailable badge (no label drawn); day summary and barcode reads carry no grade.",
+      "evidence": "2026-12-25: Grade model and badge on search results built; no unavailable badge (no label drawn); day summary and barcode reads carry no grade. 2026-12-26: unavailable badge on search results and grade on barcode read (migration 20261231163000, not applied). Day summary carries no grade.",
       "history": [
         {
           "date": "2026-12-19",
@@ -19713,7 +19713,7 @@
       "title": "Add the verified-only toggle and badge",
       "epic": 111,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -19732,7 +19732,7 @@
           "T-201"
         ]
       },
-      "evidence": "not yet verified: 2026-12-26 verified-only toggle and text badge on web and phone catalog search; migration 20261231140300 returns verification; find-it test written, not run. No tests, lint, format, typecheck, build or review run; not merged, deployed or tried on a device.",
+      "evidence": "not yet verified: 2026-12-26 verified-only toggle and text badge on web and phone catalog search; migration 20261231140300 returns verification; find-it test written, not run. No tests, lint, format, typecheck, build or review run; not merged, deployed or tried on a device. 2026-12-26: status corrected: verified-only toggle and badge built.",
       "history": [
         {
           "date": "2026-12-19",
@@ -20096,7 +20096,7 @@
           "T-178"
         ]
       },
-      "evidence": "Checked in code: e2e/activity-screens.spec.ts imports a FIT file and sees it listed (Tasks 276, 277); S5 is paused (G-124). Open: it does not assert that no request leaves the app origin (acceptance 3), and no row records Path B (acceptance 2). 2026-12-24: Off-origin assertion added (PR #498); not run until S5. Path B waits on PA-014, Question 61 and an ADR.",
+      "evidence": "Checked in code: e2e/activity-screens.spec.ts imports a FIT file and sees it listed (Tasks 276, 277); S5 is paused (G-124). Open: it does not assert that no request leaves the app origin (acceptance 3), and no row records Path B (acceptance 2). 2026-12-24: Off-origin assertion added (PR #498); not run until S5. Path B waits on PA-014, Question 61 and an ADR. 2026-12-26: Path B (Health and cloud sync import) is not built; it waits on PA-014, Question 61 and an ADR.",
       "history": [
         {
           "date": "2026-12-20",
@@ -20653,7 +20653,7 @@
       "title": "Add the code field and own-foods-first lookup",
       "epic": 28,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           24,
@@ -20674,7 +20674,7 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-26: code field, model, adapter and own-foods-first scan, behind F-028 (not selected, off in every build).",
       "history": [],
       "was": [
         "PT-543"
@@ -22351,7 +22351,7 @@
       "title": "Pass the time and budget filters to meal ideas",
       "epic": 164,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -22376,7 +22376,7 @@
           "T-204"
         ]
       },
-      "evidence": "2026-12-25: SQL filters built; the screen filters and adapter arguments wait on Task 325.",
+      "evidence": "2026-12-25: SQL filters built; the screen filters and adapter arguments wait on Task 325. 2026-12-26: cook-time and cost filters on meal ideas (web and phone) and the two recipe builder inputs.",
       "history": [
         {
           "date": "2026-12-19",
@@ -22704,7 +22704,7 @@
       "title": "Write the catalog issue data adapter with photo upload",
       "epic": 190,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -22722,7 +22722,7 @@
           "T-181"
         ]
       },
-      "evidence": "not yet verified: branch claude/modest-edison-d7131u-reps-333 adds packages/domain-food/src/data/catalog-issues.ts, uploadFile in packages/backend/src/backend.ts and tests/domains/food/catalog-issues-data.test.ts; no test, lint, typecheck or build was run; no screen calls the adapter",
+      "evidence": "not yet verified: branch claude/modest-edison-d7131u-reps-333 adds packages/domain-food/src/data/catalog-issues.ts, uploadFile in packages/backend/src/backend.ts and tests/domains/food/catalog-issues-data.test.ts; no test, lint, typecheck or build was run; no screen calls the adapter 2026-12-26: status corrected: adapter and report sheet built.",
       "history": [
         {
           "date": "2026-12-20",
@@ -26206,7 +26206,7 @@
       "title": "Add the platform image handling for meal photos",
       "epic": 102,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -26223,7 +26223,7 @@
           "T-176"
         ]
       },
-      "evidence": "2026-12-24: prepareMealPhoto built on the Task 345 helper (PR #498); no caller yet.",
+      "evidence": "2026-12-24: prepareMealPhoto built on the Task 345 helper (PR #498); no caller yet. 2026-12-26: status corrected: image helper built; callers belong to later tasks.",
       "history": [
         {
           "date": "2026-12-24",
@@ -28743,7 +28743,7 @@
       "title": "Add typed Romanian coach content as compiled data",
       "epic": 176,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           53,
@@ -28760,7 +28760,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-26: type and validator with an empty list (apps/web/src/app/coach-content.ts); content waits on the owner.",
       "history": [],
       "was": [
         "PT-1012"
@@ -28946,7 +28946,7 @@
       "title": "Add the onboarding-seen flag and its command",
       "epic": 180,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           53
@@ -28971,7 +28971,7 @@
           "T-005"
         ]
       },
-      "evidence": "2026-12-24: Flag and command built (PR #498); reading the flag is left to Task 480.",
+      "evidence": "2026-12-24: Flag and command built (PR #498); reading the flag is left to Task 480. 2026-12-26: status corrected: flag is read by OnboardingGate.",
       "history": [
         {
           "date": "2026-12-24",
@@ -44786,7 +44786,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "2026-12-26: not built: a model file may not import @reps/domain-strength (EN-4), so the copy stays.",
       "history": [
         {
           "date": "2026-12-21",
@@ -45829,7 +45829,7 @@
         ],
         "tests": []
       },
-      "evidence": "Meal and date carried into catalog search (web, phone) and barcode scan (web). Phone barcode logging waits for the camera library of Task 254. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data.",
+      "evidence": "Meal and date carried into catalog search (web, phone) and barcode scan (web). Phone barcode logging waits for the camera library of Task 254. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data. 2026-12-26: held with Task 254 (ML Kit telemetry).",
       "history": [
         {
           "date": "2026-12-22",
@@ -46325,6 +46325,111 @@
         }
       ],
       "was": [],
+      "sources": []
+    },
+    {
+      "number": 927,
+      "title": "Phone screens: recipe list, builder, view, source link and grocery list",
+      "epic": 160,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          {
+            "text": "The phone screen offers the same states, commands and feature switches as the web screen."
+          }
+        ],
+        "tests": []
+      },
+      "evidence": "2026-12-26: built in apps/mobile. Owner asked for it in this run (2026-12-26). Not seen on a device.",
+      "alsoEpics": [
+        99,
+        147,
+        148
+      ],
+      "was": [],
+      "history": [],
+      "sources": []
+    },
+    {
+      "number": 928,
+      "title": "Phone screens: weekly meal plan, generator, review, meal slots, training week and weekly budget",
+      "epic": 150,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          {
+            "text": "The phone screen offers the same states, commands and feature switches as the web screen."
+          }
+        ],
+        "tests": []
+      },
+      "evidence": "2026-12-26: built in apps/mobile. Owner asked for it in this run (2026-12-26). Not seen on a device.",
+      "alsoEpics": [
+        154,
+        155,
+        157,
+        126
+      ],
+      "was": [],
+      "history": [],
+      "sources": []
+    },
+    {
+      "number": 929,
+      "title": "Phone screens: prep session, kitchen mode, recipe steps and trends",
+      "epic": 158,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          {
+            "text": "The phone screen offers the same states, commands and feature switches as the web screen."
+          }
+        ],
+        "tests": []
+      },
+      "evidence": "2026-12-26: built in apps/mobile. Owner asked for it in this run (2026-12-26). Not seen on a device.",
+      "alsoEpics": [
+        161,
+        117
+      ],
+      "was": [],
+      "history": [],
+      "sources": []
+    },
+    {
+      "number": 930,
+      "title": "Phone screen: report a catalog product from the scan sheet",
+      "epic": 15,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          254
+        ],
+        "legal": [],
+        "acceptance": [
+          {
+            "text": "The phone screen offers the same states, commands and feature switches as the web screen."
+          }
+        ],
+        "tests": []
+      },
+      "evidence": "2026-12-26: waits on the phone scan screen (Task 254).",
+      "was": [],
+      "history": [],
       "sources": []
     }
   ]

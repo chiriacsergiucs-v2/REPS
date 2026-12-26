@@ -79,3 +79,39 @@ export function buildPrepSession(read: PrepRead): Result<PrepSession, PrepError>
     ingredients: read.ingredients.map((line) => ({ ...line, grams: wholeGrams(line.grams) })),
   });
 }
+
+// The step editor's check and command form (Task 179), shared by the web and the phone (ADR-041).
+export const MAX_STEPS = 100;
+export const MAX_STEP_TEXT = 2000;
+
+export type StepRow = { id: number; text: string; minutes: string };
+export type StepProblem = {
+  row: number;
+  field: 'text' | 'minutes';
+  code: 'textRequired' | 'textTooLong' | 'minutesWhole';
+};
+
+export function stepProblem(rows: ReadonlyArray<StepRow>): StepProblem | null {
+  for (const row of rows) {
+    const text = row.text.trim();
+    if (text === '') return { row: row.id, field: 'text', code: 'textRequired' };
+    if ([...text].length > MAX_STEP_TEXT) return { row: row.id, field: 'text', code: 'textTooLong' };
+    const minutes = row.minutes.trim();
+    if (minutes !== '' && !/^\d{1,5}$/.test(minutes)) return { row: row.id, field: 'minutes', code: 'minutesWhole' };
+  }
+  return null;
+}
+
+/** The steps as the command takes them; also what tells a changed list from the stored one. */
+export const stepsInput = (rows: ReadonlyArray<StepRow>): { text: string; minutes: number | null }[] =>
+  rows.map(({ text, minutes }) => ({
+    text: text.trim(),
+    minutes: minutes.trim() === '' ? null : Number(minutes.trim()),
+  }));
+
+// The kitchen mode step timer (Task 182): the time left is read from the end instant.
+export const secondsLeft = (endsAt: number, now: number): number => Math.max(0, Math.ceil((endsAt - now) / 1000));
+
+/** "4:05". */
+export const clockText = (seconds: number): string =>
+  `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, '0')}`;

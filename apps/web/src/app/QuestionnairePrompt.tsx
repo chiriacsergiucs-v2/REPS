@@ -1,7 +1,7 @@
 // The client's due questionnaire on SCR-010 (Task 461, F-073): one card per questionnaire whose last due date has no
 // answer and no skip; answering or skipping removes it. Blank answers are allowed (stored as "not answered"). A read
-// that fails shows nothing: the journal stays usable.
-import { useEffect, useState, type ReactElement } from 'react';
+// that fails keeps the cards already shown; before the first successful read it shows a retry line.
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { newOperationId } from '@reps/backend';
 import { commandText } from '@reps/app-core/coaching';
 import { t } from '@reps/i18n';
@@ -13,7 +13,7 @@ import {
   type CoachingQuestionnaire,
   type Questionnaire,
 } from '../domains/coaching/index.ts';
-import { Button, Dialog, TextField, useToast } from '../ui-kit/index.ts';
+import { Button, Dialog, readFailureText, ReadError, TextField, useFocusWhenLost, useToast } from '../ui-kit/index.ts';
 import { useServices } from './services.tsx';
 
 type Due = { questionnaire: Questionnaire; dueDate: CivilDate; trainer: string };
@@ -22,25 +22,44 @@ export function QuestionnairePrompt(): ReactElement | null {
   const { account, now, data } = useServices();
   const [due, setDue] = useState<Due[]>([]);
   const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [done, setDone] = useState(0);
+  // What has been read once: the list, and each relationship's answers.
+  const read = useRef(new Set<string>());
   const accountId = account?.id ?? null;
   const source = data.questionnaire;
+  // The answered or skipped card takes the focused control with it.
+  useFocusWhenLost(done, () => document.querySelector<HTMLElement>('h1'));
 
   useEffect(() => {
     if (!accountId || !source) return;
     let live = true;
     void (async () => {
       const listed = await source.listMyQuestionnaires(accountId);
-      if (!listed.ok || listed.value.length === 0) {
-        if (live && listed.ok) setDue([]);
+      if (!listed.ok) {
+        if (live) setFailed(!read.current.has('list'));
+        return;
+      }
+      read.current.add('list');
+      if (listed.value.length === 0) {
+        if (live) {
+          setDue([]);
+          setFailed(false);
+        }
         return;
       }
       const connections = await data.consent.listMyConnections();
       const today = civilDateAt(now(), data.zone ?? deviceZone());
       const found: Due[] = [];
+      const unread = new Set<string>();
       for (const questionnaire of listed.value) {
         const dueDate = latestDueDate(questionnaire.weekday, today);
         const answers = await source.listAnswers(questionnaire.relationshipId);
-        if (!answers.ok) continue;
+        if (!answers.ok) {
+          unread.add(questionnaire.relationshipId);
+          continue;
+        }
+        read.current.add(questionnaire.relationshipId);
         if (answerStatus(answers.value.find((a) => a.dueDate === dueDate) ?? null) !== 'unanswered') continue;
         const pair = connections.ok
           ? connections.value.find((c) => c.relationshipId === questionnaire.relationshipId)
@@ -51,7 +70,10 @@ export function QuestionnairePrompt(): ReactElement | null {
           trainer: pair?.trainerName ?? pair?.trainerEmail ?? t('coaching.questionnaire.trainer'),
         });
       }
-      if (live) setDue(found);
+      if (!live) return;
+      // A card whose answers could not be read again stays.
+      setDue((all) => [...found, ...all.filter((item) => unread.has(item.questionnaire.relationshipId))]);
+      setFailed([...unread].some((id) => !read.current.has(id)));
     })();
     return () => {
       live = false;
@@ -61,6 +83,7 @@ export function QuestionnairePrompt(): ReactElement | null {
   if (!accountId || !source) return null;
   return (
     <>
+      {failed ? <ReadError text={readFailureText(undefined)} onRetry={() => setAttempt((n) => n + 1)} /> : null}
       {due.map((item) => (
         <DueCard
           // Not keyed by due date: a weekday change during a reload must not remount the card and drop typed text.
@@ -68,7 +91,10 @@ export function QuestionnairePrompt(): ReactElement | null {
           item={item}
           source={source}
           accountId={accountId}
-          onDone={() => setDue((all) => all.filter((other) => other !== item))}
+          onDone={() => {
+            setDue((all) => all.filter((other) => other !== item));
+            setDone((n) => n + 1);
+          }}
           onStale={() => setAttempt((n) => n + 1)}
         />
       ))}

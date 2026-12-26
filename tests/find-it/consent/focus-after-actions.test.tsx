@@ -75,12 +75,11 @@ describe.each(WIDTHS)('SCR-040 focus at %i px', (width) => {
     await waitFor(() => expect(create.getAttribute('aria-disabled')).toBeNull());
     await user.click(create);
     const reissue = await screen.findByRole('button', { name: t('pending.reissue') });
-    const heading = screen.getByRole('heading', { level: 1, name: t('invite.title') });
-    await waitFor(() => expect([heading, reissue]).toContain(document.activeElement));
+    await waitFor(() => expect(document.activeElement).toBe(reissue));
 
     await user.click(reissue);
     const link = await screen.findByLabelText(t('invite.link'));
-    await waitFor(() => expect([heading, link]).toContain(document.activeElement));
+    await waitFor(() => expect(document.activeElement).toBe(link));
   });
 });
 

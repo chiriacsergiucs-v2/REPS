@@ -102,9 +102,9 @@ export const ELIGIBLE_FEATURES = [
  * Registered features the owner has not selected (docs/flow-02/feature-register.md, class conditional): known to the
  * build and defined as `false`, so the code behind them is absent from every build until the owner selects them and
  * the id moves to ELIGIBLE_FEATURES (Task 197, F-031 Scheduled food suggestions; Task 247, F-059 confirmation state of a
- * finish, display only; Task 201, F-057 previous set reference by routine; Task 243, F-050 perceived effort on a set; Task 461, F-073 recurring client questionnaire).
+ * finish, display only; Task 201, F-057 previous set reference by routine; Task 291, F-028 manual code for a personal food; Task 243, F-050 perceived effort on a set; Task 461, F-073 recurring client questionnaire).
  */
-export const NOT_SELECTED_FEATURES = ['F-031', 'F-050', 'F-057', 'F-059'] as const;
+export const NOT_SELECTED_FEATURES = ['F-028', 'F-031', 'F-050', 'F-057', 'F-059'] as const;
 
 export type FeatureId = (typeof ELIGIBLE_FEATURES)[number] | (typeof NOT_SELECTED_FEATURES)[number];
 
@@ -149,13 +149,23 @@ export function featureDefines(enabled: ReadonlyArray<FeatureId> = ENABLED_FEATU
   };
 }
 
+const LEAVE_OUT_NAMES: ReadonlyArray<string> = ['ingredient-builder', 'dictation'];
+
 /**
  * Parts inside an enabled feature that a build can still leave out (Tasks 418, 441, 442): the typed ingredient builder
  * and dictation. Both are in by default; `VITE_LEAVE_OUT=ingredient-builder,dictation` defines the named ones `false`,
  * so their code is removed from the bundle. Dictation lives in the builder, so leaving the builder out removes it too.
+ * An unknown name fails the build, so a misspelled one never ships the part it meant to leave out.
  */
 export function switchDefines(leaveOut = ''): Record<string, string> {
-  const out = leaveOut.split(',').map((name) => name.trim());
+  const out = leaveOut
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => name !== '');
+  const unknown = out.filter((name) => !LEAVE_OUT_NAMES.includes(name));
+  if (unknown.length > 0) {
+    throw new Error(`VITE_LEAVE_OUT: unknown name ${unknown.join(', ')}; known: ${LEAVE_OUT_NAMES.join(', ')}`);
+  }
   return {
     __INGREDIENT_BUILDER__: JSON.stringify(!out.includes('ingredient-builder')),
     __DICTATION__: JSON.stringify(!out.includes('dictation')),

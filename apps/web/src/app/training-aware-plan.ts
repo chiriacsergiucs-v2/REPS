@@ -2,6 +2,7 @@
 // domain is reached only through its index (EN-3); food imports no strength code and no SQL crosses the two. The schedule
 // is only read. Overrides are not applied: no rule says what a moved, skipped, retimed or changed session does to the day
 // type of a plan, so the weekly rules are used and the client can change a day on the screen.
+import { trainingWeekOf } from '@reps/app-core/plan';
 import { ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import type { TrainingWeek } from '../domains/food/index.ts';
@@ -14,7 +15,5 @@ export async function readTrainingWeek(
 ): Promise<Result<TrainingWeek, ScheduleReadError>> {
   const read = await server.readWeekSchedule(weekStart);
   if (!read.ok) return read;
-  const week: TrainingWeek = {};
-  for (const day of read.value.days) week[day.weekday] = day.dayType;
-  return ok(week);
+  return ok(trainingWeekOf(read.value.days));
 }

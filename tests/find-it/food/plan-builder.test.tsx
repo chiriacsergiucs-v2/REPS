@@ -143,6 +143,19 @@ describe('Task 322 plan from the goal', () => {
     expect(hold.savePlan).not.toHaveBeenCalled();
   });
 
+  test('a refused save is told beside the save button', async () => {
+    hold.savePlan.mockResolvedValueOnce(err({ kind: 'offline' }));
+    const { user } = open('/mancare/plan/obiectiv', goalFood());
+    await screen.findByRole('button', { name: tPlan('food.plan.generate.submit') });
+    await chooseDayTypes(user);
+    await chooseRecipes(user);
+    await user.click(submit());
+    await user.click(saveButton() as HTMLElement);
+    const preview = screen.getByRole('region', { name: tPlan('food.plan.generate.preview') });
+    await waitFor(() => expect(within(preview).getByRole('alert').textContent).toBe(t('error.offlineWrite')));
+    expect(screen.getAllByRole('alert').filter((a) => a.textContent !== '')).toHaveLength(1);
+  });
+
   test('an unconfirmed save is repeated with the same input and operation id', async () => {
     hold.savePlan.mockResolvedValueOnce(err({ kind: 'unconfirmed' }));
     const { user } = open('/mancare/plan/obiectiv', goalFood());

@@ -27,23 +27,39 @@ export type Run = (
   refusal?: (error: SocialCommandError) => string | null,
 ) => Promise<boolean>;
 
-/** `failure` is the text of the last refusal; a press while a command runs is ignored. */
-export function useSocialCommand(accountId: AccountId): { run: Run; busy: boolean; failure: string | null } {
-  const [busy, setBusy] = useState(false);
+const failureText = (error: SocialCommandError): string => {
+  if (error.kind === 'offline') return t('error.offlineWrite');
+  if (error.kind === 'unconfirmed') return t('state.unconfirmed');
+  return error.kind === 'unauthenticated' ? t('auth.expired') : tSocial('social.failed');
+};
+
+/**
+ * `failure` is the text of the last refusal; a press while a command runs is ignored. `running` tells the pressed
+ * control apart from the others. `onUnconfirmed` reloads: the command may have been applied.
+ */
+export function useSocialCommand(
+  accountId: AccountId,
+  onUnconfirmed?: () => void,
+): { run: Run; busy: boolean; running: (action: string, input: unknown) => boolean; failure: string | null } {
+  const [pending, setPending] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const running = useRef(false);
   const run: Run = async (action, input, command, refusal) => {
     if (running.current) return false;
     running.current = true;
-    setBusy(true);
+    setPending(JSON.stringify([action, input]));
     setFailure(null);
     const result = await runWithPending(pendingKey(accountId, action), input, (operationId) =>
       command({ operationId, accountId }),
     );
     running.current = false;
-    setBusy(false);
-    if (!result.ok) setFailure(refusal?.(result.error) ?? tSocial('social.failed'));
+    setPending(null);
+    if (!result.ok) {
+      setFailure(refusal?.(result.error) ?? failureText(result.error));
+      if (result.error.kind === 'unconfirmed') onUnconfirmed?.();
+    }
     return result.ok;
   };
-  return { run, busy, failure };
+  const isRunning = (action: string, input: unknown) => pending === JSON.stringify([action, input]);
+  return { run, busy: pending !== null, running: isRunning, failure };
 }

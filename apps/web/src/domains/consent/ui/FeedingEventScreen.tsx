@@ -1,7 +1,8 @@
 // Care Circle, one profile (Task 391): log an event, see who recorded each one, and, for the guardian, invite a
 // caregiver with permissions. What is offered follows the member's permissions; the database decides (F-003).
-import { useCallback, useState, type FormEvent, type ReactElement } from 'react';
+import { useCallback, useRef, useState, type FormEvent, type ReactElement } from 'react';
 import {
+  CIRCLE_EVENTS_MAX,
   CIRCLE_KINDS,
   circleErrorKey,
   type Circle,
@@ -15,7 +16,17 @@ import { formatDateTime, t } from '@reps/i18n';
 import { tCircle } from '@reps/i18n/circle';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
-import { Checkbox, ConfirmDialog, EmptyState, LoadingState, TextField, useLoad } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  Checkbox,
+  ConfirmDialog,
+  EmptyState,
+  LoadingState,
+  repeatedNames,
+  TextField,
+  useFocusAfterRemoval,
+  useLoad,
+} from '../../../ui-kit/index.ts';
 import { RetryBlock, Title } from './parts.tsx';
 
 export interface FeedingEventScreenProps {
@@ -52,13 +63,13 @@ function Events({ data, accountId, circle, now }: FeedingEventScreenProps & { ci
   const [list, reload] = useLoad(
     useCallback(() => data.listEvents({ profileId, accountId }), [data, profileId, accountId]),
   );
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<CircleKind | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
   const log = async (kind: CircleKind) => {
     if (busy) return;
-    setBusy(true);
+    setBusy(kind);
     setFailed(null);
     setSaved(false);
     const key = pendingKey(accountId, 'feeding_log_event', circle.id, kind);
@@ -66,7 +77,7 @@ function Events({ data, accountId, circle, now }: FeedingEventScreenProps & { ci
     heldTimes.set(key, occurredAt);
     const input = { circleId: circle.id, kind, occurredAt };
     const result = await runWithPending(key, input, (operationId) => data.logEvent(input, { operationId, accountId }));
-    setBusy(false);
+    setBusy(null);
     if (!result.ok) return setFailed(tCircle(circleErrorKey(result.error)));
     setSaved(true);
     reload();
@@ -79,15 +90,15 @@ function Events({ data, accountId, circle, now }: FeedingEventScreenProps & { ci
         {circle.permissions
           .filter((p) => p.canWrite)
           .map(({ category }) => (
-            <button
+            <Button
               key={category}
-              type="button"
-              className="btn btn--primary"
-              aria-disabled={busy || undefined}
-              onClick={() => void log(category)}
+              variant="primary"
+              busy={busy === category}
+              locked={busy !== null}
+              onPress={() => void log(category)}
             >
-              <span className="btn__label">{tCircle(`circle.log.${category}`)}</span>
-            </button>
+              {tCircle(`circle.log.${category}`)}
+            </Button>
           ))}
       </div>
       <p role="status">{saved ? tCircle('circle.saved') : ''}</p>
@@ -96,6 +107,9 @@ function Events({ data, accountId, circle, now }: FeedingEventScreenProps & { ci
       {list.status === 'loading' ? <LoadingState rows={3} /> : null}
       {list.status === 'error' ? <RetryBlock onRetry={reload} error={list.error} /> : null}
       {list.status === 'ready' && list.value.length === 0 ? <EmptyState text={tCircle('circle.noEvents')} /> : null}
+      {list.status === 'ready' && list.value.length >= CIRCLE_EVENTS_MAX ? (
+        <p className="consent__meta">{tCircle('circle.eventsCapped', { n: String(CIRCLE_EVENTS_MAX) })}</p>
+      ) : null}
       {list.status === 'ready' && list.value.length > 0 ? (
         <ul className="consent__list">
           {list.value.map((event) => (
@@ -130,21 +144,25 @@ function Roster({ data, accountId, circle }: FeedingEventScreenProps & { circle:
   const circleId = circle.id;
   const [roster, reload] = useLoad(useCallback(() => data.roster({ circleId }), [data, circleId]));
   const [ending, setEnding] = useState<Ending | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const watchRemoval = useFocusAfterRemoval();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const [failed, setFailed] = useState<string | null>(null);
 
   const end = async (target: Ending) => {
     setEnding(null);
     if (busy) return;
-    setBusy(true);
-    setFailed(null);
     const id = 'memberId' in target ? target.memberId : target.invitationId;
+    setBusy(id);
+    setFailed(null);
+    watchRemoval(list.current?.querySelector(`[data-row="${id}"]`) ?? null, () => heading.current);
     const result = await runWithPending(pendingKey(accountId, 'circle_end', id), { id }, (operationId) =>
       'memberId' in target
         ? data.removeMember({ circleId, memberId: target.memberId }, { operationId, accountId })
         : data.cancelInvitation({ invitationId: target.invitationId }, { operationId, accountId }),
     );
-    setBusy(false);
+    setBusy(null);
     if (!result.ok) return setFailed(tCircle(circleErrorKey(result.error)));
     reload();
   };
@@ -158,32 +176,42 @@ function Roster({ data, accountId, circle }: FeedingEventScreenProps & { circle:
     })),
   ];
   const invitation = ending !== null && 'invitationId' in ending;
+  const actionOf = (target: Ending) =>
+    tCircle('memberId' in target ? 'circle.members.remove' : 'circle.members.cancelInvite');
+  const shown = roster.status === 'ready' ? rows(roster.value) : [];
+  const names = repeatedNames(shown.map((r) => ({ id: r.id, label: actionOf(r.target), row: r.target.role })));
 
   return (
     <section className="consent__section">
-      <h2>{tCircle('circle.members')}</h2>
+      <h2 ref={heading} tabIndex={-1}>
+        {tCircle('circle.members')}
+      </h2>
       {roster.status === 'loading' ? <LoadingState rows={2} /> : null}
-      {roster.status === 'error' ? <RetryBlock onRetry={reload} error={roster.error} /> : null}
-      {roster.status === 'ready' && rows(roster.value).length === 0 ? (
-        <EmptyState text={tCircle('circle.members.empty')} />
+      {roster.status === 'error' && roster.error.kind === 'not_found' ? (
+        <EmptyState text={tCircle('circle.error.notFound')} />
+      ) : roster.status === 'error' ? (
+        <RetryBlock onRetry={reload} error={roster.error} />
       ) : null}
-      {roster.status === 'ready' && rows(roster.value).length > 0 ? (
-        <ul className="consent__list">
-          {rows(roster.value).map((row) => (
-            <li key={row.id} className="consent__invitation">
-              <p>{row.text}</p>
-              <button
-                type="button"
-                className="btn btn--secondary"
-                aria-disabled={busy || undefined}
-                onClick={() => setEnding(row.target)}
-              >
-                <span className="btn__label">
-                  {tCircle('memberId' in row.target ? 'circle.members.remove' : 'circle.members.cancelInvite')}
-                </span>
-              </button>
-            </li>
-          ))}
+      {roster.status === 'ready' && shown.length === 0 ? <EmptyState text={tCircle('circle.members.empty')} /> : null}
+      {shown.length > 0 ? (
+        <ul ref={list} className="consent__list">
+          {shown.map((row) => {
+            const accessibleName = names.get(row.id);
+            return (
+              <li key={row.id} className="consent__invitation" data-row={row.id}>
+                <p>{row.text}</p>
+                <Button
+                  variant="secondary"
+                  busy={busy === row.id}
+                  locked={busy !== null}
+                  {...(accessibleName ? { accessibleName } : {})}
+                  onPress={() => setEnding(row.target)}
+                >
+                  {actionOf(row.target)}
+                </Button>
+              </li>
+            );
+          })}
         </ul>
       ) : null}
       {failed ? <p role="alert">{failed}</p> : null}
@@ -232,14 +260,9 @@ function Leave({ data, accountId, circle, onLeft }: FeedingEventScreenProps & { 
   return (
     <section className="consent__section">
       {failed ? <p role="alert">{failed}</p> : null}
-      <button
-        type="button"
-        className="btn btn--secondary"
-        aria-disabled={busy || undefined}
-        onClick={() => setAsking(true)}
-      >
-        <span className="btn__label">{tCircle('circle.leave')}</span>
-      </button>
+      <Button variant="secondary" busy={busy} onPress={() => setAsking(true)}>
+        {tCircle('circle.leave')}
+      </Button>
       <ConfirmDialog
         open={asking}
         title={tCircle('circle.leaveConfirm')}
@@ -264,6 +287,17 @@ function Invite({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const [issued, setIssued] = useState<{ code?: string } | null>(null);
+  const [copied, setCopied] = useState('');
+
+  const copy = async (code: string) => {
+    setCopied('');
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(t('invite.copied'));
+    } catch {
+      // The code stays on screen to be selected by hand.
+    }
+  };
 
   const send = async (event: FormEvent) => {
     event.preventDefault();
@@ -274,6 +308,7 @@ function Invite({
     setBusy(true);
     setFailed(null);
     setIssued(null);
+    setCopied('');
     const input = { circleId: circle.id, role, permissions };
     const result = await runWithPending(
       pendingKey(accountId, 'consent_invite_member', circle.id),
@@ -308,14 +343,24 @@ function Invite({
         );
       })}
       {failed ? <p role="alert">{failed}</p> : null}
-      {issued ? (
-        <p role="status">
-          {issued.code ? `${tCircle('circle.invite.code')} ${issued.code}` : tCircle('circle.invite.again')}
-        </p>
+      <p aria-live="polite">
+        {issued
+          ? issued.code
+            ? `${tCircle('circle.invite.code')} ${issued.code}`
+            : tCircle('circle.invite.again')
+          : ''}
+      </p>
+      {issued?.code ? (
+        <Button variant="secondary" onPress={() => void copy(issued.code ?? '')}>
+          {t('invite.copyCode')}
+        </Button>
       ) : null}
-      <button type="submit" className="btn btn--secondary" aria-disabled={busy || undefined}>
-        <span className="btn__label">{tCircle('circle.invite.action')}</span>
-      </button>
+      <p className="visually-hidden" aria-live="polite">
+        {copied}
+      </p>
+      <Button variant="secondary" type="submit" busy={busy}>
+        {tCircle('circle.invite.action')}
+      </Button>
     </form>
   );
 }

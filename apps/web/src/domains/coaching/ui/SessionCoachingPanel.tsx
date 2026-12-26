@@ -32,12 +32,14 @@ import {
 import type { CoachingData } from '@reps/domain-coaching/data';
 import {
   checkText,
+  failedSend,
   sendableText,
   TEXT_MAX_LENGTH,
   type CoachingError,
   type SessionComment,
   type SessionNote,
 } from '@reps/domain-coaching/model';
+import { commentAudienceText } from '@reps/app-core/coaching';
 import { blockedTextReason, commandText, formatDateTime } from './shared.ts';
 import './coaching.css';
 
@@ -119,18 +121,13 @@ function useSender<T>(
       if (answer.ok) {
         setSend(freshSend());
         onDone(answer.value);
-      } else if (answer.error.kind === 'unconfirmed') {
-        setSend((s) => ({ ...s, status: 'unconfirmed', message: null }));
       } else if (answer.error.kind === 'denied' && onDenied) {
         setSend(freshSend());
         onDenied();
-      } else if (
-        // The earlier send may have been stored, or (`unauthenticated`) stays recorded for a resend: a retry that was
-        // not taken keeps the id, so the server keeps one record (BR-019).
-        answer.error.kind === 'unauthenticated' ||
-        (wasUnconfirmed && (answer.error.kind === 'offline' || answer.error.kind === 'storage_unavailable'))
-      ) {
-        setSend((s) => ({ ...s, status: 'unconfirmed', message: commandText(answer.error) }));
+      } else if (failedSend(answer.error.kind, wasUnconfirmed) !== 'refused') {
+        // `unconfirmed` says so through the status; a held send also says why (failedSend).
+        const message = answer.error.kind === 'unconfirmed' ? null : commandText(answer.error);
+        setSend((s) => ({ ...s, status: 'unconfirmed', message }));
       } else if (answer.error.kind === 'stale_revision' && answer.error.current && onStale) {
         setSend(freshSend());
         onStale(answer.error.current as T);
@@ -324,11 +321,7 @@ function ClientComments({
   // A delete or an undo the server did not take says why, instead of only reading again.
   const [failure, setFailure] = useState<Failure | null>(null);
   const unknown = audience === null;
-  const visibleTo = unknown
-    ? ''
-    : audience.length > 0
-      ? t('comment.visibleTo', { trainers: audience.join(', ') })
-      : t('comment.onlyYou');
+  const visibleTo = commentAudienceText(audience);
 
   const run = useCallback(
     (operationId: OperationId) => {
@@ -583,6 +576,8 @@ function TrainerNotes({
   );
   const [send, go, reset] = useSender(run, done, deniedNow, stale);
   const close = () => {
+    // Cancel leaves with the edit: the note it was on takes focus.
+    if (editing) focusId.current = editing.id;
     setEditing(null);
     setConflict(null);
     setText('');

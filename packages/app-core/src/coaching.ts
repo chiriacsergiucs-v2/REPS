@@ -17,3 +17,9 @@ export function commandText(error: CommandError<CoachingError>): string {
   if (error.kind === 'invalid') return t('coach.textRequired');
   return t('error.generic');
 }
+
+/** Who sees the client's comment (D-327); empty when unknown (`null`), so nothing is claimed. */
+export function commentAudienceText(audience: string[] | null): string {
+  if (audience === null) return '';
+  return audience.length > 0 ? t('comment.visibleTo', { trainers: audience.join(', ') }) : t('comment.onlyYou');
+}

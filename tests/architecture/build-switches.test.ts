@@ -18,3 +18,17 @@ describe('build switches', () => {
     });
   });
 });
+
+describe('VITE_LEAVE_OUT names', () => {
+  test('an unknown name fails, naming it and the known ones', () => {
+    expect(() => switchDefines('dictaton')).toThrow(
+      'VITE_LEAVE_OUT: unknown name dictaton; known: ingredient-builder, dictation',
+    );
+    expect(() => switchDefines('dictation,builder,x')).toThrow(/unknown name builder, x/);
+  });
+
+  test('empty entries are ignored', () => {
+    expect(switchDefines(' , ,')).toEqual(switchDefines());
+    expect(switchDefines('dictation,')).toEqual({ __INGREDIENT_BUILDER__: 'true', __DICTATION__: 'false' });
+  });
+});

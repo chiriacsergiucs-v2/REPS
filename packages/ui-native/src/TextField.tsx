@@ -13,6 +13,7 @@ export type TextFieldProps = Pick<
   | 'secureTextEntry'
   | 'editable'
   | 'maxLength'
+  | 'multiline'
   | 'returnKeyType'
   | 'onSubmitEditing'
 > & {
@@ -62,6 +63,7 @@ export function TextField({
           fontSize: theme.text.body.fontSize,
           lineHeight: theme.text.body.lineHeight,
           paddingVertical: theme.spacing.space2,
+          ...(input.multiline ? { textAlignVertical: 'top' as const } : {}),
           paddingHorizontal: theme.spacing.space4,
           borderRadius: theme.radius.md,
           borderWidth: 1,

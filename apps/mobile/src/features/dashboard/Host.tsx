@@ -308,25 +308,21 @@ export function DashboardHost({
         </AppText>
       ) : null}
       {visible.length === 0 && empty ? <AppText>{empty}</AppText> : null}
-      {dashboard.editing ? (
-        <Sortable.Flex
-          customHandle
-          sortEnabled={!dashboard.saving}
-          flexDirection="row"
-          flexWrap="wrap"
-          gap={theme.spacing.space2}
-          width="fill"
-          onDragEnd={({ fromIndex, toIndex }) => {
-            const dragged = visible[fromIndex];
-            if (dragged) moveTo(dragged, toIndex);
-          }}
-          {...(reduceMotion ? STILL : {})}
-        >
-          {cards}
-        </Sortable.Flex>
-      ) : (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>{cards}</View>
-      )}
+      <Sortable.Flex
+        customHandle
+        sortEnabled={dashboard.editing && !dashboard.saving}
+        flexDirection="row"
+        flexWrap="wrap"
+        gap={theme.spacing.space2}
+        width="fill"
+        onDragEnd={({ fromIndex, toIndex }) => {
+          const dragged = visible[fromIndex];
+          if (dragged) moveTo(dragged, toIndex);
+        }}
+        {...(reduceMotion ? STILL : {})}
+      >
+        {cards}
+      </Sortable.Flex>
       {dashboard.editing ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <Button

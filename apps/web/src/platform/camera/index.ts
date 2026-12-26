@@ -2,8 +2,8 @@
 // rule. It opens the rear camera with `getUserMedia` (allowed by ADR-002), hands frames to a decoder through a small port,
 // and answers every failure as a typed value with a Romanian message through `t()` (ADR-012, QG-15), never as an
 // exception. Nothing leaves the device: no network call, no log line, no frame or code value stored (QG-05, QG-08, EN-5).
-// The decoder is a port: `nativeDecoder` uses the browser's own `BarcodeDetector` (no dependency); a library decoder
-// is not chosen yet (Question 782) and would be another `CodeDecoder` behind the same port.
+// The decoder is a port: `loadDecoder` uses the browser's own `BarcodeDetector` where there is one, else the library
+// reader of `library-decoder.ts`, loaded on demand (Question 782).
 import { t } from '@reps/i18n';
 import { err, ok, type Result } from '@reps/shared/result';
 
@@ -79,10 +79,7 @@ export const DEFAULT_FORMATS = ['ean_13', 'ean_8', 'upc_a'] as const;
 type NativeDetector = { detect: (frame: ImageBitmapSource) => Promise<{ rawValue: string; format: string }[]> };
 type NativeDetectorConstructor = new (options?: { formats?: readonly string[] }) => NativeDetector;
 
-/** The browser's own reader, or `unsupported` where the browser has none. No dependency, no wasm, no outside origin. */
-export function nativeDecoder(formats: readonly string[] = DEFAULT_FORMATS): Result<CodeDecoder, CameraError> {
-  const Detector = (globalThis as { BarcodeDetector?: NativeDetectorConstructor }).BarcodeDetector;
-  if (typeof Detector !== 'function') return err(cameraError('unsupported'));
+function decoderOf(Detector: NativeDetectorConstructor, formats: readonly string[]): Result<CodeDecoder, CameraError> {
   let detector: NativeDetector;
   try {
     detector = new Detector({ formats });
@@ -96,6 +93,30 @@ export function nativeDecoder(formats: readonly string[] = DEFAULT_FORMATS): Res
       return first ? { value: first.rawValue, format: first.format } : null;
     },
   });
+}
+
+/** The browser's own reader, or `unsupported` where the browser has none. No dependency, no wasm, no outside origin. */
+export function nativeDecoder(formats: readonly string[] = DEFAULT_FORMATS): Result<CodeDecoder, CameraError> {
+  const Detector = (globalThis as { BarcodeDetector?: NativeDetectorConstructor }).BarcodeDetector;
+  if (typeof Detector !== 'function') return err(cameraError('unsupported'));
+  return decoderOf(Detector, formats);
+}
+
+/**
+ * The browser's own reader, else the library one. `unsupported` without WebAssembly; `unavailable` when the library
+ * cannot be loaded.
+ */
+export async function loadDecoder(
+  formats: readonly string[] = DEFAULT_FORMATS,
+): Promise<Result<CodeDecoder, CameraError>> {
+  const native = nativeDecoder(formats);
+  if (native.ok || typeof WebAssembly !== 'object') return native;
+  try {
+    const { BarcodeDetector } = await import('./library-decoder.ts');
+    return decoderOf(BarcodeDetector as unknown as NativeDetectorConstructor, formats);
+  } catch {
+    return err(cameraError('unavailable'));
+  }
 }
 
 /** What a running scan reports: the first code it reads, or the one fault that stopped it. */

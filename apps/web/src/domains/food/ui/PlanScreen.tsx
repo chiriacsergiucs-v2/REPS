@@ -12,8 +12,8 @@ import { tPlan } from '@reps/i18n/food-plan';
 import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
 import type { MealPlan, MealPlanInput, MealPlanItemInput } from '@reps/domain-food';
-import { readDecimal, weekStartOf, type Weekday } from '@reps/domain-food/model';
-import { compareDecimals, type Decimal } from '@reps/shared/decimal';
+import { weekStartOf, type Weekday } from '@reps/domain-food/model';
+import { addedItems, PLAN_WEEKDAYS, planSaveInput, type AddMealErrors } from '@reps/app-core/plan';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import {
@@ -51,8 +51,6 @@ export interface PlanScreenProps extends FoodContext, PlanAdapters {
   /** The ways to the generator screens (Tasks 318, 320, 322), each only while its feature is enabled. */
   builderLinks?: ReactNode;
 }
-
-const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
 
 /** A save as sent; `removal` marks one that carries no added meal. */
 type Pending = { input: MealPlanInput; key: string; removal: boolean };
@@ -93,22 +91,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
 
   // Every unlocked item goes back as it is; the server keeps the locked ones.
   const pendingSave = (kept: MealPlan['items'], more: MealPlanItemInput[], removal: boolean): Pending => ({
-    input: {
-      weekStart,
-      items: [
-        ...kept.map(
-          ({ weekday, mealSlotId, recipeId, foodId, portion }) =>
-            ({
-              weekday,
-              mealSlotId: mealSlotId as Uuid,
-              portion,
-              ...(recipeId === null ? { foodId: foodId as Uuid } : { recipeId }),
-            }) as MealPlanItemInput,
-        ),
-        ...more,
-      ],
-      ...(plan ? { planId: plan.id, baseRevision: plan.revision } : {}),
-    },
+    input: planSaveInput(plan, weekStart, kept, more),
     key: pendingKey(accountId, 'food_save_plan', plan?.id ?? 'new', weekStart),
     removal,
   });
@@ -201,7 +184,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
       {data ? (
         <>
           <ul className="food__list food__plan">
-            {WEEKDAYS.map((weekday) => {
+            {PLAN_WEEKDAYS.map((weekday) => {
               const day = t(WEEKDAY_KEY[weekday]);
               const meals = dayItems(items, data.slots, weekday);
               // The same meal twice in a day gets an ordinal, so no two row menus share a name.
@@ -321,9 +304,6 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   );
 }
 
-/** The message of each refused field, already translated. */
-type Errors = Partial<Record<'reference' | 'slot' | 'days' | 'portion', string>>;
-
 function AddMealDialog(props: {
   data: PlanData;
   onClose(): void;
@@ -334,7 +314,7 @@ function AddMealDialog(props: {
   const [slot, setSlot] = useState<Uuid | null>(null);
   const [days, setDays] = useState<ReadonlySet<Weekday>>(new Set());
   const [portion, setPortion] = useState('');
-  const [errors, setErrors] = useState<Errors>({});
+  const [errors, setErrors] = useState<AddMealErrors>({});
   const box = useRef<HTMLDivElement>(null);
   const daysErrorId = useId();
   const [asking, setAsking] = useState(false);
@@ -351,24 +331,9 @@ function AddMealDialog(props: {
   const portionLabel = `${t('food.detail.portion')} (${t(MEASURE_KEY[measure])})`;
 
   const add = (): void => {
-    const amount = readDecimal(portion);
-    const positive = amount !== null && compareDecimals(amount, '0' as Decimal) > 0;
-    const found: Errors = {};
-    if (reference === null) found.reference = tPlan('food.plan.choiceNeeded');
-    if (slot === null) found.slot = tPlan('food.plan.choiceNeeded');
-    if (days.size === 0) found.days = t('food.routine.needDay');
-    if (!positive) found.portion = t(amount === null ? 'form.number' : 'food.form.portionPositive');
-    setErrors(found);
-    if (reference === null || slot === null || days.size === 0 || !positive) return;
-    const id = reference.slice(2) as Uuid;
-    onAdd(
-      WEEKDAYS.filter((day) => days.has(day)).map((weekday) => ({
-        weekday,
-        mealSlotId: slot,
-        portion: amount,
-        ...(reference.startsWith('r:') ? { recipeId: id } : { foodId: id }),
-      })),
-    );
+    const made = addedItems({ reference, slot, days, portion });
+    setErrors(made.ok ? {} : made.error);
+    if (made.ok) onAdd(made.value);
   };
 
   return (
@@ -412,7 +377,7 @@ function AddMealDialog(props: {
             aria-invalid={errors.days ? true : undefined}
           >
             <legend className="field__label">{tPlan('food.plan.days')}</legend>
-            {WEEKDAYS.map((day) => (
+            {PLAN_WEEKDAYS.map((day) => (
               <Checkbox
                 key={day}
                 label={t(WEEKDAY_KEY[day])}

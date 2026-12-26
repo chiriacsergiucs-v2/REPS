@@ -425,3 +425,19 @@ export {
   type RecipeStepsInput,
   type RecipeStepsSaved,
 } from './data/prep.ts';
+
+export {
+  clockText,
+  MAX_STEPS,
+  secondsLeft,
+  sparklineLines,
+  stepProblem,
+  stepsInput,
+  weekPlan,
+  parseIngredientLines,
+  type ProposedLine,
+  type SparklinePoint,
+  type StepProblem,
+  type StepRow,
+} from './model/index.ts';
+export { readTrendSummary, type TrendSummary, type TrendSummaryPoints } from './data/trends.ts';

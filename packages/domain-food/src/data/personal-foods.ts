@@ -26,6 +26,7 @@ export type PersonalFood = {
   proteinPerBasis?: Decimal;
   fatPerBasis?: Decimal;
   carbohydratePerBasis?: Decimal;
+  code?: string;
   entryDate: CivilDate;
   createdAt: string;
   updatedAt: string | null;
@@ -62,6 +63,7 @@ type Stored = {
   proteinPerBasis: string | null;
   fatPerBasis: string | null;
   carbohydratePerBasis: string | null;
+  code?: string | null;
   entryDate: CivilDate;
   createdAt: string;
   updatedAt: string | null;
@@ -71,7 +73,7 @@ type Stored = {
 
 /** The server sends a macro that was not entered as null (or leaves it out); the model leaves it out, never 0. */
 export function toPersonalFood(row: Omit<Stored, 'deletedAt'> & Partial<Pick<Stored, 'deletedAt'>>): PersonalFood {
-  const { energyValue, proteinPerBasis, fatPerBasis, carbohydratePerBasis, deletedAt, ...rest } = row;
+  const { energyValue, proteinPerBasis, fatPerBasis, carbohydratePerBasis, code, deletedAt, ...rest } = row;
   void deletedAt; // a stored row's deletion mark is not part of the value
   const protein = canonical(proteinPerBasis ?? null);
   const fat = canonical(fatPerBasis ?? null);
@@ -82,12 +84,13 @@ export function toPersonalFood(row: Omit<Stored, 'deletedAt'> & Partial<Pick<Sto
     ...(protein === null ? {} : { proteinPerBasis: protein }),
     ...(fat === null ? {} : { fatPerBasis: fat }),
     ...(carbs === null ? {} : { carbohydratePerBasis: carbs }),
+    ...(code ? { code } : {}),
     revision: Number(row.revision),
   };
 }
 
 const COLUMNS =
-  'id,clientId:client_id,name,basis,energyUnit:energy_unit,energyValue:energy_value::text,proteinPerBasis:protein_per_basis::text,fatPerBasis:fat_per_basis::text,carbohydratePerBasis:carbohydrate_per_basis::text,entryDate:entry_date,createdAt:created_at,updatedAt:updated_at,deletedAt:deleted_at,revision';
+  'id,clientId:client_id,name,basis,energyUnit:energy_unit,energyValue:energy_value::text,proteinPerBasis:protein_per_basis::text,fatPerBasis:fat_per_basis::text,carbohydratePerBasis:carbohydrate_per_basis::text,code,entryDate:entry_date,createdAt:created_at,updatedAt:updated_at,deletedAt:deleted_at,revision';
 
 export const foodPersonalFoods: FoodPersonalFoods = {
   async listPersonalFoods({ accountId }) {

@@ -49,5 +49,6 @@ export { RecentEntries, type RecentEntriesProps } from './RecentEntries.tsx';
 export { GroceryScreen, type GroceryScreenProps } from './GroceryScreen.tsx';
 export { PlanScreen, type PlanScreenProps } from './PlanScreen.tsx';
 export { PlanReviewScreen, type PlanReviewScreenProps } from './PlanReviewScreen.tsx';
+export { PlanBuilderScreen, type PlanBuilderScreenProps, type TrainingWeek } from './PlanBuilderScreen.tsx';
 export { RecipeScreen, type RecipeScreenProps } from './RecipeScreen.tsx';
 export { RecipeLinkScreen, RecipeSourceLinks, type RecipeLinkScreenProps } from './RecipeLinkScreen.tsx';

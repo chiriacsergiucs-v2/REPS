@@ -28,6 +28,12 @@ export const FOOD_PATHS = {
   plan: __FEATURE_F_109__ ? '/mancare/plan' : '',
   /** SCR-086 plan review and swap (Task 175, F-113). */
   planReview: __FEATURE_F_109__ && __FEATURE_F_113__ ? '/mancare/plan/revizuire' : '',
+  /** SCR-102 plan wizard (Task 322, F-129). */
+  planNew: __FEATURE_F_109__ && __FEATURE_F_129__ ? '/mancare/plan/obiectiv' : '',
+  /** SCR-085 meal-slot selection (Task 320, F-112). */
+  planSlots: __FEATURE_F_109__ && __FEATURE_F_112__ ? '/mancare/plan/sloturi' : '',
+  /** SCR-083 training-aware plan (Task 318, F-110). */
+  planTraining: __FEATURE_F_109__ && __FEATURE_F_110__ ? '/mancare/plan/automat' : '',
   /** SCR-088 recipe (Task 181, F-115). */
   recipe: __FEATURE_F_115__ && __FEATURE_F_017__ ? '/mancare/reteta' : '',
   /** SCR-090 meal ideas (Task 315, PF-056). */
@@ -71,6 +77,15 @@ export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
     : []),
   ...(__FEATURE_F_118__ ? ([{ id: 'RT-82', pattern: FOOD_PATHS.grocery, auth: 'signedIn' }] as const) : []),
   ...(__FEATURE_F_109__ ? ([{ id: 'RT-79', pattern: FOOD_PATHS.plan, auth: 'signedIn' }] as const) : []),
+  ...(__FEATURE_F_109__ && __FEATURE_F_129__
+    ? ([{ id: 'RT-85', pattern: FOOD_PATHS.planNew, auth: 'signedIn' }] as const)
+    : []),
+  ...(__FEATURE_F_109__ && __FEATURE_F_112__
+    ? ([{ id: 'RT-86', pattern: FOOD_PATHS.planSlots, auth: 'signedIn' }] as const)
+    : []),
+  ...(__FEATURE_F_109__ && __FEATURE_F_110__
+    ? ([{ id: 'RT-87', pattern: FOOD_PATHS.planTraining, auth: 'signedIn' }] as const)
+    : []),
   ...(__FEATURE_F_109__ && __FEATURE_F_113__
     ? ([{ id: 'RT-80', pattern: FOOD_PATHS.planReview, auth: 'signedIn' }] as const)
     : []),

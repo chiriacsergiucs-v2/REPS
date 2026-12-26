@@ -297,6 +297,10 @@ export { readFoodTrend, type TrendMeasure, type TrendRequest } from './data/tren
 export {
   CARBOHYDRATE_FACTORS,
   generatePlan,
+  generatePlanFromGoal,
+  PLAN_FAT_PLACES,
+  type GoalPlanError,
+  type GoalPlanInput,
   draftToPlanInput,
   type DraftChoices,
   type DraftSaveError,
@@ -363,7 +367,9 @@ export {
 } from './model/index.ts';
 export {
   foodPlans,
+  foodPlanDiary,
   saveGeneratedDraft,
+  type FoodPlanDiary,
   type FoodPlans,
   type PlanItemEnergy,
   type SwapCandidate,

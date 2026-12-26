@@ -10,6 +10,7 @@ import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import {
   planDates,
+  type FoodPlanDiary,
   type MealPlan,
   type MealPlanError,
   type MealPlanItem,
@@ -21,6 +22,7 @@ import type { CivilDate } from '@reps/shared/time';
 import {
   BackControl,
   Button,
+  ConfirmDialog,
   DateStepper,
   Dialog,
   ListRow,
@@ -31,12 +33,14 @@ import {
   ReadError,
 } from '../../../ui-kit/index.ts';
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
-import { baseCommandMessage, decimalText, energyText, MEASURE_KEY, type FoodContext } from './shared.ts';
+import { baseCommandMessage, decimalText, energyText, MEASURE_KEY, shortDate, type FoodContext } from './shared.ts';
 import './food.css';
 
 export interface PlanReviewScreenProps extends FoodContext, PlanAdapters {
   /** SCR-082, the parent. */
   planPath: string;
+  /** C-FO-85 (Task 323), passed only while F-129 is enabled. */
+  diary?: FoodPlanDiary;
 }
 
 /** "250 g · 420 kcal": the planned amount, and its energy when the view has one (ADR-052). */
@@ -63,6 +67,8 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [swapping, setSwapping] = useState<{ plan: MealPlan; item: MealPlanItem } | null>(null);
   const inFlight = useRef(false);
+  const [asking, setAsking] = useState(false);
+  const [adding, setAdding] = useState(false);
   // A lock or an unlock removes its own button, so the row's opposite button, which names the meal, takes the focus.
   const focusRow = useRef<string | null>(null);
   const takeFocus = (itemId: string) => (element: HTMLElement | null) => {
@@ -127,6 +133,31 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
     fail(done.error);
   };
 
+  /** Writes the day's planned meals to the diary; reached only from the confirm dialog. */
+  const addDay = async (current: MealPlan): Promise<void> => {
+    if (inFlight.current || !props.diary) return;
+    if (!online) return setError(t('error.offlineWrite'));
+    const { diary, zone } = props;
+    inFlight.current = true;
+    setAdding(true);
+    setError(null);
+    setSaid('');
+    const input = { planId: current.id, weekday, entryZone: zone };
+    const done = await runWithPending(
+      pendingKey(accountId, 'food_add_plan_day_to_diary', current.id, weekday),
+      input,
+      (operationId) => diary.addDay(input, { operationId, accountId }),
+    );
+    inFlight.current = false;
+    setAdding(false);
+    if (done.ok) return setSaid(tPlan('food.plan.diary.done'));
+    const failure = done.error;
+    if (failure.kind === 'invalid' && 'line' in failure && failure.line !== undefined) {
+      return setError(tPlan('food.plan.diary.noValues', { line: String(failure.line) }));
+    }
+    fail(failure);
+  };
+
   const fail = (failure: CommandError<MealPlanError>): void => {
     if (failure.kind === 'stale_revision' && 'current' in failure) {
       weeks.adopt(failure.current);
@@ -167,7 +198,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
       <p role="alert" className="field__error">
         {error ?? ''}
       </p>
-      <p role="status" className="visually-hidden">
+      <p role="status" className={said === tPlan('food.plan.diary.done') ? undefined : 'visually-hidden'}>
         {said}
       </p>
       {weeks.load.status === 'loading' ? <LoadingState rows={3} /> : null}
@@ -232,6 +263,23 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
           })}
         </ul>
       ) : null}
+      {props.diary && plan && items.length > 0 ? (
+        <Button variant="primary" busy={adding} locked={busyId !== null} onPress={() => setAsking(true)}>
+          {tPlan('food.plan.diary.add')}
+        </Button>
+      ) : null}
+      <ConfirmDialog
+        open={asking}
+        title={tPlan('food.plan.diary.confirm', { day: shortDate(date) })}
+        confirmLabel={tPlan('food.plan.diary.confirmAction')}
+        cancelLabel={t('action.cancel')}
+        tone="neutral"
+        onConfirm={() => {
+          setAsking(false);
+          if (plan) void addDay(plan);
+        }}
+        onCancel={() => setAsking(false)}
+      />
       {swapping ? (
         <SwapDialog
           plans={plans}

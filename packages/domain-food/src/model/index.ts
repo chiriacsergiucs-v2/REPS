@@ -232,6 +232,10 @@ export {
 } from './compare.ts';
 export { trendOf, type TargetDistance, type Trend, type TrendDay, type TrendPoint } from './trends.ts';
 export {
+  generatePlanFromGoal,
+  PLAN_FAT_PLACES,
+  type GoalPlanError,
+  type GoalPlanInput,
   CARBOHYDRATE_FACTORS,
   generatePlan,
   draftToPlanInput,

@@ -48,6 +48,8 @@ export interface PlanScreenProps extends FoodContext, PlanAdapters {
   reviewPath?: string;
   /** The way to SCR-091, passed only while F-118 is enabled (Task 173). */
   groceryLink?: ReactNode;
+  /** The ways to the generator screens (Tasks 318, 320, 322), each only while its feature is enabled. */
+  builderLinks?: ReactNode;
 }
 
 const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
@@ -247,6 +249,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
             </a>
           ) : null}
           {plan && added.length === 0 ? props.groceryLink : null}
+          {added.length === 0 ? props.builderLinks : null}
           <Button
             variant="primary"
             busy={busy}

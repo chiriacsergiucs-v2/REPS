@@ -33,7 +33,7 @@ export interface FoodFavourites {
 type Stored = Favourite & { clientId: AccountId; personal: { deletedAt: string | null } | null };
 
 const PRODUCT =
-  'product:food_catalog_products(id,source,sourceCode:source_code,name,gtin,energyKcalPer100g:energy_kcal_per_100g::text,proteinPer100g:protein_per_100g::text,fatPer100g:fat_per_100g::text,carbohydratePer100g:carbohydrate_per_100g::text,fetchedAt:fetched_at,nutriscoreGrade:nutriscore_grade)';
+  'product:food_catalog_products(id,source,sourceCode:source_code,name,gtin,energyKcalPer100g:energy_kcal_per_100g::text,proteinPer100g:protein_per_100g::text,fatPer100g:fat_per_100g::text,carbohydratePer100g:carbohydrate_per_100g::text,fetchedAt:fetched_at,nutriscoreGrade:nutriscore_grade,verification)';
 const COLUMNS = `clientId:client_id,catalogProductId:catalog_product_id,personalFoodId:personal_food_id,taggedAt:tagged_at,personal:food_personal_foods(deletedAt:deleted_at),${PRODUCT}`;
 
 export const foodFavourites: FoodFavourites = {

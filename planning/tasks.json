@@ -19701,7 +19701,7 @@
       "title": "Add the verified-only toggle and badge",
       "epic": 111,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -19720,7 +19720,7 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "not yet verified: 2026-12-26 verified-only toggle and text badge on web and phone catalog search; migration 20261231140300 returns verification; find-it test written, not run. No tests, lint, format, typecheck, build or review run; not merged, deployed or tried on a device.",
       "history": [
         {
           "date": "2026-12-19",

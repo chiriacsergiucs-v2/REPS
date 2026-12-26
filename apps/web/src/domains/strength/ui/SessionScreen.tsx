@@ -13,6 +13,7 @@ import {
   ConflictPanel,
   Dialog,
   EmptyState,
+  Icon,
   LoadingState,
   TextField,
   useToast,
@@ -295,9 +296,11 @@ export function SessionScreen({
       <span>{text}</span>
       {warmup ? <warmup.Marker set={s} /> : null}
       <span className="strength__set-actions">
-        <Button
-          variant="text"
-          onPress={() => {
+        <button
+          type="button"
+          className="btn btn--text btn--icon"
+          aria-label={named(t('active.editSet'), s)}
+          onClick={() => {
             setMessage(null);
             setEditing({
               set: s,
@@ -305,13 +308,17 @@ export function SessionScreen({
               problems: [],
             });
           }}
-          accessibleName={named(t('active.editSet'), s)}
         >
-          {t('active.editSet')}
-        </Button>
-        <Button variant="text" onPress={() => removeSet(s)} accessibleName={named(t('active.deleteSet'), s)}>
-          {t('active.deleteSet')}
-        </Button>
+          <Icon name="pencil" />
+        </button>
+        <button
+          type="button"
+          className="btn btn--danger btn--icon"
+          aria-label={named(t('active.deleteSet'), s)}
+          onClick={() => removeSet(s)}
+        >
+          <Icon name="trash" />
+        </button>
       </span>
     </li>
   );

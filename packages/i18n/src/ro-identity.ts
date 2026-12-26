@@ -65,6 +65,7 @@ export const roIdentity = {
   'account.theme.accent.fresh': 'Turcoaz',
   // Admin dashboard (Task 694, ADR-031): defaults and a limit for every device.
   'account.admin': 'Administrare',
+  'account.design': 'Generator de design (previzualizare)',
   'admin.title': 'Administrare',
   'admin.intro': 'Valorile de mai jos se aplică dispozitivelor care nu și-au ales singure aspectul.',
   'admin.defaultMode': 'Mod implicit',

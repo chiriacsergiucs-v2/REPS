@@ -4,9 +4,10 @@
 import { callFunction, query, readError, runCommand, type CommandError, type CommandName } from '@reps/backend';
 import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
+import { canonicalDecimal } from '@reps/shared/decimal';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { PrepRead, PrepStep } from '../model/prep.ts';
-import { canonical, type CommandOptions, type ReadError } from './index.ts';
+import { type CommandOptions, type ReadError } from './index.ts';
 
 const SAVE: CommandName = 'food_save_recipe_steps';
 
@@ -56,10 +57,10 @@ export const foodPrep: FoodPrep = {
       planId: value.planId,
       recipes: value.recipes.map((recipe) => ({
         ...recipe,
-        batchGrams: canonical(recipe.batchGrams)!,
-        batchWeightGrams: canonical(recipe.batchWeightGrams)!,
+        batchGrams: canonicalDecimal(recipe.batchGrams),
+        batchWeightGrams: canonicalDecimal(recipe.batchWeightGrams),
       })),
-      ingredients: value.ingredients.map((line) => ({ ...line, grams: canonical(line.grams)! })),
+      ingredients: value.ingredients.map((line) => ({ ...line, grams: canonicalDecimal(line.grams) })),
     });
   },
 };

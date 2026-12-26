@@ -654,7 +654,7 @@ const trainingWeek: PlanBuilderScreenProps['readTrainingWeek'] =
     ? (weekStart) => readTrainingWeek(backendScheduleServer, weekStart)
     : undefined;
 
-/** RT-85, RT-86 SCR-085 and RT-87 SCR-083 (Tasks 322, 320, 318): the generator screen with its three entries. */
+/** RT-87, RT-88 SCR-085 and RT-89 SCR-083 (Tasks 322, 320, 318): the generator screen with its three entries. */
 function PlanBuilderRoute({ variant }: { variant: PlanBuilderScreenProps['variant'] }): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
@@ -919,19 +919,19 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
           <PlanRoute />
         </RouteGuard>
       ) : null;
-    case 'RT-85':
+    case 'RT-87':
       return __FEATURE_F_109__ && __FEATURE_F_129__ ? (
         <RouteGuard auth="signedIn" features={['F-017', 'F-109', 'F-129']}>
           <PlanBuilderRoute variant="goal" />
         </RouteGuard>
       ) : null;
-    case 'RT-86':
+    case 'RT-88':
       return __FEATURE_F_109__ && __FEATURE_F_112__ ? (
         <RouteGuard auth="signedIn" features={['F-017', 'F-109', 'F-112']}>
           <PlanBuilderRoute variant="slots" />
         </RouteGuard>
       ) : null;
-    case 'RT-87':
+    case 'RT-89':
       return __FEATURE_F_109__ && __FEATURE_F_110__ ? (
         <RouteGuard auth="signedIn" features={['F-017', 'F-109', 'F-110']}>
           <PlanBuilderRoute variant="training" />

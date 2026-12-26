@@ -176,9 +176,7 @@ function Builder(
       case 'target_conflict':
         return tPlan('food.plan.generate.conflict', { dayType: tPlan(`food.plan.generate.${failure.dayType}`) });
       case 'invalid':
-        return tPlan(
-          failure.code === 'too_few' ? 'food.plan.generate.tooFewMeals' : 'food.plan.generate.nonePlanned',
-        );
+        return tPlan(failure.code === 'too_few' ? 'food.plan.generate.tooFewMeals' : 'food.plan.generate.nonePlanned');
       case 'no_recipes':
         return tPlan('food.plan.generate.noRecipes');
       case 'no_recipe_for_meal': {
@@ -355,7 +353,11 @@ function Builder(
               })}
             </fieldset>
           ))}
-          <Button variant="secondary" locked={state === 'saving' || state === 'unconfirmed'} onPress={() => edit(() => setOff(new Set()))}>
+          <Button
+            variant="secondary"
+            locked={state === 'saving' || state === 'unconfirmed'}
+            onPress={() => edit(() => setOff(new Set()))}
+          >
             {tPlan('food.plan.slots.all')}
           </Button>
         </>
@@ -413,7 +415,7 @@ function Builder(
                 <span className="food__plan-day">
                   {tPlan('food.plan.generate.day', {
                     day: t(WEEKDAY_KEY[isoWeekday(day.date)]),
-                    date: shortDate(day.date),
+                    date: shortDate(day.date, today),
                   })}
                 </span>
                 <span className="food__meta">{tPlan(`food.plan.generate.${day.dayType}`)}</span>

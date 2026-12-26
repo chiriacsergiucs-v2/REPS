@@ -104,17 +104,13 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
     inFlight.current = true;
     setBusy(true);
     setError(null);
-    const done = await runWithPending(
-      pendingKey(accountId, 'food_save_recipe_steps', recipeId),
-      input,
-      (operationId) => prep.saveSteps(input, { operationId, accountId }),
+    const done = await runWithPending(pendingKey(accountId, 'food_save_recipe_steps', recipeId), input, (operationId) =>
+      prep.saveSteps(input, { operationId, accountId }),
     );
     inFlight.current = false;
     setBusy(false);
     if (!done.ok) {
-      return setError(
-        done.error.kind === 'stale_revision' ? tPrep('food.steps.stale') : t(commandMessage(done.error)),
-      );
+      return setError(done.error.kind === 'stale_revision' ? tPrep('food.steps.stale') : t(commandMessage(done.error)));
     }
     setSaved({ revision: done.value.revision, steps: JSON.stringify(input.steps) });
     toast.show({ tone: 'ok', text: tPrep('food.steps.saved') });

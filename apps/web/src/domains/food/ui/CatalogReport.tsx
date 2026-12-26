@@ -133,7 +133,7 @@ export function CatalogReport({ accountId, issues = foodCatalogIssues }: Catalog
         {photos.length > 0 ? (
           <ul>
             {photos.map((photo, index) => (
-              <li key={`${index}-${photo.name}`}>{photo.name}</li>
+              <li key={[index, photo.name].join()}>{photo.name}</li>
             ))}
           </ul>
         ) : null}
@@ -141,7 +141,7 @@ export function CatalogReport({ accountId, issues = foodCatalogIssues }: Catalog
       {status.kind === 'invalid' ? (
         <div role="alert">
           {status.problems.map((problem) => (
-            <p key={`${problem.messageKey}-${problem.position ?? 0}`}>{t(problem.messageKey)}</p>
+            <p key={[problem.messageKey, problem.position].join()}>{t(problem.messageKey)}</p>
           ))}
         </div>
       ) : null}

@@ -61,8 +61,7 @@ export function KitchenModeScreen(props: KitchenModeScreenProps): ReactElement {
     setAt(to);
   };
   const minutes = step?.minutes ?? null;
-  const clock = (seconds: number) =>
-    `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, '0')}`;
+  const clock = (seconds: number) => `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, '0')}`;
 
   return (
     <div className="screen food">

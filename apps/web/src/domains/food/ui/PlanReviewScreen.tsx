@@ -144,7 +144,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
     setSaid('');
     const input = { planId: current.id, weekday, entryZone: zone };
     const done = await runWithPending(
-      pendingKey(accountId, 'food_add_plan_day_to_diary', current.id, weekday),
+      pendingKey(accountId, 'food_add_plan_day_to_diary', current.id, String(weekday)),
       input,
       (operationId) => diary.addDay(input, { operationId, accountId }),
     );
@@ -270,7 +270,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
       ) : null}
       <ConfirmDialog
         open={asking}
-        title={tPlan('food.plan.diary.confirm', { day: shortDate(date) })}
+        title={tPlan('food.plan.diary.confirm', { day: shortDate(date, today) })}
         confirmLabel={tPlan('food.plan.diary.confirmAction')}
         cancelLabel={t('action.cancel')}
         tone="neutral"

@@ -233,9 +233,7 @@ export function DashboardHost({
             {view.render(placement)}
           </WidgetContext.Provider>
           {dashboard.editing ? (
-            <View
-              style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}
-            >
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}>
               {/* Both stay and are disabled at the ends, so screen-reader focus is not lost. */}
               <IconButton
                 icon="chevron-up"

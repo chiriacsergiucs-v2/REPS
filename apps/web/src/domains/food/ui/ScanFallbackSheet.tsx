@@ -52,7 +52,9 @@ export function ScanFallbackSheet(props: ScanFallbackSheetProps): ReactElement |
       <Button variant="primary" onPress={props.onEnterLabel}>
         {t('food.scan.fallback.enterLabel')}
       </Button>
-      {__FEATURE_F_135__ && props.accountId ? <CatalogReport accountId={props.accountId} issues={props.issues} /> : null}
+      {__FEATURE_F_135__ && props.accountId ? (
+        <CatalogReport accountId={props.accountId} issues={props.issues} />
+      ) : null}
     </BottomSheet>
   );
 }

@@ -137,7 +137,6 @@ function PendingInvitations() {
   if (pending.value.length === 0) return <AppText>{tWidgets('trainerWidgets.pending.none')}</AppText>;
   return (
     <List plain>
-      {' '}
       <ListRow title={t('conn.pending', { n: String(pending.value.length) })} onPress={() => router.push('/pending')} />
     </List>
   );

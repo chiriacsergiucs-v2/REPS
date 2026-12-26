@@ -3,7 +3,7 @@
 // technology and carries no meaning of its own (WCAG 1.4.1): the table beside it holds every value (QG-16). Axis numbers
 // are formatted in ro-RO (QG-07); axis and category text arrive already translated. Colours are token variables, so
 // light and dark follow the theme. A series with no point shows the empty text instead of an axis.
-import { niceMax } from '@reps/app-core/chart';
+import { niceMax } from '@reps/shared/chart';
 import type { ReactElement } from 'react';
 import { LOCALE, t } from '@reps/i18n';
 

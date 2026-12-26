@@ -1,7 +1,7 @@
 // The drawn line of one history series (Task 897; web: ui-kit/LineChart.tsx), with plain views: grid lines with their
 // ro-RO values, the line, its points and the first and last category. It carries no meaning of its own: it is hidden
 // from screen readers and the values are listed under it (QG-16). Colours are theme tokens.
-import { niceMax } from '@reps/app-core/chart';
+import { niceMax } from '@reps/shared/chart';
 import { LOCALE } from '@reps/i18n';
 import { AppText, useTheme } from '@reps/ui-native';
 import { useState } from 'react';

@@ -293,3 +293,4 @@ export {
   type PrepStep,
   type PrepTask,
 } from './prep.ts';
+export { parseIngredientLines, type LineFood, type ProposedLine } from './recipe-lines.ts';

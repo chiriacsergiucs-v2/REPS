@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
-import { featureDefines } from './src/app/features.ts';
+import { featureDefines, switchDefines } from './src/app/features.ts';
 import { readControllerIdentity } from './src/platform/controller.ts';
 import { demoRoutes } from '../../scripts/demo/demo-routes.ts';
 
@@ -112,7 +112,7 @@ function pwaShell(): Plugin {
 
 export default defineConfig({
   base: BASE,
-  define: featureDefines(),
+  define: { ...featureDefines(), ...switchDefines(process.env.VITE_LEAVE_OUT) },
   plugins: [react(), securityHeaders(), pwaShell(), demoRoutes()],
   css: {
     // Keep `color-scheme` as written: lowering it for older browsers writes `--lightningcss-light` and

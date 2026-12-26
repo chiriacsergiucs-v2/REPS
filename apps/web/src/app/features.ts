@@ -135,3 +135,16 @@ export function featureDefines(enabled: ReadonlyArray<FeatureId> = ENABLED_FEATU
   const known: ReadonlyArray<FeatureId> = [...ELIGIBLE_FEATURES, ...NOT_SELECTED_FEATURES];
   return Object.fromEntries(known.map((id) => [featureConstant(id), JSON.stringify(enabled.includes(id))]));
 }
+
+/**
+ * Parts inside an enabled feature that a build can still leave out (Tasks 418, 441, 442): the typed ingredient builder
+ * and dictation. Both are in by default; `VITE_LEAVE_OUT=ingredient-builder,dictation` defines the named ones `false`,
+ * so their code is removed from the bundle. Dictation lives in the builder, so leaving the builder out removes it too.
+ */
+export function switchDefines(leaveOut = ''): Record<string, string> {
+  const out = leaveOut.split(',').map((name) => name.trim());
+  return {
+    __INGREDIENT_BUILDER__: JSON.stringify(!out.includes('ingredient-builder')),
+    __DICTATION__: JSON.stringify(!out.includes('dictation')),
+  };
+}

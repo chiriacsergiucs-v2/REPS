@@ -31,11 +31,11 @@ Ids: EX expo, WG web guidelines, PM ui-ux-pro-max, IM impeccable, DC design-crit
 
 | ID | Batch | Title | Findings | needs | status |
 | -- | ----- | ----- | -------- | ----- | ------ |
-| T1 | B1 | Web food day: entries directly under the add control, links below | IM-1, DC-1, IU-1 | - | todo |
-| T2 | B1 | Web session: retry on a failed read | DC-2 | - | todo |
-| T3 | B1 | Web read errors use the read text, not the unconfirmed-save text | PM-1, DC-7 | - | todo |
-| T4 | B1 | Web set rows: compact edit and danger delete, names kept | IM-4, DC-12 | - | todo |
-| T5 | B1 | Food summary reuses ring and numeral; energy-only row at 320 px; compare table hidden before a pick (web) | DC-11, IM-11, IM-5, IU-11 | - | todo |
+| T1 | B1 | Web food day: entries directly under the add control, links below | IM-1, DC-1, IU-1 | - | integrated |
+| T2 | B1 | Web session: retry on a failed read | DC-2 | - | integrated |
+| T3 | B1 | Web read errors use the read text, not the unconfirmed-save text | PM-1, DC-7 | - | integrated |
+| T4 | B1 | Web set rows: compact edit and danger delete, names kept | IM-4, DC-12 | - | integrated |
+| T5 | B1 | Food summary reuses ring and numeral; energy-only row at 320 px; compare table hidden before a pick (web) | DC-11, IM-11, IM-5, IU-11 | - | integrated |
 | T6 | B2 | Web leave guard on dirty forms; Enter submits | WG-1, WG-2, WG-4 | B1 | todo |
 | T7 | B2 | Web scroll restore, URL state, invitation spellcheck, undo on tag removal | WG-3, WG-6, WG-8, WG-5 | B1 | todo |
 | T8 | B3 | Web strength layout: week buttons, grouped link list, chart colours, chart axis and labels | IM-3, IM-9, IU-10, IU-9, IM-6, IM-14 | B1 | todo |
@@ -72,3 +72,4 @@ Max loops 5.
 
 - 2026-12-26 built from the merged ledger; B1 dispatched first and alone.
 - Ruling: goal file pushed early — the stop hook requires no untracked files — one extra CI run on PR #512.
+- B1 integrated (tree hash matched the child's); pushed early so B2, B3, B5 start from it. Child archived. Ruling: push per wave — children start from a pushed base and the stop hook requires it — extra CI runs.

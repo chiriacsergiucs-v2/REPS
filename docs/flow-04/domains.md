@@ -47,6 +47,9 @@
   `social` row in the same change.
 - **Revision 2026-12-26 (Tasks 403 to 406; change class C4):** social gains its tables and one SQL edge, to identity. Its
   TypeScript matrix row stays empty.
+- **Revision 2026-12-26 (owner decision, choice picker in the session; change class C4):** the diagram gains
+  `social --> consent` and `social --> measurement`: every V1 feature depends on F-003 and F-013, so F-139 does too.
+  These are feature-level edges; no code import is added and the EN-7 matrix row stays empty.
 
 ## Method
 
@@ -86,7 +89,7 @@ identity and platform). Every domain may also use `packages/shared/src` (`@reps/
 | transfer (import and export) | Moving a client's own records in and out: Sheets CSV import, workout CSV export; later cardio import | **F-023**, **F-060**, **F-126**; conditional F-053, F-061, F-062, F-063 | ImportBatch, ImportRowDecision, ColumnMapping, WorkoutExportFile; later ImportedActivity, SourcePreference | Import needs column mapping, preview and duplicate protection [B:252]. Delimiter, date format and decimal notation are confirmed separately; ambiguous rows stay out of history and last-set references until confirmed [B:354]. Export is scoped to the signed-in client's own strength and food records and excludes trainer notes and other categories; scope is explained before download [B:438] (food added by Task 96). Imported cardio stays outside the strength-session denominator [B:442]. | strength, food, consent, measurement, identity | coaching, discovery, commerce |
 | discovery (deferred) | Public trainer profiles, search, inquiries, booking; the Stories experiment | conditional F-026; deferred F-076, F-077, F-078, F-079, F-080 | not modelled in this pass | The public link exposes only published information; client journals stay private [B:474]. Excluded Stories fields disappear from image and link; no journal values in the URL [B:581]. | food, measurement, identity | consent, strength, coaching, transfer, commerce |
 | commerce (deferred) | Payments, entitlements, offers | deferred F-081 to F-089 | not modelled in this pass | Confirmed payment grants one licence even with repeated notifications [B:557]. Two competing requests for the last slot give one reservation [B:555]. | discovery, identity | measurement, consent, food, strength, coaching, transfer |
-| social | Friends and support groups (Task 403); table prefix `social_` | **F-139** | FriendCode, Friendship, Group, Membership | A request needs acceptance before any visibility applies; a friend sees at most a display name, by the other side's choice; a person joins a group only by its owner's invitation; no journal read. | identity | measurement, consent, food, strength, coaching, transfer, discovery, commerce |
+| social | Friends and support groups (Task 403); table prefix `social_` | **F-139** | FriendCode, Friendship, Group, Membership | A request needs acceptance before any visibility applies; a friend sees at most a display name, by the other side's choice; a person joins a group only by its owner's invitation; no journal read. | identity; consent and measurement at feature level only | food, strength, coaching, transfer, discovery, commerce |
 
 Owned by composition, which is not a domain (ADR-033): **F-098**, **F-120**, **F-121**, **F-122**, **F-123**, **F-124**,
 **F-134**, **F-137**, **F-138**.
@@ -246,6 +249,8 @@ flowchart TD
   commerce --> discovery
   commerce --> identity
   social --> identity
+  social --> consent
+  social --> measurement
   composition --> identity
   composition --> consent
   composition --> measurement
@@ -257,7 +262,8 @@ flowchart TD
 ```
 
 Topological order (bottom first): identity, measurement, consent, food, strength, coaching, transfer, discovery,
-commerce, social. social has one SQL edge, to identity (Task 403); no TypeScript edge to another domain.
+commerce, social. social has one SQL edge, to identity (Task 403); its consent and measurement edges are feature-level
+only; no TypeScript edge to another domain.
 
 ## System context
 

@@ -30,7 +30,7 @@ describe('T-260 no advertising', () => {
     const sources = (content ?? '')
       .split(';')
       .flatMap((d) => d.trim().split(/\s+/).slice(1))
-      .filter((s) => s !== "'self'" && s !== "'none'");
+      .filter((s) => s !== "'self'" && s !== "'none'" && s !== "'wasm-unsafe-eval'");
     expect(sources).toEqual([BACKEND]);
     expect(AD_ORIGINS.test(content ?? '')).toBe(false);
   });

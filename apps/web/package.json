@@ -33,9 +33,11 @@
     "@reps/i18n": "workspace:*",
     "@reps/shared": "workspace:*",
     "@reps/tokens": "workspace:*",
+    "barcode-detector": "3.2.6",
     "fit-file-parser": "7.1.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zxing-wasm": "3.1.9"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",

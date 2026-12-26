@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { resolveScannedCode, type CatalogProduct, type CatalogReads } from '@reps/domain-food';
 import type { CivilDate } from '@reps/shared/time';
-import { nativeDecoder, openCamera, startScan } from '../../../platform/camera/index.ts';
+import { loadDecoder, openCamera, startScan } from '../../../platform/camera/index.ts';
 import { BackControl, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import { ScanFallbackSheet, type ScanFallbackReason } from './ScanFallbackSheet.tsx';
 import type { FoodContext } from './shared.ts';
@@ -41,7 +41,8 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
     let release = (): void => undefined;
     const run = async (): Promise<void> => {
       // Without a code reader the camera is not asked for at all.
-      const decoder = nativeDecoder();
+      const decoder = await loadDecoder();
+      if (controller.signal.aborted) return;
       if (!decoder.ok) return setState({ kind: 'error', message: decoder.error.message });
       const camera = await openCamera(undefined, controller.signal);
       if (controller.signal.aborted) return;

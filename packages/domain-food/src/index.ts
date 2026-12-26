@@ -434,6 +434,8 @@ export {
   stepProblem,
   stepsInput,
   weekPlan,
+  parseIngredientLines,
+  type ProposedLine,
   type SparklinePoint,
   type StepProblem,
   type StepRow,

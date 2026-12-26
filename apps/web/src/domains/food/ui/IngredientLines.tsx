@@ -11,8 +11,9 @@ import type { Uuid } from '@reps/shared/ids';
 import { Button, NumberField, TextField, useFocusAfterRemoval } from '../../../ui-kit/index.ts';
 import { VoiceInput } from './VoiceInput.tsx';
 
-/** A row not yet confirmed; `foodId` is empty and `grams` blank where the line was not recognised. */
-export type PendingLine = { key: number; text: string; foodId: string; grams: string };
+import type { PendingLine } from '@reps/app-core/recipe';
+
+export type { PendingLine };
 
 export interface IngredientLinesProps {
   typed: string;

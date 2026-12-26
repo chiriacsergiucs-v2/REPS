@@ -32,13 +32,14 @@ import {
   ReadError,
 } from '../../../ui-kit/index.ts';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
-import { type DayTotals, type EnergyUnit, entryTime, type FoodEntry, formatDayTotals } from '@reps/domain-food/model';
+import { dayTotalLines } from '@reps/app-core/food';
+import { type DayTotals, type EnergyUnit, entryTime, type FoodEntry } from '@reps/domain-food/model';
 import type { FoodDay } from '@reps/domain-food/data';
 import type { MealSlot } from '@reps/domain-food';
 import type { MealMovePanelProps } from './MealMovePanel.tsx';
 import { useLongPress } from './use-long-press.ts';
 import { MacroTotals } from './MacroTotalsLazy.tsx';
-import { commandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
+import { commandMessage, energyText, entryName, portionText, type FoodContext } from './shared.ts';
 import './food.css';
 
 export interface FoodDayScreenProps extends FoodContext {
@@ -106,24 +107,12 @@ export function DayTotalsLines({
   /** Units whose figure a goal block already shows: these are not written again. */
   shown?: ReadonlySet<EnergyUnit>;
 }): ReactElement | null {
-  const lines = formatDayTotals(totals);
-  if (lines.length === 0) return null;
-  const count = lines.reduce((n, line) => n + line.entryCount, 0);
-  const kcal = lines.find((line) => line.unit === 'kcal');
-  const kj = lines.find((line) => line.unit === 'kJ');
-  const entries = entriesText(count);
-  const head =
-    kcal && !shown?.has('kcal')
-      ? t('food.day.total', { kcal: kcal.displayTotal, entries })
-      : !kcal && kj && !shown?.has('kJ')
-        ? t('food.day.totalKjOnly', { kj: kj.displayTotal, entries })
-        : t('food.day.entriesOnly', { entries });
+  const [main, kj] = dayTotalLines(totals, shown);
+  if (main === undefined) return null;
   return (
     <>
-      <p className="food__totals">{head}</p>
-      {kcal && kj && !shown?.has('kJ') ? (
-        <p className="food__totals">{t('food.day.totalKj', { kj: kj.displayTotal })}</p>
-      ) : null}
+      <p className="food__totals">{main}</p>
+      {kj === undefined ? null : <p className="food__totals">{kj}</p>}
     </>
   );
 }

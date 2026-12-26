@@ -6,6 +6,8 @@ import { tStory } from '@reps/i18n/w2food';
 import type { CivilDate } from '@reps/shared/time';
 import { List, ListRow } from '@reps/ui-native';
 import { foodRoutes } from '../routes.ts';
+import { tGrocery } from '@reps/i18n/food-grocery';
+import { tRecipe } from '@reps/i18n/food-recipe';
 import {
   FEATURE_F_014,
   FEATURE_F_017,
@@ -16,6 +18,7 @@ import {
   FEATURE_F_099,
   FEATURE_F_109,
   FEATURE_F_117,
+  FEATURE_F_118,
   FEATURE_F_125,
   FEATURE_F_137,
 } from '../feature-constants.ts';
@@ -39,6 +42,8 @@ export function MoreLinks({ date }: { date: CivilDate }) {
     <List>
       <ListRow title={t('food.goals.link')} onPress={() => foodRoutes.goals()} />
       {links.map((link) => (link.shown ? <ListRow key={link.key} title={t(link.key)} onPress={link.open} /> : null))}
+      {FEATURE_F_099 ? <ListRow title={tRecipe('food.recipe.tab.recipes')} onPress={foodRoutes.recipes} /> : null}
+      {FEATURE_F_118 ? <ListRow title={tGrocery('food.grocery.title')} onPress={foodRoutes.grocery} /> : null}
       {FEATURE_F_125 ? <ListRow title={tTrends('food.trends.link')} onPress={foodRoutes.trends} /> : null}
       {FEATURE_F_109 ? <ListRow title={tPlan('food.plan.title')} onPress={foodRoutes.plan} /> : null}
       {FEATURE_F_017 && FEATURE_F_137 ? (

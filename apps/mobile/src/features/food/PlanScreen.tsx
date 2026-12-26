@@ -14,7 +14,9 @@ import {
 import { t, uniqueNames, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { baseCommandMessage } from '@reps/i18n/food-keys';
+import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
+import { tPrep } from '@reps/i18n/food-prep';
 import { tSlot } from '@reps/i18n/w4food';
 import {
   foodPlans,
@@ -44,7 +46,16 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { confirmDiscard } from '../confirm-discard.ts';
-import { FEATURE_F_017, FEATURE_F_110, FEATURE_F_112, FEATURE_F_113, FEATURE_F_129 } from '../feature-constants.ts';
+import {
+  FEATURE_F_017,
+  FEATURE_F_110,
+  FEATURE_F_112,
+  FEATURE_F_113,
+  FEATURE_F_114,
+  FEATURE_F_115,
+  FEATURE_F_118,
+  FEATURE_F_129,
+} from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { readFailureText } from '../read-failure.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -221,6 +232,14 @@ export function PlanScreen() {
           {blocked && !sent && FEATURE_F_113 ? <AppText>{tPlan('food.plan.deletedSlot')}</AppText> : null}
           {FEATURE_F_113 && plan && added.length === 0 ? (
             <TextButton label={tPlan('food.plan.review')} onPress={foodRoutes.planReview} />
+          ) : null}
+          {plan && added.length === 0 ? (
+            <>
+              {FEATURE_F_118 ? <TextButton label={tGrocery('food.grocery.title')} onPress={foodRoutes.grocery} /> : null}
+              {FEATURE_F_114 && FEATURE_F_115 && FEATURE_F_017 ? (
+                <TextButton label={tPrep('food.prep.title')} onPress={foodRoutes.prep} />
+              ) : null}
+            </>
           ) : null}
           {added.length === 0 && FEATURE_F_017 ? (
             <>

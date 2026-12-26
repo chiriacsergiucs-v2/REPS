@@ -13,6 +13,9 @@ export interface BottomSheetProps {
   state?: KitState;
   /** Blocks the sheet's content while a change is saved; the content stays visible. */
   disabled?: boolean;
+  /** Unsaved input: closing asks first (CMP-012 `dirty`). */
+  dirty?: boolean;
+  onDiscardRequest?: () => void;
 }
 
 export function BottomSheet({
@@ -23,9 +26,18 @@ export function BottomSheet({
   footer,
   state = READY,
   disabled = false,
+  dirty,
+  onDiscardRequest,
 }: BottomSheetProps): ReactElement | null {
   return (
-    <Dialog title={title} open={open} onClose={onClose} footer={footer}>
+    <Dialog
+      title={title}
+      open={open}
+      onClose={onClose}
+      footer={footer}
+      {...(dirty === undefined ? {} : { dirty })}
+      {...(onDiscardRequest ? { onDiscardRequest } : {})}
+    >
       <div className="sheet" aria-busy={state.kind === 'loading' || undefined} inert={disabled || undefined}>
         {state.kind === 'ready' ? children : <KitStateView state={state} />}
       </div>

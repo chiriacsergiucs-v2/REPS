@@ -32,6 +32,7 @@ import {
   NumberField,
   readFailureText,
   ReadError,
+  useDiscardGuard,
   useDocumentTitle,
   useLoad,
 } from '../../../ui-kit/index.ts';
@@ -130,11 +131,16 @@ function Builder(
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<'idle' | 'saving' | 'unconfirmed' | 'saved'>('idle');
   const exists = state !== 'saved' && state !== 'unconfirmed' && props.hasPlan(weekStart);
+  const held = state === 'saving' || state === 'unconfirmed';
+  const [edited, setEdited] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const guard = useDiscardGuard(state !== 'saved' && (edited || held));
 
   /** Any change of an input drops the shown draft, so what is confirmed is what is shown. */
   const edit = (change: () => void): void => {
-    if (state === 'saving' || state === 'unconfirmed') return;
+    if (held) return;
     change();
+    setEdited(true);
     setPreview(null);
     setError(null);
     setState('idle');
@@ -146,14 +152,15 @@ function Builder(
     void readTrainingWeek(weekStart).then((result) => {
       if (!live) return;
       setPreview(null);
-      setDayTypes(result.ok ? result.value : {});
+      // The schedule fills only what the person has not picked for this week.
+      if (result.ok) setDayTypes((picked) => ({ ...result.value, ...picked }));
       if (!result.ok) return setSchedule('failed');
       setSchedule(Object.keys(result.value).length === 0 ? 'empty' : 'ready');
     });
     return () => {
       live = false;
     };
-  }, [readTrainingWeek, weekStart]);
+  }, [readTrainingWeek, weekStart, attempt]);
 
   const mealName = (index: number): string => loaded.slots[index]?.label ?? '';
   const chosenRecipes = loaded.recipes.filter((recipe) =>
@@ -279,128 +286,148 @@ function Builder(
 
   return (
     <div className="food__edit">
-      <ChoiceGroup
-        legend={tPlan('food.plan.generate.week')}
-        value={week}
-        options={[
-          { value: 'this', label: tPlan('food.plan.generate.thisWeek') },
-          { value: 'next', label: tPlan('food.plan.generate.nextWeek') },
-        ]}
-        onChange={(value) => edit(() => setWeek(value))}
-      />
+      {/* While a save is in flight or unconfirmed the inputs are disabled, so they do not look editable. */}
+      <fieldset className="choice food__edit" disabled={held}>
+        <ChoiceGroup
+          legend={tPlan('food.plan.generate.week')}
+          value={week}
+          options={[
+            { value: 'this', label: tPlan('food.plan.generate.thisWeek') },
+            { value: 'next', label: tPlan('food.plan.generate.nextWeek') },
+          ]}
+          onChange={(value) =>
+            edit(() => {
+              setWeek(value);
+              // Day types read from the schedule belong to the week they were read for.
+              if (readTrainingWeek && value !== week) {
+                setDayTypes({});
+                setSchedule('loading');
+              }
+            })
+          }
+        />
 
-      <h2>{tPlan('food.plan.generate.targets')}</h2>
-      {variant === 'goal' ? (
-        goal ? (
-          <p>
-            {tPlan('food.plan.generate.fromGoal', {
-              energy: energyText(goal.energy.value, goal.energy.unit),
-              protein: goal.proteinG === null ? '—' : decimalText(goal.proteinG),
-              carbs: goal.carbohydrateG === null ? '—' : decimalText(goal.carbohydrateG),
-            })}
-          </p>
+        <h2>{tPlan('food.plan.generate.targets')}</h2>
+        {variant === 'goal' ? (
+          goal ? (
+            <p>
+              {tPlan('food.plan.generate.fromGoal', {
+                energy: energyText(goal.energy.value, goal.energy.unit),
+                protein: goal.proteinG === null ? '—' : decimalText(goal.proteinG),
+                carbs: goal.carbohydrateG === null ? '—' : decimalText(goal.carbohydrateG),
+              })}
+            </p>
+          ) : (
+            <p>
+              {tPlan('food.plan.generate.noGoal')}{' '}
+              <a className="link" href={nav.href(nav.goals())}>
+                {tPlan('food.plan.generate.goals')}
+              </a>
+            </p>
+          )
         ) : (
-          <p>
-            {tPlan('food.plan.generate.noGoal')}{' '}
-            <a className="link" href={nav.href(nav.goals())}>
-              {tPlan('food.plan.generate.goals')}
-            </a>
-          </p>
-        )
-      ) : (
-        (['energy', 'protein', 'carbs'] as const).map((field) => (
-          <NumberField
-            key={field}
-            label={tPlan(`food.plan.generate.${field}`)}
-            value={targets[field]}
-            onChange={(raw) => edit(() => setTargets((prev) => ({ ...prev, [field]: raw })))}
-          />
-        ))
-      )}
-
-      <h2>{tPlan('food.plan.generate.dayTypes')}</h2>
-      {schedule === 'loading' ? <LoadingState rows={3} /> : null}
-      {schedule === 'empty' ? <p>{tPlan('food.plan.training.empty')}</p> : null}
-      {schedule === 'failed' ? <p>{tPlan('food.plan.training.failed')}</p> : null}
-      {WEEKDAYS.map((day) => (
-        <ChoiceGroup<DayType>
-          key={day}
-          legend={t(WEEKDAY_KEY[day])}
-          value={dayTypes[day] ?? null}
-          options={DAY_TYPES.map((type) => ({ value: type, label: tPlan(`food.plan.generate.${type}`) }))}
-          onChange={(type) => edit(() => setDayTypes((prev) => ({ ...prev, [day]: type })))}
-        />
-      ))}
-
-      {grid ? (
-        <>
-          {WEEKDAYS.map((day) => (
-            <fieldset key={day} className="choice">
-              <legend className="field__label">{t(WEEKDAY_KEY[day])}</legend>
-              {loaded.slots.map((slot) => {
-                const key = `${day} ${slot.id}`;
-                return (
-                  <Checkbox
-                    key={slot.id}
-                    label={tPlan('food.plan.slots.cell', { day: t(WEEKDAY_KEY[day]), meal: slot.label })}
-                    checked={!off.has(key)}
-                    onChange={(on) =>
-                      edit(() => {
-                        const next = new Set(off);
-                        if (on) next.delete(key);
-                        else next.add(key);
-                        setOff(next);
-                      })
-                    }
-                  />
-                );
-              })}
-            </fieldset>
-          ))}
-          <Button
-            variant="secondary"
-            locked={state === 'saving' || state === 'unconfirmed'}
-            onPress={() => edit(() => setOff(new Set()))}
-          >
-            {tPlan('food.plan.slots.all')}
-          </Button>
-        </>
-      ) : null}
-
-      {loaded.recipes.length === 0 ? <p>{tPlan('food.plan.generate.noRecipes')}</p> : null}
-      {loaded.recipes.length > 0
-        ? loaded.slots.map((slot) => (
-            <fieldset key={slot.id} className="choice">
-              <legend className="field__label">{tPlan('food.plan.generate.recipes', { meal: slot.label })}</legend>
-              {loaded.recipes.map((recipe) => {
-                const key = `${slot.id} ${recipe.id}`;
-                return (
-                  <Checkbox
-                    key={recipe.id}
-                    label={recipe.name}
-                    checked={chosen.has(key)}
-                    onChange={(on) =>
-                      edit(() => {
-                        const next = new Set(chosen);
-                        if (on) next.add(key);
-                        else next.delete(key);
-                        setChosen(next);
-                      })
-                    }
-                  />
-                );
-              })}
-            </fieldset>
+          (['energy', 'protein', 'carbs'] as const).map((field) => (
+            <NumberField
+              key={field}
+              label={tPlan(`food.plan.generate.${field}`)}
+              value={targets[field]}
+              onChange={(raw) => edit(() => setTargets((prev) => ({ ...prev, [field]: raw })))}
+            />
           ))
-        : null}
-      {chosenRecipes.map((recipe) => (
-        <NumberField
-          key={recipe.id}
-          label={tPlan('food.plan.generate.portion', { recipe: recipe.name })}
-          value={portions[recipe.id] ?? ''}
-          onChange={(raw) => edit(() => setPortions((prev) => ({ ...prev, [recipe.id]: raw })))}
-        />
-      ))}
+        )}
+
+        <h2>{tPlan('food.plan.generate.dayTypes')}</h2>
+        {schedule === 'loading' ? <LoadingState rows={3} /> : null}
+        {schedule === 'empty' ? <p>{tPlan('food.plan.training.empty')}</p> : null}
+        {schedule === 'failed' ? (
+          <ReadError
+            text={tPlan('food.plan.training.failed')}
+            onRetry={() => {
+              setSchedule('loading');
+              setAttempt((n) => n + 1);
+            }}
+          />
+        ) : null}
+        {WEEKDAYS.map((day) => (
+          <ChoiceGroup<DayType>
+            key={day}
+            legend={t(WEEKDAY_KEY[day])}
+            value={dayTypes[day] ?? null}
+            options={DAY_TYPES.map((type) => ({ value: type, label: tPlan(`food.plan.generate.${type}`) }))}
+            onChange={(type) => edit(() => setDayTypes((prev) => ({ ...prev, [day]: type })))}
+          />
+        ))}
+
+        {grid ? (
+          <>
+            {WEEKDAYS.map((day) => (
+              <fieldset key={day} className="choice">
+                <legend className="field__label">{t(WEEKDAY_KEY[day])}</legend>
+                {loaded.slots.map((slot) => {
+                  const key = `${day} ${slot.id}`;
+                  return (
+                    <Checkbox
+                      key={slot.id}
+                      label={tPlan('food.plan.slots.cell', { day: t(WEEKDAY_KEY[day]), meal: slot.label })}
+                      checked={!off.has(key)}
+                      onChange={(on) =>
+                        edit(() => {
+                          const next = new Set(off);
+                          if (on) next.delete(key);
+                          else next.add(key);
+                          setOff(next);
+                        })
+                      }
+                    />
+                  );
+                })}
+              </fieldset>
+            ))}
+            <Button
+              variant="secondary"
+              locked={state === 'saving' || state === 'unconfirmed'}
+              onPress={() => edit(() => setOff(new Set()))}
+            >
+              {tPlan('food.plan.slots.all')}
+            </Button>
+          </>
+        ) : null}
+
+        {loaded.recipes.length === 0 ? <p>{tPlan('food.plan.generate.noRecipes')}</p> : null}
+        {loaded.recipes.length > 0
+          ? loaded.slots.map((slot) => (
+              <fieldset key={slot.id} className="choice">
+                <legend className="field__label">{tPlan('food.plan.generate.recipes', { meal: slot.label })}</legend>
+                {loaded.recipes.map((recipe) => {
+                  const key = `${slot.id} ${recipe.id}`;
+                  return (
+                    <Checkbox
+                      key={recipe.id}
+                      label={recipe.name}
+                      checked={chosen.has(key)}
+                      onChange={(on) =>
+                        edit(() => {
+                          const next = new Set(chosen);
+                          if (on) next.add(key);
+                          else next.delete(key);
+                          setChosen(next);
+                        })
+                      }
+                    />
+                  );
+                })}
+              </fieldset>
+            ))
+          : null}
+        {chosenRecipes.map((recipe) => (
+          <NumberField
+            key={recipe.id}
+            label={tPlan('food.plan.generate.portion', { recipe: recipe.name })}
+            value={portions[recipe.id] ?? ''}
+            onChange={(raw) => edit(() => setPortions((prev) => ({ ...prev, [recipe.id]: raw })))}
+          />
+        ))}
+      </fieldset>
       <p>{tPlan('food.plan.generate.unchecked')}</p>
 
       <p role="alert" className="field__error">
@@ -463,6 +490,7 @@ function Builder(
           {tPlan('food.plan.generate.open')}
         </a>
       ) : null}
+      {guard}
     </div>
   );
 }

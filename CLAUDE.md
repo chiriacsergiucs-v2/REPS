@@ -39,7 +39,8 @@ The target tree is `docs/flow-04/domains.md` › Proposed repository tree (ADR-0
 creates it.
 
 - pnpm workspace (`pnpm-workspace.yaml`: `apps/*`, `packages/*`; `tsconfig.base.json`; ADR-032): `apps/web` the web app
-  (`index.html`, `public/`, `vite.config.ts`, own `package.json`; build output `apps/web/dist`); `packages/shared`
+  (`index.html`, `public/`, `vite.config.ts`, own `package.json`; `design/` the design-lab page, a second build into
+  `dist/design/` (ADR-056); build output `apps/web/dist`); `packages/shared`
   (`@reps/shared`: kernel and the one console logger), `packages/i18n` (`@reps/i18n`), `packages/device`
   (`@reps/device`: the same-device store port; IndexedDB stays in `apps/web/src/platform/device-store`) and
   `packages/backend` (`@reps/backend`: the one network door and the commands, configured by `configureBackend`) and
@@ -190,7 +191,6 @@ A feature id in a reply is followed by its name, for example "F-017 Food journal
 - `review` — independent read-only review of a diff
 - `documentation` — planning task status, matrix status and change management for a change
 - `release` — release candidate, rehearsals and the owner-approved deploy
-- `ledger-check` — compare merged pull requests with the ledger and report only discrepancies (`/ledger-check`)
 - `ledger-check` — compare merged pull requests with the ledger and report only discrepancies (`/ledger-check`)
 - `maker`, `goal-builder`, `goal-runner` — owner skills (D-733): pick a subagent per task; build a goal file when none matches; run a goal's tasks, goal files in `goals/<slug>.md`; `goal-improver` — measure and improve those skills with a dry run on a fixed benchmark (`.claude/skills/goal-improver/`); `cleanup-sweep` — read the project in areas into a Must/Should/Nice ledger with a route per row, then apply the safe rows after a boundary gate (`.claude/skills/cleanup-sweep/`)
 - `apf`, `apl`, `pick` — owner skills copied from `ai-config`; each runs only on its explicit command

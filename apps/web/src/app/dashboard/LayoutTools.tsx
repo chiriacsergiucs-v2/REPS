@@ -9,10 +9,10 @@ import {
   namedErrorText,
   prepareLayout,
 } from '@reps/app-core/named-layouts';
+import { pendingKey, runWithPending } from '@reps/backend';
 import { tWidgets } from '@reps/i18n/widgets';
 import { exportLayout, importLayout, MAX_IMPORT_BYTES } from '@reps/shared/dashboard-file';
 import type { DashboardLayout } from '@reps/shared/dashboard';
-import type { OperationId } from '@reps/shared/ids';
 import type { NamedLayout } from '../../domains/identity/index.ts';
 import { BottomSheet, Button, TextField, useToast } from '../../ui-kit/index.ts';
 import { useServices } from '../services.tsx';
@@ -59,15 +59,18 @@ export function LayoutTools({ ctx }: { ctx: EditContext }): ReactElement {
     if (busy) return;
     setBusy(true);
     setProblem(null);
-    const saved = await data.identity.saveNamedLayout(
-      {
-        surface,
-        name: input.name,
-        layout: input.layout,
-        id: input.of?.id ?? null,
-        baseRevision: input.of?.revision ?? null,
-      },
-      { operationId: crypto.randomUUID() as OperationId, accountId },
+    const request = {
+      surface,
+      name: input.name,
+      layout: input.layout,
+      id: input.of?.id ?? null,
+      baseRevision: input.of?.revision ?? null,
+    };
+    // A retry of the same save resends the held operation id (ADR-010).
+    const saved = await runWithPending(
+      pendingKey(accountId, 'identity_save_named_layout', request.id ?? 'new', request.name),
+      request,
+      (operationId) => data.identity.saveNamedLayout(request, { operationId, accountId }),
     );
     if (saved.ok) {
       say(tWidgets('dashboard.layouts.saved', { name: saved.value.name }));
@@ -82,9 +85,10 @@ export function LayoutTools({ ctx }: { ctx: EditContext }): ReactElement {
     if (busy) return;
     setBusy(true);
     setProblem(null);
-    const gone = await data.identity.deleteNamedLayout(
+    const gone = await runWithPending(
+      pendingKey(accountId, 'identity_delete_named_layout', layout.id),
       { id: layout.id },
-      { operationId: crypto.randomUUID() as OperationId, accountId },
+      (operationId) => data.identity.deleteNamedLayout({ id: layout.id }, { operationId, accountId }),
     );
     if (gone.ok) say(tWidgets('dashboard.layouts.deleted', { name: layout.name }));
     else setProblem(namedErrorText(gone.error));

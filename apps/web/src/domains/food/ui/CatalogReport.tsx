@@ -2,7 +2,7 @@
 // sent through the catalog issue adapter (Task 333) under the report rules (Task 332). Each photo is re-encoded on the
 // device first, so no location metadata is uploaded. A failed send keeps the text and the photos and offers a retry;
 // the same report resends the same operation id (ADR-010). Nothing typed is logged (QG-05). All text through t().
-import { useId, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { tReport } from '@reps/i18n/catalog-report';
 import { pendingKey, runWithPending } from '@reps/backend';
@@ -16,7 +16,7 @@ import {
   type FoodCatalogIssues,
 } from '@reps/domain-food';
 import { prepareImage, type ImageType } from '../../../platform/image/index.ts';
-import { Button, TextField } from '../../../ui-kit/index.ts';
+import { Button, TextField, useDiscardGuard } from '../../../ui-kit/index.ts';
 import { baseCommandMessage } from './shared.ts';
 
 /**
@@ -51,9 +51,15 @@ type Status =
 export interface CatalogReportProps {
   accountId: AccountId;
   issues?: Pick<FoodCatalogIssues, 'reportCatalogIssue'> | undefined;
+  /** Told while there is typed text or a chosen photo that is not sent, so the sheet asks before closing. */
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
-export function CatalogReport({ accountId, issues = foodCatalogIssues }: CatalogReportProps): ReactElement {
+export function CatalogReport({
+  accountId,
+  issues = foodCatalogIssues,
+  onDirtyChange,
+}: CatalogReportProps): ReactElement {
   const [open, setOpen] = useState(false);
   const [description, setDescription] = useState('');
   const [photos, setPhotos] = useState<readonly File[]>([]);
@@ -61,6 +67,12 @@ export function CatalogReport({ accountId, issues = foodCatalogIssues }: Catalog
   const inFlight = useRef(false);
   const photosId = useId();
   const sending = status.kind === 'sending';
+  const dirty = status.kind !== 'sent' && (description.trim() !== '' || photos.length > 0);
+  const guard = useDiscardGuard(dirty);
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+    return () => onDirtyChange?.(false);
+  }, [dirty, onDirtyChange]);
 
   const send = async () => {
     if (inFlight.current) return;
@@ -160,6 +172,7 @@ export function CatalogReport({ accountId, issues = foodCatalogIssues }: Catalog
       <Button variant="secondary" busy={sending} onPress={() => void send()}>
         {status.kind === 'failed' ? t('action.retry') : tReport('food.scan.report.send')}
       </Button>
+      {guard}
     </div>
   );
 }

@@ -107,10 +107,22 @@ function EditForm({
   );
 }
 
-export function FastingSection({ accountId, embedded = false }: { accountId: AccountId; embedded?: boolean }) {
+export function FastingSection({
+  accountId,
+  embedded = false,
+  pull = 0,
+}: {
+  accountId: AccountId;
+  embedded?: boolean;
+  /** Grows on each pull to refresh of the screen around it. */
+  pull?: number;
+}) {
   const { zone, online, now: clock } = useJournalContext();
   // The result is kept with the account it belongs to (no other account's fasts).
   const [load, reload] = useLoad(() => foodData.getFasts(), { key: accountId });
+  useEffect(() => {
+    if (pull > 0) reload();
+  }, [pull, reload]);
   const [now, setNow] = useState<Instant>(clock);
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [editing, setEditing] = useState<Fast | null>(null);

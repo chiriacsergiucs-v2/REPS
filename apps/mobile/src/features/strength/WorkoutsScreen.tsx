@@ -21,6 +21,7 @@ import { queueDraftWrite } from './draft-writes.ts';
 import { finishEffect, isFrozen } from './finish-effect.ts';
 import { setsText, shortDate } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
+import { PullToRefresh } from '../PullToRefresh.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 
 type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
@@ -129,6 +130,15 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
     setSessions(found.ok ? found.value : 'failed');
   };
 
+  const refresh = async () => {
+    const [found, list] = await Promise.all([
+      strengthData.loadDraft(accountId),
+      strengthData.listSessions(null, null, readSize.current),
+    ]);
+    setDraft(found.ok ? found.value : 'unreadable');
+    setSessions(list.ok ? list.value : 'failed');
+  };
+
   const start = async () => {
     setMessage(null);
     const started = await strengthData.startDraft({ accountId, now: now(), zone });
@@ -173,7 +183,7 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
 
   const current = typeof draft === 'object' ? draft : null;
   return (
-    <Screen scroll>
+    <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
       <AppText variant="title">{t('workouts.title')}</AppText>
       {draft === 'loading' ? <LoadingLine /> : null}
       {draft === 'unreadable' ? <StatusBanner tone="error" message={t('workouts.draftUnreadable')} /> : null}

@@ -83,7 +83,10 @@ describe('food day order (Audit L-45)', () => {
   it('puts the entries after the add controls and before the goals and other links', async () => {
     await renderInSession(<FoodDayScreen date={null} onDate={jest.fn()} />, identity());
     await screen.findByText('Iaurt');
-    const tree = JSON.stringify(screen.toJSON());
+    // The pull-to-refresh element is a prop of the list, not part of the tree's order.
+    const tree = JSON.stringify(screen.toJSON(), (key, value: unknown) =>
+      key === 'refreshControl' ? undefined : value,
+    );
     const at = (text: string) => {
       const index = tree.indexOf(JSON.stringify(text));
       expect(index).toBeGreaterThan(-1);

@@ -32,8 +32,9 @@ import {
   TextButton,
   useTheme,
 } from '@reps/ui-native';
+import { PullToRefresh } from '../PullToRefresh.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
-import { Fragment, useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -143,6 +144,15 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const [moving, setMoving] = useState<FoodEntry['id'] | null>(null);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   const [restoring, restoreOnce] = useSingleFlight();
+  // Pull to refresh: the sections with their own reads follow `pull`; the spinner waits for the day and the goals.
+  const [pull, setPull] = useState(0);
+  const pulled = useRef<(() => void)[]>([]);
+  const refresh = () =>
+    new Promise<void>((resolve) => {
+      pulled.current.push(resolve);
+      setPull((n) => n + 1);
+      setAttempt((n) => n + 1);
+    });
   // The water total feeds the target progress: a water change reloads the sections that read it (Task 745).
   const [waterKey, setWaterKey] = useState(0);
   const waterChanged = useCallback(() => setWaterKey((n) => n + 1), []);
@@ -151,7 +161,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
     if (accountId === null) return;
     let live = true;
     const key = `${accountId}:${shown}`;
-    void foodData.getFoodDay({ date: shown, accountId }).then((day) => {
+    const dayRead = foodData.getFoodDay({ date: shown, accountId }).then((day) => {
       if (!live) return;
       if (day.ok) {
         loadedDays.set(key, day.value);
@@ -165,11 +175,14 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
         );
       } else setStored({ key, load: { kind: 'error', error: day.error } });
     });
-    void foodData.getGoals().then((result) => {
+    const goalsRead = foodData.getGoals().then((result) => {
       if (!live) return;
       // A failed read keeps the goals read before and says so.
       if (result.ok) setGoals(result.value);
       setGoalsError(result.ok ? null : result.error);
+    });
+    void Promise.all([dayRead, goalsRead]).then(() => {
+      if (live) for (const done of pulled.current.splice(0)) done();
     });
     return () => {
       live = false;
@@ -222,7 +235,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const day = load.kind === 'ready' ? load.day : null;
   const names = uniqueNames((day?.entries ?? []).map(entryName));
   return (
-    <Screen scroll>
+    <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
       <AppText variant="title">{t('food.day.title')}</AppText>
       <DayStepper date={shown} today={today} onChange={onDate} />
       {day ? <DayTotalsLines totals={day.totals} /> : null}
@@ -353,8 +366,9 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
         date={shown}
         accountId={accountId}
         onChanged={waterChanged}
+        pull={pull}
       />
-      <FastingSection accountId={accountId} />
+      <FastingSection accountId={accountId} pull={pull} />
     </Screen>
   );
 }

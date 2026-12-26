@@ -12,7 +12,7 @@ export type PrepStep = { position: number; text: string; minutes: number | null 
 /** What `food_prep_session` answers (C-FO-99). */
 export type PrepRead = {
   planId: Uuid;
-  recipes: { recipeId: Uuid; name: string; batchGrams: Decimal; batchWeightGrams: Decimal; steps: PrepStep[] }[];
+  recipes: { recipeId: Uuid; name: string; batchGrams: Decimal; batchWeightGrams: Decimal | null; steps: PrepStep[] }[];
   ingredients: { foodId: Uuid; name: string; grams: Decimal }[];
 };
 

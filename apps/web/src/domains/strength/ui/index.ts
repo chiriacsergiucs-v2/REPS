@@ -5,6 +5,7 @@ export { CalendarScreen } from './CalendarScreen.tsx';
 export { ExerciseHistoryScreen, type ProgressSlot, type RecordsSlot } from './ExerciseHistoryScreen.tsx';
 export { PlacesScreen, type PlacesServer } from './PlacesScreen.tsx';
 export { placeParts, type PlaceParts } from './places.tsx';
+export { catalogParts } from './catalog.tsx';
 export { ScheduleScreen } from './ScheduleScreen.tsx';
 export { ReassignScreen } from './ReassignScreen.tsx';
 export { ProgressGraph } from './ProgressGraph.tsx';

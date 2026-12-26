@@ -158,6 +158,10 @@ function RecipeView({ recipeId, ctx }: { recipeId: Uuid; ctx: Context }) {
             <AppText>{tRecipe('food.recipe.perPortion.none')}</AppText>
           )}
           <AppText accessibilityRole="header">{tRecipe('food.recipe.ingredients')}</AppText>
+          {/* A copied library recipe has its lines as text only (C-FO-101). */}
+          {recipe.ingredients.length === 0
+            ? recipe.ingredientLines?.map((text, index) => <ListRow key={index} title={text} />)
+            : null}
           {recipe.ingredients.map((line, index) => (
             <ListRow
               key={index}
@@ -183,7 +187,7 @@ function RecipeView({ recipeId, ctx }: { recipeId: Uuid; ctx: Context }) {
           {portion ? (
             <LogPortion source={portion} recipeId={recipeId} ctx={ctx} onLogged={() => void readDay()} />
           ) : null}
-          {FEATURE_F_119 ? (
+          {FEATURE_F_119 && recipe.ingredients.length > 0 ? (
             <>
               {recipe.sourceUrl === null ? null : (
                 <SourceLinkButton url={recipe.sourceUrl} label={tRunA('food.recipe.openSource')} />

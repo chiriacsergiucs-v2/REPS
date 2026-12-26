@@ -4,7 +4,7 @@
 // operation id; discard is refused until an answer (UIAC-SCR021 unconfirmed state). A finish answered
 // `unauthenticated` freezes the draft the same way and opens sign-in (SM-3 row 18, D-486). Offline finishing is not
 // built: the draft stays (D-317).
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement, type ComponentType } from 'react';
 import { t } from '@reps/i18n';
 import { tAuditW3 } from '@reps/i18n/audit-w3';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
@@ -51,6 +51,7 @@ import { RestTimerCountdown } from './RestTimerCountdown.tsx';
 import { prepareRestEndSound } from './useRestEndSignal.ts';
 import type { EffortParts } from './effort.tsx';
 import type { FinishStatusParts } from './finish-status.tsx';
+import type { CatalogProps } from './catalog.tsx';
 import type { PlaceParts } from './places.tsx';
 import type { PreviousSetParts } from './previous-set.tsx';
 import {
@@ -130,6 +131,7 @@ export function ActiveWorkoutScreen({
   finishStatus,
   previousSet,
   places,
+  Catalog,
 }: {
   ctx: StrengthContext;
   /** F-046 parts, passed only by a build that enables it (T-201). */
@@ -144,6 +146,7 @@ export function ActiveWorkoutScreen({
   previousSet?: PreviousSetParts | undefined;
   /** F-052 place choice of the picker (Task 294), passed only by a build that enables it (T-201). */
   places?: PlaceParts | undefined;
+  Catalog?: ComponentType<CatalogProps> | undefined;
 }): ReactElement {
   const { data, accountId, nav, now, features } = ctx;
   const toast = useToast();
@@ -567,6 +570,7 @@ export function ActiveWorkoutScreen({
         open={dialog?.kind === 'picker'}
         exercises={exercises}
         places={places}
+        Catalog={Catalog}
         loadError={settingsError}
         onPick={(exercise) => void choose(exercise, active)}
         onCreated={(exercise) => {

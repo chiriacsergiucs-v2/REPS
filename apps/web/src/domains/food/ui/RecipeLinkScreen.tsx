@@ -4,6 +4,7 @@
 // column holds a display name). A retry resends the held operation id and writes once (ADR-010). Text via t() (QG-07).
 import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
+import { tRecipe } from '@reps/i18n/food-recipe';
 import { tRunA } from '@reps/i18n/run-a';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import type { FoodRecipes, Recipe, RecipeError, RecipeInput } from '@reps/domain-food';
@@ -150,6 +151,8 @@ function LinkForm(props: RecipeLinkScreenProps & { initial: Recipe }): ReactElem
 
   const save = (sourceUrl: string | null): void => {
     if (unconfirmed && held.current) return void send(held.current);
+    // A copied library recipe has no batch weight or ingredients, which a recipe save requires (C-FO-65).
+    if (recipe.batchWeightGrams === null) return setFieldError(tRecipe('food.recipe.perPortion.none'));
     void send({
       recipeId: recipe.id,
       baseRevision: recipe.revision,

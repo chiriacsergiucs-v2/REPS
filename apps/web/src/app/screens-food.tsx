@@ -7,6 +7,7 @@
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
 import { tPrep } from '@reps/i18n/food-prep';
+import { tRecipe } from '@reps/i18n/food-recipe';
 import { backendScheduleServer } from '../domains/strength/index.ts';
 import { readTrainingWeek } from './training-aware-plan.ts';
 import { t } from '@reps/i18n';
@@ -49,6 +50,12 @@ import {
   NutritionReportScreen,
   PersonalFoodsScreen,
   RecipeListScreen,
+  RecipeLibraryScreen,
+  TimeCostFilters,
+  NO_TIME_COST,
+  timeCostLimits,
+  type TimeCostChoice,
+  foodLibrary,
   RecipeBuilderScreen,
   RecipeTabs,
   GroceryScreen,
@@ -548,6 +555,15 @@ function PersonalFoodsRoute(): ReactElement | null {
             href(__FEATURE_F_115__ && __FEATURE_F_017__ ? `${FOOD_PATHS.recipe}/${id}` : `${foodsHref}?reteta=${id}`)
           }
           newHref={href(`${foodsHref}?reteta=noua`)}
+          {...(__FEATURE_F_128__
+            ? {
+                libraryLink: (
+                  <a className="link link--standalone" href={href(FOOD_PATHS.library)}>
+                    {tRecipe('food.library.link')}
+                  </a>
+                ),
+              }
+            : {})}
         />
       ) : (
         <PersonalFoodsScreen
@@ -558,6 +574,61 @@ function PersonalFoodsRoute(): ReactElement | null {
         />
       )}
     </WithBack>
+  );
+}
+
+const TIME_PARAM = 'timp';
+const COST_PARAM = 'cost';
+
+/** RT-95 SCR-101 (Task 283): the recipe library; `?q=` and the filters are the search, `?reteta=` the opened recipe. */
+function LibraryRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  const { search, navigate } = useRouter();
+  const params = new URLSearchParams(search);
+  const query = params.get('q') ?? '';
+  const recipeId = uuidParam(params.get('reteta'));
+  const time = params.get(TIME_PARAM);
+  const cost = params.get(COST_PARAM);
+  // An unknown value in the address is no filter.
+  const choice: TimeCostChoice = __FEATURE_F_116__
+    ? {
+        time: time === '15' || time === '30' ? time : 'any',
+        cost: cost === 'cheap' || cost === 'medium' || cost === 'expensive' ? cost : 'any',
+      }
+    : NO_TIME_COST;
+  const listPath = (q: string, next: TimeCostChoice): string => {
+    const out = new URLSearchParams();
+    if (q !== '') out.set('q', q);
+    if (next.time !== 'any') out.set(TIME_PARAM, next.time);
+    if (next.cost !== 'any') out.set(COST_PARAM, next.cost);
+    const text = out.toString();
+    return text === '' ? FOOD_PATHS.library : `${FOOD_PATHS.library}?${text}`;
+  };
+  const list = listPath(query, choice);
+  const back = useBack(recipeId ? list : `${FOOD_PATHS.personalFoods}?tab=retete`);
+  if (!ctx) return null;
+  return (
+    <RecipeLibraryScreen
+      key={recipeId ?? 'list'}
+      library={foodLibrary}
+      accountId={ctx.accountId}
+      zone={ctx.zone}
+      online={ctx.online}
+      onBack={back}
+      recipeId={recipeId}
+      query={query}
+      choice={choice}
+      onSearch={(q, next) => navigate(listPath(q, next), { replace: true, view: true })}
+      recipeHref={(id) => href(`${list}${list.includes('?') ? '&' : '?'}reteta=${id}`)}
+      onCopied={(id) =>
+        ctx.nav.go(
+          __FEATURE_F_115__ && __FEATURE_F_017__
+            ? `${FOOD_PATHS.recipe}/${id}`
+            : `${FOOD_PATHS.personalFoods}?tab=retete`,
+        )
+      }
+      {...(__FEATURE_F_116__ ? { Filters: TimeCostFilters, limits: timeCostLimits(choice) } : {})}
+    />
   );
 }
 
@@ -572,6 +643,7 @@ function PlanRoute(): ReactElement | null {
       personalFoods={foodPersonalFoods}
       recipes={foodRecipes}
       mealSlots={foodMealSlots}
+      {...(__FEATURE_F_116__ ? { Filters: TimeCostFilters } : {})}
       {...(__FEATURE_F_113__ ? { reviewPath: FOOD_PATHS.planReview } : {})}
       {...(__FEATURE_F_110__ || __FEATURE_F_112__ || __FEATURE_F_129__
         ? {
@@ -915,6 +987,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_099__ ? (
         <RouteGuard auth="signedIn" features={['F-099']}>
           <PersonalFoodsRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-95':
+      return __FEATURE_F_128__ && __FEATURE_F_099__ ? (
+        <RouteGuard auth="signedIn" features={['F-128', 'F-099']}>
+          <LibraryRoute />
         </RouteGuard>
       ) : null;
     case 'RT-82':

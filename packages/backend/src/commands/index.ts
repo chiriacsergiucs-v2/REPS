@@ -72,6 +72,7 @@ export type CommandName =
   | 'food_save_recipe'
   // food recipe steps (Task 179, C-FO-100)
   | 'food_save_recipe_steps'
+  | 'food_copy_library_recipe'
   // food meal plan (Task 171, C-FO-81, C-FO-82; Task 175, C-FO-86, C-FO-87; C-FO-89)
   | 'food_save_plan'
   | 'food_activate_plan'

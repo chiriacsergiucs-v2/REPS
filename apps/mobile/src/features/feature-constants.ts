@@ -1,6 +1,7 @@
 // The feature constants of the native screens: the values the web build gives `__FEATURE_F_nnn__` (ENABLED_FEATURES in
 // apps/web/src/app/features.ts; the app may not import the web app). Change both together.
 export const FEATURE_F_005: boolean = true;
+export const FEATURE_F_007: boolean = true;
 export const FEATURE_F_008: boolean = true;
 export const FEATURE_F_009: boolean = true;
 export const FEATURE_F_014: boolean = true;
@@ -17,6 +18,7 @@ export const FEATURE_F_038: boolean = true;
 export const FEATURE_F_040: boolean = true;
 /** F-050 Record perceived effort on a set is registered but not selected, as in every web build (Task 243). */
 export const FEATURE_F_050: boolean = false;
+export const FEATURE_F_052: boolean = true;
 export const FEATURE_F_054: boolean = true;
 /** F-057 Previous set reference by routine is registered but not selected, as in every web build (Task 201). */
 export const FEATURE_F_057: boolean = false;

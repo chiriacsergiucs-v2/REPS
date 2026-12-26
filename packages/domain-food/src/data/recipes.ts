@@ -24,7 +24,8 @@ export type Recipe = {
   id: Uuid;
   clientId: AccountId;
   name: string;
-  batchWeightGrams: Decimal;
+  /** Null on a copy of a library recipe (C-FO-101) until the owner weighs it. */
+  batchWeightGrams: Decimal | null;
   ingredients: { foodId: Uuid; grams: Decimal }[];
   sourceUrl: string | null;
   cookMinutes: number | null;
@@ -113,7 +114,7 @@ export interface FoodRecipes {
 
 type StoredLine = { foodId: Uuid; grams: string; position?: number };
 type Stored = Omit<Recipe, 'batchWeightGrams' | 'ingredients'> & {
-  batchWeightGrams: string;
+  batchWeightGrams: string | null;
   ingredients: StoredLine[];
 };
 
@@ -122,7 +123,7 @@ const COLUMNS =
 
 const toRecipe = (row: Stored): Recipe => ({
   ...row,
-  batchWeightGrams: canonical(row.batchWeightGrams) as Decimal,
+  batchWeightGrams: canonical(row.batchWeightGrams) as Decimal | null,
   ingredients: [...row.ingredients]
     .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
     .map(({ foodId, grams }) => ({ foodId, grams: canonical(grams) as Decimal })),

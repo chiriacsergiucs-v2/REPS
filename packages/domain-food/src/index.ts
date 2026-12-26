@@ -327,6 +327,14 @@ export {
   type RecipeTotals,
   type RecipeValues,
 } from './model/index.ts';
+// Recipe library adapter (Task 283, F-128).
+export {
+  foodLibrary,
+  type CopyLibraryError,
+  type FoodLibrary,
+  type LibraryFilters,
+  type LibraryRecipe,
+} from './data/library.ts';
 // Recipes adapter (Task 144, C-FO-65): the owner's recipes and the save command.
 export {
   foodRecipes,

@@ -16,11 +16,9 @@ import {
   type ReactNode,
 } from 'react';
 import { newOperationId } from '@reps/backend';
-import { parseReps } from '@reps/domain-strength';
-import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
-import { parseDecimalRo } from '@reps/shared/decimal';
+import { interpretedParts } from '@reps/app-core/transfer';
+import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
-import { parseCivilDate } from '@reps/shared/time';
 import {
   Button,
   ChoiceGroup,
@@ -32,9 +30,13 @@ import {
   ReadError,
 } from '../../../ui-kit/index.ts';
 import {
-  buildImportPayload,
   buildImportPreview,
+  candidateQuery,
+  checkRowForm,
   countStatuses,
+  importBlockedKey,
+  ROW_STATUS_KEYS,
+  rowFormOf,
   ROW_STATUSES,
   type ImportCandidates,
   type LoadUnit,
@@ -44,17 +46,16 @@ import {
 } from '@reps/domain-transfer/model';
 import { RawRowsTable } from './FileScreen.tsx';
 import { pluralText, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { mappingOf, rowsOf, stepReady, updateWizard, wizardState } from '@reps/domain-transfer';
+import {
+  fixImportRow,
+  prepareImport,
+  rowsOf,
+  sendPendingImport,
+  stepReady,
+} from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
 import './transfer.css';
 
-const STATUS_TEXT: Record<RowStatus, MessageKey> = {
-  ready: 'import.status.ready',
-  needs_confirmation: 'import.status.confirm',
-  duplicate: 'import.status.duplicate',
-  possible_duplicate: 'import.status.possible',
-  unresolved_exercise: 'import.status.unresolved',
-};
 const STATUS_TONE = {
   ready: 'ok',
   needs_confirmation: 'warn',
@@ -92,30 +93,18 @@ function RowDialog({
   onConfirm: (fix: RowFix) => void;
   onClose: () => void;
 }): ReactElement {
-  const [date, setDate] = useState<string>(row.date ?? '');
-  const [unit, setUnit] = useState<LoadUnit | null>(row.unit);
-  const [load, setLoad] = useState<string>(row.load ? row.load.replace('.', ',') : '');
-  const [reps, setReps] = useState<string>(row.reps === null ? '' : String(row.reps));
+  const initial = rowFormOf(row);
+  const [date, setDate] = useState<string>(initial.date);
+  const [unit, setUnit] = useState<LoadUnit | null>(initial.unit);
+  const [load, setLoad] = useState<string>(initial.load);
+  const [reps, setReps] = useState<string>(initial.reps);
   const [shown, setShown] = useState(false);
   // What the dialog opened with: anything else is unsaved input.
   const [opening] = useState(() => JSON.stringify([date, unit, load, reps]));
   const [box, refused] = useFocusRefusal<HTMLDivElement>();
 
-  const parsedDate = parseCivilDate(date);
-  const parsedLoad = parseDecimalRo(load);
-  const loadError = !parsedLoad.ok ? t('form.number') : parsedLoad.value.startsWith('-') ? t('form.notNegative') : null;
-  const parsedReps = parseReps(reps);
-  const repsError = parsedReps.ok
-    ? null
-    : t(parsedReps.error === 'below_one' ? 'active.repsMin' : 'active.repsInteger');
-  const errors = {
-    date: parsedDate.ok ? null : t('import.dateRequired'),
-    unit: unit ? null : t('active.unitRequired'),
-    load: loadError,
-    reps: repsError,
-  };
-  const valid = Object.values(errors).every((e) => e === null);
-  const show = (e: string | null) => (shown && e ? { error: e } : {});
+  const { errors, fix } = checkRowForm({ date, unit, load, reps });
+  const show = (e: (typeof errors)[keyof typeof errors]) => (shown && e ? { error: t(e) } : {});
 
   return (
     <Dialog
@@ -132,8 +121,8 @@ function RowDialog({
             variant="primary"
             onPress={() => {
               setShown(true);
-              if (!valid || !parsedDate.ok || !parsedLoad.ok || !parsedReps.ok || !unit) return refused();
-              onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: parsedReps.value });
+              if (!fix) return refused();
+              onConfirm(fix);
             }}
           >
             {t('import.confirmRow')}
@@ -175,18 +164,11 @@ function RowDialog({
 
 /** The interpreted values: the date in ro-RO, the label, "37,5 kg × 8" (BR-015: as recorded, never converted). */
 function Interpretation({ row }: { row: PreviewRow }): ReactElement {
-  const { load, unit, reps } = row;
-  const set =
-    load !== null && unit !== null && reps !== null
-      ? t('set.summary', { load: formatDecimal(load), unit, reps: String(reps) })
-      : load !== null && unit !== null
-        ? formatQuantity(load, unit)
-        : null;
   return (
     <ul className="import__cells">
-      {row.date ? <li>{formatCivilDate(row.date)}</li> : null}
-      {row.exerciseLabel ? <li>{row.exerciseLabel}</li> : null}
-      {set ? <li>{set}</li> : null}
+      {interpretedParts(row).map((part, i) => (
+        <li key={i}>{part}</li>
+      ))}
     </ul>
   );
 }
@@ -232,9 +214,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
 
   // Interpreted and built once per wizard state and read, not on every render (A4-15).
   const rows = useMemo(() => rowsOf(state), [state]);
-  const fingerprints = rows?.map((r) => r.fingerprint) ?? [];
-  const dates = [...new Set((rows ?? []).flatMap((r) => (r.date ? [r.date] : [])))];
-  const key = JSON.stringify([fingerprints, dates]);
+  const { fingerprints, dates, key } = candidateQuery(rows);
   useEffect(() => {
     if (!ctx.online || fingerprints.length === 0) return;
     let live = true;
@@ -258,55 +238,15 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
   const n = counts?.ready ?? 0;
   const busy = state.phase !== 'editing';
 
-  const fix = (rowNumber: number, change: RowFix) =>
-    updateWizard((s) => ({ fixes: { ...s.fixes, [rowNumber]: { ...s.fixes[rowNumber], ...change } } }));
-
-  const send = async () => {
-    const pending = wizardState().pending;
-    if (!pending) return;
-    updateWizard({ phase: 'sending' });
-    setRejected(false);
-    const answer = await ctx.data.importWorkouts(pending.payload, {
-      operationId: pending.operationId,
-      accountId: ctx.accountId,
+  const send = () =>
+    sendPendingImport(ctx.data, ctx.accountId, {
+      sending: () => setRejected(false),
+      stored: () => ctx.nav.go(ctx.nav.result, { replace: true }),
+      refused: setRejected,
     });
-    if (answer.ok) {
-      updateWizard({ result: answer.value, phase: 'editing', pending: null });
-      ctx.nav.go(ctx.nav.result, { replace: true });
-      return;
-    }
-    switch (answer.error.kind) {
-      case 'offline':
-      case 'unconfirmed':
-      case 'unauthenticated':
-        // SM-5 rows 11 and 22: the outcome is unknown; the same id and payload are kept for "Încearcă din nou".
-        updateWizard({ phase: 'unconfirmed' });
-        return;
-      default:
-        // SM-5 row 20 (or not recorded on the device, C-PL-04): nothing was stored; back to the preview.
-        updateWizard({ phase: 'editing', pending: null });
-        setRejected(answer.error.kind === 'consent_required' ? 'consent' : 'rejected');
-    }
-  };
 
   const startImport = () => {
-    const mapping = mappingOf(state.mapping);
-    const { delimiter, dateOrder, decimalMark } = state.format;
-    if (!preview || !mapping || !state.file || !delimiter || !dateOrder || !decimalMark) return;
-    updateWizard({
-      pending: {
-        operationId: newOperationId(),
-        payload: buildImportPayload({
-          rows: preview,
-          links: state.links,
-          format: { delimiter, dateOrder, decimalMark },
-          mapping,
-          fileFingerprint: state.file.fingerprint,
-          zone: ctx.zone,
-          newId: () => crypto.randomUUID() as Uuid,
-        }),
-      },
-    });
+    prepareImport(preview, { zone: ctx.zone, newOperationId, newId: () => crypto.randomUUID() as Uuid });
     void send();
   };
 
@@ -319,7 +259,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
         <StatusTag
           tone={STATUS_TONE[row.status]}
           {...(row.status === 'ready' ? { icon: 'check' as const } : {})}
-          text={t(STATUS_TEXT[row.status])}
+          text={t(ROW_STATUS_KEYS[row.status])}
         />
         {busy ? null : row.status === 'needs_confirmation' ? (
           <Button variant="text" onPress={() => setOpen(row.rowNumber)} accessibleName={named(t('import.confirmRow'))}>
@@ -328,7 +268,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
         ) : row.status === 'possible_duplicate' ? (
           <Button
             variant="text"
-            onPress={() => fix(row.rowNumber, { importAnyway: true })}
+            onPress={() => fixImportRow(row.rowNumber, { importAnyway: true })}
             accessibleName={named(t('import.importAnyway'))}
           >
             {t('import.importAnyway')}
@@ -336,7 +276,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
         ) : row.duplicateConfirmed ? (
           <Button
             variant="text"
-            onPress={() => fix(row.rowNumber, { importAnyway: false })}
+            onPress={() => fixImportRow(row.rowNumber, { importAnyway: false })}
             accessibleName={named(t('import.leave'))}
           >
             {t('import.leave')}
@@ -349,7 +289,8 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
   const matching = preview ? preview.filter((r) => filter === 'all' || r.status === filter) : [];
   const shown = matching.slice(0, limit); // a long file is shown a page at a time
   const dialogRow = open === null ? null : (preview?.find((r) => r.rowNumber === open) ?? null);
-  const blocked = !ctx.online ? t('import.needsOnline') : n === 0 ? t('import.nothingReady') : undefined;
+  const blockedKey = importBlockedKey(ctx.online, n);
+  const blocked = blockedKey && t(blockedKey);
 
   return (
     <WizardPage step={4} heading={t('import.previewTitle')}>
@@ -374,7 +315,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
             value={filter}
             options={[
               { value: 'all', label: t('import.filter.all') },
-              ...ROW_STATUSES.map((s) => ({ value: s, label: t(STATUS_TEXT[s]) })),
+              ...ROW_STATUSES.map((s) => ({ value: s, label: t(ROW_STATUS_KEYS[s]) })),
             ]}
             onChange={(next) => {
               setFilter(next);
@@ -473,7 +414,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
           row={dialogRow}
           onClose={() => setOpen(null)}
           onConfirm={(change) => {
-            fix(dialogRow.rowNumber, change);
+            fixImportRow(dialogRow.rowNumber, change);
             setOpen(null);
           }}
         />

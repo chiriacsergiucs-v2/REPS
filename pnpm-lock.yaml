@@ -427,6 +427,9 @@ importers:
       '@reps/domain-strength':
         specifier: workspace:*
         version: link:../domain-strength
+      '@reps/domain-transfer':
+        specifier: workspace:*
+        version: link:../domain-transfer
       '@reps/i18n':
         specifier: workspace:*
         version: link:../i18n

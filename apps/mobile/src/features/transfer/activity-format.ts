@@ -1,16 +1,9 @@
 // Display text of an imported activity (F-126; the web's activity-format.ts): ro-RO, every label through t().
-import { activitySourceName } from '@reps/domain-transfer';
-import { formatDuration, formatKcal, formatMetres, t } from '@reps/i18n';
+import { formatSource } from '@reps/app-core/transfer';
+import { formatDuration, formatKcal, formatMetres } from '@reps/i18n';
 import type { Decimal } from '@reps/shared/decimal';
 
-/** The brand of a stored source; an id with no known brand stays apart from the others inside "Fișier FIT". */
-export function formatSource(source: string): string {
-  const name = activitySourceName(source);
-  if (name !== null) return name;
-  // "fit" is what the import stores when the file names no manufacturer.
-  if (source === 'fit') return t('activitySource.source.fitFile');
-  return t('activitySource.source.fitFileNamed', { name: source.replaceAll('_', ' ') });
-}
+export { formatSource };
 
 type Shown = {
   source: string;

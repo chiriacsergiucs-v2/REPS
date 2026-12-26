@@ -12,6 +12,7 @@ import { t } from '@reps/i18n';
 import { tFoodMarks, type FoodMarksKey } from '@reps/i18n/food-marks';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, BackControl, Button, Screen, useTheme } from '@reps/ui-native';
+import { usePreventRemove } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, BackHandler, type Text, View } from 'react-native';
 import { FEATURE_F_099 } from '../feature-constants.ts';
@@ -70,6 +71,8 @@ export function CompareScreen() {
     });
     return () => subscription.remove();
   }, [picking]);
+  // The iOS swipe back does the same: it closes the picker, never the comparison and its choices.
+  usePreventRemove(picking !== null, () => setPicking(null));
   // Screen-reader focus follows the picker: its heading on opening, the button that opened it on closing.
   const heading = useRef<ComponentRef<typeof Text>>(null);
   const firstOpener = useRef<ComponentRef<typeof View>>(null);

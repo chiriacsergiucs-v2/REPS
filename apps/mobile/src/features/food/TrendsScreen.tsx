@@ -1,8 +1,9 @@
 // SCR-098 long-term trends (web: food/ui/TrendsScreen.tsx; F-125): the energy and the protein of the last 7, 30, 90 days
 // or one year with their moving average, a sparkline and the same numbers as a list. The totals come from the database;
 // kcal and kJ stay apart (D-302). Fewer than 5 of the last 7 days logged reads "not enough data". Owner-only.
-import { formatCivilDate, pluralText, t, type MessageKey } from '@reps/i18n';
+import { formatCivilDate, pluralText, t } from '@reps/i18n';
 import { tTrends } from '@reps/i18n/trends';
+import { trendRangeText } from '@reps/app-core/food-trends';
 import {
   foodSeriesReads,
   formatAmount,
@@ -36,16 +37,8 @@ import { LoadingLine, Row } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { Sparkline } from './Sparkline.tsx';
 
-const RANGE_KEY = {
-  7: 'charts.range.7',
-  30: 'charts.range.30',
-  90: 'charts.range.90',
-} as const satisfies Record<Exclude<TrendRange, 365>, MessageKey>;
-
 /** Table rows mounted at first and per "show more", the newest days kept. */
 const TABLE_PAGE = 30;
-
-const rangeText = (days: TrendRange): string => (days === 365 ? tTrends('food.trends.year') : t(RANGE_KEY[days]));
 
 function TrendCard(props: {
   title: string;
@@ -179,7 +172,7 @@ function TrendsFor({ accountId, today }: { accountId: string; today: CivilDate }
       <AppText>{tTrends('food.trends.intro')}</AppText>
       <Row>
         {TREND_RANGES.map((days) => (
-          <Chip key={days} text={rangeText(days)} selected={days === range} onPress={() => setRange(days)} />
+          <Chip key={days} text={trendRangeText(days)} selected={days === range} onPress={() => setRange(days)} />
         ))}
       </Row>
       <AppText accessibilityLiveRegion="polite">

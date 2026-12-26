@@ -14,8 +14,9 @@ import {
   readFailureText,
   useFocusAfterRemoval,
   useLoad,
+  ScreenTitle,
 } from '../../../ui-kit/index.ts';
-import { Title, useSocialCommand } from './shared.tsx';
+import { useSocialCommand } from './shared.tsx';
 
 export interface GroupScreenProps {
   data: SocialData;
@@ -42,7 +43,7 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
   if (group.status === 'loading') {
     return (
       <div className="screen social">
-        <Title>{tSocial('social.group.heading')}</Title>
+        <ScreenTitle>{tSocial('social.group.heading')}</ScreenTitle>
         <LoadingState rows={3} />
       </div>
     );
@@ -50,7 +51,7 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
   if (group.status === 'error') {
     return (
       <div className="screen social">
-        <Title>{tSocial('social.group.heading')}</Title>
+        <ScreenTitle>{tSocial('social.group.heading')}</ScreenTitle>
         {group.error.kind === 'not_found' ? (
           <EmptyState text={tSocial('social.group.notFound')} />
         ) : (
@@ -68,7 +69,7 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
     friends.status === 'ready' ? friends.value.friends.filter((friend) => friend.state === 'accepted') : [];
   return (
     <div className="screen social">
-      <Title>{name}</Title>
+      <ScreenTitle>{name}</ScreenTitle>
       {failure ? <p role="alert">{failure}</p> : null}
       {invited ? <p role="status">{tSocial('social.group.invitedDone')}</p> : null}
       <h2 ref={membersHeading} tabIndex={-1}>

@@ -1,14 +1,14 @@
 // What every strength screen gets from the shell, and the text helpers they share. Every visible string goes through
 // t() (QG-07, ADR-014); decimals are formatted exactly in ro-RO (D-408), never through a float.
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
-import { pluralText, shortDate, t } from '@reps/i18n';
+import { pluralText, shortDate } from '@reps/i18n';
 import { newUuid, pendingKey, runWithPending } from '@reps/backend';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import type { CivilMonth, IanaZone, Instant } from '@reps/shared/time';
 import type { StrengthData } from '@reps/domain-strength/data';
-import type { DraftSet, PerformedSet, SessionBlock, SetProblem, WorkoutDraft } from '@reps/domain-strength/model';
-export { baseCommandMessage, commandText, setSummary } from '@reps/app-core/strength';
+import type { DraftSet, PerformedSet, SessionBlock, WorkoutDraft } from '@reps/domain-strength/model';
+export { baseCommandMessage, commandText, setProblemText, setsText, setSummary } from '@reps/app-core/strength';
 export { inputText } from '@reps/shared/decimal';
 
 /** In-app paths of the strength routes, built by src/app from its route constants (UI-D02). */
@@ -113,21 +113,6 @@ export function useUnreadNotes(ctx: StrengthContext): ReadonlyMap<string, number
 }
 
 export { pluralText, shortDate };
-
-export const setsText = (count: number): string => pluralText(t('workouts.sets', { n: String(count) }), count);
-
-/** The message of a set field problem (F-018 E1..E3). */
-export function setProblemText(problem: SetProblem): string {
-  if (problem.field === 'loadUnit') return t('active.unitRequired');
-  if (problem.field === 'loadValue') {
-    return problem.code === 'negative' ? t('active.loadNotNegative') : t('form.number');
-  }
-  return problem.code === 'below_one'
-    ? t('active.repsMin')
-    : problem.code === 'not_integer'
-      ? t('active.repsInteger')
-      : t('form.number');
-}
 
 export const newId = (): Uuid => newUuid() as Uuid;
 

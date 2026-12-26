@@ -5,13 +5,14 @@
 // does nothing and a retry after an unconfirmed answer resends the same id and payload (ADR-010). Out: logging a count
 // of one serving, editing and deleting a serving (logging one serving is the screen's `renderLog`). All text
 // through t() (QG-07).
+import { servingMessage } from '@reps/app-core/food-forms';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
-import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { pendingKey, runWithPending } from '@reps/backend';
 import { servingPortion, validateServing, type ServingDraft, type ServingField } from '@reps/domain-food/model';
-import type { FoodServings, PersonalFood, Serving, ServingError, ServingInput } from '@reps/domain-food';
+import type { FoodServings, PersonalFood, Serving, ServingInput } from '@reps/domain-food';
 import { Button, focusFirstInvalid, NumberField, TextField } from '../../../ui-kit/index.ts';
-import { baseCommandMessage, decimalText, energyText } from './shared.ts';
+import { decimalText, energyText } from './shared.ts';
 import './food.css';
 
 export interface ServingControlsProps {
@@ -30,19 +31,6 @@ export interface ServingControlsProps {
 }
 
 const EMPTY: ServingDraft = { name: '', grams: '' };
-
-function failMessage(error: CommandError<ServingError>): MessageKey {
-  const base = baseCommandMessage(error);
-  if (base) return base;
-  switch (error.kind) {
-    case 'invalid':
-      return 'food.serving.invalid';
-    case 'not_found':
-      return 'food.serving.notFound';
-    default:
-      return 'error.generic';
-  }
-}
 
 export function ServingControls(props: ServingControlsProps): ReactElement {
   const { food, name: foodName = food.name, servings, list, accountId, online, onSaved, renderLog } = props;
@@ -81,7 +69,7 @@ export function ServingControls(props: ServingControlsProps): ReactElement {
         held.current = null;
         setUnconfirmed(false);
       }
-      return setMessage({ tone: 'error', text: t(failMessage(done.error)) });
+      return setMessage({ tone: 'error', text: t(servingMessage(done.error)) });
     }
     held.current = null;
     setUnconfirmed(false);

@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId } from '@reps/shared/ids';
-import { Button, Checkbox, LoadingState, ReadError } from '../../../ui-kit/index.ts';
+import { Button, Checkbox, LoadingState, ReadError, ScreenTitle } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import {
   invitationViewKey,
@@ -18,7 +18,7 @@ import {
   type InvitationSecret,
   type InvitationView,
 } from '@reps/domain-consent/model';
-import { RetryBlock, Title } from './parts.tsx';
+import { RetryBlock } from './parts.tsx';
 import './consent.css';
 
 export interface InvitationScreenProps {
@@ -145,7 +145,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     const name = trainer ?? '';
     return (
       <div className="screen consent consent--card">
-        <Title>{trainer ? t('inv.title', { trainer: name }) : t('conn.title')}</Title>
+        <ScreenTitle>{trainer ? t('inv.title', { trainer: name }) : t('conn.title')}</ScreenTitle>
         <p role="alert">{t('inv.alreadyConnected', { trainer: name })}</p>
         {connectedHref ? (
           <a className="link" href={connectedHref}>
@@ -161,7 +161,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     const text = textKey && t(textKey);
     return (
       <div className="screen consent consent--card">
-        <Title>{t('code.title')}</Title>
+        <ScreenTitle>{t('code.title')}</ScreenTitle>
         {text ? <ReadError text={text} /> : <RetryBlock onRetry={() => setAttempt((n) => n + 1)} />}
         {unusable ? enterCode : null}
       </div>
@@ -172,7 +172,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
   const name = inviterName(preview);
   return (
     <div className="screen consent consent--card">
-      <Title>{t('inv.title', { trainer: name })}</Title>
+      <ScreenTitle>{t('inv.title', { trainer: name })}</ScreenTitle>
       <p className="consent__identity">{t('inv.identity', { trainer: name, email: preview.trainerEmail })}</p>
       <p>{t('inv.intro', { trainer: name })}</p>
       <fieldset className="consent__choices">

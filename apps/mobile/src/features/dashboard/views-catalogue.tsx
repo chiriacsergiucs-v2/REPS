@@ -2,9 +2,20 @@
 // water, fasting, add food, last session, workout calendar, personal records, exercise progress and the trainer-note
 // link. The same reads and sections as the screens of each feature; each loads, empties and fails on its own
 // (AC-F098-06). Texts are the web's keys.
-import { exerciseIds, newestFirst, PERIODS, progressPoints, readRecentRecords } from '@reps/app-core/training-progress';
+import { goalsSummaryView, readGoalsSummary } from '@reps/app-core/dashboard-food';
+import {
+  calendarRange,
+  comparableProgress,
+  exerciseName,
+  progressReadFrom,
+  readRecordRows,
+  readSessionsWithExercises,
+  sessionSummaryText,
+  trainedExercises,
+} from '@reps/app-core/dashboard-strength';
+import { PERIODS } from '@reps/app-core/training-progress';
 import { coachingData } from '@reps/domain-coaching';
-import { foodData, goalProgress, MACRO_KEYS, macroSummary, resolveGoal, formatEnergy } from '@reps/domain-food';
+import { foodData } from '@reps/domain-food';
 import { strengthData, type Exercise, type WorkoutSession } from '@reps/domain-strength';
 import { formatCivilDate, formatDecimal, pluralText } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
@@ -20,7 +31,6 @@ import {
   WORKOUT_CALENDAR,
 } from '@reps/shared/dashboard-specs-more';
 import type { Uuid } from '@reps/shared/ids';
-import { err, ok } from '@reps/shared/result';
 import { addDays } from '@reps/shared/time';
 import { AppText, Button, Chip, List, ListRow, MacroBar, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
@@ -42,47 +52,16 @@ function GoalsSummary() {
   return (
     <Loaded
       id={readId(accountId, today)}
-      read={async () => {
-        const [goals, day, macros] = await Promise.all([
-          foodData.getGoals(),
-          foodData.getFoodDay(query),
-          foodData.getDayMacros(query),
-        ]);
-        if (!goals.ok) return err(goals.error);
-        if (!day.ok) return err(day.error);
-        if (!macros.ok) return err(macros.error);
-        return ok({ goals: goals.value, totals: day.value.totals, macros: macros.value });
-      }}
+      read={() => readGoalsSummary(foodData, query)}
     >
-      {({ goals, totals, macros }) => {
-        const goal = resolveGoal({ goals, date: today, setBy: 'client' });
-        const progress = goal ? goalProgress({ goal, totals }) : null;
-        const lines = macroSummary(macros);
+      {(read) => {
+        const { energy, macros } = goalsSummaryView(read, today);
         return (
           <View style={{ gap: theme.spacing.space2 }}>
-            {goal ? (
-              <AppText>
-                {[
-                  progress ? formatEnergy(progress.total) : tWidgets('widgets.goals.nothing'),
-                  tWidgets('widgets.goals.of', { goal: formatDecimal(goal.energy.value), unit: goal.energy.unit }),
-                ].join(' ')}
-              </AppText>
-            ) : (
-              <AppText>{tWidgets('widgets.goals.unset')}</AppText>
-            )}
-            {MACRO_KEYS.map((macro) => {
-              const total = lines.find((line) => line.macro === macro)?.total ?? null;
-              const target = macro === 'protein' ? goal?.proteinG : macro === 'fat' ? goal?.fatG : goal?.carbohydrateG;
-              const eaten = total === null ? tWidgets('widgets.goals.unknown') : `${formatDecimal(total)} g`;
-              return (
-                <MacroBar
-                  key={macro}
-                  label={tWidgets(`widgets.macro.${macro}`)}
-                  valueText={target ? `${eaten} / ${formatDecimal(target)} g` : eaten}
-                  fraction={target && total !== null ? Number(total) / Number(target) : 0}
-                />
-              );
-            })}
+            <AppText>{energy ? [energy.figure, energy.caption].join(' ') : tWidgets('widgets.goals.unset')}</AppText>
+            {macros.map(({ macro, ...bar }) => (
+              <MacroBar key={macro} {...bar} />
+            ))}
             <Button variant="secondary" label={tWidgets('widgets.goals.open')} onPress={() => foodRoutes.goals()} />
           </View>
         );
@@ -109,8 +88,6 @@ function AddFood() {
   );
 }
 
-const nameOf = (exercises: readonly Exercise[], id: Uuid) => exercises.find((e) => e.id === id)?.name ?? '';
-
 /** F-018: the newest confirmed session. */
 function LastSession() {
   const theme = useTheme();
@@ -122,13 +99,7 @@ function LastSession() {
         return last ? (
           <View style={{ gap: theme.spacing.space2 }}>
             <AppText>
-              {[
-                formatCivilDate(last.sessionDate, 'dayMonth'),
-                tWidgets('widgets.last.summary', {
-                  exercises: String(exerciseIds(last).length),
-                  sets: String(last.sets.length),
-                }),
-              ].join(' ')}
+              {[formatCivilDate(last.sessionDate, 'dayMonth'), sessionSummaryText(last)].join(' ')}
             </AppText>
             <Button
               variant="secondary"
@@ -150,10 +121,9 @@ const weekText = (count: number) => [String(count), pluralText(tWidgets('widgets
 function WorkoutCalendar({ large }: { large: boolean }) {
   const theme = useTheme();
   const { accountId, today } = useJournalContext();
-  const monday = addDays(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7));
-  const from = large ? addDays(monday, -28) : monday;
+  const { monday, from, to } = calendarRange(today, large);
   return (
-    <Loaded id={readId(accountId, from)} read={() => strengthData.listSessions(from, addDays(monday, 6))}>
+    <Loaded id={readId(accountId, from)} read={() => strengthData.listSessions(from, to)}>
       {(sessions) => {
         const trained = [...new Set(sessions.map((s) => s.sessionDate))].sort();
         return (
@@ -176,33 +146,13 @@ function WorkoutCalendar({ large }: { large: boolean }) {
   );
 }
 
-const readStrength = async (from: Parameters<typeof strengthData.listSessions>[0]) => {
-  const [sessions, exercises] = await Promise.all([
-    strengthData.listSessions(from, null),
-    strengthData.listExercises(),
-  ]);
-  if (!sessions.ok) return err(sessions.error);
-  if (!exercises.ok) return err(exercises.error);
-  return ok({ sessions: sessions.value, exercises: exercises.value });
-};
-
-const RECORD_ROWS = 3;
-
 /** F-096: the heaviest load of the three most recently trained exercises. */
 function PersonalRecords() {
   const { accountId } = useJournalContext();
   return (
     <Loaded
       id={readId(accountId)}
-      read={async () => {
-        const [records, exercises] = await Promise.all([
-          readRecentRecords(strengthData, RECORD_ROWS),
-          strengthData.listExercises(),
-        ]);
-        if (!records.ok) return err(records.error);
-        if (!exercises.ok) return err(exercises.error);
-        return ok({ rows: records.value, exercises: exercises.value });
-      }}
+      read={() => readRecordRows(strengthData)}
     >
       {({ rows, exercises }) => {
         return rows.length === 0 ? (
@@ -212,7 +162,7 @@ function PersonalRecords() {
             {rows.map(({ id, best }) => (
               <ListRow
                 key={id}
-                title={[nameOf(exercises, id), formatDecimal(best.loadValue), best.loadUnit].join(' ')}
+                title={[exerciseName(exercises, id), formatDecimal(best.loadValue), best.loadUnit].join(' ')}
                 subtitle={formatCivilDate(best.sessionDate, 'dayMonth')}
                 onPress={() => strengthRoutes.exerciseHistory(id)}
               />
@@ -227,22 +177,23 @@ function PersonalRecords() {
 function Progress({ sessions, exercises }: { sessions: readonly WorkoutSession[]; exercises: readonly Exercise[] }) {
   const theme = useTheme();
   const { today } = useJournalContext();
-  const trained = [...new Set(newestFirst(sessions).flatMap(exerciseIds))];
+  const trained = trainedExercises(sessions);
   const [picked, setPicked] = useState<Uuid | null>(null);
   const [weeks, setWeeks] = useState<number>(13);
   const id = picked ?? trained[0];
   if (!id) return <AppText>{tWidgets('widgets.sessions.empty')}</AppText>;
   const from = addDays(today, -7 * weeks);
-  const points = progressPoints(sessions, id, from);
-  const last = points[points.length - 1];
-  // Only observations in the same unit are compared.
-  const comparable = last ? points.filter((p) => p.unit === last.unit) : [];
-  const unit: string = last?.unit ?? 'kg';
+  const { unit, points } = comparableProgress(sessions, id, from);
   return (
     <View style={{ gap: theme.spacing.space2 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
         {trained.map((value) => (
-          <Chip key={value} text={nameOf(exercises, value)} selected={value === id} onPress={() => setPicked(value)} />
+          <Chip
+            key={value}
+            text={exerciseName(exercises, value)}
+            selected={value === id}
+            onPress={() => setPicked(value)}
+          />
         ))}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
@@ -259,7 +210,7 @@ function Progress({ sessions, exercises }: { sessions: readonly WorkoutSession[]
         title={tWidgets('widgets.progress.chart')}
         xLabel={tWidgets('widgets.week.x')}
         yLabel={unit}
-        points={comparable.map((p) => ({
+        points={points.map((p) => ({
           label: formatCivilDate(p.date, 'dayMonth'),
           value: Number(p.value),
           text: formatDecimal(p.value, 1),
@@ -272,9 +223,9 @@ function Progress({ sessions, exercises }: { sessions: readonly WorkoutSession[]
 /** F-097: the chosen exercise's estimated one-rep max over a period, bounded by the longest period offered. */
 function ExerciseProgress() {
   const { accountId, today } = useJournalContext();
-  const from = addDays(today, -7 * Math.max(...PERIODS));
+  const from = progressReadFrom(today);
   return (
-    <Loaded id={readId(accountId, from)} read={() => readStrength(from)}>
+    <Loaded id={readId(accountId, from)} read={() => readSessionsWithExercises(strengthData, from)}>
       {(value) => <Progress {...value} />}
     </Loaded>
   );

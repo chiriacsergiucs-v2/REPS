@@ -1,6 +1,7 @@
 // The drawn line of one history series (Task 897; web: ui-kit/LineChart.tsx), with plain views: grid lines with their
 // ro-RO values, the line, its points and the first and last category. It carries no meaning of its own: it is hidden
 // from screen readers and the values are listed under it (QG-16). Colours are theme tokens.
+import { niceMax } from '@reps/app-core/chart';
 import { LOCALE } from '@reps/i18n';
 import { AppText, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
@@ -13,12 +14,6 @@ const PAD = { left: 48, right: 8, bottom: 8 };
 const TICKS = 3;
 const MAX_SCALE = 2;
 const ROW = 16;
-
-function niceMax(max: number): number {
-  if (!(max > 0)) return 1;
-  const magnitude = 10 ** Math.floor(Math.log10(max));
-  return [1, 2, 5, 10].map((m) => m * magnitude).find((s) => s >= max) ?? max;
-}
 
 export function LineChart({ points }: { points: ReadonlyArray<ChartPoint> }) {
   const theme = useTheme();

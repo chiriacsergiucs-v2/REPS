@@ -691,7 +691,16 @@ function RecipeRoute({ id }: { id: string }): ReactElement | null {
       {...(__FEATURE_F_114__
         ? {
             steps: (recipe: { id: Uuid; revision: number }) => (
-              <RecipeStepsEditor {...ctx} prep={foodPrep} recipeId={recipe.id} revision={recipe.revision} />
+              <RecipeStepsEditor
+                {...ctx}
+                prep={foodPrep}
+                recipeId={recipe.id}
+                revision={recipe.revision}
+                readRevision={async () => {
+                  const read = await foodRecipes.listRecipes({ accountId: ctx.accountId });
+                  return (read.ok && read.value.find((r) => r.id === recipe.id)?.revision) || null;
+                }}
+              />
             ),
           }
         : {})}

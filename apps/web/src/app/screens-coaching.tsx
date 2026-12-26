@@ -5,6 +5,9 @@
 // (consent imports no other domain, domains.md › V1 TypeScript edges).
 import { useCallback, useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import {
+  circleData,
+  CircleScreen,
+  FeedingEventScreen,
   ConnectionsScreen,
   InvitationEntry,
   InviteScreen,
@@ -16,6 +19,7 @@ import type { Connection } from '../domains/consent/index.ts';
 import { ClientFoodDayScreen, TrainerGoalForm } from '../domains/food/index.ts';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { t } from '@reps/i18n';
+import { tCircle } from '@reps/i18n/circle';
 import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { civilDateAt, parseCivilDate, type CivilDate, deviceZone, mondayOf } from '@reps/shared/time';
 import { LoadingState, useToast } from '../ui-kit/index.ts';
@@ -57,7 +61,7 @@ function TaggedClients({
 
 function ConnectionsRoute(): ReactElement {
   const { data } = useServices();
-  return (
+  const list = (
     <ConnectionsScreen
       data={data.consent}
       hrefs={{
@@ -70,6 +74,48 @@ function ConnectionsRoute(): ReactElement {
       }}
       {...(__FEATURE_F_090__ ? { ClientsSlot: TaggedClients } : {})}
     />
+  );
+  if (!__CARE_CIRCLE__) return list;
+  return (
+    <>
+      {list}
+      <div className="screen consent">
+        <a className="btn btn--secondary consent__link-button" href={href('/conexiuni/cerc')}>
+          <span className="btn__label">{tCircle('circle.title')}</span>
+        </a>
+      </div>
+    </>
+  );
+}
+
+function CircleRoute(): ReactElement | null {
+  const { account } = useServices();
+  if (!account) return null;
+  return (
+    <WithBack parent="/conexiuni">
+      <CircleScreen
+        data={circleData}
+        accountId={account.id}
+        circleHref={(id) => href(`/conexiuni/cerc/${encodeURIComponent(id)}`)}
+      />
+    </WithBack>
+  );
+}
+
+function CircleEventsRoute({ circleId }: { circleId: string }): ReactElement | null {
+  const { account, now } = useServices();
+  const { navigate } = useRouter();
+  if (!account) return null;
+  return (
+    <WithBack parent="/conexiuni/cerc">
+      <FeedingEventScreen
+        data={circleData}
+        accountId={account.id}
+        circleId={circleId}
+        now={now}
+        onLeft={() => navigate('/conexiuni/cerc', { replace: true })}
+      />
+    </WithBack>
   );
 }
 
@@ -272,6 +318,20 @@ function trainerScreen(routeId: string, params: Record<string, string>): ReactEl
 export function coachingScreen(routeId: string, params: Record<string, string>): ReactElement | null {
   // Every consent route sits under F-020; a build without it drops this module's screens and paths (T-201).
   if (!__FEATURE_F_020__) return null;
+  if (__CARE_CIRCLE__ && routeId === 'RT-90') {
+    return (
+      <RouteGuard auth="signedIn" features={['F-020']}>
+        <CircleRoute />
+      </RouteGuard>
+    );
+  }
+  if (__CARE_CIRCLE__ && routeId === 'RT-91') {
+    return (
+      <RouteGuard auth="signedIn" features={['F-020']}>
+        <CircleEventsRoute circleId={params.cercId ?? ''} />
+      </RouteGuard>
+    );
+  }
   switch (routeId) {
     case 'RT-17':
       return (

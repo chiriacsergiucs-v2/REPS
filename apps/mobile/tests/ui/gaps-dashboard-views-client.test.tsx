@@ -203,6 +203,7 @@ describe('the nine catalogue widgets', () => {
     expect(await text(tWidgets('widgets.records.empty'))).toBeTruthy();
     await first.unmount();
     mockStrength.listSessions?.mockResolvedValue(ok([workout('s1', '2026-12-07', '100')]));
+    mockStrength.listExerciseSessions?.mockResolvedValue(ok([workout('s1', '2026-12-07', '100')]));
     await open('personal_records');
     await fireEvent.press(await screen.findByRole('button', { name: /^Genuflexiuni 100 kg/ }));
     expect(mockPush).toHaveBeenCalledWith({

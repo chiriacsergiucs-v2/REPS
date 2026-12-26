@@ -1,0 +1,63 @@
+// Add a friend by their code (Task 406, RT-91). The request shows the sender's name only if they choose so, and only
+// after it is accepted.
+import { useState, type ReactElement } from 'react';
+import { tSocial } from '@reps/i18n/social';
+import type { SocialCommandError, SocialData } from '@reps/domain-social/data';
+import type { AccountId } from '@reps/shared/ids';
+import { Button, Checkbox, TextField } from '../../../ui-kit/index.ts';
+import { Title, useSocialCommand } from './shared.tsx';
+
+export interface FriendRequestScreenProps {
+  data: SocialData;
+  accountId: AccountId;
+  onSent(): void;
+}
+
+const refusal = (error: SocialCommandError): string | null => {
+  if (error.kind === 'not_found') return tSocial('social.request.notFound');
+  if (error.kind !== 'invalid') return null;
+  if (error.code === 'own_code') return tSocial('social.request.own');
+  return error.code === 'already_linked' ? tSocial('social.request.linked') : null;
+};
+
+export function FriendRequestScreen({ data, accountId, onSent }: FriendRequestScreenProps): ReactElement {
+  const { run, busy, failure } = useSocialCommand(accountId);
+  const [code, setCode] = useState('');
+  const [shareName, setShareName] = useState(false);
+  const [missing, setMissing] = useState(false);
+  const send = () => {
+    const input = { code: code.trim(), shareName };
+    setMissing(input.code === '');
+    if (input.code === '') return;
+    void run('social_request_friend', input, (opts) => data.requestFriend(input, opts), refusal).then(
+      (ok) => ok && onSent(),
+    );
+  };
+  return (
+    <div className="screen social">
+      <Title>{tSocial('social.request.title')}</Title>
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          send();
+        }}
+      >
+        <TextField
+          label={tSocial('social.request.code')}
+          value={code}
+          onChange={setCode}
+          autoCapitalize="off"
+          autoComplete="off"
+          spellCheck={false}
+          {...(missing ? { error: tSocial('social.request.required') } : {})}
+        />
+        <Checkbox label={tSocial('social.friends.shareName')} checked={shareName} onChange={setShareName} />
+        {failure ? <p role="alert">{failure}</p> : null}
+        <Button variant="primary" type="submit" busy={busy}>
+          {tSocial('social.request.send')}
+        </Button>
+      </form>
+    </div>
+  );
+}

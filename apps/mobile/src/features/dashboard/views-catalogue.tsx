@@ -2,15 +2,10 @@
 // water, fasting, add food, last session, workout calendar, personal records, exercise progress and the trainer-note
 // link. The same reads and sections as the screens of each feature; each loads, empties and fails on its own
 // (AC-F098-06). Texts are the web's keys.
+import { exerciseIds, newestFirst, PERIODS, progressPoints, readRecentRecords } from '@reps/app-core/training-progress';
 import { coachingData } from '@reps/domain-coaching';
 import { foodData, goalProgress, MACRO_KEYS, macroSummary, resolveGoal, formatEnergy } from '@reps/domain-food';
-import {
-  estimateForSet,
-  exerciseRecords,
-  strengthData,
-  type Exercise,
-  type WorkoutSession,
-} from '@reps/domain-strength';
+import { strengthData, type Exercise, type WorkoutSession } from '@reps/domain-strength';
 import { formatCivilDate, formatDecimal, pluralText } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import {
@@ -27,7 +22,6 @@ import {
 import type { Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { addDays } from '@reps/shared/time';
-import type { Decimal } from '@reps/shared/decimal';
 import { AppText, Button, Chip, List, ListRow, MacroBar, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -115,15 +109,6 @@ function AddFood() {
   );
 }
 
-const exerciseIds = (session: WorkoutSession): Uuid[] => [
-  ...new Set([...session.sets].sort((a, b) => a.position - b.position).map((set) => set.exerciseId)),
-];
-
-const newestFirst = (sessions: readonly WorkoutSession[]) =>
-  [...sessions].sort(
-    (a, b) => b.sessionDate.localeCompare(a.sessionDate) || b.confirmedAt.localeCompare(a.confirmedAt),
-  );
-
 const nameOf = (exercises: readonly Exercise[], id: Uuid) => exercises.find((e) => e.id === id)?.name ?? '';
 
 /** F-018: the newest confirmed session. */
@@ -207,14 +192,19 @@ const RECORD_ROWS = 3;
 function PersonalRecords() {
   const { accountId } = useJournalContext();
   return (
-    <Loaded id={readId(accountId)} read={() => readStrength(null)}>
-      {({ sessions, exercises }) => {
-        const rows = [...new Set(newestFirst(sessions).flatMap(exerciseIds))]
-          .flatMap((id) => {
-            const best = exerciseRecords({ exerciseId: id, sessions }).heaviest;
-            return best ? [{ id, best }] : [];
-          })
-          .slice(0, RECORD_ROWS);
+    <Loaded
+      id={readId(accountId)}
+      read={async () => {
+        const [records, exercises] = await Promise.all([
+          readRecentRecords(strengthData, RECORD_ROWS),
+          strengthData.listExercises(),
+        ]);
+        if (!records.ok) return err(records.error);
+        if (!exercises.ok) return err(exercises.error);
+        return ok({ rows: records.value, exercises: exercises.value });
+      }}
+    >
+      {({ rows, exercises }) => {
         return rows.length === 0 ? (
           <AppText>{tWidgets('widgets.records.empty')}</AppText>
         ) : (
@@ -234,8 +224,6 @@ function PersonalRecords() {
   );
 }
 
-const PERIODS = [4, 8, 13, 26, 52] as const;
-
 function Progress({ sessions, exercises }: { sessions: readonly WorkoutSession[]; exercises: readonly Exercise[] }) {
   const theme = useTheme();
   const { today } = useJournalContext();
@@ -245,20 +233,7 @@ function Progress({ sessions, exercises }: { sessions: readonly WorkoutSession[]
   const id = picked ?? trained[0];
   if (!id) return <AppText>{tWidgets('widgets.sessions.empty')}</AppText>;
   const from = addDays(today, -7 * weeks);
-  // One point per session: its best estimated one-rep max. A session without an estimate is a gap, not a zero.
-  const points = newestFirst(sessions)
-    .reverse()
-    .filter((s) => s.sessionDate >= from)
-    .flatMap((s) => {
-      const best = s.sets
-        .filter((set) => set.exerciseId === id)
-        .flatMap((set) => {
-          const estimate = estimateForSet(set);
-          return estimate ? [estimate] : [];
-        })
-        .sort((a, b) => Number(b.value) - Number(a.value))[0];
-      return best ? [{ date: s.sessionDate, value: best.value as Decimal, unit: best.unit }] : [];
-    });
+  const points = progressPoints(sessions, id, from);
   const last = points[points.length - 1];
   // Only observations in the same unit are compared.
   const comparable = last ? points.filter((p) => p.unit === last.unit) : [];

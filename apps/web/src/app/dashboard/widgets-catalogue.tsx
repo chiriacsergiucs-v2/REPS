@@ -3,6 +3,7 @@
 // read or section of its feature and loads, empties and fails on its own (AC-F098-06). Water and fasting are the food
 // day's own sections, so a command, its refusal and its typed value behave as on SCR-011. Loaded with
 // `client-home-more.tsx`. Texts: `ro-widgets.ts`.
+import { exerciseIds, newestFirst, PERIODS, progressPoints, readRecentRecords } from '@reps/app-core/training-progress';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { formatCivilDate, formatDecimal, LOCALE, pluralText } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
@@ -19,7 +20,7 @@ import {
   resolveGoal,
   WaterSection,
 } from '../../domains/food/index.ts';
-import { estimateForSet, exerciseRecords, type Exercise, type WorkoutSession } from '../../domains/strength/index.ts';
+import { type Exercise, type WorkoutSession } from '../../domains/strength/index.ts';
 import { EmptyState, LineChart, MacroBar, type ChartPoint } from '../../ui-kit/index.ts';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
@@ -108,11 +109,6 @@ export function AddFood(): ReactElement | null {
   if (!ctx) return null;
   return <>{link(ctx.nav.href(ctx.nav.add({ date: ctx.today })), tWidgets('widgets.addFood.action'))}</>;
 }
-
-/** The exercises of a session in the order of their first set. */
-const exerciseIds = (session: WorkoutSession): Uuid[] => [
-  ...new Set([...session.sets].sort((a, b) => a.position - b.position).map((set) => set.exerciseId)),
-];
 
 /** F-018: the newest confirmed session (`listSessions`). */
 export function LastSession(): ReactElement | null {
@@ -220,29 +216,27 @@ function useStrengthData() {
     : null;
 }
 
-const newestFirst = (sessions: readonly WorkoutSession[]) =>
-  [...sessions].sort(
-    (a, b) => b.sessionDate.localeCompare(a.sessionDate) || b.confirmedAt.localeCompare(a.confirmedAt),
-  );
-
 const nameOf = (exercises: readonly Exercise[], id: Uuid) => exercises.find((e) => e.id === id)?.name ?? '';
 
 const RECORD_ROWS = 3;
 
 /** F-096: the heaviest load of the three most recently trained exercises (`exerciseRecords`). */
 export function PersonalRecords(): ReactElement | null {
-  const source = useStrengthData();
-  if (!source) return null;
-  const { ctx } = source;
+  const ctx = useStrengthContext();
+  if (!ctx) return null;
   return (
-    <Loaded read={() => source.read()}>
-      {({ sessions, exercises }) => {
-        const rows = [...new Set(newestFirst(sessions).flatMap(exerciseIds))]
-          .flatMap((id) => {
-            const best = exerciseRecords({ exerciseId: id, sessions }).heaviest;
-            return best ? [{ id, best }] : [];
-          })
-          .slice(0, RECORD_ROWS);
+    <Loaded
+      read={async () => {
+        const [records, exercises] = await Promise.all([
+          readRecentRecords(ctx.data, RECORD_ROWS),
+          ctx.data.listExercises(),
+        ]);
+        if (!records.ok) return err(records.error);
+        if (!exercises.ok) return err(exercises.error);
+        return ok({ rows: records.value, exercises: exercises.value });
+      }}
+    >
+      {({ rows, exercises }) => {
         return rows.length === 0 ? (
           <EmptyState text={tWidgets('widgets.records.empty')} />
         ) : (
@@ -269,8 +263,6 @@ export function PersonalRecords(): ReactElement | null {
   );
 }
 
-const PERIODS = [4, 8, 13, 26, 52] as const;
-
 function Progress({
   sessions,
   exercises,
@@ -286,20 +278,7 @@ function Progress({
   const id = picked ?? trained[0];
   if (!id) return <EmptyState text={tWidgets('widgets.sessions.empty')} />;
   const from = addDays(today, -7 * weeks);
-  // One point per session: its best estimated one-rep max. A session without an estimate is a gap, not a zero.
-  const points = newestFirst(sessions)
-    .reverse()
-    .filter((s) => s.sessionDate >= from)
-    .flatMap((s) => {
-      const best = s.sets
-        .filter((set) => set.exerciseId === id)
-        .flatMap((set) => {
-          const estimate = estimateForSet(set);
-          return estimate ? [estimate] : [];
-        })
-        .sort((a, b) => Number(b.value) - Number(a.value))[0];
-      return best ? [{ date: s.sessionDate, value: Number(best.value), unit: best.unit }] : [];
-    });
+  const points = progressPoints(sessions, id, from).map((p) => ({ ...p, value: Number(p.value) }));
   const last = points[points.length - 1];
   // Only observations in the same unit are compared.
   const comparable = last ? points.filter((p) => p.unit === last.unit) : [];

@@ -80,7 +80,7 @@ the owner selects V1 scope later (APF line 14).
 | F-070 | Exercise-linked video for coach feedback | coaching | conditional | 43 | 1 | F-022 | medium |
 | F-071 | Scheduled coaching message | coaching | conditional | 51.5 | 1 | F-020, F-009 | low |
 | F-072 | Daily coaching activity digest | coaching | v1-standalone | 50 | 1 | F-022, F-009 | medium |
-| F-073 | Schedule a recurring client questionnaire | coaching | conditional | 54 | 1 | F-020 | medium |
+| F-073 | Schedule a recurring client questionnaire | coaching | v1-standalone | 54 | 1 | F-020 | medium |
 | F-074 | Move one assigned workout | coaching | conditional | 58.5 | 1 | F-011 | medium |
 | F-075 | Weekly workout adherence tags | coaching | conditional | 50.5 | 1 | F-011 | medium |
 | F-076 | Public trainer profile and offers | discovery | deferred | 55 | 1 | F-001 | medium |
@@ -146,6 +146,7 @@ the owner selects V1 scope later (APF line 14).
 | F-136 | Realtime trainer-client chat with photos and video | coaching | v1-standalone | — | 0 | F-002, F-003, F-090 | low |
 | F-137 | Share a day or meal as an image | composition | v1-standalone | — | 0 | F-001, F-017 | low |
 | F-138 | Cross-platform Premium entitlement | composition | v1-standalone | — | 0 | F-001, F-003, F-013 | low |
+| F-139 | Friends and support groups | social | v1-standalone | — | 0 | F-001, F-003, F-013 | low |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
 
@@ -156,12 +157,12 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 9 |
-| v1-standalone | 62 |
+| v1-standalone | 64 |
 | v1-prereq | 17 |
-| conditional | 30 |
+| conditional | 29 |
 | deferred | 15 |
 | blocked | 5 |
-| **Total** | **138** |
+| **Total** | **139** |
 
 ### By domain
 
@@ -185,7 +186,7 @@ the owner selects V1 scope later (APF line 14).
 | --- | --- |
 | baseline | 75 |
 | derived | 15 |
-| owner | 46 |
+| owner | 47 |
 
 ### Top 10 by weighted score
 
@@ -406,7 +407,6 @@ Every deferred, blocked and conditional feature, with its reason (copied from `c
 | F-070 | Exercise-linked video for coach feedback | Adoption remains open in the baseline (B:498) and the candidate carries a material risk or an unresolved dependency. Private file delivery and media metadata are open [B:832], [B:834]. | [B:832], [B:834] |
 | F-071 | Scheduled coaching message | Adoption remains open in the baseline (B:510) and the candidate carries a material risk or an unresolved dependency. No in-app messaging channel is defined (KA-068). Depends on conditional F-009 Notification delivery (push and email). | [B:849] |
 | F-072 | Daily coaching activity digest | Adoption remains open in the baseline (B:504) and the candidate carries a material risk or an unresolved dependency. Needs email delivery and derived-summary checks [B:833]. Depends on conditional F-009 Notification delivery (push and email). | [B:833] |
-| F-073 | Schedule a recurring client questionnaire | Adoption remains open in the baseline (B:522) and the candidate carries a material risk or an unresolved dependency. [B:855]. | [B:855] |
 | F-074 | Move one assigned workout | Adoption remains open in the baseline (B:516) and the candidate carries a material risk or an unresolved dependency. [B:813]. Depends on conditional F-011 Trainer-authored plans and assignments. | [B:813] |
 | F-075 | Weekly workout adherence tags | Adoption remains open in the baseline (B:797) and the candidate carries a material risk or an unresolved dependency. [B:813]. Depends on conditional F-011 Trainer-authored plans and assignments. | [B:813] |
 
@@ -541,3 +541,5 @@ which depend on decisions still open:
 > Revision 2026-12-15 (owner instruction, change class C5, strength): added the owner-added features F-096, *Personal records per exercise* (v1-standalone, score 75.5, coverage 1; G-146) and F-097, *Exercise progress graph* (v1-standalone, score 73.0, coverage 1; G-147), and moved F-055, *Estimated one-rep max*, from conditional to v1-standalone (Epley model chosen by the owner, D-497; B:839 answered). Ratings are estimates, not observations. The top-10 table above is not recomputed.
 
 > Revision 2026-12-15 (owner instruction, change class C5): added the owner-added features F-093, *Personal calorie and macro goals*, F-094, *Nutrient values on food entries*, and F-095, *Nutrient and water targets* (v1-standalone, score 73.5 each, coverage 1; PF-026, PF-020, PF-028 and PT-609 of `docs/research/reps-feature-proposals.md` and the implementation plan). The owner approved all three for the scope in the session of 2026-12-15. New edges: F-017 and F-003 to F-093, F-014 and F-017 to F-094, and F-093, F-094 and F-091 to F-095; the cycle check over `features.json` reports 0 cycles.
+
+> Revision 2026-12-26 (owner decision, change class C5, coaching, social): moved F-073, *Schedule a recurring client questionnaire*, from conditional to v1-standalone (score unchanged; B:855 stays noted), and added the owner-added feature F-139, *Friends and support groups* (social; v1-standalone; not rated, coverage 0; Epic 177). The owner acknowledged the open legal items 30 and 38 and the missing rate limit and trainer read rule. The top-10 table and the domain totals are not recomputed.

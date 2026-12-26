@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./food-keys": "./src/food-keys.ts",
     "./activity": "./src/ro-activity.ts",
+    "./circle": "./src/ro-circle.ts",
     "./export-food": "./src/ro-export-food.ts",
     "./export-journal": "./src/ro-export-journal.ts",
     "./w1food": "./src/ro-w1food.ts",
@@ -26,13 +27,15 @@
     "./catalog-report": "./src/ro-catalog-report.ts",
     "./food-grocery": "./src/ro-food-grocery.ts",
     "./food-recipe": "./src/ro-food-recipe.ts",
+    "./food-lines": "./src/ro-food-lines.ts",
     "./food-prep": "./src/ro-food-prep.ts",
     "./w6food": "./src/ro-w6food.ts",
     "./run-c": "./src/ro-run-c.ts",
     "./audit-w3": "./src/ro-audit-w3.ts",
     "./audit-w4": "./src/ro-audit-w4.ts",
     "./run-a": "./src/ro-run-a.ts",
-    "./run-d": "./src/ro-run-d.ts"
+    "./run-d": "./src/ro-run-d.ts",
+    "./social": "./src/ro-social.ts"
   },
   "dependencies": {
     "@reps/shared": "workspace:*"

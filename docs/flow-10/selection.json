@@ -92,7 +92,9 @@
     "F-030",
     "F-012",
     "F-036",
-    "F-038"
+    "F-038",
+    "F-073",
+    "F-139"
   ],
   "additions": [
     {
@@ -541,6 +543,16 @@
       "changeClass": "C5",
       "adr": "ADR-036",
       "note": "Covered by Epic 106 in planning/ (Task 204). ADR-036 fixes the slot and time storage; no trainer read of either (point 6)."
+    },
+    {
+      "features": [
+        "F-073",
+        "F-139"
+      ],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-26",
+      "approvalText": "Register and switch on both",
+      "changeClass": "C5"
     }
   ],
   "clients": [

@@ -33,7 +33,7 @@
     "@reps/i18n": "workspace:*",
     "@reps/shared": "workspace:*",
     "@reps/tokens": "workspace:*",
-    "fit-file-parser": "6.2.12",
+    "fit-file-parser": "7.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

@@ -11,7 +11,8 @@
     "./dashboard-sync": "./src/dashboard-sync.ts",
     "./food": "./src/food.ts",
     "./named-layouts": "./src/named-layouts.ts",
-    "./strength": "./src/strength.ts"
+    "./strength": "./src/strength.ts",
+    "./training-progress": "./src/training-progress.ts"
   },
   "dependencies": {
     "@reps/backend": "workspace:*",

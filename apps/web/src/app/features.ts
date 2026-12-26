@@ -39,6 +39,7 @@ export const ELIGIBLE_FEATURES = [
   'F-068',
   'F-069',
   'F-072',
+  'F-073',
   'F-090',
   'F-091',
   'F-092',
@@ -93,13 +94,15 @@ export const ELIGIBLE_FEATURES = [
   'F-038',
   'F-030',
   'F-012',
+  // Friends and support groups (Epic 177, Tasks 403-406): owner added to scope 2026-12-26.
+  'F-139',
 ] as const;
 
 /**
  * Registered features the owner has not selected (docs/flow-02/feature-register.md, class conditional): known to the
  * build and defined as `false`, so the code behind them is absent from every build until the owner selects them and
  * the id moves to ELIGIBLE_FEATURES (Task 197, F-031 Scheduled food suggestions; Task 247, F-059 confirmation state of a
- * finish, display only; Task 201, F-057 previous set reference by routine; Task 243, F-050 perceived effort on a set).
+ * finish, display only; Task 201, F-057 previous set reference by routine; Task 243, F-050 perceived effort on a set; Task 461, F-073 recurring client questionnaire).
  */
 export const NOT_SELECTED_FEATURES = ['F-031', 'F-050', 'F-057', 'F-059'] as const;
 
@@ -130,8 +133,31 @@ export const ENABLED_FEATURES: ReadonlyArray<FeatureId> = ELIGIBLE_FEATURES.filt
 /** The compile-time constant name of a feature, e.g. 'F-017' → '__FEATURE_F_017__'. */
 export const featureConstant = (id: FeatureId): string => `__FEATURE_${id.replace('-', '_')}__`;
 
+/**
+ * Built but not selected and with no id in the feature register, so none is invented here: the constants are `false` in
+ * every build and the code behind them is absent from the bundle. `__CARE_CIRCLE__` is Care Circle (Epic 173, Task 391);
+ * selecting it means registering a feature id and moving it into the lists above.
+ */
+export const UNREGISTERED_SWITCHES = { __CARE_CIRCLE__: 'false' } as const;
+
 /** Vite `define` entries: one boolean literal per eligible feature. */
 export function featureDefines(enabled: ReadonlyArray<FeatureId> = ENABLED_FEATURES): Record<string, string> {
   const known: ReadonlyArray<FeatureId> = [...ELIGIBLE_FEATURES, ...NOT_SELECTED_FEATURES];
-  return Object.fromEntries(known.map((id) => [featureConstant(id), JSON.stringify(enabled.includes(id))]));
+  return {
+    ...Object.fromEntries(known.map((id) => [featureConstant(id), JSON.stringify(enabled.includes(id))])),
+    ...UNREGISTERED_SWITCHES,
+  };
+}
+
+/**
+ * Parts inside an enabled feature that a build can still leave out (Tasks 418, 441, 442): the typed ingredient builder
+ * and dictation. Both are in by default; `VITE_LEAVE_OUT=ingredient-builder,dictation` defines the named ones `false`,
+ * so their code is removed from the bundle. Dictation lives in the builder, so leaving the builder out removes it too.
+ */
+export function switchDefines(leaveOut = ''): Record<string, string> {
+  const out = leaveOut.split(',').map((name) => name.trim());
+  return {
+    __INGREDIENT_BUILDER__: JSON.stringify(!out.includes('ingredient-builder')),
+    __DICTATION__: JSON.stringify(!out.includes('dictation')),
+  };
 }

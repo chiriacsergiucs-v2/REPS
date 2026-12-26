@@ -74,7 +74,7 @@
 | SCR-001 | Sign in | `/autentificare` | identity | F-001 | page |
 | SCR-002 | Account | `/cont` | identity | F-001, F-023, F-060 | page |
 | SCR-003 | Page not found | `*` | app | — | page |
-| SCR-010 | Journal today | `/jurnal` | app (composes food, strength, consent) | F-017, F-018, F-019, F-020, F-098 | page |
+| SCR-010 | Journal today | `/jurnal` | app (composes food, strength, consent) | F-017, F-018, F-019, F-020, F-098, F-073 | page |
 | SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-036, F-038, F-039, F-091, F-092, F-093, F-094, F-095 | page |
 | SCR-012 | Label entry | `/mancare/adauga`, `/mancare/intrare/:id/editeaza` | food | F-006, F-014, F-032, F-033, F-036, F-038 | page |
 | SCR-013 | Energy only | `/mancare/energie` | food | F-033, F-036 | page |
@@ -96,7 +96,7 @@
 | SCR-034 | Confirm sharing change | dialog | consent | F-021 | dialog |
 | SCR-040 | Invite a client | `/conexiuni/invita` | consent | F-020 | page |
 | SCR-041 | Pending invitations | `/conexiuni/invitatii` | consent | F-020, F-067 | page |
-| SCR-042 | Client page | `/conexiuni/client/:relatieId` | app (F-090; consent header, strength list, coaching slot) | F-020, F-021, F-068, F-090 | page |
+| SCR-042 | Client page | `/conexiuni/client/:relatieId` | app (F-090; consent header, strength list, coaching slot) | F-020, F-021, F-068, F-090, F-073 | page |
 | SCR-043 | Preparation note | dialog | coaching | F-068 | dialog |
 | SCR-044 | Client session (trainer) | `/conexiuni/client/:relatieId/sesiune/:sesiuneId` | app (F-090; strength read view, coaching slot) | F-021, F-022, F-048, F-056, F-069, F-090 | page |
 | SCR-045 | Client food day (trainer) | `/conexiuni/client/:relatieId/mancare/:data` | food | F-003, F-017, F-021, F-039, F-090, F-093 | page |
@@ -167,6 +167,9 @@
 | SCR-115 | Membership | `/setari/abonament` | composition | F-138 | page |
 | SCR-116 | Catalog search | `/mancare/cauta` | food | F-005 | page |
 | SCR-117 | Progress Hub | `/progres` | composition | F-098 | page |
+| SCR-118 | Friends and groups | `/cont/prieteni` | social | F-139 | page |
+| SCR-119 | Send a friend request | `/cont/prieteni/cerere` | social | F-139 | page |
+| SCR-120 | Support group | `/cont/prieteni/grup/:grupId` | social | F-139 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3131,6 +3134,21 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **Data dependencies:** each widget's own reads; each loads, empties and fails on its own (AC-F098-06).
 - **State ownership:** widget-local choices (exercise, period); nothing is stored.
 - **Copy:** `k:nav.progress` "Progres" (Progress) [P]; `k:progressHub.title` "Progres" (Progress) [P].
+
+## SCR-118 Friends and groups
+
+- **Objective:** the friend code, what a friend sees, incoming requests, friends and groups; the entry is a link on SCR-002 (Task 406, Epic 177).
+- **Features:** F-139. **Route:** RT-92 (signed in).
+
+## SCR-119 Send a friend request
+
+- **Objective:** a request by the other person's code; nothing is visible before acceptance (Task 406, Epic 177).
+- **Features:** F-139. **Route:** RT-93 (signed in).
+
+## SCR-120 Support group
+
+- **Objective:** the members of one group; only the owner invites (Task 406, Epic 177).
+- **Features:** F-139. **Route:** RT-94 (signed in).
 
 ## Copy register
 

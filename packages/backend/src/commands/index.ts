@@ -104,6 +104,14 @@ export type CommandName =
   | 'consent_cancel_invitation'
   | 'consent_accept_invitation'
   | 'consent_change_grant'
+  // care circle (Task 389)
+  | 'consent_create_circle'
+  | 'consent_invite_member'
+  | 'consent_accept_circle_invitation'
+  | 'feeding_log_event'
+  | 'consent_remove_circle_member'
+  | 'consent_cancel_circle_invitation'
+  | 'consent_leave_circle'
   // strength (WP-040..WP-048)
   | 'strength_create_exercise'
   | 'strength_rename_exercise'
@@ -146,7 +154,22 @@ export type CommandName =
   | 'coaching_set_comment_deleted'
   // coaching week tags (Task 341, C-CH-16 and C-CH-17)
   | 'coaching_set_week_tag'
-  | 'coaching_clear_week_tag';
+  | 'coaching_clear_week_tag'
+  // questionnaire (Task 460, F-073)
+  | 'coaching_define_questionnaire'
+  | 'coaching_answer_questionnaire'
+  | 'coaching_skip_questionnaire'
+  // social friends and groups (Tasks 404, 405)
+  | 'social_get_friend_code'
+  | 'social_request_friend'
+  | 'social_accept_friend'
+  | 'social_remove_friend'
+  | 'social_set_friend_visibility'
+  | 'social_create_group'
+  | 'social_invite_to_group'
+  | 'social_join_group'
+  | 'social_leave_group'
+  | 'social_remove_group_member';
 
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
 export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;

@@ -19,6 +19,7 @@ import { useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { pickJsonFile, shareCsvFile } from '../../platform/files.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import type { Dashboard } from './useDashboard.ts';
 
 export function LayoutTools({
@@ -70,15 +71,18 @@ export function LayoutTools({
     if (busy) return;
     setBusy(true);
     setProblem(null);
-    const saved = await identityData.saveNamedLayout(
-      {
-        surface,
-        name: input.name,
-        layout: input.layout,
-        id: input.of?.id ?? null,
-        baseRevision: input.of?.revision ?? null,
-      },
-      { operationId: newOperationId(), accountId },
+    const request = {
+      surface,
+      name: input.name,
+      layout: input.layout,
+      id: input.of?.id ?? null,
+      baseRevision: input.of?.revision ?? null,
+    };
+    // A retry of the same save resends the held operation id (ADR-010).
+    const saved = await runWithPending(
+      pendingKey(accountId, 'identity_save_named_layout', request.id ?? 'new', request.name),
+      request,
+      (operationId) => identityData.saveNamedLayout(request, { operationId, accountId }),
     );
     if (saved.ok) {
       say(tWidgets('dashboard.layouts.saved', { name: saved.value.name }));
@@ -93,7 +97,11 @@ export function LayoutTools({
     if (busy) return;
     setBusy(true);
     setProblem(null);
-    const gone = await identityData.deleteNamedLayout({ id: layout.id }, { operationId: newOperationId(), accountId });
+    const gone = await runWithPending(
+      pendingKey(accountId, 'identity_delete_named_layout', layout.id),
+      { id: layout.id },
+      (operationId) => identityData.deleteNamedLayout({ id: layout.id }, { operationId, accountId }),
+    );
     if (gone.ok) say(tWidgets('dashboard.layouts.deleted', { name: layout.name }));
     else setProblem(namedErrorText(gone.error));
     setDeleting(null);

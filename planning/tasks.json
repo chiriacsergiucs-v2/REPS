@@ -25138,7 +25138,7 @@
       "title": "Change the read predicate and add a write counterpart for circle members",
       "epic": 173,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           58
@@ -25161,8 +25161,13 @@
           "T-224"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: circle member read and write predicates; Care Circle stays switched off. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-745"
       ],
@@ -25178,7 +25183,7 @@
       "title": "Add the circle, invitation and feeding event functions",
       "epic": 173,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           60
@@ -25203,8 +25208,13 @@
           "T-013"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: functions and member removal, leave and cancel; the double-entry window is unset (owner, 2026-12-26: decide at switch-on), so criterion 2 refuses nothing. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to partly done (hand edit)."
+        }
+      ],
       "was": [
         "PT-746"
       ],
@@ -25220,7 +25230,7 @@
       "title": "Add the circle model and data adapters",
       "epic": 173,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -25236,8 +25246,13 @@
           "T-176"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: circle model and adapters. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-747"
       ],
@@ -25253,7 +25268,7 @@
       "title": "Add the circle, child profile and event screens",
       "epic": 173,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -25276,8 +25291,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: circle screens behind the off switch; in-app route wiring not tested. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-748"
       ],
@@ -25735,7 +25755,7 @@
       "title": "Add the friendship, group and member tables with a visibility choice",
       "epic": 177,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           58
@@ -25763,8 +25783,13 @@
           "T-187"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: friendship, group and member tables. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-760"
       ],
@@ -25780,7 +25805,7 @@
       "title": "Add the friend and group functions and the visibility predicate",
       "epic": 177,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           58
@@ -25807,8 +25832,13 @@
           "T-224"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: friend and group functions. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-761"
       ],
@@ -25824,7 +25854,7 @@
       "title": "Add the social model and data adapter",
       "epic": 177,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -25840,8 +25870,13 @@
           "T-176"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: social model and adapter. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-762"
       ],
@@ -25857,7 +25892,7 @@
       "title": "Add the friends list, request and group screens",
       "epic": 177,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -25880,8 +25915,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: friends, request and group screens; F-139 switched on. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-763"
       ],
@@ -26363,7 +26403,7 @@
       "title": "Add the voice input control and text keys",
       "epic": 108,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -26385,8 +26425,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: control and keys, mounted in the ingredient builder; the food entry has no text-description draft list to mount it on (F-043 blocked); 320 px not checked. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to partly done (hand edit)."
+        }
+      ],
       "was": [
         "PT-807"
       ],
@@ -27324,7 +27369,7 @@
       "title": "Add the typed and pasted ingredient builder",
       "epic": 151,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -27345,8 +27390,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: typed and pasted ingredient builder. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-830"
       ],
@@ -27362,7 +27412,7 @@
       "title": "Add dictation of ingredient lines",
       "epic": 151,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           56
@@ -27386,8 +27436,13 @@
           "T-194"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: dictation of ingredient lines. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-831"
       ],
@@ -28106,7 +28161,7 @@
       "title": "Add the questionnaire model and data adapter",
       "epic": 73,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -28123,8 +28178,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: questionnaire model and adapter. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-849"
       ],
@@ -28140,7 +28200,7 @@
       "title": "Add the questionnaire screens and text keys",
       "epic": 73,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -28160,8 +28220,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: questionnaire screens; F-073 switched on. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-850"
       ],
@@ -28928,7 +28993,7 @@
       "title": "Build the first-run walkthrough sheet",
       "epic": 180,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -28951,8 +29016,13 @@
           "T-001"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: first-run walkthrough; existing accounts marked as seen. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run, round 2: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-1018"
       ],

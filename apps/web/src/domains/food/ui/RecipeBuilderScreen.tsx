@@ -7,7 +7,14 @@ import { t, type MessageKey } from '@reps/i18n';
 import { tRecipe, type FoodRecipeKey } from '@reps/i18n/food-recipe';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import type { FoodPersonalFoods, FoodRecipes, PersonalFood, Recipe, RecipeError, RecipeInput } from '@reps/domain-food';
-import { recipeTotals, roundOnce, validateRecipe, type RecipeProblem } from '@reps/domain-food/model';
+import {
+  parseIngredientLines,
+  recipeTotals,
+  roundOnce,
+  validateRecipe,
+  type RecipeProblem,
+} from '@reps/domain-food/model';
+import { tLines } from '@reps/i18n/food-lines';
 import { inputText, parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
@@ -28,6 +35,7 @@ import {
   ReadError,
 } from '../../../ui-kit/index.ts';
 import { DiscardDialog } from './DiscardDialog.tsx';
+import { IngredientLines, type PendingLine } from './IngredientLines.tsx';
 import { baseCommandMessage, decimalText, energyText, type FoodContext } from './shared.ts';
 import './food.css';
 
@@ -42,8 +50,16 @@ export interface RecipeBuilderScreenProps extends FoodContext {
   missing: ReactNode;
 }
 
-type Line = { foodId: Uuid; grams: string };
-type Draft = { name: string; weight: string; portions: string; lines: Line[] };
+/** `text`: the ingredient line the client confirmed, where the row came from one. */
+type Line = { foodId: Uuid; grams: string; text?: string };
+type Draft = {
+  name: string;
+  weight: string;
+  portions: string;
+  lines: Line[];
+  typed: string;
+  pending: PendingLine[];
+};
 type Errors = Partial<Record<'name' | 'ingredients' | 'weight' | 'portions', FoodRecipeKey | MessageKey>>;
 
 type Loaded = {
@@ -105,7 +121,15 @@ const draftOf = ({ recipe, portions }: Loaded): Draft => ({
   name: recipe?.name ?? '',
   weight: recipe ? inputText(recipe.batchWeightGrams) : '',
   portions: portions === null ? '' : String(portions),
-  lines: recipe?.ingredients.map((l) => ({ foodId: l.foodId, grams: inputText(l.grams) })) ?? [],
+  lines:
+    recipe?.ingredients.map((l, at) => {
+      // Stored texts belong to rows only when there is one per ingredient.
+      const text =
+        recipe.ingredientLines?.length === recipe.ingredients.length ? recipe.ingredientLines[at] : undefined;
+      return { foodId: l.foodId, grams: inputText(l.grams), ...(text === undefined ? {} : { text }) };
+    }) ?? [],
+  typed: '',
+  pending: [],
 });
 
 function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void }): ReactElement {
@@ -178,13 +202,47 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
     toast.show({ tone: 'ok', text: tRecipe('food.recipe.builder.saved') });
   };
 
+  const rowKey = useRef(0);
+  const perPortion = __INGREDIENT_BUILDER__ ? portionEnergy(draft, foods) : null;
+
+  const propose = (): void => {
+    const own = loaded.foods.filter((f) => f.basis === 'per_100_g');
+    const rows = parseIngredientLines(draft.typed, own).map((row) => ({
+      key: ++rowKey.current,
+      text: row.text,
+      foodId: row.foodId ?? '',
+      grams: row.grams === null ? '' : inputText(row.grams),
+    }));
+    update({ typed: '', pending: [...draft.pending, ...rows] });
+  };
+
+  // Dictated text joins what is in the field now, not what was there when listening began.
+  const dictated = (text: string): void => {
+    if (!unconfirmed) setDraft((d) => ({ ...d, typed: d.typed === '' ? text : `${d.typed}\n${text}` }));
+  };
+
+  // The stored texts follow the rows; a row added by hand is written the same way.
+  const ingredientLines = (): { ingredientLines?: string[] | null } => {
+    if (!__INGREDIENT_BUILDER__) return {};
+    if (draft.lines.some((l) => l.text !== undefined)) {
+      return {
+        ingredientLines: draft.lines.map(
+          (l) => l.text ?? `${l.grams} ${t('food.measure.g')} ${loaded.names.get(l.foodId) ?? ''}`.trim(),
+        ),
+      };
+    }
+    return start.draft.lines.some((l) => l.text !== undefined) ? { ingredientLines: null } : {};
+  };
+
   const submit = (): void => {
     if (unconfirmed && held.current) return void send(held.current);
     const checked = validateRecipe({ name: draft.name, batchWeightGrams: draft.weight, ingredients: draft.lines });
     const found: Errors = checked.ok ? {} : problemTexts(checked.error);
     const portions = draft.portions.trim();
     if (portions !== '' && !PORTIONS.test(portions)) found.portions = 'food.recipe.builder.portionsWhole';
-    if (!checked.ok || found.portions) return setErrors(found);
+    const waiting = draft.pending.length > 0 || draft.typed.trim() !== '';
+    if (waiting) found.ingredients = 'food.recipe.builder.linesPending';
+    if (!checked.ok || waiting || found.portions) return setErrors(found);
     const totals = recipeTotals(
       checked.value.ingredients.flatMap(({ foodId, grams }) => {
         const food = foods.get(foodId);
@@ -196,7 +254,11 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
     }
     setErrors({});
     if (!online) return setFailure(t('error.offlineWrite'));
-    const values = { ...checked.value, portions: portions === '' ? null : Number(portions) };
+    const values = {
+      ...checked.value,
+      portions: portions === '' ? null : Number(portions),
+      ...ingredientLines(),
+    };
     held.current =
       props.recipeId === null || start.revision === null
         ? { ...values, entryZone: zone }
@@ -269,6 +331,24 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
             <Button variant="secondary" onPress={() => setPicking(true)}>
               {tRecipe('food.recipe.builder.addIngredient')}
             </Button>
+            {__INGREDIENT_BUILDER__ ? (
+              <IngredientLines
+                typed={draft.typed}
+                pending={draft.pending}
+                foods={loaded.foods.filter((f) => f.basis === 'per_100_g')}
+                onTyped={(typed) => update({ typed })}
+                onDictated={dictated}
+                onPropose={propose}
+                onRow={(row) => update({ pending: draft.pending.map((r) => (r.key === row.key ? row : r)) })}
+                onConfirm={(row, foodId) =>
+                  update({
+                    lines: [...draft.lines, { foodId, grams: row.grams.trim(), text: row.text }],
+                    pending: draft.pending.filter((r) => r.key !== row.key),
+                  })
+                }
+                onDiscard={(key) => update({ pending: draft.pending.filter((r) => r.key !== key) })}
+              />
+            ) : null}
           </section>
           <NumberField
             id="recipe-weight"
@@ -286,6 +366,7 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
             onChange={(portions) => update({ portions })}
             {...withError(errors.portions)}
           />
+          {perPortion ? <p>{tLines('food.recipe.lines.perPortion', { energy: perPortion })}</p> : null}
         </fieldset>
         {failure ? (
           <p role="alert" className="field__error">
@@ -314,6 +395,23 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
       <DiscardDialog open={leaving !== null} onKeep={() => setLeaving(null)} onDiscard={() => leaving?.()} />
     </>
   );
+}
+
+/** The energy of one portion of the confirmed rows: the batch total over the portions, rounded once (BR-006). */
+function portionEnergy(draft: Draft, foods: ReadonlyMap<string, PersonalFood>): string | null {
+  const portions = draft.portions.trim();
+  if (!PORTIONS.test(portions)) return null;
+  const lines = draft.lines.flatMap((line) => {
+    const food = foods.get(line.foodId);
+    const grams = parseDecimalRo(line.grams);
+    return food && grams.ok ? [{ food, grams: grams.value }] : [];
+  });
+  if (lines.length !== draft.lines.length) return null;
+  const totals = recipeTotals(lines);
+  if (!totals.ok) return null;
+  const { energyValue, energyUnit } = totals.value;
+  const energy = roundOnce({ numerator: energyValue, denominator: portions as Decimal }, 0);
+  return energyText(energy, energyUnit);
 }
 
 /** "300 g · 330 kcal": the amount as typed, and the energy of it where the food is known. */

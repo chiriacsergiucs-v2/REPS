@@ -9,5 +9,9 @@
     ".": "./src/index.ts",
     "./model": "./src/model/index.ts",
     "./data": "./src/data/index.ts"
+  },
+  "dependencies": {
+    "@reps/backend": "workspace:*",
+    "@reps/shared": "workspace:*"
   }
 }

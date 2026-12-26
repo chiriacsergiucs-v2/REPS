@@ -153,6 +153,8 @@ export interface IdentityData {
     operationId: OperationId;
     accountId: AccountId;
   }): Promise<Result<OnboardingSeen, CommandError<never>>>;
+  /** Task 480. Whether the account has seen the onboarding. Absent in fakes that do not exercise it. */
+  getOnboardingSeen?(): Promise<Result<boolean, Unauthenticated | Transport | Truncated>>;
   /** Calls `notify(null)` when the session ends without a sign-out from this app (expiry, revocation). */
   watchSession(notify: (session: Session | null) => void): () => void;
 }
@@ -388,6 +390,12 @@ export const identityData: IdentityData = {
     const refusal = saved.error;
     if (refusal.kind === 'stale_revision') return err({ ...refusal, current: toPreference(refusal.current) });
     return err(refusal);
+  },
+  async getOnboardingSeen() {
+    const rows = await query<{ onboarding_seen_at: string | null }>('identity_profiles', 'onboarding_seen_at');
+    if (!rows.ok) return err(readError(rows.error));
+    const row = rows.value[0];
+    return row ? ok(row.onboarding_seen_at !== null) : err({ kind: 'unauthenticated' });
   },
   markOnboardingSeen(opts) {
     return runCommand<OnboardingSeen, never>('identity_mark_onboarding_seen', {}, opts);

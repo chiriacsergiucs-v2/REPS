@@ -3,6 +3,12 @@
 export type {
   AcceptedConnection,
   Category,
+  Circle,
+  CircleError,
+  CircleEvent,
+  CircleKind,
+  CircleRoster,
+  CirclePermission,
   Connection,
   GrantChangeError,
   GrantState,
@@ -16,6 +22,8 @@ export type {
 } from './model/index.ts';
 export {
   CATEGORIES,
+  CIRCLE_KINDS,
+  circleErrorKey,
   connectionLabel,
   formatCode,
   invitationLink,
@@ -24,3 +32,4 @@ export {
   sharedCategories,
 } from './model/index.ts';
 export { consentData, type ConsentData } from './data/index.ts';
+export { circleData, type CircleData } from './data/circle.ts';

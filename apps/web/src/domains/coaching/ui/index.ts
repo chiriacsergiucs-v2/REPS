@@ -6,3 +6,4 @@ export {
   type SessionCoachingPanelProps,
 } from './SessionCoachingPanel.tsx';
 export { ClientsList, type ClientsListProps } from './ClientsList.tsx';
+export { QuestionnairePanel, type QuestionnairePanelProps } from './QuestionnairePanel.tsx';

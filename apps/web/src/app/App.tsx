@@ -15,6 +15,7 @@ import { ConsentRedirect, HealthConsentProvider, isJournalPath, useHealthConsent
 import { About } from './legal/About.tsx';
 import { PrivacyNotice } from './legal/PrivacyNotice.tsx';
 import { NotFound } from './NotFound.tsx';
+import { OnboardingGate } from './OnboardingGate.tsx';
 import { RecallGate } from './RecallGate.tsx';
 import { RouteErrorBoundary } from './RouteErrorBoundary.tsx';
 import { lazyRoute } from './lazy-route.tsx';
@@ -27,6 +28,7 @@ import { FOOD_ROUTES } from './routes-food.ts';
 import { STRENGTH_ROUTES } from './routes-strength.ts';
 import { TRANSFER_ROUTES } from './routes-transfer.ts';
 import { SETTINGS_PATHS, SETTINGS_ROUTES } from './routes-settings.ts';
+import { SOCIAL_PATHS, SOCIAL_ROUTES } from './routes-social.ts';
 import type { RouteDef } from './route-def.ts';
 import { href, RouterProvider, useRouter } from './router.tsx';
 import { defaultServices, ServicesProvider, useServices, type AppServices } from './services.tsx';
@@ -51,6 +53,11 @@ function JournalBanner(): ReactElement {
 // The route chunks (G-092). A chunk that fails to load throws to RouteErrorBoundary, which offers a retry.
 /** SCR-002 after a withdrawal (ADR-049), loaded on demand so the start chunk carries no food commands. */
 const DeleteFoodData = lazy(() => import('./DeleteFoodData.tsx').then((m) => ({ default: m.DeleteFoodData })));
+/** The client's due questionnaire on SCR-010 (F-073, Task 461), loaded on demand. */
+const QuestionnairePrompt =
+  __FEATURE_F_073__ && __FEATURE_F_020__
+    ? lazy(() => import('./QuestionnairePrompt.tsx').then((m) => ({ default: m.QuestionnairePrompt })))
+    : null;
 const FoodRoute = lazyRoute(() => import('./screens-food.tsx').then((m) => m.FoodRoute));
 const StrengthRoute = lazyRoute(() => import('./screens-strength.tsx').then((m) => m.StrengthRoute));
 const CoachingRoute = lazyRoute(() => import('./screens-coaching.tsx').then((m) => m.CoachingRoute));
@@ -61,6 +68,9 @@ const ProgressRoute = __FEATURE_F_018__
   ? lazyRoute(() => import('./routes/ProgressHub.tsx').then((m) => m.ProgressHub))
   : null;
 const SettingsRoute = lazyRoute(() => import('./screens-settings.tsx').then((m) => m.SettingsRoute));
+const SocialRoute = __FEATURE_F_139__
+  ? lazyRoute(() => import('./screens-social.tsx').then((m) => m.SocialRoute))
+  : null;
 const AdminRoute = lazyRoute(() => import('./screens-admin.tsx').then((m) => m.AdminRoute));
 
 /** Loads every route chunk now (tests render routes synchronously after it). */
@@ -68,6 +78,7 @@ export function preloadRouteChunks(): Promise<unknown> {
   return Promise.all(
     [FoodRoute, StrengthRoute, CoachingRoute, TransferRoute, SettingsRoute, AdminRoute, WeeklyRoute, HistoryRoute]
       .concat(ProgressRoute ? [ProgressRoute] : [])
+      .concat(SocialRoute ? [SocialRoute] : [])
       .map((route) => route.preload()),
   );
 }
@@ -81,6 +92,7 @@ function domainScreen(id: string, params: Record<string, string>): ReactElement 
   if (owns(COACHING_ROUTES, id)) return <CoachingRoute routeId={id} params={params} />;
   if (owns(TRANSFER_ROUTES, id)) return <TransferRoute routeId={id} />;
   if (owns(SETTINGS_ROUTES, id)) return <SettingsRoute routeId={id} />;
+  if (SocialRoute && owns(SOCIAL_ROUTES, id)) return <SocialRoute routeId={id} params={params} />;
   return <NotFound />;
 }
 
@@ -139,6 +151,7 @@ const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
     ? [{ to: href(SETTINGS_PATHS.notifications), labelKey: 'account.notifications' } as const]
     : []),
   ...(__FEATURE_F_126__ ? [{ to: href('/cont/activitati'), labelKey: 'activitySource.accountLink' } as const] : []),
+  ...(__FEATURE_F_139__ ? [{ to: href(SOCIAL_PATHS.friends), labelKey: 'account.social' } as const] : []),
   { to: href('/design/'), labelKey: 'account.design' },
   { to: href(PATHS.privacy), labelKey: 'legal.privacyLink' },
   { to: href(PATHS.about), labelKey: 'legal.aboutLink' },
@@ -359,7 +372,20 @@ function Outlet(): ReactElement | null {
     case 'RT-05':
       screen = (
         <RouteGuard auth="signedIn" features={__FEATURE_F_017__ ? ['F-017'] : ['F-018']}>
-          <JournalToday banner={__FEATURE_F_020__ ? <JournalBanner /> : null} />
+          <JournalToday
+            banner={
+              __FEATURE_F_020__ ? (
+                <>
+                  <JournalBanner />
+                  {QuestionnairePrompt ? (
+                    <Suspense fallback={null}>
+                      <QuestionnairePrompt />
+                    </Suspense>
+                  ) : null}
+                </>
+              ) : null
+            }
+          />
         </RouteGuard>
       );
       break;
@@ -394,7 +420,9 @@ export function App({ services = defaultServices }: { services?: AppServices }):
             <AppearanceSync />
             <Outlet />
             <LinkAccountGate />
-            {__FEATURE_F_121__ && __FEATURE_F_017__ && __FEATURE_F_018__ ? <RecallGate /> : null}
+            <OnboardingGate>
+              {__FEATURE_F_121__ && __FEATURE_F_017__ && __FEATURE_F_018__ ? <RecallGate /> : null}
+            </OnboardingGate>
           </AppShell>
         </RouterProvider>
       </HealthConsentProvider>

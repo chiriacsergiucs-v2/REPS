@@ -60,7 +60,7 @@ export function TrainerGoalForm(props: {
   };
   return (
     <Section title={t('tfood.goal.title')}>
-      <GoalFields draft={draft} today={today} problems={problems} onChange={update} />
+      <GoalFields draft={draft} today={today} problems={problems} onChange={update} onSubmit={() => once(submit)} />
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={t('tfood.goal.saved')} /> : null}
       <Button label={t('tfood.goal.save')} disabled={busy} onPress={() => once(submit)} />

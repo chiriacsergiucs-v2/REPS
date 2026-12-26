@@ -118,6 +118,8 @@ export function SignInScreen() {
             label={t('auth.email.label')}
             value={email}
             onChangeText={setEmail}
+            returnKeyType="send"
+            onSubmitEditing={() => void send(() => setStep('code'))}
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
@@ -136,6 +138,8 @@ export function SignInScreen() {
             label={t('auth.code.label')}
             value={code}
             onChangeText={setCode}
+            returnKeyType="go"
+            onSubmitEditing={() => void verify()}
             keyboardType="number-pad"
             autoCapitalize="none"
             autoComplete="one-time-code"

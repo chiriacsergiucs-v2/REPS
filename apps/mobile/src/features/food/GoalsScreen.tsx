@@ -104,7 +104,7 @@ export function GoalsScreen() {
       {trainer ? (
         <AppText>{t('food.goals.trainer', { energy: energyText(trainer.energy.value, trainer.energy.unit) })}</AppText>
       ) : null}
-      <GoalFields draft={draft} today={today} problems={problems} onChange={update} />
+      <GoalFields draft={draft} today={today} problems={problems} onChange={update} onSubmit={() => once(submit)} />
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={t('food.goals.saved')} /> : null}
       <Button label={t('food.goals.save')} disabled={busy} onPress={() => once(submit)} />

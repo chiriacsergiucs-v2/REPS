@@ -489,6 +489,12 @@ export function ActiveWorkoutScreen() {
     }
     if (await updateDraft((latest) => setEffort(latest, open.set.id, valid.value))) setPanel(null);
   };
+  const saveEdit = (open: Extract<Panel, { kind: 'edit' }>) => {
+    const valid = validateSet(open.values);
+    if (!valid.ok) return setPanel({ ...open, problems: valid.error });
+    const id = open.set.id;
+    void updateDraft((latest) => editSet(latest, id, valid.value)).then((saved) => saved && setPanel(null));
+  };
   const exerciseOf = (id: Uuid, name: string): Exercise =>
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
 
@@ -634,6 +640,7 @@ export function ActiveWorkoutScreen() {
               setForm(values);
             }}
             hint={prefillHint ?? undefined}
+            onSubmit={() => void saveSet()}
           />
           <Button label={t('active.saveSet')} onPress={() => void saveSet()} />
           <Button variant="secondary" label={t('active.plates')} onPress={() => setPanel({ kind: 'plates' })} />
@@ -648,18 +655,9 @@ export function ActiveWorkoutScreen() {
                 values={panel.values}
                 problems={panel.problems}
                 onChange={(values) => (setTyped(true), setPanel({ ...panel, values }))}
+                onSubmit={() => saveEdit(panel)}
               />
-              <Button
-                label={t('action.saveChanges')}
-                onPress={() => {
-                  const valid = validateSet(panel.values);
-                  if (!valid.ok) return setPanel({ ...panel, problems: valid.error });
-                  const id = panel.set.id;
-                  void updateDraft((latest) => editSet(latest, id, valid.value)).then(
-                    (saved) => saved && setPanel(null),
-                  );
-                }}
-              />
+              <Button label={t('action.saveChanges')} onPress={() => saveEdit(panel)} />
               {message ? <StatusBanner tone="error" message={message} /> : null}
               <Button variant="secondary" label={t('action.cancel')} onPress={() => setPanel(null)} />
             </View>

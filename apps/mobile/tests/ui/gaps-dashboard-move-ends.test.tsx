@@ -58,7 +58,7 @@ it('P5-40 only the first move up and the last move down are disabled, before and
       },
       revision: 1,
       updatedAt: '2026-12-08T09:00:00.000Z',
-    } as DashboardLayoutRecord),
+    } as unknown as DashboardLayoutRecord),
   );
   await renderInSession(
     <DashboardHost

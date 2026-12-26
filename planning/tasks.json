@@ -15404,7 +15404,7 @@
           "T-181"
         ]
       },
-      "evidence": "PARTLY DONE, not yet verified: no test, lint, format, type-check or review was run in the session. apps/web/src/ui-kit/use-wake-lock.ts holds the wake lock hook (moved from strength useWakeLock.ts, which re-exports it); apps/web/src/domains/food/ui/use-wake-lock.ts and use-step-timer.ts; tests/ui/food/kitchen-timers.test.ts. No screen uses them yet (Task 183). Browser support of the Screen Wake Lock API not verified on a device.",
+      "evidence": "Wake lock hook (apps/web/src/ui-kit/use-wake-lock.ts) and step timer built (#521); KitchenModeScreen uses both on the web and the step timer on the phone (#524); tests/ui/food/kitchen-timers.test.ts runs in CI. Open: browser support of the Screen Wake Lock API not verified on a device.",
       "history": [
         {
           "date": "2026-12-20",
@@ -19732,7 +19732,7 @@
           "T-201"
         ]
       },
-      "evidence": "not yet verified: 2026-12-26 verified-only toggle and text badge on web and phone catalog search; migration 20261231140300 returns verification; find-it test written, not run. No tests, lint, format, typecheck, build or review run; not merged, deployed or tried on a device. 2026-12-26: status corrected: verified-only toggle and badge built.",
+      "evidence": "2026-12-26: verified-only toggle and text badge on web and phone catalog search; migration 20261231140300 returns verification; merged, CI green on main (#524). Not tried on a device.",
       "history": [
         {
           "date": "2026-12-19",
@@ -22722,7 +22722,7 @@
           "T-181"
         ]
       },
-      "evidence": "not yet verified: branch claude/modest-edison-d7131u-reps-333 adds packages/domain-food/src/data/catalog-issues.ts, uploadFile in packages/backend/src/backend.ts and tests/domains/food/catalog-issues-data.test.ts; no test, lint, typecheck or build was run; no screen calls the adapter 2026-12-26: status corrected: adapter and report sheet built.",
+      "evidence": "2026-12-26: adapter (packages/domain-food/src/data/catalog-issues.ts), uploadFile and the scan report sheet that calls it; merged, CI green on main (#524). Not tried on a device.",
       "history": [
         {
           "date": "2026-12-20",

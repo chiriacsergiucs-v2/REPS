@@ -1,5 +1,5 @@
-// planning/test-gaps.md (UI audit B6), the parts outside the workout screens: the schedule sheet and the import row dialog
-// ask before chosen or typed values are dropped, the keyboard's keys move on and send, the swipe back on Compare closes the
+// planning/test-gaps.md (UI audit B6), the parts outside the workout screens: the schedule sheet
+// asks before a chosen action is dropped, the keyboard's keys move on and send, the swipe back on Compare closes the
 // picker only, and pull to refresh reads again.
 import { weekStartOfDate } from '@reps/domain-strength';
 import { formatCivilDate, t } from '@reps/i18n';

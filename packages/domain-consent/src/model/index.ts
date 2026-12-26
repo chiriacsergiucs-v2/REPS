@@ -8,3 +8,4 @@ export {
   readInvitationSecret,
 } from './invitation.ts';
 export { connectionLabel, sharedCategories } from './sharing.ts';
+export * from './circle.ts';

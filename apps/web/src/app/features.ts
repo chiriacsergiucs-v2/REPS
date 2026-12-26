@@ -130,10 +130,20 @@ export const ENABLED_FEATURES: ReadonlyArray<FeatureId> = ELIGIBLE_FEATURES.filt
 /** The compile-time constant name of a feature, e.g. 'F-017' → '__FEATURE_F_017__'. */
 export const featureConstant = (id: FeatureId): string => `__FEATURE_${id.replace('-', '_')}__`;
 
+/**
+ * Built but not selected and with no id in the feature register, so none is invented here: the constants are `false` in
+ * every build and the code behind them is absent from the bundle. `__CARE_CIRCLE__` is Care Circle (Epic 173, Task 391);
+ * selecting it means registering a feature id and moving it into the lists above.
+ */
+export const UNREGISTERED_SWITCHES = { __CARE_CIRCLE__: 'false' } as const;
+
 /** Vite `define` entries: one boolean literal per eligible feature. */
 export function featureDefines(enabled: ReadonlyArray<FeatureId> = ENABLED_FEATURES): Record<string, string> {
   const known: ReadonlyArray<FeatureId> = [...ELIGIBLE_FEATURES, ...NOT_SELECTED_FEATURES];
-  return Object.fromEntries(known.map((id) => [featureConstant(id), JSON.stringify(enabled.includes(id))]));
+  return {
+    ...Object.fromEntries(known.map((id) => [featureConstant(id), JSON.stringify(enabled.includes(id))])),
+    ...UNREGISTERED_SWITCHES,
+  };
 }
 
 /**

@@ -1,7 +1,9 @@
+export { CircleScreen, type CircleScreenProps } from './CircleScreen.tsx';
 export { ConnectionBanner } from './ConnectionBanner.tsx';
 export { ConnectionsScreen, type ConnectionsScreenProps } from './ConnectionsScreen.tsx';
 export { MyClientsWidget, type MyClientsWidgetProps } from './MyClientsWidget.tsx';
 export { clearHeldInvitation, dismissAccepted } from './held.ts';
+export { FeedingEventScreen, type FeedingEventScreenProps } from './FeedingEventScreen.tsx';
 export { InvitationEntry, type InvitationEntryProps } from './InvitationEntry.tsx';
 export { InviteScreen, type InviteScreenProps } from './InviteScreen.tsx';
 export { PendingInvitationsScreen, type PendingInvitationsScreenProps } from './PendingInvitationsScreen.tsx';

@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./food-keys": "./src/food-keys.ts",
     "./activity": "./src/ro-activity.ts",
+    "./circle": "./src/ro-circle.ts",
     "./export-food": "./src/ro-export-food.ts",
     "./export-journal": "./src/ro-export-journal.ts",
     "./w1food": "./src/ro-w1food.ts",

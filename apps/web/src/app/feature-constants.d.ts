@@ -1,5 +1,7 @@
 // Compile-time feature constants, defined by vite.config.ts and vitest.config.ts from src/app/features.ts (ADR-015).
 // `true` or `false` literals, so the bundler removes the code of a disabled feature (T-201).
+// Care Circle (Task 391): no feature id in the register yet; see UNREGISTERED_SWITCHES in features.ts.
+declare const __CARE_CIRCLE__: boolean;
 declare const __FEATURE_F_001__: boolean;
 declare const __FEATURE_F_002__: boolean;
 declare const __FEATURE_F_003__: boolean;

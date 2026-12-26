@@ -1,11 +1,6 @@
 // The web build's view of the feature registry (`@reps/shared/features`): one boolean constant per feature.
 // This file is read by vite.config.ts at build time.
-import {
-  ELIGIBLE_FEATURES,
-  ENABLED_FEATURES,
-  NOT_SELECTED_FEATURES,
-  type FeatureId,
-} from '@reps/shared/features';
+import { ELIGIBLE_FEATURES, ENABLED_FEATURES, NOT_SELECTED_FEATURES, type FeatureId } from '@reps/shared/features';
 
 export * from '@reps/shared/features';
 

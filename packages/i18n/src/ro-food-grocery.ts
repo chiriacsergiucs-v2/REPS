@@ -10,7 +10,6 @@ export const roFoodGrocery = {
   'food.grocery.fromDiary': 'Din jurnal',
   // The chip drawn on SCR-104 (UI-180), for the recipe source UI-167 does not draw.
   'food.grocery.fromRecipe': 'Rețetă',
-  'food.grocery.notIncluded': 'Neincluse, fiindcă nu au ingrediente salvate: {names}.',
   'food.grocery.noLines': 'Nu am găsit ingrediente de pus pe listă.',
   'food.grocery.toBuy': 'De cumpărat',
   'food.grocery.bought': 'Deja cumpărate',

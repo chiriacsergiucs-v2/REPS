@@ -84,7 +84,8 @@ function Row({ row, foods, onRow, onConfirm, onDiscard }: IngredientLinesProps &
         <select
           aria-label={named(tRecipe('food.recipe.builder.food'))}
           value={row.foodId}
-          onChange={(event) => onRow({ ...row, foodId: event.target.value })}>
+          onChange={(event) => onRow({ ...row, foodId: event.target.value })}
+        >
           <option value="">{tRecipe('food.recipe.builder.chooseFood')}</option>
           {foods.map((f) => (
             <option key={f.id} value={f.id}>

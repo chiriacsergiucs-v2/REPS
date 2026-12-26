@@ -135,27 +135,27 @@ export function QuestionnairePanel(props: QuestionnairePanelProps): ReactElement
         <p>{t('client.offline')}</p>
       ) : (
         <>
-        {loaded.status === 'loading' && !current ? <LoadingState rows={1} /> : null}
-        {loaded.status === 'error' && !current ? (
-          <ReadError text={readFailureText(loaded.error)} onRetry={reload} />
-        ) : null}
-        {current ? (
-          <>
-            <p>{t('coaching.questionnaire.schedule', { day: weekdayName(current.weekday) })}</p>
-            <ol>
-              {current.questions.map((question, i) => (
-                <li key={i} className="coaching__body">
-                  {question}
-                </li>
-              ))}
-            </ol>
-          </>
-        ) : null}
-        {current || loaded.status === 'ready' ? (
-          <Button variant="secondary" onPress={open}>
-            {t(current ? 'coaching.questionnaire.edit' : 'coaching.questionnaire.define')}
-          </Button>
-        ) : null}
+          {loaded.status === 'loading' && !current ? <LoadingState rows={1} /> : null}
+          {loaded.status === 'error' && !current ? (
+            <ReadError text={readFailureText(loaded.error)} onRetry={reload} />
+          ) : null}
+          {current ? (
+            <>
+              <p>{t('coaching.questionnaire.schedule', { day: weekdayName(current.weekday) })}</p>
+              <ol>
+                {current.questions.map((question, i) => (
+                  <li key={i} className="coaching__body">
+                    {question}
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : null}
+          {current || loaded.status === 'ready' ? (
+            <Button variant="secondary" onPress={open}>
+              {t(current ? 'coaching.questionnaire.edit' : 'coaching.questionnaire.define')}
+            </Button>
+          ) : null}
         </>
       )}
       <p className="coaching__hint">{t('coaching.questionnaire.private')}</p>

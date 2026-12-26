@@ -169,7 +169,8 @@ export function CatalogReport({
           <p role="alert">
             {'refusedPhoto' in status.failure
               ? tReport('food.scan.report.photoRefused', { position: String(status.failure.refusedPhoto) })
-              : status.failure.key === 'food.scan.report.failed' || status.failure.key === 'food.scan.report.unconfirmed'
+              : status.failure.key === 'food.scan.report.failed' ||
+                  status.failure.key === 'food.scan.report.unconfirmed'
                 ? tReport(status.failure.key)
                 : t(status.failure.key)}
           </p>

@@ -19,8 +19,7 @@ import { tRecipe, type FoodRecipeKey } from '@reps/i18n/food-recipe';
 import { decimalText, energyText } from './food.ts';
 
 /** A per-portion value of the view as an entry takes it: at most 12 decimals, as the plan's entries are rounded. */
-export const entryValue = (value: Decimal): Decimal =>
-  roundOnce({ numerator: value, denominator: '1' as Decimal }, 12);
+export const entryValue = (value: Decimal): Decimal => roundOnce({ numerator: value, denominator: '1' as Decimal }, 12);
 
 /** A recipe row's energy: per portion, or per 100 g cooked where no portions count is set. */
 export const recipeMetaText = (summary: RecipeSummary): string =>

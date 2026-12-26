@@ -56,11 +56,7 @@ export function RecipeScreen({ recipeId }: { recipeId: Uuid }) {
   const { accountId, online, today, zone } = useJournalContext();
   if (accountId === null) return null;
   return (
-    <RecipeView
-      key={[accountId, recipeId].join(':')}
-      recipeId={recipeId}
-      ctx={{ accountId, online, today, zone }}
-    />
+    <RecipeView key={[accountId, recipeId].join(':')} recipeId={recipeId} ctx={{ accountId, online, today, zone }} />
   );
 }
 
@@ -170,15 +166,23 @@ function RecipeView({ recipeId, ctx }: { recipeId: Uuid; ctx: Context }) {
             />
           ))}
           {FEATURE_F_127 ? (
-            <Button variant="secondary" label={tPrep('food.kitchen.open')} onPress={() => foodRoutes.kitchen(recipe.id)} />
+            <Button
+              variant="secondary"
+              label={tPrep('food.kitchen.open')}
+              onPress={() => foodRoutes.kitchen(recipe.id)}
+            />
           ) : null}
           {FEATURE_F_114 ? (
-            <Button variant="secondary" label={tPrep('food.steps.title')} onPress={() => foodRoutes.recipeSteps(recipe.id)} />
+            <Button
+              variant="secondary"
+              label={tPrep('food.steps.title')}
+              onPress={() => foodRoutes.recipeSteps(recipe.id)}
+            />
           ) : null}
-          {totals
-            ? dayTotalLines(totals).map((line) => <AppText key={line}>{line}</AppText>)
-            : null}
-          {portion ? <LogPortion source={portion} recipeId={recipeId} ctx={ctx} onLogged={() => void readDay()} /> : null}
+          {totals ? dayTotalLines(totals).map((line) => <AppText key={line}>{line}</AppText>) : null}
+          {portion ? (
+            <LogPortion source={portion} recipeId={recipeId} ctx={ctx} onLogged={() => void readDay()} />
+          ) : null}
           {FEATURE_F_119 ? (
             <>
               {recipe.sourceUrl === null ? null : (

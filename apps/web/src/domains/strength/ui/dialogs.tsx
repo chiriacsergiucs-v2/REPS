@@ -1,9 +1,9 @@
 // The strength dialogs: SCR-024 ExercisePicker, SCR-025 Plates, SCR-026 RestTimer, SCR-027 Reminder, SCR-028 Rename
 // (screens.md; SCR-029 ResumeOrDiscard is in ResumeOrDiscardDialog.tsx). Each one writes through one command with a fresh operation id; errors are
 // shown in place and never thrown (QG-15). No default bar mass, plate set or rest duration is offered (D-328, D-331).
+import { plateResultLines } from '@reps/app-core/strength';
 import { useRef, useId, useState, type ReactElement } from 'react';
-import { formatDecimal, t } from '@reps/i18n';
-import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
+import { t } from '@reps/i18n';
 import {
   Button,
   Checkbox,
@@ -16,8 +16,8 @@ import {
   useFocusRefusal,
 } from '../../../ui-kit/index.ts';
 import {
-  computePlateBreakdown,
-  parsePairCount,
+  calculatePlates,
+  plateFormOf,
   findSameName,
   LOAD_UNITS,
   searchExerciseList,
@@ -31,7 +31,7 @@ import {
   type RestTimer,
 } from '@reps/domain-strength/model';
 import type { PlaceParts } from './places.tsx';
-import { commandText, inputText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
+import { commandText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
 const unitOptions = LOAD_UNITS.map((u) => ({ value: u, label: u }));
@@ -351,8 +351,6 @@ export function RestTimerDialog(props: {
   );
 }
 
-type PairDraft = { mass: string; pairs: string };
-
 /** SCR-025: C-ST-18 on the client's typed equipment, saved for next time (C-ST-19); the set is never changed. */
 export function PlatesDialog(props: {
   ctx: StrengthContext;
@@ -363,16 +361,13 @@ export function PlatesDialog(props: {
   onClose: () => void;
 }): ReactElement | null {
   const { ctx, open, equipment, initialTarget, onSaved, onClose } = props;
-  const [unit, setUnit] = useState<LoadUnit | null>(equipment?.unit ?? initialTarget.unit);
-  const [bar, setBar] = useState(equipment ? inputText(equipment.barMass) : '');
-  const [collars, setCollars] = useState<'yes' | 'no' | null>(
-    equipment ? (equipment.collarsCounted ? 'yes' : 'no') : null,
-  );
-  const [collarMass, setCollarMass] = useState(equipment?.collarMass ? inputText(equipment.collarMass) : '');
-  const [pairs, setPairs] = useState<PairDraft[]>(
-    equipment?.platePairs.map((p) => ({ mass: inputText(p.mass), pairs: String(p.pairs) })) ?? [],
-  );
-  const [target, setTarget] = useState(initialTarget.value);
+  const [initial] = useState(() => plateFormOf(equipment, initialTarget));
+  const [unit, setUnit] = useState<LoadUnit | null>(initial.unit);
+  const [bar, setBar] = useState(initial.bar);
+  const [collars, setCollars] = useState(initial.collars);
+  const [collarMass, setCollarMass] = useState(initial.collarMass);
+  const [pairs, setPairs] = useState(initial.pairs);
+  const [target, setTarget] = useState(initial.target);
   const [result, setResult] = useState<PlateResult | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [notSaved, setNotSaved] = useState(false);
@@ -383,40 +378,14 @@ export function PlatesDialog(props: {
   const pairList = useRef<HTMLFieldSetElement>(null);
 
   const suffix = unit ? { unitSuffix: unit } : {};
-  const read = (raw: string): Decimal | null => {
-    const parsed = parseDecimalRo(raw);
-    return parsed.ok ? parsed.value : null;
-  };
-
   const calculate = async () => {
     setResult(null);
     setNotSaved(false);
-    const barMass = read(bar);
-    if (!unit || !barMass) return setMessage(t('plates.barRequired'));
-    // Unanswered is not "no": it is neither calculated nor saved.
-    if (collars === null) return setMessage(t('plates.collarsRequired'));
-    const collarValue = collars === 'yes' ? read(collarMass) : null;
-    if (collars === 'yes' && !collarValue) return setMessage(t('form.number'));
-    const platePairs = pairs.map((p) => ({ mass: read(p.mass), pairs: parsePairCount(p.pairs) }));
-    if (platePairs.length === 0) return setMessage(t('plates.noPairs'));
-    if (platePairs.some((p) => !p.mass || p.pairs === null)) {
-      return setMessage(t('form.number'));
-    }
-    const targetValue = read(target);
-    if (!targetValue) return setMessage(t('form.number'));
-    const typed = {
-      unit,
-      barMass,
-      collarsCounted: collars === 'yes',
-      collarMass: collarValue,
-      platePairs: platePairs.map((p) => ({ mass: p.mass as Decimal, pairs: p.pairs as number })),
-    };
-    const computed = computePlateBreakdown({ target: targetValue, targetUnit: unit, equipment: typed });
-    if (!computed.ok) {
-      return setMessage(computed.error.code === 'mixed_units' ? t('plates.mixedUnits') : t('form.number'));
-    }
+    const computed = calculatePlates({ unit, bar, collars, collarMass, pairs, target });
+    if (!computed.ok) return setMessage(t(computed.error));
+    const typed = computed.value.equipment;
     setMessage(null);
-    setResult(computed.value);
+    setResult(computed.value.result);
     const saved = await sendOnce(ctx.accountId, 'saveEquipment', { rev: equipment?.revision ?? 0, typed }, (o) =>
       ctx.data.saveEquipment({ baseRevision: equipment?.revision ?? 0, equipment: typed }, o),
     );
@@ -424,34 +393,6 @@ export function PlatesDialog(props: {
       setKept(inputs);
       onSaved(saved.value);
     } else setNotSaved(true);
-  };
-
-  /** One line per fact: "5 kg pe fiecare parte"; "Nu se poate forma" then "Cele mai apropiate: …" (UIAC-SCR025-01/02). */
-  const resultLines = (r: PlateResult): string[] => {
-    const q = (d: Decimal) => [formatDecimal(d), unit ?? ''].join(' ').trim();
-    switch (r.kind) {
-      case 'plates':
-        return [
-          t('plates.result', {
-            plates: r.perSide.map((p) => (p.count === 1 ? q(p.mass) : [p.count, '×', q(p.mass)].join(' '))).join(' + '),
-          }),
-        ];
-      case 'bar_only':
-        return [t('plates.barOnly')];
-      case 'below_bar':
-        return [t('plates.belowBar')];
-      case 'cannot_be_assembled':
-        return [
-          t('plates.infeasible'),
-          r.below && r.above
-            ? t('plates.nearest', { below: q(r.below), above: q(r.above) })
-            : r.below
-              ? t('plates.nearestBelow', { below: q(r.below) })
-              : r.above
-                ? t('plates.nearestAbove', { above: q(r.above) })
-                : '',
-        ].filter(Boolean);
-    }
   };
 
   // Several pairs share their labels and button text: each gets its ordinal.
@@ -531,7 +472,7 @@ export function PlatesDialog(props: {
       <Problem text={message} />
       <div role="status">
         {result
-          ? resultLines(result).map((line) => (
+          ? plateResultLines(result, unit).map((line) => (
               <p key={line} className="strength__result">
                 {line}
               </p>

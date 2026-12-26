@@ -7,11 +7,16 @@ import { t } from '@reps/i18n';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import { Button, Checkbox, LoadingState, ReadError } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
-import type {
-  AcceptedConnection,
-  InvitationError,
-  InvitationPreview,
-  InvitationSecret,
+import {
+  invitationViewKey,
+  invitationViewOf,
+  inviterName,
+  isFinalInvitationError,
+  type AcceptedConnection,
+  type InvitationError,
+  type InvitationPreview,
+  type InvitationSecret,
+  type InvitationView,
 } from '@reps/domain-consent/model';
 import { RetryBlock, Title } from './parts.tsx';
 import './consent.css';
@@ -32,42 +37,13 @@ export interface InvitationScreenProps {
   sharingHrefFor: (trainerEmail: string) => Promise<string | null>;
 }
 
-type View =
-  | { kind: 'loading' }
-  | { kind: 'offline' }
-  | { kind: 'failed' }
-  | { kind: 'invalid' }
-  | { kind: 'expired' }
-  | { kind: 'own' }
-  | { kind: 'tooMany' }
-  | { kind: 'preview'; preview: InvitationPreview };
-
-function viewOf(error: InvitationError | { kind: string }): View {
-  switch (error.kind) {
-    case 'invitation_invalid':
-      return { kind: 'invalid' };
-    case 'invitation_expired': // D-462: seven days after issue
-      return { kind: 'expired' };
-    case 'own_invitation':
-      return { kind: 'own' };
-    case 'rate_limited':
-      return { kind: 'tooMany' };
-    case 'offline':
-      return { kind: 'offline' };
-    default:
-      return { kind: 'failed' };
-  }
-}
-
-const trainerOf = (p: InvitationPreview) => p.trainerDisplayName ?? p.trainerEmail;
-
 export function InvitationScreen(props: InvitationScreenProps): ReactElement {
   const { data, secret, initial, sharingHrefFor } = props;
-  const [view, setView] = useState<View>(() =>
+  const [view, setView] = useState<InvitationView>(() =>
     initial?.preview
       ? { kind: 'preview', preview: initial.preview }
       : initial?.error && initial.error.kind !== 'already_connected'
-        ? viewOf(initial.error)
+        ? invitationViewOf(initial.error)
         : { kind: 'loading' },
   );
   const [attempt, setAttempt] = useState(0);
@@ -87,14 +63,14 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     let live = true;
     void data.previewInvitation(secret).then((result) => {
       if (!live) return;
-      setView(result.ok ? { kind: 'preview', preview: result.value } : viewOf(result.error));
+      setView(result.ok ? { kind: 'preview', preview: result.value } : invitationViewOf(result.error));
     });
     return () => {
       live = false;
     };
   }, [data, secret, initial, attempt]);
 
-  const trainer = view.kind === 'preview' ? trainerOf(view.preview) : null;
+  const trainer = view.kind === 'preview' ? inviterName(view.preview) : null;
   const trainerEmail = view.kind === 'preview' ? view.preview.trainerEmail : null;
   useEffect(() => {
     if (!alreadyConnected || !trainerEmail) return;
@@ -142,7 +118,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     );
     setBusy(false);
     if (result.ok) {
-      props.onAccepted(result.value, trainerOf(view.preview));
+      props.onAccepted(result.value, inviterName(view.preview));
       return;
     }
     const e = result.error;
@@ -154,13 +130,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     if (e.kind !== 'offline' || !operationId) setOperationId(null);
     if (e.kind === 'offline') setAcceptError(t('error.offlineWrite'));
     else if (e.kind === 'already_connected') setView({ ...view, preview: { ...view.preview, alreadyConnected: true } });
-    else if (
-      e.kind === 'invitation_invalid' ||
-      e.kind === 'invitation_expired' ||
-      e.kind === 'own_invitation' ||
-      e.kind === 'rate_limited'
-    )
-      setView(viewOf(e));
+    else if (isFinalInvitationError(e.kind)) setView(invitationViewOf(e));
     else setAcceptError(t('error.generic'));
   };
 
@@ -187,18 +157,8 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     );
   }
   if (view.kind !== 'preview') {
-    const text =
-      view.kind === 'invalid'
-        ? t('inv.noLongerValid')
-        : view.kind === 'expired'
-          ? t('inv.expired')
-          : view.kind === 'own'
-            ? t('inv.own')
-            : view.kind === 'tooMany'
-              ? t('auth.tooMany')
-              : view.kind === 'offline'
-                ? t('inv.offline')
-                : null;
+    const textKey = invitationViewKey(view.kind);
+    const text = textKey && t(textKey);
     return (
       <div className="screen consent consent--card">
         <Title>{t('code.title')}</Title>
@@ -209,7 +169,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
   }
 
   const { preview } = view;
-  const name = trainerOf(preview);
+  const name = inviterName(preview);
   return (
     <div className="screen consent consent--card">
       <Title>{t('inv.title', { trainer: name })}</Title>

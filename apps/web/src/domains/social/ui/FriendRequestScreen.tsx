@@ -30,13 +30,11 @@ export function FriendRequestScreen({ data, accountId, onSent }: FriendRequestSc
     const input = { code: code.trim(), shareName };
     setMissing(input.code === '');
     if (input.code === '') return;
-    void run('social_request_friend', input, (opts) => data.requestFriend(input, opts), refusal).then(
-      (ok) => {
-        if (!ok) return;
-        toast.show({ text: tSocial('social.request.sent'), tone: 'info' }, { afterNavigation: true });
-        onSent();
-      },
-    );
+    void run('social_request_friend', input, (opts) => data.requestFriend(input, opts), refusal).then((ok) => {
+      if (!ok) return;
+      toast.show({ text: tSocial('social.request.sent'), tone: 'info' }, { afterNavigation: true });
+      onSent();
+    });
   };
   return (
     <div className="screen social">

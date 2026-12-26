@@ -18,12 +18,13 @@ function backendOrigin(): string | null {
 
 /**
  * Content-Security-Policy as a meta tag (ADR-018: GitHub Pages sets no headers; ADR-021, TH-025): only this origin and
- * the backend origin. Also no referrer (UI-D25) and the build sha on <html data-build> (D-428 update checks).
+ * the backend origin. `'wasm-unsafe-eval'` lets the self-hosted code reader compile its `.wasm` file (owner decision
+ * 2026-12-26, Question 782); it allows no JavaScript `eval`. Also no referrer (UI-D25) and the build sha on <html data-build> (D-428 update checks).
  */
 export function cspContent(backend: string | null): string {
   return [
     "default-src 'self'",
-    "script-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval'",
     "style-src 'self'",
     "img-src 'self'",
     "font-src 'self'",
@@ -64,6 +65,24 @@ function securityHeaders(): Plugin {
             '<meta charset="UTF-8" />',
             `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${cspContent(backendOrigin())}" />\n    <meta name="referrer" content="no-referrer" />`,
           ),
+    },
+  };
+}
+
+const ZXING_CDN = 'https://fastly.jsdelivr.net/npm/';
+
+/**
+ * `zxing-wasm` names a CDN as the default place of its `.wasm` file. The app overrides it (platform/camera), and the
+ * build removes the address so no other origin is in the bundle (QG-08, T-178). The build fails if it is not found.
+ */
+function selfHostedZxing(): Plugin {
+  return {
+    name: 'reps-zxing-self-hosted',
+    apply: 'build',
+    transform(code, id) {
+      if (!/zxing-wasm\/dist\/es\/share\.js$/.test(id)) return null;
+      if (!code.includes(ZXING_CDN)) this.error('zxing-wasm: the default CDN address moved; update selfHostedZxing');
+      return { code: code.replaceAll(ZXING_CDN, ''), map: null };
     },
   };
 }
@@ -113,7 +132,7 @@ function pwaShell(): Plugin {
 export default defineConfig({
   base: BASE,
   define: { ...featureDefines(), ...switchDefines(process.env.VITE_LEAVE_OUT) },
-  plugins: [react(), securityHeaders(), pwaShell(), demoRoutes()],
+  plugins: [react(), securityHeaders(), selfHostedZxing(), pwaShell(), demoRoutes()],
   css: {
     // Keep `color-scheme` as written: lowering it for older browsers writes `--lightningcss-light` and
     // `--lightningcss-dark` variables, and the name of the build tool must not appear in the bundle

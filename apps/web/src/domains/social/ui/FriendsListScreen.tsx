@@ -103,7 +103,9 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
       {overview.status === 'ready' ? (
         <>
           <section aria-labelledby="social-friends">
-            <h2 id="social-friends" tabIndex={-1}>{tSocial('social.friends.heading')}</h2>
+            <h2 id="social-friends" tabIndex={-1}>
+              {tSocial('social.friends.heading')}
+            </h2>
             {overview.value.friends.length === 0 ? <EmptyState text={tSocial('social.friends.empty')} /> : null}
             <ul className="social__list">
               {overview.value.friends.map((friend) => {
@@ -196,7 +198,9 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
             )}
           </section>
           <section aria-labelledby="social-groups">
-            <h2 id="social-groups" tabIndex={-1}>{tSocial('social.group.heading')}</h2>
+            <h2 id="social-groups" tabIndex={-1}>
+              {tSocial('social.group.heading')}
+            </h2>
             {overview.value.groups.length === 0 ? <EmptyState text={tSocial('social.group.empty')} /> : null}
             <ul className="social__list">
               {overview.value.groups.map((group) => (

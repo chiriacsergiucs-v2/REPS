@@ -130,7 +130,12 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
           ))}
         </div>
       ) : null}
-      <Button variant="danger" busy={running('social_leave_group', { groupId })} locked={busy} onPress={() => setLeaving(true)}>
+      <Button
+        variant="danger"
+        busy={running('social_leave_group', { groupId })}
+        locked={busy}
+        onPress={() => setLeaving(true)}
+      >
         {tSocial(owner ? 'social.group.delete' : 'social.group.leave')}
       </Button>
       <a href={backHref}>{tSocial('social.back')}</a>

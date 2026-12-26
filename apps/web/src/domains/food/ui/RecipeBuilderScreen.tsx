@@ -67,7 +67,6 @@ type Loaded = {
   portions: number | null;
 };
 
-
 export function RecipeBuilderScreen(props: RecipeBuilderScreenProps): ReactElement {
   // Dropping the typed values after a conflict starts the builder again from a fresh read.
   const [attempt, setAttempt] = useState(0);
@@ -214,7 +213,8 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
     const portions = draft.portions.trim();
     if (portions !== '' && !RECIPE_PORTIONS.test(portions)) found.portions = 'food.recipe.builder.portionsWhole';
     const minutes = draft.cookMinutes.trim();
-    if (minutes !== '' && !RECIPE_COOK_MINUTES.test(minutes)) found.cookMinutes = 'food.recipe.builder.cookMinutesWhole';
+    if (minutes !== '' && !RECIPE_COOK_MINUTES.test(minutes))
+      found.cookMinutes = 'food.recipe.builder.cookMinutesWhole';
     const waiting = draft.pending.length > 0 || draft.typed.trim() !== '';
     if (waiting) found.ingredients = 'food.recipe.builder.linesPending';
     if (!checked.ok || waiting || found.portions || found.cookMinutes) return setRecipeFormErrors(found);

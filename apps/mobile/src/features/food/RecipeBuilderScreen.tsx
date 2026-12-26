@@ -208,7 +208,8 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
     const portions = draft.portions.trim();
     if (portions !== '' && !RECIPE_PORTIONS.test(portions)) found.portions = 'food.recipe.builder.portionsWhole';
     const minutes = draft.cookMinutes.trim();
-    if (minutes !== '' && !RECIPE_COOK_MINUTES.test(minutes)) found.cookMinutes = 'food.recipe.builder.cookMinutesWhole';
+    if (minutes !== '' && !RECIPE_COOK_MINUTES.test(minutes))
+      found.cookMinutes = 'food.recipe.builder.cookMinutesWhole';
     const waiting = draft.pending.length > 0 || draft.typed.trim() !== '';
     if (waiting) found.ingredients = 'food.recipe.builder.linesPending';
     if (!checked.ok || waiting || found.portions || found.cookMinutes) return setErrors(found);

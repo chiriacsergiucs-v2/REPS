@@ -9,13 +9,7 @@ import { tPlan } from '@reps/i18n/food-plan';
 import { pendingKey, runWithPending } from '@reps/backend';
 import type { DayType, DraftPlan, FoodGoal, MealPlanInput } from '@reps/domain-food';
 import { resolveGoal, weekStartOf } from '@reps/domain-food/model';
-import {
-  buildPlanDraft,
-  chosenRecipes,
-  PLAN_TITLE_KEY,
-  PLAN_WEEKDAYS,
-  type TrainingWeek,
-} from '@reps/app-core/plan';
+import { buildPlanDraft, chosenRecipes, PLAN_TITLE_KEY, PLAN_WEEKDAYS, type TrainingWeek } from '@reps/app-core/plan';
 import { inputText } from '@reps/shared/decimal';
 import type { Result } from '@reps/shared/result';
 import { addDays, isoWeekday, type CivilDate } from '@reps/shared/time';

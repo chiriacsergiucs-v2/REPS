@@ -112,9 +112,7 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
           reload();
           const next = { ...current, opId: newOperationId(), status: 'idle' as const };
           // No current cue (it went meanwhile): the next save starts from nothing.
-          settle(
-            cur ? { ...next, base: cur.revision, conflict: cur } : { ...next, base: 0, message: commandText(e) },
-          );
+          settle(cur ? { ...next, base: cur.revision, conflict: cur } : { ...next, base: 0, message: commandText(e) });
         } else {
           settle({ ...current, opId: newOperationId(), status: 'idle', message: commandText(e) });
         }

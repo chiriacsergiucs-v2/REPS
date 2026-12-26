@@ -28,15 +28,6 @@ export function saveChosenPlace(accountId: AccountId, id: string | null): void {
   }
 }
 
-/** The entry on the workouts screen (SCR-020). */
-export function PlacesLink({ href }: { href: string }): ReactElement {
-  return (
-    <a className="link link--standalone" href={href}>
-      {tPlaces('strength.location.title')}
-    </a>
-  );
-}
-
 interface PlaceChoiceProps {
   accountId: AccountId;
   onTags: (tags: ReadonlyArray<string> | null) => void;

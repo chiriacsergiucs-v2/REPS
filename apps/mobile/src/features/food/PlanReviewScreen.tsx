@@ -116,8 +116,7 @@ export function PlanReviewScreen() {
     setBusyId(null);
     if (!done.ok) return fail(done.error);
     // The row's new text, "meal · recipe", is what a swap changes.
-    const swapped =
-      command === 'food_swap_plan_item' ? done.value.items.find((item) => item.id === itemId) : undefined;
+    const swapped = command === 'food_swap_plan_item' ? done.value.items.find((item) => item.id === itemId) : undefined;
     if (data && swapped) setSaid(planRowTitle(data, swapped));
     weeks.adopt(done.value);
   };

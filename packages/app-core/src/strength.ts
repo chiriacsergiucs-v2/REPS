@@ -1,6 +1,6 @@
 // The wording of a strength or activity command's error, once for the web and the Expo app (ADR-041).
 import type { CommandError } from '@reps/backend';
-import type { LoadUnit, StrengthError } from '@reps/domain-strength';
+import type { LoadUnit, PlateResult, StrengthError } from '@reps/domain-strength';
 import { formatDecimal, t, type MessageKey } from '@reps/i18n';
 import type { Decimal } from '@reps/shared/decimal';
 
@@ -37,4 +37,32 @@ export function activityMessage(error: { kind: string }): MessageKey {
 /** "37,5 kg × 8": the stored value and unit, never converted (BR-015, D-310). */
 export function setSummary(set: { loadValue: Decimal; loadUnit: LoadUnit; reps: number }): string {
   return t('set.summary', { load: formatDecimal(set.loadValue), unit: set.loadUnit, reps: String(set.reps) });
+}
+
+/** One line per fact: "5 kg pe fiecare parte"; "Nu se poate forma" then "Cele mai apropiate: …" (UIAC-SCR025-01/02). */
+export function plateResultLines(r: PlateResult, unit: LoadUnit | null): string[] {
+  const q = (d: Decimal) => [formatDecimal(d), unit ?? ''].join(' ').trim();
+  switch (r.kind) {
+    case 'plates':
+      return [
+        t('plates.result', {
+          plates: r.perSide.map((p) => (p.count === 1 ? q(p.mass) : [p.count, '×', q(p.mass)].join(' '))).join(' + '),
+        }),
+      ];
+    case 'bar_only':
+      return [t('plates.barOnly')];
+    case 'below_bar':
+      return [t('plates.belowBar')];
+    case 'cannot_be_assembled':
+      return [
+        t('plates.infeasible'),
+        r.below && r.above
+          ? t('plates.nearest', { below: q(r.below), above: q(r.above) })
+          : r.below
+            ? t('plates.nearestBelow', { below: q(r.below) })
+            : r.above
+              ? t('plates.nearestAbove', { above: q(r.above) })
+              : '',
+      ].filter(Boolean);
+  }
 }

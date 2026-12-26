@@ -28,7 +28,8 @@ import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { ok, type Result } from '@reps/shared/result';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import {
-  AppText, BackControl,
+  AppText,
+  BackControl,
   BottomSheet,
   Button,
   Checkbox,
@@ -193,9 +194,7 @@ function Grocery({ accountId, online, today }: Props) {
     if (shown.length === 0) return null;
     return (
       <>
-        <AppText accessibilityRole="header">
-          {tGrocery(checked ? 'food.grocery.bought' : 'food.grocery.toBuy')}
-        </AppText>
+        <AppText accessibilityRole="header">{tGrocery(checked ? 'food.grocery.bought' : 'food.grocery.toBuy')}</AppText>
         {shown.map((item) => {
           const name = item.label ?? t('food.entry.unnamed');
           return (
@@ -212,7 +211,9 @@ function Grocery({ accountId, online, today }: Props) {
                 <MenuButton
                   label={t('food.entry.menu', { name })}
                   closeLabel={t('action.cancel')}
-                  items={[{ label: t('action.delete'), tone: 'danger', onPress: () => setRemoving({ id: item.id, name }) }]}
+                  items={[
+                    { label: t('action.delete'), tone: 'danger', onPress: () => setRemoving({ id: item.id, name }) },
+                  ]}
                 />
               )}
             </View>
@@ -238,7 +239,12 @@ function Grocery({ accountId, online, today }: Props) {
           {items.length === 0 ? (
             <>
               {FEATURE_F_109 ? (
-                <Button variant="secondary" disabled={locked} label={tGrocery('food.grocery.fromPlan')} onPress={fromPlan} />
+                <Button
+                  variant="secondary"
+                  disabled={locked}
+                  label={tGrocery('food.grocery.fromPlan')}
+                  onPress={fromPlan}
+                />
               ) : null}
               <Button
                 variant="secondary"

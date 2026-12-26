@@ -235,7 +235,9 @@ export function PlanScreen() {
           ) : null}
           {plan && added.length === 0 ? (
             <>
-              {FEATURE_F_118 ? <TextButton label={tGrocery('food.grocery.title')} onPress={foodRoutes.grocery} /> : null}
+              {FEATURE_F_118 ? (
+                <TextButton label={tGrocery('food.grocery.title')} onPress={foodRoutes.grocery} />
+              ) : null}
               {FEATURE_F_114 && FEATURE_F_115 && FEATURE_F_017 ? (
                 <TextButton label={tPrep('food.prep.title')} onPress={foodRoutes.prep} />
               ) : null}

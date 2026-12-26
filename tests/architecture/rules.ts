@@ -80,7 +80,8 @@ const PACKAGES: Record<string, RegExp> = {
   package: /^$/,
   // The one external of the web platform: the FIT decoder of Task 275 (PT-527 names `fit-file-parser`, now 7.1.0; F-126).
   // Needs the ADR-022 revision (stop condition 7.2 item 1) before merge: see the Task 275 report.
-  platform: /^fit-file-parser$/,
+  // The library code reader of platform/camera (Task 253; owner answer to Question 782).
+  platform: /^(?:fit-file-parser|barcode-detector|zxing-wasm)$/,
   'ui-kit': /^react(?:-dom)?$/,
   // dnd-kit: drag in the dashboard's edit mode (Task 760, ADR-033; owner decision 2026-12-26).
   app: /^(?:react|react-dom|@dnd-kit\/(?:core|sortable|utilities))$/,

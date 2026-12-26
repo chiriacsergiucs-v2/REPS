@@ -14,7 +14,15 @@ export interface CheckboxProps {
   accessibleName?: string;
 }
 
-export function Checkbox({ label, checked, onChange, hint, error, locked, accessibleName }: CheckboxProps): ReactElement {
+export function Checkbox({
+  label,
+  checked,
+  onChange,
+  hint,
+  error,
+  locked,
+  accessibleName,
+}: CheckboxProps): ReactElement {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;

@@ -8,7 +8,7 @@ Base: `main` after #534. Branch: `claude/fc4-reps-ready`. Status values: todo, b
 | --- | -------------------------------------------------------------------------------------- | ------ | ------ |
 | R1  | Task 868: one exercise name key for strength and transfer                              | parent | todo   |
 | R2  | Task 886: boundary test case for `@reps/app-core` (a test; written with the tests)     | parent | todo   |
-| R3  | `planning/test-gaps.md` rows at unit, ui or jest level with no test yet (about 70)     | ask    | todo   |
+| R3  | `planning/test-gaps.md` rows at unit, ui, jest or sql level with no test yet            | M1, M2, W1, W2, S1 | building |
 
 ## Already built (not redone)
 
@@ -30,3 +30,15 @@ Tasks 283, 325, 932 and 935 (pull request 534). Fix-and-clean runs earlier on 20
 | Tasks 933, 934                             | age and sex source; human review of names                                       |
 | Device, browser, e2e, hosted-project tasks | not verifiable in this run                                                      |
 | Pull request 532 (link rule)               | checks green; merge blocked by the session's permission check, left open        |
+
+Owner answer (2026-12-26, this session): child sessions write the catch-up tests for R3 and R2.
+
+| Batch | Area                        | `planning/test-gaps.md` rows (line numbers at the ledger commit; duplicates use the later line)                    |
+| ----- | --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| M1    | phone tests, food           | 33, 38, 89, 91, 182, 250, 216, 197, 259, 260, 261                                                                  |
+| M2    | phone tests, strength/shell | 20, 23, 51, 112, 191, 211, 217, 227, 228, 234, 175, 176, 180, 243, 244, 248, 193                                   |
+| W1    | web forms, guards, focus    | 32, 48, 189, 194, 199, 200, 209, 215, 223, 224                                                                     |
+| W2    | web screens and unit        | 39, 55, 58, 62, 99, 100, 192, 129, 225, 177, 245, 178, 246, 179, 247, 226, 184, 252                                |
+| S1    | SQL, scripts, unit; R2      | 60, 61, 79, 181, 249, 186, 160, 56, 114, Task 886 boundary case                                                    |
+
+Not buildable here: rows 14, 82, 264 (two concurrent sessions), 57 (device), 87 (export check), 117, 187 (no storage schema), e2e-only remainders.

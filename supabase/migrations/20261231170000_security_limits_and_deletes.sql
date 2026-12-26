@@ -281,15 +281,15 @@ begin
   if v_other = auth.uid() then
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"code","code":"own_code"}'));
   end if;
+  -- One link per pair: two requests crossing each other wait here.
+  perform pg_advisory_xact_lock(hashtextextended(
+    'social:' || least(auth.uid(), v_other)::text || greatest(auth.uid(), v_other)::text, 0));
   -- A block in either direction answers as an unknown code, so it is not revealed.
   if exists (select 1 from public.social_blocks k
               join public.social_blocks o on o.block_id = k.block_id and o.account_id <> k.account_id
               where k.account_id = auth.uid() and o.account_id = v_other) then
     return private.op_finish(p_operation_id, private.err('not_found'));
   end if;
-  -- One link per pair: two requests crossing each other wait here.
-  perform pg_advisory_xact_lock(hashtextextended(
-    'social:' || least(auth.uid(), v_other)::text || greatest(auth.uid(), v_other)::text, 0));
   if exists (select 1 from public.social_friendships a
              join public.social_friendships b on b.friendship_id = a.friendship_id
              where a.account_id = auth.uid() and b.account_id = v_other) then
@@ -388,6 +388,9 @@ begin
   v_prior := private.op_begin(p_operation_id, 'consent_delete_circle', jsonb_build_object('circle_id', p_circle_id));
   if v_prior is not null then return v_prior; end if;
   -- The child profile goes, and with it the circle, its members, permissions, invitations and events.
+  -- The circle row first, as feeding_log_event locks it, so the two wait for each other instead of deadlocking.
+  perform 1 from public.consent_circles c join public.identity_dependent_profiles d on d.id = c.subject_profile_id
+   where c.id = p_circle_id and d.account_id = auth.uid() for update of c;
   delete from public.identity_dependent_profiles d using public.consent_circles c
    where c.id = p_circle_id and d.id = c.subject_profile_id and d.account_id = auth.uid();
   if not found then return private.op_finish(p_operation_id, private.err('not_found')); end if;
@@ -427,6 +430,13 @@ begin
   if not found then return private.op_finish(p_operation_id, private.err('not_found')); end if;
   perform pg_advisory_xact_lock(hashtextextended(
     'social:' || least(auth.uid(), v_other)::text || greatest(auth.uid(), v_other)::text, 0));
+  -- Read again under the lock: a block or removal that ran while this one waited has ended the link.
+  select theirs.account_id into v_other
+    from public.social_friendships mine
+    join public.social_friendships theirs
+      on theirs.friendship_id = mine.friendship_id and theirs.account_id <> mine.account_id
+   where mine.friendship_id = p_friendship_id and mine.account_id = auth.uid();
+  if not found then return private.op_finish(p_operation_id, private.err('not_found')); end if;
   insert into public.social_blocks (block_id, account_id, blocker)
   values (v_block, auth.uid(), true), (v_block, v_other, false);
   delete from public.social_friendships where friendship_id = p_friendship_id and account_id = auth.uid();

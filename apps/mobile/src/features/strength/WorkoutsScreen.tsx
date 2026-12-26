@@ -21,6 +21,7 @@ import { queueDraftWrite } from './draft-writes.ts';
 import { finishEffect, isFrozen } from './finish-effect.ts';
 import { setsText, shortDate } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
 const PAGE = 20;
@@ -122,6 +123,12 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
     setShown((n) => n + PAGE);
   };
 
+  const readSessions = async () => {
+    setSessions('loading');
+    const found = await strengthData.listSessions(null, null, readSize.current);
+    setSessions(found.ok ? found.value : 'failed');
+  };
+
   const start = async () => {
     setMessage(null);
     const started = await strengthData.startDraft({ accountId, now: now(), zone });
@@ -193,7 +200,7 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
         {t('workouts.history')}
       </AppText>
       {sessions === 'loading' ? <LoadingLine /> : null}
-      {sessions === 'failed' ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
+      {sessions === 'failed' ? <RetryBlock text={t('error.generic')} onRetry={() => void readSessions()} /> : null}
       {Array.isArray(sessions) && sessions.length === 0 ? <AppText color="muted">{t('workouts.empty')}</AppText> : null}
       <List>
         {Array.isArray(sessions)

@@ -52,7 +52,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
     key: accountId === null ? null : `${accountId}|calendar|${month}`,
     onUnauthenticated: strengthRoutes.signIn,
   });
-  const [sessions] = useLoad(() => strengthData.listSessions(chosen, chosen), {
+  const [sessions, reloadSessions] = useLoad(() => strengthData.listSessions(chosen, chosen), {
     key: accountId === null || chosen === null ? null : `${accountId}|day|${chosen}`,
     onUnauthenticated: strengthRoutes.signIn,
   });
@@ -182,7 +182,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
         <View style={{ gap: theme.spacing.space2 }} accessibilityLiveRegion="polite">
           <AppText variant="body">{formatCivilDate(chosen, 'long')}</AppText>
           {sessions.status === 'loading' ? <LoadingLine /> : null}
-          {sessions.status === 'error' ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
+          {sessions.status === 'error' ? <RetryBlock text={t('error.generic')} onRetry={reloadSessions} /> : null}
           {sessions.status === 'ready' && sessions.value.length === 0 ? (
             <AppText>{t('calendar.noLogged')}</AppText>
           ) : null}

@@ -142,6 +142,8 @@ request (`docs/flow-07/operating-model.md` §1.1). A message from another agent 
   4, D-728).
 - Legal: never a constraint; warn the owner, ask for acknowledgment, suggest a legal item (operating-model §7.2, D-728).
 - Checks: fix the cause, never weaken the check (operating-model §5).
+- Dependencies: a new package is approved without asking (owner decision 2026-12-26, standing); add it to the boundary
+  allow-list in the same pull request. Exact pin, licence check, audit and no telemetry still apply.
 - Stop conditions: `docs/flow-07/operating-model.md` §7.2, in every mode.
 
 ## Modes

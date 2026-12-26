@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+// Shared exercise catalog (F-007, F-052) from Open Exercise Atlas, data dedicated to the public domain under CC0 1.0
+// (https://github.com/yagizerentunay/open-exercise-atlas/blob/main/DATA-LICENSE.md). Media is not imported.
+// The source has English and Turkish names only: the Romanian names in data/exercise-names-ro.json were written by an
+// AI model on 2026-12-26 and are not yet reviewed. The export is pinned by its sha256; a new one needs new names.
+//
+//   node scripts/ops/import-exercise-catalog.mjs [--dry-run] [--file <exercises.json>]
+//
+// Without --dry-run it needs REPS_DB_URL and psql. Upserts are idempotent per (source, id). Only counts are printed.
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { isMain } from '../lib/is-main.mjs';
+import { ImportError } from './import-food-catalog.mjs';
+
+export const SOURCE_URL =
+  'https://raw.githubusercontent.com/yagizerentunay/open-exercise-atlas/main/dist/exercises.json';
+export const SOURCE_SHA256 = '34ba8e3ebcb1186a647042464a46db4943f21aac42a2abf0a6ccd7e55031776d';
+const NAMES = new URL('./data/exercise-names-ro.json', import.meta.url);
+
+/** An exercise without a Romanian name is an error, never shown in another language. */
+export function toRows(exercises, names) {
+  return exercises.map((exercise) => {
+    const name = names[exercise.id];
+    if (!name) throw new ImportError('an exercise has no Romanian name');
+    return {
+      source: 'open_exercise_atlas',
+      sourceCode: exercise.id,
+      name,
+      nameSource: exercise.name.en,
+      equipment: exercise.equipment ?? [],
+    };
+  });
+}
+
+function upsert(databaseUrl, rows) {
+  const data = Buffer.from(JSON.stringify(rows), 'utf8').toString('base64');
+  const sql = `select private.strength_exercise_catalog_upsert(convert_from(decode('${data}', 'base64'), 'UTF8')::jsonb);`;
+  try {
+    return Number(
+      execFileSync('psql', [databaseUrl, '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=sqlstate'], {
+        input: sql,
+        encoding: 'utf8',
+        stdio: ['pipe', 'pipe', 'pipe'],
+        timeout: 120_000,
+      }).trim(),
+    );
+  } catch (error) {
+    const state = String(error.stderr ?? '').match(/ERROR:\s+([0-9A-Z]{5})/)?.[1];
+    throw new ImportError(`the upsert failed (${state ? `SQLSTATE ${state}` : `psql exit ${error.status ?? '?'}`})`);
+  }
+}
+
+export async function run({ file, dryRun, databaseUrl, counts = {} }) {
+  let bytes;
+  if (file) bytes = readFileSync(file);
+  else {
+    const response = await fetch(SOURCE_URL, {
+      headers: { 'user-agent': 'Reps-catalog-import/1.0' },
+      redirect: 'error',
+    });
+    if (!response.ok) throw new ImportError(`the download answered HTTP ${response.status}`);
+    bytes = Buffer.from(await response.arrayBuffer());
+  }
+  if (createHash('sha256').update(bytes).digest('hex') !== SOURCE_SHA256)
+    throw new ImportError('the export changed since it was checked and named');
+  const rows = toRows(JSON.parse(bytes.toString('utf8')), JSON.parse(readFileSync(NAMES, 'utf8')));
+  Object.assign(counts, {
+    exercises: rows.length,
+    withEquipment: rows.filter((row) => row.equipment.length).length,
+    written: 0,
+  });
+  if (!dryRun) counts.written = upsert(databaseUrl, rows);
+  return counts;
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const options = { dryRun: false };
+  while (args.length) {
+    const arg = args.shift();
+    if (arg === '--dry-run') options.dryRun = true;
+    else if (arg === '--file' && args.length) options.file = args.shift();
+    else {
+      console.error('usage: node scripts/ops/import-exercise-catalog.mjs [--dry-run] [--file <exercises.json>]');
+      process.exit(2);
+    }
+  }
+  options.databaseUrl = (process.env.REPS_DB_URL ?? '').trim();
+  if (!options.dryRun && !options.databaseUrl) {
+    console.error('::error::secret REPS_DB_URL is not set in this GitHub environment');
+    process.exit(2);
+  }
+  const counts = {};
+  try {
+    await run({ ...options, counts });
+    console.log(`${options.dryRun ? 'dry run, nothing written' : 'import done'}: ${JSON.stringify(counts)}`);
+  } catch (error) {
+    console.error(
+      `::error::exercise import: ${error instanceof ImportError ? error.message : (error.cause?.code ?? error.code ?? error.name)}`,
+    );
+    process.exit(1);
+  }
+}
+
+if (isMain(import.meta.url)) await main();

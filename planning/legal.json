@@ -649,6 +649,24 @@
       "sources": [],
       "added": "2026-12-24",
       "note": "Opened by owner decision 2026-12-24, which also added a sentence about this to the withdrawal texts (ro-2026-12-24). The database gates trainer reads by the grant only, and a withdrawal does not revoke grants. A warning only; it blocks no work."
+    },
+    {
+      "number": 52,
+      "title": "Recipes and dishes from the Romanian army food instruction L-12, annex 9, are loaded into the app although the document states no licence: whether Law 8/1996 art. 9 (official texts) covers it is not confirmed",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2026-12-26",
+      "note": "The owner acknowledged the warning and chose to use it on 2026-12-26. A lawyer has not reviewed it. Source: https://mta.ro/wp-content/uploads/2023/03/bibliografie%20concurs%20bucatari.pdf. A warning only; it blocks no work."
+    },
+    {
+      "number": 53,
+      "title": "Attribution of the imported reference data: EFSA dietary reference values require EFSA to be named as the source (commercial reuse is not stated), and USDA FoodData Central asks to be listed as the source; no screen shows either yet",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2026-12-26",
+      "note": "Added by Claude from the source check of 2026-12-26. A warning only; it blocks no work."
     }
   ]
 }

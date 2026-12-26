@@ -66,6 +66,7 @@
     "identity_profiles",
     "strength_activity_entries",
     "strength_equipment",
+    "strength_exercise_catalog",
     "strength_exercise_reminders",
     "strength_exercises",
     "strength_locations",

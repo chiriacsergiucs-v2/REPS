@@ -56,7 +56,7 @@ export function columnIndexes(header) {
   );
 }
 
-class ImportError extends Error {}
+export class ImportError extends Error {}
 
 /**
  * One data line → { row } to upsert, { skip: reason } or null (not sold in Romania). A nutrient the source leaves empty
@@ -115,7 +115,7 @@ async function* linesOf(chunks) {
 }
 
 /** Base64 keeps every product character out of the SQL text; `sqlstate` keeps row values out of error output. */
-function upsert(databaseUrl, rows) {
+export function upsert(databaseUrl, rows) {
   const data = Buffer.from(JSON.stringify(rows), 'utf8').toString('base64');
   const sql = `select private.food_catalog_upsert(convert_from(decode('${data}', 'base64'), 'UTF8')::jsonb);`;
   try {

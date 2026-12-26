@@ -66,7 +66,7 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }) {
         {t('import.resume.file', { name: draft.file.name })}
       </AppText>
       <Row>
-        <Button label={t('import.resume.continue')} onPress={resume} />
+        <Button variant="secondary" label={t('import.resume.continue')} onPress={resume} />
         <Button label={t('import.resume.discard')} variant="danger" onPress={() => setConfirming(true)} />
       </Row>
       <ConfirmDialog

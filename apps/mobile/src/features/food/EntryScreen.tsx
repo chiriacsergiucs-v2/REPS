@@ -429,7 +429,7 @@ export function FoodEntryScreen({
               <TextField
                 ref={fieldRef('portionQuantity')}
                 label={t('food.form.portion')}
-                placeholder={t('food.form.sameState')}
+                hint={t('food.form.sameState')}
                 value={label.portionQuantity}
                 keyboardType="decimal-pad"
                 editable={!locked}

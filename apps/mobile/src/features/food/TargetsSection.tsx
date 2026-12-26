@@ -129,7 +129,7 @@ export function TargetsSection({
       />
       {message ? <StatusBanner tone="error" message={t(message)} /> : null}
       {saved ? <StatusBanner message={t('food.targets.saved')} /> : null}
-      <Button label={t('food.targets.add')} disabled={busy} onPress={() => once(submit)} />
+      <Button variant="secondary" label={t('food.targets.add')} disabled={busy} onPress={() => once(submit)} />
     </View>
   );
 }

@@ -49,14 +49,13 @@ export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share:
   const reason = !ctx.online ? t('export.needsOnline') : blocked;
   return (
     <>
-      <AppText accessibilityRole="header" variant="title">
-        {tFood('exportFood.title')}
-      </AppText>
+      <AppText accessibilityRole="header">{tFood('exportFood.title')}</AppText>
       <AppText>{tFood('exportFood.scope')}</AppText>
       <DateField label={tFood('exportFood.from')} initial={today} value={from} onChange={change(setFrom)} />
       <DateField label={tFood('exportFood.to')} initial={from || today} value={to} onChange={change(setTo)} />
       {reason ? <AppText color="muted">{reason}</AppText> : null}
       <Button
+        variant="secondary"
         label={t('export.sendFood')}
         onPress={() => void send(build)}
         disabled={reason !== undefined || state === 'preparing'}

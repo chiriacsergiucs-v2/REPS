@@ -113,6 +113,7 @@ function SavedMeals(props: Common) {
                 </AppText>
               ))}
               <Button
+                variant="secondary"
                 label={t('food.savedMeal.log', { name: meal.name })}
                 disabled={busyId === meal.id}
                 onPress={() => void log(meal)}

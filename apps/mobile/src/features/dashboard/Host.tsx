@@ -36,6 +36,7 @@ import {
   useTheme,
 } from '@reps/ui-native';
 import { confirmDiscard } from '../confirm-discard.ts';
+import { WidgetContext } from '../widget-context.ts';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
@@ -205,7 +206,9 @@ export function DashboardHost({
             >
               <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2, flexGrow: 1 }}>
                 <AppText accessibilityRole="header">{title}</AppText>
-                {view.render(placement)}
+                <WidgetContext.Provider value={{ name: title, editing: dashboard.editing }}>
+                  {view.render(placement)}
+                </WidgetContext.Provider>
                 {dashboard.editing ? (
                   <View
                     style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}

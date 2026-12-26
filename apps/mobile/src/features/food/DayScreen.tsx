@@ -21,6 +21,7 @@ import {
 import type { CivilDate } from '@reps/shared/time';
 import {
   AppText,
+  BottomSheet,
   Button,
   IconButton,
   List,
@@ -142,6 +143,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const setUndo = (entry: FoodEntry | null) => note({ undo: entry });
   const [slots, setSlots] = useState<ReadonlyArray<MealSlot>>([]);
   const [moving, setMoving] = useState<FoodEntry['id'] | null>(null);
+  const [adding, setAdding] = useState(false);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   const [restoring, restoreOnce] = useSingleFlight();
   // Pull to refresh: the sections with their own reads follow `pull`; the spinner waits for the day and the goals.
@@ -233,6 +235,13 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   };
 
   const day = load.kind === 'ready' ? load.day : null;
+  const addWays = [
+    { label: t('food.add.label'), open: () => foodRoutes.addLabel(shown) },
+    ...(FEATURE_F_005 && FEATURE_F_014
+      ? [{ label: t('food.catalog.search.open'), open: () => foodRoutes.search(shown) }]
+      : []),
+    { label: t('food.add.energyOnly'), open: () => foodRoutes.addEnergy(shown) },
+  ];
   const names = uniqueNames((day?.entries ?? []).map(entryName));
   return (
     <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
@@ -241,13 +250,25 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       {day ? <DayTotalsLines totals={day.totals} /> : null}
       {day ? <GoalLines goals={goals} date={shown} totals={day.totals} /> : null}
       {day && goalsError ? <RetryBlock error={goalsError} onRetry={reload} /> : null}
-      <Button icon="plus" label={t('food.add.label')} onPress={() => foodRoutes.addLabel(shown)} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.spacing.space6 }}>
-        {FEATURE_F_005 && FEATURE_F_014 ? (
-          <TextButton icon="search" label={t('food.catalog.search.open')} onPress={() => foodRoutes.search(shown)} />
-        ) : null}
-        <TextButton label={t('food.add.energyOnly')} onPress={() => foodRoutes.addEnergy(shown)} />
-      </View>
+      <Button icon="plus" label={t('journal.addFood')} onPress={() => setAdding(true)} />
+      <BottomSheet
+        open={adding}
+        title={t('journal.addFood')}
+        onClose={() => setAdding(false)}
+        footer={<Button label={t('action.close')} variant="secondary" onPress={() => setAdding(false)} />}
+      >
+        {addWays.map((way) => (
+          <Button
+            key={way.label}
+            variant="secondary"
+            label={way.label}
+            onPress={() => {
+              setAdding(false);
+              way.open();
+            }}
+          />
+        ))}
+      </BottomSheet>
       {/* One row per meal with its two ways to add, named in full for a screen reader. */}
       {FEATURE_F_038 ? (
         <List>

@@ -97,7 +97,7 @@ function EditForm({
           message={invalid ? t('food.fasting.invalidTime') : t(props.message ?? 'error.generic')}
         />
       ) : null}
-      <Button label={t('action.saveChanges')} onPress={submit} />
+      <Button variant="secondary" label={t('action.saveChanges')} onPress={submit} />
       <Button
         variant="secondary"
         label={t('action.cancel')}
@@ -223,7 +223,7 @@ export function FastingSection({
         <>
           <AppText>{t('food.fasting.open', { time: whenText(open.startedAt, zone) })}</AppText>
           <AppText>{durationText(open, now) ?? ''}</AppText>
-          <Button label={t('food.fasting.end')} onPress={() => void end(open)} />
+          <Button variant="secondary" label={t('food.fasting.end')} onPress={() => void end(open)} />
           <Button
             ref={openerRef(open.id)}
             variant="secondary"
@@ -232,7 +232,9 @@ export function FastingSection({
           />
         </>
       ) : null}
-      {fasts && !open ? <Button label={t('food.fasting.start')} onPress={() => void start()} /> : null}
+      {fasts && !open ? (
+        <Button variant="secondary" label={t('food.fasting.start')} onPress={() => void start()} />
+      ) : null}
       {editing ? (
         <EditForm
           key={editing.id + String(editing.revision)}

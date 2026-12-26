@@ -153,6 +153,7 @@ function Composer({
       {blocker}
       <Row>
         <Button
+          variant="secondary"
           label={send.status === 'unconfirmed' ? t('action.retry') : saveLabel}
           onPress={onSave}
           disabled={blocked !== undefined || send.status === 'sending' || Boolean(blocker)}

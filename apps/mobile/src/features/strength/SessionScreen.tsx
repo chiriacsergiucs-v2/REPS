@@ -241,6 +241,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
         />
         {dateDraft !== null && dateDraft !== current.sessionDate ? (
           <Button
+            variant={editing ? 'secondary' : 'primary'}
             label={t('action.saveChanges')}
             disabled={busy}
             onPress={() => void revise({ sets: current.sets.map(toRevised), sessionDate: dateDraft }, current)}

@@ -288,6 +288,7 @@ export function MealTargetsSection({
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={tMealTargets('food.mealTargets.saved')} /> : null}
       <Button
+        variant="secondary"
         label={busy ? t('state.saving') : tMealTargets('food.mealTargets.save')}
         disabled={busy}
         onPress={() => void submit()}

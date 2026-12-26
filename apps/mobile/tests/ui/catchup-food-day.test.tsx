@@ -92,8 +92,7 @@ describe('food day order (Audit L-45)', () => {
       expect(index).toBeGreaterThan(-1);
       return index;
     };
-    expect(at(t('food.add.label'))).toBeLessThan(at('Iaurt'));
-    expect(at(t('food.add.energyOnly'))).toBeLessThan(at('Iaurt'));
+    expect(at(t('journal.addFood'))).toBeLessThan(at('Iaurt'));
     expect(at('Iaurt')).toBeLessThan(at(t('food.goals.link')));
     expect(at('Iaurt')).toBeLessThan(at(t('food.report.title')));
   });

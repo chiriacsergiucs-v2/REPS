@@ -778,6 +778,7 @@ export function ActiveWorkoutScreen() {
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {active.sets.length === 0 ? <AppText color="muted">{t('active.finishNeedsSet')}</AppText> : null}
       <Button
+        variant={!readOnly && current ? 'secondary' : 'primary'}
         label={frozen ? t('action.retry') : t('active.finish')}
         disabled={busy || active.sets.length === 0}
         onPress={() => void finish()}

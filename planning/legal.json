@@ -667,6 +667,15 @@
       "sources": [],
       "added": "2026-12-26",
       "note": "Added by Claude from the source check of 2026-12-26. A warning only; it blocks no work."
+    },
+    {
+      "number": 54,
+      "title": "Whether free-text questionnaire answers and a child's feeding and nappy events are health data; the app now requires health consent (for a child, the guardian's) before saving them",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2026-12-26",
+      "note": "Owner decision 2026-12-26: treat as health data until a legal answer says otherwise."
     }
   ]
 }

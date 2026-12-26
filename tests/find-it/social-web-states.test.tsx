@@ -20,7 +20,7 @@ vi.mock('../../apps/web/src/domains/social/index.ts', async (importOriginal) => 
   socialData: new Proxy({}, { get: (_t, name: string) => social.data[name] }),
 }));
 
-const EMPTY: SocialOverview = { code: null, friends: [], groups: [] };
+const EMPTY: SocialOverview = { code: null, friends: [], groups: [], blocked: [] };
 beforeEach(() => {
   social.data = { overview: vi.fn(async () => ok(EMPTY)) };
 });

@@ -19,7 +19,7 @@ vi.mock('../../apps/web/src/domains/social/index.ts', async (importOriginal) => 
 }));
 
 function fake(over: { overview?: Partial<SocialOverview>; group?: GroupDetail | null } = {}) {
-  const overview: SocialOverview = { code: null, friends: [], groups: [], ...over.overview };
+  const overview: SocialOverview = { code: null, friends: [], groups: [], blocked: [], ...over.overview };
   const done = () => vi.fn(async () => ok({}));
   social.data = {
     overview: vi.fn(async () => ok(overview)),
@@ -30,6 +30,9 @@ function fake(over: { overview?: Partial<SocialOverview>; group?: GroupDetail | 
     removeFriend: done(),
     setFriendVisibility: done(),
     createGroup: done(),
+    rotateFriendCode: done(),
+    blockFriend: done(),
+    unblock: done(),
     inviteToGroup: done(),
     joinGroup: done(),
     leaveGroup: done(),
@@ -79,6 +82,33 @@ describe.each(WIDTHS)('Task 406 at %i px', (width) => {
     expect(data.removeFriend).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole('button', { name: tSocial('social.friends.remove') }));
     await waitFor(() => expect(data.removeFriend).toHaveBeenCalledTimes(1));
+  });
+
+  test('a received request shows the sender, who can be blocked after confirming', async () => {
+    const data = fake({ overview: { friends: [link('pending', false, 'Bogdan')] } });
+    const { user } = open();
+    expect(await screen.findByText('Bogdan')).toBeTruthy();
+    await user.click(await find(tSocial('social.friends.block')));
+    const dialog = await screen.findByRole('alertdialog', { name: tSocial('social.friends.blockConfirm') });
+    expect(data.blockFriend).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole('button', { name: tSocial('social.friends.block') }));
+    await waitFor(() => expect(data.blockFriend).toHaveBeenCalledTimes(1));
+    expect(input('blockFriend')).toEqual({ friendshipId: F });
+  });
+
+  test('the code is replaced only after confirming, and a blocked person can be unblocked', async () => {
+    const data = fake({
+      overview: { code: '0123456789abcdef', blocked: [{ blockId: M as never, createdAt: '2026-12-26T00:00:00Z' }] },
+    });
+    const { user } = open();
+    await user.click(await find(tSocial('social.code.rotate')));
+    const dialog = await screen.findByRole('alertdialog', { name: tSocial('social.code.rotateConfirm') });
+    expect(data.rotateFriendCode).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole('button', { name: tSocial('social.code.rotate') }));
+    await waitFor(() => expect(data.rotateFriendCode).toHaveBeenCalledTimes(1));
+    await user.click(await find(tSocial('social.blocked.unblockName', { n: '1' })));
+    await waitFor(() => expect(data.unblock).toHaveBeenCalledTimes(1));
+    expect(input('unblock')).toEqual({ blockId: M });
   });
 
   test('a friend by code: an empty code is refused, a sent request returns to the list', async () => {

@@ -92,6 +92,7 @@
     "social_friendships",
     "social_groups",
     "social_group_members",
+    "social_blocks",
     "consent_circle_members",
     "consent_circle_permissions",
     "consent_circle_events",

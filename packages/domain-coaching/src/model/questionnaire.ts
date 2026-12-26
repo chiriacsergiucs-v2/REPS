@@ -21,6 +21,11 @@ export type QuestionnaireAnswer = {
   skippedAt: Instant | null;
 };
 
+/** The bounds the database enforces (owner decision 2026-12-26). */
+export const QUESTIONS_MAX = 30;
+export const QUESTION_LENGTH_MAX = 500;
+export const ANSWER_LENGTH_MAX = 2000;
+
 export type AnswerStatus = 'unanswered' | 'answered' | 'skipped';
 export type AnswerValue = { kind: 'answered'; text: string } | { kind: 'not_answered' };
 

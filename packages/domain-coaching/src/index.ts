@@ -30,6 +30,9 @@ export {
   type WeekTagReadError,
 } from './data/week-tags.ts';
 export {
+  ANSWER_LENGTH_MAX,
+  QUESTION_LENGTH_MAX,
+  QUESTIONS_MAX,
   answerStatus,
   answerValue,
   latestDueDate,

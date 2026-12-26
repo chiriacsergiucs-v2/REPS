@@ -20,6 +20,12 @@ import type { Instant } from '@reps/shared/time';
 
 /** The SQL functions in `public` a command may call (contracts.md §3); each package adds its own. */
 export type CommandName =
+  // guardian deletes, a new friend code and blocking (owner decisions 2026-12-26)
+  | 'consent_delete_event'
+  | 'consent_delete_circle'
+  | 'social_rotate_friend_code'
+  | 'social_block_friend'
+  | 'social_unblock'
   | 'identity_update_display_name'
   // health consent (WP-065)
   | 'identity_give_health_consent'

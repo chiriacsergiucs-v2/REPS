@@ -14,7 +14,7 @@ export type Friendship = {
   requestedByMe: boolean;
   /** What the signed-in account lets this friend see. */
   visibility: Visibility;
-  /** The friend's display name; null when they do not share it, have none, or the request is not accepted. */
+  /** The friend's display name; null when they do not share it or have none. A received request shows it too. */
   name: string | null;
 };
 
@@ -30,7 +30,9 @@ export type GroupMember = {
   name: string | null;
 };
 export type GroupDetail = { groupId: Uuid; name: string; role: GroupRole; members: GroupMember[] };
-export type SocialOverview = { code: string | null; friends: Friendship[]; groups: Group[] };
+/** A person the signed-in account blocked; nothing about them is shown. */
+export type Block = { blockId: Uuid; createdAt: string };
+export type SocialOverview = { code: string | null; friends: Friendship[]; groups: Group[]; blocked: Block[] };
 
 export type FriendshipAction = 'accept' | 'remove';
 export type TransitionError = { kind: 'invalid_transition' };

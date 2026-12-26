@@ -21,6 +21,11 @@ export interface SocialData {
   acceptFriend(input: { friendshipId: Uuid; shareName: boolean }, opts: SocialCommandOpts): Done;
   removeFriend(input: { friendshipId: Uuid }, opts: SocialCommandOpts): Done;
   setFriendVisibility(input: { friendshipId: Uuid; visibility: Visibility }, opts: SocialCommandOpts): Done;
+  /** The old code stops working. */
+  rotateFriendCode(opts: SocialCommandOpts): Done;
+  /** Ends the link and refuses later requests from that person. */
+  blockFriend(input: { friendshipId: Uuid }, opts: SocialCommandOpts): Done;
+  unblock(input: { blockId: Uuid }, opts: SocialCommandOpts): Done;
   createGroup(input: { name: string }, opts: SocialCommandOpts): Done;
   inviteToGroup(input: { groupId: Uuid; friendshipId: Uuid }, opts: SocialCommandOpts): Done;
   joinGroup(input: { groupId: Uuid }, opts: SocialCommandOpts): Done;
@@ -57,6 +62,9 @@ export const socialData: SocialData = {
   removeFriend: ({ friendshipId }, opts) => send('social_remove_friend', { p_friendship_id: friendshipId }, opts),
   setFriendVisibility: ({ friendshipId, visibility }, opts) =>
     send('social_set_friend_visibility', { p_friendship_id: friendshipId, p_visibility: visibility }, opts),
+  rotateFriendCode: (opts) => send('social_rotate_friend_code', {}, opts),
+  blockFriend: ({ friendshipId }, opts) => send('social_block_friend', { p_friendship_id: friendshipId }, opts),
+  unblock: ({ blockId }, opts) => send('social_unblock', { p_block_id: blockId }, opts),
   createGroup: ({ name }, opts) => send('social_create_group', { p_name: name }, opts),
   inviteToGroup: ({ groupId, friendshipId }, opts) =>
     send('social_invite_to_group', { p_group_id: groupId, p_friendship_id: friendshipId }, opts),

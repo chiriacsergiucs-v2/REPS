@@ -4,6 +4,8 @@ import { tStory } from '@reps/i18n/w2food';
 import type { CivilDate } from '@reps/shared/time';
 import { Button } from '@reps/ui-native';
 import { foodRoutes } from '../routes.ts';
+import { tGrocery } from '@reps/i18n/food-grocery';
+import { tRecipe } from '@reps/i18n/food-recipe';
 import {
   FEATURE_F_014,
   FEATURE_F_017,
@@ -13,6 +15,7 @@ import {
   FEATURE_F_095,
   FEATURE_F_099,
   FEATURE_F_117,
+  FEATURE_F_118,
   FEATURE_F_137,
 } from '../feature-constants.ts';
 
@@ -36,6 +39,12 @@ export function MoreLinks({ date }: { date: CivilDate }) {
       {links.map((link) =>
         link.shown ? <Button key={link.key} variant="secondary" label={t(link.key)} onPress={link.open} /> : null,
       )}
+      {FEATURE_F_099 ? (
+        <Button variant="secondary" label={tRecipe('food.recipe.tab.recipes')} onPress={foodRoutes.recipes} />
+      ) : null}
+      {FEATURE_F_118 ? (
+        <Button variant="secondary" label={tGrocery('food.grocery.title')} onPress={foodRoutes.grocery} />
+      ) : null}
       {FEATURE_F_017 && FEATURE_F_137 ? (
         <Button variant="secondary" label={tStory('food.story.open')} onPress={() => foodRoutes.share(date)} />
       ) : null}

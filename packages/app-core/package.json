@@ -10,6 +10,8 @@
     "./coaching": "./src/coaching.ts",
     "./dashboard-sync": "./src/dashboard-sync.ts",
     "./food": "./src/food.ts",
+    "./grocery": "./src/grocery.ts",
+    "./recipe": "./src/recipe.ts",
     "./strength": "./src/strength.ts"
   },
   "dependencies": {

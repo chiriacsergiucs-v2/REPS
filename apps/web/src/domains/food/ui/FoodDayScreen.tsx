@@ -30,13 +30,14 @@ import {
   useFocusAfterRemoval,
 } from '../../../ui-kit/index.ts';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
-import { type DayTotals, entryTime, type FoodEntry, formatDayTotals } from '@reps/domain-food/model';
+import { dayTotalLines } from '@reps/app-core/food';
+import { type DayTotals, entryTime, type FoodEntry } from '@reps/domain-food/model';
 import type { FoodDay } from '@reps/domain-food/data';
 import type { MealSlot } from '@reps/domain-food';
 import type { MealMovePanelProps } from './MealMovePanel.tsx';
 import { useLongPress } from './use-long-press.ts';
 import { MacroTotals } from './MacroTotalsLazy.tsx';
-import { commandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
+import { commandMessage, energyText, entryName, portionText, type FoodContext } from './shared.ts';
 import './food.css';
 
 export interface FoodDayScreenProps extends FoodContext {
@@ -97,19 +98,12 @@ export interface FoodDayScreenProps extends FoodContext {
 
 /** CMP-100 DayTotals: nothing numeric for a day with no entries (AC-F017-05). */
 export function DayTotalsLines({ totals }: { totals: DayTotals }): ReactElement | null {
-  const lines = formatDayTotals(totals);
-  if (lines.length === 0) return null;
-  const count = lines.reduce((n, line) => n + line.entryCount, 0);
-  const kcal = lines.find((line) => line.unit === 'kcal');
-  const kj = lines.find((line) => line.unit === 'kJ');
+  const [main, kj] = dayTotalLines(totals);
+  if (main === undefined) return null;
   return (
     <>
-      <p className="food__totals">
-        {kcal
-          ? t('food.day.total', { kcal: kcal.displayTotal, entries: entriesText(count) })
-          : t('food.day.totalKjOnly', { kj: kj?.displayTotal ?? '', entries: entriesText(count) })}
-      </p>
-      {kcal && kj ? <p className="food__totals">{t('food.day.totalKj', { kj: kj.displayTotal })}</p> : null}
+      <p className="food__totals">{main}</p>
+      {kj === undefined ? null : <p className="food__totals">{kj}</p>}
     </>
   );
 }

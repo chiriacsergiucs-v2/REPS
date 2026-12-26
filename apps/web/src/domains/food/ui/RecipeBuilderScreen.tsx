@@ -5,9 +5,17 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { tRecipe, type FoodRecipeKey } from '@reps/i18n/food-recipe';
-import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
-import type { FoodPersonalFoods, FoodRecipes, PersonalFood, Recipe, RecipeError, RecipeInput } from '@reps/domain-food';
-import { recipeTotals, roundOnce, validateRecipe, type RecipeProblem } from '@reps/domain-food/model';
+import { pendingKey, runWithPending } from '@reps/backend';
+import type { FoodPersonalFoods, FoodRecipes, PersonalFood, Recipe, RecipeInput } from '@reps/domain-food';
+import { recipeTotals, validateRecipe } from '@reps/domain-food/model';
+import {
+  RECIPE_PORTIONS,
+  recipeFailMessage,
+  recipeLineText,
+  recipeProblemTexts,
+  recipeText,
+  type RecipeFormErrors,
+} from '@reps/app-core/recipe';
 import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
@@ -26,7 +34,7 @@ import {
   useFocusAfterRemoval,
 } from '../../../ui-kit/index.ts';
 import { DiscardDialog } from './DiscardDialog.tsx';
-import { baseCommandMessage, decimalText, energyText, type FoodContext } from './shared.ts';
+import type { FoodContext } from './shared.ts';
 import './food.css';
 
 export interface RecipeBuilderScreenProps extends FoodContext {
@@ -42,16 +50,12 @@ export interface RecipeBuilderScreenProps extends FoodContext {
 
 type Line = { foodId: Uuid; grams: string };
 type Draft = { name: string; weight: string; portions: string; lines: Line[] };
-type Errors = Partial<Record<'name' | 'ingredients' | 'weight' | 'portions', FoodRecipeKey | MessageKey>>;
-
 type Loaded = {
   foods: PersonalFood[];
   names: ReadonlyMap<string, string>;
   recipe: Recipe | null;
   portions: number | null;
 };
-
-const PORTIONS = /^[1-9]\d{0,8}$/;
 
 /** A stored decimal as editable text: comma decimal mark, no grouping, so it parses back exactly. */
 const inputText = (value: Decimal): string => value.replace('.', ',');
@@ -121,7 +125,7 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
   // Read once: a focus refetch never overwrites what is being typed.
   const [start] = useState(() => ({ draft: draftOf(loaded), revision: loaded.recipe?.revision ?? null }));
   const [draft, setDraft] = useState<Draft>(start.draft);
-  const [errors, setErrors] = useState<Errors>({});
+  const [errors, setRecipeFormErrors] = useState<RecipeFormErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
@@ -154,7 +158,7 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
   const update = (next: Partial<Draft>): void => {
     if (unconfirmed) return; // the values stay as sent until the answer is known
     setFailure(null);
-    setErrors({});
+    setRecipeFormErrors({});
     setDraft((d) => ({ ...d, ...next }));
   };
 
@@ -180,7 +184,7 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
         setUnconfirmed(false);
       }
       setStale(done.error.kind === 'stale_revision');
-      return setFailure(t(failMessage(done.error)));
+      return setFailure(t(recipeFailMessage(done.error)));
     }
     setSaved(true);
     toast.show({ tone: 'ok', text: tRecipe('food.recipe.builder.saved') });
@@ -189,10 +193,10 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
   const submit = (): void => {
     if (unconfirmed && held.current) return void send(held.current);
     const checked = validateRecipe({ name: draft.name, batchWeightGrams: draft.weight, ingredients: draft.lines });
-    const found: Errors = checked.ok ? {} : problemTexts(checked.error);
+    const found: RecipeFormErrors = checked.ok ? {} : recipeProblemTexts(checked.error);
     const portions = draft.portions.trim();
-    if (portions !== '' && !PORTIONS.test(portions)) found.portions = 'food.recipe.builder.portionsWhole';
-    if (!checked.ok || found.portions) return setErrors(found);
+    if (portions !== '' && !RECIPE_PORTIONS.test(portions)) found.portions = 'food.recipe.builder.portionsWhole';
+    if (!checked.ok || found.portions) return setRecipeFormErrors(found);
     const totals = recipeTotals(
       checked.value.ingredients.flatMap(({ foodId, grams }) => {
         const food = foods.get(foodId);
@@ -200,9 +204,9 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
       }),
     );
     if (!totals.ok && totals.error.field === 'energyUnit') {
-      return setErrors({ ingredients: 'food.recipe.builder.oneUnit' });
+      return setRecipeFormErrors({ ingredients: 'food.recipe.builder.oneUnit' });
     }
-    setErrors({});
+    setRecipeFormErrors({});
     if (!online) return setFailure(t('error.offlineWrite'));
     const values = { ...checked.value, portions: portions === '' ? null : Number(portions) };
     held.current =
@@ -213,11 +217,7 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
   };
 
   const text = (key: FoodRecipeKey | MessageKey | undefined): string | undefined =>
-    key === undefined
-      ? undefined
-      : key.startsWith('food.recipe.')
-        ? tRecipe(key as 'food.recipe.new')
-        : t(key as MessageKey);
+    key === undefined ? undefined : recipeText(key);
   const withError = (key: FoodRecipeKey | MessageKey | undefined): { error?: string } => {
     const error = text(key);
     return error === undefined ? {} : { error };
@@ -252,7 +252,7 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
                 return (
                   <li key={index} className="food__entry">
                     <span className="food__entry-text">{name}</span>
-                    <span className="food__meta">{lineText(food, line.grams)}</span>
+                    <span className="food__meta">{recipeLineText(food, line.grams)}</span>
                     <Button
                       variant="text"
                       icon="close"
@@ -324,35 +324,6 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
   );
 }
 
-/** "300 g · 330 kcal": the amount as typed, and the energy of it where the food is known. */
-function lineText(food: PersonalFood | undefined, typed: string): string {
-  const grams = parseDecimalRo(typed);
-  if (!grams.ok) return `${typed} ${t('food.measure.g')}`;
-  const amount = `${decimalText(grams.value)} ${t('food.measure.g')}`;
-  const totals = food ? recipeTotals([{ food, grams: grams.value }]) : null;
-  if (!totals?.ok) return amount;
-  const energy = roundOnce({ numerator: totals.value.energyValue, denominator: '1' as Decimal }, 0);
-  return `${amount} · ${energyText(energy, totals.value.energyUnit)}`;
-}
-
-function problemTexts(problems: readonly RecipeProblem[]): Errors {
-  const errors: Errors = {};
-  for (const { field } of problems) {
-    if (field === 'name') errors.name = 'food.recipe.builder.nameRequired';
-    if (field === 'batchWeightGrams') errors.weight = 'food.recipe.builder.weightPositive';
-    if (field === 'ingredients') errors.ingredients = 'food.recipe.builder.ingredientsRequired';
-  }
-  return errors;
-}
-
-function failMessage(error: CommandError<RecipeError>): MessageKey {
-  const base = baseCommandMessage(error);
-  if (base) return base;
-  if (error.kind === 'stale_revision') return 'conflict.title';
-  if (error.kind === 'invalid' && 'code' in error && error.code === 'too_many') return 'food.limit.rows';
-  return error.kind === 'invalid' ? 'food.personal.invalid' : 'error.generic';
-}
-
 /** UI-194: one of the own foods per 100 g and its grams. */
 function IngredientSheet(props: {
   open: boolean;
@@ -362,18 +333,18 @@ function IngredientSheet(props: {
 }): ReactElement {
   const [foodId, setFoodId] = useState('');
   const [grams, setGrams] = useState('');
-  const [errors, setErrors] = useState<{ food?: string; grams?: string }>({});
+  const [errors, setRecipeFormErrors] = useState<{ food?: string; grams?: string }>({});
   const close = () => {
     setFoodId('');
     setGrams('');
-    setErrors({});
+    setRecipeFormErrors({});
   };
   const add = (): void => {
     const food = props.foods.find((f) => f.id === foodId);
     const parsed = parseDecimalRo(grams);
     const positive = parsed.ok && parsed.value !== '0' && !parsed.value.startsWith('-');
     if (!food || !positive) {
-      return setErrors({
+      return setRecipeFormErrors({
         ...(food ? {} : { food: tRecipe('food.recipe.builder.chooseFood') }),
         ...(positive ? {} : { grams: tRecipe('food.recipe.builder.weightPositive') }),
       });

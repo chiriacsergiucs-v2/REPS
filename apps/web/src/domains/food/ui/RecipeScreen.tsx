@@ -9,8 +9,8 @@ import { useCallback, useEffect, useRef, useState, type ReactElement, type React
 import { pluralText, t } from '@reps/i18n';
 import { tRecipe } from '@reps/i18n/food-recipe';
 import { pendingKey, runWithPending } from '@reps/backend';
+import { entryValue } from '@reps/app-core/recipe';
 import {
-  roundOnce,
   validateFoodEntryInput,
   type FoodRecipes,
   type Recipe,
@@ -19,7 +19,6 @@ import {
 } from '@reps/domain-food';
 import { formatAmount, formatEnergy } from '@reps/domain-food/model';
 import type { FoodDay } from '@reps/domain-food/data';
-import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import {
@@ -55,9 +54,6 @@ type Loaded = {
   per100g: RecipePer100g | null;
   names: ReadonlyMap<string, string>;
 };
-
-/** A per-portion value of the view as an entry takes it: at most 12 decimals, as the plan's entries are rounded. */
-const entryValue = (value: Decimal): Decimal => roundOnce({ numerator: value, denominator: '1' as Decimal }, 12);
 
 export function RecipeScreen(props: RecipeScreenProps): ReactElement {
   const { data, recipes, recipeId, accountId, today, zone, online, nav } = props;

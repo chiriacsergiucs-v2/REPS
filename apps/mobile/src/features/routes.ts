@@ -38,6 +38,12 @@ export const ROUTE_PATHS = {
   foodSearch: '/food/search',
   /** Task 261: the comparison of two foods (web RT-76, SCR-074). */
   foodCompare: '/food/compare',
+  /** F-099, F-115, F-119 recipes (web RT-49 tab, RT-81, RT-83) and F-118 grocery list (web RT-82). */
+  foodRecipes: '/food/recipes',
+  foodRecipe: '/food/recipe',
+  foodRecipeBuilder: '/food/recipe-builder',
+  foodRecipeLink: '/food/recipe-link',
+  foodGrocery: '/food/grocery',
   workouts: '/strength',
   activeWorkout: '/strength/active',
   // Task 746: the rest of the strength screens, pushed over the Workouts tab.
@@ -84,6 +90,12 @@ export const foodRoutes = {
   replace: (id: string, date: CivilDate) =>
     router.push({ pathname: ROUTE_PATHS.foodLabel, params: { replace: id, date } }),
   repeat: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRepeat, params: { id } }),
+  recipes: () => router.push(ROUTE_PATHS.foodRecipes),
+  recipe: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRecipe, params: { id } }),
+  /** Without an id, a new recipe. */
+  recipeBuilder: (id?: string) => router.push({ pathname: ROUTE_PATHS.foodRecipeBuilder, params: id ? { id } : {} }),
+  recipeLink: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRecipeLink, params: { id } }),
+  grocery: () => router.push(ROUTE_PATHS.foodGrocery),
   back: () => (router.canGoBack() ? router.back() : router.replace(ROUTE_PATHS.foodDay)),
 };
 

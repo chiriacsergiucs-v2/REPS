@@ -3,11 +3,11 @@
 import { useCallback, type ReactElement, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
 import { tRecipe } from '@reps/i18n/food-recipe';
+import { recipeMetaText } from '@reps/app-core/recipe';
 import type { FoodRecipes, Recipe, RecipeSummary } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { Button, EmptyState, LoadingState, readFailureText, useDocumentTitle, useLoad } from '../../../ui-kit/index.ts';
-import { energyText } from './shared.ts';
 import './food.css';
 
 export interface RecipeListScreenProps {
@@ -40,11 +40,6 @@ export function RecipeListScreen({
   }, [recipes, accountId]);
   const [load, reload] = useLoad<Loaded, { readonly kind: string }>(read);
 
-  const meta = (summary: RecipeSummary): string =>
-    tRecipe(summary.per === 'portion' ? 'food.recipe.list.perPortion' : 'food.recipe.list.per100g', {
-      energy: energyText(summary.energy, summary.energyUnit),
-    });
-
   return (
     <div className="screen food">
       <h1 tabIndex={-1} className="screen__title">
@@ -73,7 +68,7 @@ export function RecipeListScreen({
                   <a className="link link--standalone food__entry-text" href={recipeHref(recipe.id)}>
                     {recipe.name}
                   </a>
-                  {summary ? <span className="food__meta">{meta(summary)}</span> : null}
+                  {summary ? <span className="food__meta">{recipeMetaText(summary)}</span> : null}
                 </li>
               );
             })}

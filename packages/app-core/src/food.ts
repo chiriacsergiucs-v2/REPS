@@ -2,7 +2,9 @@
 import type { CommandError } from '@reps/backend';
 import {
   formatAmount,
+  formatDayTotals,
   formatEnergy,
+  type DayTotals,
   type EnergyUnit,
   type FastError,
   type FoodError,
@@ -31,6 +33,21 @@ export const decimalText = (value: Decimal): string => decimalFormat.format(valu
 
 /** "{n} intrare | {n} intrări | {n} de intrări" (Intl.PluralRules ro: one, few, other). */
 export const entriesText = (count: number): string => pluralText(t('food.entries', { n: String(count) }), count);
+
+/** The energy lines of a day's entries: kcal (or kJ alone) with the entry count, and kJ beside kcal; none without one. */
+export function dayTotalLines(totals: DayTotals): string[] {
+  const lines = formatDayTotals(totals);
+  if (lines.length === 0) return [];
+  const count = lines.reduce((n, line) => n + line.entryCount, 0);
+  const kcal = lines.find((line) => line.unit === 'kcal');
+  const kj = lines.find((line) => line.unit === 'kJ');
+  return [
+    kcal
+      ? t('food.day.total', { kcal: kcal.displayTotal, entries: entriesText(count) })
+      : t('food.day.totalKjOnly', { kj: kj?.displayTotal ?? '', entries: entriesText(count) }),
+    ...(kcal && kj ? [t('food.day.totalKj', { kj: kj.displayTotal })] : []),
+  ];
+}
 
 /** One macro total of a day; an unknown one reads "necunoscut", never 0 (BR-008). */
 export function macroText(line: MacroSummaryLine): string {

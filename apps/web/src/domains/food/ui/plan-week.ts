@@ -17,6 +17,7 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
+import { weekPlan } from '@reps/app-core/grocery';
 import type { CivilDate } from '@reps/shared/time';
 import { useLoad, type Load } from '../../../ui-kit/index.ts';
 
@@ -65,12 +66,6 @@ export function usePlanWeeks(adapters: PlanAdapters, accountId: AccountId): Plan
     return weekPlan([...byId.values()], weekStart);
   };
   return { load, reload, planOf, adopt };
-}
-
-/** The plan of the week that starts on `weekStart`: the active one, else the newest. */
-export function weekPlan(plans: ReadonlyArray<MealPlan>, weekStart: string): MealPlan | null {
-  const week = plans.filter((plan) => plan.weekStart === weekStart);
-  return week.find((plan) => plan.status === 'active') ?? week.at(-1) ?? null;
 }
 
 /** The recipe's or the food's name; a deleted food has none. */

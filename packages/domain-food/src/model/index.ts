@@ -279,3 +279,13 @@ export {
   type MealPlanSource,
   type PlannedSlot,
 } from './plan.ts';
+// Prep session (Task 178, F-114).
+export {
+  buildPrepSession,
+  type PrepBatch,
+  type PrepError,
+  type PrepRead,
+  type PrepSession,
+  type PrepStep,
+  type PrepTask,
+} from './prep.ts';

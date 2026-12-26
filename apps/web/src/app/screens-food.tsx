@@ -6,6 +6,7 @@
 // the journal (RT-05, in the start chunk) does not pull these screens in.
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
+import { tPrep } from '@reps/i18n/food-prep';
 import { t } from '@reps/i18n';
 import { useEffect, useState, type ComponentProps, type ComponentType, type ReactElement } from 'react';
 import {
@@ -54,6 +55,10 @@ import {
   RecipeScreen,
   RecipeLinkScreen,
   RecipeSourceLinks,
+  RecipeStepsEditor,
+  KitchenModeScreen,
+  PrepSessionScreen,
+  foodPrep,
   RoutineScreen,
   SaveMealLink,
   SavedMealScreen,
@@ -562,12 +567,21 @@ function PlanRoute(): ReactElement | null {
       recipes={foodRecipes}
       mealSlots={foodMealSlots}
       {...(__FEATURE_F_113__ ? { reviewPath: FOOD_PATHS.planReview } : {})}
-      {...(__FEATURE_F_118__
+      {...(__FEATURE_F_118__ || (__FEATURE_F_114__ && __FEATURE_F_115__ && __FEATURE_F_017__)
         ? {
             groceryLink: (
-              <a className="link link--standalone" href={href(FOOD_PATHS.grocery)}>
-                {tGrocery('food.grocery.title')}
-              </a>
+              <>
+                {__FEATURE_F_118__ ? (
+                  <a className="link link--standalone" href={href(FOOD_PATHS.grocery)}>
+                    {tGrocery('food.grocery.title')}
+                  </a>
+                ) : null}
+                {__FEATURE_F_114__ && __FEATURE_F_115__ && __FEATURE_F_017__ ? (
+                  <a className="link link--standalone" href={href(FOOD_PATHS.prep)}>
+                    {tPrep('food.prep.title')}
+                  </a>
+                ) : null}
+              </>
             ),
           }
         : {})}
@@ -618,6 +632,14 @@ function RecipeRoute({ id }: { id: string }): ReactElement | null {
       recipes={foodRecipes}
       recipeId={recipeId}
       missing={<NotFound />}
+      {...(__FEATURE_F_114__
+        ? {
+            steps: (recipe: { id: Uuid; revision: number }) => (
+              <RecipeStepsEditor {...ctx} prep={foodPrep} recipeId={recipe.id} revision={recipe.revision} />
+            ),
+          }
+        : {})}
+      {...(__FEATURE_F_127__ ? { kitchenHref: href(`${FOOD_PATHS.recipe}/${recipeId}/gatit`) } : {})}
       {...(__FEATURE_F_099__ ? { editHref: href(`${FOOD_PATHS.personalFoods}?reteta=${recipeId}`) } : {})}
       {...(__FEATURE_F_119__
         ? {
@@ -626,6 +648,42 @@ function RecipeRoute({ id }: { id: string }): ReactElement | null {
             ),
           }
         : {})}
+    />
+  );
+}
+
+/** RT-85 SCR-087 (Task 179): one checklist for the recipes of this week's plan. */
+function PrepRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <WithBack parent={FOOD_PATHS.plan}>
+      <PrepSessionScreen
+        {...ctx}
+        plans={foodPlans}
+        prep={foodPrep}
+        planHref={href(FOOD_PATHS.plan)}
+        recipeHref={(recipeId) => href(`${FOOD_PATHS.recipe}/${recipeId}`)}
+      />
+    </WithBack>
+  );
+}
+
+/** RT-86 SCR-100 (Task 183): one recipe step at a time. */
+function KitchenRoute({ id }: { id: string }): ReactElement | null {
+  const ctx = useFoodContext();
+  const recipeId = uuidParam(id);
+  if (!recipeId) return <NotFound />;
+  if (!ctx) return null;
+  return (
+    <KitchenModeScreen
+      key={recipeId}
+      accountId={ctx.accountId}
+      recipes={foodRecipes}
+      prep={foodPrep}
+      recipeId={recipeId}
+      missing={<NotFound />}
+      onExit={() => ctx.nav.back(`${FOOD_PATHS.recipe}/${recipeId}`)}
     />
   );
 }
@@ -821,6 +879,18 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_119__ && __FEATURE_F_115__ && __FEATURE_F_017__ ? (
         <RouteGuard auth="signedIn" features={['F-017', 'F-115', 'F-119']}>
           <RecipeLinkRoute id={params.id ?? ''} />
+        </RouteGuard>
+      ) : null;
+    case 'RT-85':
+      return __FEATURE_F_114__ && __FEATURE_F_109__ && __FEATURE_F_115__ && __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-109', 'F-114', 'F-115']}>
+          <PrepRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-86':
+      return __FEATURE_F_127__ && __FEATURE_F_115__ && __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-115', 'F-127']}>
+          <KitchenRoute id={params.id ?? ''} />
         </RouteGuard>
       ) : null;
     case 'RT-50':

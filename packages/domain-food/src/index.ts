@@ -378,6 +378,14 @@ export type {
   GroceryUnit,
 } from './model/grocery.ts';
 export { foodGrocery, type FoodGrocery } from './data/grocery.ts';
+// Catalog issue adapter (Task 333, C-FO-48): photo upload, the report command and the owner's list.
+export {
+  foodCatalogIssues,
+  type CatalogIssue,
+  type CatalogIssueError,
+  type FoodCatalogIssues,
+  type UploadPhoto,
+} from './data/catalog-issues.ts';
 // Catalog issue report (Task 332, F-135): the limits, the checks and the photo preparation.
 export {
   CATALOG_ISSUE_MAX_DESCRIPTION,

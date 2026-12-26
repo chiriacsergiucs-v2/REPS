@@ -84,6 +84,7 @@ function TrendCard(props: {
   const first = points[0];
   const last = points[points.length - 1] ?? first;
   const table = tTrends('food.trends.table', { title, unit });
+  const totals = points.map((p) => p.value).sort((a, b) => Number(a) - Number(b));
   return (
     <Card title={title}>
       <Sparkline
@@ -98,6 +99,18 @@ function TrendCard(props: {
           average: format(last.average),
         })}
       />
+      {/* The drawing has no axis of its own: the ends and the range of the day totals are written under it. */}
+      <p className="chart__axes">
+        {tTrends('food.trends.values', {
+          first: format(first.value),
+          firstDay: formatCivilDate(first.date, 'dayMonth'),
+          last: format(last.value),
+          lastDay: formatCivilDate(last.date, 'dayMonth'),
+          min: format(totals[0] ?? first.value),
+          max: format(totals[totals.length - 1] ?? first.value),
+          unit,
+        })}
+      </p>
       <p className="chart__axes">{tTrends('food.trends.legend')}</p>
       <StatTile label={tTrends('food.trends.average')} value={format(last.average)} unit={unit} />
       <details className="chart__table">

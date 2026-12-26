@@ -306,7 +306,11 @@ function Progress({
   const first = comparable[0];
   // A unit symbol is data, not text.
   const unit: string = last?.unit ?? 'kg';
-  const chart: ChartPoint[] = comparable.map((p) => ({ label: formatCivilDate(p.date, 'dayMonth'), value: p.value }));
+  const chart: ChartPoint[] = comparable.map((p) => ({
+    label: formatCivilDate(p.date, 'dayMonth'),
+    date: p.date,
+    value: p.value,
+  }));
   return (
     <>
       <label className="widget__field">
@@ -346,6 +350,12 @@ function Progress({
         xLabel={tWidgets('widgets.week.x')}
         yLabel={unit}
         points={chart}
+        range={{
+          from,
+          to: today,
+          fromLabel: formatCivilDate(from, 'dayMonth'),
+          toLabel: formatCivilDate(today, 'dayMonth'),
+        }}
         fractionDigits={1}
       />
     </>

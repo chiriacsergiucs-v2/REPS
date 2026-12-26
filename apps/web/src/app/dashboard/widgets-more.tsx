@@ -71,7 +71,13 @@ export function WeekCalories(): ReactElement | null {
               const points: ChartPoint[] = days.flatMap((d) => {
                 const line = d.totals.lines.find((l) => l.unit === unit);
                 return line
-                  ? [{ label: formatCivilDate(d.totals.journalDate, 'dayMonth'), value: Number(line.totalUnrounded) }]
+                  ? [
+                      {
+                        label: formatCivilDate(d.totals.journalDate, 'dayMonth'),
+                        date: d.totals.journalDate,
+                        value: Number(line.totalUnrounded),
+                      },
+                    ]
                   : [];
               });
               return (
@@ -81,6 +87,12 @@ export function WeekCalories(): ReactElement | null {
                   xLabel={tWidgets('widgets.week.x')}
                   yLabel={tWidgets('widgets.week.y', { unit: t(`food.unit.${unit}`) })}
                   points={points}
+                  range={{
+                    from: addDays(ctx.today, -6),
+                    to: ctx.today,
+                    fromLabel: formatCivilDate(addDays(ctx.today, -6), 'dayMonth'),
+                    toLabel: formatCivilDate(ctx.today, 'dayMonth'),
+                  }}
                 />
               );
             })}

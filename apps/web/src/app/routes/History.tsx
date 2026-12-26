@@ -32,7 +32,15 @@ const RANGE_KEY = {
   90: 'charts.range.90',
 } as const satisfies Record<HistoryRange, MessageKey>;
 
-function FoodPart({ state, to }: { state: Load<SeriesDay[]>; to: CivilDate }): ReactElement {
+/** The chosen period as the chart's horizontal axis. */
+const chartRange = (from: CivilDate, to: CivilDate) => ({
+  from,
+  to,
+  fromLabel: formatCivilDate(from, 'dayMonth'),
+  toLabel: formatCivilDate(to, 'dayMonth'),
+});
+
+function FoodPart({ state, from, to }: { state: Load<SeriesDay[]>; from: CivilDate; to: CivilDate }): ReactElement {
   const heading = t('charts.food.heading');
   if (state.status === 'loading') return <LoadingState rows={1} />;
   if (state.status === 'error') {
@@ -59,7 +67,13 @@ function FoodPart({ state, to }: { state: Load<SeriesDay[]>; to: CivilDate }): R
           const points: ChartPoint[] = days.flatMap((d) => {
             const line = d.totals.lines.find((l) => l.unit === unit);
             return line
-              ? [{ label: formatCivilDate(d.totals.journalDate, 'dayMonth'), value: Number(line.totalUnrounded) }]
+              ? [
+                  {
+                    label: formatCivilDate(d.totals.journalDate, 'dayMonth'),
+                    date: d.totals.journalDate,
+                    value: Number(line.totalUnrounded),
+                  },
+                ]
               : [];
           });
           return (
@@ -69,6 +83,7 @@ function FoodPart({ state, to }: { state: Load<SeriesDay[]>; to: CivilDate }): R
               xLabel={t('charts.x')}
               yLabel={t('charts.food.y', { unit: t(`food.unit.${unit}`) })}
               points={points}
+              range={chartRange(from, to)}
             />
           );
         })
@@ -77,7 +92,8 @@ function FoodPart({ state, to }: { state: Load<SeriesDay[]>; to: CivilDate }): R
   );
 }
 
-function StrengthPart({ state }: { state: Load<StrengthDay[]> }): ReactElement {
+function StrengthPart(props: { state: Load<StrengthDay[]>; from: CivilDate; to: CivilDate }): ReactElement {
+  const { state, from, to } = props;
   const heading = t('charts.strength.heading');
   if (state.status === 'loading') return <LoadingState rows={1} />;
   if (state.status === 'error') {
@@ -90,6 +106,7 @@ function StrengthPart({ state }: { state: Load<StrengthDay[]> }): ReactElement {
   }
   const points: ChartPoint[] = state.value.map((d) => ({
     label: formatCivilDate(d.sessionDate, 'dayMonth'),
+    date: d.sessionDate,
     value: d.setCount,
   }));
   return (
@@ -103,6 +120,7 @@ function StrengthPart({ state }: { state: Load<StrengthDay[]> }): ReactElement {
           xLabel={t('charts.x')}
           yLabel={t('charts.strength.y')}
           points={points}
+          range={chartRange(from, to)}
         />
       )}
     </section>
@@ -163,8 +181,8 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
       <p aria-live="polite">
         {t('charts.period', { from: formatCivilDate(from, 'short'), to: formatCivilDate(today, 'short') })}
       </p>
-      <FoodPart state={foodState} to={today} />
-      <StrengthPart state={strengthState} />
+      <FoodPart state={foodState} from={from} to={today} />
+      <StrengthPart state={strengthState} from={from} to={today} />
     </section>
   );
 }

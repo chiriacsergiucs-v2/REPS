@@ -31,22 +31,28 @@ function dismissImportOffer(accountId: string): void {
   }
 }
 
+/** A row of the screen's links: a ready href and a translated title. */
+export interface WorkoutsLink {
+  to: string;
+  title: string;
+}
+
 export function WorkoutsScreen({
   ctx,
   finishStatus,
   summary,
-  placesLink,
-  scheduleLink,
+  places,
+  schedule,
 }: {
   ctx: StrengthContext;
   /** F-059 confirmation state (Task 247), passed only by a build that enables it (T-201). */
   finishStatus?: FinishStatusParts | undefined;
   /** Training First (ADR-053): the dashboard below the history, composed by the app (UI-D02). */
   summary?: ReactElement | undefined;
-  /** The link to the training places (F-052, Task 294), passed only by a build that enables it (T-201). */
-  placesLink?: ReactElement | undefined;
-  /** The link to the training schedule (SCR-081, F-108), passed only by a build that enables it (T-201). */
-  scheduleLink?: ReactElement | undefined;
+  /** The row of the training places (F-052, Task 294), passed only by a build that enables it (T-201). */
+  places?: WorkoutsLink | undefined;
+  /** The row of the training schedule (SCR-081, F-108), passed only by a build that enables it (T-201). */
+  schedule?: WorkoutsLink | undefined;
 }): ReactElement {
   const { data, accountId, nav, now, zone, online } = ctx;
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
@@ -188,22 +194,22 @@ export function WorkoutsScreen({
           </Button>
         </section>
       ) : null}
-      <nav className="strength__links" aria-label={t('workouts.links')}>
-        {nav.calendar ? (
-          <a className="link link--standalone" href={nav.href(nav.calendar())}>
-            {t('workouts.calendar')}
-          </a>
-        ) : null}
-        {placesLink}
-        {scheduleLink}
-        {nav.exportPath ? (
-          <a className="link link--standalone" href={nav.href(nav.exportPath)}>
-            {t('workouts.export')}
-          </a>
-        ) : null}
-        <a className="link link--standalone" href={nav.href(`${nav.workouts}/activitate`)}>
-          {tActivity('activity.link')}
-        </a>
+      <nav aria-label={t('workouts.links')}>
+        <ul className="strength__list">
+          {[
+            nav.calendar ? { to: nav.href(nav.calendar()), title: t('workouts.calendar') } : null,
+            places,
+            schedule,
+            nav.exportPath ? { to: nav.href(nav.exportPath), title: t('workouts.export') } : null,
+            { to: nav.href(`${nav.workouts}/activitate`), title: tActivity('activity.link') },
+          ].map((link) =>
+            link ? (
+              <li key={link.to}>
+                <ListRow to={link.to} title={link.title} />
+              </li>
+            ) : null,
+          )}
+        </ul>
       </nav>
       <h2 ref={historyRef} tabIndex={-1}>
         {t('workouts.history')}

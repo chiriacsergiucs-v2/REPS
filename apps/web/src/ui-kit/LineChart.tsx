@@ -10,6 +10,8 @@ export type ChartPoint = {
   /** The category text of the point, already formatted (for example "7 dec."). */
   label: string;
   value: number;
+  /** The civil date of the point (YYYY-MM-DD); with `range` it places the point on the time axis. */
+  date?: string;
 };
 
 export interface LineChartProps {
@@ -20,6 +22,8 @@ export interface LineChartProps {
   /** Header of the value column and the vertical axis text, unit included. */
   yLabel: string;
   points: ReadonlyArray<ChartPoint>;
+  /** The chosen period: the horizontal axis covers all of it, not only the days that have a point. */
+  range?: { from: string; to: string; fromLabel: string; toLabel: string };
   /** Digits after the decimal comma on the axis and in the table. */
   fractionDigits?: number;
 }
@@ -37,7 +41,7 @@ function niceMax(max: number): number {
   return step;
 }
 
-export function LineChart({ title, xLabel, yLabel, points, fractionDigits = 0 }: LineChartProps): ReactElement {
+export function LineChart({ title, xLabel, yLabel, points, range, fractionDigits = 0 }: LineChartProps): ReactElement {
   const finite = points.filter((p) => Number.isFinite(p.value));
   if (finite.length === 0) {
     return (
@@ -52,12 +56,20 @@ export function LineChart({ title, xLabel, yLabel, points, fractionDigits = 0 }:
   const max = Math.max(min + 1e-9, niceMax(Math.max(...finite.map((p) => p.value))));
   const innerW = WIDTH - PAD.left - PAD.right;
   const innerH = HEIGHT - PAD.top - PAD.bottom;
-  const x = (i: number): number => PAD.left + (finite.length === 1 ? innerW / 2 : (i * innerW) / (finite.length - 1));
+  const start = range ? Date.parse(range.from) : 0;
+  const span = range ? Date.parse(range.to) - start : 0;
+  const x = (i: number): number => {
+    const date = finite[i]?.date;
+    if (date !== undefined && span > 0) return PAD.left + ((Date.parse(date) - start) / span) * innerW;
+    return PAD.left + (finite.length === 1 ? innerW / 2 : (i * innerW) / (finite.length - 1));
+  };
   const y = (v: number): number => PAD.top + innerH - ((v - min) / (max - min)) * innerH;
   const path = finite.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`).join(' ');
   const ticks = Array.from({ length: TICKS + 1 }, (_, i) => min + ((max - min) * i) / TICKS);
-  const first = finite[0];
-  const last = finite[finite.length - 1];
+  // The axis ends: the chosen period's, else the first and the last point's.
+  const single = !range && finite.length === 1;
+  const first = range?.fromLabel ?? finite[0]?.label;
+  const last = range?.toLabel ?? (finite.length > 1 ? finite[finite.length - 1]?.label : undefined);
 
   return (
     <figure className="chart">
@@ -97,18 +109,18 @@ export function LineChart({ title, xLabel, yLabel, points, fractionDigits = 0 }:
         ))}
         {first ? (
           <text
-            x={x(0)}
+            x={single ? x(0) : PAD.left}
             y={HEIGHT - 8}
-            textAnchor={finite.length === 1 ? 'middle' : 'start'}
+            textAnchor={single ? 'middle' : 'start'}
             fontSize="10"
             style={{ fill: 'var(--muted)' }}
           >
-            {first.label}
+            {first}
           </text>
         ) : null}
-        {last && finite.length > 1 ? (
-          <text x={x(finite.length - 1)} y={HEIGHT - 8} textAnchor="end" fontSize="10" style={{ fill: 'var(--muted)' }}>
-            {last.label}
+        {last ? (
+          <text x={WIDTH - PAD.right} y={HEIGHT - 8} textAnchor="end" fontSize="10" style={{ fill: 'var(--muted)' }}>
+            {last}
           </text>
         ) : null}
       </svg>

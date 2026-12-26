@@ -1,6 +1,7 @@
 // SCR-100 Kitchen mode (Task 183, PT-244; F-127; drawing UI-176): one step of a recipe at a time in large type, back and
 // next, and a timer for a step with minutes. The screen stays on while the steps are shown, where the browser allows it;
-// nothing says it does, since the lock may be refused (Task 182). The timer is of the open step and stops on leaving it.
+// nothing says it does, since the lock may be refused (Task 182). One timer: it runs on
+// across steps, names its step elsewhere, and ends with the rest timer's vibration and tone.
 // Not shown from the drawing: the ingredients of a step (no data links them to it).
 import { useCallback, useState, type ReactElement, type ReactNode } from 'react';
 import { tPrep } from '@reps/i18n/food-prep';
@@ -17,6 +18,7 @@ import {
   useDocumentTitle,
   useLoad,
 } from '../../../ui-kit/index.ts';
+import { prepareEndSound, useEndSignal } from '../../../platform/end-signal.ts';
 import { useStepTimer } from './use-step-timer.ts';
 import { useWakeLock } from './use-wake-lock.ts';
 import './food.css';
@@ -47,6 +49,9 @@ export function KitchenModeScreen(props: KitchenModeScreenProps): ReactElement {
   const [load, reload] = useLoad<Loaded, { readonly kind: string }>(read);
   const [at, setAt] = useState(0);
   const timer = useStepTimer();
+  // The step (from 1) the timer was started on.
+  const [timed, setTimed] = useState(0);
+  useEndSignal(timer.endedAt);
   const loaded = load.status === 'ready' ? load.value : null;
   const total = loaded?.steps.length ?? 0;
   // A reload can shorten the list under the open step.
@@ -57,11 +62,11 @@ export function KitchenModeScreen(props: KitchenModeScreenProps): ReactElement {
 
   if (loaded && !loaded.recipe) return <>{props.missing}</>;
 
-  const go = (to: number) => {
-    timer.stop();
-    setAt(to);
-  };
   const minutes = step?.minutes ?? null;
+  const own = timed === index + 1;
+  const stepNumber = String(timed);
+  const left = timer.running && timer.remaining !== null ? clockText(timer.remaining) : null;
+  const startable = minutes !== null && minutes > 0 && !(own && timer.running);
 
   return (
     <div className="screen food">
@@ -80,27 +85,41 @@ export function KitchenModeScreen(props: KitchenModeScreenProps): ReactElement {
             <p>{tPrep('food.kitchen.position', { n: String(index + 1), total: String(total) })}</p>
             <p className="food__step">{step.text}</p>
           </div>
-          {minutes !== null && minutes > 0 ? (
-            <>
-              {timer.remaining === null ? null : timer.running ? (
-                <p className="food__step">{tPrep('food.kitchen.timer.left', { time: clockText(timer.remaining) })}</p>
-              ) : null}
-              {/* Announced once, when the time is up. */}
-              <p role="status">{timer.remaining === 0 ? tPrep('food.kitchen.timer.done') : ''}</p>
-              <Button
-                variant="secondary"
-                onPress={() => (timer.running ? timer.stop() : void timer.start(minutes * 60))}
-              >
-                {timer.running
-                  ? tPrep('food.kitchen.timer.stop')
-                  : tPrep('food.kitchen.timer.start', { n: String(minutes) })}
-              </Button>
-            </>
+          {left === null ? null : (
+            <p className="food__step">
+              {own
+                ? tPrep('food.kitchen.timer.left', { time: left })
+                : tPrep('food.kitchen.timer.stepLeft', { n: stepNumber, time: left })}
+            </p>
+          )}
+          {/* Announced once, when the time is up. */}
+          <p role="status">
+            {timer.remaining !== 0
+              ? ''
+              : own
+                ? tPrep('food.kitchen.timer.done')
+                : tPrep('food.kitchen.timer.stepDone', { n: stepNumber })}
+          </p>
+          {timer.running ? (
+            <Button variant="secondary" onPress={timer.stop}>
+              {tPrep('food.kitchen.timer.stop')}
+            </Button>
           ) : null}
-          <Button variant="secondary" locked={index === 0} onPress={() => go(index - 1)}>
+          {startable ? (
+            <Button
+              variant="secondary"
+              onPress={() => {
+                prepareEndSound();
+                if (timer.start(minutes * 60)) setTimed(index + 1);
+              }}
+            >
+              {tPrep('food.kitchen.timer.start', { n: String(minutes) })}
+            </Button>
+          ) : null}
+          <Button variant="secondary" locked={index === 0} onPress={() => setAt(index - 1)}>
             {tPrep('food.kitchen.back')}
           </Button>
-          <Button variant="primary" locked={index === total - 1} onPress={() => go(index + 1)}>
+          <Button variant="primary" locked={index === total - 1} onPress={() => setAt(index + 1)}>
             {tPrep('food.kitchen.next')}
           </Button>
         </>

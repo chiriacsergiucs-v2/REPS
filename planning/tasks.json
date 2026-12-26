@@ -46568,7 +46568,7 @@
       "title": "Give English USDA food names a Romanian name, so a Romanian search finds them",
       "epic": 5,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -46576,11 +46576,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "PR #529 and PR #530 merged 2026-12-26; Deploy succeeded on staging; Food catalog import runs 51974050828 (dry run) and 51974386884 (load) succeeded; staging holds open_food_facts 50098, usda_fdc 8167, curated 265, exercises 1646, and search_catalog answers Romanian queries. Not on production; not checked in the app.",
       "history": [
         {
           "date": "2026-12-26",
           "note": "Created from the outside-data research and import requested by the owner on 2026-12-26."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Done: merged, deployed to staging and loaded."
         }
       ],
       "was": [],
@@ -46688,7 +46692,7 @@
       "title": "Romanian food search and more Romanian data: more Open Food Facts products, ranked and stemmed search, computed dish values, more exercises with search words",
       "epic": 5,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -46700,11 +46704,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "PR #529 and PR #530 merged 2026-12-26; Deploy succeeded on staging; Food catalog import runs 51974050828 (dry run) and 51974386884 (load) succeeded; staging holds open_food_facts 50098, usda_fdc 8167, curated 265, exercises 1646, and search_catalog answers Romanian queries. Not on production; not checked in the app.",
       "history": [
         {
           "date": "2026-12-26",
           "note": "Created from the owner request for more Romanian sources and localized search."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Done: merged, deployed to staging and loaded."
         }
       ],
       "was": [],

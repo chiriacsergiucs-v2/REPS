@@ -23,6 +23,8 @@ export type CatalogProduct = {
   nutriscoreGrade?: NutriScoreGrade | null;
   /** Set by the import (Task 269); null when not verified, absent on a read that does not carry it. */
   verification?: 'verified' | null;
+  /** The product's brand; null when the source has none, absent on a read that does not carry it. */
+  brand?: string | null;
 };
 
 /** The most products one search asks for; the database refuses more. */

@@ -51,7 +51,7 @@ jobs:
       - name: Migrations to apply (dry run)
         env:
           REPS_DB_URL: ${{ secrets.REPS_DB_URL }}
-        run: pnpm exec supabase db push --db-url "$REPS_DB_URL" --dry-run
+        run: pnpm exec supabase db push --db-url "$REPS_DB_URL" --dry-run --yes
       - name: Apply the migrations of this sha
         env:
           REPS_DB_URL: ${{ secrets.REPS_DB_URL }}

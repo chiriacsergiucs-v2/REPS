@@ -1,5 +1,5 @@
 // FIT activity records from a decoded file (Task 275, was PT-527; PF-036, F-126). The model is pure (EN-4): it takes the
-// structure the device's FIT decoder hands over (apps/web/src/platform/fit-file, `fit-file-parser` 6.2.12, strict mode
+// structure the device's FIT decoder hands over (apps/web/src/platform/fit-file, `fit-file-parser` 7.1.0, strict mode
 // with the CRC check on, so a damaged file never reaches this function as partial data) and turns it into typed
 // records: one per session, with start, duration, distance and energy where the file has them. No upload, no storage of
 // the file, no network call (EN-5). A value that is present but not a finite non-negative number refuses the whole file;

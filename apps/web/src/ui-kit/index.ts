@@ -4,6 +4,7 @@ export { BackControl } from './BackControl.tsx';
 export { Banner, type BannerProps } from './Banner.tsx';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet.tsx';
 export { Button, type ButtonProps } from './Button.tsx';
+export { cssToken, wrapCanvasText } from './canvas.ts';
 export { Card, type CardProps } from './Card.tsx';
 export { Checkbox, type CheckboxProps } from './Checkbox.tsx';
 export { Chip, type ChipProps } from './Chip.tsx';
@@ -24,6 +25,7 @@ export { drawnFraction, MacroBar, type BarTone, type MacroBarProps } from './Mac
 export { MenuButton, type MenuButtonProps } from './MenuButton.tsx';
 export { NumberField, type NumberFieldProps } from './NumberField.tsx';
 export { ProgressRing, type ProgressRingProps, type RingTone } from './ProgressRing.tsx';
+export { ScreenTitle } from './ScreenTitle.tsx';
 export { SaveStatus, type SaveState } from './SaveStatus.tsx';
 export { DeniedState, EmptyState, LoadingState, StatusTag, type StatusTagProps } from './States.tsx';
 export { readFailureText } from './read-failure.ts';

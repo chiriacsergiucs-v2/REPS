@@ -4,14 +4,14 @@
 // pick is blocked, never cut (QG-15). Confirm sends one command with an operation id through the pending store, so a
 // double tap saves once and a failed or unconfirmed save keeps the chosen dates and retries with the same id (BR-019).
 // An energy-only source is repeated as is (D-513).
+import { REPEAT_PROBLEM_KEY, repeatMessage, repeatText } from '@reps/app-core/food-forms';
 import { useRef, useState, type ReactElement } from 'react';
-import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { pendingKey, runWithPending } from '@reps/backend';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { Button, Dialog, TextField, useFocusAfterRemoval, useFocusRefusal } from '../../../ui-kit/index.ts';
-import type { RepeatError } from '@reps/domain-food/data';
-import { addRepeatDate, type FoodEntry, REPEAT_MAX_DATES, type RepeatDateProblem } from '@reps/domain-food/model';
-import { commandMessage, type FoodContext } from './shared.ts';
+import { addRepeatDate, type FoodEntry, REPEAT_MAX_DATES } from '@reps/domain-food/model';
+import { type FoodContext } from './shared.ts';
 import './food.css';
 
 export interface RepeatEntryDialogProps extends FoodContext {
@@ -21,24 +21,6 @@ export interface RepeatEntryDialogProps extends FoodContext {
   onClose: () => void;
   /** After a confirmed save: the entries created, one per date. */
   onRepeated: (created: FoodEntry[]) => void;
-}
-
-const PROBLEM_KEY: Record<RepeatDateProblem, MessageKey> = {
-  source_day: 'food.repeat.sameDay',
-  duplicate: 'food.repeat.duplicate',
-  too_many: 'food.repeat.limit',
-};
-
-const limitText = t('food.repeat.limit', { max: String(REPEAT_MAX_DATES) });
-const say = (key: MessageKey): string => (key === 'food.repeat.limit' ? limitText : t(key));
-
-function repeatMessage(error: CommandError<RepeatError>): MessageKey {
-  if (error.kind === 'invalid' && error.field === 'dates') {
-    if (error.code === 'too_many') return 'food.repeat.limit';
-    if (error.code === 'duplicate') return 'food.repeat.duplicate';
-    return 'food.repeat.none';
-  }
-  return commandMessage(error as Exclude<CommandError<RepeatError>, { field: 'dates' }>);
 }
 
 export function RepeatEntryDialog(props: RepeatEntryDialogProps): ReactElement | null {
@@ -66,7 +48,7 @@ export function RepeatEntryDialog(props: RepeatEntryDialogProps): ReactElement |
     }
     const next = addRepeatDate(dates, entry.journalDate, date.value);
     if (!next.ok) {
-      refuse(PROBLEM_KEY[next.error]);
+      refuse(REPEAT_PROBLEM_KEY[next.error]);
       return;
     }
     setDates(next.value);
@@ -131,11 +113,11 @@ export function RepeatEntryDialog(props: RepeatEntryDialogProps): ReactElement |
             setPicked(value);
             setProblem(null);
           }}
-          {...(full ? { hint: limitText } : {})}
-          {...(problem ? { error: say(problem) } : {})}
+          {...(full ? { hint: repeatText('food.repeat.limit') } : {})}
+          {...(problem ? { error: repeatText(problem) } : {})}
         />
       </div>
-      <Button variant="secondary" onPress={add} {...(full ? { blockedReason: limitText } : {})}>
+      <Button variant="secondary" onPress={add} {...(full ? { blockedReason: repeatText('food.repeat.limit') } : {})}>
         {t('food.repeat.add')}
       </Button>
       <h3>{t('food.repeat.chosen')}</h3>
@@ -167,7 +149,7 @@ export function RepeatEntryDialog(props: RepeatEntryDialogProps): ReactElement |
       <output aria-live="polite">{dates.length === 0 ? '' : count}</output>
       {message ? (
         <p role="alert" className="field__error">
-          {say(message)}
+          {repeatText(message)}
         </p>
       ) : null}
     </Dialog>

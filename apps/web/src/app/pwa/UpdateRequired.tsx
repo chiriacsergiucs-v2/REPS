@@ -1,9 +1,9 @@
 // "Update required" (C-PL-05, D-450, T-245): this build is older than the oldest build the server supports, so the
 // shell shows this in place of the screens and no command is sent. "Reîncarcă" activates a waiting new version or
 // reloads the page.
+import { ScreenTitle } from '../../ui-kit/index.ts';
 import { useEffect, useRef, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { ScreenTitle } from '../ScreenTitle.tsx';
 import { updateStore } from './update.ts';
 
 export function UpdateRequired(): ReactElement {

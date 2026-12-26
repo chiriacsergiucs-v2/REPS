@@ -2,6 +2,7 @@
 // targets. Absolute units only; the unit follows the nutrient; an optional weekday. Owner-only. The save is confirmed before
 // the list changes. No recommendation and no reference value. The start date is picked in the native date picker (DateField, Question 763), as
 // the goal form's.
+import { targetDayText } from '@reps/app-core/food-targets';
 import { t, type MessageKey } from '@reps/i18n';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
 import {
@@ -9,7 +10,6 @@ import {
   formatAmount,
   TARGET_NUTRIENTS,
   validateTargetInput,
-  type NutrientTarget,
   type TargetDraft,
   type TargetField,
 } from '@reps/domain-food';
@@ -27,9 +27,6 @@ import { useSingleFlight } from '../use-single-flight.ts';
 import { targetMessage } from '@reps/app-core/food';
 
 const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;
-
-const dayText = (weekday: NutrientTarget['weekday']): string =>
-  weekday === null ? t('food.targets.everyDay') : t(WEEKDAY_KEY[weekday]);
 
 export function TargetsSection({
   accountId,
@@ -93,7 +90,7 @@ export function TargetsSection({
             nutrient: t(NUTRIENT_LABEL[target.nutrient]),
             amount: target.nutrient === 'water' ? mlText(Number(target.amount)) : formatAmount(target.amount),
             unit: t(AMOUNT_UNIT_KEY[target.unit]),
-            day: dayText(target.weekday),
+            day: targetDayText(target.weekday),
           })}
         </AppText>
       ))}

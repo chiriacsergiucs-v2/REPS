@@ -12,10 +12,9 @@ import type { WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, deviceZone } from '@reps/shared/time';
-import { LoadingState, readFailureText, useRefocus, ReadError } from '../ui-kit/index.ts';
+import { LoadingState, readFailureText, useRefocus, ReadError, ScreenTitle } from '../ui-kit/index.ts';
 import { clientPath, ConnectionError, DeniedScreen, useTrainerConnection } from './ClientPage.tsx';
 import { href } from './router.tsx';
-import { ScreenTitle } from './ScreenTitle.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { clientLabel, coachingSwitches, dayText, setText } from './trainer-shared.ts';
 

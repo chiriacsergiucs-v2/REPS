@@ -4,18 +4,17 @@
 // through `foodRoutineItems.saveRoutineItem` (C-FO-52) with the held operation id, so a retry writes once (ADR-010);
 // the server checks the values and a bad one comes back typed. Mounted only with F-031 Scheduled food suggestions.
 // No delete (an item is switched off with "active"), no push or email. Texts through t().
+import { EMPTY_ROUTINE, routineForm, routineMessage, type RoutineForm as Form } from '@reps/app-core/food-forms';
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import { t, type MessageKey } from '@reps/i18n';
-import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { t } from '@reps/i18n';
+import { pendingKey, runWithPending } from '@reps/backend';
 import {
   validateRoutineItem,
-  type Basis,
-  type EnergyUnit,
   type RoutineItem,
   type RoutineItemProblems,
   type Weekday,
 } from '@reps/domain-food/model';
-import type { FoodRoutineItems, FoodSuggestions, RoutineItemError } from '@reps/domain-food';
+import type { FoodRoutineItems, FoodSuggestions } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
 import {
   afterDialogClosed,
@@ -32,7 +31,7 @@ import {
   useLeaveGuard,
   ReadError,
 } from '../../../ui-kit/index.ts';
-import { baseCommandMessage, BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, type FoodContext, UNITS, BASES } from './shared.ts';
+import { BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, type FoodContext, UNITS, BASES } from './shared.ts';
 import './food.css';
 
 export interface RoutineScreenProps extends FoodContext {
@@ -44,45 +43,8 @@ export interface RoutineScreenProps extends FoodContext {
 
 const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
 
-type Form = {
-  itemId?: Uuid;
-  revision?: number;
-  name: string;
-  energy: string;
-  unit: EnergyUnit | null;
-  basis: Basis | null;
-  portion: string;
-  days: ReadonlySet<Weekday>;
-  active: boolean;
-};
-const EMPTY: Form = { name: '', energy: '', unit: null, basis: null, portion: '', days: new Set(), active: true };
-
-const fromItem = (item: RoutineItem): Form => ({
-  itemId: item.id,
-  ...(item.revision === undefined ? {} : { revision: item.revision }),
-  name: item.foodName ?? '',
-  // Input text, never grouped: the parser reads "." as the decimal mark.
-  energy: item.labelEnergyValue.replace('.', ','),
-  unit: item.energyUnit,
-  basis: item.basis,
-  portion: item.portionQuantity.replace('.', ','),
-  days: new Set(item.weekdays),
-  active: item.active,
-});
-
 /** The form as one comparable value (the weekdays are a set). */
 const snapshot = (form: Form): string => JSON.stringify({ ...form, days: [...form.days].sort() });
-
-function failMessage(error: CommandError<RoutineItemError>): MessageKey {
-  const base = baseCommandMessage(error);
-  if (base) return base;
-  switch (error.kind) {
-    case 'stale_revision':
-      return 'conflict.title';
-    default:
-      return 'error.generic';
-  }
-}
 
 type Load =
   { kind: 'loading' } | { kind: 'ready'; items: RoutineItem[] } | { kind: 'error'; error: { readonly kind: string } };
@@ -123,7 +85,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
         props.itemId && !opened.current ? result.value.items.find((i) => i.id === props.itemId) : undefined;
       if (wanted) {
         opened.current = true;
-        openForm(fromItem(wanted));
+        openForm(routineForm(wanted));
       }
     });
     return () => {
@@ -172,7 +134,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
     inFlight.current = false;
     setBusy(false);
     if (!done.ok) {
-      setMessage({ tone: 'error', text: t(failMessage(done.error)) });
+      setMessage({ tone: 'error', text: t(routineMessage(done.error)) });
       if (done.error.kind === 'stale_revision') await refresh(form.itemId);
       return;
     }
@@ -214,7 +176,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
                   <li key={item.id} className="food__entry">
                     <span className="food__entry-text">{summary}</span>
                     {item.active ? null : <span className="food__meta">{t('food.routine.inactive')}</span>}
-                    <Button variant="secondary" onPress={() => openForm(fromItem(item))}>
+                    <Button variant="secondary" onPress={() => openForm(routineForm(item))}>
                       {t('food.suggestions.edit', { name })}
                     </Button>
                   </li>
@@ -226,7 +188,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
             variant="primary"
             onPress={() => {
               setErrors({});
-              openForm(EMPTY);
+              openForm(EMPTY_ROUTINE);
             }}
           >
             {t('food.routine.add')}

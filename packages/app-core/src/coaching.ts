@@ -2,6 +2,7 @@
 import type { CommandError } from '@reps/backend';
 import { TEXT_MAX_LENGTH, type CoachingError } from '@reps/domain-coaching';
 import { LOCALE, t } from '@reps/i18n';
+import { baseCommandMessage } from '@reps/i18n/command-message';
 
 /** "Textul poate avea cel mult 2.000 de caractere." (OPEN-401, Tasks 124 and 126). */
 export function tooLongText(max: number = TEXT_MAX_LENGTH): string {
@@ -10,9 +11,8 @@ export function tooLongText(max: number = TEXT_MAX_LENGTH): string {
 
 /** The message of a command error that has no field of its own. */
 export function commandText(error: CommandError<CoachingError>): string {
-  if (error.kind === 'offline') return t('error.offlineWrite');
-  if (error.kind === 'unauthenticated') return t('auth.expired');
-  if (error.kind === 'consent_required') return t('consent.required');
+  const base = baseCommandMessage(error);
+  if (base) return t(base);
   if (error.kind === 'invalid' && error.field === 'body' && error.code === 'too_long') return tooLongText();
   if (error.kind === 'invalid') return t('coach.textRequired');
   return t('error.generic');

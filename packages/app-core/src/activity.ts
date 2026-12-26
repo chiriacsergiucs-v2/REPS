@@ -1,14 +1,33 @@
 // The one-line texts of an activity entry, once for the web and the Expo app (ADR-041). Its own subpath, so the activity
 // copy table loads only with the activity screen (QG-18, D-481).
-import type { ActivityEntry, ActivityValues } from '@reps/domain-strength';
+import {
+  activityProblemKey,
+  activityProblemMax,
+  type ActivityEntry,
+  type ActivityField,
+  type ActivityProblem,
+  type ActivityValues,
+} from '@reps/domain-strength';
 import { formatDecimal, pluralText } from '@reps/i18n';
-import { tActivity } from '@reps/i18n/activity';
+import { tActivity, tActivityText } from '@reps/i18n/activity';
 import type { Decimal } from '@reps/shared/decimal';
 
 /** "1 pas", "5 pași", "20 de pași"; text that is not a number takes the plain plural. */
 function stepsText(value: string, count: number): string {
   return pluralText(tActivity('activity.summary.steps', { value }), Number.isFinite(count) ? count : 2);
 }
+
+/** The text of a field's problem; a too-long problem names its limit (A10-8). */
+export function activityProblemText(problem: ActivityProblem): string {
+  const max = activityProblemMax(problem);
+  return tActivityText(
+    activityProblemKey(problem),
+    max === null ? undefined : { max: formatDecimal(String(max) as Decimal) },
+  );
+}
+
+export const isActivityField = (field: string): field is ActivityField =>
+  ['activityDate', 'kind', 'durationSeconds', 'distanceM', 'steps', 'note', 'measures'].includes(field);
 
 /** The measures of an entry as one line: duration, distance and steps, whichever are given. */
 export function measuresText(entry: Pick<ActivityEntry, 'durationSeconds' | 'distanceM' | 'steps'>): string {

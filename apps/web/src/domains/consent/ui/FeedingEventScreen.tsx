@@ -26,8 +26,9 @@ import {
   TextField,
   useFocusAfterRemoval,
   useLoad,
+  ScreenTitle,
 } from '../../../ui-kit/index.ts';
-import { RetryBlock, Title } from './parts.tsx';
+import { RetryBlock } from './parts.tsx';
 
 export interface FeedingEventScreenProps {
   data: CircleData;
@@ -47,7 +48,9 @@ export function FeedingEventScreen(props: FeedingEventScreenProps): ReactElement
   const circle = list.status === 'ready' ? list.value[index] : undefined;
   return (
     <div className="screen consent">
-      <Title>{circle ? tCircle('circle.profile', { n: String(index + 1) }) : tCircle('circle.title')}</Title>
+      <ScreenTitle>
+        {circle ? tCircle('circle.profile', { n: String(index + 1) }) : tCircle('circle.title')}
+      </ScreenTitle>
       {list.status === 'loading' ? <LoadingState rows={3} /> : null}
       {list.status === 'error' ? <RetryBlock onRetry={reload} error={list.error} /> : null}
       {list.status === 'ready' && !circle ? <EmptyState text={tCircle('circle.error.notFound')} /> : null}

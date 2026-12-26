@@ -18,8 +18,9 @@ import {
   TextField,
   useFocusAfterRemoval,
   useLoad,
+  ScreenTitle,
 } from '../../../ui-kit/index.ts';
-import { Title, useSocialCommand } from './shared.tsx';
+import { useSocialCommand } from './shared.tsx';
 
 export interface FriendsListScreenProps {
   data: SocialData;
@@ -135,7 +136,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
 
   return (
     <div className="screen social">
-      <Title>{tSocial('social.friends.title')}</Title>
+      <ScreenTitle>{tSocial('social.friends.title')}</ScreenTitle>
       <p>{tSocial('social.friends.privacy')}</p>
       {/* The pressed row may be gone after a reload: its refusal then shows here. */}
       {failure && !anchors.some((at) => at === pressed) ? <p role="alert">{failure}</p> : null}

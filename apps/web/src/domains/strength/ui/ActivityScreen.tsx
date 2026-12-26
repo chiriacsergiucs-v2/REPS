@@ -6,9 +6,8 @@
 // (ADR-030, Question 53). The copy is in its own table (ro-activity.ts) loaded with this chunk (QG-18, D-481).
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { formatCivilDate, formatDecimal, t, type MessageKey } from '@reps/i18n';
-import { tActivity, tActivityText } from '@reps/i18n/activity';
-import type { Decimal } from '@reps/shared/decimal';
+import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
+import { tActivity } from '@reps/i18n/activity';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import {
   Button,
@@ -32,8 +31,6 @@ import {
 } from '../../../ui-kit/index.ts';
 import type { ActivityServer } from '@reps/domain-strength/data';
 import {
-  activityProblemKey,
-  activityProblemMax,
   activityValuesOf,
   emptyActivityValues,
   toActivityFormValues,
@@ -47,16 +44,7 @@ import {
 import type { StrengthContext } from './shared.tsx';
 import './strength.css';
 import { activityMessage } from '@reps/app-core/strength';
-import { measuresText, typedText } from '@reps/app-core/activity';
-
-/** The text of a problem; a too-long problem names its limit (A10-8). */
-function problemText(problem: ActivityProblem): string {
-  const max = activityProblemMax(problem);
-  return tActivityText(
-    activityProblemKey(problem),
-    max === null ? undefined : { max: formatDecimal(String(max) as Decimal) },
-  );
-}
+import { activityProblemText, isActivityField, measuresText, typedText } from '@reps/app-core/activity';
 
 type Values = ActivityValues;
 
@@ -69,9 +57,6 @@ type Save =
   | { kind: 'conflict' }
   | { kind: 'error'; messageKey: MessageKey };
 type Conflict = { current: ActivityEntry; mine: Values };
-
-const isField = (field: string): field is ActivityField =>
-  ['activityDate', 'kind', 'durationSeconds', 'distanceM', 'steps', 'note', 'measures'].includes(field);
 
 export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: ActivityServer }): ReactElement {
   const { accountId, now, zone } = ctx;
@@ -197,7 +182,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       setConflict({ current: error.current, mine: current.values });
       return;
     }
-    if (error.kind === 'invalid' && isField(error.field)) {
+    if (error.kind === 'invalid' && isActivityField(error.field)) {
       setSaveState({ kind: 'idle' });
       setForm({ ...current, problems: [{ kind: 'invalid', field: error.field, code: error.code }] });
       return;
@@ -257,7 +242,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const set = (patch: Partial<Values>) => form && setForm({ ...form, values: { ...form.values, ...patch } });
   const problemOf = (...fields: ActivityField[]): string | undefined => {
     const found = form?.problems.find((p) => fields.includes(p.field));
-    return found ? problemText(found) : undefined;
+    return found ? activityProblemText(found) : undefined;
   };
   const measuresProblem = problemOf('measures');
   // "Give a duration, a distance or a step count" is written once and belongs to each of those fields.

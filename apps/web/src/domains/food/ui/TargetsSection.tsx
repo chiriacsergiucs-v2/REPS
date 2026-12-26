@@ -1,6 +1,7 @@
 // Targets section of SCR-056 (F-095; screens.md › SCR-056; D-484): list and add nutrient and water targets. Absolute
 // units only; the unit follows the nutrient; an optional weekday. Owner-only. The save is confirmed before the list
 // changes. No recommendation and no reference value.
+import { targetDayText } from '@reps/app-core/food-targets';
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
@@ -28,9 +29,6 @@ import './food.css';
 import { targetMessage } from '@reps/app-core/food';
 
 const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;
-
-const dayText = (weekday: NutrientTarget['weekday']): string =>
-  weekday === null ? t('food.targets.everyDay') : t(WEEKDAY_KEY[weekday]);
 
 export function TargetsSection(props: FoodContext): ReactElement {
   const { data, accountId, today, online } = props;
@@ -138,7 +136,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
                   nutrient: t(NUTRIENT_LABEL[target.nutrient]),
                   amount: decimalText(target.amount),
                   unit: t(AMOUNT_UNIT_KEY[target.unit]),
-                  day: dayText(target.weekday),
+                  day: targetDayText(target.weekday),
                 })}
               </span>
             </li>

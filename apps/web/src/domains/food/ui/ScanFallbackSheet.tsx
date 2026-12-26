@@ -4,10 +4,10 @@
 // name. The scan screen (SCR-071, Task 254) supplies the name search; the button shows only when the caller does.
 // With F-135 it also offers to report a missing or wrong product (Task 335; CatalogReport).
 // All text through t() (QG-07).
-import type { ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
-import { BottomSheet, Button } from '../../../ui-kit/index.ts';
+import { afterDialogClosed, BottomSheet, Button, DiscardConfirm } from '../../../ui-kit/index.ts';
 import { CatalogReport, type CatalogReportProps } from './CatalogReport.tsx';
 
 export type ScanFallbackReason = 'not_found' | 'wrong_choice' | 'unreadable';
@@ -32,13 +32,18 @@ export interface ScanFallbackSheetProps {
 }
 
 export function ScanFallbackSheet(props: ScanFallbackSheetProps): ReactElement | null {
+  const [dirty, setDirty] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const cancel = () => (dirty ? setAsking(true) : props.onCancel());
   return (
     <BottomSheet
       open={props.open}
       title={t('food.scan.fallback.title')}
       onClose={props.onCancel}
+      dirty={dirty}
+      onDiscardRequest={() => setAsking(true)}
       footer={
-        <Button variant="text" onPress={props.onCancel}>
+        <Button variant="text" onPress={cancel}>
           {t('food.scan.fallback.cancel')}
         </Button>
       }
@@ -53,8 +58,16 @@ export function ScanFallbackSheet(props: ScanFallbackSheetProps): ReactElement |
         {t('food.scan.fallback.enterLabel')}
       </Button>
       {__FEATURE_F_135__ && props.accountId ? (
-        <CatalogReport accountId={props.accountId} issues={props.issues} />
+        <CatalogReport accountId={props.accountId} issues={props.issues} onDirtyChange={setDirty} />
       ) : null}
+      <DiscardConfirm
+        open={asking}
+        onKeep={() => setAsking(false)}
+        onDiscard={() => {
+          setAsking(false);
+          afterDialogClosed(props.onCancel);
+        }}
+      />
     </BottomSheet>
   );
 }

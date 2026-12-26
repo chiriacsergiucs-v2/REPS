@@ -27,6 +27,8 @@ export interface RecipeStepsEditorProps extends FoodContext {
   recipeId: Uuid;
   /** The recipe's revision as it was read. */
   revision: number;
+  /** Reads the revision again after a stale save, so a retry can be accepted; null when it cannot be read. */
+  readRevision?: () => Promise<number | null>;
 }
 
 export function RecipeStepsEditor(props: RecipeStepsEditorProps): ReactElement {
@@ -110,6 +112,11 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
     inFlight.current = false;
     setBusy(false);
     if (!done.ok) {
+      if (done.error.kind === 'stale_revision') {
+        const revision = await props.readRevision?.();
+        // The typed steps stay; only the base of the next save moves.
+        if (revision != null) setSaved((prev) => ({ ...prev, revision }));
+      }
       return setError(done.error.kind === 'stale_revision' ? tPrep('food.steps.stale') : t(commandMessage(done.error)));
     }
     setSaved({ revision: done.value.revision, steps: JSON.stringify(input.steps) });

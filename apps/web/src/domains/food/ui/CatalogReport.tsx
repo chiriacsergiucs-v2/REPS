@@ -16,7 +16,7 @@ import {
   type FoodCatalogIssues,
 } from '@reps/domain-food';
 import { prepareImage, type ImageType } from '../../../platform/image/index.ts';
-import { Button, TextField, useDiscardGuard } from '../../../ui-kit/index.ts';
+import { Button, TextField, useDiscardGuard, useFocusWhenLost } from '../../../ui-kit/index.ts';
 import { baseCommandMessage } from './shared.ts';
 
 /**
@@ -74,6 +74,10 @@ export function CatalogReport({
     return () => onDirtyChange?.(false);
   }, [dirty, onDirtyChange]);
 
+  // The sent line takes the focus the removed send button held. Its region is always mounted, so it is announced.
+  const sentLine = useRef<HTMLParagraphElement>(null);
+  useFocusWhenLost(status.kind === 'sent', () => sentLine.current);
+
   const send = async () => {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -112,67 +116,78 @@ export function CatalogReport({
     setStatus({ kind: 'idle' });
   };
 
-  if (status.kind === 'sent') return <p role="status">{tReport('food.scan.report.sent')}</p>;
-  if (!open) {
+  const sent = status.kind === 'sent';
+  const body = () => {
+    if (!open) {
+      return (
+        <Button variant="text" onPress={() => setOpen(true)}>
+          {tReport('food.scan.report.action')}
+        </Button>
+      );
+    }
     return (
-      <Button variant="text" onPress={() => setOpen(true)}>
-        {tReport('food.scan.report.action')}
-      </Button>
-    );
-  }
-  return (
-    <div className="food__report">
-      <TextField
-        label={tReport('food.scan.report.description')}
-        value={description}
-        onChange={(value) => change(() => setDescription(value))}
-        multiline
-        readOnly={sending}
-        autoFocus
-      />
-      <div className="field">
-        <label htmlFor={photosId} className="field__label">
-          {tReport('food.scan.report.photos')}
-        </label>
-        <input
-          id={photosId}
-          type="file"
-          accept={CATALOG_ISSUE_PHOTO_TYPES.join(',')}
-          multiple
-          disabled={sending}
-          onChange={(event) => {
-            const chosen = Array.from(event.target.files ?? []);
-            change(() => setPhotos(chosen));
-          }}
+      <div className="food__report">
+        <TextField
+          label={tReport('food.scan.report.description')}
+          value={description}
+          onChange={(value) => change(() => setDescription(value))}
+          multiline
+          readOnly={sending}
+          autoFocus
         />
-        {photos.length > 0 ? (
-          <ul>
-            {photos.map((photo, index) => (
-              <li key={[index, photo.name].join()}>{photo.name}</li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-      {status.kind === 'invalid' ? (
-        <div role="alert">
-          {status.problems.map((problem) => (
-            <p key={[problem.messageKey, problem.position].join()}>{t(problem.messageKey)}</p>
-          ))}
+        <div className="field">
+          <label htmlFor={photosId} className="field__label">
+            {tReport('food.scan.report.photos')}
+          </label>
+          <input
+            id={photosId}
+            type="file"
+            accept={CATALOG_ISSUE_PHOTO_TYPES.join(',')}
+            multiple
+            disabled={sending}
+            onChange={(event) => {
+              const chosen = Array.from(event.target.files ?? []);
+              change(() => setPhotos(chosen));
+            }}
+          />
+          {photos.length > 0 ? (
+            <ul>
+              {photos.map((photo, index) => (
+                <li key={[index, photo.name].join()}>{photo.name}</li>
+              ))}
+            </ul>
+          ) : null}
         </div>
-      ) : null}
-      {status.kind === 'failed' ? (
-        <p role="alert">
-          {'refusedPhoto' in status.failure
-            ? tReport('food.scan.report.photoRefused', { position: String(status.failure.refusedPhoto) })
-            : status.failure.key === 'food.scan.report.failed' || status.failure.key === 'food.scan.report.unconfirmed'
-              ? tReport(status.failure.key)
-              : t(status.failure.key)}
-        </p>
-      ) : null}
-      <Button variant="secondary" busy={sending} onPress={() => void send()}>
-        {status.kind === 'failed' ? t('action.retry') : tReport('food.scan.report.send')}
-      </Button>
-      {guard}
-    </div>
+        {status.kind === 'invalid' ? (
+          <div role="alert">
+            {status.problems.map((problem) => (
+              <p key={[problem.messageKey, problem.position].join()}>{t(problem.messageKey)}</p>
+            ))}
+          </div>
+        ) : null}
+        {status.kind === 'failed' ? (
+          <p role="alert">
+            {'refusedPhoto' in status.failure
+              ? tReport('food.scan.report.photoRefused', { position: String(status.failure.refusedPhoto) })
+              : status.failure.key === 'food.scan.report.failed' || status.failure.key === 'food.scan.report.unconfirmed'
+                ? tReport(status.failure.key)
+                : t(status.failure.key)}
+          </p>
+        ) : null}
+        <Button variant="secondary" busy={sending} onPress={() => void send()}>
+          {status.kind === 'failed' ? t('action.retry') : tReport('food.scan.report.send')}
+        </Button>
+        {guard}
+      </div>
+    );
+  };
+
+  return (
+    <>
+      <p ref={sentLine} role="status" tabIndex={-1}>
+        {sent ? tReport('food.scan.report.sent') : ''}
+      </p>
+      {sent ? null : body()}
+    </>
   );
 }

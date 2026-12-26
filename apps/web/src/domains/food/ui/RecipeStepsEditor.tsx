@@ -16,6 +16,8 @@ import {
   ReadError,
   TextField,
   useDiscardGuard,
+  useFocusAfterRemoval,
+  useFocusRefusal,
   useLoad,
   useToast,
 } from '../../../ui-kit/index.ts';
@@ -82,6 +84,9 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const toast = useToast();
+  const [list, refused] = useFocusRefusal<HTMLOListElement>();
+  const watchRemoval = useFocusAfterRemoval();
+  const addButton = useRef<HTMLButtonElement>(null);
   const guard = useDiscardGuard(JSON.stringify(asInput(rows)) !== saved.steps);
 
   const change = (next: Row[]) => {
@@ -100,7 +105,10 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
   const save = async (): Promise<void> => {
     if (inFlight.current) return;
     const found = problemOf(rows);
-    if (found) return setProblem(found);
+    if (found) {
+      setProblem(found);
+      return refused();
+    }
     if (!online) return setError(t('error.offlineWrite'));
     const input = { recipeId, baseRevision: saved.revision, steps: asInput(rows) };
     inFlight.current = true;
@@ -114,8 +122,10 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
     if (!done.ok) {
       if (done.error.kind === 'stale_revision') {
         const revision = await props.readRevision?.();
+        // The recipe could not be read again: the next save would be refused too, so that is what is said.
+        if (revision === null) return setError(tPrep('food.steps.rereadFailed'));
         // The typed steps stay; only the base of the next save moves.
-        if (revision != null) setSaved((prev) => ({ ...prev, revision }));
+        if (revision !== undefined) setSaved((prev) => ({ ...prev, revision }));
       }
       return setError(done.error.kind === 'stale_revision' ? tPrep('food.steps.stale') : t(commandMessage(done.error)));
     }
@@ -129,7 +139,7 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
   return (
     <>
       {rows.length === 0 ? <p>{tPrep('food.steps.empty')}</p> : null}
-      <ol className="food__list">
+      <ol ref={list} className="food__list">
         {rows.map((row, index) => {
           const n = String(index + 1);
           return (
@@ -170,7 +180,10 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
                 variant="text"
                 accessibleName={tPrep('food.steps.removeName', { n })}
                 locked={busy}
-                onPress={() => change(rows.filter((other) => other.id !== row.id))}
+                onPress={() => {
+                  watchRemoval(document.activeElement?.closest('li') ?? null, () => addButton.current);
+                  change(rows.filter((other) => other.id !== row.id));
+                }}
               >
                 {tPrep('food.steps.remove')}
               </Button>
@@ -182,6 +195,7 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
         {error ?? ''}
       </p>
       <Button
+        buttonRef={addButton}
         variant="secondary"
         locked={busy}
         onPress={() =>

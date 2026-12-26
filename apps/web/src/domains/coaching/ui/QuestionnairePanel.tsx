@@ -1,14 +1,17 @@
 // The trainer's questionnaire of one pair on SCR-042 (Task 461, F-073): the questions, one per line, and the weekday.
 // No answer is read here: the database gives the trainer none (no read rule is decided yet).
-import { useCallback, useState, type ReactElement } from 'react';
+import { useCallback, useRef, useState, type ReactElement } from 'react';
 import { newOperationId } from '@reps/backend';
 import type { CoachingQuestionnaire, Questionnaire } from '@reps/domain-coaching';
 import { LOCALE, t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import { err } from '@reps/shared/result';
 import type { IsoWeekday } from '@reps/shared/time';
 import {
+  afterDialogClosed,
   Button,
   ChoiceGroup,
+  ConfirmDialog,
   Dialog,
   LoadingState,
   readFailureText,
@@ -29,6 +32,8 @@ export interface QuestionnairePanelProps {
   data: CoachingQuestionnaire;
   accountId: AccountId;
   relationshipId: Uuid;
+  /** Offline the panel stays mounted, so the typed questions are kept, and shows no client data (ADR-011). */
+  online?: boolean;
 }
 
 type Editor = {
@@ -38,25 +43,42 @@ type Editor = {
   opId: OperationId;
   sending: boolean;
   message: string | null;
+  /** What the dialog opened with; anything else is unsaved input. */
+  initial: { text: string; weekday: string };
 };
 
-export function QuestionnairePanel({ data, accountId, relationshipId }: QuestionnairePanelProps): ReactElement {
-  const read = useCallback(() => data.getQuestionnaire(relationshipId), [data, relationshipId]);
+export function QuestionnairePanel(props: QuestionnairePanelProps): ReactElement {
+  const { data, accountId, relationshipId, online = true } = props;
+  // Offline nothing is read; coming back online is a new read.
+  const read = useCallback(
+    async () => (online ? data.getQuestionnaire(relationshipId) : err({ kind: 'offline' as const })),
+    [data, relationshipId, online],
+  );
   const [loaded, reload] = useLoad(read);
   const [saved, setSaved] = useState<Questionnaire | null>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
   const fromRead = loaded.status === 'ready' ? loaded.value : null;
   const current = saved && (!fromRead || saved.revision >= fromRead.revision) ? saved : fromRead;
 
-  const open = () =>
-    setEditor({
+  const [discard, setDiscard] = useState(false);
+  const field = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  const dirty = editor !== null && (editor.text !== editor.initial.text || editor.weekday !== editor.initial.weekday);
+  const close = () => (dirty ? setDiscard(true) : setEditor(null));
+
+  const open = () => {
+    const initial = {
       text: current?.questions.join('\n') ?? '',
       weekday: String(current?.weekday ?? 1) as Editor['weekday'],
+    };
+    setEditor({
+      ...initial,
+      initial,
       base: current?.revision ?? null,
       opId: newOperationId(),
       sending: false,
       message: null,
     });
+  };
 
   // Any change is a new payload, so a new operation id.
   const change = (patch: Partial<Editor>) =>
@@ -73,6 +95,8 @@ export function QuestionnairePanel({ data, accountId, relationshipId }: Question
       return;
     }
     setEditor({ ...editor, sending: true, message: null });
+    // An answer that arrives after the dialog closed, or after another one opened, leaves the editor as it is.
+    const settle = (next: Editor | null) => setEditor((e) => (e?.opId === editor.opId ? next : e));
     void data
       .define(
         { relationshipId, questions, weekday: Number(editor.weekday) as IsoWeekday, baseRevision: editor.base },
@@ -81,17 +105,17 @@ export function QuestionnairePanel({ data, accountId, relationshipId }: Question
       .then((result) => {
         if (result.ok) {
           setSaved(result.value);
-          setEditor(null);
+          settle(null);
           reload();
           return;
         }
         const e = result.error;
         if (e.kind === 'unconfirmed') {
-          setEditor({ ...editor, sending: false, message: t('state.unconfirmed') });
+          settle({ ...editor, sending: false, message: t('state.unconfirmed') });
         } else if (e.kind === 'stale_revision') {
           // The typed text stays; the next save is over the current revision.
           reload();
-          setEditor({
+          settle({
             ...editor,
             base: e.currentRevision,
             opId: newOperationId(),
@@ -99,7 +123,7 @@ export function QuestionnairePanel({ data, accountId, relationshipId }: Question
             message: t('coaching.questionnaire.stale'),
           });
         } else {
-          setEditor({ ...editor, opId: newOperationId(), sending: false, message: commandText(e) });
+          settle({ ...editor, opId: newOperationId(), sending: false, message: commandText(e) });
         }
       });
   };
@@ -107,39 +131,60 @@ export function QuestionnairePanel({ data, accountId, relationshipId }: Question
   return (
     <section aria-labelledby="questionnaire-heading">
       <h2 id="questionnaire-heading">{t('coaching.questionnaire.heading')}</h2>
-      {loaded.status === 'loading' && !current ? <LoadingState rows={1} /> : null}
-      {loaded.status === 'error' && !current ? (
-        <ReadError text={readFailureText(loaded.error)} onRetry={reload} />
-      ) : null}
-      {current ? (
+      {!online ? (
+        <p>{t('client.offline')}</p>
+      ) : (
         <>
-          <p>{t('coaching.questionnaire.schedule', { day: weekdayName(current.weekday) })}</p>
-          <ol>
-            {current.questions.map((question, i) => (
-              <li key={i} className="coaching__body">
-                {question}
-              </li>
-            ))}
-          </ol>
+        {loaded.status === 'loading' && !current ? <LoadingState rows={1} /> : null}
+        {loaded.status === 'error' && !current ? (
+          <ReadError text={readFailureText(loaded.error)} onRetry={reload} />
+        ) : null}
+        {current ? (
+          <>
+            <p>{t('coaching.questionnaire.schedule', { day: weekdayName(current.weekday) })}</p>
+            <ol>
+              {current.questions.map((question, i) => (
+                <li key={i} className="coaching__body">
+                  {question}
+                </li>
+              ))}
+            </ol>
+          </>
+        ) : null}
+        {current || loaded.status === 'ready' ? (
+          <Button variant="secondary" onPress={open}>
+            {t(current ? 'coaching.questionnaire.edit' : 'coaching.questionnaire.define')}
+          </Button>
+        ) : null}
         </>
-      ) : null}
-      {current || loaded.status === 'ready' ? (
-        <Button variant="secondary" onPress={open}>
-          {t(current ? 'coaching.questionnaire.edit' : 'coaching.questionnaire.define')}
-        </Button>
-      ) : null}
+      )}
       <p className="coaching__hint">{t('coaching.questionnaire.private')}</p>
+      <ConfirmDialog
+        open={discard}
+        title={t('form.discardText')}
+        confirmLabel={t('note.discardAction')}
+        cancelLabel={t('note.keepEditing')}
+        tone="danger"
+        onConfirm={() => {
+          setDiscard(false);
+          afterDialogClosed(() => setEditor(null));
+        }}
+        onCancel={() => setDiscard(false)}
+      />
       {editor ? (
         <Dialog
           title={t('coaching.questionnaire.heading')}
           open
           onClose={() => setEditor(null)}
+          initialFocus={field}
+          dirty={dirty}
+          onDiscardRequest={() => setDiscard(true)}
           footer={
             <>
               <Button variant="primary" onPress={save} busy={editor.sending}>
                 {t('action.save')}
               </Button>
-              <Button variant="text" onPress={() => setEditor(null)}>
+              <Button variant="text" onPress={close}>
                 {t('action.cancel')}
               </Button>
             </>
@@ -151,7 +196,7 @@ export function QuestionnairePanel({ data, accountId, relationshipId }: Question
             value={editor.text}
             onChange={(text) => change({ text })}
             multiline
-            autoFocus
+            inputRef={field}
             readOnly={editor.sending}
           />
           <ChoiceGroup

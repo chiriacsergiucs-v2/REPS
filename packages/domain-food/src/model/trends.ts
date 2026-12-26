@@ -83,3 +83,34 @@ function distance(a: Decimal, b: Decimal): Decimal {
   const difference = addDecimals(a, multiplyDecimals(b, '-1' as Decimal));
   return compareDecimals(difference, '0' as Decimal) < 0 ? multiplyDecimals(difference, '-1' as Decimal) : difference;
 }
+
+export type SparklinePoint = { date: string; value: number; average: number };
+
+/**
+ * The two polylines of a sparkline (Task 133) as SVG `points`, placed by date so a gap in the log shows as distance.
+ * One day, or one same value, sits in the middle; one point is written twice, so round caps draw it as a dot.
+ */
+export function sparklineLines(
+  points: ReadonlyArray<SparklinePoint>,
+  box: { width: number; height: number; pad: number },
+): { value: string; average: string } {
+  const { width, height, pad } = box;
+  const days = points.map((p) => Date.parse(p.date));
+  const values = points.flatMap((p) => [p.value, p.average]);
+  const [firstDay, lastDay] = [Math.min(...days), Math.max(...days)];
+  const [low, high] = [Math.min(...values), Math.max(...values)];
+  const place = (v: number, from: number, to: number, size: number): number =>
+    to === from ? size / 2 : pad + ((v - from) / (to - from)) * (size - 2 * pad);
+  const line = (key: 'value' | 'average'): string => {
+    const drawn = points
+      .map((p, i) =>
+        [
+          place(days[i] ?? firstDay, firstDay, lastDay, width).toFixed(1),
+          (height - place(p[key], low, high, height)).toFixed(1),
+        ].join(','),
+      )
+      .join(' ');
+    return points.length === 1 ? `${drawn} ${drawn}` : drawn;
+  };
+  return { value: line('value'), average: line('average') };
+}

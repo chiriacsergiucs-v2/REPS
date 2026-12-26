@@ -1,5 +1,5 @@
 -- Server-side loads of outside data: food_library_upsert and strength_exercise_catalog_upsert (migrations
--- 20261231162100 and 162200). Synthetic rows and accounts only (FX-01).
+-- 20261231163100 and 163200). Synthetic rows and accounts only (FX-01).
 begin;
 \ir _helpers.psql
 select plan(9);

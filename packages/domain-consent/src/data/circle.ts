@@ -13,7 +13,16 @@ import type { ReadError } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
-import type { Circle, CircleError, CircleEvent, CircleKind, CirclePermission, CircleRoster } from '../model/circle.ts';
+import {
+  CIRCLE_EVENTS_MAX,
+  type Circle,
+  type CircleError,
+  type CircleEvent,
+  type CircleKind,
+  type CirclePermission,
+  type CircleRoster,
+} from '../model/circle.ts';
+import type { NotFound } from '@reps/shared/errors';
 
 type Opts = Pick<RunOptions, 'operationId' | 'accountId'>;
 
@@ -22,7 +31,7 @@ export interface CircleData {
   /** Newest first, only the kinds the caller may read. */
   listEvents(input: { profileId: Uuid; accountId: AccountId }): Promise<Result<CircleEvent[], ReadError>>;
   /** Guardian only. */
-  roster(input: { circleId: Uuid }): Promise<Result<CircleRoster, ReadError>>;
+  roster(input: { circleId: Uuid }): Promise<Result<CircleRoster, ReadError | NotFound>>;
   removeMember(
     input: { circleId: Uuid; memberId: Uuid },
     opts: Opts,
@@ -90,7 +99,7 @@ export const circleData: CircleData = {
       { subject_profile_id: profileId },
       undefined,
       { column: 'occurred_at', ascending: false },
-      { from: 0, size: 100 },
+      { from: 0, size: CIRCLE_EVENTS_MAX },
     );
     if (!rows.ok) return err(readError(rows.error));
     return ok(
@@ -108,6 +117,8 @@ export const circleData: CircleData = {
     if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as { ok: true; value: CircleRoster } | { ok: false; error: { kind: string } };
     if (body.ok) return ok(body.value);
+    // A definite refusal keeps its kind; anything else is unconfirmed.
+    if (body.error.kind === 'not_found') return err({ kind: 'not_found' });
     return err({ kind: body.error.kind === 'unauthenticated' ? 'unauthenticated' : 'unconfirmed' });
   },
   removeMember({ circleId, memberId }, opts) {

@@ -3,6 +3,15 @@
 export * from './model/index.ts';
 export { transferData, type ReadError, type TransferData } from './data/index.ts';
 export { keepResentImports } from './data/resent.ts';
+export {
+  ROW_STATUS_KEYS,
+  candidateQuery,
+  checkRowForm,
+  importBlockedKey,
+  rowFormOf,
+  type RowForm,
+} from './data/preview-view.ts';
+export { fixImportRow, prepareImport, sendPendingImport } from './data/preview-send.ts';
 export { activityData, type ActivityData } from './data/activities.ts';
 export {
   transferUndo,

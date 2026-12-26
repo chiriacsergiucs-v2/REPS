@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
+import { budgetMessage, budgetOver } from '@reps/app-core/plan';
 import { parseDecimalRo } from '@reps/shared/decimal';
 import { formatCivilDate } from '@reps/i18n';
 import {
@@ -69,17 +70,7 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
       (operationId) => budget.setWeeklyBudget(input, { operationId, accountId }),
     );
     if (!done.ok) {
-      setMessage(
-        t(
-          done.error.kind === 'offline'
-            ? 'error.offlineWrite'
-            : done.error.kind === 'invalid'
-              ? 'food.budget.invalid'
-              : done.error.kind === 'unconfirmed'
-                ? 'food.form.unconfirmed'
-                : 'error.generic',
-        ),
-      );
+      setMessage(t(budgetMessage(done.error)));
       return;
     }
     setMessage(null);
@@ -89,9 +80,7 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
   };
 
   const r = view.state === 'ready' ? view.remaining : null;
-  // Over budget only when the shown whole number is above zero: -0.4 kcal reads as 0 left, not "over by 0".
-  const shown = r?.kind === 'budget' && r.over ? formatEnergy(r.remaining.replace('-', '') as typeof r.remaining) : '0';
-  const over = r?.kind === 'budget' && r.over && shown !== '0';
+  const { over, shown } = budgetOver(r);
   return (
     <section className="food__section" aria-labelledby="food-budget-title">
       <h2 id="food-budget-title" className="food__section-title">

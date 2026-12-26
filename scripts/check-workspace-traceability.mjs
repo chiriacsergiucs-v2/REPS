@@ -456,6 +456,11 @@ function main() {
   }
   if (errors.length) {
     console.error(errors.map((error) => 'FAIL ' + error).join('\n'));
+    if (git(['rev-parse', '--is-shallow-repository']).trim() === 'true') {
+      console.error(
+        'This is a shallow clone, so cited source revisions cannot be proved: run `git fetch --unshallow`, then check again.',
+      );
+    }
     process.exitCode = 1;
   } else {
     console.log(

@@ -2,7 +2,9 @@
 import type { CommandError } from '@reps/backend';
 import {
   formatAmount,
+  formatDayTotals,
   formatEnergy,
+  type DayTotals,
   type EnergyUnit,
   type FastError,
   type FoodError,
@@ -31,6 +33,25 @@ export const decimalText = (value: Decimal): string => decimalFormat.format(valu
 
 /** "{n} intrare | {n} intrări | {n} de intrări" (CLDR ro: one, few, other). */
 export const entriesText = (count: number): string => pluralText(t('food.entries', { n: String(count) }), count);
+
+/**
+ * The energy lines of a day's entries: kcal (or kJ alone) with the entry count, and kJ beside kcal; none without entries.
+ * A unit in `shown` (a goal block already writes its figure) is left out, and the count stays.
+ */
+export function dayTotalLines(totals: DayTotals, shown?: ReadonlySet<EnergyUnit>): string[] {
+  const lines = formatDayTotals(totals);
+  if (lines.length === 0) return [];
+  const entries = entriesText(lines.reduce((n, line) => n + line.entryCount, 0));
+  const kcal = lines.find((line) => line.unit === 'kcal');
+  const kj = lines.find((line) => line.unit === 'kJ');
+  const head =
+    kcal && !shown?.has('kcal')
+      ? t('food.day.total', { kcal: kcal.displayTotal, entries })
+      : !kcal && kj && !shown?.has('kJ')
+        ? t('food.day.totalKjOnly', { kj: kj.displayTotal, entries })
+        : t('food.day.entriesOnly', { entries });
+  return [head, ...(kcal && kj && !shown?.has('kJ') ? [t('food.day.totalKj', { kj: kj.displayTotal })] : [])];
+}
 
 /** One macro total of a day; an unknown one reads "necunoscut", never 0 (BR-008). */
 export function macroText(line: MacroSummaryLine): string {

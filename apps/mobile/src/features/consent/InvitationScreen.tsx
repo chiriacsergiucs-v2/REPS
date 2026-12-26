@@ -2,7 +2,14 @@
 // with the history scope stated under each, Accept or Decline. The preview is a signed-in request made only from this view.
 // Decline sends nothing (SM-1 row 7). Accept is retried with the same operation id (T-092). The same states as
 // apps/web/src/domains/consent/ui/InvitationScreen.tsx; the secret comes from memory (held.ts), never from a route.
-import { consentData, type InvitationError, type InvitationPreview } from '@reps/domain-consent';
+import {
+  consentData,
+  invitationViewKey,
+  invitationViewOf,
+  inviterName,
+  isFinalInvitationError,
+  type InvitationView,
+} from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { AppText, BackControl, Button, Screen, StatusBanner, ToggleRow } from '@reps/ui-native';
@@ -16,46 +23,17 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { clearHeldInvitation, clearHeldSecret, clearLanding, heldFound, heldSecret, noteAccepted } from './held.ts';
 import { LoadingLine } from '../ui.tsx';
 
-type View =
-  | { kind: 'loading' }
-  | { kind: 'offline' }
-  | { kind: 'failed' }
-  | { kind: 'invalid' }
-  | { kind: 'expired' }
-  | { kind: 'own' }
-  | { kind: 'tooMany' }
-  | { kind: 'preview'; preview: InvitationPreview };
-
-function viewOf(error: InvitationError | { kind: string }): View {
-  switch (error.kind) {
-    case 'invitation_invalid':
-      return { kind: 'invalid' };
-    case 'invitation_expired': // D-462: seven days after issue
-      return { kind: 'expired' };
-    case 'own_invitation':
-      return { kind: 'own' };
-    case 'rate_limited':
-      return { kind: 'tooMany' };
-    case 'offline':
-      return { kind: 'offline' };
-    default:
-      return { kind: 'failed' };
-  }
-}
-
-const trainerOf = (p: InvitationPreview) => p.trainerDisplayName ?? p.trainerEmail;
-
 export function InvitationScreen() {
   const router = useRouter();
   const online = useOnline();
   const account = useAccount();
   const secret = heldSecret();
   const found = heldFound();
-  const [view, setView] = useState<View>(() =>
+  const [view, setView] = useState<InvitationView>(() =>
     found?.preview
       ? { kind: 'preview', preview: found.preview }
       : found?.error && found.error.kind !== 'already_connected'
-        ? viewOf(found.error)
+        ? invitationViewOf(found.error)
         : { kind: 'loading' },
   );
   const [attempt, setAttempt] = useState(0);
@@ -77,7 +55,7 @@ export function InvitationScreen() {
     let live = true;
     void consentData.previewInvitation(secret).then((result) => {
       if (!live) return;
-      setView(result.ok ? { kind: 'preview', preview: result.value } : viewOf(result.error));
+      setView(result.ok ? { kind: 'preview', preview: result.value } : invitationViewOf(result.error));
     });
     return () => {
       live = false;
@@ -116,7 +94,7 @@ export function InvitationScreen() {
     setHeld((before) => stillHeld(result, before));
     if (result.ok) {
       clearHeldSecret();
-      noteAccepted({ ...result.value, trainer: trainerOf(view.preview) });
+      noteAccepted({ ...result.value, trainer: inviterName(view.preview) });
       router.replace('/connections');
       return;
     }
@@ -127,13 +105,7 @@ export function InvitationScreen() {
     }
     if (e.kind === 'offline') setAcceptError(t('error.offlineWrite'));
     else if (e.kind === 'already_connected') setView({ ...view, preview: { ...view.preview, alreadyConnected: true } });
-    else if (
-      e.kind === 'invitation_invalid' ||
-      e.kind === 'invitation_expired' ||
-      e.kind === 'own_invitation' ||
-      e.kind === 'rate_limited'
-    )
-      setView(viewOf(e));
+    else if (isFinalInvitationError(e.kind)) setView(invitationViewOf(e));
     else setAcceptError(t('error.generic'));
   };
 
@@ -146,7 +118,7 @@ export function InvitationScreen() {
     );
   }
   if (alreadyConnected && (view.kind === 'preview' || view.kind === 'loading')) {
-    const name = view.kind === 'preview' ? trainerOf(view.preview) : '';
+    const name = view.kind === 'preview' ? inviterName(view.preview) : '';
     return (
       <Screen scroll>
         <BackControl label={t('action.back')} onPress={leave} />
@@ -158,18 +130,8 @@ export function InvitationScreen() {
     );
   }
   if (view.kind !== 'preview') {
-    const text =
-      view.kind === 'invalid'
-        ? t('inv.noLongerValid')
-        : view.kind === 'expired'
-          ? t('inv.expired')
-          : view.kind === 'own'
-            ? t('inv.own')
-            : view.kind === 'tooMany'
-              ? t('auth.tooMany')
-              : view.kind === 'offline'
-                ? t('inv.offline')
-                : null;
+    const textKey = invitationViewKey(view.kind);
+    const text = textKey && t(textKey);
     return (
       <Screen scroll>
         <BackControl label={t('action.back')} onPress={leave} />
@@ -184,7 +146,7 @@ export function InvitationScreen() {
   }
 
   const { preview } = view;
-  const name = trainerOf(preview);
+  const name = inviterName(preview);
   // While an accept is held unconfirmed its operation id goes out again on Retry, so the choices it sent stay as they were
   // (a changed payload under the same id is refused, Task 785).
   const locked = busy || held;

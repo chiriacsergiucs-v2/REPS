@@ -8,7 +8,13 @@ import {
   normalizeCode,
   readInvitationSecret,
 } from '../../../apps/web/src/domains/consent/index.ts';
-import { sharedCategories } from '@reps/domain-consent/model';
+import {
+  invitationViewKey,
+  invitationViewOf,
+  inviterName,
+  isFinalInvitationError,
+  sharedCategories,
+} from '@reps/domain-consent/model';
 
 const TOKEN = 'Tk3n_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-a';
 
@@ -73,5 +79,32 @@ describe('invitation link and code display', () => {
         nutrition: { state: 'not_shared', version: 1 },
       }),
     ).toEqual([]);
+  });
+});
+
+describe('SCR-032 invitation view (web and phone)', () => {
+  test.each([
+    ['invitation_invalid', 'invalid', 'inv.noLongerValid', true],
+    ['invitation_expired', 'expired', 'inv.expired', true],
+    ['own_invitation', 'own', 'inv.own', true],
+    ['rate_limited', 'tooMany', 'auth.tooMany', true],
+    ['offline', 'offline', 'inv.offline', false],
+    ['unconfirmed', 'failed', null, false],
+    ['unauthenticated', 'failed', null, false],
+  ] as const)('%s shows %s', (error, view, key, final) => {
+    expect(invitationViewOf({ kind: error })).toEqual({ kind: view });
+    expect(invitationViewKey(view)).toBe(key);
+    expect(isFinalInvitationError(error)).toBe(final);
+  });
+
+  test('loading and preview have no reason text', () => {
+    expect(invitationViewKey('loading')).toBeNull();
+    expect(invitationViewKey('preview')).toBeNull();
+  });
+
+  test('the inviter is named by display name, else by email', () => {
+    const preview = { trainerDisplayName: 'Ana', trainerEmail: 'a@example.test' };
+    expect(inviterName(preview as never)).toBe('Ana');
+    expect(inviterName({ ...preview, trainerDisplayName: null } as never)).toBe('a@example.test');
   });
 });

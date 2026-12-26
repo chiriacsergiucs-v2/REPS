@@ -6,6 +6,8 @@ import { ACCOUNT_ID, err, fakeIdentity, ok, renderInSession, session } from './h
 import { DAY, ENTRY_ID, deferred, foodDay, foodEntry, ports, resetFakes, state } from './catchup-food-mocks.ts';
 import { pickDate } from './date-picker.ts';
 
+// The weekly budget section reads on its own and has its own retry; left out of the goals cases.
+jest.mock('../../src/features/food/BudgetSection.tsx', () => ({ BudgetSection: () => null }));
 jest.mock('expo-router', () => jest.requireActual('./catchup-food-mocks.ts').expoRouter());
 jest.mock('../../src/platform/network.ts', () => {
   const { state } = jest.requireActual('./catchup-food-mocks.ts');

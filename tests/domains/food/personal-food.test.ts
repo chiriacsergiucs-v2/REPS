@@ -84,3 +84,27 @@ describe('personalFoodPortion', () => {
     expect(!done.ok && done.error).toMatchObject({ kind: 'invalid', field, messageKey });
   });
 });
+
+describe('validatePersonalFood code (Task 291)', () => {
+  test('a valid code is kept as typed; an empty or missing one is left out', () => {
+    const done = validatePersonalFood({ ...draft, code: '4006381333931' });
+    expect(done.ok && done.value.code).toBe('4006381333931');
+    for (const code of ['', undefined]) {
+      const none = validatePersonalFood({ ...draft, ...(code === undefined ? {} : { code }) });
+      expect(none.ok && 'code' in none.value).toBe(false);
+    }
+  });
+
+  test.each([
+    [' 4006381333931', 'not_digits'],
+    ['40063813339a1', 'not_digits'],
+    [' ', 'not_digits'],
+    ['12345', 'bad_length'],
+    ['4006381333932', 'bad_check_digit'],
+  ])('%j is refused as %s, never trimmed', (code, reason) => {
+    const done = validatePersonalFood({ ...draft, code });
+    expect(!done.ok && done.error.map((p) => [p.field, p.code, p.messageKey])).toEqual([
+      ['code', reason, `food.personal.code.${reason}`],
+    ]);
+  });
+});

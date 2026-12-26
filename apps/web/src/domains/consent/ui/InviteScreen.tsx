@@ -37,9 +37,10 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
 
   const discard = useDiscardGuard(!issued && !withheld && (name !== '' || label !== ''));
   const screen = useRef<HTMLDivElement>(null);
-  useFocusWhenLost(issued ? 'issued' : withheld ? 'withheld' : 'form', () =>
-    screen.current?.querySelector<HTMLElement>('.consent__panel textarea, .consent__form button, h1'),
-  );
+  useFocusWhenLost(issued ? 'issued' : withheld ? 'withheld' : 'form', () => {
+    const find = (selector: string) => screen.current?.querySelector<HTMLElement>(selector);
+    return find('.consent__panel textarea') ?? find('.consent__form button') ?? find('h1');
+  });
 
   const create = async (event?: FormEvent) => {
     event?.preventDefault();

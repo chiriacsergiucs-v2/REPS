@@ -4,10 +4,11 @@
 // typed equipment (C-ST-18, C-ST-19; F-051). Each write is one command with an operation id kept until a definitive answer
 // (`runWithPending`, BR-019); errors show in place and are never thrown (QG-15). No default bar mass, plate set or rest
 // duration is offered (D-328, D-331). The plate result never changes the set (AC-F051).
-import { formatDecimal, t } from '@reps/i18n';
+import { plateResultLines } from '@reps/app-core/strength';
+import { t } from '@reps/i18n';
 import {
-  computePlateBreakdown,
-  parsePairCount,
+  calculatePlates,
+  plateFormOf,
   strengthData,
   validateExerciseName,
   type Equipment,
@@ -16,7 +17,6 @@ import {
   type PlateResult,
   type Reminder,
 } from '@reps/domain-strength';
-import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useAnnounce, useTheme } from '@reps/ui-native';
 import { useRef, useState } from 'react';
@@ -27,7 +27,7 @@ import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { NoteField } from '../ui.tsx';
 import { unitOptions } from './SetFields.tsx';
-import { commandText, inputText } from './shared.ts';
+import { commandText } from './shared.ts';
 
 /** C-ST-03: the new name; a name the person already has is refused by the server (`name_taken`). */
 export function RenamePanel(props: {
@@ -175,8 +175,6 @@ export function ReminderPanel(props: {
   );
 }
 
-type PairDraft = { mass: string; pairs: string };
-
 /** C-ST-18 on the person's typed equipment, saved for next time (C-ST-19); the set is never changed. */
 export function PlatesPanel(props: {
   equipment: Equipment | null;
@@ -189,56 +187,27 @@ export function PlatesPanel(props: {
   const theme = useTheme();
   const { equipment, initialTarget, onSaved, onStale, onInput, onClose } = props;
   const { accountId } = useJournalContext();
-  const [unit, setUnit] = useState<LoadUnit | null>(equipment?.unit ?? initialTarget.unit);
-  const [bar, setBar] = useState(equipment ? inputText(equipment.barMass) : '');
-  const [collars, setCollars] = useState<'yes' | 'no' | null>(
-    equipment ? (equipment.collarsCounted ? 'yes' : 'no') : null,
-  );
-  const [collarMass, setCollarMass] = useState(equipment?.collarMass ? inputText(equipment.collarMass) : '');
-  const [pairs, setPairs] = useState<PairDraft[]>(
-    equipment?.platePairs.map((p) => ({ mass: inputText(p.mass), pairs: String(p.pairs) })) ?? [],
-  );
-  const [target, setTarget] = useState(initialTarget.value);
+  const [initial] = useState(() => plateFormOf(equipment, initialTarget));
+  const [unit, setUnit] = useState<LoadUnit | null>(initial.unit);
+  const [bar, setBar] = useState(initial.bar);
+  const [collars, setCollars] = useState(initial.collars);
+  const [collarMass, setCollarMass] = useState(initial.collarMass);
+  const [pairs, setPairs] = useState(initial.pairs);
+  const [target, setTarget] = useState(initial.target);
   const [result, setResult] = useState<PlateResult | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [notSaved, setNotSaved] = useState(false);
   const [calculating, once] = useSingleFlight();
 
-  const read = (raw: string): Decimal | null => {
-    const parsed = parseDecimalRo(raw);
-    return parsed.ok ? parsed.value : null;
-  };
-
   const calculate = async () => {
     if (accountId === null) return;
     setResult(null);
     setNotSaved(false);
-    const barMass = read(bar);
-    if (!unit || !barMass) return setMessage(t('plates.barRequired'));
-    // Unanswered is not "no": it is neither calculated nor saved.
-    if (collars === null) return setMessage(t('plates.collarsRequired'));
-    const collarValue = collars === 'yes' ? read(collarMass) : null;
-    if (collars === 'yes' && !collarValue) return setMessage(t('form.number'));
-    const platePairs = pairs.map((p) => ({ mass: read(p.mass), pairs: parsePairCount(p.pairs) }));
-    if (platePairs.length === 0) return setMessage(t('plates.noPairs'));
-    if (platePairs.some((p) => !p.mass || p.pairs === null)) {
-      return setMessage(t('form.number'));
-    }
-    const targetValue = read(target);
-    if (!targetValue) return setMessage(t('form.number'));
-    const typed = {
-      unit,
-      barMass,
-      collarsCounted: collars === 'yes',
-      collarMass: collarValue,
-      platePairs: platePairs.map((p) => ({ mass: p.mass as Decimal, pairs: p.pairs as number })),
-    };
-    const computed = computePlateBreakdown({ target: targetValue, targetUnit: unit, equipment: typed });
-    if (!computed.ok) {
-      return setMessage(computed.error.code === 'mixed_units' ? t('plates.mixedUnits') : t('form.number'));
-    }
+    const computed = calculatePlates({ unit, bar, collars, collarMass, pairs, target });
+    if (!computed.ok) return setMessage(t(computed.error));
+    const typed = computed.value.equipment;
     setMessage(null);
-    setResult(computed.value);
+    setResult(computed.value.result);
     const input = { baseRevision: equipment?.revision ?? 0, equipment: typed };
     const saved = await runWithPending(pendingKey(accountId, 'strength_save_equipment'), input, (operationId) =>
       strengthData.saveEquipment(input, { operationId, accountId }),
@@ -248,35 +217,7 @@ export function PlatesPanel(props: {
     setNotSaved(true);
   };
 
-  /** One line per fact: "5 kg pe fiecare parte"; "Nu se poate forma" then "Cele mai apropiate: …". */
-  const resultLines = (r: PlateResult): string[] => {
-    const q = (d: Decimal) => [formatDecimal(d), unit ?? ''].join(' ').trim();
-    switch (r.kind) {
-      case 'plates':
-        return [
-          t('plates.result', {
-            plates: r.perSide.map((p) => (p.count === 1 ? q(p.mass) : [p.count, '×', q(p.mass)].join(' '))).join(' + '),
-          }),
-        ];
-      case 'bar_only':
-        return [t('plates.barOnly')];
-      case 'below_bar':
-        return [t('plates.belowBar')];
-      case 'cannot_be_assembled':
-        return [
-          t('plates.infeasible'),
-          r.below && r.above
-            ? t('plates.nearest', { below: q(r.below), above: q(r.above) })
-            : r.below
-              ? t('plates.nearestBelow', { below: q(r.below) })
-              : r.above
-                ? t('plates.nearestAbove', { above: q(r.above) })
-                : '',
-        ].filter(Boolean);
-    }
-  };
-
-  useAnnounce(result ? resultLines(result).join(', ') : null);
+  useAnnounce(result ? plateResultLines(result, unit).join(', ') : null);
 
   return (
     <View style={{ gap: theme.spacing.space2 }}>
@@ -356,7 +297,7 @@ export function PlatesPanel(props: {
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {result ? (
         <View accessibilityLiveRegion="polite" style={{ gap: theme.spacing.space1 }}>
-          {resultLines(result).map((line) => (
+          {plateResultLines(result, unit).map((line) => (
             <AppText key={line}>{line}</AppText>
           ))}
           <AppText variant="caption" color="muted">

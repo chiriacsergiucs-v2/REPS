@@ -65,6 +65,7 @@ export { exerciseRecords } from './records.ts';
 export { exerciseProgress } from './progress.ts';
 export { convertLoad, convertLoadForDisplay, KG_PER_LB, volumeLoad } from './load.ts';
 export { formatCountdown, restCountdown, validateDuration } from './rest-countdown.ts';
+export { calculatePlates, plateFormOf, type PlateForm, type PlatePairDraft } from './plate-form.ts';
 export { computePlateBreakdown, parsePairCount, reachableSums, type PlateInput } from './plates.ts';
 export { lastDayOf, monthGrid, monthOf } from './calendar.ts';
 export { toUnits } from '@reps/shared/decimal';

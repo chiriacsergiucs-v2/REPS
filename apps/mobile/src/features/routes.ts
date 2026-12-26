@@ -38,6 +38,23 @@ export const ROUTE_PATHS = {
   foodSearch: '/food/search',
   /** Task 261: the comparison of two foods (web RT-76, SCR-074). */
   foodCompare: '/food/compare',
+  /** Web RT-77 (SCR-098), RT-85 (SCR-087), RT-86 (SCR-100) and the step editor of SCR-088. */
+  foodTrends: '/food/trends',
+  foodPrep: '/food/prep',
+  foodKitchen: '/food/kitchen',
+  foodRecipeSteps: '/food/recipe-steps',
+  /** Weekly meal plan (web RT-79, RT-80, RT-87 to RT-89). */
+  foodPlan: '/food/plan',
+  foodPlanReview: '/food/plan/review',
+  foodPlanNew: '/food/plan/new',
+  foodPlanSlots: '/food/plan/slots',
+  foodPlanTraining: '/food/plan/training',
+  /** F-099, F-115, F-119 recipes (web RT-49 tab, RT-81, RT-83) and F-118 grocery list (web RT-82). */
+  foodRecipes: '/food/recipes',
+  foodRecipe: '/food/recipe',
+  foodRecipeBuilder: '/food/recipe-builder',
+  foodRecipeLink: '/food/recipe-link',
+  foodGrocery: '/food/grocery',
   workouts: '/strength',
   activeWorkout: '/strength/active',
   // Task 746: the rest of the strength screens, pushed over the Workouts tab.
@@ -75,6 +92,10 @@ export const foodRoutes = {
   search: (date: CivilDate, meal?: string) =>
     router.push({ pathname: ROUTE_PATHS.foodSearch, params: { date, ...(meal ? { meal } : {}) } }),
   compare: () => router.push(ROUTE_PATHS.foodCompare),
+  trends: () => router.push(ROUTE_PATHS.foodTrends),
+  prep: () => router.push(ROUTE_PATHS.foodPrep),
+  kitchen: (recipeId: string) => router.push({ pathname: ROUTE_PATHS.foodKitchen, params: { recipeId } }),
+  recipeSteps: (recipeId: string) => router.push({ pathname: ROUTE_PATHS.foodRecipeSteps, params: { recipeId } }),
   addEnergy: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodEnergy, params: { date } }),
   goals: () => router.push(ROUTE_PATHS.foodGoals),
   report: () => router.push(ROUTE_PATHS.foodReport),
@@ -83,6 +104,11 @@ export const foodRoutes = {
   personalFoods: () => router.push(ROUTE_PATHS.foodPersonalFoods),
   ideas: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodIdeas, params: { date } }),
   routines: () => router.push(ROUTE_PATHS.foodRoutines),
+  plan: () => router.navigate(ROUTE_PATHS.foodPlan),
+  planReview: () => router.push(ROUTE_PATHS.foodPlanReview),
+  planNew: () => router.push(ROUTE_PATHS.foodPlanNew),
+  planSlots: () => router.push(ROUTE_PATHS.foodPlanSlots),
+  planTraining: () => router.push(ROUTE_PATHS.foodPlanTraining),
   share: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodShare, params: { date } }),
   // Task 745: the entry detail, its edit, copy and replace (the label route with a mode param) and the repeat.
   entry: (id: string) => router.push({ pathname: ROUTE_PATHS.foodEntry, params: { id } }),
@@ -93,6 +119,12 @@ export const foodRoutes = {
   replace: (id: string, date: CivilDate) =>
     router.push({ pathname: ROUTE_PATHS.foodLabel, params: { replace: id, date } }),
   repeat: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRepeat, params: { id } }),
+  recipes: () => router.push(ROUTE_PATHS.foodRecipes),
+  recipe: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRecipe, params: { id } }),
+  /** Without an id, a new recipe. */
+  recipeBuilder: (id?: string) => router.push({ pathname: ROUTE_PATHS.foodRecipeBuilder, params: id ? { id } : {} }),
+  recipeLink: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRecipeLink, params: { id } }),
+  grocery: () => router.push(ROUTE_PATHS.foodGrocery),
   back: () => (router.canGoBack() ? router.back() : router.replace(ROUTE_PATHS.foodDay)),
 };
 

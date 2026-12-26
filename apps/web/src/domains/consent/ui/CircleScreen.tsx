@@ -6,7 +6,7 @@ import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { tCircle } from '@reps/i18n/circle';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
-import { EmptyState, LoadingState, TextField, useLoad } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, LoadingState, TextField, useLoad } from '../../../ui-kit/index.ts';
 import { RetryBlock, Title } from './parts.tsx';
 
 export interface CircleScreenProps {
@@ -19,7 +19,7 @@ export function CircleScreen({ data, accountId, circleHref }: CircleScreenProps)
   const [list, reload] = useLoad(useCallback(() => data.listCircles(), [data]));
   const [role, setRole] = useState('');
   const [code, setCode] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'create' | 'join' | null>(null);
   const [problem, setProblem] = useState<{ form: 'create' | 'join'; text: string } | null>(null);
 
   // A retry of the same input resends the held operation id (G-027).
@@ -31,10 +31,10 @@ export function CircleScreen({ data, accountId, circleHref }: CircleScreenProps)
   ) => {
     event.preventDefault();
     if (busy) return;
-    setBusy(true);
+    setBusy(form);
     setProblem(null);
     const result = await runWithPending(pendingKey(accountId, 'circle', form), input, send);
-    setBusy(false);
+    setBusy(null);
     if (!result.ok) return setProblem({ form, text: tCircle(circleErrorKey(result.error)) });
     if (form === 'create') setRole('');
     else setCode('');
@@ -66,9 +66,9 @@ export function CircleScreen({ data, accountId, circleHref }: CircleScreenProps)
         <h2>{tCircle('circle.create')}</h2>
         <TextField label={tCircle('circle.role')} value={role} onChange={setRole} maxLength={64} />
         {problem?.form === 'create' ? <p role="alert">{problem.text}</p> : null}
-        <button type="submit" className="btn btn--primary" aria-disabled={busy || undefined}>
-          <span className="btn__label">{tCircle('circle.create')}</span>
-        </button>
+        <Button variant="primary" type="submit" busy={busy === 'create'} locked={busy !== null}>
+          {tCircle('circle.create')}
+        </Button>
       </form>
       <form
         className="consent__form"
@@ -86,9 +86,9 @@ export function CircleScreen({ data, accountId, circleHref }: CircleScreenProps)
           spellCheck={false}
         />
         {problem?.form === 'join' ? <p role="alert">{problem.text}</p> : null}
-        <button type="submit" className="btn btn--secondary" aria-disabled={busy || undefined}>
-          <span className="btn__label">{tCircle('circle.joinAction')}</span>
-        </button>
+        <Button variant="secondary" type="submit" busy={busy === 'join'} locked={busy !== null}>
+          {tCircle('circle.joinAction')}
+        </Button>
       </form>
     </div>
   );

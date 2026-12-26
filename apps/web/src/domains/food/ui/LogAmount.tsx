@@ -5,6 +5,7 @@ import { t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { validateFoodEntryInput, type LabelEntryDraft } from '@reps/domain-food/model';
 import type { Decimal } from '@reps/shared/decimal';
+import type { PersonalFood } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
 import { Button, NumberField, useToast } from '../../../ui-kit/index.ts';
 import { commandMessage, type FoodContext } from './shared.ts';
@@ -14,6 +15,19 @@ export type LogSource = Pick<
   LabelEntryDraft,
   'foodName' | 'labelEnergyValue' | 'energyUnit' | 'basis' | 'macros' | 'personalFoodId' | 'recipeId'
 > & { foodName: string; basis: 'per_100_g' | 'per_100_ml' };
+
+export const personalLogSource = (food: PersonalFood): LogSource => ({
+  personalFoodId: food.id,
+  foodName: food.name,
+  basis: food.basis,
+  energyUnit: food.energyUnit,
+  labelEnergyValue: food.energyValue,
+  macros: {
+    ...(food.proteinPerBasis ? { proteinPerBasis: food.proteinPerBasis } : {}),
+    ...(food.fatPerBasis ? { fatPerBasis: food.fatPerBasis } : {}),
+    ...(food.carbohydratePerBasis ? { carbohydratePerBasis: food.carbohydratePerBasis } : {}),
+  },
+});
 
 /** The one way an entry is made from a source and an amount of it, with the command held across a retry. */
 function useLogPortion(source: LogSource, sourceId: Uuid, ctx: FoodContext, onLogged?: () => void) {

@@ -112,6 +112,13 @@ pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs. Healthy ou
 means the planning task in planning/tasks.json carries status and evidence (D-728), uncovered items are rows in
 planning/test-gaps.md (D-729), and the reply states pushed, merged, deployed and live-verified separately (QG-19).
 
+Failures CI has caught more than once:
+
+- The shell needs Node 24 (`export PATH=/opt/node24/bin:$PATH`) and, for docs:check, full history (`git fetch --unshallow`).
+- A change to `apps/mobile` or a package it imports also runs the mobile jest suite (the `test` script of `apps/mobile`).
+- A change to imports or package dependencies runs `pnpm test:unit` (boundary tests are not "related" tests).
+- A new table or view is classified in `supabase/tests/data_paths.json`, or the staging deploy check (T-200) fails.
+
 ## Grounding
 
 For status reviews, research, ADR context and extraction, cite file:line before each claim. If the repo doesn't show

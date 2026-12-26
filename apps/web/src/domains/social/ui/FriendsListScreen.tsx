@@ -14,7 +14,9 @@ import {
   LoadingState,
   ReadError,
   readFailureText,
+  repeatedNames,
   TextField,
+  useFocusAfterRemoval,
   useLoad,
 } from '../../../ui-kit/index.ts';
 import { Title, useSocialCommand } from './shared.tsx';
@@ -28,7 +30,8 @@ export interface FriendsListScreenProps {
 
 export function FriendsListScreen({ data, accountId, requestHref, groupHref }: FriendsListScreenProps): ReactElement {
   const [overview, reload] = useLoad(useCallback(() => data.overview(), [data]));
-  const { run, busy, failure } = useSocialCommand(accountId);
+  const { run, busy, running, failure } = useSocialCommand(accountId, reload);
+  const watchRemoval = useFocusAfterRemoval();
   const [shareOnAccept, setShareOnAccept] = useState<ReadonlySet<string>>(new Set());
   const [removing, setRemoving] = useState<Friendship | null>(null);
   const [groupName, setGroupName] = useState('');
@@ -36,7 +39,11 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
   const after = (done: Promise<boolean>) => void done.then((ok) => ok && reload());
   const nameOf = (friend: Friendship) => friend.name ?? tSocial('social.friends.unnamed');
 
+  // The row leaves with the control that was pressed: focus goes to a neighbour, else to the section's heading.
+  const watch = (row: string, heading: string) =>
+    watchRemoval(document.querySelector(`[data-row="${row}"]`), () => document.getElementById(heading));
   const remove = (friend: Friendship) => {
+    watch(friend.friendshipId, 'social-friends');
     const input = { friendshipId: friend.friendshipId };
     after(run('social_remove_friend', input, (opts) => data.removeFriend(input, opts)));
   };
@@ -54,6 +61,38 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
     });
   };
 
+  const friends = overview.status === 'ready' ? overview.value.friends : [];
+  const invitedGroups = overview.status === 'ready' ? overview.value.groups.filter((g) => g.state === 'invited') : [];
+  const incomingOf = (friend: Friendship) => friend.state === 'pending' && !friend.requestedByMe;
+  const headingOf = (friend: Friendship) =>
+    friend.state === 'accepted'
+      ? nameOf(friend)
+      : tSocial(incomingOf(friend) ? 'social.friends.incoming' : 'social.friends.outgoing');
+  const removeLabel = (friend: Friendship) =>
+    tSocial(
+      friend.state === 'accepted'
+        ? 'social.friends.remove'
+        : incomingOf(friend)
+          ? 'social.friends.decline'
+          : 'social.friends.cancel',
+    );
+  const rowsOf = (list: Friendship[], label: (friend: Friendship) => string) =>
+    repeatedNames(list.map((f) => ({ id: f.friendshipId, label: label(f), row: headingOf(f) })));
+  const shareNames = rowsOf(
+    friends.filter((f) => f.state === 'accepted' || incomingOf(f)),
+    () => tSocial('social.friends.shareName'),
+  );
+  const acceptNames = rowsOf(friends.filter(incomingOf), () => tSocial('social.friends.accept'));
+  const removeNames = rowsOf(friends, removeLabel);
+  const groupNames = (label: string) =>
+    repeatedNames(invitedGroups.map((g) => ({ id: g.groupId, label, row: g.name })));
+  const joinNames = groupNames(tSocial('social.group.join'));
+  const declineNames = groupNames(tSocial('social.group.decline'));
+  const named = (names: ReadonlyMap<string, string>, id: string) => {
+    const accessibleName = names.get(id);
+    return accessibleName ? { accessibleName } : {};
+  };
+
   return (
     <div className="screen social">
       <Title>{tSocial('social.friends.title')}</Title>
@@ -64,22 +103,21 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
       {overview.status === 'ready' ? (
         <>
           <section aria-labelledby="social-friends">
-            <h2 id="social-friends">{tSocial('social.friends.heading')}</h2>
+            <h2 id="social-friends" tabIndex={-1}>
+              {tSocial('social.friends.heading')}
+            </h2>
             {overview.value.friends.length === 0 ? <EmptyState text={tSocial('social.friends.empty')} /> : null}
             <ul className="social__list">
               {overview.value.friends.map((friend) => {
                 const id = friend.friendshipId;
-                const incoming = friend.state === 'pending' && !friend.requestedByMe;
+                const incoming = incomingOf(friend);
                 return (
-                  <li key={id} className="social__item">
-                    <h3>
-                      {friend.state === 'accepted'
-                        ? nameOf(friend)
-                        : tSocial(incoming ? 'social.friends.incoming' : 'social.friends.outgoing')}
-                    </h3>
+                  <li key={id} className="social__item" data-row={id}>
+                    <h3>{headingOf(friend)}</h3>
                     {incoming ? (
                       <Checkbox
                         label={tSocial('social.friends.shareName')}
+                        {...named(shareNames, id)}
                         checked={shareOnAccept.has(id)}
                         onChange={(on) =>
                           setShareOnAccept((set) => {
@@ -94,6 +132,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                     {friend.state === 'accepted' ? (
                       <Checkbox
                         label={tSocial('social.friends.shareName')}
+                        {...named(shareNames, id)}
                         checked={friend.visibility === 'name'}
                         locked={busy}
                         onChange={(on) => {
@@ -108,7 +147,12 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                       {incoming ? (
                         <Button
                           variant="primary"
-                          busy={busy}
+                          busy={running('social_accept_friend', {
+                            friendshipId: id,
+                            shareName: shareOnAccept.has(id),
+                          })}
+                          locked={busy}
+                          {...named(acceptNames, id)}
                           onPress={() => {
                             const input = { friendshipId: id, shareName: shareOnAccept.has(id) };
                             after(run('social_accept_friend', input, (opts) => data.acceptFriend(input, opts)));
@@ -119,16 +163,12 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                       ) : null}
                       <Button
                         variant="secondary"
+                        busy={running('social_remove_friend', { friendshipId: id })}
                         locked={busy}
+                        {...named(removeNames, id)}
                         onPress={() => (friend.state === 'accepted' ? setRemoving(friend) : remove(friend))}
                       >
-                        {tSocial(
-                          friend.state === 'accepted'
-                            ? 'social.friends.remove'
-                            : incoming
-                              ? 'social.friends.decline'
-                              : 'social.friends.cancel',
-                        )}
+                        {removeLabel(friend)}
                       </Button>
                     </div>
                   </li>
@@ -149,7 +189,8 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
             ) : (
               <Button
                 variant="secondary"
-                busy={busy}
+                busy={running('social_get_friend_code', {})}
+                locked={busy}
                 onPress={() => after(run('social_get_friend_code', {}, (opts) => data.getFriendCode(opts)))}
               >
                 {tSocial('social.code.show')}
@@ -157,11 +198,13 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
             )}
           </section>
           <section aria-labelledby="social-groups">
-            <h2 id="social-groups">{tSocial('social.group.heading')}</h2>
+            <h2 id="social-groups" tabIndex={-1}>
+              {tSocial('social.group.heading')}
+            </h2>
             {overview.value.groups.length === 0 ? <EmptyState text={tSocial('social.group.empty')} /> : null}
             <ul className="social__list">
               {overview.value.groups.map((group) => (
-                <li key={group.groupId} className="social__item">
+                <li key={group.groupId} className="social__item" data-row={group.groupId}>
                   <h3>{group.state === 'member' ? <a href={groupHref(group.groupId)}>{group.name}</a> : group.name}</h3>
                   {group.state === 'invited' ? (
                     <>
@@ -169,7 +212,9 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                       <div className="social__actions">
                         <Button
                           variant="primary"
-                          busy={busy}
+                          busy={running('social_join_group', { groupId: group.groupId })}
+                          locked={busy}
+                          {...named(joinNames, group.groupId)}
                           onPress={() => {
                             const input = { groupId: group.groupId };
                             after(run('social_join_group', input, (opts) => data.joinGroup(input, opts)));
@@ -179,9 +224,12 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                         </Button>
                         <Button
                           variant="secondary"
+                          busy={running('social_leave_group', { groupId: group.groupId })}
                           locked={busy}
+                          {...named(declineNames, group.groupId)}
                           onPress={() => {
                             const input = { groupId: group.groupId };
+                            watch(group.groupId, 'social-groups');
                             after(run('social_leave_group', input, (opts) => data.leaveGroup(input, opts)));
                           }}
                         >
@@ -208,7 +256,12 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                 onChange={setGroupName}
                 {...(groupError ? { error: groupError } : {})}
               />
-              <Button variant="secondary" type="submit" busy={busy}>
+              <Button
+                variant="secondary"
+                type="submit"
+                busy={running('social_create_group', { name: groupName.trim() })}
+                locked={busy}
+              >
                 {tSocial('social.group.create')}
               </Button>
             </form>

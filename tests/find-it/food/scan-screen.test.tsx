@@ -104,6 +104,7 @@ describe.each(WIDTHS)('SCR-071 scan at %i px', (width) => {
 
   test('without a code reader the camera is not asked for', async () => {
     vi.stubGlobal('BarcodeDetector', undefined);
+    vi.stubGlobal('WebAssembly', undefined);
     open();
     expect(await screen.findByText(t('camera.unsupported'))).toBeTruthy();
     expect(getUserMedia).not.toHaveBeenCalled();

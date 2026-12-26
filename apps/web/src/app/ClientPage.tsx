@@ -115,9 +115,13 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
           ) : null}
           {__FEATURE_F_073__ &&
           data.questionnaire &&
-          online &&
           (c.grants.workouts.state === 'shared' || c.grants.nutrition.state === 'shared') ? (
-            <QuestionnairePanel data={data.questionnaire} accountId={account.id} relationshipId={c.relationshipId} />
+            <QuestionnairePanel
+              data={data.questionnaire}
+              accountId={account.id}
+              relationshipId={c.relationshipId}
+              online={online}
+            />
           ) : null}
           {/* CMP-170: what the client shares now, from the server-confirmed grants (C-CO-12, D-322). */}
           <SharingSummary perspective="trainer" shared={sharedCategories(c.grants)} />

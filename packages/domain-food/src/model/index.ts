@@ -294,3 +294,16 @@ export {
   type PrepTask,
 } from './prep.ts';
 export { parseIngredientLines, type LineFood, type ProposedLine } from './recipe-lines.ts';
+
+export {
+  clockText,
+  MAX_STEP_TEXT,
+  MAX_STEPS,
+  secondsLeft,
+  stepProblem,
+  stepsInput,
+  type StepProblem,
+  type StepRow,
+} from './prep.ts';
+export { weekPlan } from './plan.ts';
+export { sparklineLines, type SparklinePoint } from './trends.ts';

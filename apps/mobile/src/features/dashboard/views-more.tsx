@@ -214,6 +214,7 @@ function PlateShortcut() {
             equipment={equipment}
             initialTarget={{ value: '', unit: null }}
             onSaved={setEquipment}
+            onStale={() => void show()}
             onInput={() => undefined}
             onClose={() => setOpen(false)}
           />

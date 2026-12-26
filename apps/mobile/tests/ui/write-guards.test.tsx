@@ -127,6 +127,7 @@ describe('a second tap while a save is in flight sends nothing', () => {
         equipment={null}
         initialTarget={{ value: '100', unit: 'kg' }}
         onSaved={() => undefined}
+        onStale={() => undefined}
         onInput={() => undefined}
         onClose={() => undefined}
       />,

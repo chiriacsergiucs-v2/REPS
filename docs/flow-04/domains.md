@@ -92,7 +92,7 @@ Owned by composition, which is not a domain (ADR-033): **F-098**, **F-120**, **F
 **F-134**, **F-137**, **F-138**.
 
 Feature count by assigned domain: identity 3, measurement 1, consent 7, food 57, strength 22, coaching 17, transfer 7,
-discovery 6, commerce 9, composition 9; total 138 (script, re-run 2026-12-25).
+discovery 6, commerce 9, composition 9, social 1; total 139 (2026-12-26).
 
 ### Notes on the edges
 

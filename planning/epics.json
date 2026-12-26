@@ -7543,7 +7543,7 @@
       "number": 177,
       "title": "Friends and support groups",
       "summary": "The person connects with friends and joins support groups to stay accountable. Lose It! lists it, with the store confirming friends and support groups and a competitor blog adding challenges and forums (lines 1466, 1540, 1560).",
-      "feature": null,
+      "feature": "F-139",
       "questions": [
         49,
         53,
@@ -7556,7 +7556,8 @@
       ],
       "history": [],
       "was": [
-        "PF-084"
+        "PF-084",
+        "F-139"
       ],
       "sources": [
         {

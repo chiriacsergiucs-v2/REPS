@@ -6779,10 +6779,10 @@
     },
     "weightedScore": 54,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:522) and the candidate carries a material risk or an unresolved dependency. [B:855].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved switching it on on 2026-12-26 (C5), acknowledging the open items: B:855; the trainer cannot read answers until a read rule is decided.",
     "openDecisions": [
-      "B:855"
+      "B:855: adoption; no decided rule lets the trainer read answers"
     ],
     "confidence": "medium"
   },
@@ -12170,6 +12170,80 @@
     "classificationReason": "Owner approved adding Epic 184 to scope on 2026-12-21 (C5, request to add the settings and configuration epics); no ADR fixes its domain placement, so the domain is proposed.",
     "openDecisions": [
       "Questions 49, 53, 56, 61, 70, 74, 77 and 83 (see Epic 184 in planning/); the domain is proposed; provider and store rules unconfirmed"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-139",
+    "name": "Friends and support groups",
+    "domain": "social",
+    "sources": [
+      "OWNER:2026-12-26"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "A person has no way to add friends or join a small support group (Epic 177).",
+    "outcome": "A person adds a friend by code, chooses what the friend sees and creates or joins a support group (Epic 177).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [],
+    "flowOutline": [],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Covered by Epic 177 in planning/ (Tasks 402 to 406). Nothing but the name is shown, and only if the person chooses it. No ADR fixes the domain placement; social is the proposed domain."
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-001",
+      "F-003",
+      "F-013"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-26 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-26 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-26 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-26 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-26 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-26 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-26 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-26 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-26 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved switching it on on 2026-12-26 (C5), acknowledging the open items: legal items 30 and 38 (child protection), no friend-request rate limit.",
+    "openDecisions": [
+      "Legal items 30 and 38; friend-request rate limit; the domain is proposed"
     ],
     "confidence": "low"
   }

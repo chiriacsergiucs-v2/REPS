@@ -39,6 +39,7 @@ export const ELIGIBLE_FEATURES = [
   'F-068',
   'F-069',
   'F-072',
+  'F-073',
   'F-090',
   'F-091',
   'F-092',
@@ -103,7 +104,7 @@ export const ELIGIBLE_FEATURES = [
  * the id moves to ELIGIBLE_FEATURES (Task 197, F-031 Scheduled food suggestions; Task 247, F-059 confirmation state of a
  * finish, display only; Task 201, F-057 previous set reference by routine; Task 243, F-050 perceived effort on a set; Task 461, F-073 recurring client questionnaire).
  */
-export const NOT_SELECTED_FEATURES = ['F-031', 'F-050', 'F-057', 'F-059', 'F-073'] as const;
+export const NOT_SELECTED_FEATURES = ['F-031', 'F-050', 'F-057', 'F-059'] as const;
 
 export type FeatureId = (typeof ELIGIBLE_FEATURES)[number] | (typeof NOT_SELECTED_FEATURES)[number];
 

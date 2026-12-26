@@ -2,7 +2,7 @@
 -- SQL half; F-100), migrations 20261231102690 and 20261231120000. Synthetic products only.
 begin;
 \ir _helpers.psql
-select plan(10);
+select plan(12);
 
 select tap.new_account('e2690000-0000-4000-8000-0000000000a1', 'verify-reader@example.test');
 create function tap.row(p_code text, p_extra jsonb default '{}') returns jsonb language sql as $$
@@ -20,6 +20,8 @@ select private.food_catalog_upsert(jsonb_build_array(
 select is(tap.codes(tap.search()), 'v-1,v-2', 'the default search returns both');
 select is(tap.codes(tap.search(', false')), 'v-1,v-2', 'false is the default');
 select is(tap.codes(tap.search(', true')), 'v-1', 'verified only');
+select is(tap.search() #>> '{value,products,0,verification}', 'verified', 'Task 270 the search answers the verification');
+select is(tap.search() #> '{value,products,1,verification}', 'null'::jsonb, 'Task 270 and null without one');
 select is(tap.search(', null') #> '{error}', '{"kind": "invalid", "field": "verifiedOnly", "code": "required"}'::jsonb,
   'a null argument is refused');
 select is(tap.search() #>> '{value,products,0,nutriscoreGrade}', 'a', 'Task 257 the search answers the grade');

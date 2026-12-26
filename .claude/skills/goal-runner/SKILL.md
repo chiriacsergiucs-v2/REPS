@@ -29,6 +29,8 @@ Parse standalone flags only between the command and goal selector. Keep quoted m
 
 ## Ledger
 
+**Two ledgers.** When the user says "ledger", they mean the repository's record of work already done (`ledger-check`), unless they name the goal file; ask if unsure which is meant. Read that record before building or resuming a task list and skip what it shows built, unless git or live state says otherwise. Update it only with evidence. Everywhere else in this file, "ledger" (including relay and decision ledgers) means this run's own records, not the user's ledger.
+
 **No ledger PR (user 2026-12-24):** the goal file and its updates never get their own PR or ledger-only push. Keep them local until the goal's push; accept that other sessions cannot see the goal is taken before that.
 
 Use the project's goal and report paths, else `goals/<slug>.md`. Keep the builder's task IDs, dependencies, checks and log. Track task, branch, PR, status, push count and next action together. Before the first task starts, record the initial plan as the list of task IDs not `skipped`; never rewrite it, and read it back on resume. Log skipped work and debt with reasons. Apply required tracked edits once at integration. Keep pre-push check results and task status per Part 4 step 6; keep post-push evidence (CI, merge) in the PR body or the project's external record. Carry confirmed updates into the next permitted batch. Never create an extra push to record the result of that push.

@@ -166,18 +166,13 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
             <h2>{formatCivilDate(chosen, 'long')}</h2>
             {sessions === 'loading' ? <LoadingState rows={1} /> : null}
             {sessions === 'failed' ? (
-              <div>
-                <p>{t('calendar.dayFailed')}</p>
-                <Button
-                  variant="secondary"
-                  onPress={() => {
-                    setSessions('loading');
-                    setDayAttempt((n) => n + 1);
-                  }}
-                >
-                  {t('action.retry')}
-                </Button>
-              </div>
+              <ReadError
+                text={t('calendar.dayFailed')}
+                onRetry={() => {
+                  setSessions('loading');
+                  setDayAttempt((n) => n + 1);
+                }}
+              />
             ) : null}
             {Array.isArray(sessions) && sessions.length === 0 ? <p>{t('calendar.noLogged')}</p> : null}
             {Array.isArray(sessions) ? (

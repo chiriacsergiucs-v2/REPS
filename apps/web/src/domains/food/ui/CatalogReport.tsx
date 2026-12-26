@@ -4,6 +4,7 @@
 // the same report resends the same operation id (ADR-010). Nothing typed is logged (QG-05). All text through t().
 import { useId, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
+import { tReport } from '@reps/i18n/catalog-report';
 import { pendingKey, runWithPending } from '@reps/backend';
 import type { AccountId } from '@reps/shared/ids';
 import {
@@ -30,13 +31,15 @@ async function reencode(photo: Blob): Promise<Blob | null> {
     maxInputPixels: Number.POSITIVE_INFINITY,
     maxOutputEdge: Number.POSITIVE_INFINITY,
     maxOutputBytes: Number.POSITIVE_INFINITY,
-    outputType: photo.type as ImageType,
+    // WebKit cannot write WebP from a canvas, so WebP is written again as JPEG.
+    outputType: photo.type === 'image/webp' ? 'image/jpeg' : (photo.type as ImageType),
     outputQuality: 0.92,
   });
   return prepared.ok ? prepared.value.blob : null;
 }
 
-type Failure = { key: MessageKey } | { refusedPhoto: number };
+type Failure =
+  { key: MessageKey | 'food.scan.report.failed' | 'food.scan.report.unconfirmed' } | { refusedPhoto: number };
 
 type Status =
   | { kind: 'idle' }
@@ -97,18 +100,18 @@ export function CatalogReport({ accountId, issues = foodCatalogIssues }: Catalog
     setStatus({ kind: 'idle' });
   };
 
-  if (status.kind === 'sent') return <p role="status">{t('food.scan.report.sent')}</p>;
+  if (status.kind === 'sent') return <p role="status">{tReport('food.scan.report.sent')}</p>;
   if (!open) {
     return (
       <Button variant="text" onPress={() => setOpen(true)}>
-        {t('food.scan.report.action')}
+        {tReport('food.scan.report.action')}
       </Button>
     );
   }
   return (
     <div className="food__report">
       <TextField
-        label={t('food.scan.report.description')}
+        label={tReport('food.scan.report.description')}
         value={description}
         onChange={(value) => change(() => setDescription(value))}
         multiline
@@ -117,7 +120,7 @@ export function CatalogReport({ accountId, issues = foodCatalogIssues }: Catalog
       />
       <div className="field">
         <label htmlFor={photosId} className="field__label">
-          {t('food.scan.report.photos')}
+          {tReport('food.scan.report.photos')}
         </label>
         <input
           id={photosId}
@@ -148,12 +151,14 @@ export function CatalogReport({ accountId, issues = foodCatalogIssues }: Catalog
       {status.kind === 'failed' ? (
         <p role="alert">
           {'refusedPhoto' in status.failure
-            ? t('food.scan.report.photoRefused', { position: String(status.failure.refusedPhoto) })
-            : t(status.failure.key)}
+            ? tReport('food.scan.report.photoRefused', { position: String(status.failure.refusedPhoto) })
+            : status.failure.key === 'food.scan.report.failed' || status.failure.key === 'food.scan.report.unconfirmed'
+              ? tReport(status.failure.key)
+              : t(status.failure.key)}
         </p>
       ) : null}
       <Button variant="secondary" busy={sending} onPress={() => void send()}>
-        {status.kind === 'failed' ? t('action.retry') : t('food.scan.report.send')}
+        {status.kind === 'failed' ? t('action.retry') : tReport('food.scan.report.send')}
       </Button>
     </div>
   );

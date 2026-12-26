@@ -44,6 +44,7 @@ export const roFoodPlan = {
   'food.plan.generate.fromGoal': '{energy} · proteine {protein} g · carbohidrați {carbs} g',
   'food.plan.generate.noGoal': 'Nu ai un obiectiv. Adaugă unul în Obiective.',
   'food.plan.generate.goals': 'Obiective',
+  'food.plan.generate.goalIncomplete': 'Obiectivul tău nu are proteine și carbohidrați. Completează-le în Obiective.',
   'food.plan.generate.energy': 'Energie (kcal)',
   'food.plan.generate.protein': 'Proteine (g)',
   'food.plan.generate.carbs': 'Carbohidrați (g)',

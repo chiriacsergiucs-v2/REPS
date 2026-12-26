@@ -104,7 +104,10 @@ export function DragReorder({
   const sensors = useSensors(
     // A few pixels of travel first, so a tap on the handle is not a drag.
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      scrollBehavior: reducedMotion() ? 'auto' : 'smooth',
+    }),
   );
   if (widgets.length < 2) return null;
   const at = (id: string | number) => widgets.findIndex((w) => w.id === id);

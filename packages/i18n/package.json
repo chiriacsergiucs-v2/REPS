@@ -23,6 +23,7 @@
     "./places": "./src/ro-places.ts",
     "./trends": "./src/ro-trends.ts",
     "./food-plan": "./src/ro-food-plan.ts",
+    "./catalog-report": "./src/ro-catalog-report.ts",
     "./food-grocery": "./src/ro-food-grocery.ts",
     "./food-recipe": "./src/ro-food-recipe.ts",
     "./food-prep": "./src/ro-food-prep.ts",

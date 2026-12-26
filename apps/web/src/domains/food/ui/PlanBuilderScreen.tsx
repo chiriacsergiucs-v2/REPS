@@ -170,7 +170,9 @@ function Builder(
       case 'missing_target':
         return variant === 'goal' && goal === null
           ? tPlan('food.plan.generate.noGoal')
-          : tPlan('food.plan.generate.needTargets');
+          : variant === 'goal'
+            ? tPlan('food.plan.generate.goalIncomplete')
+            : tPlan('food.plan.generate.needTargets');
       case 'unit_not_supported':
         return tPlan('food.plan.generate.unit');
       case 'target_conflict':
@@ -236,7 +238,9 @@ function Builder(
     const input = draftToPlanInput(result.value, {
       mealSlotIds: loaded.slots.map((slot) => slot.id),
       portions: amounts,
-      ...(grid ? { plannedSlots: planned.map(({ weekday, mealSlotId }) => ({ weekday, mealSlotId })) } : {}),
+      ...(grid && off.size > 0
+        ? { plannedSlots: planned.map(({ weekday, mealSlotId }) => ({ weekday, mealSlotId })) }
+        : {}),
     });
     if (!input.ok) return setError(tPlan('food.plan.generate.needPortions'));
     setPreview({ draft: result.value, input: input.value });

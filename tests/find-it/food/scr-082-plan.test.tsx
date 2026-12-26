@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { MealPlan, MealPlanInput } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import { tPlan } from '@reps/i18n/food-plan';
+import { tRecipe } from '@reps/i18n/food-recipe';
 import { weekStartOf } from '@reps/domain-food/model';
 import type { Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
@@ -28,7 +29,14 @@ vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
     foodPersonalFoods: { listPersonalFoods: answer([]) },
     foodRecipes: {
       listRecipes: answer([
-        { id: 'cccccccc-1111-4000-8000-000000000001', name: 'Terci', ingredients: [], batchWeightGrams: '500' },
+        {
+          id: 'cccccccc-1111-4000-8000-000000000001',
+          name: 'Terci',
+          ingredients: [],
+          batchWeightGrams: '500',
+          cookMinutes: null,
+          costLevel: null,
+        },
       ]),
     },
     foodMealSlots: { listMealSlots: answer([slot]) },
@@ -132,5 +140,18 @@ describe('Question 859 locked meals', () => {
       baseRevision: 2,
       itemId: 'l',
     });
+  });
+});
+
+describe('SCR-082 add dialog filters (Task 325, F-116)', () => {
+  test('a time filter hides a recipe without a cook time, updates the count and is cleared', async () => {
+    const { user } = renderApp({ route: '/mancare/plan', account: CLIENT });
+    await user.click(await screen.findByRole('button', { name: tPlan('food.plan.add') }));
+    await user.click(screen.getByRole('radio', { name: 'Terci' }));
+    await user.click(screen.getByRole('radio', { name: tRecipe('food.filter.under15') }));
+    expect(screen.queryByRole('radio', { name: 'Terci' })).toBeNull();
+    expect(screen.getByText(tRecipe('food.filter.count', { n: '0' }))).toBeTruthy();
+    await user.click(screen.getByRole('radio', { name: tRecipe('food.filter.anyTime') }));
+    expect((screen.getByRole('radio', { name: 'Terci' }) as HTMLInputElement).checked).toBe(false);
   });
 });

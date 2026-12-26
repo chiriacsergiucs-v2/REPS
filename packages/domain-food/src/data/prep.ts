@@ -62,7 +62,8 @@ export const foodPrep: FoodPrep = {
       recipes: value.recipes.map((recipe) => ({
         ...recipe,
         batchGrams: canonicalDecimal(recipe.batchGrams),
-        batchWeightGrams: canonicalDecimal(recipe.batchWeightGrams),
+        // Null for a copied library recipe, which has no weighed batch (C-FO-101).
+        batchWeightGrams: recipe.batchWeightGrams === null ? null : canonicalDecimal(recipe.batchWeightGrams),
       })),
       ingredients: value.ingredients.map((line) => ({ ...line, grams: canonicalDecimal(line.grams) })),
     });

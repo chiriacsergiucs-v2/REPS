@@ -50,13 +50,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
 import { cancelRestEndNotification, useRestEndNotification } from '../../platform/rest-alerts.ts';
-import { FEATURE_F_050, FEATURE_F_057 } from '../feature-constants.ts';
+import { FEATURE_F_007, FEATURE_F_050, FEATURE_F_057 } from '../feature-constants.ts';
 import { confirmDiscard as askDiscard } from '../confirm-discard.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
 import { strengthRoutes } from '../routes.ts';
 import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './ExercisePanels.tsx';
+import { ExerciseCatalog } from './ExerciseCatalog.tsx';
 import { queueDraftWrite } from './draft-writes.ts';
 import { finishEffect, isFrozen } from './finish-effect.ts';
 import { PreviousSetLabel } from './PreviousSetLabel.tsx';
@@ -112,6 +113,15 @@ function ExercisePicker(props: {
         />
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
+      {FEATURE_F_007 && accountId !== null ? (
+        <ExerciseCatalog
+          accountId={accountId}
+          query={query}
+          online={online}
+          exercises={exercises}
+          onCreated={onCreated}
+        />
+      ) : null}
       <Button variant="secondary" label={t('action.close')} onPress={onClose} />
     </View>
   );

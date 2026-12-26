@@ -44,6 +44,31 @@ export const roFoodRecipe = {
   'food.recipe.builder.portionsWhole': 'Introdu un număr întreg de porții, de la 1.',
   'food.recipe.builder.oneUnit': 'Toate ingredientele trebuie să aibă aceeași unitate de energie (kcal sau kJ).',
   'food.recipe.builder.linesPending': 'Propune, apoi confirmă sau elimină fiecare rând scris.',
+  // The library (Task 283, F-128; SCR-101, drawing UI-177) and the cook time and cost filters (Task 325, F-116;
+  // drawing UI-165).
+  'food.library.link': 'Biblioteca de rețete',
+  'food.library.title': 'Biblioteca de rețete',
+  'food.library.search': 'Caută o rețetă',
+  'food.library.searchAction': 'Caută',
+  'food.library.queryRequired': 'Scrie ce rețetă cauți.',
+  'food.library.empty': 'Nu am găsit nicio rețetă.',
+  'food.library.attribution': 'Rețete din instrucțiunea alimentară L-12.',
+  'food.library.perPortion': '{energy} pe porție',
+  'food.library.piece': '{n} buc.',
+  'food.library.minutes': '{n} min',
+  'food.library.steps': 'Mod de preparare',
+  'food.library.copy': 'Copiază la rețetele mele',
+  'food.library.copied': 'Rețeta a fost copiată la rețetele tale.',
+  'food.filter.time': 'Timp de gătit',
+  'food.filter.under15': 'Sub 15 min',
+  'food.filter.under30': 'Sub 30 min',
+  'food.filter.anyTime': 'Orice timp',
+  'food.filter.cost': 'Cost',
+  'food.filter.cheap': 'Redus',
+  'food.filter.medium': 'Mediu',
+  'food.filter.expensive': 'Ridicat',
+  'food.filter.anyCost': 'Orice cost',
+  'food.filter.count': 'Rețete afișate: {n}',
 } as const satisfies Record<string, string>;
 
 export type FoodRecipeKey = keyof typeof roFoodRecipe;

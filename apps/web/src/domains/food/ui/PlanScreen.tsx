@@ -5,10 +5,11 @@
 // added ones are sent; a plan with an unlocked item whose meal was deleted (a save refuses it) is not saved from here.
 // Each unlocked meal has a row menu that removes it (audit S32): a stored one is a save of the other unlocked ones, after
 // a question; an added one only leaves the pending list. A locked meal has no remove control (the server keeps it).
-import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentType, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tPlan } from '@reps/i18n/food-plan';
+import { tRecipe } from '@reps/i18n/food-recipe';
 import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
 import type { MealPlan, MealPlanInput, MealPlanItemInput } from '@reps/domain-food';
@@ -41,6 +42,7 @@ import {
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import { DiscardDialog } from './DiscardDialog.tsx';
+import { matchesTimeCost, NO_TIME_COST, type TimeCostChoice, type TimeCostFiltersProps } from './TimeCostFilters.tsx';
 import './food.css';
 
 export interface PlanScreenProps extends FoodContext, PlanAdapters {
@@ -50,6 +52,8 @@ export interface PlanScreenProps extends FoodContext, PlanAdapters {
   groceryLink?: ReactNode;
   /** The ways to the generator screens (Tasks 318, 320, 322), each only while its feature is enabled. */
   builderLinks?: ReactNode;
+  /** The cook time and cost filters of the add dialog; absent while F-116 is off. */
+  Filters?: ComponentType<TimeCostFiltersProps>;
 }
 
 /** A save as sent; `removal` marks one that carries no added meal. */
@@ -259,6 +263,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           {adding ? (
             <AddMealDialog
               data={data}
+              {...(props.Filters ? { Filters: props.Filters } : {})}
               onClose={() => setAdding(false)}
               onAdd={(next) => {
                 if (added.length === 0) setAddedWeek(weekStartOf(today));
@@ -306,10 +311,12 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
 
 function AddMealDialog(props: {
   data: PlanData;
+  Filters?: ComponentType<TimeCostFiltersProps>;
   onClose(): void;
   onAdd(items: MealPlanItemInput[]): void;
 }): ReactElement {
-  const { data, onClose, onAdd } = props;
+  const { data, onClose, onAdd, Filters } = props;
+  const [choice, setChoice] = useState<TimeCostChoice>(NO_TIME_COST);
   const [reference, setReference] = useState<string | null>(null);
   const [slot, setSlot] = useState<Uuid | null>(null);
   const [days, setDays] = useState<ReadonlySet<Weekday>>(new Set());
@@ -321,9 +328,14 @@ function AddMealDialog(props: {
   const dirty = reference !== null || slot !== null || days.size > 0 || portion !== '';
   // A refused add: the first invalid field takes focus once the errors are rendered.
   useEffect(() => focusFirstInvalid(box.current), [errors]);
+  const all = data.recipes.length + data.foods.length;
+  // A food has no cook time or cost, so like a recipe without the value it does not match a filter.
+  const filtered = choice.time !== 'any' || choice.cost !== 'any';
   const options = [
-    ...data.recipes.map((recipe) => ({ value: `r:${recipe.id}`, label: recipe.name })),
-    ...data.foods.map((food) => ({ value: `f:${food.id}`, label: food.name })),
+    ...data.recipes
+      .filter((recipe) => matchesTimeCost(recipe, choice))
+      .map((recipe) => ({ value: `r:${recipe.id}`, label: recipe.name })),
+    ...(filtered ? [] : data.foods.map((food) => ({ value: `f:${food.id}`, label: food.name }))),
   ];
   const food = data.foods.find((f) => `f:${f.id}` === reference);
   // Grams of cooked food for a recipe; the basis measure for a food.
@@ -344,17 +356,30 @@ function AddMealDialog(props: {
       dirty={dirty}
       onDiscardRequest={() => setAsking(true)}
       footer={
-        options.length > 0 ? (
+        all > 0 ? (
           <Button variant="primary" onPress={add}>
             {tPlan('food.plan.add')}
           </Button>
         ) : undefined
       }
     >
-      {options.length === 0 ? (
+      {all === 0 ? (
         <p>{t('food.personal.empty')}</p>
       ) : (
         <div ref={box} className="food__edit">
+          {Filters ? (
+            <>
+              <Filters
+                value={choice}
+                onChange={(next) => {
+                  setChoice(next);
+                  // A choice the filter hides is no longer chosen.
+                  setReference(null);
+                }}
+              />
+              <p role="status">{tRecipe('food.filter.count', { n: String(options.length) })}</p>
+            </>
+          ) : null}
           <ChoiceGroup
             legend={tFoodMarks('food.compare.food')}
             appearance="radios"

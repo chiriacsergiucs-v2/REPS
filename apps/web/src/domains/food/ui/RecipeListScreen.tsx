@@ -24,6 +24,8 @@ export interface RecipeListScreenProps {
   /** Where a row leads: the recipe's screen, or the builder where that screen is not in the build. */
   recipeHref(id: Uuid): string;
   newHref: string;
+  /** SCR-101, passed only while F-128 is enabled. */
+  libraryLink?: ReactNode;
 }
 
 type Loaded = { list: Recipe[]; summaries: ReadonlyMap<Uuid, RecipeSummary> };
@@ -34,6 +36,7 @@ export function RecipeListScreen({
   tabs,
   recipeHref,
   newHref,
+  libraryLink,
 }: RecipeListScreenProps): ReactElement {
   useDocumentTitle(t('food.personal.title'));
   const read = useCallback(async () => {
@@ -78,6 +81,7 @@ export function RecipeListScreen({
       <a className="link link--standalone" href={newHref}>
         {tRecipe('food.recipe.new')}
       </a>
+      {libraryLink}
     </div>
   );
 }

@@ -15,6 +15,7 @@ import {
   backendEquipmentTags,
   finishStatusParts,
   monthOf,
+  catalogParts,
   placeParts,
   PlacesScreen,
   previousSetParts,
@@ -45,6 +46,9 @@ import { useServices } from './services.tsx';
 
 /** The place choice of the exercise picker bound to its server (F-052, Task 294); undefined while F-052 is off. */
 const places = __FEATURE_F_052__ ? placeParts(backendEquipmentTags) : undefined;
+
+/** The shared catalog of the exercise picker (Task 932); the equipment is saved only while F-052 is on. */
+const Catalog = __FEATURE_F_007__ ? catalogParts(__FEATURE_F_052__ ? backendEquipmentTags : undefined) : undefined;
 
 function Screen({ render }: { render: (ctx: StrengthContext) => ReactElement }): ReactElement | null {
   const ctx = useStrengthContext();
@@ -111,6 +115,7 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
                     // F-057 (Task 201): the labelled previous set; not selected, so absent from the build.
                     previousSet={__FEATURE_F_057__ ? previousSetParts : undefined}
                     places={places}
+                    Catalog={Catalog}
                   />
                 )}
               />

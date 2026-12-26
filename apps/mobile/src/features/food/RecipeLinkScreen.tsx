@@ -2,6 +2,7 @@
 // came from. It is saved with the recipe (the recipe is replaced whole with `sourceUrl`), checked by the database and only
 // opened by the person, never fetched. A retry resends the held operation id and writes once (ADR-010).
 import { t } from '@reps/i18n';
+import { tRecipe } from '@reps/i18n/food-recipe';
 import { tRunA } from '@reps/i18n/run-a';
 import { baseCommandMessage } from '@reps/i18n/food-keys';
 import { foodRecipes, type Recipe, type RecipeError, type RecipeInput } from '@reps/domain-food';
@@ -142,6 +143,8 @@ function LinkForm(props: Props & { initial: Recipe }) {
 
   const save = (sourceUrl: string | null): void => {
     if (unconfirmed && held.current) return void send(held.current);
+    // A copied library recipe has no batch weight or ingredients, which a recipe save requires (C-FO-65).
+    if (recipe.batchWeightGrams === null) return setFieldError(tRecipe('food.recipe.perPortion.none'));
     void send({
       recipeId: recipe.id,
       baseRevision: recipe.revision,

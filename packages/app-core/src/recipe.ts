@@ -51,7 +51,7 @@ export type RecipeDraft = {
 /** The builder's starting values: the stored recipe's, or empty ones for a new recipe. */
 export const recipeDraftOf = (recipe: Recipe | null, portions: number | null): RecipeDraft => ({
   name: recipe?.name ?? '',
-  weight: recipe ? inputText(recipe.batchWeightGrams) : '',
+  weight: recipe?.batchWeightGrams ? inputText(recipe.batchWeightGrams) : '',
   portions: portions === null ? '' : String(portions),
   cookMinutes: recipe?.cookMinutes == null ? '' : String(recipe.cookMinutes),
   costLevel: recipe?.costLevel ?? '',

@@ -28,3 +28,31 @@ export function tScheduleRemove<K extends keyof typeof roScheduleRemove>(
 export function tFinishStatus(key: keyof typeof roFinishStatus): string {
   return roFinishStatus[key];
 }
+
+// The shared exercise catalog offered when a person adds an exercise (Task 932). The equipment words are also the tags
+// saved on the own exercise; `bodyweight`, `other` and a code not listed give no tag.
+export const roExerciseCatalog = {
+  'picker.catalog.title': 'Din catalog',
+  'picker.catalog.attribution': 'Exerciții din Open Exercise Atlas, MoveKit (CC BY 4.0) și free-exercise-db.',
+  'picker.catalog.equipmentFailed': 'Exercițiul a fost adăugat, dar echipamentul nu a fost salvat.',
+  'equipment.barbell': 'bară',
+  'equipment.dumbbell': 'gantere',
+  'equipment.band': 'bandă elastică',
+  'equipment.bench': 'bancă',
+  'equipment.machine': 'aparat',
+  'equipment.cable': 'cablu',
+  'equipment.kettlebell': 'kettlebell',
+  'equipment.ez-bar': 'bară ez',
+  'equipment.pull-up-bar': 'bară de tracțiuni',
+  'equipment.exercise-ball': 'minge de exerciții',
+} as const satisfies Record<string, string>;
+
+export function tExerciseCatalog(key: keyof typeof roExerciseCatalog): string {
+  return roExerciseCatalog[key];
+}
+
+/** The Romanian words for the catalog's equipment codes, in the catalog's order. */
+export function equipmentWords(codes: ReadonlyArray<string>): string[] {
+  const words: Record<string, string> = roExerciseCatalog;
+  return codes.flatMap((code) => words[`equipment.${code}`] ?? []);
+}

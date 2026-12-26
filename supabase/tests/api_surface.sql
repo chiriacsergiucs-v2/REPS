@@ -192,6 +192,12 @@ insert into tap.exposed_function values
 -- recipe steps write (Task 179); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_save_recipe_steps(uuid,jsonb)');                    -- C-FO-100 (Task 179)
+-- library recipe copy (Task 283); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_copy_library_recipe(uuid,jsonb)');                  -- C-FO-101 (Task 283)
+-- exercise catalog search (Task 932); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.strength_search_exercise_catalog(text)');
 -- meal targets (Task 208); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_set_meal_target(uuid,jsonb)');                     -- C-FO-69 (Task 208)

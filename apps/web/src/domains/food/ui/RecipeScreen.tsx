@@ -178,6 +178,14 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
           )}
           <Card title={tRecipe('food.recipe.ingredients')}>
             <ul className="food__list">
+              {/* A copied library recipe has its lines as text only (C-FO-101). */}
+              {recipe.ingredients.length === 0
+                ? recipe.ingredientLines?.map((text, index) => (
+                    <li key={index} className="food__entry">
+                      <span className="food__entry-text">{text}</span>
+                    </li>
+                  ))
+                : null}
               {recipe.ingredients.map((line, index) => (
                 <li key={index} className="food__entry">
                   <span className="food__entry-text">{loaded.names.get(line.foodId) ?? t('food.entry.unnamed')}</span>
@@ -203,7 +211,8 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
               {tRecipe('food.recipe.perPortion.log')}
             </Button>
           ) : null}
-          {props.sourceLinks?.(recipe.sourceUrl)}
+          {/* The link form saves the recipe whole, which needs ingredient rows; a saved link is shown either way. */}
+          {recipe.ingredients.length > 0 || recipe.sourceUrl ? props.sourceLinks?.(recipe.sourceUrl) : null}
           {props.editHref ? (
             <a className="link link--standalone" href={props.editHref}>
               {tRecipe('food.recipe.edit')}

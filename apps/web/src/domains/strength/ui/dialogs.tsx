@@ -2,7 +2,7 @@
 // (screens.md; SCR-029 ResumeOrDiscard is in ResumeOrDiscardDialog.tsx). Each one writes through one command with a fresh operation id; errors are
 // shown in place and never thrown (QG-15). No default bar mass, plate set or rest duration is offered (D-328, D-331).
 import { plateResultLines } from '@reps/app-core/strength';
-import { useRef, useId, useState, type ReactElement } from 'react';
+import { useRef, useId, useState, type ComponentType, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import {
   Button,
@@ -30,6 +30,7 @@ import {
   type Reminder,
   type RestTimer,
 } from '@reps/domain-strength/model';
+import type { CatalogProps } from './catalog.tsx';
 import type { PlaceParts } from './places.tsx';
 import { commandText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
 import './strength.css';
@@ -43,13 +44,15 @@ export function ExercisePicker(props: {
   exercises: ReadonlyArray<Exercise>;
   /** F-052 place choice (Task 294), passed only by a build that enables it (T-201). */
   places?: PlaceParts | undefined;
+  /** The shared catalog under the own list (Task 932), passed only by a build with F-007 (T-201). */
+  Catalog?: ComponentType<CatalogProps> | undefined;
   /** A failed read of the exercises or settings, with its Retry: the dialog covers the screen's own message. */
   loadError?: ReactElement | null;
   onPick: (exercise: Exercise) => void;
   onCreated: (exercise: Exercise) => void;
   onClose: () => void;
 }): ReactElement | null {
-  const { ctx, open, exercises, places, loadError, onPick, onCreated, onClose } = props;
+  const { ctx, open, exercises, places, Catalog, loadError, onPick, onCreated, onClose } = props;
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -107,6 +110,7 @@ export function ExercisePicker(props: {
         )
       ) : null}
       <Problem text={error} />
+      {Catalog ? <Catalog ctx={ctx} query={text} exercises={exercises} onCreated={onCreated} /> : null}
     </Dialog>
   );
 }

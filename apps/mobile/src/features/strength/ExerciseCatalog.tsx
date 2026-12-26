@@ -1,0 +1,98 @@
+// The shared exercise catalog in the exercise picker (Task 932; F-007): the matches of the typed text, each with its
+// equipment. Picking one creates the own exercise by name (C-ST-02) and, with F-052, saves its equipment (C-ST-47). A
+// name the person already has is not listed: the own list above offers it.
+import { useEffect, useState } from 'react';
+import {
+  backendEquipmentTags,
+  findSameName,
+  searchExerciseCatalog,
+  strengthData,
+  type CatalogExercise,
+  type Exercise,
+} from '@reps/domain-strength';
+import { equipmentWords, tExerciseCatalog } from '@reps/i18n/w2strength';
+import { AppText, List, ListRow, StatusBanner } from '@reps/ui-native';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
+import { FEATURE_F_052 } from '../feature-constants.ts';
+import { useSingleFlight } from '../use-single-flight.ts';
+import { commandText } from './shared.ts';
+
+export function ExerciseCatalog(props: {
+  accountId: string;
+  query: string;
+  online: boolean;
+  exercises: Exercise[];
+  onCreated: (exercise: Exercise) => void;
+}) {
+  const { query, online, exercises, onCreated } = props;
+  const accountId = props.accountId as Parameters<typeof pendingKey>[0];
+  // The rows with the text they answer, so rows of an earlier text are never shown.
+  const [found, setFound] = useState<{ text: string; rows: CatalogExercise[] }>({ text: '', rows: [] });
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, once] = useSingleFlight();
+  const text = query.trim();
+
+  useEffect(() => {
+    let live = true;
+    if (text.length < 2 || !online) return;
+    // A short pause so a typed word is one read.
+    const timer = setTimeout(() => {
+      void searchExerciseCatalog(text).then((result) => {
+        if (live) setFound({ text, rows: result.ok ? result.value : [] });
+      });
+    }, 300);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [text, online]);
+
+  const pick = async (entry: CatalogExercise) => {
+    setMessage(null);
+    const created = await runWithPending(pendingKey(accountId, 'strength_create_exercise'), entry.name, (operationId) =>
+      strengthData.createExercise(entry.name, { operationId, accountId }),
+    );
+    if (!created.ok) return setMessage(commandText(created.error));
+    let { exercise } = created.value;
+    const words = equipmentWords(entry.equipment);
+    if (FEATURE_F_052 && words.length > 0 && !exercise.equipmentNeeded?.length) {
+      const input = { exerciseId: exercise.id, baseRevision: exercise.revision, tags: words };
+      const tagged = await runWithPending(
+        pendingKey(accountId, 'strength_set_exercise_equipment', exercise.id),
+        input,
+        (operationId) => backendEquipmentTags.setExerciseEquipment(input, { operationId, accountId }),
+      );
+      // The exercise exists either way, so it is picked and the missing equipment is said.
+      if (tagged.ok) exercise = tagged.value;
+      else setMessage(tExerciseCatalog('picker.catalog.equipmentFailed'));
+    }
+    onCreated(exercise);
+  };
+
+  const shown = (online && found.text === text ? found.rows : []).filter(
+    (entry) => !findSameName(entry.name, exercises),
+  );
+  return (
+    <>
+      {shown.length > 0 ? (
+        <>
+          <AppText accessibilityRole="header">{tExerciseCatalog('picker.catalog.title')}</AppText>
+          <List>
+            {shown.map((entry) => (
+              <ListRow
+                key={entry.id}
+                title={entry.name}
+                subtitle={equipmentWords(entry.equipment).join(' · ')}
+                onPress={() => {
+                  if (!busy) once(() => pick(entry));
+                }}
+              />
+            ))}
+          </List>
+          <AppText color="muted">{tExerciseCatalog('picker.catalog.attribution')}</AppText>
+        </>
+      ) : null}
+      {message ? <StatusBanner tone="error" message={message} /> : null}
+    </>
+  );
+}

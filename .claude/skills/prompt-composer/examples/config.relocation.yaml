@@ -1,0 +1,98 @@
+slots:
+  title: Office Relocation Delivery
+  run_settings: 'Mode: fully autonomous
+
+    Scope: the whole move in one planning run
+
+    User interaction: zero'
+  objective: Plan and prepare the relocation of a 40-person office to a new floor, keeping every current business function working.
+  priorities:
+  - No lost working day
+  - Nothing left behind
+  - Staff safety
+  - Cost within the approved budget
+  evidence_sources:
+  - 1. Read the current lease, floor plans and inventory.
+  - 2. Observe how teams use the current space.
+  - 3. Read past move and facilities records.
+  - 4. Consult current authoritative sources when available.
+  workstreams:
+  - Inventory
+  - Floor planning
+  - Network and power
+  - Suppliers
+  - Staff communication
+  defaults:
+  - Reuse existing furniture where safe.
+  - Move over a weekend.
+  forensics_targets:
+  - Rooms, equipment, services, contracts, access rules
+  hidden_places:
+  - Shared cupboards, informal workarounds, out-of-hours users, recurring deliveries
+  register_columns: ID | Function | Who uses it | Needs | Dependencies | New location | Status
+  research_sources:
+  - Facilities management guidance
+  - Accounts of comparable office moves
+  research_questions:
+  - Downtime causes, sequencing, labeling, handover
+  option_subject: moving suppliers
+  option_kinds:
+  - In-house move
+  - Specialist mover
+  - Mixed
+  option_criteria:
+  - Insurance, availability, references, price, access limits
+  structure_rules: Organize the new floor around what teams do each day, not around the old seating plan.
+  design_areas: '## Workspaces
+
+    Every person has a working seat on day one.
+
+    ## Safety
+
+    Routes and exits stay clear at every stage.'
+  quality_name: Downtime minimization
+  quality_rules:
+  - Sequence the move so critical teams are offline for the shortest time.
+  build_rules: Prepare real bookings, labels, plans and messages; keep current services running until the new ones work.
+  gate_checks:
+  - Every function has a destination.
+  - Every item has an owner and a label.
+  - Every supplier task has a date.
+  test_areas:
+  - Seat allocation
+  - Network points
+  - Access badges
+  - Emergency routes
+  check_order:
+  - 1. Inventory reconciliation
+  - 2. Floor plan walk-through
+  - 3. Network and power checks
+  - 4. Day-one rehearsal
+  audit_perspectives:
+  - New joiner
+  - Facilities manager
+  - Safety officer
+  deliverables:
+  - Move plan
+  - Function register
+  - Decision ledger
+  - Day-one checklist
+  report_items:
+  - Status, open risks, spend, decisions to acknowledge
+  completion_conditions:
+  - '- Every function accounted for.'
+  - '- All feasible checks passed.'
+  retry_limit: 3
+  deferred_checks: rehearsals or inspections
+  preserve:
+  - Every current business function and the services people use today.
+'off': []
+switches_on:
+- W1
+- W2
+- W3
+- W4
+- W5
+- W6
+- W7
+- W8

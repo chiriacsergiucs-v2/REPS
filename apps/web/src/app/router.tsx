@@ -42,14 +42,6 @@ let lastKey = Date.now();
 /** Names a history entry, so its scroll position can be found again. */
 const newKey = (): number => ++lastKey;
 
-const DATE_TAIL = /\/\d{4}-\d{2}-\d{2}$/;
-const pathOf = (to: string): string => to.split('?')[0] ?? '';
-/** Only the date at the end of the path differs: a DateStepper step, which keeps the screen mounted. */
-function isDateStep(from: string, to: string): boolean {
-  const [a, b] = [pathOf(from), pathOf(to)];
-  return a !== b && a.replace(DATE_TAIL, '') === b.replace(DATE_TAIL, '');
-}
-
 /** How long a returned-to screen has to load enough content for its old scroll position. */
 const RESTORE_MS = 5000;
 const USER_SCROLL = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
@@ -99,12 +91,7 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
   );
   const shownRef = useRef(window.location.href);
   const shownState = useRef<HistoryState>((window.history.state as HistoryState) ?? null);
-  const currentPathShown = useRef(currentPath());
-  const holding = useCallback(
-    (to: string): LeaveGuard | undefined =>
-      [...guards.current].find((g) => g.dirty() && !(g.staysOnDateStep && isDateStep(currentPathShown.current, to))),
-    [],
-  );
+  const holding = useCallback((): LeaveGuard | undefined => [...guards.current].find((g) => g.dirty()), []);
   // Scroll position of each history entry that was left, by its key.
   const positions = useRef(new Map<number, number>());
   const cancelRestore = useRef<() => void>(() => undefined);
@@ -126,7 +113,6 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
       } else {
         window.history.pushState({ repsPrev: prev, repsPrevQuery: prev + query, repsKey: newKey() }, '', url);
       }
-      currentPathShown.current = currentPath();
       shownRef.current = window.location.href;
       shownState.current = (window.history.state as HistoryState) ?? null;
       setLaunch(false);
@@ -137,7 +123,7 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
 
   const navigate = useCallback<Navigate>(
     (to, options) => {
-      const guard = options?.view ? undefined : holding(to);
+      const guard = options?.view ? undefined : holding();
       if (guard) guard.ask(() => move(to, options));
       else move(to, options);
     },
@@ -172,7 +158,7 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
       const left = window.location.href !== shownRef.current;
       const target = new URL(window.location.href);
       const to = `${target.pathname.slice(base.length - 1)}${target.search}`;
-      const guard = left ? holding(to) : undefined;
+      const guard = left ? holding() : undefined;
       if (guard) {
         // The browser already stepped: put the screen's own entry back, ask, and step on only when told to.
         window.history.pushState(shownState.current ?? {}, '', shownRef.current);
@@ -185,7 +171,6 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
         const top = key === undefined ? undefined : positions.current.get(key);
         if (top) cancelRestore.current = restoreScroll(top);
       }
-      currentPathShown.current = currentPath();
       shownRef.current = window.location.href;
       shownState.current = (window.history.state as HistoryState) ?? null;
       setLaunch(false);

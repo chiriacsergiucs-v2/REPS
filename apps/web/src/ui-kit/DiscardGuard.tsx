@@ -6,7 +6,7 @@ import { useLeaveGuard } from './LeaveGuard.tsx';
 
 export function useDiscardGuard(dirty: boolean): ReactElement {
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
-  const release = useLeaveGuard(dirty, (proceed) => setLeaving(() => proceed), true);
+  const release = useLeaveGuard(dirty, (proceed) => setLeaving(() => proceed));
   return (
     <DiscardConfirm
       open={leaving !== null}

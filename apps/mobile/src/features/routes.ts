@@ -50,6 +50,15 @@ export const SIGN_IN_ROUTE = '/sign-in';
 
 let endSession: () => void = () => undefined;
 
+let leavingForSignIn = false;
+
+/** True from the moment an ended session sends the person to sign in: no unsaved-input question then. */
+export const isLeavingForSignIn = () => leavingForSignIn;
+/** A screen with input to lose has mounted, so that departure is over. */
+export const clearLeavingForSignIn = () => {
+  leavingForSignIn = false;
+};
+
 /** The session provider's `sessionEnded`; returns the function that removes it. */
 export function setSessionEndedHandler(handler: () => void): () => void {
   endSession = handler;
@@ -103,6 +112,7 @@ export const strengthRoutes = {
   /** Back to where the person came from, else the Workouts tab. */
   back: () => (router.canGoBack() ? router.back() : router.replace(ROUTE_PATHS.workouts)),
   signIn: () => {
+    leavingForSignIn = true;
     endSession();
     router.replace(SIGN_IN_ROUTE);
   },

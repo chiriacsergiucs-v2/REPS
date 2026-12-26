@@ -8,8 +8,6 @@ import { createContext, useCallback, useContext, useEffect, useRef } from 'react
 export type LeaveGuard = {
   dirty: () => boolean;
   ask: (proceed: () => void) => void;
-  /** The screen stays mounted when only the date in the path steps, so such a step is not a leave. */
-  staysOnDateStep?: boolean;
 };
 
 /** `register` returns the function that removes this guard again. Several forms on one screen each register one. */
@@ -22,7 +20,7 @@ export const LeaveGuardContext = createContext<LeaveGuardRegistry | null>(null);
  * a closed tab is asked about by the browser. `dirty` and `ask` are read through refs, so they may change freely.
  * The returned `release` lets a navigation through before the next render: call it right before leaving on purpose.
  */
-export function useLeaveGuard(dirty: boolean, ask: (proceed: () => void) => void, staysOnDateStep = false): () => void {
+export function useLeaveGuard(dirty: boolean, ask: (proceed: () => void) => void): () => void {
   const registry = useContext(LeaveGuardContext);
   const latest = useRef({ dirty, ask });
   useEffect(() => {
@@ -40,10 +38,9 @@ export function useLeaveGuard(dirty: boolean, ask: (proceed: () => void) => void
     const guard: LeaveGuard = {
       dirty: () => latest.current.dirty,
       ask: (proceed) => latest.current.ask(proceed),
-      staysOnDateStep,
     };
     return registry.register(guard);
-  }, [registry, staysOnDateStep]);
+  }, [registry]);
   return useCallback(() => {
     latest.current = { ...latest.current, dirty: false };
   }, []);

@@ -48,6 +48,20 @@ insert into tap.exposed_function values
   ('public.strength_set_exercise_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-47 (Task 768)
   ('public.transfer_export_workouts()');                            -- C-TR-07 (WP-061)
 
+-- social friends and groups (Task 404); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.social_get_friend_code(uuid)'),
+  ('public.social_request_friend(uuid,text,boolean)'),
+  ('public.social_accept_friend(uuid,uuid,boolean)'),
+  ('public.social_remove_friend(uuid,uuid)'),
+  ('public.social_set_friend_visibility(uuid,uuid,text)'),
+  ('public.social_create_group(uuid,text)'),
+  ('public.social_invite_to_group(uuid,uuid,uuid)'),
+  ('public.social_join_group(uuid,uuid)'),
+  ('public.social_leave_group(uuid,uuid)'),
+  ('public.social_overview()'),
+  ('public.social_get_group(uuid)');
+
 -- transfer import (WP-063, WP-064); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.transfer_import_candidates(text[],date[])'),             -- C-TR-04 (WP-063)

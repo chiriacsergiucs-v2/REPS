@@ -146,7 +146,17 @@ export type CommandName =
   | 'coaching_set_comment_deleted'
   // coaching week tags (Task 341, C-CH-16 and C-CH-17)
   | 'coaching_set_week_tag'
-  | 'coaching_clear_week_tag';
+  | 'coaching_clear_week_tag'
+  // social friends and groups (Tasks 404, 405)
+  | 'social_get_friend_code'
+  | 'social_request_friend'
+  | 'social_accept_friend'
+  | 'social_remove_friend'
+  | 'social_set_friend_visibility'
+  | 'social_create_group'
+  | 'social_invite_to_group'
+  | 'social_join_group'
+  | 'social_leave_group';
 
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
 export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;

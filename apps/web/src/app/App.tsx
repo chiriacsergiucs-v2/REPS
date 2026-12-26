@@ -27,6 +27,7 @@ import { FOOD_ROUTES } from './routes-food.ts';
 import { STRENGTH_ROUTES } from './routes-strength.ts';
 import { TRANSFER_ROUTES } from './routes-transfer.ts';
 import { SETTINGS_PATHS, SETTINGS_ROUTES } from './routes-settings.ts';
+import { SOCIAL_PATHS, SOCIAL_ROUTES } from './routes-social.ts';
 import type { RouteDef } from './route-def.ts';
 import { href, RouterProvider, useRouter } from './router.tsx';
 import { defaultServices, ServicesProvider, useServices, type AppServices } from './services.tsx';
@@ -61,6 +62,9 @@ const ProgressRoute = __FEATURE_F_018__
   ? lazyRoute(() => import('./routes/ProgressHub.tsx').then((m) => m.ProgressHub))
   : null;
 const SettingsRoute = lazyRoute(() => import('./screens-settings.tsx').then((m) => m.SettingsRoute));
+const SocialRoute = __FEATURE_F_139__
+  ? lazyRoute(() => import('./screens-social.tsx').then((m) => m.SocialRoute))
+  : null;
 const AdminRoute = lazyRoute(() => import('./screens-admin.tsx').then((m) => m.AdminRoute));
 
 /** Loads every route chunk now (tests render routes synchronously after it). */
@@ -68,6 +72,7 @@ export function preloadRouteChunks(): Promise<unknown> {
   return Promise.all(
     [FoodRoute, StrengthRoute, CoachingRoute, TransferRoute, SettingsRoute, AdminRoute, WeeklyRoute, HistoryRoute]
       .concat(ProgressRoute ? [ProgressRoute] : [])
+      .concat(SocialRoute ? [SocialRoute] : [])
       .map((route) => route.preload()),
   );
 }
@@ -81,6 +86,7 @@ function domainScreen(id: string, params: Record<string, string>): ReactElement 
   if (owns(COACHING_ROUTES, id)) return <CoachingRoute routeId={id} params={params} />;
   if (owns(TRANSFER_ROUTES, id)) return <TransferRoute routeId={id} />;
   if (owns(SETTINGS_ROUTES, id)) return <SettingsRoute routeId={id} />;
+  if (SocialRoute && owns(SOCIAL_ROUTES, id)) return <SocialRoute routeId={id} params={params} />;
   return <NotFound />;
 }
 
@@ -139,6 +145,7 @@ const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
     ? [{ to: href(SETTINGS_PATHS.notifications), labelKey: 'account.notifications' } as const]
     : []),
   ...(__FEATURE_F_126__ ? [{ to: href('/cont/activitati'), labelKey: 'activitySource.accountLink' } as const] : []),
+  ...(__FEATURE_F_139__ ? [{ to: href(SOCIAL_PATHS.friends), labelKey: 'account.social' } as const] : []),
   { to: href('/design/'), labelKey: 'account.design' },
   { to: href(PATHS.privacy), labelKey: 'legal.privacyLink' },
   { to: href(PATHS.about), labelKey: 'legal.aboutLink' },

@@ -31,6 +31,8 @@ export const roIdentity = {
   'consent.stale': 'Textul acordului s-a schimbat. Reîncarcă aplicația ca să vezi textul nou.',
   'consent.giveAgain': 'Dă din nou acordul',
   'account.notifications': 'Notificări',
+  // Task 406: the entry to friends and support groups on SCR-002.
+  'account.social': 'Prieteni și grupuri',
   'account.consent.title': 'Date de sănătate',
   'account.consent.given': 'Acord dat pe {date}.',
   'account.consent.withdrawn': 'Acord retras pe {date}.',

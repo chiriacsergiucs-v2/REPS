@@ -46437,7 +46437,7 @@
       "title": "Import outside reference data: USDA generic foods, L-12 recipes and dishes, exercise catalog",
       "epic": 5,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -46448,11 +46448,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Importers and migrations 20261231163100 and 163200 written. Local stack 2026-12-26: SQL tests 4017 pass; imports wrote 8,167 USDA foods, 334 L-12 recipes, 52 dishes, 516 exercises; L-12 rerun left the counts unchanged. Not loaded on staging or production.",
+      "evidence": "PR #523 merged 2026-12-26; Deploy succeeded (staging migrations applied). Workflow 'Food catalog import' run 51944541393 (dry run) and 51944778789 (load) succeeded. Staging counts after the load: usda_fdc 8167, curated 47, open_food_facts 46407, library recipes 334, exercise catalog 516. Not loaded on production. Not checked in the running app.",
       "history": [
         {
           "date": "2026-12-26",
           "note": "Created from the outside-data research and import requested by the owner on 2026-12-26."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Merged and loaded on staging on the owner's choice in the session."
         }
       ],
       "was": [],

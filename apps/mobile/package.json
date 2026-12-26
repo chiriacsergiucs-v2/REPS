@@ -36,7 +36,7 @@
     "@reps/shared": "workspace:*",
     "@reps/tokens": "workspace:*",
     "@reps/ui-native": "workspace:*",
-    "expo": "58.0.16",
+    "expo": "58.0.26",
     "expo-blur": "58.0.7",
     "expo-constants": "58.0.16",
     "expo-crypto": "58.0.9",

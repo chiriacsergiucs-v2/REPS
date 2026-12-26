@@ -1,0 +1,204 @@
+#!/usr/bin/env node
+// Library recipes from the Romanian army food instruction L-12, annex 9 (F-128 In-app recipe library, F-117 Meal ideas).
+// Source: the PDF published at SOURCE_URL. It states no licence: whether Law 8/1996 art. 9 (official texts) covers it
+// is not confirmed; the owner accepted that risk on 2026-12-26 (planning/legal.json). The text is never committed.
+// A recipe is kept only when every part is read without guessing: title, at least one ingredient, every ingredient in
+// g, kg, mL, l or pieces, energy per portion, at least one step. A dish whose energy is per weight instead becomes a
+// catalog food with energy only. Everything else is counted as skipped, never completed.
+// "cal/portie" in the source is read as kcal. Portions are the source's first quantity column (10 portions).
+//
+//   node scripts/ops/import-l12-recipes.mjs [--dry-run] [--file <l12.pdf>]
+//
+// Needs `pdftotext` (poppler-utils), and without --dry-run also REPS_DB_URL and psql.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { isMain } from '../lib/is-main.mjs';
+import { ImportError, upsert as upsertCatalog } from './import-food-catalog.mjs';
+
+export const SOURCE_URL = 'https://mta.ro/wp-content/uploads/2023/03/bibliografie%20concurs%20bucatari.pdf';
+const PORTIONS = 10;
+const UNITS = { g: ['g', 1], gr: ['g', 1], kg: ['g', 1000], ml: ['mL', 1], l: ['mL', 1000], buc: ['piece', 1] };
+
+const TITLE = /^\s*\d{1,3}\s*\.\s*(\p{Lu}[^\p{Ll}]{2,})$/u;
+const INGREDIENT = /^\s*-\s*(\S.*?)\s{2,}([\p{L}.]+)\s+(\d+(?:[.,]\d+)?)(?:\s|$)/u;
+const ENERGY = /Calorii\s*:\s*(\d+)\s*k?cal\s*\/\s*por[tț]ie/iu;
+// The other form the source uses: energy per a weight, for breads and pastry.
+const ENERGY_PER_WEIGHT = /Calorii\s*:\s*(\d+)\s*k?cal\s*\/\s*(\d+)\s*g(?!\p{L})/iu;
+// Per-100-g values that cannot be right as printed: 566 to 827 kcal per 100 g for cooked pasta whose stated finished
+// portion is several hundred grams. They are left out and counted, not corrected.
+const DOUBTFUL = /^(PASTE|PENNE|SPAGHETE|TAGLIATELLE)\b/;
+// A dash this far right is the source's finished-weight column, not an ingredient.
+const WEIGHT_COLUMN = 60;
+const HEADINGS =
+  /^(Proces tehnologic|Opera[tț]ii preg[aă]titoare|Tehnica prepar[aă]rii|Prezentarea [sș]i servirea)\s*:?$/iu;
+
+/** The blocks of annex 9, one per numbered title that is followed by an ingredient table. */
+function blocks(text) {
+  const lines = text.replaceAll('\f', '').split('\n');
+  const start = lines.findLastIndex((line) => /ANEXA\s+Nr\.\s*9/.test(line));
+  if (start < 0) throw new ImportError('the document has no annex 9: it or its format changed');
+  const out = [];
+  for (const line of lines.slice(start)) {
+    const title = TITLE.exec(line);
+    if (title) out.push({ title: title[1].replace(/\s+/g, ' ').trim(), lines: [] });
+    else out.at(-1)?.lines.push(line);
+  }
+  return out.filter((block) => block.lines.some((line) => line.includes('Materii prime')));
+}
+
+/** One block → { recipe } or { skip: reason }. */
+export function parseRecipe({ title, lines }) {
+  const energyAt = lines.findIndex((line) => /Calorii/i.test(line));
+  if (energyAt < 0) return { skip: 'noEnergy' };
+  const energy = ENERGY.exec(lines[energyAt]);
+  if (!energy) {
+    const [, kcal, grams] = ENERGY_PER_WEIGHT.exec(lines[energyAt]) ?? [];
+    if (!(Number(grams) > 0)) return { skip: 'energyNotRead' };
+    if (DOUBTFUL.test(title)) return { skip: 'doubtfulEnergy' };
+    return { dish: { title, energyKcalPer100g: Math.round((Number(kcal) * 1000) / Number(grams)) / 10 } };
+  }
+  const ingredients = [];
+  for (const line of lines.slice(0, energyAt)) {
+    if (!/^\s*-/.test(line) || line.indexOf('-') >= WEIGHT_COLUMN) continue;
+    const match = INGREDIENT.exec(line);
+    const unit = match && UNITS[match[2].toLowerCase().replace(/\.$/, '')];
+    if (!unit) return { skip: match ? 'unitNotMassOrVolume' : 'ingredientNotRead' };
+    const quantity = Math.round(Number(match[3].replace(',', '.')) * unit[1] * 1000) / 1000;
+    if (!(quantity > 0)) return { skip: 'ingredientNotRead' };
+    ingredients.push({ foodName: match[1].replace(/\s+/g, ' ').trim(), quantity, measure: unit[0] });
+  }
+  if (!ingredients.length) return { skip: 'noIngredients' };
+  // Steps are the paragraphs after the energy line; headings, page numbers and blank lines separate them.
+  const steps = [];
+  let open = [];
+  const close = () => {
+    if (open.length) steps.push(open.join(' ').replace(/\s+/g, ' '));
+    open = [];
+  };
+  for (const line of lines.slice(energyAt + 1)) {
+    const text = line.trim();
+    if (/^(CAPITOLUL|SEC[TȚ]IUNEA)\b/i.test(text) || /^[IVX]+\.\s+\p{Lu}+/u.test(text)) break;
+    if (!text || HEADINGS.test(text) || /^\d+$/.test(text)) close();
+    else {
+      // An indented line starts a new paragraph.
+      if (/^\s{4,}\S/.test(line)) close();
+      open.push(text);
+    }
+  }
+  close();
+  if (!steps.length) return { skip: 'noSteps' };
+  return { recipe: { title, portions: PORTIONS, energyPerPortion: Number(energy[1]), ingredients, steps } };
+}
+
+export function parse(text) {
+  const recipes = new Map();
+  const dishes = new Map();
+  const skipped = {};
+  const found = blocks(text);
+  for (const block of found) {
+    const { recipe, dish, skip } = parseRecipe(block);
+    if (dish) {
+      dishes.set(dish.title, dish);
+      continue;
+    }
+    const reason = skip ?? (recipes.has(recipe.title) ? 'duplicateTitle' : null);
+    if (reason) skipped[reason] = (skipped[reason] ?? 0) + 1;
+    else recipes.set(recipe.title, { source: 'ro_army_l12', sourceCode: recipe.title, ...recipe });
+  }
+  return { found: found.length, recipes: [...recipes.values()], dishes: [...dishes.values()], skipped };
+}
+
+/** Dishes with energy per weight go to the food catalog; the source gives no protein, fat or carbohydrate. */
+export function catalogRows(dishes, fetchedAt) {
+  return dishes.map((dish) => ({
+    source: 'curated',
+    sourceCode: `ro_army_l12:${dish.title}`.slice(0, 200),
+    name: dish.title,
+    gtin: null,
+    energyKcalPer100g: dish.energyKcalPer100g,
+    proteinPer100g: null,
+    fatPer100g: null,
+    carbohydratePer100g: null,
+    nutriscoreGrade: null,
+    verification: null,
+    fetchedAt,
+  }));
+}
+
+function upsertRecipes(databaseUrl, rows) {
+  const data = Buffer.from(JSON.stringify(rows), 'utf8').toString('base64');
+  const sql = `select private.food_library_upsert(convert_from(decode('${data}', 'base64'), 'UTF8')::jsonb);`;
+  try {
+    return Number(
+      execFileSync('psql', [databaseUrl, '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=sqlstate'], {
+        input: sql,
+        encoding: 'utf8',
+        stdio: ['pipe', 'pipe', 'pipe'],
+        timeout: 120_000,
+      }).trim(),
+    );
+  } catch (error) {
+    const state = String(error.stderr ?? '').match(/ERROR:\s+([0-9A-Z]{5})/)?.[1];
+    throw new ImportError(`the upsert failed (${state ? `SQLSTATE ${state}` : `psql exit ${error.status ?? '?'}`})`);
+  }
+}
+
+export async function run({ file, dryRun, databaseUrl, counts = {} }) {
+  const directory = mkdtempSync(join(tmpdir(), 'reps-l12-'));
+  try {
+    let pdf = file;
+    if (!pdf) {
+      const response = await fetch(SOURCE_URL, {
+        headers: { 'user-agent': 'Reps-catalog-import/1.0' },
+        redirect: 'error',
+      });
+      if (!response.ok) throw new ImportError(`the download answered HTTP ${response.status}`);
+      pdf = join(directory, 'l12.pdf');
+      writeFileSync(pdf, Buffer.from(await response.arrayBuffer()));
+    }
+    const text = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8', maxBuffer: 50_000_000 });
+    const { found, recipes, dishes, skipped } = parse(text);
+    Object.assign(counts, { found, recipes: recipes.length, dishes: dishes.length, skipped, written: 0 });
+    if (!recipes.length) throw new ImportError('no recipe was read: the document or its format changed');
+    if (!dryRun) {
+      counts.written = upsertRecipes(databaseUrl, recipes);
+      if (dishes.length) counts.written += upsertCatalog(databaseUrl, catalogRows(dishes, new Date().toISOString()));
+    }
+    return counts;
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const options = { dryRun: false };
+  while (args.length) {
+    const arg = args.shift();
+    if (arg === '--dry-run') options.dryRun = true;
+    else if (arg === '--file' && args.length) options.file = args.shift();
+    else {
+      console.error('usage: node scripts/ops/import-l12-recipes.mjs [--dry-run] [--file <l12.pdf>]');
+      process.exit(2);
+    }
+  }
+  options.databaseUrl = (process.env.REPS_DB_URL ?? '').trim();
+  if (!options.dryRun && !options.databaseUrl) {
+    console.error('::error::secret REPS_DB_URL is not set in this GitHub environment');
+    process.exit(2);
+  }
+  const counts = {};
+  try {
+    await run({ ...options, counts });
+    console.log(`${options.dryRun ? 'dry run, nothing written' : 'import done'}: ${JSON.stringify(counts)}`);
+  } catch (error) {
+    console.error(
+      `::error::l12 import: ${error instanceof ImportError ? error.message : (error.cause?.code ?? error.code ?? error.name)}`,
+    );
+    process.exit(1);
+  }
+}
+
+if (isMain(import.meta.url)) await main();

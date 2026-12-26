@@ -16,10 +16,11 @@ export const roFoodCatalog = {
   'food.catalog.search.noEnergy': 'Energie necunoscută',
   'food.catalog.source.open_food_facts': 'Open Food Facts',
   'food.catalog.source.usda_fdc': 'USDA FoodData Central',
-  'food.catalog.source.curated': 'Listă verificată',
+  'food.catalog.source.curated': 'Instrucțiunea alimentară L-12',
   'food.catalog.verifiedOnly': 'Numai alimente verificate',
   'food.catalog.verified': 'Verificat',
-  'food.catalog.attribution': 'Date despre produse din Open Food Facts, sub licența ODbL.',
+  'food.catalog.attribution':
+    'Date din Open Food Facts (licența ODbL), USDA FoodData Central și instrucțiunea alimentară L-12.',
   'food.catalog.check': 'Verifică valorile cu eticheta produsului înainte de a salva.',
   'food.scan.title': 'Scanează codul de bare',
   'food.scan.open': 'Scanează codul de bare',

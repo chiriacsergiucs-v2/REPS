@@ -1,0 +1,177 @@
+#!/usr/bin/env node
+// Generic foods from USDA FoodData Central into the food catalog (F-005; Question "Romanian dishes": "USDA generic
+// foods bridged"). Sources: the Foundation Foods JSON and SR Legacy CSV downloads of https://fdc.nal.usda.gov/
+// download-datasets, public domain under CC0 1.0 (https://fdc.nal.usda.gov/api-guide/), credit requested. No API key.
+// Names are the source's English names: no Romanian name is invented here. Only counts are printed (QG-05, QG-12).
+//
+//   node scripts/ops/import-usda-foods.mjs [--dry-run] [--foundation <zip>] [--sr-legacy <zip>]
+//
+// Needs `unzip`, and without --dry-run also REPS_DB_URL and psql. Upserts are idempotent per (source, fdc_id).
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { isMain } from '../lib/is-main.mjs';
+import { ImportError, upsert } from './import-food-catalog.mjs';
+
+const BASE = 'https://fdc.nal.usda.gov/fdc-datasets/';
+export const FOUNDATION_URL = `${BASE}FoodData_Central_foundation_food_json_2026-10-29.zip`;
+export const SR_LEGACY_URL = `${BASE}FoodData_Central_sr_legacy_food_csv_2018-04.zip`;
+const BATCH_SIZE = 1000;
+// FDC nutrient ids. Energy: Foundation foods carry Atwater specific (2048) or general (2047) instead of 1008.
+const ENERGY = [2048, 2047, 1008];
+const MACROS = { proteinPer100g: 1003, fatPer100g: 1004, carbohydratePer100g: 1005 };
+const WANTED = new Set([...ENERGY, ...Object.values(MACROS)]);
+
+/** Comma separated values with quoted fields and doubled quotes. */
+export function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch !== '"') cell += ch;
+      else if (text[i + 1] === '"') cell += text[(i += 1)];
+      else quoted = false;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\n') {
+      row.push(cell.replace(/\r$/, ''));
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else cell += ch;
+  }
+  if (cell !== '' || row.length) rows.push([...row, cell]);
+  return rows;
+}
+
+/** A value the source does not give, or a negative one, is null, never zero (BR-008). */
+export function toRow(fdcId, name, amounts, fetchedAt) {
+  const value = (id) => {
+    const amount = amounts.get(id);
+    return Number.isFinite(amount) && amount >= 0 ? amount : null;
+  };
+  return {
+    source: 'usda_fdc',
+    sourceCode: String(fdcId),
+    name: name.trim(),
+    gtin: null,
+    energyKcalPer100g: ENERGY.map(value).find((v) => v !== null) ?? null,
+    ...Object.fromEntries(Object.entries(MACROS).map(([field, id]) => [field, value(id)])),
+    nutriscoreGrade: null,
+    verification: null,
+    fetchedAt,
+  };
+}
+
+export function foundationRows(json, fetchedAt) {
+  return JSON.parse(json).FoundationFoods.map((food) =>
+    toRow(
+      food.fdcId,
+      food.description,
+      new Map((food.foodNutrients ?? []).map((n) => [n.nutrient?.id, n.amount])),
+      fetchedAt,
+    ),
+  );
+}
+
+export function srLegacyRows(foodCsv, nutrientCsv, fetchedAt) {
+  const table = (text) => {
+    const [header, ...rows] = parseCsv(text);
+    return { rows, at: (name) => header.indexOf(name) };
+  };
+  const nutrients = table(nutrientCsv);
+  const [fdc, id, amount] = ['fdc_id', 'nutrient_id', 'amount'].map(nutrients.at);
+  const amounts = new Map();
+  for (const row of nutrients.rows) {
+    const nutrient = Number(row[id]);
+    if (!WANTED.has(nutrient) || row[amount] === '') continue;
+    if (!amounts.has(row[fdc])) amounts.set(row[fdc], new Map());
+    amounts.get(row[fdc]).set(nutrient, Number(row[amount]));
+  }
+  const foods = table(foodCsv);
+  const [foodId, description] = ['fdc_id', 'description'].map(foods.at);
+  if (fdc < 0 || id < 0 || amount < 0 || foodId < 0 || description < 0)
+    throw new ImportError('an SR Legacy file lost a column');
+  return foods.rows
+    .filter((row) => row[foodId])
+    .map((row) => toRow(row[foodId], row[description], amounts.get(row[foodId]) ?? new Map(), fetchedAt));
+}
+
+const unzip = (zip, pattern) =>
+  execFileSync('unzip', ['-p', zip, pattern], { encoding: 'utf8', maxBuffer: 200_000_000 });
+
+async function download(url, directory, name) {
+  const response = await fetch(url, { headers: { 'user-agent': 'Reps-catalog-import/1.0' }, redirect: 'error' });
+  if (!response.ok) throw new ImportError(`the download answered HTTP ${response.status}`);
+  const file = join(directory, name);
+  writeFileSync(file, Buffer.from(await response.arrayBuffer()));
+  return file;
+}
+
+export async function run({ foundation, srLegacy, dryRun, databaseUrl, counts = {} }) {
+  const directory = mkdtempSync(join(tmpdir(), 'reps-usda-'));
+  try {
+    const fetchedAt = new Date().toISOString();
+    const foundationZip = foundation ?? (await download(FOUNDATION_URL, directory, 'foundation.zip'));
+    const srZip = srLegacy ?? (await download(SR_LEGACY_URL, directory, 'sr.zip'));
+    const all = [
+      ...foundationRows(unzip(foundationZip, '*.json'), fetchedAt),
+      ...srLegacyRows(unzip(srZip, '*/food.csv'), unzip(srZip, '*/food_nutrient.csv'), fetchedAt),
+    ];
+    const rows = all.filter((row) => row.name && row.energyKcalPer100g !== null);
+    Object.assign(counts, {
+      foods: all.length,
+      kept: rows.length,
+      skippedNoNameOrEnergy: all.length - rows.length,
+      allFourNutrients: rows.filter((row) => Object.keys(MACROS).every((f) => row[f] !== null)).length,
+      written: 0,
+    });
+    if (!rows.length) throw new ImportError('no food was found: the download or its format changed');
+    for (let i = 0; !dryRun && i < rows.length; i += BATCH_SIZE)
+      counts.written += upsert(databaseUrl, rows.slice(i, i + BATCH_SIZE));
+    return counts;
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const options = { dryRun: false };
+  while (args.length) {
+    const arg = args.shift();
+    if (arg === '--dry-run') options.dryRun = true;
+    else if (arg === '--foundation' && args.length) options.foundation = args.shift();
+    else if (arg === '--sr-legacy' && args.length) options.srLegacy = args.shift();
+    else {
+      console.error(
+        'usage: node scripts/ops/import-usda-foods.mjs [--dry-run] [--foundation <zip>] [--sr-legacy <zip>]',
+      );
+      process.exit(2);
+    }
+  }
+  options.databaseUrl = (process.env.REPS_DB_URL ?? '').trim();
+  if (!options.dryRun && !options.databaseUrl) {
+    console.error('::error::secret REPS_DB_URL is not set in this GitHub environment');
+    process.exit(2);
+  }
+  const counts = {};
+  try {
+    await run({ ...options, counts });
+    console.log(`${options.dryRun ? 'dry run, nothing written' : 'import done'}: ${JSON.stringify(counts)}`);
+  } catch (error) {
+    console.error(
+      `::error::usda import: ${error instanceof ImportError ? error.message : (error.cause?.code ?? error.code ?? error.name)}`,
+    );
+    console.error(`written before the failure: ${counts.written ?? 0}`);
+    process.exit(1);
+  }
+}
+
+if (isMain(import.meta.url)) await main();

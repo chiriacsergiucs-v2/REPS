@@ -76,13 +76,19 @@ const ZXING_CDN = 'https://fastly.jsdelivr.net/npm/';
  * build removes the address so no other origin is in the bundle (QG-08, T-178). The build fails if it is not found.
  */
 function selfHostedZxing(): Plugin {
+  let removed = false;
   return {
     name: 'reps-zxing-self-hosted',
     apply: 'build',
     transform(code, id) {
-      if (!/zxing-wasm\/dist\/es\/share\.js$/.test(id)) return null;
-      if (!code.includes(ZXING_CDN)) this.error('zxing-wasm: the default CDN address moved; update selfHostedZxing');
+      // `barcode-detector` ships its own copy of the address beside zxing-wasm's.
+      if (!/\/(zxing-wasm|barcode-detector)\//.test(id) || !code.includes(ZXING_CDN)) return null;
+      removed = true;
       return { code: code.replaceAll(ZXING_CDN, ''), map: null };
+    },
+    buildEnd() {
+      const loaded = [...this.getModuleIds()].some((id) => id.includes('/zxing-wasm/'));
+      if (loaded && !removed) this.error('zxing-wasm: the default CDN address moved; update selfHostedZxing');
     },
   };
 }

@@ -1,5 +1,5 @@
-// Task 257 (F-100, T-201): the Nutri-Score badge of a catalog search result, as text: the grade's letter, nothing for a
-// product without a grade, and nothing at all with F-100 off.
+// Task 257 (F-100, T-201): the Nutri-Score badge of a catalog search result, as text: the grade's letter, "unavailable" for a
+// product without a grade (BR-008), and nothing at all with F-100 off.
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { CatalogProduct } from '@reps/domain-food';
@@ -35,11 +35,11 @@ async function search() {
 const rowOf = (name: string) => screen.getByRole('button', { name }).closest('li')?.textContent ?? '';
 
 describe('Nutri-Score badge', () => {
-  test('a graded product shows its letter; one without a grade shows no badge', async () => {
+  test('a graded product shows its letter; one without a grade says unavailable', async () => {
     await search();
     expect(rowOf('Iaurt')).toContain(tRunC('food.nutriscore.grade', { grade: 'B' }));
-    expect(rowOf('Lapte')).not.toContain('Nutri-Score');
-    expect(rowOf('Unt')).not.toContain('Nutri-Score');
+    expect(rowOf('Lapte')).toContain(tRunC('food.nutriscore.unavailable'));
+    expect(rowOf('Unt')).toContain(tRunC('food.nutriscore.unavailable'));
   });
 
   test('with F-100 off no badge is drawn', async () => {

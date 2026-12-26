@@ -43,7 +43,10 @@ const press = async (user: User, key: Parameters<typeof tRecipe>[0]) =>
 
 async function addIngredient(user: User, foodId: string, grams: string) {
   await press(user, 'food.recipe.builder.addIngredient');
-  await user.selectOptions(await screen.findByRole('combobox'), foodId);
+  await user.selectOptions(
+    await screen.findByRole('combobox', { name: new RegExp(tRecipe('food.recipe.builder.food')) }),
+    foodId,
+  );
   await user.type(await field('food.recipe.builder.grams'), grams);
   await press(user, 'food.recipe.builder.add');
 }

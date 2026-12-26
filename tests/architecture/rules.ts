@@ -91,7 +91,7 @@ const PACKAGES: Record<string, RegExp> = {
   // picker the owner approved in Question 763 (2026-12-17).
   // react-native-view-shot captures a screen's picture on the device (owner decision 2026-12-23, Tasks 897, 909).
   mobile:
-    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|react-native-sortables|react-native-gesture-handler|react-native-reanimated|react-native-worklets|expo|expo-(?:blur|constants|crypto|dev-client|document-picker|file-system|haptics|keep-awake|linking|network|notifications|print|router|secure-store|sharing|splash-screen|status-bar)|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker|react-native-view-shot)$/,
+    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|react-native-sortables|react-native-gesture-handler|react-native-reanimated|react-native-worklets|react-native-svg|expo|expo-(?:blur|constants|crypto|dev-client|document-picker|file-system|haptics|keep-awake|linking|network|notifications|print|router|secure-store|sharing|splash-screen|status-bar)|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker|react-native-view-shot)$/,
   model: /^$/,
   'domain-package': /^$/,
 };

@@ -61,7 +61,7 @@ function Routes() {
     return (
       <>
         {statusBar}
-        <Screen>
+        <Screen scroll>
           <AppText variant="title">{t('update.required.title')}</AppText>
           <AppText>{t('update.required.bodyApp')}</AppText>
         </Screen>

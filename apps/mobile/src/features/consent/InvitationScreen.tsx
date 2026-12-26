@@ -92,7 +92,7 @@ export function InvitationScreen() {
   if (secret === null) {
     // Nothing to open: the secret is held only from the code screen.
     return (
-      <Screen>
+      <Screen scroll>
         <BackControl label={t('action.back')} onPress={leave} />
         <AppText variant="title">{t('code.title')}</AppText>
         <Button label={t('conn.haveCode')} onPress={() => router.replace('/invitation-code')} />
@@ -148,7 +148,7 @@ export function InvitationScreen() {
   if (alreadyConnected && (view.kind === 'preview' || view.kind === 'loading')) {
     const name = view.kind === 'preview' ? trainerOf(view.preview) : '';
     return (
-      <Screen>
+      <Screen scroll>
         <BackControl label={t('action.back')} onPress={leave} />
         <AppText variant="title">{name ? t('inv.title', { trainer: name }) : t('conn.title')}</AppText>
         <AppText accessibilityRole="alert">
@@ -171,7 +171,7 @@ export function InvitationScreen() {
                 ? t('inv.offline')
                 : null;
     return (
-      <Screen>
+      <Screen scroll>
         <BackControl label={t('action.back')} onPress={leave} />
         <AppText variant="title">{t('code.title')}</AppText>
         {text ? (

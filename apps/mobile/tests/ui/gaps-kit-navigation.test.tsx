@@ -36,8 +36,7 @@ const themed = (ui: ReactElement, themeId: ThemeId = 'dark-solid') =>
       <ThemeProvider themeId={themeId}>{ui}</ThemeProvider>
     </SafeAreaProvider>,
   );
-const flat = (node: TestInstance) =>
-  (StyleSheet.flatten(node.props.style as never) ?? {}) as Record<string, unknown>;
+const flat = (node: TestInstance) => (StyleSheet.flatten(node.props.style as never) ?? {}) as Record<string, unknown>;
 const items = (onPress = jest.fn()): NavItem[] => [
   { key: 'a', label: 'Jurnal', icon: 'notebook', current: true, onPress },
   { key: 'b', label: 'Mâncare', icon: 'bowl', current: false, onPress },

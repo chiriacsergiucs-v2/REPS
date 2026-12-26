@@ -57,9 +57,7 @@ describe.each(WIDTHS)('SCR-074 compare at %i px', (width) => {
     await press(user, 'Iaurt');
     await pickerClosed();
     await waitFor(() =>
-      expect(document.activeElement).toBe(
-        screen.getByRole('button', { name: tFoodMarks('food.compare.changeFirst') }),
-      ),
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: tFoodMarks('food.compare.changeFirst') })),
     );
     expect(cells(tFoodMarks('food.compare.protein'))).toEqual([
       tFoodMarks('food.compare.grams', { amount: '3,5' }),

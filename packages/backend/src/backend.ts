@@ -718,7 +718,9 @@ export async function uploadFile(
   if (!api) return { kind: 'offline' };
   try {
     // The storage client takes no abort signal: the race alone ends the wait (D-451).
-    const answered = await withTimeout(() => api.storage.from(bucket).upload(path, body, { contentType, upsert: false }));
+    const answered = await withTimeout(() =>
+      api.storage.from(bucket).upload(path, body, { contentType, upsert: false }),
+    );
     if (answered.timedOut) return { kind: 'unconfirmed' };
     const { error } = answered.value;
     if (!error) return { kind: 'stored' };

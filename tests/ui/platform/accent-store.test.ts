@@ -3,12 +3,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { draftStore, settingsStore } from '@reps/device';
 import type { AccountId } from '@reps/shared/ids';
-import {
-  applyAccent,
-  readAccent,
-  restoreAccent,
-  saveAccent,
-} from '../../../apps/web/src/platform/appearance/index.ts';
+import { applyAccent, readAccent, restoreAccent, saveAccent } from '../../../apps/web/src/platform/appearance/index.ts';
 import { closeDeviceStore, DB_NAME, STORES } from '../../../apps/web/src/platform/device-store/index.ts';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;

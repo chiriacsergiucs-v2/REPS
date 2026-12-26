@@ -263,7 +263,13 @@ describe('the additional client widgets', () => {
     expect(await text(tWidgets('widgets.repeat.empty'))).toBeTruthy();
     await first.unmount();
     mockFood.getFoodDay?.mockResolvedValue(
-      ok({ entries: [{ id: 'e1', foodName: 'Ovăz' }, { id: 'e2', foodName: null }], totals: TOTALS }),
+      ok({
+        entries: [
+          { id: 'e1', foodName: 'Ovăz' },
+          { id: 'e2', foodName: null },
+        ],
+        totals: TOTALS,
+      }),
     );
     await open('repeat_recent');
     await fireEvent.press(

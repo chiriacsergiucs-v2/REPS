@@ -34,7 +34,12 @@ type Fakes = {
 };
 
 /** The client home with a stored layout of the workout card and the widget under test. */
-function open(type: string, title: WidgetsKey, arrange: (fakes: Fakes) => void = () => {}, size: 'S' | 'M' | 'L' = 'M') {
+function open(
+  type: string,
+  title: WidgetsKey,
+  arrange: (fakes: Fakes) => void = () => {},
+  size: 'S' | 'M' | 'L' = 'M',
+) {
   const identity = fakeIdentity();
   const record: DashboardLayoutRecord = {
     surface: 'client_home',

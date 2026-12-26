@@ -43,9 +43,7 @@ describe.each(WIDTHS)('food marks off at %i px', (width) => {
   test('the search has no star and no filter', async () => {
     const favourites = vi.spyOn(foodFavourites, 'listFavourites');
     vi.spyOn(catalogReads, 'searchCatalog').mockImplementation(async () =>
-      ok([
-        { id: PRODUCT_ID, source: 'curated', name: 'Iaurt', energyKcalPer100g: null } as unknown as CatalogProduct,
-      ]),
+      ok([{ id: PRODUCT_ID, source: 'curated', name: 'Iaurt', energyKcalPer100g: null } as unknown as CatalogProduct]),
     );
     const { user } = renderApp({ route: '/mancare/cauta', width, account: CLIENT });
     await user.type(await screen.findByRole('textbox', { name: t('food.catalog.search.label') }), 'iaurt{Enter}');

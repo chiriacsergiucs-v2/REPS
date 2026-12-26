@@ -114,9 +114,7 @@ describe('new invitation codes (A2-7)', () => {
 
   it('names each pending row button by its label and speaks whose code was reissued (A2-2)', async () => {
     mockConsent.listPendingInvitations = jest.fn(async () => ok([row('a', 'Maria'), row('b', 'Ioana')]));
-    mockConsent.reissueInvitation = jest.fn(async () =>
-      ok({ invitationId: 'b', token: 'tok', code: 'ABCDEFGHJK' }),
-    );
+    mockConsent.reissueInvitation = jest.fn(async () => ok({ invitationId: 'b', token: 'tok', code: 'ABCDEFGHJK' }));
     await open(<PendingInvitationsScreen />);
     for (const item of ['Maria', 'Ioana']) {
       for (const action of [t('pending.reissue'), t('pending.cancel')])

@@ -42,7 +42,8 @@ let seq = 0;
 setUuidSource(() => `00000000-0000-4000-8000-${String(++seq).padStart(12, '0')}`);
 beforeEach(() => clearPendingStore());
 
-const signedIn = (extra: Record<string, unknown>) => fakeIdentity({ restoreSession: async () => ok(session), ...extra });
+const signedIn = (extra: Record<string, unknown>) =>
+  fakeIdentity({ restoreSession: async () => ok(session), ...extra });
 /** The operation id in the n-th argument of every call. */
 const ids = (mock: jest.Mock, arg = 0) =>
   mock.mock.calls.map((call) => (call[arg] as { operationId: string }).operationId);
@@ -105,8 +106,7 @@ it('meal reminder: keeps the save id after an unconfirmed answer, a new one for 
     <ReminderSettingsScreen />,
     signedIn({ getNotificationPreferences: async () => ok([stored]), saveNotificationPreference }),
   );
-  const save = async () =>
-    fireEvent.press(await screen.findByRole('button', { name: tReminders('reminders.save') }));
+  const save = async () => fireEvent.press(await screen.findByRole('button', { name: tReminders('reminders.save') }));
   await save();
   expect(await screen.findByText(tReminders('reminders.notSaved'))).toBeTruthy();
   await save();

@@ -28,8 +28,7 @@ afterEach(() => {
 const meals = () => vi.spyOn(foodMealSlots, 'listMealSlots').mockImplementation(async () => ok(SLOTS));
 
 function seed(food: FakeFood, names: string[]) {
-  for (const foodName of names)
-    food.seed({ journalDate: '2026-12-08', energyValue: '100', foodName, mealSlotId: S1 });
+  for (const foodName of names) food.seed({ journalDate: '2026-12-08', energyValue: '100', foodName, mealSlotId: S1 });
 }
 
 const menuName = (name: string) => t('food.entry.menu', { name });
@@ -78,9 +77,7 @@ describe.each(WIDTHS)('SCR-011 focus at %i px', (width) => {
     const panel = await openMove(user);
     expect(document.activeElement).toBe(panel.getByRole('button', { name: 'Mic dejun' }));
     await user.click(panel.getByRole('button', { name: t('action.cancel') }));
-    await waitFor(() =>
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: menuName('Iaurt') })),
-    );
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: menuName('Iaurt') })));
   });
 
   test('after a move the focus is back on the row menu', async () => {
@@ -91,9 +88,7 @@ describe.each(WIDTHS)('SCR-011 focus at %i px', (width) => {
     const panel = await openMove(user);
     await user.click(panel.getByRole('button', { name: 'Prânz' }));
     expect(await screen.findByText(tSlot('food.meals.slotSaved'))).toBeTruthy();
-    await waitFor(() =>
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: menuName('Iaurt') })),
-    );
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: menuName('Iaurt') })));
   });
 });
 

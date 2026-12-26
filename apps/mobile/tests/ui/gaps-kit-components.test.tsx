@@ -21,8 +21,7 @@ import type { TestInstance } from 'test-renderer';
 
 const themed = (ui: ReactElement, themeId: ThemeId = 'dark-solid') =>
   render(<ThemeProvider themeId={themeId}>{ui}</ThemeProvider>);
-const flat = (node: TestInstance) =>
-  (StyleSheet.flatten(node.props.style as never) ?? {}) as Record<string, unknown>;
+const flat = (node: TestInstance) => (StyleSheet.flatten(node.props.style as never) ?? {}) as Record<string, unknown>;
 const paths = (d: string) => screen.container.queryAll((node) => node.props.d === d);
 const hidden = () =>
   screen.container.queryAll((node) => node.props.importantForAccessibility === 'no-hide-descendants');

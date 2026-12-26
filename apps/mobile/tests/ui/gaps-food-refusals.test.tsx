@@ -52,8 +52,7 @@ import { TargetsSection } from '../../src/features/food/TargetsSection.tsx';
 
 const open = (ui: React.ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
 const press = async (name: string) => fireEvent.press(await screen.findByRole('button', { name }));
-const type = async (label: string, value: string) =>
-  fireEvent.changeText(await screen.findByLabelText(label), value);
+const type = async (label: string, value: string) => fireEvent.changeText(await screen.findByLabelText(label), value);
 const field = (label: string) => screen.getByLabelText(label);
 const refused = (field_: string) => err({ kind: 'invalid', field: field_, code: 'required' });
 
@@ -98,9 +97,7 @@ describe('a refused goal save', () => {
 
   it('marks the field on the trainer goal form too', async () => {
     ports.foodTrainerReads.saveTrainerGoal = jest.fn(async () => refused('fatG'));
-    await open(
-      <TrainerGoalForm accountId={ACCOUNT_ID} clientId={ACCOUNT_ID} today={'2026-12-10' as never} online />,
-    );
+    await open(<TrainerGoalForm accountId={ACCOUNT_ID} clientId={ACCOUNT_ID} today={'2026-12-10' as never} online />);
     await fill();
     await press(t('tfood.goal.save'));
     await waitFor(() =>

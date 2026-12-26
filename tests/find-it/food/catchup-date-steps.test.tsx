@@ -7,8 +7,7 @@ import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 
 describe.each(WIDTHS)('SCR-011 date steps at %i px', (width) => {
-  const open = () =>
-    renderApp({ route: '/mancare/2026-12-01', width, account: CLIENT, data: { food: fakeFood() } });
+  const open = () => renderApp({ route: '/mancare/2026-12-01', width, account: CLIENT, data: { food: fakeFood() } });
   const picker = () => screen.getByLabelText(t('date.pick')) as HTMLInputElement;
 
   test('a step leaves the same button focused on the same screen; "Azi" focuses the heading', async () => {

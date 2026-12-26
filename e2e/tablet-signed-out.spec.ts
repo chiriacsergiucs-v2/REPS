@@ -49,9 +49,10 @@ async function expectNoticeAsWideAsContent(page: Page): Promise<void> {
     const box = await notice.boundingBox();
     expect(box, `${width} px`).not.toBeNull();
     expect(Math.abs((box?.x ?? 0) - content.left), `left edge at ${width} px`).toBeLessThanOrEqual(1);
-    expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) - content.right), `right edge at ${width} px`).toBeLessThanOrEqual(
-      1,
-    );
+    expect(
+      Math.abs((box?.x ?? 0) + (box?.width ?? 0) - content.right),
+      `right edge at ${width} px`,
+    ).toBeLessThanOrEqual(1);
   }
   await page.context().setOffline(false);
 }

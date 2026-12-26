@@ -104,8 +104,6 @@ test('a saved layout with a widget this build does not offer is used without it'
     await within(dialog).findByRole('button', { name: action(tWidgets('dashboard.layouts.use'), 'Veche') }),
   );
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-  expect(
-    screen.getByText(tWidgets('dashboard.droppedOne', { widgets: t('dashboard.unknownWidget') })),
-  ).toBeTruthy();
+  expect(screen.getByText(tWidgets('dashboard.droppedOne', { widgets: t('dashboard.unknownWidget') }))).toBeTruthy();
   expect(widgetNames()).toEqual([t('journal.workout.heading')]);
 });

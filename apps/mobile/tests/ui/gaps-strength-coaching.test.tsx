@@ -217,9 +217,7 @@ describe('dashboard button names (P5-36)', () => {
       ['Ilinca', '2026-12-11T10:00:00.000Z'],
     ] as const) {
       const item = [author, formatDateTime(at)].join(', ');
-      expect(
-        await button(t('a11y.itemAction', { action: tWidgets('widgets.notes.open'), item })),
-      ).toBeTruthy();
+      expect(await button(t('a11y.itemAction', { action: tWidgets('widgets.notes.open'), item }))).toBeTruthy();
     }
   });
 

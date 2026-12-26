@@ -78,8 +78,7 @@ const order = () =>
     .filter((title) => title in VIEWS);
 const press = async (name: string) => fireEvent.press(await screen.findByRole('button', { name }));
 const button = (key: WidgetsKey) => screen.getByRole('button', { name: tWidgets(key) });
-const named = (key: WidgetsKey) =>
-  tWidgets('dashboard.action', { action: tWidgets(key), widget: 'Seara' });
+const named = (key: WidgetsKey) => tWidgets('dashboard.action', { action: tWidgets(key), widget: 'Seara' });
 const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
 
 async function edit() {
@@ -121,9 +120,7 @@ describe('undo and redo', () => {
     await edit();
     expect(button('dashboard.undo')).toBeDisabled();
     expect(button('dashboard.redo')).toBeDisabled();
-    await press(
-      tWidgets('dashboard.action', { action: tWidgets('dashboard.moveDown'), widget: 'food_today' }),
-    );
+    await press(tWidgets('dashboard.action', { action: tWidgets('dashboard.moveDown'), widget: 'food_today' }));
     expect(order()).toEqual(['workout_start', 'food_today']);
     await fireEvent.press(button('dashboard.undo'));
     expect(order()).toEqual(DEFAULT);

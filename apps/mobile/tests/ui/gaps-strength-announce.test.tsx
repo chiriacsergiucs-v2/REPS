@@ -106,8 +106,7 @@ describe('activity screen', () => {
     deletedAt: null,
     ...over,
   });
-  const fill = async (label: string, value: string) =>
-    fireEvent.changeText(await screen.findByLabelText(label), value);
+  const fill = async (label: string, value: string) => fireEvent.changeText(await screen.findByLabelText(label), value);
   beforeEach(() => {
     mockActivity.listActivities = jest.fn(async () => ok([entry()]));
   });

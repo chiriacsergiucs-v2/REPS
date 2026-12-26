@@ -13,8 +13,7 @@ import type { TestInstance } from 'test-renderer';
 import { AppearanceSection } from '../../src/features/identity/AppearanceSection.tsx';
 import { APPEARANCE_KEY, AppearanceProvider, loadAppearanceChoice } from '../../src/platform/appearance.tsx';
 
-const flat = (node: TestInstance) =>
-  (StyleSheet.flatten(node.props.style as never) ?? {}) as Record<string, unknown>;
+const flat = (node: TestInstance) => (StyleSheet.flatten(node.props.style as never) ?? {}) as Record<string, unknown>;
 const OUTLINE = ['dark-outline', 'light-outline'] as const;
 
 /** The radius of the nearest view at or above the element that has one. */

@@ -39,9 +39,7 @@ function stub() {
   vi.spyOn(foodRatings, 'getRating').mockImplementation(async () => ok(null));
   return {
     setFavourite: vi.spyOn(foodFavourites, 'setFavourite').mockImplementation(async (input) => ok({ on: input.on })),
-    setRating: vi
-      .spyOn(foodRatings, 'setRating')
-      .mockImplementation(async (input) => ok({ rating: input.rating })),
+    setRating: vi.spyOn(foodRatings, 'setRating').mockImplementation(async (input) => ok({ rating: input.rating })),
   };
 }
 

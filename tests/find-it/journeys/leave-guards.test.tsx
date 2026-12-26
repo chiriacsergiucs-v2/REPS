@@ -25,12 +25,16 @@ const FORMS = [
   { form: 'daily goal', route: '/mancare/obiective', field: () => t('food.goals.energy'), typed: '2000' },
   { form: 'nutrient target', route: '/mancare/obiective', field: () => t('food.targets.amount'), typed: '25' },
   { form: 'weekly budget', route: '/mancare/obiective', field: () => t('food.budget.input'), typed: '14000' },
-  { form: 'meal reminder', route: '/setari/mementouri', field: () => tReminders('reminders.field.time'), typed: '13:30' },
+  {
+    form: 'meal reminder',
+    route: '/setari/mementouri',
+    field: () => tReminders('reminders.field.time'),
+    typed: '13:30',
+  },
   { form: 'invitation', route: '/conexiuni/invita', field: () => t('invite.label'), typed: 'Ana' },
 ];
 
-const open = (route: string) =>
-  renderApp({ route, account: CLIENT, data: { identity: fakeIdentity({ stored }) } });
+const open = (route: string) => renderApp({ route, account: CLIENT, data: { identity: fakeIdentity({ stored }) } });
 const input = (name: string) => screen.findByRole<HTMLInputElement>('textbox', { name });
 const leave = () => screen.getByRole('link', { name: t('nav.account') });
 const question = () => screen.queryByRole('alertdialog', { name: t('dialog.discard.title') });

@@ -136,7 +136,8 @@ describe('trainer note focus', () => {
 });
 
 describe('preparation note dialogs focus', () => {
-  const panel = (data: FakeCoaching) => mount(<PreparationNotePanel data={data} accountId={ME} relationshipId={PAIR} />);
+  const panel = (data: FakeCoaching) =>
+    mount(<PreparationNotePanel data={data} accountId={ME} relationshipId={PAIR} />);
   const pinned = () =>
     fakeCoaching({
       me: ME,

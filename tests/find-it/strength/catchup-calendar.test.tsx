@@ -11,8 +11,7 @@ afterEach(async () => {
   await resetStrength();
 });
 
-const open = (strength = fakeStrength()) =>
-  renderStrength({ route: '/antrenamente/calendar/2026-12', strength });
+const open = (strength = fakeStrength()) => renderStrength({ route: '/antrenamente/calendar/2026-12', strength });
 
 describe('SCR-023 month steps and failed reads', () => {
   test('a month step leaves the step button focused and the heading in place', async () => {

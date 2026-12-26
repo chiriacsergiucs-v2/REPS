@@ -38,6 +38,11 @@ export const ROUTE_PATHS = {
   foodSearch: '/food/search',
   /** Task 261: the comparison of two foods (web RT-76, SCR-074). */
   foodCompare: '/food/compare',
+  /** Web RT-77 (SCR-098), RT-85 (SCR-087), RT-86 (SCR-100) and the step editor of SCR-088. */
+  foodTrends: '/food/trends',
+  foodPrep: '/food/prep',
+  foodKitchen: '/food/kitchen',
+  foodRecipeSteps: '/food/recipe-steps',
   workouts: '/strength',
   activeWorkout: '/strength/active',
   // Task 746: the rest of the strength screens, pushed over the Workouts tab.
@@ -75,6 +80,10 @@ export const foodRoutes = {
   search: (date: CivilDate, meal?: string) =>
     router.push({ pathname: ROUTE_PATHS.foodSearch, params: { date, ...(meal ? { meal } : {}) } }),
   compare: () => router.push(ROUTE_PATHS.foodCompare),
+  trends: () => router.push(ROUTE_PATHS.foodTrends),
+  prep: () => router.push(ROUTE_PATHS.foodPrep),
+  kitchen: (recipeId: string) => router.push({ pathname: ROUTE_PATHS.foodKitchen, params: { recipeId } }),
+  recipeSteps: (recipeId: string) => router.push({ pathname: ROUTE_PATHS.foodRecipeSteps, params: { recipeId } }),
   addEnergy: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodEnergy, params: { date } }),
   goals: () => router.push(ROUTE_PATHS.foodGoals),
   report: () => router.push(ROUTE_PATHS.foodReport),

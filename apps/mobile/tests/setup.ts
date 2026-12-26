@@ -55,3 +55,12 @@ jest.mock('react-native/Libraries/Modal/Modal', () => {
   }
   return { __esModule: true, default: Modal };
 });
+
+// Task 760: the drag libraries have no native side under Jest. The sortable list is a plain view, its handle too.
+jest.mock('react-native-sortables', () => {
+  const { View } = jest.requireActual('react-native');
+  return { __esModule: true, default: { Flex: View, Handle: View } };
+});
+jest.mock('react-native-gesture-handler', () => ({
+  GestureHandlerRootView: jest.requireActual('react-native').View,
+}));

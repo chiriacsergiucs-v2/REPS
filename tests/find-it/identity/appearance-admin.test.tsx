@@ -111,7 +111,7 @@ describe.each(WIDTHS)('SCR-002 appearance at %i px', (width) => {
     expect(root.dataset.surface).toBe('solid');
   });
 
-  test('with glass off the surface control is replaced by the note', async () => {
+  test('with glass off glass is not offered and a note says so', async () => {
     const id = identity({ admin: false, defaults: { glassAllowed: false, surface: 'glass' } });
     const first = renderApp({ route: '/cont', width, account: CLIENT, data: { identity: id } });
     await vi.waitFor(() => expect(window.localStorage.getItem(DEFAULTS_KEY)).not.toBeNull());
@@ -120,7 +120,7 @@ describe.each(WIDTHS)('SCR-002 appearance at %i px', (width) => {
     vi.spyOn(Storage.prototype, 'clear').mockImplementation(() => undefined);
     renderApp({ route: '/cont', width, account: CLIENT, data: { identity: id } });
     expect(await screen.findByText(t('appearance.glassOff'))).toBeTruthy();
-    expect(screen.queryByRole('radiogroup', { name: t('appearance.surface') })).toBeNull();
+    expect(screen.getByRole('radio', { name: t('appearance.surface.outline') })).toBeTruthy();
     expect(screen.queryByRole('radio', { name: t('appearance.surface.glass') })).toBeNull();
     expect(screen.getByRole('radiogroup', { name: t('appearance.mode') })).toBeTruthy();
     expect(root.dataset.surface).toBe('solid');

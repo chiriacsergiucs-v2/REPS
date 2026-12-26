@@ -5,6 +5,7 @@
 import { t } from '@reps/i18n';
 import { AppText, Icon, type IconName, useTheme } from '@reps/ui-native';
 import { Tabs } from 'expo-router';
+import { View } from 'react-native';
 import { consentScreenLayout } from '../../../src/features/identity/ConsentGate.tsx';
 
 // Same icon per tab as the web PrimaryNav (apps/web/src/app/routes.ts) and TopBar's account link (Task 919).
@@ -19,6 +20,9 @@ const TAB_ICON: Record<'journal' | 'food' | 'strength' | 'progress' | 'connectio
 
 export default function TabsLayout() {
   const theme = useTheme();
+  // The Outline surface marks the current tab with a wider brand bar (ADR-055); brand on light is too faint, so focus.
+  const outline = theme.id.endsWith('outline');
+  const marker = outline && theme.scheme === 'dark' ? theme.colors.brand : null;
   return (
     <Tabs
       screenLayout={consentScreenLayout}
@@ -29,8 +33,22 @@ export default function TabsLayout() {
         headerShadowVisible: false,
         tabBarActiveTintColor: theme.colors.focus,
         tabBarInactiveTintColor: theme.colors.muted,
-        tabBarIcon: ({ focused }) => (
-          <Icon name={TAB_ICON[route.name as keyof typeof TAB_ICON]} size={24} color={focused ? 'focus' : 'muted'} />
+        // The icon names the section; the outline surface also marks the current tab with a 4 px bar below it, so it is
+        // told apart without colour (WCAG 1.4.1, ADR-055).
+        tabBarIcon: ({ focused, color }) => (
+          <View style={{ alignItems: 'center' }}>
+            <Icon name={TAB_ICON[route.name as keyof typeof TAB_ICON]} size={24} color={focused ? 'focus' : 'muted'} />
+            {outline ? (
+              <View
+                style={{
+                  marginTop: 4,
+                  width: 48,
+                  height: 4,
+                  backgroundColor: focused ? (marker ?? color) : 'transparent',
+                }}
+              />
+            ) : null}
+          </View>
         ),
         // Opaque: the glass themes' surface200 lets whatever is behind the bar through, under the labels.
         tabBarStyle: { backgroundColor: theme.colors.surface100, borderTopColor: theme.colors.cardBorder },

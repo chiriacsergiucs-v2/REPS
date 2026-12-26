@@ -91,7 +91,7 @@
   height: 44px;
   margin: 0;
   border: 1px solid var(--control-border);
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--dot);
   cursor: pointer;
 }

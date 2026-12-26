@@ -68,17 +68,29 @@ export function ChoiceGroup<V extends string>({
                 borderRadius: stack ? theme.radius.md : theme.radius.pill,
                 borderWidth: 1,
                 borderColor: selected ? theme.colors.focus : theme.colors.controlBorder,
-                backgroundColor: selected && !stack ? theme.colors.brand : theme.colors.surface200,
+                backgroundColor: theme.colors.surface200,
+                overflow: 'hidden',
                 opacity: disabled ? 0.4 : 1,
               }}
             >
+              {/* The web's brand tint (18% of the brand); the solid brand pill is the primary button's. */}
+              {selected ? (
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                    left: 0,
+                    backgroundColor: theme.colors.brand,
+                    opacity: 0.18,
+                  }}
+                />
+              ) : null}
               {/* The mark tells the chosen option apart without colour. */}
-              {selected ? <Icon name="check" color={theme.colors[stack ? 'focus' : 'brandInk']} /> : null}
-              <AppText
-                color={selected ? (stack ? 'focus' : 'brandInk') : 'ink'}
-                {...(selected ? { weight: '600' as const } : {})}
-                shrink
-              >
+              {selected ? <Icon name="check" color={theme.colors.focus} /> : null}
+              <AppText {...(selected ? { weight: '600' as const } : {})} shrink>
                 {option.label}
               </AppText>
             </Pressable>

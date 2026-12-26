@@ -340,3 +340,17 @@ Batches of one wave share no file (catalog files aside). A later wave runs after
 | P5-92 | Nice | apps/mobile/src/features/food/EntryDetailScreen.tsx:162; apps/mobile/src/features/strength/ActiveWorkoutScreen.tsx:297; apps/mobile/src/features/strength/SessionScreen.tsx:116; apps/mobile/src/features/coaching/session-screen.tsx:72; apps/mobile/src/features/consent/InvitationScreen.tsx:94 | Non-scrolling state screens can clip | Make scrollable | auto | plausible |  |  | Screen without scroll confirmed; actual clipping of these short states needs a device |
 | P5-95 | Nice | apps/mobile/src/features/food/DayStepper.tsx:18 | Date likely spoken twice on iOS | Keep one announcement | auto | rejected |  |  | useAnnounce speaks on iOS only (a11y.ts:16) and accessibilityLiveRegion is Android only (a11y.ts:5-7), so one announcement per platform |
 | P6-16 | Nice | .github/workflows/ci.yml:45; .github/workflows/ci.yml:77 | E2E is paused (G-124); the release exception applies only to the PR. The squash commit on main has RELEASE=false, so E2E is skipped there. | Decide whether a release also runs E2E on the merged sha. | owner | confirmed |  |  |  |
+
+## Build status (2026-12-26)
+
+**Built and merged to the default branch, not verified row by row** (52 of 295 ids). Do not build these
+again. Source: commit subjects on the default branch that name the id; no diff was checked against its finding.
+
+P1-17, P1-18, P1-20, P1-22, P1-23, P1-27, P1-28, P1-31, P1-35, P1-45, P1-47, P1-49, P1-51, P1-52, P1-53,
+P1-56, P1-57, P1-58, P2-10, P3-11, P3-16, P3-20, P4-06, P4-40, P4-44, P4-45, P5-06, P5-17, P5-19, P5-20,
+P5-21, P5-27, P5-30, P5-41, P5-42, P5-43, P5-44, P5-48, P5-52, P5-69, P5-70, P5-71, P5-74, P5-83, P5-84,
+P5-85, P5-86, P5-87, P5-91, P5-92, P6-10, P6-26
+
+The other 243 ids have no such commit: treat them as open, held or covered by tests only, and check before building.
+
+At the last merge (#515) the default branch's CI `verify` job failed (UI and mobile test stages).

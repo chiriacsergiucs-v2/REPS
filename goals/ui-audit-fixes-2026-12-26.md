@@ -40,7 +40,7 @@ Ids: EX expo, WG web guidelines, PM ui-ux-pro-max, IM impeccable, DC design-crit
 | T7 | B2 | Web scroll restore, URL state, invitation spellcheck, undo on tag removal | WG-3, WG-6, WG-8, WG-5 | B1 | integrated |
 | T8 | B3 | Web strength layout: week buttons, grouped link list, chart colours, chart axis and labels | IM-3, IM-9, IU-10, IU-9, IM-6, IM-14 | B1 | integrated |
 | T9 | B3 | Web kit and dashboard: nav at large text, half widgets, retry names, error banner, choice style, client row, import steps, sign-out place, back label | PM-2, IM-13, WG-9, DC-9, PM-3, DC-8, DC-13, DC-5, IM-15, IM-16, DC-14, DC-15 | B1 | integrated |
-| T10 | B4 | Web one solid button per screen | DC-3, IU-2, IM-7 | B2, B3 | todo |
+| T10 | B4 | Web one solid button per screen | DC-3, IU-2, IM-7 | B2, B3 | integrated |
 | T11 | B5 | Phone kit: sheet over keyboard, tint selected chips, pressed state, status bar, date modal insets, scrolling messages, tab reselect to top | EX-2, DC-4, IU-6, PM-6, EX-5, EX-6, EX-7, EX-10 | B1 | integrated |
 | T12 | B6 | Phone forms: discard guard, return key, compare guard, retry on failed reads, pull to refresh | EX-3, EX-8, EX-11, EX-4, EX-9 | B5 | integrated |
 | T13 | B7 | Phone screens: one add-food control, portion hint, export headings, compare table, widget retry names and error layout, one solid button | DC-10, IU-8, IU-7, DC-16, IU-12, IM-5, PM-4, PM-5, DC-3 | B6 | integrated |
@@ -78,3 +78,4 @@ Max loops 5.
 - B6 integrated (tree hash matched, mobile 1076/1076). Unverified on device: guards, keyboard keys, swipe, spinner position. Open: session expiry may show the discard prompt first; fasting edit on a tab root is not guarded. Child archived.
 - B3 integrated (tree hash matched; 2 import conflicts with B2 resolved; Vitest 3861/3861). No browser check of 320 px, 390 px, 200% text. Review: selected Chip style and error Banner icon against the design artifact; PlacesLink now unused; places.tsx read error not converted. Child archived.
 - B7 integrated (tree hash matched; mobile 1077/1077). Consent gate: only Progres was missing, added on web and phone (privacy: review). Open: compare table shows after one pick on web, after two on phone; some screens now have no solid button. Child archived.
+- B4 integrated (tree hash matched; vitest 332 files, 3862/3862). Open: no browser check; session screen can still show two solid buttons (set conflict plus open composer); client home keeps add food as the one primary. Child archived.

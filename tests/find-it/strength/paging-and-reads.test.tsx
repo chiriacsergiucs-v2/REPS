@@ -23,7 +23,8 @@ function bounded(strength: FakeStrength): (number | undefined)[] {
   const limits: (number | undefined)[] = [];
   const list = strength.listSessions.bind(strength);
   strength.listSessions = async (from, to, limit) => {
-    limits.push(limit);
+    // The history's own pages; the Training First widgets above it (ADR-053) read one session or a date range.
+    if (from === null && limit !== undefined && limit > 1) limits.push(limit);
     const all = await list(from, to);
     return all.ok && limit !== undefined ? { ok: true, value: all.value.slice(0, limit) } : all;
   };

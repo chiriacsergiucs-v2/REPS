@@ -1,4 +1,4 @@
-import type { ColorName, TextStyleName } from '@reps/tokens';
+import type { ColorName, TextStyle, TextStyleName } from '@reps/tokens';
 import type { ComponentRef, Ref } from 'react';
 import { Text, type TextProps } from 'react-native';
 import { useAnnounce } from './a11y.ts';
@@ -9,6 +9,13 @@ export type AppTextProps = Omit<TextProps, 'children' | 'style'> & {
   children: string;
   variant?: TextStyleName;
   color?: ColorName;
+  /** A weight other than the style's own: a header or a value inside body text. */
+  weight?: TextStyle['fontWeight'];
+  /** A size of the drawings outside the scale: the wordmark and a row's second line. */
+  size?: number;
+  align?: 'left' | 'center';
+  /** Lets the text wrap beside an icon in a row; on unless a caller says otherwise. */
+  shrink?: boolean;
   /** The text itself, for a screen that moves screen-reader focus to it. */
   ref?: Ref<ComponentRef<typeof Text>>;
 };
@@ -21,6 +28,10 @@ export function AppText({
   children,
   variant = 'body',
   color = 'ink',
+  weight,
+  size,
+  align,
+  shrink = true,
   accessibilityRole,
   accessibilityLiveRegion,
   ...rest
@@ -28,6 +39,8 @@ export function AppText({
   const theme = useTheme();
   const { fontSize, lineHeight, fontWeight } = theme.text[variant];
   const role = accessibilityRole ?? (variant === 'title' ? 'header' : undefined);
+  // A section's header stands out from the text under it on every screen.
+  const drawnWeight = weight ?? (role === 'header' && variant === 'body' ? '700' : fontWeight);
   const live = accessibilityLiveRegion ?? (role === 'alert' ? 'polite' : undefined);
   // An alert speaks as it appears; other live text (a month, a date, a state) only when it changes.
   useAnnounce(live === 'polite' || live === 'assertive' ? children : null, { onMount: role === 'alert' });
@@ -36,7 +49,15 @@ export function AppText({
       {...rest}
       accessibilityRole={role}
       accessibilityLiveRegion={live}
-      style={{ color: theme.colors[color], fontSize, lineHeight, fontWeight, flexShrink: 1 }}
+      style={{
+        color: theme.colors[color],
+        fontSize: size ?? fontSize,
+        lineHeight: size ? size * 1.25 : lineHeight,
+        fontWeight: drawnWeight,
+        ...(variant === 'title' ? { letterSpacing: -0.6 } : {}),
+        ...(align ? { textAlign: align } : {}),
+        ...(shrink ? { flexShrink: 1 } : {}),
+      }}
     >
       {children}
     </Text>

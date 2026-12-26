@@ -8,7 +8,17 @@ import type { Connection } from '@reps/domain-consent';
 import { sessionExerciseNames, strengthTrainerReads, type WorkoutSession } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
-import { AppText, Button, ListRow, OfflineBanner, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Button,
+  List,
+  ListRow,
+  OfflineBanner,
+  Screen,
+  StatusBanner,
+  useTheme,
+} from '@reps/ui-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -37,7 +47,7 @@ export function ClientScreen() {
   if (conn.status === 'loading') {
     return (
       <Screen>
-        <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+        <BackControl label={t('action.back')} onPress={() => router.back()} />
         <LoadingLine />
       </Screen>
     );
@@ -45,7 +55,7 @@ export function ClientScreen() {
   if (conn.status === 'missing') {
     return (
       <Screen>
-        <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+        <BackControl label={t('action.back')} onPress={() => router.back()} />
         <StatusBanner tone="error" message={t('error.denied')} />
       </Screen>
     );
@@ -53,7 +63,7 @@ export function ClientScreen() {
   if (conn.status === 'error') {
     return (
       <Screen>
-        <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+        <BackControl label={t('action.back')} onPress={() => router.back()} />
         <RetryBlock onRetry={reload} error={conn.error} />
       </Screen>
     );
@@ -61,7 +71,7 @@ export function ClientScreen() {
   const c = conn.value;
   return (
     <Screen scroll>
-      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+      <BackControl label={t('action.back')} onPress={() => router.back()} />
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <View>
         <AppText accessibilityRole="header" variant="title">
@@ -160,14 +170,16 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
         <AppText>{t('client.noSessions')}</AppText>
       ) : (
         <View style={{ gap: theme.spacing.space2 }}>
-          {rows.value.slice(0, shown).map((s) => (
-            <ListRow
-              key={s.id}
-              title={dayText(s.sessionDate, today)}
-              subtitle={sessionExerciseNames(s.sets)}
-              onPress={() => router.push(clientSessionHref(connection.relationshipId, s.id))}
-            />
-          ))}
+          <List>
+            {rows.value.slice(0, shown).map((s) => (
+              <ListRow
+                key={s.id}
+                title={dayText(s.sessionDate, today)}
+                subtitle={sessionExerciseNames(s.sets)}
+                onPress={() => router.push(clientSessionHref(connection.relationshipId, s.id))}
+              />
+            ))}
+          </List>
           {rows.value.length > shown ? (
             <Button
               variant="secondary"

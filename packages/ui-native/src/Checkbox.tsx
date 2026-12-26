@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import { Pressable, View } from 'react-native';
 import { AppText } from './AppText.tsx';
+import { Icon } from './Icon.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
 import { useTheme } from './theme.tsx';
 import { MIN_TARGET } from './target.ts';
@@ -30,19 +31,19 @@ export function Checkbox({ label, checked, onChange, errorText, disabled = false
         accessibilityState={{ checked, disabled }}
         disabled={disabled}
         onPress={() => onChange(!checked)}
-        style={{
+        style={({ pressed }) => ({
           flexDirection: 'row',
           alignItems: 'center',
           minHeight: MIN_TARGET,
           gap: theme.spacing.space2,
-          opacity: disabled ? 0.4 : 1,
-        }}
+          opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
+        })}
       >
         <View
           style={{
             width: 24,
             height: 24,
-            borderRadius: theme.radius.md,
+            borderRadius: 6,
             borderWidth: 1,
             borderColor: errorText ? theme.colors.error : checked ? theme.colors.focus : theme.colors.controlBorder,
             backgroundColor: checked ? theme.colors.brand : theme.colors.surface200,
@@ -50,9 +51,7 @@ export function Checkbox({ label, checked, onChange, errorText, disabled = false
             justifyContent: 'center',
           }}
         >
-          {checked ? (
-            <View style={{ width: 12, height: 12, borderRadius: 2, backgroundColor: theme.colors.brandInk }} />
-          ) : null}
+          {checked ? <Icon name="check" color={theme.colors.brandInk} /> : null}
         </View>
         <View style={{ flex: 1 }}>
           <AppText>{label}</AppText>

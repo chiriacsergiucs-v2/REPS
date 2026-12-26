@@ -157,6 +157,19 @@ function Estimated1RM({ exerciseId }: { exerciseId: string | undefined }) {
   );
 }
 
+/** For a fixed layout (ADR-053), which has no choice of its own: the most recently trained exercise. */
+export function LatestOneRM() {
+  const { accountId } = useJournalContext();
+  return (
+    <Loaded id={readId(accountId)} read={() => strengthData.listSessions(null, null, 1)}>
+      {(sessions) => {
+        const first = [...(sessions[0]?.sets ?? [])].sort((a, b) => a.position - b.position)[0];
+        return <Estimated1RM exerciseId={first?.exerciseId} />;
+      }}
+    </Loaded>
+  );
+}
+
 /** The chooser of Estimated 1RM's "Configurează": one exercise becomes the whole config. */
 function ExerciseChooser({ onPick }: { onPick: (exerciseId: string) => void }) {
   const theme = useTheme();

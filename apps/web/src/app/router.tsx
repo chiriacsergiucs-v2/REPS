@@ -28,8 +28,9 @@ function currentPath(): string {
   return inside === '' ? '/' : inside;
 }
 
-type HistoryState = { repsPrev?: string; repsPrevQuery?: string } | null;
-type Navigate = (to: string, options?: { replace?: boolean }) => void;
+type HistoryState = { repsPrev?: string; repsPrevQuery?: string; repsKey?: number } | null;
+/** `view` changes only what the screen shows (a tab, a range): the screen stays, so no leave guard is asked. */
+type Navigate = (to: string, options?: { replace?: boolean; view?: boolean }) => void;
 /**
  * `launch` is true while the first path of this app start is shown: no in-app navigation and no history step has
  * happened yet. A launch at `/jurnal` with a draft opens SCR-021, an in-app visit does not (UI-D23, RV3-008).
@@ -37,18 +38,52 @@ type Navigate = (to: string, options?: { replace?: boolean }) => void;
 type RouterValue = { path: string; search: string; navigate: Navigate; launch: boolean };
 const RouterContext = createContext<RouterValue | null>(null);
 
+let lastKey = Date.now();
+/** Names a history entry, so its scroll position can be found again. */
+const newKey = (): number => ++lastKey;
+
+/** How long a returned-to screen has to load enough content for its old scroll position. */
+const RESTORE_MS = 5000;
+const USER_SCROLL = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+
+/**
+ * Scrolls to `top` once the page is tall enough (the data has loaded), or as far as it goes after RESTORE_MS. The
+ * person's own input cancels it. Returns the cancel.
+ */
+function restoreScroll(top: number): () => void {
+  const deadline = performance.now() + RESTORE_MS;
+  let frame = 0;
+  const cancel = () => {
+    cancelAnimationFrame(frame);
+    for (const name of USER_SCROLL) window.removeEventListener(name, cancel);
+  };
+  // In a frame, so it runs after the shell has moved the focus to the heading.
+  const step = () => {
+    const room = document.documentElement.scrollHeight - window.innerHeight;
+    if (room < top && performance.now() < deadline) {
+      frame = requestAnimationFrame(step);
+      return;
+    }
+    cancel();
+    window.scrollTo(0, top);
+  };
+  for (const name of USER_SCROLL) window.addEventListener(name, cancel, { passive: true });
+  frame = requestAnimationFrame(step);
+  return cancel;
+}
+
 export function RouterProvider({ children }: { children: ReactNode }): ReactElement {
   const [location, setLocation] = useState(() => ({ path: currentPath(), search: window.location.search }));
   const [launch, setLaunch] = useState(true);
 
-  // The screen's leave guard (G-051): asked before any in-app navigation or history step while it holds a draft.
-  const guardRef = useRef<LeaveGuard | null>(null);
+  // The screen's leave guards (G-051): asked before any in-app navigation or history step while one holds a draft.
+  const guards = useRef(new Set<LeaveGuard>());
   const registry = useMemo<LeaveGuardRegistry>(
     () => ({
       register: (guard) => {
-        guardRef.current = guard;
+        guards.current.add(guard);
         return () => {
-          if (guardRef.current === guard) guardRef.current = null;
+          guards.current.delete(guard);
         };
       },
     }),
@@ -56,42 +91,85 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
   );
   const shownRef = useRef(window.location.href);
   const shownState = useRef<HistoryState>((window.history.state as HistoryState) ?? null);
-
-  const move = useCallback<Navigate>((to, options) => {
-    const prev = currentPath();
-    const query = window.location.search;
-    const url = href(to);
-    if (options?.replace) {
-      const state = (window.history.state as HistoryState) ?? {};
-      window.history.replaceState(state, '', url);
-    } else {
-      window.history.pushState({ repsPrev: prev, repsPrevQuery: prev + query }, '', url);
-    }
-    shownRef.current = window.location.href;
-    shownState.current = (window.history.state as HistoryState) ?? null;
-    setLaunch(false);
-    setLocation({ path: currentPath(), search: window.location.search });
+  const holding = useCallback((): LeaveGuard | undefined => [...guards.current].find((g) => g.dirty()), []);
+  // Scroll position of each history entry that was left, by its key.
+  const positions = useRef(new Map<number, number>());
+  const cancelRestore = useRef<() => void>(() => undefined);
+  const rememberScroll = useCallback(() => {
+    cancelRestore.current();
+    const key = shownState.current?.repsKey;
+    if (key !== undefined) positions.current.set(key, window.scrollY);
   }, []);
+
+  const move = useCallback<Navigate>(
+    (to, options) => {
+      rememberScroll();
+      const prev = currentPath();
+      const query = window.location.search;
+      const url = href(to);
+      if (options?.replace) {
+        const state = (window.history.state as HistoryState) ?? {};
+        window.history.replaceState(state, '', url);
+      } else {
+        window.history.pushState({ repsPrev: prev, repsPrevQuery: prev + query, repsKey: newKey() }, '', url);
+      }
+      shownRef.current = window.location.href;
+      shownState.current = (window.history.state as HistoryState) ?? null;
+      setLaunch(false);
+      setLocation({ path: currentPath(), search: window.location.search });
+    },
+    [rememberScroll],
+  );
 
   const navigate = useCallback<Navigate>(
     (to, options) => {
-      const guard = guardRef.current;
-      if (guard?.dirty()) guard.ask(() => move(to, options));
+      const guard = options?.view ? undefined : holding();
+      if (guard) guard.ask(() => move(to, options));
       else move(to, options);
     },
-    [move],
+    [move, holding],
   );
+
+  // The router restores the scroll itself, after the data has loaded; a reload is left to the browser.
+  useEffect(() => {
+    const manual = () => {
+      window.history.scrollRestoration = 'manual';
+    };
+    const auto = () => {
+      window.history.scrollRestoration = 'auto';
+    };
+    manual();
+    window.addEventListener('pagehide', auto);
+    window.addEventListener('pageshow', manual);
+    const state = (window.history.state as HistoryState) ?? {};
+    if (state.repsKey === undefined) window.history.replaceState({ ...state, repsKey: newKey() }, '');
+    shownState.current = window.history.state as HistoryState;
+    return () => {
+      auto();
+      cancelRestore.current();
+      window.removeEventListener('pagehide', auto);
+      window.removeEventListener('pageshow', manual);
+    };
+  }, []);
 
   useEffect(() => {
     const onPop = () => {
-      const guard = guardRef.current;
       // A step onto the same URL is a dialog opening or closing (Dialog pushes its own history entry), not a leave.
-      if (guard?.dirty() && window.location.href !== shownRef.current) {
+      const left = window.location.href !== shownRef.current;
+      const target = new URL(window.location.href);
+      const to = `${target.pathname.slice(base.length - 1)}${target.search}`;
+      const guard = left ? holding() : undefined;
+      if (guard) {
         // The browser already stepped: put the screen's own entry back, ask, and step on only when told to.
-        const target = new URL(window.location.href);
         window.history.pushState(shownState.current ?? {}, '', shownRef.current);
-        guard.ask(() => move(`${target.pathname.slice(base.length - 1)}${target.search}`));
+        guard.ask(() => move(to));
         return;
+      }
+      if (left) {
+        rememberScroll();
+        const key = (window.history.state as HistoryState)?.repsKey;
+        const top = key === undefined ? undefined : positions.current.get(key);
+        if (top) cancelRestore.current = restoreScroll(top);
       }
       shownRef.current = window.location.href;
       shownState.current = (window.history.state as HistoryState) ?? null;
@@ -114,6 +192,8 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
       if (!anchor || !raw || raw.startsWith('#') || anchor.target || anchor.hasAttribute('download')) return;
       const url = new URL(anchor.href, window.location.href);
       if (url.origin !== window.location.origin || !url.pathname.startsWith(base)) return;
+      // the design lab is its own page (ADR-056), not a route of this app
+      if (url.pathname.startsWith(`${base}design/`)) return;
       event.preventDefault();
       navigate(`${url.pathname.slice(base.length - 1)}${url.search}`);
     };
@@ -123,7 +203,7 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
       window.removeEventListener('popstate', onPop);
       document.removeEventListener('click', onClick);
     };
-  }, [navigate, move]);
+  }, [navigate, move, holding, rememberScroll]);
 
   const value = useMemo(() => ({ ...location, navigate, launch }), [location, navigate, launch]);
   return (

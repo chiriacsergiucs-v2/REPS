@@ -22,6 +22,9 @@ export const ALLOWED = new Set([
   'MIT-0',
   'Unlicense',
   'Python-2.0',
+  // Owner decision 2026-12-25 ("Allow it"): public-domain dedication; mdn-data, which react-native-svg brings through
+  // css-tree.
+  'CC0-1.0',
 ]);
 
 // Dev and build-time exceptions: package name pattern → licence and reason. Never valid for a runtime dependency.

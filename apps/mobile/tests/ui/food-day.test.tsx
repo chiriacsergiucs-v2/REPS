@@ -128,7 +128,9 @@ describe('FoodDayScreen', () => {
   });
   it('opens the add, energy-only and goals screens and an entry', async () => {
     await open();
-    await fireEvent.press(await screen.findByRole('button', { name: t('food.add.label') }));
+    await fireEvent.press(await screen.findByRole('button', { name: t('journal.addFood') }));
+    await fireEvent.press(screen.getByRole('button', { name: t('food.add.label') }));
+    await fireEvent.press(screen.getByRole('button', { name: t('journal.addFood') }));
     await fireEvent.press(screen.getByRole('button', { name: t('food.add.energyOnly') }));
     await fireEvent.press(screen.getByRole('button', { name: t('food.goals.link') }));
     await fireEvent.press(screen.getByRole('button', { name: /^Iaurt, / }));

@@ -1,7 +1,7 @@
 import type { ComponentRef, Ref } from 'react';
 import { Pressable } from 'react-native';
 import { AppText } from './AppText.tsx';
-import { CHECK_MARK } from './marks.ts';
+import { Icon, type IconName } from './Icon.tsx';
 import { notePress } from './modal-focus.ts';
 import { useTheme } from './theme.tsx';
 import { MIN_TARGET } from './target.ts';
@@ -15,10 +15,12 @@ export type ButtonProps = {
   /** Already translated name for screen readers, when the visible label does not say which item it acts on. */
   accessibilityLabel?: string;
   /**
-   * `danger` is a card surface with an accent hairline and ink text (accent is not for body text, Task 818), for an
+   * `danger` is an outline with an accent edge and ink text (accent is not for body text, Task 818), for an
    * action that takes something away.
    */
   variant?: 'primary' | 'secondary' | 'danger';
+  /** An icon before the label. */
+  icon?: IconName;
   disabled?: boolean;
   /** The current choice among sibling buttons: announced as selected and marked with a check, not colour alone. */
   selected?: boolean;
@@ -26,12 +28,13 @@ export type ButtonProps = {
   ref?: Ref<ButtonElement>;
 };
 
-/** A pill button: primary is the brand fill with its ink text, secondary is a card surface with a hairline. */
+/** A pill button: primary is the brand fill with its ink text, secondary is an outline. */
 export function Button({
   label,
   onPress,
   accessibilityLabel = label,
   variant = 'primary',
+  icon,
   disabled = false,
   selected,
   ref,
@@ -52,21 +55,25 @@ export function Button({
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
-        gap: theme.spacing.space1,
+        gap: theme.spacing.space2,
         justifyContent: 'center',
-        minHeight: MIN_TARGET,
-        paddingVertical: theme.spacing.space4,
+        minHeight: primary ? MIN_TARGET + theme.spacing.space1 : MIN_TARGET,
+        paddingVertical: theme.spacing.space2,
         paddingHorizontal: theme.spacing.space6,
         borderRadius: theme.radius.pill,
         // A danger action keeps a colour cue with a thicker accent border, its label in ink (Task 818).
         borderWidth: primary ? 0 : variant === 'danger' ? 2 : 1,
         borderColor: variant === 'danger' ? theme.colors.accent : theme.colors.controlBorder,
-        backgroundColor: primary ? theme.colors.brand : theme.colors.surface200,
+        backgroundColor: primary ? theme.colors.brand : pressed ? theme.colors.surface200 : 'transparent',
         opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
       })}
     >
-      {selected ? <AppText color={primary ? 'brandInk' : 'ink'}>{CHECK_MARK}</AppText> : null}
-      <AppText color={primary ? 'brandInk' : 'ink'}>{label}</AppText>
+      {selected || icon ? (
+        <Icon name={selected ? 'check' : (icon ?? 'check')} color={theme.colors[primary ? 'brandInk' : 'ink']} />
+      ) : null}
+      <AppText color={primary ? 'brandInk' : 'ink'} weight={primary ? '700' : '600'} align="center" shrink>
+        {label}
+      </AppText>
     </Pressable>
   );
 }

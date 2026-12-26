@@ -7,7 +7,7 @@ import type { FoodError, FoodFavourites, FoodReference } from '@reps/domain-food
 import { t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { AccountId } from '@reps/shared/ids';
-import { Button, readFailureText, useLoad } from '../../../ui-kit/index.ts';
+import { readFailureText, useLoad, ReadError } from '../../../ui-kit/index.ts';
 import { commandMessage } from './shared.ts';
 
 export interface FavouriteStarProps {
@@ -79,14 +79,7 @@ export function EntryFavourite(props: EntryFavouriteProps): ReactElement | null 
   const [saved, setSaved] = useState<boolean | null>(null);
   if (load.status === 'loading') return null;
   if (load.status === 'error') {
-    return (
-      <div>
-        <p role="alert">{readFailureText(load.error)}</p>
-        <Button variant="secondary" onPress={reload}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
+    return <ReadError text={readFailureText(load.error)} onRetry={reload} />;
   }
   const on = saved ?? load.value.some((f) => catalog !== null && f.catalogProductId === catalog);
   return (

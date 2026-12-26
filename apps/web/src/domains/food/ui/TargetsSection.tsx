@@ -4,7 +4,18 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { LoadingState, Button, ChoiceGroup, EmptyState, NumberField, TextField, useFocusRefusal } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  ChoiceGroup,
+  EmptyState,
+  LoadingState,
+  NumberField,
+  readFailureText,
+  ReadError,
+  TextField,
+  useDiscardGuard,
+  useFocusRefusal,
+} from '../../../ui-kit/index.ts';
 import {
   TARGET_NUTRIENTS,
   validateTargetInput,
@@ -13,7 +24,6 @@ import {
   type TargetField,
 } from '@reps/domain-food/model';
 import { AMOUNT_UNIT_KEY, decimalText, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
-import { ReadError } from './ReadError.tsx';
 import './food.css';
 import { targetMessage } from '@reps/app-core/food';
 
@@ -39,6 +49,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
     return key ? { error: t(key) } : {};
   };
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  const discard = useDiscardGuard(draft.amount !== '');
 
   useEffect(() => {
     let live = true;
@@ -110,7 +121,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
       {targets === null && !failed ? <LoadingState rows={2} /> : null}
       {failed ? (
         <ReadError
-          error={failed.error}
+          text={readFailureText(failed.error)}
           onRetry={() => {
             setFailed(null);
             reload();
@@ -182,10 +193,11 @@ export function TargetsSection(props: FoodContext): ReactElement {
           </p>
         ) : null}
         <p role="status">{saved ? t('food.targets.saved') : null}</p>
-        <Button variant="primary" type="submit" busy={busy}>
+        <Button variant="secondary" type="submit" busy={busy}>
           {t('food.targets.add')}
         </Button>
       </form>
+      {discard}
     </section>
   );
 }

@@ -13,7 +13,16 @@ import {
 import { formatCivilDate, t } from '@reps/i18n';
 import { tReassign } from '@reps/i18n/reassign';
 import type { OperationId, Uuid } from '@reps/shared/ids';
-import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, useAnnounce } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Button,
+  Checkbox,
+  ChoiceGroup,
+  ErrorCaption,
+  Screen,
+  useAnnounce,
+} from '@reps/ui-native';
 import { router, usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { newOperationId } from '../../platform/commands.ts';
@@ -44,7 +53,7 @@ async function readExercise(exerciseId: Uuid) {
 function Layout({ children }: { children: ReactNode }) {
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+      <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText accessibilityRole="header" variant="title">
         {tReassign('strength.reassign.title')}
       </AppText>

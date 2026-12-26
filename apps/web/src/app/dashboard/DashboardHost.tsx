@@ -10,8 +10,9 @@ import type { AccountId } from '@reps/shared/ids';
 import { Button } from '../../ui-kit/index.ts';
 import { useOnlineStatus, useServices } from '../services.tsx';
 import { DashboardGrid, type WidgetViews } from './DashboardGrid.tsx';
+import { QuietWidgets } from './quiet-widgets.ts';
 import type { Dashboard } from './useDashboard.ts';
-import type { EditContext } from './EditMode.tsx';
+import type { EditContext } from './edit-context.ts';
 import { WIDGET_SPECS } from './specs.ts';
 import { useDashboard, type DashboardInput } from './useDashboard.ts';
 
@@ -34,6 +35,8 @@ export type DashboardHostProps = {
   banner?: ReactNode;
   /** Shown when the list holds no widget (SCR-069 Empty); rendered by the screen, so first paint does not carry it. */
   empty?: (dashboard: Dashboard, online: boolean) => ReactNode;
+  /** The surface's default layout (the client home: Daily Command Center). */
+  defaults?: DashboardInput['defaults'];
 };
 
 export function DashboardHost({
@@ -48,6 +51,7 @@ export function DashboardHost({
   titleOf,
   banner = null,
   empty,
+  defaults,
 }: DashboardHostProps): ReactElement {
   const { data } = useServices();
   const online = useOnlineStatus();
@@ -61,10 +65,11 @@ export function DashboardHost({
     titleOf,
     ready,
     ...(connections ? { connections } : {}),
+    ...(defaults ? { defaults } : {}),
   });
   const ctx: EditContext = useMemo(
-    () => ({ dashboard, registry, titleOf, views }),
-    [dashboard, registry, titleOf, views],
+    () => ({ dashboard, registry, titleOf, views, accountId, enabled, connections }),
+    [dashboard, registry, titleOf, views, accountId, enabled, connections],
   );
   // Leaving edit mode removes the focused control: focus goes back to "Personalizează".
   const editButton = useRef<HTMLButtonElement>(null);
@@ -91,19 +96,21 @@ export function DashboardHost({
         {dashboard.message}
       </p>
       {dashboard.layout.widgets.length === 0 ? empty?.(dashboard, online) : null}
-      <DashboardGrid
-        layout={dashboard.layout}
-        views={views}
-        toolbar={
-          dashboard.editing
-            ? (placement, index) => (
-                <Suspense fallback={null}>
-                  <WidgetToolbar ctx={ctx} placement={placement} index={index} />
-                </Suspense>
-              )
-            : undefined
-        }
-      />
+      <QuietWidgets value={dashboard.editing}>
+        <DashboardGrid
+          layout={dashboard.layout}
+          views={views}
+          toolbar={
+            dashboard.editing
+              ? (placement, index) => (
+                  <Suspense fallback={null}>
+                    <WidgetToolbar ctx={ctx} placement={placement} index={index} />
+                  </Suspense>
+                )
+              : undefined
+          }
+        />
+      </QuietWidgets>
       {dashboard.editing ? (
         <Suspense fallback={null}>
           <EditControls ctx={ctx} />

@@ -9,7 +9,7 @@ import { formatDecimal, t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import { tReassign } from '@reps/i18n/reassign';
-import { Button, EmptyState, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, LoadingState, useDocumentTitle, ReadError } from '../../../ui-kit/index.ts';
 import {
   exerciseRows,
   EPLEY_MODEL,
@@ -99,16 +99,13 @@ export function ExerciseHistoryScreen({
         <h1 tabIndex={-1} className="screen__title">
           {t('exerciseHistory.title')}
         </h1>
-        <p role="alert">{t('error.generic')}</p>
-        <Button
-          variant="secondary"
-          onPress={() => {
+        <ReadError
+          text={t('error.generic')}
+          onRetry={() => {
             setSessions('loading');
             setAttempt((n) => n + 1);
           }}
-        >
-          {t('action.retry')}
-        </Button>
+        />
       </section>
     );
   }

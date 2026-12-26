@@ -3,6 +3,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@reps/tokens/web.css';
+import '@reps/tokens/themes.css';
 import './ui-kit/tokens.css';
 import './ui-kit/base.css';
 import './ui-kit/controls.css';
@@ -11,6 +12,8 @@ import './ui-kit/kit.css';
 import './ui-kit/shell.css';
 import './ui-kit/screens.css';
 import './app/dashboard/dashboard.css';
+import './ui-kit/designs.css';
+import './ui-kit/outline.css';
 import { App } from './app/App.tsx';
 import { FrameRefusal, isFramed } from './app/FrameGuard.tsx';
 import { registerServiceWorker } from './app/pwa/update.ts';

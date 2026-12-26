@@ -24,6 +24,7 @@ import {
   readFailureText,
   TextField,
   useLoad,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { FavouriteStar } from './FavouriteStar.tsx';
 import { energyText } from './shared.ts';
@@ -151,12 +152,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
         </div>
       ) : null}
       {marks && marked.status === 'error' ? (
-        <div>
-          <p role="alert">{readFailureText(marked.error)}</p>
-          <Button variant="secondary" onPress={reloadMarks}>
-            {t('action.retry')}
-          </Button>
-        </div>
+        <ReadError text={readFailureText(marked.error)} onRetry={reloadMarks} />
       ) : null}
       {onlyFavourites ? (
         <>
@@ -197,14 +193,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
             {load.kind === 'ready' && load.products.length > 0 ? t('food.catalog.search.results') : ''}
           </p>
           {load.kind === 'loading' ? <LoadingState rows={3} /> : null}
-          {load.kind === 'error' ? (
-            <div>
-              <p role="alert">{readFailureText(load.error)}</p>
-              <Button variant="secondary" onPress={search}>
-                {t('action.retry')}
-              </Button>
-            </div>
-          ) : null}
+          {load.kind === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={search} /> : null}
           {load.kind === 'ready' && load.products.length === 0 ? (
             <EmptyState announced text={t('food.catalog.search.none')} />
           ) : null}

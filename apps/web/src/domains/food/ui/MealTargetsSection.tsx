@@ -19,7 +19,16 @@ import {
   type MealTarget,
   type MealTargetDraft,
 } from '@reps/domain-food';
-import { Button, ChoiceGroup, NumberField, readFailureText, TextField, useFocusRefusal } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  ChoiceGroup,
+  NumberField,
+  readFailureText,
+  TextField,
+  useDiscardGuard,
+  useFocusRefusal,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import { mealTargetText } from './MealTargetLines.tsx';
 import { baseCommandMessage, decimalText, type FoodContext } from './shared.ts';
 import './food.css';
@@ -67,6 +76,10 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
     const error = errors[field];
     return error ? { error } : {};
   };
+  // The typed amounts; the chosen meal and date stay after a save.
+  const discard = useDiscardGuard(
+    [draft.energy, draft.proteinG, draft.fatG, draft.carbohydrateG].some((v) => v !== ''),
+  );
 
   useEffect(() => {
     let live = true;
@@ -145,16 +158,8 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
   };
 
   const offline = !online || failed?.kind === 'offline';
-  const base = failed ? baseCommandMessage(failed) : null;
   const readError =
-    failed && !offline ? (
-      <div>
-        <p role="alert">{base ? t(base) : readFailureText(failed)}</p>
-        <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    ) : null;
+    failed && !offline ? <ReadError text={readFailureText(failed)} onRetry={() => setAttempt((n) => n + 1)} /> : null;
   if (!loaded && !readError) return null;
   return (
     <section className="food__section" aria-labelledby="food-meal-targets-title">
@@ -240,10 +245,11 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
             ) : null}
             {/* Stays mounted so the message is announced. */}
             <p role="status">{saved ? tMealTargets('food.mealTargets.saved') : ''}</p>
-            <Button variant="primary" type="submit" busy={busy}>
+            <Button variant="secondary" type="submit" busy={busy}>
               {tMealTargets('food.mealTargets.save')}
             </Button>
           </form>
+          {discard}
         </>
       ) : null}
     </section>

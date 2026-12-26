@@ -6,7 +6,7 @@ import { resetWizard, transferData, wizardState, type TransferData, type WizardS
 import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
-import { AppText, Button, Screen, useScreenPadding, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, useScreenPadding, useTheme } from '@reps/ui-native';
 import { useFocusEffect, useNavigation, usePreventRemove, useRouter, type Href } from 'expo-router';
 import { useCallback, useMemo, type ReactElement, type ReactNode } from 'react';
 import { Alert, FlatList, ScrollView, View } from 'react-native';
@@ -113,7 +113,7 @@ export function WizardPage<T>({
   const padding = useScreenPadding();
   const top = (
     <>
-      {back ? <Button label={t('action.back')} variant="secondary" onPress={back} /> : null}
+      {back ? <BackControl label={t('action.back')} onPress={back} /> : null}
       <AppText accessibilityRole="header" variant="title">
         {t('import.title')}
       </AppText>

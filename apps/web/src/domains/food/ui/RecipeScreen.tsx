@@ -32,6 +32,7 @@ import {
   useDocumentTitle,
   useLoad,
   useToast,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { DayTotalsLines } from './FoodDayScreen.tsx';
 import { LogAmount } from './LogAmount.tsx';
@@ -135,7 +136,7 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <BackControl label={t('nav.food')} onPress={() => nav.back(nav.day(today))} />
+      <BackControl label={t('action.back')} onPress={() => nav.back(nav.day(today))} />
       {/* Loading and error have a heading too; the recipe's own replaces it and takes the focus. */}
       {recipe ? null : (
         <h1 key="wait" tabIndex={-1} className="visually-hidden">
@@ -143,14 +144,7 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
         </h1>
       )}
       {load.status === 'loading' ? <LoadingState rows={4} /> : null}
-      {load.status === 'error' ? (
-        <div>
-          <p role="alert">{readFailureText(load.error)}</p>
-          <Button variant="secondary" onPress={reload}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {recipe && loaded ? (
         <>
           <h1 key="named" ref={heading} tabIndex={-1} className="screen__title">

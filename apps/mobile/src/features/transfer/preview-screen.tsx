@@ -32,6 +32,7 @@ import { Modal, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { newId } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
+import { confirmDiscard } from '../confirm-discard.ts';
 import { LoadingLine, Row } from '../ui.tsx';
 import {
   pluralText,
@@ -95,14 +96,20 @@ function RowDialog({
   };
   const valid = Object.values(errors).every((e) => e === null);
   const show = (e: string | null) => (shown && e ? { errorText: e } : {});
+  const dirty =
+    date !== (row.date ?? '') ||
+    unit !== row.unit ||
+    load !== (row.load ? row.load.replace('.', ',') : '') ||
+    reps !== (row.reps === null ? '' : String(row.reps));
+  const close = () => (dirty ? confirmDiscard(onClose) : onClose());
 
   return (
-    <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose} onShow={focusTitle}>
+    <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={close} onShow={focusTitle}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'android' ? 'padding' : undefined}
         style={{ flex: 1 }}
         accessibilityViewIsModal
-        onAccessibilityEscape={onClose}
+        onAccessibilityEscape={close}
       >
         <Screen scroll>
           <AppText ref={titleRef} accessibilityRole="header" variant="title">
@@ -150,7 +157,7 @@ function RowDialog({
                 onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: parsedReps.value });
               }}
             />
-            <Button label={t('import.leave')} variant="secondary" onPress={onClose} />
+            <Button label={t('import.leave')} variant="secondary" onPress={close} />
           </Row>
         </Screen>
       </KeyboardAvoidingView>

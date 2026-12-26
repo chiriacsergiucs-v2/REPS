@@ -7,7 +7,7 @@ import { formatCivilDate, t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
 import type { AccountId } from '@reps/shared/ids';
 import { civilDateAt, deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
-import { Button, ConfirmDialog, useToast } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog, useToast, ReadError } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
 import { consentStatus, type HealthConsent } from '@reps/domain-identity/model';
 import './identity.css';
@@ -69,14 +69,7 @@ export function ConsentSection({
     <section className="account__consent" aria-labelledby="account-consent-title">
       <h2 id="account-consent-title">{t('account.consent.title')}</h2>
       {status === null && !onRetry ? <p>{t('state.loading')}</p> : null}
-      {status === null && onRetry ? (
-        <>
-          <p role="alert">{t('account.consent.loadFailed')}</p>
-          <Button variant="secondary" onPress={onRetry}>
-            {t('action.retry')}
-          </Button>
-        </>
-      ) : null}
+      {status === null && onRetry ? <ReadError text={t('account.consent.loadFailed')} onRetry={onRetry} /> : null}
       {status === 'none' ? <p>{t('account.consent.none')}</p> : null}
       {status === 'given' && latest ? (
         <>

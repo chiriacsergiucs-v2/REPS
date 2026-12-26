@@ -6,13 +6,14 @@ import { t, type MessageKey } from '@reps/i18n';
 import { validateCode, validateEmail, type SignInError } from '@reps/domain-identity';
 import {
   AppText,
+  BackControl,
   Button,
   OfflineBanner,
   Screen,
   StatusBanner,
+  type SubmitAttempt,
   TextField,
   useSubmitErrors,
-  type SubmitAttempt,
 } from '@reps/ui-native';
 import { usePreventRemove, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -104,7 +105,7 @@ export function SignInScreen() {
   const fieldError = fieldErrorKey ? t(fieldErrorKey) : undefined;
   return (
     <Screen scroll>
-      <Button label={t('action.back')} variant="secondary" onPress={step === 'email' ? () => router.back() : toEmail} />
+      <BackControl label={t('action.back')} onPress={step === 'email' ? () => router.back() : toEmail} />
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       {expired ? <StatusBanner message={t('auth.expired')} /> : null}
       <AppText variant="title">{t('auth.title')}</AppText>
@@ -117,6 +118,8 @@ export function SignInScreen() {
             label={t('auth.email.label')}
             value={email}
             onChangeText={setEmail}
+            returnKeyType="send"
+            onSubmitEditing={() => void send(() => setStep('code'))}
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
@@ -135,6 +138,8 @@ export function SignInScreen() {
             label={t('auth.code.label')}
             value={code}
             onChangeText={setCode}
+            returnKeyType="go"
+            onSubmitEditing={() => void verify()}
             keyboardType="number-pad"
             autoCapitalize="none"
             autoComplete="one-time-code"

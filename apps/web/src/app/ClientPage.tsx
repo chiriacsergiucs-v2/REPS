@@ -20,6 +20,7 @@ import {
   LoadingState,
   readFailureText,
   useRefocus,
+  ReadError,
 } from '../ui-kit/index.ts';
 import { href } from './router.tsx';
 import { ScreenTitle } from './ScreenTitle.tsx';
@@ -82,10 +83,7 @@ export function ConnectionError({ error, onRetry }: { error: { readonly kind: st
     <div className="screen">
       <BackButton parent="/conexiuni" />
       <ScreenTitle>{t('conn.title')}</ScreenTitle>
-      <p role="alert">{readFailureText(error)}</p>
-      <Button variant="secondary" onPress={onRetry}>
-        {t('action.retry')}
-      </Button>
+      <ReadError text={readFailureText(error)} onRetry={onRetry} />
     </div>
   );
 }
@@ -214,12 +212,7 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
       ) : rows.status === 'loading' ? (
         <LoadingState rows={2} />
       ) : rows.status === 'error' ? (
-        <p>
-          <span>{readFailureText(rows.error)}</span>{' '}
-          <Button variant="text" onPress={retry}>
-            {t('action.retry')}
-          </Button>
-        </p>
+        <ReadError text={readFailureText(rows.error)} onRetry={retry} />
       ) : rows.value.length === 0 ? (
         <EmptyState text={t('client.noSessions')} />
       ) : (

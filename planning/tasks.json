@@ -45895,7 +45895,7 @@
       "title": "Android test APK from GitHub Actions: sideloadable, temporary application id, no Expo account",
       "epic": 196,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           170
@@ -45911,11 +45911,292 @@
         ],
         "tests": []
       },
-      "evidence": "Pull request 495. Built: .github/workflows/android-apk.yml and the runbook section. Local: expo prebuild for Android succeeds and signs release with the template debug key. GitHub Actions run 51589246919 built the APK and uploaded it as reps-test-apk. NOT done: install and start on a phone not verified (no local Gradle build, no Android SDK).",
+      "evidence": "Pull request 495. Built: .github/workflows/android-apk.yml and the runbook section. Local: expo prebuild for Android succeeds and signs release with the template debug key. GitHub Actions run 51589246919 built the APK and uploaded it as reps-test-apk. NOT done: install and start on a phone not verified (no local Gradle build, no Android SDK). 2026-12-25: the owner reported that the APK builds, installs and opens on an Android phone.",
       "history": [
         {
           "date": "2026-12-24",
           "note": "Created on the owner's request for an APK without EAS; temporary test id chosen by the owner, the real id stays Question 170."
+        },
+        {
+          "date": "2026-12-25",
+          "note": "Done: the owner installed the APK on a phone and it opens."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 919,
+      "title": "Phone app look: icons, bars, lists and screens as in the web app and the drawings",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          705
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given any phone screen, when it opens, then it uses the kit's icons, back control, grouped lists and text buttons instead of stacked full-width buttons.",
+          "Given the four tabs, when one is open, then the top bar and the floating navigation with icons are shown as in the web app.",
+          "Given the web food day, when meals and further links are shown, then each is a separate row.",
+          "Given a new APK, when it is installed on an Android phone, then the screens look as in the preview."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request 504. Built: icons, ring and glow with react-native-svg, top bar, navigation, stepper, lists and text buttons in packages/ui-native; the phone screens moved to them; web food day meal rows and link list. Seen in a browser render of the native app in dark and light. Merged with Tasks 912 to 918: on the Outline surface the navigation is flat with a marker, and the page glow is drawn there too. A test APK built on 2026-12-25 before that merge. NOT done: not seen on a phone.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's report that the APK has almost no styling. Owner decisions: all phone screens and the web food page, react-native-svg, CC0-1.0 allowed."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 912,
+      "title": "Themes, the three home layouts, nine catalogue widgets and the Progres tab (web and Expo)",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          763
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the settings screen, when a theme is chosen, then web and app apply it in light and dark and keep it on the device.",
+          "Given a new account, when the home screen opens, then it shows the Daily Command Center layout.",
+          "Given the bottom navigation, when Antrenamente or Progres is opened, then the Training First or Progress Hub layout shows."
+        ],
+        "tests": []
+      },
+      "evidence": "Local, on the branch: pnpm lint, typecheck and test pass; apps/mobile jest passes; SQL suite passes; 151 of 154 selected browser specs passed and the 3 others passed on rerun with a longer timeout and the new five-item count. NOT done: migration 20261231140000 not applied to any database; nothing deployed; not seen on a phone; named custom layouts and the other layout tools moved to Task 913; the developer gallery, visual regression and theme sync to the server are not built.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request (design systems, themes, widgets, layouts); ADR-053."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 913,
+      "title": "Layout tools: named layouts, duplicate, delete, undo and redo, import and export (web and Expo)",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          912
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given edit mode, when a layout is saved under a name, then it can be used, updated, renamed, duplicated and deleted on every device of the account.",
+          "Given an edit, when undo or redo is pressed, then the draft steps back or forward.",
+          "Given a layout file, when it is imported, then it is checked like a save and nothing is repaired."
+        ],
+        "tests": []
+      },
+      "evidence": "Local, on the branch: unit, screen and SQL tests pass, including the new ones. NOT done: not seen in a real browser session beyond the screen test or on a phone; Expo tools have no test.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request (build the missing layout tools); ADR-054."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 914,
+      "title": "Outlined surface in the design-system artifact and generated tokens, dark and light",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          913
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the design-system artifact, when its tokens are read, then an outline surface exists for dark and light.",
+          "Given the generated tokens, when the theme contrast test runs, then every theme passes on the outline surface."
+        ],
+        "tests": []
+      },
+      "evidence": "Merged as pull request 509 on 2026-12-26; CI and Deploy on main green, staging migrations applied, app published to Pages (the live page has the outline styles). Design-system artifact and generated tokens have dark-outline and light-outline; contrast tests pass.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Merged in pull request 509 (owner approved)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 915,
+      "title": "Database and shared model accept the outline surface and make it the default",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          914
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given an admin who never changed the default surface, when the migration runs, then the default is outline.",
+          "Given an admin who set a default, when the migration runs, then it is unchanged.",
+          "Given glass is not allowed, when a device chose outline, then outline is shown."
+        ],
+        "tests": []
+      },
+      "evidence": "Merged as pull request 509 on 2026-12-26; CI and Deploy on main green, staging migrations applied, app published to Pages (the live page has the outline styles). Database accepts outline and it is the default where no admin changed it; no SQL test covers that rule (planning/test-gaps.md).",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Merged in pull request 509 (owner approved)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 916,
+      "title": "Web: outlined components, tab bar and surface choice",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          915
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the appearance settings, when Contur, Sticlă or Solid is chosen, then the screens show it and the device keeps it.",
+          "Given a screen with several actions, when outline is shown, then only the main action is a solid button."
+        ],
+        "tests": []
+      },
+      "evidence": "Merged as pull request 509 on 2026-12-26; CI and Deploy on main green, staging migrations applied, app published to Pages (the live page has the outline styles). Web shapes, glow, tab marker and the Contur choice. Not seen in a signed-in app.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Merged in pull request 509 (owner approved)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 917,
+      "title": "Mobile: outlined components, tab bar and surface choice in ui-native and the Expo app",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          915
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the appearance settings on a phone, when outline is chosen, then the native screens show it.",
+          "Given a device with no choice, when the app opens, then the default surface is shown."
+        ],
+        "tests": []
+      },
+      "evidence": "Merged as pull request 509 on 2026-12-26; CI and Deploy on main green, staging migrations applied, app published to Pages (the live page has the outline styles). Phone shapes and tab marker. NOT done: no background glow on the phone, no phone build, not seen on a device.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Merged in pull request 509 (owner approved)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 918,
+      "title": "Verify the outlined surface and redraw screens with the five-item navigation and home layouts",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          916,
+          917
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given every theme, mode and surface, when the contrast and layout checks run, then they pass.",
+          "Given the screen drawings, when they are read, then they show the current five-item navigation in the outline surface."
+        ],
+        "tests": []
+      },
+      "evidence": "Merged as pull request 509 on 2026-12-26; CI and Deploy on main green, staging migrations applied, app published to Pages (the live page has the outline styles). Outline drawings in docs/ui-inventory/drawings/outline. NOT done: presentation page does not show them; no layout check in a signed-in app.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Merged in pull request 509 (owner approved)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 920,
+      "title": "Design system generator as a page linked from the account screen",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a signed-in user on the account screen, when they follow the design generator link, then the generator page opens.",
+          "Given the generator page, when a style is generated, then the Reps preview changes and the app theme does not.",
+          "Given the built page, when it runs, then the content security policy blocks nothing it needs."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request 511 (ADR-056). Built; local lint, typecheck, unit, UI and build tests pass; browser check of the built page at phone and desktop width with no policy violation. NOT done: no new tests (D-729); not merged, not deployed.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Created on the owner's request (ADR-056)."
         }
       ],
       "was": [],

@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId } from '@reps/shared/ids';
-import { Button, Checkbox, LoadingState } from '../../../ui-kit/index.ts';
+import { Button, Checkbox, LoadingState, ReadError } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import type {
   AcceptedConnection,
@@ -202,7 +202,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     return (
       <div className="screen consent consent--card">
         <Title>{t('code.title')}</Title>
-        {text ? <p role="alert">{text}</p> : <RetryBlock onRetry={() => setAttempt((n) => n + 1)} />}
+        {text ? <ReadError text={text} /> : <RetryBlock onRetry={() => setAttempt((n) => n + 1)} />}
         {unusable ? enterCode : null}
       </div>
     );

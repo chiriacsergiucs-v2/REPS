@@ -27,6 +27,7 @@ import {
   uniqueNames,
   useFocusAfterRemoval,
   useFocusWhenLost,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import type { CoachingData } from '@reps/domain-coaching/data';
 import {
@@ -681,12 +682,5 @@ function TrainerComments({ data, sessionId, clientAuthor }: Common & { clientAut
 }
 
 function Retry({ onRetry, error }: { onRetry(): void; error: { readonly kind: string } }): ReactElement {
-  return (
-    <p className="coaching__status">
-      <span>{readFailureText(error)}</span>{' '}
-      <Button variant="text" onPress={onRetry}>
-        {t('action.retry')}
-      </Button>
-    </p>
-  );
+  return <ReadError text={readFailureText(error)} onRetry={onRetry} />;
 }

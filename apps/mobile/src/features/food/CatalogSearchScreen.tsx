@@ -5,7 +5,7 @@ import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, Screen } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen } from '@reps/ui-native';
 import { useState } from 'react';
 import { FEATURE_F_008, FEATURE_F_101 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -21,7 +21,7 @@ export function CatalogSearchScreen({ date, mealSlotId }: { date: CivilDate | nu
 
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+      <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <AppText variant="title">{t('food.catalog.search.title')}</AppText>
       <CatalogSearch
         onPick={setProduct}

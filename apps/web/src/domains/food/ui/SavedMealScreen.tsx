@@ -13,7 +13,16 @@ import type { Uuid } from '@reps/shared/ids';
 import { savedMealLineFromEntry, savedMealTotals, type FoodEntry, type SavedMeal } from '@reps/domain-food/model';
 import type { FoodDay } from '@reps/domain-food/data';
 import type { FoodSavedMeals } from '@reps/domain-food';
-import { Button, Checkbox, EmptyState, LoadingState, readFailureText, TextField, useFocusRefusal } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  Checkbox,
+  EmptyState,
+  LoadingState,
+  readFailureText,
+  TextField,
+  useDiscardGuard,
+  useFocusRefusal,
+} from '../../../ui-kit/index.ts';
 import { DayTotalsLines } from './FoodDayScreen.tsx';
 import { baseCommandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 import './food.css';
@@ -147,7 +156,7 @@ export function SavedMealScreen(props: SavedMealScreenProps): ReactElement {
                     {energyText(total.totalUnrounded, total.unit)}
                   </span>
                 ))}
-                <Button variant="primary" busy={busyId === meal.id} onPress={() => void log(meal)}>
+                <Button variant="secondary" busy={busyId === meal.id} onPress={() => void log(meal)}>
                   {t('food.savedMeal.log', { name: meal.name })}
                 </Button>
               </li>
@@ -174,6 +183,7 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
   const [refusedField, setRefusedField] = useState<'name' | 'lines' | null>(null);
   const [saveBox, refused] = useFocusRefusal<HTMLElement>();
   const messageId = useId();
+  const discard = useDiscardGuard(name !== '' || picked.size > 0);
 
   useEffect(() => {
     const parsed = parseCivilDate(date);
@@ -302,6 +312,7 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
         {t('action.save')}
       </Button>
       </form>
+      {discard}
     </section>
   );
 }

@@ -23,6 +23,8 @@ export type DashboardInput = {
   /** Every type the app knows, so a stored widget of a disabled feature is reported as such. */
   known: WidgetRegistry;
   enabled: ReadonlySet<string>;
+  /** The surface's default layout; without it the registry's `inDefault` types. */
+  defaults?: DashboardLayout;
   /** A widget's title for messages, whether or not its feature is in this build. */
   titleOf: (type: string) => string;
   /** False while the registry is still being completed (Task 763): the stored layout is not read yet, so no widget is dropped by mistake. */
@@ -43,6 +45,10 @@ export type Dashboard = {
   change(next: DashboardLayout, focusId: string | null): void;
   reset(): void;
   cancel(): void;
+  canUndo: boolean;
+  canRedo: boolean;
+  undo(): void;
+  redo(): void;
   done(): Promise<void>;
 };
 
@@ -54,8 +60,19 @@ const PLATFORM: DashboardPlatform = {
 };
 
 export function useDashboard(input: DashboardInput): Dashboard {
-  const { surface, accountId, identity, registry, known, enabled, titleOf, ready = true, connections } = input;
-  const fallback = useMemo(() => defaultLayout(surface, registry), [surface, registry]);
+  const {
+    surface,
+    accountId,
+    identity,
+    registry,
+    known,
+    enabled,
+    titleOf,
+    ready = true,
+    connections,
+    defaults,
+  } = input;
+  const fallback = useMemo(() => defaults ?? defaultLayout(surface, registry), [defaults, surface, registry]);
   const [controller] = useState(() => createDashboardController(PLATFORM, { accountId, fallback }));
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   const context = useMemo<DashboardContext>(
@@ -86,6 +103,10 @@ export function useDashboard(input: DashboardInput): Dashboard {
     change: (next, focusId) => controller.change(next, focusId),
     reset: () => controller.reset(fallback),
     cancel: () => controller.cancel(),
+    canUndo: state.canUndo,
+    canRedo: state.canRedo,
+    undo: () => controller.undo(),
+    redo: () => controller.redo(),
     done: () => controller.done(context),
   };
 }

@@ -33,13 +33,16 @@ import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
 import {
   AppText,
+  BackControl,
   BottomSheet,
   Button,
   Checkbox,
+  List,
   ListRow,
   MenuButton,
   Screen,
   StatusBanner,
+  TextButton,
   TextField,
   useTheme,
 } from '@reps/ui-native';
@@ -50,6 +53,7 @@ import { cancelRestEndNotification, useRestEndNotification } from '../../platfor
 import { FEATURE_F_050, FEATURE_F_057 } from '../feature-constants.ts';
 import { confirmDiscard as askDiscard } from '../confirm-discard.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
 import { strengthRoutes } from '../routes.ts';
 import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './ExercisePanels.tsx';
@@ -94,9 +98,11 @@ function ExercisePicker(props: {
       <TextField label={t('picker.search')} value={query} autoCapitalize="none" onChangeText={setQuery} />
       {exercises.length === 0 && typed === '' ? <AppText color="muted">{t('picker.empty')}</AppText> : null}
       {typed !== '' && matches.length === 0 ? <AppText color="muted">{t('picker.noMatch')}</AppText> : null}
-      {matches.map((exercise) => (
-        <ListRow key={exercise.id} title={exercise.name} onPress={() => onPick(exercise)} />
-      ))}
+      <List>
+        {matches.map((exercise) => (
+          <ListRow key={exercise.id} title={exercise.name} onPress={() => onPick(exercise)} />
+        ))}
+      </List>
       {typed !== '' && !exact ? (
         <Button
           variant="secondary"
@@ -209,6 +215,8 @@ export function ActiveWorkoutScreen() {
   const [current, setCurrent] = useState<{ id: Uuid; name: string } | null>(null);
   const [form, setForm] = useState<FormValues>(EMPTY);
   const [prefillHint, setPrefillHint] = useState<string | null>(null);
+  const [unsavedSet, setUnsavedSet] = useState(false); // the set form holds typed values that are not saved
+  const left = useRef(false); // the workout ended: the screen leaves without a question
   const chooseSeq = useRef(0); // only the latest choice's prefill answer fills the form (Task 793)
   const formTouched = useRef(false); // typed values are never replaced by a late prefill
   const [problems, setProblems] = useState<SetProblem[]>([]);
@@ -262,8 +270,10 @@ export function ActiveWorkoutScreen() {
         ? Date.parse(restRun.startedAt) + restRun.durationSeconds * 1000
         : null,
   );
+  useConfirmLeave(unsavedSet, left);
   const leaveEnded = () => {
     void cancelRestEndNotification();
+    left.current = true;
     strengthRoutes.afterFinish();
   };
 
@@ -281,6 +291,7 @@ export function ActiveWorkoutScreen() {
           return false;
         }
         if (!found.value) {
+          left.current = true;
           strengthRoutes.afterFinish();
           return false;
         }
@@ -325,14 +336,14 @@ export function ActiveWorkoutScreen() {
   if (draft === 'loading')
     return (
       <Screen scroll>
-        <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+        <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
         <LoadingLine />
       </Screen>
     );
   if (draft === 'unreadable') {
     return (
       <Screen scroll>
-        <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+        <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
         <AppText variant="title">{t('active.title')}</AppText>
         <StatusBanner tone="error" message={t('workouts.draftUnreadable')} />
       </Screen>
@@ -341,7 +352,7 @@ export function ActiveWorkoutScreen() {
   if (draft === null)
     return (
       <Screen scroll>
-        <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+        <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
         <LoadingLine />
       </Screen>
     );
@@ -359,6 +370,7 @@ export function ActiveWorkoutScreen() {
     // The values of the exercise chosen before are never shown, or saved, under this one.
     setForm(EMPTY);
     setPrefillHint(null);
+    setUnsavedSet(false);
     formTouched.current = false;
     const seq = ++chooseSeq.current;
     const prefill = await strengthData.resumePrefill(exercise.id, active);
@@ -393,6 +405,7 @@ export function ActiveWorkoutScreen() {
     if (!saved) return;
     setMessage(null);
     setPrefillHint(null);
+    setUnsavedSet(false);
     setUndo(null);
   };
 
@@ -428,7 +441,10 @@ export function ActiveWorkoutScreen() {
     if ('draft' in effect && effect.draft) setDraft(effect.draft);
     if ('messageKey' in effect && effect.messageKey) setMessage(t(effect.messageKey));
     await applyRenames();
-    if (effect.next === 'signIn') strengthRoutes.signIn();
+    if (effect.next === 'signIn') {
+      left.current = true;
+      strengthRoutes.signIn();
+    }
   };
 
   const discard = async () => {
@@ -485,12 +501,18 @@ export function ActiveWorkoutScreen() {
     }
     if (await updateDraft((latest) => setEffort(latest, open.set.id, valid.value))) setPanel(null);
   };
+  const saveEdit = (open: Extract<Panel, { kind: 'edit' }>) => {
+    const valid = validateSet(open.values);
+    if (!valid.ok) return setPanel({ ...open, problems: valid.error });
+    const id = open.set.id;
+    void updateDraft((latest) => editSet(latest, id, valid.value)).then((saved) => saved && setPanel(null));
+  };
   const exerciseOf = (id: Uuid, name: string): Exercise =>
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
 
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+      <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{t('active.title')}</AppText>
       {frozen ? <StatusBanner message={t('workouts.unconfirmedCard')} /> : null}
       {frozen ? <AppText>{t('active.unconfirmedReadOnly')}</AppText> : null}
@@ -522,68 +544,11 @@ export function ActiveWorkoutScreen() {
         const reminder = reminders.find((r) => r.exerciseId === exerciseId && r.deletedAt === null);
         return (
           <View key={exerciseId} style={{ gap: theme.spacing.space2 }}>
-            <AppText accessibilityRole="header">{exercise.name}</AppText>
-            {reminder ? <AppText color="muted">{t('reminder.cue', { text: reminder.body })}</AppText> : null}
-            {reminder ? (
-              <AppText variant="caption" color="muted">
-                {t('reminder.private')}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <AppText accessibilityRole="header" shrink>
+                {exercise.name}
               </AppText>
-            ) : null}
-            {active.sets
-              .filter((s) => s.exerciseId === exerciseId)
-              .map((s, index) => (
-                <ListRow
-                  key={s.id}
-                  title={setSummary(s)}
-                  {...(FEATURE_F_050 ? { subtitle: effortText(s) } : {})}
-                  trailing={
-                    readOnly ? undefined : (
-                      <MenuButton
-                        label={t('a11y.itemOptions', {
-                          item: t('a11y.setItem', {
-                            n: String(index + 1),
-                            summary: setSummary(s),
-                            exercise: exercise.name,
-                          }),
-                        })}
-                        closeLabel={t('action.close')}
-                        items={[
-                          {
-                            label: t('active.editSet'),
-                            onPress: () => {
-                              setMessage(null);
-                              setPanel({ kind: 'edit', set: s, values: toForm(s), problems: [] });
-                            },
-                          },
-                          ...(FEATURE_F_050
-                            ? [
-                                {
-                                  label: tRunD('strength.effort.title'),
-                                  onPress: () => {
-                                    setMessage(null);
-                                    const text = s.effort === undefined ? '' : String(s.effort);
-                                    setPanel({ kind: 'effort', set: s, text, error: null });
-                                  },
-                                },
-                              ]
-                            : []),
-                          { label: t('active.deleteSet'), tone: 'danger', onPress: () => void removeSet(s) },
-                        ]}
-                      />
-                    )
-                  }
-                />
-              ))}
-            {readOnly ? null : (
-              <View style={{ gap: theme.spacing.space2 }}>
-                {current?.id !== exerciseId ? (
-                  <Button
-                    variant="secondary"
-                    label={t('active.addSet')}
-                    accessibilityLabel={t('a11y.itemAction', { action: t('active.addSet'), item: exercise.name })}
-                    onPress={() => void choose(exercise)}
-                  />
-                ) : null}
+              {readOnly ? null : (
                 <MenuButton
                   label={t('exercise.menu', { exercise: exercise.name })}
                   closeLabel={t('action.close')}
@@ -594,6 +559,71 @@ export function ActiveWorkoutScreen() {
                     { label: t('exerciseHistory.title'), onPress: () => strengthRoutes.exerciseHistory(exercise.id) },
                   ]}
                 />
+              )}
+            </View>
+            {reminder ? <AppText color="muted">{t('reminder.cue', { text: reminder.body })}</AppText> : null}
+            {reminder ? (
+              <AppText variant="caption" color="muted">
+                {t('reminder.private')}
+              </AppText>
+            ) : null}
+            <List>
+              {active.sets
+                .filter((s) => s.exerciseId === exerciseId)
+                .map((s, index) => (
+                  <ListRow
+                    key={s.id}
+                    title={setSummary(s)}
+                    {...(FEATURE_F_050 ? { subtitle: effortText(s) } : {})}
+                    trailing={
+                      readOnly ? undefined : (
+                        <MenuButton
+                          label={t('a11y.itemOptions', {
+                            item: t('a11y.setItem', {
+                              n: String(index + 1),
+                              summary: setSummary(s),
+                              exercise: exercise.name,
+                            }),
+                          })}
+                          closeLabel={t('action.close')}
+                          items={[
+                            {
+                              label: t('active.editSet'),
+                              onPress: () => {
+                                setMessage(null);
+                                setPanel({ kind: 'edit', set: s, values: toForm(s), problems: [] });
+                              },
+                            },
+                            ...(FEATURE_F_050
+                              ? [
+                                  {
+                                    label: tRunD('strength.effort.title'),
+                                    onPress: () => {
+                                      setMessage(null);
+                                      const text = s.effort === undefined ? '' : String(s.effort);
+                                      setPanel({ kind: 'effort', set: s, text, error: null });
+                                    },
+                                  },
+                                ]
+                              : []),
+                            { label: t('active.deleteSet'), tone: 'danger', onPress: () => void removeSet(s) },
+                          ]}
+                        />
+                      )
+                    }
+                  />
+                ))}
+            </List>
+            {readOnly ? null : (
+              <View style={{ gap: theme.spacing.space2 }}>
+                {current?.id !== exerciseId ? (
+                  <TextButton
+                    icon="plus"
+                    label={t('active.addSet')}
+                    accessibilityLabel={t('a11y.itemAction', { action: t('active.addSet'), item: exercise.name })}
+                    onPress={() => void choose(exercise)}
+                  />
+                ) : null}
               </View>
             )}
           </View>
@@ -603,7 +633,7 @@ export function ActiveWorkoutScreen() {
       {undo && !readOnly ? (
         <ListRow
           title={t('active.setDeleted')}
-          trailing={<Button variant="secondary" label={t('action.undoDelete')} onPress={() => void restore(undo)} />}
+          trailing={<TextButton label={t('action.undoDelete')} onPress={() => void restore(undo)} />}
         />
       ) : null}
 
@@ -618,9 +648,11 @@ export function ActiveWorkoutScreen() {
             problems={problems}
             onChange={(values) => {
               formTouched.current = true;
+              setUnsavedSet(true);
               setForm(values);
             }}
             hint={prefillHint ?? undefined}
+            onSubmit={() => void saveSet()}
           />
           <Button label={t('active.saveSet')} onPress={() => void saveSet()} />
           <Button variant="secondary" label={t('active.plates')} onPress={() => setPanel({ kind: 'plates' })} />
@@ -635,18 +667,9 @@ export function ActiveWorkoutScreen() {
                 values={panel.values}
                 problems={panel.problems}
                 onChange={(values) => (setTyped(true), setPanel({ ...panel, values }))}
+                onSubmit={() => saveEdit(panel)}
               />
-              <Button
-                label={t('action.saveChanges')}
-                onPress={() => {
-                  const valid = validateSet(panel.values);
-                  if (!valid.ok) return setPanel({ ...panel, problems: valid.error });
-                  const id = panel.set.id;
-                  void updateDraft((latest) => editSet(latest, id, valid.value)).then(
-                    (saved) => saved && setPanel(null),
-                  );
-                }}
-              />
+              <Button label={t('action.saveChanges')} onPress={() => saveEdit(panel)} />
               {message ? <StatusBanner tone="error" message={message} /> : null}
               <Button variant="secondary" label={t('action.cancel')} onPress={closeSheet} />
             </View>
@@ -744,8 +767,7 @@ export function ActiveWorkoutScreen() {
         <ListRow
           title={t('reminder.removed')}
           trailing={
-            <Button
-              variant="secondary"
+            <TextButton
               label={t('action.undoDelete')}
               onPress={() => {
                 if (undoingReminder.current) return;
@@ -766,12 +788,18 @@ export function ActiveWorkoutScreen() {
         />
       ) : null}
       {!readOnly && panel === null ? (
-        <Button variant="secondary" label={t('active.addExercise')} onPress={() => setPanel({ kind: 'picker' })} />
+        <Button
+          variant="secondary"
+          icon="plus"
+          label={t('active.addExercise')}
+          onPress={() => setPanel({ kind: 'picker' })}
+        />
       ) : null}
 
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {active.sets.length === 0 ? <AppText color="muted">{t('active.finishNeedsSet')}</AppText> : null}
       <Button
+        variant={!readOnly && current ? 'secondary' : 'primary'}
         label={frozen ? t('action.retry') : t('active.finish')}
         disabled={busy || active.sets.length === 0}
         onPress={() => void finish()}

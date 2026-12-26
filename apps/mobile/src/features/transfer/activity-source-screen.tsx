@@ -6,7 +6,7 @@ import { ACTIVITY_KIND_ALL, activityData, activitySources, orderActivities } fro
 import { t, formatStart } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
-import { AppText, Button, ChoiceGroup, ListRow, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, BackControl, ChoiceGroup, List, ListRow, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -52,7 +52,7 @@ function ActivityList({ accountId }: { accountId: AccountId }) {
 
   return (
     <Screen scroll>
-      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+      <BackControl label={t('action.back')} onPress={() => router.back()} />
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <AppText accessibilityRole="header" variant="title">
         {t('activitySource.list.title')}
@@ -80,12 +80,12 @@ function ActivityList({ accountId }: { accountId: AccountId }) {
             {save === 'saved' ? <StatusBanner tone="info" message={t('activitySource.source.saved')} /> : null}
             {save === 'failed' ? <StatusBanner tone="error" message={t('activitySource.source.failed')} /> : null}
             {online ? null : <AppText color="muted">{t('activitySource.source.needsOnline')}</AppText>}
-            <AppText accessibilityRole="header" color="muted">
-              {t('activitySource.list.caption')}
-            </AppText>
-            {orderActivities(load.value.activities, load.value.preferred).map((a) => (
-              <ListRow key={a.id} title={formatStart(a.startedAt)} subtitle={activityDetails(a)} />
-            ))}
+            <AppText accessibilityRole="header">{t('activitySource.list.caption')}</AppText>
+            <List>
+              {orderActivities(load.value.activities, load.value.preferred).map((a) => (
+                <ListRow key={a.id} title={formatStart(a.startedAt)} subtitle={activityDetails(a)} />
+              ))}
+            </List>
           </>
         )
       ) : null}

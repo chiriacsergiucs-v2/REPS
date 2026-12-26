@@ -1,12 +1,12 @@
 import { useContext, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useReduceMotion } from './a11y.ts';
 import { AppText } from './AppText.tsx';
 import { KitStateView, READY, type KitState } from './KitState.tsx';
 import { useModalFocus } from './modal-focus.ts';
 import { Surface } from './Surface.tsx';
-import { useTheme } from './theme.tsx';
+import { SCRIM, useTheme } from './theme.tsx';
 
 export type BottomSheetProps = {
   open: boolean;
@@ -50,21 +50,23 @@ export function BottomSheet({
       onShow={focusTitle}
       onDismiss={onDismiss}
     >
-      {/* Android has no keyboard inset in a modal; iOS uses the ScrollView's own below. */}
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'android' ? 'padding' : undefined}
-        style={{ flex: 1, justifyContent: 'flex-end' }}
-      >
+      {/* A modal gets no keyboard inset of its own, so the sheet is lifted by the keyboard's overlap on both platforms. */}
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
           accessible={false}
           onPress={closeOnBackdrop ? onClose : undefined}
-          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: SCRIM }}
         />
         {/* An opaque base under the glass surface keeps the page from showing through the sheet. */}
         <View
           accessibilityViewIsModal
           onAccessibilityEscape={onClose}
-          style={{ maxHeight: '90%', backgroundColor: theme.colors.surface100, borderRadius: theme.radius.lg }}
+          style={{
+            maxHeight: '90%',
+            flexShrink: 1,
+            backgroundColor: theme.colors.surface100,
+            borderRadius: theme.radius.lg,
+          }}
         >
           <Surface style={{ flexShrink: 1 }}>
             <ScrollView
@@ -75,7 +77,8 @@ export function BottomSheet({
                 paddingBottom: theme.spacing.space6 + bottom,
               }}
               keyboardShouldPersistTaps="handled"
-              automaticallyAdjustKeyboardInsets
+              // The sheet is lifted as a whole; the native inset would count the keyboard a second time.
+              automaticallyAdjustKeyboardInsets={false}
             >
               <AppText ref={titleRef} accessibilityRole="header" variant="body">
                 {title}

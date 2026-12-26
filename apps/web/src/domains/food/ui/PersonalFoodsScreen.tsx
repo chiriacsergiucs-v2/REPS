@@ -33,6 +33,7 @@ import {
   readFailureText,
   TextField,
   uniqueNames,
+  useDiscardGuard,
 } from '../../../ui-kit/index.ts';
 import { LogAmount, LogServing, type LogSource } from './LogAmount.tsx';
 import { ServingControls } from './ServingControls.tsx';
@@ -107,6 +108,9 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
   // A refused submit puts focus on the first field marked invalid.
   useEffect(() => focusFirstInvalid(formRef.current), [errors]);
   const held = useRef<PersonalFoodInput | null>(null);
+  const discard = useDiscardGuard(
+    (Object.keys(EMPTY_DRAFT) as Array<keyof PersonalFoodDraft>).some((key) => draft[key] !== EMPTY_DRAFT[key]),
+  );
 
   useEffect(() => {
     document.title = `${t('food.personal.title')} · ${t('shell.wordmark')}`;
@@ -341,6 +345,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
           </Button>
         </form>
       </section>
+      {discard}
     </div>
   );
 }

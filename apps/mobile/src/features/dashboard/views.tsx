@@ -7,25 +7,28 @@ import { t, type MessageKey } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import { FOOD_TODAY, WORKOUT_START } from '@reps/shared/dashboard-specs';
 import { MY_CLIENTS, PENDING_INVITATIONS } from '@reps/shared/dashboard-specs-trainer';
-import { AppText, Button, ListRow, useTheme } from '@reps/ui-native';
+import { AppText, Button, List, ListRow, StatusBanner, TextButton, useTheme } from '@reps/ui-native';
 import type { AccountId } from '@reps/shared/ids';
 import { useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { DayTotalsLines } from '../food/DayScreen.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { clientHref, foodRoutes, strengthRoutes } from '../routes.ts';
 import { clientLabel, sharedText } from '../coaching/format.ts';
 import { LoadingLine } from '../ui.tsx';
+import { WidgetContext } from '../widget-context.ts';
 import { useLoad } from '../useLoad.ts';
 import type { NativeViews } from './Host.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
+import { CATALOGUE_HOME_VIEWS } from './views-catalogue.tsx';
 import { MORE_HOME_VIEWS } from './views-more.tsx';
 import { TRAINER_MORE_VIEWS } from './views-trainer.tsx';
 import { isFrozen } from '../strength/finish-effect.ts';
 
 function FoodToday() {
   const theme = useTheme();
+  const editing = useContext(WidgetContext)?.editing ?? false;
   const { accountId, today } = useJournalContext();
   const read = useCallback(
     () =>
@@ -41,8 +44,13 @@ function FoodToday() {
       {day.status === 'error' ? <RetryBlock onRetry={reload} error={day.error} /> : null}
       {day.status === 'ready' && day.value.entries.length === 0 ? <AppText>{t('journal.food.empty')}</AppText> : null}
       {day.status === 'ready' ? <DayTotalsLines totals={day.value.totals} /> : null}
-      <Button label={t('journal.addFood')} onPress={() => foodRoutes.addLabel(today)} />
-      <Button label={t('journal.seeDay')} variant="secondary" onPress={() => foodRoutes.day(today)} />
+      <Button
+        icon="plus"
+        variant={editing ? 'secondary' : 'primary'}
+        label={t('journal.addFood')}
+        onPress={() => foodRoutes.addLabel(today)}
+      />
+      <TextButton label={t('journal.seeDay')} onPress={() => foodRoutes.day(today)} />
     </View>
   );
 }
@@ -58,9 +66,9 @@ function WorkoutStart() {
   if (draft.status === 'error') return <RetryBlock onRetry={reload} error={draft.error} />;
   if (draft.value) {
     return isFrozen(draft.value) ? (
-      <Button label={t('nav.workouts')} onPress={() => strengthRoutes.workouts()} />
+      <Button variant="secondary" label={t('nav.workouts')} onPress={() => strengthRoutes.workouts()} />
     ) : (
-      <Button label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
+      <Button variant="secondary" label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
     );
   }
   const start = async () => {
@@ -82,8 +90,8 @@ function WorkoutStart() {
   };
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      <Button label={t('journal.startWorkout')} onPress={() => void start()} />
-      {message ? <AppText accessibilityRole="alert">{t(message)}</AppText> : null}
+      <Button variant="secondary" label={t('journal.startWorkout')} onPress={() => void start()} />
+      {message ? <StatusBanner tone="error" message={t(message)} /> : null}
     </View>
   );
 }
@@ -106,14 +114,16 @@ function MyClients() {
   }
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      {clients.map((c) => (
-        <ListRow
-          key={c.relationshipId}
-          title={clientLabel(c)}
-          subtitle={sharedText(c)}
-          onPress={() => router.push(clientHref(c.relationshipId))}
-        />
-      ))}
+      <List>
+        {clients.map((c) => (
+          <ListRow
+            key={c.relationshipId}
+            title={clientLabel(c)}
+            subtitle={sharedText(c)}
+            onPress={() => router.push(clientHref(c.relationshipId))}
+          />
+        ))}
+      </List>
     </View>
   );
 }
@@ -126,7 +136,10 @@ function PendingInvitations() {
   if (pending.status === 'error') return <RetryBlock onRetry={reload} error={pending.error} />;
   if (pending.value.length === 0) return <AppText>{tWidgets('trainerWidgets.pending.none')}</AppText>;
   return (
-    <ListRow title={t('conn.pending', { n: String(pending.value.length) })} onPress={() => router.push('/pending')} />
+    <List plain>
+      {' '}
+      <ListRow title={t('conn.pending', { n: String(pending.value.length) })} onPress={() => router.push('/pending')} />
+    </List>
   );
 }
 
@@ -134,6 +147,7 @@ export const CLIENT_HOME_VIEWS: NativeViews = {
   [FOOD_TODAY.type]: { title: () => t('journal.food.heading'), render: () => <FoodToday /> },
   [WORKOUT_START.type]: { title: () => t('journal.workout.heading'), render: () => <WorkoutStart /> },
   ...MORE_HOME_VIEWS,
+  ...CATALOGUE_HOME_VIEWS,
 };
 
 export const TRAINER_HOME_VIEWS: NativeViews = {

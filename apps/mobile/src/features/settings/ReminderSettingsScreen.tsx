@@ -18,13 +18,14 @@ import { tReminders, tRemindersText } from '@reps/i18n/reminders';
 import { deviceZone } from '@reps/shared/time';
 import {
   AppText,
+  BackControl,
   Button,
   Checkbox,
   ChoiceGroup,
   ErrorCaption,
   Screen,
-  useSubmitErrors,
   type SubmitAttempt,
+  useSubmitErrors,
   useTheme,
 } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
@@ -133,7 +134,7 @@ export function ReminderSettingsScreen() {
       {tReminders('reminders.title')}
     </AppText>
   );
-  const back = <Button variant="secondary" label={t('action.back')} onPress={settingsBack} />;
+  const back = <BackControl label={t('action.back')} onPress={settingsBack} />;
   if (failed) {
     return (
       <Screen scroll>

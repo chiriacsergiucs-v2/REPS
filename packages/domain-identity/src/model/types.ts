@@ -18,7 +18,7 @@ export type AppSetting = { key: AppSettingKey; value: string; revision: number }
 /** The defaults and the glass limit (the same shape as the platform's appearance defaults). */
 export type AppDefaults = {
   mode: 'system' | 'light' | 'dark';
-  surface: 'glass' | 'solid';
+  surface: 'outline' | 'glass' | 'solid';
   glassAllowed: boolean;
 };
 /** The settings as the app uses them: the defaults and the revision of each key. */

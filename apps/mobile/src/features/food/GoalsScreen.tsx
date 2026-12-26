@@ -10,10 +10,11 @@ import {
   type GoalField,
   type GoalInput,
 } from '@reps/domain-food';
-import { AppText, Button, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, StatusBanner } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useSingleFlight } from '../use-single-flight.ts';
 import { foodRoutes } from '../routes.ts';
@@ -34,6 +35,13 @@ export function GoalsScreen() {
   const [saved, setSaved] = useState(false);
   const [problems, setProblems] = useState<GoalField[]>([]);
   const [busy, once] = useSingleFlight();
+  // One guard for the three forms of the screen (the own goal, the meal targets and the nutrient targets).
+  const [dirty, setDirty] = useState({ goal: false, meal: false, target: false });
+  const mark = useCallback(
+    (form: 'goal' | 'meal' | 'target', on: boolean) => setDirty((d) => ({ ...d, [form]: on })),
+    [],
+  );
+  useConfirmLeave(dirty.goal || dirty.meal || dirty.target);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
@@ -55,6 +63,7 @@ export function GoalsScreen() {
     setSaved(false);
     setMessage(null);
     setProblems([]);
+    mark('goal', true);
     setDraft((d) => ({ ...d, ...next }));
   };
 
@@ -77,6 +86,7 @@ export function GoalsScreen() {
     }
     setMessage(null);
     setSaved(true);
+    mark('goal', false);
     reload();
   };
 
@@ -84,7 +94,7 @@ export function GoalsScreen() {
   const trainer = goals ? resolveGoal({ goals, date: today, setBy: 'trainer' }) : null;
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+      <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <AppText variant="title">{t('food.goals.title')}</AppText>
       {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {goals && !own && !trainer ? <AppText color="muted">{t('food.goals.none')}</AppText> : null}
@@ -94,12 +104,14 @@ export function GoalsScreen() {
       {trainer ? (
         <AppText>{t('food.goals.trainer', { energy: energyText(trainer.energy.value, trainer.energy.unit) })}</AppText>
       ) : null}
-      <GoalFields draft={draft} today={today} problems={problems} onChange={update} />
+      <GoalFields draft={draft} today={today} problems={problems} onChange={update} onSubmit={() => once(submit)} />
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={t('food.goals.saved')} /> : null}
       <Button label={t('food.goals.save')} disabled={busy} onPress={() => once(submit)} />
-      {FEATURE_F_106 ? <MealTargetsSection key={accountId} accountId={accountId} /> : null}
-      <TargetsSection accountId={accountId} />
+      {FEATURE_F_106 ? (
+        <MealTargetsSection key={accountId} accountId={accountId} onDirty={(on) => mark('meal', on)} />
+      ) : null}
+      <TargetsSection accountId={accountId} onDirty={(on) => mark('target', on)} />
     </Screen>
   );
 }

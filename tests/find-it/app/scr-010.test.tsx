@@ -13,6 +13,7 @@ import { DashboardGrid } from '../../../apps/web/src/app/dashboard/DashboardGrid
 import { href } from '../../../apps/web/src/app/router.tsx';
 import { addSet, newDraft, type WorkoutDraft } from '../../../apps/web/src/domains/strength/index.ts';
 import { t } from '@reps/i18n';
+import { tWidgets } from '../../../packages/i18n/src/ro-widgets.ts';
 import { defaultLayout } from '@reps/shared/dashboard';
 import type { Decimal } from '@reps/shared/decimal';
 import type { OperationId, Uuid } from '@reps/shared/ids';
@@ -133,7 +134,11 @@ describe.each(WIDTHS)('SCR-010 at %i px', (width) => {
     expect(screen.queryByText(t('journal.startWorkout'))).toBeNull();
     expect(screen.queryByText(t('journal.resumeWorkout'))).toBeNull();
     // Retry resends the finish with the stored operation id (D-426, BR-019); confirmed, the card offers a new start.
-    await user.click(screen.getByRole('button', { name: t('action.retry') }));
+    await user.click(
+      screen.getByRole('button', {
+        name: t('a11y.itemAction', { action: t('action.retry'), item: t('journal.workout.heading') }),
+      }),
+    );
     expect(await screen.findByRole('button', { name: t('journal.startWorkout') })).toBeTruthy();
     expect(strength.finishCalls.map((c) => c.operationId)).toEqual(['aaaaaaaa-0000-4000-8000-0000000000f1']);
     expect(strength.draft).toBeNull();
@@ -145,7 +150,11 @@ describe.each(WIDTHS)('SCR-010 at %i px', (width) => {
     strength.draft = draftOf('unconfirmed');
     const { user } = await journalInApp(width, strength);
     strength.finishFault = 'unauthenticated';
-    await user.click(await screen.findByRole('button', { name: t('action.retry') }));
+    await user.click(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('action.retry'), item: t('journal.workout.heading') }),
+      }),
+    );
     expect(await screen.findByRole('heading', { level: 1, name: t('auth.title') })).toBeTruthy();
     expect(screen.getByText(t('auth.expired'))).toBeTruthy();
     expect(strength.finishCalls.map((c) => c.operationId)).toEqual(['aaaaaaaa-0000-4000-8000-0000000000f1']);
@@ -182,7 +191,11 @@ describe.each(WIDTHS)('SCR-010 at %i px', (width) => {
     food.getFoodDay = async () => err({ kind: 'unauthenticated' });
     journal(width, fakeStrength(), food);
     expect(await screen.findByText(t('error.generic'))).toBeTruthy();
-    expect(screen.getByRole('button', { name: t('action.retry') })).toBeTruthy();
+    expect(
+      screen.getByRole('button', {
+        name: t('a11y.itemAction', { action: t('action.retry'), item: t('journal.food.heading') }),
+      }),
+    ).toBeTruthy();
     expect(await screen.findByRole('button', { name: t('journal.startWorkout') })).toBeTruthy();
   });
 
@@ -199,12 +212,20 @@ describe.each(WIDTHS)('T-322 SCR-010 default layout at %i px', (width) => {
   test('UIAC-SCR010-05 AC-F098-01 a new account sees the food section with "Adaugă mâncare" before the workout card', async () => {
     journal(width, fakeStrength());
     const start = await screen.findByRole('button', { name: t('journal.startWorkout') });
+    // The default layout is the Daily Command Center (ADR-053); its later widgets arrive with the second chunk.
+    await screen.findByRole('region', { name: tWidgets('widgets.note.title') });
     const sections = screen.getAllByRole('region');
     expect(sections.map((section) => within(section).getByRole('heading', { level: 2 }).textContent)).toEqual([
       t('journal.food.heading'),
+      tWidgets('widgets.goals.title'),
+      tWidgets('widgets.addFood.title'),
+      tWidgets('widgets.water.title'),
       t('journal.workout.heading'),
+      tWidgets('widgets.progress.title'),
+      tWidgets('widgets.note.title'),
     ]);
-    const [food, workout] = sections as [HTMLElement, HTMLElement];
+    const food = sections[0] as HTMLElement;
+    const workout = sections[4] as HTMLElement;
     expect(within(food).getByRole('button', { name: t('journal.addFood') })).toBeTruthy();
     expect(workout.contains(start)).toBe(true);
   });
@@ -261,7 +282,9 @@ describe('T-322 AC-F098-06 a widget that fails to render', () => {
     expect(within(second).getByRole('button', { name: 'Acțiune' })).toBeTruthy();
     expect(within(second).queryByRole('alert')).toBeNull();
     fail = false;
-    await userEvent.click(within(first).getByRole('button', { name: t('action.retry') }));
+    await userEvent.click(
+      within(first).getByRole('button', { name: t('a11y.itemAction', { action: t('action.retry'), item: 'Unu' }) }),
+    );
     expect(within(first).getByText('restored')).toBeTruthy();
     error.mockRestore();
   });

@@ -13,6 +13,8 @@ jest.mock('expo-router', () => {
   const { useEffect } = jest.requireActual('react');
   return {
     useRouter: () => ({ push: mockPush, back: mockBack, replace: mockReplace }),
+    useNavigation: () => ({ dispatch: jest.fn() }),
+    usePreventRemove: jest.fn(),
     useFocusEffect: (effect: () => (() => void) | undefined) => useEffect(effect, [effect]),
   };
 });

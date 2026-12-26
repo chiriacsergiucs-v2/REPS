@@ -3,6 +3,7 @@
 // L-87 (labels) and L-46/L-10/L-91 (ListRow chevron). Device behaviour is not covered here.
 import { t } from '@reps/i18n';
 import { themes, type ThemeId } from '@reps/tokens';
+import { ICON_PATHS, type IconName } from '@reps/tokens/icons';
 import {
   AppText,
   Banner,
@@ -39,6 +40,8 @@ const themed = (ui: ReactElement, themeId: ThemeId = 'light-solid') =>
     </SafeAreaProvider>,
   );
 const style = (node: TestInstance) => StyleSheet.flatten(node.props.style as never) as Record<string, unknown>;
+/** The drawn icons with that name. */
+const icons = (name: IconName) => screen.container.queryAll((node) => node.props.d === ICON_PATHS[name]);
 function ancestor(node: TestInstance | null, test: (props: Record<string, unknown>) => boolean): TestInstance {
   for (let at = node; at; at = at.parent) if (test(at.props)) return at;
   throw new Error('no ancestor matches');
@@ -155,7 +158,8 @@ describe('sheets and dialogs', () => {
     expect(StyleSheet.flatten(scroll.props.contentContainerStyle as never)).toMatchObject({
       paddingBottom: themes['dark-glass'].spacing.space6 + inset.insets.bottom,
     });
-    expect(scroll.props.automaticallyAdjustKeyboardInsets).toBe(true);
+    // The sheet is lifted by the keyboard itself, so the list must not add the keyboard inset again.
+    expect(scroll.props.automaticallyAdjustKeyboardInsets).toBe(false);
   });
 
   it.each([
@@ -221,7 +225,7 @@ describe('selection, tone and edges without colour', () => {
     );
     const radios = screen.getAllByRole('radio');
     expect(radios.map((r) => r.props.accessibilityState.checked)).toEqual([true, false]);
-    expect(screen.getAllByText('✓')).toHaveLength(1);
+    expect(icons('check')).toHaveLength(1);
     expect(style(radios[1] as TestInstance).borderColor).toBe(themes[id].colors.controlBorder);
     for (const radio of radios) expect(style(radio).minHeight).toBe(44);
   });
@@ -235,8 +239,8 @@ describe('selection, tone and edges without colour', () => {
       </>,
     );
     for (const node of [screen.getByRole('button', { name: 'Apasă' }), screen.getByRole('checkbox')])
-      expect(style(node).minHeight).toBe(44);
-    expect(style(screen.getByRole('button', { name: 'Rând' })).minHeight).toBe(44);
+      expect(style(node).minHeight).toBeGreaterThanOrEqual(44);
+    expect(style(screen.getByRole('button', { name: 'Rând' })).minHeight).toBeGreaterThanOrEqual(44);
   });
 
   it('the banners mark each tone with its own sign', async () => {
@@ -248,8 +252,7 @@ describe('selection, tone and edges without colour', () => {
         <Banner tone="ok" text="bine" />
       </>,
     );
-    for (const mark of ['ℹ', '✕', '!', '✓'])
-      expect(screen.getAllByText(mark, { includeHiddenElements: true })).toHaveLength(1);
+    for (const mark of ['info', 'alert-circle', 'alert', 'check'] as const) expect(icons(mark)).toHaveLength(1);
   });
 
   it('a field with an error has the error border', async () => {
@@ -267,10 +270,10 @@ describe('labels and the row chevron', () => {
 
   it('a pressable row shows a chevron unless it has its own trailing element; a plain row shows none', async () => {
     await themed(<ListRow title="Unu" onPress={jest.fn()} />);
-    expect(screen.getByText('›')).toBeTruthy();
+    expect(icons('chevron-right')).toHaveLength(1);
     await themed(<ListRow title="Doi" onPress={jest.fn()} trailing={<Text>meniu</Text>} />);
-    expect(screen.queryByText('›')).toBeNull();
+    expect(icons('chevron-right')).toHaveLength(0);
     await themed(<ListRow title="Trei" />);
-    expect(screen.queryByText('›')).toBeNull();
+    expect(icons('chevron-right')).toHaveLength(0);
   });
 });

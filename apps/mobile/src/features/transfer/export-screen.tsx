@@ -8,7 +8,7 @@ import { formatExportCsv, type ExportHeaders } from '@reps/domain-transfer';
 import { useRouter } from 'expo-router';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
-import { AppText, Button, Screen } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen } from '@reps/ui-native';
 import { shareCsvFile } from '../../platform/files.ts';
 import { FoodExportSection } from './food-export-section.tsx';
 import { JournalExportSection } from './journal-export-section.tsx';
@@ -46,7 +46,7 @@ function ExportStep({ ctx }: { ctx: TransferContext }) {
 
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={() => router.back()} />
+      <BackControl label={t('action.back')} onPress={() => router.back()} />
       <AppText accessibilityRole="header" variant="title">
         {t('export.title')}
       </AppText>

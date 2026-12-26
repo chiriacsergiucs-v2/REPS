@@ -25,6 +25,7 @@ import {
   useToast,
   useFocusAfterRemoval,
   useFocusRefusal,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { DiscardDialog } from './DiscardDialog.tsx';
 import { baseCommandMessage, decimalText, energyText, type FoodContext } from './shared.ts';
@@ -91,14 +92,7 @@ function Builder(props: RecipeBuilderScreenProps & { onDrop(): void }): ReactEle
         {title}
       </h1>
       {load.status === 'loading' ? <LoadingState rows={4} /> : null}
-      {load.status === 'error' ? (
-        <div>
-          <p role="alert">{readFailureText(load.error)}</p>
-          <Button variant="secondary" onPress={reload}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {load.status !== 'ready' ? null : recipeId !== null && !load.value.recipe ? (
         missing
       ) : (

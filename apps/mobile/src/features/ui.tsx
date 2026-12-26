@@ -2,7 +2,7 @@
 // and the signed-in guard; the choice group, checkbox, card and spinner are in @reps/ui-native, the retry block is
 // `RetryBlock.tsx` and the load hook is `useLoad.ts` (Task 786). The blocks here stay out of the kit until a later task moves them. Every visible string is
 // passed in already translated (QG-07).
-import { AppText, ErrorCaption, Loading, useTheme } from '@reps/ui-native';
+import { AppText, ErrorCaption, Loading, Surface, useTheme } from '@reps/ui-native';
 import { Redirect } from 'expo-router';
 import { type ComponentRef, type ReactNode, type Ref } from 'react';
 import { TextInput, View, type Text } from 'react-native';
@@ -20,13 +20,29 @@ export function Section({ title, children }: { title?: string; children: ReactNo
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      {title ? (
-        <AppText accessibilityRole="header" variant="body" color="muted">
-          {title}
-        </AppText>
-      ) : null}
+      {title ? <AppText accessibilityRole="header">{title}</AppText> : null}
       {children}
     </View>
+  );
+}
+
+/** A titled card. `embedded` (a dashboard widget, ADR-053): the widget is the titled card, so no second one is drawn. */
+export function SectionCard({
+  title,
+  embedded = false,
+  children,
+}: {
+  title: string;
+  embedded?: boolean;
+  children: ReactNode;
+}) {
+  const theme = useTheme();
+  if (embedded) return <View style={{ gap: theme.spacing.space2 }}>{children}</View>;
+  return (
+    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+      <AppText accessibilityRole="header">{title}</AppText>
+      {children}
+    </Surface>
   );
 }
 
@@ -59,9 +75,7 @@ export function NoteField({
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space1 }}>
-      <AppText {...(labelRef ? { ref: labelRef } : {})} variant="caption" color="muted">
-        {label}
-      </AppText>
+      <AppText {...(labelRef ? { ref: labelRef } : {})}>{label}</AppText>
       <TextInput
         multiline
         textAlignVertical="top"

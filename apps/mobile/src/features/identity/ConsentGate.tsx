@@ -3,7 +3,7 @@
 // while the record loads the route's screen waits; when the read fails (offline) the route shows: the server decides
 // every journal read and write (F-003).
 import { t } from '@reps/i18n';
-import { Button, Screen } from '@reps/ui-native';
+import { BackControl, Screen } from '@reps/ui-native';
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
 import { useHealthConsent, type ConsentView } from '../../session/health-consent.tsx';
@@ -11,7 +11,7 @@ import { isJournalPath } from './journal-paths.ts';
 import { LoadingLine } from '../ui.tsx';
 
 /** The tab screens have the tab bar, not Back. */
-const TABS = ['journal', 'food', 'strength', 'connections', 'account'];
+const TABS = ['journal', 'food', 'strength', 'progress', 'connections', 'account'];
 
 const refused = (view: ConsentView) => view.status === 'none' || view.status === 'withdrawn';
 
@@ -47,9 +47,7 @@ function GatedScreen({ name, children }: { name: string; children: ReactNode }) 
   if (view.status === 'loading') {
     return (
       <Screen>
-        {TABS.includes(name) ? null : (
-          <Button variant="secondary" label={t('action.back')} onPress={() => router.back()} />
-        )}
+        {TABS.includes(name) ? null : <BackControl label={t('action.back')} onPress={() => router.back()} />}
         <LoadingLine />
       </Screen>
     );

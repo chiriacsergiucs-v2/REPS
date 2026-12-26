@@ -21,15 +21,27 @@ import {
   type WidgetRegistry,
   type WidgetSize,
 } from '@reps/shared/dashboard';
+import { editablePreset, PRESET_IDS } from '@reps/shared/dashboard-presets';
 import type { ConnectionGrants } from '@reps/shared/dashboard';
 import type { AccountId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
-import { AppText, BottomSheet, Button, OfflineBanner, Surface, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BottomSheet,
+  Button,
+  IconButton,
+  OfflineBanner,
+  Surface,
+  TextButton,
+  useTheme,
+} from '@reps/ui-native';
 import { confirmDiscard } from '../confirm-discard.ts';
+import { WidgetContext } from '../widget-context.ts';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, useWindowDimensions, View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { useOnline } from '../../platform/network.ts';
+import { LayoutTools } from './LayoutTools.tsx';
 import { useDashboard, type DashboardInput } from './useDashboard.ts';
 
 type Config = Readonly<Record<string, string>>;
@@ -65,6 +77,8 @@ export type HostProps = {
   enabled: ReadonlySet<string>;
   titleOf: (type: string) => string;
   connections?: () => Promise<readonly ConnectionGrants[] | null>;
+  /** The surface's default layout, when it is not the registry's `inDefault` types. */
+  defaults?: DashboardLayout;
   /** Shown when the list holds no widget (SCR-069 Empty). */
   empty?: string;
 };
@@ -81,6 +95,7 @@ export function DashboardHost({
   titleOf,
   connections,
   empty,
+  defaults,
 }: HostProps) {
   const theme = useTheme();
   const online = useOnline();
@@ -96,6 +111,7 @@ export function DashboardHost({
     enabled,
     titleOf,
     ...(connections ? { connections } : {}),
+    ...(defaults ? { defaults } : {}),
   });
   const { layout } = dashboard;
   const visible = layout.widgets.filter((w) => views[w.type]);
@@ -165,7 +181,7 @@ export function DashboardHost({
     <View style={{ gap: theme.spacing.space4 }}>
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       {dashboard.editing ? null : (
-        <Button label={t('dashboard.edit')} variant="secondary" disabled={!online} onPress={dashboard.edit} />
+        <TextButton label={t('dashboard.edit')} disabled={!online} onPress={dashboard.edit} />
       )}
       {!online && !dashboard.editing ? <AppText color="muted">{t('dashboard.offline')}</AppText> : null}
       {dashboard.message ? (
@@ -191,22 +207,24 @@ export function DashboardHost({
               }}
             >
               <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2, flexGrow: 1 }}>
-                <AppText accessibilityRole="header" variant="body" color="muted">
-                  {title}
-                </AppText>
-                {view.render(placement)}
+                <AppText accessibilityRole="header">{title}</AppText>
+                <WidgetContext.Provider value={{ name: title, editing: dashboard.editing }}>
+                  {view.render(placement)}
+                </WidgetContext.Provider>
                 {dashboard.editing ? (
-                  <View style={{ gap: theme.spacing.space2 }}>
+                  <View
+                    style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}
+                  >
                     {/* Both stay and are disabled at the ends, so screen-reader focus is not lost. */}
-                    <Button
+                    <IconButton
+                      icon="chevron-up"
                       label={name(tWidgets('dashboard.moveUp'))}
-                      variant="secondary"
                       disabled={dashboard.saving || index === 0}
                       onPress={() => move(placement, -1)}
                     />
-                    <Button
+                    <IconButton
+                      icon="chevron-down"
                       label={name(tWidgets('dashboard.moveDown'))}
-                      variant="secondary"
                       disabled={dashboard.saving || index === visible.length - 1}
                       onPress={() => move(placement, 1)}
                     />
@@ -216,7 +234,8 @@ export function DashboardHost({
                           .map((size) => (
                             <Button
                               key={size}
-                              label={name(`${tWidgets('dashboard.size')}: ${tWidgets(SIZE_KEY[size])}`)}
+                              label={tWidgets(SIZE_KEY[size])}
+                              accessibilityLabel={name(`${tWidgets('dashboard.size')}: ${tWidgets(SIZE_KEY[size])}`)}
                               variant="secondary"
                               disabled={dashboard.saving}
                               onPress={() =>
@@ -229,15 +248,16 @@ export function DashboardHost({
                           ))
                       : null}
                     {spec?.configKeys?.length && view.configure ? (
-                      <Button
+                      <IconButton
+                        icon="pencil"
                         label={name(tWidgets('dashboard.configure'))}
-                        variant="secondary"
                         disabled={dashboard.saving}
                         onPress={() => setSheet({ kind: 'configure', id: placement.id, type: placement.type })}
                       />
                     ) : null}
                     {spec?.removable ? (
-                      <Button
+                      <IconButton
+                        icon="trash"
                         label={name(tWidgets('dashboard.remove'))}
                         variant="danger"
                         disabled={dashboard.saving}
@@ -259,11 +279,46 @@ export function DashboardHost({
       {dashboard.editing ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <Button
+            label={tWidgets('dashboard.undo')}
+            variant="secondary"
+            disabled={dashboard.saving || !dashboard.canUndo}
+            onPress={dashboard.undo}
+          />
+          <Button
+            label={tWidgets('dashboard.redo')}
+            variant="secondary"
+            disabled={dashboard.saving || !dashboard.canRedo}
+            onPress={dashboard.redo}
+          />
+          <LayoutTools
+            dashboard={dashboard}
+            accountId={accountId}
+            registry={registry}
+            views={views}
+            enabled={enabled}
+            titleOf={titleOf}
+            connections={connections}
+          />
+          <Button
             label={tWidgets('dashboard.add')}
             variant="secondary"
             disabled={dashboard.saving}
             onPress={() => setSheet({ kind: 'add' })}
           />
+          {surface === 'client_home'
+            ? PRESET_IDS.map((preset) => (
+                <Button
+                  key={preset}
+                  label={tWidgets(`dashboard.preset.${preset}`)}
+                  variant="secondary"
+                  disabled={dashboard.saving}
+                  onPress={() => {
+                    dashboard.change(editablePreset(preset, registry));
+                    say(tWidgets(`dashboard.preset.${preset}`));
+                  }}
+                />
+              ))
+            : null}
           <Button
             label={tWidgets('dashboard.reset')}
             variant="secondary"

@@ -130,7 +130,7 @@ describe('CMP-025 DeniedState', () => {
 
 describe('CMP-028 Icon', () => {
   test('every IconName has an SVG, always aria-hidden', () => {
-    expect(ICON_NAMES).toHaveLength(20);
+    expect(ICON_NAMES).toHaveLength(25);
     for (const name of ICON_NAMES) {
       const { container, unmount } = render(<Icon name={name} />);
       const svg = container.firstElementChild;

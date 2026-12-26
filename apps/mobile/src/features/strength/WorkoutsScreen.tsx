@@ -7,9 +7,9 @@ import { t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { sessionExerciseNames, strengthData, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, Button, List, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert } from 'react-native';
 import { FEATURE_F_018, FEATURE_F_108 } from '../feature-constants.ts';
 import { SCHEDULE_HREF } from '../routes.ts';
@@ -21,11 +21,14 @@ import { queueDraftWrite } from './draft-writes.ts';
 import { finishEffect, isFrozen } from './finish-effect.ts';
 import { setsText, shortDate } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
+import { PullToRefresh } from '../PullToRefresh.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
 const PAGE = 20;
 
-export function WorkoutsScreen() {
+/** `summary`: what the route shows below the workouts (Training First, ADR-053); it composes other domains. */
+export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   const { accountId, online, now, zone, today } = useJournalContext();
   const [draft, setDraft] = useState<DraftState>('loading');
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
@@ -130,6 +133,21 @@ export function WorkoutsScreen() {
     setShown((n) => n + PAGE);
   };
 
+  const readSessions = async () => {
+    setSessions('loading');
+    const found = await strengthData.listSessions(null, null, readSize.current);
+    setSessions(found.ok ? found.value : 'failed');
+  };
+
+  const refresh = async () => {
+    const [found, list] = await Promise.all([
+      strengthData.loadDraft(accountId),
+      strengthData.listSessions(null, null, readSize.current),
+    ]);
+    setDraft(found.ok ? found.value : 'unreadable');
+    setSessions(list.ok ? list.value : 'failed');
+  };
+
   const start = async () => {
     setMessage(null);
     const started = await strengthData.startDraft({ accountId, now: now(), zone });
@@ -175,7 +193,7 @@ export function WorkoutsScreen() {
 
   const current = typeof draft === 'object' ? draft : null;
   return (
-    <Screen scroll>
+    <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
       <AppText variant="title">{t('workouts.title')}</AppText>
       {draft === 'loading' ? <LoadingLine /> : null}
       {draft === 'unreadable' ? <StatusBanner tone="error" message={t('workouts.draftUnreadable')} /> : null}
@@ -188,35 +206,40 @@ export function WorkoutsScreen() {
       ) : current ? (
         <Button label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
       ) : draft === null ? (
-        <Button label={t('journal.startWorkout')} onPress={() => void start()} />
+        <Button icon="dumbbell" label={t('journal.startWorkout')} onPress={() => void start()} />
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
-      <Button variant="secondary" label={t('workouts.calendar')} onPress={() => strengthRoutes.calendar()} />
-      <Button variant="secondary" label={tActivity('activity.link')} onPress={strengthRoutes.activity} />
-      {FEATURE_F_018 && FEATURE_F_108 ? (
-        <Button variant="secondary" label={t('schedule.title')} onPress={() => router.push(SCHEDULE_HREF)} />
-      ) : null}
+      <List>
+        <ListRow title={t('workouts.calendar')} onPress={() => strengthRoutes.calendar()} />
+        <ListRow title={tActivity('activity.link')} onPress={strengthRoutes.activity} />
+        {FEATURE_F_018 && FEATURE_F_108 ? (
+          <ListRow title={t('schedule.title')} onPress={() => router.push(SCHEDULE_HREF)} />
+        ) : null}
+      </List>
       <AppText variant="body" accessibilityRole="header">
         {t('workouts.history')}
       </AppText>
       {sessions === 'loading' ? <LoadingLine /> : null}
-      {sessions === 'failed' ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
+      {sessions === 'failed' ? <RetryBlock text={t('error.generic')} onRetry={() => void readSessions()} /> : null}
       {Array.isArray(sessions) && sessions.length === 0 ? <AppText color="muted">{t('workouts.empty')}</AppText> : null}
-      {Array.isArray(sessions)
-        ? sessions
-            .slice(0, shown)
-            .map((s) => (
-              <ListRow
-                key={s.id}
-                title={shortDate(s.sessionDate, today)}
-                onPress={() => strengthRoutes.session(s.id)}
-                subtitle={[sessionExerciseNames(s.sets), setsText(s.sets.length)].join(' · ')}
-              />
-            ))
-        : null}
+      <List>
+        {Array.isArray(sessions)
+          ? sessions
+              .slice(0, shown)
+              .map((s) => (
+                <ListRow
+                  key={s.id}
+                  title={shortDate(s.sessionDate, today)}
+                  onPress={() => strengthRoutes.session(s.id)}
+                  subtitle={[sessionExerciseNames(s.sets), setsText(s.sets.length)].join(' · ')}
+                />
+              ))
+          : null}
+      </List>
       {Array.isArray(sessions) && sessions.length > shown ? (
         <Button variant="secondary" label={t('workouts.loadMore')} onPress={() => void showMore()} />
       ) : null}
+      {summary}
     </Screen>
   );
 }

@@ -2,7 +2,7 @@
 // (UI-D25) and read only from this field (TH-048). A link carrying a token arrives with Task 712 and is not handled here.
 import { consentData, readInvitationSecret } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
-import { AppText, Button, Screen, TextField } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, TextField } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
@@ -67,7 +67,7 @@ export function InvitationCodeScreen() {
 
   return (
     <Screen scroll>
-      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+      <BackControl label={t('action.back')} onPress={() => router.back()} />
       <AppText variant="title">{t('code.title')}</AppText>
       <TextField
         label={t('code.label')}

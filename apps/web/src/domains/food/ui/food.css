@@ -96,6 +96,7 @@
 .food__row,
 .food__actions {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-2) var(--space-4);
@@ -129,6 +130,10 @@
 .food__list > li + li {
   border-top: 1px solid var(--card-border);
 }
+/* The list draws the line between entries, so the row draws none. */
+.food__list > li + li > .row {
+  border-top: 0;
+}
 .food__entry > .row {
   flex: 1 1 calc(var(--target) * 4);
 }
@@ -141,6 +146,46 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-4);
+}
+/* One row per meal: its name and the ways to add to it, as icons. */
+.food__meal {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+}
+.food__meal + .food__meal {
+  border-top: 1px solid var(--card-border);
+}
+.food__meal-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* The day's links to other food screens: rows of one card, each with a chevron. */
+.food__more:empty {
+  display: none;
+}
+.food__more > .link {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  color: inherit;
+}
+.food__more > .link + .link {
+  border-top: 1px solid var(--card-border);
+}
+.food__more > .link::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline: var(--space-2);
+  border: solid var(--muted);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
 }
 .food__meta,
 .food__marker {
@@ -213,6 +258,35 @@ p > .food__energy {
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
+}
+
+/* A logged entry: its menu stays beside the row at 320 px; the tag and the move panel go below. */
+.food__list > li.food__entry--logged {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.food__entry--logged > * {
+  grid-column: 1 / -1;
+}
+.food__entry--logged > .row {
+  grid-column: 1;
+}
+.food__entry--logged > .menu-button {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+/* The energy goal block (the food day and the journal's goals widget). */
+.food__energy-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+.food__metric {
+  font-size: 1.75rem;
+  line-height: 2rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* A held press moves the entry (Task 204): iOS must not open its own link preview. */

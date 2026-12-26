@@ -86,6 +86,9 @@ import {
 import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { FOOD_PATHS } from './routes-food.ts';
+import { TAB_PARAM } from './routes.ts';
+
+const RANGE_PARAM = 'zile';
 import { useFoodContext } from './context-food.ts';
 import { NetCarbsSlot } from './net-carbs-slot.tsx';
 import { WithBack } from './BackButton.tsx';
@@ -272,7 +275,7 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
 
 function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
   const ctx = useFoodContext();
-  const { search } = useRouter();
+  const { path, search, navigate } = useRouter();
   const copied = new URLSearchParams(search).get('copiaza');
   // A recent entry picked on the add screen changes only the query, so the shell does not move the focus.
   useEffect(() => {
@@ -300,6 +303,14 @@ function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
       SearchTab={SearchTab}
       RecentTab={RecentTab}
       mode={mode}
+      tab={new URLSearchParams(search).get(TAB_PARAM)}
+      onTab={(tab) => {
+        const next = new URLSearchParams(search);
+        if (tab === 'manual') next.delete(TAB_PARAM);
+        else next.set(TAB_PARAM, tab);
+        const text = next.toString();
+        navigate(text ? `${path}?${text}` : path, { replace: true, view: true });
+      }}
       NutrientsSlot={__FEATURE_F_094__ ? NutrientFields : undefined}
       DetailsSlot={DetailsSlot}
       mealSlotId={
@@ -452,10 +463,16 @@ function AnalysisRoute(): ReactElement | null {
 /** RT-77 SCR-098 (Task 133): the owner's day totals of the last 7, 30 or 90 days; the screen sends nothing. */
 function TrendsRoute(): ReactElement | null {
   const ctx = useFoodContext();
+  const { path, search, navigate } = useRouter();
   if (!ctx) return null;
   return (
     <WithBack parent={ctx.nav.day(ctx.today)}>
-      <TrendsScreen today={ctx.today} reads={foodSeriesReads} />
+      <TrendsScreen
+        today={ctx.today}
+        reads={foodSeriesReads}
+        range={new URLSearchParams(search).get(RANGE_PARAM)}
+        onRange={(days) => navigate(`${path}?${RANGE_PARAM}=${days}`, { replace: true, view: true })}
+      />
     </WithBack>
   );
 }

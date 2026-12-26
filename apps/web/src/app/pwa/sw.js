@@ -11,7 +11,7 @@ const SHELL_FILES = new Set(PRECACHE);
 // The presentation page (dashboard/) and the technical dashboards (dashboard-technical/) are published under the same
 // Pages scope (.github/workflows/pages.yml); their pages are not the app's, so a navigation there goes to the network
 // instead of the app shell.
-const NOT_APP = [`${SCOPE}dashboard/`, `${SCOPE}dashboard-technical/`];
+const NOT_APP = [`${SCOPE}dashboard/`, `${SCOPE}dashboard-technical/`, `${SCOPE}design/`];
 
 self.addEventListener('install', (event) => {
   // No skipWaiting here: a new version waits until the person presses "Reîncarcă" (D-428).

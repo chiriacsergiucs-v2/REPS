@@ -22,6 +22,7 @@ export const roPlaces = {
   'strength.location.tooLong': 'Textul este prea lung.',
   'strength.location.exists': 'Locul există deja: {name}',
   'strength.location.saved': 'Echipamentul a fost salvat.',
+  'strength.location.tagRemoved': 'Eticheta „{tag}” a fost eliminată.',
   'strength.location.stale':
     'Între timp, locul a fost modificat. Am încărcat varianta actuală; modificarea ta nu a fost salvată.',
   'strength.location.loadFailed': 'Locurile nu au putut fi încărcate.',

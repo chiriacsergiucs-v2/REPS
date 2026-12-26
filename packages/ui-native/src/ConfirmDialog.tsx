@@ -3,7 +3,7 @@ import { AppText } from './AppText.tsx';
 import { Button } from './Button.tsx';
 import { useModalFocus } from './modal-focus.ts';
 import { Surface } from './Surface.tsx';
-import { useTheme } from './theme.tsx';
+import { SCRIM, useTheme } from './theme.tsx';
 
 export type ConfirmDialogProps = {
   open: boolean;
@@ -38,10 +38,14 @@ export function ConfirmDialog({
           flex: 1,
           justifyContent: 'center',
           padding: theme.spacing.space6,
-          backgroundColor: theme.colors.surface100,
+          backgroundColor: SCRIM,
         }}
       >
-        <View accessibilityViewIsModal onAccessibilityEscape={onCancel} style={{ maxHeight: '100%' }}>
+        <View
+          accessibilityViewIsModal
+          onAccessibilityEscape={onCancel}
+          style={{ maxHeight: '100%', backgroundColor: theme.colors.surface100, borderRadius: theme.radius.lg }}
+        >
           <Surface style={{ flexShrink: 1 }}>
             <ScrollView
               style={{ flexGrow: 0 }}

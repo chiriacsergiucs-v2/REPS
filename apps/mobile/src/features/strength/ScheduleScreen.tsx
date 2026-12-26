@@ -23,19 +23,23 @@ import { tScheduleRemove } from '@reps/i18n/w2strength';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import {
   AppText,
+  BackControl,
   BottomSheet,
   Button,
   ChoiceGroup,
   ConfirmDialog,
   ErrorCaption,
   Screen,
+  Stepper,
   Surface,
+  TextButton,
   useTheme,
 } from '@reps/ui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { confirmDiscard } from '../confirm-discard.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { commandText } from './shared.ts';
@@ -145,23 +149,37 @@ export function ScheduleScreen() {
   const week = schedule.status === 'ready' ? schedule.value : null;
   const view = week ? weekView(week) : null;
   const sheetDay = sheet && view ? view.find((d) => d.date === sheet.date) : undefined;
+  // A chosen action that is not saved is dropped only after a yes; a tap outside keeps the sheet open then.
+  const chosen = sheet !== null && sheet.action !== null;
+  const closeSheet = () => {
+    if (saving) return;
+    if (chosen) confirmDiscard(() => setSheet(null));
+    else setSheet(null);
+  };
 
+  const weekText = t('schedule.week', {
+    start: formatCivilDate(weekStart, 'dayMonth'),
+    end: formatCivilDate(addDays(weekStart, 6), 'dayMonth'),
+  });
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+      <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText accessibilityRole="header" variant="title">
         {t('schedule.title')}
       </AppText>
       <AppText>{t('schedule.intro')}</AppText>
-      <Button variant="secondary" label={t('schedule.weekPrev')} onPress={() => setWeekStart(addDays(weekStart, -7))} />
-      <Button variant="secondary" label={t('schedule.weekNow')} onPress={() => setWeekStart(weekStartOfDate(today))} />
-      <Button variant="secondary" label={t('schedule.weekNext')} onPress={() => setWeekStart(addDays(weekStart, 7))} />
-      <Section
-        title={t('schedule.week', {
-          start: formatCivilDate(weekStart, 'dayMonth'),
-          end: formatCivilDate(addDays(weekStart, 6), 'dayMonth'),
-        })}
-      >
+      <Stepper
+        header
+        value={weekText}
+        previousLabel={t('schedule.weekPrev')}
+        nextLabel={t('schedule.weekNext')}
+        onPrevious={() => setWeekStart(addDays(weekStart, -7))}
+        onNext={() => setWeekStart(addDays(weekStart, 7))}
+      />
+      {weekStart !== weekStartOfDate(today) ? (
+        <TextButton label={t('schedule.weekNow')} onPress={() => setWeekStart(weekStartOfDate(today))} />
+      ) : null}
+      <Section>
         {problem ? <ErrorCaption text={problem} /> : null}
         <AppText accessibilityLiveRegion="polite">{saving ? t('state.saving') : status}</AppText>
         {schedule.status === 'loading' ? <LoadingLine /> : null}
@@ -236,7 +254,8 @@ export function ScheduleScreen() {
               })
             : t('schedule.title')
         }
-        onClose={() => (saving ? undefined : setSheet(null))}
+        onClose={closeSheet}
+        closeOnBackdrop={!chosen}
         disabled={saving}
         footer={
           <View style={{ gap: theme.spacing.space2 }}>
@@ -245,7 +264,7 @@ export function ScheduleScreen() {
               disabled={saving}
               onPress={() => (week && sheet ? void saveOverride(sheet, week) : undefined)}
             />
-            <Button variant="secondary" label={t('action.cancel')} disabled={saving} onPress={() => setSheet(null)} />
+            <Button variant="secondary" label={t('action.cancel')} disabled={saving} onPress={closeSheet} />
           </View>
         }
       >

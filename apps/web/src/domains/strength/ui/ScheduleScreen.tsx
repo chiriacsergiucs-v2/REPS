@@ -24,7 +24,7 @@ import {
   type WeekSchedule,
   type WeekViewDay,
 } from '@reps/domain-strength/model';
-import { BottomSheet, Button, ChoiceGroup, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
+import { BottomSheet, Button, ChoiceGroup, LoadingState, useDocumentTitle, ReadError } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, Problem, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
@@ -205,14 +205,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
         {saving ? <span aria-busy="true">{t('state.saving')}</span> : status}
       </div>
       {schedule === 'loading' ? <LoadingState rows={3} /> : null}
-      {schedule === 'failed' ? (
-        <p role="alert">
-          {t('schedule.loadFailed')}{' '}
-          <Button variant="text" onPress={() => void load()}>
-            {t('action.retry')}
-          </Button>
-        </p>
-      ) : null}
+      {schedule === 'failed' ? <ReadError text={t('schedule.loadFailed')} onRetry={() => void load()} /> : null}
       {view ? (
         <ul className="strength__list">
           {view.map((entry) => {

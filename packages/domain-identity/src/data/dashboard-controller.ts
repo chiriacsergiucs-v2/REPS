@@ -82,7 +82,13 @@ export type DashboardSnapshot = {
   saving: boolean;
   message: string | null;
   focus: { widgetId: string } | null;
+  /** Whether the edit in progress has a step to take back or to repeat (ADR-054). */
+  canUndo: boolean;
+  canRedo: boolean;
 };
+
+/** Steps kept while editing; the oldest drops first. */
+const HISTORY = 50;
 
 export type DashboardController = {
   subscribe(listener: () => void): () => void;
@@ -93,6 +99,8 @@ export type DashboardController = {
   change(next: DashboardLayout, focusId: string | null): void;
   reset(fallback: DashboardLayout): void;
   cancel(): void;
+  undo(): void;
+  redo(): void;
   done(context: DashboardContext): Promise<void>;
 };
 
@@ -116,13 +124,27 @@ export function createDashboardController(
   initial: { accountId: AccountId; fallback: DashboardLayout },
 ): DashboardController {
   const { layoutStore, newOperationId, loadSync } = platform;
-  let snapshot: DashboardSnapshot = { shown: initial.fallback, draft: null, saving: false, message: null, focus: null };
+  let snapshot: DashboardSnapshot = {
+    shown: initial.fallback,
+    draft: null,
+    saving: false,
+    message: null,
+    focus: null,
+    canUndo: false,
+    canRedo: false,
+  };
+  /** The drafts before and after the current one, for undo and redo of the edit in progress. */
+  let past: DashboardLayout[] = [];
+  let future: DashboardLayout[] = [];
   const listeners = new Set<() => void>();
   let revision: number | null = null;
   let operation: OperationId | null = null;
   let cache: CachedLayouts = { accountId: initial.accountId, layouts: {} };
   /** A newer read left out because an edit was open; "Renunță" applies it. */
   let skipped: { context: DashboardContext; record: DashboardLayoutRecord } | null = null;
+
+  /** The default last shown. A default that grows (its widgets load after first paint) replaces it (ADR-053). */
+  let defaultShown = initial.fallback;
 
   /** A patch that changes nothing keeps the snapshot and tells no one, so a repeated read does not render again. */
   const set = (patch: Partial<DashboardSnapshot>) => {
@@ -162,6 +184,31 @@ export function createDashboardController(
     set({ shown: sameData(snapshot.shown, read.layout) ? snapshot.shown : read.layout, message: read.message });
   };
 
+  /** A new step of the edit: the current draft joins the past and nothing is left to repeat. */
+  const step = (next: DashboardLayout, focus: DashboardSnapshot['focus']) => {
+    if (snapshot.draft) past = [...past, snapshot.draft].slice(-HISTORY);
+    future = [];
+    operation = null;
+    set({ draft: next, focus, canUndo: past.length > 0, canRedo: false });
+  };
+
+  const forget = () => {
+    past = [];
+    future = [];
+    set({ canUndo: false, canRedo: false });
+  };
+
+  /** Moves one draft from one side of the history to the current one. */
+  const travel = (back: boolean) => {
+    const draft = snapshot.draft;
+    const to = back ? past[past.length - 1] : future[future.length - 1];
+    if (snapshot.saving || !draft || !to) return;
+    past = back ? past.slice(0, -1) : [...past, draft];
+    future = back ? [...future, draft] : future.slice(0, -1);
+    operation = null;
+    set({ draft: to, focus: null, canUndo: past.length > 0, canRedo: future.length > 0 });
+  };
+
   /**
    * Keeps a surface's record in the device copy. The stored copy is read again right before the write, because another
    * surface's controller (Journal, Trainer home) may have saved its own record since this one was loaded: merging into
@@ -191,6 +238,8 @@ export function createDashboardController(
     },
     getSnapshot: () => snapshot,
     load(context) {
+      if (snapshot.shown === defaultShown && snapshot.draft === null) set({ shown: context.fallback });
+      defaultShown = context.fallback;
       let live = true;
       void (async () => {
         const local = await layoutStore.get<CachedLayouts>(context.accountId);
@@ -214,24 +263,26 @@ export function createDashboardController(
       };
     },
     edit() {
+      forget();
       set({ message: null, draft: snapshot.shown });
     },
     change(next, focusId) {
       // The save in flight carries the draft as it was sent and closes edit mode: a later change would be lost.
       if (snapshot.saving) return;
       // A changed draft is a new save: an operation id kept after a transport failure belongs to the earlier draft.
-      operation = null;
-      set({ draft: next, focus: focusId ? { widgetId: focusId } : null });
+      step(next, focusId ? { widgetId: focusId } : null);
     },
     reset(fallback) {
       if (snapshot.saving) return;
-      operation = null;
-      set({ draft: fallback });
+      step(fallback, snapshot.focus);
     },
+    undo: () => travel(true),
+    redo: () => travel(false),
     cancel() {
       // A sent save cannot be called back.
       if (snapshot.saving) return;
       operation = null;
+      forget();
       set({ draft: null });
       const left = skipped;
       skipped = null;
@@ -259,6 +310,7 @@ export function createDashboardController(
           set({ shown: draft, message: null });
           await apply(context, saved.value);
           remember(context, saved.value);
+          forget();
           set({ draft: null, saving: false });
           return;
         }
@@ -267,6 +319,7 @@ export function createDashboardController(
           operation = null;
           await apply(context, error.current);
           remember(context, error.current);
+          forget();
           set({ draft: null, saving: false });
           set({ message: (await loadSync()).saveMessage(error) });
           return;

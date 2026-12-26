@@ -19,7 +19,7 @@ import {
 import { macroText } from '@reps/app-core/food';
 import { withoutText } from '@reps/i18n/food-keys';
 import type { FoodContext } from './shared.ts';
-import { ReadError } from './ReadError.tsx';
+import { readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import './food.css';
 
 /** The breakdown's note under the lines: why no share is shown, or that the shares cover only entries with values. */
@@ -48,7 +48,7 @@ export function MacroTotals(
       live = false;
     };
   }, [data, accountId, date, reloadKey, attempt]);
-  if (error) return <ReadError error={error} onRetry={() => setAttempt((n) => n + 1)} />;
+  if (error) return <ReadError text={readFailureText(error)} onRetry={() => setAttempt((n) => n + 1)} />;
   const lines = day ? macroSummary(day) : [];
   if (!day || lines.length === 0) return null;
   const breakdown = totals ? macroBreakdown(day, totals) : null;

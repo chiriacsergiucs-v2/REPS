@@ -7,13 +7,14 @@ import { useTheme, MIN_TARGET } from '@reps/ui-native';
 import { Pressable, View } from 'react-native';
 import { useAppearance } from '../../platform/appearance.tsx';
 import { themes } from '@reps/tokens';
+import { applyDesign } from '@reps/tokens/themes';
 import { Section } from '../ui.tsx';
 
 export function AccentSection() {
-  const { accent, setAccent } = useAppearance();
+  const { choice, accent, setAccent } = useAppearance();
   const theme = useTheme();
   // The theme's brand is the chosen accent already, so each dot takes its colour from the untouched token theme.
-  const own = themes[theme.id].colors;
+  const own = applyDesign(themes[theme.id], choice.design ?? 'reps').colors;
   return (
     <Section title={t('account.theme.accent')}>
       <View
@@ -31,15 +32,16 @@ export function AccentSection() {
               accessibilityHint={t('account.theme.accent')}
               accessibilityState={{ selected, checked: selected }}
               onPress={() => setAccent(value)}
-              style={{
+              style={({ pressed }) => ({
                 width: MIN_TARGET,
                 height: MIN_TARGET,
-                borderRadius: theme.radius.pill,
+                borderRadius: MIN_TARGET / 2,
                 // The ring tells the chosen dot apart without colour; the hairline keeps a dot visible on a light page.
                 borderWidth: selected ? 4 : 1,
                 borderColor: selected ? theme.colors.ink : theme.colors.controlBorder,
                 backgroundColor: own[value],
-              }}
+                opacity: pressed ? 0.8 : 1,
+              })}
             />
           );
         })}

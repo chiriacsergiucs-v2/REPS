@@ -4,16 +4,20 @@
 // or a pending invitation (UI-D01).
 import { consentData } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
+import { presetLayout } from '@reps/shared/dashboard-presets';
 import { tWidgets } from '@reps/i18n/widgets';
-import { AppText, Button, ListRow, Screen } from '@reps/ui-native';
+import { AppText, BackControl, List, ListRow, Screen } from '@reps/ui-native';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
 import { FEATURE_F_017, FEATURE_F_018 } from '../feature-constants.ts';
 import { HISTORY_HREF, WEEKLY_HREF } from '../routes.ts';
 import { useAccountGuard } from '../ui.tsx';
 import { DashboardHost } from './Host.tsx';
+import { PresetList } from './PresetList.tsx';
 import { ALL_ENABLED, CLIENT_HOME_REGISTRY, homeTitle, TRAINER_HOME_REGISTRY } from './registries.ts';
 import { CLIENT_HOME_VIEWS, TRAINER_HOME_VIEWS } from './views.tsx';
+
+const HOME_DEFAULT = presetLayout('daily', CLIENT_HOME_REGISTRY);
 
 export function JournalScreen() {
   const guard = useAccountGuard();
@@ -30,13 +34,28 @@ export function JournalScreen() {
         views={CLIENT_HOME_VIEWS}
         enabled={ALL_ENABLED}
         titleOf={homeTitle}
+        // Daily Command Center (ADR-053).
+        defaults={HOME_DEFAULT}
       />
       {FEATURE_F_017 && FEATURE_F_018 ? (
-        <>
+        <List>
           <ListRow title={t('weekly.title')} onPress={() => router.push(WEEKLY_HREF)} />
           <ListRow title={t('charts.title')} onPress={() => router.push(HISTORY_HREF)} />
-        </>
+        </List>
       ) : null}
+    </Screen>
+  );
+}
+
+export function ProgressScreen() {
+  const guard = useAccountGuard();
+  if ('redirect' in guard) return guard.redirect;
+  return (
+    <Screen scroll>
+      <AppText accessibilityRole="header" variant="title">
+        {t('progressHub.title')}
+      </AppText>
+      <PresetList preset="progress" />
     </Screen>
   );
 }
@@ -50,7 +69,7 @@ export function TrainerHomeScreen() {
   if ('redirect' in guard) return guard.redirect;
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={() => router.back()} />
+      <BackControl label={t('action.back')} onPress={() => router.back()} />
       <AppText accessibilityRole="header" variant="title">
         {tWidgets('trainerHome.title')}
       </AppText>

@@ -14,11 +14,12 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate, IanaZone } from '@reps/shared/time';
-import { AppText, Button, ChoiceGroup, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, ChoiceGroup, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { pendingKey, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
@@ -91,6 +92,8 @@ function PersonalFoods({
     },
   });
 
+  useConfirmLeave((Object.keys(EMPTY_DRAFT) as (keyof PersonalFoodDraft)[]).some((k) => draft[k] !== EMPTY_DRAFT[k]));
+
   const update = (next: Partial<PersonalFoodDraft>): void => {
     if (unconfirmed) return; // the values stay as sent until the answer is known
     setMessage(null);
@@ -131,7 +134,7 @@ function PersonalFoods({
         automaticallyAdjustKeyboardInsets
         ListHeaderComponent={
           <View style={{ gap: theme.spacing.space4 }}>
-            <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+            <BackControl label={t('action.back')} onPress={foodRoutes.back} />
             <AppText variant="title" accessibilityRole="header">
               {t('food.personal.title')}
             </AppText>

@@ -12,12 +12,13 @@ import {
   TextField,
   uniqueNames,
   useFocusRefusal,
+  useDiscardGuard,
   useFocusWhenLost,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { fastDuration, type Fast } from '@reps/domain-food/model';
 import { type FoodContext } from './shared.ts';
-import { ReadError } from './ReadError.tsx';
 import './food.css';
 import { fastMessage } from '@reps/app-core/food';
 
@@ -68,6 +69,9 @@ function EditForm(props: {
   const [formBox, refused] = useFocusRefusal<HTMLDivElement>();
   const endBeforeStart = props.message === t('food.fasting.endBeforeStart');
   const endError = invalid.end ? t('food.fasting.invalidTime') : endBeforeStart ? props.message : null;
+  const discard = useDiscardGuard(
+    start !== toLocalInput(fast.startedAt, zone) || end !== (fast.endedAt ? toLocalInput(fast.endedAt, zone) : ''),
+  );
   const submit = () => {
     // An untouched field keeps its stored instant: the input holds only minutes, and a repeated DST hour is ambiguous.
     const startedAt = start === toLocalInput(fast.startedAt, zone) ? fast.startedAt : fromLocalInput(start, zone);
@@ -109,18 +113,20 @@ function EditForm(props: {
         </p>
       ) : null}
       <div className="food__row">
-        <Button variant="primary" onPress={submit}>
+        <Button variant="secondary" onPress={submit}>
           {t('action.saveChanges')}
         </Button>
         <Button variant="secondary" onPress={props.onCancel}>
           {t('action.cancel')}
         </Button>
       </div>
+      {discard}
     </div>
   );
 }
 
-export function FastingSection(props: FoodContext): ReactElement {
+/** `embedded` (the dashboard widget, ADR-053): the widget frame is the titled region, so no second one is drawn. */
+export function FastingSection(props: FoodContext & { embedded?: boolean }): ReactElement {
   const { data, accountId, zone, online, now: clock } = props;
   const nowInstant = clock;
   const [fasts, setFasts] = useState<Fast[] | null>(null);
@@ -236,11 +242,18 @@ export function FastingSection(props: FoodContext): ReactElement {
     />
   );
 
+  const Frame = props.embedded ? 'div' : 'section';
+  const Title = props.embedded ? 'h3' : 'h2';
   return (
-    <section className="food__section" aria-labelledby="food-fasting-title">
-      <h2 ref={heading} id="food-fasting-title" tabIndex={-1} className="food__section-title">
+    <Frame className="food__section" {...(props.embedded ? {} : { 'aria-labelledby': 'food-fasting-title' })}>
+      <Title
+        ref={heading}
+        id="food-fasting-title"
+        tabIndex={-1}
+        className={props.embedded ? 'visually-hidden' : 'food__section-title'}
+      >
         {t('food.fasting.title')}
-      </h2>
+      </Title>
       {message && editing === null ? (
         <p role="alert" className="field__error">
           {message}
@@ -249,7 +262,7 @@ export function FastingSection(props: FoodContext): ReactElement {
       {fasts === null && !failed ? <LoadingState rows={2} /> : null}
       {failed ? (
         <ReadError
-          error={failed.error}
+          text={readFailureText(failed.error)}
           onRetry={() => {
             setFailed(null);
             reload();
@@ -262,14 +275,14 @@ export function FastingSection(props: FoodContext): ReactElement {
             <p className="food__totals">{t('food.fasting.open', { time: whenText(open.startedAt, zone) })}</p>
             <p className="food__totals">{durationText(open, now)}</p>
           </div>
-          <Button variant="primary" onPress={() => void end(open)}>
+          <Button variant="secondary" onPress={() => void end(open)}>
             {t('food.fasting.end')}
           </Button>
           {menu(open, t('food.fasting.open', { time: whenText(open.startedAt, zone) }))}
         </div>
       ) : null}
       {fasts && !open ? (
-        <Button variant="primary" onPress={() => void start()}>
+        <Button variant="secondary" onPress={() => void start()}>
           {t('food.fasting.start')}
         </Button>
       ) : null}
@@ -297,6 +310,6 @@ export function FastingSection(props: FoodContext): ReactElement {
           ))}
         </ul>
       ) : null}
-    </section>
+    </Frame>
   );
 }

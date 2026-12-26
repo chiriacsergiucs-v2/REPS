@@ -105,9 +105,7 @@ export function MealSlotsSection(props: {
 
   return (
     <>
-      <AppText accessibilityRole="header" color="muted">
-        {tMeals('food.meals.renameHeading')}
-      </AppText>
+      <AppText accessibilityRole="header">{tMeals('food.meals.renameHeading')}</AppText>
       <AppText>{slots.map((slot) => slot.label).join(' · ')}</AppText>
       {draft ? (
         <>
@@ -122,7 +120,12 @@ export function MealSlotsSection(props: {
               {...(refusedField?.index === i ? { errorText: refusedField.text } : {})}
             />
           ))}
-          <Button label={tMeals('food.meals.renameSave')} disabled={saving} onPress={() => void save()} />
+          <Button
+            variant="secondary"
+            label={tMeals('food.meals.renameSave')}
+            disabled={saving}
+            onPress={() => void save()}
+          />
           <Button variant="secondary" label={t('action.cancel')} disabled={saving} onPress={() => setDraft(null)} />
         </>
       ) : (

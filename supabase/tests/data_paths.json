@@ -79,6 +79,7 @@
     "transfer_import_rows",
     "transfer_imported_activities",
     "identity_dashboard_layouts",
+    "identity_named_layouts",
     "identity_recall_state",
     "identity_weekly_checkins",
     "identity_notification_preferences",

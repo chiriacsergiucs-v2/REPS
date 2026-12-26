@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { BottomSheet } from './BottomSheet.tsx';
 import { Button } from './Button.tsx';
+import { IconButton } from './IconButton.tsx';
 
 export type MenuItem = { label: string; onPress: () => void; tone?: 'danger' };
 
@@ -24,7 +25,7 @@ export function MenuButton({ label, items, closeLabel }: MenuButtonProps) {
   };
   return (
     <>
-      <Button label="⋯" accessibilityLabel={label} variant="secondary" onPress={() => setOpen(true)} />
+      <IconButton icon="more-vertical" label={label} variant="plain" onPress={() => setOpen(true)} />
       <BottomSheet
         open={open}
         title={label}

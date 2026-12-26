@@ -17,6 +17,7 @@ import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { readCache } from '../../../platform/read-cache/index.ts';
 import {
+  Icon,
   Button,
   ConfirmDialog,
   DateStepper,
@@ -28,9 +29,10 @@ import {
   StatusTag,
   useToast,
   useFocusAfterRemoval,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
-import { type DayTotals, entryTime, type FoodEntry, formatDayTotals } from '@reps/domain-food/model';
+import { type DayTotals, type EnergyUnit, entryTime, type FoodEntry, formatDayTotals } from '@reps/domain-food/model';
 import type { FoodDay } from '@reps/domain-food/data';
 import type { MealSlot } from '@reps/domain-food';
 import type { MealMovePanelProps } from './MealMovePanel.tsx';
@@ -96,26 +98,45 @@ export interface FoodDayScreenProps extends FoodContext {
 }
 
 /** CMP-100 DayTotals: nothing numeric for a day with no entries (AC-F017-05). */
-export function DayTotalsLines({ totals }: { totals: DayTotals }): ReactElement | null {
+export function DayTotalsLines({
+  totals,
+  shown,
+}: {
+  totals: DayTotals;
+  /** Units whose figure a goal block already shows: these are not written again. */
+  shown?: ReadonlySet<EnergyUnit>;
+}): ReactElement | null {
   const lines = formatDayTotals(totals);
   if (lines.length === 0) return null;
   const count = lines.reduce((n, line) => n + line.entryCount, 0);
   const kcal = lines.find((line) => line.unit === 'kcal');
   const kj = lines.find((line) => line.unit === 'kJ');
+  const entries = entriesText(count);
+  const head =
+    kcal && !shown?.has('kcal')
+      ? t('food.day.total', { kcal: kcal.displayTotal, entries })
+      : !kcal && kj && !shown?.has('kJ')
+        ? t('food.day.totalKjOnly', { kj: kj.displayTotal, entries })
+        : t('food.day.entriesOnly', { entries });
   return (
     <>
-      <p className="food__totals">
-        {kcal
-          ? t('food.day.total', { kcal: kcal.displayTotal, entries: entriesText(count) })
-          : t('food.day.totalKjOnly', { kj: kj?.displayTotal ?? '', entries: entriesText(count) })}
-      </p>
-      {kcal && kj ? <p className="food__totals">{t('food.day.totalKj', { kj: kj.displayTotal })}</p> : null}
+      <p className="food__totals">{head}</p>
+      {kcal && kj && !shown?.has('kJ') ? (
+        <p className="food__totals">{t('food.day.totalKj', { kj: kj.displayTotal })}</p>
+      ) : null}
     </>
   );
 }
 
 /** CMP-104 AddFoodMenu: a disclosure with the entry routes. */
-export function AddFoodMenu(props: FoodContext & { date: CivilDate; items: FoodDayScreenProps['addItems'] }) {
+export function AddFoodMenu(
+  props: FoodContext & {
+    date: CivilDate;
+    items: FoodDayScreenProps['addItems'];
+    /** Where the screen already has a main action, the button is secondary. */
+    variant?: 'primary' | 'secondary' | undefined;
+  },
+) {
   const [open, setOpen] = useState(false);
   const listId = useId();
   const { nav, date, items } = props;
@@ -123,7 +144,7 @@ export function AddFoodMenu(props: FoodContext & { date: CivilDate; items: FoodD
     <div>
       <button
         type="button"
-        className="btn btn--primary"
+        className={props.variant === 'secondary' ? 'btn btn--secondary' : 'btn btn--primary'}
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((o) => !o)}
@@ -190,7 +211,7 @@ function EntryRow(props: {
     { label: t('action.delete'), tone: 'danger' as const, onSelect: () => onDelete(entry) },
   ];
   return (
-    <li className="food__entry" data-entry={entry.id}>
+    <li className="food__entry food__entry--logged" data-entry={entry.id}>
       <ListRow to={ctx.nav.href(ctx.nav.entry(entry.id))} title={name} meta={meta} linkProps={longPress} />
       {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
       <MenuButton label={t('food.entry.menu', { name })} items={items} />
@@ -324,15 +345,17 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
 
   return (
     <>
-      {load.kind === 'ready' ? <DayTotalsLines totals={load.day.totals} /> : null}
+      {/* With goals on, the goal block writes the totals, so the logged energy is shown once. */}
+      {props.GoalSlot ? (
+        <props.GoalSlot {...props} totals={load.kind === 'ready' ? load.day.totals : null} reloadKey={attempt} />
+      ) : load.kind === 'ready' ? (
+        <DayTotalsLines totals={load.day.totals} />
+      ) : null}
       {load.kind === 'ready' && load.day.entries.length > 0 ? <MacroTotals {...props} reloadKey={attempt} /> : null}
       {props.NetCarbsSlot && load.kind === 'ready' ? (
         <props.NetCarbsSlot {...props} entries={load.day.entries} />
       ) : null}
       {props.SuggestionsSlot ? <props.SuggestionsSlot {...props} reloadKey={attempt} onChanged={reload} /> : null}
-      {props.GoalSlot ? (
-        <props.GoalSlot {...props} totals={load.kind === 'ready' ? load.day.totals : null} reloadKey={attempt} />
-      ) : null}
       {props.NutrientSlot && load.kind === 'ready' ? <props.NutrientSlot {...props} reloadKey={attempt} /> : null}
       {props.TargetSlot && load.kind === 'ready' ? <props.TargetSlot {...props} reloadKey={attempt} /> : null}
       {props.MealTargetSlot && load.kind === 'ready' && slots.length > 0 ? (
@@ -340,48 +363,46 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
       ) : null}
       <AddFoodMenu {...props} items={props.addItems} />
       {props.addToMeal && slots.length > 0 ? (
-        <ul className="food__menu-items">
+        <ul className="list">
           {slots.map((slot) => (
-            <li key={slot.id}>
-              <a className="link" href={nav.href(nav.add({ date, meal: slot.id }))}>
-                {tSlot('food.entry.slot.add', { slot: slot.label })}
-              </a>
+            <li key={slot.id} className="food__meal">
+              <span className="food__meal-name">{slot.label}</span>
               {props.addItems.includes('search') ? (
-                <a className="link" href={nav.href(nav.search({ date, meal: slot.id }))}>
-                  {t('food.catalog.search.forMeal', { slot: slot.label })}
+                <a
+                  className="btn btn--text btn--icon"
+                  aria-label={t('food.catalog.search.forMeal', { slot: slot.label })}
+                  href={nav.href(nav.search({ date, meal: slot.id }))}
+                >
+                  <Icon name="search" />
                 </a>
               ) : null}
               {props.addItems.includes('scan') ? (
-                <a className="link" href={nav.href(nav.scan({ date, meal: slot.id }))}>
-                  {t('food.scan.forMeal', { slot: slot.label })}
+                <a
+                  className="btn btn--text btn--icon"
+                  aria-label={t('food.scan.forMeal', { slot: slot.label })}
+                  href={nav.href(nav.scan({ date, meal: slot.id }))}
+                >
+                  <Icon name="barcode" />
                 </a>
               ) : null}
+              <a
+                className="btn btn--text btn--icon"
+                aria-label={tSlot('food.entry.slot.add', { slot: slot.label })}
+                href={nav.href(nav.add({ date, meal: slot.id }))}
+              >
+                <Icon name="plus" />
+              </a>
             </li>
           ))}
         </ul>
       ) : null}
-      {props.SaveMealSlot && load.kind === 'ready' ? <props.SaveMealSlot {...props} /> : null}
-      {props.IdeasSlot ? <props.IdeasSlot {...props} /> : null}
-      {props.TrendsSlot ? <props.TrendsSlot /> : null}
-      {props.PlanSlot ? <props.PlanSlot /> : null}
-      {props.OwnFoodsSlot ? <props.OwnFoodsSlot /> : null}
-      {props.ReportSlot ? <props.ReportSlot /> : null}
-      {props.AnalysisSlot ? <props.AnalysisSlot /> : null}
-      {props.ShareSlot && load.kind === 'ready' && load.day.entries.length > 0 ? <props.ShareSlot date={date} /> : null}
       {writeError ? (
         <p role="alert" className="field__error">
           {writeError}
         </p>
       ) : null}
       {load.kind === 'loading' ? <LoadingState rows={3} /> : null}
-      {load.kind === 'error' ? (
-        <div>
-          <p role="alert">{readFailureText(load.error)}</p>
-          <Button variant="secondary" onPress={reload}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {load.kind === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {load.kind === 'offline' ? <EmptyState text={t('food.day.offlineNotLoaded')} /> : null}
       {load.kind === 'ready' && load.day.entries.length === 0 ? <EmptyState text={t('food.day.empty')} /> : null}
       {load.kind === 'ready' && load.day.entries.length > 0 ? (
@@ -419,6 +440,18 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
           ))}
         </ul>
       ) : null}
+      <div className="list food__more">
+        {props.SaveMealSlot && load.kind === 'ready' ? <props.SaveMealSlot {...props} /> : null}
+        {props.IdeasSlot ? <props.IdeasSlot {...props} /> : null}
+        {props.TrendsSlot ? <props.TrendsSlot /> : null}
+        {props.PlanSlot ? <props.PlanSlot /> : null}
+        {props.OwnFoodsSlot ? <props.OwnFoodsSlot /> : null}
+        {props.ReportSlot ? <props.ReportSlot /> : null}
+        {props.AnalysisSlot ? <props.AnalysisSlot /> : null}
+        {props.ShareSlot && load.kind === 'ready' && load.day.entries.length > 0 ? (
+          <props.ShareSlot date={date} />
+        ) : null}
+      </div>
       {props.MealsSlot ? <props.MealsSlot {...props} onSlots={setSlots} /> : null}
       {props.WaterSlot ? <props.WaterSlot {...props} /> : null}
       {props.FastingSlot ? <props.FastingSlot {...props} /> : null}

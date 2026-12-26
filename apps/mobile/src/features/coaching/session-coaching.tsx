@@ -16,7 +16,7 @@ import {
 import { t, formatDateTime } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
-import { AppText, Button, StatusBanner, Card, useFormFocus, useTheme } from '@reps/ui-native';
+import { AppText, Button, Card, IconButton, StatusBanner, TextButton, useFormFocus, useTheme } from '@reps/ui-native';
 import { confirmDiscard } from '../confirm-discard.ts';
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { AccessibilityInfo, Alert, AppState, View, type Text } from 'react-native';
@@ -25,6 +25,7 @@ import { LoadingLine, NoteField, Row, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { blockedTextReason, commandText } from './text.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
+import { useConfirmLeave } from '../use-confirm-leave.ts';
 
 export type CoachingFeatures = { notes: boolean; comments: boolean };
 
@@ -152,6 +153,7 @@ function Composer({
       {blocker}
       <Row>
         <Button
+          variant="secondary"
           label={send.status === 'unconfirmed' ? t('action.retry') : saveLabel}
           onPress={onSave}
           disabled={blocked !== undefined || send.status === 'sending' || Boolean(blocker)}
@@ -351,6 +353,7 @@ function ClientComments({
   // Cancel, or editing another comment, replaces the composer's text: ask when it holds unsent words.
   const unsent = open !== null && text.trim() !== '' && text !== (open.editing?.body ?? '');
   const orAsk = (leave: () => void) => (unsent ? confirmDiscard(leave) : leave());
+  useConfirmLeave(unsent);
   const remove = (c: SessionComment) => void setDeleted(c, true);
   const undoDelete = (c: SessionComment) => void setDeleted(c, false);
 
@@ -386,9 +389,9 @@ function ClientComments({
                 })
               }
             />
-            <Button
-              label={t('action.delete')}
-              accessibilityLabel={t('a11y.itemAction', {
+            <IconButton
+              icon="trash"
+              label={t('a11y.itemAction', {
                 action: t('action.delete'),
                 item: formatDateTime(c.createdAt),
               })}
@@ -402,7 +405,7 @@ function ClientComments({
       {undo ? (
         <Card>
           <AppText>{t('comment.deleted')}</AppText>
-          <Button label={t('action.undoDelete')} variant="secondary" onPress={() => undoDelete(undo)} />
+          <TextButton label={t('action.undoDelete')} onPress={() => undoDelete(undo)} />
         </Card>
       ) : null}
       {open ? (
@@ -526,6 +529,8 @@ function TrainerNotes({
       { text: t('note.discardAction'), style: 'destructive', onPress: () => startEdit(n) },
     ]);
   };
+
+  useConfirmLeave(text.trim() !== '' && text !== (editing?.body ?? ''));
 
   const mine = notes.status === 'ready' ? notes.value.filter((n) => n.trainerId === accountId) : [];
   return (

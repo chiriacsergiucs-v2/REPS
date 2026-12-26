@@ -27,6 +27,7 @@ export {
   EnergyOnlyScreen,
   FastingSection,
   FoodDayScreen,
+  EnergyGoal,
   FoodDaySummary,
   GoalProgress,
   GoalSection,

@@ -4,11 +4,10 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { LoadingState, EmptyState } from '../../../ui-kit/index.ts';
+import { EmptyState, LoadingState, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import { resolveGoal, type FoodGoal, type GoalInput } from '@reps/domain-food/model';
 import { GoalForm } from './GoalForm.tsx';
 import { energyText, type FoodContext } from './shared.ts';
-import { ReadError } from './ReadError.tsx';
 import './food.css';
 
 export function GoalSection(props: FoodContext): ReactElement {
@@ -54,7 +53,7 @@ export function GoalSection(props: FoodContext): ReactElement {
       {goals === null && !failed ? <LoadingState rows={2} /> : null}
       {failed ? (
         <ReadError
-          error={failed.error}
+          text={readFailureText(failed.error)}
           onRetry={() => {
             setFailed(null);
             reload();

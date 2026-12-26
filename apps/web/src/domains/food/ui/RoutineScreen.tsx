@@ -30,6 +30,7 @@ import {
   useFocusRefusal,
   useFocusWhenLost,
   useLeaveGuard,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, type FoodContext, UNITS, BASES } from './shared.ts';
 import './food.css';
@@ -201,12 +202,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
           </h2>
           {load.kind === 'loading' ? <LoadingState rows={2} /> : null}
           {load.kind === 'error' ? (
-            <div>
-              <p role="alert">{readFailureText(load.error)}</p>
-              <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-                {t('action.retry')}
-              </Button>
-            </div>
+            <ReadError text={readFailureText(load.error)} onRetry={() => setAttempt((n) => n + 1)} />
           ) : null}
           {load.kind === 'ready' && load.items.length === 0 ? <EmptyState text={t('food.routine.empty')} /> : null}
           {load.kind === 'ready' && load.items.length > 0 ? (

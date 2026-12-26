@@ -1,7 +1,7 @@
 // SCR-030 Connections (F-020, F-021, F-067 entry; UI-D01 as revised): "Antrenorii mei" always; "Clienții mei" once the
 // account has a client relationship or a pending invitation; "Invită un client" for every account (D-318). The lists
 // are what the database lets this account read (C-CO-07, C-CO-06); the device only splits them by position.
-import { useCallback, type ReactElement } from 'react';
+import { useCallback, type ReactElement, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import { EmptyState, ListRow, LoadingState, useLoad } from '../../../ui-kit/index.ts';
@@ -27,7 +27,11 @@ export interface ConnectionsScreenProps {
    * Rendered under the list of "Clienții mei" (Task 342: the coaching weekly tag and its filter by tag).
    * The app passes it only when its feature is on; consent imports no other domain, so it arrives as a slot.
    */
-  ClientsSlot?: (props: { clients: ReadonlyArray<Connection> }) => ReactElement | null;
+  ClientsSlot?: (props: {
+    clients: ReadonlyArray<Connection>;
+    /** This screen's row of one client: the slot draws it above its own control, so no client is listed twice. */
+    renderClient: (client: Connection) => ReactNode;
+  }) => ReactElement | null;
 }
 
 const nameOf = (name: string | null, email: string) => name ?? email;
@@ -44,6 +48,14 @@ export function ConnectionsScreen({ data, hrefs, ClientsSlot }: ConnectionsScree
   const clients = connections.status === 'ready' ? connections.value.filter((c) => c.myPosition === 'trainer') : [];
   const pendingCount = pending.status === 'ready' ? pending.value.length : 0;
   const showClients = clients.length > 0 || pendingCount > 0;
+
+  const clientRow = (c: Connection): ReactElement => (
+    <ListRow
+      {...(hrefs.client ? { to: hrefs.client(c.relationshipId) } : {})}
+      title={c.clientLabel ?? nameOf(c.clientName, c.clientEmail)}
+      meta={[c.clientEmail, summary(c, 'trainer')].join(' · ')}
+    />
+  );
 
   return (
     <div className="screen consent">
@@ -81,20 +93,14 @@ export function ConnectionsScreen({ data, hrefs, ClientsSlot }: ConnectionsScree
                 </a>
               ) : null}
               {clients.length === 0 ? <EmptyState text={t('conn.noClients')} /> : null}
-              {clients.length > 0 ? (
+              {clients.length > 0 && ClientsSlot ? <ClientsSlot clients={clients} renderClient={clientRow} /> : null}
+              {clients.length > 0 && !ClientsSlot ? (
                 <ul className="consent__list">
                   {clients.map((c) => (
-                    <li key={c.relationshipId}>
-                      <ListRow
-                        {...(hrefs.client ? { to: hrefs.client(c.relationshipId) } : {})}
-                        title={c.clientLabel ?? nameOf(c.clientName, c.clientEmail)}
-                        meta={[c.clientEmail, summary(c, 'trainer')].join(' · ')}
-                      />
-                    </li>
+                    <li key={c.relationshipId}>{clientRow(c)}</li>
                   ))}
                 </ul>
               ) : null}
-              {clients.length > 0 && ClientsSlot ? <ClientsSlot clients={clients} /> : null}
             </>
           ) : null}
           {pending.status === 'error' ? <RetryBlock onRetry={reloadPending} error={pending.error} /> : null}

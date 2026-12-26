@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useBlur, useTheme } from './theme.tsx';
 
 export type SurfaceProps = {
@@ -22,7 +22,8 @@ export function Surface({ children, style, radius = 'lg', borderColor }: Surface
   const Blur = useBlur();
   const edge = theme.glassEdge;
   const radiusValue = theme.radius[radius];
-  const drawBlur = theme.glass && Blur !== null;
+  // Android's blur view draws a flat tint, which would hide the colour behind the card: the translucent fill is the glass there.
+  const drawBlur = theme.glass && Blur !== null && Platform.OS === 'ios';
   return (
     <View
       style={[

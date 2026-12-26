@@ -54,15 +54,17 @@
   gap: var(--space-2);
   min-width: 0;
 }
-/* The three week buttons in one row (UI-157); a long label wraps inside its button. */
+/* The three week buttons (UI-157): a button that does not fit moves to the next line whole, so no word breaks. */
 .strength__weeknav {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
+}
+.strength__weeknav > .btn-wrap {
+  flex: 1 1 auto;
 }
 .strength__weeknav .btn {
   padding-inline: var(--space-2);
-  white-space: normal;
 }
 .strength__row > * {
   flex: 1 1 calc(var(--target) * 2);
@@ -236,7 +238,15 @@ section.strength__superset {
   width: var(--space-2);
   height: var(--space-1);
   border-radius: var(--radius-pill);
-  background: var(--accent);
+  background: var(--brand);
+}
+
+/* The same colours as the shared chart (content.css, `.chart__svg`), dark enough on the light themes. */
+:root[data-mode='light'] :is(.strength__progress-plot, .strength__dot) {
+  --brand: var(--focus);
+}
+:root[data-mode='light'][data-accent='accent'] :is(.strength__progress-plot, .strength__dot) {
+  --brand: var(--accent);
 }
 
 .strength__progress-axis {
@@ -257,11 +267,11 @@ section.strength__superset {
   stroke-width: 1px;
 }
 .strength__progress-line {
-  stroke: var(--accent);
+  stroke: var(--brand);
   stroke-width: 2px;
 }
 .strength__progress-dot {
-  fill: var(--accent);
+  fill: var(--brand);
 }
 .strength__progress-point {
   position: absolute;

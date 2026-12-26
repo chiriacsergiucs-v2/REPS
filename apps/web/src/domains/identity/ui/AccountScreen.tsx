@@ -4,7 +4,7 @@
 // data stays in memory, ADR-011); the device draft is kept (F-001 E2).
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
-import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
+import { ConfirmDialog, ReadError } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
 import { AccountPanel } from './AccountPanel.tsx';
 import { AppearanceSection } from './AppearanceSection.tsx';
@@ -82,14 +82,7 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
       <h1 tabIndex={-1} className="screen__title">
         {t('account.title')}
       </h1>
-      {failed ? (
-        <div className="account__error">
-          <p role="alert">{t('error.generic')}</p>
-          <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {failed ? <ReadError text={t('error.generic')} onRetry={() => setAttempt((n) => n + 1)} /> : null}
       <AccountPanel
         email={email}
         links={rows}
@@ -111,11 +104,12 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
             }
           })()
         }
-      />
-      <AppearanceSection />
-      {accentSection}
-      {restAlert ? <RestAlertSetting /> : null}
-      {consent ? <ConsentSection identity={identity} {...consent} /> : null}
+      >
+        <AppearanceSection />
+        {accentSection}
+        {restAlert ? <RestAlertSetting /> : null}
+        {consent ? <ConsentSection identity={identity} {...consent} /> : null}
+      </AccountPanel>
       <ConfirmDialog
         open={warn}
         title={t('account.signOut')}

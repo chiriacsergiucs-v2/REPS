@@ -6,7 +6,7 @@ import type { CivilDate } from '@reps/shared/time';
 import { formatAmount, NUTRIENT_UNIT, type DayNutrients } from '@reps/domain-food/model';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, type FoodContext } from './shared.ts';
 import { withoutText } from '@reps/i18n/food-keys';
-import { ReadError } from './ReadError.tsx';
+import { readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import './food.css';
 
 export { withoutText };
@@ -28,7 +28,7 @@ export function NutrientTotals(props: FoodContext & { date: CivilDate; reloadKey
       live = false;
     };
   }, [data, accountId, date, reloadKey, attempt]);
-  if (error) return <ReadError error={error} onRetry={() => setAttempt((n) => n + 1)} />;
+  if (error) return <ReadError text={readFailureText(error)} onRetry={() => setAttempt((n) => n + 1)} />;
   const lines = day?.lines.filter((line) => line.entriesWithValue > 0) ?? [];
   if (lines.length === 0) return null;
   return (

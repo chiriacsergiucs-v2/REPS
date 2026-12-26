@@ -26,7 +26,7 @@ export default function JournalExportSection({ ctx, save }: { ctx: TransferConte
       <h2 id="export-journal-title">{tJournal('exportJournal.title')}</h2>
       <p>{tJournal('exportJournal.scope')}</p>
       <Button
-        variant="primary"
+        variant="secondary"
         busy={state === 'preparing'}
         onPress={() => void download()}
         {...(ctx.online ? {} : { blockedReason: t('export.needsOnline') })}

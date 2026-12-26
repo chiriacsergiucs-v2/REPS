@@ -3,11 +3,12 @@
 // converted (D-302). The link opens SCR-056. Passed to the day as a slot only when F-093 is enabled (ADR-015).
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { ProgressRing } from '../../../ui-kit/index.ts';
 import type { CivilDate } from '@reps/shared/time';
 import { formatEnergy, goalProgress, resolveGoal, type DayTotals, type FoodGoal } from '@reps/domain-food/model';
+import { DayTotalsLines } from './FoodDayScreen.tsx';
+import { EnergyGoal } from './EnergyGoal.tsx';
 import { energyText, type FoodContext } from './shared.ts';
-import { ReadError } from './ReadError.tsx';
+import { readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import './food.css';
 
 export function GoalProgress(
@@ -33,25 +34,32 @@ export function GoalProgress(
     const progress = goal && totals ? goalProgress({ goal, totals }) : null;
     return goal && progress ? [{ setBy, goal, progress }] : [];
   });
+  // A unit's logged figure is written once: in the first block of that unit, not again in the totals line.
+  const units = new Set(lines.map(({ goal }) => goal.energy.unit));
   return (
     <div>
-      {error ? <ReadError error={error} onRetry={() => setAttempt((n) => n + 1)} /> : null}
-      {lines.map(({ setBy, goal, progress }) => (
-        <div key={setBy} className="food__goal">
-          <ProgressRing
-            fraction={Number(progress.total) / Number(progress.goal)}
-            tone={setBy === 'trainer' ? 'exercise' : 'move'}
-          />
-          <p className="food__totals">
-            {setBy === 'trainer' ? <span>{t('food.goals.trainerLabel')}</span> : null}
-            {setBy === 'trainer' ? ' ' : null}
-            {t('food.progress.goal', {
-              logged: formatEnergy(progress.total),
-              goal: energyText(goal.energy.value, goal.energy.unit),
-            })}
-          </p>
-        </div>
-      ))}
+      {error ? <ReadError text={readFailureText(error)} onRetry={() => setAttempt((n) => n + 1)} /> : null}
+      {totals ? <DayTotalsLines totals={totals} shown={units} /> : null}
+      {lines.map(({ setBy, goal, progress }, index) => {
+        const { unit, value } = goal.energy;
+        const repeated = lines.slice(0, index).some((line) => line.goal.energy.unit === unit);
+        return (
+          <div key={setBy} className="food__goal">
+            <EnergyGoal
+              fraction={Number(progress.total) / Number(progress.goal)}
+              tone={setBy === 'trainer' ? 'exercise' : 'move'}
+              figure={repeated ? null : formatEnergy(progress.total)}
+              caption={
+                <>
+                  {setBy === 'trainer' ? <span>{t('food.goals.trainerLabel')}</span> : null}
+                  {setBy === 'trainer' ? ' ' : null}
+                  {t('food.progress.of', { goal: energyText(value, unit) })}
+                </>
+              }
+            />
+          </div>
+        );
+      })}
       <a className="link link--standalone" href={nav.href(nav.goals())}>
         {t('food.goals.link')}
       </a>

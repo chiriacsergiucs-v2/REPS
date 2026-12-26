@@ -4,6 +4,8 @@ import { t } from '@reps/i18n';
 import { LOAD_UNITS, type LoadUnit, type SetProblem } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import { ChoiceGroup, TextField } from '@reps/ui-native';
+import { useRef, type ComponentRef } from 'react';
+import type { TextInput } from 'react-native';
 import { inputText, setProblemText } from './shared.ts';
 
 export type FormValues = { load: string; unit: LoadUnit | null; reps: string };
@@ -30,8 +32,11 @@ export function SetFields(props: {
   problems: SetProblem[];
   onChange: (values: FormValues) => void;
   hint?: string | undefined;
+  /** The keyboard's "done" key on the last field does what the button under the form does. */
+  onSubmit?: (() => void) | undefined;
 }) {
-  const { values, problems, onChange, hint } = props;
+  const { values, problems, onChange, hint, onSubmit } = props;
+  const reps = useRef<ComponentRef<typeof TextInput>>(null);
   return (
     <>
       <TextField
@@ -39,6 +44,8 @@ export function SetFields(props: {
         value={values.load}
         keyboardType="decimal-pad"
         {...(hint ? { hint } : {})}
+        returnKeyType="next"
+        onSubmitEditing={() => reps.current?.focus()}
         onChangeText={(load) => onChange({ ...values, load })}
         {...problemText(problems, 'loadValue')}
       />
@@ -50,6 +57,9 @@ export function SetFields(props: {
         {...problemText(problems, 'loadUnit')}
       />
       <TextField
+        ref={reps}
+        returnKeyType="done"
+        onSubmitEditing={onSubmit}
         label={t('set.reps')}
         value={values.reps}
         keyboardType="number-pad"

@@ -20,7 +20,7 @@ import {
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, ChoiceGroup, ListRow, StatusBanner, TextField, useTheme } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, List, ListRow, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { confirmDiscard } from '../confirm-discard.ts';
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
@@ -215,11 +215,13 @@ function PinnedClient({ relationshipId }: { relationshipId: string | undefined }
   return (
     <Pinned relationshipId={relationshipId}>
       {(c) => (
-        <ListRow
-          title={clientLabel(c)}
-          subtitle={c.clientEmail}
-          onPress={() => router.push(clientHref(c.relationshipId))}
-        />
+        <List plain>
+          <ListRow
+            title={clientLabel(c)}
+            subtitle={c.clientEmail}
+            onPress={() => router.push(clientHref(c.relationshipId))}
+          />
+        </List>
       )}
     </Pinned>
   );
@@ -235,11 +237,13 @@ function ClientLastSession({ relationshipId }: { relationshipId: string | undefi
           {(sessions) => {
             const newest = [...sessions].sort((a, b) => b.sessionDate.localeCompare(a.sessionDate))[0];
             return newest ? (
-              <ListRow
-                title={dayText(newest.sessionDate, todayHere())}
-                subtitle={sessionExerciseNames(newest.sets)}
-                onPress={() => router.push(clientSessionHref(c.relationshipId, newest.id))}
-              />
+              <List plain>
+                <ListRow
+                  title={dayText(newest.sessionDate, todayHere())}
+                  subtitle={sessionExerciseNames(newest.sets)}
+                  onPress={() => router.push(clientSessionHref(c.relationshipId, newest.id))}
+                />
+              </List>
             ) : (
               <AppText>{tWidgets('trainerWidgets.session.none')}</AppText>
             );

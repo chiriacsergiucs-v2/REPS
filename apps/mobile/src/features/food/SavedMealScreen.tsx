@@ -12,11 +12,12 @@ import {
 } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate, type IanaZone } from '@reps/shared/time';
-import { AppText, Button, Checkbox, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Checkbox, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useRef, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
+import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
@@ -78,7 +79,7 @@ function SavedMeals(props: Common) {
 
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+      <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <AppText variant="title" accessibilityRole="header">
         {t('food.savedMeal.title')}
       </AppText>
@@ -112,6 +113,7 @@ function SavedMeals(props: Common) {
                 </AppText>
               ))}
               <Button
+                variant="secondary"
                 label={t('food.savedMeal.log', { name: meal.name })}
                 disabled={busyId === meal.id}
                 onPress={() => void log(meal)}
@@ -131,6 +133,7 @@ function SaveSection({ accountId, online, today, date: initialDate, onSaved }: C
   const [message, setMessage] = useState<Note | null>(null);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+  useConfirmLeave(name.trim() !== '' || picked.size > 0);
   const parsed = parseCivilDate(date);
   const day = parsed.ok ? parsed.value : initialDate;
   const read = useCallback(() => foodData.getFoodDay({ date: day, accountId }), [day, accountId]);

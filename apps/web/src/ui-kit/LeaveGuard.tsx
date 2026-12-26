@@ -5,9 +5,12 @@
 import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 
 /** `dirty` is read at the moment of the navigation; `ask` shows the prompt and calls `proceed` once the person agrees. */
-export type LeaveGuard = { dirty: () => boolean; ask: (proceed: () => void) => void };
+export type LeaveGuard = {
+  dirty: () => boolean;
+  ask: (proceed: () => void) => void;
+};
 
-/** `register` returns the function that removes this guard again; it removes nothing if another guard replaced it. */
+/** `register` returns the function that removes this guard again. Several forms on one screen each register one. */
 export type LeaveGuardRegistry = { register: (guard: LeaveGuard) => () => void };
 
 export const LeaveGuardContext = createContext<LeaveGuardRegistry | null>(null);

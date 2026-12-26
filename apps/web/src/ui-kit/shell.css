@@ -72,13 +72,15 @@
 }
 .nav__list {
   display: flex;
+  flex-wrap: wrap;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+/* At least as wide as its longest word: with large text an item moves to a second row instead of breaking a word. */
 .nav__item {
   flex: 1;
-  min-width: 0;
+  min-width: min-content;
 }
 .nav__link {
   display: flex;
@@ -108,13 +110,20 @@
 /* A label wraps and is never cut (UI-D29). */
 .nav__label {
   max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
-/* On the narrowest phones the longest label gets the width the short ones leave, so it stays on one line. */
-@media (max-width: 359px) {
+/* On phones the longest label gets the width the short ones leave, so it stays on one line (five items, ADR-053). */
+@media (max-width: 479px) {
   .nav__item {
     flex: 1 1 auto;
+  }
+}
+
+/* A phone narrower than 18em has enlarged text: the bar takes two rows, and the screen's end clears both. */
+@media (max-width: 18em) {
+  .shell--nav .main {
+    padding-bottom: calc(var(--nav-height) * 2 + var(--nav-gap) + var(--space-6) + var(--safe-bottom));
   }
 }
 

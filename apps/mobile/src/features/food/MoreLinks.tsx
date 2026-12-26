@@ -1,8 +1,8 @@
-// The entries of the day view to the screens of Task 896, each behind the constant of its web route.
+// The entries of the day view to the screens of Task 896 and to the goals, each behind the constant of its web route.
 import { t, type MessageKey } from '@reps/i18n';
 import { tStory } from '@reps/i18n/w2food';
 import type { CivilDate } from '@reps/shared/time';
-import { Button } from '@reps/ui-native';
+import { List, ListRow } from '@reps/ui-native';
 import { foodRoutes } from '../routes.ts';
 import {
   FEATURE_F_014,
@@ -32,13 +32,12 @@ export function MoreLinks({ date }: { date: CivilDate }) {
     { key: 'food.routine.title', open: foodRoutes.routines, shown: FEATURE_F_031 && FEATURE_F_017 },
   ];
   return (
-    <>
-      {links.map((link) =>
-        link.shown ? <Button key={link.key} variant="secondary" label={t(link.key)} onPress={link.open} /> : null,
-      )}
+    <List>
+      <ListRow title={t('food.goals.link')} onPress={() => foodRoutes.goals()} />
+      {links.map((link) => (link.shown ? <ListRow key={link.key} title={t(link.key)} onPress={link.open} /> : null))}
       {FEATURE_F_017 && FEATURE_F_137 ? (
-        <Button variant="secondary" label={tStory('food.story.open')} onPress={() => foodRoutes.share(date)} />
+        <ListRow title={tStory('food.story.open')} onPress={() => foodRoutes.share(date)} />
       ) : null}
-    </>
+    </List>
   );
 }

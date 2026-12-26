@@ -4,7 +4,17 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
-import { LoadingState, Button, EmptyState, MenuButton, TextField, useToast, uniqueNames } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  EmptyState,
+  LoadingState,
+  MenuButton,
+  TextField,
+  useToast,
+  uniqueNames,
+  readFailureText,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import type { CivilDate } from '@reps/shared/time';
 import {
   validateWaterAmount,
@@ -14,7 +24,6 @@ import {
   type WaterError,
 } from '@reps/domain-food/model';
 import { baseCommandMessage, type FoodContext, mlFormat } from './shared.ts';
-import { ReadError } from './ReadError.tsx';
 import './food.css';
 
 function waterMessage(error: CommandError<WaterError>): MessageKey {
@@ -30,7 +39,8 @@ function waterMessage(error: CommandError<WaterError>): MessageKey {
   }
 }
 
-export function WaterSection(props: FoodContext & { date: CivilDate }): ReactElement {
+/** `embedded` (the dashboard widget, ADR-053): the widget frame is the titled region, so no second one is drawn. */
+export function WaterSection(props: FoodContext & { date: CivilDate; embedded?: boolean }): ReactElement {
   const { data, accountId, date, zone, online } = props;
   const toast = useToast();
   const [day, setDay] = useState<WaterDay | null>(null);
@@ -150,11 +160,13 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
   // Equal amounts get an ordinal, so no two row menus share a name.
   const amounts = uniqueNames((day?.entries ?? []).map((entry) => mlFormat.format(entry.amountMl)));
 
+  const Frame = props.embedded ? 'div' : 'section';
+  const Title = props.embedded ? 'h3' : 'h2';
   return (
-    <section className="food__section" aria-labelledby="food-water-title">
-      <h2 id="food-water-title" className="food__section-title">
+    <Frame className="food__section" {...(props.embedded ? {} : { 'aria-labelledby': 'food-water-title' })}>
+      <Title id="food-water-title" className={props.embedded ? 'visually-hidden' : 'food__section-title'}>
         {t('food.water.title')}
-      </h2>
+      </Title>
       {day && day.entries.length > 0 ? (
         <p className="food__totals">{t('food.water.total', { ml: mlFormat.format(day.totalMl) })}</p>
       ) : null}
@@ -194,7 +206,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
       {day === null && !failed ? <LoadingState rows={2} /> : null}
       {failed ? (
         <ReadError
-          error={failed.error}
+          text={readFailureText(failed.error)}
           onRetry={() => {
             setFailed(null);
             reload();
@@ -218,6 +230,6 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
           })}
         </ul>
       ) : null}
-    </section>
+    </Frame>
   );
 }

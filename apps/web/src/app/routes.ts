@@ -5,7 +5,7 @@ import type { MessageKey } from '@reps/i18n';
 import type { IconName } from '../ui-kit/index.ts';
 import type { RouteDef } from './route-def.ts';
 import { COACHING_ROUTES } from './routes-coaching.ts';
-import { FOOD_ROUTES } from './routes-food.ts';
+import { FOOD_ROUTES, TRENDS_PATH } from './routes-food.ts';
 import { SETTINGS_ROUTES } from './routes-settings.ts';
 import { STRENGTH_ROUTES } from './routes-strength.ts';
 import { TRANSFER_ROUTES } from './routes-transfer.ts';
@@ -25,6 +25,8 @@ export const PATHS = {
   admin: '/admin',
   /** SCR-063 weekly summary (Task 221); behind food and strength, which it composes. */
   weekly: '/saptamana',
+  /** SCR-117 Progress Hub (ADR-053). */
+  progress: '/progres',
   /** SCR-065 history (Task 218); behind food and strength, which it composes. */
   history: '/istoric',
 } as const;
@@ -38,6 +40,7 @@ export const NAV_ITEMS: ReadonlyArray<NavItem> = [
     : []),
   ...(__FEATURE_F_017__ ? [{ to: '/mancare', labelKey: 'nav.food', icon: 'bowl' } as const] : []),
   ...(__FEATURE_F_018__ ? [{ to: '/antrenamente', labelKey: 'nav.workouts', icon: 'dumbbell' } as const] : []),
+  ...(__FEATURE_F_018__ ? [{ to: PATHS.progress, labelKey: 'nav.progress', icon: 'chart' } as const] : []),
   ...(__FEATURE_F_020__ ? [{ to: '/conexiuni', labelKey: 'nav.connections', icon: 'people' } as const] : []),
 ];
 
@@ -81,6 +84,7 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
   ...(__FEATURE_F_017__ && __FEATURE_F_018__
     ? ([{ id: 'RT-41', pattern: PATHS.history, auth: 'signedIn' }] as const)
     : []),
+  ...(__FEATURE_F_018__ ? ([{ id: 'RT-84', pattern: PATHS.progress, auth: 'signedIn' }] as const) : []),
   ...FOOD_ROUTES,
   ...STRENGTH_ROUTES,
   ...COACHING_ROUTES,
@@ -133,11 +137,18 @@ export function screenKey(path: string): string {
 }
 
 /** Routes whose query only picks what the screen shows (a history range, a summary week). */
-const VIEW_QUERY_PATHS: readonly string[] = [PATHS.history, PATHS.weekly];
+const VIEW_QUERY_PATHS: readonly string[] = [PATHS.history, PATHS.weekly, TRENDS_PATH];
+/** A query parameter that only picks a tab of a screen (the add-food screen's). */
+export const TAB_PARAM = 'fila';
 
 /** The part of the query that names another screen: none where it only picks a view, so focus stays on the control. */
 export function screenQuery(path: string, search: string): string {
-  return VIEW_QUERY_PATHS.includes(path) ? '' : search;
+  if (VIEW_QUERY_PATHS.includes(path)) return '';
+  const query = new URLSearchParams(search);
+  if (!query.has(TAB_PARAM)) return search;
+  query.delete(TAB_PARAM);
+  const rest = query.toString();
+  return rest ? `?${rest}` : '';
 }
 
 /**

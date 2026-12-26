@@ -275,7 +275,7 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
           </p>
         ) : null}
         <Button
-          variant="primary"
+          variant={cycle.conflict ? 'secondary' : 'primary'}
           busy={cycle.state.kind === 'saving'}
           onPress={onSave}
           onBlockedPress={onBlocked}

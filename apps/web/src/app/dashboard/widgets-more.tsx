@@ -22,7 +22,7 @@ import {
   type Equipment,
   type Exercise,
 } from '../../domains/strength/index.ts';
-import { Button, EmptyState, LineChart, readFailureText, type ChartPoint } from '../../ui-kit/index.ts';
+import { Button, EmptyState, LineChart, readFailureText, type ChartPoint, ReadError } from '../../ui-kit/index.ts';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
@@ -71,7 +71,13 @@ export function WeekCalories(): ReactElement | null {
               const points: ChartPoint[] = days.flatMap((d) => {
                 const line = d.totals.lines.find((l) => l.unit === unit);
                 return line
-                  ? [{ label: formatCivilDate(d.totals.journalDate, 'dayMonth'), value: Number(line.totalUnrounded) }]
+                  ? [
+                      {
+                        label: formatCivilDate(d.totals.journalDate, 'dayMonth'),
+                        date: d.totals.journalDate,
+                        value: Number(line.totalUnrounded),
+                      },
+                    ]
                   : [];
               });
               return (
@@ -81,6 +87,12 @@ export function WeekCalories(): ReactElement | null {
                   xLabel={tWidgets('widgets.week.x')}
                   yLabel={tWidgets('widgets.week.y', { unit: t(`food.unit.${unit}`) })}
                   points={points}
+                  range={{
+                    from: addDays(ctx.today, -6),
+                    to: ctx.today,
+                    fromLabel: formatCivilDate(addDays(ctx.today, -6), 'dayMonth'),
+                    toLabel: formatCivilDate(ctx.today, 'dayMonth'),
+                  }}
                 />
               );
             })}
@@ -144,6 +156,24 @@ export function QuickEnergy(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
   return linkButton(ctx.nav.href(ctx.nav.energy(ctx.today)), tWidgets('widgets.energy.action'));
+}
+
+/** For a fixed layout (ADR-053), which has no choice of its own: the most recently trained exercise. */
+export function LatestOneRM(): ReactElement | null {
+  const ctx = useStrengthContext();
+  if (!ctx) return null;
+  return (
+    <Loaded read={() => ctx.data.listSessions(null, null, 1)}>
+      {(sessions) => {
+        const first = [...(sessions[0]?.sets ?? [])].sort((a, b) => a.position - b.position)[0];
+        return first ? (
+          <Estimated1RM exerciseId={first.exerciseId} />
+        ) : (
+          <EmptyState text={tWidgets('widgets.oneRm.unset')} />
+        );
+      }}
+    </Loaded>
+  );
 }
 
 /** F-055: the best estimated one-rep max of the chosen exercise; the config holds only its id. */
@@ -223,14 +253,7 @@ export function PlateShortcut(): ReactElement | null {
     setOpen(true);
   };
   if (failed) {
-    return (
-      <div>
-        <p role="alert">{readFailureText(failed)}</p>
-        <Button variant="secondary" onPress={() => void show()}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
+    return <ReadError text={readFailureText(failed)} onRetry={() => void show()} />;
   }
   return (
     <>

@@ -8,7 +8,7 @@ import { entryTime, foodTrainerReads } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, BackControl, ListRow, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useOnline } from '../../platform/network.ts';
@@ -41,7 +41,7 @@ export function ClientFoodDayScreen() {
   );
 
   if ('redirect' in guard) return guard.redirect;
-  const back = <Button variant="secondary" label={t('action.back')} onPress={() => router.back()} />;
+  const back = <BackControl label={t('action.back')} onPress={() => router.back()} />;
   if (conn.status === 'loading') {
     return (
       <Screen>

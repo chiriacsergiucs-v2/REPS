@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState, type ReactElement, useRef } from 'rea
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
-import { Button, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
+import { Button, LoadingState, StatusTag, ReadError, useRetryName } from '../../../ui-kit/index.ts';
 import type { WorkoutDraft, WorkoutSession } from '@reps/domain-strength/model';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
@@ -26,6 +26,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   const [busy, setBusy] = useState(false);
   const today = civilDateAt(now(), zone);
   const starting = useRef(false);
+  const retryName = useRetryName(t('action.retry'));
 
   const unread = useUnreadNotes(ctx);
   const [noted, setNoted] = useState<WorkoutSession | null>(null);
@@ -140,21 +141,26 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   return (
     <div className="strength__card">
       {draft === 'loading' ? <LoadingState rows={1} /> : null}
-      {draft === 'unreadable' ? <p role="alert">{t('workouts.draftUnreadable')}</p> : null}
+      {draft === 'unreadable' ? <ReadError text={t('workouts.draftUnreadable')} /> : null}
       {current && current.status === 'unconfirmed' ? (
         <>
           <StatusTag tone="warn" text={t('workouts.unconfirmedCard')} />
           <p>{t('workouts.unconfirmedStartBlocked')}</p>
-          <Button variant="primary" busy={busy} onPress={() => void retry(current)}>
+          <Button
+            variant="secondary"
+            busy={busy}
+            onPress={() => void retry(current)}
+            {...(retryName ? { accessibleName: retryName } : {})}
+          >
             {t('action.retry')}
           </Button>
         </>
       ) : current ? (
-        <a className="btn btn--primary" href={nav.href(nav.active)}>
+        <a className="btn btn--secondary" href={nav.href(nav.active)}>
           <span className="btn__label">{t('journal.resumeWorkout')}</span>
         </a>
       ) : draft === null ? (
-        <Button variant="primary" onPress={() => void start()}>
+        <Button variant="secondary" onPress={() => void start()}>
           {t('journal.startWorkout')}
         </Button>
       ) : null}

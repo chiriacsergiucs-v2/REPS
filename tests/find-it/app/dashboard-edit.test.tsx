@@ -33,6 +33,28 @@ afterEach(async () => {
 
 const FOOD = () => t('journal.food.heading');
 const WORKOUT = () => t('journal.workout.heading');
+const GOALS = () => tWidgets('widgets.goals.title');
+/** The titles of the default home layout, the Daily Command Center (ADR-053), and its types. */
+const DAILY = () => [
+  FOOD(),
+  GOALS(),
+  tWidgets('widgets.addFood.title'),
+  tWidgets('widgets.water.title'),
+  WORKOUT(),
+  tWidgets('widgets.progress.title'),
+  tWidgets('widgets.note.title'),
+];
+const DAILY_TYPES = [
+  'food_today',
+  'goals_summary',
+  'add_food',
+  'water_today',
+  'workout_start',
+  'exercise_progress',
+  'trainer_note',
+];
+/** `list` with its first two items swapped: the first widget moved down once. */
+const swapped = <T,>([a, b, ...rest]: T[]) => [b, a, ...rest] as T[];
 const action = (name: string, widget: string) => tWidgets('dashboard.action', { action: name, widget });
 
 const layout = (...widgets: [type: string, size: 'S' | 'M' | 'L'][]): DashboardLayout => ({
@@ -87,9 +109,9 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
     await openEdit(user);
     const food = await screen.findByRole('group', { name: FOOD() });
     await user.click(within(food).getByRole('button', { name: action(tWidgets('dashboard.moveDown'), FOOD()) }));
-    expect(order()).toEqual([WORKOUT(), FOOD()]);
+    expect(order()).toEqual(swapped(DAILY()));
     expect(
-      await screen.findByText(tWidgets('dashboard.moved', { widget: FOOD(), position: '2', total: '2' })),
+      await screen.findByText(tWidgets('dashboard.moved', { widget: FOOD(), position: '2', total: '7' })),
     ).toBeTruthy();
     await waitFor(() =>
       expect(document.activeElement?.closest('[role="group"]')?.getAttribute('aria-label')).toBe(FOOD()),
@@ -97,7 +119,7 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
     await user.click(screen.getByRole('button', { name: tWidgets('dashboard.done') }));
     await waitFor(() => expect(screen.queryByRole('button', { name: tWidgets('dashboard.done') })).toBeNull());
     expect(identity.layoutSaves).toEqual([{ surface: 'client_home', baseRevision: null }]);
-    expect(identity.layouts.client_home?.layout.widgets.map((w) => w.type)).toEqual(['workout_start', 'food_today']);
+    expect(identity.layouts.client_home?.layout.widgets.map((w) => w.type)).toEqual(swapped(DAILY_TYPES));
     expect(screen.queryByRole('group')).toBeNull();
   });
 
@@ -119,28 +141,28 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
         name: action(tWidgets('dashboard.remove'), FOOD()),
       }),
     );
-    expect(order()).toEqual([WORKOUT()]);
+    expect(order()).toEqual(DAILY().slice(1));
     expect(await screen.findByText(tWidgets('dashboard.removed', { widget: FOOD() }))).toBeTruthy();
     // Focus goes to the neighbour's toolbar, never lost to the page.
     await waitFor(() =>
-      expect(document.activeElement?.closest('[role="group"]')?.getAttribute('aria-label')).toBe(WORKOUT()),
+      expect(document.activeElement?.closest('[role="group"]')?.getAttribute('aria-label')).toBe(GOALS()),
     );
 
     await user.click(screen.getByRole('button', { name: tWidgets('dashboard.add') }));
     const sheet = await screen.findByRole('dialog', { name: tWidgets('dashboard.add') });
     await user.click(within(sheet).getByRole('button', { name: FOOD() }));
-    expect(order()).toEqual([WORKOUT(), FOOD()]);
+    expect(order()).toEqual([...DAILY().slice(1), FOOD()]);
     expect(await screen.findByText(tWidgets('dashboard.added', { widget: FOOD() }))).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: tWidgets('dashboard.reset') }));
-    expect(order()).toEqual([FOOD(), WORKOUT()]);
+    expect(order()).toEqual(DAILY());
     await user.click(
       within(screen.getByRole('group', { name: FOOD() })).getByRole('button', {
         name: action(tWidgets('dashboard.moveDown'), FOOD()),
       }),
     );
     await user.click(screen.getByRole('button', { name: tWidgets('dashboard.cancel') }));
-    expect(order()).toEqual([FOOD(), WORKOUT()]);
+    expect(order()).toEqual(DAILY());
     expect(identity.layoutSaves).toEqual([]);
   });
 
@@ -168,13 +190,13 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
     await closeDeviceStore(); // relaunch
 
     home(width, identity);
-    await waitFor(() => expect(order()).toEqual([WORKOUT(), FOOD()]));
+    await waitFor(() => expect(order()).toEqual(swapped(DAILY())));
     await resetStrength();
     await closeDeviceStore();
 
     // Offline the server answers nothing; the device copy of the last saved layout is shown.
     home(width, fakeIdentity({ offline: true }));
-    await waitFor(() => expect(order()).toEqual([WORKOUT(), FOOD()]));
+    await waitFor(() => expect(order()).toEqual(swapped(DAILY())));
   });
 
   test('UIAC-SCR010-08 AC-F098-08 a save on a stale revision shows the conflict and the saved layout', async () => {
@@ -224,14 +246,14 @@ describe('a save in flight', () => {
       await user.click(button);
     }
     await user.click(screen.getByRole('button', { name: tWidgets('dashboard.cancel') }));
-    expect(order()).toEqual([FOOD(), WORKOUT()]);
+    expect(order()).toEqual(DAILY());
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('menuitem')).toBeNull();
-    expect(screen.getAllByRole('group')).toHaveLength(2);
+    expect(screen.getAllByRole('group')).toHaveLength(DAILY().length);
 
     await act(async () => answer());
     await waitFor(() => expect(screen.queryByRole('group')).toBeNull());
-    expect(identity.layouts.client_home?.layout.widgets.map((w) => w.type)).toEqual(['food_today', 'workout_start']);
+    expect(identity.layouts.client_home?.layout.widgets.map((w) => w.type)).toEqual(DAILY_TYPES);
   });
 });
 
@@ -260,12 +282,15 @@ describe('T-323 AC-F098-05 a stored widget this build cannot show', () => {
 
   test('on the screen, a stored type this build does not know is left out and reported without its id', async () => {
     const identity = fakeIdentity();
-    identity.layouts.client_home = record(1, layout(['water_today', 'S'], ['food_today', 'M'], ['workout_start', 'M']));
+    identity.layouts.client_home = record(
+      1,
+      layout(['not_a_widget', 'S'], ['food_today', 'M'], ['workout_start', 'M']),
+    );
     home(390, identity);
     expect(
       await screen.findByText(tWidgets('dashboard.droppedOne', { widgets: t('dashboard.unknownWidget') })),
     ).toBeTruthy();
     expect(order()).toEqual([FOOD(), WORKOUT()]);
-    expect(screen.queryByText(/water_today/)).toBeNull();
+    expect(screen.queryByText(/not_a_widget/)).toBeNull();
   });
 });

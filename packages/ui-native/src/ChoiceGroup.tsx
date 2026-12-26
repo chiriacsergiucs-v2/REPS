@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
-import { CHECK_MARK } from './marks.ts';
+import { Icon } from './Icon.tsx';
 import { useTheme } from './theme.tsx';
 import { MIN_TARGET } from './target.ts';
 
@@ -38,9 +38,7 @@ export function ChoiceGroup<V extends string>({
   const theme = useTheme();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={legend} style={{ gap: theme.spacing.space1 }}>
-      <AppText variant="caption" color="muted">
-        {legend}
-      </AppText>
+      <AppText>{legend}</AppText>
       <View
         style={
           stack ? { gap: theme.spacing.space1 } : { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }
@@ -59,7 +57,7 @@ export function ChoiceGroup<V extends string>({
               accessibilityState={{ selected, checked: selected, disabled }}
               disabled={disabled}
               onPress={() => onChange(option.value)}
-              style={{
+              style={({ pressed }) => ({
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: stack ? 'flex-start' : 'center',
@@ -70,13 +68,31 @@ export function ChoiceGroup<V extends string>({
                 borderRadius: stack ? theme.radius.md : theme.radius.pill,
                 borderWidth: 1,
                 borderColor: selected ? theme.colors.focus : theme.colors.controlBorder,
-                backgroundColor: selected && !stack ? theme.colors.brand : theme.colors.surface200,
-                opacity: disabled ? 0.4 : 1,
-              }}
+                backgroundColor: theme.colors.surface200,
+                overflow: 'hidden',
+                opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
+              })}
             >
+              {/* The web's brand tint (18% of the brand); the solid brand pill is the primary button's. */}
+              {selected ? (
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                    left: 0,
+                    backgroundColor: theme.colors.brand,
+                    opacity: 0.18,
+                  }}
+                />
+              ) : null}
               {/* The mark tells the chosen option apart without colour. */}
-              {selected ? <AppText color={stack ? 'focus' : 'brandInk'}>{CHECK_MARK}</AppText> : null}
-              <AppText color={selected ? (stack ? 'focus' : 'brandInk') : 'ink'}>{option.label}</AppText>
+              {selected ? <Icon name="check" color={theme.colors.focus} /> : null}
+              <AppText {...(selected ? { weight: '600' as const } : {})} shrink>
+                {option.label}
+              </AppText>
             </Pressable>
           );
         })}

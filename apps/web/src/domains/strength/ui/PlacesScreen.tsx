@@ -85,6 +85,11 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
   const [dialog, setDialog] = useState<'place' | 'tag' | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // The places as last drawn, for the undo of a removed tag (its toast outlives the render that showed it).
+  const latest = useRef(places);
+  useEffect(() => {
+    latest.current = places;
+  });
   const equipmentHeading = useRef<HTMLHeadingElement>(null);
   const watchRemoval = useFocusAfterRemoval();
 
@@ -127,14 +132,28 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
     return null;
   };
 
-  const saveTags = async (place: StrengthLocation, tags: string[]): Promise<string | null> => {
+  /** Saves the tags; `saved` shows the success toast. Answers the message of a refusal, or null. */
+  const saveTags = async (
+    place: StrengthLocation,
+    tags: string[],
+    saved: () => void = () => toast.show({ text: tPlaces('strength.location.saved'), tone: 'ok' }),
+  ): Promise<string | null> => {
     const input = { locationId: place.id, baseRevision: place.revision, tags };
     const done = await sendOnce(accountId, 'setLocationEquipment', input, (o) => server.setLocationEquipment(input, o));
     if (!done.ok) return refusal(done.error);
     setProblem(null);
     setPlaces((all) => (Array.isArray(all) ? all.map((p) => (p.id === place.id ? done.value : p)) : all));
-    toast.show({ text: tPlaces('strength.location.saved'), tone: 'ok' });
+    saved();
     return null;
+  };
+
+  const restoreTag = async (placeId: string, tag: string, at: number) => {
+    const all = latest.current;
+    const place = Array.isArray(all) ? all.find((p) => p.id === placeId) : undefined;
+    if (!place || place.equipmentTags.includes(tag)) return;
+    const tags = [...place.equipmentTags];
+    tags.splice(at, 0, tag);
+    setProblem(await saveTags(place, tags));
   };
 
   const removeTag = async (place: StrengthLocation, tag: string, row: Element | null) => {
@@ -145,6 +164,15 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
       await saveTags(
         place,
         place.equipmentTags.filter((other) => other !== tag),
+        () =>
+          toast.show({
+            text: tPlaces('strength.location.tagRemoved', { tag }),
+            tone: 'info',
+            action: {
+              label: t('action.undoDelete'),
+              onPress: () => void restoreTag(place.id, tag, place.equipmentTags.indexOf(tag)),
+            },
+          }),
       ),
     );
     setBusy(false);

@@ -119,7 +119,14 @@ export function MealTargetLines(props: {
 type Loaded = { accountId: AccountId; slots: MealSlot[]; targets: MealTarget[]; entries: FoodEntry[] };
 
 /** The goals screen's section: today's meals against their targets, and the form that sets one. */
-export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
+export function MealTargetsSection({
+  accountId,
+  onDirty,
+}: {
+  accountId: AccountId;
+  /** Whether the form holds input that is not saved: the screen asks before it is left. */
+  onDirty?: (dirty: boolean) => void;
+}) {
   const theme = useTheme();
   const { today, online } = useJournalContext();
   const [stored, setStored] = useState<Loaded | null>(null);
@@ -165,6 +172,7 @@ export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
     setSaved(false);
     setMessage(null);
     setProblems([]);
+    onDirty?.(true);
     setDraft((d) => ({ ...d, ...next }));
   };
 
@@ -204,6 +212,7 @@ export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
     }
     setDraft((d) => ({ ...d, energy: '', proteinG: '', fatG: '', carbohydrateG: '' }));
     setSaved(true);
+    onDirty?.(false);
     setAttempt((n) => n + 1);
   };
 
@@ -217,9 +226,7 @@ export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
   if (!loaded) return readError;
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      <AppText accessibilityRole="header" color="muted">
-        {tMealTargets('food.mealTargets.title')}
-      </AppText>
+      <AppText accessibilityRole="header">{tMealTargets('food.mealTargets.title')}</AppText>
       {readError}
       {loaded.slots.map((slot) => {
         const target = resolveMealTarget({ targets: loaded.targets, mealSlotId: slot.id, date: today });
@@ -281,6 +288,7 @@ export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={tMealTargets('food.mealTargets.saved')} /> : null}
       <Button
+        variant="secondary"
         label={busy ? t('state.saving') : tMealTargets('food.mealTargets.save')}
         disabled={busy}
         onPress={() => void submit()}

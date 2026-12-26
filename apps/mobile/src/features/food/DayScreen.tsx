@@ -19,9 +19,23 @@ import {
   type MealSlot,
 } from '@reps/domain-food';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, MenuButton, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BottomSheet,
+  Button,
+  IconButton,
+  List,
+  ListRow,
+  MenuButton,
+  ProgressRing,
+  Screen,
+  StatusBanner,
+  TextButton,
+  useTheme,
+} from '@reps/ui-native';
+import { PullToRefresh } from '../PullToRefresh.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
-import { Fragment, useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -58,7 +72,7 @@ export function DayTotalsLines({ totals }: { totals: DayTotals }) {
   const kj = lines.find((line) => line.unit === 'kJ');
   return (
     <View style={{ gap: theme.spacing.space1 }}>
-      <AppText>
+      <AppText weight="700">
         {kcal
           ? t('food.day.total', { kcal: kcal.displayTotal, entries: entriesText(count) })
           : t('food.day.totalKjOnly', { kj: kj?.displayTotal ?? '', entries: entriesText(count) })}
@@ -70,6 +84,7 @@ export function DayTotalsLines({ totals }: { totals: DayTotals }) {
 
 /** F-093: the day's logged energy against the person's own goal and, labelled, a trainer's; nothing is converted (D-302). */
 function GoalLines({ goals, date, totals }: { goals: FoodGoal[]; date: CivilDate; totals: DayTotals }) {
+  const theme = useTheme();
   const lines = (['client', 'trainer'] as const).flatMap((setBy) => {
     const goal = resolveGoal({ goals, date, setBy });
     const progress = goal ? goalProgress({ goal, totals }) : null;
@@ -78,12 +93,16 @@ function GoalLines({ goals, date, totals }: { goals: FoodGoal[]; date: CivilDate
       logged: formatEnergy(progress.total),
       goal: energyText(goal.energy.value, goal.energy.unit),
     });
-    return [{ setBy, text: setBy === 'trainer' ? [t('food.goals.trainerLabel'), text].join(' ') : text }];
+    const fraction = Number(progress.total) / Number(progress.goal);
+    return [{ setBy, fraction, text: setBy === 'trainer' ? [t('food.goals.trainerLabel'), text].join(' ') : text }];
   });
   return (
     <>
-      {lines.map(({ setBy, text }) => (
-        <AppText key={setBy}>{text}</AppText>
+      {lines.map(({ setBy, fraction, text }) => (
+        <View key={setBy} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+          <ProgressRing size={72} fraction={fraction} tone={setBy === 'trainer' ? 'brand' : 'accent'} />
+          <AppText shrink>{text}</AppText>
+        </View>
       ))}
     </>
   );
@@ -124,8 +143,18 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const setUndo = (entry: FoodEntry | null) => note({ undo: entry });
   const [slots, setSlots] = useState<ReadonlyArray<MealSlot>>([]);
   const [moving, setMoving] = useState<FoodEntry['id'] | null>(null);
+  const [adding, setAdding] = useState(false);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   const [restoring, restoreOnce] = useSingleFlight();
+  // Pull to refresh: the sections with their own reads follow `pull`; the spinner waits for the day and the goals.
+  const [pull, setPull] = useState(0);
+  const pulled = useRef<(() => void)[]>([]);
+  const refresh = () =>
+    new Promise<void>((resolve) => {
+      pulled.current.push(resolve);
+      setPull((n) => n + 1);
+      setAttempt((n) => n + 1);
+    });
   // The water total feeds the target progress: a water change reloads the sections that read it (Task 745).
   const [waterKey, setWaterKey] = useState(0);
   const waterChanged = useCallback(() => setWaterKey((n) => n + 1), []);
@@ -134,7 +163,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
     if (accountId === null) return;
     let live = true;
     const key = `${accountId}:${shown}`;
-    void foodData.getFoodDay({ date: shown, accountId }).then((day) => {
+    const dayRead = foodData.getFoodDay({ date: shown, accountId }).then((day) => {
       if (!live) return;
       if (day.ok) {
         loadedDays.set(key, day.value);
@@ -148,11 +177,14 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
         );
       } else setStored({ key, load: { kind: 'error', error: day.error } });
     });
-    void foodData.getGoals().then((result) => {
+    const goalsRead = foodData.getGoals().then((result) => {
       if (!live) return;
       // A failed read keeps the goals read before and says so.
       if (result.ok) setGoals(result.value);
       setGoalsError(result.ok ? null : result.error);
+    });
+    void Promise.all([dayRead, goalsRead]).then(() => {
+      if (live) for (const done of pulled.current.splice(0)) done();
     });
     return () => {
       live = false;
@@ -203,54 +235,81 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   };
 
   const day = load.kind === 'ready' ? load.day : null;
+  const addWays = [
+    { label: t('food.add.label'), open: () => foodRoutes.addLabel(shown) },
+    ...(FEATURE_F_005 && FEATURE_F_014
+      ? [{ label: t('food.catalog.search.open'), open: () => foodRoutes.search(shown) }]
+      : []),
+    { label: t('food.add.energyOnly'), open: () => foodRoutes.addEnergy(shown) },
+  ];
   const names = uniqueNames((day?.entries ?? []).map(entryName));
   return (
-    <Screen scroll>
+    <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
       <AppText variant="title">{t('food.day.title')}</AppText>
       <DayStepper date={shown} today={today} onChange={onDate} />
       {day ? <DayTotalsLines totals={day.totals} /> : null}
       {day ? <GoalLines goals={goals} date={shown} totals={day.totals} /> : null}
       {day && goalsError ? <RetryBlock error={goalsError} onRetry={reload} /> : null}
-      {day && day.entries.length > 0 ? (
-        <MacroTotals date={shown} accountId={accountId} reloadKey={attempt} totals={day.totals} />
-      ) : null}
-      <NutrientTotals date={shown} accountId={accountId} reloadKey={attempt} />
-      <TargetProgress date={shown} accountId={accountId} reloadKey={attempt + waterKey} />
-      {FEATURE_F_106 && day && slots.length > 0 ? (
-        <MealTargetLines accountId={accountId} date={shown} slots={slots} entries={day.entries} reloadKey={attempt} />
-      ) : null}
-      <Button label={t('food.add.label')} onPress={() => foodRoutes.addLabel(shown)} />
-      {FEATURE_F_005 && FEATURE_F_014 ? (
-        <Button variant="secondary" label={t('food.catalog.search.open')} onPress={() => foodRoutes.search(shown)} />
-      ) : null}
-      <Button variant="secondary" label={t('food.add.energyOnly')} onPress={() => foodRoutes.addEnergy(shown)} />
-      {/* One block per meal, under its name, instead of two long runs of per-meal buttons. */}
-      {FEATURE_F_038
-        ? slots.map((slot) => (
-            <View key={slot.id} style={{ gap: theme.spacing.space2 }}>
-              <AppText accessibilityRole="header">{slot.label}</AppText>
-              <Button
-                variant="secondary"
-                label={tSlot('food.entry.slot.add', { slot: slot.label })}
-                onPress={() => foodRoutes.addLabel(shown, slot.id)}
-              />
+      <Button icon="plus" label={t('journal.addFood')} onPress={() => setAdding(true)} />
+      <BottomSheet
+        open={adding}
+        title={t('journal.addFood')}
+        onClose={() => setAdding(false)}
+        footer={<Button label={t('action.close')} variant="secondary" onPress={() => setAdding(false)} />}
+      >
+        {addWays.map((way) => (
+          <Button
+            key={way.label}
+            variant="secondary"
+            label={way.label}
+            onPress={() => {
+              setAdding(false);
+              way.open();
+            }}
+          />
+        ))}
+      </BottomSheet>
+      {/* One row per meal with its two ways to add, named in full for a screen reader. */}
+      {FEATURE_F_038 ? (
+        <List>
+          {slots.map((slot) => (
+            <View
+              key={slot.id}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingVertical: theme.spacing.space1,
+                paddingLeft: theme.spacing.space4,
+                paddingRight: theme.spacing.space2,
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <AppText accessibilityRole="header">{slot.label}</AppText>
+              </View>
               {FEATURE_F_005 && FEATURE_F_014 ? (
-                <Button
-                  variant="secondary"
+                <IconButton
+                  icon="search"
+                  variant="plain"
                   label={t('food.catalog.search.forMeal', { slot: slot.label })}
                   onPress={() => foodRoutes.search(shown, slot.id)}
                 />
               ) : null}
+              <IconButton
+                icon="plus"
+                variant="plain"
+                label={tSlot('food.entry.slot.add', { slot: slot.label })}
+                onPress={() => foodRoutes.addLabel(shown, slot.id)}
+              />
             </View>
-          ))
-        : null}
+          ))}
+        </List>
+      ) : null}
       {writeError ? <StatusBanner tone="error" message={writeError} /> : null}
       {undo ? (
         <ListRow
           title={t('food.deleted')}
           trailing={
-            <Button
-              variant="secondary"
+            <TextButton
               label={t('action.undoDelete')}
               disabled={restoring}
               onPress={() => restoreOnce(() => restore(undo))}
@@ -262,46 +321,57 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       {load.kind === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
       {load.kind === 'offline' ? <StatusBanner message={t('food.day.offlineNotLoaded')} /> : null}
       {day && day.entries.length === 0 ? <AppText color="muted">{t('food.day.empty')}</AppText> : null}
-      {day?.entries.map((entry, index) => {
-        const slotLabel = slots.find((slot) => slot.id === entry.mealSlotId)?.label;
-        const startMove = FEATURE_F_103 && slots.length > 0 ? () => setMoving(entry.id) : undefined;
-        return (
-          <Fragment key={entry.id}>
-            <ListRow
-              title={entryName(entry)}
-              subtitle={entrySubtitle(entry, [entryTime(entry), slotLabel])}
-              onPress={() => foodRoutes.entry(entry.id)}
-              onLongPress={startMove}
-              trailing={
-                <MenuButton
-                  label={t('a11y.itemOptions', { item: names[index] ?? '' })}
-                  closeLabel={t('action.close')}
-                  items={[
-                    ...(startMove
-                      ? [{ label: tSlot('food.entry.slot.moveName', { name: entryName(entry) }), onPress: startMove }]
-                      : []),
-                    { label: t('action.delete'), tone: 'danger', onPress: () => confirmDelete(entry) },
-                  ]}
-                />
-              }
-            />
-            {moving === entry.id ? (
-              <MealMovePanel
-                accountId={accountId}
-                online={online}
-                entry={entry}
-                slots={slots}
-                onStale={reload}
-                onClose={(moved) => {
-                  setMoving(null);
-                  if (moved) reload();
-                }}
+      <List>
+        {day?.entries.map((entry, index) => {
+          const slotLabel = slots.find((slot) => slot.id === entry.mealSlotId)?.label;
+          const startMove = FEATURE_F_103 && slots.length > 0 ? () => setMoving(entry.id) : undefined;
+          return (
+            <Fragment key={entry.id}>
+              <ListRow
+                title={entryName(entry)}
+                subtitle={entrySubtitle(entry, [entryTime(entry), slotLabel])}
+                onPress={() => foodRoutes.entry(entry.id)}
+                onLongPress={startMove}
+                trailing={
+                  <MenuButton
+                    label={t('a11y.itemOptions', { item: names[index] ?? '' })}
+                    closeLabel={t('action.close')}
+                    items={[
+                      ...(startMove
+                        ? [{ label: tSlot('food.entry.slot.moveName', { name: entryName(entry) }), onPress: startMove }]
+                        : []),
+                      { label: t('action.delete'), tone: 'danger', onPress: () => confirmDelete(entry) },
+                    ]}
+                  />
+                }
               />
-            ) : null}
-          </Fragment>
-        );
-      })}
-      <Button variant="secondary" label={t('food.goals.link')} onPress={() => foodRoutes.goals()} />
+              {moving === entry.id ? (
+                <View style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+                  <MealMovePanel
+                    accountId={accountId}
+                    online={online}
+                    entry={entry}
+                    slots={slots}
+                    onStale={reload}
+                    onClose={(moved) => {
+                      setMoving(null);
+                      if (moved) reload();
+                    }}
+                  />
+                </View>
+              ) : null}
+            </Fragment>
+          );
+        })}
+      </List>
+      {day && day.entries.length > 0 ? (
+        <MacroTotals date={shown} accountId={accountId} reloadKey={attempt} totals={day.totals} />
+      ) : null}
+      <NutrientTotals date={shown} accountId={accountId} reloadKey={attempt} />
+      <TargetProgress date={shown} accountId={accountId} reloadKey={attempt + waterKey} />
+      {FEATURE_F_106 && day && slots.length > 0 ? (
+        <MealTargetLines accountId={accountId} date={shown} slots={slots} entries={day.entries} reloadKey={attempt} />
+      ) : null}
       <MoreLinks date={shown} />
       {FEATURE_F_124 ? (
         <MealSlotsSection
@@ -317,8 +387,9 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
         date={shown}
         accountId={accountId}
         onChanged={waterChanged}
+        pull={pull}
       />
-      <FastingSection accountId={accountId} />
+      <FastingSection accountId={accountId} pull={pull} />
     </Screen>
   );
 }

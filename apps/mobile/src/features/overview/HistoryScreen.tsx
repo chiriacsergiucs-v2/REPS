@@ -6,7 +6,7 @@ import { enoughFoodData, foodSeriesReads, HISTORY_RANGES, type HistoryRange, typ
 import { strengthSeriesReads, type StrengthDay } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, ChoiceGroup, Screen, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, ChoiceGroup, Screen, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
@@ -120,7 +120,7 @@ export function HistoryScreen() {
   if (accountId === null) return null;
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+      <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title" accessibilityRole="header">
         {t('charts.title')}
       </AppText>

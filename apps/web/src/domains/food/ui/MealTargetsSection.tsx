@@ -122,11 +122,10 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
   };
 
   const offline = !online || failed?.kind === 'offline';
-  const base = failed ? baseCommandMessage(failed) : null;
   const readError =
     failed && !offline ? (
       <div>
-        <p role="alert">{base ? t(base) : readFailureText(failed)}</p>
+        <p role="alert">{readFailureText(failed)}</p>
         <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
           {t('action.retry')}
         </Button>

@@ -15,7 +15,7 @@ import {
 } from '@reps/domain-food';
 import type { CivilDate } from '@reps/shared/time';
 import { Button, readFailureText } from '../../../ui-kit/index.ts';
-import { baseCommandMessage, type FoodContext } from './shared.ts';
+import type { FoodContext } from './shared.ts';
 import './food.css';
 
 /** The slot's line on a date: the total against the target, the target alone without a kcal entry, else no target. */
@@ -66,10 +66,9 @@ export function MealTargetLines(props: MealTargetLinesProps): ReactElement | nul
 
   // Offline the day view already says what it can show; nothing is added here.
   if (failed && online && failed.kind !== 'offline') {
-    const base = baseCommandMessage(failed);
     return (
       <div>
-        <p role="alert">{base ? t(base) : readFailureText(failed)}</p>
+        <p role="alert">{readFailureText(failed)}</p>
         <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
           {t('action.retry')}
         </Button>

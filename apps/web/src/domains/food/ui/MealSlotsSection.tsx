@@ -65,10 +65,9 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
   // Offline the day view already says what it can show; nothing is added here.
   if (load.kind === 'loading' || (load.kind === 'error' && (!online || load.error.kind === 'offline'))) return null;
   if (load.kind === 'error') {
-    const base = baseCommandMessage(load.error);
     return (
       <div>
-        <p role="alert">{base ? t(base) : readFailureText(load.error)}</p>
+        <p role="alert">{readFailureText(load.error)}</p>
         <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
           {t('action.retry')}
         </Button>

@@ -1,6 +1,7 @@
 // The Expo app's dashboard host (F-098, ADR-033, Task 759; spec SCR-010 and SCR-069, WCAG 2.2 SC 2.5.7): the widgets of one
 // surface in list order on the same 2-column rules as the web (S half width, M and L full width, L double height), and an
-// edit mode with buttons only: move up and down, size, remove, add, reset, done and cancel. Each change goes through the
+// edit mode where every change has a button: move up and down, size, remove, add, reset, done and cancel. Dragging by a
+// widget's handle is an enhancement over the move buttons (Task 760) and calls the same move. Each change goes through the
 // shared model (C-PL-06), is announced to a screen reader and is saved by C-ID-14 with the base revision. A type with
 // config is chosen when added and can be configured again. Types the app knows but has no native view for stay in the
 // layout, are not drawn and cannot be added here, so saving from the phone never loses a widget added on the web
@@ -29,16 +30,19 @@ import {
   AppText,
   BottomSheet,
   Button,
+  Icon,
   IconButton,
   OfflineBanner,
   Surface,
   TextButton,
+  useReduceMotion,
   useTheme,
 } from '@reps/ui-native';
 import { confirmDiscard } from '../confirm-discard.ts';
 import { WidgetContext } from '../widget-context.ts';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, useWindowDimensions, View } from 'react-native';
+import Sortable from 'react-native-sortables';
 import { newOperationId } from '../../platform/commands.ts';
 import { useOnline } from '../../platform/network.ts';
 import { LayoutTools } from './LayoutTools.tsx';
@@ -57,6 +61,17 @@ export type NativeViews = Readonly<
     }
   >
 >;
+
+/** With reduced motion on, a drag neither scales, fades nor glides. */
+const STILL = {
+  activationAnimationDuration: 0,
+  dropAnimationDuration: 0,
+  activeItemScale: 1,
+  activeItemShadowOpacity: 0,
+  inactiveItemOpacity: 1,
+  itemEntering: null,
+  itemExiting: null,
+} as const;
 
 /** The one sheet of edit mode: the list to add from, then a new or a placed widget's chooser. */
 type Sheet = { kind: 'add' } | { kind: 'choose'; type: string } | { kind: 'configure'; id: string; type: string };
@@ -99,6 +114,7 @@ export function DashboardHost({
 }: HostProps) {
   const theme = useTheme();
   const online = useOnline();
+  const reduceMotion = useReduceMotion();
   // At a large font a half-width widget clips its text (1.4.4).
   const { fontScale } = useWindowDimensions();
   const [sheet, setSheet] = useState<Sheet | null>(null);
@@ -123,20 +139,22 @@ export function DashboardHost({
   };
   const indexOf = (id: string) => layout.widgets.findIndex((w) => w.id === id);
 
-  const move = (placement: WidgetPlacement, direction: -1 | 1) => {
-    const at = visible.findIndex((w) => w.id === placement.id);
-    const neighbour = visible[at + direction];
-    if (!neighbour) return;
+  // `position` counts the widgets shown here; the layout may also hold types without a view in this app.
+  const moveTo = (placement: WidgetPlacement, position: number) => {
+    const neighbour = visible[position];
+    if (!neighbour || neighbour.id === placement.id || dashboard.saving) return;
     const to = indexOf(neighbour.id);
     apply(
       moveWidget(layout, placement.id, to),
       tWidgets('dashboard.moved', {
         widget: titleOf(placement.type),
-        position: String(at + direction + 1),
+        position: String(position + 1),
         total: String(visible.length),
       }),
     );
   };
+  const move = (placement: WidgetPlacement, direction: -1 | 1) =>
+    moveTo(placement, visible.findIndex((w) => w.id === placement.id) + direction);
 
   const present = new Set(layout.widgets.map((w) => w.type));
   const available = registry.filter((spec) => views[spec.type] && (!spec.singleton || !present.has(spec.type)));
@@ -177,6 +195,108 @@ export function DashboardHost({
             widget: titleOf(sheet.type),
           });
 
+  const cards = visible.map((placement, index) => {
+    const view = views[placement.type];
+    const spec = registry.find((s) => s.type === placement.type);
+    if (!view) return null;
+    const title = view.title();
+    const name = (action: string) => tWidgets('dashboard.action', { action, widget: title });
+    return (
+      <View
+        key={placement.id}
+        testID="dashboard-widget"
+        style={{
+          width: placement.size === 'S' && fontScale <= 1.3 ? '48.5%' : '100%',
+          minHeight: placement.size === 'L' ? 240 : undefined,
+        }}
+      >
+        <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2, flexGrow: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
+            <View style={{ flex: 1 }}>
+              <AppText accessibilityRole="header">{title}</AppText>
+            </View>
+            {dashboard.editing && visible.length > 1 ? (
+              <Sortable.Handle>
+                {/* A touch gesture only; a screen reader uses the move buttons. */}
+                <View
+                  testID="dashboard-drag-handle"
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Icon name="more-vertical" color={theme.colors.ink} />
+                </View>
+              </Sortable.Handle>
+            ) : null}
+          </View>
+          <WidgetContext.Provider value={{ name: title, editing: dashboard.editing }}>
+            {view.render(placement)}
+          </WidgetContext.Provider>
+          {dashboard.editing ? (
+            <View
+              style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}
+            >
+              {/* Both stay and are disabled at the ends, so screen-reader focus is not lost. */}
+              <IconButton
+                icon="chevron-up"
+                label={name(tWidgets('dashboard.moveUp'))}
+                disabled={dashboard.saving || index === 0}
+                onPress={() => move(placement, -1)}
+              />
+              <IconButton
+                icon="chevron-down"
+                label={name(tWidgets('dashboard.moveDown'))}
+                disabled={dashboard.saving || index === visible.length - 1}
+                onPress={() => move(placement, 1)}
+              />
+              {spec && spec.sizes.length > 1
+                ? spec.sizes
+                    .filter((size) => size !== placement.size)
+                    .map((size) => (
+                      <Button
+                        key={size}
+                        label={tWidgets(SIZE_KEY[size])}
+                        accessibilityLabel={name(`${tWidgets('dashboard.size')}: ${tWidgets(SIZE_KEY[size])}`)}
+                        variant="secondary"
+                        disabled={dashboard.saving}
+                        onPress={() =>
+                          apply(
+                            resizeWidget(layout, registry, placement.id, size),
+                            tWidgets('dashboard.resized', { widget: title, size: tWidgets(SIZE_KEY[size]) }),
+                          )
+                        }
+                      />
+                    ))
+                : null}
+              {spec?.configKeys?.length && view.configure ? (
+                <IconButton
+                  icon="pencil"
+                  label={name(tWidgets('dashboard.configure'))}
+                  disabled={dashboard.saving}
+                  onPress={() => setSheet({ kind: 'configure', id: placement.id, type: placement.type })}
+                />
+              ) : null}
+              {spec?.removable ? (
+                <IconButton
+                  icon="trash"
+                  label={name(tWidgets('dashboard.remove'))}
+                  variant="danger"
+                  disabled={dashboard.saving}
+                  onPress={() =>
+                    apply(
+                      removeWidget(layout, registry, placement.id),
+                      tWidgets('dashboard.removed', { widget: title }),
+                    )
+                  }
+                />
+              ) : null}
+            </View>
+          ) : null}
+        </Surface>
+      </View>
+    );
+  });
+
   return (
     <View style={{ gap: theme.spacing.space4 }}>
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
@@ -190,92 +310,25 @@ export function DashboardHost({
         </AppText>
       ) : null}
       {visible.length === 0 && empty ? <AppText>{empty}</AppText> : null}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
-        {visible.map((placement, index) => {
-          const view = views[placement.type];
-          const spec = registry.find((s) => s.type === placement.type);
-          if (!view) return null;
-          const title = view.title();
-          const name = (action: string) => tWidgets('dashboard.action', { action, widget: title });
-          return (
-            <View
-              key={placement.id}
-              testID="dashboard-widget"
-              style={{
-                width: placement.size === 'S' && fontScale <= 1.3 ? '48.5%' : '100%',
-                minHeight: placement.size === 'L' ? 240 : undefined,
-              }}
-            >
-              <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2, flexGrow: 1 }}>
-                <AppText accessibilityRole="header">{title}</AppText>
-                <WidgetContext.Provider value={{ name: title, editing: dashboard.editing }}>
-                  {view.render(placement)}
-                </WidgetContext.Provider>
-                {dashboard.editing ? (
-                  <View
-                    style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}
-                  >
-                    {/* Both stay and are disabled at the ends, so screen-reader focus is not lost. */}
-                    <IconButton
-                      icon="chevron-up"
-                      label={name(tWidgets('dashboard.moveUp'))}
-                      disabled={dashboard.saving || index === 0}
-                      onPress={() => move(placement, -1)}
-                    />
-                    <IconButton
-                      icon="chevron-down"
-                      label={name(tWidgets('dashboard.moveDown'))}
-                      disabled={dashboard.saving || index === visible.length - 1}
-                      onPress={() => move(placement, 1)}
-                    />
-                    {spec && spec.sizes.length > 1
-                      ? spec.sizes
-                          .filter((size) => size !== placement.size)
-                          .map((size) => (
-                            <Button
-                              key={size}
-                              label={tWidgets(SIZE_KEY[size])}
-                              accessibilityLabel={name(`${tWidgets('dashboard.size')}: ${tWidgets(SIZE_KEY[size])}`)}
-                              variant="secondary"
-                              disabled={dashboard.saving}
-                              onPress={() =>
-                                apply(
-                                  resizeWidget(layout, registry, placement.id, size),
-                                  tWidgets('dashboard.resized', { widget: title, size: tWidgets(SIZE_KEY[size]) }),
-                                )
-                              }
-                            />
-                          ))
-                      : null}
-                    {spec?.configKeys?.length && view.configure ? (
-                      <IconButton
-                        icon="pencil"
-                        label={name(tWidgets('dashboard.configure'))}
-                        disabled={dashboard.saving}
-                        onPress={() => setSheet({ kind: 'configure', id: placement.id, type: placement.type })}
-                      />
-                    ) : null}
-                    {spec?.removable ? (
-                      <IconButton
-                        icon="trash"
-                        label={name(tWidgets('dashboard.remove'))}
-                        variant="danger"
-                        disabled={dashboard.saving}
-                        onPress={() =>
-                          apply(
-                            removeWidget(layout, registry, placement.id),
-                            tWidgets('dashboard.removed', { widget: title }),
-                          )
-                        }
-                      />
-                    ) : null}
-                  </View>
-                ) : null}
-              </Surface>
-            </View>
-          );
-        })}
-      </View>
+      {dashboard.editing ? (
+        <Sortable.Flex
+          customHandle
+          sortEnabled={!dashboard.saving}
+          flexDirection="row"
+          flexWrap="wrap"
+          gap={theme.spacing.space2}
+          width="fill"
+          onDragEnd={({ fromIndex, toIndex }) => {
+            const dragged = visible[fromIndex];
+            if (dragged) moveTo(dragged, toIndex);
+          }}
+          {...(reduceMotion ? STILL : {})}
+        >
+          {cards}
+        </Sortable.Flex>
+      ) : (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>{cards}</View>
+      )}
       {dashboard.editing ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <Button

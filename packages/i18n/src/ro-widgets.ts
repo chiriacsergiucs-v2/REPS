@@ -106,6 +106,12 @@ export const roWidgets = {
   'dashboard.file.wrongSurface': 'Fișierul este pentru alt ecran.',
   'dashboard.file.refused': 'Fișierul conține widgeturi sau setări care nu sunt permise aici.',
   'dashboard.moved': '{widget}: poziția {position} din {total}',
+  'dashboard.drag': 'Trage',
+  'dashboard.drag.role': 'element care se poate reordona',
+  'dashboard.drag.instructions':
+    'Apasă Spațiu sau Enter ca să ridici widgetul, mută-l cu săgețile, apoi apasă din nou Spațiu sau Enter. Esc anulează.',
+  'dashboard.drag.start': 'Ai ridicat widgetul {widget}.',
+  'dashboard.drag.cancelled': 'Mutare anulată: {widget}',
   'dashboard.moveDown': 'Mută jos',
   'dashboard.moveUp': 'Mută sus',
   'dashboard.remove': 'Elimină',

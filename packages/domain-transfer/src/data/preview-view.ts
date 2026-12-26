@@ -3,7 +3,7 @@
 import { parseReps } from '@reps/domain-strength';
 import { parseDecimalRo } from '@reps/shared/decimal';
 import { parseCivilDate } from '@reps/shared/time';
-import type { LoadUnit, PreviewRow, RowFix, RowStatus } from './types.ts';
+import type { LoadUnit, PreviewRow, RowFix, RowStatus } from '../model/index.ts';
 
 export const ROW_STATUS_KEYS = {
   ready: 'import.status.ready',

@@ -35,7 +35,7 @@ export function AccentSection() {
               style={{
                 width: MIN_TARGET,
                 height: MIN_TARGET,
-                borderRadius: theme.radius.pill,
+                borderRadius: MIN_TARGET / 2,
                 // The ring tells the chosen dot apart without colour; the hairline keeps a dot visible on a light page.
                 borderWidth: selected ? 4 : 1,
                 borderColor: selected ? theme.colors.ink : theme.colors.controlBorder,

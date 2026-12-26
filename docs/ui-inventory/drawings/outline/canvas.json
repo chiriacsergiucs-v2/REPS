@@ -1,0 +1,205 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "at": "2026-12-15T21:30:00Z",
+  "v": 1
+ },
+ "title": "Reps outline drawings",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "UI-001-outline-dark.dc.html": {
+   "x": 0,
+   "y": 220,
+   "w": 390,
+   "h": 844,
+   "title": "UI-001 · dark outline"
+  },
+  "UI-004-outline-dark.dc.html": {
+   "x": 470,
+   "y": 220,
+   "w": 390,
+   "h": 844,
+   "title": "UI-004 · dark outline"
+  },
+  "UI-005-outline-dark.dc.html": {
+   "x": 940,
+   "y": 220,
+   "w": 390,
+   "h": 844,
+   "title": "UI-005 · dark outline"
+  },
+  "UI-006-outline-dark.dc.html": {
+   "x": 1410,
+   "y": 220,
+   "w": 390,
+   "h": 844,
+   "title": "UI-006 · dark outline"
+  },
+  "UI-009-outline-dark.dc.html": {
+   "x": 1880,
+   "y": 220,
+   "w": 390,
+   "h": 844,
+   "title": "UI-009 · dark outline"
+  },
+  "UI-010-outline-dark.dc.html": {
+   "x": 2350,
+   "y": 220,
+   "w": 390,
+   "h": 844,
+   "title": "UI-010 · dark outline"
+  },
+  "UI-012-outline-dark.dc.html": {
+   "x": 2820,
+   "y": 220,
+   "w": 390,
+   "h": 844,
+   "title": "UI-012 · dark outline"
+  },
+  "UI-019-outline-dark.dc.html": {
+   "x": 3290,
+   "y": 220,
+   "w": 390,
+   "h": 844,
+   "title": "UI-019 · dark outline"
+  },
+  "UI-004-daily-outline-dark.dc.html": {
+   "x": 3760,
+   "y": 220,
+   "w": 390,
+   "h": 844,
+   "title": "UI-004 · daily · dark outline"
+  },
+  "UI-004-training-outline-dark.dc.html": {
+   "x": 4230,
+   "y": 220,
+   "w": 390,
+   "h": 844,
+   "title": "UI-004 · training · dark outline"
+  },
+  "UI-004-progress-outline-dark.dc.html": {
+   "x": 4700,
+   "y": 220,
+   "w": 390,
+   "h": 844,
+   "title": "UI-004 · progress · dark outline"
+  },
+  "UI-001-outline-light.dc.html": {
+   "x": 0,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "UI-001 · light outline"
+  },
+  "UI-004-outline-light.dc.html": {
+   "x": 470,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "UI-004 · light outline"
+  },
+  "UI-005-outline-light.dc.html": {
+   "x": 940,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "UI-005 · light outline"
+  },
+  "UI-006-outline-light.dc.html": {
+   "x": 1410,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "UI-006 · light outline"
+  },
+  "UI-009-outline-light.dc.html": {
+   "x": 1880,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "UI-009 · light outline"
+  },
+  "UI-010-outline-light.dc.html": {
+   "x": 2350,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "UI-010 · light outline"
+  },
+  "UI-012-outline-light.dc.html": {
+   "x": 2820,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "UI-012 · light outline"
+  },
+  "UI-019-outline-light.dc.html": {
+   "x": 3290,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "UI-019 · light outline"
+  },
+  "UI-004-daily-outline-light.dc.html": {
+   "x": 3760,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "UI-004 · daily · light outline"
+  },
+  "UI-004-training-outline-light.dc.html": {
+   "x": 4230,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "UI-004 · training · light outline"
+  },
+  "UI-004-progress-outline-light.dc.html": {
+   "x": 4700,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "UI-004 · progress · light outline"
+  }
+ },
+ "order": [
+  "UI-001-outline-dark.dc.html",
+  "UI-004-outline-dark.dc.html",
+  "UI-005-outline-dark.dc.html",
+  "UI-006-outline-dark.dc.html",
+  "UI-009-outline-dark.dc.html",
+  "UI-010-outline-dark.dc.html",
+  "UI-012-outline-dark.dc.html",
+  "UI-019-outline-dark.dc.html",
+  "UI-004-daily-outline-dark.dc.html",
+  "UI-004-training-outline-dark.dc.html",
+  "UI-004-progress-outline-dark.dc.html",
+  "UI-001-outline-light.dc.html",
+  "UI-004-outline-light.dc.html",
+  "UI-005-outline-light.dc.html",
+  "UI-006-outline-light.dc.html",
+  "UI-009-outline-light.dc.html",
+  "UI-010-outline-light.dc.html",
+  "UI-012-outline-light.dc.html",
+  "UI-019-outline-light.dc.html",
+  "UI-004-daily-outline-light.dc.html",
+  "UI-004-training-outline-light.dc.html",
+  "UI-004-progress-outline-light.dc.html"
+ ],
+ "notes": {
+  "o1": {
+   "kind": "title1",
+   "maxW": 5200,
+   "text": "Outline surface (default, ADR-055) · dark and light · five-item navigation and the three home layouts",
+   "x": 0,
+   "y": 0
+  }
+ },
+ "noteOrder": [
+  "o1"
+ ],
+ "designSystems": []
+}

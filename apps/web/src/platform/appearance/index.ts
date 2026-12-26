@@ -1,14 +1,15 @@
-// Appearance (Task 694, ADR-031): the light, dark or follow-system mode and the glass or solid surface. Everyone chooses
+// Appearance (Task 694, ADR-031): the light, dark or follow-system mode and the outline, glass or solid surface. Everyone chooses
 // on their own device; the choice is kept on this device only and is never sent anywhere (ADR-031 point 7, Question 162).
 // A device with no choice uses the admin defaults (`identity_app_settings`), cached here after the last read. `glassAllowed:
-// false` and a device that asks for less transparency always give solid. The result is written to the root element as
-// `data-mode` (light or dark) and `data-surface` (glass or solid); the design-system artifact defines the look.
+// false` and a device that asks for less transparency turn glass into solid (ADR-055). The result is written to the root element as
+// `data-mode` (light or dark) and `data-surface` (outline, glass or solid); the design-system artifact defines the look.
 import {
   ACCENTS,
   FALLBACK_DEFAULTS,
   MODES,
   SURFACES,
   parseAccentSettings,
+  shownSurface,
   type Accent,
   type AppDefaults,
   type Mode,
@@ -33,7 +34,7 @@ export const CHOICE_KEY = 'reps-appearance';
 export const DEFAULTS_KEY = 'reps-app-defaults';
 
 const isMode = (v: unknown): v is Mode => v === 'system' || v === 'light' || v === 'dark';
-const isSurface = (v: unknown): v is Surface => v === 'glass' || v === 'solid';
+const isSurface = (v: unknown): v is Surface => SURFACES.some((surface) => surface === v);
 
 /** The effective appearance. Pure; the order is: admin lock, device choice, admin default. */
 export function resolveAppearance(choice: AppearanceChoice, defaults: AppDefaults, env: Environment): Resolved {
@@ -41,7 +42,7 @@ export function resolveAppearance(choice: AppearanceChoice, defaults: AppDefault
   const wanted = choice.surface ?? defaults.surface;
   return {
     mode: mode === 'system' ? (env.systemDark ? 'dark' : 'light') : mode,
-    surface: !defaults.glassAllowed || env.reducedTransparency ? 'solid' : wanted,
+    surface: shownSurface(wanted, !defaults.glassAllowed || env.reducedTransparency),
     ...(choice.design && choice.design !== 'reps' ? { design: choice.design } : {}),
   };
 }

@@ -53,10 +53,11 @@ export const roIdentity = {
   'appearance.mode.light': 'Luminos',
   'appearance.mode.dark': 'Întunecat',
   'appearance.surface': 'Suprafață',
+  'appearance.surface.outline': 'Contur',
   'appearance.surface.glass': 'Sticlă',
   'appearance.surface.solid': 'Solidă',
   'appearance.note': 'Alegerea rămâne pe acest dispozitiv.',
-  'appearance.glassOff': 'Suprafața de sticlă este oprită de administrator. Se folosește suprafața solidă.',
+  'appearance.glassOff': 'Suprafața de sticlă este oprită de administrator.',
   // Accent colour (Task 228, F-124): the copy of the UI-173 drawing (SCR-097).
   'account.theme.accent': 'Culoare de accent',
   'account.theme.accent.brand': 'Verde',

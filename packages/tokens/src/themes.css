@@ -24,7 +24,8 @@
   --brand: #a48169;
 }
 
-:root[data-theme='quiet-luxury'][data-mode='dark'][data-surface='solid'] {
+:root[data-theme='quiet-luxury'][data-mode='dark'][data-surface='solid'],
+:root[data-theme='quiet-luxury'][data-mode='dark'][data-surface='outline'] {
   --surface-200: #312d29;
   --glass-edge: none;
   --glass-blur: none;
@@ -54,7 +55,8 @@
   --brand: #a48169;
 }
 
-:root[data-theme='quiet-luxury'][data-mode='light'][data-surface='solid'] {
+:root[data-theme='quiet-luxury'][data-mode='light'][data-surface='solid'],
+:root[data-theme='quiet-luxury'][data-mode='light'][data-surface='outline'] {
   --surface-200: #fcf9f5;
   --glass-edge: none;
   --glass-blur: none;
@@ -84,7 +86,8 @@
   --brand: #6b9ee4;
 }
 
-:root[data-theme='liquid-glass'][data-mode='dark'][data-surface='solid'] {
+:root[data-theme='liquid-glass'][data-mode='dark'][data-surface='solid'],
+:root[data-theme='liquid-glass'][data-mode='dark'][data-surface='outline'] {
   --surface-200: #213a5c;
   --glass-edge: none;
   --glass-blur: none;
@@ -114,7 +117,8 @@
   --brand: #4380d6;
 }
 
-:root[data-theme='liquid-glass'][data-mode='light'][data-surface='solid'] {
+:root[data-theme='liquid-glass'][data-mode='light'][data-surface='solid'],
+:root[data-theme='liquid-glass'][data-mode='light'][data-surface='outline'] {
   --surface-200: #f7fbfd;
   --glass-edge: none;
   --glass-blur: none;
@@ -144,7 +148,8 @@
   --brand: #c1c7cc;
 }
 
-:root[data-theme='dark-titanium'][data-mode='dark'][data-surface='solid'] {
+:root[data-theme='dark-titanium'][data-mode='dark'][data-surface='solid'],
+:root[data-theme='dark-titanium'][data-mode='dark'][data-surface='outline'] {
   --surface-200: #1f2329;
   --glass-edge: none;
   --glass-blur: none;
@@ -174,7 +179,8 @@
   --brand: #2f353d;
 }
 
-:root[data-theme='dark-titanium'][data-mode='light'][data-surface='solid'] {
+:root[data-theme='dark-titanium'][data-mode='light'][data-surface='solid'],
+:root[data-theme='dark-titanium'][data-mode='light'][data-surface='outline'] {
   --surface-200: #f8f9fb;
   --glass-edge: none;
   --glass-blur: none;

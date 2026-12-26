@@ -13,6 +13,7 @@ import './ui-kit/shell.css';
 import './ui-kit/screens.css';
 import './app/dashboard/dashboard.css';
 import './ui-kit/designs.css';
+import './ui-kit/outline.css';
 import { App } from './app/App.tsx';
 import { FrameRefusal, isFramed } from './app/FrameGuard.tsx';
 import { registerServiceWorker } from './app/pwa/update.ts';

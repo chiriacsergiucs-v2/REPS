@@ -163,6 +163,7 @@ export function applyDesign(base: NativeTheme, id: DesignId): NativeTheme {
   return {
     ...base,
     colors: { ...mode.colors, surface200: base.glass ? mode.colors.surface200 : mode.surfaceSolid },
-    radius: { ...base.radius, md: design.radius.md, lg: design.radius.lg },
+    // The outline surface keeps its own shapes under every design (ADR-055).
+    radius: base.id.endsWith('outline') ? base.radius : { ...base.radius, md: design.radius.md, lg: design.radius.lg },
   };
 }

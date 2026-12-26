@@ -45978,6 +45978,148 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 914,
+      "title": "Outlined surface in the design-system artifact and generated tokens, dark and light",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          913
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the design-system artifact, when its tokens are read, then an outline surface exists for dark and light.",
+          "Given the generated tokens, when the theme contrast test runs, then every theme passes on the outline surface."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request 509. Design-system artifact updated to version 4 (themes dark-outline and light-outline, radius-outline tokens) and tokens.json, native.ts and web.css regenerated; contrast and token tests pass locally. NOT done: not merged; the soft background glow and component shapes are built in Tasks 916 and 917; not seen on a device.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 915,
+      "title": "Database and shared model accept the outline surface and make it the default",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          914
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given an admin who never changed the default surface, when the migration runs, then the default is outline.",
+          "Given an admin who set a default, when the migration runs, then it is unchanged.",
+          "Given glass is not allowed, when a device chose outline, then outline is shown."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request 509. Migration 20261231140200, shared model, web and phone surface choice (Contur) done; web and phone tests pass locally. NOT done: no test covers its changed-or-not rule; not merged. CI S3 sql passed on this pull request.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 916,
+      "title": "Web: outlined components, tab bar and surface choice",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          915
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the appearance settings, when Contur, Sticlă or Solid is chosen, then the screens show it and the device keeps it.",
+          "Given a screen with several actions, when outline is shown, then only the main action is a solid button."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request 509. Web: outline shapes, glow, tab bar with a marker and the Contur choice; checked with a static page using the built styles, not with a signed-in app. NOT done: not merged, not deployed, not seen on a device.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 917,
+      "title": "Mobile: outlined components, tab bar and surface choice in ui-native and the Expo app",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          915
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the appearance settings on a phone, when outline is chosen, then the native screens show it.",
+          "Given a device with no choice, when the app opens, then the default surface is shown."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request 509. Phone app: outline radii in the generated native theme, kept under every design theme, and a wider tab marker; phone tests and typecheck pass locally. NOT done: no background glow on the phone (no gradient library), not merged, not built, not seen on a device.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 918,
+      "title": "Verify the outlined surface and redraw screens with the five-item navigation and home layouts",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          916,
+          917
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given every theme, mode and surface, when the contrast and layout checks run, then they pass.",
+          "Given the screen drawings, when they are read, then they show the current five-item navigation in the outline surface."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request 509. Outline drawings with the five-item navigation and the three home layouts in docs/ui-inventory/drawings/outline; contrast tests pass; independent review findings fixed. NOT done: the presentation page does not show the outline drawings (it has glass and solid only), no layout check in a signed-in app, not merged.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's request for the outlined style (ADR-055)."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

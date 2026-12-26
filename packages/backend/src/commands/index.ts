@@ -72,6 +72,8 @@ export type CommandName =
   | 'food_swap_plan_item'
   | 'food_lock_plan_item'
   | 'food_unlock_plan_item'
+  // planned day to the diary (Task 170, C-FO-85; screen Task 323)
+  | 'food_add_plan_day_to_diary'
   // food grocery list (Task 166, C-FO-90 to C-FO-92)
   | 'food_save_grocery_list'
   | 'food_check_grocery_item'

@@ -7,6 +7,8 @@
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
 import { tPrep } from '@reps/i18n/food-prep';
+import { backendScheduleServer } from '../domains/strength/index.ts';
+import { readTrainingWeek } from './training-aware-plan.ts';
 import { t } from '@reps/i18n';
 import { useEffect, useState, type ComponentProps, type ComponentType, type ReactElement } from 'react';
 import {
@@ -50,8 +52,10 @@ import {
   RecipeBuilderScreen,
   RecipeTabs,
   GroceryScreen,
+  PlanBuilderScreen,
   PlanReviewScreen,
   PlanScreen,
+  type PlanBuilderScreenProps,
   RecipeScreen,
   RecipeLinkScreen,
   RecipeSourceLinks,
@@ -70,6 +74,7 @@ import {
   foodMealTargets,
   foodPersonalFoods,
   foodGrocery,
+  foodPlanDiary,
   foodPlans,
   foodRecipes,
   foodServings,
@@ -567,6 +572,29 @@ function PlanRoute(): ReactElement | null {
       recipes={foodRecipes}
       mealSlots={foodMealSlots}
       {...(__FEATURE_F_113__ ? { reviewPath: FOOD_PATHS.planReview } : {})}
+      {...(__FEATURE_F_110__ || __FEATURE_F_112__ || __FEATURE_F_129__
+        ? {
+            builderLinks: (
+              <>
+                {__FEATURE_F_129__ ? (
+                  <a className="link link--standalone" href={href(FOOD_PATHS.planNew)}>
+                    {tPlan('food.plan.generate.title')}
+                  </a>
+                ) : null}
+                {__FEATURE_F_112__ ? (
+                  <a className="link link--standalone" href={href(FOOD_PATHS.planSlots)}>
+                    {tPlan('food.plan.slots.title')}
+                  </a>
+                ) : null}
+                {__FEATURE_F_110__ ? (
+                  <a className="link link--standalone" href={href(FOOD_PATHS.planTraining)}>
+                    {tPlan('food.plan.training.title')}
+                  </a>
+                ) : null}
+              </>
+            ),
+          }
+        : {})}
       {...(__FEATURE_F_118__ || (__FEATURE_F_114__ && __FEATURE_F_115__ && __FEATURE_F_017__)
         ? {
             groceryLink: (
@@ -615,6 +643,34 @@ function PlanReviewRoute(): ReactElement | null {
       recipes={foodRecipes}
       mealSlots={foodMealSlots}
       planPath={FOOD_PATHS.plan}
+      {...(__FEATURE_F_129__ ? { diary: foodPlanDiary } : {})}
+    />
+  );
+}
+
+/** Stable, so the builder reads the training week once per week shown. */
+const trainingWeek: PlanBuilderScreenProps['readTrainingWeek'] =
+  __FEATURE_F_110__ && __FEATURE_F_018__ && __FEATURE_F_108__
+    ? (weekStart) => readTrainingWeek(backendScheduleServer, weekStart)
+    : undefined;
+
+/** RT-85, RT-86 SCR-085 and RT-87 SCR-083 (Tasks 322, 320, 318): the generator screen with its three entries. */
+function PlanBuilderRoute({ variant }: { variant: PlanBuilderScreenProps['variant'] }): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <PlanBuilderScreen
+      // Each entry starts with its own form.
+      key={variant}
+      {...ctx}
+      variant={variant}
+      grid={__FEATURE_F_112__}
+      plans={foodPlans}
+      personalFoods={foodPersonalFoods}
+      recipes={foodRecipes}
+      mealSlots={foodMealSlots}
+      planPath={FOOD_PATHS.plan}
+      {...(variant === 'training' && trainingWeek ? { readTrainingWeek: trainingWeek } : {})}
     />
   );
 }
@@ -861,6 +917,24 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_109__ ? (
         <RouteGuard auth="signedIn" features={['F-109']}>
           <PlanRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-85':
+      return __FEATURE_F_109__ && __FEATURE_F_129__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-109', 'F-129']}>
+          <PlanBuilderRoute variant="goal" />
+        </RouteGuard>
+      ) : null;
+    case 'RT-86':
+      return __FEATURE_F_109__ && __FEATURE_F_112__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-109', 'F-112']}>
+          <PlanBuilderRoute variant="slots" />
+        </RouteGuard>
+      ) : null;
+    case 'RT-87':
+      return __FEATURE_F_109__ && __FEATURE_F_110__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-109', 'F-110']}>
+          <PlanBuilderRoute variant="training" />
         </RouteGuard>
       ) : null;
     case 'RT-80':

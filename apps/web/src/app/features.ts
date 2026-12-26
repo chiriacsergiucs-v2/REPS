@@ -116,18 +116,11 @@ export const AWAITING_SELECTION: ReadonlyArray<FeatureId> = ['F-046', 'F-049'];
  * Selected into the scope but with no code behind them yet (owner answer of 2026-12-21, design critique: list them; this
  * revises the D-735 choice of 2026-12-20 that emptied the list). Each has an epic whose tasks are all `todo` and no code,
  * route or constant that names it (`planning/tasks.json`, checked 2026-12-21): F-122,
- * F-129, F-132, F-134, F-136 and F-138. Other selected features whose screens are drawn but not built (F-109, F-110, F-123, F-124, F-128, F-130, F-133, F-135) have at least one done task (a model, a migration or a part of the screen), so they stay out of this list. Listing a feature here keeps the registry true; its drawn screens in
- * `docs/ui-inventory/inventory.md` stay drawn, not built. F-106 left the list with its screens (Task 210), F-119 with the recipe link (Task 280), F-100 with the grade badge (Task 257), F-105 with the verified filter (Task 270). When a feature gets code, remove its id from this list in the
+ * F-132, F-134, F-136 and F-138. Other selected features whose screens are drawn but not built (F-109, F-110, F-123, F-124, F-128, F-130, F-133, F-135) have at least one done task (a model, a migration or a part of the screen), so they stay out of this list. Listing a feature here keeps the registry true; its drawn screens in
+ * `docs/ui-inventory/inventory.md` stay drawn, not built. F-106 left the list with its screens (Task 210), F-119 with the recipe link (Task 280), F-100 with the grade badge (Task 257), F-105 with the verified filter (Task 270), F-129 with the plan wizard (Task 322), F-127 with kitchen mode (Task 183). When a feature gets code, remove its id from this list in the
  * same pull request.
  */
-export const NOT_BUILT_FEATURES: ReadonlyArray<FeatureId> = [
-  'F-122',
-  'F-129',
-  'F-132',
-  'F-134',
-  'F-136',
-  'F-138',
-];
+export const NOT_BUILT_FEATURES: ReadonlyArray<FeatureId> = ['F-122', 'F-132', 'F-134', 'F-136', 'F-138'];
 
 /** Enabled in this build: every selected feature that is built and not awaiting selection (the 27 of FLOW 10 plus the C5 additions that have code). */
 export const ENABLED_FEATURES: ReadonlyArray<FeatureId> = ELIGIBLE_FEATURES.filter(

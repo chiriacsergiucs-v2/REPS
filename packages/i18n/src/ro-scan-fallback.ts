@@ -9,4 +9,12 @@ export const roScanFallback = {
   'food.scan.fallback.searchName': 'Caută un produs după nume',
   'food.scan.fallback.enterLabel': 'Scrie valorile de pe etichetă',
   'food.scan.fallback.cancel': 'Anulează',
+  'food.scan.report.action': 'Raportează o problemă cu produsul',
+  'food.scan.report.description': 'Ce produs lipsește sau ce este greșit?',
+  'food.scan.report.photos': 'Fotografii',
+  'food.scan.report.send': 'Trimite raportul',
+  'food.scan.report.sent': 'Raportul a fost trimis. Mulțumim!',
+  'food.scan.report.failed': 'Raportul nu a fost trimis. Ce ai scris rămâne; încearcă din nou.',
+  'food.scan.report.unconfirmed': 'Nu știm dacă raportul a ajuns. Ce ai scris rămâne; încearcă din nou.',
+  'food.scan.report.photoRefused': 'Fotografia {position} nu a fost acceptată. Alege alta.',
 } as const satisfies Record<string, string>;

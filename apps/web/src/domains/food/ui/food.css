@@ -57,6 +57,7 @@
 .food__netcarbs,
 .food__goal,
 .food__edit,
+.food__report,
 .food__nutrients {
   display: flex;
   flex-direction: column;

@@ -676,6 +676,33 @@
       "sources": [],
       "added": "2026-12-26",
       "note": "Owner decision 2026-12-26: treat as health data until a legal answer says otherwise."
+    },
+    {
+      "number": 55,
+      "title": "Where the text of free-exercise-db comes from is unconfirmed; its repository is released under the Unlicense",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2026-12-26",
+      "note": "Owner chose to import it on 2026-12-26. A warning only; it blocks no work."
+    },
+    {
+      "number": 56,
+      "title": "Open Food Facts data is under ODbL: attribution and share-alike for a derived database, which matters for a paid app",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2026-12-26",
+      "note": "Added by Claude from the source check of 2026-12-26. A warning only; it blocks no work."
+    },
+    {
+      "number": 57,
+      "title": "MoveKit exercise data (CC BY 4.0) requires the credit \"Exercise data by MoveKit (https://movekit.com)\"; no screen shows it yet",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2026-12-26",
+      "note": "Added by Claude from the source check of 2026-12-26. A warning only; it blocks no work."
     }
   ]
 }

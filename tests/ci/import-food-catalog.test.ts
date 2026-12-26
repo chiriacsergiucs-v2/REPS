@@ -20,6 +20,8 @@ const HEADER = [
   'nutriscore_grade',
   'states_tags',
   'data_quality_errors_tags',
+  'generic_name',
+  'stores_tags',
 ];
 const line = (cells: Partial<Record<string, string>>) =>
   HEADER.map(

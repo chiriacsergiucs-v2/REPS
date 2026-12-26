@@ -25,11 +25,18 @@ const BATCH_SIZE = 1000;
 const HOSTS = new Set(['static.openfoodfacts.org', 'openfoodfacts-ds.s3.eu-west-3.amazonaws.com']);
 const MAX_LINE = 5_000_000;
 const UPSERT_TIMEOUT_MS = 120_000;
+// A product is Romanian when it is sold in Romania, carries a Romanian (594) barcode, is sold by a Romania-only store
+// or has a name only Romanian writes (ș, ț with a comma, or these words).
+const RO_NAME = /[șț]|(?<!\p{L})(fără|brânză|branza|cașcaval|cascaval|iaurt|smântână|smantana|pâine|zahăr)(?!\p{L})/iu;
+const RO_STORE = /mega-?image|(^|,)(ro:)?profi(,|$)|la-doi-pasi|annabella|artima/;
+
 /** Our field → the export's column. */
 const COLUMNS = {
   code: 'code',
   name: 'product_name',
   countries: 'countries_tags',
+  genericName: 'generic_name',
+  stores: 'stores_tags',
   energyKcalPer100g: 'energy-kcal_100g',
   proteinPer100g: 'proteins_100g',
   fatPer100g: 'fat_100g',
@@ -65,10 +72,16 @@ export class ImportError extends Error {}
 export function mapLine(line, indexes, width, fetchedAt) {
   const cells = line.split('\t');
   if (cells.length !== width) return { skip: 'malformed' };
-  if (!cells[indexes.countries].split(',').includes('en:romania')) return null;
-  const sourceCode = cells[indexes.code].trim();
+  const code = cells[indexes.code].trim();
+  const name = cells[indexes.name].trim() || cells[indexes.genericName].trim();
+  const romanian =
+    cells[indexes.countries].split(',').includes('en:romania') ||
+    /^594([0-9]{5}|[0-9]{10})$/.test(code) ||
+    RO_STORE.test(cells[indexes.stores]) ||
+    RO_NAME.test(name);
+  if (!romanian) return null;
+  const sourceCode = code;
   if (!sourceCode || sourceCode.length > 200 || sourceCode.includes('\0')) return { skip: 'noCode' };
-  const name = cells[indexes.name].trim();
   if (!name || [...name].length > 2000 || name.includes('\0')) return { skip: 'noName' };
   const row = {
     source: 'open_food_facts',

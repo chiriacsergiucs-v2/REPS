@@ -46682,6 +46682,34 @@
       "was": [],
       "history": [],
       "sources": []
+    },
+    {
+      "number": 941,
+      "title": "Romanian food search and more Romanian data: more Open Food Facts products, ranked and stemmed search, computed dish values, more exercises with search words",
+      "epic": 5,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [
+          55,
+          56,
+          57
+        ],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "—",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Created from the owner request for more Romanian sources and localized search."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

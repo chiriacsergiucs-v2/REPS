@@ -497,7 +497,14 @@ importers:
         specifier: workspace:*
         version: link:../shared
 
-  packages/domain-social: {}
+  packages/domain-social:
+    dependencies:
+      '@reps/backend':
+        specifier: workspace:*
+        version: link:../backend
+      '@reps/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/domain-strength:
     dependencies:

@@ -1,0 +1,21 @@
+/* Friends and support group screens (Task 406): tokens only, one column at phone and desktop width. */
+.social {
+  overflow-wrap: break-word;
+}
+.social__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.social__item {
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--card-border);
+}
+.social__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.social__code {
+  user-select: all;
+}

@@ -69,18 +69,21 @@ export function PlanReviewScreen() {
   const revision = plan ? `${plan.id} ${plan.revision}` : null;
   // Energy read for another revision is not shown: after a swap it belongs to the old recipe.
   const energies = read && read.revision === revision ? read.map : null;
+  const [energyFailure, setEnergyFailure] = useState<{ revision: string; text: string } | null>(null);
+  const [energyTry, setEnergyTry] = useState(0);
   useEffect(() => {
     if (accountId === null || planId === null || revision === null) return;
     let live = true;
     void foodPlans.listItemEnergy({ accountId, planId }).then((result) => {
       if (!live) return;
-      if (!result.ok) return setError(readFailureText(result.error));
+      if (!result.ok) return setEnergyFailure({ revision, text: readFailureText(result.error) });
+      setEnergyFailure(null);
       setRead({ revision, map: new Map(result.value.map((row) => [row.itemId as string, row])) });
     });
     return () => {
       live = false;
     };
-  }, [accountId, planId, revision]);
+  }, [accountId, planId, revision, energyTry]);
 
   if (accountId === null) return null;
 
@@ -172,12 +175,29 @@ export function PlanReviewScreen() {
         {tPlan('food.plan.review')}
       </AppText>
       <AppText>{tPlan('food.plan.reviewHint')}</AppText>
-      <DayStepper date={date} today={today} onChange={setDate} />
+      <DayStepper
+        date={date}
+        today={today}
+        onChange={(next) => {
+          setError(null);
+          setSaid('');
+          setDate(next);
+        }}
+      />
       {error ? <StatusBanner tone="error" message={error} /> : null}
       {said ? <StatusBanner message={said} /> : null}
       {weeks.load.status === 'loading' ? <LoadingLine /> : null}
       {weeks.load.status === 'error' ? (
         <RetryBlock text={readFailureText(weeks.load.error)} onRetry={weeks.reload} />
+      ) : null}
+      {energyFailure && energyFailure.revision === revision ? (
+        <RetryBlock
+          text={energyFailure.text}
+          onRetry={() => {
+            setEnergyFailure(null);
+            setEnergyTry((count) => count + 1);
+          }}
+        />
       ) : null}
       {data && items.length === 0 ? <AppText color="muted">{tPlan('food.plan.dayEmpty')}</AppText> : null}
       {data && plan

@@ -8,6 +8,11 @@ export function notePress(event?: GestureResponderEvent) {
   lastPressed = (event?.currentTarget as unknown as HostInstance | undefined) ?? null;
 }
 
+/** Names the opener of the next modal when the control last pressed is gone by then (a menu's item). */
+export function noteOpener(opener: HostInstance | null) {
+  lastPressed = opener;
+}
+
 /**
  * Screen-reader focus around a modal (WCAG 2.4.3): `focusTitle`, given to the Modal's `onShow`, moves it to the element
  * holding `titleRef`; when the modal closes it returns to the control that opened it, once the modal is gone.

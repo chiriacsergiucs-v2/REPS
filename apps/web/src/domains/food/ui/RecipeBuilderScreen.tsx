@@ -135,7 +135,14 @@ const draftOf = ({ recipe, portions }: Loaded): Draft => ({
 function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void }): ReactElement {
   const { recipes, accountId, zone, online, loaded, onSaved } = props;
   // Read once: a focus refetch never overwrites what is being typed.
-  const [start] = useState(() => ({ draft: draftOf(loaded), revision: loaded.recipe?.revision ?? null }));
+  const [start] = useState(() => {
+    const stored = loaded.recipe?.ingredientLines;
+    return {
+      draft: draftOf(loaded),
+      revision: loaded.recipe?.revision ?? null,
+      staleLines: stored != null && stored.length !== loaded.recipe?.ingredients.length,
+    };
+  });
   const [draft, setDraft] = useState<Draft>(start.draft);
   const [errors, setErrors] = useState<Errors>({});
   const [failure, setFailure] = useState<string | null>(null);
@@ -231,7 +238,11 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
         ),
       };
     }
-    return start.draft.lines.some((l) => l.text !== undefined) ? { ingredientLines: null } : {};
+    if (start.draft.lines.some((l) => l.text !== undefined)) return { ingredientLines: null };
+    // Stored texts that did not match the ingredients were not loaded: once the rows change they are cleared.
+    return start.staleLines && JSON.stringify(draft.lines) !== JSON.stringify(start.draft.lines)
+      ? { ingredientLines: null }
+      : {};
   };
 
   const submit = (): void => {

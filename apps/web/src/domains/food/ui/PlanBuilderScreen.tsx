@@ -129,6 +129,8 @@ function Builder(
   const [portions, setPortions] = useState<Readonly<Record<string, string>>>({});
   const [preview, setPreview] = useState<Preview | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // A refused save is told beside the save button, not above the form's submit.
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [state, setState] = useState<'idle' | 'saving' | 'unconfirmed' | 'saved'>('idle');
   const exists = state !== 'saved' && state !== 'unconfirmed' && props.hasPlan(weekStart);
   const held = state === 'saving' || state === 'unconfirmed';
@@ -143,6 +145,7 @@ function Builder(
     setEdited(true);
     setPreview(null);
     setError(null);
+    setSaveError(null);
     setState('idle');
   };
 
@@ -200,6 +203,7 @@ function Builder(
   const generate = (): void => {
     setPreview(null);
     setError(null);
+    setSaveError(null);
     const complete = WEEKDAYS.every((day) => dayTypes[day] !== undefined);
     if (!complete) return setError(tPlan('food.plan.generate.needDayTypes'));
     const types = dayTypes as PlanInput['dayTypes'];
@@ -255,10 +259,10 @@ function Builder(
 
   const save = async (): Promise<void> => {
     if (!preview || state === 'saving' || state === 'saved') return;
-    if (!online) return setError(t('error.offlineWrite'));
+    if (!online) return setSaveError(t('error.offlineWrite'));
     const { input } = preview;
     setState('saving');
-    setError(null);
+    setSaveError(null);
     const done = await runWithPending(
       pendingKey(accountId, 'food_save_plan', 'new', input.weekStart),
       input,
@@ -272,10 +276,10 @@ function Builder(
     setState(failure.kind === 'unconfirmed' ? 'unconfirmed' : 'idle');
     if (failure.kind === 'stale_revision') {
       props.reload();
-      return setError(tPlan('food.plan.generate.exists'));
+      return setSaveError(tPlan('food.plan.generate.exists'));
     }
-    if (failure.kind === 'invalid' && failure.code === 'too_many') return setError(t('food.limit.rows'));
-    setError(t(baseCommandMessage(failure) ?? 'error.generic'));
+    if (failure.kind === 'invalid' && failure.code === 'too_many') return setSaveError(t('food.limit.rows'));
+    setSaveError(t(baseCommandMessage(failure) ?? 'error.generic'));
   };
 
   /** The portion as it will be saved. */
@@ -431,7 +435,7 @@ function Builder(
       <p>{tPlan('food.plan.generate.unchecked')}</p>
 
       <p role="alert" className="field__error">
-        {error ?? (exists ? tPlan('food.plan.generate.exists') : '')}
+        {error ?? (exists && !saveError ? tPlan('food.plan.generate.exists') : '')}
       </p>
       <Button variant="primary" locked={exists || state === 'saving' || state === 'unconfirmed'} onPress={generate}>
         {tPlan('food.plan.generate.submit')}
@@ -482,6 +486,9 @@ function Builder(
           >
             {tPlan('food.plan.generate.save')}
           </Button>
+          <p role="alert" className="field__error">
+            {saveError ?? ''}
+          </p>
         </section>
       ) : null}
       <p role="status">{state === 'saved' ? tPlan('food.plan.generate.saved') : ''}</p>

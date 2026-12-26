@@ -46,7 +46,7 @@ export function VoiceInput({ onText, label, recognise = listen }: VoiceInputProp
       <Button variant="secondary" onPress={() => (listening ? stop() : void start())}>
         {listening ? tLines('food.voice.stop') : (label ?? tLines('food.voice.start'))}
       </Button>
-      {problem ? <p role="status">{tLines(problem)}</p> : null}
+      <p role="status">{problem ? tLines(problem) : ''}</p>
     </div>
   );
 }

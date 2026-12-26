@@ -177,7 +177,8 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
   // Delete and undo swap the actions under the focused control: the other action, else the heading, takes focus.
   const screen = useRef<HTMLDivElement>(null);
   useFocusWhenLost(entry ? entry.deletedAt !== null : null, () =>
-    screen.current?.querySelector<HTMLElement>('[role="status"] button, h1'),
+    // One query per candidate: a selector list answers in document order, so the h1 would always win.
+    screen.current?.querySelector<HTMLElement>('[role="status"] button') ?? screen.current?.querySelector('h1'),
   );
 
   // A second tap on Undo or Delete would send the old revision again and report a false conflict.

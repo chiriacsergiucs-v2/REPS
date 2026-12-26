@@ -583,6 +583,8 @@ function TrainerNotes({
   );
   const [send, go, reset] = useSender(run, done, deniedNow, stale);
   const close = () => {
+    // Cancel leaves with the edit: the note it was on takes focus.
+    if (editing) focusId.current = editing.id;
     setEditing(null);
     setConflict(null);
     setText('');

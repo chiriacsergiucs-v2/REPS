@@ -1,6 +1,6 @@
 // CMP-011 TextField (the Reps design-system artifact): visible label above, 16 px input, hint and error linked by
 // aria-describedby, aria-invalid on error. The textarea variant grows to 6 lines, then scrolls (CSS).
-import { useId, type ReactElement } from 'react';
+import { useId, type ReactElement, type Ref } from 'react';
 import { FieldError } from './FieldError.tsx';
 
 export interface TextFieldProps {
@@ -20,6 +20,8 @@ export interface TextFieldProps {
   spellCheck?: boolean;
   maxLength?: number;
   autoFocus?: boolean;
+  /** The control itself, e.g. as a Dialog's `initialFocus` (autoFocus has no effect there). */
+  inputRef?: Ref<HTMLInputElement & HTMLTextAreaElement>;
   id?: string;
   /** Text shown after the input (NumberField's unit). */
   suffix?: string;
@@ -44,6 +46,7 @@ export function TextField(props: TextFieldProps): ReactElement {
   const invalid = Boolean(error) || props.invalid === true;
   const common = {
     id,
+    ref: props.inputRef,
     value,
     onBlur,
     readOnly: props.readOnly,

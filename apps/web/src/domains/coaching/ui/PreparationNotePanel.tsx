@@ -18,6 +18,7 @@ import {
   TextField,
   useToast,
   useLoad,
+  useFocusWhenLost,
   ReadError,
 } from '../../../ui-kit/index.ts';
 import type { CoachingData } from '@reps/domain-coaching/data';
@@ -60,6 +61,10 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
   const fromRead = loaded.status === 'ready' ? loaded.value : null;
   const note = answer && (!fromRead || answer.revision >= fromRead.revision) ? answer : fromRead;
   const pinned = note && !note.hidden ? note : null;
+  // Pin and delete remove the button that held focus: the heading takes it.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useFocusWhenLost(loaded.status === 'loading' && !answer ? null : pinned !== null, () => heading.current);
+  const field = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
 
   // Text written and not saved: closing asks first (SCR-043 Accessibility; G-051).
   const dirty = editor !== null && editor.text.trim() !== '' && editor.text !== (pinned?.body ?? '');
@@ -83,6 +88,8 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
     const body = check.text;
     const current: Editor = { ...editor, conflict: null };
     setEditor({ ...current, status: 'sending', message: null });
+    // An answer that arrives after the dialog closed, or after another one opened, leaves the editor as it is.
+    const settle = (next: Editor | null) => setEditor((e) => (e?.opId === current.opId ? next : e));
     void data
       .savePreparationNote(
         { relationshipId, baseRevision: current.base, body },
@@ -91,13 +98,13 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
       .then((result) => {
         if (result.ok) {
           setAnswer(result.value);
-          setEditor(null);
+          settle(null);
           reload();
           return;
         }
         const e = result.error;
         if (e.kind === 'unconfirmed') {
-          setEditor({ ...current, status: 'unconfirmed' });
+          settle({ ...current, status: 'unconfirmed' });
         } else if (e.kind === 'stale_revision') {
           // F-068 E2: no second cue. The typed text stays; saving over the current one is a new payload, so a new id.
           const cur = e.current as PreparationNote | null;
@@ -105,11 +112,11 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
           reload();
           const next = { ...current, opId: newOperationId(), status: 'idle' as const };
           // No current cue (it went meanwhile): the next save starts from nothing.
-          setEditor(
+          settle(
             cur ? { ...next, base: cur.revision, conflict: cur } : { ...next, base: 0, message: commandText(e) },
           );
         } else {
-          setEditor({ ...current, opId: newOperationId(), status: 'idle', message: commandText(e) });
+          settle({ ...current, opId: newOperationId(), status: 'idle', message: commandText(e) });
         }
       });
   };
@@ -159,7 +166,9 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
 
   return (
     <aside className="coaching__prep" aria-labelledby="prep-heading">
-      <h2 id="prep-heading">{t('prep.heading')}</h2>
+      <h2 ref={heading} id="prep-heading" tabIndex={-1}>
+        {t('prep.heading')}
+      </h2>
       {loaded.status === 'loading' && !answer ? <LoadingState rows={1} /> : null}
       {failure ? (
         <>
@@ -220,6 +229,7 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
           title={t('prep.heading')}
           open
           onClose={() => setEditor(null)}
+          initialFocus={field}
           dirty={dirty}
           onDiscardRequest={() => setDiscard(true)}
           footer={
@@ -245,7 +255,7 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
             value={editor.text}
             onChange={(text) => setEditor({ ...editor, text })}
             multiline
-            autoFocus
+            inputRef={field}
             readOnly={editor.status !== 'idle'}
           />
           {editor.conflict ? (

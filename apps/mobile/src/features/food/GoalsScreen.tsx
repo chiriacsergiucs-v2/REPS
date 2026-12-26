@@ -114,7 +114,7 @@ export function GoalsScreen() {
       ) : null}
       <TargetsSection accountId={accountId} onDirty={(on) => mark('target', on)} />
       {FEATURE_F_107 ? (
-        <BudgetSection key={accountId} accountId={accountId} onDirty={(on) => mark('budget', on)} />
+        <BudgetSection key={`budget-${accountId}`} accountId={accountId} onDirty={(on) => mark('budget', on)} />
       ) : null}
     </Screen>
   );

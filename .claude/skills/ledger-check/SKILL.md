@@ -8,6 +8,7 @@ description: Compare merged pull requests with this repository's ledger and repo
 **Ledger**: the record in this repository of work already done. A new session reads it so it does not redo that work.
 
 Ledger files here:
+
 - `planning/tasks.json`
 - `planning/test-gaps.md`
 - the audit ledgers `goals/audit-*.md`

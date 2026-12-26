@@ -50,12 +50,16 @@ type Load =
 
 const NO_MARKS = async () => ({ ok: true as const, value: [] });
 
-// The letter is in the text, so it never depends on colour. No badge without a grade: an "unavailable" one is not drawn.
-function NutriScoreBadge({ product }: { product: CatalogProduct }): ReactElement | null {
+// The letter is in the text, so it never depends on colour. A missing grade says "unavailable", never zero (BR-008).
+export function NutriScoreBadge({ product }: { product: CatalogProduct }): ReactElement {
   const score = nutriScore(product.nutriscoreGrade);
-  return score.kind === 'grade' ? (
-    <span className="food__badge">{tRunC('food.nutriscore.grade', { grade: score.letter })}</span>
-  ) : null;
+  return (
+    <span className="food__badge">
+      {score.kind === 'grade'
+        ? tRunC('food.nutriscore.grade', { grade: score.letter })
+        : tRunC('food.nutriscore.unavailable')}
+    </span>
+  );
 }
 
 export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): ReactElement {

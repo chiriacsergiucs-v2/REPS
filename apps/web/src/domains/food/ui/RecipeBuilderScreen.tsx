@@ -6,7 +6,15 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactElement, typ
 import { t, type MessageKey } from '@reps/i18n';
 import { tRecipe, type FoodRecipeKey } from '@reps/i18n/food-recipe';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
-import type { FoodPersonalFoods, FoodRecipes, PersonalFood, Recipe, RecipeError, RecipeInput } from '@reps/domain-food';
+import type {
+  CostLevel,
+  FoodPersonalFoods,
+  FoodRecipes,
+  PersonalFood,
+  Recipe,
+  RecipeError,
+  RecipeInput,
+} from '@reps/domain-food';
 import {
   parseIngredientLines,
   recipeTotals,
@@ -56,11 +64,15 @@ type Draft = {
   name: string;
   weight: string;
   portions: string;
+  cookMinutes: string;
+  costLevel: CostLevel | '';
   lines: Line[];
   typed: string;
   pending: PendingLine[];
 };
-type Errors = Partial<Record<'name' | 'ingredients' | 'weight' | 'portions', FoodRecipeKey | MessageKey>>;
+type Errors = Partial<
+  Record<'name' | 'ingredients' | 'weight' | 'portions' | 'cookMinutes', FoodRecipeKey | MessageKey>
+>;
 
 type Loaded = {
   foods: PersonalFood[];
@@ -70,6 +82,8 @@ type Loaded = {
 };
 
 const PORTIONS = /^[1-9]\d{0,8}$/;
+const WHOLE_MINUTES = /^\d{1,9}$/;
+const COST_LEVELS: ReadonlyArray<CostLevel> = ['cheap', 'medium', 'expensive'];
 
 export function RecipeBuilderScreen(props: RecipeBuilderScreenProps): ReactElement {
   // Dropping the typed values after a conflict starts the builder again from a fresh read.
@@ -121,6 +135,8 @@ const draftOf = ({ recipe, portions }: Loaded): Draft => ({
   name: recipe?.name ?? '',
   weight: recipe ? inputText(recipe.batchWeightGrams) : '',
   portions: portions === null ? '' : String(portions),
+  cookMinutes: recipe?.cookMinutes == null ? '' : String(recipe.cookMinutes),
+  costLevel: recipe?.costLevel ?? '',
   lines:
     recipe?.ingredients.map((l, at) => {
       // Stored texts belong to rows only when there is one per ingredient.
@@ -251,9 +267,11 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
     const found: Errors = checked.ok ? {} : problemTexts(checked.error);
     const portions = draft.portions.trim();
     if (portions !== '' && !PORTIONS.test(portions)) found.portions = 'food.recipe.builder.portionsWhole';
+    const minutes = draft.cookMinutes.trim();
+    if (minutes !== '' && !WHOLE_MINUTES.test(minutes)) found.cookMinutes = 'food.recipe.builder.cookMinutesWhole';
     const waiting = draft.pending.length > 0 || draft.typed.trim() !== '';
     if (waiting) found.ingredients = 'food.recipe.builder.linesPending';
-    if (!checked.ok || waiting || found.portions) return setErrors(found);
+    if (!checked.ok || waiting || found.portions || found.cookMinutes) return setErrors(found);
     const totals = recipeTotals(
       checked.value.ingredients.flatMap(({ foodId, grams }) => {
         const food = foods.get(foodId);
@@ -269,6 +287,11 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
       ...checked.value,
       portions: portions === '' ? null : Number(portions),
       ...ingredientLines(),
+      // A replace keeps a left-out field, so an emptied one that was stored is sent as null.
+      ...(minutes !== '' || start.draft.cookMinutes !== ''
+        ? { cookMinutes: minutes === '' ? null : Number(minutes) }
+        : {}),
+      ...(draft.costLevel !== '' || start.draft.costLevel !== '' ? { costLevel: draft.costLevel || null } : {}),
     };
     held.current =
       props.recipeId === null || start.revision === null
@@ -377,6 +400,28 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
             onChange={(portions) => update({ portions })}
             {...withError(errors.portions)}
           />
+          <NumberField
+            id="recipe-cook-minutes"
+            label={tRecipe('food.recipe.builder.cookMinutes')}
+            integer
+            value={draft.cookMinutes}
+            onChange={(cookMinutes) => update({ cookMinutes })}
+            {...withError(errors.cookMinutes)}
+          />
+          <label className="field">
+            <span className="field__label">{tRecipe('food.recipe.builder.cost')}</span>
+            <select
+              value={draft.costLevel}
+              onChange={(event) => update({ costLevel: event.target.value as CostLevel | '' })}
+            >
+              <option value="">{tRecipe('food.recipe.builder.noCost')}</option>
+              {COST_LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  {t(`food.ideas.cost.${level}`)}
+                </option>
+              ))}
+            </select>
+          </label>
           {perPortion ? <p>{tLines('food.recipe.lines.perPortion', { energy: perPortion })}</p> : null}
         </fieldset>
         {failure ? (

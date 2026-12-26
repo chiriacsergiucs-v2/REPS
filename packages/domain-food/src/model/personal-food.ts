@@ -8,6 +8,7 @@ import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Invalid } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
 import { computePortionEnergy } from './energy.ts';
+import { validateCode, type CodeError } from './gtin.ts';
 import type { EnergyUnit } from './types.ts';
 import { readDecimal } from './validate.ts';
 
@@ -23,10 +24,11 @@ export type PersonalFoodField =
   | 'proteinPerBasis'
   | 'fatPerBasis'
   | 'carbohydratePerBasis'
-  | 'portionQuantity';
+  | 'portionQuantity'
+  | 'code';
 
 /** Why a field is refused. Every pair has a message key id (`messageKey` of the problem). */
-export type PersonalFoodCode = 'required' | 'required_non_negative' | 'non_negative' | 'positive';
+export type PersonalFoodCode = 'required' | 'required_non_negative' | 'non_negative' | 'positive' | CodeError['code'];
 
 /** A refusal: the field and the code, plus the id of the message the screen shows (QG-07, QG-15). */
 export type PersonalFoodProblem = Invalid<PersonalFoodField> & {
@@ -45,6 +47,8 @@ export type PersonalFoodDraft = {
   proteinPerBasis: string;
   fatPerBasis: string;
   carbohydratePerBasis: string;
+  /** The printed product code (Task 291); left out or empty is no code. Checked as typed, never trimmed. */
+  code?: string;
 };
 
 /** A checked personal food, ready for `savePersonalFood` (C-FO-60). A macro that was not entered is absent, never 0. */
@@ -56,6 +60,7 @@ export type PersonalFoodValues = {
   proteinPerBasis?: Decimal;
   fatPerBasis?: Decimal;
   carbohydratePerBasis?: Decimal;
+  code?: string;
 };
 
 const ZERO = '0' as Decimal;
@@ -70,7 +75,8 @@ export type PersonalFoodMessageKey =
   | 'food.personal.proteinPerBasis.non_negative'
   | 'food.personal.fatPerBasis.non_negative'
   | 'food.personal.carbohydratePerBasis.non_negative'
-  | 'food.personal.portionQuantity.positive';
+  | 'food.personal.portionQuantity.positive'
+  | `food.personal.code.${CodeError['code']}`;
 
 const problem = (
   field: PersonalFoodField,
@@ -106,8 +112,20 @@ export function validatePersonalFood(draft: PersonalFoodDraft): Result<PersonalF
       problems.push(problem(field, 'non_negative', MACRO_KEY[field]));
     else macros[field] = value;
   }
+  const code = draft.code ?? '';
+  if (code !== '') {
+    const checked = validateCode(code);
+    if (!checked.ok) problems.push(problem('code', checked.error.code, `food.personal.code.${checked.error.code}`));
+  }
   if (problems.length > 0 || draft.basis === null || draft.energyUnit === null || energy === null) return err(problems);
-  return ok({ name, basis: draft.basis, energyUnit: draft.energyUnit, energyValue: energy, ...macros });
+  return ok({
+    name,
+    basis: draft.basis,
+    energyUnit: draft.energyUnit,
+    energyValue: energy,
+    ...macros,
+    ...(code === '' ? {} : { code }),
+  });
 }
 
 /** The energy of a portion, unrounded, in the food's own unit (BR-003: never converted). */

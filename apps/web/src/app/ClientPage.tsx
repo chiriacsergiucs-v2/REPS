@@ -6,7 +6,7 @@
 // 390 px stacked; 1280 px the note and CMP-170 on the left (320 px), the sessions and food on the right (G-057).
 import { BackButton } from './BackButton.tsx';
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import { PreparationNotePanel } from '../domains/coaching/index.ts';
+import { PreparationNotePanel, QuestionnairePanel } from '../domains/coaching/index.ts';
 import { SharingSummary, sharedCategories, type Connection } from '../domains/consent/index.ts';
 import { sessionExerciseNames, type WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
@@ -112,6 +112,16 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
         <div className="client__pane">
           {switches.prep ? (
             <PreparationNotePanel data={data.coaching} accountId={account.id} relationshipId={c.relationshipId} />
+          ) : null}
+          {__FEATURE_F_073__ &&
+          data.questionnaire &&
+          online &&
+          (c.grants.workouts.state === 'shared' || c.grants.nutrition.state === 'shared') ? (
+            <QuestionnairePanel
+              data={data.questionnaire}
+              accountId={account.id}
+              relationshipId={c.relationshipId}
+            />
           ) : null}
           {/* CMP-170: what the client shares now, from the server-confirmed grants (C-CO-12, D-322). */}
           <SharingSummary perspective="trainer" shared={sharedCategories(c.grants)} />

@@ -1,0 +1,192 @@
+// The client's due questionnaire on SCR-010 (Task 461, F-073): one card per questionnaire whose last due date has no
+// answer and no skip; answering or skipping removes it. Blank answers are allowed (stored as "not answered"). A read
+// that fails shows nothing: the journal stays usable.
+import { useEffect, useState, type ReactElement } from 'react';
+import { newOperationId } from '@reps/backend';
+import { commandText } from '@reps/app-core/coaching';
+import { t } from '@reps/i18n';
+import type { AccountId, OperationId } from '@reps/shared/ids';
+import { civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
+import {
+  answerStatus,
+  latestDueDate,
+  type CoachingQuestionnaire,
+  type Questionnaire,
+} from '../domains/coaching/index.ts';
+import { Button, Dialog, TextField, useToast } from '../ui-kit/index.ts';
+import { useServices } from './services.tsx';
+
+type Due = { questionnaire: Questionnaire; dueDate: CivilDate; trainer: string };
+
+export function QuestionnairePrompt(): ReactElement | null {
+  const { account, now, data } = useServices();
+  const [due, setDue] = useState<Due[]>([]);
+  const [attempt, setAttempt] = useState(0);
+  const accountId = account?.id ?? null;
+  const source = data.questionnaire;
+
+  useEffect(() => {
+    if (!accountId || !source) return;
+    let live = true;
+    void (async () => {
+      const listed = await source.listMyQuestionnaires(accountId);
+      if (!listed.ok || listed.value.length === 0) {
+        if (live && listed.ok) setDue([]);
+        return;
+      }
+      const connections = await data.consent.listMyConnections();
+      const today = civilDateAt(now(), data.zone ?? deviceZone());
+      const found: Due[] = [];
+      for (const questionnaire of listed.value) {
+        const dueDate = latestDueDate(questionnaire.weekday, today);
+        const answers = await source.listAnswers(questionnaire.relationshipId);
+        if (!answers.ok) continue;
+        if (answerStatus(answers.value.find((a) => a.dueDate === dueDate) ?? null) !== 'unanswered') continue;
+        const pair = connections.ok
+          ? connections.value.find((c) => c.relationshipId === questionnaire.relationshipId)
+          : undefined;
+        found.push({
+          questionnaire,
+          dueDate,
+          trainer: pair?.trainerName ?? pair?.trainerEmail ?? t('coaching.questionnaire.trainer'),
+        });
+      }
+      if (live) setDue(found);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [accountId, source, data, now, attempt]);
+
+  if (!accountId || !source) return null;
+  return (
+    <>
+      {due.map((item) => (
+        <DueCard
+          key={`${item.questionnaire.relationshipId}:${item.dueDate}:${item.questionnaire.revision}`}
+          item={item}
+          source={source}
+          accountId={accountId}
+          onDone={() => setDue((all) => all.filter((other) => other !== item))}
+          onStale={() => setAttempt((n) => n + 1)}
+        />
+      ))}
+    </>
+  );
+}
+
+function DueCard({
+  item,
+  source,
+  accountId,
+  onDone,
+  onStale,
+}: {
+  item: Due;
+  source: CoachingQuestionnaire;
+  accountId: AccountId;
+  onDone(): void;
+  onStale(): void;
+}): ReactElement {
+  const toast = useToast();
+  const { questionnaire, dueDate, trainer } = item;
+  const relationshipId = questionnaire.relationshipId;
+  const [open, setOpen] = useState(false);
+  const [answers, setAnswers] = useState<string[]>(() => questionnaire.questions.map(() => ''));
+  // One id per payload, kept while the answer is unknown (ADR-010).
+  const [answerId, setAnswerId] = useState<OperationId>(newOperationId);
+  const [skipId] = useState<OperationId>(newOperationId);
+  const [sending, setSending] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const finish = (result: Awaited<ReturnType<CoachingQuestionnaire['answer']>>, saved: boolean): void => {
+    setSending(false);
+    if (result.ok) {
+      if (saved) toast.show({ text: t('coaching.questionnaire.saved'), tone: 'info' });
+      onDone();
+      return;
+    }
+    const e = result.error;
+    if (e.kind === 'unconfirmed') setMessage(t('state.unconfirmed'));
+    else if (e.kind === 'stale_revision') {
+      setMessage(t('coaching.questionnaire.stale'));
+      onStale();
+    } else setMessage(e.kind === 'invalid' ? t('error.generic') : commandText(e));
+  };
+
+  const send = (): void => {
+    if (sending) return;
+    if (answers.every((text) => text.trim() === '')) {
+      setMessage(t('coaching.questionnaire.blankAll'));
+      return;
+    }
+    setSending(true);
+    setMessage(null);
+    void source
+      .answer(
+        { relationshipId, dueDate, answers, baseRevision: questionnaire.revision },
+        { operationId: answerId, accountId },
+      )
+      .then((result) => finish(result, true));
+  };
+
+  const skip = (): void => {
+    if (sending) return;
+    setSending(true);
+    setMessage(null);
+    void source.skip({ relationshipId, dueDate }, { operationId: skipId, accountId }).then((r) => finish(r, false));
+  };
+
+  const error = message ? (
+    <p className="field__error" role="alert">
+      {message}
+    </p>
+  ) : null;
+
+  return (
+    <section aria-label={t('coaching.questionnaire.heading')}>
+      <p>{t('coaching.questionnaire.due', { trainer })}</p>
+      <Button variant="secondary" onPress={() => setOpen(true)}>
+        {t('coaching.questionnaire.open')}
+      </Button>
+      <Button variant="text" onPress={skip} busy={sending && !open}>
+        {t('coaching.questionnaire.skip')}
+      </Button>
+      {open ? null : error}
+      {open ? (
+        <Dialog
+          title={t('coaching.questionnaire.heading')}
+          open
+          onClose={() => setOpen(false)}
+          footer={
+            <>
+              <Button variant="primary" onPress={send} busy={sending}>
+                {t('coaching.questionnaire.send')}
+              </Button>
+              <Button variant="text" onPress={() => setOpen(false)}>
+                {t('action.cancel')}
+              </Button>
+            </>
+          }
+        >
+          <p>{t('coaching.questionnaire.blankHint')}</p>
+          {questionnaire.questions.map((question, i) => (
+            <TextField
+              key={i}
+              label={question}
+              value={answers[i] ?? ''}
+              onChange={(text) => {
+                setAnswers((all) => all.map((old, j) => (j === i ? text : old)));
+                setAnswerId(newOperationId());
+                setMessage(null);
+              }}
+              multiline
+              readOnly={sending}
+            />
+          ))}
+          {error}
+        </Dialog>
+      ) : null}
+    </section>
+  );
+}

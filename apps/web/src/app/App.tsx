@@ -15,6 +15,7 @@ import { ConsentRedirect, HealthConsentProvider, isJournalPath, useHealthConsent
 import { About } from './legal/About.tsx';
 import { PrivacyNotice } from './legal/PrivacyNotice.tsx';
 import { NotFound } from './NotFound.tsx';
+import { OnboardingGate } from './OnboardingGate.tsx';
 import { RecallGate } from './RecallGate.tsx';
 import { RouteErrorBoundary } from './RouteErrorBoundary.tsx';
 import { lazyRoute } from './lazy-route.tsx';
@@ -51,6 +52,11 @@ function JournalBanner(): ReactElement {
 // The route chunks (G-092). A chunk that fails to load throws to RouteErrorBoundary, which offers a retry.
 /** SCR-002 after a withdrawal (ADR-049), loaded on demand so the start chunk carries no food commands. */
 const DeleteFoodData = lazy(() => import('./DeleteFoodData.tsx').then((m) => ({ default: m.DeleteFoodData })));
+/** The client's due questionnaire on SCR-010 (F-073, Task 461), loaded on demand. */
+const QuestionnairePrompt =
+  __FEATURE_F_073__ && __FEATURE_F_020__
+    ? lazy(() => import('./QuestionnairePrompt.tsx').then((m) => ({ default: m.QuestionnairePrompt })))
+    : null;
 const FoodRoute = lazyRoute(() => import('./screens-food.tsx').then((m) => m.FoodRoute));
 const StrengthRoute = lazyRoute(() => import('./screens-strength.tsx').then((m) => m.StrengthRoute));
 const CoachingRoute = lazyRoute(() => import('./screens-coaching.tsx').then((m) => m.CoachingRoute));
@@ -359,7 +365,20 @@ function Outlet(): ReactElement | null {
     case 'RT-05':
       screen = (
         <RouteGuard auth="signedIn" features={__FEATURE_F_017__ ? ['F-017'] : ['F-018']}>
-          <JournalToday banner={__FEATURE_F_020__ ? <JournalBanner /> : null} />
+          <JournalToday
+            banner={
+              __FEATURE_F_020__ ? (
+                <>
+                  <JournalBanner />
+                  {QuestionnairePrompt ? (
+                    <Suspense fallback={null}>
+                      <QuestionnairePrompt />
+                    </Suspense>
+                  ) : null}
+                </>
+              ) : null
+            }
+          />
         </RouteGuard>
       );
       break;
@@ -394,7 +413,9 @@ export function App({ services = defaultServices }: { services?: AppServices }):
             <AppearanceSync />
             <Outlet />
             <LinkAccountGate />
-            {__FEATURE_F_121__ && __FEATURE_F_017__ && __FEATURE_F_018__ ? <RecallGate /> : null}
+            <OnboardingGate>
+              {__FEATURE_F_121__ && __FEATURE_F_017__ && __FEATURE_F_018__ ? <RecallGate /> : null}
+            </OnboardingGate>
           </AppShell>
         </RouterProvider>
       </HealthConsentProvider>

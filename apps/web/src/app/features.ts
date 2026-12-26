@@ -99,9 +99,9 @@ export const ELIGIBLE_FEATURES = [
  * Registered features the owner has not selected (docs/flow-02/feature-register.md, class conditional): known to the
  * build and defined as `false`, so the code behind them is absent from every build until the owner selects them and
  * the id moves to ELIGIBLE_FEATURES (Task 197, F-031 Scheduled food suggestions; Task 247, F-059 confirmation state of a
- * finish, display only; Task 201, F-057 previous set reference by routine; Task 243, F-050 perceived effort on a set).
+ * finish, display only; Task 201, F-057 previous set reference by routine; Task 243, F-050 perceived effort on a set; Task 461, F-073 recurring client questionnaire).
  */
-export const NOT_SELECTED_FEATURES = ['F-031', 'F-050', 'F-057', 'F-059'] as const;
+export const NOT_SELECTED_FEATURES = ['F-031', 'F-050', 'F-057', 'F-059', 'F-073'] as const;
 
 export type FeatureId = (typeof ELIGIBLE_FEATURES)[number] | (typeof NOT_SELECTED_FEATURES)[number];
 

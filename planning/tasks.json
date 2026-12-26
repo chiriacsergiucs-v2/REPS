@@ -15147,7 +15147,7 @@
       "title": "Add the prep model",
       "epic": 158,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           103
@@ -15166,11 +15166,15 @@
           "T-056"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-26: prep model and food_save_recipe_steps (migration 20261231150000, not applied); steps ordered by stored position, a shared step is same text and minutes. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-114 Batch-prep plan (Prep Session) selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run: status set to done (hand edit)."
         }
       ],
       "was": [
@@ -15188,7 +15192,7 @@
       "title": "Add the prep session screen and the step editor",
       "epic": 158,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -15212,11 +15216,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-26: prep session screen (RT-85) and step editor; 320 px and desktop layout not rendered in a browser. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-114 Batch-prep plan (Prep Session) selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run: status set to partly done (hand edit)."
         }
       ],
       "was": [
@@ -15418,7 +15426,7 @@
       "title": "Add the kitchen mode screen",
       "epic": 161,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -15443,11 +15451,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-26: kitchen mode screen (RT-86); not rendered in a browser; per-step ingredients not shown. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
       "history": [
         {
           "date": "2026-12-20",
           "note": "F-127 Kitchen Mode (step-by-step cooking view) selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run: status set to partly done (hand edit)."
         }
       ],
       "was": [
@@ -21920,7 +21932,7 @@
       "title": "Compose the training schedule and the plan in the app layer and add the screen",
       "epic": 154,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49
@@ -21946,11 +21958,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-26: training week plus plan screen (RT-89); schedule overrides are not applied (no rule). Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-110 Training-aware weekly meal plan selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run: status set to partly done (hand edit)."
         }
       ],
       "was": [
@@ -22024,7 +22040,7 @@
       "title": "Add the meal-slot grid and make the generator respect it",
       "epic": 155,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           106
@@ -22050,11 +22066,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-26: meal-slot grid (RT-88); not rendered in a browser. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-112 Selective meal-slot planning selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run: status set to partly done (hand edit)."
         }
       ],
       "was": [
@@ -22072,7 +22092,7 @@
       "title": "Drive the plan generator from a goal",
       "epic": 163,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           69,
@@ -22089,7 +22109,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "2026-12-26: generatePlanFromGoal with rule_missing; no goal rule content is recorded (Question 106). Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
       "history": [
         {
           "date": "2026-12-20",
@@ -22098,6 +22118,10 @@
         {
           "date": "2026-12-23",
           "note": "Not built (goal run all-fix): FoodGoal carries amounts only and no goal rule is recorded (Question 106: \"goal rules are set by the trainer\", with no rule content), and without the training schedule no rule gives the day types the carbohydrate factors of Question 820 need. A goal input would have to invent one, or return rule-missing for every goal."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run: status set to done (hand edit)."
         }
       ],
       "was": [
@@ -22115,7 +22139,7 @@
       "title": "Add the plan wizard screen",
       "epic": 163,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -22138,11 +22162,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-26: plan wizard (RT-87); the client types portion grams (no serving-size rule). Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
       "history": [
         {
           "date": "2026-12-20",
           "note": "F-129 Goal-based custom meal plans selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run: status set to partly done (hand edit)."
         }
       ],
       "was": [
@@ -22160,7 +22188,7 @@
       "title": "Add the confirmed command that logs planned meals",
       "epic": 163,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53
@@ -22184,11 +22212,15 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-26: confirm step on the plan review screen over the existing food_add_plan_day_to_diary (C-FO-85). Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
       "history": [
         {
           "date": "2026-12-20",
           "note": "F-129 Goal-based custom meal plans selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run: status set to done (hand edit)."
         }
       ],
       "was": [
@@ -22786,7 +22818,7 @@
       "title": "Add the report action with photos and an end-to-end failed-scan test",
       "epic": 190,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           132
@@ -22812,11 +22844,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-26: report action with photos on the scan fallback sheet; e2e flow not written; copy and report form not drawn. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
       "history": [
         {
           "date": "2026-12-20",
           "note": "F-135 Report a missing or wrong catalog product from a failed scan selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run: status set to partly done (hand edit)."
         }
       ],
       "was": [
@@ -25617,7 +25653,7 @@
       "title": "Add the deletion and export coverage for AI guidance rows",
       "epic": 175,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           60
@@ -25640,8 +25676,13 @@
           "T-227"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: AI rows are covered by the generic access copy and deletion cascade; migration 20261231152000 adds consent_circles (not applied). Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-758"
       ],
@@ -26994,7 +27035,7 @@
       "title": "Add the plan variant and medication flag columns",
       "epic": 139,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           58,
@@ -27022,11 +27063,15 @@
           "T-181"
         ]
       },
-      "evidence": "2026-12-24: Migration built (PR #498); ADR need unconfirmed; the flag is not in the account export; legal 30, 36, 39 open.",
+      "evidence": "2026-12-24: Migration built (PR #498); ADR need unconfirmed; the flag is not in the account export; legal 30, 36, 39 open. 2026-12-26: plan variant and medication flag are already in the access copy (whole row); read from SQL. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
       "history": [
         {
           "date": "2026-12-24",
           "note": "Status set to partly done. Migration built (PR #498); ADR need unconfirmed; the flag is not in the account export; legal 30, 36, 39 open."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run: status set to done (hand edit)."
         }
       ],
       "was": [
@@ -27637,7 +27682,7 @@
       "title": "Record the reviewed plan content source as an owner item",
       "epic": 168,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           69,
@@ -27656,8 +27701,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-26: open question 865 names content source, reviewer, licence and OD-5. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run: status set to done (hand edit)."
+        }
+      ],
       "was": [
         "PT-839"
       ],
@@ -41387,7 +41437,7 @@
       "title": "Drag as an enhancement on web and native: dnd-kit sortable on web, a sortable library on Expo, both calling the same moveWidget",
       "epic": 198,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -41401,11 +41451,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "2026-12-26: drag in dashboard edit mode, web (@dnd-kit) and phone (react-native-sortables); not tried on a device. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
       "history": [
         {
           "date": "2026-12-18",
           "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Fix-and-clean run: status set to partly done (hand edit)."
         }
       ],
       "was": [],

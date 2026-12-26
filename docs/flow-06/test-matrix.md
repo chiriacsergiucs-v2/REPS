@@ -490,8 +490,8 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-186 | Every security-definer function sets a fixed search_path and derives the actor from the session | security | N | TH-007 | — | — | D1 | S3 | platform | ready |
 | T-187 | Denied and not-found responses are indistinguishable for another account's ids | security | N | TH-010 | FX-02 | — | D4 | S3 | consent | ready |
 | T-188 | Clickjacking: on the chosen host the app refuses to run inside a foreign frame (header or in-app check per OD-3) | security | N | TH-026 | — | — | D5 | S5,S7 | platform | ready |
-| T-189 | Account deletion on synthetic accounts removes or anonymizes every row per LEG-08 and LEG-06 | security | P | TH-045 | FX-01,FX-02,FX-04 | — | D4 | S3 | platform | ready |
-| T-190 | Operator full-copy export for an access request returns every row of one synthetic account and none of another | security | P,N | TH-045 | FX-01,FX-02 | — | D4 | S6 | platform | ready |
+| T-189 | Account deletion on synthetic accounts removes or anonymizes every row per LEG-08 and LEG-06; AI guidance and settings rows go with the account (Task 401, `supabase/tests/access_export_circles_ai.sql`) | security | P | TH-045 | FX-01,FX-02,FX-04 | — | D4 | S3 | platform | ready |
+| T-190 | Operator full-copy export for an access request returns every row of one synthetic account and none of another; it lists the AI guidance and settings rows (Task 401) and consent circles (`supabase/tests/access_export_circles_ai.sql`) | security | P,N | TH-045 | FX-01,FX-02 | — | D4 | S6 | platform | ready |
 
 ### Accessibility, responsive and theme
 

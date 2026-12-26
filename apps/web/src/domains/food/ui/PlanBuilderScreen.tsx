@@ -20,7 +20,7 @@ import {
   type PlanInput,
 } from '@reps/domain-food';
 import { readDecimal, resolveGoal, weekStartOf, type Weekday } from '@reps/domain-food/model';
-import { compareDecimals, type Decimal } from '@reps/shared/decimal';
+import { compareDecimals, inputText, type Decimal } from '@reps/shared/decimal';
 import type { Result } from '@reps/shared/result';
 import { addDays, isoWeekday, type CivilDate } from '@reps/shared/time';
 import {
@@ -114,9 +114,9 @@ function Builder(
   const start = week === 'this' ? today : addDays(weekStartOf(today), 7);
   const weekStart = weekStartOf(start);
   const [targets, setTargets] = useState(() => ({
-    energy: goal?.energy.unit === 'kcal' ? decimalText(goal.energy.value) : '',
-    protein: goal?.proteinG ? decimalText(goal.proteinG) : '',
-    carbs: goal?.carbohydrateG ? decimalText(goal.carbohydrateG) : '',
+    energy: goal?.energy.unit === 'kcal' ? inputText(goal.energy.value) : '',
+    protein: goal?.proteinG ? inputText(goal.proteinG) : '',
+    carbs: goal?.carbohydrateG ? inputText(goal.carbohydrateG) : '',
   }));
   const [dayTypes, setDayTypes] = useState<TrainingWeek>({});
   const [schedule, setSchedule] = useState<'none' | 'loading' | 'ready' | 'empty' | 'failed'>(

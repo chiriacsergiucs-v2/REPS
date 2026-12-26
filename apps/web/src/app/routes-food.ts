@@ -30,6 +30,8 @@ export const FOOD_PATHS = {
   planReview: __FEATURE_F_109__ && __FEATURE_F_113__ ? '/mancare/plan/revizuire' : '',
   /** SCR-088 recipe (Task 181, F-115). */
   recipe: __FEATURE_F_115__ && __FEATURE_F_017__ ? '/mancare/reteta' : '',
+  /** SCR-087 prep session (Task 179, F-114): the week's plan, its recipes and their steps. */
+  prep: __FEATURE_F_114__ && __FEATURE_F_109__ && __FEATURE_F_115__ && __FEATURE_F_017__ ? '/mancare/plan/pregatire' : '',
   /** SCR-090 meal ideas (Task 315, PF-056). */
   ideas: '/mancare/idei',
   /** SCR-116 catalog search (Task 251, F-005). */
@@ -79,6 +81,12 @@ export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
     : []),
   ...(__FEATURE_F_119__ && __FEATURE_F_115__ && __FEATURE_F_017__
     ? ([{ id: 'RT-83', pattern: `${FOOD_PATHS.recipe}/:id/link`, auth: 'signedIn' }] as const)
+    : []),
+  ...(__FEATURE_F_114__ && __FEATURE_F_109__ && __FEATURE_F_115__ && __FEATURE_F_017__
+    ? ([{ id: 'RT-85', pattern: FOOD_PATHS.prep, auth: 'signedIn' }] as const)
+    : []),
+  ...(__FEATURE_F_127__ && __FEATURE_F_115__ && __FEATURE_F_017__
+    ? ([{ id: 'RT-86', pattern: `${FOOD_PATHS.recipe}/:id/gatit`, auth: 'signedIn' }] as const)
     : []),
   ...(__FEATURE_F_137__ && __FEATURE_F_017__
     ? ([{ id: 'RT-73', pattern: FOOD_PATHS.story, auth: 'signedIn' }] as const)

@@ -402,3 +402,20 @@ export {
   type CatalogIssueReport,
   type ReportPhoto,
 } from './model/index.ts';
+// Prep session (Tasks 178, 179, 183; F-114, F-127): the model, the step write and the session read.
+export {
+  buildPrepSession,
+  type PrepBatch,
+  type PrepError,
+  type PrepRead,
+  type PrepSession,
+  type PrepStep,
+  type PrepTask,
+} from './model/prep.ts';
+export {
+  foodPrep,
+  type FoodPrep,
+  type RecipeStepsError,
+  type RecipeStepsInput,
+  type RecipeStepsSaved,
+} from './data/prep.ts';

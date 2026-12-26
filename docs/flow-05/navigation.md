@@ -196,6 +196,8 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-82 | `/mancare/cumparaturi` | SCR-091 | S | client | F-118 | food | — |
 | RT-83 | `/mancare/reteta/:id/link` | SCR-092 | S | client | F-119, F-115, F-017 | food | `:id` |
 | RT-84 | `/progres` | SCR-117 | S | client | F-018 | app | — |
+| RT-85 | `/mancare/plan/pregatire` | SCR-087 | S | client | F-114, F-109, F-115, F-017 | food | — |
+| RT-86 | `/mancare/reteta/:id/gatit` | SCR-100 | S | client | F-127, F-115, F-017 | food | `:id` |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

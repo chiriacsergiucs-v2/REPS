@@ -93,6 +93,8 @@ export function GoalsScreen() {
 
   const own = goals ? resolveGoal({ goals, date: today, setBy: 'client' }) : null;
   const trainer = goals ? resolveGoal({ goals, date: today, setBy: 'trainer' }) : null;
+  // Its own key: MealTargetsSection beside it is keyed by the account alone.
+  const budgetKey = `budget-${accountId}`;
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
@@ -114,7 +116,7 @@ export function GoalsScreen() {
       ) : null}
       <TargetsSection accountId={accountId} onDirty={(on) => mark('target', on)} />
       {FEATURE_F_107 ? (
-        <BudgetSection key={`budget-${accountId}`} accountId={accountId} onDirty={(on) => mark('budget', on)} />
+        <BudgetSection key={budgetKey} accountId={accountId} onDirty={(on) => mark('budget', on)} />
       ) : null}
     </Screen>
   );

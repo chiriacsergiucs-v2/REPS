@@ -110,3 +110,30 @@ describe('meal ideas model', () => {
     expect(mealIdeasMessageKey(error)).toBe(key);
   });
 });
+
+describe('getMealIdeas filters (Task 326)', () => {
+  test('the cook time and cost level are sent only when given', async () => {
+    answer(found([]));
+    await mealIdeasReads.getMealIdeas({ ...request, maxCookMinutes: 30, maxCostLevel: 'cheap' });
+    expect(door.callFunction).toHaveBeenLastCalledWith('food_meal_ideas', {
+      p_journal_date: '2026-12-08',
+      p_limit_energy: '2000',
+      p_energy_unit: 'kcal',
+      p_max_cook_minutes: 30,
+      p_max_cost_level: 'cheap',
+    });
+    await mealIdeasReads.getMealIdeas({ ...request, maxCookMinutes: 0 });
+    expect(door.callFunction.mock.lastCall?.[1]).toMatchObject({ p_max_cook_minutes: 0 });
+    expect(door.callFunction.mock.lastCall?.[1]).not.toHaveProperty('p_max_cost_level');
+  });
+
+  test.each([
+    ['maxCookMinutes', 'food.ideas.invalid.maxCookMinutes'],
+    ['maxCostLevel', 'food.ideas.invalid.maxCostLevel'],
+  ] as const)('a refused %s stays typed invalid with its own message', async (field, key) => {
+    answer({ ok: false, error: { kind: 'invalid', field, code: 'out_of_range' } });
+    const done = await mealIdeasReads.getMealIdeas(request);
+    expect(done).toEqual({ ok: false, error: { kind: 'invalid', field, code: 'out_of_range' } });
+    expect(!done.ok && mealIdeasMessageKey(done.error)).toBe(key);
+  });
+});

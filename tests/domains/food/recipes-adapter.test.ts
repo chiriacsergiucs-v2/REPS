@@ -123,3 +123,23 @@ describe('foodRecipes save', () => {
     expect(door.runCommand.mock.calls[0]).toEqual(['food_save_recipe', { p_recipe: input }, opts]);
   });
 });
+
+// Task 440: the instructions and ingredient lines are mapped through the read and the save.
+describe('foodRecipes instructions and ingredient lines', () => {
+  const extra = { instructions: 'Fierbe orezul.', ingredientLines: ['300 g orez'] };
+
+  test('the read asks for both columns and returns them as stored', async () => {
+    door.query.mockResolvedValue({ ok: true, value: [{ ...recipeRow('a', '2026-12-01T00:00:00.000Z'), ...extra }] });
+    const done = await foodRecipes.listRecipes({ accountId: ME });
+    expect(door.query.mock.calls[0]?.[1]).toContain('instructions,ingredientLines:ingredient_lines');
+    expect(done.ok && done.value[0]).toMatchObject(extra);
+  });
+
+  test('a save sends them as given, null included', async () => {
+    door.runCommand.mockResolvedValue({ ok: false, error: { kind: 'offline' } });
+    const input = { name: 'a', ingredientLines: null, instructions: 'x' } as unknown as RecipeInput;
+    await foodRecipes.saveRecipe(input, opts);
+    expect(JSON.stringify(door.runCommand.mock.calls[0]?.[1])).toContain('"ingredientLines":null');
+    expect(JSON.stringify(door.runCommand.mock.calls[0]?.[1])).toContain('"instructions":"x"');
+  });
+});

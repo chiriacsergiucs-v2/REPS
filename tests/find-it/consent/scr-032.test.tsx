@@ -44,6 +44,16 @@ describe.each(WIDTHS)('SCR-032 at %i px', (width) => {
     expect(screen.queryByText(ALEX.email, { exact: false })).toBeNull();
   });
 
+  test('P1-37 an unusable invitation offers another code: the held secret is dropped and a new one can be typed', async () => {
+    const consent = fakeConsent({ invitations: [invitation({ status: 'replaced' })] });
+    const { user } = renderApp({ route: `/invitatie#${TOKEN}`, width, account: CLIENT, data: { consent } });
+    await user.click(await screen.findByRole('button', { name: t('inv.enterCode') }));
+    expect(window.sessionStorage.getItem('reps.invitation')).toBeNull();
+    const field = await screen.findByLabelText(t('code.label'));
+    await user.type(field, 'ABCDE-FGHJK');
+    expect((field as HTMLInputElement).value).toContain('ABCDE');
+  });
+
   test('UIAC-SCR032-03 T-089 the trainer opening the own invitation finds the refusal and no Accept', async () => {
     const consent = fakeConsent({ me: ALEX.id, invitations: [invitation()] });
     renderApp({ route: `/invitatie#${TOKEN}`, width, account: { id: ALEX.id, email: ALEX.email }, data: { consent } });

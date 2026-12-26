@@ -262,8 +262,10 @@ function useLogRecipe({ source, recipeId, ctx, onLogged }: LogProps) {
     setBusy(true);
     setNote(null);
     const input: FoodEntryInput = checked.value;
-    const done = await runWithPending(pendingKey(accountId, 'food_save_entry', recipeId, today), input, (operationId) =>
-      foodData.saveFoodEntry(input, { operationId, accountId }),
+    const done = await runWithPending(
+      pendingKey(accountId, 'food_save_entry', recipeId, today, measure ?? 'amount'),
+      input,
+      (operationId) => foodData.saveFoodEntry(input, { operationId, accountId }),
     );
     inFlight.current = false;
     setBusy(false);

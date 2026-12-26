@@ -212,7 +212,9 @@ function Builder(
       return props.reload();
     }
     const failure = done.error;
-    setState(failure.kind === 'unconfirmed' ? 'unconfirmed' : 'idle');
+    // An offline retry sent nothing, so an earlier unconfirmed save stays unconfirmed and the inputs stay held.
+    const stillUnconfirmed = failure.kind === 'unconfirmed' || (state === 'unconfirmed' && failure.kind === 'offline');
+    setState(stillUnconfirmed ? 'unconfirmed' : 'idle');
     if (failure.kind === 'stale_revision') {
       props.reload();
       return setError(tPlan('food.plan.generate.exists'));

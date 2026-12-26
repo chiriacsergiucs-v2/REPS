@@ -3,7 +3,7 @@
 -- Synthetic products with made-up names only.
 begin;
 \ir _helpers.psql
-select plan(49);
+select plan(52);
 
 select tap.new_account('e9480000-0000-4000-8000-0000000000a1', 'catalog-reader@example.test');
 select tap.new_account('e9480000-0000-4000-8000-0000000000a2', 'catalog-other@example.test');
@@ -84,6 +84,13 @@ select throws_ok($$ update public.food_catalog_products set nutriscore_grade = '
   '23514', null, 'an unknown grade is refused');
 select lives_ok($$ update public.food_catalog_products set nutriscore_grade = 'e' where source_code = 's-1' $$,
   'a known grade is stored');
+select is(tap.me($$public.food_lookup_gtin('012345678905')$$) #>> '{value,nutriscoreGrade}', 'e',
+  'the barcode lookup answers the grade');
+update public.food_catalog_products set nutriscore_grade = null where source_code = 's-1';
+select is(tap.me($$public.food_lookup_gtin('012345678905')$$) #> '{value,nutriscoreGrade}', 'null'::jsonb,
+  'and null when the source has none (BR-008)');
+select is(tap.as_role('authenticated', null, $$select public.food_lookup_gtin('012345678905')$$)
+  #>> '{value,error,kind}', 'unauthenticated', 'a session without an account is refused');
 
 -- Text match (Task 264): candidates, unmatched words, refusals.
 select is(tap.me($$public.food_match_text('cu zzsintetic, qqnimic 12')$$) #>> '{value,lines,0,word}', 'zzsintetic',

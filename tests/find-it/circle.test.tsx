@@ -270,6 +270,31 @@ describe('Task 391 the guardian', () => {
   });
 });
 
+describe('the latest entries and removals', () => {
+  const many = (n: number) => Array.from({ length: n }, (_, i) => event(String(i)));
+
+  test.each([
+    [99, false],
+    [100, true],
+  ])('with %i entries the latest-100 line is shown: %s', async (n, shown) => {
+    events(fake({ events: many(n) }));
+    await screen.findAllByText(tCircle('circle.recordedBy', { role: 'bona' }));
+    expect(screen.queryByText(tCircle('circle.eventsCapped', { n: '100' })) !== null).toBe(shown);
+  });
+
+  test('removing a member moves focus to the next row', async () => {
+    const data = fake();
+    const invitations = [{ invitationId: INVITE, role: 'bunica' }];
+    data.roster.mockResolvedValue(ok({ members: [], invitations }));
+    data.roster.mockResolvedValueOnce(ok({ members: [{ memberId: MEMBER, role: 'bona' }], invitations }));
+    const user = events(data);
+    await user.click(await findButton(tCircle('circle.members.remove')));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: tCircle('circle.members.remove') }));
+    await waitFor(() => expect(document.activeElement).toBe(button(tCircle('circle.members.cancelInvite'))));
+  });
+});
+
 describe('Task 391 (4) switched off', () => {
   test('no circle route is registered', () => {
     expect(COACHING_ROUTES.filter((r) => r.pattern.includes('/cerc'))).toEqual([]);

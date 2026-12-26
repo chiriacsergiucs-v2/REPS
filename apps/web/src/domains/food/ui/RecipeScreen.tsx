@@ -123,8 +123,10 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
     setBusy(true);
     setError(null);
     const input = checked.value;
-    const done = await runWithPending(pendingKey(accountId, 'food_save_entry', recipeId, today), input, (operationId) =>
-      data.saveFoodEntry(input, { operationId, accountId }),
+    const done = await runWithPending(
+      pendingKey(accountId, 'food_save_entry', recipeId, today, 'portion'),
+      input,
+      (operationId) => data.saveFoodEntry(input, { operationId, accountId }),
     );
     inFlight.current = false;
     setBusy(false);

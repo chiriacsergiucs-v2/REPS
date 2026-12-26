@@ -308,3 +308,100 @@ describe('T-174 per-package dependency declarations (Task 717)', () => {
     expect(checkDeclaredImports(readManifests(), tree)).toEqual([]);
   });
 });
+
+// Task 886 (ADR-041): @reps/app-core imports itself, shared, i18n, domain package roots, and backend types only.
+describe('T-174 the app-core layer (Task 886)', () => {
+  const core: SourceTree = {
+    'packages/app-core/src/food.ts': '',
+    'packages/tokens/src/native.ts': '',
+    'packages/ui-native/src/index.ts': '',
+    'packages/i18n/src/index.ts': "import '@reps/shared/result';",
+  };
+  const file = (text: string) => plus({ ...core, 'packages/app-core/src/x.ts': text });
+
+  test('its allowed imports pass, and both apps may use it', () => {
+    const good = plus({
+      ...core,
+      'packages/app-core/src/x.ts': [
+        "import './food.ts';",
+        "import type { R } from '@reps/shared/result';",
+        "import { t } from '@reps/i18n';",
+        "import { y } from '@reps/domain-strength';",
+        "import type { CommandError } from '@reps/backend';",
+      ].join('\n'),
+      'apps/web/src/app/A.ts': "import '../../../../packages/app-core/src/food.ts';",
+      'apps/mobile/src/features/a.ts': "import '../../../../packages/app-core/src/food.ts';",
+    });
+    expect(checkBoundaries(good)).toEqual([]);
+  });
+
+  test.each([
+    ['a value import of the backend', "import { callFunction } from '@reps/backend';"],
+    ['the device port', "import '@reps/device';"],
+    ['the design tokens', "import '@reps/tokens';"],
+    ['the native kit', "import '@reps/ui-native';"],
+    ['the web app', "import '../../../apps/web/src/app/App.tsx';"],
+    ['the web kit', "import '../../../apps/web/src/ui-kit/Button.tsx';"],
+    ['React', "import { useState } from 'react';"],
+    ['the backend SDK', "import { createClient } from '@supabase/supabase-js';"],
+  ])('%s fails', (_name, text) => {
+    expect(rules(checkBoundaries(file(text)))).toContain('layer');
+  });
+
+  test('a deep import into a domain package fails, and no domain or kernel package imports app-core', () => {
+    expect(rules(checkBoundaries(file("import '@reps/domain-strength/model';")))).toContain('EN-3');
+    for (const [from, path] of [
+      ['packages/domain-strength/src/data/y.ts', '../../../app-core/src/food.ts'],
+      ['packages/shared/src/y.ts', '../../app-core/src/food.ts'],
+    ] as const) {
+      expect(rules(checkBoundaries(plus({ ...core, [from]: `import '${path}';` }))), from).toContain('layer');
+    }
+  });
+
+  test('the real app-core package depends on no app, UI kit or device package', () => {
+    const deps = Object.keys(readManifests()['packages/app-core/package.json']?.dependencies ?? {});
+    for (const name of ['@reps/device', '@reps/ui-native', '@reps/tokens', '@reps/web', 'react']) {
+      expect(deps).not.toContain(name);
+    }
+  });
+});
+
+// Task 402: the social domain has no TypeScript edge, in or out, and its table prefix is registered.
+describe('T-174 the social domain (Task 402)', () => {
+  const social: SourceTree = {
+    'packages/domain-social/src/index.ts': "export * from './model/index.ts';",
+    'packages/domain-social/src/model/index.ts': '',
+    'packages/domain-food/src/index.ts': '',
+    'packages/domain-consent/src/index.ts': '',
+  };
+  const others = ['identity', 'measurement', 'consent', 'food', 'strength', 'coaching', 'transfer'];
+
+  test('(1) the matrix row is empty and no row names social', () => {
+    expect(MATRIX.social).toEqual([]);
+    expect(Object.values(MATRIX).flat()).not.toContain('social');
+    expect(checkBoundaries(plus(social))).toEqual([]);
+  });
+
+  test.each(others)('(4) an edge from social to %s fails', (other) => {
+    const bad = plus({
+      ...social,
+      [`packages/domain-${other}/src/index.ts`]: '',
+      'packages/domain-social/src/data/x.ts': `import '@reps/domain-${other}';`,
+    });
+    expect(rules(checkBoundaries(bad))).toContain('EN-1/EN-2');
+  });
+
+  test('(4) no domain, not even a composing one, reaches social', () => {
+    for (const from of ['coaching', 'transfer', 'food']) {
+      const bad = plus({ ...social, [`packages/domain-${from}/src/data/x.ts`]: "import '@reps/domain-social';" });
+      expect(rules(checkBoundaries(bad)), from).toContain('EN-1/EN-2');
+    }
+  });
+
+  test('(2)(3) the real manifest has no domain dependency and domains.md registers the social_ prefix', () => {
+    const deps = Object.keys(readManifests()['packages/domain-social/package.json']?.dependencies ?? {});
+    expect(deps.filter((d) => d.startsWith('@reps/domain-'))).toEqual([]);
+    expect(docsMatrix(domainsDoc)).toBeDefined();
+    expect(domainsDoc).toMatch(/\| social \|.*table prefix `social_`/);
+  });
+});

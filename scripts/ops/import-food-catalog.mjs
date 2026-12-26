@@ -37,6 +37,7 @@ const COLUMNS = {
   name: 'product_name',
   countries: 'countries_tags',
   genericName: 'generic_name',
+  brands: 'brands',
   stores: 'stores',
   energyKcalPer100g: 'energy-kcal_100g',
   proteinPer100g: 'proteins_100g',
@@ -84,12 +85,16 @@ export function mapLine(line, indexes, width, fetchedAt) {
   const sourceCode = code;
   if (!sourceCode || sourceCode.length > 200 || sourceCode.includes('\0')) return { skip: 'noCode' };
   if (!name || [...name].length > 2000 || name.includes('\0')) return { skip: 'noName' };
+  // The first of the comma separated brands; also a search word.
+  const brand = cells[indexes.brands].split(',')[0].trim().slice(0, 200) || null;
   const row = {
     source: 'open_food_facts',
     sourceCode,
     name,
     gtin: /^([0-9]{8}|[0-9]{12,14})$/.test(sourceCode) ? sourceCode : null,
     fetchedAt,
+    brand,
+    aliases: brand,
   };
   let invalid = 0;
   for (const field of NUMBERS) {

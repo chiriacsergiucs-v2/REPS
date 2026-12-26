@@ -46718,6 +46718,36 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 942,
+      "title": "Show the product brand in food search results, and the data-source credits on the About screen",
+      "epic": 5,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          941
+        ],
+        "legal": [
+          55,
+          56,
+          57
+        ],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "—",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Created from the owner choices of 2026-12-26."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

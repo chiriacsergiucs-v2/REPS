@@ -37,6 +37,11 @@ export function About({ controller, clientBuild, buildSha, parent, privacyPath }
         <h2>{t('legal.about.controller')}</h2>
         <ControllerDetails controller={controller} />
       </section>
+      <section className="legal__section">
+        <h2>{t('legal.about.sources')}</h2>
+        <p>{t('legal.about.sourcesFood')}</p>
+        <p>{t('legal.about.sourcesExercises')}</p>
+      </section>
       <p className="legal__link">
         <a className="link" href={href(privacyPath)}>
           {t('legal.privacyLink')}

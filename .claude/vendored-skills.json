@@ -136,6 +136,21 @@
       "path": "skills/improve-ui",
       "sha": "9cbc21e",
       "licence": "MIT (LICENSE in folder)"
+    },
+    "mobile-native": {
+      "source": "https://github.com/emilkowalski/skills",
+      "path": "skills/mobile-native",
+      "sha": "82d613b",
+      "licence": "MIT (LICENSE in folder)",
+      "repository rules win": "design source, tokens and QG-16 rule colours, press states and motion (its hex values are placeholders); the `animate` skills it names are not vendored"
+    },
+    "expo-native-ui": {
+      "source": "https://github.com/expo/skills",
+      "path": "plugins/expo/skills/expo-native-ui",
+      "sha": "759923e",
+      "licence": "MIT (LICENSE in folder)",
+      "omitted": "agents/, references/webgpu-three.md (3D graphics, not selected scope); the references that name it point at a file not vendored",
+      "repository rules win": "design source and packages/tokens rule colours and styling over its system colour palette; no `npx --yes …@latest` or eas-cli run (exact pins, ADR-004); no agent-cli feedback report without the owner's consent (QG-08); the expo-router, expo-ui, expo-animation and expo-data-fetching skills it names are not vendored"
     }
   }
 }

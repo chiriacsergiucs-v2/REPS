@@ -2,9 +2,10 @@
 // profile has no name (child data), so it is shown by its position in the list.
 import { useCallback, useState, type FormEvent, type ReactElement } from 'react';
 import { circleErrorKey, type CircleData } from '@reps/domain-consent';
-import { newOperationId } from '@reps/backend';
+import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { tCircle } from '@reps/i18n/circle';
-import type { AccountId } from '@reps/shared/ids';
+import type { AccountId, OperationId } from '@reps/shared/ids';
+import type { Result } from '@reps/shared/result';
 import { EmptyState, LoadingState, TextField, useLoad } from '../../../ui-kit/index.ts';
 import { RetryBlock, Title } from './parts.tsx';
 
@@ -21,16 +22,18 @@ export function CircleScreen({ data, accountId, circleHref }: CircleScreenProps)
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<{ form: 'create' | 'join'; text: string } | null>(null);
 
-  const run = async (
+  // A retry of the same input resends the held operation id (G-027).
+  const run = async <E extends { kind: string; field?: string }>(
     form: 'create' | 'join',
     event: FormEvent,
-    send: () => Promise<{ ok: true } | { ok: false; error: { kind: string; field?: string } }>,
+    input: unknown,
+    send: (operationId: OperationId) => Promise<Result<unknown, CommandError<E>>>,
   ) => {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
     setProblem(null);
-    const result = await send();
+    const result = await runWithPending(pendingKey(accountId, 'circle', form), input, send);
     setBusy(false);
     if (!result.ok) return setProblem({ form, text: tCircle(circleErrorKey(result.error)) });
     if (form === 'create') setRole('');
@@ -57,7 +60,7 @@ export function CircleScreen({ data, accountId, circleHref }: CircleScreenProps)
       <form
         className="consent__form"
         onSubmit={(e) =>
-          void run('create', e, () => data.createCircle({ role }, { operationId: newOperationId(), accountId }))
+          void run('create', e, { role }, (operationId) => data.createCircle({ role }, { operationId, accountId }))
         }
       >
         <h2>{tCircle('circle.create')}</h2>
@@ -69,7 +72,9 @@ export function CircleScreen({ data, accountId, circleHref }: CircleScreenProps)
       </form>
       <form
         className="consent__form"
-        onSubmit={(e) => void run('join', e, () => data.acceptInvitation({ code }, { operationId: newOperationId() }))}
+        onSubmit={(e) =>
+          void run('join', e, { code }, (operationId) => data.acceptInvitation({ code }, { operationId }))
+        }
       >
         <h2>{tCircle('circle.join')}</h2>
         <TextField

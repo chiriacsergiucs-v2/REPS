@@ -53,7 +53,11 @@ insert into tap.exposed_function values
   ('public.consent_create_circle(uuid,text)'),
   ('public.consent_invite_member(uuid,uuid,text,jsonb)'),
   ('public.consent_accept_circle_invitation(uuid,text)'),
-  ('public.feeding_log_event(uuid,uuid,text,timestamp with time zone)');
+  ('public.feeding_log_event(uuid,uuid,text,timestamp with time zone)'),
+  ('public.consent_circle_roster(uuid)'),
+  ('public.consent_remove_circle_member(uuid,uuid,uuid)'),
+  ('public.consent_cancel_circle_invitation(uuid,uuid)'),
+  ('public.consent_leave_circle(uuid,uuid)');
 
 -- social friends and groups (Task 404); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
@@ -66,6 +70,7 @@ insert into tap.exposed_function values
   ('public.social_invite_to_group(uuid,uuid,uuid)'),
   ('public.social_join_group(uuid,uuid)'),
   ('public.social_leave_group(uuid,uuid)'),
+  ('public.social_remove_group_member(uuid,uuid,uuid)'),
   ('public.social_overview()'),
   ('public.social_get_group(uuid)');
 

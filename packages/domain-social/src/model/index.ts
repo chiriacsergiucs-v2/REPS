@@ -21,7 +21,13 @@ export type Friendship = {
 export type GroupRole = 'owner' | 'member';
 export type MembershipState = 'invited' | 'member';
 export type Group = { groupId: Uuid; name: string; role: GroupRole; state: MembershipState };
-export type GroupMember = { role: GroupRole; state: MembershipState; isMe: boolean; name: string | null };
+export type GroupMember = {
+  role: GroupRole; state: MembershipState;
+  isMe: boolean;
+  /** The owner's handle for removing this member; null for everyone else. */
+  memberId: Uuid | null;
+  name: string | null;
+};
 export type GroupDetail = { groupId: Uuid; name: string; role: GroupRole; members: GroupMember[] };
 export type SocialOverview = { code: string | null; friends: Friendship[]; groups: Group[] };
 

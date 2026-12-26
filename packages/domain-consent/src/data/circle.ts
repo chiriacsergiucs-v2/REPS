@@ -1,11 +1,11 @@
 // Care Circle data (Task 390): the commands of Task 389 and the member reads, which row-level security limits to the
 // caller's own memberships and permitted events (ADR-009). The invitation code is shown once and never stored.
-import { query, readError, retryCommand, runCommand, type CommandError, type RunOptions } from '@reps/backend';
+import { callFunction, query, readError, retryCommand, runCommand, type CommandError, type RunOptions } from '@reps/backend';
 import type { ReadError } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
-import type { Circle, CircleError, CircleEvent, CircleKind, CirclePermission } from '../model/circle.ts';
+import type { Circle, CircleError, CircleEvent, CircleKind, CirclePermission, CircleRoster } from '../model/circle.ts';
 
 type Opts = Pick<RunOptions, 'operationId' | 'accountId'>;
 
@@ -13,6 +13,11 @@ export interface CircleData {
   listCircles(): Promise<Result<Circle[], ReadError>>;
   /** Newest first, only the kinds the caller may read. */
   listEvents(input: { profileId: Uuid; accountId: AccountId }): Promise<Result<CircleEvent[], ReadError>>;
+  /** Guardian only. */
+  roster(input: { circleId: Uuid }): Promise<Result<CircleRoster, ReadError>>;
+  removeMember(input: { circleId: Uuid; memberId: Uuid }, opts: Opts): Promise<Result<unknown, CommandError<CircleError>>>;
+  cancelInvitation(input: { invitationId: Uuid }, opts: Opts): Promise<Result<unknown, CommandError<CircleError>>>;
+  leaveCircle(input: { circleId: Uuid }, opts: Opts): Promise<Result<unknown, CommandError<CircleError>>>;
   createCircle(input: { role: string }, opts: Opts): Promise<Result<{ circleId: Uuid }, CommandError<CircleError>>>;
   /** `code` is absent on a replayed answer: the guardian invites again. */
   inviteMember(
@@ -29,7 +34,7 @@ export interface CircleData {
   ): Promise<Result<unknown, CommandError<CircleError>>>;
 }
 
-type EventRow = { id: string; kind: CircleKind; occurred_at: string; actor_id: string; recorded_role: string };
+type EventRow = { id: string; kind: CircleKind; occurred_at: string; actor_id: string | null; recorded_role: string };
 
 export const circleData: CircleData = {
   async listCircles() {
@@ -86,6 +91,24 @@ export const circleData: CircleData = {
         recordedByMe: r.actor_id === accountId,
       })),
     );
+  },
+  async roster({ circleId }) {
+    const outcome = await callFunction('consent_circle_roster', { p_circle_id: circleId });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
+    const body = outcome.body as { ok: true; value: CircleRoster } | { ok: false; error: { kind: string } };
+    if (body.ok) return ok(body.value);
+    return err({ kind: body.error.kind === 'unauthenticated' ? 'unauthenticated' : 'unconfirmed' });
+  },
+  removeMember({ circleId, memberId }, opts) {
+    const args = { p_circle_id: circleId, p_member_id: memberId };
+    return retryCommand<unknown, CircleError>('consent_remove_circle_member', args, opts.operationId);
+  },
+  cancelInvitation({ invitationId }, opts) {
+    const args = { p_invitation_id: invitationId };
+    return retryCommand<unknown, CircleError>('consent_cancel_circle_invitation', args, opts.operationId);
+  },
+  leaveCircle({ circleId }, opts) {
+    return retryCommand<unknown, CircleError>('consent_leave_circle', { p_circle_id: circleId }, opts.operationId);
   },
   createCircle({ role }, opts) {
     return runCommand<{ circleId: Uuid }, CircleError>('consent_create_circle', { p_role: role }, opts);

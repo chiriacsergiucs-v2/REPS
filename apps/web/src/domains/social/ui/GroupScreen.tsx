@@ -30,6 +30,7 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
   const { run, busy, failure } = useSocialCommand(accountId);
   const [leaving, setLeaving] = useState(false);
   const [invited, setInvited] = useState(false);
+  const [removing, setRemoving] = useState<{ memberId: Uuid; invited: boolean } | null>(null);
 
   if (group.status === 'loading') return <LoadingState rows={3} />;
   if (group.status === 'error') {
@@ -57,7 +58,7 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
       <h2>{tSocial('social.group.members')}</h2>
       <ul className="social__list">
         {members.map((member, index) => (
-          <li key={index} className="social__item">
+          <li key={member.memberId ?? index} className="social__item">
             {[
               member.isMe ? tSocial('social.group.me') : (member.name ?? tSocial('social.friends.unnamed')),
               tSocial(
@@ -68,6 +69,20 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
                     : 'social.group.member',
               ),
             ].join(' · ')}
+            {member.memberId && !member.isMe ? (
+              <Button
+                variant="text"
+                locked={busy}
+                onPress={() =>
+                  member.memberId &&
+                  setRemoving({ memberId: member.memberId, invited: member.state === 'invited' })
+                }
+              >
+                {tSocial(member.state === 'invited' ? 'social.group.cancelInvite' : 'social.group.remove', {
+                  name: member.name ?? tSocial('social.friends.unnamed'),
+                })}
+              </Button>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -105,6 +120,23 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
         {tSocial(owner ? 'social.group.delete' : 'social.group.leave')}
       </Button>
       <a href={backHref}>{tSocial('social.back')}</a>
+      <ConfirmDialog
+        open={removing !== null}
+        title={tSocial(removing?.invited ? 'social.group.cancelInviteConfirm' : 'social.group.removeConfirm')}
+        confirmLabel={tSocial(removing?.invited ? 'social.group.cancelInviteAction' : 'social.group.removeAction')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => {
+          if (!removing) return;
+          const input = { groupId, memberId: removing.memberId };
+          setRemoving(null);
+          setInvited(false);
+          void run('social_remove_group_member', input, (opts) => data.removeGroupMember(input, opts)).then(
+            (ok) => ok && reload(),
+          );
+        }}
+        onCancel={() => setRemoving(null)}
+      />
       <ConfirmDialog
         open={leaving}
         title={tSocial(owner ? 'social.group.deleteConfirm' : 'social.group.leaveConfirm')}

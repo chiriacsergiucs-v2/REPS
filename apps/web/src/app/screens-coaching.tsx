@@ -104,10 +104,17 @@ function CircleRoute(): ReactElement | null {
 
 function CircleEventsRoute({ circleId }: { circleId: string }): ReactElement | null {
   const { account, now } = useServices();
+  const { navigate } = useRouter();
   if (!account) return null;
   return (
     <WithBack parent="/conexiuni/cerc">
-      <FeedingEventScreen data={circleData} accountId={account.id} circleId={circleId} now={now} />
+      <FeedingEventScreen
+        data={circleData}
+        accountId={account.id}
+        circleId={circleId}
+        now={now}
+        onLeft={() => navigate('/conexiuni/cerc', { replace: true })}
+      />
     </WithBack>
   );
 }

@@ -1,0 +1,92 @@
+slots:
+  title: Reporting Database Migration
+  run_settings: 'Mode: fully autonomous
+
+    Scope: full migration in one run
+
+    User interaction: zero'
+  objective: Move the reporting service from its current database to PostgreSQL with identical report results.
+  priorities:
+  - Identical results
+  - No data loss
+  - Reversible cutover
+  evidence_sources:
+  - 1. Inspect the repository and its history.
+  - 2. Inspect schemas and queries.
+  - 3. Inspect existing tests and logs.
+  - 4. Consult vendor documentation when available.
+  workstreams:
+  - Schema mapping
+  - Query porting
+  - Data transfer
+  - Cutover
+  defaults:
+  - Keep table and column names.
+  forensics_targets:
+  - Schemas, queries, jobs, consumers
+  hidden_places:
+  - Triggers, scheduled jobs, manual exports, implicit sort order
+  register_columns: ID | Query or job | Caller | Inputs | Expected result | New equivalent | Status
+  research_sources:
+  - Vendor migration guides
+  - Public issue trackers
+  research_questions:
+  - Type mismatches, collation, cutover failures
+  option_subject: data transfer tools
+  option_kinds:
+  - Native export and import
+  - Replication tool
+  - Custom script
+  option_criteria:
+  - Type fidelity, restartability, license
+  structure_rules: Group the work by the reports users depend on.
+  design_areas: '## Data types
+
+    Map each type explicitly.
+
+    ## Cutover
+
+    Define a tested rollback.'
+  quality_name: Query performance
+  quality_rules:
+  - Index the slowest report paths first.
+  build_rules: Port every query; keep the old database untouched until cutover is verified.
+  gate_checks:
+  - Every query is ported.
+  - Every job has a new schedule.
+  test_areas:
+  - Result equality
+  - Row counts
+  - Rollback
+  check_order:
+  - 1. Lint and type checks
+  - 2. Unit tests
+  - 3. Result comparison
+  - 4. Rollback rehearsal
+  audit_perspectives:
+  - Report consumer
+  - Database administrator
+  deliverables:
+  - Migrated code
+  - Query register
+  - Decision ledger
+  - Runbook
+  report_items:
+  - Status, mismatches, decisions to acknowledge
+  completion_conditions:
+  - '- All reports match.'
+  - '- Rollback verified.'
+  retry_limit: 3
+  deferred_checks: lint, type or test runs
+  preserve:
+  - Report results, table and column names, and the old database until cutover is verified.
+'off': []
+switches_on:
+- W1
+- W2
+- W3
+- W4
+- W5
+- W6
+- W7
+- W8

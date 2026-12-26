@@ -1,0 +1,508 @@
+slots:
+  title: Autonomous Android Application Delivery
+  run_settings: '## Existing Application → Research → Mobile UX → Complete Android Implementation
+
+    Version 1.0
+
+    Execution mode: Fully autonomous
+
+    Target platform: Android first
+
+    Execution scope: Entire feature in one continuous run
+
+    Parallelism: Unlimited independent executions within available runtime capacity
+
+    User interaction: Zero
+
+    Decision authority: Delegated to the parent orchestrator within authorized scope
+
+    Testing strategy: Deferred until the complete implementation is written
+
+    Deliverable: Complete, integrated, verified Android application codebase'
+  objective: 'Transform the existing application into a fully functional, production-quality, Android-first mobile application.
+
+    Inspect the existing repository, running application, available documentation, business logic, architecture, interaction patterns and complete functionality.
+
+    Understand what the application enables its users to accomplish. Independently research the best mobile approaches within the discovered domain.
+
+    Design and implement the entire Android experience, preserving existing functionality while fundamentally reconsidering how users view, navigate, select, manipulate, configure and edit content on a phone.'
+  priorities: 'The application must prioritize:
+
+    - Functional completeness.
+
+    - Exceptional viewing experience.
+
+    - Efficient editing workflows.
+
+    - Maximum usable content area.
+
+    - Discoverable functionality.
+
+    - Minimal visual clutter.
+
+    - Precise touch interactions.
+
+    - Smooth movement and immediate feedback.
+
+    - Comfortable one-handed operation wherever practical.
+
+    - Reliable data preservation.
+
+    - Architectural maintainability.
+
+    - Compatibility with existing application data and services.
+
+    - Android-native interaction conventions.
+
+    - High-quality visual execution.'
+  evidence_sources: '1. Inspect the repository and its history.
+
+    2. Inspect existing implementation behavior.
+
+    3. Inspect documentation, schemas, fixtures and existing tests.
+
+    4. Research relevant authoritative external sources when available.'
+  workstreams: '## Discovery
+
+    - Repository and architecture investigation. Existing UI inventory. Business rules and calculations.
+
+    - Domain model analysis. Data persistence and serialization. Existing interaction mapping.
+
+    - Authentication and authorization. Existing dependency investigation. Current technical limitations.
+
+    ## Research
+
+    - Direct domain competitors. Professional mobile editing applications. Android interaction conventions.
+
+    - Mobile viewing architectures. Mobile editing architectures. Rendering engines and available packages.
+
+    - Gesture handling and precision controls. Accessibility and ergonomics. Performance engineering. Licensing and dependency sustainability.
+
+    ## Design
+
+    - Mobile information architecture. Interaction and navigation model. Viewing experience.
+
+    - Editing workflow decomposition. Contextual controls. Visual design system.
+
+    - Responsive layout behavior. Error handling and recovery. Accessibility. Complex operation usability.
+
+    ## Engineering
+
+    - Android project foundation. Domain integration. Data compatibility. Rendering and viewing.
+
+    - Editing engine. Navigation and application state. Shared components. Feature implementation.
+
+    - Persistence and recovery. Performance optimization. Packaging and build configuration.
+
+    ## Independent review
+
+    - Functional parity. Architectural consistency. Interaction completeness. Mobile usability.
+
+    - Data integrity. Performance risks. Dependency suitability. Final implementation audit.'
+  defaults: '- Discover the target application from the active repository and working environment.
+
+    - Follow existing repository conventions wherever compatible with Android delivery.
+
+    - Prefer a dedicated Android application boundary with reusable domain logic.
+
+    - Select the technology stack through repository inspection and comparative research.
+
+    - Preserve the existing desktop and web experience.
+
+    - Keep Android-specific viewing and editing dependencies isolated.
+
+    - Prefer stable, maintained, commercially usable packages without additional spending.
+
+    - Preserve existing file formats, identifiers, calculations and API contracts.
+
+    - Prefer local responsive feedback with reliable persistence.
+
+    - Support portrait and landscape layouts where functionally useful.
+
+    - Prioritize compact phones before larger Android form factors.
+
+    - Derive performance targets from device capabilities and measured workloads.
+
+    - Use Markdown for human-readable documentation and structured data where useful.
+
+    - Use a single consolidated decision ledger with stable decision identifiers.
+
+    - Use capability identifiers to connect discovery, implementation and verification.
+
+    - Organize engineering work by cohesive capabilities and dependency boundaries.
+
+    - Keep documentation proportional to implementation complexity.
+
+    - Defer authoring new tests until the complete implementation exists.
+
+    - Defer quality-command execution until the final verification phase.
+
+    - Run formatting, lint and type checking before executing the final test suite.
+
+    - Run one consolidated final test campaign, repeating failed checks after corrections.
+
+    - Preserve mandatory repository quality gates and disclose unavoidable conflicts.
+
+    - Produce an installable Android build whenever the environment supports it.
+
+    - Treat publication, production deployment and store submission as outside scope.
+
+    - Adapt orchestration to actual runtime capabilities without reducing deliverables.'
+  forensics_targets: '- Repository instructions and engineering conventions. Applications, packages and workspace boundaries.
+
+    - Entry points and routing. Frameworks, languages and build systems. Domain entities and relationships.
+
+    - State management. Rendering architecture. Coordinate systems and transformations.
+
+    - Editing commands. Selection and manipulation behavior. Calculation engines. Validation rules.
+
+    - Data formats and migrations. Import and export functionality. Backend services and APIs.
+
+    - Authentication and permissions. Local persistence. Undo and redo architecture.
+
+    - Existing mobile adaptations. Technical debt affecting Android delivery.
+
+    Read relevant existing tests as behavioral documentation without executing them yet. Inspect the running application when available.
+
+    Trace every user-facing capability from its entry point through business logic, state transitions, persistence and resulting visual feedback.'
+  hidden_places: '- Context menus. Keyboard shortcuts. Hover interactions. Right-click actions. Toolbars.
+
+    - Nested dialogs. Advanced settings. Drag handles. Modifier keys. Conditional layouts.
+
+    - Multi-selection. Secondary navigation. Feature flags. Role-dependent permissions.
+
+    - Empty, loading and error states.'
+  register_columns: ID | Capability | Entry Point | Preconditions | Actions | Business Rules | State Changes | Persistence | Dependencies | Android Equivalent | Status
+  research_sources: '- Direct Android competitors. Leading professional applications within the same domain.
+
+    - Comparable desktop-to-mobile transformations. Specialized mobile viewers and editors.
+
+    - Applications handling similarly complex interactions. Official Android design and engineering documentation.
+
+    - Relevant open-source implementations. Maintainer documentation and release histories.
+
+    - Public issue trackers and recurring user complaints. Technical benchmarks and reproducible performance evidence.'
+  research_questions: 'Research successful approaches and documented failures. Investigate how relevant applications handle:
+
+    - Opening and viewing existing content. Navigating complex content. Selecting small or overlapping elements.
+
+    - Editing individual properties. Manipulating multiple elements. Precise numerical input.
+
+    - Switching between tools. Maintaining spatial context. Accessing advanced functionality.
+
+    - Accidental touch prevention. Undo, redo and recovery. Large projects. Long-running operations.
+
+    - Unsaved changes. Limited screen space. First-time and experienced users.
+
+    Distinguish documented behavior from directly observed behavior. Record source URLs, dates, relevant findings, limitations and applicability.
+
+    Identify which patterns transfer successfully to this application. Reject patterns that create unnecessary interaction costs.'
+  option_subject: viewer and editor packages
+  option_kinds: 'Independently investigate whether a better Android-specific viewing or editing package, SDK, rendering engine or framework currently exists.
+
+    Include the existing implementation as the comparison baseline. Evaluate all materially relevant approaches:
+
+    - Existing engine reuse. Existing engine adaptation. Native Android implementation.
+
+    - Cross-platform engine integration. Specialized third-party viewer. Specialized third-party editor.
+
+    - Dedicated rendering engine. Hybrid architecture. Custom interaction layer over an existing renderer.'
+  option_criteria: 'Adapt candidates to the discovered domain. For each viable candidate investigate:
+
+    - Current version and maintenance activity. Android compatibility. Integration complexity.
+
+    - Supported domain functionality. Rendering quality. Editing capabilities. Touch and gesture support.
+
+    - Selection and hit testing. Precision and numerical stability. Data model compatibility.
+
+    - Large-project performance. GPU acceleration. Memory usage. Offline capability.
+
+    - Extensibility. Accessibility integration. Binary size. Licensing and commercial restrictions.
+
+    - Security and supply-chain considerations. Vendor lock-in. Migration and replacement costs.
+
+    - Known limitations and unresolved issues.
+
+    Verify important claims against available primary sources and actual APIs. Reject packages that prevent required functional parity.
+
+    Compare shortlisted candidates against representative application workloads. Choose the strongest evidence-supported solution.
+
+    A new package is justified when it produces a meaningful net improvement. If selected, integrate it exclusively into the mobile implementation.
+
+    Preserve existing desktop rendering, editing and dependency behavior. Place third-party implementation details behind appropriate adapters.
+
+    Prevent vendor-specific types from unnecessarily entering shared domain models. Document the selected approach and rejected alternatives.'
+  structure_rules: 'Reconstruct the application around mobile user intentions. Identify primary tasks, secondary tasks, advanced operations and exceptional flows.
+
+    Determine which information must remain visible during each task. Evaluate appropriate interaction models:
+
+    - Persistent canvas or content viewport. Contextual actions. Bottom toolbars.
+
+    - Expandable bottom sheets. Inspector panels. Floating controls. Full-screen editors.
+
+    - Progressive disclosure. Dedicated task screens. Selection-driven workflows.
+
+    - Direct manipulation. Searchable action menus.
+
+    Select patterns using task frequency, precision requirements, discoverability, screen consumption and interruption cost.
+
+    Keep frequent actions immediately reachable. Keep advanced functionality discoverable.
+
+    Avoid reproducing desktop information density on compact screens. Measure the interaction cost of important workflows through:
+
+    - Required taps. Mode changes. Navigation depth. Repeated selections. Content obstruction.
+
+    - Keyboard interruptions. Context loss. Recovery effort. Precision difficulties.
+
+    Remove unnecessary interaction steps. Preserve meaningful user control.'
+  design_areas: '# 09. MOBILE INFORMATION ARCHITECTURE
+
+    # 10. VIEWING EXPERIENCE
+
+    Give the main content the maximum practical viewing area. Design viewing independently from editing. Evaluate and implement relevant capabilities:
+
+    - Full-screen viewing. Smooth pan and zoom. Rotation or orbit where applicable.
+
+    - Fit-to-content. Fit-to-selection. View reset. Focus and isolation.
+
+    - Visibility controls. Layer and hierarchy navigation. Measurement display.
+
+    - Selection highlighting. Orientation indicators. Contextual information.
+
+    - Configurable visual overlays. Distraction-free viewing. Restoration of previous viewport state.
+
+    Ensure toolbars, sheets, keyboards and overlays respect the visible content area. Keep selected elements visible when contextual controls expand.
+
+    Preserve spatial orientation across navigation and editing transitions. Provide predictable gesture behavior at boundaries and interruptions.
+
+    Prevent unintended modifications while exploring content.
+
+    # 11. EDITING WORKFLOW DECOMPOSITION
+
+    This is a primary product-design responsibility. Individually analyze every existing editing operation.
+
+    Determine the most efficient mobile interaction for each operation. Decompose complex editing into coherent user intentions. Consider:
+
+    - Selecting a target. Inspecting its current state. Choosing an operation.
+
+    - Manipulating values. Previewing consequences. Validating constraints.
+
+    - Applying changes. Cancelling changes. Repeating the operation. Returning to the previous context.
+
+    Decide which operations should be immediate, transactional, staged or modal. Avoid mandatory multi-step workflows for simple edits.
+
+    Avoid dense single-screen editors for complex operations. Support continued editing without unnecessary navigation.
+
+    For each applicable editing capability address:
+
+    - Direct manipulation. Exact numerical entry. Coarse and fine adjustments.
+
+    - Snapping and alignment. Relative and absolute values. Unit handling.
+
+    - Dependent property updates. Constraint violations. Multi-selection.
+
+    - Batch operations. Duplicate and repeat actions. Undo and redo.
+
+    - Preview and cancellation. Destructive operation recovery.
+
+    Maintain one authoritative domain state. Prevent temporary previews from corrupting committed data. Preserve unaffected components and requirements.
+
+    Recalculate all dependent values and relationships after changes. Expose relevant differences between original and revised states.
+
+    Ensure cancellation restores the correct prior state.
+
+    # 12. TOUCH, GESTURES AND PRECISION
+
+    Design a consistent gesture model for the entire application. Define behavior for all applicable interactions:
+
+    - Tap. Double tap. Long press. Drag. Pinch. Two-finger movement.
+
+    - Rotation. Handle manipulation. Stylus input. Hardware keyboard input where supported.
+
+    - Android system navigation.
+
+    Resolve conflicts between navigation, selection and editing explicitly. Implement appropriate movement thresholds and gesture cancellation.
+
+    Compensate for finger occlusion when precision matters.
+
+    Evaluate magnification, offset handles, snapping guides, directional controls, fine adjustment controls and numerical alternatives.
+
+    Provide a discoverable alternative to essential gesture-only actions. Support selecting small, overlapping, nested and partially hidden elements.
+
+    Prevent accidental destructive operations. Ensure interaction feedback remains synchronized with the user''s finger.
+
+    # 13. VISUAL DESIGN AND ACCESSIBILITY
+
+    Create a cohesive professional mobile design system. Preserve recognizable product identity where appropriate. Define:
+
+    - Typography. Color roles. Spacing. Iconography. Elevation. Component hierarchy.
+
+    - Touch targets. Selection states. Focus states. Disabled states. Validation feedback.
+
+    - Motion behavior. Loading and empty states. Error and recovery states.
+
+    Verify applicable Android accessibility and interaction guidance.
+
+    Support readable contrast, scalable text, meaningful semantics and accessible alternatives to complex visual interactions.
+
+    Account for system insets, cutouts, gesture navigation and software keyboards.
+
+    Handle different screen sizes and orientations without losing active work. Use animation to clarify state changes and maintain spatial continuity.
+
+    Avoid decorative motion that slows frequent operations.'
+  quality_name: Performance engineering
+  quality_rules: '- Application startup. Project loading. Rendering throughput. Frame consistency.
+
+    - Input-to-display latency. Selection latency. Gesture responsiveness. Property editing latency.
+
+    - Recalculation cost. Large-project navigation. Memory growth. Garbage collection.
+
+    - Expensive state updates. GPU resource management. Persistence overhead. Background processing.
+
+    Apply relevant techniques supported by the selected architecture:
+
+    - Incremental rendering. Viewport culling. Spatial indexing. Selective invalidation.
+
+    - Efficient geometry caching. Batched updates. Background computation. Cancellation of obsolete work.
+
+    - Appropriate levels of detail. Resource reuse. Local interaction previews. State subscription optimization.
+
+    Keep expensive operations outside critical interaction paths. Preserve final numerical accuracy and visual correctness.'
+  build_rules: 'Select the Android architecture after reviewing actual repository constraints.
+
+    Evaluate relevant native, cross-platform and existing-stack approaches.
+
+    Choose based on functional parity, performance, maintainability, integration, platform capabilities and long-term ownership.
+
+    Reuse validated business logic wherever practical. Avoid duplicating calculation engines or maintaining conflicting domain models.
+
+    Establish clear boundaries between:
+
+    - Application shell. Navigation. Domain logic. Rendering. Editing commands.
+
+    - Interaction handling. UI state. Persistence. External services. Platform integrations.
+
+    Implement actual production functionality across every discovered capability. Connect screens to real state, real calculations and real persistence.
+
+    Preserve existing authentication and authorization behavior. Maintain compatibility with supported existing project data.
+
+    Handle Android lifecycle events, backgrounding, configuration changes, process recreation and interrupted operations.
+
+    Implement loading, empty, unavailable, invalid, failure and recovery states.
+
+    Prevent data loss during navigation, interruptions and application termination. Use appropriate Android storage, permissions and security mechanisms.
+
+    Preserve existing desktop behavior.
+
+    Eliminate placeholder actions, disconnected screens, fake integrations, sample-only implementations and unfinished user-facing flows.'
+  gate_checks: '- Every discovered workflow has an implementation.
+
+    - Every action has a connected execution path.
+
+    - Every required state has a defined representation.
+
+    - Every relevant mutation reaches the domain layer.
+
+    - Every required operation preserves data integrity.
+
+    - Every applicable desktop interaction has a mobile equivalent.
+
+    - Every selected dependency is integrated.
+
+    - Every required screen is reachable.
+
+    - Every implemented operation supports its required recovery behavior.
+
+    - All implementation workstreams are integrated.'
+  test_areas: '- Domain behavior. Calculations and dependent updates. Serialization and compatibility.
+
+    - Editing commands. Undo and redo. Selection. Gesture interpretation. Navigation.
+
+    - UI state. Persistence. Lifecycle restoration. Error recovery. Permissions.
+
+    - Integration boundaries. End-to-end workflows. Rendering correctness.
+
+    - Performance-sensitive interactions. Existing application regressions.'
+  check_order: '1. Formatting and Prettier where applicable.
+
+    2. Repository and Android lint.
+
+    3. Type checking and static compilation checks.
+
+    4. Unit and integration tests.
+
+    5. Android builds.
+
+    6. Applicable instrumented and end-to-end tests.
+
+    7. Device or emulator interaction verification.
+
+    8. Performance profiling and benchmarks.
+
+    9. Final functional parity audit.'
+  audit_perspectives: '- Existing application power user. First-time mobile user. Senior Android engineer.
+
+    - Domain specialist. Mobile interaction designer. Performance engineer.
+
+    - Accessibility specialist. Data integrity reviewer.
+
+    Identify missing actions, unnecessary steps, hidden functionality, gesture conflicts, performance bottlenecks, visual obstruction and data-loss risks.'
+  deliverables: 'Deliver the actual integrated Android application source code. Include the following supporting artifacts in the repository''s appropriate locations:
+
+    - Android architecture and build instructions.
+
+    - Existing-to-Android capability register.
+
+    - Domain research and competitor findings.
+
+    - Viewer and editor dependency comparison.
+
+    - Mobile navigation and editing workflow specification.
+
+    - Autonomous decision ledger.
+
+    - Performance findings.
+
+    - Verification report.
+
+    - Remaining limitations and external blockers.
+
+    - Installable Android artifact when successfully built.'
+  report_items: '- Overall delivery status. Implementation summary. Selected Android technology stack.
+
+    - Selected viewing and editing approach. Functional parity totals. Material UX improvements.
+
+    - Verification results. Performance measurements. Outstanding limitations.
+
+    - Decisions requiring retrospective acknowledgment. Links to every significant deliverable.'
+  completion_conditions: '- Entire existing functionality accounted for.
+
+    - Complete Android implementation integrated.
+
+    - Mobile-specific viewing and editing experience implemented.
+
+    - Research-backed architectural and interaction decisions.
+
+    - Existing desktop functionality preserved.
+
+    - Data compatibility maintained.
+
+    - No knowingly disconnected user-facing actions.
+
+    - No unexplained feature omissions.
+
+    - All feasible verification executed successfully.
+
+    - All identified actionable failures corrected.
+
+    - Decision ledger reconciled with the implementation.
+
+    - Final deliverables verified against their actual contents.'
+  retry_limit: 3
+  deferred_checks: lint, type-check or test campaigns
+  preserve:
+  - '- Preserve the existing desktop and web experience.'
+  - '- Keep Android-specific viewing and editing dependencies isolated.'
+  - Preserve existing desktop behavior.
+'off': []
+switches_on: []

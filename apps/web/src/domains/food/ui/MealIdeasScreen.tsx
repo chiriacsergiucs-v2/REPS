@@ -16,7 +16,15 @@ import {
   type MealIdeasReads,
   type MealIdeasResult,
 } from '@reps/domain-food';
-import { Button, EmptyState, LoadingState, NumberField, readFailureText, ReadError } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  EmptyState,
+  LoadingState,
+  NumberField,
+  readFailureText,
+  ReadError,
+  useFocusRefusal,
+} from '../../../ui-kit/index.ts';
 import { energyText, type FoodContext } from './shared.ts';
 import './food.css';
 
@@ -63,9 +71,14 @@ export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
   // What was last applied; typing alone asks nothing.
   const [filters, setFilters] = useState<Filters>({});
 
+  const [form, refused] = useFocusRefusal<HTMLFormElement>();
+
   const apply = (): void => {
     const typed = minutes.trim();
-    if (typed !== '' && !WHOLE_MINUTES.test(typed)) return setMinutesRefused(true);
+    if (typed !== '' && !WHOLE_MINUTES.test(typed)) {
+      setMinutesRefused(true);
+      return refused();
+    }
     setMinutesRefused(false);
     setFilters({
       ...(typed === '' ? {} : { maxCookMinutes: Number(typed) }),
@@ -112,6 +125,7 @@ export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
       <p>{t('food.ideas.intro')}</p>
       {load.kind !== 'noGoal' ? (
         <form
+          ref={form}
           noValidate
           onSubmit={(event) => {
             event.preventDefault();

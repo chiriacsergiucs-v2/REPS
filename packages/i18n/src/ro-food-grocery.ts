@@ -21,6 +21,7 @@ export const roFoodGrocery = {
   'food.grocery.pieceCount': '{n} bucată | {n} bucăți | {n} de bucăți',
   'food.grocery.kg': 'kg',
   'food.grocery.l': 'l',
+  'food.grocery.notIncluded': 'Neincluse, fiindcă sunt rețete copiate fără ingrediente: {names}.',
 } as const satisfies Record<string, string>;
 
 export type FoodGroceryKey = keyof typeof roFoodGrocery;

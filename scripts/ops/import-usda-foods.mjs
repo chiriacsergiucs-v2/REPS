@@ -2,13 +2,14 @@
 // Generic foods from USDA FoodData Central into the food catalog (F-005; Question "Romanian dishes": "USDA generic
 // foods bridged"). Sources: the Foundation Foods JSON and SR Legacy CSV downloads of https://fdc.nal.usda.gov/
 // download-datasets, public domain under CC0 1.0 (https://fdc.nal.usda.gov/api-guide/), credit requested. No API key.
-// Names are the source's English names: no Romanian name is invented here. Only counts are printed (QG-05, QG-12).
+// The Romanian names in data/usda-names-ro.tsv were written by an AI model on 2026-12-26 and are not reviewed; the
+// English name stays as a search word. A food without a Romanian name keeps the English one. Only counts are printed.
 //
 //   node scripts/ops/import-usda-foods.mjs [--dry-run] [--foundation <zip>] [--sr-legacy <zip>]
 //
 // Needs `unzip`, and without --dry-run also REPS_DB_URL and psql. Upserts are idempotent per (source, fdc_id).
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isMain } from '../lib/is-main.mjs';
@@ -18,6 +19,7 @@ const BASE = 'https://fdc.nal.usda.gov/fdc-datasets/';
 export const FOUNDATION_URL = `${BASE}FoodData_Central_foundation_food_json_2026-10-29.zip`;
 export const SR_LEGACY_URL = `${BASE}FoodData_Central_sr_legacy_food_csv_2018-04.zip`;
 const BATCH_SIZE = 1000;
+const NAMES = new URL('./data/usda-names-ro.tsv', import.meta.url);
 // FDC nutrient ids. Energy: Foundation foods carry Atwater specific (2048) or general (2047) instead of 1008.
 const ENERGY = [2048, 2047, 1008];
 const MACROS = { proteinPer100g: 1003, fatPer100g: 1004, carbohydratePer100g: 1005 };
@@ -103,6 +105,20 @@ export function srLegacyRows(foodCsv, nutrientCsv, fetchedAt) {
     .map((row) => toRow(row[foodId], row[description], amounts.get(row[foodId]) ?? new Map(), fetchedAt));
 }
 
+/** `id<TAB>Romanian name` lines → the row with that name, the English one kept as an alias. */
+export function translate(rows, tsv) {
+  const names = new Map(
+    tsv
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => line.split('\t')),
+  );
+  return rows.map((row) => {
+    const name = names.get(row.sourceCode)?.trim();
+    return name ? { ...row, name, aliases: row.name } : row;
+  });
+}
+
 const unzip = (zip, pattern) =>
   execFileSync('unzip', ['-p', zip, pattern], { encoding: 'utf8', maxBuffer: 200_000_000 });
 
@@ -124,12 +140,16 @@ export async function run({ foundation, srLegacy, dryRun, databaseUrl, counts = 
       ...foundationRows(unzip(foundationZip, '*.json'), fetchedAt),
       ...srLegacyRows(unzip(srZip, '*/food.csv'), unzip(srZip, '*/food_nutrient.csv'), fetchedAt),
     ];
-    const rows = all.filter((row) => row.name && row.energyKcalPer100g !== null);
+    const rows = translate(
+      all.filter((row) => row.name && row.energyKcalPer100g !== null),
+      readFileSync(NAMES, 'utf8'),
+    );
     Object.assign(counts, {
       foods: all.length,
       kept: rows.length,
       skippedNoNameOrEnergy: all.length - rows.length,
       allFourNutrients: rows.filter((row) => Object.keys(MACROS).every((f) => row[f] !== null)).length,
+      translated: rows.filter((row) => row.aliases).length,
       written: 0,
     });
     if (!rows.length) throw new ImportError('no food was found: the download or its format changed');

@@ -4,14 +4,15 @@
 // is not confirmed; the owner accepted that risk on 2026-12-26 (planning/legal.json). The text is never committed.
 // A recipe is kept only when every part is read without guessing: title, at least one ingredient, every ingredient in
 // g, kg, mL, l or pieces, energy per portion, at least one step. A dish whose energy is per weight instead becomes a
-// catalog food with energy only. Everything else is counted as skipped, never completed.
+// catalog food. Where every ingredient and the finished weight are known, the food also gets protein, fat and
+// carbohydrate computed from data/l12-ingredients.tsv (USDA values, matched by an AI model, unreviewed). Everything else is counted as skipped, never completed.
 // "cal/portie" in the source is read as kcal. Portions are the source's first quantity column (10 portions).
 //
 //   node scripts/ops/import-l12-recipes.mjs [--dry-run] [--file <l12.pdf>]
 //
 // Needs `pdftotext` (poppler-utils), and without --dry-run also REPS_DB_URL and psql.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isMain } from '../lib/is-main.mjs';
@@ -19,6 +20,7 @@ import { ImportError, upsert as upsertCatalog } from './import-food-catalog.mjs'
 
 export const SOURCE_URL = 'https://mta.ro/wp-content/uploads/2023/03/bibliografie%20concurs%20bucatari.pdf';
 const PORTIONS = 10;
+const INGREDIENTS = new URL('./data/l12-ingredients.tsv', import.meta.url);
 const UNITS = { g: ['g', 1], gr: ['g', 1], kg: ['g', 1000], ml: ['mL', 1], l: ['mL', 1000], buc: ['piece', 1] };
 
 const TITLE = /^\s*\d{1,3}\s*\.\s*(\p{Lu}[^\p{Ll}]{2,})$/u;
@@ -48,17 +50,72 @@ function blocks(text) {
   return out.filter((block) => block.lines.some((line) => line.includes('Materii prime')));
 }
 
-/** One block → { recipe } or { skip: reason }. */
+/** Finished weight of one portion in grams, from the table's right column; null when it is not stated clearly. */
+export function portionGrams(lines) {
+  // The slice can start inside the 100-portion column; the weight is the last group of the line.
+  const cells = lines
+    .map((line) =>
+      line
+        .slice(WEIGHT_COLUMN)
+        .trim()
+        .split(/\s{3,}/)
+        .pop(),
+    )
+    .filter(Boolean);
+  const totals = cells.map((cell) => /^(\d+)\s*g\.?$/i.exec(cell)?.[1]).filter(Boolean);
+  if (totals.length === 1) return Number(totals[0]);
+  const parts = cells.filter((cell) => cell.startsWith('-'));
+  const weights = parts.map((cell) => /(\d+)\s*g(?!\p{L})/iu.exec(cell)?.[1]).filter(Boolean);
+  if (totals.length || !parts.length || weights.length !== parts.length) return null;
+  return weights.reduce((sum, weight) => sum + Number(weight), 0);
+}
+
+/** `ingredient, g per mL, g per piece, kcal, protein, fat, carbohydrate` (per 100 g, from USDA FoodData Central). */
+export function ingredientTable(tsv) {
+  const number = (cell) => (cell ? Number(cell) : null);
+  return new Map(
+    tsv
+      .split('\n')
+      .filter((line) => line && !line.startsWith('#'))
+      .map((line) => {
+        const [name, perMl, perPiece, kcal, protein, fat, carbohydrate] = line.split('\t');
+        const values = { perMl, perPiece, kcal, protein, fat, carbohydrate };
+        return [name, Object.fromEntries(Object.entries(values).map(([key, value]) => [key, number(value)]))];
+      }),
+  );
+}
+
+const NUTRIENTS = ['kcal', 'protein', 'fat', 'carbohydrate'];
+
+/**
+ * A dish's values per 100 g, computed from its ingredients: an estimate that ignores what cooking adds or drains. Null
+ * when an ingredient or the finished weight is unknown, or when the computed energy is more than 25 % away from the
+ * energy the source states.
+ */
+export function computed(dish, table) {
+  if (!dish.portionGrams) return null;
+  const totals = Object.fromEntries(NUTRIENTS.map((key) => [key, 0]));
+  for (const { foodName, quantity, measure } of dish.ingredients) {
+    const food = table.get(foodName.toLowerCase());
+    const factor = measure === 'g' ? 1 : measure === 'mL' ? food?.perMl : food?.perPiece;
+    if (!food || !factor || NUTRIENTS.some((key) => food[key] === null)) return null;
+    for (const key of NUTRIENTS) totals[key] += (food[key] * quantity * factor) / 100;
+  }
+  const per100 = (value) => Math.round((value / PORTIONS / dish.portionGrams) * 1000) / 10;
+  const stated = dish.energyKcalPer100g ?? (dish.energyPerPortion * 100) / dish.portionGrams;
+  if (!(Math.abs(per100(totals.kcal) - stated) <= stated * 0.25)) return null;
+  return {
+    energyKcalPer100g: Math.round(stated * 10) / 10,
+    proteinPer100g: per100(totals.protein),
+    fatPer100g: per100(totals.fat),
+    carbohydratePer100g: per100(totals.carbohydrate),
+  };
+}
+
+/** One block → { recipe } or { dish } or { skip: reason }. */
 export function parseRecipe({ title, lines }) {
   const energyAt = lines.findIndex((line) => /Calorii/i.test(line));
   if (energyAt < 0) return { skip: 'noEnergy' };
-  const energy = ENERGY.exec(lines[energyAt]);
-  if (!energy) {
-    const [, kcal, grams] = ENERGY_PER_WEIGHT.exec(lines[energyAt]) ?? [];
-    if (!(Number(grams) > 0)) return { skip: 'energyNotRead' };
-    if (DOUBTFUL.test(title)) return { skip: 'doubtfulEnergy' };
-    return { dish: { title, energyKcalPer100g: Math.round((Number(kcal) * 1000) / Number(grams)) / 10 } };
-  }
   const ingredients = [];
   for (const line of lines.slice(0, energyAt)) {
     if (!/^\s*-/.test(line) || line.indexOf('-') >= WEIGHT_COLUMN) continue;
@@ -70,6 +127,15 @@ export function parseRecipe({ title, lines }) {
     ingredients.push({ foodName: match[1].replace(/\s+/g, ' ').trim(), quantity, measure: unit[0] });
   }
   if (!ingredients.length) return { skip: 'noIngredients' };
+  const grams = portionGrams(lines.slice(0, energyAt));
+  const energy = ENERGY.exec(lines[energyAt]);
+  if (!energy) {
+    const [, kcal, weight] = ENERGY_PER_WEIGHT.exec(lines[energyAt]) ?? [];
+    if (!(Number(weight) > 0)) return { skip: 'energyNotRead' };
+    if (DOUBTFUL.test(title)) return { skip: 'doubtfulEnergy' };
+    const energyKcalPer100g = Math.round((Number(kcal) * 1000) / Number(weight)) / 10;
+    return { dish: { title, energyKcalPer100g, portionGrams: grams, ingredients } };
+  }
   // Steps are the paragraphs after the energy line; headings, page numbers and blank lines separate them.
   const steps = [];
   let open = [];
@@ -89,7 +155,8 @@ export function parseRecipe({ title, lines }) {
   }
   close();
   if (!steps.length) return { skip: 'noSteps' };
-  return { recipe: { title, portions: PORTIONS, energyPerPortion: Number(energy[1]), ingredients, steps } };
+  const energyPerPortion = Number(energy[1]);
+  return { recipe: { title, portions: PORTIONS, energyPerPortion, portionGrams: grams, ingredients, steps } };
 }
 
 export function parse(text) {
@@ -110,21 +177,38 @@ export function parse(text) {
   return { found: found.length, recipes: [...recipes.values()], dishes: [...dishes.values()], skipped };
 }
 
-/** Dishes with energy per weight go to the food catalog; the source gives no protein, fat or carbohydrate. */
-export function catalogRows(dishes, fetchedAt) {
-  return dishes.map((dish) => ({
-    source: 'curated',
-    sourceCode: `ro_army_l12:${dish.title}`.slice(0, 200),
-    name: dish.title,
-    gtin: null,
-    energyKcalPer100g: dish.energyKcalPer100g,
-    proteinPer100g: null,
-    fatPer100g: null,
-    carbohydratePer100g: null,
-    nutriscoreGrade: null,
-    verification: null,
-    fetchedAt,
-  }));
+/**
+ * Food catalog rows: every dish or recipe whose values could be computed, and every dish whose energy the source gives
+ * per weight (then without protein, fat or carbohydrate when they could not be computed).
+ */
+export function catalogRows(recipes, dishes, table, fetchedAt) {
+  const rows = new Map();
+  for (const dish of [...recipes, ...dishes]) {
+    const title = dish.title;
+    const values =
+      computed(dish, table) ??
+      (dish.energyKcalPer100g === undefined
+        ? null
+        : {
+            energyKcalPer100g: dish.energyKcalPer100g,
+            proteinPer100g: null,
+            fatPer100g: null,
+            carbohydratePer100g: null,
+          });
+    if (!values) continue;
+    const sourceCode = `ro_army_l12:${title}`.slice(0, 200);
+    rows.set(sourceCode, {
+      source: 'curated',
+      sourceCode,
+      name: title,
+      gtin: null,
+      ...values,
+      nutriscoreGrade: null,
+      verification: null,
+      fetchedAt,
+    });
+  }
+  return [...rows.values()];
 }
 
 function upsertRecipes(databaseUrl, rows) {
@@ -160,11 +244,25 @@ export async function run({ file, dryRun, databaseUrl, counts = {} }) {
     }
     const text = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8', maxBuffer: 50_000_000 });
     const { found, recipes, dishes, skipped } = parse(text);
-    Object.assign(counts, { found, recipes: recipes.length, dishes: dishes.length, skipped, written: 0 });
+    const catalog = catalogRows(
+      recipes,
+      dishes,
+      ingredientTable(readFileSync(INGREDIENTS, 'utf8')),
+      new Date().toISOString(),
+    );
+    Object.assign(counts, {
+      found,
+      recipes: recipes.length,
+      dishes: dishes.length,
+      catalog: catalog.length,
+      computedMacros: catalog.filter((row) => row.proteinPer100g !== null).length,
+      skipped,
+      written: 0,
+    });
     if (!recipes.length) throw new ImportError('no recipe was read: the document or its format changed');
     if (!dryRun) {
       counts.written = upsertRecipes(databaseUrl, recipes);
-      if (dishes.length) counts.written += upsertCatalog(databaseUrl, catalogRows(dishes, new Date().toISOString()));
+      if (catalog.length) counts.written += upsertCatalog(databaseUrl, catalog);
     }
     return counts;
   } finally {

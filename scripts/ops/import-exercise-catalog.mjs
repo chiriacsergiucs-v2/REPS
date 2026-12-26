@@ -17,9 +17,13 @@ export const SOURCE_URL =
   'https://raw.githubusercontent.com/yagizerentunay/open-exercise-atlas/main/dist/exercises.json';
 export const SOURCE_SHA256 = '34ba8e3ebcb1186a647042464a46db4943f21aac42a2abf0a6ccd7e55031776d';
 const NAMES = new URL('./data/exercise-names-ro.json', import.meta.url);
+const ALIASES = new URL('./data/exercise-aliases.tsv', import.meta.url);
+// Exercises MoveKit (https://movekit.com, CC BY 4.0, commit 8aeb7b5) and free-exercise-db (Unlicense; the origin of its
+// text is unconfirmed, planning/legal.json) add to the atlas, with their Romanian names, prepared once.
+const EXTRA = new URL('./data/exercises-extra.json', import.meta.url);
 
 /** An exercise without a Romanian name is an error, never shown in another language. */
-export function toRows(exercises, names) {
+export function toRows(exercises, names, aliases = new Map()) {
   return exercises.map((exercise) => {
     const name = names[exercise.id];
     if (!name) throw new ImportError('an exercise has no Romanian name');
@@ -29,6 +33,7 @@ export function toRows(exercises, names) {
       name,
       nameSource: exercise.name.en,
       equipment: exercise.equipment ?? [],
+      aliases: [exercise.name.en, aliases.get(exercise.id)].filter(Boolean).join(' '),
     };
   });
 }
@@ -64,7 +69,16 @@ export async function run({ file, dryRun, databaseUrl, counts = {} }) {
   }
   if (createHash('sha256').update(bytes).digest('hex') !== SOURCE_SHA256)
     throw new ImportError('the export changed since it was checked and named');
-  const rows = toRows(JSON.parse(bytes.toString('utf8')), JSON.parse(readFileSync(NAMES, 'utf8')));
+  const aliases = new Map(
+    readFileSync(ALIASES, 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => line.split('\t')),
+  );
+  const rows = [
+    ...toRows(JSON.parse(bytes.toString('utf8')), JSON.parse(readFileSync(NAMES, 'utf8')), aliases),
+    ...JSON.parse(readFileSync(EXTRA, 'utf8')),
+  ];
   Object.assign(counts, {
     exercises: rows.length,
     withEquipment: rows.filter((row) => row.equipment.length).length,

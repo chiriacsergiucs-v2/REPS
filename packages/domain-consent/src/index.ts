@@ -17,6 +17,7 @@ export type {
   InvitationError,
   InvitationPreview,
   InvitationSecret,
+  InvitationView,
   IssuedInvitation,
   PendingInvitation,
 } from './model/index.ts';
@@ -27,6 +28,10 @@ export {
   connectionLabel,
   formatCode,
   invitationLink,
+  invitationViewKey,
+  invitationViewOf,
+  inviterName,
+  isFinalInvitationError,
   normalizeCode,
   readInvitationSecret,
   sharedCategories,

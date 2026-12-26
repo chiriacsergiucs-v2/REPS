@@ -16,6 +16,7 @@ export {
   checkText,
   commentAudience,
   comparePlan,
+  failedSend,
   selectComparisonSets,
   sendableText,
   TEXT_MAX_LENGTH,

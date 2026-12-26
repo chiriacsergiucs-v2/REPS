@@ -7,12 +7,14 @@
 import {
   checkText,
   coachingData,
+  failedSend,
   sendableText,
   TEXT_MAX_LENGTH,
   type CoachingError,
   type SessionComment,
   type SessionNote,
 } from '@reps/domain-coaching';
+import { commentAudienceText } from '@reps/app-core/coaching';
 import { t, formatDateTime } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
@@ -94,18 +96,13 @@ function useSender<T>(
       if (answer.ok) {
         setSend(freshSend());
         onDone(answer.value);
-      } else if (answer.error.kind === 'unconfirmed') {
-        setSend((s) => ({ ...s, status: 'unconfirmed', message: null }));
       } else if (answer.error.kind === 'denied' && onDenied) {
         setSend(freshSend());
         onDenied();
-      } else if (
-        // The earlier send may have been stored, or (`unauthenticated`) stays recorded for a resend: a retry that was
-        // not taken keeps the id, so the server keeps one record (BR-019).
-        answer.error.kind === 'unauthenticated' ||
-        (wasUnconfirmed && (answer.error.kind === 'offline' || answer.error.kind === 'storage_unavailable'))
-      ) {
-        setSend((s) => ({ ...s, status: 'unconfirmed', message: commandText(answer.error) }));
+      } else if (failedSend(answer.error.kind, wasUnconfirmed) !== 'refused') {
+        // `unconfirmed` says so through the status; a held send also says why (failedSend).
+        const message = answer.error.kind === 'unconfirmed' ? null : commandText(answer.error);
+        setSend((s) => ({ ...s, status: 'unconfirmed', message }));
       } else {
         const stale = answer.error.kind === 'stale_revision';
         const message = stale ? t('conflict.title') : commandText(answer.error);
@@ -286,11 +283,7 @@ function ClientComments({
   const [text, setText] = useState('');
   const [undo, setUndo] = useState<SessionComment | null>(null);
   const unknown = audience === null;
-  const visibleTo = unknown
-    ? ''
-    : audience.length > 0
-      ? t('comment.visibleTo', { trainers: audience.join(', ') })
-      : t('comment.onlyYou');
+  const visibleTo = commentAudienceText(audience);
 
   const run = useCallback(
     (operationId: OperationId) => {

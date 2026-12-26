@@ -25,6 +25,7 @@ export {
   type ImportOutcome,
 } from './preview.ts';
 export { reconstructBarbellTotal } from './barbell.ts';
+export { columnsIssues, columnsOf } from './columns-view.ts';
 export {
   ROW_STATUS_KEYS,
   candidateQuery,

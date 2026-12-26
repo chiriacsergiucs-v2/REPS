@@ -2,7 +2,7 @@
 // storage, no network, no clock (EN-4).
 import { err, ok, type Result } from '@reps/shared/result';
 import type { Invalid } from '@reps/shared/errors';
-import type { InvitationSecret } from './types.ts';
+import type { InvitationError, InvitationPreview, InvitationSecret } from './types.ts';
 
 /** Crockford's base32 alphabet (D-441): no I, L, O or U. */
 export const CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -46,3 +46,52 @@ export function readInvitationSecret(
   if (code === '') return err({ kind: 'invalid', field: 'code', code: 'empty' });
   return CODE.test(code) ? ok({ code }) : err({ kind: 'invalid', field: 'code', code: 'format' });
 }
+
+/** What SCR-032 Invitation shows, shared by the web and the native screen. */
+export type InvitationView =
+  | { kind: 'loading' | 'offline' | 'failed' | 'invalid' | 'expired' | 'own' | 'tooMany' }
+  | { kind: 'preview'; preview: InvitationPreview };
+
+export function invitationViewOf(error: InvitationError | { kind: string }): InvitationView {
+  switch (error.kind) {
+    case 'invitation_invalid':
+      return { kind: 'invalid' };
+    case 'invitation_expired': // D-462: seven days after issue
+      return { kind: 'expired' };
+    case 'own_invitation':
+      return { kind: 'own' };
+    case 'rate_limited':
+      return { kind: 'tooMany' };
+    case 'offline':
+      return { kind: 'offline' };
+    default:
+      return { kind: 'failed' };
+  }
+}
+
+export const inviterName = (p: InvitationPreview) => p.trainerDisplayName ?? p.trainerEmail;
+
+/** The message key of a view that only says why; `null` for a view that offers a retry instead. */
+export function invitationViewKey(kind: InvitationView['kind']) {
+  switch (kind) {
+    case 'invalid':
+      return 'inv.noLongerValid' as const;
+    case 'expired':
+      return 'inv.expired' as const;
+    case 'own':
+      return 'inv.own' as const;
+    case 'tooMany':
+      return 'auth.tooMany' as const;
+    case 'offline':
+      return 'inv.offline' as const;
+    default:
+      return null;
+  }
+}
+
+/** An accept answered with an error that changes what the screen shows (the invitation cannot be accepted). */
+export const isFinalInvitationError = (kind: string) =>
+  kind === 'invitation_invalid' ||
+  kind === 'invitation_expired' ||
+  kind === 'own_invitation' ||
+  kind === 'rate_limited';

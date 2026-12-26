@@ -9,8 +9,8 @@ import type { LoadUnit } from '@reps/domain-transfer/model';
 import { columnName, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import {
   headerOf,
-  loadInterpretationOf,
-  missingFields,
+  columnsIssues,
+  columnsOf,
   stepReady,
   tableOf,
   updateWizard,
@@ -21,14 +21,6 @@ import { useWizard } from './wizard-hooks.ts';
 import './transfer.css';
 
 type ColumnField = 'date' | 'exercise' | 'load' | 'reps' | 'setOrder' | 'session' | 'unitColumn';
-
-const FIELD_TEXT: Record<'date' | 'exercise' | 'load' | 'unit' | 'reps', MessageKey> = {
-  date: 'import.field.date',
-  exercise: 'import.field.exercise',
-  load: 'import.field.load',
-  unit: 'import.field.unit',
-  reps: 'import.field.reps',
-};
 
 function ColumnSelect({
   label,
@@ -86,10 +78,8 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
   const table = tableOf(state);
   if (!ready || !table) return null;
 
-  const columns = table.rows.reduce((max, row) => Math.max(max, row.length), 0);
   const header = headerOf(state, table);
-  const dataRows = header ? table.rows.slice(1) : table.rows;
-  const sample = (column: number) => dataRows.map((row) => row[column] ?? '').find((cell) => cell.trim() !== '') ?? '';
+  const { columns, sample } = columnsOf(table, header);
   const m = state.mapping;
   const set = (change: Partial<MappingDraft>) => {
     setAnnounce(false);
@@ -109,18 +99,15 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
     setAnnounce(false);
     updateWizard((s) => ({ loadReading: { ...s.loadReading, ...change }, fixes: {} }));
   };
-  const reading = loadInterpretationOf(state.loadReading);
-  const missing = missingFields(m);
+  const { missing, readingMissing, massErrorKey } = columnsIssues(m, state.loadReading);
   const message = missing.length
-    ? t('import.requiredMissing', { fields: missing.map((f) => t(FIELD_TEXT[f])).join(', ') })
-    : reading.ok
-      ? undefined
-      : t('import.loadReadingMissing');
+    ? t('import.requiredMissing', { fields: missing.map((key) => t(key)).join(', ') })
+    : readingMissing
+      ? t('import.loadReadingMissing')
+      : undefined;
   const massError = (field: 'bar' | 'collars') => {
-    const code = reading.ok ? null : reading[field];
-    // Shown once the field has been typed in; an empty field is announced by "Continuă" (the alert above).
-    if (code === null || (code === 'not_a_number' && state.loadReading[field].trim() === '')) return {};
-    return { error: t(code === 'negative' ? 'form.notNegative' : 'form.number') };
+    const key = massErrorKey(field);
+    return key ? { error: t(key) } : {};
   };
 
   return (

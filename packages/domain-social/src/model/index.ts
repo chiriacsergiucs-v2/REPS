@@ -22,7 +22,8 @@ export type GroupRole = 'owner' | 'member';
 export type MembershipState = 'invited' | 'member';
 export type Group = { groupId: Uuid; name: string; role: GroupRole; state: MembershipState };
 export type GroupMember = {
-  role: GroupRole; state: MembershipState;
+  role: GroupRole;
+  state: MembershipState;
   isMe: boolean;
   /** The owner's handle for removing this member; null for everyone else. */
   memberId: Uuid | null;

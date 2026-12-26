@@ -1,6 +1,14 @@
 // Care Circle data (Task 390): the commands of Task 389 and the member reads, which row-level security limits to the
 // caller's own memberships and permitted events (ADR-009). The invitation code is shown once and never stored.
-import { callFunction, query, readError, retryCommand, runCommand, type CommandError, type RunOptions } from '@reps/backend';
+import {
+  callFunction,
+  query,
+  readError,
+  retryCommand,
+  runCommand,
+  type CommandError,
+  type RunOptions,
+} from '@reps/backend';
 import type { ReadError } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
@@ -15,7 +23,10 @@ export interface CircleData {
   listEvents(input: { profileId: Uuid; accountId: AccountId }): Promise<Result<CircleEvent[], ReadError>>;
   /** Guardian only. */
   roster(input: { circleId: Uuid }): Promise<Result<CircleRoster, ReadError>>;
-  removeMember(input: { circleId: Uuid; memberId: Uuid }, opts: Opts): Promise<Result<unknown, CommandError<CircleError>>>;
+  removeMember(
+    input: { circleId: Uuid; memberId: Uuid },
+    opts: Opts,
+  ): Promise<Result<unknown, CommandError<CircleError>>>;
   cancelInvitation(input: { invitationId: Uuid }, opts: Opts): Promise<Result<unknown, CommandError<CircleError>>>;
   leaveCircle(input: { circleId: Uuid }, opts: Opts): Promise<Result<unknown, CommandError<CircleError>>>;
   createCircle(input: { role: string }, opts: Opts): Promise<Result<{ circleId: Uuid }, CommandError<CircleError>>>;

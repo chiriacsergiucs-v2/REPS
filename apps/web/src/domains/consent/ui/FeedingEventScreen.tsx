@@ -219,8 +219,10 @@ function Leave({ data, accountId, circle, onLeft }: FeedingEventScreenProps & { 
     setBusy(true);
     setFailed(null);
     const input = { circleId: circle.id };
-    const result = await runWithPending(pendingKey(accountId, 'consent_leave_circle', circle.id), input, (operationId) =>
-      data.leaveCircle(input, { operationId, accountId }),
+    const result = await runWithPending(
+      pendingKey(accountId, 'consent_leave_circle', circle.id),
+      input,
+      (operationId) => data.leaveCircle(input, { operationId, accountId }),
     );
     setBusy(false);
     if (!result.ok) return setFailed(tCircle(circleErrorKey(result.error)));

@@ -74,8 +74,7 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
                 variant="text"
                 locked={busy}
                 onPress={() =>
-                  member.memberId &&
-                  setRemoving({ memberId: member.memberId, invited: member.state === 'invited' })
+                  member.memberId && setRemoving({ memberId: member.memberId, invited: member.state === 'invited' })
                 }
               >
                 {tSocial(member.state === 'invited' ? 'social.group.cancelInvite' : 'social.group.remove', {

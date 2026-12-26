@@ -63,7 +63,8 @@ export function QuestionnairePrompt(): ReactElement | null {
     <>
       {due.map((item) => (
         <DueCard
-          key={[item.questionnaire.relationshipId, item.dueDate].join()}
+          // Not keyed by due date: a weekday change during a reload must not remount the card and drop typed text.
+          key={item.questionnaire.relationshipId}
           item={item}
           source={source}
           accountId={accountId}
@@ -95,7 +96,7 @@ function DueCard({
   const [answers, setAnswers] = useState<string[]>(() => questionnaire.questions.map(() => ''));
   // One id per payload, kept while the answer is unknown (ADR-010).
   const [answerId, setAnswerId] = useState<OperationId>(newOperationId);
-  const [skipId] = useState<OperationId>(newOperationId);
+  const [skipId, setSkipId] = useState<OperationId>(newOperationId);
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -112,6 +113,7 @@ function DueCard({
       setMessage(t('coaching.questionnaire.stale'));
       // The refusal is stored under the sent id, and the next send carries another revision.
       setAnswerId(newOperationId());
+      setSkipId(newOperationId());
       onStale();
     } else setMessage(e.kind === 'invalid' ? t('error.generic') : commandText(e));
   };

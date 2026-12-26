@@ -116,4 +116,17 @@ describe('G-075 import draft in the data layer', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(await transferData.readSentImport(A)).toEqual({ ok: true, value: null });
   });
+
+  test('P3-10 a sign-out while the resend runs keeps no result for the account that left', async () => {
+    const base = { accountId: A, input: {}, createdAt: '2026-12-08T10:00:00.000Z' as Instant };
+    await transferData.saveImportDraft(draft);
+    await pendingCommands.put({ ...base, operationId: 'op-6' as OperationId, name: 'transfer_import_batch' });
+    await resendAndKeep(A, async () => {
+      clearImportSession();
+      return { kind: 'answer', body: { ok: true, value: { importedCount: 3 } } };
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(await transferData.readSentImport(A)).toEqual({ ok: true, value: null });
+    expect(await transferData.readImportDraft(A)).toEqual({ ok: true, value: draft });
+  });
 });

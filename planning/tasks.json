@@ -15380,7 +15380,7 @@
       "title": "Add the screen wake lock helper and step timers",
       "epic": 161,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -15396,7 +15396,7 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "PARTLY DONE, not yet verified: no test, lint, format, type-check or review was run in the session. apps/web/src/ui-kit/use-wake-lock.ts holds the wake lock hook (moved from strength useWakeLock.ts, which re-exports it); apps/web/src/domains/food/ui/use-wake-lock.ts and use-step-timer.ts; tests/ui/food/kitchen-timers.test.ts. No screen uses them yet (Task 183). Browser support of the Screen Wake Lock API not verified on a device.",
       "history": [
         {
           "date": "2026-12-20",

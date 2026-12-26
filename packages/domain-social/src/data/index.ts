@@ -2,10 +2,10 @@
 // door; the database decides what each account sees (ADR-009). Nothing is logged (QG-05). The friend code is a secret
 // a person hands over, so requests are sent without a device record (retryCommand).
 import { callFunction, readError, type ReadError as BackendReadError } from '@reps/backend';
-import { newOperationId, retryCommand, type CommandError, type RunOptions } from '@reps/backend';
+import { retryCommand, type CommandError, type RunOptions } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { Invalid, NotFound } from '@reps/shared/errors';
-import type { OperationId, Uuid } from '@reps/shared/ids';
+import type { Uuid } from '@reps/shared/ids';
 import type { GroupDetail, SocialOverview, Visibility } from '../model/index.ts';
 
 export type SocialReadError = BackendReadError | Invalid;
@@ -28,8 +28,6 @@ export interface SocialData {
   /** Owner only: removes a member or cancels an invitation. */
   removeGroupMember(input: { groupId: Uuid; memberId: Uuid }, opts: SocialCommandOpts): Done;
 }
-
-export const newSocialOperationId = (): OperationId => newOperationId();
 
 type Body<T> = { ok: true; value: T } | { ok: false; error: { kind: string } };
 

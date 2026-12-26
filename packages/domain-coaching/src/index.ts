@@ -28,3 +28,17 @@ export {
   type WeekTagError,
   type WeekTagReadError,
 } from './data/week-tags.ts';
+export {
+  answerStatus,
+  answerValue,
+  latestDueDate,
+  type AnswerStatus,
+  type AnswerValue,
+  type Questionnaire,
+  type QuestionnaireAnswer,
+} from './model/questionnaire.ts';
+export {
+  coachingQuestionnaire,
+  type CoachingQuestionnaire,
+  type QuestionnaireError,
+} from './data/questionnaire.ts';

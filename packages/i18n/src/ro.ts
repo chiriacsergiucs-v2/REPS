@@ -3,6 +3,8 @@
 // `Key` is derived from this object, so an unknown key fails `pnpm typecheck`.
 import { roCoaching } from './ro-coaching.ts';
 import { roCoachingTags } from './ro-coaching-tags.ts';
+import { roCoachingQuestionnaire } from './ro-coaching-questionnaire.ts';
+import { roOnboarding } from './ro-onboarding.ts';
 import { roFoodMore } from './ro-food-more.ts';
 import { roFoodCatalog } from './ro-food-catalog.ts';
 import { roFoodCatalogIssue } from './ro-food-catalog-issue.ts';
@@ -133,6 +135,8 @@ export const ro = {
   ...roWeekly,
   ...roImportUndo,
   ...roCoachingTags,
+  ...roCoachingQuestionnaire,
+  ...roOnboarding,
   ...roFoodReport,
   ...roCamera,
   ...roFoodMore,

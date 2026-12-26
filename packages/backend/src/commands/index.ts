@@ -151,7 +151,11 @@ export type CommandName =
   | 'coaching_set_comment_deleted'
   // coaching week tags (Task 341, C-CH-16 and C-CH-17)
   | 'coaching_set_week_tag'
-  | 'coaching_clear_week_tag';
+  | 'coaching_clear_week_tag'
+  // questionnaire (Task 460, F-073)
+  | 'coaching_define_questionnaire'
+  | 'coaching_answer_questionnaire'
+  | 'coaching_skip_questionnaire';
 
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
 export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;

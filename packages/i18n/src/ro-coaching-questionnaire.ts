@@ -1,0 +1,22 @@
+// Romanian keys of the recurring client questionnaire (Task 461, F-073), merged into `ro`. All texts are proposed here,
+// for the copy review.
+export const roCoachingQuestionnaire = {
+  'coaching.questionnaire.heading': 'Chestionar săptămânal',
+  'coaching.questionnaire.define': 'Creează chestionarul',
+  'coaching.questionnaire.edit': 'Modifică chestionarul',
+  'coaching.questionnaire.questions': 'Întrebări',
+  'coaching.questionnaire.questionsHint': 'O întrebare pe rând.',
+  'coaching.questionnaire.weekday': 'Ziua din săptămână',
+  'coaching.questionnaire.schedule': 'În fiecare săptămână: {day}',
+  'coaching.questionnaire.private': 'Deocamdată, răspunsurile rămân doar la client.',
+  'coaching.questionnaire.empty': 'Scrie cel puțin o întrebare.',
+  'coaching.questionnaire.stale': 'Chestionarul s-a schimbat între timp. Verifică și încearcă din nou.',
+  'coaching.questionnaire.due': 'Ai un chestionar de completat de la {trainer}.',
+  'coaching.questionnaire.open': 'Răspunde',
+  'coaching.questionnaire.skip': 'Sari peste săptămâna aceasta',
+  'coaching.questionnaire.send': 'Trimite răspunsurile',
+  'coaching.questionnaire.blankHint': 'Poți lăsa un răspuns gol. Trainerul nu vede răspunsurile deocamdată.',
+  'coaching.questionnaire.saved': 'Răspunsurile au fost salvate.',
+  'coaching.questionnaire.blankAll': 'Scrie cel puțin un răspuns sau sari peste.',
+  'coaching.questionnaire.trainer': 'antrenor',
+} as const satisfies Record<string, string>;

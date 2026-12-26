@@ -16,7 +16,12 @@ import {
   type ReactNode,
 } from 'react';
 import { flushSync } from 'react-dom';
-import { coachingData, type CoachingData } from '../domains/coaching/index.ts';
+import {
+  coachingData,
+  coachingQuestionnaire,
+  type CoachingData,
+  type CoachingQuestionnaire,
+} from '../domains/coaching/index.ts';
 import { clearHeldInvitation, consentData, dismissAccepted, type ConsentData } from '../domains/consent/index.ts';
 import { foodData, foodTrainerReads, type FoodData, type FoodTrainerReads } from '../domains/food/index.ts';
 import {
@@ -64,6 +69,8 @@ export interface AppData {
   transfer: TransferData;
   /** Notes, comments and preparation notes (F-022, F-068, F-069; G-054). */
   coaching: CoachingData;
+  /** The recurring questionnaire (F-073, Task 461); absent in tests that do not exercise it. */
+  questionnaire?: CoachingQuestionnaire;
   /** The trainer's reads of a client's workouts and food day (C-ST-12, C-ST-13, C-FO-08; G-054). */
   strengthTrainer: StrengthTrainerReads;
   foodTrainer: FoodTrainerReads;
@@ -106,6 +113,7 @@ export const defaultData: AppData = {
   strength: strengthData,
   transfer: transferData,
   coaching: coachingData,
+  questionnaire: coachingQuestionnaire,
   strengthTrainer: strengthTrainerReads,
   foodTrainer: foodTrainerReads,
   checkClientVersion: () => checkClientVersion(),

@@ -18,7 +18,8 @@ import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useSingleFlight } from '../use-single-flight.ts';
 import { foodRoutes } from '../routes.ts';
-import { FEATURE_F_106 } from '../feature-constants.ts';
+import { FEATURE_F_106, FEATURE_F_107 } from '../feature-constants.ts';
+import { BudgetSection } from './BudgetSection.tsx';
 import { MealTargetsSection } from './MealTargetsSection.tsx';
 import { TargetsSection } from './TargetsSection.tsx';
 import { energyText } from './shared.ts';
@@ -35,13 +36,13 @@ export function GoalsScreen() {
   const [saved, setSaved] = useState(false);
   const [problems, setProblems] = useState<GoalField[]>([]);
   const [busy, once] = useSingleFlight();
-  // One guard for the three forms of the screen (the own goal, the meal targets and the nutrient targets).
-  const [dirty, setDirty] = useState({ goal: false, meal: false, target: false });
+  // One guard for the four forms of the screen (the own goal, the meal and nutrient targets and the weekly budget).
+  const [dirty, setDirty] = useState({ goal: false, meal: false, target: false, budget: false });
   const mark = useCallback(
-    (form: 'goal' | 'meal' | 'target', on: boolean) => setDirty((d) => ({ ...d, [form]: on })),
+    (form: 'goal' | 'meal' | 'target' | 'budget', on: boolean) => setDirty((d) => ({ ...d, [form]: on })),
     [],
   );
-  useConfirmLeave(dirty.goal || dirty.meal || dirty.target);
+  useConfirmLeave(dirty.goal || dirty.meal || dirty.target || dirty.budget);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
@@ -112,6 +113,9 @@ export function GoalsScreen() {
         <MealTargetsSection key={accountId} accountId={accountId} onDirty={(on) => mark('meal', on)} />
       ) : null}
       <TargetsSection accountId={accountId} onDirty={(on) => mark('target', on)} />
+      {FEATURE_F_107 ? (
+        <BudgetSection key={accountId} accountId={accountId} onDirty={(on) => mark('budget', on)} />
+      ) : null}
     </Screen>
   );
 }

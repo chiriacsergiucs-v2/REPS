@@ -7,20 +7,16 @@ import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tPlan } from '@reps/i18n/food-plan';
 import { pendingKey, runWithPending } from '@reps/backend';
+import type { DayType, DraftPlan, FoodGoal, MealPlanInput } from '@reps/domain-food';
+import { resolveGoal, weekStartOf } from '@reps/domain-food/model';
 import {
-  draftToPlanInput,
-  generatePlan,
-  generatePlanFromGoal,
-  PLAN_FAT_PLACES,
-  type DayType,
-  type DraftPlan,
-  type FoodGoal,
-  type GoalPlanError,
-  type MealPlanInput,
-  type PlanInput,
-} from '@reps/domain-food';
-import { readDecimal, resolveGoal, weekStartOf, type Weekday } from '@reps/domain-food/model';
-import { compareDecimals, inputText, type Decimal } from '@reps/shared/decimal';
+  buildPlanDraft,
+  chosenRecipes,
+  PLAN_TITLE_KEY,
+  PLAN_WEEKDAYS,
+  type TrainingWeek,
+} from '@reps/app-core/plan';
+import { inputText } from '@reps/shared/decimal';
 import type { Result } from '@reps/shared/result';
 import { addDays, isoWeekday, type CivilDate } from '@reps/shared/time';
 import {
@@ -40,7 +36,7 @@ import { usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, decimalText, energyText, shortDate, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import './food.css';
 
-export type TrainingWeek = Partial<Record<Weekday, DayType>>;
+export type { TrainingWeek };
 
 export interface PlanBuilderScreenProps extends FoodContext, PlanAdapters {
   /** `goal`: the targets are the goal's and are not edited; `training`: the day types come from the schedule. */
@@ -53,20 +49,14 @@ export interface PlanBuilderScreenProps extends FoodContext, PlanAdapters {
   readTrainingWeek?: (weekStart: CivilDate) => Promise<Result<TrainingWeek, { readonly kind: string }>>;
 }
 
-const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
 const DAY_TYPES: ReadonlyArray<DayType> = ['hard', 'easy', 'rest'];
-const TITLE = {
-  goal: 'food.plan.generate.title',
-  slots: 'food.plan.slots.title',
-  training: 'food.plan.training.title',
-} as const;
 
 export function PlanBuilderScreen(props: PlanBuilderScreenProps): ReactElement {
   const { accountId, today, nav, data, planPath, variant } = props;
   const weeks = usePlanWeeks(props, accountId);
   const readGoals = useCallback(() => data.getGoals(), [data]);
   const [goals, reloadGoals] = useLoad<FoodGoal[], { readonly kind: string }>(readGoals);
-  const title = tPlan(TITLE[variant]);
+  const title = tPlan(PLAN_TITLE_KEY[variant]);
   const loaded = weeks.load.status === 'ready' ? weeks.load.value : null;
   useDocumentTitle(title);
 
@@ -163,94 +153,26 @@ function Builder(
   }, [readTrainingWeek, weekStart, attempt]);
 
   const mealName = (index: number): string => loaded.slots[index]?.label ?? '';
-  const chosenRecipes = loaded.recipes.filter((recipe) =>
-    loaded.slots.some((slot) => chosen.has(`${slot.id} ${recipe.id}`)),
-  );
-
-  const positive = (raw: string): Decimal | null => {
-    const value = readDecimal(raw);
-    return value !== null && compareDecimals(value, '0' as Decimal) > 0 ? value : null;
-  };
-
-  const message = (failure: GoalPlanError): string => {
-    switch (failure.kind) {
-      case 'missing_target':
-        return variant === 'goal' && goal === null
-          ? tPlan('food.plan.generate.noGoal')
-          : variant === 'goal'
-            ? tPlan('food.plan.generate.goalIncomplete')
-            : tPlan('food.plan.generate.needTargets');
-      case 'unit_not_supported':
-        return tPlan('food.plan.generate.unit');
-      case 'target_conflict':
-        return tPlan('food.plan.generate.conflict', { dayType: tPlan(`food.plan.generate.${failure.dayType}`) });
-      case 'invalid':
-        return tPlan(failure.code === 'too_few' ? 'food.plan.generate.tooFewMeals' : 'food.plan.generate.nonePlanned');
-      case 'no_recipes':
-        return tPlan('food.plan.generate.noRecipes');
-      case 'no_recipe_for_meal': {
-        const label = loaded.slots.find((slot) => slot.id === failure.mealType)?.label ?? '';
-        return tPlan('food.plan.generate.noRecipeFor', { meal: label });
-      }
-      case 'rule_missing':
-        return tPlan('food.plan.generate.ruleMissing');
-    }
-  };
+  const recipesChosen = chosenRecipes(loaded.recipes, loaded.slots, chosen);
 
   const generate = (): void => {
     setPreview(null);
     setError(null);
-    const complete = WEEKDAYS.every((day) => dayTypes[day] !== undefined);
-    if (!complete) return setError(tPlan('food.plan.generate.needDayTypes'));
-    const types = dayTypes as PlanInput['dayTypes'];
-    const planned = WEEKDAYS.flatMap((weekday) =>
-      loaded.slots.flatMap((slot, meal) =>
-        off.has(`${weekday} ${slot.id}`) ? [] : [{ weekday, meal, mealSlotId: slot.id }],
-      ),
-    );
-    const base = {
-      today: start,
-      meals: loaded.slots.map((slot) => slot.id as string),
-      recipes: loaded.slots.flatMap((slot) =>
-        loaded.recipes
-          .filter((recipe) => chosen.has(`${slot.id} ${recipe.id}`))
-          .map((recipe) => ({ id: recipe.id, name: recipe.name, mealType: slot.id, allergens: [], dietTags: [] })),
-      ),
-      allergens: [],
-      dietTags: [],
-      places: PLAN_FAT_PLACES,
-      ...(grid ? { planned: planned.map(({ weekday, meal }) => ({ weekday, meal })) } : {}),
-    };
-    let result: Result<DraftPlan, GoalPlanError>;
-    if (variant === 'goal') {
-      result = generatePlanFromGoal({ ...base, goal, dayTypes: types });
-    } else {
-      const energy = positive(targets.energy);
-      result = generatePlan({
-        ...base,
-        dayTypes: types,
-        targets: {
-          energy: energy === null ? null : { value: energy, unit: 'kcal' },
-          proteinG: positive(targets.protein),
-          carbohydrateG: positive(targets.carbs),
-        },
-      });
-    }
-    if (!result.ok) return setError(message(result.error));
-    const amounts: Record<string, Decimal> = {};
-    for (const recipe of chosenRecipes) {
-      const value = positive(portions[recipe.id] ?? '');
-      if (value !== null) amounts[recipe.id] = value;
-    }
-    const input = draftToPlanInput(result.value, {
-      mealSlotIds: loaded.slots.map((slot) => slot.id),
-      portions: amounts,
-      ...(grid && off.size > 0
-        ? { plannedSlots: planned.map(({ weekday, mealSlotId }) => ({ weekday, mealSlotId })) }
-        : {}),
+    const built = buildPlanDraft({
+      variant,
+      grid,
+      goal,
+      start,
+      dayTypes,
+      targets,
+      off,
+      chosen,
+      portions,
+      slots: loaded.slots,
+      recipes: loaded.recipes,
     });
-    if (!input.ok) return setError(tPlan('food.plan.generate.needPortions'));
-    setPreview({ draft: result.value, input: input.value });
+    if (!built.ok) return setError(built.error);
+    setPreview(built.value);
   };
 
   const save = async (): Promise<void> => {
@@ -348,7 +270,7 @@ function Builder(
             }}
           />
         ) : null}
-        {WEEKDAYS.map((day) => (
+        {PLAN_WEEKDAYS.map((day) => (
           <ChoiceGroup<DayType>
             key={day}
             legend={t(WEEKDAY_KEY[day])}
@@ -360,7 +282,7 @@ function Builder(
 
         {grid ? (
           <>
-            {WEEKDAYS.map((day) => (
+            {PLAN_WEEKDAYS.map((day) => (
               <fieldset key={day} className="choice">
                 <legend className="field__label">{t(WEEKDAY_KEY[day])}</legend>
                 {loaded.slots.map((slot) => {
@@ -419,7 +341,7 @@ function Builder(
               </fieldset>
             ))
           : null}
-        {chosenRecipes.map((recipe) => (
+        {recipesChosen.map((recipe) => (
           <NumberField
             key={recipe.id}
             label={tPlan('food.plan.generate.portion', { recipe: recipe.name })}

@@ -11,6 +11,7 @@
     "./dashboard-sync": "./src/dashboard-sync.ts",
     "./food": "./src/food.ts",
     "./named-layouts": "./src/named-layouts.ts",
+    "./plan": "./src/plan.ts",
     "./strength": "./src/strength.ts",
     "./training-progress": "./src/training-progress.ts"
   },

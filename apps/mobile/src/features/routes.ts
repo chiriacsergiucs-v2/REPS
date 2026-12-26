@@ -38,6 +38,12 @@ export const ROUTE_PATHS = {
   foodSearch: '/food/search',
   /** Task 261: the comparison of two foods (web RT-76, SCR-074). */
   foodCompare: '/food/compare',
+  /** Weekly meal plan (web RT-79, RT-80, RT-87 to RT-89). */
+  foodPlan: '/food/plan',
+  foodPlanReview: '/food/plan/review',
+  foodPlanNew: '/food/plan/new',
+  foodPlanSlots: '/food/plan/slots',
+  foodPlanTraining: '/food/plan/training',
   workouts: '/strength',
   activeWorkout: '/strength/active',
   // Task 746: the rest of the strength screens, pushed over the Workouts tab.
@@ -83,6 +89,11 @@ export const foodRoutes = {
   personalFoods: () => router.push(ROUTE_PATHS.foodPersonalFoods),
   ideas: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodIdeas, params: { date } }),
   routines: () => router.push(ROUTE_PATHS.foodRoutines),
+  plan: () => router.navigate(ROUTE_PATHS.foodPlan),
+  planReview: () => router.push(ROUTE_PATHS.foodPlanReview),
+  planNew: () => router.push(ROUTE_PATHS.foodPlanNew),
+  planSlots: () => router.push(ROUTE_PATHS.foodPlanSlots),
+  planTraining: () => router.push(ROUTE_PATHS.foodPlanTraining),
   share: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodShare, params: { date } }),
   // Task 745: the entry detail, its edit, copy and replace (the label route with a mode param) and the repeat.
   entry: (id: string) => router.push({ pathname: ROUTE_PATHS.foodEntry, params: { id } }),

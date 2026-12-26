@@ -4,9 +4,10 @@
 // The pushed food and workout screens (label, energy, goals, active workout) are in app/(app)/food and strength. The role is not a switch: the connections screen shows the trainer's section once the account
 // has a client relationship or a pending invitation, as the web shell does.
 import { t, type MessageKey } from '@reps/i18n';
-import { ChromeInsets, NavBar, TopBar, useBars, useTheme, type IconName } from '@reps/ui-native';
-import { Tabs } from 'expo-router';
-import type { ComponentProps } from 'react';
+import { ChromeInsets, NavBar, ScreenScrollRef, TopBar, useBars, useTheme, type IconName } from '@reps/ui-native';
+import { Tabs, useScrollToTop } from 'expo-router';
+import { useRef, type ComponentProps, type ComponentRef, type ReactNode } from 'react';
+import type { ScrollView } from 'react-native';
 import { consentScreenLayout } from '../../../src/features/identity/ConsentGate.tsx';
 
 const NAV: ReadonlyArray<{ name: string; label: MessageKey; icon: IconName }> = [
@@ -19,19 +20,34 @@ const NAV: ReadonlyArray<{ name: string; label: MessageKey; icon: IconName }> = 
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-function Navigation({ state, navigateToTab }: TabBarProps) {
+function Navigation({ state, emitter, navigateToTab }: TabBarProps) {
   const current = state.routes[state.index]?.name;
   return (
     <NavBar
       items={NAV.flatMap(({ name, label, icon }) => {
         const route = state.routes.find((r) => r.name === name);
         if (!route) return [];
-        const onPress = () => navigateToTab(route.key);
+        // `tabPress` is what `useScrollToTop` listens to; the library's own bar emits it, so this one does too.
+        const onPress = () => {
+          const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+          if (!event.defaultPrevented) navigateToTab(route.key);
+        };
         return [{ key: name, label: t(label), icon, current: current === name, onPress }];
       })}
     />
   );
 }
+
+/** A tab's screen: pressing its tab again scrolls it to the top. */
+function ScrollsToTop({ children }: { children: ReactNode }) {
+  const ref = useRef<ComponentRef<typeof ScrollView>>(null);
+  useScrollToTop(ref);
+  return <ScreenScrollRef.Provider value={ref}>{children}</ScreenScrollRef.Provider>;
+}
+
+const tabScreenLayout: typeof consentScreenLayout = (props) => (
+  <ScrollsToTop>{consentScreenLayout(props)}</ScrollsToTop>
+);
 
 export default function TabsLayout() {
   const theme = useTheme();
@@ -39,7 +55,7 @@ export default function TabsLayout() {
   return (
     <ChromeInsets.Provider value={bars}>
       <Tabs
-        screenLayout={consentScreenLayout}
+        screenLayout={tabScreenLayout}
         tabBar={(props) => <Navigation {...props} />}
         screenOptions={({ navigation, route }) => ({
           headerTransparent: true,

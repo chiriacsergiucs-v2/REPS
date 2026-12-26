@@ -57,6 +57,7 @@
 .food__netcarbs,
 .food__goal,
 .food__edit,
+.food__report,
 .food__nutrients {
   display: flex;
   flex-direction: column;
@@ -394,4 +395,10 @@ p > .food__energy {
   background: color-mix(in srgb, var(--brand) 28%, transparent);
   border: 2px solid var(--focus);
   font-weight: 800;
+}
+
+/* SCR-100 kitchen mode: the step in large type (Task 183). */
+.food__step {
+  font-size: var(--text-title-size);
+  overflow-wrap: anywhere;
 }

@@ -6,6 +6,9 @@
 // the journal (RT-05, in the start chunk) does not pull these screens in.
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
+import { tPrep } from '@reps/i18n/food-prep';
+import { backendScheduleServer } from '../domains/strength/index.ts';
+import { readTrainingWeek } from './training-aware-plan.ts';
 import { t } from '@reps/i18n';
 import { useEffect, useState, type ComponentProps, type ComponentType, type ReactElement } from 'react';
 import {
@@ -49,11 +52,17 @@ import {
   RecipeBuilderScreen,
   RecipeTabs,
   GroceryScreen,
+  PlanBuilderScreen,
   PlanReviewScreen,
   PlanScreen,
+  type PlanBuilderScreenProps,
   RecipeScreen,
   RecipeLinkScreen,
   RecipeSourceLinks,
+  RecipeStepsEditor,
+  KitchenModeScreen,
+  PrepSessionScreen,
+  foodPrep,
   RoutineScreen,
   SaveMealLink,
   SavedMealScreen,
@@ -65,6 +74,7 @@ import {
   foodMealTargets,
   foodPersonalFoods,
   foodGrocery,
+  foodPlanDiary,
   foodPlans,
   foodRecipes,
   foodServings,
@@ -562,12 +572,44 @@ function PlanRoute(): ReactElement | null {
       recipes={foodRecipes}
       mealSlots={foodMealSlots}
       {...(__FEATURE_F_113__ ? { reviewPath: FOOD_PATHS.planReview } : {})}
-      {...(__FEATURE_F_118__
+      {...(__FEATURE_F_110__ || __FEATURE_F_112__ || __FEATURE_F_129__
+        ? {
+            builderLinks: (
+              <>
+                {__FEATURE_F_129__ ? (
+                  <a className="link link--standalone" href={href(FOOD_PATHS.planNew)}>
+                    {tPlan('food.plan.generate.title')}
+                  </a>
+                ) : null}
+                {__FEATURE_F_112__ ? (
+                  <a className="link link--standalone" href={href(FOOD_PATHS.planSlots)}>
+                    {tPlan('food.plan.slots.title')}
+                  </a>
+                ) : null}
+                {__FEATURE_F_110__ ? (
+                  <a className="link link--standalone" href={href(FOOD_PATHS.planTraining)}>
+                    {tPlan('food.plan.training.title')}
+                  </a>
+                ) : null}
+              </>
+            ),
+          }
+        : {})}
+      {...(__FEATURE_F_118__ || (__FEATURE_F_114__ && __FEATURE_F_115__ && __FEATURE_F_017__)
         ? {
             groceryLink: (
-              <a className="link link--standalone" href={href(FOOD_PATHS.grocery)}>
-                {tGrocery('food.grocery.title')}
-              </a>
+              <>
+                {__FEATURE_F_118__ ? (
+                  <a className="link link--standalone" href={href(FOOD_PATHS.grocery)}>
+                    {tGrocery('food.grocery.title')}
+                  </a>
+                ) : null}
+                {__FEATURE_F_114__ && __FEATURE_F_115__ && __FEATURE_F_017__ ? (
+                  <a className="link link--standalone" href={href(FOOD_PATHS.prep)}>
+                    {tPrep('food.prep.title')}
+                  </a>
+                ) : null}
+              </>
             ),
           }
         : {})}
@@ -601,6 +643,34 @@ function PlanReviewRoute(): ReactElement | null {
       recipes={foodRecipes}
       mealSlots={foodMealSlots}
       planPath={FOOD_PATHS.plan}
+      {...(__FEATURE_F_129__ ? { diary: foodPlanDiary } : {})}
+    />
+  );
+}
+
+/** Stable, so the builder reads the training week once per week shown. */
+const trainingWeek: PlanBuilderScreenProps['readTrainingWeek'] =
+  __FEATURE_F_110__ && __FEATURE_F_018__ && __FEATURE_F_108__
+    ? (weekStart) => readTrainingWeek(backendScheduleServer, weekStart)
+    : undefined;
+
+/** RT-87, RT-88 SCR-085 and RT-89 SCR-083 (Tasks 322, 320, 318): the generator screen with its three entries. */
+function PlanBuilderRoute({ variant }: { variant: PlanBuilderScreenProps['variant'] }): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <PlanBuilderScreen
+      // Each entry starts with its own form.
+      key={variant}
+      {...ctx}
+      variant={variant}
+      grid={__FEATURE_F_112__}
+      plans={foodPlans}
+      personalFoods={foodPersonalFoods}
+      recipes={foodRecipes}
+      mealSlots={foodMealSlots}
+      planPath={FOOD_PATHS.plan}
+      {...(variant === 'training' && trainingWeek ? { readTrainingWeek: trainingWeek } : {})}
     />
   );
 }
@@ -618,6 +688,14 @@ function RecipeRoute({ id }: { id: string }): ReactElement | null {
       recipes={foodRecipes}
       recipeId={recipeId}
       missing={<NotFound />}
+      {...(__FEATURE_F_114__
+        ? {
+            steps: (recipe: { id: Uuid; revision: number }) => (
+              <RecipeStepsEditor {...ctx} prep={foodPrep} recipeId={recipe.id} revision={recipe.revision} />
+            ),
+          }
+        : {})}
+      {...(__FEATURE_F_127__ ? { kitchenHref: href(`${FOOD_PATHS.recipe}/${recipeId}/gatit`) } : {})}
       {...(__FEATURE_F_099__ ? { editHref: href(`${FOOD_PATHS.personalFoods}?reteta=${recipeId}`) } : {})}
       {...(__FEATURE_F_119__
         ? {
@@ -626,6 +704,42 @@ function RecipeRoute({ id }: { id: string }): ReactElement | null {
             ),
           }
         : {})}
+    />
+  );
+}
+
+/** RT-85 SCR-087 (Task 179): one checklist for the recipes of this week's plan. */
+function PrepRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <WithBack parent={FOOD_PATHS.plan}>
+      <PrepSessionScreen
+        {...ctx}
+        plans={foodPlans}
+        prep={foodPrep}
+        planHref={href(FOOD_PATHS.plan)}
+        recipeHref={(recipeId) => href(`${FOOD_PATHS.recipe}/${recipeId}`)}
+      />
+    </WithBack>
+  );
+}
+
+/** RT-86 SCR-100 (Task 183): one recipe step at a time. */
+function KitchenRoute({ id }: { id: string }): ReactElement | null {
+  const ctx = useFoodContext();
+  const recipeId = uuidParam(id);
+  if (!recipeId) return <NotFound />;
+  if (!ctx) return null;
+  return (
+    <KitchenModeScreen
+      key={recipeId}
+      accountId={ctx.accountId}
+      recipes={foodRecipes}
+      prep={foodPrep}
+      recipeId={recipeId}
+      missing={<NotFound />}
+      onExit={() => ctx.nav.back(`${FOOD_PATHS.recipe}/${recipeId}`)}
     />
   );
 }
@@ -805,6 +919,24 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
           <PlanRoute />
         </RouteGuard>
       ) : null;
+    case 'RT-87':
+      return __FEATURE_F_109__ && __FEATURE_F_129__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-109', 'F-129']}>
+          <PlanBuilderRoute variant="goal" />
+        </RouteGuard>
+      ) : null;
+    case 'RT-88':
+      return __FEATURE_F_109__ && __FEATURE_F_112__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-109', 'F-112']}>
+          <PlanBuilderRoute variant="slots" />
+        </RouteGuard>
+      ) : null;
+    case 'RT-89':
+      return __FEATURE_F_109__ && __FEATURE_F_110__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-109', 'F-110']}>
+          <PlanBuilderRoute variant="training" />
+        </RouteGuard>
+      ) : null;
     case 'RT-80':
       return __FEATURE_F_109__ && __FEATURE_F_113__ ? (
         <RouteGuard auth="signedIn" features={['F-109', 'F-113']}>
@@ -821,6 +953,18 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_119__ && __FEATURE_F_115__ && __FEATURE_F_017__ ? (
         <RouteGuard auth="signedIn" features={['F-017', 'F-115', 'F-119']}>
           <RecipeLinkRoute id={params.id ?? ''} />
+        </RouteGuard>
+      ) : null;
+    case 'RT-85':
+      return __FEATURE_F_114__ && __FEATURE_F_109__ && __FEATURE_F_115__ && __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-109', 'F-114', 'F-115']}>
+          <PrepRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-86':
+      return __FEATURE_F_127__ && __FEATURE_F_115__ && __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-115', 'F-127']}>
+          <KitchenRoute id={params.id ?? ''} />
         </RouteGuard>
       ) : null;
     case 'RT-50':

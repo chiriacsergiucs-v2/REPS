@@ -5,7 +5,9 @@
 // caller holds the operation id and passes the same one on a retry, so the server answers the first result and writes
 // once (ADR-010). Imports only the backend door and the kernel, no other domain (EN-3).
 import { callFunction, query, readError, runCommand, type CommandError, type CommandName } from '@reps/backend';
-import type { EnergyUnit } from '../model/types.ts';
+import type { EnergyUnit, FoodEntry } from '../model/types.ts';
+import type { Weekday } from '../model/targets.ts';
+import type { IanaZone } from '@reps/shared/time';
 import { draftToPlanInput, type DraftChoices, type DraftPlan, type DraftSaveError } from '../model/plan-generator.ts';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, Uuid } from '@reps/shared/ids';
@@ -133,6 +135,23 @@ export const foodPlans: FoodPlans = {
     const { kind } = body.error;
     return err({ kind: kind === 'locked' || kind === 'not_found' ? kind : 'unconfirmed' });
   },
+};
+
+export interface FoodPlanDiary {
+  /**
+   * C-FO-85 (Task 323): one diary entry per planned meal of that weekday, only on this call. The same operation id
+   * writes them once. A refusal about one meal carries its 1-based `line` and writes nothing.
+   */
+  addDay(
+    input: { planId: Uuid; weekday: Weekday; entryZone: IanaZone },
+    opts: CommandOptions,
+  ): Promise<Result<{ entries: FoodEntry[] }, CommandError<MealPlanError>>>;
+}
+
+/** Kept apart from `FoodPlans`: only the plan review adds a day, and the plan fakes stay as they are. */
+export const foodPlanDiary: FoodPlanDiary = {
+  addDay: (input, opts) =>
+    runCommand<{ entries: FoodEntry[] }, MealPlanError>('food_add_plan_day_to_diary', { p_input: input }, opts),
 };
 
 /**

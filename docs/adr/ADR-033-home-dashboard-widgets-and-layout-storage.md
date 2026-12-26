@@ -66,7 +66,8 @@ which of the selected features they see first, and each new feature widens the f
 - Migrations are forward-only (QG-10); commands carry an operation id and are idempotent (ADR-010, ADR-025 pattern).
 - Typed errors, no silent clamping (QG-15, ADR-012).
 - No journal content or personal data in logs or in the layout (QG-05); no new origin, dependency or telemetry (QG-08,
-  ADR-016).
+  ADR-016). Amended by owner decision 2026-12-26: new dependencies are accepted; drag (Task 760) uses `@dnd-kit` on
+  the web and `react-native-sortables` on the phone.
 - Visible text in Romanian through `t()` (QG-07, ADR-014).
 - Cross-domain composition happens only in `src/app` through slots (`docs/flow-05/components.md` §1, UI-D02), so widget
   _rendering_ stays in the apps; only the model is shared.

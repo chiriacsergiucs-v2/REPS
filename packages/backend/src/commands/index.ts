@@ -64,12 +64,16 @@ export type CommandName =
   | 'food_report_catalog_issue'
   // food recipes (Task 144, C-FO-65)
   | 'food_save_recipe'
+  // food recipe steps (Task 179, C-FO-100)
+  | 'food_save_recipe_steps'
   // food meal plan (Task 171, C-FO-81, C-FO-82; Task 175, C-FO-86, C-FO-87; C-FO-89)
   | 'food_save_plan'
   | 'food_activate_plan'
   | 'food_swap_plan_item'
   | 'food_lock_plan_item'
   | 'food_unlock_plan_item'
+  // planned day to the diary (Task 170, C-FO-85; screen Task 323)
+  | 'food_add_plan_day_to_diary'
   // food grocery list (Task 166, C-FO-90 to C-FO-92)
   | 'food_save_grocery_list'
   | 'food_check_grocery_item'

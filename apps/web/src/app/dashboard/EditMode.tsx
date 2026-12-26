@@ -1,5 +1,6 @@
 // Edit mode of CMP-213 (F-098, ADR-033, Task 758; screens.md SCR-010 › Dashboard layout): the CMP-214 toolbar of each
-// widget and the controls under the list. Buttons only, no dragging (AC-F098-02, WCAG 2.5.7); each button's name holds
+// widget and the controls under the list. Every change is possible with buttons alone (AC-F098-02, WCAG 2.5.7); dragging
+// (DragReorder, Task 760) is an enhancement. Each button's name holds
 // the widget title (`k:dashboard.action`). Each change goes through the shared model (C-PL-06), is announced in the
 // toast region and keeps focus on the moved widget's toolbar (AC-F098-03). CMP-215 AddWidgetSheet lists the types not
 // yet present; at 24 widgets it adds nothing (AC-F098-13).
@@ -20,6 +21,7 @@ import {
 import { editablePreset, PRESET_IDS } from '@reps/shared/dashboard-presets';
 import type { Result } from '@reps/shared/result';
 import { afterDialogClosed, BottomSheet, Button, MenuButton, useToast } from '../../ui-kit/index.ts';
+import { DragReorder, DragSlot } from './DragReorder.tsx';
 import type { EditContext } from './edit-context.ts';
 import { LayoutTools } from './LayoutTools.tsx';
 
@@ -137,6 +139,7 @@ export function WidgetToolbar({
           {name(tWidgets('dashboard.remove'))}
         </Button>
       ) : null}
+      {total > 1 ? <DragSlot widgetId={placement.id} /> : null}
       <BottomSheet
         open={configuring}
         title={name(tWidgets('dashboard.configure'))}
@@ -197,6 +200,20 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
 
   return (
     <div ref={box} className="dashboard__controls">
+      <DragReorder
+        widgets={dashboard.layout.widgets}
+        titleOf={ctx.titleOf}
+        disabled={dashboard.saving}
+        onMove={(placement, to) => {
+          const announce = tWidgets('dashboard.moved', {
+            widget: ctx.titleOf(placement.type),
+            position: String(to + 1),
+            total: String(dashboard.layout.widgets.length),
+          });
+          const outcome = apply(ctx, moveWidget(dashboard.layout, placement.id, to), announce, placement.id);
+          if (typeof outcome === 'string') toast.show({ text: outcome, tone: 'info' });
+        }}
+      />
       <Button variant="secondary" locked={dashboard.saving || !dashboard.canUndo} onPress={dashboard.undo}>
         {tWidgets('dashboard.undo')}
       </Button>

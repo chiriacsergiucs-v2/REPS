@@ -119,6 +119,7 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
         onEnterLabel={() => nav.go(labelPath)}
         onSearchName={() => nav.go(searchPath)}
         onCancel={again}
+        accountId={props.accountId}
       />
     </div>
   );

@@ -7,6 +7,7 @@
 // note.
 import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { pluralText, t } from '@reps/i18n';
+import { tPrep } from '@reps/i18n/food-prep';
 import { tRecipe } from '@reps/i18n/food-recipe';
 import { pendingKey, runWithPending } from '@reps/backend';
 import {
@@ -48,6 +49,10 @@ export interface RecipeScreenProps extends FoodContext {
   editHref?: string;
   /** The saved link and the way to SCR-092 (Task 280); absent while F-119 is off. */
   sourceLinks?(url: string | null): ReactNode;
+  /** The step editor (Task 179); absent while F-114 is off. */
+  steps?(recipe: Recipe): ReactNode;
+  /** The way to SCR-100 (Task 183); absent while F-127 is off. */
+  kitchenHref?: string;
 }
 
 type Loaded = {
@@ -185,6 +190,12 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
               ))}
             </ul>
           </Card>
+          {props.kitchenHref ? (
+            <a className="link link--standalone" href={props.kitchenHref}>
+              {tPrep('food.kitchen.open')}
+            </a>
+          ) : null}
+          {props.steps?.(recipe)}
           <p role="alert" className="field__error">
             {error ?? ''}
           </p>

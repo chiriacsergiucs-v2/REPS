@@ -232,6 +232,10 @@ export {
 } from './compare.ts';
 export { trendOf, type TargetDistance, type Trend, type TrendDay, type TrendPoint } from './trends.ts';
 export {
+  generatePlanFromGoal,
+  PLAN_FAT_PLACES,
+  type GoalPlanError,
+  type GoalPlanInput,
   CARBOHYDRATE_FACTORS,
   generatePlan,
   draftToPlanInput,
@@ -279,3 +283,13 @@ export {
   type MealPlanSource,
   type PlannedSlot,
 } from './plan.ts';
+// Prep session (Task 178, F-114).
+export {
+  buildPrepSession,
+  type PrepBatch,
+  type PrepError,
+  type PrepRead,
+  type PrepSession,
+  type PrepStep,
+  type PrepTask,
+} from './prep.ts';

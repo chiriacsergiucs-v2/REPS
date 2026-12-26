@@ -17,6 +17,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { clearHeldInvitation } from '../src/features/consent/held.ts';
 import { useInvitationLinks } from '../src/features/consent/use-invitation-links.ts';
 import { AppearanceProvider, useAccountAccent, useAppDefaultsSync } from '../src/platform/appearance.tsx';
@@ -106,10 +107,12 @@ export default function RootLayout() {
 
   if (!ready) return null;
   return (
-    <AppearanceProvider blur={GlassBlur}>
-      <SessionProvider>
-        <Routes />
-      </SessionProvider>
-    </AppearanceProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AppearanceProvider blur={GlassBlur}>
+        <SessionProvider>
+          <Routes />
+        </SessionProvider>
+      </AppearanceProvider>
+    </GestureHandlerRootView>
   );
 }

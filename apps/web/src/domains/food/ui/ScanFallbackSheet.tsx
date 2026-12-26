@@ -2,10 +2,13 @@
 // product found, or the code cannot be read. It offers the way out, never a dead end: write the label values (F-014, the
 // manual entry always works; nothing typed so far is touched, the sheet holds no form data) or search another product by
 // name. The scan screen (SCR-071, Task 254) supplies the name search; the button shows only when the caller does.
+// With F-135 it also offers to report a missing or wrong product (Task 335; CatalogReport).
 // All text through t() (QG-07).
 import type { ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
+import type { AccountId } from '@reps/shared/ids';
 import { BottomSheet, Button } from '../../../ui-kit/index.ts';
+import { CatalogReport, type CatalogReportProps } from './CatalogReport.tsx';
 
 export type ScanFallbackReason = 'not_found' | 'wrong_choice' | 'unreadable';
 
@@ -23,6 +26,9 @@ export interface ScanFallbackSheetProps {
   /** Opens the search by name (SCR-116). */
   onSearchName?: () => void;
   onCancel: () => void;
+  /** Who reports a catalog problem (F-135); without it the report action is not offered. */
+  accountId?: AccountId;
+  issues?: CatalogReportProps['issues'];
 }
 
 export function ScanFallbackSheet(props: ScanFallbackSheetProps): ReactElement | null {
@@ -46,6 +52,9 @@ export function ScanFallbackSheet(props: ScanFallbackSheetProps): ReactElement |
       <Button variant="primary" onPress={props.onEnterLabel}>
         {t('food.scan.fallback.enterLabel')}
       </Button>
+      {__FEATURE_F_135__ && props.accountId ? (
+        <CatalogReport accountId={props.accountId} issues={props.issues} />
+      ) : null}
     </BottomSheet>
   );
 }

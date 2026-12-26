@@ -3699,6 +3699,15 @@
       "answeredOn": "2026-12-26",
       "was": [],
       "sources": []
+    },
+    {
+      "number": 865,
+      "title": "Reviewed diet plan content source (Task 450, PF-075, under OD-5): which source supplies the plan content, who reviews it, and under which licence? None is named in the repo, so no diet plan content is written before the owner supplies all three. Question 69 (generated meal plans are a rules-based function with no stored content) does not name a source for reviewed content.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

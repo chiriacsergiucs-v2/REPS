@@ -14,8 +14,8 @@ import { err, ok, type Result } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { MACRO_ENERGY_FACTORS } from './breakdown.ts';
 import { weekStartOf } from './budget.ts';
-import type { GoalEnergy } from './goals.ts';
-import type { MealPlanInput, MealPlanItemInput } from './plan.ts';
+import type { FoodGoal, GoalEnergy } from './goals.ts';
+import type { MealPlanInput, MealPlanItemInput, PlannedSlot } from './plan.ts';
 import { weekdayOf, type Weekday } from './targets.ts';
 
 export type DayType = 'hard' | 'easy' | 'rest';
@@ -35,10 +35,11 @@ export type PlanRecipe = {
   id: string;
   name: string;
   mealType: string;
-  energyKcal: Decimal;
-  proteinG: Decimal;
-  carbohydrateG: Decimal;
-  fatG: Decimal;
+  /** Per serving. No rule reads them yet, and a stored recipe may lack them: left out, never zero. */
+  energyKcal?: Decimal;
+  proteinG?: Decimal;
+  carbohydrateG?: Decimal;
+  fatG?: Decimal;
   allergens: ReadonlyArray<string>;
   dietTags: ReadonlyArray<string>;
 };
@@ -57,10 +58,22 @@ export type PlanInput = {
   dietTags: ReadonlyArray<string>;
   /** Decimals of the fat grams. */
   places: number;
+  /**
+   * Task 320 (F-112): the selected weekday and meal pairs; `meal` is the index in `meals`. Left out: every meal of every
+   * day. A meal that is not selected gets no recipe.
+   */
+  planned?: ReadonlyArray<{ weekday: Weekday; meal: number }>;
 };
 
 export type PlanDayTarget = { energyKcal: Decimal; proteinG: Decimal; carbohydrateG: Decimal; fatG: Decimal };
-export type PlanDay = { date: CivilDate; dayType: DayType; target: PlanDayTarget; meals: PlanRecipe[] };
+export type PlanDay = {
+  date: CivilDate;
+  dayType: DayType;
+  target: PlanDayTarget;
+  meals: PlanRecipe[];
+  /** With `PlanInput.planned` only: the index in `PlanInput.meals` of each entry of `meals`. */
+  mealIndexes?: number[];
+};
 export type DraftPlan = { status: 'draft'; days: PlanDay[] };
 
 export type PlanError =
@@ -87,18 +100,28 @@ export function generatePlan(input: PlanInput): Result<DraftPlan, PlanError> {
       !recipe.allergens.some((a) => input.allergens.includes(a)) &&
       input.dietTags.every((tag) => recipe.dietTags.includes(tag)),
   );
-  const pools: { mealType: string; first: PlanRecipe; recipes: PlanRecipe[] }[] = [];
-  for (const mealType of input.meals) {
+  const end = addDays(weekStartOf(input.today), 6);
+  const dates: CivilDate[] = [];
+  for (let date = input.today; date <= end; date = addDays(date, 1)) dates.push(date);
+  const isPlanned = (weekday: Weekday, meal: number): boolean =>
+    input.planned === undefined || input.planned.some((p) => p.weekday === weekday && p.meal === meal);
+  // Only a meal planned on some day of the plan needs a recipe.
+  const pools: ({ mealType: string; first: PlanRecipe; recipes: PlanRecipe[] } | null)[] = [];
+  for (const [meal, mealType] of input.meals.entries()) {
+    if (!dates.some((date) => isPlanned(weekdayOf(date), meal))) {
+      pools.push(null);
+      continue;
+    }
     const recipes = eligible.filter((recipe) => recipe.mealType === mealType);
     const [first] = recipes;
     if (first === undefined) return err({ kind: 'no_recipe_for_meal', mealType });
     pools.push({ mealType, first, recipes });
   }
+  if (pools.every((pool) => pool === null)) return err({ kind: 'invalid', field: 'meals', code: 'none_planned' });
 
   const used = new Map<string, number>();
   const days: PlanDay[] = [];
-  const end = addDays(weekStartOf(input.today), 6);
-  for (let date = input.today; date <= end; date = addDays(date, 1)) {
+  for (const date of dates) {
     const dayType = input.dayTypes[weekdayOf(date)];
     const carbohydrate = multiplyDecimals(carbohydrateG, CARBOHYDRATE_FACTORS[dayType]);
     const otherEnergy = addDecimals(
@@ -107,11 +130,15 @@ export function generatePlan(input: PlanInput): Result<DraftPlan, PlanError> {
     );
     if (compareDecimals(otherEnergy, energy.value) > 0) return err({ kind: 'target_conflict', dayType });
     const fatEnergy = addDecimals(energy.value, multiplyDecimals(otherEnergy, '-1' as Decimal));
-    const meals = pools.map(({ mealType, first, recipes }) => {
-      const turn = used.get(mealType) ?? 0;
-      used.set(mealType, turn + 1);
-      return recipes[turn % recipes.length] ?? first;
-    });
+    const meals: PlanRecipe[] = [];
+    const mealIndexes: number[] = [];
+    for (const [meal, pool] of pools.entries()) {
+      if (pool === null || !isPlanned(weekdayOf(date), meal)) continue;
+      const turn = used.get(pool.mealType) ?? 0;
+      used.set(pool.mealType, turn + 1);
+      meals.push(pool.recipes[turn % pool.recipes.length] ?? pool.first);
+      mealIndexes.push(meal);
+    }
     days.push({
       date,
       dayType,
@@ -122,6 +149,7 @@ export function generatePlan(input: PlanInput): Result<DraftPlan, PlanError> {
         fatG: divideRounded(fatEnergy, MACRO_ENERGY_FACTORS.fat, input.places),
       },
       meals,
+      ...(input.planned === undefined ? {} : { mealIndexes }),
     });
   }
   return ok({ status: 'draft', days });
@@ -133,6 +161,8 @@ export type DraftChoices = {
   mealSlotIds: ReadonlyArray<Uuid>;
   /** The portion of each recipe by id: grams of cooked food. */
   portions: Readonly<Record<string, Decimal>>;
+  /** Task 320: the planned weekday and slot pairs of the whole week, stored with the plan. */
+  plannedSlots?: PlannedSlot[];
 };
 
 export type DraftSaveError =
@@ -144,7 +174,8 @@ export function draftToPlanInput(draft: DraftPlan, choices: DraftChoices): Resul
   if (start === undefined) return err({ kind: 'empty_draft' });
   const items: MealPlanItemInput[] = [];
   for (const day of draft.days) {
-    for (const [meal, recipe] of day.meals.entries()) {
+    for (const [position, recipe] of day.meals.entries()) {
+      const meal = day.mealIndexes?.[position] ?? position;
       const mealSlotId = choices.mealSlotIds[meal];
       if (mealSlotId === undefined) return err({ kind: 'missing_slot', meal });
       const portion = choices.portions[recipe.id];
@@ -152,5 +183,35 @@ export function draftToPlanInput(draft: DraftPlan, choices: DraftChoices): Resul
       items.push({ weekday: weekdayOf(day.date), mealSlotId, recipeId: recipe.id as Uuid, portion });
     }
   }
-  return ok({ weekStart: weekStartOf(start.date), source: 'generator', items });
+  return ok({
+    weekStart: weekStartOf(start.date),
+    source: 'generator',
+    items,
+    ...(choices.plannedSlots === undefined ? {} : { plannedSlots: choices.plannedSlots }),
+  });
+}
+
+/** Decimals of the fat grams of a plan built from the app. */
+export const PLAN_FAT_PLACES = 1;
+
+/** Task 321 (F-129): the generator input with a goal record instead of targets. */
+export type GoalPlanInput = Omit<PlanInput, 'targets' | 'dayTypes'> & {
+  goal: FoodGoal | null;
+  /** The day types the recorded rule (Question 820) scales by; null: the goal has no rule to apply. */
+  dayTypes: PlanInput['dayTypes'] | null;
+};
+
+export type GoalPlanError = PlanError | { kind: 'rule_missing' };
+
+/**
+ * A draft week from a goal: its amounts are the targets, unchanged. The only recorded rule is the carbohydrate factor of
+ * a day type (Question 820); "goal rules are set by the trainer" (Question 106) has no content, so none is applied and
+ * a call without day types is refused.
+ */
+export function generatePlanFromGoal(input: GoalPlanInput): Result<DraftPlan, GoalPlanError> {
+  const { goal, dayTypes, ...rest } = input;
+  if (goal === null) return err({ kind: 'missing_target', field: 'energy' });
+  if (dayTypes === null) return err({ kind: 'rule_missing' });
+  const { energy, proteinG, carbohydrateG } = goal;
+  return generatePlan({ ...rest, dayTypes, targets: { energy, proteinG, carbohydrateG } });
 }

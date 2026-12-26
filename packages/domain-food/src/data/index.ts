@@ -135,6 +135,7 @@ const REPEAT: CommandName = 'food_repeat_entry';
 
 const WATER_COLUMNS =
   'id,clientId:client_id,journalDate:journal_date,amountMl:amount_ml,entryZone:entry_zone,deletedAt:deleted_at,revision,recordedAt:recorded_at';
+const FASTS_PAGE = 100;
 const FAST_COLUMNS = 'id,clientId:client_id,startedAt:started_at,endedAt:ended_at,revision';
 
 /** PostgREST and the commands send timestamptz as "…+00:00"; the app holds UTC ISO instants (ADR-013). */
@@ -428,10 +429,15 @@ export const foodData: FoodData = {
     );
   },
   async getFasts() {
-    const rows = await query<Fast>('food_fasts', FAST_COLUMNS, {}, undefined, {
-      column: 'started_at',
-      ascending: false,
-    });
+    // Only the newest page: the screens show the open fast and the latest finished ones.
+    const rows = await query<Fast>(
+      'food_fasts',
+      FAST_COLUMNS,
+      {},
+      undefined,
+      { column: 'started_at', ascending: false },
+      { from: 0, size: FASTS_PAGE },
+    );
     if (!rows.ok) return err(readError(rows.error));
     return ok(rows.value.map(toFast).sort((a, b) => b.startedAt.localeCompare(a.startedAt)));
   },

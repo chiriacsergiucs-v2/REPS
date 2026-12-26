@@ -1,9 +1,10 @@
 import { useContext, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useReduceMotion } from './a11y.ts';
 import { AppText } from './AppText.tsx';
 import { KitStateView, READY, type KitState } from './KitState.tsx';
+import { useModalFocus } from './modal-focus.ts';
 import { Surface } from './Surface.tsx';
 import { SCRIM, useTheme } from './theme.tsx';
 
@@ -38,6 +39,7 @@ export function BottomSheet({
 }: BottomSheetProps) {
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
+  const { titleRef, focusTitle } = useModalFocus(open);
   const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   return (
     <Modal
@@ -45,13 +47,11 @@ export function BottomSheet({
       transparent
       animationType={reduceMotion ? 'fade' : 'slide'}
       onRequestClose={onClose}
+      onShow={focusTitle}
       onDismiss={onDismiss}
     >
-      {/* iOS lays the keyboard over a modal, so the sheet is lifted by it; Android resizes the modal's window itself. */}
-      <KeyboardAvoidingView
-        {...(Platform.OS === 'ios' ? { behavior: 'padding' as const } : {})}
-        style={{ flex: 1, justifyContent: 'flex-end' }}
-      >
+      {/* A modal gets no keyboard inset of its own, so the sheet is lifted by the keyboard's overlap on both platforms. */}
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
           accessible={false}
           onPress={closeOnBackdrop ? onClose : undefined}
@@ -80,7 +80,7 @@ export function BottomSheet({
               // The sheet is lifted as a whole; the native inset would count the keyboard a second time.
               automaticallyAdjustKeyboardInsets={false}
             >
-              <AppText accessibilityRole="header" variant="body">
+              <AppText ref={titleRef} accessibilityRole="header" variant="body">
                 {title}
               </AppText>
               <View

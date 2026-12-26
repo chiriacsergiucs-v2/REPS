@@ -43,7 +43,7 @@ const ROUTE_KEY: Record<FoodEntry['route'], MessageKey> = {
 /** The entry is gone or the id is not one: the typed "not found" screen with a way back. */
 export function MissingEntry() {
   return (
-    <Screen>
+    <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <StatusBanner tone="error" message={t('food.detail.missing')} />
     </Screen>
@@ -159,7 +159,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
 
   if (load.kind === 'loading') {
     return (
-      <Screen>
+      <Screen scroll>
         <BackControl label={t('action.back')} onPress={foodRoutes.back} />
         <LoadingLine />
       </Screen>
@@ -167,7 +167,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   }
   if (!entry) {
     return (
-      <Screen>
+      <Screen scroll>
         <BackControl label={t('action.back')} onPress={foodRoutes.back} />
         {load.kind !== 'error' ? (
           <StatusBanner tone="error" message={t('food.detail.missing')} />

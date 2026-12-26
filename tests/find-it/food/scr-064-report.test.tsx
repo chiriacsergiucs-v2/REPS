@@ -166,7 +166,8 @@ describe.each(WIDTHS)('SCR-064 at %i px', (width) => {
     await user.clear(from);
     await user.type(from, '2026-12-09');
     await user.click(show());
-    expect((await screen.findByRole('alert')).textContent).toBe(t('food.report.rangeInvalid'));
+    expect(await screen.findByText(t('food.report.rangeInvalid'))).toBeTruthy();
+    expect(screen.getByLabelText(t('food.report.to')).getAttribute('aria-invalid')).toBe('true');
     expect(reads.getDailySeries).not.toHaveBeenCalled();
     expect(screen.queryByRole('table')).toBeNull();
   });
@@ -175,7 +176,8 @@ describe.each(WIDTHS)('SCR-064 at %i px', (width) => {
     const { user } = open(width);
     await user.clear(await screen.findByLabelText(t('food.report.to')));
     await user.click(show());
-    expect((await screen.findByRole('alert')).textContent).toBe(t('food.report.rangeMissing'));
+    expect(await screen.findByText(t('food.dateNeeded'))).toBeTruthy();
+    expect(screen.getByLabelText(t('food.report.to')).getAttribute('aria-invalid')).toBe('true');
     expect(reads.getDailySeries).not.toHaveBeenCalled();
   });
 

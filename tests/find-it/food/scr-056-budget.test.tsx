@@ -146,6 +146,9 @@ describe.each(WIDTHS)('SCR-056 weekly budget at %i px', (width) => {
     week.getWeekProgress.mockImplementation(async () => err({ kind: 'offline' }));
     open(width);
     const budget = await section();
-    await waitFor(() => expect(within(budget).getByRole('status').textContent).toBe(t('food.budget.loadFailed')));
+    // Other status regions of the section stay mounted, empty.
+    await waitFor(() =>
+      expect(within(budget).getByText(t('food.budget.loadFailed')).getAttribute('role')).toBe('status'),
+    );
   });
 });

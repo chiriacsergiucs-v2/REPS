@@ -43,7 +43,10 @@ const MACRO_ORDER: ReadonlyArray<MacroKey> = ['carbohydrate', 'protein', 'fat'];
 
 export function NutritionReportScreen({ today, load, print }: NutritionReportScreenProps): ReactElement {
   useDocumentTitle(t('food.report.title'));
-  const { from, setFrom, to, setTo, view, show, problemKey } = useRangeLoad<ReportRows, NutritionReport>({
+  const { box, from, setFrom, to, setTo, view, show, problemKey, fromError, toError } = useRangeLoad<
+    ReportRows,
+    NutritionReport
+  >({
     initialFrom: addDays(today, -6),
     initialTo: today,
     load,
@@ -55,14 +58,26 @@ export function NutritionReportScreen({ today, load, print }: NutritionReportScr
   });
 
   return (
-    <section className="report">
+    <section ref={box} className="report">
       <div className="report__controls">
         <h1 tabIndex={-1} className="screen__title">
           {t('food.report.title')}
         </h1>
         <p>{t('food.report.intro')}</p>
-        <TextField type="date" label={t('food.report.from')} value={from} onChange={setFrom} />
-        <TextField type="date" label={t('food.report.to')} value={to} onChange={setTo} />
+        <TextField
+          type="date"
+          label={t('food.report.from')}
+          value={from}
+          onChange={setFrom}
+          {...(fromError ? { error: fromError } : {})}
+        />
+        <TextField
+          type="date"
+          label={t('food.report.to')}
+          value={to}
+          onChange={setTo}
+          {...(toError ? { error: toError } : {})}
+        />
         {problemKey ? <p role="alert">{t(problemKey)}</p> : null}
         <Button variant="primary" busy={view.phase === 'loading'} onPress={() => void show()}>
           {t('food.report.show')}

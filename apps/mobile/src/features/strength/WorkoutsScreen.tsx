@@ -112,10 +112,17 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
 
   const discardOther = async (other: WorkoutDraft) => {
     const done = await strengthData.discardDraft(other);
-    if (!done.ok) return setMessage(t('active.unconfirmedNoDiscard'));
+    if (!done.ok)
+      return setMessage(t(done.error.kind === 'unconfirmed' ? 'active.unconfirmedNoDiscard' : 'active.discardFailed'));
     void cancelRestEndNotification();
     setDraft(null);
   };
+
+  const confirmDiscardOther = (other: WorkoutDraft) =>
+    Alert.alert(t('active.discard'), t('active.discardConfirm'), [
+      { text: t('action.cancel'), style: 'cancel' },
+      { text: t('active.discard'), style: 'destructive', onPress: () => void discardOther(other) },
+    ]);
 
   const showMore = async () => {
     readSize.current = shown + PAGE + 1;
@@ -148,7 +155,8 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
       Alert.alert(t('resume.title'), t('resume.body'), [
         ...(isFrozen(other)
           ? []
-          : [{ text: t('active.discard'), style: 'destructive' as const, onPress: () => void discardOther(other) }]),
+          : [{ text: t('active.discard'), style: 'destructive' as const, onPress: () => confirmDiscardOther(other) }]),
+        { text: t('action.cancel'), style: 'cancel' as const },
         { text: t('journal.resumeWorkout'), onPress: () => strengthRoutes.active() },
       ]);
       return;

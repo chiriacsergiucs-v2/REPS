@@ -78,6 +78,11 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const toast = useToast();
   const today = civilDateAt(now(), zone);
   const [date, setDate] = useState<CivilDate>(today);
+  // The day on screen now: an answer for a day left behind (a save that outlived a day change) is dropped.
+  const shownDay = useRef(date);
+  useEffect(() => {
+    shownDay.current = date;
+  }, [date]);
   // The read is kept with the day it answers for, so a day change shows "loading" until its own answer arrives.
   const [read, setRead] = useState<{ day: CivilDate; result: ActivityEntry[] | 'failed' } | null>(null);
   const entries: ActivityEntry[] | 'loading' | 'failed' = read && read.day === date ? read.result : 'loading';
@@ -102,6 +107,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
     async (day: CivilDate) => {
       const answer = await server.listActivities(day, day);
       if (!answer.ok && answer.error.kind === 'unauthenticated') ctx.sessionEnded();
+      if (day !== shownDay.current) return;
       setRead({ day, result: answer.ok ? answer.value : 'failed' });
     },
     [server, ctx],
@@ -177,7 +183,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
     if (done.ok) {
       close();
       toast.show({ text: tActivity('activity.saved'), tone: 'ok' });
-      if (done.value.activityDate === date) await load(date);
+      if (done.value.activityDate === shownDay.current) await load(shownDay.current);
       else setDate(done.value.activityDate);
       return;
     }

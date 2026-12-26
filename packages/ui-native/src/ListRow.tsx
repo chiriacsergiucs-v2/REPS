@@ -4,6 +4,7 @@ import { Surface } from './Surface.tsx';
 import { AppText } from './AppText.tsx';
 import { Icon } from './Icon.tsx';
 import { useInList } from './List.tsx';
+import { notePress } from './modal-focus.ts';
 import { useTheme } from './theme.tsx';
 import { MIN_TARGET } from './target.ts';
 
@@ -28,7 +29,7 @@ export function ListRow({ title, subtitle, onPress, onLongPress, trailing }: Lis
   // A row of a List shares the list's card.
   const Frame = useInList() ? View : Surface;
   const text = (
-    <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+    <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 160, gap: theme.spacing.space1 }}>
       <AppText>{title}</AppText>
       {subtitle ? (
         <AppText size={14} color="muted">
@@ -47,7 +48,7 @@ export function ListRow({ title, subtitle, onPress, onLongPress, trailing }: Lis
   } as const;
   if (!onPress) {
     return (
-      <Frame style={style}>
+      <Frame style={{ ...style, flexWrap: 'wrap' }}>
         {text}
         {trailing}
       </Frame>
@@ -58,7 +59,10 @@ export function ListRow({ title, subtitle, onPress, onLongPress, trailing }: Lis
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')}
-        onPress={onPress}
+        onPress={(event) => {
+          notePress(event);
+          onPress();
+        }}
         onLongPress={onLongPress}
         style={({ pressed }) => ({ ...style, flex: 1, opacity: pressed ? 0.6 : 1 })}
       >

@@ -163,7 +163,7 @@ describe('WorkoutsScreen', () => {
     await fireEvent.press(await screen.findByRole('button', { name: t('journal.startWorkout') }));
     await waitFor(() => expect(alert).toHaveBeenCalledWith(t('resume.title'), t('resume.body'), expect.any(Array)));
     const labels = (alert.mock.calls[0]?.[2] ?? []).map((b) => b.text);
-    expect(labels).toEqual([t('active.discard'), t('journal.resumeWorkout')]);
+    expect(labels).toEqual([t('active.discard'), t('action.cancel'), t('journal.resumeWorkout')]);
   });
   it('shows the storage problem when a workout cannot be started', async () => {
     mockStrength.startDraft = jest.fn(async () => err({ kind: 'storage_unavailable' }));

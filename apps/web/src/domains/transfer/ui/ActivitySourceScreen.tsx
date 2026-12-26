@@ -33,6 +33,7 @@ type Loaded =
 export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactElement {
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
   const [save, setSave] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
+  const [attempt, setAttempt] = useState(0);
   useDocumentTitle(t('activitySource.list.title'));
 
   useEffect(() => {
@@ -47,7 +48,7 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
     return () => {
       live = false;
     };
-  }, [ctx.data]);
+  }, [ctx.data, attempt]);
 
   const ready = loaded.status === 'ready' ? loaded : null;
   const ordered = useMemo(() => (ready ? orderActivities(ready.activities, ready.preferred) : []), [ready]);
@@ -74,7 +75,13 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
       </h1>
       {loaded.status === 'loading' ? <LoadingState rows={3} /> : null}
       {loaded.status === 'failed' ? (
-        <ReadError text={readFailureText(loaded.error, t('activitySource.list.loadFailed'))} />
+        <ReadError
+          text={readFailureText(loaded.error, t('activitySource.list.loadFailed'))}
+          onRetry={() => {
+            setLoaded({ status: 'loading' });
+            setAttempt((n) => n + 1);
+          }}
+        />
       ) : null}
       {ready ? (
         ready.activities.length === 0 ? (

@@ -29,7 +29,10 @@ export interface AnalysisScreenProps {
 
 export function AnalysisScreen({ today, load }: AnalysisScreenProps): ReactElement {
   useDocumentTitle(t('food.analysis.title'));
-  const { from, setFrom, to, setTo, view, show, problemKey } = useRangeLoad<DayNutrients[], NutrientTotal[]>({
+  const { box, from, setFrom, to, setTo, view, show, problemKey, fromError, toError } = useRangeLoad<
+    DayNutrients[],
+    NutrientTotal[]
+  >({
     initialFrom: today,
     initialTo: today,
     load,
@@ -42,12 +45,24 @@ export function AnalysisScreen({ today, load }: AnalysisScreenProps): ReactEleme
   });
 
   return (
-    <section className="screen food">
+    <section ref={box} className="screen food">
       <h1 tabIndex={-1} className="screen__title">
         {t('food.analysis.title')}
       </h1>
-      <TextField type="date" label={t('food.report.from')} value={from} onChange={setFrom} />
-      <TextField type="date" label={t('food.report.to')} value={to} onChange={setTo} />
+      <TextField
+        type="date"
+        label={t('food.report.from')}
+        value={from}
+        onChange={setFrom}
+        {...(fromError ? { error: fromError } : {})}
+      />
+      <TextField
+        type="date"
+        label={t('food.report.to')}
+        value={to}
+        onChange={setTo}
+        {...(toError ? { error: toError } : {})}
+      />
       {problemKey ? <p role="alert">{t(problemKey)}</p> : null}
       <Button variant="primary" busy={view.phase === 'loading'} onPress={() => void show()}>
         {t('food.analysis.show')}

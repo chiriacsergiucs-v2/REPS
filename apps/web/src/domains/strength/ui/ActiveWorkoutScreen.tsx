@@ -6,6 +6,7 @@
 // built: the draft stays (D-317).
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
+import { tAuditW3 } from '@reps/i18n/audit-w3';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
 import type { Uuid } from '@reps/shared/ids';
 import type { Decimal } from '@reps/shared/decimal';
@@ -30,9 +31,7 @@ import {
   deleteSet,
   editSet,
   exerciseOrder,
-  formatCountdown,
   LOAD_UNITS,
-  restCountdown,
   assignGroup,
   restoreSet,
   setEffort,
@@ -48,8 +47,8 @@ import {
   type WorkoutDraft,
 } from '@reps/domain-strength/model';
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
-import { useWakeLock } from './useWakeLock.ts';
-import { prepareRestEndSound, useRestEndSignal } from './useRestEndSignal.ts';
+import { RestTimerCountdown } from './RestTimerCountdown.tsx';
+import { prepareRestEndSound } from './useRestEndSignal.ts';
 import type { EffortParts } from './effort.tsx';
 import type { FinishStatusParts } from './finish-status.tsx';
 import type { PlaceParts } from './places.tsx';
@@ -158,6 +157,8 @@ export function ActiveWorkoutScreen({
   const [prefillHint, setPrefillHint] = useState<string | null>(null);
   // A prefill answers late: it fills the form only for the latest choice, and only while nothing was typed.
   const chooseSeq = useRef(0);
+  // One set save at a time: a double press would add the set twice.
+  const savingSet = useRef(false);
   const formTouched = useRef(false);
   const [problems, setProblems] = useState<SetProblem[]>([]);
   const [message, setMessage] = useState<string | null>(null);
@@ -172,8 +173,9 @@ export function ActiveWorkoutScreen({
     | { kind: 'timer' | 'reminder' | 'rename'; exercise: Exercise }
     | null
   >(null);
-  const [tick, setTick] = useState(() => now());
   const [resumed, setResumed] = useState(false);
+  const [settingsFailed, setSettingsFailed] = useState(false);
+  const [settingsAttempt, setSettingsAttempt] = useState(0);
   useDocumentTitle(t('active.title'));
   const watchRemoval = useFocusAfterRemoval();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -194,10 +196,6 @@ export function ActiveWorkoutScreen({
       setResumed(found.value !== null && found.value.status === 'in_progress' && found.value.sets.length > 0);
       if (found.value === null) nav.go(nav.workouts, { replace: true });
     });
-    void data.listExercises().then((r) => live && r.ok && setExercises(r.value));
-    if (features.restTimer) void data.restTimers().then((r) => live && r.ok && setTimers(r.value));
-    if (features.reminder) void data.reminders().then((r) => live && r.ok && setReminders(r.value));
-    if (features.plates) void data.equipment().then((r) => live && r.ok && setEquipment(r.value));
     return () => {
       live = false;
     };
@@ -206,22 +204,19 @@ export function ActiveWorkoutScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, accountId]);
 
-  const run = draft !== null && typeof draft === 'object' ? draft.restTimerRun : null;
   useEffect(() => {
-    if (!run) return;
-    const id = window.setInterval(() => setTick(now()), 1000);
-    return () => window.clearInterval(id);
-  }, [run, now]);
-  // AC-F048-05: the screen stays awake only while the countdown is running, not after it has ended.
-  const countdown = run
-    ? restCountdown({ startedAt: run.startedAt, durationSeconds: run.durationSeconds, now: tick })
-    : null;
-  useWakeLock(countdown !== null && !countdown.done);
-  // Task 121 (Question 97): vibration and a short tone at the end, only while the app is open.
-  useRestEndSignal(
-    run && countdown?.done ? Date.parse(run.startedAt) + run.durationSeconds * 1000 : null,
-    Date.parse(tick),
-  );
+    let live = true;
+    const failed = () => live && setSettingsFailed(true);
+    void data.listExercises().then((r) => (r.ok ? live && setExercises(r.value) : failed()));
+    if (features.restTimer) void data.restTimers().then((r) => (r.ok ? live && setTimers(r.value) : failed()));
+    if (features.reminder) void data.reminders().then((r) => (r.ok ? live && setReminders(r.value) : failed()));
+    if (features.plates) void data.equipment().then((r) => (r.ok ? live && setEquipment(r.value) : failed()));
+    return () => {
+      live = false;
+    };
+    // Read again only on Retry: features changes identity on every connectivity flip.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, accountId, settingsAttempt]);
 
   const persist = useCallback(
     async (next: WorkoutDraft): Promise<boolean> => {
@@ -275,7 +270,7 @@ export function ActiveWorkoutScreen({
   const readOnly = frozen || busy;
 
   const saveSet = async () => {
-    if (!current) return;
+    if (!current || savingSet.current) return;
     const valid = validateSet(form);
     if (!valid.ok) return setProblems(valid.error);
     setProblems([]);
@@ -299,7 +294,10 @@ export function ActiveWorkoutScreen({
         restTimerRun: { exerciseId: current.id, startedAt: savedAt, durationSeconds: timer.durationSeconds },
       };
     }
-    if (!(await persist(next))) return;
+    savingSet.current = true;
+    const stored = await persist(next);
+    savingSet.current = false;
+    if (!stored) return;
     setMessage(null);
     setPrefillHint(null);
     toast.show({
@@ -318,7 +316,9 @@ export function ActiveWorkoutScreen({
         label: t('action.undoDelete'),
         onPress: () =>
           void data.loadDraft(accountId).then((found) => {
-            if (found.ok && found.value) void persist(restoreSet(found.value, set));
+            // A finish that was sent or is unconfirmed keeps the draft as it is under its operation id (D-426).
+            if (found.ok && found.value?.status === 'in_progress' && found.value.finishOperationId === null)
+              void persist(restoreSet(found.value, set));
           }),
       },
     });
@@ -356,7 +356,7 @@ export function ActiveWorkoutScreen({
         setFinishState('draft_kept');
         return setMessage(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
       case 'storage_unavailable':
-        return setMessage(t('active.storageFailed'));
+        return setMessage(t('active.finishFailed'));
     }
   };
 
@@ -365,7 +365,7 @@ export function ActiveWorkoutScreen({
     const done = await data.discardDraft(active);
     if (!done.ok)
       return setMessage(
-        done.error.kind === 'unconfirmed' ? t('active.unconfirmedNoDiscard') : t('active.storageFailed'),
+        done.error.kind === 'unconfirmed' ? t('active.unconfirmedNoDiscard') : t('active.discardFailed'),
       );
     nav.go(nav.workouts, { replace: true });
   };
@@ -374,6 +374,21 @@ export function ActiveWorkoutScreen({
     const parsed = parseCivilDate(raw);
     if (parsed.ok) await persist({ ...active, sessionDate: parsed.value });
   };
+
+  const settingsError = settingsFailed ? (
+    <div>
+      <p role="alert">{tAuditW3('active.settingsFailed')}</p>
+      <Button
+        variant="secondary"
+        onPress={() => {
+          setSettingsFailed(false);
+          setSettingsAttempt((n) => n + 1);
+        }}
+      >
+        {tAuditW3('active.settingsRetry')}
+      </Button>
+    </div>
+  ) : null;
 
   const exerciseOf = (id: Uuid, name: string): Exercise =>
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
@@ -390,8 +405,9 @@ export function ActiveWorkoutScreen({
         // Not yet confirmed while a finish is in flight or after any answer that leaves the draft here (D-317).
         <finishStatus.Status state={busy || frozen || finishState !== null ? 'pending' : null} />
       ) : null}
-      {resumed ? <p role="status">{t('active.resumed')}</p> : null}
-      {frozen ? <p role="status">{t('active.unconfirmedReadOnly')}</p> : null}
+      <p role="status">{resumed ? t('active.resumed') : null}</p>
+      <p role="status">{frozen ? t('active.unconfirmedReadOnly') : null}</p>
+      {settingsError}
       <TextField
         label={t('active.date')}
         type="date"
@@ -400,25 +416,12 @@ export function ActiveWorkoutScreen({
         onChange={(v) => void changeDate(v)}
       />
 
-      {countdown && run ? (
-        <div className="strength__timer" role="timer" aria-live="off">
-          {/* The end is read once by the status region below (T-193, A-09); the ticking text is never announced. */}
-          <p aria-hidden={countdown.done || undefined}>
-            {countdown.done
-              ? t('timer.done')
-              : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
-          </p>
-          {busy ? null : (
-            <Button variant="secondary" onPress={() => void persist({ ...active, restTimerRun: null })}>
-              {t('timer.stop')}
-            </Button>
-          )}
-        </div>
-      ) : null}
-      {/* Mounted before the countdown ends so the polite announcement of "Pauza s-a încheiat" is not missed. */}
-      <p className="visually-hidden" role="status">
-        {countdown?.done && run ? t('timer.done') : ''}
-      </p>
+      <RestTimerCountdown
+        run={active.restTimerRun}
+        now={now}
+        busy={busy}
+        onStop={() => void persist({ ...active, restTimerRun: null })}
+      />
 
       {exerciseOrder(active).map(({ exerciseId, exerciseName }) => {
         const exercise = exerciseOf(exerciseId, exerciseName);
@@ -564,6 +567,7 @@ export function ActiveWorkoutScreen({
         open={dialog?.kind === 'picker'}
         exercises={exercises}
         places={places}
+        loadError={settingsError}
         onPick={(exercise) => void choose(exercise, active)}
         onCreated={(exercise) => {
           setExercises((all) => (all.some((e) => e.id === exercise.id) ? all : [...all, exercise]));

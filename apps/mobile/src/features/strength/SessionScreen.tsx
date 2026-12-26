@@ -131,7 +131,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
       );
     }
     return (
-      <Screen>
+      <Screen scroll>
         {goBack}
         <LoadingLine />
       </Screen>

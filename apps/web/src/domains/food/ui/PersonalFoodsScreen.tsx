@@ -10,7 +10,6 @@ import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import {
   validatePersonalFood,
-  type EnergyUnit,
   type PersonalFoodBasis,
   type PersonalFoodDraft,
   type PersonalFoodField,
@@ -38,7 +37,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import { LogAmount, LogServing, type LogSource } from './LogAmount.tsx';
 import { ServingControls } from './ServingControls.tsx';
-import { BASIS_KEY, baseCommandMessage, energyText, UNIT_KEY, type FoodContext } from './shared.ts';
+import { BASIS_KEY, baseCommandMessage, energyText, UNIT_KEY, type FoodContext, UNITS } from './shared.ts';
 import './food.css';
 
 export interface PersonalFoodsScreenProps extends FoodContext {
@@ -50,7 +49,6 @@ export interface PersonalFoodsScreenProps extends FoodContext {
 }
 
 const BASES: ReadonlyArray<PersonalFoodBasis> = ['per_100_g', 'per_100_ml'];
-const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 /** Foods drawn at first and added by each "show more". */
 export const PERSONAL_FOODS_PAGE = 30;
 

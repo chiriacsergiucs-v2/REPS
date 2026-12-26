@@ -3,6 +3,10 @@
 // default layout shows and the stored one is not read, so nothing is dropped by mistake and the start bundle stays within
 // its budget (D-481).
 import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react';
+import { t } from '@reps/i18n';
+import { tWidgets } from '@reps/i18n/widgets';
+import { logUnexpected } from '@reps/shared/logger';
+import { KitStateView } from '../../ui-kit/index.ts';
 import { presetLayout } from '@reps/shared/dashboard-presets';
 import { useServices } from '../services.tsx';
 import { CLIENT_HOME_ENABLED, CLIENT_HOME_REGISTRY, CLIENT_HOME_VIEWS, clientHomeTitle } from './client-home.tsx';
@@ -17,9 +21,13 @@ export function ClientHome({ banner = null }: { banner?: ReactNode }): ReactElem
   // this code cannot name, and dropping them would lose them on the next save); the default layout stays and a save
   // answers with the stored one instead of overwriting it (AC-F098-08).
   const [more, setMore] = useState<More | 'failed' | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    void import('./client-home-more.tsx').then(setMore, () => setMore('failed'));
-  }, []);
+    void import('./client-home-more.tsx').then(setMore, () => {
+      logUnexpected({ source: 'client_home', code: 'widget_chunk_load' });
+      setMore('failed');
+    });
+  }, [attempt]);
   const set = useMemo(() => {
     const extra = more && more !== 'failed' ? more : null;
     return {
@@ -43,7 +51,26 @@ export function ClientHome({ banner = null }: { banner?: ReactNode }): ReactElem
       enabled={set.enabled}
       titleOf={set.titleOf}
       ready={more !== null && more !== 'failed'}
-      banner={banner}
+      banner={
+        more === 'failed' ? (
+          <>
+            {banner}
+            <KitStateView
+              state={{
+                kind: 'error',
+                text: tWidgets('dashboard.moreFailed'),
+                retryLabel: t('action.retry'),
+                onRetry: () => {
+                  setMore(null);
+                  setAttempt((n) => n + 1);
+                },
+              }}
+            />
+          </>
+        ) : (
+          banner
+        )
+      }
       defaults={set.defaults}
     />
   ) : null;

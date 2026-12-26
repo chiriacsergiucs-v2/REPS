@@ -150,8 +150,8 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
       setAcceptError(t('state.unconfirmed'));
       return;
     }
-    // A definitive answer: the next press is a new intended action.
-    setOperationId(null);
+    // A definitive answer: the next press is a new intended action. Offline sent nothing, so a held id stays.
+    if (e.kind !== 'offline' || !operationId) setOperationId(null);
     if (e.kind === 'offline') setAcceptError(t('error.offlineWrite'));
     else if (e.kind === 'already_connected') setView({ ...view, preview: { ...view.preview, alreadyConnected: true } });
     else if (

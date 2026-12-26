@@ -12,6 +12,7 @@ export {
 export { filterByEquipment, type EquipmentTagged } from './equipment-filter.ts';
 export { exerciseSetRows, previewReassign, type ReassignPreview, type ReassignRow } from './reassign.ts';
 export {
+  parseReps,
   validateEffort,
   validateSet,
   type EffortProblem,
@@ -64,7 +65,7 @@ export { exerciseRecords } from './records.ts';
 export { exerciseProgress } from './progress.ts';
 export { convertLoad, convertLoadForDisplay, KG_PER_LB, volumeLoad } from './load.ts';
 export { formatCountdown, restCountdown, validateDuration } from './rest-countdown.ts';
-export { computePlateBreakdown, reachableSums, type PlateInput } from './plates.ts';
+export { computePlateBreakdown, parsePairCount, reachableSums, type PlateInput } from './plates.ts';
 export { lastDayOf, monthGrid, monthOf } from './calendar.ts';
 export { toUnits } from '@reps/shared/decimal';
 export {

@@ -1,6 +1,7 @@
 import { Modal, ScrollView, View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { Button } from './Button.tsx';
+import { useModalFocus } from './modal-focus.ts';
 import { Surface } from './Surface.tsx';
 import { SCRIM, useTheme } from './theme.tsx';
 
@@ -29,8 +30,9 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const theme = useTheme();
+  const { titleRef, focusTitle } = useModalFocus(open);
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onCancel} onShow={focusTitle}>
       <View
         style={{
           flex: 1,
@@ -49,7 +51,7 @@ export function ConfirmDialog({
               style={{ flexGrow: 0 }}
               contentContainerStyle={{ gap: theme.spacing.space4, padding: theme.spacing.space6 }}
             >
-              <AppText accessibilityRole="header" variant="body">
+              <AppText ref={titleRef} accessibilityRole="header" variant="body">
                 {title}
               </AppText>
               {body ? <AppText color="muted">{body}</AppText> : null}

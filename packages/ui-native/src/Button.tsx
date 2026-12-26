@@ -2,6 +2,7 @@ import type { ComponentRef, Ref } from 'react';
 import { Pressable } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { Icon, type IconName } from './Icon.tsx';
+import { notePress } from './modal-focus.ts';
 import { useTheme } from './theme.tsx';
 import { MIN_TARGET } from './target.ts';
 
@@ -47,7 +48,10 @@ export function Button({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled, ...(selected === undefined ? {} : { selected }) }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={(event) => {
+        notePress(event);
+        onPress();
+      }}
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',

@@ -17,6 +17,8 @@ export const roFoodCatalog = {
   'food.catalog.source.open_food_facts': 'Open Food Facts',
   'food.catalog.source.usda_fdc': 'USDA FoodData Central',
   'food.catalog.source.curated': 'Listă verificată',
+  'food.catalog.verifiedOnly': 'Numai alimente verificate',
+  'food.catalog.verified': 'Verificat',
   'food.catalog.attribution': 'Date despre produse din Open Food Facts, sub licența ODbL.',
   'food.catalog.check': 'Verifică valorile cu eticheta produsului înainte de a salva.',
   'food.scan.title': 'Scanează codul de bare',

@@ -5,7 +5,16 @@
 import { distinctLabels, suggestExactMatches, rowsOf, stepReady, updateWizard } from '@reps/domain-transfer';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
-import { AppText, Button, ChoiceGroup, Card, useReduceMotion, useScreenPadding, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  ChoiceGroup,
+  Card,
+  useReduceMotion,
+  useScreenPadding,
+  useTheme,
+  useModalFocus,
+} from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { FlatList, Modal, View } from 'react-native';
 import { LoadingLine } from '../ui.tsx';
@@ -157,9 +166,10 @@ function ExercisePicker({
   const theme = useTheme();
   const padding = useScreenPadding();
   const reduceMotion = useReduceMotion();
+  const { titleRef, focusTitle } = useModalFocus(true);
   const gap = theme.spacing.space2;
   return (
-    <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose}>
+    <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose} onShow={focusTitle}>
       <View
         style={{ flex: 1, backgroundColor: theme.colors.surface100 }}
         accessibilityViewIsModal
@@ -172,7 +182,9 @@ function ExercisePicker({
           ListHeaderComponent={
             <View style={{ gap }}>
               <Button label={t('action.cancel')} variant="secondary" onPress={onClose} />
-              <AppText accessibilityRole="header">{t('import.exChoose')}</AppText>
+              <AppText ref={titleRef} accessibilityRole="header">
+                {t('import.exChoose')}
+              </AppText>
             </View>
           }
           renderItem={({ item }) => <Button label={item.name} variant="secondary" onPress={() => onPick(item.id)} />}

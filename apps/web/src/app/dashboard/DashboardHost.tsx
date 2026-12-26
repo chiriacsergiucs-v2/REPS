@@ -92,11 +92,9 @@ export function DashboardHost({
         </Button>
       )}
       {banner}
-      {dashboard.message ? (
-        <p role="status" className="dashboard__message">
-          {dashboard.message}
-        </p>
-      ) : null}
+      <p role="status" className="dashboard__message">
+        {dashboard.message}
+      </p>
       {dashboard.layout.widgets.length === 0 ? empty?.(dashboard, online) : null}
       <QuietWidgets value={dashboard.editing}>
         <DashboardGrid

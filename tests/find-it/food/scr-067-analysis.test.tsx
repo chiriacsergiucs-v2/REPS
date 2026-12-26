@@ -107,7 +107,8 @@ describe.each(WIDTHS)('SCR-067 at %i px', (width) => {
     await user.clear(from);
     await user.type(from, '2026-12-09');
     await user.click(screen.getByRole('button', { name: t('food.analysis.show') }));
-    expect((await screen.findByRole('alert')).textContent).toBe(t('food.report.rangeInvalid'));
+    expect(await screen.findByText(t('food.report.rangeInvalid'))).toBeTruthy();
+    expect(screen.getByLabelText(t('food.report.to')).getAttribute('aria-invalid')).toBe('true');
     expect(reads.getNutrientSeries).not.toHaveBeenCalled();
     reads.getNutrientSeries.mockImplementation(async () => err({ kind: 'offline' }));
     await user.clear(from);

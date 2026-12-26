@@ -3,7 +3,7 @@
 // whose "Încearcă din nou" resends the finish with its stored operation id (D-426, BR-019). The last confirmed session
 // is one line under it; if that read fails the card still offers its action (SCR-010 Partial state). A start that
 // meets a draft opens SCR-029 (BR-022, D-315).
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useState, type ReactElement, useRef } from 'react';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
@@ -25,6 +25,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const today = civilDateAt(now(), zone);
+  const starting = useRef(false);
   const retryName = useRetryName(t('action.retry'));
 
   const unread = useUnreadNotes(ctx);
@@ -75,8 +76,11 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   }, [data, unread, newest]);
 
   const start = async () => {
+    if (starting.current) return;
+    starting.current = true;
     setMessage(null);
     const started = await data.startDraft({ accountId, now: now(), zone });
+    starting.current = false;
     if (started.ok) return nav.go(nav.active);
     if (started.error.kind === 'session_active') return setConflict(started.error.draft);
     setMessage(
@@ -116,7 +120,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
         setDraft(outcome.draft);
         return setMessage(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
       case 'storage_unavailable':
-        return setMessage(t('active.storageFailed'));
+        return setMessage(t('active.finishFailed'));
     }
   };
 
@@ -124,7 +128,8 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
     if (!conflict) return;
     const done = await data.discardDraft(conflict);
     setConflict(null);
-    if (!done.ok) return setMessage(t('active.unconfirmedNoDiscard'));
+    if (!done.ok)
+      return setMessage(t(done.error.kind === 'unconfirmed' ? 'active.unconfirmedNoDiscard' : 'active.discardFailed'));
     setDraft(null);
   };
 

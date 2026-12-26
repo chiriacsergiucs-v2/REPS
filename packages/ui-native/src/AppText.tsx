@@ -14,7 +14,7 @@ export type AppTextProps = Omit<TextProps, 'children' | 'style'> & {
   /** A size of the drawings outside the scale: the wordmark and a row's second line. */
   size?: number;
   align?: 'left' | 'center';
-  /** Lets the text wrap beside an icon in a row. */
+  /** Lets the text wrap beside an icon in a row; on unless a caller says otherwise. */
   shrink?: boolean;
   /** The text itself, for a screen that moves screen-reader focus to it. */
   ref?: Ref<ComponentRef<typeof Text>>;
@@ -31,7 +31,7 @@ export function AppText({
   weight,
   size,
   align,
-  shrink,
+  shrink = true,
   accessibilityRole,
   accessibilityLiveRegion,
   ...rest

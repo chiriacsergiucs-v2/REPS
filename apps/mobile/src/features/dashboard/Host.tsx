@@ -38,7 +38,7 @@ import {
 import { confirmDiscard } from '../confirm-discard.ts';
 import { WidgetContext } from '../widget-context.ts';
 import { useState, type ReactNode } from 'react';
-import { AccessibilityInfo, View } from 'react-native';
+import { AccessibilityInfo, useWindowDimensions, View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { useOnline } from '../../platform/network.ts';
 import { LayoutTools } from './LayoutTools.tsx';
@@ -99,6 +99,8 @@ export function DashboardHost({
 }: HostProps) {
   const theme = useTheme();
   const online = useOnline();
+  // At a large font a half-width widget clips its text (1.4.4).
+  const { fontScale } = useWindowDimensions();
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const dashboard = useDashboard({
     surface,
@@ -200,7 +202,7 @@ export function DashboardHost({
               key={placement.id}
               testID="dashboard-widget"
               style={{
-                width: placement.size === 'S' ? '48.5%' : '100%',
+                width: placement.size === 'S' && fontScale <= 1.3 ? '48.5%' : '100%',
                 minHeight: placement.size === 'L' ? 240 : undefined,
               }}
             >

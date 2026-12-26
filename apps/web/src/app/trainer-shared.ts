@@ -2,8 +2,7 @@
 // coaching feature switches and the text helpers they share. Their `data/` implementations are `AppData` entries
 // (`coaching`, `strengthTrainer`, `foodTrainer`; G-054).
 import { connectionLabel } from '../domains/consent/index.ts';
-import type { PerformedSet } from '../domains/strength/index.ts';
-import { formatDecimal, shortDate, t } from '@reps/i18n';
+import { shortDate } from '@reps/i18n';
 
 /** Which coaching parts are on; each is also bound to its feature constant (RV2-016, UIAC-SCR042-06). */
 export type CoachingSwitches = { notes: boolean; comments: boolean; prep: boolean };
@@ -24,5 +23,4 @@ export const clientLabel = connectionLabel;
 export const dayText = shortDate;
 
 /** "30 kg × 8": the stored value and unit, never converted (BR-015). */
-export const setText = (s: Pick<PerformedSet, 'loadValue' | 'loadUnit' | 'reps'>): string =>
-  t('set.summary', { load: formatDecimal(s.loadValue), unit: s.loadUnit, reps: String(s.reps) });
+export { setSummary as setText } from '@reps/app-core/strength';

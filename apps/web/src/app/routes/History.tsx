@@ -164,6 +164,8 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
   }, [food, strength, from, today]);
 
   const choose = (next: HistoryRange): void => {
+    // The shown range again reads nothing, so it must not go back to loading.
+    if (next === range) return;
     setFoodState({ status: 'loading' });
     setStrengthState({ status: 'loading' });
     navigate(`${path}?${RANGE_PARAM}=${next}`, { replace: true });

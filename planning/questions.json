@@ -3689,6 +3689,16 @@
       "answeredOn": "2026-12-24",
       "was": [],
       "sources": []
+    },
+    {
+      "number": 864,
+      "title": "Licence check (Task 718): eas-cli 28.5.0 brings BUSL-1.1 and unclear licences and Sentry and Segment packages. Allow them?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-26: allow them in the check. Only these versions, only while reachable through the eas-cli 28.5.0 devDependency alone (EAS_CLI_EXCEPTIONS in scripts/check-licences.mjs).",
+      "answeredOn": "2026-12-26",
+      "was": [],
+      "sources": []
     }
   ]
 }

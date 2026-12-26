@@ -1,7 +1,8 @@
 // The wording of a strength or activity command's error, once for the web and the Expo app (ADR-041).
 import type { CommandError } from '@reps/backend';
-import type { StrengthError } from '@reps/domain-strength';
-import { t, type MessageKey } from '@reps/i18n';
+import type { LoadUnit, StrengthError } from '@reps/domain-strength';
+import { formatDecimal, t, type MessageKey } from '@reps/i18n';
+import type { Decimal } from '@reps/shared/decimal';
 
 /**
  * The strength message of the command errors every write shares (offline, unconfirmed, unauthenticated, consent
@@ -31,4 +32,9 @@ export function commandText(error: CommandError<StrengthError>): string {
 /** The same for the activity screen, which keeps the key (main table keys only). */
 export function activityMessage(error: { kind: string }): MessageKey {
   return baseCommandMessage(error) ?? 'error.generic';
+}
+
+/** "37,5 kg × 8": the stored value and unit, never converted (BR-015, D-310). */
+export function setSummary(set: { loadValue: Decimal; loadUnit: LoadUnit; reps: number }): string {
+  return t('set.summary', { load: formatDecimal(set.loadValue), unit: set.loadUnit, reps: String(set.reps) });
 }

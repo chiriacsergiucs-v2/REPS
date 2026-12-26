@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import type { Result } from '@reps/shared/result';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
+import { useFocusRefusal } from '../../../ui-kit/index.ts';
 
 export type RangeProblem = 'invalid' | 'missing' | 'failed' | 'truncated';
 
@@ -36,12 +37,19 @@ export function useRangeLoad<Rows, Out>(options: {
   const [from, setFrom] = useState<string>(options.initialFrom);
   const [to, setTo] = useState<string>(options.initialTo);
   const [view, setView] = useState<RangeView<Out>>({ phase: 'idle' });
+  const [box, refused] = useFocusRefusal<HTMLElement>();
 
   const show = async (): Promise<void> => {
     const a = parseCivilDate(from);
     const b = parseCivilDate(to);
-    if (!a.ok || !b.ok) return setView({ phase: 'idle', problem: 'missing' });
-    if (a.value > b.value) return setView({ phase: 'idle', problem: 'invalid' });
+    if (!a.ok || !b.ok) {
+      setView({ phase: 'idle', problem: 'missing' });
+      return refused();
+    }
+    if (a.value > b.value) {
+      setView({ phase: 'idle', problem: 'invalid' });
+      return refused();
+    }
     setView({ phase: 'loading' });
     const rows = await options.load(a.value, b.value);
     if (!rows.ok) return setView({ phase: 'idle', problem: rows.error.kind === 'truncated' ? 'truncated' : 'failed' });
@@ -54,6 +62,15 @@ export function useRangeLoad<Rows, Out>(options: {
     );
   };
 
-  const problemKey = view.phase === 'idle' && view.problem ? PROBLEM_KEY[view.problem] : null;
-  return { from, setFrom, to, setTo, view, show, problemKey };
+  // A problem with a date is said on its field; a failed read has no field.
+  const problem = view.phase === 'idle' ? view.problem : undefined;
+  const fromError = problem === 'missing' && !parseCivilDate(from).ok ? t('food.dateNeeded') : null;
+  const toError =
+    problem === 'missing' && !parseCivilDate(to).ok
+      ? t('food.dateNeeded')
+      : problem === 'invalid'
+        ? t(PROBLEM_KEY.invalid)
+        : null;
+  const problemKey = problem === 'failed' || problem === 'truncated' ? PROBLEM_KEY[problem] : null;
+  return { box, from, setFrom, to, setTo, view, show, problemKey, fromError, toError };
 }

@@ -3,7 +3,15 @@ import { useCallback, type ReactElement } from 'react';
 import type { FoodEntry, FoodRecent } from '@reps/domain-food';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { CivilDate } from '@reps/shared/time';
-import { Button, EmptyState, LoadingState, readFailureText, useLoad, ReadError } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  EmptyState,
+  LoadingState,
+  readFailureText,
+  useLoad,
+  uniqueNames,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import { energyText, entryName, portionText, shortDate } from './shared.ts';
 
 export interface RecentEntriesProps {
@@ -20,11 +28,12 @@ export function RecentEntries({ recent, today, onPick }: RecentEntriesProps): Re
     return <ReadError text={readFailureText(load.error)} onRetry={reload} />;
   }
   if (load.value.length === 0) return <EmptyState text={tFoodMarks('food.add.recentNone')} />;
+  const names = uniqueNames(load.value.map(entryName));
   return (
     <ul className="food__list" aria-label={tFoodMarks('food.add.recentList')}>
-      {load.value.map((entry) => (
+      {load.value.map((entry, index) => (
         <li key={entry.id}>
-          <Button variant="text" onPress={() => onPick(entry)}>
+          <Button variant="text" onPress={() => onPick(entry)} accessibleName={names[index] ?? ''}>
             {entryName(entry)}
           </Button>
           <span className="food__meta">

@@ -114,7 +114,8 @@ CI runs `pnpm check:mobile`, `pnpm check:maestro`, `pnpm tokens:check` and `pnpm
 
 ## EAS builds (on demand, never on every push)
 
-Run from the repository root; EAS CLI is `npx --yes eas-cli@25.1.1`, not a dependency. Profiles in `apps/mobile/eas.json`:
+Run from the repository root; EAS CLI is `npx --yes eas-cli@25.1.1` here; the
+workflow below runs the lockfile-pinned `eas-cli` devDependency of `apps/mobile`. Profiles in `apps/mobile/eas.json`:
 `development` (development client; iOS simulator, Android APK), `development-device` (iOS device), `preview` (store
 distribution: TestFlight and the Play internal track) and `preview-apk` (internal APK), `production` (store, no backend
 variables set until the owner decides). `pnpm mobile:build:dev:ios`, `…:dev:android`, `…:dev:device:ios`,

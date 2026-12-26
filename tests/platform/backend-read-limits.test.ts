@@ -2,7 +2,14 @@
 // asks newest first, and a stalled read ends as unconfirmed after 30 s. The SDK is replaced by a fake.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const state = { rows: [] as unknown[], stall: false, eq: [] as unknown[], order: [] as unknown[], aborted: false };
+const state = {
+  rows: [] as unknown[],
+  stall: false,
+  eq: [] as unknown[],
+  order: [] as unknown[],
+  range: [] as unknown[],
+  aborted: false,
+};
 
 function builder() {
   const b = {
@@ -13,6 +20,10 @@ function builder() {
     },
     order(column: string, options: unknown) {
       state.order.push([column, options]);
+      return b;
+    },
+    range(from: number, to: number) {
+      state.range.push([from, to]);
       return b;
     },
     abortSignal(signal: AbortSignal) {
@@ -52,7 +63,7 @@ backend.configureBackend({
 const many = (n: number) => Array.from({ length: n }, (_, i) => ({ id: String(i) }));
 
 beforeEach(() => {
-  Object.assign(state, { rows: [], stall: false, eq: [], order: [], aborted: false });
+  Object.assign(state, { rows: [], stall: false, eq: [], order: [], range: [], aborted: false });
   backend.resetBackendForTests();
 });
 afterEach(() => vi.useRealTimers());
@@ -83,6 +94,8 @@ describe('row limit and order', () => {
     ];
     const done = await foodData.getFasts();
     expect(state.order).toEqual([['started_at', { ascending: false }]]);
+    // The newest page only.
+    expect(state.range).toEqual([[0, 99]]);
     expect(done.ok && done.value.map((f) => f.id)).toEqual(['new', 'old']);
     state.rows = many(1000);
     expect(await foodData.getFasts()).toEqual({ ok: false, error: { kind: 'truncated' } });

@@ -25,7 +25,10 @@ export interface BudgetSectionProps extends FoodContext {
   budget: FoodBudgetData;
 }
 
-type View = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; remaining: BudgetRemaining };
+type View =
+  | { state: 'loading' }
+  | { state: 'failed'; error: { readonly kind: string } }
+  | { state: 'ready'; remaining: BudgetRemaining };
 
 export function BudgetSection(props: BudgetSectionProps): ReactElement {
   const { budget, accountId, today, online } = props;
@@ -43,9 +46,11 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
     let live = true;
     void budget.getWeekProgress(weekStart).then((result) => {
       if (!live) return;
-      if (!result.ok) return setView({ state: 'failed' });
+      if (!result.ok) return setView({ state: 'failed', error: result.error });
       const remaining = remainingBudget(result.value, today);
-      setView(remaining.ok ? { state: 'ready', remaining: remaining.value } : { state: 'failed' });
+      setView(
+        remaining.ok ? { state: 'ready', remaining: remaining.value } : { state: 'failed', error: remaining.error },
+      );
     });
     return () => {
       live = false;
@@ -94,7 +99,20 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
       </h2>
       <p>{t('food.budget.intro')}</p>
       <p>{t('food.budget.week', { date: formatCivilDate(weekStart, 'dayMonth') })}</p>
-      {view.state === 'failed' ? <p role="status">{t('food.budget.loadFailed')}</p> : null}
+      {view.state === 'failed' ? (
+        <div>
+          <p role="status">{t('food.budget.loadFailed')}</p>
+          <Button
+            variant="secondary"
+            onPress={() => {
+              setView({ state: 'loading' });
+              reload();
+            }}
+          >
+            {t('action.retry')}
+          </Button>
+        </div>
+      ) : null}
       {r?.kind === 'no_budget' ? <EmptyState text={t('food.budget.none')} /> : null}
       {r?.kind === 'budget' ? (
         <div aria-live="polite">
@@ -138,7 +156,7 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
         <Button variant="secondary" type="submit">
           {t('food.budget.save')}
         </Button>
-        {saved ? <p role="status">{t('food.budget.saved')}</p> : null}
+        <p role="status">{saved ? t('food.budget.saved') : null}</p>
       </form>
       {discard}
     </section>

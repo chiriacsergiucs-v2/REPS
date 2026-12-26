@@ -230,6 +230,7 @@ describe('held operation id in the workout dialogs', () => {
     const target = sheet.getByRole('textbox', { name: t('plates.target') });
     await user.clear(target);
     await user.type(target, '30');
+    await user.click(sheet.getByRole('radio', { name: t('plates.collarsNo') }));
     calls.lose();
     await user.click(sheet.getByRole('button', { name: t('plates.calculate') }));
     await sheet.findByText(t('plates.inventoryNotSaved'));

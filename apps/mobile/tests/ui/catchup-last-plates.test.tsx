@@ -2,6 +2,7 @@
 // input and keeps it, with the input, after.
 import { t } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 import { draft, strength } from './catchup-strength-mocks.tsx';
 import { fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
@@ -38,6 +39,12 @@ const tapOutside = async () => {
   await fireEvent.press(backdrop as never);
 };
 
+/** Answers "discard" to the question a sheet with typed input asks before closing. */
+const confirmEveryDiscard = () =>
+  jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+    buttons?.find((b) => b.style === 'destructive')?.onPress?.();
+  });
+
 beforeEach(async () => {
   jest.clearAllMocks();
   for (const key of Object.keys(strength)) Reflect.deleteProperty(strength, key);
@@ -72,6 +79,8 @@ describe('plates sheet backdrop', () => {
     await fireEvent.press(await screen.findByRole('radio', { name: t('plates.collarsNo') }));
     await tapOutside();
     expect(screen.getByLabelText(t('plates.bar'))).toBeTruthy();
+    // Close asks before it drops the choice.
+    confirmEveryDiscard();
     await press(t('action.close'));
     await openPlates();
     await tapOutside();

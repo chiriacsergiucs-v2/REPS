@@ -72,7 +72,8 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
     }
     const e = result.error;
     if (e.kind === 'unconfirmed') return setErrors({ form: t('state.unconfirmed') });
-    setOperationId(null);
+    // Offline after an unconfirmed try sent nothing: the held id stays for the retry.
+    if (e.kind !== 'offline' || !operationId) setOperationId(null);
     if (e.kind === 'invalid' && e.field === 'label') {
       setErrors({ label: t('invite.labelRequired') });
       refused();

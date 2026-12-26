@@ -16,6 +16,7 @@ import {
   type ReactNode,
 } from 'react';
 import { newOperationId } from '@reps/backend';
+import { parseReps } from '@reps/domain-strength';
 import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
 import { parseDecimalRo } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
@@ -103,7 +104,10 @@ function RowDialog({
   const parsedDate = parseCivilDate(date);
   const parsedLoad = parseDecimalRo(load);
   const loadError = !parsedLoad.ok ? t('form.number') : parsedLoad.value.startsWith('-') ? t('form.notNegative') : null;
-  const repsError = !/^\s*\d+\s*$/.test(reps) ? t('active.repsInteger') : Number(reps) < 1 ? t('active.repsMin') : null;
+  const parsedReps = parseReps(reps);
+  const repsError = parsedReps.ok
+    ? null
+    : t(parsedReps.error === 'below_one' ? 'active.repsMin' : 'active.repsInteger');
   const errors = {
     date: parsedDate.ok ? null : t('import.dateRequired'),
     unit: unit ? null : t('active.unitRequired'),
@@ -128,8 +132,8 @@ function RowDialog({
             variant="primary"
             onPress={() => {
               setShown(true);
-              if (!valid || !parsedDate.ok || !parsedLoad.ok || !unit) return refused();
-              onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: Number(reps) });
+              if (!valid || !parsedDate.ok || !parsedLoad.ok || !parsedReps.ok || !unit) return refused();
+              onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: parsedReps.value });
             }}
           >
             {t('import.confirmRow')}

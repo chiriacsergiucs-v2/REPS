@@ -46,6 +46,11 @@
   --ambient-fresh: color-mix(in srgb, var(--fresh) 18%, transparent);
 }
 
+/* Light mode with the accent as brand: the brand blob is held as low as the accent one, so text over it keeps 4.5:1. */
+:root[data-mode='light'][data-accent='accent'] {
+  --ambient-brand: color-mix(in srgb, var(--brand) 9%, transparent);
+}
+
 /* The chosen accent (Task 228, F-124): the brand colour takes another design-system token; the tints above follow it. */
 :root[data-accent='accent'] {
   --brand: var(--accent);

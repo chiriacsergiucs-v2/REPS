@@ -10,7 +10,7 @@ import { CATALOG_PAGE, type CatalogProduct } from '../model/catalog.ts';
 
 export interface CatalogReads {
   /** Products whose name has a word starting with each word of the query, by name, at most `CATALOG_PAGE`. */
-  searchCatalog(query: string): Promise<Result<CatalogProduct[], ReadError>>;
+  searchCatalog(query: string, verifiedOnly?: boolean): Promise<Result<CatalogProduct[], ReadError>>;
   lookupGtin(code: string): Promise<Result<CatalogProduct, NotFound | ReadError>>;
 }
 
@@ -34,8 +34,12 @@ const refused = (kind: string): ReadError => ({
 });
 
 export const catalogReads: CatalogReads = {
-  async searchCatalog(query) {
-    const outcome = await callFunction('food_search_catalog', { p_query: query, p_limit: CATALOG_PAGE });
+  async searchCatalog(query, verifiedOnly = false) {
+    const outcome = await callFunction('food_search_catalog', {
+      p_query: query,
+      p_limit: CATALOG_PAGE,
+      ...(verifiedOnly ? { p_verified_only: true } : {}),
+    });
     if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as Body<{ products: CatalogProduct[] }>;
     return body.ok ? ok(body.value.products.map(toCatalogProduct)) : err(refused(body.error.kind));

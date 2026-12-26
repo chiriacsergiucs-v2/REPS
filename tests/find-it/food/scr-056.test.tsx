@@ -43,7 +43,8 @@ describe.each(WIDTHS)('SCR-056 at %i px', (width) => {
     const { user } = renderApp({ route: ROUTE, width, account: CLIENT, data: { food } });
     await typeGoal(user, '0');
     await user.click(screen.getByRole('button', { name: t('food.goals.save') }));
-    expect((await screen.findByRole('alert')).textContent).toBe(t('food.goals.invalid'));
+    expect(await screen.findByText(t('food.targets.invalid'))).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: t('food.goals.energy') }).getAttribute('aria-invalid')).toBe('true');
     expect(food.calls.filter((c) => c.name === 'saveGoal')).toHaveLength(0);
   });
 

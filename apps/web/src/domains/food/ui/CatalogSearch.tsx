@@ -80,7 +80,9 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
   );
   const [marked, reloadMarks] = useLoad(readMarks);
 
-  const search = () => {
+  const [onlyVerified, setOnlyVerified] = useState(false);
+
+  const search = (verifiedOnly = onlyVerified) => {
     const request = ++newest.current;
     const bad = catalogQueryProblem(query);
     setRefused({ problem: bad });
@@ -89,7 +91,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
       return;
     }
     setLoad({ kind: 'loading' });
-    void reads.searchCatalog(query).then((found) => {
+    void reads.searchCatalog(query, verifiedOnly).then((found) => {
       if (request !== newest.current) return;
       setLoad(found.ok ? { kind: 'ready', products: found.value } : { kind: 'error', error: found.error });
     });
@@ -98,7 +100,9 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
   const favouriteProducts =
     marked.status === 'ready' ? marked.value.flatMap((f) => (f.product ? [f.product] : [])) : [];
   const isOn = (id: string) => changed.get(id) ?? favouriteProducts.some((p) => p.id === id);
-  const shownFavourites = favouriteProducts.filter((p) => isOn(p.id));
+  const shownFavourites = favouriteProducts.filter(
+    (p) => isOn(p.id) && (!onlyVerified || p.verification === 'verified'),
+  );
   const results = (products: ReadonlyArray<CatalogProduct>, label: string) => (
     <ul className="food__list" aria-label={label}>
       {products.map((product) => (
@@ -127,6 +131,9 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
               t(`food.catalog.source.${product.source}`),
             ].join(' · ')}
           </span>
+          {__FEATURE_F_105__ && product.verification === 'verified' ? (
+            <span className="food__badge">{t('food.catalog.verified')}</span>
+          ) : null}
           {__FEATURE_F_100__ ? <NutriScoreBadge product={product} /> : null}
         </li>
       ))}
@@ -150,6 +157,17 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
             }}
           />
         </div>
+      ) : null}
+      {__FEATURE_F_105__ ? (
+        <Checkbox
+          label={t('food.catalog.verifiedOnly')}
+          checked={onlyVerified}
+          onChange={(next) => {
+            setOnlyVerified(next);
+            // A shown or pending answer is asked again with the new filter.
+            if (load.kind !== 'idle') search(next);
+          }}
+        />
       ) : null}
       {marks && marked.status === 'error' ? (
         <ReadError text={readFailureText(marked.error)} onRetry={reloadMarks} />
@@ -193,7 +211,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
             {load.kind === 'ready' && load.products.length > 0 ? t('food.catalog.search.results') : ''}
           </p>
           {load.kind === 'loading' ? <LoadingState rows={3} /> : null}
-          {load.kind === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={search} /> : null}
+          {load.kind === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={() => search()} /> : null}
           {load.kind === 'ready' && load.products.length === 0 ? (
             <EmptyState announced text={t('food.catalog.search.none')} />
           ) : null}

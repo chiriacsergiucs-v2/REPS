@@ -132,6 +132,11 @@
     background: var(--raised-glass);
   }
 }
+/* Over blurred glass muted caption text falls under 4.5:1: the labels take ink; the current item keeps its border, wash
+   and weight. */
+[data-surface='glass'] .nav__link {
+  color: var(--ink);
+}
 
 .shell__content {
   min-width: 0;
@@ -296,5 +301,19 @@ main.screen {
   }
   .shell--nav .shell__content > .banner {
     margin-inline: calc(var(--space-4) * 2);
+  }
+}
+
+/* A very short viewport (a phone on its side, strong zoom): the bars scroll away with the page. */
+@media (max-width: 1023px) and (max-height: 420px) {
+  .topbar,
+  .nav {
+    position: static;
+  }
+  .nav {
+    margin: var(--space-2) auto 0;
+  }
+  .shell--nav .main {
+    padding-bottom: calc(var(--space-6) + var(--safe-bottom));
   }
 }

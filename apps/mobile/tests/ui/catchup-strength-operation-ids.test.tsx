@@ -4,6 +4,7 @@
 import { clearPendingStore, setUuidSource } from '@reps/backend';
 import { t } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 import { EX, draft, state, strength } from './catchup-strength-mocks.tsx';
 import { fakeIdentity, ok, err, renderInSession, session } from './harness.tsx';
 
@@ -84,6 +85,10 @@ describe('held operation id of the strength dialogs and the rest timer', () => {
 
   it('rest timer: the id survives closing and opening the sheet, and a changed duration gets a new one', async () => {
     strength.setRestTimer = jest.fn(async () => unconfirmed());
+    // An unconfirmed sheet keeps its input; closing it asks first, and the answer here is "discard".
+    jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+      buttons?.find((b) => b.style === 'destructive')?.onPress?.();
+    });
     await open();
     const save = async (minutes: string) => {
       await fromMenu(t('exercise.restTimer'));

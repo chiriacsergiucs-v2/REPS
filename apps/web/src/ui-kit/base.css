@@ -6,6 +6,12 @@ html {
   scroll-padding-bottom: calc(var(--nav-height) + var(--nav-gap) * 2 + var(--safe-bottom));
 }
 
+@media (max-width: 1023px) and (max-height: 420px) {
+  html {
+    scroll-padding-block: 0;
+  }
+}
+
 /* The soft glow of the Outline surface (ADR-055) and the colour glass lies over (artifact, surface-100: "Glass sits over drifting color blobs"), held still: it is fixed to the
    window and costs no animation. */
 :root:is([data-surface='outline'], [data-surface='glass']) body::before {

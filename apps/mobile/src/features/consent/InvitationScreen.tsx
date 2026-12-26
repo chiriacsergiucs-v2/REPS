@@ -139,7 +139,7 @@ export function InvitationScreen() {
 
   if (view.kind === 'loading' && !alreadyConnected) {
     return (
-      <Screen>
+      <Screen scroll>
         <BackControl label={t('action.back')} onPress={leave} />
         <LoadingLine />
       </Screen>

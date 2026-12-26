@@ -22,6 +22,7 @@ import {
   updateWizard,
   wizardState,
 } from '@reps/domain-transfer';
+import { parseReps } from '@reps/domain-strength';
 import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
 import { parseDecimalRo } from '@reps/shared/decimal';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
@@ -36,9 +37,10 @@ import {
   Card,
   useAnnounce,
   useTheme,
+  useModalFocus,
 } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
-import { Modal, View } from 'react-native';
+import { Modal, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { newId } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
@@ -89,11 +91,15 @@ function RowDialog({
   const [load, setLoad] = useState<string>(row.load ? row.load.replace('.', ',') : '');
   const [reps, setReps] = useState<string>(row.reps === null ? '' : String(row.reps));
   const [shown, setShown] = useState(false);
+  const { titleRef, focusTitle } = useModalFocus(true);
 
   const parsedDate = parseCivilDate(date);
   const parsedLoad = parseDecimalRo(load);
   const loadError = !parsedLoad.ok ? t('form.number') : parsedLoad.value.startsWith('-') ? t('form.notNegative') : null;
-  const repsError = !/^\s*\d+\s*$/.test(reps) ? t('active.repsInteger') : Number(reps) < 1 ? t('active.repsMin') : null;
+  const parsedReps = parseReps(reps);
+  const repsError = parsedReps.ok
+    ? null
+    : t(parsedReps.error === 'below_one' ? 'active.repsMin' : 'active.repsInteger');
   const errors = {
     date: parsedDate.ok ? null : t('import.dateRequired'),
     unit: unit ? null : t('active.unitRequired'),
@@ -110,10 +116,15 @@ function RowDialog({
   const close = () => (dirty ? confirmDiscard(onClose) : onClose());
 
   return (
-    <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={close}>
-      <View style={{ flex: 1 }} accessibilityViewIsModal onAccessibilityEscape={close}>
+    <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={close} onShow={focusTitle}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        style={{ flex: 1 }}
+        accessibilityViewIsModal
+        onAccessibilityEscape={close}
+      >
         <Screen scroll>
-          <AppText accessibilityRole="header" variant="title">
+          <AppText ref={titleRef} accessibilityRole="header" variant="title">
             {t('import.row', { n: String(row.rowNumber) })}
           </AppText>
           <RawRowsTable rows={[row.cells]} caption={t('import.original')} header={header} />
@@ -154,14 +165,14 @@ function RowDialog({
               label={t('import.confirmRow')}
               onPress={() => {
                 setShown(true);
-                if (!valid || !parsedDate.ok || !parsedLoad.ok || !unit) return;
-                onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: Number(reps) });
+                if (!valid || !parsedDate.ok || !parsedLoad.ok || !parsedReps.ok || !unit) return;
+                onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: parsedReps.value });
               }}
             />
             <Button label={t('import.leave')} variant="secondary" onPress={close} />
           </Row>
         </Screen>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

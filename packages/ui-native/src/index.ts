@@ -29,6 +29,7 @@ export { Screen, ScreenScrollRef, useScreenPadding, type ScreenProps } from './S
 export { OfflineBanner, StatusBanner, type StatusBannerProps } from './StatusBanner.tsx';
 export { StatTile, type StatTileProps, type Trend } from './StatTile.tsx';
 export { Surface, type SurfaceProps } from './Surface.tsx';
+export { useModalFocus } from './modal-focus.ts';
 export { MIN_TARGET } from './target.ts';
 export { TextField, type TextFieldProps } from './TextField.tsx';
 export { ToggleRow, type ToggleRowProps } from './ToggleRow.tsx';

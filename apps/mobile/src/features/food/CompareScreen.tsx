@@ -14,7 +14,7 @@ import type { AccountId } from '@reps/shared/ids';
 import { AppText, BackControl, Button, Screen, useTheme } from '@reps/ui-native';
 import { usePreventRemove } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, BackHandler, type Text, View } from 'react-native';
+import { AccessibilityInfo, BackHandler, type Text, View, useWindowDimensions } from 'react-native';
 import { FEATURE_F_099 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -84,6 +84,8 @@ export function CompareScreen() {
     opened.current = picking;
     if (target?.current) AccessibilityInfo.sendAccessibilityEvent(target.current, 'focus');
   }, [picking]);
+  // With large text three columns break words apart: each field then stacks, with the food named beside its value.
+  const stacked = useWindowDimensions().fontScale >= 1.5;
   if (accountId === null) return null;
 
   const pick = (food: Chosen) => {
@@ -98,8 +100,8 @@ export function CompareScreen() {
       amount: decimalText(raw),
     });
   };
-  const cell = { flex: 1 } as const;
-  const row = { flexDirection: 'row', gap: theme.spacing.space2 } as const;
+  const cell = stacked ? {} : ({ flex: 1 } as const);
+  const row = { flexDirection: stacked ? 'column' : 'row', gap: theme.spacing.space2 } as const;
 
   return (
     <Screen scroll>
@@ -113,16 +115,18 @@ export function CompareScreen() {
           {chosen[0] && chosen[1] ? (
             <>
               <AppText accessibilityRole="header">{tFoodMarks('food.compare.per100g')}</AppText>
-              <View style={row}>
-                <View style={cell} />
-                {chosen.map((food, index) => (
-                  <View key={index} style={cell}>
-                    <AppText variant="caption" color="muted">
-                      {food?.name ?? tFoodMarks('food.compare.notChosen')}
-                    </AppText>
-                  </View>
-                ))}
-              </View>
+              {stacked ? null : (
+                <View style={row}>
+                  <View style={cell} />
+                  {chosen.map((food, index) => (
+                    <View key={index} style={cell}>
+                      <AppText variant="caption" color="muted">
+                        {food?.name ?? tFoodMarks('food.compare.notChosen')}
+                      </AppText>
+                    </View>
+                  ))}
+                </View>
+              )}
               {COMPARED_FIELDS.map((field) => (
                 // One row reads as one sentence: the label, then each food with its value.
                 <View
@@ -139,7 +143,7 @@ export function CompareScreen() {
                   </View>
                   {chosen.map((food, index) => (
                     <View key={index} style={cell}>
-                      <AppText>{value(food, field)}</AppText>
+                      <AppText>{stacked && food ? `${food.name}: ${value(food, field)}` : value(food, field)}</AppText>
                     </View>
                   ))}
                 </View>

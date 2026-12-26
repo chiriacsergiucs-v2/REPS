@@ -6,6 +6,7 @@ import type { CivilDate } from '@reps/shared/time';
 import { formatAmount, NUTRIENT_UNIT, type DayNutrients } from '@reps/domain-food/model';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, type FoodContext } from './shared.ts';
 import { withoutText } from '@reps/i18n/food-keys';
+import { readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import './food.css';
 
 export { withoutText };
@@ -13,15 +14,21 @@ export { withoutText };
 export function NutrientTotals(props: FoodContext & { date: CivilDate; reloadKey: number }): ReactElement | null {
   const { data, accountId, date, reloadKey } = props;
   const [day, setDay] = useState<DayNutrients | null>(null);
+  const [error, setError] = useState<{ readonly kind: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     void data.getDayNutrients({ date, accountId }).then((result) => {
-      if (live && result.ok) setDay(result.value);
+      if (!live) return;
+      // A failed read drops the totals read before it: they are older than the list next to them (QG-15).
+      setDay(result.ok ? result.value : null);
+      setError(result.ok ? null : result.error);
     });
     return () => {
       live = false;
     };
-  }, [data, accountId, date, reloadKey]);
+  }, [data, accountId, date, reloadKey, attempt]);
+  if (error) return <ReadError text={readFailureText(error)} onRetry={() => setAttempt((n) => n + 1)} />;
   const lines = day?.lines.filter((line) => line.entriesWithValue > 0) ?? [];
   if (lines.length === 0) return null;
   return (

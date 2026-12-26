@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Dependency licence allowlist and telemetry denylist (WP-011; QG-08, T-179, T-180; TH-024, TH-025).
 // Every installed package must carry a licence on the allowlist; a dev-only exception names the package and its reason
-// and never applies to a runtime package. No package in the lockfile (any platform) may match the telemetry denylist.
+// and never applies to a runtime package. No package in the lockfile (any platform) may match the telemetry denylist,
+// except the owner-approved eas-cli-only versions (EAS_CLI_EXCEPTIONS).
 // A negative self-test runs first on synthetic fixtures, so a broken checker cannot pass silently.
 // Options: --licences-json <file> (output of `pnpm licenses list --json`), --prod-json <file> (same with --prod),
 // --lockfile <file> (default pnpm-lock.yaml). Exit 0 = pass.
@@ -47,6 +48,26 @@ export const BUILD_TOOL_EXCEPTIONS = [
   { name: /^lightningcss(-[a-z0-9-]+)?$/, licence: 'MPL-2.0' },
   { name: /^caniuse-lite$/, licence: 'CC-BY-4.0' },
 ];
+
+// Owner decision 2026-12-26 (Question 864): eas-cli 28.5.0, the pinned build CLI of apps/mobile (Task 718), brings BUSL-1.1
+// and unclear licences and Sentry and Segment packages. Exactly these name@version pairs pass the licence list and the
+// telemetry denylist, and only while nothing but that devDependency reaches them (easCliOnly). A new version, a new
+// package or a second path to one of them fails again.
+export const EAS_CLI = { name: 'eas-cli', version: '28.5.0' };
+export const EAS_CLI_EXCEPTIONS = new Set([
+  '@expo/logger@28.5.0',
+  '@expo/steps@28.5.0',
+  '@expo/turtle-spawn@28.5.0',
+  'golden-fleece@1.0.9',
+  'qrcode-terminal@0.12.0',
+  '@segment/ajv-human-errors@2.16.0',
+  '@segment/loosely-validate-event@2.0.0',
+  '@sentry-internal/tracing@7.77.0',
+  '@sentry/core@7.77.0',
+  '@sentry/node@7.77.0',
+  '@sentry/types@7.77.0',
+  '@sentry/utils@7.77.0',
+]);
 
 // Analytics, telemetry, session-replay and error-reporting packages (ADR-016, ADR-021: no third-party telemetry).
 export const DENYLIST = [
@@ -102,8 +123,80 @@ export function licenceAccepted(expr, accept) {
   return clean.split(/\s+AND\s+/).every((term) => term.split(/\s+OR\s+/).some((alt) => accept(alt.trim())));
 }
 
+const unquote = (text) => text.replace(/^'(.*)'$/, '$1');
+const bareId = (key) => key.replace(/\(.*$/, '');
+
+// The excepted name@version pairs that are reachable through the eas-cli devDependency and by no other path. Walks
+// `importers` and `snapshots` of the lockfile. A dependency without a snapshot throws: the walk is never partial.
+export function easCliOnly(lockText, exceptions = EAS_CLI_EXCEPTIONS) {
+  const snapshots = new Map();
+  const viaEas = [];
+  const others = [];
+  let top = '';
+  let key = '';
+  let block = '';
+  let dep = '';
+  for (const line of lockText.split('\n')) {
+    let m;
+    if (/^\S/.test(line)) top = line;
+    else if ((m = line.match(/^ {2}(\S.*?):(?: \{\})?$/))) {
+      key = unquote(m[1]);
+      block = '';
+      if (top === 'snapshots:') snapshots.set(key, []);
+    } else if ((m = line.match(/^ {4}(\S+):/))) block = m[1];
+    else if (!/^(dependencies|devDependencies|optionalDependencies):?$/.test(block)) continue;
+    else if (top === 'snapshots:' && (m = line.match(/^ {6}(\S+): (.+)$/))) {
+      snapshots.get(key).push([unquote(m[1]), unquote(m[2])]);
+    } else if (top === 'importers:' && (m = line.match(/^ {6}(\S+):$/))) dep = unquote(m[1]);
+    else if (top === 'importers:' && (m = line.match(/^ {8}version: (.+)$/))) {
+      const version = unquote(m[1]);
+      const eas = block === 'devDependencies' && dep === EAS_CLI.name && bareId(version) === EAS_CLI.version;
+      (eas ? viaEas : others).push([dep, version]);
+    }
+  }
+  const reach = (roots) => {
+    const seen = new Set();
+    const queue = [...roots];
+    while (queue.length) {
+      const [name, version] = queue.pop();
+      if (version.startsWith('link:')) continue;
+      // An npm alias resolves to a full snapshot key instead of a version.
+      const next = snapshots.has(`${name}@${version}`) ? `${name}@${version}` : version;
+      if (seen.has(next)) continue;
+      const deps = snapshots.get(next);
+      if (!deps) throw new Error(`lockfile has no snapshot for ${name}@${version}`);
+      seen.add(next);
+      queue.push(...deps);
+    }
+    return new Set([...seen].map(bareId));
+  };
+  const eas = reach(viaEas);
+  const rest = reach(others);
+  return new Set([...exceptions].filter((id) => eas.has(id) && !rest.has(id)));
+}
+
+// name → versions in the lockfile's `packages` and `snapshots`.
+export function lockfileVersions(lockText) {
+  const versions = new Map();
+  let inPackages = false;
+  for (const line of lockText.split('\n')) {
+    if (/^\S/.test(line)) inPackages = line === 'packages:' || line === 'snapshots:';
+    if (!inPackages) continue;
+    const m = line.match(/^ {2}'?((?:@[^/@\s']+\/)?[^@\s']+)@([^('\s:]+(?::[^('\s:]+)*)/);
+    if (!m) continue;
+    if (!versions.has(m[1])) versions.set(m[1], new Set());
+    versions.get(m[1]).add(m[2]);
+  }
+  return versions;
+}
+
+const allExempt = (name, versions, exempt) => {
+  const list = [...(versions ?? [])];
+  return list.length > 0 && list.every((v) => exempt.has(`${name}@${v}`));
+};
+
 // licences: { licence: [{ name, versions }] } as printed by `pnpm licenses list --json`.
-export function checkLicences(all, prod) {
+export function checkLicences(all, prod, exempt = new Set()) {
   const errors = [];
   const runtime = new Set(Object.values(prod).flatMap((list) => list.map((p) => p.name)));
   for (const [licence, list] of Object.entries(all)) {
@@ -114,7 +207,7 @@ export function checkLicences(all, prod) {
         if (BUILD_TOOL_EXCEPTIONS.some((e) => e.licence === alt && e.name.test(pkg.name))) return true;
         return !isRuntime && DEV_EXCEPTIONS.some((e) => e.licence === alt && e.name.test(pkg.name));
       });
-      if (!ok) {
+      if (!ok && !(!isRuntime && allExempt(pkg.name, pkg.versions, exempt))) {
         const where = isRuntime ? 'runtime' : 'dev';
         errors.push(`licence not allowed: ${pkg.name}@${(pkg.versions ?? []).join(',')} (${licence}, ${where})`);
       }
@@ -124,19 +217,13 @@ export function checkLicences(all, prod) {
 }
 
 export function lockfilePackageNames(lockText) {
-  const names = new Set();
-  let inPackages = false;
-  for (const line of lockText.split('\n')) {
-    if (/^\S/.test(line)) inPackages = line === 'packages:' || line === 'snapshots:';
-    if (!inPackages) continue;
-    const m = line.match(/^ {2}'?((?:@[^/@\s']+\/)?[^@\s']+)@/);
-    if (m) names.add(m[1]);
-  }
-  return names;
+  return new Set(lockfileVersions(lockText).keys());
 }
 
-export function checkDenylist(names) {
-  return [...names].filter((n) => DENYLIST.some((re) => re.test(n))).map((n) => `telemetry package denied: ${n}`);
+export function checkDenylist(names, versions = new Map(), exempt = new Set()) {
+  return [...names]
+    .filter((n) => DENYLIST.some((re) => re.test(n)) && !allExempt(n, versions.get(n), exempt))
+    .map((n) => `telemetry package denied: ${n}`);
 }
 
 function selfTest() {
@@ -184,6 +271,39 @@ function selfTest() {
   if (checkDenylist(names).length !== 2)
     failures.push('self-test: denylist did not reject @sentry/browser and posthog-js');
   expectPass('react is not telemetry', checkDenylist(new Set(['react', 'react-dom', 'vite'])));
+  const graph = (extra, block = 'devDependencies', version = EAS_CLI.version) =>
+    [
+      'importers:',
+      '',
+      '  apps/mobile:',
+      `    ${block}:`,
+      '      eas-cli:',
+      `        specifier: ${version}`,
+      `        version: ${version}`,
+      ...extra,
+      '',
+      'snapshots:',
+      '',
+      `  eas-cli@${version}:`,
+      '    dependencies:',
+      "      '@sentry/core': 7.77.0",
+      '',
+      "  '@sentry/core@7.77.0': {}",
+    ].join('\n');
+  const exemptOf = (...a) => easCliOnly(graph(...a));
+  const sentry = (exempt, version = '7.77.0') =>
+    checkDenylist(new Set(['@sentry/core']), new Map([['@sentry/core', new Set([version])]]), exempt);
+  const busl = [{ name: '@sentry/core', versions: ['7.77.0'] }];
+  const ok = exemptOf([]);
+  expectPass('eas-cli exception on the denylist', sentry(ok));
+  expectPass('eas-cli exception on licences', checkLicences({ 'BUSL-1.1': busl }, {}, ok));
+  expectFail('eas-cli exception at runtime', checkLicences({ 'BUSL-1.1': busl }, { 'BUSL-1.1': busl }, ok));
+  expectFail('another version of an excepted package', sentry(ok, '7.78.0'));
+  expectFail('another package under eas-cli', checkLicences({ 'BUSL-1.1': pkg('other') }, {}, ok));
+  expectFail('another eas-cli version', sentry(exemptOf([], 'devDependencies', '28.6.0')));
+  expectFail('eas-cli as a runtime dependency', sentry(exemptOf([], 'dependencies')));
+  const second = ["      '@sentry/core':", '        specifier: 7.77.0', '        version: 7.77.0'];
+  expectFail('an excepted package also used elsewhere', sentry(exemptOf(second)));
   return failures;
 }
 
@@ -210,9 +330,11 @@ const allJson = arg('--licences-json');
 const prodJson = arg('--prod-json');
 const all = allJson ? JSON.parse(readFileSync(allJson, 'utf8')) : pnpmLicences(false);
 const prod = prodJson ? JSON.parse(readFileSync(prodJson, 'utf8')) : allJson ? {} : pnpmLicences(true);
-const names = lockfilePackageNames(readFileSync(arg('--lockfile') ?? 'pnpm-lock.yaml', 'utf8'));
+const lockText = readFileSync(arg('--lockfile') ?? 'pnpm-lock.yaml', 'utf8');
+const names = lockfilePackageNames(lockText);
+const exempt = easCliOnly(lockText);
 
-const errors = [...checkLicences(all, prod), ...checkDenylist(names)];
+const errors = [...checkLicences(all, prod, exempt), ...checkDenylist(names, lockfileVersions(lockText), exempt)];
 if (names.size === 0) errors.push('lockfile lists no packages: parser or path is wrong');
 if (errors.length) {
   console.error(errors.join('\n'));
@@ -223,5 +345,5 @@ const count = Object.values(all).reduce((n, list) => n + list.length, 0);
 const runtimeCount = Object.values(prod).reduce((n, list) => n + list.length, 0);
 console.log(
   `licences: self-test pass; ${count} installed packages (${runtimeCount} runtime) on the allowlist; ` +
-    `${names.size} lockfile names, 0 on the telemetry denylist`,
+    `${names.size} lockfile names, none denied; ${exempt.size} eas-cli-only exception(s)`,
 );

@@ -63,7 +63,7 @@ export function UndoImport({
   const box = useRef<HTMLElement>(null);
   useFocusWhenLost(
     state.phase === 'done' ? 'done' : state.phase === 'idle' || state.phase === 'loading' ? 'idle' : 'preview',
-    () => box.current?.querySelector<HTMLElement>('p[role="status"], h2, button'),
+    () => box.current?.querySelector<HTMLElement>('p[role="status"]:not(:empty), h2, button'),
   );
 
   const open = async (): Promise<void> => {
@@ -85,12 +85,17 @@ export function UndoImport({
     setState({ phase: 'preview', preview, failed });
   };
 
+  // One live region for every phase, kept mounted so that the result put into it is announced.
+  const status = (
+    <p key="status" role="status" tabIndex={-1}>
+      {state.phase === 'done' ? t('import.undo.done') : null}
+    </p>
+  );
+
   if (state.phase === 'done') {
     return (
       <section ref={box} className="import__undo" aria-label={t('import.undo.action')}>
-        <p role="status" tabIndex={-1}>
-          {t('import.undo.done')}
-        </p>
+        {status}
         <ul>
           <li>{t('import.undo.removedCount', { n: String(state.result.removedCount) })}</li>
           <li>{t('import.undo.protectedCount', { n: String(state.result.protectedCount) })}</li>
@@ -102,6 +107,7 @@ export function UndoImport({
   if (state.phase === 'idle' || state.phase === 'loading') {
     return (
       <section ref={box} className="import__undo" aria-label={t('import.undo.action')}>
+        {status}
         {state.phase === 'idle' && state.failed ? <p role="alert">{t(FAILED_TEXT[state.failed])}</p> : null}
         {state.phase === 'loading' ? <LoadingState rows={2} /> : null}
         <Button
@@ -120,6 +126,7 @@ export function UndoImport({
   const sending = state.phase === 'sending';
   return (
     <section ref={box} className="import__undo" aria-labelledby="import-undo-title">
+      {status}
       <h2 id="import-undo-title" tabIndex={-1}>
         {t('import.undo.title')}
       </h2>

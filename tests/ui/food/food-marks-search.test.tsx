@@ -63,6 +63,22 @@ describe('catalog search', () => {
   });
 });
 
+// Task 270 (PT-522, F-105 Verified-foods filter).
+describe('verified-only filter', () => {
+  test('the toggle asks again for verified foods, and the badge is text', async () => {
+    const found = product('p1', 'Iaurt sintetic', { verification: 'verified' });
+    const searchCatalog = vi.fn(async () => ok([found]));
+    render(<CatalogSearch reads={{ searchCatalog }} onPick={vi.fn()} />);
+    searchFor('iaurt');
+    expect(await screen.findByText(t('food.catalog.verified'))).toBeTruthy();
+    expect(searchCatalog).toHaveBeenLastCalledWith('iaurt', false);
+    const toggle = screen.getByRole<HTMLInputElement>('checkbox', { name: t('food.catalog.verifiedOnly') });
+    fireEvent.click(toggle);
+    expect(toggle.checked).toBe(true);
+    await waitFor(() => expect(searchCatalog).toHaveBeenLastCalledWith('iaurt', true));
+  });
+});
+
 describe('favourite star and filter', () => {
   const marked = product('p1', 'Iaurt sintetic');
   const favourites = (setFavourite: FoodFavourites['setFavourite']): FoodFavourites => ({

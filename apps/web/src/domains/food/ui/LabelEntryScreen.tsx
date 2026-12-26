@@ -13,6 +13,7 @@ import {
   ConflictPanel,
   LoadingState,
   NumberField,
+  readFailureText,
   SaveStatus,
   TextField,
   useToast,
@@ -20,13 +21,11 @@ import {
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import {
-  type Basis,
   BASIS_MEASURE,
   type CatalogProduct,
   catalogDraft,
   computePortionEnergy,
   draftFromEntry,
-  type EnergyUnit,
   type FoodEntry,
   type FoodField,
   type LabelEntryDraft,
@@ -51,6 +50,8 @@ import {
   UNIT_KEY,
   valueMessage,
   type FoodContext,
+  UNITS,
+  BASES,
 } from './shared.ts';
 import { EnergyOnlyScreen } from './EnergyOnlyScreen.tsx';
 import type { NutrientFieldsProps } from './NutrientFields.tsx';
@@ -90,8 +91,6 @@ export interface LabelEntryScreenProps extends FoodContext {
 
 type AddTab = 'search' | 'recent' | 'manual';
 
-const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
-const BASES: ReadonlyArray<Basis> = ['per_100_g', 'per_100_ml', 'per_serving'];
 const PREPS: ReadonlyArray<PreparationState> = ['not_stated', 'as_sold', 'prepared'];
 const MEASURES: ReadonlyArray<PortionMeasure> = ['g', 'mL', 'serving'];
 
@@ -120,7 +119,11 @@ function emptyDraft(date: CivilDate, zone: string): LabelEntryDraft {
 }
 
 type Source =
-  { kind: 'none' } | { kind: 'loading' } | { kind: 'missing'; offline: boolean } | { kind: 'ready'; entry: FoodEntry };
+  | { kind: 'none' }
+  | { kind: 'loading' }
+  | { kind: 'missing' }
+  | { kind: 'error'; error: { readonly kind: string } }
+  | { kind: 'ready'; entry: FoodEntry };
 
 const isNutrient = (field: FoodField): field is NutrientKey => (NUTRIENT_KEYS as ReadonlyArray<string>).includes(field);
 
@@ -188,6 +191,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   const [details, setDetails] = useState<EntryDetailsDraft>({ mealSlotId: props.mealSlotId ?? null, time: '' });
   const [timeError, setTimeError] = useState<string>();
   const [source, setSource] = useState<Source>(mode.kind === 'new' ? { kind: 'none' } : { kind: 'loading' });
+  const [attempt, setAttempt] = useState(0);
   const [copiedFromDate, setCopiedFromDate] = useState<CivilDate | null>(null);
   const [sourceDeleted, setSourceDeleted] = useState(false);
   const [touched, setTouched] = useState<ReadonlySet<FoodField>>(new Set());
@@ -209,7 +213,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     void data.getFoodEntry({ entryId: sourceId, accountId }).then((found) => {
       if (!live) return;
       if (!found.ok) {
-        setSource({ kind: 'missing', offline: found.error.kind === 'offline' });
+        setSource(found.error.kind === 'not_found' ? { kind: 'missing' } : { kind: 'error', error: found.error });
         return;
       }
       const entry = found.value;
@@ -232,7 +236,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     };
     // The source is read once per screen (the mode does not change while mounted).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, sourceId]);
+  }, [data, sourceId, attempt]);
 
   // Lets the move after a save through the route guard; set below, once the guard exists.
   const releaseLeave = useRef<() => void>(() => undefined);
@@ -337,7 +341,8 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       <p className="food__marker">{t('food.form.copiedFrom', { date: shortDate(copiedFromDate, today) })}</p>
     ) : null;
   const blockedReason = firstProblem ? t(problems[firstProblem] ?? 'error.generic') : undefined;
-  const sourceMissing = source.kind === 'missing';
+  // No form without its source: saving an empty one would not be the edit, copy or replace that was asked.
+  const sourceMissing = source.kind === 'missing' || source.kind === 'error';
 
   if (mode.kind === 'edit' && source.kind === 'ready' && source.entry.route === 'energy_only') {
     // An energy-only entry is edited in its own form (F-033; the label form has no whole-portion route).
@@ -389,8 +394,22 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
         </p>
       ) : null}
       {sourceDeleted ? <p className="food__notice">{t('food.form.sourceDeleted')}</p> : null}
-      {sourceMissing ? (
-        <p role="alert">{t(source.offline ? 'food.day.offlineNotLoaded' : 'food.detail.missing')}</p>
+      {source.kind === 'missing' ? <p role="alert">{t('food.detail.missing')}</p> : null}
+      {source.kind === 'error' ? (
+        <div>
+          <p role="alert">
+            {source.error.kind === 'offline' ? t('food.day.offlineNotLoaded') : readFailureText(source.error)}
+          </p>
+          <Button
+            variant="secondary"
+            onPress={() => {
+              setSource({ kind: 'loading' });
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {t('action.retry')}
+          </Button>
+        </div>
       ) : null}
       {source.kind === 'loading' ? <LoadingState rows={4} /> : null}
       {cycle.conflict ? (

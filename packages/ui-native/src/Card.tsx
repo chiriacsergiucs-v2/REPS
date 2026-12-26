@@ -23,7 +23,15 @@ export function Card({ title, state = READY, disabled = false, disabledReason, a
   return (
     <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2 }}>
       {title || action ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: theme.spacing.space2,
+          }}
+        >
           {title ? <AppText accessibilityRole="header">{title}</AppText> : null}
           {action}
         </View>

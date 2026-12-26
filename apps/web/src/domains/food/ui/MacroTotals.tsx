@@ -19,6 +19,7 @@ import {
 import { macroText } from '@reps/app-core/food';
 import { withoutText } from '@reps/i18n/food-keys';
 import type { FoodContext } from './shared.ts';
+import { readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import './food.css';
 
 /** The breakdown's note under the lines: why no share is shown, or that the shares cover only entries with values. */
@@ -33,15 +34,21 @@ export function MacroTotals(
 ): ReactElement | null {
   const { data, accountId, date, reloadKey, totals } = props;
   const [day, setDay] = useState<DayMacros | null>(null);
+  const [error, setError] = useState<{ readonly kind: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     void data.getDayMacros({ date, accountId }).then((result) => {
-      if (live && result.ok) setDay(result.value);
+      if (!live) return;
+      // A failed read drops the totals read before it: they are older than the list next to them (QG-15).
+      setDay(result.ok ? result.value : null);
+      setError(result.ok ? null : result.error);
     });
     return () => {
       live = false;
     };
-  }, [data, accountId, date, reloadKey]);
+  }, [data, accountId, date, reloadKey, attempt]);
+  if (error) return <ReadError text={readFailureText(error)} onRetry={() => setAttempt((n) => n + 1)} />;
   const lines = day ? macroSummary(day) : [];
   if (!day || lines.length === 0) return null;
   const breakdown = totals ? macroBreakdown(day, totals) : null;

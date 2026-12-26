@@ -195,7 +195,7 @@ describe('ActiveWorkoutScreen', () => {
   });
   it.each([
     ['offline', 'active.offlineFinish'],
-    ['storage_unavailable', 'active.storageFailed'],
+    ['storage_unavailable', 'active.finishFailed'],
   ] as const)('shows the typed outcome %s of finishing', async (kind, key) => {
     mockStrength.finishDraft = jest.fn(async () => ({ kind }));
     await open(<ActiveWorkoutScreen />);

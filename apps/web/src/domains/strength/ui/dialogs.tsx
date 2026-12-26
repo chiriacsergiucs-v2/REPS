@@ -1,7 +1,7 @@
 // The strength dialogs: SCR-024 ExercisePicker, SCR-025 Plates, SCR-026 RestTimer, SCR-027 Reminder, SCR-028 Rename
 // (screens.md; SCR-029 ResumeOrDiscard is in ResumeOrDiscardDialog.tsx). Each one writes through one command with a fresh operation id; errors are
 // shown in place and never thrown (QG-15). No default bar mass, plate set or rest duration is offered (D-328, D-331).
-import { useRef, useState, type ReactElement } from 'react';
+import { useRef, useId, useState, type ReactElement } from 'react';
 import { formatDecimal, t } from '@reps/i18n';
 import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import {
@@ -17,6 +17,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import {
   computePlateBreakdown,
+  parsePairCount,
   findSameName,
   LOAD_UNITS,
   searchExerciseList,
@@ -42,11 +43,13 @@ export function ExercisePicker(props: {
   exercises: ReadonlyArray<Exercise>;
   /** F-052 place choice (Task 294), passed only by a build that enables it (T-201). */
   places?: PlaceParts | undefined;
+  /** A failed read of the exercises or settings, with its Retry: the dialog covers the screen's own message. */
+  loadError?: ReactElement | null;
   onPick: (exercise: Exercise) => void;
   onCreated: (exercise: Exercise) => void;
   onClose: () => void;
 }): ReactElement | null {
-  const { ctx, open, exercises, places, onPick, onCreated, onClose } = props;
+  const { ctx, open, exercises, places, loadError, onPick, onCreated, onClose } = props;
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,7 +79,8 @@ export function ExercisePicker(props: {
         <places.Choice accountId={ctx.accountId} onTags={setPlaceTags} />
       ) : null}
       <TextField label={t('picker.search')} value={text} onChange={(v) => (setText(v), setError(null))} />
-      {exercises.length === 0 && text.trim() === '' ? <p>{t('picker.empty')}</p> : null}
+      {loadError}
+      {exercises.length === 0 && text.trim() === '' && !loadError ? <p>{t('picker.empty')}</p> : null}
       {matches.length > 0 ? (
         <ul className="strength__list">
           {matches.map((exercise) => (
@@ -182,6 +186,7 @@ export function ReminderDialog(props: {
   const [text, setText] = useState(live?.body ?? '');
   const [error, setError] = useState<string | null>(null);
   const [box, refused] = useFocusRefusal<HTMLDivElement>();
+  const removing = useRef(false);
   const refuse = (message: string) => {
     setError(message);
     refused();
@@ -201,10 +206,12 @@ export function ReminderDialog(props: {
     onClose();
   };
   const remove = async () => {
-    if (!live) return;
+    if (!live || removing.current) return;
+    removing.current = true;
     const done = await sendOnce(ctx.accountId, 'deleteReminder', { id: exercise.id, rev: live.revision }, (o) =>
       ctx.data.setReminderDeleted({ exerciseId: exercise.id, baseRevision: live.revision, deleted: true }, o),
     );
+    removing.current = false;
     if (!done.ok) return refuse(commandText(done.error));
     const removed: Reminder = { ...live, ...done.value };
     onChanged(removed);
@@ -271,15 +278,23 @@ export function RestTimerDialog(props: {
   const [min, setMin] = useState(seconds === null ? '' : String(Math.floor(seconds / 60)));
   const [sec, setSec] = useState(seconds === null ? '' : String(seconds % 60));
   const [error, setError] = useState<string | null>(null);
+  const [refusedDuration, setRefusedDuration] = useState(false);
+  const [box, refused] = useFocusRefusal<HTMLFieldSetElement>();
+  const errorId = useId();
   // What the dialog opened with: anything else is unsaved input.
   const [opening] = useState(() => JSON.stringify([enabled, min, sec]));
   if (!exercise) return null;
 
   const save = async () => {
+    setRefusedDuration(false);
     let duration: number | null = timer?.durationSeconds ?? null;
     if (enabled || min.trim() !== '' || sec.trim() !== '') {
       const valid = validateDuration(min, sec);
-      if (!valid.ok) return setError(t('timer.durationInvalid'));
+      if (!valid.ok) {
+        setRefusedDuration(true);
+        setError(t('timer.durationInvalid'));
+        return refused();
+      }
       duration = valid.value;
     }
     const done = await sendOnce(
@@ -310,12 +325,28 @@ export function RestTimerDialog(props: {
       }
     >
       <Checkbox label={t('timer.enable')} checked={enabled} onChange={setEnabled} />
-      <fieldset className="strength__row">
+      <fieldset ref={box} className="strength__row">
         <legend>{t('timer.duration')}</legend>
-        <NumberField label={t('timer.minutes')} value={min} onChange={setMin} integer />
-        <NumberField label={t('timer.seconds')} value={sec} onChange={setSec} integer />
+        <NumberField
+          label={t('timer.minutes')}
+          value={min}
+          onChange={setMin}
+          integer
+          {...(refusedDuration ? { invalid: true, describedBy: errorId } : {})}
+        />
+        <NumberField
+          label={t('timer.seconds')}
+          value={sec}
+          onChange={setSec}
+          integer
+          {...(refusedDuration ? { invalid: true, describedBy: errorId } : {})}
+        />
       </fieldset>
-      <Problem text={error} />
+      {error ? (
+        <p id={errorId} className="field__error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </Dialog>
   );
 }
@@ -362,11 +393,13 @@ export function PlatesDialog(props: {
     setNotSaved(false);
     const barMass = read(bar);
     if (!unit || !barMass) return setMessage(t('plates.barRequired'));
+    // Unanswered is not "no": it is neither calculated nor saved.
+    if (collars === null) return setMessage(t('plates.collarsRequired'));
     const collarValue = collars === 'yes' ? read(collarMass) : null;
     if (collars === 'yes' && !collarValue) return setMessage(t('form.number'));
-    const platePairs = pairs.map((p) => ({ mass: read(p.mass), pairs: Number(p.pairs) }));
+    const platePairs = pairs.map((p) => ({ mass: read(p.mass), pairs: parsePairCount(p.pairs) }));
     if (platePairs.length === 0) return setMessage(t('plates.noPairs'));
-    if (platePairs.some((p) => !p.mass || !Number.isSafeInteger(p.pairs) || p.pairs < 1)) {
+    if (platePairs.some((p) => !p.mass || p.pairs === null)) {
       return setMessage(t('form.number'));
     }
     const targetValue = read(target);
@@ -376,7 +409,7 @@ export function PlatesDialog(props: {
       barMass,
       collarsCounted: collars === 'yes',
       collarMass: collarValue,
-      platePairs: platePairs.map((p) => ({ mass: p.mass as Decimal, pairs: p.pairs })),
+      platePairs: platePairs.map((p) => ({ mass: p.mass as Decimal, pairs: p.pairs as number })),
     };
     const computed = computePlateBreakdown({ target: targetValue, targetUnit: unit, equipment: typed });
     if (!computed.ok) {

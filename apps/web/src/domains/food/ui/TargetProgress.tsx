@@ -3,7 +3,7 @@
 // the water entries (F-091). Amounts only: no recommendation. Passed to the day as a slot when F-095 is enabled.
 // A failed read is never shown as 0 or as nothing (QG-15, Task 877; native: features/food/DaySections.tsx).
 import { useEffect, useState, type ReactElement } from 'react';
-import { LOCALE, t } from '@reps/i18n';
+import { t } from '@reps/i18n';
 import { tW2Mobile } from '@reps/i18n/w2mobile';
 import type { CivilDate } from '@reps/shared/time';
 import {
@@ -14,10 +14,8 @@ import {
   type NutrientTarget,
 } from '@reps/domain-food/model';
 import { readFailureText, ReadError } from '../../../ui-kit/index.ts';
-import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, type FoodContext } from './shared.ts';
+import { AMOUNT_UNIT_KEY, decimalText, NUTRIENT_LABEL, type FoodContext, mlFormat } from './shared.ts';
 import './food.css';
-
-const mlFormat = new Intl.NumberFormat(LOCALE);
 
 export function TargetProgress(props: FoodContext & { date: CivilDate; reloadKey: number }): ReactElement | null {
   const { data, accountId, date, reloadKey } = props;
@@ -57,7 +55,7 @@ export function TargetProgress(props: FoodContext & { date: CivilDate; reloadKey
     if (!view || !target) return [];
     const values = {
       nutrient: t(NUTRIENT_LABEL[nutrient]),
-      target: nutrient === 'water' ? mlFormat.format(Number(target.amount)) : formatAmount(target.amount),
+      target: decimalText(target.amount),
       unit: t(AMOUNT_UNIT_KEY[target.unit]),
     };
     if (nutrient === 'water') {

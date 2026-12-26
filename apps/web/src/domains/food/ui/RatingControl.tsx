@@ -68,7 +68,7 @@ export function RatingControl({ ratings, accountId, online, reference }: RatingC
         onChange={(next) => choose(Number(next) as Rating)}
       />
       <p className="food__meta">{tFoodMarks('food.rating.hint')}</p>
-      {save.kind === 'saved' ? <p role="status">{tFoodMarks('food.rating.saved')}</p> : null}
+      <p role="status">{save.kind === 'saved' ? tFoodMarks('food.rating.saved') : null}</p>
       {save.kind === 'error' && value !== null ? (
         <div>
           <p role="alert" className="field__error">

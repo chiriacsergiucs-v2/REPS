@@ -287,6 +287,9 @@ textarea.field__input {
   right: auto;
   left: 0;
 }
+.menu[data-side='up'] {
+  bottom: 100%;
+}
 .menu__item {
   min-height: var(--target);
   padding: var(--space-2) var(--space-4);

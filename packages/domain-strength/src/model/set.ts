@@ -11,6 +11,16 @@ export type ValidSet = { loadValue: Decimal; loadUnit: LoadUnit; reps: number };
 /** Codes: `not_a_number`, `negative`, `required`, `not_integer`, `below_one`. */
 export type SetProblem = Invalid<'loadValue' | 'loadUnit' | 'reps'>;
 
+/** Reps typed by the user: a whole number ≥ 1 that stays exact as a number. Nothing is clamped or rounded (ADR-012). */
+export function parseReps(text: string): Result<number, 'not_a_number' | 'not_integer' | 'below_one'> {
+  const parsed = parseDecimalRo(text.trim());
+  if (!parsed.ok) return err('not_a_number');
+  if (parsed.value.includes('.')) return err('not_integer');
+  if (parsed.value.startsWith('-') || Number(parsed.value) < 1) return err('below_one');
+  if (!Number.isSafeInteger(Number(parsed.value))) return err('not_a_number');
+  return ok(Number(parsed.value));
+}
+
 export function validateSet(values: SetFormValues): Result<ValidSet, SetProblem[]> {
   const problems: SetProblem[] = [];
   const load = parseDecimalRo(values.load);
@@ -21,16 +31,10 @@ export function validateSet(values: SetFormValues): Result<ValidSet, SetProblem[
   if (values.unit !== 'kg' && values.unit !== 'lb') {
     problems.push({ kind: 'invalid', field: 'loadUnit', code: 'required' });
   }
-  const repsText = values.reps.trim();
-  const repsNumber = parseDecimalRo(repsText);
+  const parsedReps = parseReps(values.reps);
   let reps: number | null = null;
-  if (!repsNumber.ok) problems.push({ kind: 'invalid', field: 'reps', code: 'not_a_number' });
-  else if (repsNumber.value.includes('.')) problems.push({ kind: 'invalid', field: 'reps', code: 'not_integer' });
-  else if (repsNumber.value.startsWith('-') || Number(repsNumber.value) < 1) {
-    problems.push({ kind: 'invalid', field: 'reps', code: 'below_one' });
-  } else if (!Number.isSafeInteger(Number(repsNumber.value))) {
-    problems.push({ kind: 'invalid', field: 'reps', code: 'not_a_number' });
-  } else reps = Number(repsNumber.value);
+  if (!parsedReps.ok) problems.push({ kind: 'invalid', field: 'reps', code: parsedReps.error });
+  else reps = parsedReps.value;
   if (problems.length > 0 || loadValue === null || reps === null || values.unit === null) return err(problems);
   return ok({ loadValue, loadUnit: values.unit, reps });
 }

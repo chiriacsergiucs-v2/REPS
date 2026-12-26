@@ -21,6 +21,8 @@ export type CatalogProduct = {
   fetchedAt: Instant;
   /** The source's grade (Task 257); null when it has none, absent on a read that does not carry it. */
   nutriscoreGrade?: NutriScoreGrade | null;
+  /** Set by the import (Task 269); null when not verified, absent on a read that does not carry it. */
+  verification?: 'verified' | null;
 };
 
 /** The most products one search asks for; the database refuses more. */

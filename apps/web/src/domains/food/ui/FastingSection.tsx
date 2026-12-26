@@ -5,14 +5,16 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import { LOCALE, t } from '@reps/i18n';
 import { hasPending, pendingKey, runWithPending } from '@reps/backend';
 import {
+  LoadingState,
   Button,
   EmptyState,
   MenuButton,
-  readFailureText,
   TextField,
   uniqueNames,
+  useFocusRefusal,
   useDiscardGuard,
   useFocusWhenLost,
+  readFailureText,
   ReadError,
 } from '../../../ui-kit/index.ts';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
@@ -64,29 +66,51 @@ function EditForm(props: {
   const { fast, zone } = props;
   const [start, setStart] = useState(toLocalInput(fast.startedAt, zone));
   const [end, setEnd] = useState(fast.endedAt ? toLocalInput(fast.endedAt, zone) : '');
-  const [invalid, setInvalid] = useState(false);
+  const [invalid, setInvalid] = useState<{ start: boolean; end: boolean }>({ start: false, end: false });
+  const [formBox, refused] = useFocusRefusal<HTMLDivElement>();
+  const endBeforeStart = props.message === t('food.fasting.endBeforeStart');
+  const endError = invalid.end ? t('food.fasting.invalidTime') : endBeforeStart ? props.message : null;
   const discard = useDiscardGuard(
     start !== toLocalInput(fast.startedAt, zone) || end !== (fast.endedAt ? toLocalInput(fast.endedAt, zone) : ''),
   );
   const submit = () => {
-    const startedAt = fromLocalInput(start, zone);
-    const endedAt = fast.endedAt === null ? null : fromLocalInput(end, zone);
+    // An untouched field keeps its stored instant: the input holds only minutes, and a repeated DST hour is ambiguous.
+    const startedAt = start === toLocalInput(fast.startedAt, zone) ? fast.startedAt : fromLocalInput(start, zone);
+    const endedAt =
+      fast.endedAt === null
+        ? null
+        : end === toLocalInput(fast.endedAt, zone)
+          ? fast.endedAt
+          : fromLocalInput(end, zone);
     if (!startedAt || (fast.endedAt !== null && !endedAt)) {
-      setInvalid(true);
+      setInvalid({ start: !startedAt, end: fast.endedAt !== null && !endedAt });
+      refused();
       return;
     }
-    setInvalid(false);
+    setInvalid({ start: false, end: false });
     props.onSave(startedAt, endedAt);
   };
   return (
-    <div className="food__edit">
-      <TextField label={t('food.fasting.startedAt')} type="datetime-local" value={start} onChange={setStart} />
+    <div ref={formBox} className="food__edit">
+      <TextField
+        label={t('food.fasting.startedAt')}
+        type="datetime-local"
+        value={start}
+        onChange={setStart}
+        {...(invalid.start ? { error: t('food.fasting.invalidTime') } : {})}
+      />
       {fast.endedAt !== null ? (
-        <TextField label={t('food.fasting.endedAt')} type="datetime-local" value={end} onChange={setEnd} />
+        <TextField
+          label={t('food.fasting.endedAt')}
+          type="datetime-local"
+          value={end}
+          onChange={setEnd}
+          {...(endError ? { error: endError } : {})}
+        />
       ) : null}
-      {invalid || props.message ? (
+      {props.message && !endBeforeStart ? (
         <p role="alert" className="field__error">
-          {invalid ? t('food.fasting.invalidTime') : props.message}
+          {props.message}
         </p>
       ) : null}
       <div className="food__row">
@@ -145,6 +169,8 @@ export function FastingSection(props: FoodContext & { embedded?: boolean }): Rea
   }, [nowInstant]);
 
   const open = fasts?.find((f) => f.endedAt === null) ?? null;
+  // The form shows the last read of the edited fast, so a stale revision is replaced after a reload.
+  const edited = editing ? (fasts?.find((f) => f.id === editing.id) ?? editing) : null;
   const finished = (fasts ?? []).filter((f) => f.endedAt !== null).slice(0, HISTORY);
 
   // Start, end and the edit form swap controls under the focus: the section heading takes it.
@@ -186,11 +212,13 @@ export function FastingSection(props: FoodContext & { embedded?: boolean }): Rea
   };
 
   const revise = async (fast: Fast, startedAt: Instant, endedAt: Instant | null) => {
-    if (!guard()) return;
+    if (inFlight.current || !guard()) return;
+    inFlight.current = true;
     const input = { fastId: fast.id, baseRevision: fast.revision, startedAt, endedAt };
     const revised = await runWithPending(pendingKey(accountId, 'food_revise_fast', fast.id), input, (operationId) =>
       props.data.reviseFast(input, { operationId, accountId }),
     );
+    inFlight.current = false;
     if (!revised.ok) {
       setMessage(t(fastMessage(revised.error)));
       if (revised.error.kind === 'stale_revision') reload();
@@ -232,7 +260,16 @@ export function FastingSection(props: FoodContext & { embedded?: boolean }): Rea
           {message}
         </p>
       ) : null}
-      {failed ? <ReadError text={readFailureText(failed.error)} /> : null}
+      {fasts === null && !failed ? <LoadingState rows={2} /> : null}
+      {failed ? (
+        <ReadError
+          text={readFailureText(failed.error)}
+          onRetry={() => {
+            setFailed(null);
+            reload();
+          }}
+        />
+      ) : null}
       {fasts && open ? (
         <div className="food__row">
           <div>
@@ -250,13 +287,13 @@ export function FastingSection(props: FoodContext & { embedded?: boolean }): Rea
           {t('food.fasting.start')}
         </Button>
       ) : null}
-      {editing ? (
+      {edited ? (
         <EditForm
-          key={editing.id + String(editing.revision)}
-          fast={editing}
+          key={edited.id + String(edited.revision)}
+          fast={edited}
           zone={zone}
           message={message}
-          onSave={(s, e) => void revise(editing, s, e)}
+          onSave={(s, e) => void revise(edited, s, e)}
           onCancel={() => {
             setEditing(null);
             setMessage(null);

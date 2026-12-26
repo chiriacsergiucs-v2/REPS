@@ -26,6 +26,9 @@ export function parseDecimalRo(raw: string): Result<Decimal, 'not_a_number'> {
   return ok((text === '0' ? '0' : `${sign}${text}`) as Decimal);
 }
 
+/** A stored decimal as editable text: comma decimal mark, no grouping, so it parses back exactly (D-352). */
+export const inputText = (value: Decimal): string => value.replace('.', ',');
+
 /**
  * "90.00" → "90": the database's numeric text keeps its scale; the app holds canonical decimals (D-408). Trailing
  * fraction zeros and a bare point are dropped, and "-0.0" becomes "0". Text without a point is returned as is.

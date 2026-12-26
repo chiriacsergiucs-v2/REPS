@@ -17,7 +17,7 @@ import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, Checkbox, TextField } from '@reps/ui-native';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { FEATURE_F_100 } from '../feature-constants.ts';
+import { FEATURE_F_100, FEATURE_F_105 } from '../feature-constants.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
@@ -56,7 +56,9 @@ export function CatalogSearch({
   );
   const [marked, reloadMarks] = useLoad(readMarks);
 
-  const search = () => {
+  const [onlyVerified, setOnlyVerified] = useState(false);
+
+  const search = (verifiedOnly = onlyVerified) => {
     const request = ++newest.current;
     const bad = catalogQueryProblem(query);
     setProblem(bad);
@@ -65,7 +67,7 @@ export function CatalogSearch({
       return;
     }
     setLoad({ kind: 'loading' });
-    void catalogReads.searchCatalog(query).then((found) => {
+    void catalogReads.searchCatalog(query, verifiedOnly).then((found) => {
       if (request !== newest.current) return;
       setLoad(found.ok ? { kind: 'ready', products: found.value } : { kind: 'error', error: found.error });
       // The list arrives under the button: a screen reader is told which of the two it is.
@@ -80,7 +82,9 @@ export function CatalogSearch({
   const favouriteProducts =
     marked.status === 'ready' ? marked.value.flatMap((f) => (f.product ? [f.product] : [])) : [];
   const isOn = (id: string) => changed.get(id) ?? favouriteProducts.some((p) => p.id === id);
-  const shownFavourites = favouriteProducts.filter((p) => isOn(p.id));
+  const shownFavourites = favouriteProducts.filter(
+    (p) => isOn(p.id) && (!onlyVerified || p.verification === 'verified'),
+  );
 
   const results = (products: ReadonlyArray<CatalogProduct>) =>
     products.map((found) => (
@@ -122,6 +126,17 @@ export function CatalogSearch({
           }}
         />
       ) : null}
+      {FEATURE_F_105 ? (
+        <Checkbox
+          label={t('food.catalog.verifiedOnly')}
+          checked={onlyVerified}
+          onChange={(next) => {
+            setOnlyVerified(next);
+            // A shown or pending answer is asked again with the new filter.
+            if (load.kind !== 'idle') search(next);
+          }}
+        />
+      ) : null}
       {marks && marked.status === 'error' ? <RetryBlock error={marked.error} onRetry={reloadMarks} /> : null}
       {onlyFavourites ? (
         <>
@@ -149,9 +164,9 @@ export function CatalogSearch({
                 }
               : {})}
           />
-          <Button label={t('food.catalog.search.submit')} disabled={load.kind === 'loading'} onPress={search} />
+          <Button label={t('food.catalog.search.submit')} disabled={load.kind === 'loading'} onPress={() => search()} />
           {load.kind === 'loading' ? <LoadingLine /> : null}
-          {load.kind === 'error' ? <RetryBlock error={load.error} onRetry={search} /> : null}
+          {load.kind === 'error' ? <RetryBlock error={load.error} onRetry={() => search()} /> : null}
           {load.kind === 'ready' && load.products.length === 0 ? (
             <AppText color="muted">{t('food.catalog.search.none')}</AppText>
           ) : null}
@@ -186,6 +201,7 @@ function Result({
             ? t('food.catalog.search.noEnergy')
             : t('food.catalog.search.perHundred', { energy: energyText(product.energyKcalPer100g, 'kcal') }),
           t(`food.catalog.source.${product.source}`),
+          ...(FEATURE_F_105 && product.verification === 'verified' ? [t('food.catalog.verified')] : []),
           // No badge without a grade: an "unavailable" one is not drawn.
           ...(FEATURE_F_100 && score.kind === 'grade' ? [tRunC('food.nutriscore.grade', { grade: score.letter })] : []),
         ].join(' · ')}

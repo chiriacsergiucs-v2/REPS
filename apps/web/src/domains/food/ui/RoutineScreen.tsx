@@ -32,7 +32,7 @@ import {
   useLeaveGuard,
   ReadError,
 } from '../../../ui-kit/index.ts';
-import { baseCommandMessage, BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import { baseCommandMessage, BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, type FoodContext, UNITS, BASES } from './shared.ts';
 import './food.css';
 
 export interface RoutineScreenProps extends FoodContext {
@@ -43,8 +43,6 @@ export interface RoutineScreenProps extends FoodContext {
 }
 
 const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
-const BASES: ReadonlyArray<Basis> = ['per_100_g', 'per_100_ml', 'per_serving'];
-const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 
 type Form = {
   itemId?: Uuid;
@@ -137,6 +135,18 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
   const screen = useRef<HTMLDivElement>(null);
   useFocusWhenLost(form === null, () => screen.current?.querySelector<HTMLElement>('h2'));
 
+  // A stale revision: the list is read again and the open form takes the new revision; the typed values stay.
+  const refresh = async (itemId: Uuid | undefined): Promise<void> => {
+    const result = await suggestions.getRoutineSources({ date: today, accountId });
+    if (!result.ok) return;
+    setLoad({ kind: 'ready', items: result.value.items });
+    const revision = result.value.items.find((i) => i.id === itemId)?.revision;
+    if (revision === undefined) return;
+    const revised = (f: Form | null): Form | null => (f && f.itemId === itemId ? { ...f, revision } : f);
+    setForm(revised);
+    setOpening(revised);
+  };
+
   const save = async (): Promise<void> => {
     if (!form || inFlight.current) return;
     const checked = validateRoutineItem(form);
@@ -161,7 +171,11 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
     );
     inFlight.current = false;
     setBusy(false);
-    if (!done.ok) return setMessage({ tone: 'error', text: t(failMessage(done.error)) });
+    if (!done.ok) {
+      setMessage({ tone: 'error', text: t(failMessage(done.error)) });
+      if (done.error.kind === 'stale_revision') await refresh(form.itemId);
+      return;
+    }
     setForm(null);
     setAttempt((n) => n + 1);
   };
@@ -221,69 +235,78 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
       ) : (
         <section ref={formBox} aria-labelledby="food-routine-form">
           <h2 id="food-routine-form" tabIndex={-1}>
-            {t('food.routine.add')}
+            {t(form.itemId ? 'food.routine.editTitle' : 'food.routine.add')}
           </h2>
-          <TextField label={t('food.form.name')} value={form.name} onChange={(name) => setForm({ ...form, name })} />
-          <TextField
-            label={t('food.form.value')}
-            inputMode="decimal"
-            value={form.energy}
-            onChange={(energy) => setForm({ ...form, energy })}
-            {...(errors.energy ? { error: t(errors.energy) } : {})}
-          />
-          <ChoiceGroup
-            legend={t('food.form.unit')}
-            value={form.unit}
-            options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
-            onChange={(unit) => setForm({ ...form, unit })}
-            {...(errors.unit ? { error: t(errors.unit) } : {})}
-          />
-          <ChoiceGroup
-            legend={t('food.form.basis')}
-            value={form.basis}
-            options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
-            onChange={(basis) => setForm({ ...form, basis })}
-            {...(errors.basis ? { error: t(errors.basis) } : {})}
-          />
-          <TextField
-            label={t('food.form.portion')}
-            inputMode="decimal"
-            value={form.portion}
-            onChange={(portion) => setForm({ ...form, portion })}
-            {...(errors.portion ? { error: t(errors.portion) } : {})}
-          />
-          <fieldset>
-            <legend>{t('food.routine.weekdays')}</legend>
-            {WEEKDAYS.map((day) => (
-              <Checkbox
-                key={day}
-                label={t(WEEKDAY_KEY[day])}
-                checked={form.days.has(day)}
-                onChange={(on) => {
-                  const days = new Set(form.days);
-                  if (on) days.add(day);
-                  else days.delete(day);
-                  setForm({ ...form, days });
-                }}
-              />
-            ))}
-            {errors.days ? (
-              <p role="alert" className="field__error">
-                {t(errors.days)}
-              </p>
-            ) : null}
-          </fieldset>
-          <Checkbox
-            label={t('food.routine.active')}
-            checked={form.active}
-            onChange={(active) => setForm({ ...form, active })}
-          />
-          <Button variant="primary" busy={busy} onPress={() => void save()}>
-            {t('action.save')}
-          </Button>
-          <Button variant="secondary" onPress={() => setForm(null)}>
-            {t('food.form.discard')}
-          </Button>
+          <form
+            noValidate
+            style={{ display: 'contents' }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void save();
+            }}
+          >
+            <TextField label={t('food.form.name')} value={form.name} onChange={(name) => setForm({ ...form, name })} />
+            <TextField
+              label={t('food.form.value')}
+              inputMode="decimal"
+              value={form.energy}
+              onChange={(energy) => setForm({ ...form, energy })}
+              {...(errors.energy ? { error: t(errors.energy) } : {})}
+            />
+            <ChoiceGroup
+              legend={t('food.form.unit')}
+              value={form.unit}
+              options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
+              onChange={(unit) => setForm({ ...form, unit })}
+              {...(errors.unit ? { error: t(errors.unit) } : {})}
+            />
+            <ChoiceGroup
+              legend={t('food.form.basis')}
+              value={form.basis}
+              options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
+              onChange={(basis) => setForm({ ...form, basis })}
+              {...(errors.basis ? { error: t(errors.basis) } : {})}
+            />
+            <TextField
+              label={t('food.form.portion')}
+              inputMode="decimal"
+              value={form.portion}
+              onChange={(portion) => setForm({ ...form, portion })}
+              {...(errors.portion ? { error: t(errors.portion) } : {})}
+            />
+            <fieldset {...(errors.days ? { 'aria-invalid': true, 'aria-describedby': 'food-routine-days-error' } : {})}>
+              <legend>{t('food.routine.weekdays')}</legend>
+              {WEEKDAYS.map((day) => (
+                <Checkbox
+                  key={day}
+                  label={t(WEEKDAY_KEY[day])}
+                  checked={form.days.has(day)}
+                  onChange={(on) => {
+                    const days = new Set(form.days);
+                    if (on) days.add(day);
+                    else days.delete(day);
+                    setForm({ ...form, days });
+                  }}
+                />
+              ))}
+              {errors.days ? (
+                <p id="food-routine-days-error" role="alert" className="field__error">
+                  {t(errors.days)}
+                </p>
+              ) : null}
+            </fieldset>
+            <Checkbox
+              label={t('food.routine.active')}
+              checked={form.active}
+              onChange={(active) => setForm({ ...form, active })}
+            />
+            <Button variant="primary" type="submit" busy={busy}>
+              {t('action.save')}
+            </Button>
+            <Button variant="secondary" onPress={() => setForm(null)}>
+              {t('food.form.discard')}
+            </Button>
+          </form>
         </section>
       )}
       <DiscardConfirm

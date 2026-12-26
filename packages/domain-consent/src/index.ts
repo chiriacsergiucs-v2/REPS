@@ -22,6 +22,7 @@ export type {
 } from './model/index.ts';
 export {
   CATEGORIES,
+  CIRCLE_EVENTS_MAX,
   CIRCLE_KINDS,
   circleErrorKey,
   connectionLabel,

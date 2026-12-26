@@ -5,6 +5,9 @@ import type { Uuid } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
 
 /** The event kinds, which are also the permission categories of a circle. */
+/** The events read returns at most this many, newest first. */
+export const CIRCLE_EVENTS_MAX = 100;
+
 export const CIRCLE_KINDS = ['feeding', 'nappy'] as const;
 export type CircleKind = (typeof CIRCLE_KINDS)[number];
 

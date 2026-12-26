@@ -1,6 +1,6 @@
 // One support group (Task 406, RT-92): its members, the owner's invitations of friends, and leaving. A group the person
 // may not see reads exactly like one that does not exist.
-import { useCallback, useState, type ReactElement } from 'react';
+import { useCallback, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tSocial } from '@reps/i18n/social';
 import type { SocialData } from '@reps/domain-social/data';
@@ -12,6 +12,7 @@ import {
   LoadingState,
   ReadError,
   readFailureText,
+  useFocusAfterRemoval,
   useLoad,
 } from '../../../ui-kit/index.ts';
 import { Title, useSocialCommand } from './shared.tsx';
@@ -26,8 +27,14 @@ export interface GroupScreenProps {
 
 export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: GroupScreenProps): ReactElement {
   const [group, reload] = useLoad(useCallback(() => data.getGroup({ groupId }), [data, groupId]));
-  const [friends] = useLoad(useCallback(() => data.overview(), [data]));
-  const { run, busy, failure } = useSocialCommand(accountId);
+  const [friends, reloadFriends] = useLoad(useCallback(() => data.overview(), [data]));
+  const { run, busy, running, failure } = useSocialCommand(accountId, () => {
+    reload();
+    reloadFriends();
+  });
+  const watchRemoval = useFocusAfterRemoval();
+  const membersHeading = useRef<HTMLHeadingElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const [leaving, setLeaving] = useState(false);
   const [invited, setInvited] = useState(false);
   const [removing, setRemoving] = useState<{ memberId: Uuid; invited: boolean } | null>(null);
@@ -55,10 +62,12 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
       <Title>{name}</Title>
       {failure ? <p role="alert">{failure}</p> : null}
       {invited ? <p role="status">{tSocial('social.group.invitedDone')}</p> : null}
-      <h2>{tSocial('social.group.members')}</h2>
-      <ul className="social__list">
+      <h2 ref={membersHeading} tabIndex={-1}>
+        {tSocial('social.group.members')}
+      </h2>
+      <ul ref={list} className="social__list">
         {members.map((member, index) => (
-          <li key={member.memberId ?? index} className="social__item">
+          <li key={member.memberId ?? index} className="social__item" data-row={member.memberId}>
             {[
               member.isMe ? tSocial('social.group.me') : (member.name ?? tSocial('social.friends.unnamed')),
               tSocial(
@@ -72,6 +81,7 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
             {member.memberId && !member.isMe ? (
               <Button
                 variant="text"
+                busy={running('social_remove_group_member', { groupId, memberId: member.memberId })}
                 locked={busy}
                 onPress={() =>
                   member.memberId && setRemoving({ memberId: member.memberId, invited: member.state === 'invited' })
@@ -85,12 +95,17 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
           </li>
         ))}
       </ul>
+      {owner && friends.status === 'loading' ? <LoadingState rows={1} /> : null}
+      {owner && friends.status === 'error' ? (
+        <ReadError text={readFailureText(friends.error)} onRetry={reloadFriends} />
+      ) : null}
       {owner ? (
         <div className="social__actions">
           {accepted.map((friend) => (
             <Button
               key={friend.friendshipId}
               variant="secondary"
+              busy={running('social_invite_to_group', { groupId, friendshipId: friend.friendshipId })}
               locked={busy}
               onPress={() => {
                 const input = { groupId, friendshipId: friend.friendshipId };
@@ -115,7 +130,7 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
           ))}
         </div>
       ) : null}
-      <Button variant="danger" busy={busy} onPress={() => setLeaving(true)}>
+      <Button variant="danger" busy={running('social_leave_group', { groupId })} locked={busy} onPress={() => setLeaving(true)}>
         {tSocial(owner ? 'social.group.delete' : 'social.group.leave')}
       </Button>
       <a href={backHref}>{tSocial('social.back')}</a>
@@ -130,6 +145,10 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
           const input = { groupId, memberId: removing.memberId };
           setRemoving(null);
           setInvited(false);
+          watchRemoval(
+            list.current?.querySelector(`[data-row="${input.memberId}"]`) ?? null,
+            () => membersHeading.current,
+          );
           void run('social_remove_group_member', input, (opts) => data.removeGroupMember(input, opts)).then(
             (ok) => ok && reload(),
           );

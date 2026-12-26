@@ -14,7 +14,7 @@ export type SocialCommandOpts = Pick<RunOptions, 'operationId' | 'accountId'>;
 type Done = Promise<Result<unknown, SocialCommandError>>;
 
 export interface SocialData {
-  overview(): Promise<Result<SocialOverview, SocialReadError>>;
+  overview(): Promise<Result<SocialOverview, NotFound | SocialReadError>>;
   getGroup(input: { groupId: string }): Promise<Result<GroupDetail, NotFound | SocialReadError>>;
   getFriendCode(opts: SocialCommandOpts): Done;
   requestFriend(input: { code: string; shareName: boolean }, opts: SocialCommandOpts): Done;
@@ -33,7 +33,7 @@ export const newSocialOperationId = (): OperationId => newOperationId();
 
 type Body<T> = { ok: true; value: T } | { ok: false; error: { kind: string } };
 
-/** A read function's typed answer; a server error other than `not_found` reads as `unconfirmed`. */
+/** A read function's typed answer; a definite refusal keeps its kind, anything else reads as `unconfirmed`. */
 async function read<T>(name: string, args: Record<string, unknown>): Promise<Result<T, NotFound | SocialReadError>> {
   const outcome = await callFunction(name, args);
   if (outcome.kind !== 'answer') return err(readError(outcome));
@@ -41,6 +41,7 @@ async function read<T>(name: string, args: Record<string, unknown>): Promise<Res
   if (body.ok) return ok(body.value);
   if (body.error.kind === 'not_found') return err({ kind: 'not_found' } as NotFound);
   if (body.error.kind === 'unauthenticated') return err({ kind: 'unauthenticated' });
+  if (body.error.kind === 'invalid') return err(body.error as Invalid);
   return err({ kind: 'unconfirmed' });
 }
 
@@ -48,11 +49,7 @@ const send = (name: Parameters<typeof retryCommand>[0], args: Record<string, unk
   retryCommand<unknown, NotFound | Invalid>(name, args, opts.operationId);
 
 export const socialData: SocialData = {
-  overview: async () => {
-    const answer = await read<SocialOverview>('social_overview', {});
-    if (answer.ok) return answer;
-    return err(answer.error.kind === 'not_found' ? { kind: 'unconfirmed' } : (answer.error as SocialReadError));
-  },
+  overview: () => read<SocialOverview>('social_overview', {}),
   getGroup: ({ groupId }) => read<GroupDetail>('social_get_group', { p_group_id: groupId }),
   getFriendCode: (opts) => send('social_get_friend_code', {}, opts),
   requestFriend: ({ code, shareName }, opts) =>

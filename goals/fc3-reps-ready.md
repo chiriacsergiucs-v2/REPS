@@ -1,15 +1,15 @@
 # Fix-and-clean run 3: ready ledger (reps)
 
-Base: `main` after #531. Branch: `claude/fc3-reps-ready`. Status values: todo, building, built, held.
+Base: `main` after #531. Branch: `claude/fc3-reps-ready`. Status values: todo, building, built, merged, held.
 
 ## Ready items
 
 | Id  | Item                                                                                      | Batch         | Status |
 | --- | ----------------------------------------------------------------------------------------- | ------------- | ------ |
-| R1  | Task 283: recipe library screen (SCR-101, F-128) and copy to my recipes                   | B1            | built   |
-| R2  | Task 325: cook time and budget filters (UI-165, F-116) on library and plan screens        | B1            | built   |
-| R3  | Task 932: offer the shared exercise catalog, with equipment, when adding an exercise      | B1            | built   |
-| R4  | Task 935: record that USDA attribution is shown; EFSA waits on Task 933 (no screen uses it) | parent (docs) | built   |
+| R1  | Task 283: recipe library screen (SCR-101, F-128) and copy to my recipes                   | B1            | merged  |
+| R2  | Task 325: cook time and budget filters (UI-165, F-116) on library and plan screens        | B1            | merged  |
+| R3  | Task 932: offer the shared exercise catalog, with equipment, when adding an exercise      | B1            | merged  |
+| R4  | Task 935: record that USDA attribution is shown; EFSA waits on Task 933 (no screen uses it) | parent (docs) | merged  |
 | R5  | `planning/test-gaps.md` rows at unit, ui or jest level that have no test yet              | parent (step 5) | todo |
 
 R2 decision (80%): use the drawn thresholds of UI-165 (15 and 30 minutes) and the three cost bands of Question 104.

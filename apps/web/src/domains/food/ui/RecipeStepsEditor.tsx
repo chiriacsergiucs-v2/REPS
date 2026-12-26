@@ -3,9 +3,10 @@
 // (ADR-010). Unsaved changes are asked about on leaving. Not drawn: it uses the kit's fields and buttons.
 import { useCallback, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { tPrep, type FoodPrepKey } from '@reps/i18n/food-prep';
+import { tPrep } from '@reps/i18n/food-prep';
 import { pendingKey, runWithPending } from '@reps/backend';
 import type { FoodPrep, PrepStep } from '@reps/domain-food';
+import { MAX_STEPS, stepProblem, stepsInput, type StepProblem, type StepRow } from '@reps/domain-food/model';
 import type { Uuid } from '@reps/shared/ids';
 import {
   Button,
@@ -44,31 +45,9 @@ export function RecipeStepsEditor(props: RecipeStepsEditorProps): ReactElement {
   );
 }
 
-type Row = { id: number; text: string; minutes: string };
-type Problem = { row: number; field: 'text' | 'minutes'; key: FoodPrepKey };
-
-function problemOf(rows: ReadonlyArray<Row>): Problem | null {
-  for (const row of rows) {
-    const text = row.text.trim();
-    if (text === '') return { row: row.id, field: 'text', key: 'food.steps.textRequired' };
-    if ([...text].length > 2000) return { row: row.id, field: 'text', key: 'food.steps.textTooLong' };
-    const minutes = row.minutes.trim();
-    if (minutes !== '' && !/^\d{1,5}$/.test(minutes))
-      return { row: row.id, field: 'minutes', key: 'food.steps.minutesWhole' };
-  }
-  return null;
-}
-
-/** The steps as the command takes them; also what tells a changed list from the stored one. */
-const asInput = (rows: ReadonlyArray<Row>) =>
-  rows.map(({ text, minutes }) => ({
-    text: text.trim(),
-    minutes: minutes.trim() === '' ? null : Number(minutes.trim()),
-  }));
-
 function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): ReactElement {
   const { prep, accountId, recipeId, online, stored } = props;
-  const [rows, setRows] = useState<Row[]>(() =>
+  const [rows, setRows] = useState<StepRow[]>(() =>
     stored.map((step, index) => ({
       id: index,
       text: step.text,
@@ -76,20 +55,20 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
     })),
   );
   const nextId = useRef(stored.length);
-  const [saved, setSaved] = useState(() => ({ revision: props.revision, steps: JSON.stringify(asInput(rows)) }));
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [saved, setSaved] = useState(() => ({ revision: props.revision, steps: JSON.stringify(stepsInput(rows)) }));
+  const [problem, setProblem] = useState<StepProblem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const toast = useToast();
-  const guard = useDiscardGuard(JSON.stringify(asInput(rows)) !== saved.steps);
+  const guard = useDiscardGuard(JSON.stringify(stepsInput(rows)) !== saved.steps);
 
-  const change = (next: Row[]) => {
+  const change = (next: StepRow[]) => {
     setRows(next);
     setProblem(null);
     setError(null);
   };
-  const edit = (id: number, patch: Partial<Row>) =>
+  const edit = (id: number, patch: Partial<StepRow>) =>
     change(rows.map((row) => (row.id === id ? { ...row, ...patch } : row)));
   const move = (from: number, to: number) => {
     const next = [...rows];
@@ -99,10 +78,10 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
 
   const save = async (): Promise<void> => {
     if (inFlight.current) return;
-    const found = problemOf(rows);
+    const found = stepProblem(rows);
     if (found) return setProblem(found);
     if (!online) return setError(t('error.offlineWrite'));
-    const input = { recipeId, baseRevision: saved.revision, steps: asInput(rows) };
+    const input = { recipeId, baseRevision: saved.revision, steps: stepsInput(rows) };
     inFlight.current = true;
     setBusy(true);
     setError(null);
@@ -123,8 +102,8 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
     toast.show({ tone: 'ok', text: tPrep('food.steps.saved') });
   };
 
-  const problemText = (row: Row, field: Problem['field']) =>
-    problem?.row === row.id && problem.field === field ? { error: tPrep(problem.key) } : {};
+  const problemText = (row: StepRow, field: StepProblem['field']) =>
+    problem?.row === row.id && problem.field === field ? { error: tPrep(`food.steps.${problem.code}`) } : {};
 
   return (
     <>
@@ -185,7 +164,7 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
         variant="secondary"
         locked={busy}
         onPress={() =>
-          rows.length >= 100
+          rows.length >= MAX_STEPS
             ? setError(tPrep('food.steps.tooMany'))
             : change([...rows, { id: nextId.current++, text: '', minutes: '' }])
         }

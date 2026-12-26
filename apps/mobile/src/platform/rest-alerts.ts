@@ -62,17 +62,17 @@ export function useRestAlert(): boolean {
 }
 
 /** Keeps the screen on while `active` is true; released when it turns false or the screen unmounts. */
-export function useScreenAwake(active: boolean): void {
+export function useScreenAwake(active: boolean, tag: string = REST_TIMER_AWAKE_TAG): void {
   useEffect(() => {
     if (!active) return;
-    activateKeepAwakeAsync(REST_TIMER_AWAKE_TAG).catch(() => undefined);
+    activateKeepAwakeAsync(tag).catch(() => undefined);
     return () => {
       // The OS may have dropped the flag already; releasing it again is not an error worth reporting.
       Promise.resolve()
-        .then(() => deactivateKeepAwake(REST_TIMER_AWAKE_TAG))
+        .then(() => deactivateKeepAwake(tag))
         .catch(() => undefined);
     };
-  }, [active]);
+  }, [active, tag]);
 }
 
 /** One success haptic; false when the phone has no haptics or refuses (no vibrator, haptics off). */

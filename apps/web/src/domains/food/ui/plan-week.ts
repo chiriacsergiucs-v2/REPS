@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { t } from '@reps/i18n';
 import {
   readOrSeedMealSlots,
+  weekPlan,
   type FoodMealSlots,
   type FoodPersonalFoods,
   type FoodPlans,
@@ -67,11 +68,7 @@ export function usePlanWeeks(adapters: PlanAdapters, accountId: AccountId): Plan
   return { load, reload, planOf, adopt };
 }
 
-/** The plan of the week that starts on `weekStart`: the active one, else the newest. */
-export function weekPlan(plans: ReadonlyArray<MealPlan>, weekStart: string): MealPlan | null {
-  const week = plans.filter((plan) => plan.weekStart === weekStart);
-  return week.find((plan) => plan.status === 'active') ?? week.at(-1) ?? null;
-}
+export { weekPlan };
 
 /** The recipe's or the food's name; a deleted food has none. */
 export function itemName(data: PlanData, item: Pick<MealPlanItem, 'recipeId' | 'foodId'>): string {

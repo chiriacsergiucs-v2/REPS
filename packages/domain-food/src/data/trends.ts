@@ -9,6 +9,7 @@ import type { MacroKey } from '../model/totals.ts';
 import { trendOf, type Trend, type TrendDay } from '../model/trends.ts';
 import type { EnergyUnit } from '../model/types.ts';
 import {
+  enoughFoodData,
   foodSeriesReads,
   type FoodSeriesReads,
   type TrendRange,
@@ -58,4 +59,36 @@ export async function readFoodTrend(
     return [{ date, value, target: targetOf(resolveGoal({ goals, date }), measure) }];
   });
   return ok(trendOf(days, range, places));
+}
+
+type Points = Extract<Trend, { kind: 'trend' }>['points'];
+export type TrendSummaryPoints = Points;
+export type TrendSummary = { kcal: Trend; kJ: Trend; protein: Trend; loggedDays: number; enough: boolean };
+
+/** One read of the range, turned into the trend of each measure (the trends screen of both apps). */
+export async function readTrendSummary(
+  reads: Pick<FoodSeriesReads, 'getDailySeries'>,
+  to: CivilDate,
+  range: TrendRange,
+): Promise<Result<TrendSummary, SeriesReadError>> {
+  const series = await reads.getDailySeries(addDays(to, 1 - range), to);
+  if (!series.ok) return series;
+  const once = { getDailySeries: async () => series };
+  const trend = (measure: TrendMeasure, places: number) =>
+    readFoodTrend({ to, range, measure, goals: [], places }, once);
+  const [kcal, kJ, protein] = await Promise.all([
+    trend({ energy: 'kcal' }, 0),
+    trend({ energy: 'kJ' }, 0),
+    trend({ macro: 'protein' }, 1),
+  ]);
+  if (!kcal.ok) return kcal;
+  if (!kJ.ok) return kJ;
+  if (!protein.ok) return protein;
+  return ok({
+    kcal: kcal.value,
+    kJ: kJ.value,
+    protein: protein.value,
+    loggedDays: series.value.filter((day) => day.totals.lines.length > 0).length,
+    enough: enoughFoodData(series.value, to),
+  });
 }

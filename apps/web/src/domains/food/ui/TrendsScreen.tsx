@@ -8,18 +8,17 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { formatCivilDate, pluralText, t, type MessageKey } from '@reps/i18n';
 import { tTrends } from '@reps/i18n/trends';
 import {
-  enoughFoodData,
-  readFoodTrend,
   TREND_RANGES,
   type FoodSeriesReads,
+  readTrendSummary,
   type SeriesReadError,
-  type Trend,
-  type TrendMeasure,
   type TrendRange,
+  type TrendSummary,
+  type TrendSummaryPoints,
 } from '@reps/domain-food';
 import { formatAmount, formatEnergy } from '@reps/domain-food/model';
 import type { Decimal } from '@reps/shared/decimal';
-import { ok, type Result } from '@reps/shared/result';
+import type { Result } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import {
   Card,
@@ -43,41 +42,10 @@ const RANGE_KEY = {
 
 const rangeText = (days: TrendRange): string => (days === 365 ? tTrends('food.trends.year') : t(RANGE_KEY[days]));
 
-type Points = Extract<Trend, { kind: 'trend' }>['points'];
-type Loaded = { kcal: Trend; kJ: Trend; protein: Trend; loggedDays: number; enough: boolean };
-
-/** One read of the range, turned into the trend of each measure. */
-async function loadTrends(
-  reads: Pick<FoodSeriesReads, 'getDailySeries'>,
-  to: CivilDate,
-  range: TrendRange,
-): Promise<Result<Loaded, SeriesReadError>> {
-  const series = await reads.getDailySeries(addDays(to, 1 - range), to);
-  if (!series.ok) return series;
-  const once = { getDailySeries: async () => series };
-  const trend = (measure: TrendMeasure, places: number) =>
-    readFoodTrend({ to, range, measure, goals: [], places }, once);
-  const [kcal, kJ, protein] = await Promise.all([
-    trend({ energy: 'kcal' }, 0),
-    trend({ energy: 'kJ' }, 0),
-    trend({ macro: 'protein' }, 1),
-  ]);
-  if (!kcal.ok) return kcal;
-  if (!kJ.ok) return kJ;
-  if (!protein.ok) return protein;
-  return ok({
-    kcal: kcal.value,
-    kJ: kJ.value,
-    protein: protein.value,
-    loggedDays: series.value.filter((day) => day.totals.lines.length > 0).length,
-    enough: enoughFoodData(series.value, to),
-  });
-}
-
 function TrendCard(props: {
   title: string;
   unit: string;
-  points: Points;
+  points: TrendSummaryPoints;
   format: (value: Decimal) => string;
 }): ReactElement {
   const { title, unit, points, format } = props;
@@ -139,7 +107,7 @@ function TrendCard(props: {
   );
 }
 
-function Trends({ loaded, range }: { loaded: Loaded; range: TrendRange }): ReactElement {
+function Trends({ loaded, range }: { loaded: TrendSummary; range: TrendRange }): ReactElement {
   if (loaded.loggedDays === 0) return <EmptyState text={t('charts.food.empty')} />;
   const total = String(range);
   // Both units in one range: each section names its own.
@@ -209,12 +177,12 @@ export function TrendsScreen({ today, reads, range: named, onRange }: TrendsScre
   const [attempt, setAttempt] = useState(0);
   // The answer is kept with the question it answers, so a new range or a retry shows "loading" until its own arrives.
   const asked = `${range}-${attempt}`;
-  const [answer, setAnswer] = useState<{ asked: string; result: Result<Loaded, SeriesReadError> } | null>(null);
+  const [answer, setAnswer] = useState<{ asked: string; result: Result<TrendSummary, SeriesReadError> } | null>(null);
   const result = answer?.asked === asked ? answer.result : null;
 
   useEffect(() => {
     let live = true;
-    void loadTrends(reads, today, range).then((found) => live && setAnswer({ asked, result: found }));
+    void readTrendSummary(reads, today, range).then((found) => live && setAnswer({ asked, result: found }));
     return () => {
       live = false;
     };

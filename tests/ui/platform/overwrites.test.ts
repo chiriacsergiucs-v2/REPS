@@ -10,13 +10,17 @@ const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const lost: Send = async () => ({ kind: 'unconfirmed' });
 let tick = 0;
 const run = (id: string, target?: string) =>
-  runCommand('food_save_entry', { p_id: id }, {
-    operationId: id as OperationId,
-    accountId: A,
-    send: lost,
-    now: () => `2026-12-08T10:00:0${tick++}.000Z` as never,
-    ...(target === undefined ? {} : { overwrites: target }),
-  });
+  runCommand(
+    'food_save_entry',
+    { p_id: id },
+    {
+      operationId: id as OperationId,
+      accountId: A,
+      send: lost,
+      now: () => `2026-12-08T10:00:0${tick++}.000Z` as never,
+      ...(target === undefined ? {} : { overwrites: target }),
+    },
+  );
 const sent = async () => {
   const ids: string[] = [];
   await resendPendingCommands(A, async (_name, args) => {

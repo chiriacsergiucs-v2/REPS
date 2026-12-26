@@ -44,9 +44,7 @@ describe('Task 920 design lab', () => {
         return typeof found === 'string' ? found : found[`${mode}-${surface}`];
       };
       const made = theme(repsSeeds(surface), mode).colors;
-      expect([made.background, made.foreground, made.primary]).toEqual(
-        ['surface-100', 'ink', 'brand'].map(value),
-      );
+      expect([made.background, made.foreground, made.primary]).toEqual(['surface-100', 'ink', 'brand'].map(value));
     },
   );
 });

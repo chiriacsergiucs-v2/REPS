@@ -16,7 +16,13 @@ describe('P1-74 stale routine item', () => {
       ok: false,
       error: {
         kind: 'stale_revision',
-        current: { id: 'i', labelEnergyValue: '1200.50', portionQuantity: '1000.00', weekdays: ['1', '3'], revision: '4' },
+        current: {
+          id: 'i',
+          labelEnergyValue: '1200.50',
+          portionQuantity: '1000.00',
+          weekdays: ['1', '3'],
+          revision: '4',
+        },
       },
     });
     const done = await foodRoutineItems.saveRoutineItem({} as never, {

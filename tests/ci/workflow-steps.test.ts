@@ -8,9 +8,7 @@ const ci = workflow('ci.yml');
 
 describe('B041 workflow steps', () => {
   test('P1-79 T-205 gets the production level from a variable', () => {
-    expect(workflow('db-migrate.yml')).toContain(
-      'PRODUCTION_MIGRATION_LEVEL: ${{ vars.PRODUCTION_MIGRATION_LEVEL }}',
-    );
+    expect(workflow('db-migrate.yml')).toContain('PRODUCTION_MIGRATION_LEVEL: ${{ vars.PRODUCTION_MIGRATION_LEVEL }}');
   });
 
   test('P6-14 the log-marker scan follows the integration tests and includes their report', () => {

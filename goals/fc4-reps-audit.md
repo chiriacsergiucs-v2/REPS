@@ -16,18 +16,19 @@ Deferred: waits for the ready pull request (migration numbers, shared planning f
 | B5 web screens | UI-2 UI-5 UI-6 (social) UI-8 UI-9 (friends) UI-10 UI-12 UI-13 UI-14 UI-15 | todo |
 | B6 scripts, packages, icons | SEC-6 COR-10 ARC-6 ARC-7 ARC-9 ARC-13 | todo |
 | B7 shared code (after B1-B6 merge locally) | ARC-1 ARC-2 ARC-3 ARC-4 ARC-5 ARC-10 ARC-11 ARC-12 | todo |
-| D1 migrations (after ready merge) | SEC-3 COR-4 | deferred |
+| D1 migrations (after ready merge) | SEC-1 SEC-3 SEC-4 SEC-5 COR-4 | deferred |
 | D2 docs (after ready merge) | DOC-1 to DOC-5, DOC-7 to DOC-10, DOC-12 to DOC-15 | deferred |
+| D3 consent notice | SEC-2 | deferred |
 
 ## Rows
 
 | Id | Tier | Effort | Where | Problem and acceptance | Conf |
 | -- | ---- | ------ | ----- | ---------------------- | ---- |
-| SEC-1 | Should | S | `20261231160100_consent_circle_commands.sql:42`, ADR-044 | Circle events stay readable after the guardian withdraws health consent | owner |
-| SEC-2 | Should | S | `packages/i18n/src/ro-identity.ts:14` | Health consent text does not name child events or questionnaire answers | owner |
+| SEC-1 | Should | S | `20261231160100_consent_circle_commands.sql:42`, ADR-044 | Circle events stay readable after the guardian withdraws health consent | owner: block reads too |
+| SEC-2 | Should | S | `packages/i18n/src/ro-identity.ts:14` | Health consent text does not name child events or questionnaire answers | owner: separate notice, legal item 54 |
 | SEC-3 | Nice | S | `20261231160100…:41`, `domain-consent/data/circle.ts:102` | Members can read other members' account id; column grant plus definer read | 85 |
-| SEC-4 | Nice | S | `20261231170000…:8` | Access copy of a blocked account reveals the block | owner |
-| SEC-5 | Nice | S | `20261231160100…:164` | No time bound on logged events, no member or event cap | owner |
+| SEC-4 | Nice | S | `20261231170000…:8` | Access copy of a blocked account reveals the block | owner: leave block record out |
+| SEC-5 | Nice | S | `20261231160100…:164` | No time bound on logged events, no member or event cap | owner: max 24 h ahead, 1 year back, 20 members |
 | SEC-6 | Nice | S | `scripts/ops/import-l12-recipes.mjs:245`, `import-usda-foods.mjs:19` | Parsers inherit `REPS_DB_URL`; static downloads not hash-pinned | 90 |
 | COR-1 | Must | M | grocery screens, `…098900_food_grocery_merge_by_food.sql:71` | Copied recipes have no ingredient rows: name them as not included | 90 |
 | COR-2 | Should | S | PrepSessionScreen (web, mobile) | Same notice on the prep ingredient card | 90 |

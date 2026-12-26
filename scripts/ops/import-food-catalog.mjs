@@ -28,7 +28,8 @@ const UPSERT_TIMEOUT_MS = 120_000;
 // A product is Romanian when it is sold in Romania, carries a Romanian (594) barcode, is sold by a Romania-only store
 // or has a name only Romanian writes (ș, ț with a comma, or these words).
 const RO_NAME = /[șț]|(?<!\p{L})(fără|brânză|branza|cașcaval|cascaval|iaurt|smântână|smantana|pâine|zahăr)(?!\p{L})/iu;
-const RO_STORE = /mega-?image|(^|,)(ro:)?profi(,|$)|la-doi-pasi|annabella|artima/;
+// The export's `stores` column is free text as contributors typed it.
+const RO_STORE = /mega[\s-]?image|(^|,)\s*profi\s*(,|$)|la[\s-]doi[\s-]pa[sș]i|annabella|artima/i;
 
 /** Our field → the export's column. */
 const COLUMNS = {
@@ -36,7 +37,7 @@ const COLUMNS = {
   name: 'product_name',
   countries: 'countries_tags',
   genericName: 'generic_name',
-  stores: 'stores_tags',
+  stores: 'stores',
   energyKcalPer100g: 'energy-kcal_100g',
   proteinPer100g: 'proteins_100g',
   fatPer100g: 'fat_100g',

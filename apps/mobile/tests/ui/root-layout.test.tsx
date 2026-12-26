@@ -28,7 +28,7 @@ jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(async () => undefined),
   hideAsync: jest.fn(async () => undefined),
 }));
-jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
+jest.mock('expo-status-bar', () => ({ StatusBar: () => null, useVerticalBarEdgeIOS: () => null }));
 jest.mock('expo-blur', () => ({ BlurView: () => null }));
 // The real set-up reads the stored appearance first (appearance.tsx); everything else it does is native and not under test.
 jest.mock('../../src/platform/setup.ts', () => ({

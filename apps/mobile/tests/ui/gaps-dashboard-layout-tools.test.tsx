@@ -9,7 +9,7 @@ import { MORE_SPECS } from '@reps/shared/dashboard-specs-more';
 import { WIDGET_SPECS } from '@reps/shared/dashboard-specs';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo, Text } from 'react-native';
-import { ACCOUNT_ID, OP_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
+import { ACCOUNT_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 import { DashboardHost, type NativeViews } from '../../src/features/dashboard/Host.tsx';
 
 jest.mock('expo-router', () => ({
@@ -101,7 +101,8 @@ const openTools = async () => {
 };
 const typeName = (value: string) =>
   fireEvent.changeText(screen.getByLabelText(tWidgets('dashboard.layouts.name')), value);
-const command = { operationId: OP_ID, accountId: ACCOUNT_ID };
+// A retryable save or delete takes its id from the pending store (ADR-010), not from the mocked platform door.
+const command = { operationId: expect.stringMatching(/^[0-9a-f-]{36}$/), accountId: ACCOUNT_ID };
 
 beforeEach(() => {
   jest.clearAllMocks();

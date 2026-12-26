@@ -19,7 +19,7 @@ jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(async () => undefined),
   hideAsync: jest.fn(async () => undefined),
 }));
-jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
+jest.mock('expo-status-bar', () => ({ StatusBar: () => null, useVerticalBarEdgeIOS: () => null }));
 jest.mock('expo-blur', () => ({ BlurView: () => null }));
 jest.mock('../../src/platform/setup.ts', () => ({ setupPlatform: jest.fn(async () => undefined) }));
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => true, isOnline: () => true }));

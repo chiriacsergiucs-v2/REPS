@@ -160,10 +160,11 @@ function LinkForm(props: Props & { initial: Recipe }) {
       <TextField
         label={tRunA('food.recipe.sourceUrl')}
         value={url}
-        editable={!unconfirmed}
+        editable={!busy && !unconfirmed}
         keyboardType="url"
         autoCapitalize="none"
         onChangeText={(next) => {
+          if (inFlight.current || unconfirmed) return;
           setUrl(next);
           setFieldError(null);
           setNote(null);

@@ -6,7 +6,14 @@ import { tRecipe } from '@reps/i18n/food-recipe';
 import type { FoodRecipes, Recipe, RecipeSummary } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
-import { Button, EmptyState, LoadingState, readFailureText, useDocumentTitle, useLoad } from '../../../ui-kit/index.ts';
+import {
+  EmptyState,
+  LoadingState,
+  readFailureText,
+  useDocumentTitle,
+  useLoad,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import { energyText } from './shared.ts';
 import './food.css';
 
@@ -53,14 +60,7 @@ export function RecipeListScreen({
       {tabs}
       <section aria-label={tRecipe('food.recipe.list.label')}>
         {load.status === 'loading' ? <LoadingState rows={3} /> : null}
-        {load.status === 'error' ? (
-          <div>
-            <p role="alert">{readFailureText(load.error)}</p>
-            <Button variant="secondary" onPress={reload}>
-              {t('action.retry')}
-            </Button>
-          </div>
-        ) : null}
+        {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
         {load.status === 'ready' && load.value.list.length === 0 ? (
           <EmptyState text={tRecipe('food.recipe.list.empty')} />
         ) : null}

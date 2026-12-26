@@ -14,7 +14,7 @@ import {
   type MealSlot,
 } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
-import { Button, ChoiceGroup, readFailureText } from '../../../ui-kit/index.ts';
+import { Button, ChoiceGroup, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import { commandMessage, type FoodContext } from './shared.ts';
 
 export interface MealSlotPickerProps extends FoodContext {
@@ -58,14 +58,7 @@ export function MealSlotPicker(props: MealSlotPickerProps): ReactElement | null 
 
   if (load.kind === 'loading') return null;
   if (load.kind === 'error') {
-    return (
-      <div>
-        <p role="alert">{readFailureText(load.error)}</p>
-        <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
+    return <ReadError text={readFailureText(load.error)} onRetry={() => setAttempt((n) => n + 1)} />;
   }
 
   const value = picked ?? entry.mealSlotId ?? NONE;

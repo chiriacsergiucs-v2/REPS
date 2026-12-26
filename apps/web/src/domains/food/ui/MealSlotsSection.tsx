@@ -7,7 +7,7 @@ import { t } from '@reps/i18n';
 import { tMeals } from '@reps/i18n/w1food';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { readOrSeedMealSlots, type FoodMealSlots, type MealSlot } from '@reps/domain-food';
-import { Button, readFailureText, TextField } from '../../../ui-kit/index.ts';
+import { Button, readFailureText, TextField, ReadError } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
 import './food.css';
 
@@ -65,14 +65,7 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
   // Offline the day view already says what it can show; nothing is added here.
   if (load.kind === 'loading' || (load.kind === 'error' && (!online || load.error.kind === 'offline'))) return null;
   if (load.kind === 'error') {
-    return (
-      <div>
-        <p role="alert">{readFailureText(load.error)}</p>
-        <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
+    return <ReadError text={readFailureText(load.error)} onRetry={() => setAttempt((n) => n + 1)} />;
   }
   const { slots } = load;
 

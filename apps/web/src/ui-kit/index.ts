@@ -27,6 +27,7 @@ export { ProgressRing, type ProgressRingProps, type RingTone } from './ProgressR
 export { SaveStatus, type SaveState } from './SaveStatus.tsx';
 export { DeniedState, EmptyState, LoadingState, StatusTag, type StatusTagProps } from './States.tsx';
 export { readFailureText } from './read-failure.ts';
+export { ReadError, useRetryName, WidgetName } from './ReadError.tsx';
 export { StatTile, type StatTileProps, type Trend } from './StatTile.tsx';
 export { TextField, type TextFieldProps } from './TextField.tsx';
 export { useLoad, type Load } from './useLoad.ts';

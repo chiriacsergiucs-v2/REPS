@@ -46,6 +46,7 @@ import {
   useDocumentTitle,
   useFocusAfterRemoval,
   useLoad,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
 import { DiscardDialog } from './DiscardDialog.tsx';
@@ -257,20 +258,13 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <BackControl label={t('nav.food')} onPress={() => nav.back(nav.day(today))} />
+      <BackControl label={t('action.back')} onPress={() => nav.back(nav.day(today))} />
       <h1 ref={heading} tabIndex={-1} className="screen__title">
         {tGrocery('food.grocery.title')}
       </h1>
       <p className="food__meta">{tGrocery('food.grocery.intro')}</p>
       {load.status === 'loading' ? <LoadingState rows={5} /> : null}
-      {load.status === 'error' ? (
-        <div>
-          <p role="alert">{readFailureText(load.error)}</p>
-          <Button variant="secondary" onPress={reload}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {data ? (
         <>
           {items.length === 0 ? (

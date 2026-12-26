@@ -133,7 +133,6 @@ button.stat {
   background: var(--surface-200);
   color: var(--ink);
   font: inherit;
-  font-size: var(--text-caption-size);
   font-weight: 600;
 }
 button.chip {
@@ -143,10 +142,11 @@ button.chip {
   content: '✓';
   margin-inline-end: var(--space-1);
 }
+/* The same selected look as a choice (controls.css, `.choice__option--on`). */
 .chip--selected {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: var(--brand-ink);
+  background: var(--brand-tint);
+  border-color: var(--focus);
+  color: var(--ink);
 }
 
 .week__days {
@@ -232,6 +232,10 @@ button.chip {
 .banner__text {
   flex: 1;
   margin: 0;
+}
+/* An error's text keeps a readable width: its retry button moves below it in a narrow box. */
+.banner--error .banner__text {
+  flex-basis: 12rem;
 }
 .banner__actions {
   display: flex;

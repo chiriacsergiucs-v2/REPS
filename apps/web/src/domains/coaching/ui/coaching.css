@@ -70,6 +70,10 @@
   padding: 0;
   list-style: none;
 }
+/* The client's row lies on the card, with no divider of a list above it. */
+.clients__row > .row {
+  border: 0;
+}
 .clients__name {
   overflow-wrap: anywhere;
 }

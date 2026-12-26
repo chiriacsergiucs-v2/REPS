@@ -3,7 +3,7 @@
 // on its own, so the workout section stays usable when this one fails (SCR-010 Error state).
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { Button, EmptyState, LoadingState, readFailureText } from '../../../ui-kit/index.ts';
+import { EmptyState, LoadingState, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import type { FoodDay } from '@reps/domain-food/data';
 import { AddFoodMenu, DayTotalsLines, type FoodDayScreenProps } from './FoodDayScreen.tsx';
 import { MacroTotals } from './MacroTotalsLazy.tsx';
@@ -48,12 +48,7 @@ export function FoodDaySummary(props: FoodDaySummaryProps): ReactElement {
     <>
       {load.kind === 'loading' ? <LoadingState rows={2} /> : null}
       {load.kind === 'error' ? (
-        <div>
-          <p role="alert">{readFailureText(load.error)}</p>
-          <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-            {t('action.retry')}
-          </Button>
-        </div>
+        <ReadError text={readFailureText(load.error)} onRetry={() => setAttempt((n) => n + 1)} />
       ) : null}
       {load.kind === 'offline' ? <EmptyState text={t('food.day.offlineNotLoaded')} /> : null}
       {load.kind === 'ready' && load.day.entries.length === 0 ? <EmptyState text={t('journal.food.empty')} /> : null}

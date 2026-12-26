@@ -29,6 +29,7 @@ import {
   StatusTag,
   useToast,
   useFocusAfterRemoval,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { type DayTotals, type EnergyUnit, entryTime, type FoodEntry, formatDayTotals } from '@reps/domain-food/model';
@@ -394,14 +395,7 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
         </p>
       ) : null}
       {load.kind === 'loading' ? <LoadingState rows={3} /> : null}
-      {load.kind === 'error' ? (
-        <div>
-          <p role="alert">{readFailureText(load.error)}</p>
-          <Button variant="secondary" onPress={reload}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {load.kind === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {load.kind === 'offline' ? <EmptyState text={t('food.day.offlineNotLoaded')} /> : null}
       {load.kind === 'ready' && load.day.entries.length === 0 ? <EmptyState text={t('food.day.empty')} /> : null}
       {load.kind === 'ready' && load.day.entries.length > 0 ? (

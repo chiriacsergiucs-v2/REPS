@@ -6,6 +6,7 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
 import type { WidgetSize } from '@reps/shared/dashboard';
 import { RouteErrorBoundary } from '../RouteErrorBoundary.tsx';
+import { WidgetName } from '../../ui-kit/index.ts';
 
 export function WidgetFrame({
   title,
@@ -23,9 +24,11 @@ export function WidgetFrame({
     <section className={'widget widget--' + size} aria-labelledby={id}>
       <h2 id={id}>{title}</h2>
       {toolbar}
-      <RouteErrorBoundary resetKey={id} className="widget__error">
-        {children}
-      </RouteErrorBoundary>
+      <WidgetName value={title}>
+        <RouteErrorBoundary resetKey={id} className="widget__error">
+          {children}
+        </RouteErrorBoundary>
+      </WidgetName>
     </section>
   );
 }

@@ -22,7 +22,7 @@ import {
   type Equipment,
   type Exercise,
 } from '../../domains/strength/index.ts';
-import { Button, EmptyState, LineChart, readFailureText, type ChartPoint } from '../../ui-kit/index.ts';
+import { Button, EmptyState, LineChart, readFailureText, type ChartPoint, ReadError } from '../../ui-kit/index.ts';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
@@ -253,14 +253,7 @@ export function PlateShortcut(): ReactElement | null {
     setOpen(true);
   };
   if (failed) {
-    return (
-      <div>
-        <p role="alert">{readFailureText(failed)}</p>
-        <Button variant="secondary" onPress={() => void show()}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
+    return <ReadError text={readFailureText(failed)} onRetry={() => void show()} />;
   }
   return (
     <>

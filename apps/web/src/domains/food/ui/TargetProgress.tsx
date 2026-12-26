@@ -13,7 +13,7 @@ import {
   type DayNutrients,
   type NutrientTarget,
 } from '@reps/domain-food/model';
-import { Button, readFailureText } from '../../../ui-kit/index.ts';
+import { readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, type FoodContext } from './shared.ts';
 import './food.css';
 
@@ -72,14 +72,7 @@ export function TargetProgress(props: FoodContext & { date: CivilDate; reloadKey
     return [t(entered ? 'food.progress.target' : 'food.progress.targetNone', { ...values, logged })];
   });
   if (view?.error) {
-    return (
-      <div>
-        <p role="alert">{readFailureText(view.error)}</p>
-        <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
+    return <ReadError text={readFailureText(view.error)} onRetry={() => setAttempt((n) => n + 1)} />;
   }
   if (lines.length === 0) return null;
   return (

@@ -12,7 +12,7 @@ import type { WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, deviceZone } from '@reps/shared/time';
-import { Button, LoadingState, readFailureText, useRefocus } from '../ui-kit/index.ts';
+import { LoadingState, readFailureText, useRefocus, ReadError } from '../ui-kit/index.ts';
 import { clientPath, ConnectionError, DeniedScreen, useTrainerConnection } from './ClientPage.tsx';
 import { href } from './router.tsx';
 import { ScreenTitle } from './ScreenTitle.tsx';
@@ -100,10 +100,7 @@ export function ClientSession({
       <div className="screen">
         <BackButton parent={clientPath(relationshipId)} />
         <ScreenTitle>{label}</ScreenTitle>
-        <p role="alert">{readFailureText(read.error)}</p>
-        <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-          {t('action.retry')}
-        </Button>
+        <ReadError text={readFailureText(read.error)} onRetry={() => setAttempt((n) => n + 1)} />
       </div>
     );
   }

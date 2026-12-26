@@ -18,6 +18,7 @@ import {
   TextField,
   useToast,
   useLoad,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import type { CoachingData } from '@reps/domain-coaching/data';
 import { checkText, TEXT_MAX_LENGTH, type PreparationNote } from '@reps/domain-coaching/model';
@@ -174,12 +175,7 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
       ) : null}
       {loaded.status === 'error' && !answer ? (
         // A cue that could not be read is not an empty cue: no pin action (it would save over revision 0), only retry.
-        <p className="coaching__status">
-          <span>{readFailureText(loaded.error)}</span>{' '}
-          <Button variant="text" onPress={reload}>
-            {t('action.retry')}
-          </Button>
-        </p>
+        <ReadError text={readFailureText(loaded.error)} onRetry={reload} />
       ) : pinned ? (
         <>
           <p className="coaching__body">{pinned.body}</p>

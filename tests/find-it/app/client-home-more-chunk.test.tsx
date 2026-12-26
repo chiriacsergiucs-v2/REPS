@@ -119,7 +119,11 @@ describe.each(WIDTHS)('SCR-010 additional widgets at %i px', (width) => {
     home(width, identity, { food });
     const failed = await screen.findByRole('region', { name: tWidgets('widgets.nutrients.title') });
     expect((await within(failed).findByRole('alert')).textContent).toBe(t('error.generic'));
-    expect(within(failed).getByRole('button', { name: t('action.retry') })).toBeTruthy();
+    expect(
+      within(failed).getByRole('button', {
+        name: t('a11y.itemAction', { action: t('action.retry'), item: tWidgets('widgets.nutrients.title') }),
+      }),
+    ).toBeTruthy();
     const reminders = screen.getByRole('region', { name: tWidgets('widgets.reminders.title') });
     expect(await within(reminders).findByText(tWidgets('widgets.reminders.empty'))).toBeTruthy();
     expect(within(reminders).queryByRole('alert')).toBeNull();

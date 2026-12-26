@@ -34,6 +34,13 @@
   grid-row: span 2;
 }
 
+/* On a phone half a row is too narrow for water, a sentence or an error: such a small widget takes the whole row. */
+@media (max-width: 479px) {
+  .widget--S:has(.food__section, .empty-state, .widget__error, .banner, p:not(.btn__reason)) {
+    grid-column: span 2;
+  }
+}
+
 /* Edit mode (Task 758): the toolbar under each widget's title and the controls under the list wrap on a phone. The kit
    buttons keep their 44 px targets. */
 .widget__toolbar,

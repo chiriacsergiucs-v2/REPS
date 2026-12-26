@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
-import { Button, ChoiceGroup, Dialog, LoadingState } from '../../../ui-kit/index.ts';
+import { Button, ChoiceGroup, Dialog, LoadingState, ReadError } from '../../../ui-kit/index.ts';
 import type { Exercise } from '@reps/domain-strength';
 import { distinctLabels, suggestExactMatches } from '@reps/domain-transfer/model';
 import { pluralText, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
@@ -73,12 +73,10 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
     <WizardPage step={3} heading={t('import.exTitle')}>
       {exercises === 'loading' ? <LoadingState rows={2} /> : null}
       {exercises === 'failed' || exercises === 'truncated' ? (
-        <div role="alert">
-          <p>{t(exercises === 'truncated' ? 'state.truncated' : 'error.generic')}</p>
-          <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-            {t('action.retry')}
-          </Button>
-        </div>
+        <ReadError
+          text={t(exercises === 'truncated' ? 'state.truncated' : 'error.generic')}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       ) : null}
       {labels.length === 0 ? <p role="alert">{t('import.exNone')}</p> : null}
       {Array.isArray(exercises) ? (

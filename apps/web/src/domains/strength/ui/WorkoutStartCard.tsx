@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
-import { Button, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
+import { Button, LoadingState, StatusTag, ReadError, useRetryName } from '../../../ui-kit/index.ts';
 import type { WorkoutDraft, WorkoutSession } from '@reps/domain-strength/model';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
@@ -25,6 +25,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const today = civilDateAt(now(), zone);
+  const retryName = useRetryName(t('action.retry'));
 
   const unread = useUnreadNotes(ctx);
   const [noted, setNoted] = useState<WorkoutSession | null>(null);
@@ -133,12 +134,17 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   return (
     <div className="strength__card">
       {draft === 'loading' ? <LoadingState rows={1} /> : null}
-      {draft === 'unreadable' ? <p role="alert">{t('workouts.draftUnreadable')}</p> : null}
+      {draft === 'unreadable' ? <ReadError text={t('workouts.draftUnreadable')} /> : null}
       {current && current.status === 'unconfirmed' ? (
         <>
           <StatusTag tone="warn" text={t('workouts.unconfirmedCard')} />
           <p>{t('workouts.unconfirmedStartBlocked')}</p>
-          <Button variant="primary" busy={busy} onPress={() => void retry(current)}>
+          <Button
+            variant="primary"
+            busy={busy}
+            onPress={() => void retry(current)}
+            {...(retryName ? { accessibleName: retryName } : {})}
+          >
             {t('action.retry')}
           </Button>
         </>

@@ -134,7 +134,11 @@ describe.each(WIDTHS)('SCR-010 at %i px', (width) => {
     expect(screen.queryByText(t('journal.startWorkout'))).toBeNull();
     expect(screen.queryByText(t('journal.resumeWorkout'))).toBeNull();
     // Retry resends the finish with the stored operation id (D-426, BR-019); confirmed, the card offers a new start.
-    await user.click(screen.getByRole('button', { name: t('action.retry') }));
+    await user.click(
+      screen.getByRole('button', {
+        name: t('a11y.itemAction', { action: t('action.retry'), item: t('journal.workout.heading') }),
+      }),
+    );
     expect(await screen.findByRole('button', { name: t('journal.startWorkout') })).toBeTruthy();
     expect(strength.finishCalls.map((c) => c.operationId)).toEqual(['aaaaaaaa-0000-4000-8000-0000000000f1']);
     expect(strength.draft).toBeNull();
@@ -146,7 +150,11 @@ describe.each(WIDTHS)('SCR-010 at %i px', (width) => {
     strength.draft = draftOf('unconfirmed');
     const { user } = await journalInApp(width, strength);
     strength.finishFault = 'unauthenticated';
-    await user.click(await screen.findByRole('button', { name: t('action.retry') }));
+    await user.click(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('action.retry'), item: t('journal.workout.heading') }),
+      }),
+    );
     expect(await screen.findByRole('heading', { level: 1, name: t('auth.title') })).toBeTruthy();
     expect(screen.getByText(t('auth.expired'))).toBeTruthy();
     expect(strength.finishCalls.map((c) => c.operationId)).toEqual(['aaaaaaaa-0000-4000-8000-0000000000f1']);
@@ -183,7 +191,11 @@ describe.each(WIDTHS)('SCR-010 at %i px', (width) => {
     food.getFoodDay = async () => err({ kind: 'unauthenticated' });
     journal(width, fakeStrength(), food);
     expect(await screen.findByText(t('error.generic'))).toBeTruthy();
-    expect(screen.getByRole('button', { name: t('action.retry') })).toBeTruthy();
+    expect(
+      screen.getByRole('button', {
+        name: t('a11y.itemAction', { action: t('action.retry'), item: t('journal.food.heading') }),
+      }),
+    ).toBeTruthy();
     expect(await screen.findByRole('button', { name: t('journal.startWorkout') })).toBeTruthy();
   });
 
@@ -270,7 +282,9 @@ describe('T-322 AC-F098-06 a widget that fails to render', () => {
     expect(within(second).getByRole('button', { name: 'Acțiune' })).toBeTruthy();
     expect(within(second).queryByRole('alert')).toBeNull();
     fail = false;
-    await userEvent.click(within(first).getByRole('button', { name: t('action.retry') }));
+    await userEvent.click(
+      within(first).getByRole('button', { name: t('a11y.itemAction', { action: t('action.retry'), item: 'Unu' }) }),
+    );
     expect(within(first).getByText('restored')).toBeTruthy();
     error.mockRestore();
   });

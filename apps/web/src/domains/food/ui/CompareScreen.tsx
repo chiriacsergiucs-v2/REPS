@@ -13,7 +13,15 @@ import {
 import { t } from '@reps/i18n';
 import { tFoodMarks, type FoodMarksKey } from '@reps/i18n/food-marks';
 import type { AccountId } from '@reps/shared/ids';
-import { BackControl, Button, EmptyState, LoadingState, readFailureText, useLoad } from '../../../ui-kit/index.ts';
+import {
+  BackControl,
+  Button,
+  EmptyState,
+  LoadingState,
+  readFailureText,
+  useLoad,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import { CatalogSearch } from './CatalogSearch.tsx';
 import { decimalText, type FoodContext } from './shared.ts';
 import './food.css';
@@ -51,14 +59,7 @@ function OwnFoods(props: {
   const [load, reload] = useLoad(read);
   if (load.status === 'loading') return <LoadingState rows={2} />;
   if (load.status === 'error') {
-    return (
-      <div>
-        <p role="alert">{readFailureText(load.error)}</p>
-        <Button variant="secondary" onPress={reload}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
+    return <ReadError text={readFailureText(load.error)} onRetry={reload} />;
   }
   const foods = load.value.filter((food) => food.basis === 'per_100_g');
   if (foods.length === 0) return <EmptyState text={tFoodMarks('food.compare.ownNone')} />;

@@ -22,7 +22,6 @@ import type { Decimal } from '@reps/shared/decimal';
 import { ok, type Result } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import {
-  Button,
   Card,
   Chip,
   EmptyState,
@@ -31,6 +30,7 @@ import {
   readFailureText,
   StatTile,
   useDocumentTitle,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { Sparkline } from './Sparkline.tsx';
 import './food.css';
@@ -240,16 +240,14 @@ export function TrendsScreen({ today, reads, range: named, onRange }: TrendsScre
       {result === null ? <LoadingState rows={3} /> : null}
       {result?.ok ? <Trends loaded={result.value} range={range} /> : null}
       {result && !result.ok ? (
-        <div>
-          <p role="alert">
-            {result.error.kind === 'invalid'
+        <ReadError
+          text={
+            result.error.kind === 'invalid'
               ? tTrends('food.trends.loadFailed')
-              : readFailureText(result.error, undefined, { hasPeriod: true })}
-          </p>
-          <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-            {t('action.retry')}
-          </Button>
-        </div>
+              : readFailureText(result.error, undefined, { hasPeriod: true })
+          }
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       ) : null}
     </section>
   );

@@ -18,7 +18,15 @@ import {
   type SeriesDay,
 } from '../../domains/food/index.ts';
 import { strengthSeriesReads, type StrengthDay, type StrengthSeriesReads } from '../../domains/strength/index.ts';
-import { Button, EmptyState, LineChart, LoadingState, type ChartPoint, type Load } from '../../ui-kit/index.ts';
+import {
+  Chip,
+  EmptyState,
+  LineChart,
+  LoadingState,
+  type ChartPoint,
+  type Load,
+  ReadError,
+} from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
 import { useRouter } from '../router.tsx';
@@ -47,7 +55,7 @@ function FoodPart({ state, from, to }: { state: Load<SeriesDay[]>; from: CivilDa
     return (
       <section aria-label={heading}>
         <h2>{heading}</h2>
-        <p role="alert">{t('charts.loadFailed')}</p>
+        <ReadError text={t('charts.loadFailed')} />
       </section>
     );
   }
@@ -100,7 +108,7 @@ function StrengthPart(props: { state: Load<StrengthDay[]>; from: CivilDate; to: 
     return (
       <section aria-label={heading}>
         <h2>{heading}</h2>
-        <p role="alert">{t('charts.loadFailed')}</p>
+        <ReadError text={t('charts.loadFailed')} />
       </section>
     );
   }
@@ -168,14 +176,7 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
       <p>{t('charts.intro')}</p>
       <div role="group" aria-label={t('charts.range')} className="history__range">
         {HISTORY_RANGES.map((days) => (
-          <Button
-            key={days}
-            variant={days === range ? 'primary' : 'secondary'}
-            pressed={days === range}
-            onPress={() => choose(days)}
-          >
-            {t(RANGE_KEY[days])}
-          </Button>
+          <Chip key={days} text={t(RANGE_KEY[days])} selected={days === range} onPress={() => choose(days)} />
         ))}
       </div>
       <p aria-live="polite">

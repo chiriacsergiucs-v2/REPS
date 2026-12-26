@@ -28,6 +28,7 @@ import {
   StatusTag,
   TextField,
   useFocusRefusal,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import {
   buildImportPayload,
@@ -350,14 +351,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
     <WizardPage step={4} heading={t('import.previewTitle')}>
       {!ctx.online ? <p role="status">{t('import.needsOnline')}</p> : null}
       {ctx.online && loaded === null ? <LoadingState rows={3} /> : null}
-      {loaded === 'failed' ? (
-        <div role="alert">
-          <p>{t('error.generic')}</p>
-          <Button variant="secondary" onPress={() => setAttempt((x) => x + 1)}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {loaded === 'failed' ? <ReadError text={t('error.generic')} onRetry={() => setAttempt((x) => x + 1)} /> : null}
       {rejected ? <p role="alert">{t(rejected === 'consent' ? 'consent.required' : 'import.rejected')}</p> : null}
       {counts ? (
         <p>

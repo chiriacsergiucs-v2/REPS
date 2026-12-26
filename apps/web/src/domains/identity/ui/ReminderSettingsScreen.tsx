@@ -17,6 +17,7 @@ import {
   readFailureText,
   TextField,
   useDiscardGuard,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
 import {
@@ -153,10 +154,7 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
     return (
       <div className="screen reminders">
         {heading}
-        <p role="alert">{readFailureText(failed.error)}</p>
-        <Button variant="secondary" onPress={() => setReads((n) => n + 1)}>
-          {t('action.retry')}
-        </Button>
+        <ReadError text={readFailureText(failed.error)} onRetry={() => setReads((n) => n + 1)} />
       </div>
     );
   }

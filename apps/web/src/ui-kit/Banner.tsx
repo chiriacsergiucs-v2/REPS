@@ -10,7 +10,14 @@ import { KitStateView, READY, type KitState } from './KitState.tsx';
 export interface BannerProps {
   tone: 'info' | 'warn' | 'ok' | 'error';
   text: string;
-  action?: { label: string; onPress: () => void };
+  action?: {
+    label: string;
+    onPress: () => void;
+    variant?: 'text' | 'secondary';
+    accessibleName?: string | undefined;
+  };
+  /** An error that must be announced at once: its text is role="alert" instead of the banner being role="status". */
+  alert?: boolean;
   /** Both or neither: a dismiss button needs its translated name. */
   dismiss?: { label: string; onPress: () => void };
   state?: KitState;
@@ -20,11 +27,19 @@ export interface BannerProps {
 /** One shape per tone, so the tone never rests on colour alone (WCAG 1.4.1). */
 const TONE_ICON: Record<BannerProps['tone'], IconName> = { info: 'info', warn: 'alert', ok: 'check', error: 'close' };
 
-export function Banner({ tone, text, action, dismiss, state = READY, disabled = false }: BannerProps): ReactElement {
+export function Banner({
+  tone,
+  text,
+  action,
+  dismiss,
+  state = READY,
+  disabled = false,
+  alert = false,
+}: BannerProps): ReactElement {
   return (
     <div
       className={['banner', `banner--${tone}`, disabled ? 'banner--disabled' : ''].filter(Boolean).join(' ')}
-      role="status"
+      role={alert ? undefined : 'status'}
       aria-disabled={disabled || undefined}
       aria-busy={state.kind === 'loading' || undefined}
     >
@@ -33,10 +48,16 @@ export function Banner({ tone, text, action, dismiss, state = READY, disabled = 
           <span className="banner__icon">
             <Icon name={TONE_ICON[tone]} />
           </span>
-          <p className="banner__text">{text}</p>
+          <p className="banner__text" role={alert ? 'alert' : undefined}>
+            {text}
+          </p>
           <div className="banner__actions" inert={disabled || undefined}>
             {action ? (
-              <Button variant="text" onPress={action.onPress}>
+              <Button
+                variant={action.variant ?? 'text'}
+                onPress={action.onPress}
+                {...(action.accessibleName ? { accessibleName: action.accessibleName } : {})}
+              >
                 {action.label}
               </Button>
             ) : null}

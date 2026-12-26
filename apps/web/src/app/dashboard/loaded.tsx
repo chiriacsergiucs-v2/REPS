@@ -1,9 +1,8 @@
 // One read of a widget (F-098, AC-F098-06): loading, then the value or an error with "Încearcă din nou"; the other widgets
 // stay usable. Shared by the client-home and trainer-home widget chunks.
 import { useCallback, useEffect, useState, type ReactElement, type ReactNode } from 'react';
-import { t } from '@reps/i18n';
 import type { Result } from '@reps/shared/result';
-import { Button, LoadingState, readFailureText, type Load } from '../../ui-kit/index.ts';
+import { LoadingState, readFailureText, type Load, ReadError } from '../../ui-kit/index.ts';
 
 /** One read of a widget: loading, then the value or an error with "Încearcă din nou" (the others stay usable). */
 export function Loaded<T>({
@@ -30,14 +29,7 @@ export function Loaded<T>({
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   if (state.status === 'loading') return <LoadingState rows={2} />;
   if (state.status === 'error') {
-    return (
-      <div>
-        <p role="alert">{readFailureText(state.error)}</p>
-        <Button variant="secondary" onPress={reload}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
+    return <ReadError text={readFailureText(state.error)} onRetry={reload} />;
   }
   return <>{children(state.value, reload)}</>;
 }

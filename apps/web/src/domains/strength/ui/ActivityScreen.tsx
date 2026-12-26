@@ -28,6 +28,7 @@ import {
   focusFirstInvalid,
   uniqueNames,
   useFocusAfterRemoval,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import type { ActivityServer } from '@reps/domain-strength/data';
 import {
@@ -390,12 +391,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       <h2>{tActivity('activity.listTitle')}</h2>
       {entries === 'loading' ? <LoadingState rows={2} /> : null}
       {entries === 'failed' ? (
-        <p role="alert">
-          {tActivity('activity.loadFailed')}{' '}
-          <Button variant="text" onPress={() => void load(date)}>
-            {t('action.retry')}
-          </Button>
-        </p>
+        <ReadError text={tActivity('activity.loadFailed')} onRetry={() => void load(date)} />
       ) : null}
       {Array.isArray(entries) && entries.length === 0 ? <EmptyState text={tActivity('activity.empty')} /> : null}
       {Array.isArray(entries) && entries.length > 0 ? (

@@ -8,7 +8,6 @@ import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import {
-  Button,
   BackControl,
   DateStepper,
   DeniedState,
@@ -16,6 +15,7 @@ import {
   ListRow,
   LoadingState,
   StatusTag,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import type { FoodTrainerReads } from '@reps/domain-food';
 import { entryTime, type FoodEntry } from '@reps/domain-food/model';
@@ -90,12 +90,7 @@ export function ClientFoodDayScreen(props: ClientFoodDayScreenProps): ReactEleme
       ) : load.kind === 'loading' ? (
         <LoadingState rows={2} />
       ) : load.kind === 'error' ? (
-        <div>
-          <p role="alert">{t('error.generic')}</p>
-          <Button variant="secondary" onPress={reload}>
-            {t('action.retry')}
-          </Button>
-        </div>
+        <ReadError text={t('error.generic')} onRetry={reload} />
       ) : load.entries.length === 0 ? (
         <EmptyState text={t('food.day.empty')} />
       ) : (

@@ -3,7 +3,7 @@
 // Consent screens (WP-050, WP-058, WP-051, WP-052) are composed here: the shell gives them the account, the consent
 // `data/`, ready hrefs built from the route constants (UI-D02) and, for SCR-040, the display name through identity
 // (consent imports no other domain, domains.md › V1 TypeScript edges).
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import {
   ConnectionsScreen,
   InvitationEntry,
@@ -35,12 +35,19 @@ import { clientLabel, coachingSwitches } from './trainer-shared.ts';
 const appRoot = (): string => `${window.location.origin}${href('/').replace(/\/$/, '')}`;
 
 /** SCR-030 weekly tag panel (Task 342, PF-131); mounted only with F-090. */
-function TaggedClients({ clients }: { clients: ReadonlyArray<Connection> }): ReactElement | null {
+function TaggedClients({
+  clients,
+  renderClient,
+}: {
+  clients: ReadonlyArray<Connection>;
+  renderClient: (client: Connection) => ReactNode;
+}): ReactElement | null {
   const { account, now } = useServices();
   if (!account) return null;
   return (
     <ClientsList
       clients={clients}
+      renderClient={renderClient}
       tags={coachingWeekTags}
       accountId={account.id}
       thisWeek={mondayOf(civilDateAt(now(), deviceZone()))}

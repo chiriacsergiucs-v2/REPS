@@ -13,6 +13,7 @@ import {
   uniqueNames,
   useDiscardGuard,
   useFocusWhenLost,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { fastDuration, type Fast } from '@reps/domain-food/model';
@@ -231,7 +232,7 @@ export function FastingSection(props: FoodContext & { embedded?: boolean }): Rea
           {message}
         </p>
       ) : null}
-      {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}
+      {failed ? <ReadError text={readFailureText(failed.error)} /> : null}
       {fasts && open ? (
         <div className="food__row">
           <div>

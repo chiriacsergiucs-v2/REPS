@@ -26,6 +26,7 @@ import {
   readFailureText,
   TextField,
   useDiscardGuard,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { mealTargetText } from './MealTargetLines.tsx';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
@@ -134,14 +135,7 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
 
   const offline = !online || failed?.kind === 'offline';
   const readError =
-    failed && !offline ? (
-      <div>
-        <p role="alert">{readFailureText(failed)}</p>
-        <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    ) : null;
+    failed && !offline ? <ReadError text={readFailureText(failed)} onRetry={() => setAttempt((n) => n + 1)} /> : null;
   if (!loaded && !readError) return null;
   return (
     <section className="food__section" aria-labelledby="food-meal-targets-title">

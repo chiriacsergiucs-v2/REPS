@@ -47,18 +47,26 @@ const STEP_NAMES: ReadonlyArray<MessageKey> = [
   'import.stepName.5',
 ];
 
-/** "Pasul n din 5" as text plus the ordered step list with `aria-current="step"`. */
+/** "Pasul n din 5" and the current step's name over a progress bar; the bar is the ordered step list, so each step
+ * keeps its name and the current one `aria-current="step"`. */
 export function StepIndicator({ step }: { step: 1 | 2 | 3 | 4 | 5 }): ReactElement {
   return (
     <div className="import__steps">
       <p>{t('import.step', { n: String(step) })}</p>
       <ol>
         {STEP_NAMES.map((key, i) => (
-          <li key={key} aria-current={i + 1 === step ? 'step' : undefined}>
-            {t(key)}
+          <li
+            key={key}
+            className={i < step ? 'import__step--reached' : undefined}
+            aria-current={i + 1 === step ? 'step' : undefined}
+          >
+            <span className="visually-hidden">{t(key)}</span>
           </li>
         ))}
       </ol>
+      <p className="import__step-name" aria-hidden="true">
+        {t(STEP_NAMES[step - 1] as MessageKey)}
+      </p>
     </div>
   );
 }

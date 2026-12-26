@@ -1,10 +1,9 @@
 // The "recent" tab of the add screen (Task 263, F-102): the owner's last saved entries; a choice opens the copy form.
 import { useCallback, type ReactElement } from 'react';
 import type { FoodEntry, FoodRecent } from '@reps/domain-food';
-import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { CivilDate } from '@reps/shared/time';
-import { Button, EmptyState, LoadingState, readFailureText, useLoad } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, LoadingState, readFailureText, useLoad, ReadError } from '../../../ui-kit/index.ts';
 import { energyText, entryName, portionText, shortDate } from './shared.ts';
 
 export interface RecentEntriesProps {
@@ -18,14 +17,7 @@ export function RecentEntries({ recent, today, onPick }: RecentEntriesProps): Re
   const [load, reload] = useLoad(read);
   if (load.status === 'loading') return <LoadingState rows={3} />;
   if (load.status === 'error') {
-    return (
-      <div>
-        <p role="alert">{readFailureText(load.error)}</p>
-        <Button variant="secondary" onPress={reload}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
+    return <ReadError text={readFailureText(load.error)} onRetry={reload} />;
   }
   if (load.value.length === 0) return <EmptyState text={tFoodMarks('food.add.recentNone')} />;
   return (

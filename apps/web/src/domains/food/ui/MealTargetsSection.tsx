@@ -19,7 +19,14 @@ import {
   type MealTarget,
   type MealTargetDraft,
 } from '@reps/domain-food';
-import { Button, ChoiceGroup, NumberField, readFailureText, TextField } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  ChoiceGroup,
+  NumberField,
+  readFailureText,
+  TextField,
+  useDiscardGuard,
+} from '../../../ui-kit/index.ts';
 import { mealTargetText } from './MealTargetLines.tsx';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
 import './food.css';
@@ -59,6 +66,10 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+  // The typed amounts; the chosen meal and date stay after a save.
+  const discard = useDiscardGuard(
+    [draft.energy, draft.proteinG, draft.fatG, draft.carbohydrateG].some((v) => v !== ''),
+  );
 
   useEffect(() => {
     let live = true;
@@ -213,6 +224,7 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
               {tMealTargets('food.mealTargets.save')}
             </Button>
           </form>
+          {discard}
         </>
       ) : null}
     </section>

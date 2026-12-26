@@ -5,9 +5,14 @@
 import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 
 /** `dirty` is read at the moment of the navigation; `ask` shows the prompt and calls `proceed` once the person agrees. */
-export type LeaveGuard = { dirty: () => boolean; ask: (proceed: () => void) => void };
+export type LeaveGuard = {
+  dirty: () => boolean;
+  ask: (proceed: () => void) => void;
+  /** The screen stays mounted when only the date in the path steps, so such a step is not a leave. */
+  staysOnDateStep?: boolean;
+};
 
-/** `register` returns the function that removes this guard again; it removes nothing if another guard replaced it. */
+/** `register` returns the function that removes this guard again. Several forms on one screen each register one. */
 export type LeaveGuardRegistry = { register: (guard: LeaveGuard) => () => void };
 
 export const LeaveGuardContext = createContext<LeaveGuardRegistry | null>(null);
@@ -17,7 +22,7 @@ export const LeaveGuardContext = createContext<LeaveGuardRegistry | null>(null);
  * a closed tab is asked about by the browser. `dirty` and `ask` are read through refs, so they may change freely.
  * The returned `release` lets a navigation through before the next render: call it right before leaving on purpose.
  */
-export function useLeaveGuard(dirty: boolean, ask: (proceed: () => void) => void): () => void {
+export function useLeaveGuard(dirty: boolean, ask: (proceed: () => void) => void, staysOnDateStep = false): () => void {
   const registry = useContext(LeaveGuardContext);
   const latest = useRef({ dirty, ask });
   useEffect(() => {
@@ -35,9 +40,10 @@ export function useLeaveGuard(dirty: boolean, ask: (proceed: () => void) => void
     const guard: LeaveGuard = {
       dirty: () => latest.current.dirty,
       ask: (proceed) => latest.current.ask(proceed),
+      staysOnDateStep,
     };
     return registry.register(guard);
-  }, [registry]);
+  }, [registry, staysOnDateStep]);
   return useCallback(() => {
     latest.current = { ...latest.current, dirty: false };
   }, []);

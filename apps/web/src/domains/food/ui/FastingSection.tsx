@@ -11,6 +11,7 @@ import {
   readFailureText,
   TextField,
   uniqueNames,
+  useDiscardGuard,
   useFocusWhenLost,
 } from '../../../ui-kit/index.ts';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
@@ -63,6 +64,9 @@ function EditForm(props: {
   const [start, setStart] = useState(toLocalInput(fast.startedAt, zone));
   const [end, setEnd] = useState(fast.endedAt ? toLocalInput(fast.endedAt, zone) : '');
   const [invalid, setInvalid] = useState(false);
+  const discard = useDiscardGuard(
+    start !== toLocalInput(fast.startedAt, zone) || end !== (fast.endedAt ? toLocalInput(fast.endedAt, zone) : ''),
+  );
   const submit = () => {
     const startedAt = fromLocalInput(start, zone);
     const endedAt = fast.endedAt === null ? null : fromLocalInput(end, zone);
@@ -92,6 +96,7 @@ function EditForm(props: {
           {t('action.cancel')}
         </Button>
       </div>
+      {discard}
     </div>
   );
 }

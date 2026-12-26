@@ -37,18 +37,26 @@ type Navigate = (to: string, options?: { replace?: boolean }) => void;
 type RouterValue = { path: string; search: string; navigate: Navigate; launch: boolean };
 const RouterContext = createContext<RouterValue | null>(null);
 
+const DATE_TAIL = /\/\d{4}-\d{2}-\d{2}$/;
+const pathOf = (to: string): string => to.split('?')[0] ?? '';
+/** Only the date at the end of the path differs: a DateStepper step, which keeps the screen mounted. */
+function isDateStep(from: string, to: string): boolean {
+  const [a, b] = [pathOf(from), pathOf(to)];
+  return a !== b && a.replace(DATE_TAIL, '') === b.replace(DATE_TAIL, '');
+}
+
 export function RouterProvider({ children }: { children: ReactNode }): ReactElement {
   const [location, setLocation] = useState(() => ({ path: currentPath(), search: window.location.search }));
   const [launch, setLaunch] = useState(true);
 
-  // The screen's leave guard (G-051): asked before any in-app navigation or history step while it holds a draft.
-  const guardRef = useRef<LeaveGuard | null>(null);
+  // The screen's leave guards (G-051): asked before any in-app navigation or history step while one holds a draft.
+  const guards = useRef(new Set<LeaveGuard>());
   const registry = useMemo<LeaveGuardRegistry>(
     () => ({
       register: (guard) => {
-        guardRef.current = guard;
+        guards.current.add(guard);
         return () => {
-          if (guardRef.current === guard) guardRef.current = null;
+          guards.current.delete(guard);
         };
       },
     }),
@@ -56,7 +64,12 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
   );
   const shownRef = useRef(window.location.href);
   const shownState = useRef<HistoryState>((window.history.state as HistoryState) ?? null);
-
+  const currentPathShown = useRef(currentPath());
+  const holding = useCallback(
+    (to: string): LeaveGuard | undefined =>
+      [...guards.current].find((g) => g.dirty() && !(g.staysOnDateStep && isDateStep(currentPathShown.current, to))),
+    [],
+  );
   const move = useCallback<Navigate>((to, options) => {
     const prev = currentPath();
     const query = window.location.search;
@@ -67,6 +80,7 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
     } else {
       window.history.pushState({ repsPrev: prev, repsPrevQuery: prev + query }, '', url);
     }
+    currentPathShown.current = currentPath();
     shownRef.current = window.location.href;
     shownState.current = (window.history.state as HistoryState) ?? null;
     setLaunch(false);
@@ -75,24 +89,27 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
 
   const navigate = useCallback<Navigate>(
     (to, options) => {
-      const guard = guardRef.current;
-      if (guard?.dirty()) guard.ask(() => move(to, options));
+      const guard = holding(to);
+      if (guard) guard.ask(() => move(to, options));
       else move(to, options);
     },
-    [move],
+    [move, holding],
   );
 
   useEffect(() => {
     const onPop = () => {
-      const guard = guardRef.current;
       // A step onto the same URL is a dialog opening or closing (Dialog pushes its own history entry), not a leave.
-      if (guard?.dirty() && window.location.href !== shownRef.current) {
+      const left = window.location.href !== shownRef.current;
+      const target = new URL(window.location.href);
+      const to = `${target.pathname.slice(base.length - 1)}${target.search}`;
+      const guard = left ? holding(to) : undefined;
+      if (guard) {
         // The browser already stepped: put the screen's own entry back, ask, and step on only when told to.
-        const target = new URL(window.location.href);
         window.history.pushState(shownState.current ?? {}, '', shownRef.current);
-        guard.ask(() => move(`${target.pathname.slice(base.length - 1)}${target.search}`));
+        guard.ask(() => move(to));
         return;
       }
+      currentPathShown.current = currentPath();
       shownRef.current = window.location.href;
       shownState.current = (window.history.state as HistoryState) ?? null;
       setLaunch(false);
@@ -123,7 +140,7 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
       window.removeEventListener('popstate', onPop);
       document.removeEventListener('click', onClick);
     };
-  }, [navigate, move]);
+  }, [navigate, move, holding]);
 
   const value = useMemo(() => ({ ...location, navigate, launch }), [location, navigate, launch]);
   return (

@@ -17,7 +17,7 @@ import {
   type BudgetRemaining,
   type FoodBudgetData,
 } from '@reps/domain-food';
-import { Button, EmptyState, NumberField } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, NumberField, useDiscardGuard } from '../../../ui-kit/index.ts';
 import type { FoodContext } from './shared.ts';
 import './food.css';
 
@@ -33,6 +33,8 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
   const [view, setView] = useState<View>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [raw, setRaw] = useState('');
+  const [storedRaw, setStoredRaw] = useState('');
+  const discard = useDiscardGuard(raw !== '' && raw !== storedRaw);
   const [message, setMessage] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
@@ -77,6 +79,7 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
     }
     setMessage(null);
     setSaved(true);
+    setStoredRaw(raw);
     reload();
   };
 
@@ -132,11 +135,12 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
           }}
           {...(message ? { error: message } : {})}
         />
-        <Button variant="primary" onPress={() => void save()}>
+        <Button variant="primary" type="submit">
           {t('food.budget.save')}
         </Button>
         {saved ? <p role="status">{t('food.budget.saved')}</p> : null}
       </form>
+      {discard}
     </section>
   );
 }

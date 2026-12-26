@@ -16,6 +16,7 @@ import {
   LoadingState,
   readFailureText,
   TextField,
+  useDiscardGuard,
 } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
 import {
@@ -57,6 +58,9 @@ const isField = (name: string): name is PreferenceField => FIELDS.some((f) => f 
 const weekdayName = (day: Weekday): string =>
   new Intl.DateTimeFormat(LOCALE, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, day)));
 
+const formKey = (time: string, days: ReadonlyArray<Weekday>, channel: NotificationChannel): string =>
+  JSON.stringify([time, [...days].sort(), channel]);
+
 export function ReminderSettingsScreen({ identity, accountId, deviceZone }: ReminderSettingsScreenProps): ReactElement {
   const [stored, setStored] = useState<NotificationPreference | null | undefined>(undefined);
   const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
@@ -64,6 +68,9 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
   const [time, setTime] = useState('');
   const [days, setDays] = useState<ReadonlyArray<Weekday>>(WEEKDAYS);
   const [channel, setChannel] = useState<NotificationChannel>('email');
+  // What the form showed or saved last: anything else is input a leave would lose.
+  const [baseline, setBaseline] = useState(() => formKey('', WEEKDAYS, 'email'));
+  const discard = useDiscardGuard(formKey(time, days, channel) !== baseline);
   const [problems, setProblems] = useState<ReadonlyArray<PreferenceProblem>>([]);
   const [status, setStatus] = useState<Status>(null);
   const [busy, setBusy] = useState(false);
@@ -86,6 +93,7 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
         setTime(row.localTime);
         setDays(row.weekdays);
         setChannel(row.channel);
+        setBaseline(formKey(row.localTime, row.weekdays, row.channel));
       }
     });
     return () => {
@@ -112,6 +120,7 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
     setBusy(false);
     if (sent.ok) {
       attempt.current = null;
+      if (done === 'saved') setBaseline(formKey(time, days, channel));
       setStatus(done);
       setReads((n) => n + 1);
     } else if (sent.error.kind === 'invalid' && isField(sent.error.field)) {
@@ -244,6 +253,7 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
                     : 'reminders.stale',
               )}
       </p>
+      {discard}
     </div>
   );
 }

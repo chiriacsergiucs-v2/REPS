@@ -13,7 +13,15 @@ import type { Uuid } from '@reps/shared/ids';
 import { savedMealLineFromEntry, savedMealTotals, type FoodEntry, type SavedMeal } from '@reps/domain-food/model';
 import type { FoodDay } from '@reps/domain-food/data';
 import type { FoodSavedMeals } from '@reps/domain-food';
-import { Button, Checkbox, EmptyState, LoadingState, readFailureText, TextField } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  Checkbox,
+  EmptyState,
+  LoadingState,
+  readFailureText,
+  TextField,
+  useDiscardGuard,
+} from '../../../ui-kit/index.ts';
 import { DayTotalsLines } from './FoodDayScreen.tsx';
 import { baseCommandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 import './food.css';
@@ -161,6 +169,7 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+  const discard = useDiscardGuard(name !== '' || picked.size > 0);
 
   useEffect(() => {
     const parsed = parseCivilDate(date);
@@ -243,6 +252,7 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
       <Button variant="primary" busy={busy} onPress={() => void save()}>
         {t('action.save')}
       </Button>
+      {discard}
     </section>
   );
 }

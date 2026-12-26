@@ -7,13 +7,7 @@ import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import type { CivilMonth, IanaZone, Instant } from '@reps/shared/time';
 import type { StrengthData } from '@reps/domain-strength/data';
-import type {
-  DraftSet,
-  PerformedSet,
-  SessionBlock,
-  SetProblem,
-  WorkoutDraft,
-} from '@reps/domain-strength/model';
+import type { DraftSet, PerformedSet, SessionBlock, SetProblem, WorkoutDraft } from '@reps/domain-strength/model';
 export { baseCommandMessage, commandText, setSummary } from '@reps/app-core/strength';
 export { inputText } from '@reps/shared/decimal';
 

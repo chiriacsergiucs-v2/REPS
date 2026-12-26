@@ -113,9 +113,7 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   const discardOther = async (other: WorkoutDraft) => {
     const done = await strengthData.discardDraft(other);
     if (!done.ok)
-      return setMessage(
-        t(done.error.kind === 'unconfirmed' ? 'active.unconfirmedNoDiscard' : 'active.discardFailed'),
-      );
+      return setMessage(t(done.error.kind === 'unconfirmed' ? 'active.unconfirmedNoDiscard' : 'active.discardFailed'));
     void cancelRestEndNotification();
     setDraft(null);
   };

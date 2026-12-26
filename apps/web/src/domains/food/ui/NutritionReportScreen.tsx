@@ -43,7 +43,10 @@ const MACRO_ORDER: ReadonlyArray<MacroKey> = ['carbohydrate', 'protein', 'fat'];
 
 export function NutritionReportScreen({ today, load, print }: NutritionReportScreenProps): ReactElement {
   useDocumentTitle(t('food.report.title'));
-  const { box, from, setFrom, to, setTo, view, show, problemKey, fromError, toError } = useRangeLoad<ReportRows, NutritionReport>({
+  const { box, from, setFrom, to, setTo, view, show, problemKey, fromError, toError } = useRangeLoad<
+    ReportRows,
+    NutritionReport
+  >({
     initialFrom: addDays(today, -6),
     initialTo: today,
     load,

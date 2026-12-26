@@ -140,9 +140,7 @@ describe('meal target failures on the goals screen', () => {
     await user.click(saveButton(form));
     // The error sits on the field that is missing (the meal), which is marked invalid.
     expect(await form.findByText(t('food.choiceNeeded'))).toBeTruthy();
-    expect(form.getByRole('radiogroup', { name: tSlot('food.meals.slot') }).getAttribute('aria-invalid')).toBe(
-      'true',
-    );
+    expect(form.getByRole('radiogroup', { name: tSlot('food.meals.slot') }).getAttribute('aria-invalid')).toBe('true');
     expect(save).not.toHaveBeenCalled();
   });
 

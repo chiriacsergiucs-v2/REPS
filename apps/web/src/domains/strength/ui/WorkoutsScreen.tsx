@@ -151,9 +151,7 @@ export function WorkoutsScreen({
     const done = await data.discardDraft(conflict);
     setConflict(null);
     if (!done.ok)
-      return setMessage(
-        t(done.error.kind === 'unconfirmed' ? 'active.unconfirmedNoDiscard' : 'active.discardFailed'),
-      );
+      return setMessage(t(done.error.kind === 'unconfirmed' ? 'active.unconfirmedNoDiscard' : 'active.discardFailed'));
     setDraft(null);
   };
 

@@ -55,7 +55,6 @@ type Loaded = {
 
 const PORTIONS = /^[1-9]\d{0,8}$/;
 
-
 export function RecipeBuilderScreen(props: RecipeBuilderScreenProps): ReactElement {
   // Dropping the typed values after a conflict starts the builder again from a fresh read.
   const [attempt, setAttempt] = useState(0);

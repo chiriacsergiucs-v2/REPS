@@ -26,7 +26,19 @@ import { parseReps } from '@reps/domain-strength';
 import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
 import { parseDecimalRo } from '@reps/shared/decimal';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
-import { AppText, Button, ChoiceGroup, Screen, StatusBanner, TextField, useReduceMotion, Card, useAnnounce, useTheme, useModalFocus } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  ChoiceGroup,
+  Screen,
+  StatusBanner,
+  TextField,
+  useReduceMotion,
+  Card,
+  useAnnounce,
+  useTheme,
+  useModalFocus,
+} from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Modal, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';

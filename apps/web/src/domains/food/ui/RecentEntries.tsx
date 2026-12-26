@@ -3,7 +3,15 @@ import { useCallback, type ReactElement } from 'react';
 import type { FoodEntry, FoodRecent } from '@reps/domain-food';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { CivilDate } from '@reps/shared/time';
-import { Button, EmptyState, LoadingState, readFailureText, useLoad, uniqueNames, ReadError } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  EmptyState,
+  LoadingState,
+  readFailureText,
+  useLoad,
+  uniqueNames,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import { energyText, entryName, portionText, shortDate } from './shared.ts';
 
 export interface RecentEntriesProps {

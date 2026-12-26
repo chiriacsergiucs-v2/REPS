@@ -5,7 +5,16 @@
 import { distinctLabels, suggestExactMatches, rowsOf, stepReady, updateWizard } from '@reps/domain-transfer';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
-import { AppText, Button, ChoiceGroup, Card, useReduceMotion, useScreenPadding, useTheme, useModalFocus } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  ChoiceGroup,
+  Card,
+  useReduceMotion,
+  useScreenPadding,
+  useTheme,
+  useModalFocus,
+} from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { FlatList, Modal, View } from 'react-native';
 import { LoadingLine } from '../ui.tsx';

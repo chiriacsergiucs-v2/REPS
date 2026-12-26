@@ -253,79 +253,82 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
           void save();
         }}
       >
-      <TextField
-        type="date"
-        label={t('food.savedMeal.pickEntries')}
-        value={date}
-        onChange={(next) => {
-          setDate(next);
-          // A date that is not one reads nothing, so the list shown stays.
-          if (next !== date && parseCivilDate(next).ok) forget();
-        }}
-      />
-      {entries === null && !readError ? <LoadingState rows={2} /> : null}
-      {readError ? (
-        <div>
-          <p role="alert">{readFailureText(readError)}</p>
-          <Button variant="secondary" onPress={() => {
-              forget();
-              setReads((n) => n + 1);
-            }}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
-      {entries !== null && saveable.length === 0 ? <EmptyState text={t('food.day.empty')} /> : null}
-      {saveable.length > 0 ? (
-        <fieldset
-          style={{ display: 'contents' }}
-          aria-label={t('food.savedMeal.pickEntries')}
-          {...(refusedField === 'lines' ? { 'aria-invalid': true, 'aria-describedby': messageId } : {})}
-        >
-        <ul className="food__list">
-          {saveable.map((entry) => (
-            <li key={entry.id} className="food__entry">
-              <Checkbox
-                label={[entryName(entry), portionText(entry), energyText(entry.energyValue, entry.energyUnit)]
-                  .filter(Boolean)
-                  .join(' · ')}
-                checked={picked.has(entry.id)}
-                onChange={(on) => {
-                  setRefusedField(null);
-                  setPicked((prev) => {
-                    const next = new Set(prev);
-                    if (on) next.add(entry.id);
-                    else next.delete(entry.id);
-                    return next;
-                  });
-                }}
-              />
-            </li>
-          ))}
-        </ul>
-        </fieldset>
-      ) : null}
-      <TextField
-        label={t('food.savedMeal.name')}
-        value={name}
-        onChange={(next) => {
-          setName(next);
-          setRefusedField(null);
-        }}
-        {...(refusedField === 'name' ? { error: t('food.savedMeal.nameRequired') } : {})}
-      />
-      {message ? (
-        <p
-          id={messageId}
-          role={message.tone === 'error' ? 'alert' : 'status'}
-          className={message.tone === 'error' ? 'field__error' : undefined}
-        >
-          {message.text}
-        </p>
-      ) : null}
-      <Button variant="primary" type="submit" busy={busy}>
-        {t('action.save')}
-      </Button>
+        <TextField
+          type="date"
+          label={t('food.savedMeal.pickEntries')}
+          value={date}
+          onChange={(next) => {
+            setDate(next);
+            // A date that is not one reads nothing, so the list shown stays.
+            if (next !== date && parseCivilDate(next).ok) forget();
+          }}
+        />
+        {entries === null && !readError ? <LoadingState rows={2} /> : null}
+        {readError ? (
+          <div>
+            <p role="alert">{readFailureText(readError)}</p>
+            <Button
+              variant="secondary"
+              onPress={() => {
+                forget();
+                setReads((n) => n + 1);
+              }}
+            >
+              {t('action.retry')}
+            </Button>
+          </div>
+        ) : null}
+        {entries !== null && saveable.length === 0 ? <EmptyState text={t('food.day.empty')} /> : null}
+        {saveable.length > 0 ? (
+          <fieldset
+            style={{ display: 'contents' }}
+            aria-label={t('food.savedMeal.pickEntries')}
+            {...(refusedField === 'lines' ? { 'aria-invalid': true, 'aria-describedby': messageId } : {})}
+          >
+            <ul className="food__list">
+              {saveable.map((entry) => (
+                <li key={entry.id} className="food__entry">
+                  <Checkbox
+                    label={[entryName(entry), portionText(entry), energyText(entry.energyValue, entry.energyUnit)]
+                      .filter(Boolean)
+                      .join(' · ')}
+                    checked={picked.has(entry.id)}
+                    onChange={(on) => {
+                      setRefusedField(null);
+                      setPicked((prev) => {
+                        const next = new Set(prev);
+                        if (on) next.add(entry.id);
+                        else next.delete(entry.id);
+                        return next;
+                      });
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+          </fieldset>
+        ) : null}
+        <TextField
+          label={t('food.savedMeal.name')}
+          value={name}
+          onChange={(next) => {
+            setName(next);
+            setRefusedField(null);
+          }}
+          {...(refusedField === 'name' ? { error: t('food.savedMeal.nameRequired') } : {})}
+        />
+        {message ? (
+          <p
+            id={messageId}
+            role={message.tone === 'error' ? 'alert' : 'status'}
+            className={message.tone === 'error' ? 'field__error' : undefined}
+          >
+            {message.text}
+          </p>
+        ) : null}
+        <Button variant="primary" type="submit" busy={busy}>
+          {t('action.save')}
+        </Button>
       </form>
       {discard}
     </section>

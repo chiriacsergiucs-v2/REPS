@@ -6,13 +6,15 @@ import { t, type MessageKey } from '@reps/i18n';
 import type { CommandError } from '@reps/backend';
 import type { CivilDate } from '@reps/shared/time';
 import { compareDecimals, parseDecimalRo, type Decimal } from '@reps/shared/decimal';
-import { Button, ChoiceGroup, NumberField, TextField, useDiscardGuard, useFocusRefusal } from '../../../ui-kit/index.ts';
 import {
-  validateGoalInput,
-  type GoalDraft,
-  type GoalError,
-  type GoalInput,
-} from '@reps/domain-food/model';
+  Button,
+  ChoiceGroup,
+  NumberField,
+  TextField,
+  useDiscardGuard,
+  useFocusRefusal,
+} from '../../../ui-kit/index.ts';
+import { validateGoalInput, type GoalDraft, type GoalError, type GoalInput } from '@reps/domain-food/model';
 import { UNIT_KEY, UNITS } from './shared.ts';
 import './food.css';
 import { goalMessage } from '@reps/app-core/food';
@@ -79,7 +81,8 @@ export function GoalForm({
     if (!checked.ok) {
       const found: Partial<Record<FormField, MessageKey>> = {};
       for (const { field } of checked.error) {
-        if (field === 'proteinG' || field === 'fatG' || field === 'carbohydrateG') found[field] = 'food.nutrient.invalid';
+        if (field === 'proteinG' || field === 'fatG' || field === 'carbohydrateG')
+          found[field] = 'food.nutrient.invalid';
         if (field === 'effectiveFrom') found.effectiveFrom = 'food.dateNeeded';
         if (field === 'energy') {
           // The model reports a missing unit on the energy: each control says its own part.
@@ -145,7 +148,13 @@ export function GoalForm({
         onChange={(carbohydrateG) => update({ carbohydrateG })}
         {...errorOf('carbohydrateG')}
       />
-      <NumberField id="goal-fat" label={t('food.goals.fat')} value={draft.fatG} onChange={(fatG) => update({ fatG })} {...errorOf('fatG')} />
+      <NumberField
+        id="goal-fat"
+        label={t('food.goals.fat')}
+        value={draft.fatG}
+        onChange={(fatG) => update({ fatG })}
+        {...errorOf('fatG')}
+      />
       <TextField
         label={t('food.goals.from')}
         type="date"

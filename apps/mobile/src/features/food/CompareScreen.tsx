@@ -143,9 +143,7 @@ export function CompareScreen() {
                   </View>
                   {chosen.map((food, index) => (
                     <View key={index} style={cell}>
-                      <AppText>
-                        {stacked && food ? `${food.name}: ${value(food, field)}` : value(food, field)}
-                      </AppText>
+                      <AppText>{stacked && food ? `${food.name}: ${value(food, field)}` : value(food, field)}</AppText>
                     </View>
                   ))}
                 </View>

@@ -119,7 +119,7 @@ function emptyDraft(date: CivilDate, zone: string): LabelEntryDraft {
 }
 
 type Source =
-  { kind: 'none' }
+  | { kind: 'none' }
   | { kind: 'loading' }
   | { kind: 'missing' }
   | { kind: 'error'; error: { readonly kind: string } }

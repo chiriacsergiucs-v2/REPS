@@ -245,67 +245,67 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
               void save();
             }}
           >
-          <TextField label={t('food.form.name')} value={form.name} onChange={(name) => setForm({ ...form, name })} />
-          <TextField
-            label={t('food.form.value')}
-            inputMode="decimal"
-            value={form.energy}
-            onChange={(energy) => setForm({ ...form, energy })}
-            {...(errors.energy ? { error: t(errors.energy) } : {})}
-          />
-          <ChoiceGroup
-            legend={t('food.form.unit')}
-            value={form.unit}
-            options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
-            onChange={(unit) => setForm({ ...form, unit })}
-            {...(errors.unit ? { error: t(errors.unit) } : {})}
-          />
-          <ChoiceGroup
-            legend={t('food.form.basis')}
-            value={form.basis}
-            options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
-            onChange={(basis) => setForm({ ...form, basis })}
-            {...(errors.basis ? { error: t(errors.basis) } : {})}
-          />
-          <TextField
-            label={t('food.form.portion')}
-            inputMode="decimal"
-            value={form.portion}
-            onChange={(portion) => setForm({ ...form, portion })}
-            {...(errors.portion ? { error: t(errors.portion) } : {})}
-          />
-          <fieldset {...(errors.days ? { 'aria-invalid': true, 'aria-describedby': 'food-routine-days-error' } : {})}>
-            <legend>{t('food.routine.weekdays')}</legend>
-            {WEEKDAYS.map((day) => (
-              <Checkbox
-                key={day}
-                label={t(WEEKDAY_KEY[day])}
-                checked={form.days.has(day)}
-                onChange={(on) => {
-                  const days = new Set(form.days);
-                  if (on) days.add(day);
-                  else days.delete(day);
-                  setForm({ ...form, days });
-                }}
-              />
-            ))}
-            {errors.days ? (
-              <p id="food-routine-days-error" role="alert" className="field__error">
-                {t(errors.days)}
-              </p>
-            ) : null}
-          </fieldset>
-          <Checkbox
-            label={t('food.routine.active')}
-            checked={form.active}
-            onChange={(active) => setForm({ ...form, active })}
-          />
-          <Button variant="primary" type="submit" busy={busy}>
-            {t('action.save')}
-          </Button>
-          <Button variant="secondary" onPress={() => setForm(null)}>
-            {t('food.form.discard')}
-          </Button>
+            <TextField label={t('food.form.name')} value={form.name} onChange={(name) => setForm({ ...form, name })} />
+            <TextField
+              label={t('food.form.value')}
+              inputMode="decimal"
+              value={form.energy}
+              onChange={(energy) => setForm({ ...form, energy })}
+              {...(errors.energy ? { error: t(errors.energy) } : {})}
+            />
+            <ChoiceGroup
+              legend={t('food.form.unit')}
+              value={form.unit}
+              options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
+              onChange={(unit) => setForm({ ...form, unit })}
+              {...(errors.unit ? { error: t(errors.unit) } : {})}
+            />
+            <ChoiceGroup
+              legend={t('food.form.basis')}
+              value={form.basis}
+              options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
+              onChange={(basis) => setForm({ ...form, basis })}
+              {...(errors.basis ? { error: t(errors.basis) } : {})}
+            />
+            <TextField
+              label={t('food.form.portion')}
+              inputMode="decimal"
+              value={form.portion}
+              onChange={(portion) => setForm({ ...form, portion })}
+              {...(errors.portion ? { error: t(errors.portion) } : {})}
+            />
+            <fieldset {...(errors.days ? { 'aria-invalid': true, 'aria-describedby': 'food-routine-days-error' } : {})}>
+              <legend>{t('food.routine.weekdays')}</legend>
+              {WEEKDAYS.map((day) => (
+                <Checkbox
+                  key={day}
+                  label={t(WEEKDAY_KEY[day])}
+                  checked={form.days.has(day)}
+                  onChange={(on) => {
+                    const days = new Set(form.days);
+                    if (on) days.add(day);
+                    else days.delete(day);
+                    setForm({ ...form, days });
+                  }}
+                />
+              ))}
+              {errors.days ? (
+                <p id="food-routine-days-error" role="alert" className="field__error">
+                  {t(errors.days)}
+                </p>
+              ) : null}
+            </fieldset>
+            <Checkbox
+              label={t('food.routine.active')}
+              checked={form.active}
+              onChange={(active) => setForm({ ...form, active })}
+            />
+            <Button variant="primary" type="submit" busy={busy}>
+              {t('action.save')}
+            </Button>
+            <Button variant="secondary" onPress={() => setForm(null)}>
+              {t('food.form.discard')}
+            </Button>
           </form>
         </section>
       )}

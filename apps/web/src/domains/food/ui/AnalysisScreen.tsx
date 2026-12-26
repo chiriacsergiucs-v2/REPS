@@ -29,7 +29,10 @@ export interface AnalysisScreenProps {
 
 export function AnalysisScreen({ today, load }: AnalysisScreenProps): ReactElement {
   useDocumentTitle(t('food.analysis.title'));
-  const { box, from, setFrom, to, setTo, view, show, problemKey, fromError, toError } = useRangeLoad<DayNutrients[], NutrientTotal[]>({
+  const { box, from, setFrom, to, setTo, view, show, problemKey, fromError, toError } = useRangeLoad<
+    DayNutrients[],
+    NutrientTotal[]
+  >({
     initialFrom: today,
     initialTo: today,
     load,

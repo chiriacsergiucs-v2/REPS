@@ -25,7 +25,10 @@ export interface BudgetSectionProps extends FoodContext {
   budget: FoodBudgetData;
 }
 
-type View = { state: 'loading' } | { state: 'failed'; error: { readonly kind: string } } | { state: 'ready'; remaining: BudgetRemaining };
+type View =
+  | { state: 'loading' }
+  | { state: 'failed'; error: { readonly kind: string } }
+  | { state: 'ready'; remaining: BudgetRemaining };
 
 export function BudgetSection(props: BudgetSectionProps): ReactElement {
   const { budget, accountId, today, online } = props;
@@ -45,7 +48,9 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
       if (!live) return;
       if (!result.ok) return setView({ state: 'failed', error: result.error });
       const remaining = remainingBudget(result.value, today);
-      setView(remaining.ok ? { state: 'ready', remaining: remaining.value } : { state: 'failed', error: remaining.error });
+      setView(
+        remaining.ok ? { state: 'ready', remaining: remaining.value } : { state: 'failed', error: remaining.error },
+      );
     });
     return () => {
       live = false;

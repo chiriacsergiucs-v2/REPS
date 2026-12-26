@@ -147,6 +147,8 @@ describe.each(WIDTHS)('SCR-056 weekly budget at %i px', (width) => {
     open(width);
     const budget = await section();
     // Other status regions of the section stay mounted, empty.
-    await waitFor(() => expect(within(budget).getByText(t('food.budget.loadFailed')).getAttribute('role')).toBe('status'));
+    await waitFor(() =>
+      expect(within(budget).getByText(t('food.budget.loadFailed')).getAttribute('role')).toBe('status'),
+    );
   });
 });

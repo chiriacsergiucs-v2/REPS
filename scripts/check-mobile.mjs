@@ -132,7 +132,7 @@ export function checkPackage(pkg) {
     }
   }
   for (const [name, command] of Object.entries(pkg.scripts ?? {})) {
-    if (/\b(?:expo|eas-cli)\b/.test(command) && !/\bEXPO_NO_TELEMETRY=1\b/.test(command))
+    if (/\b(?:expo|eas-cli|eas(?= (?:build|submit)\b))\b/.test(command) && !/\bEXPO_NO_TELEMETRY=1\b/.test(command))
       errors.push(`package.json: script ${name} runs Expo or EAS without EXPO_NO_TELEMETRY=1`);
   }
   return errors;

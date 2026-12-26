@@ -12,13 +12,13 @@
     "test": "jest --forceExit",
     "export:check": "EXPO_NO_TELEMETRY=1 expo export --platform ios --platform android --output-dir dist --clear",
     "eas-build-post-install": "pnpm --filter @reps/tokens run check",
-    "build:dev:ios": "EXPO_NO_TELEMETRY=1 npx --yes eas-cli@25.1.1 build --profile development --platform ios",
-    "build:dev:android": "EXPO_NO_TELEMETRY=1 npx --yes eas-cli@25.1.1 build --profile development --platform android",
-    "build:dev:device:ios": "EXPO_NO_TELEMETRY=1 npx --yes eas-cli@25.1.1 build --profile development-device --platform ios",
-    "build:preview:ios": "EXPO_NO_TELEMETRY=1 npx --yes eas-cli@25.1.1 build --profile preview --platform ios --auto-submit",
-    "build:preview:android": "EXPO_NO_TELEMETRY=1 npx --yes eas-cli@25.1.1 build --profile preview --platform android",
-    "build:preview:apk": "EXPO_NO_TELEMETRY=1 npx --yes eas-cli@25.1.1 build --profile preview-apk --platform android",
-    "submit:preview": "EXPO_NO_TELEMETRY=1 npx --yes eas-cli@25.1.1 submit --profile preview --platform all --latest"
+    "build:dev:ios": "EXPO_NO_TELEMETRY=1 pnpm exec eas build --profile development --platform ios",
+    "build:dev:android": "EXPO_NO_TELEMETRY=1 pnpm exec eas build --profile development --platform android",
+    "build:dev:device:ios": "EXPO_NO_TELEMETRY=1 pnpm exec eas build --profile development-device --platform ios",
+    "build:preview:ios": "EXPO_NO_TELEMETRY=1 pnpm exec eas build --profile preview --platform ios --auto-submit",
+    "build:preview:android": "EXPO_NO_TELEMETRY=1 pnpm exec eas build --profile preview --platform android",
+    "build:preview:apk": "EXPO_NO_TELEMETRY=1 pnpm exec eas build --profile preview-apk --platform android",
+    "submit:preview": "EXPO_NO_TELEMETRY=1 pnpm exec eas submit --profile preview --platform all --latest"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",

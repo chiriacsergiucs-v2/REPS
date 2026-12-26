@@ -109,6 +109,9 @@ export type CommandName =
   | 'consent_invite_member'
   | 'consent_accept_circle_invitation'
   | 'feeding_log_event'
+  | 'consent_remove_circle_member'
+  | 'consent_cancel_circle_invitation'
+  | 'consent_leave_circle'
   // strength (WP-040..WP-048)
   | 'strength_create_exercise'
   | 'strength_rename_exercise'
@@ -165,7 +168,8 @@ export type CommandName =
   | 'social_create_group'
   | 'social_invite_to_group'
   | 'social_join_group'
-  | 'social_leave_group';
+  | 'social_leave_group'
+  | 'social_remove_group_member';
 
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
 export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;

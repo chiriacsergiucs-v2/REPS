@@ -29,6 +29,12 @@ export type CircleEvent = {
   recordedByMe: boolean;
 };
 
+/** For the guardian: the other members and the open invitations. */
+export type CircleRoster = {
+  members: { memberId: Uuid; role: string }[];
+  invitations: { invitationId: Uuid; role: string }[];
+};
+
 export type CircleError =
   | { kind: 'double_entry' }
   | { kind: 'invitation_invalid' }

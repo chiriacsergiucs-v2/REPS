@@ -25,6 +25,8 @@ export interface SocialData {
   inviteToGroup(input: { groupId: Uuid; friendshipId: Uuid }, opts: SocialCommandOpts): Done;
   joinGroup(input: { groupId: Uuid }, opts: SocialCommandOpts): Done;
   leaveGroup(input: { groupId: Uuid }, opts: SocialCommandOpts): Done;
+  /** Owner only: removes a member or cancels an invitation. */
+  removeGroupMember(input: { groupId: Uuid; memberId: Uuid }, opts: SocialCommandOpts): Done;
 }
 
 export const newSocialOperationId = (): OperationId => newOperationId();
@@ -65,4 +67,6 @@ export const socialData: SocialData = {
     send('social_invite_to_group', { p_group_id: groupId, p_friendship_id: friendshipId }, opts),
   joinGroup: ({ groupId }, opts) => send('social_join_group', { p_group_id: groupId }, opts),
   leaveGroup: ({ groupId }, opts) => send('social_leave_group', { p_group_id: groupId }, opts),
+  removeGroupMember: ({ groupId, memberId }, opts) =>
+    send('social_remove_group_member', { p_group_id: groupId, p_member_id: memberId }, opts),
 };

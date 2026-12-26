@@ -7,6 +7,7 @@ export type {
   CircleError,
   CircleEvent,
   CircleKind,
+  CircleRoster,
   CirclePermission,
   Connection,
   GrantChangeError,

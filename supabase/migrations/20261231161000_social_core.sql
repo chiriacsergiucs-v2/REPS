@@ -40,6 +40,7 @@ create table public.social_group_members (
   role       text not null check (role in ('owner', 'member')),
   state      text not null check (state in ('invited', 'member')),
   created_at timestamptz not null default now(),
+  member_id  uuid not null default gen_random_uuid() unique,  -- the owner's handle: no account id leaves
   primary key (group_id, account_id)
 );
 create index social_group_members_account on public.social_group_members (account_id);

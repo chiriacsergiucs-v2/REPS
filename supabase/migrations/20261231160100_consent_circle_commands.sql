@@ -19,6 +19,9 @@ create index consent_circle_invitations_inviter on public.consent_circle_invitat
 -- No client grant and no policy: only the definer commands read or write it.
 alter table public.consent_circle_invitations enable row level security;
 
+-- A membership's handle for the guardian's commands: no account id leaves the database.
+alter table public.consent_circle_members add column member_id uuid not null default gen_random_uuid() unique;
+
 -- `recorded_role` is the recorder's role at the time of recording, so a reader sees who recorded an entry without
 -- reading other memberships.
 create table public.consent_circle_events (
@@ -26,7 +29,8 @@ create table public.consent_circle_events (
   subject_profile_id  uuid not null references public.identity_dependent_profiles (id) on delete cascade,
   kind                text not null check (kind in ('feeding', 'nappy')),
   occurred_at         timestamptz not null,
-  actor_id            uuid not null references public.identity_profiles (id) on delete cascade,  -- recorded by
+  -- Recorded by; null once that account is deleted. The event stays: it belongs to the guardian's child.
+  actor_id            uuid references public.identity_profiles (id) on delete set null,
   recorded_role       text not null,
   revision            integer not null default 1,
   created_at          timestamptz not null default now()
@@ -178,6 +182,85 @@ begin
   return private.op_finish(p_operation_id, private.ok(jsonb_build_object('eventId', v_id, 'revision', 1)));
 end $$;
 
+-- Members (not the guardian) and open invitations of a circle, for its guardian only.
+create function public.consent_circle_roster(p_circle_id uuid)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_members jsonb; v_invitations jsonb;
+begin
+  if auth.uid() is null then return private.err('unauthenticated'); end if;
+  if not exists (select 1 from public.consent_circles c
+                   join public.identity_dependent_profiles d on d.id = c.subject_profile_id
+                  where c.id = p_circle_id and d.account_id = auth.uid()) then
+    return private.err('not_found');
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object('memberId', m.member_id, 'role', m.role)
+      order by m.created_at, m.member_id), '[]'::jsonb) into v_members
+    from public.consent_circle_members m where m.circle_id = p_circle_id and m.account_id <> auth.uid();
+  select coalesce(jsonb_agg(jsonb_build_object('invitationId', i.id, 'role', i.role)
+      order by i.created_at, i.id), '[]'::jsonb) into v_invitations
+    from public.consent_circle_invitations i
+   where i.circle_id = p_circle_id and i.accepted_at is null and i.expires_at > now();
+  return private.ok(jsonb_build_object('members', v_members, 'invitations', v_invitations));
+end $$;
+
+-- The guardian ends a membership; its permissions cascade. The guardian's own membership is not removable.
+create function public.consent_remove_circle_member(p_operation_id uuid, p_circle_id uuid, p_member_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_prior jsonb;
+begin
+  if auth.uid() is null then return private.err('unauthenticated'); end if;
+  if p_operation_id is null then return private.err('invalid', '{"field":"operationId","code":"required"}'); end if;
+  v_prior := private.op_begin(p_operation_id, 'consent_remove_circle_member',
+    jsonb_build_object('circle_id', p_circle_id, 'member_id', p_member_id));
+  if v_prior is not null then return v_prior; end if;
+  delete from public.consent_circle_members m
+   using public.consent_circles c, public.identity_dependent_profiles d
+   where m.circle_id = p_circle_id and m.member_id = p_member_id and m.account_id <> auth.uid()
+     and c.id = m.circle_id and d.id = c.subject_profile_id and d.account_id = auth.uid();
+  if not found then return private.op_finish(p_operation_id, private.err('not_found')); end if;
+  return private.op_finish(p_operation_id, private.ok('{}'::jsonb));
+end $$;
+
+create function public.consent_cancel_circle_invitation(p_operation_id uuid, p_invitation_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_prior jsonb;
+begin
+  if auth.uid() is null then return private.err('unauthenticated'); end if;
+  if p_operation_id is null then return private.err('invalid', '{"field":"operationId","code":"required"}'); end if;
+  v_prior := private.op_begin(p_operation_id, 'consent_cancel_circle_invitation',
+    jsonb_build_object('invitation_id', p_invitation_id));
+  if v_prior is not null then return v_prior; end if;
+  delete from public.consent_circle_invitations i
+   using public.consent_circles c, public.identity_dependent_profiles d
+   where i.id = p_invitation_id and i.accepted_at is null
+     and c.id = i.circle_id and d.id = c.subject_profile_id and d.account_id = auth.uid();
+  if not found then return private.op_finish(p_operation_id, private.err('not_found')); end if;
+  return private.op_finish(p_operation_id, private.ok('{}'::jsonb));
+end $$;
+
+-- A member leaves. The guardian cannot: the circle would have no one to manage it.
+create function public.consent_leave_circle(p_operation_id uuid, p_circle_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_prior jsonb;
+begin
+  if auth.uid() is null then return private.err('unauthenticated'); end if;
+  if p_operation_id is null then return private.err('invalid', '{"field":"operationId","code":"required"}'); end if;
+  v_prior := private.op_begin(p_operation_id, 'consent_leave_circle', jsonb_build_object('circle_id', p_circle_id));
+  if v_prior is not null then return v_prior; end if;
+  if exists (select 1 from public.consent_circles c
+               join public.identity_dependent_profiles d on d.id = c.subject_profile_id
+              where c.id = p_circle_id and d.account_id = auth.uid()) then
+    return private.op_finish(p_operation_id, private.err('invalid', '{"field":"member","code":"guardian"}'));
+  end if;
+  delete from public.consent_circle_members where circle_id = p_circle_id and account_id = auth.uid();
+  if not found then return private.op_finish(p_operation_id, private.err('not_found')); end if;
+  return private.op_finish(p_operation_id, private.ok('{}'::jsonb));
+end $$;
+
 -- The operator's access copy (LEG-11): the guardian also receives the events others recorded for their dependents. The
 -- other columns are reached by the generic loop (`actor_id`, `account_id`). Redefined whole; only that read is added.
 create or replace function private.export_account(p_account uuid) returns jsonb
@@ -239,3 +322,7 @@ grant execute on function public.consent_create_circle(uuid, text) to authentica
 grant execute on function public.consent_invite_member(uuid, uuid, text, jsonb) to authenticated;
 grant execute on function public.consent_accept_circle_invitation(uuid, text) to authenticated;
 grant execute on function public.feeding_log_event(uuid, uuid, text, timestamptz) to authenticated;
+grant execute on function public.consent_circle_roster(uuid) to authenticated;
+grant execute on function public.consent_remove_circle_member(uuid, uuid, uuid) to authenticated;
+grant execute on function public.consent_cancel_circle_invitation(uuid, uuid) to authenticated;
+grant execute on function public.consent_leave_circle(uuid, uuid) to authenticated;

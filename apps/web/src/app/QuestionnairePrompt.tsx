@@ -63,7 +63,7 @@ export function QuestionnairePrompt(): ReactElement | null {
     <>
       {due.map((item) => (
         <DueCard
-          key={[item.questionnaire.relationshipId, item.dueDate, item.questionnaire.revision].join()}
+          key={[item.questionnaire.relationshipId, item.dueDate].join()}
           item={item}
           source={source}
           accountId={accountId}
@@ -110,13 +110,17 @@ function DueCard({
     if (e.kind === 'unconfirmed') setMessage(t('state.unconfirmed'));
     else if (e.kind === 'stale_revision') {
       setMessage(t('coaching.questionnaire.stale'));
+      // The refusal is stored under the sent id, and the next send carries another revision.
+      setAnswerId(newOperationId());
       onStale();
     } else setMessage(e.kind === 'invalid' ? t('error.generic') : commandText(e));
   };
 
   const send = (): void => {
     if (sending) return;
-    if (answers.every((text) => text.trim() === '')) {
+    // A reload after a stale answer can change the number of questions; typed answers stay by position.
+    const filled = questionnaire.questions.map((_, i) => answers[i] ?? '');
+    if (filled.every((text) => text.trim() === '')) {
       setMessage(t('coaching.questionnaire.blankAll'));
       return;
     }
@@ -124,7 +128,7 @@ function DueCard({
     setMessage(null);
     void source
       .answer(
-        { relationshipId, dueDate, answers, baseRevision: questionnaire.revision },
+        { relationshipId, dueDate, answers: filled, baseRevision: questionnaire.revision },
         { operationId: answerId, accountId },
       )
       .then((result) => finish(result, true));

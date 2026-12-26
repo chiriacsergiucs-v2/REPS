@@ -89,6 +89,7 @@
     "consent_circles",
     "consent_circle_members",
     "consent_circle_permissions",
+    "consent_circle_events",
     "coaching_ai_settings",
     "coaching_ai_guidance",
     "coaching_questionnaires",

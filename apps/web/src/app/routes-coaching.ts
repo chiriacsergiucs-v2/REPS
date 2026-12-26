@@ -22,6 +22,13 @@ export const COACHING_ROUTES: ReadonlyArray<RouteDef> = [
   ...(__FEATURE_F_020__ && __FEATURE_F_021__
     ? ([{ id: 'RT-18', pattern: '/conexiuni/antrenor/:relatieId', auth: 'signedIn' }] as const)
     : []),
+  // Care Circle screens (Task 391), absent from every build while the switch is off.
+  ...(__CARE_CIRCLE__
+    ? ([
+        { id: 'RT-90', pattern: '/conexiuni/cerc', auth: 'signedIn' },
+        { id: 'RT-91', pattern: '/conexiuni/cerc/:cercId', auth: 'signedIn' },
+      ] as const)
+    : []),
   ...(__FEATURE_F_020__ && __FEATURE_F_067__
     ? ([{ id: 'RT-20', pattern: '/conexiuni/invitatii', auth: 'signedIn' }] as const)
     : []),

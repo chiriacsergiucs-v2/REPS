@@ -104,6 +104,11 @@ export type CommandName =
   | 'consent_cancel_invitation'
   | 'consent_accept_invitation'
   | 'consent_change_grant'
+  // care circle (Task 389)
+  | 'consent_create_circle'
+  | 'consent_invite_member'
+  | 'consent_accept_circle_invitation'
+  | 'feeding_log_event'
   // strength (WP-040..WP-048)
   | 'strength_create_exercise'
   | 'strength_rename_exercise'

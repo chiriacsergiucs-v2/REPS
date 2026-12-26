@@ -48,6 +48,13 @@ insert into tap.exposed_function values
   ('public.strength_set_exercise_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-47 (Task 768)
   ('public.transfer_export_workouts()');                            -- C-TR-07 (WP-061)
 
+-- care circle (Task 389); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.consent_create_circle(uuid,text)'),
+  ('public.consent_invite_member(uuid,uuid,text,jsonb)'),
+  ('public.consent_accept_circle_invitation(uuid,text)'),
+  ('public.feeding_log_event(uuid,uuid,text,timestamp with time zone)');
+
 -- transfer import (WP-063, WP-064); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.transfer_import_candidates(text[],date[])'),             -- C-TR-04 (WP-063)

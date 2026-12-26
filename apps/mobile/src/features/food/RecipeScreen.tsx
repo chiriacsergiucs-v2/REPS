@@ -187,7 +187,7 @@ function RecipeView({ recipeId, ctx }: { recipeId: Uuid; ctx: Context }) {
           {portion ? (
             <LogPortion source={portion} recipeId={recipeId} ctx={ctx} onLogged={() => void readDay()} />
           ) : null}
-          {FEATURE_F_119 && recipe.ingredients.length > 0 ? (
+          {FEATURE_F_119 && (recipe.ingredients.length > 0 || recipe.sourceUrl) ? (
             <>
               {recipe.sourceUrl === null ? null : (
                 <SourceLinkButton url={recipe.sourceUrl} label={tRunA('food.recipe.openSource')} />

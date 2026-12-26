@@ -211,7 +211,8 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
               {tRecipe('food.recipe.perPortion.log')}
             </Button>
           ) : null}
-          {recipe.ingredients.length > 0 ? props.sourceLinks?.(recipe.sourceUrl) : null}
+          {/* The link form saves the recipe whole, which needs ingredient rows; a saved link is shown either way. */}
+          {recipe.ingredients.length > 0 || recipe.sourceUrl ? props.sourceLinks?.(recipe.sourceUrl) : null}
           {props.editHref ? (
             <a className="link link--standalone" href={props.editHref}>
               {tRecipe('food.recipe.edit')}

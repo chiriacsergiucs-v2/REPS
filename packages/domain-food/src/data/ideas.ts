@@ -49,7 +49,7 @@ type Body =
       error: { kind: string; field?: string; code?: string; energyUnit?: EnergyUnit; otherUnit?: EnergyUnit };
     };
 
-const INVALID_FIELDS = ['journalDate', 'energyUnit', 'limitEnergy'] as const;
+const INVALID_FIELDS = ['journalDate', 'energyUnit', 'limitEnergy', 'maxCookMinutes', 'maxCostLevel'] as const;
 
 export function toMealIdea(raw: RawIdea): MealIdea {
   return {
@@ -75,6 +75,8 @@ export const mealIdeasReads: MealIdeasReads = {
       p_journal_date: request.journalDate,
       p_limit_energy: request.limitEnergy,
       p_energy_unit: request.energyUnit,
+      ...(request.maxCookMinutes === undefined ? {} : { p_max_cook_minutes: request.maxCookMinutes }),
+      ...(request.maxCostLevel === undefined ? {} : { p_max_cost_level: request.maxCostLevel }),
     });
     if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as Body;

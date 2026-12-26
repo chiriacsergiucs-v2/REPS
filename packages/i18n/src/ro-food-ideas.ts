@@ -1,8 +1,8 @@
 // Romanian keys of the meal ideas screen (Task 315, PF-056; UI-166, SCR-090) `food.ideas.*`. Own table so the food tasks
 // do not collide; merged into `ro`. All texts are PROPOSED here, for the copy review (the heading, the intro and
 // "Rămas azi" follow the drawing UI-166). The `invalid.*`, `unitMismatch`, `unauthenticated`, `transport` and `empty`
-// ids are the ones `mealIdeasMessageKey` returns (model/ideas.ts). The drawing's "Adaugă" and "Filtrează" actions and
-// the preparation time are not built (out of the task: no saving, no filters, no time field in the data).
+// ids are the ones `mealIdeasMessageKey` returns (model/ideas.ts). The drawing's "Adaugă" action is not built (no saving). The
+// filter texts are Task 326; a recipe's own cost label uses the same `cost.*` keys.
 export const roFoodIdeas = {
   'food.ideas.link': 'Idei de mese',
   'food.ideas.title': 'Idei de mese',
@@ -15,6 +15,16 @@ export const roFoodIdeas = {
   'food.ideas.noGoal': 'Stabilește un obiectiv de energie ca să vezi ideile care se potrivesc zilei.',
   'food.ideas.otherUnit': 'Rețete în cealaltă unitate de energie, nefolosite aici: {n}',
   'food.ideas.empty': 'Nicio idee de masă nu se potrivește energiei rămase.',
+  'food.ideas.filter.cookMinutes': 'Timp maxim de gătit, în minute',
+  'food.ideas.filter.cost': 'Cost maxim',
+  'food.ideas.filter.anyCost': 'Oricare',
+  'food.ideas.filter.apply': 'Filtrează',
+  'food.ideas.cost.cheap': 'Ieftin',
+  'food.ideas.cost.medium': 'Mediu',
+  'food.ideas.cost.expensive': 'Scump',
+  'food.ideas.emptyFiltered': 'Nicio idee de masă nu se potrivește filtrelor și energiei rămase.',
+  'food.ideas.invalid.maxCookMinutes': 'Scrie un număr întreg de minute, de la 0.',
+  'food.ideas.invalid.maxCostLevel': 'Costul ales nu este valid.',
   'food.ideas.invalid.journalDate': 'Ziua aleasă nu este validă.',
   'food.ideas.invalid.energyUnit': 'Unitatea de energie a obiectivului nu este validă.',
   'food.ideas.invalid.limitEnergy': 'Limita de energie a obiectivului nu este validă.',

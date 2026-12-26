@@ -8,13 +8,24 @@ import {
   mealIdeasMessageKey,
   mealIdeasReads,
   resolveGoal,
+  type CostLevel,
   type MealIdeasError,
   type MealIdeasResult,
 } from '@reps/domain-food';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, Button, List, ListRow, Screen, StatusBanner } from '@reps/ui-native';
-import { useCallback } from 'react';
+import {
+  AppText,
+  BackControl,
+  Button,
+  ChoiceGroup,
+  List,
+  ListRow,
+  Screen,
+  StatusBanner,
+  TextField,
+} from '@reps/ui-native';
+import { useCallback, useState } from 'react';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
@@ -25,8 +36,12 @@ import { LoadingLine } from '../ui.tsx';
 type Ideas =
   { kind: 'noGoal' } | { kind: 'ready'; result: MealIdeasResult } | { kind: 'refused'; error: MealIdeasError };
 type ReadFailure = { kind: string };
+type Filters = { maxCookMinutes?: number; maxCostLevel?: CostLevel };
 
-async function readIdeas(date: CivilDate): Promise<Result<Ideas, ReadFailure>> {
+const COST_LEVELS: ReadonlyArray<CostLevel> = ['cheap', 'medium', 'expensive'];
+const WHOLE_MINUTES = /^\d{1,9}$/;
+
+async function readIdeas(date: CivilDate, filters: Filters): Promise<Result<Ideas, ReadFailure>> {
   const goals = await foodData.getGoals();
   if (!goals.ok) return err(goals.error);
   const goal =
@@ -37,6 +52,7 @@ async function readIdeas(date: CivilDate): Promise<Result<Ideas, ReadFailure>> {
     journalDate: date,
     limitEnergy: goal.energy.value,
     energyUnit: goal.energy.unit,
+    ...filters,
   });
   if (ideas.ok) return ok({ kind: 'ready', result: ideas.value });
   if (ideas.error.kind === 'unauthenticated') return err(ideas.error);
@@ -46,13 +62,28 @@ async function readIdeas(date: CivilDate): Promise<Result<Ideas, ReadFailure>> {
 export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
   const { accountId, today } = useJournalContext();
   const day = date ?? today;
-  const read = useCallback(() => readIdeas(day), [day]);
+  const [minutes, setMinutes] = useState('');
+  const [cost, setCost] = useState<CostLevel | 'any'>('any');
+  const [minutesRefused, setMinutesRefused] = useState(false);
+  // What was last applied; typing alone asks nothing.
+  const [filters, setFilters] = useState<Filters>({});
+  const read = useCallback(() => readIdeas(day, filters), [day, filters]);
   const [load, reload] = useLoad(read, {
-    key: accountId === null ? null : `${accountId}:${day}`,
+    key:
+      accountId === null ? null : `${accountId}:${day}:${filters.maxCookMinutes ?? ''}:${filters.maxCostLevel ?? ''}`,
     onUnauthenticated: strengthRoutes.signIn,
   });
   if (accountId === null) return null;
   const ideas = load.status === 'ready' ? load.value : null;
+  const apply = (): void => {
+    const typed = minutes.trim();
+    if (typed !== '' && !WHOLE_MINUTES.test(typed)) return setMinutesRefused(true);
+    setMinutesRefused(false);
+    setFilters({
+      ...(typed === '' ? {} : { maxCookMinutes: Number(typed) }),
+      ...(cost === 'any' ? {} : { maxCostLevel: cost }),
+    });
+  };
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
@@ -60,6 +91,27 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
         {t('food.ideas.title')}
       </AppText>
       <AppText>{t('food.ideas.intro')}</AppText>
+      {ideas?.kind === 'noGoal' ? null : (
+        <>
+          <TextField
+            label={t('food.ideas.filter.cookMinutes')}
+            value={minutes}
+            keyboardType="number-pad"
+            onChangeText={setMinutes}
+            {...(minutesRefused ? { errorText: t('food.ideas.invalid.maxCookMinutes') } : {})}
+          />
+          <ChoiceGroup
+            legend={t('food.ideas.filter.cost')}
+            value={cost}
+            options={[
+              { value: 'any' as const, label: t('food.ideas.filter.anyCost') },
+              ...COST_LEVELS.map((level) => ({ value: level, label: t(`food.ideas.cost.${level}`) })),
+            ]}
+            onChange={setCost}
+          />
+          <Button variant="secondary" label={t('food.ideas.filter.apply')} onPress={apply} />
+        </>
+      )}
       {load.status === 'loading' ? <LoadingLine /> : null}
       {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
       {ideas?.kind === 'noGoal' ? (
@@ -75,17 +127,19 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
           <RetryBlock text={t(mealIdeasMessageKey(ideas.error))} onRetry={reload} />
         )
       ) : null}
-      {ideas?.kind === 'ready' ? <Found result={ideas.result} /> : null}
+      {ideas?.kind === 'ready' ? <Found result={ideas.result} filtered={Object.keys(filters).length > 0} /> : null}
     </Screen>
   );
 }
 
-function Found({ result }: { result: MealIdeasResult }) {
+function Found({ result, filtered }: { result: MealIdeasResult; filtered: boolean }) {
   return (
     <>
       <AppText accessibilityRole="header">{t('food.ideas.remainingTitle')}</AppText>
       <AppText>{t('food.ideas.remaining', { energy: energyText(result.remaining, result.energyUnit) })}</AppText>
-      {result.kind === 'none' ? <AppText color="muted">{t(MEAL_IDEAS_EMPTY_KEY)}</AppText> : null}
+      {result.kind === 'none' ? (
+        <AppText color="muted">{t(filtered ? 'food.ideas.emptyFiltered' : MEAL_IDEAS_EMPTY_KEY)}</AppText>
+      ) : null}
       {result.kind === 'ideas' ? (
         <>
           <AppText accessibilityRole="header">{t('food.ideas.listLabel')}</AppText>

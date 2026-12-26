@@ -51,7 +51,11 @@ export const foodPrep: FoodPrep = {
     const outcome = await callFunction('food_prep_session', { p_plan_id: planId });
     if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as { ok: true; value: PrepRead } | { ok: false; error: { kind: string } };
-    if (!body.ok) return err({ kind: body.error.kind === 'not_found' ? 'not_found' : 'unconfirmed' });
+    if (!body.ok) {
+      // A refusal the database names is definite; only an answer with no known kind stays unconfirmed (QG-15).
+      const { kind } = body.error;
+      return err({ kind: kind === 'not_found' || kind === 'unauthenticated' ? kind : 'unconfirmed' });
+    }
     const { value } = body;
     return ok({
       planId: value.planId,

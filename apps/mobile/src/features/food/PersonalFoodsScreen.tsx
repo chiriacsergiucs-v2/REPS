@@ -23,7 +23,7 @@ import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
-import { FEATURE_F_030 } from '../feature-constants.ts';
+import { FEATURE_F_028, FEATURE_F_030 } from '../feature-constants.ts';
 import { baseCommandMessage } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { LogServing } from './LogServing.tsx';
@@ -42,6 +42,7 @@ const EMPTY_DRAFT: PersonalFoodDraft = {
   proteinPerBasis: '',
   fatPerBasis: '',
   carbohydratePerBasis: '',
+  code: '',
 };
 
 const MACROS = [
@@ -51,7 +52,12 @@ const MACROS = [
 ] as const;
 
 function failMessage(error: CommandError<PersonalFoodError>): MessageKey {
-  return baseCommandMessage(error) ?? (error.kind === 'invalid' ? 'food.personal.invalid' : 'error.generic');
+  const base = baseCommandMessage(error);
+  if (base) return base;
+  if (error.kind !== 'invalid') return 'error.generic';
+  return 'code' in error && error.code === 'duplicate' && error.field === 'code'
+    ? 'food.personal.code.duplicate'
+    : 'food.personal.invalid';
 }
 
 export function PersonalFoodsScreen() {
@@ -221,6 +227,16 @@ function PersonalFoods({
                 {...error(field)}
               />
             ))}
+            {FEATURE_F_028 ? (
+              <TextField
+                label={t('food.personal.code')}
+                value={draft.code ?? ''}
+                keyboardType="number-pad"
+                editable={!unconfirmed}
+                onChangeText={(code) => update({ code })}
+                {...error('code')}
+              />
+            ) : null}
             <NoteLine note={message} />
             {draft.basis === null ? <AppText color="muted">{t('food.personal.basisNeeded')}</AppText> : null}
             <Button

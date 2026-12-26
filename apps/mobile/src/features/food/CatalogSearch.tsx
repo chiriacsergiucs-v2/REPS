@@ -202,8 +202,14 @@ function Result({
             : t('food.catalog.search.perHundred', { energy: energyText(product.energyKcalPer100g, 'kcal') }),
           t(`food.catalog.source.${product.source}`),
           ...(FEATURE_F_105 && product.verification === 'verified' ? [t('food.catalog.verified')] : []),
-          // No badge without a grade: an "unavailable" one is not drawn.
-          ...(FEATURE_F_100 && score.kind === 'grade' ? [tRunC('food.nutriscore.grade', { grade: score.letter })] : []),
+          // A missing grade says "unavailable", never zero (BR-008).
+          ...(FEATURE_F_100
+            ? [
+                score.kind === 'grade'
+                  ? tRunC('food.nutriscore.grade', { grade: score.letter })
+                  : tRunC('food.nutriscore.unavailable'),
+              ]
+            : []),
         ].join(' · ')}
         onPress={() => onPick(product)}
       />

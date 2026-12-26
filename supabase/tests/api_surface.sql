@@ -70,6 +70,9 @@ insert into tap.exposed_function values
   ('public.social_invite_to_group(uuid,uuid,uuid)'),
   ('public.social_join_group(uuid,uuid)'),
   ('public.social_leave_group(uuid,uuid)'),
+  ('public.consent_delete_event(uuid,uuid)'), ('public.consent_delete_circle(uuid,uuid)'),
+  ('public.social_rotate_friend_code(uuid)'), ('public.social_block_friend(uuid,uuid)'),
+  ('public.social_unblock(uuid,uuid)'),
   ('public.social_remove_group_member(uuid,uuid,uuid)'),
   ('public.social_overview()'),
   ('public.social_get_group(uuid)');

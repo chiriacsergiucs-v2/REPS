@@ -46582,6 +46582,102 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 937,
+      "title": "Guardian deletes a Care Circle entry or a child profile",
+      "epic": 173,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          {
+            "text": "The database refuses what the owner's 2026-12-26 decision refuses, with a typed error."
+          }
+        ],
+        "tests": []
+      },
+      "evidence": "2026-12-26: built (migration 20261231170000, web screens, SQL and UI tests). Not seen in a browser or on a device.",
+      "alsoEpics": [],
+      "was": [],
+      "history": [],
+      "sources": []
+    },
+    {
+      "number": 938,
+      "title": "Health consent for questionnaire answers and child events",
+      "epic": 173,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [
+          54
+        ],
+        "acceptance": [
+          {
+            "text": "The database refuses what the owner's 2026-12-26 decision refuses, with a typed error."
+          }
+        ],
+        "tests": []
+      },
+      "evidence": "2026-12-26: built (migration 20261231170000, web screens, SQL and UI tests). Not seen in a browser or on a device.",
+      "alsoEpics": [],
+      "was": [],
+      "history": [],
+      "sources": []
+    },
+    {
+      "number": 939,
+      "title": "Length and count limits for questionnaires, groups, requests, circles and invitations",
+      "epic": 177,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          {
+            "text": "The database refuses what the owner's 2026-12-26 decision refuses, with a typed error."
+          }
+        ],
+        "tests": []
+      },
+      "evidence": "2026-12-26: built (migration 20261231170000, web screens, SQL and UI tests). Not seen in a browser or on a device.",
+      "alsoEpics": [],
+      "was": [],
+      "history": [],
+      "sources": []
+    },
+    {
+      "number": 940,
+      "title": "New friend code, blocking, and the sender's shared name on a received request",
+      "epic": 177,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [
+          38
+        ],
+        "acceptance": [
+          {
+            "text": "The database refuses what the owner's 2026-12-26 decision refuses, with a typed error."
+          }
+        ],
+        "tests": []
+      },
+      "evidence": "2026-12-26: built (migration 20261231170000, web screens, SQL and UI tests). Not seen in a browser or on a device.",
+      "alsoEpics": [],
+      "was": [],
+      "history": [],
+      "sources": []
     }
   ]
 }

@@ -18,5 +18,8 @@ export const roCoachingQuestionnaire = {
   'coaching.questionnaire.blankHint': 'Poți lăsa un răspuns gol. Trainerul nu vede răspunsurile deocamdată.',
   'coaching.questionnaire.saved': 'Răspunsurile au fost salvate.',
   'coaching.questionnaire.blankAll': 'Scrie cel puțin un răspuns sau sari peste.',
+  'coaching.questionnaire.tooMany': 'Cel mult 30 de întrebări.',
+  'coaching.questionnaire.questionTooLong': 'O întrebare are cel mult 500 de caractere.',
+  'coaching.questionnaire.answerTooLong': 'Un răspuns are cel mult 2000 de caractere.',
   'coaching.questionnaire.trainer': 'antrenor',
 } as const satisfies Record<string, string>;

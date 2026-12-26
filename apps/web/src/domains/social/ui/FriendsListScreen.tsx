@@ -34,6 +34,8 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
   const watchRemoval = useFocusAfterRemoval();
   const [shareOnAccept, setShareOnAccept] = useState<ReadonlySet<string>>(new Set());
   const [removing, setRemoving] = useState<Friendship | null>(null);
+  const [blocking, setBlocking] = useState<Friendship | null>(null);
+  const [rotating, setRotating] = useState(false);
   const [groupName, setGroupName] = useState('');
   const [groupError, setGroupError] = useState<string | undefined>(undefined);
   const after = (done: Promise<boolean>) => void done.then((ok) => ok && reload());
@@ -47,6 +49,11 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
     const input = { friendshipId: friend.friendshipId };
     after(run('social_remove_friend', input, (opts) => data.removeFriend(input, opts)));
   };
+  const block = (friend: Friendship) => {
+    watch(friend.friendshipId, 'social-friends');
+    const input = { friendshipId: friend.friendshipId };
+    after(run('social_block_friend', input, (opts) => data.blockFriend(input, opts)));
+  };
   const createGroup = () => {
     const name = groupName.trim();
     if (name === '' || name.length > GROUP_NAME_MAX) {
@@ -54,7 +61,12 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
       return;
     }
     setGroupError(undefined);
-    void run('social_create_group', { name }, (opts) => data.createGroup({ name }, opts)).then((ok) => {
+    void run(
+      'social_create_group',
+      { name },
+      (opts) => data.createGroup({ name }, opts),
+      (error) => (error.kind === 'invalid' && error.code === 'too_many' ? tSocial('social.group.full') : null),
+    ).then((ok) => {
       if (!ok) return;
       setGroupName('');
       reload();
@@ -84,6 +96,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
   );
   const acceptNames = rowsOf(friends.filter(incomingOf), () => tSocial('social.friends.accept'));
   const removeNames = rowsOf(friends, removeLabel);
+  const blockNames = rowsOf(friends, () => tSocial('social.friends.block'));
   const groupNames = (label: string) =>
     repeatedNames(invitedGroups.map((g) => ({ id: g.groupId, label, row: g.name })));
   const joinNames = groupNames(tSocial('social.group.join'));
@@ -114,6 +127,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                 return (
                   <li key={id} className="social__item" data-row={id}>
                     <h3>{headingOf(friend)}</h3>
+                    {incoming && friend.name ? <p>{friend.name}</p> : null}
                     {incoming ? (
                       <Checkbox
                         label={tSocial('social.friends.shareName')}
@@ -170,6 +184,15 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                       >
                         {removeLabel(friend)}
                       </Button>
+                      <Button
+                        variant="text"
+                        busy={running('social_block_friend', { friendshipId: id })}
+                        locked={busy}
+                        {...named(blockNames, id)}
+                        onPress={() => setBlocking(friend)}
+                      >
+                        {tSocial('social.friends.block')}
+                      </Button>
                     </div>
                   </li>
                 );
@@ -183,9 +206,19 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
             <h2 id="social-code">{tSocial('social.code.title')}</h2>
             <p>{tSocial('social.code.hint')}</p>
             {overview.value.code ? (
-              <p className="social__code">
-                <code>{overview.value.code}</code>
-              </p>
+              <>
+                <p className="social__code">
+                  <code>{overview.value.code}</code>
+                </p>
+                <Button
+                  variant="text"
+                  busy={running('social_rotate_friend_code', {})}
+                  locked={busy}
+                  onPress={() => setRotating(true)}
+                >
+                  {tSocial('social.code.rotate')}
+                </Button>
+              </>
             ) : (
               <Button
                 variant="secondary"
@@ -197,6 +230,36 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
               </Button>
             )}
           </section>
+          {overview.value.blocked.length > 0 ? (
+            <section aria-labelledby="social-blocked">
+              <h2 id="social-blocked" tabIndex={-1}>
+                {tSocial('social.blocked.heading')}
+              </h2>
+              <ul className="social__list">
+                {overview.value.blocked.map((entry, index) => {
+                  const n = String(index + 1);
+                  const input = { blockId: entry.blockId };
+                  return (
+                    <li key={entry.blockId} className="social__item" data-row={entry.blockId}>
+                      <p>{tSocial('social.blocked.item', { n })}</p>
+                      <Button
+                        variant="secondary"
+                        busy={running('social_unblock', input)}
+                        locked={busy}
+                        accessibleName={tSocial('social.blocked.unblockName', { n })}
+                        onPress={() => {
+                          watch(entry.blockId, 'social-blocked');
+                          after(run('social_unblock', input, (opts) => data.unblock(input, opts)));
+                        }}
+                      >
+                        {tSocial('social.blocked.unblock')}
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
           <section aria-labelledby="social-groups">
             <h2 id="social-groups" tabIndex={-1}>
               {tSocial('social.group.heading')}
@@ -279,6 +342,30 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
           setRemoving(null);
         }}
         onCancel={() => setRemoving(null)}
+      />
+      <ConfirmDialog
+        open={blocking !== null}
+        title={tSocial('social.friends.blockConfirm')}
+        confirmLabel={tSocial('social.friends.block')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => {
+          if (blocking) block(blocking);
+          setBlocking(null);
+        }}
+        onCancel={() => setBlocking(null)}
+      />
+      <ConfirmDialog
+        open={rotating}
+        title={tSocial('social.code.rotateConfirm')}
+        confirmLabel={tSocial('social.code.rotate')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => {
+          setRotating(false);
+          after(run('social_rotate_friend_code', {}, (opts) => data.rotateFriendCode(opts)));
+        }}
+        onCancel={() => setRotating(false)}
       />
     </div>
   );

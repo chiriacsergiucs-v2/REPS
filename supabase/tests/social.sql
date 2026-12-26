@@ -68,7 +68,7 @@ select is(tap.req(:b, :'ca', true) #>> '{error,code}', 'already_linked', 'one li
 select r #>> '{value,friendshipId}' as f from rq \gset
 
 -- 404 (1): nothing is visible before acceptance.
-select is(tap.friend(:b) ->> 'name', null, '404 (1) a pending request shows no name');
+select isnt(tap.friend(:b) ->> 'name', null, 'a received request shows the sender''s shared name (owner 2026-12-26)');
 select is(tap.friend(:a) ->> 'name', null, '404 (1) on neither side');
 select is(tap.seen(:a, 'social_friendships'), '1', '403 (2) a person reads only their own side');
 select is(tap.seen(:c, 'social_friendships'), '0', 'T-018 a stranger reads nothing');

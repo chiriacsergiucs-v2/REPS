@@ -2,7 +2,12 @@
 // No answer is read here: the database gives the trainer none (no read rule is decided yet).
 import { useCallback, useRef, useState, type ReactElement } from 'react';
 import { newOperationId } from '@reps/backend';
-import type { CoachingQuestionnaire, Questionnaire } from '@reps/domain-coaching';
+import {
+  QUESTION_LENGTH_MAX,
+  QUESTIONS_MAX,
+  type CoachingQuestionnaire,
+  type Questionnaire,
+} from '@reps/domain-coaching';
 import { LOCALE, t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { err } from '@reps/shared/result';
@@ -92,6 +97,14 @@ export function QuestionnairePanel(props: QuestionnairePanelProps): ReactElement
       .filter((line) => line !== '');
     if (questions.length === 0) {
       setEditor({ ...editor, message: t('coaching.questionnaire.empty') });
+      return;
+    }
+    if (questions.length > QUESTIONS_MAX) {
+      setEditor({ ...editor, message: t('coaching.questionnaire.tooMany') });
+      return;
+    }
+    if (questions.some((question) => [...question].length > QUESTION_LENGTH_MAX)) {
+      setEditor({ ...editor, message: t('coaching.questionnaire.questionTooLong') });
       return;
     }
     setEditor({ ...editor, sending: true, message: null });

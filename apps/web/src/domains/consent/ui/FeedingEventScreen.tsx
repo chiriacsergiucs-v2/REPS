@@ -53,6 +53,7 @@ export function FeedingEventScreen(props: FeedingEventScreenProps): ReactElement
       {list.status === 'ready' && !circle ? <EmptyState text={tCircle('circle.error.notFound')} /> : null}
       {circle ? <Events {...props} circle={circle} /> : null}
       {circle?.isGuardian ? <Guardian {...props} circle={circle} /> : null}
+      {circle?.isGuardian ? <DeleteCircle {...props} circle={circle} /> : null}
       {circle && !circle.isGuardian ? <Leave {...props} circle={circle} /> : null}
     </div>
   );
@@ -66,6 +67,9 @@ function Events({ data, accountId, circle, now }: FeedingEventScreenProps & { ci
   const [busy, setBusy] = useState<CircleKind | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [deleting, setDeleting] = useState<Uuid | null>(null);
+  const watchRemoval = useFocusAfterRemoval();
+  const heading = useRef<HTMLHeadingElement>(null);
 
   const log = async (kind: CircleKind) => {
     if (busy) return;
@@ -80,6 +84,19 @@ function Events({ data, accountId, circle, now }: FeedingEventScreenProps & { ci
     setBusy(null);
     if (!result.ok) return setFailed(tCircle(circleErrorKey(result.error)));
     setSaved(true);
+    reload();
+  };
+
+  const remove = async (eventId: Uuid) => {
+    setDeleting(null);
+    setFailed(null);
+    setSaved(false);
+    watchRemoval(document.querySelector(`[data-row="${eventId}"]`), () => heading.current);
+    const input = { eventId };
+    const result = await runWithPending(pendingKey(accountId, 'consent_delete_event', eventId), input, (operationId) =>
+      data.deleteEvent(input, { operationId, accountId }),
+    );
+    if (!result.ok) return setFailed(tCircle(circleErrorKey(result.error)));
     reload();
   };
 
@@ -103,7 +120,9 @@ function Events({ data, accountId, circle, now }: FeedingEventScreenProps & { ci
       </div>
       <p role="status">{saved ? tCircle('circle.saved') : ''}</p>
       {failed ? <p role="alert">{failed}</p> : null}
-      <h2>{tCircle('circle.events')}</h2>
+      <h2 ref={heading} tabIndex={-1}>
+        {tCircle('circle.events')}
+      </h2>
       {list.status === 'loading' ? <LoadingState rows={3} /> : null}
       {list.status === 'error' ? <RetryBlock onRetry={reload} error={list.error} /> : null}
       {list.status === 'ready' && list.value.length === 0 ? <EmptyState text={tCircle('circle.noEvents')} /> : null}
@@ -113,17 +132,40 @@ function Events({ data, accountId, circle, now }: FeedingEventScreenProps & { ci
       {list.status === 'ready' && list.value.length > 0 ? (
         <ul className="consent__list">
           {list.value.map((event) => (
-            <li key={event.id} className="consent__invitation">
+            <li key={event.id} className="consent__invitation" data-row={event.id}>
               <p>{[tCircle(`circle.kind.${event.kind}`), formatDateTime(event.occurredAt)].join(' · ')}</p>
               <p className="consent__meta">
                 {tCircle(event.recordedByMe ? 'circle.recordedByMe' : 'circle.recordedBy', {
                   role: event.recordedRole,
                 })}
               </p>
+              {circle.isGuardian ? (
+                <Button
+                  variant="text"
+                  accessibleName={tCircle('circle.event.deleteName', {
+                    kind: tCircle(`circle.kind.${event.kind}`),
+                    when: formatDateTime(event.occurredAt),
+                  })}
+                  onPress={() => setDeleting(event.id)}
+                >
+                  {tCircle('circle.event.delete')}
+                </Button>
+              ) : null}
             </li>
           ))}
         </ul>
       ) : null}
+      <ConfirmDialog
+        open={deleting !== null}
+        title={tCircle('circle.event.deleteConfirm')}
+        confirmLabel={tCircle('circle.event.delete')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => {
+          if (deleting) void remove(deleting);
+        }}
+        onCancel={() => setDeleting(null)}
+      />
     </section>
   );
 }
@@ -362,5 +404,45 @@ function Invite({
         {tCircle('circle.invite.action')}
       </Button>
     </form>
+  );
+}
+
+function DeleteCircle({ data, accountId, circle, onLeft }: FeedingEventScreenProps & { circle: Circle }): ReactElement {
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const remove = async () => {
+    setAsking(false);
+    if (busy) return;
+    setBusy(true);
+    setFailed(null);
+    const input = { circleId: circle.id };
+    const result = await runWithPending(
+      pendingKey(accountId, 'consent_delete_circle', circle.id),
+      input,
+      (operationId) => data.deleteCircle(input, { operationId, accountId }),
+    );
+    setBusy(false);
+    if (!result.ok) return setFailed(tCircle(circleErrorKey(result.error)));
+    onLeft();
+  };
+
+  return (
+    <section className="consent__section">
+      {failed ? <p role="alert">{failed}</p> : null}
+      <Button variant="secondary" busy={busy} onPress={() => setAsking(true)}>
+        {tCircle('circle.delete')}
+      </Button>
+      <ConfirmDialog
+        open={asking}
+        title={tCircle('circle.deleteConfirm')}
+        confirmLabel={tCircle('circle.delete')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => void remove()}
+        onCancel={() => setAsking(false)}
+      />
+    </section>
   );
 }

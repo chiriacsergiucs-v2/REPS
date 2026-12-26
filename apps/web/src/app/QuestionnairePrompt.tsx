@@ -8,6 +8,7 @@ import { t } from '@reps/i18n';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
 import {
+  ANSWER_LENGTH_MAX,
   answerStatus,
   latestDueDate,
   type CoachingQuestionnaire,
@@ -141,7 +142,8 @@ function DueCard({
       setAnswerId(newOperationId());
       setSkipId(newOperationId());
       onStale();
-    } else setMessage(e.kind === 'invalid' ? t('error.generic') : commandText(e));
+    } else if ((e as { kind: string }).kind === 'consent_required') setMessage(t('consent.required'));
+    else setMessage(e.kind === 'invalid' ? t('error.generic') : commandText(e));
   };
 
   const send = (): void => {
@@ -150,6 +152,10 @@ function DueCard({
     const filled = questionnaire.questions.map((_, i) => answers[i] ?? '');
     if (filled.every((text) => text.trim() === '')) {
       setMessage(t('coaching.questionnaire.blankAll'));
+      return;
+    }
+    if (filled.some((text) => [...text.trim()].length > ANSWER_LENGTH_MAX)) {
+      setMessage(t('coaching.questionnaire.answerTooLong'));
       return;
     }
     setSending(true);

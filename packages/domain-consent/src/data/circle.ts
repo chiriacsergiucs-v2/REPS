@@ -38,6 +38,10 @@ export interface CircleData {
   ): Promise<Result<unknown, CommandError<CircleError>>>;
   cancelInvitation(input: { invitationId: Uuid }, opts: Opts): Promise<Result<unknown, CommandError<CircleError>>>;
   leaveCircle(input: { circleId: Uuid }, opts: Opts): Promise<Result<unknown, CommandError<CircleError>>>;
+  /** Guardian only. */
+  deleteEvent(input: { eventId: Uuid }, opts: Opts): Promise<Result<unknown, CommandError<CircleError>>>;
+  /** Guardian only: the child profile and everything recorded for it go too. */
+  deleteCircle(input: { circleId: Uuid }, opts: Opts): Promise<Result<unknown, CommandError<CircleError>>>;
   createCircle(input: { role: string }, opts: Opts): Promise<Result<{ circleId: Uuid }, CommandError<CircleError>>>;
   /** `code` is absent on a replayed answer: the guardian invites again. */
   inviteMember(
@@ -131,6 +135,12 @@ export const circleData: CircleData = {
   },
   leaveCircle({ circleId }, opts) {
     return retryCommand<unknown, CircleError>('consent_leave_circle', { p_circle_id: circleId }, opts.operationId);
+  },
+  deleteEvent({ eventId }, opts) {
+    return retryCommand<unknown, CircleError>('consent_delete_event', { p_event_id: eventId }, opts.operationId);
+  },
+  deleteCircle({ circleId }, opts) {
+    return retryCommand<unknown, CircleError>('consent_delete_circle', { p_circle_id: circleId }, opts.operationId);
   },
   createCircle({ role }, opts) {
     return runCommand<{ circleId: Uuid }, CircleError>('consent_create_circle', { p_role: role }, opts);

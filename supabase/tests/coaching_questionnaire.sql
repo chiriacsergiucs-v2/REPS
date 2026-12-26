@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(27);
+select plan(30);
 
 create function tap.def(p_sub uuid, p_rel uuid, p_q text, p_day int, p_base int, p_op uuid default gen_random_uuid())
 returns jsonb language sql as $$
@@ -28,6 +28,12 @@ select is(tap.def(:t, :r4, '{" Unu ",Doi}', 1, null, 'e4590000-0000-4000-8000-00
 select is(tap.def(:t, :r4, '{" Unu ",Doi}', 1, null, 'e4590000-0000-4000-8000-000000000001') #>> '{value,questions,0}', 'Unu',
   'a replay answers the trimmed first result');
 select is(tap.def(:t, :r4, '{Trei}', 1, null) #>> '{error,kind}', 'stale_revision', 'a change needs the current revision');
+
+-- Length and count limits (migration 20261231170000).
+select is(tap.def(:t, :r4, array_fill('q'::text, array[31])::text, 1, 1) #>> '{error,code}', 'too_many', '31 questions are refused');
+select is(tap.def(:t, :r4, array[repeat('q', 501)]::text, 1, 1) #>> '{error,code}', 'too_long', 'a 501-character question is refused');
+select is(tap.ans(:c4, :r4, '2026-12-07', array[repeat('a', 2001), '']::text, 1) #>> '{error,code}', 'too_long',
+  'a 2001-character answer is refused');
 
 select is(tap.ans(:t, :r4, '2026-12-07', '{a,b}', 1) #>> '{error,kind}', 'denied', 'AC2 the trainer cannot answer');
 select is(tap.ans(:c3, :r4, '2026-12-07', '{a,b}', 1) #>> '{error,kind}', 'denied', 'AC2 another client cannot answer');

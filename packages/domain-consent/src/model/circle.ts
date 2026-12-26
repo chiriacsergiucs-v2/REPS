@@ -54,6 +54,9 @@ export type CircleErrorKey =
   | 'circle.error.role'
   | 'circle.error.permissions'
   | 'circle.error.notFound'
+  | 'circle.error.consent'
+  | 'circle.error.circlesFull'
+  | 'circle.error.invitationsFull'
   | 'circle.error.offline'
   | 'circle.error.generic';
 
@@ -68,11 +71,15 @@ export function circleErrorKey(error: { kind: string; field?: string }): CircleE
       return 'circle.error.invitationExpired';
     case 'already_connected':
       return 'circle.error.alreadyMember';
+    case 'consent_required':
+      return 'circle.error.consent';
     case 'not_found':
       return 'circle.error.notFound';
     case 'offline':
       return 'circle.error.offline';
     case 'invalid':
+      if (error.field === 'circle') return 'circle.error.circlesFull';
+      if (error.field === 'invitation') return 'circle.error.invitationsFull';
       if (error.field === 'role') return 'circle.error.role';
       if (error.field === 'permissions') return 'circle.error.permissions';
       return 'circle.error.generic';

@@ -50,6 +50,8 @@ function fake(
     removeMember: vi.fn(async () => ok({})),
     cancelInvitation: vi.fn(async () => ok({})),
     leaveCircle: vi.fn(async () => ok({})),
+    deleteEvent: vi.fn(async () => ok({})),
+    deleteCircle: vi.fn(async () => ok({})),
     createCircle: vi.fn(async () => ok({ circleId: C })),
     inviteMember: vi.fn(async () => ok({ code: 'abc123' })),
     acceptInvitation: vi.fn(async () => ok({ circleId: C })),
@@ -60,7 +62,7 @@ function fake(
 beforeEach(() => clearPendingStore());
 
 const button = (name: string) => screen.getByRole('button', { name });
-const findButton = (name: string) => screen.findByRole('button', { name });
+const findButton = (name: string | RegExp) => screen.findByRole('button', { name });
 
 function list(data: CircleData) {
   render(<CircleScreen data={data} accountId={ME} circleHref={(id) => `/c/${id}`} />);
@@ -240,6 +242,31 @@ describe('Task 391 the guardian', () => {
     await user.click(within(cancel).getByRole('button', { name: tCircle('circle.members.cancelInvite') }));
     await waitFor(() => expect(data.cancelInvitation).toHaveBeenCalledTimes(1));
     expect(data.cancelInvitation.mock.calls[0]?.[0]).toEqual({ invitationId: INVITE });
+  });
+
+  test('deletes an entry and the child profile, each only after confirming', async () => {
+    const data = fake({ events: [event('1')] });
+    const onLeft = vi.fn();
+    const user = events(data, { onLeft });
+    await user.click(await findButton(new RegExp(`^${tCircle('circle.event.delete')}: `)));
+    const entry = await screen.findByRole('alertdialog', { name: tCircle('circle.event.deleteConfirm') });
+    expect(data.deleteEvent).not.toHaveBeenCalled();
+    await user.click(within(entry).getByRole('button', { name: tCircle('circle.event.delete') }));
+    await waitFor(() => expect(data.deleteEvent).toHaveBeenCalledTimes(1));
+    expect(data.deleteEvent.mock.calls[0]?.[0]).toEqual({ eventId: '1' });
+    await user.click(button(tCircle('circle.delete')));
+    const profile = await screen.findByRole('alertdialog', { name: tCircle('circle.deleteConfirm') });
+    expect(data.deleteCircle).not.toHaveBeenCalled();
+    await user.click(within(profile).getByRole('button', { name: tCircle('circle.delete') }));
+    await waitFor(() => expect(onLeft).toHaveBeenCalled());
+    expect(data.deleteCircle.mock.calls[0]?.[0]).toEqual({ circleId: C });
+  });
+
+  test('a caregiver is offered no delete', async () => {
+    events(fake({ circles: [circle({ isGuardian: false })], events: [event('1')] }));
+    await screen.findByText(tCircle('circle.recordedBy', { role: 'bona' }));
+    expect(screen.queryByRole('button', { name: new RegExp(`^${tCircle('circle.event.delete')}`) })).toBeNull();
+    expect(screen.queryByRole('button', { name: tCircle('circle.delete') })).toBeNull();
   });
 
   test('invites with the chosen permissions and shows the code once', async () => {

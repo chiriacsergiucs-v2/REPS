@@ -16,6 +16,7 @@ export interface FriendRequestScreenProps {
 const refusal = (error: SocialCommandError): string | null => {
   if (error.kind === 'not_found') return tSocial('social.request.notFound');
   if (error.kind !== 'invalid') return null;
+  if (error.code === 'too_many') return tSocial('social.friends.full');
   if (error.code === 'own_code') return tSocial('social.request.own');
   return error.code === 'already_linked' ? tSocial('social.request.linked') : null;
 };

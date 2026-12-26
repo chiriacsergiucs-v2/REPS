@@ -6,5 +6,12 @@ export type { TextCheck } from './text.ts';
 export { failedSend } from './send.ts';
 export { comparePlan } from './compare-plan.ts';
 export type { PlanExerciseMark, PlannedExercise, PlanVersion } from './compare-plan.ts';
-export { answerStatus, answerValue, latestDueDate } from './questionnaire.ts';
+export {
+  ANSWER_LENGTH_MAX,
+  answerStatus,
+  answerValue,
+  latestDueDate,
+  QUESTION_LENGTH_MAX,
+  QUESTIONS_MAX,
+} from './questionnaire.ts';
 export type { AnswerStatus, AnswerValue, Questionnaire, QuestionnaireAnswer } from './questionnaire.ts';

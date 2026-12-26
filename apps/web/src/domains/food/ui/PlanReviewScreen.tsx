@@ -49,6 +49,8 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
   const [date, setDate] = useState<CivilDate>(today);
   const [error, setError] = useState<string | null>(null);
   const [said, setSaid] = useState('');
+  // Kept apart from a command's error: a later read clears only its own, never "conflict.title".
+  const [energyError, setEnergyError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [swapping, setSwapping] = useState<{ plan: MealPlan; item: MealPlanItem } | null>(null);
   const inFlight = useRef(false);
@@ -80,7 +82,8 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
     let live = true;
     void plans.listItemEnergy({ accountId, planId }).then((result) => {
       if (!live) return;
-      if (!result.ok) return setError(readFailureText(result.error));
+      if (!result.ok) return setEnergyError(readFailureText(result.error));
+      setEnergyError(null);
       setRead({ revision, map: new Map(result.value.map((row) => [row.itemId as string, row])) });
     });
     return () => {
@@ -179,9 +182,19 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
         {tPlan('food.plan.review')}
       </h1>
       <p>{tPlan('food.plan.reviewHint')}</p>
-      <DateStepper mode="day" value={date} today={today} onChange={setDate} />
+      <DateStepper
+        mode="day"
+        value={date}
+        today={today}
+        onChange={(next) => {
+          setDate(next);
+          setError(null);
+          setEnergyError(null);
+          setSaid('');
+        }}
+      />
       <p role="alert" className="field__error">
-        {error ?? ''}
+        {error ?? energyError ?? ''}
       </p>
       <p role="status" className={said === tPlan('food.plan.diary.done') ? undefined : 'visually-hidden'}>
         {said}
@@ -290,6 +303,7 @@ function SwapDialog(props: {
 }): ReactElement {
   const { plans, planId, itemId, onClose, onPick } = props;
   const [found, setFound] = useState<Candidates>({ kind: 'loading' });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     void plans.listSwapCandidates({ planId, itemId }).then((result) => {
@@ -298,13 +312,21 @@ function SwapDialog(props: {
     return () => {
       live = false;
     };
-  }, [plans, planId, itemId]);
+  }, [plans, planId, itemId, attempt]);
+  const retry = () => {
+    setFound({ kind: 'loading' });
+    setAttempt((n) => n + 1);
+  };
 
   return (
     <Dialog title={tPlan('food.plan.swap')} open onClose={onClose}>
       {found.kind === 'loading' ? <LoadingState rows={2} /> : null}
       {found.kind === 'error' ? (
-        <ReadError text={found.error.kind === 'locked' ? tPlan('food.plan.locked') : readFailureText(found.error)} />
+        <ReadError
+          text={found.error.kind === 'locked' ? tPlan('food.plan.locked') : readFailureText(found.error)}
+          // A locked meal stays locked: only a failed read is worth another try.
+          {...(found.error.kind === 'locked' ? {} : { onRetry: retry })}
+        />
       ) : null}
       <p role="status">{found.kind === 'ready' && found.recipes.length === 0 ? tPlan('food.plan.noSwap') : null}</p>
       {found.kind === 'ready' && found.recipes.length > 0 ? (

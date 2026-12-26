@@ -49,6 +49,8 @@ export const roFoodPrep = {
   'food.kitchen.timer.stop': 'Oprește cronometrul',
   'food.kitchen.timer.left': 'Timp rămas: {time}',
   'food.kitchen.timer.done': 'Timpul a expirat.',
+  'food.kitchen.timer.stepLeft': 'Pasul {n}: timp rămas {time}',
+  'food.kitchen.timer.stepDone': 'Pasul {n}: timpul a expirat.',
 } as const satisfies Record<string, string>;
 
 export type FoodPrepKey = keyof typeof roFoodPrep;

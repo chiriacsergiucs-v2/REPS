@@ -39,7 +39,14 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
   const [invited, setInvited] = useState(false);
   const [removing, setRemoving] = useState<{ memberId: Uuid; invited: boolean } | null>(null);
 
-  if (group.status === 'loading') return <LoadingState rows={3} />;
+  if (group.status === 'loading') {
+    return (
+      <div className="screen social">
+        <Title>{tSocial('social.group.heading')}</Title>
+        <LoadingState rows={3} />
+      </div>
+    );
+  }
   if (group.status === 'error') {
     return (
       <div className="screen social">
@@ -49,7 +56,9 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
         ) : (
           <ReadError text={readFailureText(group.error)} onRetry={reload} />
         )}
-        <a href={backHref}>{tSocial('social.back')}</a>
+        <a className="link link--standalone" href={backHref}>
+          {tSocial('social.back')}
+        </a>
       </div>
     );
   }
@@ -138,7 +147,9 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
       >
         {tSocial(owner ? 'social.group.delete' : 'social.group.leave')}
       </Button>
-      <a href={backHref}>{tSocial('social.back')}</a>
+      <a className="link link--standalone" href={backHref}>
+        {tSocial('social.back')}
+      </a>
       <ConfirmDialog
         open={removing !== null}
         title={tSocial(removing?.invited ? 'social.group.cancelInviteConfirm' : 'social.group.removeConfirm')}

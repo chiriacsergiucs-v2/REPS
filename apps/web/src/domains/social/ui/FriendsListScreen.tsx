@@ -1,6 +1,6 @@
 // Friends and support groups (Task 406, RT-90): the person's code, requests, friends and groups. A friend's name shows
 // only when the database returns it (the friend chose to share it).
-import { useCallback, useState, type ReactElement } from 'react';
+import { useCallback, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tSocial } from '@reps/i18n/social';
 import type { SocialData } from '@reps/domain-social/data';
@@ -38,6 +38,12 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
   const [rotating, setRotating] = useState(false);
   const [groupName, setGroupName] = useState('');
   const [groupError, setGroupError] = useState<string | undefined>(undefined);
+  const groupField = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  // Where the last command was pressed (a row id or a section), so its refusal shows beside that control.
+  const [pressed, setPressed] = useState('');
+  const press = (at: string) => {
+    if (!busy) setPressed(at);
+  };
   const after = (done: Promise<boolean>) => void done.then((ok) => ok && reload());
   const nameOf = (friend: Friendship) => friend.name ?? tSocial('social.friends.unnamed');
 
@@ -45,11 +51,13 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
   const watch = (row: string, heading: string) =>
     watchRemoval(document.querySelector(`[data-row="${row}"]`), () => document.getElementById(heading));
   const remove = (friend: Friendship) => {
+    press(friend.friendshipId);
     watch(friend.friendshipId, 'social-friends');
     const input = { friendshipId: friend.friendshipId };
     after(run('social_remove_friend', input, (opts) => data.removeFriend(input, opts)));
   };
   const block = (friend: Friendship) => {
+    press(friend.friendshipId);
     watch(friend.friendshipId, 'social-friends');
     const input = { friendshipId: friend.friendshipId };
     after(run('social_block_friend', input, (opts) => data.blockFriend(input, opts)));
@@ -58,16 +66,18 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
     const name = groupName.trim();
     if (name === '' || name.length > GROUP_NAME_MAX) {
       setGroupError(tSocial(name === '' ? 'social.group.nameRequired' : 'social.group.nameTooLong'));
+      groupField.current?.focus();
       return;
     }
     setGroupError(undefined);
+    press('create');
     void run(
       'social_create_group',
       { name },
       (opts) => data.createGroup({ name }, opts),
       (error) => (error.kind === 'invalid' && error.code === 'too_many' ? tSocial('social.group.full') : null),
     ).then((ok) => {
-      if (!ok) return;
+      if (!ok) return groupField.current?.focus();
       setGroupName('');
       reload();
     });
@@ -106,11 +116,29 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
     return accessibleName ? { accessibleName } : {};
   };
 
+  const anchors =
+    overview.status === 'ready'
+      ? [
+          'code',
+          'create',
+          ...overview.value.friends.map((f) => f.friendshipId),
+          ...overview.value.blocked.map((b) => b.blockId),
+          ...overview.value.groups.map((g) => g.groupId),
+        ]
+      : [];
+  const refusalAt = (at: string) =>
+    failure && pressed === at ? (
+      <p role="alert" className="field__error">
+        {failure}
+      </p>
+    ) : null;
+
   return (
     <div className="screen social">
       <Title>{tSocial('social.friends.title')}</Title>
       <p>{tSocial('social.friends.privacy')}</p>
-      {failure ? <p role="alert">{failure}</p> : null}
+      {/* The pressed row may be gone after a reload: its refusal then shows here. */}
+      {failure && !anchors.some((at) => at === pressed) ? <p role="alert">{failure}</p> : null}
       {overview.status === 'loading' ? <LoadingState rows={3} /> : null}
       {overview.status === 'error' ? <ReadError text={readFailureText(overview.error)} onRetry={reload} /> : null}
       {overview.status === 'ready' ? (
@@ -151,6 +179,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                         locked={busy}
                         onChange={(on) => {
                           const input = { friendshipId: id, visibility: on ? ('name' as const) : ('none' as const) };
+                          press(id);
                           after(
                             run('social_set_friend_visibility', input, (opts) => data.setFriendVisibility(input, opts)),
                           );
@@ -160,7 +189,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                     <div className="social__actions">
                       {incoming ? (
                         <Button
-                          variant="primary"
+                          variant="secondary"
                           busy={running('social_accept_friend', {
                             friendshipId: id,
                             shareName: shareOnAccept.has(id),
@@ -169,6 +198,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                           {...named(acceptNames, id)}
                           onPress={() => {
                             const input = { friendshipId: id, shareName: shareOnAccept.has(id) };
+                            press(id);
                             after(run('social_accept_friend', input, (opts) => data.acceptFriend(input, opts)));
                           }}
                         >
@@ -194,6 +224,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                         {tSocial('social.friends.block')}
                       </Button>
                     </div>
+                    {refusalAt(id)}
                   </li>
                 );
               })}
@@ -224,11 +255,15 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                 variant="secondary"
                 busy={running('social_get_friend_code', {})}
                 locked={busy}
-                onPress={() => after(run('social_get_friend_code', {}, (opts) => data.getFriendCode(opts)))}
+                onPress={() => {
+                  press('code');
+                  after(run('social_get_friend_code', {}, (opts) => data.getFriendCode(opts)));
+                }}
               >
                 {tSocial('social.code.show')}
               </Button>
             )}
+            {refusalAt('code')}
           </section>
           {overview.value.blocked.length > 0 ? (
             <section aria-labelledby="social-blocked">
@@ -248,12 +283,14 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                         locked={busy}
                         accessibleName={tSocial('social.blocked.unblockName', { n })}
                         onPress={() => {
+                          press(entry.blockId);
                           watch(entry.blockId, 'social-blocked');
                           after(run('social_unblock', input, (opts) => data.unblock(input, opts)));
                         }}
                       >
                         {tSocial('social.blocked.unblock')}
                       </Button>
+                      {refusalAt(entry.blockId)}
                     </li>
                   );
                 })}
@@ -268,18 +305,27 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
             <ul className="social__list">
               {overview.value.groups.map((group) => (
                 <li key={group.groupId} className="social__item" data-row={group.groupId}>
-                  <h3>{group.state === 'member' ? <a href={groupHref(group.groupId)}>{group.name}</a> : group.name}</h3>
+                  <h3>
+                    {group.state === 'member' ? (
+                      <a className="link link--standalone" href={groupHref(group.groupId)}>
+                        {group.name}
+                      </a>
+                    ) : (
+                      group.name
+                    )}
+                  </h3>
                   {group.state === 'invited' ? (
                     <>
                       <p>{tSocial('social.group.invited')}</p>
                       <div className="social__actions">
                         <Button
-                          variant="primary"
+                          variant="secondary"
                           busy={running('social_join_group', { groupId: group.groupId })}
                           locked={busy}
                           {...named(joinNames, group.groupId)}
                           onPress={() => {
                             const input = { groupId: group.groupId };
+                            press(group.groupId);
                             after(run('social_join_group', input, (opts) => data.joinGroup(input, opts)));
                           }}
                         >
@@ -292,6 +338,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                           {...named(declineNames, group.groupId)}
                           onPress={() => {
                             const input = { groupId: group.groupId };
+                            press(group.groupId);
                             watch(group.groupId, 'social-groups');
                             after(run('social_leave_group', input, (opts) => data.leaveGroup(input, opts)));
                           }}
@@ -303,6 +350,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                   ) : (
                     <p>{tSocial(group.role === 'owner' ? 'social.group.owner' : 'social.group.member')}</p>
                   )}
+                  {refusalAt(group.groupId)}
                 </li>
               ))}
             </ul>
@@ -316,6 +364,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
               <TextField
                 label={tSocial('social.group.name')}
                 value={groupName}
+                inputRef={groupField}
                 onChange={setGroupName}
                 {...(groupError ? { error: groupError } : {})}
               />
@@ -327,6 +376,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
               >
                 {tSocial('social.group.create')}
               </Button>
+              {refusalAt('create')}
             </form>
           </section>
         </>
@@ -363,6 +413,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
         tone="danger"
         onConfirm={() => {
           setRotating(false);
+          press('code');
           after(run('social_rotate_friend_code', {}, (opts) => data.rotateFriendCode(opts)));
         }}
         onCancel={() => setRotating(false)}

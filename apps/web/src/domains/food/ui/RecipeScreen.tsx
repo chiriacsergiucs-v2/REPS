@@ -68,6 +68,7 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [day, setDay] = useState<FoodDay | null>(null);
+  const [dayError, setDayError] = useState<string | null>(null);
   const inFlight = useRef(false);
   const dayRead = useRef(0);
   const toast = useToast();
@@ -92,6 +93,7 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
     const read = await data.getFoodDay({ date: today, accountId });
     if (latest !== dayRead.current) return;
     setDay(read.ok ? read.value : null);
+    setDayError(read.ok ? null : readFailureText(read.error));
   };
 
   const log = async (name: string): Promise<void> => {
@@ -206,6 +208,7 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
             {error ?? ''}
           </p>
           {day ? <DayTotalsLines totals={day.totals} /> : null}
+          {dayError ? <ReadError text={dayError} onRetry={() => void readDay()} /> : null}
           {energy !== null ? (
             <Button variant="primary" busy={busy} onPress={() => void log(recipe.name)}>
               {tRecipe('food.recipe.perPortion.log')}

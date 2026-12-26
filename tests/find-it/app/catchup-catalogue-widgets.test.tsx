@@ -200,7 +200,7 @@ describe('last session', () => {
 
 describe('workout calendar', () => {
   const title = 'widgets.calendar.title';
-  const dayText = (key: WidgetsKey, date: string) =>
+  const dayText = (key: Extract<WidgetsKey, `widgets.calendar.${'none' | 'done' | 'future'}`>, date: string) =>
     tWidgets(key, { day: formatCivilDate(date as CivilDate, 'dayMonth') });
   test('loading', async () => {
     const view = open('workout_calendar', title, ({ strength }) => void (strength.listSessions = never));

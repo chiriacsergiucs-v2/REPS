@@ -3,7 +3,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
-import type { AccountId } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import type { Instant } from '@reps/shared/time';
 import { trainingPlaceKey } from '../../../apps/web/src/platform/device-preferences.ts';

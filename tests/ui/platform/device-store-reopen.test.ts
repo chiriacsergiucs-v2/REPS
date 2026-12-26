@@ -27,7 +27,7 @@ describe('closed device-store connection', () => {
       return original.apply(this, args);
     });
     await draftStore.put({ accountId: A });
-    const first = used[0]!;
+    const first = used[0] as IDBDatabase;
     first.close();
     first.onclose?.(new Event('close'));
     expect(await draftStore.get(A)).toEqual({ ok: true, value: { accountId: A } });

@@ -50,7 +50,8 @@ export const foodCatalogIssues: FoodCatalogIssues = {
     for (const [index, photo] of report.photos.entries()) {
       const position = index + 1;
       const path = `${opts.accountId}/${opts.operationId}/${position}.${EXTENSIONS[photo.type]}`;
-      const body = 'data' in photo ? photo.data : photo;
+      const prepared: UploadPhoto = photo;
+      const body = 'data' in prepared ? prepared.data : prepared;
       const sent = await uploadFile(BUCKET, path, body, photo.type);
       if (sent.kind === 'refused') return err({ kind: 'upload_refused', position });
       if (sent.kind !== 'stored') return err(sent);

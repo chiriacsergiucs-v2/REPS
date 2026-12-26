@@ -28,7 +28,7 @@ describe('SCR-023 month steps and failed reads', () => {
 
   test.each([
     ['offline', 'calendar.offlineNotLoaded', 'calendar.loadFailed'],
-    ['server', 'calendar.loadFailed', 'calendar.offlineNotLoaded'],
+    ['unconfirmed', 'calendar.loadFailed', 'calendar.offlineNotLoaded'],
   ] as const)('a %s failure has its own text and retry reads again', async (kind, shown, absent) => {
     const strength = fakeStrength();
     const read = strength.calendarDays;

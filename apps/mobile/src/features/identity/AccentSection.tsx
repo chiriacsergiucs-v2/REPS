@@ -32,7 +32,7 @@ export function AccentSection() {
               accessibilityHint={t('account.theme.accent')}
               accessibilityState={{ selected, checked: selected }}
               onPress={() => setAccent(value)}
-              style={{
+              style={({ pressed }) => ({
                 width: MIN_TARGET,
                 height: MIN_TARGET,
                 borderRadius: MIN_TARGET / 2,
@@ -40,7 +40,8 @@ export function AccentSection() {
                 borderWidth: selected ? 4 : 1,
                 borderColor: selected ? theme.colors.ink : theme.colors.controlBorder,
                 backgroundColor: own[value],
-              }}
+                opacity: pressed ? 0.8 : 1,
+              })}
             />
           );
         })}

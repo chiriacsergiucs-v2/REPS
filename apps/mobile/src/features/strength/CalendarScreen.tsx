@@ -146,7 +146,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
                     accessibilityLabel={label}
                     accessibilityState={{ selected: chosen === date }}
                     onPress={() => void open(date, n)}
-                    style={{
+                    style={({ pressed }) => ({
                       flex: 1,
                       minHeight: MIN_TARGET,
                       alignItems: 'center',
@@ -155,7 +155,8 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
                       borderWidth: date === today || chosen === date ? 2 : 0,
                       borderColor: theme.colors.focus,
                       backgroundColor: n > 0 ? theme.colors.surface200 : 'transparent',
-                    }}
+                      opacity: pressed ? 0.8 : 1,
+                    })}
                   >
                     <AppText color={n > 0 ? 'focus' : 'ink'}>{String(Number(date.slice(8)))}</AppText>
                     {/* The dot marks a day with a workout without colour; the count is in the name. */}

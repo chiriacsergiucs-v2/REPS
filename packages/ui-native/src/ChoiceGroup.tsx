@@ -57,7 +57,7 @@ export function ChoiceGroup<V extends string>({
               accessibilityState={{ selected, checked: selected, disabled }}
               disabled={disabled}
               onPress={() => onChange(option.value)}
-              style={{
+              style={({ pressed }) => ({
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: stack ? 'flex-start' : 'center',
@@ -70,8 +70,8 @@ export function ChoiceGroup<V extends string>({
                 borderColor: selected ? theme.colors.focus : theme.colors.controlBorder,
                 backgroundColor: theme.colors.surface200,
                 overflow: 'hidden',
-                opacity: disabled ? 0.4 : 1,
-              }}
+                opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
+              })}
             >
               {/* The web's brand tint (18% of the brand); the solid brand pill is the primary button's. */}
               {selected ? (

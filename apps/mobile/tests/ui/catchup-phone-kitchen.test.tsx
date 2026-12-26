@@ -310,7 +310,7 @@ describe('an unconfirmed generated plan', () => {
       .fn()
       .mockResolvedValueOnce(err({ kind: 'unconfirmed' }))
       .mockResolvedValue(err({ kind: 'offline' }));
-    await open(<PlanBuilderScreen variant="goal" grid={false} />);
+    await open(<PlanBuilderScreen variant="slots" grid={false} />);
     for (const [field, value] of [
       ['energy', '2000'],
       ['protein', '120'],
@@ -320,6 +320,10 @@ describe('an unconfirmed generated plan', () => {
     }
     for (const box of screen.getAllByRole('checkbox', { name: 'Terci' })) await fireEvent.press(box);
     await type(tPlan('food.plan.generate.portion', { recipe: 'Terci' }), '200');
+    // A draft needs a day type for each of the seven days.
+    for (const rest of screen.getAllByRole('radio', { name: tPlan('food.plan.generate.rest') })) {
+      await fireEvent.press(rest);
+    }
     await press(tPlan('food.plan.generate.submit'));
     await press(tPlan('food.plan.generate.save'));
     await waitFor(() => expect(mockPorts.foodPlans.savePlan).toHaveBeenCalledTimes(1));

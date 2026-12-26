@@ -45,8 +45,8 @@ jest.mock('../../src/platform/journal.ts', () => ({
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 /** One fake per port method; a method a test did not set answers "offline". */
 const mockPorts: Record<string, jest.Mock> = {};
-const mockPort = () =>
-  new Proxy(
+function mockPort() {
+  return new Proxy(
     {},
     {
       get: (_target, name: string) =>
@@ -55,6 +55,7 @@ const mockPort = () =>
           : (mockPorts[name] ??= jest.fn(async () => ({ ok: false, error: { kind: 'offline' } }))),
     },
   );
+}
 jest.mock('@reps/domain-transfer', () => ({
   ...jest.requireActual('@reps/domain-transfer'),
   transferData: mockPort(),
@@ -448,9 +449,13 @@ describe('audit B6: pull to refresh on the clients', () => {
     await open(<ClientsScreen />);
     await screen.findByText(t('conn.noClients'));
     const reads = mockPorts.listMyConnections?.mock.calls.length ?? 0;
-    const [control] = screen.container.queryAll((node) => typeof node.props.onRefresh === 'function');
-    expect(control).toBeTruthy();
-    await act(async () => control?.props.onRefresh());
+    // The refresh control is a prop of the scroll view, not a host node of its own.
+    const [list] = screen.container.queryAll((node) => node.props.refreshControl !== undefined);
+    expect(list).toBeTruthy();
+    // Not returned: the refresh settles only after the read, which runs once this act ends.
+    await act(async () => {
+      void list?.props.refreshControl.props.onRefresh();
+    });
     await waitFor(() => expect(mockPorts.listMyConnections?.mock.calls.length).toBeGreaterThan(reads));
   });
 });

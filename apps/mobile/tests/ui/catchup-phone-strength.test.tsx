@@ -247,9 +247,13 @@ describe('audit B6: pull to refresh on the workouts', () => {
     await open(<WorkoutsScreen />);
     await waitFor(() => expect(strength.listSessions).toHaveBeenCalled());
     const reads = strength.listSessions?.mock.calls.length;
-    const [control] = screen.container.queryAll((node) => typeof node.props.onRefresh === 'function');
-    expect(control).toBeTruthy();
-    await act(async () => control?.props.onRefresh());
+    // The refresh control is a prop of the scroll view, not a host node of its own.
+    const [list] = screen.container.queryAll((node) => node.props.refreshControl !== undefined);
+    expect(list).toBeTruthy();
+    // Not returned: the refresh settles only after the read, which runs once this act ends.
+    await act(async () => {
+      void list?.props.refreshControl.props.onRefresh();
+    });
     await waitFor(() => expect(strength.listSessions?.mock.calls.length).toBeGreaterThan(reads));
   });
 });

@@ -103,6 +103,13 @@ select is((select count(*)::int from pg_index i join pg_attribute a on a.attreli
             where i.indrelid = 'public.food_entries'::regclass and i.indpred is not null
               and a.attname in ('copied_from', 'replaced_by')), 2,
   'T-199 copied_from and replaced_by of food_entries each lead a partial index');
+-- The planner's choice needs the account to be a small part of the table: with 60 accounts it sometimes preferred a
+-- sequential scan (flaky T-199). More rows for the other accounts make the index path clearly the cheaper one.
+insert into public.strength_sessions (id, client_id, session_date, entry_zone, source, created_operation_id)
+select gen_random_uuid(), tap.acct(g), date '2026-10-01' - d, 'Europe/Bucharest', 'logged', gen_random_uuid()
+from generate_series(1, 60) g cross join generate_series(1, 600) d where g <> 7;
+analyze public.strength_sessions;
+
 -- No read path above needs a sequential scan of a journal table for one client. Only the journal table counts: the
 -- row-level security subplans read small tables (health consent), where the planner may rightly scan.
 select ok(not jsonb_path_exists(tap.plan_of(:me, $$ select s.id from public.strength_sessions s

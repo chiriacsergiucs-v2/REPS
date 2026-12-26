@@ -83,6 +83,7 @@ export function SessionScreen({
   const [message, setMessage] = useState<string | null>(null);
   // The date as typed: a date field reports every step (a year typed digit by digit), so it is saved on blur.
   const [dateDraft, setDateDraft] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const watchRemoval = useFocusAfterRemoval();
   const heading = useRef<HTMLHeadingElement>(null);
   useDocumentTitle(
@@ -115,7 +116,7 @@ export function SessionScreen({
     return () => {
       live = false;
     };
-  }, [data, sessionId]);
+  }, [data, sessionId, attempt]);
 
   if (session === 'loading') return <LoadingState rows={3} />;
   if (session === 'missing' || session === 'failed') {
@@ -124,6 +125,17 @@ export function SessionScreen({
         <h1 tabIndex={-1} className="screen__title">
           {session === 'missing' ? t('session.missing') : t('error.generic')}
         </h1>
+        {session === 'failed' ? (
+          <Button
+            variant="secondary"
+            onPress={() => {
+              setSession('loading');
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {t('action.retry')}
+          </Button>
+        ) : null}
         <a className="link" href={nav.href(nav.workouts)}>
           {t('session.goToWorkouts')}
         </a>

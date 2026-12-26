@@ -70,6 +70,9 @@ export type LabelEntryMode =
   | { kind: 'replace'; sourceId: Uuid; date: CivilDate | null };
 
 export interface LabelEntryScreenProps extends FoodContext {
+  /** The add screen's tab named by the URL, so Back returns to it; absent, the screen holds its own. */
+  tab?: string | null;
+  onTab?: (tab: string) => void;
   mode: LabelEntryMode;
   /** The optional nutrient fields (F-094), passed only when the feature is enabled (ADR-015). */
   NutrientsSlot?: ComponentType<NutrientFieldsProps> | undefined;
@@ -169,11 +172,16 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   const initialDate = (mode.kind === 'edit' ? null : mode.date) ?? today;
   // The catalog product the form is filled from: given by the route, or picked in the search tab.
   const [product, setProduct] = useState(props.product);
-  const [tab, setTab] = useState<AddTab>('manual');
+  const [ownTab, setOwnTab] = useState<string>('manual');
   const tabs: ReadonlyArray<AddTab> =
     mode.kind === 'new' && !props.product && (props.SearchTab || props.RecentTab)
       ? [...(props.SearchTab ? (['search'] as const) : []), ...(props.RecentTab ? (['recent'] as const) : []), 'manual']
       : [];
+  const tab: AddTab = tabs.find((value) => value === (props.tab ?? ownTab)) ?? 'manual';
+  const setTab = (next: AddTab) => {
+    setOwnTab(next);
+    props.onTab?.(next);
+  };
   const [draft, setDraft] = useState<LabelEntryDraft>(() =>
     product ? catalogDraft(product, initialDate, zone) : emptyDraft(initialDate, zone),
   );

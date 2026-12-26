@@ -180,11 +180,19 @@ export interface TrendsScreenProps {
   /** The civil date of today (D-306), the last day of every range. */
   today: CivilDate;
   reads: Pick<FoodSeriesReads, 'getDailySeries'>;
+  /** The range named by the URL, as History keeps it; absent, the screen holds its own. */
+  range?: string | null;
+  onRange?: (days: TrendRange) => void;
 }
 
-export function TrendsScreen({ today, reads }: TrendsScreenProps): ReactElement {
+export function TrendsScreen({ today, reads, range: named, onRange }: TrendsScreenProps): ReactElement {
   useDocumentTitle(tTrends('food.trends.title'));
-  const [range, setRange] = useState<TrendRange>(90);
+  const [ownRange, setOwnRange] = useState<TrendRange>(90);
+  const range = TREND_RANGES.find((days) => String(days) === named) ?? ownRange;
+  const setRange = (days: TrendRange) => {
+    setOwnRange(days);
+    onRange?.(days);
+  };
   const [attempt, setAttempt] = useState(0);
   // The answer is kept with the question it answers, so a new range or a retry shows "loading" until its own arrives.
   const asked = `${range}-${attempt}`;

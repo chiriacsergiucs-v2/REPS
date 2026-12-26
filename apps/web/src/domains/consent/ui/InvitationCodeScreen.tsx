@@ -85,6 +85,7 @@ export function InvitationCodeScreen({
           }}
           autoComplete="off"
           autoCapitalize="characters"
+          spellCheck={false}
           {...(error ? { error } : {})}
         />
         <Button variant="primary" type="submit" busy={busy}>

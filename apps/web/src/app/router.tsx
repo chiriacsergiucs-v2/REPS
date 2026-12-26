@@ -28,8 +28,9 @@ function currentPath(): string {
   return inside === '' ? '/' : inside;
 }
 
-type HistoryState = { repsPrev?: string; repsPrevQuery?: string } | null;
-type Navigate = (to: string, options?: { replace?: boolean }) => void;
+type HistoryState = { repsPrev?: string; repsPrevQuery?: string; repsKey?: number } | null;
+/** `view` changes only what the screen shows (a tab, a range): the screen stays, so no leave guard is asked. */
+type Navigate = (to: string, options?: { replace?: boolean; view?: boolean }) => void;
 /**
  * `launch` is true while the first path of this app start is shown: no in-app navigation and no history step has
  * happened yet. A launch at `/jurnal` with a draft opens SCR-021, an in-app visit does not (UI-D23, RV3-008).
@@ -37,12 +38,46 @@ type Navigate = (to: string, options?: { replace?: boolean }) => void;
 type RouterValue = { path: string; search: string; navigate: Navigate; launch: boolean };
 const RouterContext = createContext<RouterValue | null>(null);
 
+let lastKey = Date.now();
+/** Names a history entry, so its scroll position can be found again. */
+const newKey = (): number => ++lastKey;
+
 const DATE_TAIL = /\/\d{4}-\d{2}-\d{2}$/;
 const pathOf = (to: string): string => to.split('?')[0] ?? '';
 /** Only the date at the end of the path differs: a DateStepper step, which keeps the screen mounted. */
 function isDateStep(from: string, to: string): boolean {
   const [a, b] = [pathOf(from), pathOf(to)];
   return a !== b && a.replace(DATE_TAIL, '') === b.replace(DATE_TAIL, '');
+}
+
+/** How long a returned-to screen has to load enough content for its old scroll position. */
+const RESTORE_MS = 5000;
+const USER_SCROLL = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+
+/**
+ * Scrolls to `top` once the page is tall enough (the data has loaded), or as far as it goes after RESTORE_MS. The
+ * person's own input cancels it. Returns the cancel.
+ */
+function restoreScroll(top: number): () => void {
+  const deadline = performance.now() + RESTORE_MS;
+  let frame = 0;
+  const cancel = () => {
+    cancelAnimationFrame(frame);
+    for (const name of USER_SCROLL) window.removeEventListener(name, cancel);
+  };
+  // In a frame, so it runs after the shell has moved the focus to the heading.
+  const step = () => {
+    const room = document.documentElement.scrollHeight - window.innerHeight;
+    if (room < top && performance.now() < deadline) {
+      frame = requestAnimationFrame(step);
+      return;
+    }
+    cancel();
+    window.scrollTo(0, top);
+  };
+  for (const name of USER_SCROLL) window.addEventListener(name, cancel, { passive: true });
+  frame = requestAnimationFrame(step);
+  return cancel;
 }
 
 export function RouterProvider({ children }: { children: ReactNode }): ReactElement {
@@ -70,31 +105,66 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
       [...guards.current].find((g) => g.dirty() && !(g.staysOnDateStep && isDateStep(currentPathShown.current, to))),
     [],
   );
-  const move = useCallback<Navigate>((to, options) => {
-    const prev = currentPath();
-    const query = window.location.search;
-    const url = href(to);
-    if (options?.replace) {
-      const state = (window.history.state as HistoryState) ?? {};
-      window.history.replaceState(state, '', url);
-    } else {
-      window.history.pushState({ repsPrev: prev, repsPrevQuery: prev + query }, '', url);
-    }
-    currentPathShown.current = currentPath();
-    shownRef.current = window.location.href;
-    shownState.current = (window.history.state as HistoryState) ?? null;
-    setLaunch(false);
-    setLocation({ path: currentPath(), search: window.location.search });
+  // Scroll position of each history entry that was left, by its key.
+  const positions = useRef(new Map<number, number>());
+  const cancelRestore = useRef<() => void>(() => undefined);
+  const rememberScroll = useCallback(() => {
+    cancelRestore.current();
+    const key = shownState.current?.repsKey;
+    if (key !== undefined) positions.current.set(key, window.scrollY);
   }, []);
+
+  const move = useCallback<Navigate>(
+    (to, options) => {
+      rememberScroll();
+      const prev = currentPath();
+      const query = window.location.search;
+      const url = href(to);
+      if (options?.replace) {
+        const state = (window.history.state as HistoryState) ?? {};
+        window.history.replaceState(state, '', url);
+      } else {
+        window.history.pushState({ repsPrev: prev, repsPrevQuery: prev + query, repsKey: newKey() }, '', url);
+      }
+      currentPathShown.current = currentPath();
+      shownRef.current = window.location.href;
+      shownState.current = (window.history.state as HistoryState) ?? null;
+      setLaunch(false);
+      setLocation({ path: currentPath(), search: window.location.search });
+    },
+    [rememberScroll],
+  );
 
   const navigate = useCallback<Navigate>(
     (to, options) => {
-      const guard = holding(to);
+      const guard = options?.view ? undefined : holding(to);
       if (guard) guard.ask(() => move(to, options));
       else move(to, options);
     },
     [move, holding],
   );
+
+  // The router restores the scroll itself, after the data has loaded; a reload is left to the browser.
+  useEffect(() => {
+    const manual = () => {
+      window.history.scrollRestoration = 'manual';
+    };
+    const auto = () => {
+      window.history.scrollRestoration = 'auto';
+    };
+    manual();
+    window.addEventListener('pagehide', auto);
+    window.addEventListener('pageshow', manual);
+    const state = (window.history.state as HistoryState) ?? {};
+    if (state.repsKey === undefined) window.history.replaceState({ ...state, repsKey: newKey() }, '');
+    shownState.current = window.history.state as HistoryState;
+    return () => {
+      auto();
+      cancelRestore.current();
+      window.removeEventListener('pagehide', auto);
+      window.removeEventListener('pageshow', manual);
+    };
+  }, []);
 
   useEffect(() => {
     const onPop = () => {
@@ -108,6 +178,12 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
         window.history.pushState(shownState.current ?? {}, '', shownRef.current);
         guard.ask(() => move(to));
         return;
+      }
+      if (left) {
+        rememberScroll();
+        const key = (window.history.state as HistoryState)?.repsKey;
+        const top = key === undefined ? undefined : positions.current.get(key);
+        if (top) cancelRestore.current = restoreScroll(top);
       }
       currentPathShown.current = currentPath();
       shownRef.current = window.location.href;
@@ -140,7 +216,7 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
       window.removeEventListener('popstate', onPop);
       document.removeEventListener('click', onClick);
     };
-  }, [navigate, move, holding]);
+  }, [navigate, move, holding, rememberScroll]);
 
   const value = useMemo(() => ({ ...location, navigate, launch }), [location, navigate, launch]);
   return (

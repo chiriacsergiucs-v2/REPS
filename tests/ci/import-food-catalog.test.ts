@@ -21,7 +21,7 @@ const HEADER = [
   'states_tags',
   'data_quality_errors_tags',
   'generic_name',
-  'stores_tags',
+  'stores',
 ];
 const line = (cells: Partial<Record<string, string>>) =>
   HEADER.map(

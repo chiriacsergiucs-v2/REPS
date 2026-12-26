@@ -71,7 +71,9 @@ export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogPr
       onCreated(exercise);
     };
 
-    const shown = (ctx.online && found.text === text ? found.rows : []).filter((entry) => !findSameName(entry.name, exercises));
+    const shown = (ctx.online && found.text === text ? found.rows : []).filter(
+      (entry) => !findSameName(entry.name, exercises),
+    );
     if (shown.length === 0) return <Problem text={error} />;
     return (
       <section aria-label={tExerciseCatalog('picker.catalog.title')}>

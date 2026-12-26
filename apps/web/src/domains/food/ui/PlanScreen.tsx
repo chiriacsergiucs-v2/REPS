@@ -42,12 +42,7 @@ import {
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import { DiscardDialog } from './DiscardDialog.tsx';
-import {
-  matchesTimeCost,
-  NO_TIME_COST,
-  type TimeCostChoice,
-  type TimeCostFiltersProps,
-} from './TimeCostFilters.tsx';
+import { matchesTimeCost, NO_TIME_COST, type TimeCostChoice, type TimeCostFiltersProps } from './TimeCostFilters.tsx';
 import './food.css';
 
 export interface PlanScreenProps extends FoodContext, PlanAdapters {

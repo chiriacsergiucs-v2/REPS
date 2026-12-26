@@ -49,10 +49,8 @@ export function ExerciseCatalog(props: {
 
   const pick = async (entry: CatalogExercise) => {
     setMessage(null);
-    const created = await runWithPending(
-      pendingKey(accountId, 'strength_create_exercise'),
-      entry.name,
-      (operationId) => strengthData.createExercise(entry.name, { operationId, accountId }),
+    const created = await runWithPending(pendingKey(accountId, 'strength_create_exercise'), entry.name, (operationId) =>
+      strengthData.createExercise(entry.name, { operationId, accountId }),
     );
     if (!created.ok) return setMessage(commandText(created.error));
     let { exercise } = created.value;
@@ -71,7 +69,9 @@ export function ExerciseCatalog(props: {
     onCreated(exercise);
   };
 
-  const shown = (online && found.text === text ? found.rows : []).filter((entry) => !findSameName(entry.name, exercises));
+  const shown = (online && found.text === text ? found.rows : []).filter(
+    (entry) => !findSameName(entry.name, exercises),
+  );
   return (
     <>
       {shown.length > 0 ? (

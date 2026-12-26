@@ -114,6 +114,8 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
       if (!anchor || !raw || raw.startsWith('#') || anchor.target || anchor.hasAttribute('download')) return;
       const url = new URL(anchor.href, window.location.href);
       if (url.origin !== window.location.origin || !url.pathname.startsWith(base)) return;
+      // the design lab is its own page (ADR-056), not a route of this app
+      if (url.pathname.startsWith(`${base}design/`)) return;
       event.preventDefault();
       navigate(`${url.pathname.slice(base.length - 1)}${url.search}`);
     };

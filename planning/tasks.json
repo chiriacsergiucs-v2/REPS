@@ -46154,6 +46154,33 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 920,
+      "title": "Design system generator as a page linked from the account screen",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a signed-in user on the account screen, when they follow the design generator link, then the generator page opens.",
+          "Given the generator page, when a style is generated, then the Reps preview changes and the app theme does not.",
+          "Given the built page, when it runs, then the content security policy blocks nothing it needs."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request 511 (ADR-056). Built; local lint, typecheck, unit, UI and build tests pass; browser check of the built page at phone and desktop width with no policy violation. NOT done: no new tests (D-729); not merged, not deployed.",
+      "history": [
+        {
+          "date": "2026-12-26",
+          "note": "Created on the owner's request (ADR-056)."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

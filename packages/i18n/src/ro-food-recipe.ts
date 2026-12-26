@@ -69,6 +69,7 @@ export const roFoodRecipe = {
   'food.filter.expensive': 'Ridicat',
   'food.filter.anyCost': 'Orice cost',
   'food.filter.count': 'Rețete afișate: {n}',
+  'food.library.capped': 'Primele {n} rețete. Restrânge căutarea.',
 } as const satisfies Record<string, string>;
 
 export type FoodRecipeKey = keyof typeof roFoodRecipe;

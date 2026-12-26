@@ -45,6 +45,8 @@ export function PrepSessionScreen(props: PrepSessionScreenProps): ReactElement {
 
   const answer = load.status === 'ready' ? load.value.read : undefined;
   const session = answer ? buildPrepSession(answer) : null;
+  // A copied library recipe has no weighed batch and no ingredient rows, so the sum leaves it out.
+  const skipped = answer?.recipes.filter((r) => r.batchWeightGrams === null).map((r) => r.name) ?? [];
   const toPlan = (
     <a className="link link--standalone" href={props.planHref}>
       {tPrep('food.prep.toPlan')}
@@ -105,6 +107,7 @@ export function PrepSessionScreen(props: PrepSessionScreenProps): ReactElement {
             </ul>
           </Card>
           <Card title={tPrep('food.prep.ingredients')}>
+            {skipped.length > 0 ? <p>{tPrep('food.prep.notIncluded', { names: skipped.join(', ') })}</p> : null}
             <ul className="food__list">
               {session.value.ingredients.map((line) => (
                 <li key={line.foodId} className="food__entry">

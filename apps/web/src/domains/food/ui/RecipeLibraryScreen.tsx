@@ -21,6 +21,7 @@ import {
   readFailureText,
   TextField,
   useDocumentTitle,
+  useFocusRefusal,
   useLoad,
   useToast,
   ReadError,
@@ -72,33 +73,25 @@ export function RecipeLibraryScreen(props: RecipeLibraryScreenProps): ReactEleme
   );
 }
 
+/** The database answers at most this many (C-FO-101). */
+const SEARCH_CAP = 50;
+
 function Search(props: RecipeLibraryScreenProps): ReactElement {
   const { library, query, choice, limits, onSearch, Filters } = props;
   const [text, setText] = useState(query);
   const [missing, setMissing] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [form, refused] = useFocusRefusal<HTMLFormElement>();
   useDocumentTitle(tRecipe('food.library.title'));
   const maxCookMinutes = limits?.maxCookMinutes;
   const maxCostLevel = limits?.maxCostLevel;
-  const read = useCallback(
-    async () =>
-      query === ''
-        ? ok<LibraryRecipe[] | null>(null)
-        : library.search({
-            query,
-            ...(maxCookMinutes === undefined ? {} : { maxCookMinutes }),
-            ...(maxCostLevel === undefined ? {} : { maxCostLevel }),
-          }),
-    [library, query, maxCookMinutes, maxCostLevel],
-  );
-  const [load, reload] = useLoad<LibraryRecipe[] | null, { readonly kind: string }>(read);
   const search = (): void => {
     const asked = text.trim();
     setMissing(asked === '');
-    if (asked === '') return;
-    if (asked === query) return reload();
+    if (asked === '') return refused();
+    if (asked === query) return setAttempt((n) => n + 1);
     onSearch(asked, choice);
   };
-  const found = load.status === 'ready' ? load.value : null;
 
   return (
     <>
@@ -106,6 +99,7 @@ function Search(props: RecipeLibraryScreenProps): ReactElement {
         {tRecipe('food.library.title')}
       </h1>
       <form
+        ref={form}
         role="search"
         onSubmit={(event) => {
           event.preventDefault();
@@ -116,6 +110,7 @@ function Search(props: RecipeLibraryScreenProps): ReactElement {
           label={tRecipe('food.library.search')}
           value={text}
           onChange={setText}
+          search
           {...(missing ? { error: tRecipe('food.library.queryRequired') } : {})}
         />
         <Button variant="primary" onPress={search}>
@@ -123,15 +118,62 @@ function Search(props: RecipeLibraryScreenProps): ReactElement {
         </Button>
       </form>
       {Filters ? <Filters value={choice} onChange={(next) => onSearch(query, next)} /> : null}
+      {/* Keyed by what was asked, so the answer to an earlier query is never shown for this one. */}
+      <Results
+        key={JSON.stringify([query, maxCookMinutes, maxCostLevel])}
+        library={library}
+        query={query}
+        maxCookMinutes={maxCookMinutes}
+        maxCostLevel={maxCostLevel}
+        attempt={attempt}
+        recipeHref={props.recipeHref}
+      />
+    </>
+  );
+}
+
+function Results({
+  library,
+  query,
+  maxCookMinutes,
+  maxCostLevel,
+  attempt,
+  recipeHref,
+}: {
+  library: FoodLibrary;
+  query: string;
+  maxCookMinutes: LibraryFilters['maxCookMinutes'] | undefined;
+  maxCostLevel: LibraryFilters['maxCostLevel'] | undefined;
+  /** A new number asks the same query again. */
+  attempt: number;
+  recipeHref(id: Uuid): string;
+}): ReactElement {
+  const read = useCallback(async () => {
+    void attempt;
+    return query === ''
+      ? ok<LibraryRecipe[] | null>(null)
+      : library.search({
+          query,
+          ...(maxCookMinutes === undefined ? {} : { maxCookMinutes }),
+          ...(maxCostLevel === undefined ? {} : { maxCostLevel }),
+        });
+  }, [library, query, maxCookMinutes, maxCostLevel, attempt]);
+  const [load, reload] = useLoad<LibraryRecipe[] | null, { readonly kind: string }>(read);
+  const found = load.status === 'ready' ? load.value : null;
+  const count = (shown: number): string =>
+    tRecipe(shown >= SEARCH_CAP ? 'food.library.capped' : 'food.filter.count', { n: String(shown) });
+
+  return (
+    <>
       {load.status === 'loading' ? <LoadingState rows={3} /> : null}
       {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
-      <p role="status">{found ? tRecipe('food.filter.count', { n: String(found.length) }) : ''}</p>
+      <p role="status">{found ? count(found.length) : ''}</p>
       {found && found.length === 0 ? <EmptyState text={tRecipe('food.library.empty')} /> : null}
       {found && found.length > 0 ? (
         <ul className="food__list">
           {found.map((recipe) => (
             <li key={recipe.id} className="food__entry">
-              <a className="link link--standalone food__entry-text" href={props.recipeHref(recipe.id)}>
+              <a className="link link--standalone food__entry-text" href={recipeHref(recipe.id)}>
                 {recipe.title}
               </a>
               <span className="food__meta">{meta(recipe)}</span>

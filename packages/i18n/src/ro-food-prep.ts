@@ -15,6 +15,7 @@ export const roFoodPrep = {
   'food.prep.batch': '{grams} g de „{name}”',
   'food.prep.ingredients': 'Ingrediente',
   'food.prep.minutes': '{n} min',
+  'food.prep.notIncluded': 'Neincluse, fiindcă sunt rețete copiate fără ingrediente: {names}.',
 
   'food.steps.title': 'Pași de preparare',
   'food.steps.empty': 'Rețeta nu are pași încă.',

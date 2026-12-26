@@ -1,7 +1,7 @@
 // The client home's widget views (SCR-010, F-098, Task 757): each type of `specs.ts` with its title and its content.
 // The content is the domain's existing section, which loads, empties and fails on its own (SCR-010 States, AC-F098-06).
 // A disabled feature has no view and no spec, so its code stays out of the build (T-201).
-import type { ReactElement } from 'react';
+import { useContext, type ReactElement } from 'react';
 import { FoodDaySummary } from '../../domains/food/index.ts';
 import { WorkoutStartCard } from '../../domains/strength/index.ts';
 import { t } from '@reps/i18n';
@@ -9,12 +9,20 @@ import type { WidgetRegistry } from '@reps/shared/dashboard';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
 import type { WidgetViews } from './DashboardGrid.tsx';
+import { QuietWidgets } from './quiet-widgets.ts';
 import { FOOD_TODAY, WORKOUT_START } from './specs.ts';
 
 function FoodToday(): ReactElement | null {
   const ctx = useFoodContext();
+  const quiet = useContext(QuietWidgets);
   if (!ctx) return null;
-  return <FoodDaySummary {...ctx} addItems={__FEATURE_F_033__ ? ['label', 'energyOnly'] : ['label']} />;
+  return (
+    <FoodDaySummary
+      {...ctx}
+      addItems={__FEATURE_F_033__ ? ['label', 'energyOnly'] : ['label']}
+      addVariant={quiet ? 'secondary' : 'primary'}
+    />
+  );
 }
 
 function WorkoutStart(): ReactElement | null {

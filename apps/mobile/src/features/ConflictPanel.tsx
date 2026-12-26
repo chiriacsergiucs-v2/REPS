@@ -21,7 +21,7 @@ export function ConflictPanel({
     <View style={{ gap: theme.spacing.space2 }}>
       <StatusBanner tone="error" message={t('conflict.title')} />
       {children}
-      <Button label={t('conflict.reapply')} disabled={disabled} onPress={onReapply} />
+      <Button variant="secondary" label={t('conflict.reapply')} disabled={disabled} onPress={onReapply} />
       <Button variant="secondary" label={t('conflict.drop')} disabled={disabled} onPress={onDrop} />
     </View>
   );

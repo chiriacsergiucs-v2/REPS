@@ -5,7 +5,7 @@ import { useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import type { CommandError } from '@reps/backend';
 import type { CivilDate } from '@reps/shared/time';
-import { Button, ChoiceGroup, NumberField, TextField } from '../../../ui-kit/index.ts';
+import { Button, ChoiceGroup, NumberField, TextField, useDiscardGuard } from '../../../ui-kit/index.ts';
 import {
   validateGoalInput,
   type EnergyUnit,
@@ -47,6 +47,11 @@ export function GoalForm({
     carbohydrateG: '',
     effectiveFrom: defaultFrom,
   });
+  // What is already stored (or the empty form): anything else is input a leave would lose.
+  const [baseline, setBaseline] = useState(draft);
+  const discard = useDiscardGuard(
+    (Object.keys(draft) as Array<keyof GoalDraft>).some((key) => draft[key] !== baseline[key]),
+  );
   const [message, setMessage] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -77,6 +82,7 @@ export function GoalForm({
     else {
       setMessage(null);
       setSaved(true);
+      setBaseline(draft);
     }
   };
   return (
@@ -127,9 +133,10 @@ export function GoalForm({
         </p>
       ) : null}
       {saved ? <p role="status">{savedText}</p> : null}
-      <Button variant="primary" busy={busy} onPress={() => void submit()}>
+      <Button variant="primary" type="submit" busy={busy}>
         {submitLabel}
       </Button>
+      {discard}
     </form>
   );
 }

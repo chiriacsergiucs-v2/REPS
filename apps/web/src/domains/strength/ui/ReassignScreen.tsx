@@ -9,7 +9,15 @@ import { newOperationId, type CommandError } from '@reps/backend';
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import { tReassign } from '@reps/i18n/reassign';
-import { Button, Checkbox, ChoiceGroup, EmptyState, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  Checkbox,
+  ChoiceGroup,
+  EmptyState,
+  LoadingState,
+  useDocumentTitle,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import {
   exerciseSetRows,
   previewReassign,
@@ -98,16 +106,13 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
     return (
       <section className="strength strength__reassign">
         {title}
-        <p role="alert">{t(loaded === 'truncated' ? 'state.truncated' : 'error.generic')}</p>
-        <Button
-          variant="secondary"
-          onPress={() => {
+        <ReadError
+          text={t(loaded === 'truncated' ? 'state.truncated' : 'error.generic')}
+          onRetry={() => {
             setLoaded('loading');
             setAttempt((n) => n + 1);
           }}
-        >
-          {t('action.retry')}
-        </Button>
+        />
       </section>
     );
   }
@@ -234,18 +239,13 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
         {notes === 'loading' ? (
           <LoadingState rows={1} />
         ) : notes === 'failed' ? (
-          <>
-            <p role="alert">{tReassign('strength.reassign.notesFailed')}</p>
-            <Button
-              variant="secondary"
-              onPress={() => {
-                setNotes('loading');
-                setNoteAttempt((k) => k + 1);
-              }}
-            >
-              {t('action.retry')}
-            </Button>
-          </>
+          <ReadError
+            text={tReassign('strength.reassign.notesFailed')}
+            onRetry={() => {
+              setNotes('loading');
+              setNoteAttempt((k) => k + 1);
+            }}
+          />
         ) : flagged.length === 0 ? (
           <p>{tReassign('strength.reassign.notesNone')}</p>
         ) : (

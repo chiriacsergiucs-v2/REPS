@@ -1,6 +1,7 @@
 // A server read held in the screen's own state (ADR-011: no global store). It reads when the screen comes into focus, so
 // a change confirmed elsewhere shows at the next look (the native counterpart of the web's refetch on window focus);
-// `reload` reads again.
+// `reload` reads again, and
+// `refresh` also settles once that read has answered (pull to refresh).
 // Task 786: the one focus-aware load hook of the app; it also covers the keyed reads of the strength screens (the former
 // `strength/use-keyed-load.ts`). With `key`, the answer is held with the account and the subject it answers for: an answer
 // for another key reads as loading, so a changed account, date, month or id never shows the previous answer; a null key
@@ -20,18 +21,22 @@ export type LoadOptions = {
 };
 
 /** `read` must be stable (useCallback in the caller): a new function is a new read. */
-export function useLoad<T, E>(read: () => Promise<Result<T, E>>): [Load<T, E>, () => void];
+export function useLoad<T, E>(read: () => Promise<Result<T, E>>): [Load<T, E>, () => void, () => Promise<void>];
 /** Keyed: `read` need not be stable; the latest one is used when `key` changes, on focus and on `reload`. */
 export function useLoad<T, E extends { kind: string }>(
   read: () => Promise<Result<T, E>>,
   options: LoadOptions,
-): [Load<T, E>, () => void];
-export function useLoad<T, E>(read: () => Promise<Result<T, E>>, options?: LoadOptions): [Load<T, E>, () => void] {
+): [Load<T, E>, () => void, () => Promise<void>];
+export function useLoad<T, E>(
+  read: () => Promise<Result<T, E>>,
+  options?: LoadOptions,
+): [Load<T, E>, () => void, () => Promise<void>] {
   const keyed = options !== undefined;
   const key = keyed ? options.key : undefined;
   // `undefined` is the unkeyed form: its stored answer always matches.
   const [stored, setStored] = useState<{ key: string | undefined; load: Load<T, E> } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const waiting = useRef<(() => void)[]>([]); // the refreshes not yet answered
   const latest = useRef({ read, onUnauthenticated: options?.onUnauthenticated });
   useEffect(() => {
     latest.current = { read, onUnauthenticated: options?.onUnauthenticated };
@@ -46,6 +51,7 @@ export function useLoad<T, E>(read: () => Promise<Result<T, E>>, options?: LoadO
       let live = true;
       void latest.current.read().then((result) => {
         if (!live) return;
+        for (const done of waiting.current.splice(0)) done();
         const { onUnauthenticated } = latest.current;
         if (!result.ok && onUnauthenticated && isUnauthenticated(result.error)) return onUnauthenticated();
         setStored({
@@ -61,7 +67,17 @@ export function useLoad<T, E>(read: () => Promise<Result<T, E>>, options?: LoadO
     }, [trigger, attempt]),
   );
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
-  return [stored && stored.key === key ? stored.load : { status: 'loading' }, reload];
+  const idle = key === null;
+  const refresh = useCallback(
+    () =>
+      new Promise<void>((resolve) => {
+        if (idle) return resolve();
+        waiting.current.push(resolve);
+        setAttempt((n) => n + 1);
+      }),
+    [idle],
+  );
+  return [stored && stored.key === key ? stored.load : { status: 'loading' }, reload, refresh];
 }
 
 function isUnauthenticated(error: unknown): boolean {

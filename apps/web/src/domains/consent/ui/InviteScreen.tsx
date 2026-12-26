@@ -5,7 +5,7 @@
 import { useRef, useState, type FormEvent, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
-import { Button, TextField, useFocusRefusal, useFocusWhenLost } from '../../../ui-kit/index.ts';
+import { Button, TextField, useDiscardGuard, useFocusRefusal, useFocusWhenLost } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
 import { Title } from './parts.tsx';
@@ -35,6 +35,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
   const [withheld, setWithheld] = useState<Uuid | null>(null);
   const [form, refused] = useFocusRefusal<HTMLFormElement>();
 
+  const discard = useDiscardGuard(!issued && !withheld && (name !== '' || label !== ''));
   const screen = useRef<HTMLDivElement>(null);
   useFocusWhenLost(issued ? 'issued' : withheld ? 'withheld' : 'form', () =>
     screen.current?.querySelector<HTMLElement>('.consent__panel textarea, .consent__form button, h1'),
@@ -148,6 +149,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
           </Button>
         </form>
       )}
+      {discard}
     </div>
   );
 }

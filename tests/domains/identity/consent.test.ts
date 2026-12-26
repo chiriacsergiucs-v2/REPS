@@ -32,6 +32,10 @@ describe('T-293 consent status', () => {
     expect(consentStatus(latestConsent([old, again]))).toBe('given');
   });
 
+  test('the gate covers Progres, which shows journal data (T14)', () => {
+    expect(isJournalPath('/progres')).toBe(true);
+  });
+
   test('the gate covers the journal, food, workouts and the import, not the account or connections', () => {
     for (const path of ['/jurnal', '/mancare', '/mancare/2026-12-08', '/antrenamente/activ', '/cont/import']) {
       expect(isJournalPath(path)).toBe(true);

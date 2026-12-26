@@ -13,7 +13,14 @@ import {
   type ActivitySourcePreference,
   type StoredActivity,
 } from '@reps/domain-transfer/model';
-import { ChoiceGroup, EmptyState, LoadingState, readFailureText, useDocumentTitle } from '../../../ui-kit/index.ts';
+import {
+  ChoiceGroup,
+  EmptyState,
+  LoadingState,
+  readFailureText,
+  useDocumentTitle,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import type { ActivityContext } from './activity-context.ts';
 import { formatSource } from './activity-format.ts';
 import './transfer.css';
@@ -67,7 +74,7 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
       </h1>
       {loaded.status === 'loading' ? <LoadingState rows={3} /> : null}
       {loaded.status === 'failed' ? (
-        <p role="alert">{readFailureText(loaded.error, t('activitySource.list.loadFailed'))}</p>
+        <ReadError text={readFailureText(loaded.error, t('activitySource.list.loadFailed'))} />
       ) : null}
       {ready ? (
         ready.activities.length === 0 ? (

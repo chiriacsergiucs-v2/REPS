@@ -46,7 +46,7 @@ export default function FoodExportSection({ ctx, save }: { ctx: TransferContext;
       <TextField label={tFood('exportFood.from')} type="date" value={from} onChange={setFrom} />
       <TextField label={tFood('exportFood.to')} type="date" value={to} onChange={setTo} />
       <Button
-        variant="primary"
+        variant="secondary"
         busy={state === 'preparing'}
         onPress={() => void download()}
         {...(reason ? { blockedReason: reason } : {})}

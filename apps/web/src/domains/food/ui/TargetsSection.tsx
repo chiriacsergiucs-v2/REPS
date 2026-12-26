@@ -4,7 +4,15 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { LOCALE, t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { Button, ChoiceGroup, EmptyState, NumberField, readFailureText, TextField } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  ChoiceGroup,
+  EmptyState,
+  NumberField,
+  readFailureText,
+  TextField,
+  useDiscardGuard,
+} from '../../../ui-kit/index.ts';
 import {
   formatAmount,
   TARGET_NUTRIENTS,
@@ -34,6 +42,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
   const inFlight = useRef(false);
   const [saved, setSaved] = useState(false);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  const discard = useDiscardGuard(draft.amount !== '');
 
   useEffect(() => {
     let live = true;
@@ -153,10 +162,11 @@ export function TargetsSection(props: FoodContext): ReactElement {
           </p>
         ) : null}
         {saved ? <p role="status">{t('food.targets.saved')}</p> : null}
-        <Button variant="primary" busy={busy} onPress={() => void submit()}>
+        <Button variant="secondary" type="submit" busy={busy}>
           {t('food.targets.add')}
         </Button>
       </form>
+      {discard}
     </section>
   );
 }

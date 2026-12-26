@@ -4,6 +4,8 @@ import type { EnergyUnit, GoalField } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { ChoiceGroup, TextField } from '@reps/ui-native';
+import { useRef, type ComponentRef } from 'react';
+import type { TextInput } from 'react-native';
 import { DateField } from '../DateField.tsx';
 import { UNIT_KEY, UNITS } from './shared.ts';
 
@@ -30,13 +32,19 @@ export function GoalFields({
   today,
   problems = [],
   onChange,
+  onSubmit,
 }: {
   draft: GoalDraft;
   today: string;
   /** The fields the last save was refused for (the domain's field names); `energy` covers the unit too. */
   problems?: ReadonlyArray<GoalField>;
   onChange: (change: Partial<GoalDraft>) => void;
+  /** The keyboard's "done" key on the last field saves. */
+  onSubmit?: () => void;
 }) {
+  const protein = useRef<ComponentRef<typeof TextInput>>(null);
+  const carbs = useRef<ComponentRef<typeof TextInput>>(null);
+  const fat = useRef<ComponentRef<typeof TextInput>>(null);
   const refused = (field: GoalField, text: string): { errorText?: string } =>
     problems.includes(field) ? { errorText: text } : {};
   const macro = (field: GoalField) => refused(field, tAuditW4('form.zeroOrMore'));
@@ -47,6 +55,8 @@ export function GoalFields({
         value={draft.energy}
         keyboardType="decimal-pad"
         onChangeText={(energy) => onChange({ energy })}
+        returnKeyType="next"
+        onSubmitEditing={() => protein.current?.focus()}
         {...(draft.unit === null ? {} : refused('energy', tAuditW4('form.positive')))}
       />
       <ChoiceGroup
@@ -61,6 +71,9 @@ export function GoalFields({
         value={draft.proteinG}
         keyboardType="decimal-pad"
         onChangeText={(proteinG) => onChange({ proteinG })}
+        ref={protein}
+        returnKeyType="next"
+        onSubmitEditing={() => carbs.current?.focus()}
         {...macro('proteinG')}
       />
       <TextField
@@ -68,6 +81,9 @@ export function GoalFields({
         value={draft.carbohydrateG}
         keyboardType="decimal-pad"
         onChangeText={(carbohydrateG) => onChange({ carbohydrateG })}
+        ref={carbs}
+        returnKeyType="next"
+        onSubmitEditing={() => fat.current?.focus()}
         {...macro('carbohydrateG')}
       />
       <TextField
@@ -75,6 +91,9 @@ export function GoalFields({
         value={draft.fatG}
         keyboardType="decimal-pad"
         onChangeText={(fatG) => onChange({ fatG })}
+        ref={fat}
+        returnKeyType="done"
+        onSubmitEditing={onSubmit}
         {...macro('fatG')}
       />
       <DateField

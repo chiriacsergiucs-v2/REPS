@@ -70,7 +70,12 @@ function FileStep({ ctx }: { ctx: TransferContext }) {
       <WizardDraftKeeper ctx={ctx} />
       <ResumePanel ctx={ctx} />
       <SentImportNotice ctx={ctx} />
-      <Button label={t('import.chooseFile')} onPress={() => void choose()} disabled={reading} />
+      <Button
+        variant={file ? 'secondary' : 'primary'}
+        label={t('import.chooseFile')}
+        onPress={() => void choose()}
+        disabled={reading}
+      />
       <NoteField
         label={t('import.paste.label')}
         hint={t('import.paste.hint')}

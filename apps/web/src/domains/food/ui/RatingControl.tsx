@@ -7,7 +7,7 @@ import { RATING_VALUES, type FoodError, type FoodRatings, type FoodReference, ty
 import { t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { AccountId } from '@reps/shared/ids';
-import { Button, ChoiceGroup, LoadingState, readFailureText, useLoad } from '../../../ui-kit/index.ts';
+import { Button, ChoiceGroup, LoadingState, readFailureText, useLoad, ReadError } from '../../../ui-kit/index.ts';
 import { commandMessage } from './shared.ts';
 
 export interface RatingControlProps {
@@ -53,14 +53,7 @@ export function RatingControl({ ratings, accountId, online, reference }: RatingC
 
   if (load.status === 'loading') return <LoadingState rows={1} />;
   if (load.status === 'error') {
-    return (
-      <div>
-        <p role="alert">{readFailureText(load.error)}</p>
-        <Button variant="secondary" onPress={reload}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
+    return <ReadError text={readFailureText(load.error)} onRetry={reload} />;
   }
   const value = chosen ?? load.value;
   return (

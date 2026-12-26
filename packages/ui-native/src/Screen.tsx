@@ -1,11 +1,19 @@
-import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { createContext, useContext, type ComponentRef, type ReactNode, type RefObject } from 'react';
+import { ScrollView, View, type ScrollViewProps } from 'react-native';
 import { Ambient } from './Ambient.tsx';
 import { useChromeInsets } from './Chrome.tsx';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from './theme.tsx';
 
-export type ScreenProps = { children: ReactNode; scroll?: boolean };
+export type ScreenProps = {
+  children: ReactNode;
+  scroll?: boolean;
+  /** Pull to refresh, on a scrolling screen. */
+  refreshControl?: ScrollViewProps['refreshControl'];
+};
+
+/** The ref a shell gives a scrolling screen below it, so that it can scroll that screen to the top. */
+export const ScreenScrollRef = createContext<RefObject<ComponentRef<typeof ScrollView> | null> | null>(null);
 
 /** The padding of a screen's content: the device's safe area and the shell's bars plus the side padding of the scale (for a list screen). */
 export function useScreenPadding() {
@@ -21,18 +29,21 @@ export function useScreenPadding() {
 }
 
 /** A screen's container: the theme's page colour, the device's safe area and the side padding of the scale. */
-export function Screen({ children, scroll = false }: ScreenProps) {
+export function Screen({ children, scroll = false, refreshControl }: ScreenProps) {
   const theme = useTheme();
   const padding = useScreenPadding();
+  const scrollRef = useContext(ScreenScrollRef);
   if (scroll) {
     return (
       <View style={{ flex: 1, backgroundColor: theme.colors.surface100 }}>
         <Ambient />
         <ScrollView
+          ref={scrollRef}
           style={{ flex: 1 }}
           contentContainerStyle={{ ...padding, flexGrow: 1, gap: theme.spacing.space4 }}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
+          {...(refreshControl ? { refreshControl } : {})}
         >
           {children}
         </ScrollView>

@@ -5,7 +5,7 @@ import { t } from '@reps/i18n';
 import { tSlot } from '@reps/i18n/w4food';
 import { readOrSeedMealSlots, type EntryDetailsDraft, type FoodMealSlots, type MealSlot } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
-import { Button, ChoiceGroup, readFailureText, TextField } from '../../../ui-kit/index.ts';
+import { ChoiceGroup, readFailureText, TextField, ReadError } from '../../../ui-kit/index.ts';
 
 export interface EntryDetailsFieldsProps {
   accountId: AccountId;
@@ -56,12 +56,10 @@ export function EntryDetailsFields(
         />
       ) : null}
       {failed && failed.kind !== 'offline' ? (
-        <div>
-          <p role="alert">{failed.kind === 'consent_required' ? t('consent.required') : readFailureText(failed)}</p>
-          <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-            {t('action.retry')}
-          </Button>
-        </div>
+        <ReadError
+          text={failed.kind === 'consent_required' ? t('consent.required') : readFailureText(failed)}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       ) : null}
       {showTime ? (
         <TextField

@@ -15,7 +15,7 @@ import {
   type MealIdeasReads,
   type MealIdeasResult,
 } from '@reps/domain-food';
-import { Button, EmptyState, LoadingState, readFailureText } from '../../../ui-kit/index.ts';
+import { EmptyState, LoadingState, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import { energyText, type FoodContext } from './shared.ts';
 import './food.css';
 
@@ -96,23 +96,12 @@ export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
           </a>
         </div>
       ) : null}
-      {load.kind === 'readError' ? (
-        <div>
-          <p role="alert">{readFailureText(load.error)}</p>
-          <Button variant="secondary" onPress={retry}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {load.kind === 'readError' ? <ReadError text={readFailureText(load.error)} onRetry={retry} /> : null}
       {load.kind === 'refused' ? (
-        <div>
-          <p role="alert">{t(mealIdeasMessageKey(load.error))}</p>
-          {load.error.kind === 'unit_mismatch' ? null : (
-            <Button variant="secondary" onPress={retry}>
-              {t('action.retry')}
-            </Button>
-          )}
-        </div>
+        <ReadError
+          text={t(mealIdeasMessageKey(load.error))}
+          onRetry={load.error.kind === 'unit_mismatch' ? undefined : retry}
+        />
       ) : null}
       {load.kind === 'ready' ? <Ideas result={load.result} /> : null}
     </div>

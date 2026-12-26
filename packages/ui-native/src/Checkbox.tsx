@@ -31,13 +31,13 @@ export function Checkbox({ label, checked, onChange, errorText, disabled = false
         accessibilityState={{ checked, disabled }}
         disabled={disabled}
         onPress={() => onChange(!checked)}
-        style={{
+        style={({ pressed }) => ({
           flexDirection: 'row',
           alignItems: 'center',
           minHeight: MIN_TARGET,
           gap: theme.spacing.space2,
-          opacity: disabled ? 0.4 : 1,
-        }}
+          opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
+        })}
       >
         <View
           style={{

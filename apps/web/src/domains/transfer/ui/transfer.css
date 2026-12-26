@@ -78,24 +78,22 @@
 }
 .import__steps ol {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-1);
-  margin: 0;
+  margin: var(--space-2) 0;
   padding: 0;
   list-style: none;
 }
+/* A segment of a progress bar, not a control. */
 .import__steps li {
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--card-border);
+  flex: 1;
+  height: var(--space-1);
   border-radius: var(--radius-pill);
-  color: var(--muted);
-  font-size: var(--text-caption-size);
-  line-height: var(--text-caption-line);
+  background: var(--card-border);
 }
-.import__steps li[aria-current='step'] {
-  border-color: var(--focus);
-  background: var(--brand-tint);
-  color: var(--ink);
+.import__steps li.import__step--reached {
+  background: var(--focus);
+}
+.import__step-name {
   font-weight: 700;
 }
 /* A wide table scrolls in its own box, never the page. */

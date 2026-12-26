@@ -11,7 +11,7 @@ import { isJournalPath } from './journal-paths.ts';
 import { LoadingLine } from '../ui.tsx';
 
 /** The tab screens have the tab bar, not Back. */
-const TABS = ['journal', 'food', 'strength', 'connections', 'account'];
+const TABS = ['journal', 'food', 'strength', 'progress', 'connections', 'account'];
 
 const refused = (view: ConsentView) => view.status === 'none' || view.status === 'withdrawn';
 

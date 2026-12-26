@@ -17,6 +17,7 @@ export interface TextFieldProps {
   /** The on-screen keyboard's capitalization (e.g. `characters` for invitation codes). */
   autoCapitalize?: 'off' | 'none' | 'sentences' | 'words' | 'characters';
   readOnly?: boolean;
+  spellCheck?: boolean;
   maxLength?: number;
   autoFocus?: boolean;
   id?: string;
@@ -51,6 +52,7 @@ export function TextField(props: TextFieldProps): ReactElement {
     autoComplete: props.autoComplete,
     inputMode: props.inputMode,
     autoCapitalize: props.autoCapitalize,
+    spellCheck: props.spellCheck,
     'aria-invalid': invalid ? true : undefined,
     'aria-label': props.accessibleName,
     'aria-describedby': describedBy,

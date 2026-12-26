@@ -5,7 +5,7 @@ import type { MessageKey } from '@reps/i18n';
 import type { IconName } from '../ui-kit/index.ts';
 import type { RouteDef } from './route-def.ts';
 import { COACHING_ROUTES } from './routes-coaching.ts';
-import { FOOD_ROUTES } from './routes-food.ts';
+import { FOOD_ROUTES, TRENDS_PATH } from './routes-food.ts';
 import { SETTINGS_ROUTES } from './routes-settings.ts';
 import { STRENGTH_ROUTES } from './routes-strength.ts';
 import { TRANSFER_ROUTES } from './routes-transfer.ts';
@@ -137,11 +137,18 @@ export function screenKey(path: string): string {
 }
 
 /** Routes whose query only picks what the screen shows (a history range, a summary week). */
-const VIEW_QUERY_PATHS: readonly string[] = [PATHS.history, PATHS.weekly];
+const VIEW_QUERY_PATHS: readonly string[] = [PATHS.history, PATHS.weekly, TRENDS_PATH];
+/** A query parameter that only picks a tab of a screen (the add-food screen's). */
+export const TAB_PARAM = 'fila';
 
 /** The part of the query that names another screen: none where it only picks a view, so focus stays on the control. */
 export function screenQuery(path: string, search: string): string {
-  return VIEW_QUERY_PATHS.includes(path) ? '' : search;
+  if (VIEW_QUERY_PATHS.includes(path)) return '';
+  const query = new URLSearchParams(search);
+  if (!query.has(TAB_PARAM)) return search;
+  query.delete(TAB_PARAM);
+  const rest = query.toString();
+  return rest ? `?${rest}` : '';
 }
 
 /**

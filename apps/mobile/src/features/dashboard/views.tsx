@@ -7,16 +7,17 @@ import { t, type MessageKey } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import { FOOD_TODAY, WORKOUT_START } from '@reps/shared/dashboard-specs';
 import { MY_CLIENTS, PENDING_INVITATIONS } from '@reps/shared/dashboard-specs-trainer';
-import { AppText, Button, List, ListRow, TextButton, useTheme } from '@reps/ui-native';
+import { AppText, Button, List, ListRow, StatusBanner, TextButton, useTheme } from '@reps/ui-native';
 import type { AccountId } from '@reps/shared/ids';
 import { useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { DayTotalsLines } from '../food/DayScreen.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { clientHref, foodRoutes, strengthRoutes } from '../routes.ts';
 import { clientLabel, sharedText } from '../coaching/format.ts';
 import { LoadingLine } from '../ui.tsx';
+import { WidgetContext } from '../widget-context.ts';
 import { useLoad } from '../useLoad.ts';
 import type { NativeViews } from './Host.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -27,6 +28,7 @@ import { isFrozen } from '../strength/finish-effect.ts';
 
 function FoodToday() {
   const theme = useTheme();
+  const editing = useContext(WidgetContext)?.editing ?? false;
   const { accountId, today } = useJournalContext();
   const read = useCallback(
     () =>
@@ -42,7 +44,12 @@ function FoodToday() {
       {day.status === 'error' ? <RetryBlock onRetry={reload} error={day.error} /> : null}
       {day.status === 'ready' && day.value.entries.length === 0 ? <AppText>{t('journal.food.empty')}</AppText> : null}
       {day.status === 'ready' ? <DayTotalsLines totals={day.value.totals} /> : null}
-      <Button icon="plus" label={t('journal.addFood')} onPress={() => foodRoutes.addLabel(today)} />
+      <Button
+        icon="plus"
+        variant={editing ? 'secondary' : 'primary'}
+        label={t('journal.addFood')}
+        onPress={() => foodRoutes.addLabel(today)}
+      />
       <TextButton label={t('journal.seeDay')} onPress={() => foodRoutes.day(today)} />
     </View>
   );
@@ -59,9 +66,9 @@ function WorkoutStart() {
   if (draft.status === 'error') return <RetryBlock onRetry={reload} error={draft.error} />;
   if (draft.value) {
     return isFrozen(draft.value) ? (
-      <Button label={t('nav.workouts')} onPress={() => strengthRoutes.workouts()} />
+      <Button variant="secondary" label={t('nav.workouts')} onPress={() => strengthRoutes.workouts()} />
     ) : (
-      <Button label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
+      <Button variant="secondary" label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
     );
   }
   const start = async () => {
@@ -83,8 +90,8 @@ function WorkoutStart() {
   };
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      <Button label={t('journal.startWorkout')} onPress={() => void start()} />
-      {message ? <AppText accessibilityRole="alert">{t(message)}</AppText> : null}
+      <Button variant="secondary" label={t('journal.startWorkout')} onPress={() => void start()} />
+      {message ? <StatusBanner tone="error" message={t(message)} /> : null}
     </View>
   );
 }

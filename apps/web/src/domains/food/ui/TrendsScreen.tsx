@@ -22,7 +22,6 @@ import type { Decimal } from '@reps/shared/decimal';
 import { ok, type Result } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import {
-  Button,
   Card,
   Chip,
   EmptyState,
@@ -31,6 +30,7 @@ import {
   readFailureText,
   StatTile,
   useDocumentTitle,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { Sparkline } from './Sparkline.tsx';
 import './food.css';
@@ -84,6 +84,7 @@ function TrendCard(props: {
   const first = points[0];
   const last = points[points.length - 1] ?? first;
   const table = tTrends('food.trends.table', { title, unit });
+  const totals = points.map((p) => p.value).sort((a, b) => Number(a) - Number(b));
   return (
     <Card title={title}>
       <Sparkline
@@ -98,6 +99,18 @@ function TrendCard(props: {
           average: format(last.average),
         })}
       />
+      {/* The drawing has no axis of its own: the ends and the range of the day totals are written under it. */}
+      <p className="chart__axes">
+        {tTrends('food.trends.values', {
+          first: format(first.value),
+          firstDay: formatCivilDate(first.date, 'dayMonth'),
+          last: format(last.value),
+          lastDay: formatCivilDate(last.date, 'dayMonth'),
+          min: format(totals[0] ?? first.value),
+          max: format(totals[totals.length - 1] ?? first.value),
+          unit,
+        })}
+      </p>
       <p className="chart__axes">{tTrends('food.trends.legend')}</p>
       <StatTile label={tTrends('food.trends.average')} value={format(last.average)} unit={unit} />
       <details className="chart__table">
@@ -180,11 +193,19 @@ export interface TrendsScreenProps {
   /** The civil date of today (D-306), the last day of every range. */
   today: CivilDate;
   reads: Pick<FoodSeriesReads, 'getDailySeries'>;
+  /** The range named by the URL, as History keeps it; absent, the screen holds its own. */
+  range?: string | null;
+  onRange?: (days: TrendRange) => void;
 }
 
-export function TrendsScreen({ today, reads }: TrendsScreenProps): ReactElement {
+export function TrendsScreen({ today, reads, range: named, onRange }: TrendsScreenProps): ReactElement {
   useDocumentTitle(tTrends('food.trends.title'));
-  const [range, setRange] = useState<TrendRange>(90);
+  const [ownRange, setOwnRange] = useState<TrendRange>(90);
+  const range = TREND_RANGES.find((days) => String(days) === named) ?? ownRange;
+  const setRange = (days: TrendRange) => {
+    setOwnRange(days);
+    onRange?.(days);
+  };
   const [attempt, setAttempt] = useState(0);
   // The answer is kept with the question it answers, so a new range or a retry shows "loading" until its own arrives.
   const asked = `${range}-${attempt}`;
@@ -219,16 +240,14 @@ export function TrendsScreen({ today, reads }: TrendsScreenProps): ReactElement 
       {result === null ? <LoadingState rows={3} /> : null}
       {result?.ok ? <Trends loaded={result.value} range={range} /> : null}
       {result && !result.ok ? (
-        <div>
-          <p role="alert">
-            {result.error.kind === 'invalid'
+        <ReadError
+          text={
+            result.error.kind === 'invalid'
               ? tTrends('food.trends.loadFailed')
-              : readFailureText(result.error, undefined, { hasPeriod: true })}
-          </p>
-          <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-            {t('action.retry')}
-          </Button>
-        </div>
+              : readFailureText(result.error, undefined, { hasPeriod: true })
+          }
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       ) : null}
     </section>
   );

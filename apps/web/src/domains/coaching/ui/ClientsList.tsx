@@ -3,7 +3,7 @@
 // (the policy decides who sees them: accepted relationship and a current workouts or nutrition grant), so a reload shows
 // what is stored. The filter lists only the clients whose tag for the shown week is the chosen one. No automatic tag and
 // no notification. Props only for data: the app passes the adapter. Texts through t() (QG-07).
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { formatCivilDate, t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
 import type { CoachingWeekTags, WeekTag } from '@reps/domain-coaching';
@@ -20,6 +20,7 @@ import {
   useFocusAfterRemoval,
   useFocusRefusal,
   useFocusWhenLost,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import './coaching.css';
 
@@ -29,6 +30,11 @@ export interface ClientsListProps {
   accountId: AccountId;
   /** The Monday of the current week (D-334). */
   thisWeek: CivilDate;
+  /**
+   * The client's own row (link and sharing summary), drawn above the tag control so each client is listed once. It stays
+   * while the tags load or cannot be read. Without it the row shows the client's name.
+   */
+  renderClient?: ((client: Connection) => ReactNode) | undefined;
 }
 
 type Load =
@@ -44,8 +50,10 @@ function ClientRow({
   tags,
   accountId,
   onChanged,
+  renderClient,
 }: {
   client: Connection;
+  renderClient: ClientsListProps['renderClient'];
   /** The client's name, unique in the list. */
   name: string;
   current: WeekTag | undefined;
@@ -91,9 +99,13 @@ function ClientRow({
 
   return (
     <li ref={row} className="clients__row">
-      <p className="clients__name">
-        <strong>{label(client)}</strong>
-      </p>
+      {renderClient ? (
+        renderClient(client)
+      ) : (
+        <p className="clients__name">
+          <strong>{label(client)}</strong>
+        </p>
+      )}
       <p>{current ? t('coaching.tags.current', { tag: current.tag }) : t('coaching.tags.none')}</p>
       <TextField
         label={t('coaching.tags.field', { client: name })}
@@ -126,7 +138,7 @@ function ClientRow({
   );
 }
 
-export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListProps): ReactElement {
+export function ClientsList({ clients, tags, accountId, thisWeek, renderClient }: ClientsListProps): ReactElement {
   const [weekStart, setWeekStart] = useState<CivilDate>(thisWeek);
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [filter, setFilter] = useState('');
@@ -179,12 +191,16 @@ export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListP
       </p>
       {load.status === 'loading' ? <LoadingState rows={2} /> : null}
       {load.status === 'failed' ? (
-        <div role="alert">
-          <p>{readFailureText(load.error, t('coaching.tags.loadFailed'))}</p>
-          <Button variant="secondary" onPress={reload}>
-            {t('action.retry')}
-          </Button>
-        </div>
+        <ReadError text={readFailureText(load.error, t('coaching.tags.loadFailed'))} onRetry={reload} />
+      ) : null}
+      {load.status !== 'ready' && renderClient ? (
+        <ul className="clients__list">
+          {clients.map((c) => (
+            <li key={c.relationshipId} className="clients__row">
+              {renderClient(c)}
+            </li>
+          ))}
+        </ul>
       ) : null}
       {load.status === 'ready' ? (
         <>
@@ -210,6 +226,7 @@ export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListP
                 weekStart={weekStart}
                 tags={tags}
                 accountId={accountId}
+                renderClient={renderClient}
                 onChanged={(row) => {
                   watchRemoval(row, () => filterRef.current);
                   reload();

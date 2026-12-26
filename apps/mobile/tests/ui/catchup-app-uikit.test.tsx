@@ -158,7 +158,8 @@ describe('sheets and dialogs', () => {
     expect(StyleSheet.flatten(scroll.props.contentContainerStyle as never)).toMatchObject({
       paddingBottom: themes['dark-glass'].spacing.space6 + inset.insets.bottom,
     });
-    expect(scroll.props.automaticallyAdjustKeyboardInsets).toBe(true);
+    // The sheet is lifted by the keyboard itself, so the list must not add the keyboard inset again.
+    expect(scroll.props.automaticallyAdjustKeyboardInsets).toBe(false);
   });
 
   it.each([

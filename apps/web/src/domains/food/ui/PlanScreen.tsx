@@ -35,6 +35,7 @@ import {
   useFocusWhenLost,
   useLeaveGuard,
   useToast,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
@@ -185,19 +186,14 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <BackControl label={t('nav.food')} onPress={() => nav.back(nav.day(today))} />
+      <BackControl label={t('action.back')} onPress={() => nav.back(nav.day(today))} />
       <h1 ref={heading} tabIndex={-1} className="screen__title">
         {tPlan('food.plan.title')}
       </h1>
       {plan?.status === 'draft' ? <StatusTag tone="warn" text={tPlan('food.plan.draft')} /> : null}
       {weeks.load.status === 'loading' ? <LoadingState rows={7} /> : null}
       {weeks.load.status === 'error' ? (
-        <div>
-          <p role="alert">{readFailureText(weeks.load.error)}</p>
-          <Button variant="secondary" onPress={weeks.reload}>
-            {t('action.retry')}
-          </Button>
-        </div>
+        <ReadError text={readFailureText(weeks.load.error)} onRetry={weeks.reload} />
       ) : null}
       {data ? (
         <>

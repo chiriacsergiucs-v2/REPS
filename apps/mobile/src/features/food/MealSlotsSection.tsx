@@ -120,7 +120,12 @@ export function MealSlotsSection(props: {
               {...(refusedField?.index === i ? { errorText: refusedField.text } : {})}
             />
           ))}
-          <Button label={tMeals('food.meals.renameSave')} disabled={saving} onPress={() => void save()} />
+          <Button
+            variant="secondary"
+            label={tMeals('food.meals.renameSave')}
+            disabled={saving}
+            onPress={() => void save()}
+          />
           <Button variant="secondary" label={t('action.cancel')} disabled={saving} onPress={() => setDraft(null)} />
         </>
       ) : (

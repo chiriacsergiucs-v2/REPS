@@ -11,7 +11,9 @@ import {
   readFailureText,
   TextField,
   uniqueNames,
+  useDiscardGuard,
   useFocusWhenLost,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { fastDuration, type Fast } from '@reps/domain-food/model';
@@ -63,6 +65,9 @@ function EditForm(props: {
   const [start, setStart] = useState(toLocalInput(fast.startedAt, zone));
   const [end, setEnd] = useState(fast.endedAt ? toLocalInput(fast.endedAt, zone) : '');
   const [invalid, setInvalid] = useState(false);
+  const discard = useDiscardGuard(
+    start !== toLocalInput(fast.startedAt, zone) || end !== (fast.endedAt ? toLocalInput(fast.endedAt, zone) : ''),
+  );
   const submit = () => {
     const startedAt = fromLocalInput(start, zone);
     const endedAt = fast.endedAt === null ? null : fromLocalInput(end, zone);
@@ -85,13 +90,14 @@ function EditForm(props: {
         </p>
       ) : null}
       <div className="food__row">
-        <Button variant="primary" onPress={submit}>
+        <Button variant="secondary" onPress={submit}>
           {t('action.saveChanges')}
         </Button>
         <Button variant="secondary" onPress={props.onCancel}>
           {t('action.cancel')}
         </Button>
       </div>
+      {discard}
     </div>
   );
 }
@@ -226,21 +232,21 @@ export function FastingSection(props: FoodContext & { embedded?: boolean }): Rea
           {message}
         </p>
       ) : null}
-      {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}
+      {failed ? <ReadError text={readFailureText(failed.error)} /> : null}
       {fasts && open ? (
         <div className="food__row">
           <div>
             <p className="food__totals">{t('food.fasting.open', { time: whenText(open.startedAt, zone) })}</p>
             <p className="food__totals">{durationText(open, now)}</p>
           </div>
-          <Button variant="primary" onPress={() => void end(open)}>
+          <Button variant="secondary" onPress={() => void end(open)}>
             {t('food.fasting.end')}
           </Button>
           {menu(open, t('food.fasting.open', { time: whenText(open.startedAt, zone) }))}
         </div>
       ) : null}
       {fasts && !open ? (
-        <Button variant="primary" onPress={() => void start()}>
+        <Button variant="secondary" onPress={() => void start()}>
           {t('food.fasting.start')}
         </Button>
       ) : null}

@@ -39,7 +39,7 @@ export function Chip({ text, selected, onPress, state = READY, disabled = false 
   return (
     <Pressable
       // In a half-width card a long label wraps instead of leaving the card.
-      style={{ maxWidth: '100%' }}
+      style={({ pressed }) => ({ maxWidth: '100%', opacity: pressed && !disabled ? 0.8 : 1 })}
       accessibilityRole="button"
       accessibilityLabel={text}
       accessibilityState={{ disabled, ...(selected === undefined ? {} : { selected }) }}

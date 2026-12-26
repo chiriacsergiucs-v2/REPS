@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { LOCALE, t } from '@reps/i18n';
 import { civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
+import { ListRow } from '../../ui-kit/index.ts';
 import { ClientHome } from '../dashboard/ClientHome.tsx';
 import { href, useRouter } from '../router.tsx';
 import { PATHS } from '../routes.ts';
@@ -52,14 +53,14 @@ export function JournalToday({ banner = null }: { banner?: ReactNode }): ReactEl
       <ClientHome banner={banner} />
       {/* SCR-063 and SCR-065 compose food and strength, so both features are needed. */}
       {__FEATURE_F_017__ && __FEATURE_F_018__ ? (
-        <>
-          <a className="link link--standalone" href={href(PATHS.weekly)}>
-            {t('weekly.title')}
-          </a>
-          <a className="link link--standalone" href={href(PATHS.history)}>
-            {t('charts.title')}
-          </a>
-        </>
+        <ul className="list">
+          <li>
+            <ListRow to={href(PATHS.weekly)} title={t('weekly.title')} />
+          </li>
+          <li>
+            <ListRow to={href(PATHS.history)} title={t('charts.title')} />
+          </li>
+        </ul>
       ) : null}
     </div>
   );

@@ -183,7 +183,7 @@ export function ServingControls(props: ServingControlsProps): ReactElement {
           </p>
         ) : null}
         <Button
-          variant="primary"
+          variant="secondary"
           type="submit"
           busy={busy}
           accessibleName={t('a11y.itemAction', {

@@ -3,6 +3,9 @@
 // never reads as a date.
 import type { RouteDef } from './route-def.ts';
 
+// On its own so a reader of this one path does not keep the whole table in a build without the food features (T-201).
+export const TRENDS_PATH = __FEATURE_F_125__ ? '/mancare/tendinte' : '';
+
 export const FOOD_PATHS = {
   food: '/mancare',
   add: '/mancare/adauga',
@@ -36,7 +39,7 @@ export const FOOD_PATHS = {
   /** SCR-074 compare foods (Task 261, F-101). */
   compare: '/mancare/compara',
   /** SCR-098 long-term trends (Task 133, F-125); empty in a build without it (T-201). */
-  trends: __FEATURE_F_125__ ? '/mancare/tendinte' : '',
+  trends: TRENDS_PATH,
   /** SCR-114 share a day or meal as an image (Task 473, F-137). */
   story: '/partajare',
 } as const;

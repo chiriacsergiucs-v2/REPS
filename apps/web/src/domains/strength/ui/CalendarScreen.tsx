@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import type { CivilDate, CivilMonth } from '@reps/shared/time';
 import { civilDateAt } from '@reps/shared/time';
-import { Button, DateStepper, EmptyState, ListRow, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
+import { DateStepper, EmptyState, ListRow, LoadingState, useDocumentTitle, ReadError } from '../../../ui-kit/index.ts';
 import {
   lastDayOf,
   monthGrid,
@@ -97,20 +97,15 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
     <>
       {days === 'loading' ? <LoadingState rows={5} /> : null}
       {days === 'offline' || days === 'failed' ? (
-        <div>
-          <p role="alert">{t(days === 'offline' ? 'calendar.offlineNotLoaded' : 'calendar.loadFailed')}</p>
-          <Button
-            variant="secondary"
-            onPress={() => {
-              setDays('loading');
-              setAttempt((n) => n + 1);
-            }}
-          >
-            {t('action.retry')}
-          </Button>
-        </div>
+        <ReadError
+          text={t(days === 'offline' ? 'calendar.offlineNotLoaded' : 'calendar.loadFailed')}
+          onRetry={() => {
+            setDays('loading');
+            setAttempt((n) => n + 1);
+          }}
+        />
       ) : null}
-      {days === 'truncated' ? <p role="alert">{t('state.truncated')}</p> : null}
+      {days === 'truncated' ? <ReadError text={t('state.truncated')} /> : null}
       {Array.isArray(days) ? (
         <table className="strength__calendar">
           <thead>

@@ -4,6 +4,7 @@
 import type { ReactElement } from 'react';
 import type { ControllerIdentity, ControllerResult } from '../../platform/controller.ts';
 import { t } from '@reps/i18n';
+import { ReadError } from '../../ui-kit/index.ts';
 
 export interface ControllerDetailsProps {
   controller: ControllerResult;
@@ -25,7 +26,7 @@ function rows(c: ControllerIdentity, withContact: boolean): ReadonlyArray<readon
 
 export function ControllerDetails({ controller, withContact = false }: ControllerDetailsProps): ReactElement {
   // The build refuses a malformed value (vite.config.ts); reaching this branch is a configuration fault, shown plainly.
-  if (!controller.ok) return <p role="alert">{t('error.generic')}</p>;
+  if (!controller.ok) return <ReadError text={t('error.generic')} />;
   return (
     <dl className="legal__facts">
       {rows(controller.value, withContact).map(([label, value]) => (

@@ -28,6 +28,7 @@ import {
   readFailureText,
   StatusTag,
   useDocumentTitle,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, decimalText, energyText, MEASURE_KEY, type FoodContext } from './shared.ts';
@@ -171,12 +172,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
       </p>
       {weeks.load.status === 'loading' ? <LoadingState rows={3} /> : null}
       {weeks.load.status === 'error' ? (
-        <div>
-          <p role="alert">{readFailureText(weeks.load.error)}</p>
-          <Button variant="secondary" onPress={weeks.reload}>
-            {t('action.retry')}
-          </Button>
-        </div>
+        <ReadError text={readFailureText(weeks.load.error)} onRetry={weeks.reload} />
       ) : null}
       {data && items.length === 0 ? <p>{tPlan('food.plan.dayEmpty')}</p> : null}
       {data && plan && items.length > 0 ? (
@@ -275,7 +271,7 @@ function SwapDialog(props: {
     <Dialog title={tPlan('food.plan.swap')} open onClose={onClose}>
       {found.kind === 'loading' ? <LoadingState rows={2} /> : null}
       {found.kind === 'error' ? (
-        <p role="alert">{found.error.kind === 'locked' ? tPlan('food.plan.locked') : readFailureText(found.error)}</p>
+        <ReadError text={found.error.kind === 'locked' ? tPlan('food.plan.locked') : readFailureText(found.error)} />
       ) : null}
       {found.kind === 'ready' && found.recipes.length === 0 ? <p role="status">{tPlan('food.plan.noSwap')}</p> : null}
       {found.kind === 'ready' && found.recipes.length > 0 ? (

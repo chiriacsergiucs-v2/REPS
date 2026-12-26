@@ -7,7 +7,7 @@ import { t } from '@reps/i18n';
 import { resolveScannedCode, type CatalogProduct, type CatalogReads } from '@reps/domain-food';
 import type { CivilDate } from '@reps/shared/time';
 import { nativeDecoder, openCamera, startScan } from '../../../platform/camera/index.ts';
-import { BackControl, Button, readFailureText } from '../../../ui-kit/index.ts';
+import { BackControl, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import { ScanFallbackSheet, type ScanFallbackReason } from './ScanFallbackSheet.tsx';
 import type { FoodContext } from './shared.ts';
 import './food.css';
@@ -99,12 +99,7 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
       ) : null}
       {state.kind === 'looking' ? <p role="status">{t('food.scan.looking')}</p> : null}
       {state.kind === 'error' ? (
-        <>
-          <p role="alert">{state.message}</p>
-          <Button variant="secondary" onPress={again}>
-            {t('food.scan.again')}
-          </Button>
-        </>
+        <ReadError text={state.message} onRetry={again} retryLabel={t('food.scan.again')} />
       ) : null}
       <ul className="food__menu-items">
         <li>

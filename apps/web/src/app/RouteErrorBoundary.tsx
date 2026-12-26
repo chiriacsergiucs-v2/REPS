@@ -4,6 +4,7 @@
 import { Component, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
 import { retryFailedRoutes } from './lazy-route.tsx';
+import { ReadError } from '../ui-kit/index.ts';
 
 type Props = { children: ReactNode; resetKey: string; className?: string };
 type State = { failed: boolean; resetKey: string };
@@ -28,11 +29,8 @@ export class RouteErrorBoundary extends Component<Props, State> {
   override render(): ReactNode {
     if (!this.state.failed) return this.props.children;
     return (
-      <div className={this.props.className ?? 'screen'} role="alert">
-        <p>{t('error.generic')}</p>
-        <button type="button" className="btn btn--secondary" onClick={() => this.setState({ failed: false })}>
-          <span className="btn__label">{t('action.retry')}</span>
-        </button>
+      <div className={this.props.className ?? 'screen'}>
+        <ReadError text={t('error.generic')} onRetry={() => this.setState({ failed: false })} />
       </div>
     );
   }

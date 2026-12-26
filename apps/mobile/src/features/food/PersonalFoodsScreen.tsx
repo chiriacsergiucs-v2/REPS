@@ -19,6 +19,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { pendingKey, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
@@ -90,6 +91,8 @@ function PersonalFoods({
       reload();
     },
   });
+
+  useConfirmLeave((Object.keys(EMPTY_DRAFT) as (keyof PersonalFoodDraft)[]).some((k) => draft[k] !== EMPTY_DRAFT[k]));
 
   const update = (next: Partial<PersonalFoodDraft>): void => {
     if (unconfirmed) return; // the values stay as sent until the answer is known

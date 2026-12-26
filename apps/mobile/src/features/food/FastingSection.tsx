@@ -13,9 +13,11 @@ import { AccessibilityInfo, View, type Text } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
+import { confirmDiscard } from '../confirm-discard.ts';
 import { SectionCard } from '../ui.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
+import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { fastMessage } from '@reps/app-core/food';
 
 const HISTORY = 5;
@@ -55,6 +57,9 @@ function EditForm({
   const [start, setStart] = useState(toLocalInput(fast.startedAt, zone));
   const [end, setEnd] = useState(fast.endedAt ? toLocalInput(fast.endedAt, zone) : '');
   const [invalid, setInvalid] = useState(false);
+  const dirty =
+    start !== toLocalInput(fast.startedAt, zone) || end !== (fast.endedAt ? toLocalInput(fast.endedAt, zone) : '');
+  useConfirmLeave(dirty);
   const submit = () => {
     // An untouched field keeps its stored instant: the minute text drops seconds and is ambiguous in the repeated hour.
     const read = (value: string, stored: Instant): Instant | null =>
@@ -92,16 +97,32 @@ function EditForm({
           message={invalid ? t('food.fasting.invalidTime') : t(props.message ?? 'error.generic')}
         />
       ) : null}
-      <Button label={t('action.saveChanges')} onPress={submit} />
-      <Button variant="secondary" label={t('action.cancel')} onPress={props.onCancel} />
+      <Button variant="secondary" label={t('action.saveChanges')} onPress={submit} />
+      <Button
+        variant="secondary"
+        label={t('action.cancel')}
+        onPress={() => (dirty ? confirmDiscard(props.onCancel) : props.onCancel())}
+      />
     </View>
   );
 }
 
-export function FastingSection({ accountId, embedded = false }: { accountId: AccountId; embedded?: boolean }) {
+export function FastingSection({
+  accountId,
+  embedded = false,
+  pull = 0,
+}: {
+  accountId: AccountId;
+  embedded?: boolean;
+  /** Grows on each pull to refresh of the screen around it. */
+  pull?: number;
+}) {
   const { zone, online, now: clock } = useJournalContext();
   // The result is kept with the account it belongs to (no other account's fasts).
   const [load, reload] = useLoad(() => foodData.getFasts(), { key: accountId });
+  useEffect(() => {
+    if (pull > 0) reload();
+  }, [pull, reload]);
   const [now, setNow] = useState<Instant>(clock);
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [editing, setEditing] = useState<Fast | null>(null);
@@ -202,7 +223,7 @@ export function FastingSection({ accountId, embedded = false }: { accountId: Acc
         <>
           <AppText>{t('food.fasting.open', { time: whenText(open.startedAt, zone) })}</AppText>
           <AppText>{durationText(open, now) ?? ''}</AppText>
-          <Button label={t('food.fasting.end')} onPress={() => void end(open)} />
+          <Button variant="secondary" label={t('food.fasting.end')} onPress={() => void end(open)} />
           <Button
             ref={openerRef(open.id)}
             variant="secondary"
@@ -211,7 +232,9 @@ export function FastingSection({ accountId, embedded = false }: { accountId: Acc
           />
         </>
       ) : null}
-      {fasts && !open ? <Button label={t('food.fasting.start')} onPress={() => void start()} /> : null}
+      {fasts && !open ? (
+        <Button variant="secondary" label={t('food.fasting.start')} onPress={() => void start()} />
+      ) : null}
       {editing ? (
         <EditForm
           key={editing.id + String(editing.revision)}

@@ -17,7 +17,7 @@ import {
   TextField,
   useTheme,
 } from '@reps/ui-native';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -46,6 +46,7 @@ export function WaterSection({
   date,
   accountId,
   onChanged,
+  pull = 0,
   embedded = false,
 }: {
   date: CivilDate;
@@ -53,11 +54,16 @@ export function WaterSection({
   /** Tells the day that the water total changed (the target progress reads it). */
   onChanged: () => void;
   embedded?: boolean;
+  /** Grows on each pull to refresh of the screen around it. */
+  pull?: number;
 }) {
   const theme = useTheme();
   const { zone, online } = useJournalContext();
   // The result is kept with the date and account it belongs to; another key reads as loading.
   const [load, refetch] = useLoad(() => foodData.getWaterDay({ date, accountId }), { key: `${accountId}:${date}` });
+  useEffect(() => {
+    if (pull > 0) refetch();
+  }, [pull, refetch]);
   const [amount, setAmount] = useState('');
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [undo, setUndo] = useState<WaterEntry | null>(null);

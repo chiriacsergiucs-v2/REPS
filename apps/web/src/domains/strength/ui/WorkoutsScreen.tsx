@@ -4,7 +4,15 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { civilDateAt } from '@reps/shared/time';
-import { Button, EmptyState, ListRow, LoadingState, StatusTag, useDocumentTitle } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  EmptyState,
+  ListRow,
+  LoadingState,
+  StatusTag,
+  useDocumentTitle,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import { sessionExerciseNames, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength/model';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import type { FinishStatusParts } from './finish-status.tsx';
@@ -31,22 +39,28 @@ function dismissImportOffer(accountId: string): void {
   }
 }
 
+/** A row of the screen's links: a ready href and a translated title. */
+export interface WorkoutsLink {
+  to: string;
+  title: string;
+}
+
 export function WorkoutsScreen({
   ctx,
   finishStatus,
   summary,
-  placesLink,
-  scheduleLink,
+  places,
+  schedule,
 }: {
   ctx: StrengthContext;
   /** F-059 confirmation state (Task 247), passed only by a build that enables it (T-201). */
   finishStatus?: FinishStatusParts | undefined;
   /** Training First (ADR-053): the dashboard below the history, composed by the app (UI-D02). */
   summary?: ReactElement | undefined;
-  /** The link to the training places (F-052, Task 294), passed only by a build that enables it (T-201). */
-  placesLink?: ReactElement | undefined;
-  /** The link to the training schedule (SCR-081, F-108), passed only by a build that enables it (T-201). */
-  scheduleLink?: ReactElement | undefined;
+  /** The row of the training places (F-052, Task 294), passed only by a build that enables it (T-201). */
+  places?: WorkoutsLink | undefined;
+  /** The row of the training schedule (SCR-081, F-108), passed only by a build that enables it (T-201). */
+  schedule?: WorkoutsLink | undefined;
 }): ReactElement {
   const { data, accountId, nav, now, zone, online } = ctx;
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
@@ -150,7 +164,7 @@ export function WorkoutsScreen({
         <finishStatus.Status state={live?.status === 'unconfirmed' ? 'pending' : confirmed ? 'confirmed' : null} />
       ) : null}
       {draft === 'loading' ? <LoadingState rows={1} /> : null}
-      {draft === 'unreadable' ? <p role="alert">{t('workouts.draftUnreadable')}</p> : null}
+      {draft === 'unreadable' ? <ReadError text={t('workouts.draftUnreadable')} /> : null}
       {live && live.status === 'unconfirmed' ? (
         <div className="strength__card">
           <StatusTag tone="warn" text={t('workouts.unconfirmedCard')} />
@@ -188,35 +202,28 @@ export function WorkoutsScreen({
           </Button>
         </section>
       ) : null}
-      <nav className="strength__links" aria-label={t('workouts.links')}>
-        {nav.calendar ? (
-          <a className="link link--standalone" href={nav.href(nav.calendar())}>
-            {t('workouts.calendar')}
-          </a>
-        ) : null}
-        {placesLink}
-        {scheduleLink}
-        {nav.exportPath ? (
-          <a className="link link--standalone" href={nav.href(nav.exportPath)}>
-            {t('workouts.export')}
-          </a>
-        ) : null}
-        <a className="link link--standalone" href={nav.href(`${nav.workouts}/activitate`)}>
-          {tActivity('activity.link')}
-        </a>
+      <nav aria-label={t('workouts.links')}>
+        <ul className="strength__list">
+          {[
+            nav.calendar ? { to: nav.href(nav.calendar()), title: t('workouts.calendar') } : null,
+            places,
+            schedule,
+            nav.exportPath ? { to: nav.href(nav.exportPath), title: t('workouts.export') } : null,
+            { to: nav.href(`${nav.workouts}/activitate`), title: tActivity('activity.link') },
+          ].map((link) =>
+            link ? (
+              <li key={link.to}>
+                <ListRow to={link.to} title={link.title} />
+              </li>
+            ) : null,
+          )}
+        </ul>
       </nav>
       <h2 ref={historyRef} tabIndex={-1}>
         {t('workouts.history')}
       </h2>
       {sessions === 'loading' ? <LoadingState rows={3} /> : null}
-      {sessions === 'failed' ? (
-        <>
-          <p role="alert">{t('error.generic')}</p>
-          <Button variant="secondary" onPress={() => void reloadHistory()}>
-            {t('action.retry')}
-          </Button>
-        </>
-      ) : null}
+      {sessions === 'failed' ? <ReadError text={t('error.generic')} onRetry={() => void reloadHistory()} /> : null}
       {Array.isArray(sessions) && sessions.length === 0 ? <EmptyState text={t('workouts.empty')} /> : null}
       {Array.isArray(sessions) && sessions.length > 0 ? (
         <ul className="strength__list">

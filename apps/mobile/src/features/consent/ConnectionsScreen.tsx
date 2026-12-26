@@ -12,6 +12,7 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { CLIENTS_HREF, clientHref, TRAINER_HOME_HREF } from '../routes.ts';
+import { PullToRefresh } from '../PullToRefresh.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
 import { categoryList, sharingSummary } from './format.ts';
@@ -49,8 +50,10 @@ function ConnectedBanner({ onOpen }: { onOpen: (relationshipId: string) => void 
 export function ConnectionsScreen() {
   const router = useRouter();
   const online = useOnline();
-  const [connections, reloadConnections] = useLoad(useCallback(() => consentData.listMyConnections(), []));
-  const [pending, reloadPending] = useLoad(useCallback(() => consentData.listPendingInvitations(), []));
+  const [connections, reloadConnections, refreshConnections] = useLoad(
+    useCallback(() => consentData.listMyConnections(), []),
+  );
+  const [pending, reloadPending, refreshPending] = useLoad(useCallback(() => consentData.listPendingInvitations(), []));
 
   const trainers: Connection[] =
     connections.status === 'ready' ? connections.value.filter((c) => c.myPosition === 'client') : [];
@@ -60,7 +63,10 @@ export function ConnectionsScreen() {
   const showClients = clients.length > 0 || pendingCount > 0;
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      refreshControl={<PullToRefresh onRefresh={() => Promise.all([refreshConnections(), refreshPending()])} />}
+    >
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <AppText variant="title">{t('conn.title')}</AppText>
       <ConnectedBanner onOpen={(id) => router.push(`/sharing/${id}`)} />

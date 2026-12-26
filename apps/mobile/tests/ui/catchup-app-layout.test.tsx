@@ -107,6 +107,7 @@ const ROUTES = {
   '(app)/settings/notifications': page('notifications-page'),
   '(app)/clients/index': page('clients-page'),
   '(app)/weekly': page('weekly-page'),
+  '(app)/(tabs)/progress': page('progress-page'),
 };
 type View = ReturnType<typeof import('@testing-library/react-native').render>;
 const open = (initialUrl: string, routes: Parameters<typeof renderRouter>[0] = ROUTES) =>
@@ -151,6 +152,13 @@ describe('the consent gate', () => {
     expect(view.queryByText(/share-page/)).toBeNull();
     await act(async () => fireEvent.press(view.getByRole('button', { name: t('consent.agree') })));
     expect(await view.findByText('share-page 2026-12-10')).toBeTruthy();
+  });
+
+  it('gates Progres: it shows journal data (T14)', async () => {
+    none();
+    const view = await open('/progress');
+    expect(await view.findByText(t('consent.title'))).toBeTruthy();
+    expect(view.queryByText('progress-page')).toBeNull();
   });
 
   it('"Nu acum" opens the account and gives nothing', async () => {

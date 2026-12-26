@@ -12,6 +12,7 @@ import { t } from '@reps/i18n';
 import { tFoodMarks, type FoodMarksKey } from '@reps/i18n/food-marks';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, BackControl, Button, Screen, useTheme } from '@reps/ui-native';
+import { usePreventRemove } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, BackHandler, type Text, View } from 'react-native';
 import { FEATURE_F_099 } from '../feature-constants.ts';
@@ -70,6 +71,8 @@ export function CompareScreen() {
     });
     return () => subscription.remove();
   }, [picking]);
+  // The iOS swipe back does the same: it closes the picker, never the comparison and its choices.
+  usePreventRemove(picking !== null, () => setPicking(null));
   // Screen-reader focus follows the picker: its heading on opening, the button that opened it on closing.
   const heading = useRef<ComponentRef<typeof Text>>(null);
   const firstOpener = useRef<ComponentRef<typeof View>>(null);
@@ -107,38 +110,45 @@ export function CompareScreen() {
       {picking === null ? (
         <>
           <AppText color="muted">{tFoodMarks('food.compare.hint')}</AppText>
-          <AppText accessibilityRole="header">{tFoodMarks('food.compare.per100g')}</AppText>
-          <View style={row}>
-            <View style={cell} />
-            {chosen.map((food, index) => (
-              <View key={index} style={cell}>
-                <AppText variant="caption" color="muted">
-                  {food?.name ?? tFoodMarks('food.compare.notChosen')}
-                </AppText>
+          {chosen[0] && chosen[1] ? (
+            <>
+              <AppText accessibilityRole="header">{tFoodMarks('food.compare.per100g')}</AppText>
+              <View style={row}>
+                <View style={cell} />
+                {chosen.map((food, index) => (
+                  <View key={index} style={cell}>
+                    <AppText variant="caption" color="muted">
+                      {food?.name ?? tFoodMarks('food.compare.notChosen')}
+                    </AppText>
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
-          {COMPARED_FIELDS.map((field) => (
-            // One row reads as one sentence: the label, then each food with its value.
-            <View
-              key={field}
-              style={row}
-              accessible
-              accessibilityLabel={[
-                tFoodMarks(LABEL[field]),
-                ...chosen.map((food) => [food?.name, value(food, field)].filter(Boolean).join(' ')),
-              ].join(', ')}
-            >
-              <View style={cell}>
-                <AppText>{tFoodMarks(LABEL[field])}</AppText>
-              </View>
-              {chosen.map((food, index) => (
-                <View key={index} style={cell}>
-                  <AppText>{value(food, field)}</AppText>
+              {COMPARED_FIELDS.map((field) => (
+                // One row reads as one sentence: the label, then each food with its value.
+                <View
+                  key={field}
+                  style={row}
+                  accessible
+                  accessibilityLabel={[
+                    tFoodMarks(LABEL[field]),
+                    ...chosen.map((food) => [food?.name, value(food, field)].filter(Boolean).join(' ')),
+                  ].join(', ')}
+                >
+                  <View style={cell}>
+                    <AppText>{tFoodMarks(LABEL[field])}</AppText>
+                  </View>
+                  {chosen.map((food, index) => (
+                    <View key={index} style={cell}>
+                      <AppText>{value(food, field)}</AppText>
+                    </View>
+                  ))}
                 </View>
               ))}
-            </View>
-          ))}
+            </>
+          ) : (
+            // Until both are picked there is no table; the one already picked is still named.
+            chosen.map((food, index) => (food ? <AppText key={index}>{food.name}</AppText> : null))
+          )}
           <Button
             ref={firstOpener}
             variant="secondary"

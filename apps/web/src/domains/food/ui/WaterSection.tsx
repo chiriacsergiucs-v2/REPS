@@ -4,7 +4,15 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { LOCALE, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
-import { Button, EmptyState, MenuButton, readFailureText, TextField, useToast } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  EmptyState,
+  MenuButton,
+  readFailureText,
+  TextField,
+  useToast,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import type { CivilDate } from '@reps/shared/time';
 import {
   validateWaterAmount,
@@ -184,7 +192,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate; embedded?: 
         </p>
       ) : null}
       <p role="status">{added ? t('food.water.added') : ''}</p>
-      {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}
+      {failed ? <ReadError text={readFailureText(failed.error)} /> : null}
       {day && day.entries.length === 0 ? <EmptyState text={t('food.water.empty')} /> : null}
       {day && day.entries.length > 0 ? (
         <ul className="food__list">

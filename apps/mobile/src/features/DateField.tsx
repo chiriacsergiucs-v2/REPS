@@ -12,8 +12,9 @@ import DateTimePicker, {
 import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import { parseCivilDate } from '@reps/shared/time';
 import { AppText, Button, ErrorCaption, Surface, useTheme, MIN_TARGET } from '@reps/ui-native';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 export type DateFieldMode = 'date' | 'datetime' | 'time';
 
@@ -94,6 +95,7 @@ export function DateField({
   errorText,
 }: DateFieldProps) {
   const theme = useTheme();
+  const insets = useContext(SafeAreaInsetsContext);
   // The date shown in the iOS sheet while the person scrolls; null while the sheet is closed.
   const [draft, setDraft] = useState<Date | null>(null);
   const shown = dateFieldText(value, mode);
@@ -171,7 +173,10 @@ export function DateField({
             style={{
               flex: 1,
               justifyContent: 'center',
-              padding: theme.spacing.space6,
+              paddingTop: theme.spacing.space6 + (insets?.top ?? 0),
+              paddingBottom: theme.spacing.space6 + (insets?.bottom ?? 0),
+              paddingLeft: theme.spacing.space6 + (insets?.left ?? 0),
+              paddingRight: theme.spacing.space6 + (insets?.right ?? 0),
               backgroundColor: theme.colors.surface100,
             }}
           >

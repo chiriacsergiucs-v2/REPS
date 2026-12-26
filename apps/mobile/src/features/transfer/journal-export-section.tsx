@@ -22,12 +22,11 @@ export function JournalExportSection({ ctx, share }: { ctx: TransferContext; sha
 
   return (
     <>
-      <AppText accessibilityRole="header" variant="title">
-        {tJournal('exportJournal.title')}
-      </AppText>
+      <AppText accessibilityRole="header">{tJournal('exportJournal.title')}</AppText>
       <AppText>{tJournal('exportJournal.scope')}</AppText>
       {ctx.online ? null : <AppText color="muted">{t('export.needsOnline')}</AppText>}
       <Button
+        variant="secondary"
         label={t('export.sendJournal')}
         onPress={() => void send(build)}
         disabled={!ctx.online || state === 'preparing'}

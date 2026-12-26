@@ -102,6 +102,20 @@ describe.each(WIDTHS)('SCR-011 fasting at %i px', (width) => {
     expect(food.fasts.get(FAST_A)).toMatchObject({ startedAt: '2026-12-07T19:00:00.000Z', revision: 2 });
   });
 
+  test('a date step with an unsaved fasting edit asks before the input is lost (UI audit T6)', async () => {
+    const food = fakeFood();
+    seedFast(food, FAST_A, '2026-12-07T20:00:00.000Z', '2026-12-08T08:00:00.000Z');
+    const { user } = renderApp({ route: ROUTE, width, account: CLIENT, data: { food } });
+    await user.click(await screen.findByRole('button', { name: rowName('food.fasting.menu') }));
+    await user.click(screen.getByRole('menuitem', { name: t('food.fasting.edit') }));
+    fireEvent.change(screen.getByLabelText(t('food.fasting.startedAt')), {
+      target: { value: localInput('2026-12-07T21:00:00.000Z') },
+    });
+    await user.click(screen.getByRole('button', { name: t('date.prevDay') }));
+    expect(await screen.findByRole('alertdialog', { name: t('dialog.discard.title') })).toBeTruthy();
+    expect(screen.getByLabelText(t('food.fasting.startedAt'))).toBeTruthy();
+  });
+
   test('UIAC-SCR011-11 T-259 a revision on a stale revision shows the conflict text and keeps the stored values', async () => {
     const food = fakeFood();
     seedFast(food, FAST_A, '2026-12-07T20:00:00.000Z', '2026-12-08T08:00:00.000Z');

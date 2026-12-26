@@ -14,7 +14,7 @@ import {
 import { newOperationId } from '@reps/backend';
 import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
-import { Button, ChoiceGroup, LoadingState, readFailureText } from '../../../ui-kit/index.ts';
+import { ChoiceGroup, LoadingState, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
 import type { AppSettingKey, AppSettings } from '@reps/domain-identity/model';
 import './identity.css';
@@ -72,10 +72,7 @@ export function AdminScreen({ identity, accountId }: AdminScreenProps): ReactEle
         <h1 tabIndex={-1} className="screen__title">
           {t('admin.title')}
         </h1>
-        <p role="alert">{readFailureText(failed.error)}</p>
-        <Button variant="secondary" onPress={() => setReads((n) => n + 1)}>
-          {t('action.retry')}
-        </Button>
+        <ReadError text={readFailureText(failed.error)} onRetry={() => setReads((n) => n + 1)} />
       </div>
     );
   }

@@ -28,6 +28,7 @@ import {
   LoadingState,
   readFailureText,
   useLoad,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { drawStoryPicture, storyText, storyTitle } from './story-picture.ts';
 import { baseCommandMessage, energyText, entryName, type FoodContext } from './shared.ts';
@@ -73,14 +74,7 @@ export function StoryScreen(props: StoryScreenProps): ReactElement {
         {t('food.day.title')}
       </a>
       {load.status === 'loading' ? <LoadingState rows={3} /> : null}
-      {load.status === 'error' ? (
-        <div>
-          <p role="alert">{readFailureText(load.error)}</p>
-          <Button variant="secondary" onPress={reload}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {load.status === 'ready' && load.value.day.entries.length === 0 ? (
         <EmptyState text={t('food.day.empty')} />
       ) : null}

@@ -2,7 +2,7 @@
 // and the retry block of a failed read.
 import { useEffect, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { Button, readFailureText } from '../../../ui-kit/index.ts';
+import { readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import './consent.css';
 
 export function Title({ children }: { children: string }): ReactElement {
@@ -26,12 +26,5 @@ export function RetryBlock({
   text?: string;
   error?: { kind: string };
 }): ReactElement {
-  return (
-    <div className="consent__error">
-      <p role="alert">{text ?? readFailureText(error)}</p>
-      <Button variant="secondary" onPress={onRetry}>
-        {t('action.retry')}
-      </Button>
-    </div>
-  );
+  return <ReadError text={text ?? readFailureText(error)} onRetry={onRetry} />;
 }

@@ -141,6 +141,7 @@ export function ServingControls(props: {
           />
           <NoteLine note={message} />
           <Button
+            variant="secondary"
             label={unconfirmed ? t('action.retry') : t('food.serving.save')}
             accessibilityLabel={named(unconfirmed ? t('action.retry') : t('food.serving.save'))}
             disabled={busy}

@@ -5,7 +5,7 @@ import { formatCivilDate, LOCALE, pluralText, t } from '@reps/i18n';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { formatDayTotals, type WeekTotals } from '../../domains/food/index.ts';
 import type { WeekSummary } from '../../domains/strength/index.ts';
-import { EmptyState, LoadingState, readFailureText, type Load } from '../../ui-kit/index.ts';
+import { EmptyState, LoadingState, readFailureText, type Load, ReadError } from '../../ui-kit/index.ts';
 
 /** The week's lines as the day formatter reads them: one line per unit, kcal first, each total rounded once. */
 export const weekLines = (week: WeekTotals) => formatDayTotals({ journalDate: week.weekStart, lines: week.lines });
@@ -47,7 +47,7 @@ export function FoodPart({ state }: { state: Load<WeekTotals> }): ReactElement {
   if (state.status === 'error') {
     return (
       <Section heading={heading}>
-        <p role="alert">{readFailureText(state.error, t('weekly.loadFailed'))}</p>
+        <ReadError text={readFailureText(state.error, t('weekly.loadFailed'))} />
       </Section>
     );
   }
@@ -73,7 +73,7 @@ export function StrengthPart({ state }: { state: Load<WeekSummary | null> }): Re
   if (state.status === 'error') {
     return (
       <Section heading={heading}>
-        <p role="alert">{readFailureText(state.error, t('weekly.loadFailed'))}</p>
+        <ReadError text={readFailureText(state.error, t('weekly.loadFailed'))} />
       </Section>
     );
   }

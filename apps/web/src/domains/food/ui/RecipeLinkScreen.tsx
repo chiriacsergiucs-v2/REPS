@@ -19,6 +19,7 @@ import {
   useLeaveGuard,
   useLoad,
   useToast,
+  ReadError,
 } from '../../../ui-kit/index.ts';
 import { DiscardDialog } from './DiscardDialog.tsx';
 import { baseCommandMessage } from './shared.ts';
@@ -71,14 +72,7 @@ export function RecipeLinkScreen(props: RecipeLinkScreenProps): ReactElement {
       </h1>
       <p>{tRunA('food.recipe.link.intro')}</p>
       {load.status === 'loading' ? <LoadingState rows={3} /> : null}
-      {load.status === 'error' ? (
-        <div>
-          <p role="alert">{readFailureText(load.error)}</p>
-          <Button variant="secondary" onPress={reload}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {load.status === 'ready' && load.value.recipe ? <LinkForm {...props} initial={load.value.recipe} /> : null}
     </div>
   );

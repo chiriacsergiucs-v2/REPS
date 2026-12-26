@@ -12,6 +12,7 @@ import { clientHref } from '../routes.ts';
 import { LoadingLine, useAccountGuard } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { clientLabel, sharedText } from './format.ts';
+import { PullToRefresh } from '../PullToRefresh.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 
 export function ClientsScreen() {
@@ -20,12 +21,12 @@ export function ClientsScreen() {
   const theme = useTheme();
   const online = useOnline();
   const read = useCallback(() => consentData.listMyConnections(), []);
-  const [connections, reload] = useLoad(read);
+  const [connections, reload, refresh] = useLoad(read);
   if ('redirect' in guard) return guard.redirect;
 
   const clients = connections.status === 'ready' ? connections.value.filter((c) => c.myPosition === 'trainer') : [];
   return (
-    <Screen scroll>
+    <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <AppText accessibilityRole="header" variant="title">

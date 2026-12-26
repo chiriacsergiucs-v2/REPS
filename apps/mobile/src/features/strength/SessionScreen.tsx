@@ -241,6 +241,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
         />
         {dateDraft !== null && dateDraft !== current.sessionDate ? (
           <Button
+            variant={editing ? 'secondary' : 'primary'}
             label={t('action.saveChanges')}
             disabled={busy}
             onPress={() => void revise({ sets: current.sets.map(toRevised), sessionDate: dateDraft }, current)}
@@ -319,6 +320,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
             values={editing.values}
             problems={editing.problems}
             onChange={(values) => setEditing({ ...editing, values })}
+            onSubmit={() => (busy ? undefined : saveEdit())}
           />
           <Button label={t('action.saveChanges')} disabled={busy} onPress={saveEdit} />
           <Button variant="secondary" label={t('action.cancel')} onPress={() => setEditing(null)} />

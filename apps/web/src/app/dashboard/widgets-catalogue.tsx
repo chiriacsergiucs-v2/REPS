@@ -10,6 +10,7 @@ import type { Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { addDays, civilDateAt, deviceZone, type CivilDate } from '@reps/shared/time';
 import {
+  EnergyGoal,
   FastingSection,
   formatEnergy,
   goalProgress,
@@ -19,14 +20,14 @@ import {
   WaterSection,
 } from '../../domains/food/index.ts';
 import { estimateForSet, exerciseRecords, type Exercise, type WorkoutSession } from '../../domains/strength/index.ts';
-import { EmptyState, LineChart, MacroBar, ProgressRing, type ChartPoint } from '../../ui-kit/index.ts';
+import { EmptyState, LineChart, MacroBar, type ChartPoint } from '../../ui-kit/index.ts';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
 import { Loaded } from './loaded.tsx';
 
-const link = (to: string, label: string, primary = false): ReactNode => (
-  <a className={primary ? 'btn btn--primary' : 'btn btn--secondary'} href={to}>
+const link = (to: string, label: string): ReactNode => (
+  <a className="btn btn--secondary" href={to}>
     <span className="btn__label">{label}</span>
   </a>
 );
@@ -57,15 +58,14 @@ export function GoalsSummary(): ReactElement | null {
         return (
           <>
             {goal ? (
-              <div className="widget__energy">
-                {progress ? <ProgressRing fraction={Number(progress.total) / Number(progress.goal)} size={96} /> : null}
-                <p>
-                  <strong className="widget__metric">
-                    {progress ? formatEnergy(progress.total) : tWidgets('widgets.goals.nothing')}
-                  </strong>{' '}
-                  {tWidgets('widgets.goals.of', { goal: formatDecimal(goal.energy.value), unit: goal.energy.unit })}
-                </p>
-              </div>
+              <EnergyGoal
+                fraction={progress ? Number(progress.total) / Number(progress.goal) : null}
+                figure={progress ? formatEnergy(progress.total) : tWidgets('widgets.goals.nothing')}
+                caption={tWidgets('widgets.goals.of', {
+                  goal: formatDecimal(goal.energy.value),
+                  unit: goal.energy.unit,
+                })}
+              />
             ) : (
               <EmptyState text={tWidgets('widgets.goals.unset')} />
             )}
@@ -106,7 +106,7 @@ export function Fasting(): ReactElement | null {
 export function AddFood(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
-  return <>{link(ctx.nav.href(ctx.nav.add({ date: ctx.today })), tWidgets('widgets.addFood.action'), true)}</>;
+  return <>{link(ctx.nav.href(ctx.nav.add({ date: ctx.today })), tWidgets('widgets.addFood.action'))}</>;
 }
 
 /** The exercises of a session in the order of their first set. */
@@ -306,7 +306,11 @@ function Progress({
   const first = comparable[0];
   // A unit symbol is data, not text.
   const unit: string = last?.unit ?? 'kg';
-  const chart: ChartPoint[] = comparable.map((p) => ({ label: formatCivilDate(p.date, 'dayMonth'), value: p.value }));
+  const chart: ChartPoint[] = comparable.map((p) => ({
+    label: formatCivilDate(p.date, 'dayMonth'),
+    date: p.date,
+    value: p.value,
+  }));
   return (
     <>
       <label className="widget__field">
@@ -346,6 +350,12 @@ function Progress({
         xLabel={tWidgets('widgets.week.x')}
         yLabel={unit}
         points={chart}
+        range={{
+          from,
+          to: today,
+          fromLabel: formatCivilDate(from, 'dayMonth'),
+          toLabel: formatCivilDate(today, 'dayMonth'),
+        }}
         fractionDigits={1}
       />
     </>
@@ -375,7 +385,7 @@ export function TrainerNote(): ReactElement | null {
       {(unread) => {
         const note = unread[0];
         return note ? (
-          link(ctx.nav.href(ctx.nav.session(note.sessionId)), tWidgets('widgets.note.open'), true)
+          link(ctx.nav.href(ctx.nav.session(note.sessionId)), tWidgets('widgets.note.open'))
         ) : (
           <p className="widget__quiet">{tWidgets('widgets.note.none')}</p>
         );

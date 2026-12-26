@@ -110,7 +110,9 @@ function Fasting() {
 /** F-017: opens the add-food screen on today; nothing is written until the person saves there. */
 function AddFood() {
   const { today } = useJournalContext();
-  return <Button label={tWidgets('widgets.addFood.action')} onPress={() => foodRoutes.addLabel(today)} />;
+  return (
+    <Button variant="secondary" label={tWidgets('widgets.addFood.action')} onPress={() => foodRoutes.addLabel(today)} />
+  );
 }
 
 const exerciseIds = (session: WorkoutSession): Uuid[] => [
@@ -311,7 +313,11 @@ function TrainerNote() {
       {(unread) => {
         const note = unread[0];
         return note ? (
-          <Button label={tWidgets('widgets.note.open')} onPress={() => strengthRoutes.session(note.sessionId)} />
+          <Button
+            variant="secondary"
+            label={tWidgets('widgets.note.open')}
+            onPress={() => strengthRoutes.session(note.sessionId)}
+          />
         ) : (
           <AppText color="muted">{tWidgets('widgets.note.none')}</AppText>
         );

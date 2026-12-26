@@ -545,7 +545,7 @@ export function ActiveWorkoutScreen({
 
       <div className="strength__actions">
         <Button
-          variant="primary"
+          variant={!readOnly && current ? 'secondary' : 'primary'}
           busy={busy}
           onPress={() => void finish()}
           {...(active.sets.length === 0 ? { blockedReason: t('active.finishNeedsSet') } : {})}

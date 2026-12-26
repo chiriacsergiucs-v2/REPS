@@ -21,6 +21,7 @@ import {
 import type { CivilDate } from '@reps/shared/time';
 import {
   AppText,
+  BottomSheet,
   Button,
   IconButton,
   List,
@@ -32,8 +33,9 @@ import {
   TextButton,
   useTheme,
 } from '@reps/ui-native';
+import { PullToRefresh } from '../PullToRefresh.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
-import { Fragment, useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -141,8 +143,18 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const setUndo = (entry: FoodEntry | null) => note({ undo: entry });
   const [slots, setSlots] = useState<ReadonlyArray<MealSlot>>([]);
   const [moving, setMoving] = useState<FoodEntry['id'] | null>(null);
+  const [adding, setAdding] = useState(false);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   const [restoring, restoreOnce] = useSingleFlight();
+  // Pull to refresh: the sections with their own reads follow `pull`; the spinner waits for the day and the goals.
+  const [pull, setPull] = useState(0);
+  const pulled = useRef<(() => void)[]>([]);
+  const refresh = () =>
+    new Promise<void>((resolve) => {
+      pulled.current.push(resolve);
+      setPull((n) => n + 1);
+      setAttempt((n) => n + 1);
+    });
   // The water total feeds the target progress: a water change reloads the sections that read it (Task 745).
   const [waterKey, setWaterKey] = useState(0);
   const waterChanged = useCallback(() => setWaterKey((n) => n + 1), []);
@@ -151,7 +163,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
     if (accountId === null) return;
     let live = true;
     const key = `${accountId}:${shown}`;
-    void foodData.getFoodDay({ date: shown, accountId }).then((day) => {
+    const dayRead = foodData.getFoodDay({ date: shown, accountId }).then((day) => {
       if (!live) return;
       if (day.ok) {
         loadedDays.set(key, day.value);
@@ -165,11 +177,14 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
         );
       } else setStored({ key, load: { kind: 'error', error: day.error } });
     });
-    void foodData.getGoals().then((result) => {
+    const goalsRead = foodData.getGoals().then((result) => {
       if (!live) return;
       // A failed read keeps the goals read before and says so.
       if (result.ok) setGoals(result.value);
       setGoalsError(result.ok ? null : result.error);
+    });
+    void Promise.all([dayRead, goalsRead]).then(() => {
+      if (live) for (const done of pulled.current.splice(0)) done();
     });
     return () => {
       live = false;
@@ -220,21 +235,40 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   };
 
   const day = load.kind === 'ready' ? load.day : null;
+  const addWays = [
+    { label: t('food.add.label'), open: () => foodRoutes.addLabel(shown) },
+    ...(FEATURE_F_005 && FEATURE_F_014
+      ? [{ label: t('food.catalog.search.open'), open: () => foodRoutes.search(shown) }]
+      : []),
+    { label: t('food.add.energyOnly'), open: () => foodRoutes.addEnergy(shown) },
+  ];
   const names = uniqueNames((day?.entries ?? []).map(entryName));
   return (
-    <Screen scroll>
+    <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
       <AppText variant="title">{t('food.day.title')}</AppText>
       <DayStepper date={shown} today={today} onChange={onDate} />
       {day ? <DayTotalsLines totals={day.totals} /> : null}
       {day ? <GoalLines goals={goals} date={shown} totals={day.totals} /> : null}
       {day && goalsError ? <RetryBlock error={goalsError} onRetry={reload} /> : null}
-      <Button icon="plus" label={t('food.add.label')} onPress={() => foodRoutes.addLabel(shown)} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.spacing.space6 }}>
-        {FEATURE_F_005 && FEATURE_F_014 ? (
-          <TextButton icon="search" label={t('food.catalog.search.open')} onPress={() => foodRoutes.search(shown)} />
-        ) : null}
-        <TextButton label={t('food.add.energyOnly')} onPress={() => foodRoutes.addEnergy(shown)} />
-      </View>
+      <Button icon="plus" label={t('journal.addFood')} onPress={() => setAdding(true)} />
+      <BottomSheet
+        open={adding}
+        title={t('journal.addFood')}
+        onClose={() => setAdding(false)}
+        footer={<Button label={t('action.close')} variant="secondary" onPress={() => setAdding(false)} />}
+      >
+        {addWays.map((way) => (
+          <Button
+            key={way.label}
+            variant="secondary"
+            label={way.label}
+            onPress={() => {
+              setAdding(false);
+              way.open();
+            }}
+          />
+        ))}
+      </BottomSheet>
       {/* One row per meal with its two ways to add, named in full for a screen reader. */}
       {FEATURE_F_038 ? (
         <List>
@@ -353,8 +387,9 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
         date={shown}
         accountId={accountId}
         onChanged={waterChanged}
+        pull={pull}
       />
-      <FastingSection accountId={accountId} />
+      <FastingSection accountId={accountId} pull={pull} />
     </Screen>
   );
 }

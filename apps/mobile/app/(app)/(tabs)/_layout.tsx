@@ -1,10 +1,10 @@
 // The shell of the signed-in app (navigation.md §1; Task 707; UI-004): the top bar with the wordmark and "Cont", and the
-// floating navigation Jurnal, Mâncare, Antrenamente (Task 708), Progres (ADR-053) and Conexiuni, as on the web. "Cont" is a tab route opened
+// navigation Jurnal, Mâncare, Antrenamente (Task 708), Progres (ADR-053) and Conexiuni, as on the web. "Cont" is a tab route opened
 // from the top bar, so it keeps its place in the tab history without an item in the bar.
 // The pushed food and workout screens (label, energy, goals, active workout) are in app/(app)/food and strength. The role is not a switch: the connections screen shows the trainer's section once the account
 // has a client relationship or a pending invitation, as the web shell does.
 import { t, type MessageKey } from '@reps/i18n';
-import { BARS, ChromeInsets, NavBar, TopBar, useTheme, type IconName } from '@reps/ui-native';
+import { ChromeInsets, NavBar, TopBar, useBars, useTheme, type IconName } from '@reps/ui-native';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { consentScreenLayout } from '../../../src/features/identity/ConsentGate.tsx';
@@ -35,8 +35,9 @@ function Navigation({ state, navigateToTab }: TabBarProps) {
 
 export default function TabsLayout() {
   const theme = useTheme();
+  const bars = useBars();
   return (
-    <ChromeInsets.Provider value={BARS}>
+    <ChromeInsets.Provider value={bars}>
       <Tabs
         screenLayout={consentScreenLayout}
         tabBar={(props) => <Navigation {...props} />}

@@ -49,13 +49,15 @@ describe('renderWeb', () => {
     const expected = await format(renderWeb(readTokens(tokens)), { ...config, filepath: webFile });
     expect(readFileSync(webFile, 'utf8')).toBe(expected);
   });
-  test('P: dark glass is the default on :root and the other three themes override it by attribute', () => {
+  test('P: dark glass is the default on :root and the other five themes override it by attribute', () => {
     const css = readFileSync(webFile, 'utf8');
     expect(css).toMatch(/^:root \{/m);
     for (const selector of [
       ":root[data-mode='dark'][data-surface='solid']",
       ":root[data-mode='light'][data-surface='glass']",
       ":root[data-mode='light'][data-surface='solid']",
+      ":root[data-mode='dark'][data-surface='outline']",
+      ":root[data-mode='light'][data-surface='outline']",
     ])
       expect(css).toContain(selector);
   });

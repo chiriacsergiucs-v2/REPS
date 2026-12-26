@@ -40,6 +40,7 @@ import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { useOnline } from '../../platform/network.ts';
+import { LayoutTools } from './LayoutTools.tsx';
 import { useDashboard, type DashboardInput } from './useDashboard.ts';
 
 type Config = Readonly<Record<string, string>>;
@@ -272,6 +273,27 @@ export function DashboardHost({
       </View>
       {dashboard.editing ? (
         <View style={{ gap: theme.spacing.space2 }}>
+          <Button
+            label={tWidgets('dashboard.undo')}
+            variant="secondary"
+            disabled={dashboard.saving || !dashboard.canUndo}
+            onPress={dashboard.undo}
+          />
+          <Button
+            label={tWidgets('dashboard.redo')}
+            variant="secondary"
+            disabled={dashboard.saving || !dashboard.canRedo}
+            onPress={dashboard.redo}
+          />
+          <LayoutTools
+            dashboard={dashboard}
+            accountId={accountId}
+            registry={registry}
+            views={views}
+            enabled={enabled}
+            titleOf={titleOf}
+            connections={connections}
+          />
           <Button
             label={tWidgets('dashboard.add')}
             variant="secondary"

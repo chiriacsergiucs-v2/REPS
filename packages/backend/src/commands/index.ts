@@ -26,6 +26,9 @@ export type CommandName =
   | 'identity_withdraw_health_consent'
   // dashboard layout (F-098, C-ID-14, Task 758)
   | 'identity_set_dashboard_layout'
+  // named layouts (F-098, C-ID-24, C-ID-25, Task 913)
+  | 'identity_save_named_layout'
+  | 'identity_delete_named_layout'
   // recall sheet dismissal (Task 222, C-ID-16)
   | 'identity_dismiss_recall'
   // notification preferences (Task 108, C-ID-20)

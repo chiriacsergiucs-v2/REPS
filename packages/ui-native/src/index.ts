@@ -15,7 +15,7 @@ export { KitStateView, READY, type KitState } from './KitState.tsx';
 export { Icon, type IconName } from './Icon.tsx';
 export { IconButton, type IconButtonProps } from './IconButton.tsx';
 export { List } from './List.tsx';
-export { BARS, ChromeInsets, NavBar, TopBar, type NavItem, type TopBarProps } from './Chrome.tsx';
+export { ChromeInsets, NavBar, TopBar, useBars, type NavItem, type TopBarProps } from './Chrome.tsx';
 export { ProgressRing } from './ProgressRing.tsx';
 export { Stepper, type StepperProps } from './Stepper.tsx';
 export { BackControl, TextButton, type TextButtonProps } from './TextButton.tsx';

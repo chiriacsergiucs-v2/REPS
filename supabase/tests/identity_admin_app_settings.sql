@@ -113,7 +113,7 @@ select ok(not exists (select 1 from unnest(array['anon', 'authenticated']) r
 select is(tap.as_role('authenticated', 'b6940000-0000-4000-8000-0000000000a1', $$
   with u as (update public.identity_app_settings set value = 'solid' where key = 'default_surface' returning 1)
   select to_jsonb(count(*)) from u $$) ->> 'sqlstate', '42501', 'even an admin cannot update identity_app_settings directly');
-select is(tap.val('default_surface'), 'glass', 'the direct update changed nothing');
+select is(tap.val('default_surface'), 'outline', 'the direct update changed nothing');
 select ok(not exists (select 1 from unnest(array['anon', 'authenticated']) r
     where has_function_privilege(r, 'private.is_admin()', 'execute')),
   'API roles cannot execute private.is_admin');

@@ -6,9 +6,9 @@ html {
   scroll-padding-bottom: calc(var(--nav-height) + var(--nav-gap) * 2 + var(--safe-bottom));
 }
 
-/* The colour glass lies over (artifact, surface-100: "Glass sits over drifting color blobs"), held still: it is fixed to the
+/* The soft glow of the Outline surface (ADR-055) and the colour glass lies over (artifact, surface-100: "Glass sits over drifting color blobs"), held still: it is fixed to the
    window and costs no animation. */
-:root[data-surface='glass'] body::before {
+:root:is([data-surface='outline'], [data-surface='glass']) body::before {
   content: '';
   position: fixed;
   inset: 0;

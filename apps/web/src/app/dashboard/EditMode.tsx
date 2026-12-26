@@ -15,28 +15,19 @@ import {
   type DashboardLayout,
   type EditError,
   type WidgetPlacement,
-  type WidgetRegistry,
   type WidgetSize,
 } from '@reps/shared/dashboard';
 import { editablePreset, PRESET_IDS } from '@reps/shared/dashboard-presets';
 import type { Result } from '@reps/shared/result';
 import { BottomSheet, Button, MenuButton, useToast } from '../../ui-kit/index.ts';
-import type { WidgetViews } from './DashboardGrid.tsx';
-import type { Dashboard } from './useDashboard.ts';
+import type { EditContext } from './edit-context.ts';
+import { LayoutTools } from './LayoutTools.tsx';
 
 const SIZE_KEY = {
   S: 'dashboard.size.small',
   M: 'dashboard.size.medium',
   L: 'dashboard.size.large',
 } as const satisfies Record<WidgetSize, string>;
-
-export type EditContext = {
-  dashboard: Dashboard;
-  registry: WidgetRegistry;
-  titleOf: (type: string) => string;
-  /** The views, for a type's config chooser (Task 763). */
-  views: WidgetViews;
-};
 
 function apply(ctx: EditContext, next: Result<DashboardLayout, EditError>, announce: string, focusId: string | null) {
   // A sheet left open over a save: the controller ignores the change, so nothing is announced either.
@@ -206,6 +197,13 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
 
   return (
     <div ref={box} className="dashboard__controls">
+      <Button variant="secondary" locked={dashboard.saving || !dashboard.canUndo} onPress={dashboard.undo}>
+        {tWidgets('dashboard.undo')}
+      </Button>
+      <Button variant="secondary" locked={dashboard.saving || !dashboard.canRedo} onPress={dashboard.redo}>
+        {tWidgets('dashboard.redo')}
+      </Button>
+      <LayoutTools ctx={ctx} />
       <Button variant="secondary" locked={dashboard.saving} onPress={() => setAdding(true)}>
         {tWidgets('dashboard.add')}
       </Button>

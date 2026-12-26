@@ -92,10 +92,12 @@ describe('LineChart', () => {
     }
     expect([...used].sort()).toEqual(['--brand', '--card-border', '--muted']);
     const css = readFileSync('packages/tokens/src/web.css', 'utf8');
-    // Four themes: the bare :root is dark glass (the default); the three others are selected by mode and surface.
+    // Six themes: the bare :root is dark glass (the default); the five others are selected by mode and surface.
     const themes = css.split(/(?=^:root)/m).filter((block) => block.startsWith(':root'));
-    expect(themes).toHaveLength(4);
-    for (const block of themes) for (const token of ['--card-border', '--muted']) expect(block).toContain(`${token}:`);
+    expect(themes).toHaveLength(6);
+    // A dark theme inherits a value equal to the default's from the bare :root; a light theme must set its own.
+    for (const block of themes.filter((css, i) => i === 0 || css.includes("data-mode='light'")))
+      for (const token of ['--card-border', '--muted']) expect(block).toContain(`${token}:`);
     // --brand is the same in every theme: defined once, in the default block.
     expect(themes[0]).toContain('--brand:');
   });

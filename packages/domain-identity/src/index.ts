@@ -37,6 +37,8 @@ export {
   identityData,
   signInLinkData,
   type DashboardLayoutRecord,
+  type NamedLayout,
+  type NamedLayoutRefusal,
   type IdentityData,
   type LayoutRefusal,
   type SignInLinkData,

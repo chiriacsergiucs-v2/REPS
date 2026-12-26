@@ -1,12 +1,12 @@
 // The signed-in shell's bars (CMP-002 TopBar, CMP-003 PrimaryNav): the top bar with the wordmark and the account, and the
-// floating pill navigation. Both lie over the screen; `ChromeInsets` tells the screens below how much room they take.
+// navigation: a floating pill, or flat at the bottom edge on the Outline surface (ADR-055). Both lie over the screen; `ChromeInsets` tells the screens below how much room they take.
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Keyboard, Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from './AppText.tsx';
 import { Icon, type IconName } from './Icon.tsx';
 import { MIN_TARGET } from './target.ts';
-import { useBlur, useTheme } from './theme.tsx';
+import { useBlur, useSurfaceKind, useTheme } from './theme.tsx';
 
 export const TOP_BAR_HEIGHT = 56;
 export const NAV_HEIGHT = 58;
@@ -15,7 +15,12 @@ const NONE = { top: 0, bottom: 0 };
 
 /** The height the bars take below the top and above the bottom safe area; 0 on a screen without them. */
 export const ChromeInsets = createContext<{ top: number; bottom: number }>(NONE);
-export const BARS = { top: TOP_BAR_HEIGHT, bottom: NAV_HEIGHT + NAV_GAP } as const;
+const FLOATING = { top: TOP_BAR_HEIGHT, bottom: NAV_HEIGHT + NAV_GAP };
+const FLAT = { top: TOP_BAR_HEIGHT, bottom: NAV_HEIGHT };
+/** The room the bars of the current surface take, for `ChromeInsets`. */
+export function useBars(): { top: number; bottom: number } {
+  return useSurfaceKind() === 'outline' ? FLAT : FLOATING;
+}
 export function useChromeInsets() {
   return useContext(ChromeInsets);
 }
@@ -118,18 +123,32 @@ export function NavBar({ items }: { items: ReadonlyArray<NavItem> }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const typing = useAndroidKeyboard();
+  const flat = useSurfaceKind() === 'outline';
   if (typing) return null;
   return (
     <Raised
-      radius={NAV_HEIGHT / 2}
-      style={{
-        position: 'absolute',
-        left: insets.left + NAV_GAP,
-        right: insets.right + NAV_GAP,
-        bottom: insets.bottom + NAV_GAP,
-        minHeight: NAV_HEIGHT,
-        borderWidth: 1,
-      }}
+      radius={flat ? 0 : NAV_HEIGHT / 2}
+      style={
+        flat
+          ? {
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              paddingLeft: insets.left,
+              paddingRight: insets.right,
+              paddingBottom: insets.bottom,
+              borderTopWidth: 1,
+            }
+          : {
+              position: 'absolute',
+              left: insets.left + NAV_GAP,
+              right: insets.right + NAV_GAP,
+              bottom: insets.bottom + NAV_GAP,
+              minHeight: NAV_HEIGHT,
+              borderWidth: 1,
+            }
+      }
     >
       <View accessibilityRole="tablist" style={{ flexDirection: 'row' }}>
         {items.map((item) => (
@@ -148,14 +167,28 @@ export function NavBar({ items }: { items: ReadonlyArray<NavItem> }) {
               alignItems: 'center',
               justifyContent: 'center',
               gap: 2,
-              borderRadius: NAV_HEIGHT / 2,
-              borderWidth: 1,
+              borderRadius: flat ? 0 : NAV_HEIGHT / 2,
+              borderWidth: flat ? 0 : 1,
               borderColor: item.current ? theme.colors.focus : 'transparent',
               overflow: 'hidden',
               opacity: pressed ? 0.7 : 1,
             })}
           >
-            {item.current ? (
+            {item.current && flat ? (
+              // Brand on a light surface is too faint; focus is the same hue at 3:1 or more (WCAG 1.4.11).
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  right: 0,
+                  left: 0,
+                  height: 4,
+                  backgroundColor: theme.scheme === 'dark' ? theme.colors.brand : theme.colors.focus,
+                }}
+              />
+            ) : null}
+            {item.current && !flat ? (
               <View
                 pointerEvents="none"
                 style={{

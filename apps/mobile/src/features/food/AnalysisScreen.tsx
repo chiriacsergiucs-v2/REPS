@@ -10,7 +10,7 @@ import {
   type NutrientTotal,
 } from '@reps/domain-food';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, Screen, useAnnounce } from '@reps/ui-native';
+import { AppText, BackControl, ListRow, Screen, useAnnounce } from '@reps/ui-native';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
 import { rangeText, RangeControls, useRangeLoad } from './range.tsx';
@@ -41,7 +41,7 @@ function Analysis({ today }: { today: CivilDate }) {
   useAnnounce(view.phase === 'empty' ? t('food.analysis.empty') : null);
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+      <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <AppText variant="title" accessibilityRole="header">
         {t('food.analysis.title')}
       </AppText>

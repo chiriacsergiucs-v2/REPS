@@ -9,13 +9,14 @@ import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import {
   AppText,
+  BackControl,
   Button,
   Screen,
   StatusBanner,
+  type SubmitAttempt,
   TextField,
   useAnnounce,
   useSubmitErrors,
-  type SubmitAttempt,
 } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -161,7 +162,7 @@ export function InviteScreen() {
   const nameLocked = busy || unconfirmed;
   return (
     <Screen scroll>
-      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+      <BackControl label={t('action.back')} onPress={() => router.back()} />
       <AppText variant="title">{t('invite.title')}</AppText>
       {issued ? (
         <>

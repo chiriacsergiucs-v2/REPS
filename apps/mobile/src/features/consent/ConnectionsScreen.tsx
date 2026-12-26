@@ -6,7 +6,7 @@
 import { CATEGORIES, connectionLabel, consentData, type Connection } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
-import { AppText, Button, ListRow, OfflineBanner, Screen, useTheme } from '@reps/ui-native';
+import { AppText, Button, List, ListRow, OfflineBanner, Screen, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
@@ -48,7 +48,6 @@ function ConnectedBanner({ onOpen }: { onOpen: (relationshipId: string) => void 
 
 export function ConnectionsScreen() {
   const router = useRouter();
-  const theme = useTheme();
   const online = useOnline();
   const [connections, reloadConnections] = useLoad(useCallback(() => consentData.listMyConnections(), []));
   const [pending, reloadPending] = useLoad(useCallback(() => consentData.listPendingInvitations(), []));
@@ -71,7 +70,7 @@ export function ConnectionsScreen() {
         {connections.status === 'ready' && trainers.length === 0 ? (
           <AppText color="muted">{t('conn.noTrainers')}</AppText>
         ) : null}
-        <View style={{ gap: theme.spacing.space2 }}>
+        <List>
           {trainers.map((c) => (
             <ListRow
               key={c.relationshipId}
@@ -80,15 +79,17 @@ export function ConnectionsScreen() {
               onPress={() => router.push(`/sharing/${c.relationshipId}`)}
             />
           ))}
-        </View>
+        </List>
       </Section>
       <Button label={t('conn.haveCode')} variant="secondary" onPress={() => router.push('/invitation-code')} />
       {showClients ? (
         <>
-          <ListRow title={t('conn.myClients')} onPress={() => router.push(CLIENTS_HREF)} />
-          <ListRow title={tWidgets('conn.trainerHome')} onPress={() => router.push(TRAINER_HOME_HREF)} />
+          <List>
+            <ListRow title={t('conn.myClients')} onPress={() => router.push(CLIENTS_HREF)} />
+            <ListRow title={tWidgets('conn.trainerHome')} onPress={() => router.push(TRAINER_HOME_HREF)} />
+          </List>
           {clients.length === 0 ? <AppText color="muted">{t('conn.noClients')}</AppText> : null}
-          <View style={{ gap: theme.spacing.space2 }}>
+          <List>
             {clients.map((c) => (
               <ListRow
                 key={c.relationshipId}
@@ -97,7 +98,7 @@ export function ConnectionsScreen() {
                 onPress={() => router.push(clientHref(c.relationshipId))}
               />
             ))}
-          </View>
+          </List>
         </>
       ) : null}
       {pending.status === 'error' ? <RetryBlock onRetry={reloadPending} error={pending.error} /> : null}

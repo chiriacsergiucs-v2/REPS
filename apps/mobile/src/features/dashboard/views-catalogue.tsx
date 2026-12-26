@@ -28,7 +28,7 @@ import type { Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { addDays } from '@reps/shared/time';
 import type { Decimal } from '@reps/shared/decimal';
-import { AppText, Button, Chip, ListRow, MacroBar, useTheme } from '@reps/ui-native';
+import { AppText, Button, Chip, List, ListRow, MacroBar, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { FastingSection } from '../food/FastingSection.tsx';
@@ -99,12 +99,12 @@ function GoalsSummary() {
 
 function WaterToday() {
   const { accountId, today } = useJournalContext();
-  return accountId ? <WaterSection date={today} accountId={accountId} onChanged={() => undefined} /> : null;
+  return accountId ? <WaterSection embedded date={today} accountId={accountId} onChanged={() => undefined} /> : null;
 }
 
 function Fasting() {
   const { accountId } = useJournalContext();
-  return accountId ? <FastingSection accountId={accountId} /> : null;
+  return accountId ? <FastingSection embedded accountId={accountId} /> : null;
 }
 
 /** F-017: opens the add-food screen on today; nothing is written until the person saves there. */
@@ -216,14 +216,16 @@ function PersonalRecords() {
         return rows.length === 0 ? (
           <AppText>{tWidgets('widgets.records.empty')}</AppText>
         ) : (
-          rows.map(({ id, best }) => (
-            <ListRow
-              key={id}
-              title={[nameOf(exercises, id), formatDecimal(best.loadValue), best.loadUnit].join(' ')}
-              subtitle={formatCivilDate(best.sessionDate, 'dayMonth')}
-              onPress={() => strengthRoutes.exerciseHistory(id)}
-            />
-          ))
+          <List plain>
+            {rows.map(({ id, best }) => (
+              <ListRow
+                key={id}
+                title={[nameOf(exercises, id), formatDecimal(best.loadValue), best.loadUnit].join(' ')}
+                subtitle={formatCivilDate(best.sessionDate, 'dayMonth')}
+                onPress={() => strengthRoutes.exerciseHistory(id)}
+              />
+            ))}
+          </List>
         );
       }}
     </Loaded>

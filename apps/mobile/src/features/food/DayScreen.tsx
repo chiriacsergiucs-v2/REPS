@@ -19,7 +19,19 @@ import {
   type MealSlot,
 } from '@reps/domain-food';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, MenuButton, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  IconButton,
+  List,
+  ListRow,
+  MenuButton,
+  ProgressRing,
+  Screen,
+  StatusBanner,
+  TextButton,
+  useTheme,
+} from '@reps/ui-native';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
@@ -58,7 +70,7 @@ export function DayTotalsLines({ totals }: { totals: DayTotals }) {
   const kj = lines.find((line) => line.unit === 'kJ');
   return (
     <View style={{ gap: theme.spacing.space1 }}>
-      <AppText>
+      <AppText weight="700">
         {kcal
           ? t('food.day.total', { kcal: kcal.displayTotal, entries: entriesText(count) })
           : t('food.day.totalKjOnly', { kj: kj?.displayTotal ?? '', entries: entriesText(count) })}
@@ -70,6 +82,7 @@ export function DayTotalsLines({ totals }: { totals: DayTotals }) {
 
 /** F-093: the day's logged energy against the person's own goal and, labelled, a trainer's; nothing is converted (D-302). */
 function GoalLines({ goals, date, totals }: { goals: FoodGoal[]; date: CivilDate; totals: DayTotals }) {
+  const theme = useTheme();
   const lines = (['client', 'trainer'] as const).flatMap((setBy) => {
     const goal = resolveGoal({ goals, date, setBy });
     const progress = goal ? goalProgress({ goal, totals }) : null;
@@ -78,12 +91,16 @@ function GoalLines({ goals, date, totals }: { goals: FoodGoal[]; date: CivilDate
       logged: formatEnergy(progress.total),
       goal: energyText(goal.energy.value, goal.energy.unit),
     });
-    return [{ setBy, text: setBy === 'trainer' ? [t('food.goals.trainerLabel'), text].join(' ') : text }];
+    const fraction = Number(progress.total) / Number(progress.goal);
+    return [{ setBy, fraction, text: setBy === 'trainer' ? [t('food.goals.trainerLabel'), text].join(' ') : text }];
   });
   return (
     <>
-      {lines.map(({ setBy, text }) => (
-        <AppText key={setBy}>{text}</AppText>
+      {lines.map(({ setBy, fraction, text }) => (
+        <View key={setBy} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+          <ProgressRing size={72} fraction={fraction} tone={setBy === 'trainer' ? 'brand' : 'accent'} />
+          <AppText shrink>{text}</AppText>
+        </View>
       ))}
     </>
   );
@@ -211,46 +228,54 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       {day ? <DayTotalsLines totals={day.totals} /> : null}
       {day ? <GoalLines goals={goals} date={shown} totals={day.totals} /> : null}
       {day && goalsError ? <RetryBlock error={goalsError} onRetry={reload} /> : null}
-      {day && day.entries.length > 0 ? (
-        <MacroTotals date={shown} accountId={accountId} reloadKey={attempt} totals={day.totals} />
-      ) : null}
-      <NutrientTotals date={shown} accountId={accountId} reloadKey={attempt} />
-      <TargetProgress date={shown} accountId={accountId} reloadKey={attempt + waterKey} />
-      {FEATURE_F_106 && day && slots.length > 0 ? (
-        <MealTargetLines accountId={accountId} date={shown} slots={slots} entries={day.entries} reloadKey={attempt} />
-      ) : null}
-      <Button label={t('food.add.label')} onPress={() => foodRoutes.addLabel(shown)} />
-      {FEATURE_F_005 && FEATURE_F_014 ? (
-        <Button variant="secondary" label={t('food.catalog.search.open')} onPress={() => foodRoutes.search(shown)} />
-      ) : null}
-      <Button variant="secondary" label={t('food.add.energyOnly')} onPress={() => foodRoutes.addEnergy(shown)} />
-      {/* One block per meal, under its name, instead of two long runs of per-meal buttons. */}
-      {FEATURE_F_038
-        ? slots.map((slot) => (
-            <View key={slot.id} style={{ gap: theme.spacing.space2 }}>
-              <AppText accessibilityRole="header">{slot.label}</AppText>
-              <Button
-                variant="secondary"
-                label={tSlot('food.entry.slot.add', { slot: slot.label })}
-                onPress={() => foodRoutes.addLabel(shown, slot.id)}
-              />
+      <Button icon="plus" label={t('food.add.label')} onPress={() => foodRoutes.addLabel(shown)} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.spacing.space6 }}>
+        {FEATURE_F_005 && FEATURE_F_014 ? (
+          <TextButton icon="search" label={t('food.catalog.search.open')} onPress={() => foodRoutes.search(shown)} />
+        ) : null}
+        <TextButton label={t('food.add.energyOnly')} onPress={() => foodRoutes.addEnergy(shown)} />
+      </View>
+      {/* One row per meal with its two ways to add, named in full for a screen reader. */}
+      {FEATURE_F_038 ? (
+        <List>
+          {slots.map((slot) => (
+            <View
+              key={slot.id}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingVertical: theme.spacing.space1,
+                paddingLeft: theme.spacing.space4,
+                paddingRight: theme.spacing.space2,
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <AppText accessibilityRole="header">{slot.label}</AppText>
+              </View>
               {FEATURE_F_005 && FEATURE_F_014 ? (
-                <Button
-                  variant="secondary"
+                <IconButton
+                  icon="search"
+                  variant="plain"
                   label={t('food.catalog.search.forMeal', { slot: slot.label })}
                   onPress={() => foodRoutes.search(shown, slot.id)}
                 />
               ) : null}
+              <IconButton
+                icon="plus"
+                variant="plain"
+                label={tSlot('food.entry.slot.add', { slot: slot.label })}
+                onPress={() => foodRoutes.addLabel(shown, slot.id)}
+              />
             </View>
-          ))
-        : null}
+          ))}
+        </List>
+      ) : null}
       {writeError ? <StatusBanner tone="error" message={writeError} /> : null}
       {undo ? (
         <ListRow
           title={t('food.deleted')}
           trailing={
-            <Button
-              variant="secondary"
+            <TextButton
               label={t('action.undoDelete')}
               disabled={restoring}
               onPress={() => restoreOnce(() => restore(undo))}
@@ -262,46 +287,57 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       {load.kind === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
       {load.kind === 'offline' ? <StatusBanner message={t('food.day.offlineNotLoaded')} /> : null}
       {day && day.entries.length === 0 ? <AppText color="muted">{t('food.day.empty')}</AppText> : null}
-      {day?.entries.map((entry, index) => {
-        const slotLabel = slots.find((slot) => slot.id === entry.mealSlotId)?.label;
-        const startMove = FEATURE_F_103 && slots.length > 0 ? () => setMoving(entry.id) : undefined;
-        return (
-          <Fragment key={entry.id}>
-            <ListRow
-              title={entryName(entry)}
-              subtitle={entrySubtitle(entry, [entryTime(entry), slotLabel])}
-              onPress={() => foodRoutes.entry(entry.id)}
-              onLongPress={startMove}
-              trailing={
-                <MenuButton
-                  label={t('a11y.itemOptions', { item: names[index] ?? '' })}
-                  closeLabel={t('action.close')}
-                  items={[
-                    ...(startMove
-                      ? [{ label: tSlot('food.entry.slot.moveName', { name: entryName(entry) }), onPress: startMove }]
-                      : []),
-                    { label: t('action.delete'), tone: 'danger', onPress: () => confirmDelete(entry) },
-                  ]}
-                />
-              }
-            />
-            {moving === entry.id ? (
-              <MealMovePanel
-                accountId={accountId}
-                online={online}
-                entry={entry}
-                slots={slots}
-                onStale={reload}
-                onClose={(moved) => {
-                  setMoving(null);
-                  if (moved) reload();
-                }}
+      <List>
+        {day?.entries.map((entry, index) => {
+          const slotLabel = slots.find((slot) => slot.id === entry.mealSlotId)?.label;
+          const startMove = FEATURE_F_103 && slots.length > 0 ? () => setMoving(entry.id) : undefined;
+          return (
+            <Fragment key={entry.id}>
+              <ListRow
+                title={entryName(entry)}
+                subtitle={entrySubtitle(entry, [entryTime(entry), slotLabel])}
+                onPress={() => foodRoutes.entry(entry.id)}
+                onLongPress={startMove}
+                trailing={
+                  <MenuButton
+                    label={t('a11y.itemOptions', { item: names[index] ?? '' })}
+                    closeLabel={t('action.close')}
+                    items={[
+                      ...(startMove
+                        ? [{ label: tSlot('food.entry.slot.moveName', { name: entryName(entry) }), onPress: startMove }]
+                        : []),
+                      { label: t('action.delete'), tone: 'danger', onPress: () => confirmDelete(entry) },
+                    ]}
+                  />
+                }
               />
-            ) : null}
-          </Fragment>
-        );
-      })}
-      <Button variant="secondary" label={t('food.goals.link')} onPress={() => foodRoutes.goals()} />
+              {moving === entry.id ? (
+                <View style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+                  <MealMovePanel
+                    accountId={accountId}
+                    online={online}
+                    entry={entry}
+                    slots={slots}
+                    onStale={reload}
+                    onClose={(moved) => {
+                      setMoving(null);
+                      if (moved) reload();
+                    }}
+                  />
+                </View>
+              ) : null}
+            </Fragment>
+          );
+        })}
+      </List>
+      {day && day.entries.length > 0 ? (
+        <MacroTotals date={shown} accountId={accountId} reloadKey={attempt} totals={day.totals} />
+      ) : null}
+      <NutrientTotals date={shown} accountId={accountId} reloadKey={attempt} />
+      <TargetProgress date={shown} accountId={accountId} reloadKey={attempt + waterKey} />
+      {FEATURE_F_106 && day && slots.length > 0 ? (
+        <MealTargetLines accountId={accountId} date={shown} slots={slots} entries={day.entries} reloadKey={attempt} />
+      ) : null}
       <MoreLinks date={shown} />
       {FEATURE_F_124 ? (
         <MealSlotsSection

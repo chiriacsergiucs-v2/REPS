@@ -8,7 +8,7 @@ import { t, formatCivilDate, type MessageKey } from '@reps/i18n';
 import { addRepeatDate, foodData, REPEAT_MAX_DATES, type RepeatDateProblem, type RepeatError } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, BackControl, Button, IconButton, List, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
@@ -67,7 +67,7 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
     if (load.error.kind === 'not_found') return <MissingEntry />;
     return (
       <Screen>
-        <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+        <BackControl label={t('action.back')} onPress={foodRoutes.back} />
         <RetryBlock error={load.error} onRetry={reload} />
       </Screen>
     );
@@ -133,7 +133,7 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
     dates.length === 1 ? t('food.repeat.countOne') : t('food.repeat.countMany', { n: String(dates.length) });
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+      <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <AppText accessibilityRole="header" variant="title">
         {t('food.repeat.title')}
       </AppText>
@@ -151,25 +151,26 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
         {...(full ? { errorText: limitText } : problem ? { errorText: say(problem) } : {})}
       />
       <Button variant="secondary" label={t('food.repeat.add')} disabled={full || locked || !entry} onPress={add} />
-      <AppText accessibilityRole="header" color="muted">
-        {t('food.repeat.chosen')}
-      </AppText>
+      <AppText accessibilityRole="header">{t('food.repeat.chosen')}</AppText>
       {dates.length === 0 ? <AppText color="muted">{t('food.repeat.none')}</AppText> : null}
-      {dates.map((date) => (
-        <ListRow
-          key={date}
-          title={formatCivilDate(date, 'short')}
-          trailing={
-            locked ? null : (
-              <Button
-                variant="secondary"
-                label={t('food.repeat.remove', { date: formatCivilDate(date, 'short') })}
-                onPress={() => setDates((all) => all.filter((d) => d !== date))}
-              />
-            )
-          }
-        />
-      ))}
+      <List>
+        {dates.map((date) => (
+          <ListRow
+            key={date}
+            title={formatCivilDate(date, 'short')}
+            trailing={
+              locked ? null : (
+                <IconButton
+                  icon="close"
+                  variant="plain"
+                  label={t('food.repeat.remove', { date: formatCivilDate(date, 'short') })}
+                  onPress={() => setDates((all) => all.filter((d) => d !== date))}
+                />
+              )
+            }
+          />
+        ))}
+      </List>
       {dates.length > 0 ? <AppText accessibilityLiveRegion="polite">{count}</AppText> : null}
       {created !== null ? (
         <StatusBanner

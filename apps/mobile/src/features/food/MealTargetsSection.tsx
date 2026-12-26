@@ -217,9 +217,7 @@ export function MealTargetsSection({ accountId }: { accountId: AccountId }) {
   if (!loaded) return readError;
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      <AppText accessibilityRole="header" color="muted">
-        {tMealTargets('food.mealTargets.title')}
-      </AppText>
+      <AppText accessibilityRole="header">{tMealTargets('food.mealTargets.title')}</AppText>
       {readError}
       {loaded.slots.map((slot) => {
         const target = resolveMealTarget({ targets: loaded.targets, mealSlotId: slot.id, date: today });

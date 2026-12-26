@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
-import { CHECK_MARK } from './marks.ts';
+import { Icon } from './Icon.tsx';
 import { useTheme } from './theme.tsx';
 import { MIN_TARGET } from './target.ts';
 
@@ -38,9 +38,7 @@ export function ChoiceGroup<V extends string>({
   const theme = useTheme();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={legend} style={{ gap: theme.spacing.space1 }}>
-      <AppText variant="caption" color="muted">
-        {legend}
-      </AppText>
+      <AppText>{legend}</AppText>
       <View
         style={
           stack ? { gap: theme.spacing.space1 } : { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }
@@ -75,8 +73,14 @@ export function ChoiceGroup<V extends string>({
               }}
             >
               {/* The mark tells the chosen option apart without colour. */}
-              {selected ? <AppText color={stack ? 'focus' : 'brandInk'}>{CHECK_MARK}</AppText> : null}
-              <AppText color={selected ? (stack ? 'focus' : 'brandInk') : 'ink'}>{option.label}</AppText>
+              {selected ? <Icon name="check" color={theme.colors[stack ? 'focus' : 'brandInk']} /> : null}
+              <AppText
+                color={selected ? (stack ? 'focus' : 'brandInk') : 'ink'}
+                {...(selected ? { weight: '600' as const } : {})}
+                shrink
+              >
+                {option.label}
+              </AppText>
             </Pressable>
           );
         })}

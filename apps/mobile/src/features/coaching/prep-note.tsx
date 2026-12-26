@@ -6,7 +6,7 @@
 import { checkText, coachingData, TEXT_MAX_LENGTH, type PreparationNote } from '@reps/domain-coaching';
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
-import { AppText, Button, StatusBanner, Card } from '@reps/ui-native';
+import { AppText, Button, Card, StatusBanner, TextButton } from '@reps/ui-native';
 import { useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
@@ -190,7 +190,7 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
             {note?.hidden ? (
               <>
                 <AppText color="muted">{t('prep.deleted')}</AppText>
-                <Button label={t('action.undoDelete')} variant="secondary" onPress={undo} />
+                <TextButton label={t('action.undoDelete')} onPress={undo} />
               </>
             ) : null}
             <Button label={t('prep.pin')} variant="secondary" onPress={open} />

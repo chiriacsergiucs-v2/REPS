@@ -2,7 +2,7 @@
 // from the build settings, with a link to the privacy notice (SCR-058); the same text keys as
 // apps/web/src/app/legal/About.tsx. Open signed in and signed out.
 import { t } from '@reps/i18n';
-import { AppText, Button, ListRow, Screen, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, ListRow, Screen, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { config } from '../../platform/config.ts';
@@ -17,7 +17,7 @@ export function AboutScreen() {
   const back = useLegalBack();
   return (
     <Screen scroll>
-      <Button label={t('action.back')} variant="secondary" onPress={back} />
+      <BackControl label={t('action.back')} onPress={back} />
       <AppText variant="title" accessibilityRole="header">
         {t('legal.about.title')}
       </AppText>
@@ -33,9 +33,7 @@ export function AboutScreen() {
           {t('legal.about.buildValue', { build: String(config.clientBuild), sha: buildSha.slice(0, 12) })}
         </AppText>
       </View>
-      <AppText accessibilityRole="header" variant="body" color="muted">
-        {t('legal.about.controller')}
-      </AppText>
+      <AppText accessibilityRole="header">{t('legal.about.controller')}</AppText>
       <ControllerDetails controller={controller} />
       <ListRow title={t('legal.privacyLink')} onPress={() => router.push(PRIVACY_HREF)} />
     </Screen>

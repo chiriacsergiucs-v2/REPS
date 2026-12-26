@@ -7,7 +7,7 @@ import { t } from '@reps/i18n';
 import { MODES, SURFACES, type Mode, type Surface } from '@reps/shared/appearance';
 import type { AccountId } from '@reps/shared/ids';
 import type { AppSettingKey, AppSettings } from '@reps/domain-identity';
-import { AppText, Button, ChoiceGroup, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, BackControl, ChoiceGroup, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useAppearance } from '../../platform/appearance.tsx';
@@ -36,7 +36,7 @@ function AdminGate({ accountId }: { accountId: AccountId }) {
 
   return (
     <Screen scroll>
-      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+      <BackControl label={t('action.back')} onPress={() => router.back()} />
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       {allowed.status === 'loading' ? <LoadingLine /> : null}
       {admin ? <Settings accountId={accountId} /> : null}

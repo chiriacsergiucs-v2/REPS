@@ -10,7 +10,7 @@ import {
   type GoalField,
   type GoalInput,
 } from '@reps/domain-food';
-import { AppText, Button, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, StatusBanner } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -84,7 +84,7 @@ export function GoalsScreen() {
   const trainer = goals ? resolveGoal({ goals, date: today, setBy: 'trainer' }) : null;
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+      <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <AppText variant="title">{t('food.goals.title')}</AppText>
       {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {goals && !own && !trainer ? <AppText color="muted">{t('food.goals.none')}</AppText> : null}

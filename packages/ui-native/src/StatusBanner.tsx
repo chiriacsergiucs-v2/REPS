@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { Icon } from './Icon.tsx';
 import { Surface } from './Surface.tsx';
 import { AppText } from './AppText.tsx';
 import { useAnnounce } from './a11y.ts';
@@ -27,11 +28,14 @@ export function StatusBanner({ message, tone = 'info' }: StatusBannerProps) {
         }}
       >
         {/* The mark tells the tones apart without colour; the message itself is what is read out. */}
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <AppText variant="caption">{tone === 'error' ? '✕' : 'ℹ'}</AppText>
+        <View style={{ paddingTop: 2 }}>
+          <Icon
+            name={tone === 'error' ? 'alert-circle' : 'info'}
+            color={tone === 'error' ? theme.colors.error : theme.colors.ink}
+          />
         </View>
         <View style={{ flex: 1 }}>
-          <AppText variant="caption">{message}</AppText>
+          <AppText>{message}</AppText>
         </View>
       </Surface>
     </View>

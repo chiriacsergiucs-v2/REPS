@@ -3,7 +3,7 @@
 // draft the owner approves before release (OA-13); it states only decided facts. The controller's identity comes from
 // the build (platform/controller.ts, ADR-027).
 import { PRIVACY_DATA_KEYS, PRIVACY_RECIPIENT_KEYS, t, type MessageKey } from '@reps/i18n';
-import { AppText, Button, Screen, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Screen, useTheme } from '@reps/ui-native';
 import { View } from 'react-native';
 import { controller } from '../../platform/controller.ts';
 import { useLegalBack } from './useLegalBack.ts';
@@ -13,9 +13,7 @@ function Section({ title, children }: { title: MessageKey; children: React.React
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      <AppText accessibilityRole="header" variant="body" color="muted">
-        {t(title)}
-      </AppText>
+      <AppText accessibilityRole="header">{t(title)}</AppText>
       {children}
     </View>
   );
@@ -33,7 +31,7 @@ export function PrivacyNoticeScreen() {
   const back = useLegalBack();
   return (
     <Screen scroll>
-      <Button label={t('action.back')} variant="secondary" onPress={back} />
+      <BackControl label={t('action.back')} onPress={back} />
       <AppText variant="title" accessibilityRole="header">
         {t('legal.privacy.title')}
       </AppText>

@@ -141,9 +141,7 @@ export function DateField({
 
   return (
     <View style={{ gap: theme.spacing.space1 }}>
-      <AppText variant="caption" color="muted">
-        {label}
-      </AppText>
+      <AppText>{label}</AppText>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}

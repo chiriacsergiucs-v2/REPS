@@ -39,9 +39,9 @@ export function MacroBar({
       <View
         style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: theme.spacing.space1 }}
       >
-        <AppText variant="caption">{label}</AppText>
+        <AppText>{label}</AppText>
         {state.kind === 'ready' ? (
-          <AppText variant="caption" color="muted">
+          <AppText size={14} color="muted">
             {valueText}
           </AppText>
         ) : null}

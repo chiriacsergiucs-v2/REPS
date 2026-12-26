@@ -7,7 +7,7 @@ import { t, type MessageKey } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import { FOOD_TODAY, WORKOUT_START } from '@reps/shared/dashboard-specs';
 import { MY_CLIENTS, PENDING_INVITATIONS } from '@reps/shared/dashboard-specs-trainer';
-import { AppText, Button, ListRow, useTheme } from '@reps/ui-native';
+import { AppText, Button, List, ListRow, TextButton, useTheme } from '@reps/ui-native';
 import type { AccountId } from '@reps/shared/ids';
 import { useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
@@ -42,8 +42,8 @@ function FoodToday() {
       {day.status === 'error' ? <RetryBlock onRetry={reload} error={day.error} /> : null}
       {day.status === 'ready' && day.value.entries.length === 0 ? <AppText>{t('journal.food.empty')}</AppText> : null}
       {day.status === 'ready' ? <DayTotalsLines totals={day.value.totals} /> : null}
-      <Button label={t('journal.addFood')} onPress={() => foodRoutes.addLabel(today)} />
-      <Button label={t('journal.seeDay')} variant="secondary" onPress={() => foodRoutes.day(today)} />
+      <Button icon="plus" label={t('journal.addFood')} onPress={() => foodRoutes.addLabel(today)} />
+      <TextButton label={t('journal.seeDay')} onPress={() => foodRoutes.day(today)} />
     </View>
   );
 }
@@ -107,14 +107,16 @@ function MyClients() {
   }
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      {clients.map((c) => (
-        <ListRow
-          key={c.relationshipId}
-          title={clientLabel(c)}
-          subtitle={sharedText(c)}
-          onPress={() => router.push(clientHref(c.relationshipId))}
-        />
-      ))}
+      <List>
+        {clients.map((c) => (
+          <ListRow
+            key={c.relationshipId}
+            title={clientLabel(c)}
+            subtitle={sharedText(c)}
+            onPress={() => router.push(clientHref(c.relationshipId))}
+          />
+        ))}
+      </List>
     </View>
   );
 }
@@ -127,7 +129,10 @@ function PendingInvitations() {
   if (pending.status === 'error') return <RetryBlock onRetry={reload} error={pending.error} />;
   if (pending.value.length === 0) return <AppText>{tWidgets('trainerWidgets.pending.none')}</AppText>;
   return (
-    <ListRow title={t('conn.pending', { n: String(pending.value.length) })} onPress={() => router.push('/pending')} />
+    <List plain>
+      {' '}
+      <ListRow title={t('conn.pending', { n: String(pending.value.length) })} onPress={() => router.push('/pending')} />
+    </List>
   );
 }
 

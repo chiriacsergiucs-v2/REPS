@@ -21,7 +21,7 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, useTheme } from '@reps/ui-native';
+import { AppText, MacroBar, Surface, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { AMOUNT_UNIT_KEY, mlText, NUTRIENT_LABEL } from './shared.ts';
@@ -60,6 +60,8 @@ function useDayRead<T>(
 
 export { withoutText };
 
+const MACRO_TONE = { protein: 'brand', carbohydrate: 'fresh', fat: 'accent' } as const;
+
 /** Macro totals of the day with each macro's share of the macro energy (C-FO-32, C-FO-33). */
 export function MacroTotals(props: Props & { totals: DayTotals }) {
   const { value: day, error, retry } = useDayRead<DayMacros>(props, (input) => foodData.getDayMacros(input));
@@ -80,20 +82,22 @@ export function MacroTotals(props: Props & { totals: DayTotals }) {
           ? 'food.day.breakdown.partial'
           : null;
   return (
-    <View style={{ gap: theme.spacing.space1 }}>
-      <AppText accessibilityRole="header" color="muted">
-        {t('food.day.macros.section')}
-      </AppText>
+    <Surface style={{ gap: theme.spacing.space1, padding: theme.spacing.space4 }}>
+      <AppText accessibilityRole="header">{t('food.day.macros.section')}</AppText>
       {lines.map((line) => {
         const share = shares.find((s) => s.macro === line.macro);
         return (
           <View key={line.macro}>
-            <AppText>{macroText(line)}</AppText>
             {share ? (
-              <AppText variant="caption" color="muted">
-                {t('food.day.breakdown.share', { percent: formatPercent(share.percent) })}
-              </AppText>
-            ) : null}
+              <MacroBar
+                label={macroText(line)}
+                valueText={t('food.day.breakdown.share', { percent: formatPercent(share.percent) })}
+                fraction={Number(share.percent) / 100}
+                tone={MACRO_TONE[line.macro]}
+              />
+            ) : (
+              <AppText>{macroText(line)}</AppText>
+            )}
             {line.total !== null && line.entriesWithout > 0 ? (
               <AppText variant="caption" color="muted">
                 {t('food.day.macros.incomplete', { without: withoutText(line.entriesWithout) })}
@@ -107,7 +111,7 @@ export function MacroTotals(props: Props & { totals: DayTotals }) {
           {t(note)}
         </AppText>
       ) : null}
-    </View>
+    </Surface>
   );
 }
 
@@ -119,10 +123,8 @@ export function NutrientTotals(props: Props) {
   if (error) return <RetryBlock error={error} onRetry={retry} />;
   if (lines.length === 0) return null;
   return (
-    <View style={{ gap: theme.spacing.space1 }}>
-      <AppText accessibilityRole="header" color="muted">
-        {t('food.nutrient.section')}
-      </AppText>
+    <Surface style={{ gap: theme.spacing.space1, padding: theme.spacing.space4 }}>
+      <AppText accessibilityRole="header">{t('food.nutrient.section')}</AppText>
       {lines.map((line) => (
         <View key={line.nutrient}>
           <AppText>
@@ -139,7 +141,7 @@ export function NutrientTotals(props: Props) {
           ) : null}
         </View>
       ))}
-    </View>
+    </Surface>
   );
 }
 
@@ -198,14 +200,12 @@ export function TargetProgress({ date, accountId, reloadKey }: Props) {
   });
   if (lines.length === 0 && !view?.error) return null;
   return (
-    <View style={{ gap: theme.spacing.space1 }}>
-      <AppText accessibilityRole="header" color="muted">
-        {t('food.targets.title')}
-      </AppText>
+    <Surface style={{ gap: theme.spacing.space1, padding: theme.spacing.space4 }}>
+      <AppText accessibilityRole="header">{t('food.targets.title')}</AppText>
       {lines.map((line) => (
         <AppText key={line}>{line}</AppText>
       ))}
       {view?.error ? <RetryBlock error={view.error} onRetry={() => setAttempt((n) => n + 1)} /> : null}
-    </View>
+    </Surface>
   );
 }

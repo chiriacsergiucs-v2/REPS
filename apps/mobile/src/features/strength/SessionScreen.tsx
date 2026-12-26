@@ -17,7 +17,21 @@ import {
 } from '@reps/domain-strength';
 import type { Uuid } from '@reps/shared/ids';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, ConfirmDialog, ListRow, Screen, StatusBanner, useTheme, useFormFocus } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Button,
+  ConfirmDialog,
+  IconButton,
+  List,
+  ListRow,
+  Screen,
+  StatusBanner,
+  Stepper,
+  TextButton,
+  useFormFocus,
+  useTheme,
+} from '@reps/ui-native';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -101,7 +115,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
         {goBack}
         <AppText variant="title">{t('session.deleted')}</AppText>
         {message ? <StatusBanner tone="error" message={message} /> : null}
-        <Button label={t('action.undoDelete')} disabled={busy} onPress={() => void undo()} />
+        <TextButton label={t('action.undoDelete')} disabled={busy} onPress={() => void undo()} />
       </Screen>
     );
   }
@@ -209,28 +223,22 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
   const date = dateDraft ?? current.sessionDate;
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+      <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{t('session.title', { date: formatCivilDate(current.sessionDate) })}</AppText>
 
       <View style={{ gap: theme.spacing.space2 }}>
         <AppText variant="caption" color="muted">
           {t('active.date')}
         </AppText>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2, alignItems: 'center' }}>
-          <Button
-            variant="secondary"
-            label={t('date.prevDay')}
-            disabled={busy}
-            onPress={() => setDateDraft(addDays(date, -1))}
-          />
-          <AppText accessibilityLiveRegion="polite">{formatCivilDate(date, 'long')}</AppText>
-          <Button
-            variant="secondary"
-            label={t('date.nextDay')}
-            disabled={busy}
-            onPress={() => setDateDraft(addDays(date, 1))}
-          />
-        </View>
+        <Stepper
+          value={formatCivilDate(date, 'long')}
+          previousLabel={t('date.prevDay')}
+          nextLabel={t('date.nextDay')}
+          previousDisabled={busy}
+          nextDisabled={busy}
+          onPrevious={() => setDateDraft(addDays(date, -1))}
+          onNext={() => setDateDraft(addDays(date, 1))}
+        />
         {dateDraft !== null && dateDraft !== current.sessionDate ? (
           <Button
             label={t('action.saveChanges')}
@@ -265,7 +273,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
 
       {exercises.length === 0 ? <AppText color="muted">{t('workouts.empty')}</AppText> : null}
       {exercises.map(([exerciseId, name]) => (
-        <View key={exerciseId} style={{ gap: theme.spacing.space2 }}>
+        <List key={exerciseId}>
           <ListRow title={name} onPress={() => strengthRoutes.exerciseHistory(exerciseId)} />
           {current.sets
             .filter((s) => s.exerciseId === exerciseId)
@@ -274,11 +282,12 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
                 key={s.id}
                 title={setSummary(s)}
                 trailing={
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
-                    <Button
-                      variant="secondary"
-                      label={t('active.editSet')}
-                      accessibilityLabel={named(t('active.editSet'), s)}
+                  <View style={{ flexDirection: 'row' }}>
+                    <IconButton
+                      icon="pencil"
+                      variant="plain"
+
+                      label={named(t('active.editSet'), s)}
                       ref={openerRef(s.id)}
                       disabled={busy}
                       onPress={() => {
@@ -286,10 +295,11 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
                         AccessibilityInfo.announceForAccessibility(named(t('active.editSet'), s));
                       }}
                     />
-                    <Button
+                    <IconButton
+                      icon="trash"
                       variant="danger"
-                      label={t('active.deleteSet')}
-                      accessibilityLabel={named(t('active.deleteSet'), s)}
+
+                      label={named(t('active.deleteSet'), s)}
                       disabled={busy}
                       onPress={() => confirmRemoveSet(s)}
                     />
@@ -297,7 +307,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
                 }
               />
             ))}
-        </View>
+        </List>
       ))}
 
       {editing ? (

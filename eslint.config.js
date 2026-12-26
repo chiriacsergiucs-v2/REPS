@@ -268,8 +268,8 @@ const PACKAGE_BLOCKS = Object.entries(PACKAGE_EDGES).map(([name, allowed]) => ({
 }));
 
 // Task 705 (ADR-032): the React Native kit. Like the other packages it imports no domain, no app and no backend, device or
-// copy package (text comes in through props, QG-07); it imports @reps/tokens, react, react-native and its safe-area
-// library, and no DOM library or backend SDK. tests/architecture/rules.ts mirrors this (PACKAGE_EDGES, PACKAGE_EXTERNALS).
+// copy package (text comes in through props, QG-07); it imports @reps/tokens, react, react-native, its safe-area
+// library and react-native-svg, and no DOM library or backend SDK. tests/architecture/rules.ts mirrors this (PACKAGE_EDGES, PACKAGE_EXTERNALS).
 const UI_NATIVE_BLOCK = {
   files: ['packages/ui-native/src/**/*.{ts,tsx}'],
   rules: {

@@ -12,7 +12,7 @@ import {
 } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate, type IanaZone } from '@reps/shared/time';
-import { AppText, Button, Checkbox, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Checkbox, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useRef, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
@@ -78,7 +78,7 @@ function SavedMeals(props: Common) {
 
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+      <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <AppText variant="title" accessibilityRole="header">
         {t('food.savedMeal.title')}
       </AppText>

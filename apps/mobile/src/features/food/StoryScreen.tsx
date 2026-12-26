@@ -23,7 +23,7 @@ import { tStory } from '@reps/i18n/w2food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, useTheme } from '@reps/ui-native';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -69,7 +69,7 @@ function Day({ accountId, online, date }: { accountId: AccountId; online: boolea
 
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+      <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <AppText variant="title" accessibilityRole="header">
         {tStory('food.story.screenTitle')}
       </AppText>

@@ -25,7 +25,7 @@ import {
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, Screen, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, ListRow, Screen, useTheme } from '@reps/ui-native';
 import { useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 import { tReassign } from '@reps/i18n/reassign';
@@ -125,7 +125,7 @@ export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
   if (!history) {
     return (
       <Screen scroll>
-        <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+        <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
         <AppText variant="title">{t('exerciseHistory.title')}</AppText>
         {sessions.status === 'loading' ? <LoadingLine /> : null}
         {sessions.status === 'error' ? <RetryBlock onRetry={reload} /> : null}
@@ -185,10 +185,10 @@ export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
         data={history.items}
         keyExtractor={itemKey}
         extraData={today}
-        contentContainerStyle={{ gap: theme.spacing.space4 }}
+        contentContainerStyle={{ gap: theme.spacing.space2 }}
         ListHeaderComponent={
           <View style={{ gap: theme.spacing.space4 }}>
-            <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+            <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
             <AppText variant="title">{history.name ?? t('exerciseHistory.title')}</AppText>
             {history.items.length === 0 ? (
               <AppText color="muted">{t('exerciseHistory.empty')}</AppText>

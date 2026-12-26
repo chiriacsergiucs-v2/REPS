@@ -6,6 +6,7 @@
   "description": "Reps design tokens: the design-system artifact's tokens.json and the typed native theme and the web stylesheet generated from it (ADR-032, source-only).",
   "exports": {
     ".": "./src/native.ts",
+    "./icons": "./src/icons.ts",
     "./tokens.json": "./tokens.json",
     "./web.css": "./src/web.css",
     "./themes": "./src/themes.ts",

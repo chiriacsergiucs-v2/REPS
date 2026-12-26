@@ -37,14 +37,15 @@ import type { OperationId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import {
   AppText,
+  BackControl,
   Button,
   Checkbox,
   ChoiceGroup,
   Screen,
   StatusBanner,
+  type SubmitAttempt,
   TextField,
   useSubmitErrors,
-  type SubmitAttempt,
 } from '@reps/ui-native';
 import { useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -313,7 +314,7 @@ export function FoodEntryScreen({
   };
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={guarded ? () => askToLeave() : foodRoutes.back} />
+      <BackControl label={t('action.back')} onPress={guarded ? () => askToLeave() : foodRoutes.back} />
       <AppText variant="title">{t(title)}</AppText>
       {sourceKind === 'replace' && loaded.kind === 'ready' ? (
         <AppText color="muted">{t('food.form.replaces', { date: shortDate(loaded.entry.journalDate, today) })}</AppText>
@@ -459,9 +460,7 @@ export function FoodEntryScreen({
                 {t('food.form.preview')}
               </AppText>
               <AppText>{preview ?? t('food.form.previewEmpty')}</AppText>
-              <AppText accessibilityRole="header" color="muted">
-                {t('food.nutrient.section')}
-              </AppText>
+              <AppText accessibilityRole="header">{t('food.nutrient.section')}</AppText>
               {NUTRIENT_KEYS.map((key) => (
                 <TextField
                   key={key}

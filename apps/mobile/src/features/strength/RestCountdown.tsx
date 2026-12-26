@@ -3,9 +3,9 @@
 import { formatCountdown, restCountdown, type WorkoutDraft } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import type { Instant } from '@reps/shared/time';
-import { AppText, Button, useTheme } from '@reps/ui-native';
+import { AppText, Surface, TextButton, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, View } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import { useRestEndHaptic, useScreenAwake } from '../../platform/rest-alerts.ts';
 
 export function RestCountdown(props: {
@@ -29,11 +29,20 @@ export function RestCountdown(props: {
   }, [countdown.done]);
   useRestEndHaptic(countdown.done ? Date.parse(run.startedAt) + run.durationSeconds * 1000 : null, Date.parse(tick));
   return (
-    <View style={{ gap: theme.spacing.space2 }}>
-      <AppText>
+    <Surface
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: theme.spacing.space2,
+        paddingVertical: theme.spacing.space2,
+        paddingHorizontal: theme.spacing.space4,
+      }}
+    >
+      <AppText weight="700" shrink>
         {countdown.done ? t('timer.done') : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
       </AppText>
-      {onStop ? <Button variant="secondary" label={t('timer.stop')} onPress={onStop} /> : null}
-    </View>
+      {onStop ? <TextButton label={t('timer.stop')} onPress={onStop} /> : null}
+    </Surface>
   );
 }

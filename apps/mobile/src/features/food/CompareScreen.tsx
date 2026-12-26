@@ -11,7 +11,7 @@ import {
 import { t } from '@reps/i18n';
 import { tFoodMarks, type FoodMarksKey } from '@reps/i18n/food-marks';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, Screen, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, useTheme } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, BackHandler, type Text, View } from 'react-native';
 import { FEATURE_F_099 } from '../feature-constants.ts';
@@ -100,11 +100,7 @@ export function CompareScreen() {
 
   return (
     <Screen scroll>
-      <Button
-        variant="secondary"
-        label={t('action.back')}
-        onPress={picking === null ? foodRoutes.back : () => setPicking(null)}
-      />
+      <BackControl label={t('action.back')} onPress={picking === null ? foodRoutes.back : () => setPicking(null)} />
       <AppText variant="title" accessibilityRole="header">
         {tFoodMarks('food.compare.title')}
       </AppText>

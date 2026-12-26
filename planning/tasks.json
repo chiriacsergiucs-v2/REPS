@@ -45895,7 +45895,7 @@
       "title": "Android test APK from GitHub Actions: sideloadable, temporary application id, no Expo account",
       "epic": 196,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           170
@@ -45911,11 +45911,45 @@
         ],
         "tests": []
       },
-      "evidence": "Pull request 495. Built: .github/workflows/android-apk.yml and the runbook section. Local: expo prebuild for Android succeeds and signs release with the template debug key. GitHub Actions run 51589246919 built the APK and uploaded it as reps-test-apk. NOT done: install and start on a phone not verified (no local Gradle build, no Android SDK).",
+      "evidence": "Pull request 495. Built: .github/workflows/android-apk.yml and the runbook section. Local: expo prebuild for Android succeeds and signs release with the template debug key. GitHub Actions run 51589246919 built the APK and uploaded it as reps-test-apk. NOT done: install and start on a phone not verified (no local Gradle build, no Android SDK). 2026-12-25: the owner reported that the APK builds, installs and opens on an Android phone.",
       "history": [
         {
           "date": "2026-12-24",
           "note": "Created on the owner's request for an APK without EAS; temporary test id chosen by the owner, the real id stays Question 170."
+        },
+        {
+          "date": "2026-12-25",
+          "note": "Done: the owner installed the APK on a phone and it opens."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 919,
+      "title": "Phone app look: icons, bars, lists and screens as in the web app and the drawings",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          705
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given any phone screen, when it opens, then it uses the kit's icons, back control, grouped lists and text buttons instead of stacked full-width buttons.",
+          "Given the four tabs, when one is open, then the top bar and the floating navigation with icons are shown as in the web app.",
+          "Given the web food day, when meals and further links are shown, then each is a separate row.",
+          "Given a new APK, when it is installed on an Android phone, then the screens look as in the preview."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request 504. Built: icons, ring and glow with react-native-svg, top bar, navigation, stepper, lists and text buttons in packages/ui-native; the phone screens moved to them; web food day meal rows and link list. Seen in a browser render of the native app in dark and light. Merged with Tasks 912 to 918: on the Outline surface the navigation is flat with a marker, and the page glow is drawn there too. A test APK built on 2026-12-25 before that merge. NOT done: not seen on a phone.",
+      "history": [
+        {
+          "date": "2026-12-25",
+          "note": "Created on the owner's report that the APK has almost no styling. Owner decisions: all phone screens and the web food page, react-native-svg, CC0-1.0 allowed."
         }
       ],
       "was": [],

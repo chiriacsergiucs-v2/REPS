@@ -6,7 +6,7 @@ import { LOCALE, formatCivilDate, pluralText, t } from '@reps/i18n';
 import { foodWeekReads, formatDayTotals } from '@reps/domain-food';
 import { strengthWeekReads, weekStartOfDate } from '@reps/domain-strength';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, Screen, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, Stepper, useTheme } from '@reps/ui-native';
 import { useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import { sharePicture } from '../../platform/picture.ts';
@@ -66,24 +66,26 @@ export function WeeklyScreen() {
       : [];
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+      <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title" accessibilityRole="header">
         {t('weekly.title')}
       </AppText>
       <AppText>{t('weekly.intro')}</AppText>
-      <Button variant="secondary" label={t('weekly.previous')} onPress={() => setWeekStart(addDays(weekStart, -7))} />
-      <Button
-        variant="secondary"
-        label={t('weekly.next')}
-        disabled={atThisWeek}
-        onPress={() => setWeekStart(addDays(weekStart, 7))}
-      />
-      {atThisWeek ? (
-        <AppText variant="caption" color="muted">
-          {t('weekly.thisWeek')}
-        </AppText>
-      ) : null}
-      <AppText accessibilityLiveRegion="polite">{range}</AppText>
+      <View>
+        {atThisWeek ? (
+          <AppText variant="caption" color="muted" align="center">
+            {t('weekly.thisWeek')}
+          </AppText>
+        ) : null}
+        <Stepper
+          value={range}
+          previousLabel={t('weekly.previous')}
+          nextLabel={t('weekly.next')}
+          nextDisabled={atThisWeek}
+          onPrevious={() => setWeekStart(addDays(weekStart, -7))}
+          onNext={() => setWeekStart(addDays(weekStart, 7))}
+        />
+      </View>
       {noData ? (
         <AppText color="muted">{t('weekly.empty')}</AppText>
       ) : (

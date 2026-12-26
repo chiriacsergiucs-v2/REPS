@@ -25,7 +25,16 @@ import { editablePreset, PRESET_IDS } from '@reps/shared/dashboard-presets';
 import type { ConnectionGrants } from '@reps/shared/dashboard';
 import type { AccountId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
-import { AppText, BottomSheet, Button, OfflineBanner, Surface, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BottomSheet,
+  Button,
+  IconButton,
+  OfflineBanner,
+  Surface,
+  TextButton,
+  useTheme,
+} from '@reps/ui-native';
 import { confirmDiscard } from '../confirm-discard.ts';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
@@ -169,7 +178,7 @@ export function DashboardHost({
     <View style={{ gap: theme.spacing.space4 }}>
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       {dashboard.editing ? null : (
-        <Button label={t('dashboard.edit')} variant="secondary" disabled={!online} onPress={dashboard.edit} />
+        <TextButton label={t('dashboard.edit')} disabled={!online} onPress={dashboard.edit} />
       )}
       {!online && !dashboard.editing ? <AppText color="muted">{t('dashboard.offline')}</AppText> : null}
       {dashboard.message ? (
@@ -195,22 +204,22 @@ export function DashboardHost({
               }}
             >
               <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2, flexGrow: 1 }}>
-                <AppText accessibilityRole="header" variant="body" color="muted">
-                  {title}
-                </AppText>
+                <AppText accessibilityRole="header">{title}</AppText>
                 {view.render(placement)}
                 {dashboard.editing ? (
-                  <View style={{ gap: theme.spacing.space2 }}>
+                  <View
+                    style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}
+                  >
                     {/* Both stay and are disabled at the ends, so screen-reader focus is not lost. */}
-                    <Button
+                    <IconButton
+                      icon="chevron-up"
                       label={name(tWidgets('dashboard.moveUp'))}
-                      variant="secondary"
                       disabled={dashboard.saving || index === 0}
                       onPress={() => move(placement, -1)}
                     />
-                    <Button
+                    <IconButton
+                      icon="chevron-down"
                       label={name(tWidgets('dashboard.moveDown'))}
-                      variant="secondary"
                       disabled={dashboard.saving || index === visible.length - 1}
                       onPress={() => move(placement, 1)}
                     />
@@ -220,7 +229,8 @@ export function DashboardHost({
                           .map((size) => (
                             <Button
                               key={size}
-                              label={name(`${tWidgets('dashboard.size')}: ${tWidgets(SIZE_KEY[size])}`)}
+                              label={tWidgets(SIZE_KEY[size])}
+                              accessibilityLabel={name(`${tWidgets('dashboard.size')}: ${tWidgets(SIZE_KEY[size])}`)}
                               variant="secondary"
                               disabled={dashboard.saving}
                               onPress={() =>
@@ -233,15 +243,16 @@ export function DashboardHost({
                           ))
                       : null}
                     {spec?.configKeys?.length && view.configure ? (
-                      <Button
+                      <IconButton
+                        icon="pencil"
                         label={name(tWidgets('dashboard.configure'))}
-                        variant="secondary"
                         disabled={dashboard.saving}
                         onPress={() => setSheet({ kind: 'configure', id: placement.id, type: placement.type })}
                       />
                     ) : null}
                     {spec?.removable ? (
-                      <Button
+                      <IconButton
+                        icon="trash"
                         label={name(tWidgets('dashboard.remove'))}
                         variant="danger"
                         disabled={dashboard.saving}

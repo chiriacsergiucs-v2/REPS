@@ -7,12 +7,13 @@ import { LOCALE, t, type MessageKey } from '@reps/i18n';
 import { fastDuration, foodData, type Fast } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
-import { AppText, Button, ListRow, StatusBanner, useFormFocus, useTheme } from '@reps/ui-native';
+import { AppText, Button, IconButton, List, ListRow, StatusBanner, useFormFocus, useTheme } from '@reps/ui-native';
 import { useEffect, useRef, useState, type ComponentRef, type Ref } from 'react';
 import { AccessibilityInfo, View, type Text } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
+import { SectionCard } from '../ui.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
 import { fastMessage } from '@reps/app-core/food';
@@ -97,8 +98,7 @@ function EditForm({
   );
 }
 
-export function FastingSection({ accountId }: { accountId: AccountId }) {
-  const theme = useTheme();
+export function FastingSection({ accountId, embedded = false }: { accountId: AccountId; embedded?: boolean }) {
   const { zone, online, now: clock } = useJournalContext();
   // The result is kept with the account it belongs to (no other account's fasts).
   const [load, reload] = useLoad(() => foodData.getFasts(), { key: accountId });
@@ -195,10 +195,7 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
     });
 
   return (
-    <View style={{ gap: theme.spacing.space2 }}>
-      <AppText accessibilityRole="header" color="muted">
-        {t('food.fasting.title')}
-      </AppText>
+    <SectionCard title={t('food.fasting.title')} embedded={embedded}>
       {message && editing === null ? <StatusBanner tone="error" message={t(message)} /> : null}
       {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {fasts && open ? (
@@ -230,21 +227,24 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
         />
       ) : null}
       {fasts && fasts.length === 0 ? <AppText color="muted">{t('food.fasting.empty')}</AppText> : null}
-      {finished.map((fast) => (
-        <ListRow
-          key={fast.id}
-          title={rowText(fast)}
-          trailing={
-            <Button
-              ref={openerRef(fast.id)}
-              variant="secondary"
-              label={t('food.fasting.edit')}
-              accessibilityLabel={t('a11y.itemAction', { action: t('food.fasting.edit'), item: rowText(fast) })}
-              onPress={() => edit(fast)}
-            />
-          }
-        />
-      ))}
-    </View>
+      <List plain>
+        {finished.map((fast) => (
+          <ListRow
+            key={fast.id}
+            title={rowText(fast)}
+            trailing={
+              <IconButton
+                icon="pencil"
+                ref={openerRef(fast.id)}
+                variant="plain"
+
+                label={t('a11y.itemAction', { action: t('food.fasting.edit'), item: rowText(fast) })}
+                onPress={() => edit(fast)}
+              />
+            }
+          />
+        ))}
+      </List>
+    </SectionCard>
   );
 }

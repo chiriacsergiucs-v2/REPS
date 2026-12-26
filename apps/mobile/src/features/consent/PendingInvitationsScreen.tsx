@@ -12,7 +12,16 @@ import {
 } from '@reps/domain-consent';
 import { t, formatDay, reissueText } from '@reps/i18n';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
-import { AppText, Button, ConfirmDialog, Screen, StatusBanner, useAnnounce, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Button,
+  ConfirmDialog,
+  Screen,
+  StatusBanner,
+  useAnnounce,
+  useTheme,
+} from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
@@ -92,7 +101,7 @@ export function PendingInvitationsScreen() {
   const withheldRow = rows.find((r) => r.id === withheld);
   return (
     <Screen scroll>
-      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+      <BackControl label={t('action.back')} onPress={() => router.back()} />
       <AppText variant="title">{t('pending.title')}</AppText>
       {issued ? (
         <>

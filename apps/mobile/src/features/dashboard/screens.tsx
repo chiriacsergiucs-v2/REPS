@@ -6,7 +6,7 @@ import { consentData } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import { presetLayout } from '@reps/shared/dashboard-presets';
 import { tWidgets } from '@reps/i18n/widgets';
-import { AppText, Button, ListRow, Screen } from '@reps/ui-native';
+import { AppText, BackControl, List, ListRow, Screen } from '@reps/ui-native';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
 import { FEATURE_F_017, FEATURE_F_018 } from '../feature-constants.ts';
@@ -38,10 +38,10 @@ export function JournalScreen() {
         defaults={HOME_DEFAULT}
       />
       {FEATURE_F_017 && FEATURE_F_018 ? (
-        <>
+        <List>
           <ListRow title={t('weekly.title')} onPress={() => router.push(WEEKLY_HREF)} />
           <ListRow title={t('charts.title')} onPress={() => router.push(HISTORY_HREF)} />
-        </>
+        </List>
       ) : null}
     </Screen>
   );
@@ -69,7 +69,7 @@ export function TrainerHomeScreen() {
   if ('redirect' in guard) return guard.redirect;
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={() => router.back()} />
+      <BackControl label={t('action.back')} onPress={() => router.back()} />
       <AppText accessibilityRole="header" variant="title">
         {tWidgets('trainerHome.title')}
       </AppText>

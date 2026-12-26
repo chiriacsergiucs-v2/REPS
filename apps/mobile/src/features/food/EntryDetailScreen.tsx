@@ -9,7 +9,7 @@ import { foodData, type FoodEntry } from '@reps/domain-food';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { formatCivilDate } from '@reps/i18n';
-import { AppText, Button, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, StatusBanner, TextButton, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -44,7 +44,7 @@ const ROUTE_KEY: Record<FoodEntry['route'], MessageKey> = {
 export function MissingEntry() {
   return (
     <Screen>
-      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+      <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <StatusBanner tone="error" message={t('food.detail.missing')} />
     </Screen>
   );
@@ -160,7 +160,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   if (load.kind === 'loading') {
     return (
       <Screen>
-        <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+        <BackControl label={t('action.back')} onPress={foodRoutes.back} />
         <LoadingLine />
       </Screen>
     );
@@ -168,7 +168,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   if (!entry) {
     return (
       <Screen>
-        <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+        <BackControl label={t('action.back')} onPress={foodRoutes.back} />
         {load.kind !== 'error' ? (
           <StatusBanner tone="error" message={t('food.detail.missing')} />
         ) : load.error.kind === 'offline' ? (
@@ -193,7 +193,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   const source = copiedFrom?.key === viewKey ? copiedFrom.entry : null;
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={() => foodRoutes.day(entry.journalDate)} />
+      <BackControl label={t('action.back')} onPress={() => foodRoutes.day(entry.journalDate)} />
       <AppText accessibilityRole="header" variant="title">
         {entryName(entry)}
       </AppText>
@@ -217,7 +217,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
       {deleted ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <StatusBanner message={t('food.detail.deleted')} />
-          <Button variant="secondary" label={t('action.undoDelete')} onPress={() => void write(entry, false)} />
+          <TextButton label={t('action.undoDelete')} onPress={() => void write(entry, false)} />
           <Button
             variant="secondary"
             label={t('food.detail.goToDay', { date: shortDate(entry.journalDate, today) })}

@@ -14,7 +14,7 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate, IanaZone } from '@reps/shared/time';
-import { AppText, Button, ChoiceGroup, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, ChoiceGroup, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { pendingKey, type CommandError } from '../../platform/journal.ts';
@@ -131,7 +131,7 @@ function PersonalFoods({
         automaticallyAdjustKeyboardInsets
         ListHeaderComponent={
           <View style={{ gap: theme.spacing.space4 }}>
-            <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+            <BackControl label={t('action.back')} onPress={foodRoutes.back} />
             <AppText variant="title" accessibilityRole="header">
               {t('food.personal.title')}
             </AppText>

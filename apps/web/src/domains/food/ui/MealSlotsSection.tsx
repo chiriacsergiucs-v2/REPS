@@ -137,7 +137,7 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
             />
           ))}
           <div className="food__row">
-            <Button variant="primary" type="submit" busy={busy}>
+            <Button variant="secondary" type="submit" busy={busy}>
               {tMeals('food.meals.renameSave')}
             </Button>
             <Button

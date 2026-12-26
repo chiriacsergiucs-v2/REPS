@@ -10,6 +10,7 @@ import type { AccountId } from '@reps/shared/ids';
 import { Button } from '../../ui-kit/index.ts';
 import { useOnlineStatus, useServices } from '../services.tsx';
 import { DashboardGrid, type WidgetViews } from './DashboardGrid.tsx';
+import { QuietWidgets } from './quiet-widgets.ts';
 import type { Dashboard } from './useDashboard.ts';
 import type { EditContext } from './edit-context.ts';
 import { WIDGET_SPECS } from './specs.ts';
@@ -97,19 +98,21 @@ export function DashboardHost({
         </p>
       ) : null}
       {dashboard.layout.widgets.length === 0 ? empty?.(dashboard, online) : null}
-      <DashboardGrid
-        layout={dashboard.layout}
-        views={views}
-        toolbar={
-          dashboard.editing
-            ? (placement, index) => (
-                <Suspense fallback={null}>
-                  <WidgetToolbar ctx={ctx} placement={placement} index={index} />
-                </Suspense>
-              )
-            : undefined
-        }
-      />
+      <QuietWidgets value={dashboard.editing}>
+        <DashboardGrid
+          layout={dashboard.layout}
+          views={views}
+          toolbar={
+            dashboard.editing
+              ? (placement, index) => (
+                  <Suspense fallback={null}>
+                    <WidgetToolbar ctx={ctx} placement={placement} index={index} />
+                  </Suspense>
+                )
+              : undefined
+          }
+        />
+      </QuietWidgets>
       {dashboard.editing ? (
         <Suspense fallback={null}>
           <EditControls ctx={ctx} />

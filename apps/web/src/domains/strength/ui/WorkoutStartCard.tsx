@@ -140,7 +140,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
           <StatusTag tone="warn" text={t('workouts.unconfirmedCard')} />
           <p>{t('workouts.unconfirmedStartBlocked')}</p>
           <Button
-            variant="primary"
+            variant="secondary"
             busy={busy}
             onPress={() => void retry(current)}
             {...(retryName ? { accessibleName: retryName } : {})}
@@ -149,11 +149,11 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
           </Button>
         </>
       ) : current ? (
-        <a className="btn btn--primary" href={nav.href(nav.active)}>
+        <a className="btn btn--secondary" href={nav.href(nav.active)}>
           <span className="btn__label">{t('journal.resumeWorkout')}</span>
         </a>
       ) : draft === null ? (
-        <Button variant="primary" onPress={() => void start()}>
+        <Button variant="secondary" onPress={() => void start()}>
           {t('journal.startWorkout')}
         </Button>
       ) : null}

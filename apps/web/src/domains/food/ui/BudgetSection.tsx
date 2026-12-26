@@ -135,7 +135,7 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
           }}
           {...(message ? { error: message } : {})}
         />
-        <Button variant="primary" type="submit">
+        <Button variant="secondary" type="submit">
           {t('food.budget.save')}
         </Button>
         {saved ? <p role="status">{t('food.budget.saved')}</p> : null}

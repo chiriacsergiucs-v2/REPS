@@ -112,7 +112,7 @@ export function SuggestionsCard(props: SuggestionsCardProps): ReactElement | nul
               <li key={item.id} className="food__entry">
                 <span className="food__entry-text">{summary}</span>
                 <Button
-                  variant="primary"
+                  variant="secondary"
                   busy={busy === `confirm:${item.id}`}
                   onPress={() => void answer(item, 'confirm')}
                 >

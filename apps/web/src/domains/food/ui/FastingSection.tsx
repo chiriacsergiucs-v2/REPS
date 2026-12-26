@@ -90,7 +90,7 @@ function EditForm(props: {
         </p>
       ) : null}
       <div className="food__row">
-        <Button variant="primary" onPress={submit}>
+        <Button variant="secondary" onPress={submit}>
           {t('action.saveChanges')}
         </Button>
         <Button variant="secondary" onPress={props.onCancel}>
@@ -239,14 +239,14 @@ export function FastingSection(props: FoodContext & { embedded?: boolean }): Rea
             <p className="food__totals">{t('food.fasting.open', { time: whenText(open.startedAt, zone) })}</p>
             <p className="food__totals">{durationText(open, now)}</p>
           </div>
-          <Button variant="primary" onPress={() => void end(open)}>
+          <Button variant="secondary" onPress={() => void end(open)}>
             {t('food.fasting.end')}
           </Button>
           {menu(open, t('food.fasting.open', { time: whenText(open.startedAt, zone) }))}
         </div>
       ) : null}
       {fasts && !open ? (
-        <Button variant="primary" onPress={() => void start()}>
+        <Button variant="secondary" onPress={() => void start()}>
           {t('food.fasting.start')}
         </Button>
       ) : null}

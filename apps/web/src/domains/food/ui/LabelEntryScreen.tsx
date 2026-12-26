@@ -584,7 +584,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
             </p>
           ) : null}
           <Button
-            variant="primary"
+            variant={cycle.conflict ? 'secondary' : 'primary'}
             busy={cycle.state.kind === 'saving'}
             onPress={onSave}
             onBlockedPress={onBlocked}

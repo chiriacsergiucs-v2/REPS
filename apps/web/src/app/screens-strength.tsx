@@ -78,7 +78,7 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
               render={(ctx) => (
                 <WorkoutsScreen
                   ctx={ctx}
-                  summary={<PresetDashboard preset="training" omit={['workout_start']} />}
+                  summary={<PresetDashboard preset="training" omit={['workout_start']} quiet />}
                   finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined}
                   places={
                     __FEATURE_F_052__

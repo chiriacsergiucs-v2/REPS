@@ -379,7 +379,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
             {saveState.kind === 'error' ? <span>{t(saveState.messageKey)}</span> : null}
           </div>
           <div className="strength__links">
-            <Button variant="primary" type="submit" busy={saveState.kind === 'saving'}>
+            <Button variant={conflict ? 'secondary' : 'primary'} type="submit" busy={saveState.kind === 'saving'}>
               {t(form.editing ? 'action.saveChanges' : 'action.save')}
             </Button>
             <Button variant="secondary" onPress={close}>

@@ -26,8 +26,8 @@ import { useStrengthContext } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
 import { Loaded } from './loaded.tsx';
 
-const link = (to: string, label: string, primary = false): ReactNode => (
-  <a className={primary ? 'btn btn--primary' : 'btn btn--secondary'} href={to}>
+const link = (to: string, label: string): ReactNode => (
+  <a className="btn btn--secondary" href={to}>
     <span className="btn__label">{label}</span>
   </a>
 );
@@ -106,7 +106,7 @@ export function Fasting(): ReactElement | null {
 export function AddFood(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
-  return <>{link(ctx.nav.href(ctx.nav.add({ date: ctx.today })), tWidgets('widgets.addFood.action'), true)}</>;
+  return <>{link(ctx.nav.href(ctx.nav.add({ date: ctx.today })), tWidgets('widgets.addFood.action'))}</>;
 }
 
 /** The exercises of a session in the order of their first set. */
@@ -385,7 +385,7 @@ export function TrainerNote(): ReactElement | null {
       {(unread) => {
         const note = unread[0];
         return note ? (
-          link(ctx.nav.href(ctx.nav.session(note.sessionId)), tWidgets('widgets.note.open'), true)
+          link(ctx.nav.href(ctx.nav.session(note.sessionId)), tWidgets('widgets.note.open'))
         ) : (
           <p className="widget__quiet">{tWidgets('widgets.note.none')}</p>
         );

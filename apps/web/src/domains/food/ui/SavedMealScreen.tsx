@@ -147,7 +147,7 @@ export function SavedMealScreen(props: SavedMealScreenProps): ReactElement {
                     {energyText(total.totalUnrounded, total.unit)}
                   </span>
                 ))}
-                <Button variant="primary" busy={busyId === meal.id} onPress={() => void log(meal)}>
+                <Button variant="secondary" busy={busyId === meal.id} onPress={() => void log(meal)}>
                   {t('food.savedMeal.log', { name: meal.name })}
                 </Button>
               </li>

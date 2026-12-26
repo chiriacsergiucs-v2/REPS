@@ -129,7 +129,14 @@ export function DayTotalsLines({
 }
 
 /** CMP-104 AddFoodMenu: a disclosure with the entry routes. */
-export function AddFoodMenu(props: FoodContext & { date: CivilDate; items: FoodDayScreenProps['addItems'] }) {
+export function AddFoodMenu(
+  props: FoodContext & {
+    date: CivilDate;
+    items: FoodDayScreenProps['addItems'];
+    /** Where the screen already has a main action, the button is secondary. */
+    variant?: 'primary' | 'secondary' | undefined;
+  },
+) {
   const [open, setOpen] = useState(false);
   const listId = useId();
   const { nav, date, items } = props;
@@ -137,7 +144,7 @@ export function AddFoodMenu(props: FoodContext & { date: CivilDate; items: FoodD
     <div>
       <button
         type="button"
-        className="btn btn--primary"
+        className={props.variant === 'secondary' ? 'btn btn--secondary' : 'btn btn--primary'}
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((o) => !o)}

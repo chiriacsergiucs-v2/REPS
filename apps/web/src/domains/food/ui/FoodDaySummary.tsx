@@ -12,6 +12,7 @@ import type { FoodContext } from './shared.ts';
 export interface FoodDaySummaryProps extends FoodContext {
   /** The add-menu items of the enabled features (CMP-104 reads no flag, RV3-025). */
   addItems: FoodDayScreenProps['addItems'];
+  addVariant?: 'primary' | 'secondary';
 }
 
 type Load =
@@ -56,7 +57,7 @@ export function FoodDaySummary(props: FoodDaySummaryProps): ReactElement {
       {load.kind === 'ready' && load.day.entries.length > 0 ? (
         <MacroTotals {...props} date={today} reloadKey={attempt} totals={load.day.totals} />
       ) : null}
-      <AddFoodMenu {...props} date={today} items={props.addItems} />
+      <AddFoodMenu {...props} date={today} items={props.addItems} variant={props.addVariant} />
       <a className="link link--standalone" href={nav.href(nav.day(today))}>
         {t('journal.seeDay')}
       </a>

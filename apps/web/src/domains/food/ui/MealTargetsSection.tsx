@@ -214,7 +214,7 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
             ) : null}
             {/* Stays mounted so the message is announced. */}
             <p role="status">{saved ? tMealTargets('food.mealTargets.saved') : ''}</p>
-            <Button variant="primary" type="submit" busy={busy}>
+            <Button variant="secondary" type="submit" busy={busy}>
               {tMealTargets('food.mealTargets.save')}
             </Button>
           </form>

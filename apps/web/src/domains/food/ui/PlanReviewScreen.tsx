@@ -189,7 +189,6 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
         onChange={(next) => {
           setDate(next);
           setError(null);
-          setEnergyError(null);
           setSaid('');
         }}
       />

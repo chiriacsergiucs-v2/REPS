@@ -16,7 +16,7 @@ Deferred: waits for the ready pull request (migration numbers, shared planning f
 | B5 web screens | UI-2 UI-5 UI-6 (social) UI-8 UI-9 (friends) UI-10 UI-12 UI-13 UI-14 UI-15 | todo |
 | B6 scripts, packages, icons | SEC-6 COR-10 ARC-6 ARC-7 ARC-9 ARC-13 | todo |
 | B7 shared code (after B1-B6 merge locally) | ARC-1 ARC-2 ARC-3 ARC-4 ARC-5 ARC-10 ARC-11 ARC-12 | todo |
-| D1 migrations (after ready merge) | SEC-1 SEC-3 SEC-4 SEC-5 COR-4 | deferred |
+| D1 migrations (after ready merge) | SEC-1 SEC-3 SEC-4 SEC-5 COR-3 COR-4 | deferred |
 | D2 docs (after ready merge) | DOC-1 to DOC-5, DOC-7 to DOC-10, DOC-12 to DOC-15 | deferred |
 | D3 consent notice | SEC-2 | deferred |
 
@@ -32,7 +32,7 @@ Deferred: waits for the ready pull request (migration numbers, shared planning f
 | SEC-6 | Nice | S | `scripts/ops/import-l12-recipes.mjs:245`, `import-usda-foods.mjs:19` | Parsers inherit `REPS_DB_URL`; static downloads not hash-pinned | 90 |
 | COR-1 | Must | M | grocery screens, `…098900_food_grocery_merge_by_food.sql:71` | Copied recipes have no ingredient rows: name them as not included | 90 |
 | COR-2 | Should | S | PrepSessionScreen (web, mobile) | Same notice on the prep ingredient card | 90 |
-| COR-3 | Should | M | RecipeBuilderScreen (web, mobile), `app-core/recipe.ts:54` | Editing a copy hides and erases its ingredient lines | 80 |
+| COR-3 | Should | M | RecipeBuilderScreen (web, mobile), `app-core/recipe.ts:54` | Editing a copy hides and erases its ingredient lines | owner: keep copied text in its own column (D1) |
 | COR-4 | Should | M | `…096710_food_recipe_filters.sql:173` | Library search needs whole words and exact diacritics | 90 |
 | COR-5 | Should | S | strength `catalog.tsx:39`, `ExerciseCatalog.tsx:41` | Failed search looks like no match: show error and retry (also UI-3, MOB-6) | 95 |
 | COR-6 | Should | S | `ExerciseCatalog.tsx:65` (mobile) | "Equipment not saved" never seen (also MOB-5) | 90 |

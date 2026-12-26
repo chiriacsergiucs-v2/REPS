@@ -358,6 +358,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
           setDialog(null);
           // Only the lines on screen are named, so one added elsewhere since stays.
           const removeIds = items.map((item) => item.id);
+          setSkipped([]);
           afterDialogClosed(() => save('clear', { removeIds }, () => heading.current?.focus()));
         }}
         onCancel={() => show(null)}

@@ -66,7 +66,8 @@ export function KitchenModeScreen(props: KitchenModeScreenProps): ReactElement {
   const own = timed === index + 1;
   const stepNumber = String(timed);
   const left = timer.running && timer.remaining !== null ? clockText(timer.remaining) : null;
-  const startable = minutes !== null && minutes > 0 && !(own && timer.running);
+  // One timer: a second start would silently replace another step's countdown, so it is offered once that one stops.
+  const startable = minutes !== null && minutes > 0 && !timer.running;
 
   return (
     <div className="screen food">

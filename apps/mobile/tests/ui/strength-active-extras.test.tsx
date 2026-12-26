@@ -277,6 +277,7 @@ describe('plate calculator', () => {
     await addSetOpen();
     await fireEvent.press(screen.getAllByRole('radio', { name: 'kg' }).at(-1) as never);
     await fireEvent.changeText(screen.getByLabelText(t('plates.bar')), '20');
+    await fireEvent.press(screen.getByRole('radio', { name: t('plates.collarsNo') }));
     await fireEvent.press(screen.getByRole('button', { name: t('plates.calculate') }));
     expect(await screen.findByText(t('plates.noPairs'))).toBeTruthy();
   });

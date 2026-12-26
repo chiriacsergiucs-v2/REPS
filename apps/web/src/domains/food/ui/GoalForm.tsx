@@ -9,7 +9,6 @@ import { compareDecimals, parseDecimalRo, type Decimal } from '@reps/shared/deci
 import { Button, ChoiceGroup, NumberField, TextField, useDiscardGuard, useFocusRefusal } from '../../../ui-kit/index.ts';
 import {
   validateGoalInput,
-  type EnergyUnit,
   type GoalDraft,
   type GoalError,
   type GoalInput,

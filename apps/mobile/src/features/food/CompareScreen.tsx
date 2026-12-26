@@ -84,6 +84,8 @@ export function CompareScreen() {
     opened.current = picking;
     if (target?.current) AccessibilityInfo.sendAccessibilityEvent(target.current, 'focus');
   }, [picking]);
+  // With large text three columns break words apart: each field then stacks, with the food named beside its value.
+  const stacked = useWindowDimensions().fontScale >= 1.5;
   if (accountId === null) return null;
 
   const pick = (food: Chosen) => {
@@ -98,8 +100,6 @@ export function CompareScreen() {
       amount: decimalText(raw),
     });
   };
-  // With large text three columns break words apart: each field then stacks, with the food named beside its value.
-  const stacked = useWindowDimensions().fontScale >= 1.5;
   const cell = stacked ? {} : ({ flex: 1 } as const);
   const row = { flexDirection: stacked ? 'column' : 'row', gap: theme.spacing.space2 } as const;
 

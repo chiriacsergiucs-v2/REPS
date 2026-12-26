@@ -18,7 +18,9 @@ export function useModalFocus(open: boolean) {
     if (!open) return;
     const opener = lastPressed;
     return () => {
-      if (opener) setTimeout(() => AccessibilityInfo.sendAccessibilityEvent(opener, 'focus'), 500);
+      // Read now, not when the timer fires: react-native resolves its exports lazily, and by then there may be none.
+      const a11y = AccessibilityInfo;
+      if (opener) setTimeout(() => a11y.sendAccessibilityEvent(opener, 'focus'), 500);
     };
   }, [open]);
   const focusTitle = () => {

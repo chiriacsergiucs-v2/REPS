@@ -152,7 +152,8 @@ describe.each(WIDTHS)('SCR-011 fasting at %i px', (width) => {
     });
     await user.click(screen.getByRole('button', { name: t('action.saveChanges') }));
     const form = (await screen.findByLabelText(t('food.fasting.startedAt'))).closest('.food__edit') as HTMLElement;
-    expect((await within(form).findByRole('alert')).textContent).toBe(t('food.fasting.endBeforeStart'));
+    expect(await within(form).findByText(t('food.fasting.endBeforeStart'))).toBeTruthy();
+    expect(within(form).getByLabelText(t('food.fasting.endedAt')).getAttribute('aria-invalid')).toBe('true');
     expect(food.fasts.get(FAST_A)).toMatchObject({ endedAt: '2026-12-08T08:00:00.000Z', revision: 1 });
   });
 });

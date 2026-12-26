@@ -1,8 +1,8 @@
 // What every strength screen gets from the shell, and the text helpers they share. Every visible string goes through
 // t() (QG-07, ADR-014); decimals are formatted exactly in ro-RO (D-408), never through a float.
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
-import { formatDecimal, pluralText, shortDate, t } from '@reps/i18n';
-import { newUuid, operationIdFor, pendingKey, settlePending, runWithPending } from '@reps/backend';
+import { pluralText, shortDate, t } from '@reps/i18n';
+import { newUuid, pendingKey, runWithPending } from '@reps/backend';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import type { CivilMonth, IanaZone, Instant } from '@reps/shared/time';

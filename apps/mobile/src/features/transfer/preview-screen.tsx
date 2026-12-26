@@ -22,7 +22,7 @@ import {
   updateWizard,
   wizardState,
 } from '@reps/domain-transfer';
-import { parseReps } from '@reps/domain-strength/model';
+import { parseReps } from '@reps/domain-strength';
 import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
 import { parseDecimalRo } from '@reps/shared/decimal';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';

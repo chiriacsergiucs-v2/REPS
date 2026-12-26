@@ -189,10 +189,6 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
     const parsed = parseCivilDate(date);
     if (!parsed.ok) return;
     let live = true;
-    // The list of the day before is not this day's: it goes while the read runs.
-    setEntries(null);
-    setReadError(null);
-    setPicked(new Set());
     void data.getFoodDay({ date: parsed.value, accountId }).then((day) => {
       if (!live) return;
       if (day.ok) setEntries(day.value.entries);
@@ -202,6 +198,13 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
       live = false;
     };
   }, [data, accountId, date, reads]);
+
+  // The list of the day before is not this day's: it goes while the next read runs.
+  const forget = () => {
+    setEntries(null);
+    setReadError(null);
+    setPicked(new Set());
+  };
 
   const saveable = (entries ?? []).filter((entry) => savedMealLineFromEntry(entry) !== null);
 
@@ -250,12 +253,24 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
           void save();
         }}
       >
-      <TextField type="date" label={t('food.savedMeal.pickEntries')} value={date} onChange={setDate} />
+      <TextField
+        type="date"
+        label={t('food.savedMeal.pickEntries')}
+        value={date}
+        onChange={(next) => {
+          setDate(next);
+          // A date that is not one reads nothing, so the list shown stays.
+          if (next !== date && parseCivilDate(next).ok) forget();
+        }}
+      />
       {entries === null && !readError ? <LoadingState rows={2} /> : null}
       {readError ? (
         <div>
           <p role="alert">{readFailureText(readError)}</p>
-          <Button variant="secondary" onPress={() => setReads((n) => n + 1)}>
+          <Button variant="secondary" onPress={() => {
+              forget();
+              setReads((n) => n + 1);
+            }}>
             {t('action.retry')}
           </Button>
         </div>

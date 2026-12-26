@@ -135,6 +135,7 @@ describe('a second tap while a save is in flight sends nothing', () => {
     await fireEvent.press(screen.getByRole('button', { name: t('plates.addPair') }));
     await type(t('a11y.ordinalItem', { item: t('plates.pairMass'), n: '1' }), '20');
     await type(t('a11y.ordinalItem', { item: t('plates.pairCount'), n: '1' }), '2');
+    await fireEvent.press(screen.getByRole('radio', { name: t('plates.collarsNo') }));
     await twice(t('plates.calculate'));
     expect(save.mock).toHaveBeenCalledTimes(1);
     await save.answer(ok({}));

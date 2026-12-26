@@ -16,7 +16,7 @@ import {
   type ReactNode,
 } from 'react';
 import { newOperationId } from '@reps/backend';
-import { parseReps } from '@reps/domain-strength/model';
+import { parseReps } from '@reps/domain-strength';
 import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
 import { parseDecimalRo } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';

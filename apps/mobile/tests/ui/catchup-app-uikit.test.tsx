@@ -113,10 +113,10 @@ describe('announcements', () => {
     expect(announce.mock.calls).toEqual([['Salvat']]);
   });
 
-  it('leaves the status banner to the live region on Android', async () => {
+  it('speaks the status banner as it appears on Android, where a live region misses mounted text', async () => {
     Platform.OS = 'android';
     await themed(<StatusBanner message="Salvat" />);
-    expect(announce).not.toHaveBeenCalled();
+    expect(announce.mock.calls).toEqual([['Salvat']]);
   });
 
   it('keeps live text quiet on mount and speaks a later change on iOS', async () => {

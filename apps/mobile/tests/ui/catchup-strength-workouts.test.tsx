@@ -129,7 +129,7 @@ describe('finishEffect', () => {
       { kind: 'rejected', draft: frozen, error: { kind: 'invalid' } },
       { draft: frozen, messageKey: 'active.rejected' },
     ],
-    [{ kind: 'storage_unavailable' }, { messageKey: 'active.storageFailed' }],
+    [{ kind: 'storage_unavailable' }, { messageKey: 'active.finishFailed' }],
   ])('%j', (outcome, effect) => expect(finishEffect(outcome as never)).toEqual(effect));
 
   it('a draft is frozen when unconfirmed or when it carries a finish id', () => {

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 const read = (path: string) => readFileSync(join(import.meta.dirname, '../..', path), 'utf8');
 
-const features = read('apps/web/src/app/features.ts');
+const features = read('packages/shared/src/features.ts');
 const routes = read('apps/web/src/app/routes.ts');
 const rows = [
   ...read('apps/mobile/src/features/registry.ts').matchAll(

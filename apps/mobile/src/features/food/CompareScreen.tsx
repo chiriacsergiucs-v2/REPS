@@ -1,11 +1,7 @@
 // SCR-074 Compare foods on the phone (Task 261, F-101; web: food/ui/CompareScreen.tsx; Question 117): two foods side by
 // side, per 100 g; an unknown value reads "necunoscut", never 0 (BR-008). A personal food is offered only when its
 // values are per 100 g (nothing is converted); its energy in kJ reads unknown.
-import {
-  COMPARED_FIELDS,
-  type ComparedField,
-  foodPersonalFoods,
-} from '@reps/domain-food';
+import { COMPARED_FIELDS, type ComparedField, foodPersonalFoods } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { COMPARED_LABEL, ownFood, type ChosenFood as Chosen } from '@reps/app-core/food-compare';

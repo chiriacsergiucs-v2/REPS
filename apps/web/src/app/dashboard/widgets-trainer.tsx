@@ -75,10 +75,7 @@ function Pinned({
   const { data } = useServices();
   if (!relationshipId) return null;
   return (
-    <Loaded
-      key={relationshipId}
-      read={() => readPinnedClient(data.consent, relationshipId)}
-    >
+    <Loaded key={relationshipId} read={() => readPinnedClient(data.consent, relationshipId)}>
       {children}
     </Loaded>
   );

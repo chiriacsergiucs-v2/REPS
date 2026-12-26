@@ -38,7 +38,5 @@ export async function readRange<Rows, Out>(
   if (!rows.ok) return { phase: 'idle', problem: rows.error.kind === 'truncated' ? 'truncated' : 'failed' };
   const composed = options.compose(rows.value, from, to);
   if (composed.kind === 'invalid') return { phase: 'idle', problem: 'invalid' };
-  return composed.kind === 'empty'
-    ? { phase: 'empty', from, to }
-    : { phase: 'ready', from, to, value: composed.value };
+  return composed.kind === 'empty' ? { phase: 'empty', from, to } : { phase: 'ready', from, to, value: composed.value };
 }

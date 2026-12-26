@@ -9,15 +9,11 @@ import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 
 /** The connections where the person is the trainer; with a category, only those that share it. */
-export const trainerClients = <
-  C extends { myPosition: string; grants: Record<PinnedCategory, { state: string }> },
->(
+export const trainerClients = <C extends { myPosition: string; grants: Record<PinnedCategory, { state: string }> }>(
   connections: readonly C[],
   category: PinnedCategory | null = null,
 ): C[] =>
-  connections.filter(
-    (c) => c.myPosition === 'trainer' && (category === null || c.grants[category].state === 'shared'),
-  );
+  connections.filter((c) => c.myPosition === 'trainer' && (category === null || c.grants[category].state === 'shared'));
 
 /** The connection a pinned widget names; one where the person is not the trainer reads as denied. */
 export async function readPinnedClient<C extends { myPosition: string }, E>(

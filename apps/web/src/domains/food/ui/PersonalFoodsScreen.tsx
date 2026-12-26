@@ -15,13 +15,7 @@ import {
   type PersonalFoodField,
   type PersonalFoodValues,
 } from '@reps/domain-food/model';
-import type {
-  FoodPersonalFoods,
-  FoodServings,
-  PersonalFood,
-  PersonalFoodInput,
-  Serving,
-} from '@reps/domain-food';
+import type { FoodPersonalFoods, FoodServings, PersonalFood, PersonalFoodInput, Serving } from '@reps/domain-food';
 import {
   Button,
   ChoiceGroup,

@@ -196,10 +196,7 @@ function Pinned({
   const { accountId } = useJournalContext();
   if (!relationshipId) return null;
   return (
-    <Loaded
-      id={readId(accountId, relationshipId)}
-      read={() => readPinnedClient(consentData, relationshipId)}
-    >
+    <Loaded id={readId(accountId, relationshipId)} read={() => readPinnedClient(consentData, relationshipId)}>
       {children}
     </Loaded>
   );

@@ -50,10 +50,7 @@ function GoalsSummary() {
   if (!accountId) return null;
   const query = { date: today, accountId };
   return (
-    <Loaded
-      id={readId(accountId, today)}
-      read={() => readGoalsSummary(foodData, query)}
-    >
+    <Loaded id={readId(accountId, today)} read={() => readGoalsSummary(foodData, query)}>
       {(read) => {
         const { energy, macros } = goalsSummaryView(read, today);
         return (
@@ -98,9 +95,7 @@ function LastSession() {
         const last = sessions[0];
         return last ? (
           <View style={{ gap: theme.spacing.space2 }}>
-            <AppText>
-              {[formatCivilDate(last.sessionDate, 'dayMonth'), sessionSummaryText(last)].join(' ')}
-            </AppText>
+            <AppText>{[formatCivilDate(last.sessionDate, 'dayMonth'), sessionSummaryText(last)].join(' ')}</AppText>
             <Button
               variant="secondary"
               label={tWidgets('widgets.last.open')}
@@ -150,10 +145,7 @@ function WorkoutCalendar({ large }: { large: boolean }) {
 function PersonalRecords() {
   const { accountId } = useJournalContext();
   return (
-    <Loaded
-      id={readId(accountId)}
-      read={() => readRecordRows(strengthData)}
-    >
+    <Loaded id={readId(accountId)} read={() => readRecordRows(strengthData)}>
       {({ rows, exercises }) => {
         return rows.length === 0 ? (
           <AppText>{tWidgets('widgets.records.empty')}</AppText>

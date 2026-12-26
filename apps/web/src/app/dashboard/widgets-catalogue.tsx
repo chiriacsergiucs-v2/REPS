@@ -20,11 +20,7 @@ import { formatCivilDate, formatDecimal, LOCALE, pluralText } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import type { Uuid } from '@reps/shared/ids';
 import { addDays, civilDateAt, deviceZone, type CivilDate } from '@reps/shared/time';
-import {
-  EnergyGoal,
-  FastingSection,
-  WaterSection,
-} from '../../domains/food/index.ts';
+import { EnergyGoal, FastingSection, WaterSection } from '../../domains/food/index.ts';
 import { type Exercise, type WorkoutSession } from '../../domains/strength/index.ts';
 import { EmptyState, LineChart, MacroBar, type ChartPoint } from '../../ui-kit/index.ts';
 import { useFoodContext } from '../context-food.ts';
@@ -44,9 +40,7 @@ export function GoalsSummary(): ReactElement | null {
   if (!ctx) return null;
   const query = { date: ctx.today, accountId: ctx.accountId };
   return (
-    <Loaded
-      read={() => readGoalsSummary(ctx.data, query)}
-    >
+    <Loaded read={() => readGoalsSummary(ctx.data, query)}>
       {(read) => {
         const { energy, macros } = goalsSummaryView(read, ctx.today);
         return (
@@ -168,9 +162,7 @@ export function PersonalRecords(): ReactElement | null {
   const ctx = useStrengthContext();
   if (!ctx) return null;
   return (
-    <Loaded
-      read={() => readRecordRows(ctx.data)}
-    >
+    <Loaded read={() => readRecordRows(ctx.data)}>
       {({ rows, exercises }) => {
         return rows.length === 0 ? (
           <EmptyState text={tWidgets('widgets.records.empty')} />

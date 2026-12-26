@@ -8,12 +8,7 @@ import { EMPTY_ROUTINE, routineForm, routineMessage, type RoutineForm as Form } 
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
-import {
-  validateRoutineItem,
-  type RoutineItem,
-  type RoutineItemProblems,
-  type Weekday,
-} from '@reps/domain-food/model';
+import { validateRoutineItem, type RoutineItem, type RoutineItemProblems, type Weekday } from '@reps/domain-food/model';
 import type { FoodRoutineItems, FoodSuggestions } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
 import {

@@ -2,12 +2,7 @@
 // the owner's own foods. No ranking and no advice; an unknown value reads "necunoscut", never 0 (BR-008). A personal
 // food is offered only when its values are per 100 g (nothing is converted); its energy in kJ reads unknown.
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import {
-  COMPARED_FIELDS,
-  type ComparedField,
-  type CatalogReads,
-  type FoodPersonalFoods,
-} from '@reps/domain-food';
+import { COMPARED_FIELDS, type ComparedField, type CatalogReads, type FoodPersonalFoods } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { COMPARED_LABEL, ownFood, type ChosenFood as Chosen } from '@reps/app-core/food-compare';

@@ -32,7 +32,6 @@ import { BASIS_KEY, energyText, UNIT_KEY, UNITS } from './shared.ts';
 import { useHeldCommand } from './use-held-command.ts';
 import { LoadingLine } from '../ui.tsx';
 
-
 const MACROS = [
   ['proteinPerBasis', 'food.personal.protein'],
   ['fatPerBasis', 'food.personal.fat'],

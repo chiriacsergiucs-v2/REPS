@@ -123,10 +123,7 @@ function Estimated1RM({ exerciseId }: { exerciseId: string | undefined }) {
   if (!exerciseId) return <AppText>{tWidgets('widgets.oneRm.unset')}</AppText>;
   const id = exerciseId as Uuid;
   return (
-    <Loaded
-      id={readId(accountId, id)}
-      read={() => readExerciseEstimate(strengthData, id)}
-    >
+    <Loaded id={readId(accountId, id)} read={() => readExerciseEstimate(strengthData, id)}>
       {({ name, best }) => {
         if (!best) return <AppText>{tWidgets('widgets.oneRm.none')}</AppText>;
         return (
@@ -211,10 +208,7 @@ function ExerciseReminders() {
   const theme = useTheme();
   const { accountId } = useJournalContext();
   return (
-    <Loaded
-      id={readId(accountId)}
-      read={() => readReminderRows(strengthData)}
-    >
+    <Loaded id={readId(accountId)} read={() => readReminderRows(strengthData)}>
       {(rows) =>
         rows.length === 0 ? (
           <AppText>{tWidgets('widgets.reminders.empty')}</AppText>
@@ -235,10 +229,7 @@ function RecentTrainerNotes() {
   const theme = useTheme();
   const { accountId } = useJournalContext();
   return (
-    <Loaded
-      id={readId(accountId)}
-      read={() => readRecentNotes(coachingData)}
-    >
+    <Loaded id={readId(accountId)} read={() => readRecentNotes(coachingData)}>
       {(rows) =>
         rows.length === 0 ? (
           <AppText>{tWidgets('widgets.notes.empty')}</AppText>

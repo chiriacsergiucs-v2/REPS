@@ -17,12 +17,7 @@ import {
   ReadError,
 } from '../../../ui-kit/index.ts';
 import type { CivilDate } from '@reps/shared/time';
-import {
-  validateWaterAmount,
-  WATER_QUICK_ML,
-  type WaterDay,
-  type WaterEntry,
-} from '@reps/domain-food/model';
+import { validateWaterAmount, WATER_QUICK_ML, type WaterDay, type WaterEntry } from '@reps/domain-food/model';
 import { type FoodContext, mlText } from './shared.ts';
 import './food.css';
 

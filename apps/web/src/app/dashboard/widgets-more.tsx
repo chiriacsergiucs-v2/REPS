@@ -21,12 +21,7 @@ import {
   type FoodEntry,
   type SeriesDay,
 } from '../../domains/food/index.ts';
-import {
-  EPLEY_MODEL,
-  PlatesDialog,
-  type Equipment,
-  type Exercise,
-} from '../../domains/strength/index.ts';
+import { EPLEY_MODEL, PlatesDialog, type Equipment, type Exercise } from '../../domains/strength/index.ts';
 import { Button, EmptyState, LineChart, readFailureText, type ChartPoint, ReadError } from '../../ui-kit/index.ts';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
@@ -158,11 +153,7 @@ export function LatestOneRM(): ReactElement | null {
     <Loaded read={() => ctx.data.listSessions(null, null, 1)}>
       {(sessions) => {
         const latest = latestExerciseId(sessions);
-        return latest ? (
-          <Estimated1RM exerciseId={latest} />
-        ) : (
-          <EmptyState text={tWidgets('widgets.oneRm.unset')} />
-        );
+        return latest ? <Estimated1RM exerciseId={latest} /> : <EmptyState text={tWidgets('widgets.oneRm.unset')} />;
       }}
     </Loaded>
   );
@@ -175,10 +166,7 @@ export function Estimated1RM({ exerciseId }: { exerciseId: string | undefined })
   if (!exerciseId) return <EmptyState text={tWidgets('widgets.oneRm.unset')} />;
   const id = exerciseId as Uuid;
   return (
-    <Loaded
-      key={id}
-      read={() => readExerciseEstimate(ctx.data, id)}
-    >
+    <Loaded key={id} read={() => readExerciseEstimate(ctx.data, id)}>
       {({ name, best }) => {
         const amount = best ? `${formatDecimal(best.estimate.value)} ${best.estimate.unit}` : '';
         return best ? (
@@ -263,9 +251,7 @@ export function ExerciseReminders(): ReactElement | null {
   const ctx = useStrengthContext();
   if (!ctx) return null;
   return (
-    <Loaded
-      read={() => readReminderRows(ctx.data)}
-    >
+    <Loaded read={() => readReminderRows(ctx.data)}>
       {(rows) =>
         rows.length === 0 ? (
           <EmptyState text={tWidgets('widgets.reminders.empty')} />
@@ -289,9 +275,7 @@ export function RecentTrainerNotes(): ReactElement | null {
   const ctx = useStrengthContext();
   if (!ctx) return null;
   return (
-    <Loaded
-      read={() => readRecentNotes(data.coaching)}
-    >
+    <Loaded read={() => readRecentNotes(data.coaching)}>
       {(rows) =>
         rows.length === 0 ? (
           <EmptyState text={tWidgets('widgets.notes.empty')} />

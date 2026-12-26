@@ -50,6 +50,7 @@ import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
 import { cancelRestEndNotification, useRestEndNotification } from '../../platform/rest-alerts.ts';
 import { FEATURE_F_050, FEATURE_F_057 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
 import { strengthRoutes } from '../routes.ts';
 import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './ExercisePanels.tsx';
@@ -208,6 +209,8 @@ export function ActiveWorkoutScreen() {
   const [current, setCurrent] = useState<{ id: Uuid; name: string } | null>(null);
   const [form, setForm] = useState<FormValues>(EMPTY);
   const [prefillHint, setPrefillHint] = useState<string | null>(null);
+  const [unsavedSet, setUnsavedSet] = useState(false); // the set form holds typed values that are not saved
+  const left = useRef(false); // the workout ended: the screen leaves without a question
   const chooseSeq = useRef(0); // only the latest choice's prefill answer fills the form (Task 793)
   const formTouched = useRef(false); // typed values are never replaced by a late prefill
   const [problems, setProblems] = useState<SetProblem[]>([]);
@@ -261,8 +264,10 @@ export function ActiveWorkoutScreen() {
         ? Date.parse(restRun.startedAt) + restRun.durationSeconds * 1000
         : null,
   );
+  useConfirmLeave(unsavedSet, left);
   const leaveEnded = () => {
     void cancelRestEndNotification();
+    left.current = true;
     strengthRoutes.afterFinish();
   };
 
@@ -280,6 +285,7 @@ export function ActiveWorkoutScreen() {
           return false;
         }
         if (!found.value) {
+          left.current = true;
           strengthRoutes.afterFinish();
           return false;
         }
@@ -352,6 +358,7 @@ export function ActiveWorkoutScreen() {
     // The values of the exercise chosen before are never shown, or saved, under this one.
     setForm(EMPTY);
     setPrefillHint(null);
+    setUnsavedSet(false);
     formTouched.current = false;
     const seq = ++chooseSeq.current;
     const prefill = await strengthData.resumePrefill(exercise.id, active);
@@ -386,6 +393,7 @@ export function ActiveWorkoutScreen() {
     if (!saved) return;
     setMessage(null);
     setPrefillHint(null);
+    setUnsavedSet(false);
     setUndo(null);
   };
 
@@ -421,7 +429,10 @@ export function ActiveWorkoutScreen() {
     if ('draft' in effect && effect.draft) setDraft(effect.draft);
     if ('messageKey' in effect && effect.messageKey) setMessage(t(effect.messageKey));
     await applyRenames();
-    if (effect.next === 'signIn') strengthRoutes.signIn();
+    if (effect.next === 'signIn') {
+      left.current = true;
+      strengthRoutes.signIn();
+    }
   };
 
   const discard = async () => {
@@ -619,6 +630,7 @@ export function ActiveWorkoutScreen() {
             problems={problems}
             onChange={(values) => {
               formTouched.current = true;
+              setUnsavedSet(true);
               setForm(values);
             }}
             hint={prefillHint ?? undefined}

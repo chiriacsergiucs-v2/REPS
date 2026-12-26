@@ -25,6 +25,7 @@ import { LoadingLine, NoteField, Row, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { blockedTextReason, commandText } from './text.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
+import { useConfirmLeave } from '../use-confirm-leave.ts';
 
 export type CoachingFeatures = { notes: boolean; comments: boolean };
 
@@ -351,6 +352,7 @@ function ClientComments({
   // Cancel, or editing another comment, replaces the composer's text: ask when it holds unsent words.
   const unsent = open !== null && text.trim() !== '' && text !== (open.editing?.body ?? '');
   const orAsk = (leave: () => void) => (unsent ? confirmDiscard(leave) : leave());
+  useConfirmLeave(unsent);
   const remove = (c: SessionComment) => void setDeleted(c, true);
   const undoDelete = (c: SessionComment) => void setDeleted(c, false);
 
@@ -526,6 +528,8 @@ function TrainerNotes({
       { text: t('note.discardAction'), style: 'destructive', onPress: () => startEdit(n) },
     ]);
   };
+
+  useConfirmLeave(text.trim() !== '' && text !== (editing?.body ?? ''));
 
   const mine = notes.status === 'ready' ? notes.value.filter((n) => n.trainerId === accountId) : [];
   return (

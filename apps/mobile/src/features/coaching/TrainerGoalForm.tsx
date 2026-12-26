@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { Section } from '../ui.tsx';
 import { useSingleFlight } from '../use-single-flight.ts';
+import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { emptyGoalDraft, GoalFields, type GoalDraft } from '../food/GoalFields.tsx';
 import { goalMessage } from '@reps/app-core/food';
 
@@ -27,10 +28,13 @@ export function TrainerGoalForm(props: {
   const [saved, setSaved] = useState(false);
   const [problems, setProblems] = useState<GoalField[]>([]);
   const [busy, once] = useSingleFlight();
+  const [dirty, setDirty] = useState(false);
+  useConfirmLeave(dirty);
   const update = (next: Partial<GoalDraft>) => {
     setSaved(false);
     setMessage(null);
     setProblems([]);
+    setDirty(true);
     setDraft((d) => ({ ...d, ...next }));
   };
   const submit = async () => {
@@ -52,6 +56,7 @@ export function TrainerGoalForm(props: {
     }
     setMessage(null);
     setSaved(true);
+    setDirty(false);
   };
   return (
     <Section title={t('tfood.goal.title')}>

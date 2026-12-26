@@ -31,7 +31,14 @@ const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;
 const dayText = (weekday: NutrientTarget['weekday']): string =>
   weekday === null ? t('food.targets.everyDay') : t(WEEKDAY_KEY[weekday]);
 
-export function TargetsSection({ accountId }: { accountId: AccountId }) {
+export function TargetsSection({
+  accountId,
+  onDirty,
+}: {
+  accountId: AccountId;
+  /** Whether the form holds input that is not saved: the screen asks before it is left. */
+  onDirty?: (dirty: boolean) => void;
+}) {
   const theme = useTheme();
   const { today, online } = useJournalContext();
   const [load, reload] = useLoad(() => foodData.getNutrientTargets({ accountId }), { key: accountId });
@@ -49,6 +56,7 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
     setSaved(false);
     setMessage(null);
     setProblems([]);
+    onDirty?.(true);
     setDraft((d) => ({ ...d, ...next }));
   };
 
@@ -70,6 +78,7 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
     }
     setDraft((d) => ({ ...d, amount: '' }));
     setSaved(true);
+    onDirty?.(false);
     reload();
   };
 

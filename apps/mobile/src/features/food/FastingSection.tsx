@@ -13,9 +13,11 @@ import { AccessibilityInfo, View, type Text } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
+import { confirmDiscard } from '../confirm-discard.ts';
 import { SectionCard } from '../ui.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
+import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { fastMessage } from '@reps/app-core/food';
 
 const HISTORY = 5;
@@ -55,6 +57,9 @@ function EditForm({
   const [start, setStart] = useState(toLocalInput(fast.startedAt, zone));
   const [end, setEnd] = useState(fast.endedAt ? toLocalInput(fast.endedAt, zone) : '');
   const [invalid, setInvalid] = useState(false);
+  const dirty =
+    start !== toLocalInput(fast.startedAt, zone) || end !== (fast.endedAt ? toLocalInput(fast.endedAt, zone) : '');
+  useConfirmLeave(dirty);
   const submit = () => {
     // An untouched field keeps its stored instant: the minute text drops seconds and is ambiguous in the repeated hour.
     const read = (value: string, stored: Instant): Instant | null =>
@@ -93,7 +98,11 @@ function EditForm({
         />
       ) : null}
       <Button label={t('action.saveChanges')} onPress={submit} />
-      <Button variant="secondary" label={t('action.cancel')} onPress={props.onCancel} />
+      <Button
+        variant="secondary"
+        label={t('action.cancel')}
+        onPress={() => (dirty ? confirmDiscard(props.onCancel) : props.onCancel())}
+      />
     </View>
   );
 }

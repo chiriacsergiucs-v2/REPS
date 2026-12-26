@@ -42,6 +42,7 @@ import { Modal, View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { newId } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
+import { confirmDiscard } from '../confirm-discard.ts';
 import { LoadingLine, Row } from '../ui.tsx';
 import {
   pluralText,
@@ -101,10 +102,16 @@ function RowDialog({
   };
   const valid = Object.values(errors).every((e) => e === null);
   const show = (e: string | null) => (shown && e ? { errorText: e } : {});
+  const dirty =
+    date !== (row.date ?? '') ||
+    unit !== row.unit ||
+    load !== (row.load ? row.load.replace('.', ',') : '') ||
+    reps !== (row.reps === null ? '' : String(row.reps));
+  const close = () => (dirty ? confirmDiscard(onClose) : onClose());
 
   return (
-    <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose}>
-      <View style={{ flex: 1 }} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+    <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={close}>
+      <View style={{ flex: 1 }} accessibilityViewIsModal onAccessibilityEscape={close}>
         <Screen scroll>
           <AppText accessibilityRole="header" variant="title">
             {t('import.row', { n: String(row.rowNumber) })}
@@ -151,7 +158,7 @@ function RowDialog({
                 onConfirm({ date: parsedDate.value, unit, load: parsedLoad.value, reps: Number(reps) });
               }}
             />
-            <Button label={t('import.leave')} variant="secondary" onPress={onClose} />
+            <Button label={t('import.leave')} variant="secondary" onPress={close} />
           </Row>
         </Screen>
       </View>

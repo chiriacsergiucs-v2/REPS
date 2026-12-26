@@ -33,8 +33,9 @@ jest.mock('@reps/domain-food', () => ({
   foodMealTargets: new Proxy({}, { get: (_target, name: string) => mockTargets[name] }),
 }));
 // A getter below, so a test can switch F-106 off after the module has loaded.
-// The other section of the goals screen has its own retry; left out so that only the meal targets could add one.
+// The other sections of the goals screen have their own retry; left out so that only the meal targets could add one.
 jest.mock('../../src/features/food/TargetsSection.tsx', () => ({ TargetsSection: () => null }));
+jest.mock('../../src/features/food/BudgetSection.tsx', () => ({ BudgetSection: () => null }));
 jest.mock('../../src/features/feature-constants.ts', () =>
   Object.defineProperty({ ...jest.requireActual('../../src/features/feature-constants.ts') }, 'FEATURE_F_106', {
     enumerable: true,

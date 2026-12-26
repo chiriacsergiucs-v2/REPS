@@ -1,4 +1,4 @@
-// The device's FIT decoder (Task 275, F-126). The one place that imports `fit-file-parser` 6.2.12 (MIT, exact pin; Task
+// The device's FIT decoder (Task 275, F-126). The one place that imports `fit-file-parser` 7.1.0 (MIT, exact pin; Task
 // 275 AC 3, T-180, QG-08): the file is decoded on this phone only, with no upload, no storage and no network call
 // (EN-5). Strict mode with the CRC check on, so a damaged or truncated file is refused whole and never returned as
 // partial data (QG-15). The library's message can name offsets of the file; it is dropped, and no value of the file is

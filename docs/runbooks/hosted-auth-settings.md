@@ -26,7 +26,7 @@ test and the hosted projects in the same pull request.
 
 ## Mechanism: the provider CLI
 
-`supabase config push` (CLI 2.122.1, the version pinned in `package.json`) writes the properties that `config.toml`
+`supabase config push` (CLI 3.8.0, the version pinned in `package.json`; v3 also writes `[auth.sms] enable_confirmations` as set) writes the properties that `config.toml`
 declares to the linked project and leaves the others unchanged; `supabase config diff` shows the changes first. Both
 were checked with `--help` on 2026-12-09; neither has been run against a hosted project.
 

@@ -1,7 +1,7 @@
 # Reps local backend (WP-024). Provider CLI local stack only: CI and developer machines, no hosted project (ADR-005
 # Option A is recommended and OD-1 is still open, so nothing here assumes a hosted project). The local stack uses the
 # CLI's public local demo keys; no real credential belongs in this file (QG-12).
-# Reference: https://supabase.com/docs/guides/local-development/cli/config (CLI 2.122.1).
+# Reference: https://supabase.com/docs/guides/local-development/cli/config (CLI 3.8.0).
 project_id = "reps"
 
 [api]

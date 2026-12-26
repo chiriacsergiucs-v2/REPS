@@ -15,7 +15,18 @@ import {
 } from '@reps/domain-food';
 import type { Decimal } from '@reps/shared/decimal';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, Card, Chip, ListRow, ProgressRing, Screen, StatTile, TextButton } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Card,
+  Chip,
+  List,
+  ListRow,
+  ProgressRing,
+  Screen,
+  StatTile,
+  TextButton,
+} from '@reps/ui-native';
 import { useState } from 'react';
 import { useJournalContext } from '../journal-context.ts';
 import { readFailureText } from '../read-failure.ts';
@@ -31,6 +42,9 @@ const RANGE_KEY = {
   90: 'charts.range.90',
 } as const satisfies Record<Exclude<TrendRange, 365>, MessageKey>;
 
+/** Table rows mounted at first and per "show more", the newest days kept. */
+const TABLE_PAGE = 30;
+
 const rangeText = (days: TrendRange): string => (days === 365 ? tTrends('food.trends.year') : t(RANGE_KEY[days]));
 
 function TrendCard(props: {
@@ -41,6 +55,7 @@ function TrendCard(props: {
 }) {
   const { title, unit, points, format } = props;
   const [table, setTable] = useState(false);
+  const [rows, setRows] = useState(TABLE_PAGE);
   const first = points[0];
   const last = points[points.length - 1] ?? first;
   return (
@@ -64,21 +79,31 @@ function TrendCard(props: {
       <TextButton
         label={t('chart.showTable')}
         accessibilityLabel={[t('chart.showTable'), title].join(': ')}
+        expanded={table}
         onPress={() => setTable((shown) => !shown)}
       />
       {table ? (
         <>
           <AppText accessibilityRole="header">{tTrends('food.trends.table', { title, unit })}</AppText>
-          {points.map((p) => (
-            <ListRow
-              key={p.date}
-              title={formatCivilDate(p.date, 'dayMonth')}
-              subtitle={[
-                [tTrends('food.trends.totalOf', { unit }), format(p.value)].join(': '),
-                [tTrends('food.trends.averageOf', { unit }), format(p.average)].join(': '),
-              ].join(' · ')}
+          {points.length > rows ? (
+            <TextButton
+              label={t('workouts.loadMore')}
+              accessibilityLabel={[t('workouts.loadMore'), title].join(': ')}
+              onPress={() => setRows((count) => count + TABLE_PAGE)}
             />
-          ))}
+          ) : null}
+          <List plain>
+            {points.slice(-rows).map((p) => (
+              <ListRow
+                key={p.date}
+                title={formatCivilDate(p.date, 'dayMonth')}
+                subtitle={[
+                  [tTrends('food.trends.totalOf', { unit }), format(p.value)].join(': '),
+                  [tTrends('food.trends.averageOf', { unit }), format(p.average)].join(': '),
+                ].join(' · ')}
+              />
+            ))}
+          </List>
         </>
       ) : null}
     </Card>
@@ -111,6 +136,7 @@ function Trends({ loaded, range }: { loaded: TrendSummary; range: TrendRange }) 
           })}
           {loaded.protein.kind === 'trend' ? (
             <TrendCard
+              key={['protein', range].join(':')}
               title={tTrends('food.trends.protein')}
               unit={t('food.measure.g')}
               points={loaded.protein.points}

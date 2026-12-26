@@ -41,7 +41,7 @@ Ids: EX expo, WG web guidelines, PM ui-ux-pro-max, IM impeccable, DC design-crit
 | T8 | B3 | Web strength layout: week buttons, grouped link list, chart colours, chart axis and labels | IM-3, IM-9, IU-10, IU-9, IM-6, IM-14 | B1 | todo |
 | T9 | B3 | Web kit and dashboard: nav at large text, half widgets, retry names, error banner, choice style, client row, import steps, sign-out place, back label | PM-2, IM-13, WG-9, DC-9, PM-3, DC-8, DC-13, DC-5, IM-15, IM-16, DC-14, DC-15 | B1 | todo |
 | T10 | B4 | Web one solid button per screen | DC-3, IU-2, IM-7 | B2, B3 | todo |
-| T11 | B5 | Phone kit: sheet over keyboard, tint selected chips, pressed state, status bar, date modal insets, scrolling messages, tab reselect to top | EX-2, DC-4, IU-6, PM-6, EX-5, EX-6, EX-7, EX-10 | B1 | todo |
+| T11 | B5 | Phone kit: sheet over keyboard, tint selected chips, pressed state, status bar, date modal insets, scrolling messages, tab reselect to top | EX-2, DC-4, IU-6, PM-6, EX-5, EX-6, EX-7, EX-10 | B1 | integrated |
 | T12 | B6 | Phone forms: discard guard, return key, compare guard, retry on failed reads, pull to refresh | EX-3, EX-8, EX-11, EX-4, EX-9 | B5 | todo |
 | T13 | B7 | Phone screens: one add-food control, portion hint, export headings, compare table, widget retry names and error layout, one solid button | DC-10, IU-8, IU-7, DC-16, IU-12, IM-5, PM-4, PM-5, DC-3 | B6 | todo |
 | T14 | B7 | Progres behind the consent step (web and phone); Romanian not-found screen | IU-3, IU-4 | B6 | todo |
@@ -73,3 +73,4 @@ Max loops 5.
 - 2026-12-26 built from the merged ledger; B1 dispatched first and alone.
 - Ruling: goal file pushed early — the stop hook requires no untracked files — one extra CI run on PR #512.
 - B1 integrated (tree hash matched the child's); pushed early so B2, B3, B5 start from it. Child archived. Ruling: push per wave — children start from a pushed base and the stop hook requires it — extra CI runs.
+- B5 integrated (tree hash matched). Unverified without a device: sheet keyboard lift, pressed and tint looks, scroll-to-top. Child archived.

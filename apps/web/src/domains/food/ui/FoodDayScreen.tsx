@@ -374,18 +374,6 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
           ))}
         </ul>
       ) : null}
-      <div className="list food__more">
-        {props.SaveMealSlot && load.kind === 'ready' ? <props.SaveMealSlot {...props} /> : null}
-        {props.IdeasSlot ? <props.IdeasSlot {...props} /> : null}
-        {props.TrendsSlot ? <props.TrendsSlot /> : null}
-        {props.PlanSlot ? <props.PlanSlot /> : null}
-        {props.OwnFoodsSlot ? <props.OwnFoodsSlot /> : null}
-        {props.ReportSlot ? <props.ReportSlot /> : null}
-        {props.AnalysisSlot ? <props.AnalysisSlot /> : null}
-        {props.ShareSlot && load.kind === 'ready' && load.day.entries.length > 0 ? (
-          <props.ShareSlot date={date} />
-        ) : null}
-      </div>
       {writeError ? (
         <p role="alert" className="field__error">
           {writeError}
@@ -437,6 +425,18 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
           ))}
         </ul>
       ) : null}
+      <div className="list food__more">
+        {props.SaveMealSlot && load.kind === 'ready' ? <props.SaveMealSlot {...props} /> : null}
+        {props.IdeasSlot ? <props.IdeasSlot {...props} /> : null}
+        {props.TrendsSlot ? <props.TrendsSlot /> : null}
+        {props.PlanSlot ? <props.PlanSlot /> : null}
+        {props.OwnFoodsSlot ? <props.OwnFoodsSlot /> : null}
+        {props.ReportSlot ? <props.ReportSlot /> : null}
+        {props.AnalysisSlot ? <props.AnalysisSlot /> : null}
+        {props.ShareSlot && load.kind === 'ready' && load.day.entries.length > 0 ? (
+          <props.ShareSlot date={date} />
+        ) : null}
+      </div>
       {props.MealsSlot ? <props.MealsSlot {...props} onSlots={setSlots} /> : null}
       {props.WaterSlot ? <props.WaterSlot {...props} /> : null}
       {props.FastingSlot ? <props.FastingSlot {...props} /> : null}

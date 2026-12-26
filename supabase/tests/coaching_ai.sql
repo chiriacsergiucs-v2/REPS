@@ -40,8 +40,13 @@ select is(tap.as_role('authenticated', :c4, 'with u as (update public.coaching_a
   ->> 'sqlstate', '42501', 'the owner cannot write the settings directly');
 select hasnt_column('public', 'coaching_ai_guidance', 'request', 'no request content column');
 
-delete from public.identity_profiles where id = :c4;
-select is((select count(*) from public.coaching_ai_settings) + (select count(*) from public.coaching_ai_guidance),
+-- A fresh account: a raw delete of c4 would trip over the fixture's strength rows.
+select tap.new_account('e3970000-0000-4000-8000-0000000000a1', 'ai-gone@example.test');
+insert into public.coaching_ai_settings (client_id, enabled) values ('e3970000-0000-4000-8000-0000000000a1', true);
+select tap.guide('e3970000-0000-4000-8000-0000000000a1');
+delete from public.identity_profiles where id = 'e3970000-0000-4000-8000-0000000000a1';
+select is((select count(*) from public.coaching_ai_settings where client_id = 'e3970000-0000-4000-8000-0000000000a1')
+  + (select count(*) from public.coaching_ai_guidance where client_id = 'e3970000-0000-4000-8000-0000000000a1'),
   0::bigint, 'both rows go with the account');
 
 select * from finish();

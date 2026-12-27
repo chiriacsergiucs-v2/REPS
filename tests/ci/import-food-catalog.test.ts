@@ -84,6 +84,25 @@ describe('column mapping', () => {
     expect(map({ product_name: '' })).toEqual({ skip: 'noName' });
   });
 
+  test.each([
+    ['the Romanian barcode prefix, 13 digits', { code: '5941234567890' }],
+    ['the Romanian barcode prefix, 8 digits', { code: '59412345' }],
+    ['a Romanian store', { stores: 'Mega Image' }],
+    ['the Profi store in a list', { stores: 'Altul, Profi' }],
+    ['a name with a Romanian letter', { product_name: 'Zzbrânzică dulce și acră' }],
+    ['a Romanian food word', { product_name: 'Iaurt zz' }],
+  ])('Task 941 %s keeps a product whose countries do not name Romania', (_why, cells) => {
+    expect(map({ countries_tags: 'en:france', ...cells })).toMatchObject({ row: { source: 'open_food_facts' } });
+  });
+
+  test.each([
+    ['a 594 code of another length', { code: '594123' }],
+    ['a store word inside another name', { stores: 'Profiterol Shop' }],
+    ['a food word inside a longer word', { product_name: 'Iaurtiera zz' }],
+  ])('Task 941 %s does not make a product Romanian', (_why, cells) => {
+    expect(map({ countries_tags: 'en:france', ...cells })).toBeNull();
+  });
+
   test('a value the table refuses becomes null and is counted; a code that is no barcode has no gtin', () => {
     const mapped = map({ code: 'abc', 'energy-kcal_100g': '100001', proteins_100g: '-1', fat_100g: 'mult' });
     expect(mapped).toMatchObject({

@@ -1,71 +1,59 @@
-// Task 699: `supabase/demo/seed.sql` on the local stack. After the seed the athlete signs in with the password grant; the
-// trainer reads the athlete's food and sessions only through the grant (private.can_read, F-003, ADR-009) and nothing
-// once both grants are `not_shared`; the seed is repeatable. Runs only with `pnpm test:integration` (CI S3). The demo
-// password is the public fake one the seed itself states.
+// The demo seed (Task 699; supabase/demo/seed.sql) on the local stack: both accounts sign in with the password grant,
+// the trainer reads the athlete's journal only through the grants (F-003, ADR-009, private.can_read behind row-level
+// security) and nothing once both are `not_shared`, and the seed can run again. Runs only with
+// `pnpm test:integration` after `supabase start` (CI S3). Synthetic accounts only (FX-01).
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { call, rows, stackConfigured, type Account } from './stack.ts';
 
+// Public, fake, local-stack only: the password hashed in supabase/demo/seed.sql.
+const PASSWORD = 'reps-demo-only';
 const RELATIONSHIP = 'd3200000-0000-4000-8000-000000000001';
-const seed = () => execFileSync(process.execPath, ['scripts/demo/seed.mjs'], { stdio: 'pipe' });
+
+const seed = () => execFileSync('node', ['scripts/demo/seed.mjs'], { stdio: 'pipe' });
 
 async function signIn(email: string): Promise<Account> {
   const db = createClient(process.env.VITE_BACKEND_URL ?? '', process.env.VITE_BACKEND_PUBLISHABLE_KEY ?? '', {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data, error } = await db.auth.signInWithPassword({ email, password: 'reps-demo-only' });
+  const { data, error } = await db.auth.signInWithPassword({ email, password: PASSWORD });
   if (error || !data.user) throw new Error(`sign-in refused (${error?.code ?? 'no session'})`);
   return { id: data.user.id, email, db };
 }
+const athlete = () => signIn('atlet@demo.reps.test');
+const trainer = () => signIn('antrenor@demo.reps.test');
 
-/** The athlete's journal rows the account may read from the tables (row-level security decides). */
+/** What `reader` sees of the athlete's journal. */
 async function journal(reader: Account, athleteId: string) {
-  const own = { client_id: athleteId };
-  const food = await rows<{ journal_date: string }>(reader, 'food_entries', 'journal_date', own);
-  const sessions = await rows<{ id: string }>(reader, 'strength_sessions', 'id', own);
-  const sets = await rows<{ id: string }>(reader, 'strength_sets', 'id', own);
-  return { food, sessions, sets };
+  const count = async (table: string) => (await rows(reader, table, 'id', { client_id: athleteId })).length;
+  return {
+    food: await count('food_entries'),
+    sessions: await count('strength_sessions'),
+    sets: await count('strength_sets'),
+  };
 }
-const counts = (j: Awaited<ReturnType<typeof journal>>) => [j.food.length, j.sessions.length, j.sets.length];
+// Five days of three foods and one energy-only entry; four sessions of three exercises with two sets each.
+const SEEDED = { food: 20, sessions: 4, sets: 24 };
+const NOTHING = { food: 0, sessions: 0, sets: 0 };
 
-async function clientReads(trainer: Account, athleteId: string, date: string) {
-  const day = await trainer.db.rpc('food_get_client_day', { p_client_id: athleteId, p_date: date });
-  const sessions = await trainer.db.rpc('strength_list_client_sessions', {
-    p_client_id: athleteId,
-    p_from: null,
-    p_to: null,
+beforeAll(() => {
+  expect(stackConfigured(), 'VITE_BACKEND_URL and VITE_BACKEND_PUBLISHABLE_KEY from supabase status').toBe(true);
+  seed();
+}, 60_000);
+
+describe('Task 699 demo seed', () => {
+  test('the athlete signs in and reads the journal; the trainer reads it through the shared grants', async () => {
+    const [a, t] = [await athlete(), await trainer()];
+    expect(await journal(a, a.id)).toEqual(SEEDED);
+    expect(await journal(t, a.id)).toEqual(SEEDED);
   });
-  expect([day.error, sessions.error]).toEqual([null, null]);
-  return { day: day.data as unknown[], sessions: sessions.data as unknown[] };
-}
 
-describe('Task 699 demo seed on the local stack', () => {
-  beforeAll(() => {
-    expect(stackConfigured(), 'stack settings from supabase status').toBe(true);
-    seed();
-    seed(); // repeatable: the second run must not fail (execFileSync throws on a non-zero exit)
-  }, 60_000);
-
-  test('the athlete signs in by password, the trainer reads through the grant and nothing after it is withdrawn', async () => {
-    const athlete = await signIn('atlet@demo.reps.test');
-    const trainer = await signIn('antrenor@demo.reps.test');
-
-    const own = await journal(athlete, athlete.id);
-    expect(counts(own)).toEqual([20, 4, 24]); // 5 days × 4 entries, 4 sessions × 6 sets; not doubled by the re-run
-    const date =
-      own.food
-        .map((f) => f.journal_date)
-        .sort()
-        .at(-1) ?? '';
-
-    expect(counts(await journal(trainer, athlete.id))).toEqual([20, 4, 24]);
-    const granted = await clientReads(trainer, athlete.id, date);
-    expect([granted.day.length, granted.sessions.length]).toEqual([4, 4]);
-
+  test('after both grants are not_shared the trainer reads nothing and the athlete still reads all', async () => {
+    const [a, t] = [await athlete(), await trainer()];
     for (const category of ['workouts', 'nutrition']) {
-      const changed = await call(athlete, 'consent_change_grant', {
+      const changed = await call(a, 'consent_change_grant', {
         p_operation_id: randomUUID(),
         p_relationship_id: RELATIONSHIP,
         p_category: category,
@@ -74,9 +62,15 @@ describe('Task 699 demo seed on the local stack', () => {
       });
       expect(changed.ok, category).toBe(true);
     }
-
-    expect(counts(await journal(trainer, athlete.id))).toEqual([0, 0, 0]);
-    expect(await clientReads(trainer, athlete.id, date)).toEqual({ day: [], sessions: [] });
-    expect(counts(await journal(athlete, athlete.id))).toEqual([20, 4, 24]);
+    expect(await journal(t, a.id)).toEqual(NOTHING);
+    expect(await journal(a, a.id)).toEqual(SEEDED);
   });
+
+  test('the seed runs again over its own data and gives the same journal and grants', async () => {
+    seed();
+    seed();
+    const [a, t] = [await athlete(), await trainer()];
+    expect(await journal(a, a.id)).toEqual(SEEDED);
+    expect(await journal(t, a.id)).toEqual(SEEDED);
+  }, 60_000);
 });

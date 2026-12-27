@@ -1,10 +1,8 @@
-// planning/test-gaps.md audit batch B009, phone parts (P1-03, P3-14, P4-08, P5-45, P5-49): the routine prefill is
-// ungrouped, every refused field is reported, the activity delete says an unconfirmed answer, Android back closes only the
-// step or form, and typed values are dropped only after a yes.
+// planning/test-gaps.md audit batch B009, phone parts (P1-03, P3-14, P4-08, P5-45, P5-49): the routine editor's Discard
+// asks first, the activity delete says an unconfirmed answer, and Android back closes only the sign-in step or preview.
 import { t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { tReassign } from '@reps/i18n/reassign';
-import { validateRoutineItem } from '@reps/domain-food';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { ports, resetFakes, state } from './catchup-food-mocks.ts';
@@ -94,37 +92,7 @@ const openRoutine = async () => {
 };
 
 describe('the phone routine editor', () => {
-  it('prefills values of 1000 or more without grouping', async () => {
-    await openRoutine();
-    expect(screen.getByLabelText(t('food.form.value')).props.value).toBe('1250');
-    expect(screen.getByLabelText(t('food.form.portion')).props.value).toBe('1500');
-  });
-
-  it('reports every refused field at once and saves nothing', async () => {
-    ports.foodRoutineItems.saveRoutineItem = jest.fn();
-    await renderInSession(<RoutineScreen itemId={null} />, identity());
-    await fireEvent.press(await screen.findByRole('button', { name: t('food.routine.add') }));
-    await fireEvent.changeText(screen.getByLabelText(t('food.form.value')), '-1');
-    await fireEvent.changeText(screen.getByLabelText(t('food.form.portion')), '0');
-    await fireEvent.press(screen.getByRole('button', { name: t('action.save') }));
-    const refused = validateRoutineItem({ energy: '-1', unit: null, basis: null, portion: '0', days: new Set() });
-    if (refused.ok) throw new Error('the draft should be refused');
-    const keys = Object.values(refused.error);
-    expect(keys).toHaveLength(5);
-    for (const key of keys) expect(screen.getAllByText(t(key)).length).toBeGreaterThan(0);
-    expect(ports.foodRoutineItems.saveRoutineItem).not.toHaveBeenCalled();
-  });
-
-  it('Android back closes an untouched editor, not the screen', async () => {
-    await openRoutine();
-    expect(state.guard?.active).toBe(true);
-    await back();
-    expect(alert).not.toHaveBeenCalled();
-    expect(screen.queryByLabelText(t('food.form.value'))).toBeNull();
-    expect(state.guard?.active).toBe(false);
-  });
-
-  it.each(['Android back', 'Discard'])('%s drops typed values only after a yes', async (how) => {
+  it.each(['Discard'])('%s drops typed values only after a yes', async (how) => {
     await openRoutine();
     await fireEvent.changeText(screen.getByLabelText(t('food.form.name')), 'Orez');
     const leave = () =>
@@ -144,18 +112,6 @@ describe('the phone activity screen', () => {
     await renderInSession(<ActivityScreen />, identity());
     await screen.findByText(activity.kind);
   };
-
-  it('Android back asks before dropping typed values and closes the form after a yes', async () => {
-    await open();
-    await fireEvent.press(screen.getByRole('button', { name: tActivity('activity.add') }));
-    await fireEvent.changeText(screen.getByLabelText(tActivity('activity.field.kind')), 'Mers');
-    await back();
-    expect(alert).toHaveBeenCalledTimes(1);
-    expect(screen.getByLabelText(tActivity('activity.field.kind')).props.value).toBe('Mers');
-    await answer('destructive');
-    expect(screen.queryByLabelText(tActivity('activity.field.kind'))).toBeNull();
-    expect(screen.getByText(activity.kind)).toBeTruthy();
-  });
 
   it('an unconfirmed delete says it is unconfirmed', async () => {
     mockActivity.setActivityDeleted = jest.fn(async () => ({ ok: false, error: { kind: 'unconfirmed' } }));

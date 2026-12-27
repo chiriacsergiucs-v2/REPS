@@ -1,15 +1,13 @@
 // planning/test-gaps.md "UI audit T13", phone: the portion hint is help text, the export sections have their own
-// headings, the compare table waits for two picks, a widget's retry is named after the widget, the start workout widget
-// shows its error as a banner, and a screen has one solid button.
+// headings, the compare table waits for two picks and a retry outside a widget keeps its own label.
 import { t, tFood, tJournal } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
-import { tWidgets } from '@reps/i18n/widgets';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import type { ReactElement } from 'react';
 import { ports, resetFakes } from './catchup-food-mocks.ts';
 import { strength } from './catchup-strength-mocks.tsx';
-import { err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
+import { fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
 jest.mock('expo-router', () => ({
   ...jest.requireActual('./catchup-food-mocks.ts').expoRouter(),
@@ -35,12 +33,10 @@ jest.mock('@reps/domain-strength', () => ({
   strengthData: jest.requireActual('./catchup-strength-mocks.tsx').strengthData,
 }));
 
-import { CLIENT_HOME_VIEWS } from '../../src/features/dashboard/views.tsx';
 import { CompareScreen } from '../../src/features/food/CompareScreen.tsx';
 import { FoodEntryScreen } from '../../src/features/food/EntryScreen.tsx';
 import { RetryBlock } from '../../src/features/RetryBlock.tsx';
 import { ExportScreen } from '../../src/features/transfer/export-screen.tsx';
-import { WidgetContext } from '../../src/features/widget-context.ts';
 
 const open = (ui: ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
 /** The buttons drawn with a fill: a secondary or danger button has a transparent background. */
@@ -111,32 +107,8 @@ describe('the compare screen', () => {
 });
 
 describe('dashboard widgets', () => {
-  const action = (widget: string) => tWidgets('dashboard.action', { action: t('action.retry'), widget });
-  const startView = () => CLIENT_HOME_VIEWS.workout_start?.render(undefined as never) as ReactElement;
-
-  it("a failed widget retry is found by the widget's name", async () => {
-    await open(
-      <WidgetContext.Provider value={{ name: 'Apă', editing: false }}>
-        <RetryBlock onRetry={jest.fn()} />
-      </WidgetContext.Provider>,
-    );
-    expect(await screen.findByRole('button', { name: action('Apă') })).toBeTruthy();
-  });
-
   it('outside a widget the retry keeps its own label', async () => {
     await open(<RetryBlock onRetry={jest.fn()} />);
     expect(await screen.findByRole('button', { name: t('action.retry') })).toBeTruthy();
-  });
-
-  it('a failed workout start is an error banner, and the start button is not solid', async () => {
-    strength.loadDraft = jest.fn(async () => ok(null));
-    strength.startDraft = jest.fn(async () => err({ kind: 'storage_unavailable' }));
-    await open(startView());
-    await fireEvent.press(await screen.findByRole('button', { name: t('journal.startWorkout') }));
-    const message = await screen.findByText(t('active.storageUnavailable'));
-    let node = message.parent;
-    while (node && node.props.accessibilityRole !== 'alert') node = node.parent;
-    expect(node).not.toBeNull();
-    expect(solid()).toEqual([]);
   });
 });

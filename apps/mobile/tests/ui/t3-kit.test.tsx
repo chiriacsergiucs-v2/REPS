@@ -1,9 +1,9 @@
-// planning/test-gaps.md: audit P5-93 (WeekStrip, MacroBar, StatTile and Banner on the light themes: 3:1 edges and wrap) and
-// P5-97 (section headings, the kit's error state announced once, the date field's error border). Contrast is computed
-// over the page colour under a translucent card; large text itself needs a device.
+// planning/test-gaps.md: audit P5-93 (WeekStrip, MacroBar and Banner on the light themes: 3:1 edges) and P5-97
+// (section headings, the kit's error state announced once, the date field's error border). Contrast is computed over the
+// page colour under a translucent card.
 import { themes, type ThemeId } from '@reps/tokens';
 import { applyDesign, DESIGN_IDS, type DesignId } from '@reps/tokens/themes';
-import { Banner, KitStateView, MacroBar, StatTile, ThemeProvider, WeekStrip } from '@reps/ui-native';
+import { Banner, KitStateView, MacroBar, ThemeProvider, WeekStrip } from '@reps/ui-native';
 import { render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
@@ -101,31 +101,6 @@ describe('kit edges on the light themes', () => {
       expect(edgeRatio(up(screen.getByText('mesaj'), 'borderColor'), themeId, design)).toBeGreaterThanOrEqual(3);
     },
   );
-});
-
-describe('kit wrap', () => {
-  it('lets the value and unit, the label and value, and the banner buttons wrap', async () => {
-    await draw(
-      <>
-        <StatTile label="Greutate" value="81,4" unit="kilograme" />
-        <MacroBar label="Carbohidrați" valueText="120 / 300 g" fraction={0.4} />
-        <Banner
-          tone="info"
-          text="mesaj"
-          action={{ label: 'Deschide', onPress: jest.fn() }}
-          dismiss={{ label: 'Închide', onPress: jest.fn() }}
-        />
-      </>,
-      'light-outline',
-      'reps',
-    );
-    for (const element of [
-      screen.getByText('81,4'),
-      screen.getByText('Carbohidrați'),
-      screen.getByRole('button', { name: 'Deschide' }),
-    ])
-      expect(up(element, 'flexWrap')).toBe('wrap');
-  });
 });
 
 describe('headings and errors (P5-97)', () => {

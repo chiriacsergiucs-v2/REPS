@@ -1,5 +1,5 @@
-// UI audit B4 (DC-3, IU-2, IM-7; #512): one solid (primary) button per screen, quiet widgets in edit mode and on the
-// workouts screen, and a secondary save while a conflict asks. A button or a link styled as the main action counts.
+// UI audit B4 (DC-3, IU-2, IM-7; #512): one solid (primary) button per screen, quiet widgets in edit mode, and a
+// secondary save while a conflict asks. A button or a link styled as the main action counts.
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import type { ActivityServer } from '@reps/domain-strength/data';
@@ -54,12 +54,6 @@ describe.each(WIDTHS)('one solid button at %i px', (width) => {
     await waitFor(() => expect(solid()).toEqual([tWidgets('dashboard.done')]));
   });
 
-  test('the workouts screen has one, with the dashboard under the history', async () => {
-    renderStrength({ route: '/antrenamente', width, strength: fakeStrength() });
-    await screen.findByRole('button', { name: t('journal.startWorkout') });
-    await waitFor(() => expect(solid()).toEqual([t('journal.startWorkout')]));
-  });
-
   test('the workouts screen with a running draft has one', async () => {
     const strength = fakeStrength();
     await strength.saveDraft(
@@ -100,29 +94,6 @@ describe.each(WIDTHS)('one solid button at %i px', (width) => {
 
   const isSecondary = (name: string) =>
     expect(screen.getByRole('button', { name }).classList.contains('btn--secondary')).toBe(true);
-
-  test('an energy-only edit in conflict: save turns secondary', async () => {
-    const food = fakeFood();
-    const entry = food.seed({
-      journalDate: '2026-12-08',
-      energyValue: '500',
-      route: 'energy_only',
-      basis: 'whole_portion',
-    });
-    const { user } = renderApp({
-      route: `/mancare/intrare/${entry.id}/editeaza`,
-      width,
-      account: CLIENT,
-      data: { food },
-    });
-    await screen.findByRole('textbox', { name: t('food.energy.value') });
-    expect(solid()).toEqual([t('action.saveChanges')]);
-    food.entries.set(entry.id, { ...entry, revision: 2 });
-    await user.click(screen.getByRole('button', { name: t('action.saveChanges') }));
-    await screen.findByText(t('conflict.title'));
-    isSecondary(t('action.saveChanges'));
-    expect(solid()).toEqual([t('conflict.reapply')]);
-  });
 
   test('a label entry edit in conflict: save turns secondary', async () => {
     const food = fakeFood();

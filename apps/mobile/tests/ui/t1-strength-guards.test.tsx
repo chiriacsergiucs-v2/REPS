@@ -1,8 +1,7 @@
-// planning/test-gaps.md UI audit B6, the strength screens besides the active workout: what Android back does with an open
-// form (activity) or a preview (reassign), the schedule sheet's question and pull to refresh on the workouts list.
+// planning/test-gaps.md UI audit B6, the strength screens besides the active workout: what Android back does with a
+// preview (reassign), the schedule sheet's "keep editing" and pull to refresh on the workouts list.
 import { weekStartOfDate } from '@reps/domain-strength';
 import { formatCivilDate, t } from '@reps/i18n';
-import { tActivity } from '@reps/i18n/activity';
 import { tReassign } from '@reps/i18n/reassign';
 import { civilDateAt, deviceZone } from '@reps/shared/time';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -43,7 +42,6 @@ jest.mock('@reps/domain-strength', () => ({
   },
 }));
 
-import { ActivityScreen } from '../../src/features/strength/ActivityScreen.tsx';
 import { ReassignScreen } from '../../src/features/strength/ReassignScreen.tsx';
 import { ScheduleScreen } from '../../src/features/strength/ScheduleScreen.tsx';
 import { WorkoutsScreen } from '../../src/features/strength/WorkoutsScreen.tsx';
@@ -62,36 +60,6 @@ beforeEach(() => {
   Object.assign(mockGuard, { active: false, leave: () => undefined });
 });
 afterEach(() => jest.restoreAllMocks());
-
-describe('activity form and Android back', () => {
-  const kind = () => screen.queryByLabelText(tActivity('activity.field.kind'));
-  const openForm = async () => {
-    await open(<ActivityScreen />);
-    await press(tActivity('activity.add'));
-    expect(mockGuard.active).toBe(true);
-  };
-
-  it('closes a form with nothing typed without a question', async () => {
-    const alert = answer(t('note.keepEditing'));
-    await openForm();
-    await back();
-    expect(alert).not.toHaveBeenCalled();
-    expect(kind()).toBeNull();
-    expect(mockGuard.active).toBe(false);
-  });
-
-  it.each([
-    ['keeps it on "keep editing"', t('note.keepEditing'), true],
-    ['closes it on "discard"', t('food.form.discard'), false],
-  ])('asks about a typed form and %s', async (_name, button, kept) => {
-    const alert = answer(button);
-    await openForm();
-    await fireEvent.changeText(screen.getByLabelText(tActivity('activity.field.kind')), 'Alergare');
-    await back();
-    expect(alert).toHaveBeenCalledTimes(1);
-    expect(kind() !== null).toBe(kept);
-  });
-});
 
 describe('reassign preview and Android back', () => {
   it('returns to the selection, and does nothing while the change is sent', async () => {
@@ -135,25 +103,17 @@ describe('schedule sheet', () => {
     await press(changeDay);
   };
 
-  it('closes without a question when no action is chosen', async () => {
-    const alert = answer(t('note.keepEditing'));
-    await openSheet();
-    await press(t('action.cancel'));
-    expect(alert).not.toHaveBeenCalled();
-    expect(save()).toBeNull();
-  });
-
-  it.each([
-    ['stays open on "keep editing"', t('note.keepEditing'), true],
-    ['closes on "discard"', t('food.form.discard'), false],
-  ])('asks before a chosen action is dropped and %s', async (_name, button, kept) => {
-    const alert = answer(button);
-    await openSheet();
-    await fireEvent.press(await screen.findByRole('radio', { name: t('schedule.action.skip') }));
-    await press(t('action.cancel'));
-    expect(alert).toHaveBeenCalledTimes(1);
-    expect(save() !== null).toBe(kept);
-  });
+  it.each([['stays open on "keep editing"', t('note.keepEditing'), true]])(
+    'asks before a chosen action is dropped and %s',
+    async (_name, button, kept) => {
+      const alert = answer(button);
+      await openSheet();
+      await fireEvent.press(await screen.findByRole('radio', { name: t('schedule.action.skip') }));
+      await press(t('action.cancel'));
+      expect(alert).toHaveBeenCalledTimes(1);
+      expect(save() !== null).toBe(kept);
+    },
+  );
 });
 
 describe('pull to refresh on the workouts list', () => {

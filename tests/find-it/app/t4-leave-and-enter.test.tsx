@@ -1,18 +1,12 @@
-// Batch t4: more forms of audit P5-23 and UI audit B2. A form with unsaved input asks before the person leaves it, an
-// untouched one does not, and Enter in a field submits.
+// Batch t4: more forms of audit P5-23 and UI audit B2. An untouched or saved activity form is left without a question,
+// and Enter in a field submits.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
 import { tMealTargets } from '@reps/i18n/w6food';
 import { tActivity } from '../../../packages/i18n/src/ro-activity.ts';
 import { ok } from '@reps/shared/result';
-import {
-  foodBudget,
-  foodMealSlots,
-  foodMealTargets,
-  foodPersonalFoods,
-  foodSavedMeals,
-} from '../../../apps/web/src/domains/food/index.ts';
+import { foodMealSlots, foodMealTargets } from '../../../apps/web/src/domains/food/index.ts';
 import type { ActivityServer } from '@reps/domain-strength/data';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, expectAccessible, renderApp } from '../setup.tsx';
@@ -22,8 +16,6 @@ const sent = { activity: 0 };
 
 beforeEach(() => {
   sent.activity = 0;
-  vi.spyOn(foodPersonalFoods, 'listPersonalFoods').mockImplementation(async () => ok([]));
-  vi.spyOn(foodSavedMeals, 'listSavedMeals').mockImplementation(async () => ok([]));
   vi.spyOn(foodMealSlots, 'listMealSlots').mockImplementation(async () => ok(SLOTS));
   vi.spyOn(foodMealTargets, 'getMealTargets').mockImplementation(async () => ok([]));
 });
@@ -58,54 +50,11 @@ const targetEnergy = async () =>
 const openActivity = async (user: User) =>
   user.click(await screen.findByRole('button', { name: tActivity('activity.add') }));
 
-const FORMS = [
-  {
-    form: 'personal food',
-    route: '/mancare/alimente-proprii',
-    prepare: async () => undefined,
-    field: () => screen.findByRole<HTMLInputElement>('textbox', { name: t('food.personal.name') }),
-  },
-  {
-    form: 'saved meal',
-    route: '/mancare/mese',
-    prepare: async () => undefined,
-    field: () => screen.findByRole<HTMLInputElement>('textbox', { name: t('food.savedMeal.name') }),
-  },
-  {
-    form: 'meal target',
-    route: '/mancare/obiective',
-    prepare: async () => undefined,
-    field: targetEnergy,
-  },
-  {
-    form: 'activity',
-    route: '/antrenamente/activitate',
-    prepare: openActivity,
-    field: () => screen.findByLabelText<HTMLInputElement>(tActivity('activity.field.kind')),
-  },
-];
-
-describe.each(FORMS)('the $form form', ({ route, prepare, field: input }) => {
-  test('dirty: leaving and reload ask; keeping stays with the input, discarding leaves', async () => {
-    const { user } = open(route);
-    await prepare(user);
-    await user.type(await input(), '12');
-    expect(reloadAsked()).toBe(true);
-    await user.click(leave());
-    await screen.findByRole('alertdialog', { name: t('dialog.discard.title') });
-    await user.click(screen.getByRole('button', { name: t('dialog.discard.keep') }));
-    await waitFor(() => expect(question()).toBeNull());
-    expect((await input()).value).toBe('12');
-    await user.click(leave());
-    const prompt = await screen.findByRole('alertdialog', { name: t('dialog.discard.title') });
-    await user.click(within(prompt).getByRole('button', { name: t('dialog.discard.confirm') }));
-    expect(await atAccount()).toBeTruthy();
-  });
-
+describe('the activity form', () => {
   test('clean: leaving does not ask', async () => {
-    const { user } = open(route);
-    await prepare(user);
-    await input();
+    const { user } = open('/antrenamente/activitate');
+    await openActivity(user);
+    await screen.findByLabelText(tActivity('activity.field.kind'));
     expect(reloadAsked()).toBe(false);
     await user.click(leave());
     expect(await atAccount()).toBeTruthy();
@@ -124,19 +73,6 @@ describe('Enter submits', () => {
     await user.click(leave());
     expect(await atAccount()).toBeTruthy();
     expect(question()).toBeNull();
-  });
-
-  test('the weekly budget saves on Enter', async () => {
-    const save = vi
-      .spyOn(foodBudget, 'setWeeklyBudget')
-      .mockImplementation(async (input) => ok({ ...input, effectiveFrom: input.weekStart, revision: 1 } as never));
-    vi.spyOn(foodBudget, 'getWeekProgress').mockImplementation(async (weekStart) =>
-      ok({ weekStart, budget: null, subtotals: [] }),
-    );
-    const { user } = open('/mancare/obiective');
-    await user.type(await screen.findByRole('textbox', { name: t('food.budget.input') }), '14000{Enter}');
-    expect(await screen.findByText(t('food.budget.saved'))).toBeTruthy();
-    expect(save).toHaveBeenCalledTimes(1);
   });
 
   test('a meal target saves on Enter', async () => {

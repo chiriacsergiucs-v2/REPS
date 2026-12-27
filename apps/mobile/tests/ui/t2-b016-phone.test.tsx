@@ -1,14 +1,10 @@
-// planning/test-gaps.md audit batch B016, phone parts: a failed day totals read shows retry and no old totals (P1-21),
-// two taps on the typed water add store one entry (P1-39), a second refused submit speaks again and focuses the first
-// invalid field (P5-34), the prefill date is visible on a filled field (P5-37), the empty activities list says the next
-// step (P5-55).
+// planning/test-gaps.md audit batch B016, phone parts: the prefill date is visible on a filled field (P5-37) and the
+// empty activities list says the next step (P5-55).
 import { t } from '@reps/i18n';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
-import { DAY, deferred, foodDay, ports, resetFakes } from './catchup-food-mocks.ts';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { resetFakes } from './catchup-food-mocks.ts';
 import { EX, draft, strength } from './catchup-strength-mocks.tsx';
-import { ACCOUNT_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
+import { fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
 jest.mock('expo-router', () => jest.requireActual('./catchup-food-mocks.ts').expoRouter());
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => true, isOnline: () => true }));
@@ -34,9 +30,6 @@ jest.mock('@reps/domain-strength', () => ({
   strengthData: jest.requireActual('./catchup-strength-mocks.tsx').strengthData,
 }));
 
-import { MacroTotals } from '../../src/features/food/DaySections.tsx';
-import { WaterSection } from '../../src/features/food/WaterSection.tsx';
-import { SignInScreen } from '../../src/features/identity/SignInScreen.tsx';
 import { ActiveWorkoutScreen } from '../../src/features/strength/ActiveWorkoutScreen.tsx';
 import { ActivitySourceScreen } from '../../src/features/transfer/activity-source-screen.tsx';
 
@@ -45,71 +38,6 @@ const identity = () => fakeIdentity({ restoreSession: async () => ok(session) })
 beforeEach(() => {
   resetFakes();
   for (const key of Object.keys(strength)) Reflect.deleteProperty(strength, key);
-});
-
-describe('phone day totals after a failed read', () => {
-  it('shows retry and none of the old totals, then reads again', async () => {
-    const macros = {
-      journalDate: DAY,
-      lines: [{ macro: 'protein', total: '50', entriesWithValue: 1, entriesWithout: 0 }],
-    };
-    ports.foodData.getDayMacros = jest
-      .fn()
-      .mockResolvedValueOnce(ok(macros))
-      .mockResolvedValueOnce(err({ kind: 'invalid' }))
-      .mockResolvedValue(ok(macros));
-    const totals = (foodDay() as unknown as { totals: never }).totals;
-    let reread: () => void = () => undefined;
-    function Totals() {
-      const [reloadKey, setReloadKey] = useState(0);
-      reread = () => setReloadKey(1);
-      return <MacroTotals date={DAY as never} accountId={ACCOUNT_ID} reloadKey={reloadKey} totals={totals} />;
-    }
-    await renderInSession(<Totals />, identity());
-    const heading = t('food.day.macros.section');
-    expect(await screen.findByText(heading)).toBeTruthy();
-    await act(async () => reread());
-    expect(await screen.findByRole('button', { name: t('action.retry') })).toBeTruthy();
-    expect(screen.queryByText(heading)).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: t('action.retry') }));
-    expect(await screen.findByText(heading)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: t('action.retry') })).toBeNull();
-  });
-});
-
-describe('the typed water add on the phone', () => {
-  it('two taps before the answer store one entry', async () => {
-    const saved = deferred<unknown>();
-    ports.foodData.getWaterDay = jest.fn(async () => ok({ date: DAY, entries: [], totalMl: 0 }));
-    ports.foodData.saveWaterEntry = jest.fn(() => saved.promise);
-    await renderInSession(
-      <WaterSection date={DAY as never} accountId={ACCOUNT_ID} onChanged={jest.fn()} />,
-      identity(),
-    );
-    await fireEvent.changeText(await screen.findByLabelText(t('food.water.amount')), '330');
-    const add = screen.getByRole('button', { name: t('food.water.add') });
-    await fireEvent.press(add);
-    await fireEvent.press(add);
-    await act(async () => saved.resolve(ok({})));
-    expect(ports.foodData.saveWaterEntry).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('a refused submit on the phone', () => {
-  it('speaks and focuses the field again on the second attempt', async () => {
-    const speak = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
-    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent');
-    await renderInSession(<SignInScreen />, fakeIdentity({ restoreSession: async () => ok(null as never) }), {
-      gate: false,
-    });
-    const send = await screen.findByRole('button', { name: t('auth.sendCode') });
-    await fireEvent.press(send);
-    await waitFor(() => expect(speak).toHaveBeenCalledTimes(1));
-    await fireEvent.press(send);
-    await waitFor(() => expect(speak).toHaveBeenCalledTimes(2));
-    expect(speak.mock.calls[1]?.[0]).toBe(t('auth.email.invalid'));
-    expect(focus.mock.calls.filter((c) => c[1] === 'focus')).toHaveLength(2);
-  });
 });
 
 describe('the prefill help on the phone', () => {

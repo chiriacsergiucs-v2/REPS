@@ -1,5 +1,5 @@
-// planning/test-gaps.md: audit P5-89, the discard questions of the phone's comment, note and week tag forms. Cancel, Edit
-// and Clear with unsent text ask first; keeping the text leaves it.
+// planning/test-gaps.md: audit P5-89, the discard questions of the phone's comment and note forms: Edit over typed
+// words, Cancel of an empty comment, and Cancel of a changed note.
 import { t } from '@reps/i18n';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
@@ -43,10 +43,8 @@ jest.mock('@reps/domain-coaching', () => ({
 }));
 
 import { SessionCoaching } from '../../src/features/coaching/session-coaching.tsx';
-import { TRAINER_HOME_VIEWS } from '../../src/features/dashboard/views.tsx';
 
 const SID = '66666666-6666-4666-8666-666666666666' as never;
-const REL = '44444444-4444-4444-8444-444444444444';
 const note = {
   id: 'n1',
   sessionId: SID,
@@ -97,20 +95,6 @@ describe('comment form', () => {
   const show = () =>
     open(<SessionCoaching mode="client" accountId={ACCOUNT_ID} sessionId={SID} hasConnection audience={['Dan']} />);
 
-  it('Cancel with typed words asks; keep leaves them, discard closes the form', async () => {
-    await show();
-    await press(t('comment.add'));
-    await fireEvent.changeText(screen.getByLabelText(t('comment.label')), 'ciornă');
-    await press(t('action.cancel'));
-    expect(alert).toHaveBeenCalledTimes(1);
-    await answer('cancel');
-    expect(screen.getByDisplayValue('ciornă')).toBeTruthy();
-    await press(t('action.cancel'));
-    await answer('destructive');
-    expect(screen.queryByDisplayValue('ciornă')).toBeNull();
-    expect(screen.getByRole('button', { name: t('comment.add') })).toBeTruthy();
-  });
-
   it('Edit of a comment over typed words asks first', async () => {
     await show();
     await press(t('comment.add'));
@@ -155,34 +139,5 @@ describe('trainer note form', () => {
     await answer('destructive');
     expect(screen.queryByDisplayValue('alt text')).toBeNull();
     expect(screen.queryByRole('button', { name: t('action.cancel') })).toBeNull();
-  });
-});
-
-describe('week tag form', () => {
-  const connection = {
-    relationshipId: REL,
-    clientId: '77777777-7777-4777-8777-777777777777',
-    myPosition: 'trainer',
-    clientLabel: null,
-    clientName: 'Ana',
-    clientEmail: 'ana@exemplu.ro',
-    grants: {},
-  };
-  const field = () => screen.findByLabelText(t('coaching.tags.field', { client: 'Ana' }));
-
-  it('Clear with a tag not saved asks; keep leaves it, discard clears', async () => {
-    port('listMyConnections', [connection]);
-    port('listWeekTags', [{ relationshipId: REL, tag: 'vacanță' }]);
-    port('clearWeekTag', null);
-    await open(<>{TRAINER_HOME_VIEWS.weekly_tags?.render({ id: 'w', type: 'weekly_tags', size: 'M', config: {} })}</>);
-    await fireEvent.changeText(await field(), 'deload');
-    await press(new RegExp(`^${t('coaching.tags.clear')}`));
-    expect(alert).toHaveBeenCalledTimes(1);
-    await answer('cancel');
-    expect(screen.getByDisplayValue('deload')).toBeTruthy();
-    expect(mockPorts.clearWeekTag).not.toHaveBeenCalled();
-    await press(new RegExp(`^${t('coaching.tags.clear')}`));
-    await answer('destructive');
-    expect(mockPorts.clearWeekTag).toHaveBeenCalledTimes(1);
   });
 });

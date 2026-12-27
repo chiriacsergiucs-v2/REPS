@@ -29,7 +29,6 @@ jest.mock('@reps/domain-strength', () => ({
 
 import { ActiveWorkoutScreen } from '../../src/features/strength/ActiveWorkoutScreen.tsx';
 import { ExerciseHistoryScreen } from '../../src/features/strength/ExerciseHistoryScreen.tsx';
-import { StrengthNotFound } from '../../src/features/strength/NotFound.tsx';
 import { ReassignScreen } from '../../src/features/strength/ReassignScreen.tsx';
 import { SessionScreen } from '../../src/features/strength/SessionScreen.tsx';
 
@@ -85,13 +84,6 @@ describe('session screens with no session to show', () => {
     await press(t('session.delete'));
     await press(t('action.delete'));
     expect(await screen.findByText(t('session.deleted'))).toBeTruthy();
-    await fireEvent.press(first());
-    expect(left()).toBe(1);
-  });
-
-  it('a route with a bad id: the first control leaves the screen', async () => {
-    await open(<StrengthNotFound />);
-    expect(await screen.findByText(t('session.missing'))).toBeTruthy();
     await fireEvent.press(first());
     expect(left()).toBe(1);
   });

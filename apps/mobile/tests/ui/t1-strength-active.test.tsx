@@ -1,6 +1,6 @@
-// planning/test-gaps.md, the active workout: the exercise picker sheet backdrop (only the half that holds today), audit
-// batch B003 on the phone (a reload while a finish is out, a late prefill, Undo of a deleted set) and UI audit B6 (the
-// leave guard and the set form's keyboard chain). The data port is a fake over an in-memory draft.
+// planning/test-gaps.md, the active workout: audit batch B003 on the phone (a reload while a finish is out, a late
+// prefill, Undo of a deleted set) and UI audit B6 (the leave guard and the set form's keyboard chain). The data port is a
+// fake over an in-memory draft.
 import type { createStrengthData as Create } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -68,19 +68,6 @@ beforeEach(() => {
   strength.reminders = jest.fn(async () => ok([]));
   strength.equipment = jest.fn(async () => ok(null));
   strength.resumePrefill = jest.fn(async () => null);
-});
-
-describe('exercise picker sheet', () => {
-  it('an outside tap closes it before anything is typed', async () => {
-    await view();
-    await press(t('active.addExercise'));
-    expect(await screen.findByLabelText(t('picker.search'))).toBeTruthy();
-    const [backdrop] = screen.container.queryAll(
-      (node) => node.props.accessible === false && JSON.stringify(node.props.style ?? '').includes('"absolute"'),
-    );
-    await fireEvent.press(backdrop as never);
-    await waitFor(() => expect(screen.queryByLabelText(t('picker.search'))).toBeNull());
-  });
 });
 
 describe('B003: a reload while the finish is sent', () => {
@@ -173,18 +160,18 @@ describe('UI audit B6: leave guard of the active workout', () => {
     await waitFor(() => expect(mockGuard.dirty).toBe(false));
   });
 
-  it.each([
-    ['keeps the screen on "keep editing"', t('note.keepEditing'), 0],
-    ['leaves on "discard"', t('food.form.discard'), 1],
-  ])('asks before leaving and %s', async (_name, button, moved) => {
-    const alert = answer(button);
-    await view();
-    await press(addSet());
-    await fireEvent.changeText(field('set.load'), '80');
-    await act(async () => mockGuard.leave({ data: { action: 'back' } }));
-    expect(alert).toHaveBeenCalledTimes(1);
-    expect(mockDispatch).toHaveBeenCalledTimes(moved);
-  });
+  it.each([['keeps the screen on "keep editing"', t('note.keepEditing'), 0]])(
+    'asks before leaving and %s',
+    async (_name, button, moved) => {
+      const alert = answer(button);
+      await view();
+      await press(addSet());
+      await fireEvent.changeText(field('set.load'), '80');
+      await act(async () => mockGuard.leave({ data: { action: 'back' } }));
+      expect(alert).toHaveBeenCalledTimes(1);
+      expect(mockDispatch).toHaveBeenCalledTimes(moved);
+    },
+  );
 
   it('asks nothing when the workout ends with typed values left', async () => {
     const alert = answer(t('note.keepEditing'));

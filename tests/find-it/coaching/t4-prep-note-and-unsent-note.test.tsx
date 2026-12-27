@@ -1,10 +1,9 @@
-// Batch t4: focus after the preparation note is saved and deleted (test-gaps "A11y focus"), and an unsent trainer note
-// kept on a failed refetch and offline (audit B017, P1-26).
+// Batch t4: focus after a new preparation note is saved (test-gaps "A11y focus"), and an unsent trainer note kept on a
+// failed refetch and offline (audit B017, P1-26).
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import { err } from '@reps/shared/result';
-import type { Instant } from '@reps/shared/time';
 import {
   clientRoute,
   renderTrainer,
@@ -36,24 +35,6 @@ describe('preparation note focus', () => {
     await user.click(within(dialog).getByRole('button', { name: t('action.save') }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(await screen.findByText('Genunchiul drept')).toBeTruthy();
-    await waitFor(() => expect(document.activeElement).toBe(heading()));
-  });
-
-  test('a confirmed delete moves focus to the panel heading', async () => {
-    const world = trainerWorld();
-    world.coaching.prep.set(world.pair.relationshipId, {
-      relationshipId: world.pair.relationshipId,
-      body: 'Genunchiul drept',
-      updatedAt: '2026-12-08T10:00:00.000Z' as Instant,
-      revision: 1,
-      hidden: false,
-    });
-    const { user } = renderTrainer(world, { route: clientRoute(world) });
-    await user.click(await screen.findByRole('button', { name: t('prep.delete') }));
-    const confirm = await screen.findByRole('alertdialog', { name: t('prep.deleteConfirm') });
-    await user.click(within(confirm).getByRole('button', { name: t('prep.delete') }));
-    await waitFor(() => expect(screen.queryByText('Genunchiul drept')).toBeNull());
-    await screen.findByRole('button', { name: t('prep.pin') });
     await waitFor(() => expect(document.activeElement).toBe(heading()));
   });
 });

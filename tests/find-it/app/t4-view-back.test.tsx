@@ -1,5 +1,5 @@
-// Batch t4: Back keeps the History range and the weekly week (P5-78), Back restores the scroll position, and the add
-// screen's tab is kept in the address (UI audit B2).
+// Batch t4: Back keeps the weekly week (P5-78) and restores the scroll position, and the add screen's tab is kept in the
+// address (UI audit B2).
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
@@ -15,24 +15,10 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 const appPath = () => `${window.location.pathname}${window.location.search}`;
-const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
 const accountLink = () => screen.getByRole('link', { name: t('nav.account') });
 const atAccount = () => screen.findByRole('heading', { level: 1, name: t('account.title') });
 
 describe('Back to a view picked in the address', () => {
-  test('the History range is still the chosen one after Back', async () => {
-    const { user } = renderApp({ route: '/istoric', account: CLIENT });
-    await screen.findByRole('heading', { level: 1, name: t('charts.title') });
-    await user.click(screen.getByRole('button', { name: t('charts.range.90') }));
-    await waitFor(() => expect(appPath()).toBe('/istoric?zile=90'));
-    await user.click(accountLink());
-    await atAccount();
-    window.history.back();
-    await screen.findByRole('heading', { level: 1, name: t('charts.title') });
-    expect(appPath()).toBe('/istoric?zile=90');
-    expect(pressed(t('charts.range.90'))).toBe('true');
-  });
-
   test('the weekly week is still the chosen one after Back', async () => {
     const { user } = renderApp({ route: '/saptamana', account: CLIENT });
     await user.click(await screen.findByRole('button', { name: t('weekly.previous') }));

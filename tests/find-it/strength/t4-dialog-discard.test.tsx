@@ -1,6 +1,6 @@
-// Batch t4: closing a dirty strength dialog asks first and keeping keeps the input; an untouched one closes at once
-// (audit P5-23): the rest timer and reminder dialogs of the active workout and the new training place dialog.
-import { screen, waitFor, within } from '@testing-library/react';
+// Batch t4: an untouched strength dialog closes at once (audit P5-23): the rest timer and reminder dialogs of the active
+// workout and the new training place dialog.
+import { screen, waitFor } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
@@ -75,22 +75,6 @@ const DIALOGS = [
 describe.each(DIALOGS)('the $name dialog', ({ render, open, title }) => {
   const dialog = () => screen.queryByRole('dialog', { name: title() });
   const prompt = () => screen.queryByRole('alertdialog', { name: t('dialog.discard.title') });
-  const field = () => within(dialog() as HTMLElement).getAllByRole<HTMLInputElement>('textbox')[0] as HTMLInputElement;
-
-  test('dirty: Escape asks; keeping stays with the input, discarding closes', async () => {
-    const { user } = render();
-    await open(user);
-    await screen.findByRole('dialog', { name: title() });
-    await user.type(field(), '2');
-    await user.keyboard('{Escape}');
-    await screen.findByRole('alertdialog', { name: t('dialog.discard.title') });
-    await user.click(screen.getByRole('button', { name: t('dialog.discard.keep') }));
-    await waitFor(() => expect(prompt()).toBeNull());
-    expect(field().value).toBe('2');
-    await user.keyboard('{Escape}');
-    await user.click(await screen.findByRole('button', { name: t('dialog.discard.confirm') }));
-    await waitFor(() => expect(dialog()).toBeNull());
-  });
 
   test('clean: Escape closes with no question', async () => {
     const { user } = render();

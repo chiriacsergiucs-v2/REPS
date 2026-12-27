@@ -69,6 +69,7 @@ export function WorkoutsScreen({
   const [moreFailed, setMoreFailed] = useState(false);
   // Task 782: the read asks for the shown page and one more session, which tells whether "more" shows.
   const readSize = useRef(PAGE + 1);
+  const starting = useRef(false);
   const [conflict, setConflict] = useState<WorkoutDraft | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   // Task 247: set once the launch retry below is acknowledged by the server.
@@ -134,7 +135,11 @@ export function WorkoutsScreen({
   };
 
   const start = async () => {
+    // A second press while the draft is being made starts nothing.
+    if (starting.current) return;
+    starting.current = true;
     const started = await data.startDraft({ accountId, now: now(), zone });
+    starting.current = false;
     if (started.ok) return nav.go(nav.active);
     if (started.error.kind === 'session_active') return setConflict(started.error.draft);
     setMessage(

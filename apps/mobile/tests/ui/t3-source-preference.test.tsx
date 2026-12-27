@@ -9,6 +9,8 @@ jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn(), replace: jest.fn() },
   useRouter: () => ({ back: jest.fn(), push: jest.fn(), replace: jest.fn() }),
   Redirect: () => null,
+  useNavigation: () => ({ dispatch: jest.fn() }),
+  usePreventRemove: () => undefined,
   useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
 }));
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => true, isOnline: () => true }));

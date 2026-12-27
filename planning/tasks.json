@@ -25169,7 +25169,7 @@
           "T-224"
         ]
       },
-      "evidence": "2026-12-26: circle member read and write predicates; Care Circle stays switched off. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: circle member read and write predicates; Care Circle stays switched off. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -25216,7 +25216,7 @@
           "T-013"
         ]
       },
-      "evidence": "2026-12-26: functions and member removal, leave and cancel; the double-entry window is unset (owner, 2026-12-26: decide at switch-on), so criterion 2 refuses nothing. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: functions and member removal, leave and cancel; the double-entry window is unset (owner, 2026-12-26: decide at switch-on), so criterion 2 refuses nothing. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -25254,7 +25254,7 @@
           "T-176"
         ]
       },
-      "evidence": "2026-12-26: circle model and adapters. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: circle model and adapters. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -25299,7 +25299,7 @@
           "T-201"
         ]
       },
-      "evidence": "2026-12-26: circle screens behind the off switch; in-app route wiring not tested. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: circle screens behind the off switch; in-app route wiring not tested. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -25791,7 +25791,7 @@
           "T-187"
         ]
       },
-      "evidence": "2026-12-26: friendship, group and member tables. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: friendship, group and member tables. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -25840,7 +25840,7 @@
           "T-224"
         ]
       },
-      "evidence": "2026-12-26: friend and group functions. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: friend and group functions. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -25878,7 +25878,7 @@
           "T-176"
         ]
       },
-      "evidence": "2026-12-26: social model and adapter. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: social model and adapter. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -25923,7 +25923,7 @@
           "T-201"
         ]
       },
-      "evidence": "2026-12-26: friends, request and group screens; F-139 switched on. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: friends, request and group screens; F-139 switched on. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -26433,7 +26433,7 @@
           "T-201"
         ]
       },
-      "evidence": "2026-12-26: control and keys, mounted in the ingredient builder; the food entry has no text-description draft list to mount it on (F-043 blocked); 320 px not checked. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: control and keys, mounted in the ingredient builder; the food entry has no text-description draft list to mount it on (F-043 blocked); 320 px not checked. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -27398,7 +27398,7 @@
           "T-201"
         ]
       },
-      "evidence": "2026-12-26: typed and pasted ingredient builder. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: typed and pasted ingredient builder. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -27444,7 +27444,7 @@
           "T-194"
         ]
       },
-      "evidence": "2026-12-26: dictation of ingredient lines. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: dictation of ingredient lines. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -28186,7 +28186,7 @@
           "T-216"
         ]
       },
-      "evidence": "2026-12-26: questionnaire model and adapter. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: questionnaire model and adapter. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -28228,7 +28228,7 @@
           "T-201"
         ]
       },
-      "evidence": "2026-12-26: questionnaire screens; F-073 switched on. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: questionnaire screens; F-073 switched on. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -29024,7 +29024,7 @@
           "T-001"
         ]
       },
-      "evidence": "2026-12-26: first-run walkthrough; existing accounts marked as seen. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: first-run walkthrough; existing accounts marked as seen. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run locally (no Docker); no e2e, not tried on a device or hosted project. PR #522, merged 2026-12-26.",
       "history": [
         {
           "date": "2026-12-26",
@@ -46107,11 +46107,15 @@
         ],
         "tests": []
       },
-      "evidence": "Local, on the branch: pnpm lint, typecheck and test pass; apps/mobile jest passes; SQL suite passes; 151 of 154 selected browser specs passed and the 3 others passed on rerun with a longer timeout and the new five-item count. NOT done: migration 20261231140000 not applied to any database; nothing deployed; not seen on a phone; named custom layouts and the other layout tools moved to Task 913; the developer gallery, visual regression and theme sync to the server are not built.",
+      "evidence": "PR #507, merged 2026-12-25. pnpm lint, typecheck and test pass; apps/mobile jest passes; SQL suite passes; 151 of 154 selected browser specs passed and the 3 others passed on rerun with a longer timeout and the new five-item count. NOT done: migration 20261231140000 reached staging with the Deploy run of main; production not deployed; not seen on a phone; named custom layouts and the other layout tools moved to Task 913; the developer gallery, visual regression and theme sync to the server are not built.",
       "history": [
         {
           "date": "2026-12-25",
           "note": "Created on the owner's request (design systems, themes, widgets, layouts); ADR-053."
+        },
+        {
+          "date": "2026-12-27",
+          "note": "Stale merge evidence corrected (audit rows DOC-4, DOC-5)."
         }
       ],
       "was": [],
@@ -46136,11 +46140,15 @@
         ],
         "tests": []
       },
-      "evidence": "Local, on the branch: unit, screen and SQL tests pass, including the new ones. NOT done: not seen in a real browser session beyond the screen test or on a phone; Expo tools have no test.",
+      "evidence": "PR #508, merged 2026-12-25. unit, screen and SQL tests pass, including the new ones. NOT done: not seen in a real browser session beyond the screen test or on a phone; Expo tools have no test.",
       "history": [
         {
           "date": "2026-12-25",
           "note": "Created on the owner's request (build the missing layout tools); ADR-054."
+        },
+        {
+          "date": "2026-12-27",
+          "note": "Stale merge evidence corrected (audit rows DOC-4, DOC-5)."
         }
       ],
       "was": [],
@@ -46325,11 +46333,15 @@
         ],
         "tests": []
       },
-      "evidence": "Pull request 511 (ADR-056). Built; local lint, typecheck, unit, UI and build tests pass; browser check of the built page at phone and desktop width with no policy violation. NOT done: no new tests (D-729); not merged, not deployed.",
+      "evidence": "PR #511 (ADR-056), merged 2026-12-26; local lint, typecheck, unit, UI and build tests pass; browser check of the built page at phone and desktop width with no policy violation. NOT done: no new tests (D-729); not checked in a signed-in app.",
       "history": [
         {
           "date": "2026-12-26",
           "note": "Created on the owner's request (ADR-056)."
+        },
+        {
+          "date": "2026-12-27",
+          "note": "Stale merge evidence corrected (audit rows DOC-4, DOC-5)."
         }
       ],
       "was": [],
@@ -46624,10 +46636,15 @@
         ],
         "tests": []
       },
-      "evidence": "2026-12-26: built (migration 20261231170000, web screens, SQL and UI tests). Not seen in a browser or on a device.",
+      "evidence": "PR #527 and PR #528, merged 2026-12-26: built (migration 20261231170000, web screens, SQL and UI tests). Not seen in a browser or on a device.",
       "alsoEpics": [],
       "was": [],
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-27",
+          "note": "Evidence completed with the pull requests (audit row DOC-7)."
+        }
+      ],
       "sources": []
     },
     {
@@ -46649,10 +46666,15 @@
         ],
         "tests": []
       },
-      "evidence": "2026-12-26: built (migration 20261231170000, web screens, SQL and UI tests). Not seen in a browser or on a device.",
+      "evidence": "PR #527 and PR #528, merged 2026-12-26: built (migration 20261231170000, web screens, SQL and UI tests). Not seen in a browser or on a device.",
       "alsoEpics": [],
       "was": [],
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-27",
+          "note": "Evidence completed with the pull requests (audit row DOC-7)."
+        }
+      ],
       "sources": []
     },
     {
@@ -46672,10 +46694,15 @@
         ],
         "tests": []
       },
-      "evidence": "2026-12-26: built (migration 20261231170000, web screens, SQL and UI tests). Not seen in a browser or on a device.",
+      "evidence": "PR #527 and PR #528, merged 2026-12-26: built (migration 20261231170000, web screens, SQL and UI tests). Not seen in a browser or on a device.",
       "alsoEpics": [],
       "was": [],
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-27",
+          "note": "Evidence completed with the pull requests (audit row DOC-7)."
+        }
+      ],
       "sources": []
     },
     {
@@ -46697,10 +46724,15 @@
         ],
         "tests": []
       },
-      "evidence": "2026-12-26: built (migration 20261231170000, web screens, SQL and UI tests). Not seen in a browser or on a device.",
+      "evidence": "PR #527 and PR #528, merged 2026-12-26: built (migration 20261231170000, web screens, SQL and UI tests). Not seen in a browser or on a device.",
       "alsoEpics": [],
       "was": [],
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-27",
+          "note": "Evidence completed with the pull requests (audit row DOC-7)."
+        }
+      ],
       "sources": []
     },
     {
@@ -46754,7 +46786,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #533 merged 2026-12-26, CI and staging Deploy succeeded. The catalog import was not run again (owner choice), so staging rows have no brand yet. Not on production; not checked in the app.",
+      "evidence": "PR #533 merged 2026-12-26, CI and staging Deploy succeeded. The staging Food catalog import ran again on 2026-12-27 (run 52032484309, success) with the brand column in place; how many rows carry a brand was not read. Not on production; not checked in the app.",
       "history": [
         {
           "date": "2026-12-26",
@@ -46763,6 +46795,10 @@
         {
           "date": "2026-12-26",
           "note": "Merged and deployed to staging; brand load pending."
+        },
+        {
+          "date": "2026-12-27",
+          "note": "Staging catalog import run recorded."
         }
       ],
       "was": [],

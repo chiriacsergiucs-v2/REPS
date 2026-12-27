@@ -1,6 +1,8 @@
 // The in-app signal when a timer ends while the app is open: the phone vibrates where the browser can and a short tone,
-// made on the device, plays. It follows the rest alert setting. Same signal as the strength rest timer
-// (domains/strength/ui/useRestEndSignal.ts), which keeps its own copy: a domain does not import another's screens.
+// made on the device, plays; there is no file and no request. It follows the rest alert setting. Both are extras to
+// what the screen shows: a browser that lacks or refuses them changes nothing else. Used by the kitchen timers and the
+// strength rest timer (domains/strength/ui/useRestEndSignal.ts). The phone app has the same rule in
+// apps/mobile/src/platform/rest-alerts.ts.
 import { readRestAlert } from './device-preferences.ts';
 
 /** Only when the end is seen this soon after it happened: a late return to the app stays silent. */
@@ -40,9 +42,13 @@ function playTone(): void {
   }
 }
 
-/** Vibrates and plays the tone for an end at `endedAt` (epoch ms), unless the page is hidden or the end is old. */
-export function signalEnd(endedAt: number): void {
-  if (document.visibilityState !== 'visible' || Date.now() - endedAt > END_WINDOW_MS) return;
+/**
+ * Vibrates and plays the tone for an end at `endedAt` (epoch ms), unless the page is hidden or the end is old at
+ * `nowMs` (the caller's clock).
+ */
+export function signalEnd(endedAt: number, nowMs: number = Date.now()): void {
+  if (document.visibilityState !== 'visible' || nowMs - endedAt > END_WINDOW_MS) return;
+  // Read at the end, so the setting holds for a timer that was already running.
   if (!readRestAlert()) return;
   // Not every browser has it (iPhone); a refusal answers false and never throws.
   if (typeof navigator.vibrate === 'function') navigator.vibrate(VIBRATION_MS);

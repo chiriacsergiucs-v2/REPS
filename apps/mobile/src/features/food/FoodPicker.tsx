@@ -1,7 +1,7 @@
 // The searchable choice of one own food (or recipe): only the first matches are drawn, with the chosen one kept in the
 // list, so a long list stays short on the screen and for screen readers. The search ignores case and diacritics.
 import { t } from '@reps/i18n';
-import { AppText, ChoiceGroup, TextField, useTheme, type TextFieldProps } from '@reps/ui-native';
+import { AppText, ChoiceGroup, TextField, useAnnounce, useTheme, type TextFieldProps } from '@reps/ui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -34,6 +34,14 @@ export function FoodPicker({
   const first = matches.slice(0, MAX_RESULTS);
   const chosen = options.find((option) => option.value === value);
   const shown = chosen && !first.includes(chosen) ? [chosen, ...first] : first;
+  const found =
+    matches.length === 0
+      ? t('food.picker.none')
+      : matches.length > MAX_RESULTS
+        ? t('food.picker.more', { shown: String(MAX_RESULTS), total: String(matches.length) })
+        : null;
+  // The list changes below the search field that holds the focus.
+  useAnnounce(found, { everywhere: true, onMount: false });
   return (
     <View style={{ gap: theme.spacing.space2 }}>
       <TextField
@@ -53,12 +61,7 @@ export function FoodPicker({
         onChange={onChange}
         {...(errorText ? { errorText } : {})}
       />
-      {matches.length === 0 ? <AppText color="muted">{t('food.picker.none')}</AppText> : null}
-      {matches.length > MAX_RESULTS ? (
-        <AppText color="muted">
-          {t('food.picker.more', { shown: String(MAX_RESULTS), total: String(matches.length) })}
-        </AppText>
-      ) : null}
+      {found ? <AppText color="muted">{found}</AppText> : null}
     </View>
   );
 }

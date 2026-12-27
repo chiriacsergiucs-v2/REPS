@@ -66,6 +66,15 @@ describe('grocery commands', () => {
     expect(screen.getByLabelText(t('food.personal.name'))).toHaveProp('value', 'Ouă');
     expect(screen.getByLabelText(t('food.targets.amount'))).toHaveProp('value', '6');
   });
+  it('says a build from the diary found nothing', async () => {
+    reads(null);
+    mockPorts.foodGrocery.buildList = jest.fn(async () => ok(list([])));
+    await open(<GroceryScreen />);
+    await press(tGrocery('food.grocery.fromDiary'));
+    await press(t('action.continue'));
+    expect(await screen.findByText(t('food.report.empty'))).toBeTruthy();
+    expect(screen.queryByText(t('error.generic'))).toBeNull();
+  });
   it('builds from the diary once, and a failure is said in the sheet', async () => {
     reads(null);
     const answer = deferred<unknown>();

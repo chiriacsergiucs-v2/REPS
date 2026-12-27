@@ -6,7 +6,7 @@ import { tPlan } from '@reps/i18n/food-plan';
 import { err, ok } from '@reps/shared/result';
 import { CLIENT, renderApp } from '../setup.tsx';
 
-const hold = vi.hoisted(() => ({ addDay: vi.fn() }));
+const hold = vi.hoisted(() => ({ addDay: vi.fn(), energy: vi.fn() }));
 vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
   const answer = (value: unknown) => async () => ({ ok: true, value });
   const slot = 'bbbbbbbb-1111-4000-8000-000000000001';
@@ -33,7 +33,7 @@ vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
           ],
         },
       ]),
-      listItemEnergy: answer([]),
+      listItemEnergy: hold.energy,
     },
     foodPlanDiary: { addDay: hold.addDay },
     foodPersonalFoods: { listPersonalFoods: answer([]) },
@@ -53,6 +53,17 @@ const confirm = () =>
 
 beforeEach(() => {
   hold.addDay.mockReset().mockResolvedValue(ok({ entries: [] }));
+  hold.energy.mockReset().mockResolvedValue(ok([]));
+});
+
+describe('audit A3-2 the energy of the plan', () => {
+  test('a failed read is said with a retry that reads again and clears it', async () => {
+    hold.energy.mockResolvedValueOnce(err({ kind: 'invalid' }));
+    const { user } = open();
+    await user.click(await screen.findByRole('button', { name: t('action.retry') }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: t('action.retry') })).toBeNull());
+    expect(hold.energy).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('Task 323 add a planned day to the diary', () => {

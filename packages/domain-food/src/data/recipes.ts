@@ -33,6 +33,8 @@ export type Recipe = {
   instructions?: string | null;
   /** The ingredient lines the client confirmed, as typed; the nutrition comes from `ingredients`. */
   ingredientLines?: string[] | null;
+  /** The text of the library recipe this one was copied from (C-FO-101); no save changes it. */
+  copiedLines?: string[] | null;
   createdAt: string;
   updatedAt: string | null;
   revision: number;
@@ -119,7 +121,7 @@ type Stored = Omit<Recipe, 'batchWeightGrams' | 'ingredients'> & {
 };
 
 const COLUMNS =
-  'id,clientId:client_id,name,batchWeightGrams:batch_weight_grams::text,sourceUrl:source_url,cookMinutes:cook_minutes,costLevel:cost_level,instructions,ingredientLines:ingredient_lines,createdAt:created_at,updatedAt:updated_at,revision,ingredients:food_recipe_ingredients(foodId:food_id,position,grams:grams::text)';
+  'id,clientId:client_id,name,batchWeightGrams:batch_weight_grams::text,sourceUrl:source_url,cookMinutes:cook_minutes,costLevel:cost_level,instructions,ingredientLines:ingredient_lines,copiedLines:copied_lines,createdAt:created_at,updatedAt:updated_at,revision,ingredients:food_recipe_ingredients(foodId:food_id,position,grams:grams::text)';
 
 const toRecipe = (row: Stored): Recipe => ({
   ...row,

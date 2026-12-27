@@ -39,6 +39,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { endsAccess } from '../use-foreground.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
 import { foodRoutes } from '../routes.ts';
@@ -126,9 +127,14 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const load: Load = stored.key === viewKey ? stored.load : { kind: 'loading' };
   const [goals, setGoals] = useState<FoodGoal[]>([]);
   const [goalsError, setGoalsError] = useState<{ readonly kind: string } | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  // `background`: the last read followed a return to the app, so its passing failure keeps what is shown.
+  const [{ attempt, background }, setReading] = useState({ attempt: 0, background: false });
+  const readAgain = useCallback(
+    (fromBackground: boolean) => setReading((r) => ({ attempt: r.attempt + 1, background: fromBackground })),
+    [],
+  );
   // Back from an entry, goals or another tab: read the day again (Task 777).
-  useRefocus(() => setAttempt((n) => n + 1));
+  useRefocus(readAgain);
   // The write error and the Undo row belong to the date they were made on: another date does not show them, and they
   // do not come back (D-342).
   const [notice, setNotice] = useState<Notice>({ key: viewKey, error: null, undo: null });
@@ -144,7 +150,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const [slots, setSlots] = useState<ReadonlyArray<MealSlot>>([]);
   const [moving, setMoving] = useState<FoodEntry['id'] | null>(null);
   const [adding, setAdding] = useState(false);
-  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  const reload = useCallback(() => readAgain(false), [readAgain]);
   const [restoring, restoreOnce] = useSingleFlight();
   // Pull to refresh: the sections with their own reads follow `pull`; the spinner waits for the day and the goals.
   const [pull, setPull] = useState(0);
@@ -153,11 +159,15 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
     new Promise<void>((resolve) => {
       pulled.current.push(resolve);
       setPull((n) => n + 1);
-      setAttempt((n) => n + 1);
+      reload();
     });
   // The water total feeds the target progress: a water change reloads the sections that read it (Task 745).
   const [waterKey, setWaterKey] = useState(0);
-  const waterChanged = useCallback(() => setWaterKey((n) => n + 1), []);
+  const waterChanged = useCallback(() => {
+    setWaterKey((n) => n + 1);
+    // After a change a failed read must not keep the old total.
+    setReading((r) => (r.background ? { ...r, background: false } : r));
+  }, []);
 
   useEffect(() => {
     if (accountId === null) return;
@@ -175,13 +185,17 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
             ? prev
             : { key, load: cached ? { kind: 'ready', day: cached } : { kind: 'offline' } },
         );
-      } else setStored({ key, load: { kind: 'error', error: day.error } });
+      } else {
+        const keeps = background && !endsAccess(day.error);
+        const next = { key, load: { kind: 'error' as const, error: day.error } };
+        setStored((prev) => (keeps && prev.key === key && prev.load.kind === 'ready' ? prev : next));
+      }
     });
     const goalsRead = foodData.getGoals().then((result) => {
       if (!live) return;
       // A failed read keeps the goals read before and says so.
       if (result.ok) setGoals(result.value);
-      setGoalsError(result.ok ? null : result.error);
+      if (result.ok || !background || endsAccess(result.error)) setGoalsError(result.ok ? null : result.error);
     });
     void Promise.all([dayRead, goalsRead]).then(() => {
       if (live) for (const done of pulled.current.splice(0)) done();
@@ -189,7 +203,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
     return () => {
       live = false;
     };
-  }, [accountId, shown, attempt]);
+  }, [accountId, shown, attempt, background]);
 
   if (accountId === null) return null;
 
@@ -365,12 +379,19 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
         })}
       </List>
       {day && day.entries.length > 0 ? (
-        <MacroTotals date={shown} accountId={accountId} reloadKey={attempt} totals={day.totals} />
+        <MacroTotals date={shown} accountId={accountId} reloadKey={attempt} keep={background} totals={day.totals} />
       ) : null}
-      <NutrientTotals date={shown} accountId={accountId} reloadKey={attempt} />
-      <TargetProgress date={shown} accountId={accountId} reloadKey={attempt + waterKey} />
+      <NutrientTotals date={shown} accountId={accountId} reloadKey={attempt} keep={background} />
+      <TargetProgress date={shown} accountId={accountId} reloadKey={attempt + waterKey} keep={background} />
       {FEATURE_F_106 && day && slots.length > 0 ? (
-        <MealTargetLines accountId={accountId} date={shown} slots={slots} entries={day.entries} reloadKey={attempt} />
+        <MealTargetLines
+          accountId={accountId}
+          date={shown}
+          slots={slots}
+          entries={day.entries}
+          reloadKey={attempt}
+          keep={background}
+        />
       ) : null}
       <MoreLinks date={shown} />
       {FEATURE_F_124 ? (
@@ -382,8 +403,9 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
           onSlots={setSlots}
         />
       ) : null}
+      {/* Without a chosen date the key stays over midnight, so an amount being typed is not lost. */}
       <WaterSection
-        key={['water', accountId, shown].join(':')}
+        key={['water', accountId, date ?? 'today'].join(':')}
         date={shown}
         accountId={accountId}
         onChanged={waterChanged}

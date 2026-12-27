@@ -33,12 +33,18 @@ describe('circleErrorKey', () => {
     [{ kind: 'offline' }, 'circle.error.offline'],
     [{ kind: 'invalid', field: 'role' }, 'circle.error.role'],
     [{ kind: 'invalid', field: 'permissions' }, 'circle.error.permissions'],
+    [{ kind: 'invalid', field: 'occurredAt' }, 'circle.error.occurredAt'],
+    [{ kind: 'invalid', field: 'circle' }, 'circle.error.circlesFull'],
     [{ kind: 'invalid', field: 'other' }, 'circle.error.generic'],
     [{ kind: 'unconfirmed' }, 'circle.error.generic'],
   ] as const)('%o maps to %s, a key with a Romanian text', (error, key) => {
     expect(circleErrorKey(error)).toBe(key);
     expect(tCircle(key)).not.toBe(key);
     expect(tCircle(key)).not.toBe('');
+  });
+
+  test('a full circle has its own text when joining', () => {
+    expect(circleErrorKey({ kind: 'invalid', field: 'circle' }, 'join')).toBe('circle.error.membersFull');
   });
 
   test('the event kinds are feeding and nappy', () => {
@@ -90,21 +96,25 @@ describe('circleData reads', () => {
     });
   });
 
-  test('an event says whether I recorded it; a deleted recorder is not me and keeps the role', async () => {
-    const row = (id: string, actor: string | null) => ({
-      id,
-      kind: 'feeding',
-      occurred_at: '2026-12-01T10:00:00Z',
-      actor_id: actor,
-      recorded_role: 'bona',
+  test('events are read through the function, which answers whether I recorded each one', async () => {
+    const events = [
+      { id: '1', kind: 'feeding', occurredAt: '2026-12-01T10:00:00Z', recordedRole: 'bona', recordedByMe: true },
+    ];
+    door.callFunction.mockResolvedValue({ kind: 'answer', body: { ok: true, value: { events } } });
+    expect(await circleData.listEvents({ profileId: C1, accountId: ME })).toEqual({ ok: true, value: events });
+    expect(door.callFunction).toHaveBeenCalledWith('consent_circle_events_list', { p_profile_id: C1, p_limit: 100 });
+    expect(door.query).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['unauthenticated', 'unauthenticated'],
+    ['invalid', 'unconfirmed'],
+  ])('an events answer of %s reads as %s', async (kind, expected) => {
+    door.callFunction.mockResolvedValue({ kind: 'answer', body: { ok: false, error: { kind } } });
+    expect(await circleData.listEvents({ profileId: C1, accountId: ME })).toEqual({
+      ok: false,
+      error: { kind: expected },
     });
-    tables({ consent_circle_events: [row('1', 'me'), row('2', 'other'), row('3', null)] });
-    const read = await circleData.listEvents({ profileId: C1, accountId: ME });
-    expect(read.ok && read.value.map((e) => [e.recordedByMe, e.recordedRole])).toEqual([
-      [true, 'bona'],
-      [false, 'bona'],
-      [false, 'bona'],
-    ]);
   });
 
   test('a database fault is not passed on as a SQLSTATE', async () => {

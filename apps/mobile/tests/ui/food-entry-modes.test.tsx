@@ -7,6 +7,7 @@ import { OP_ID, fakeIdentity, ok, renderInSession, session } from './harness.tsx
 
 let mockOnline = true;
 jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual('react');
   const router = {
     push: jest.fn(),
     navigate: jest.fn(),
@@ -20,6 +21,7 @@ jest.mock('expo-router', () => {
     useRouter: () => router,
     useNavigation: () => ({ dispatch: jest.fn() }),
     usePreventRemove: jest.fn(),
+    useFocusEffect: (effect: () => (() => void) | undefined) => useEffect(effect, [effect]),
   };
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));

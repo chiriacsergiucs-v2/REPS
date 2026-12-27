@@ -3,6 +3,7 @@
 // no entry carries is not shown and a missing value is never counted as 0 (BR-008); nothing is converted (D-302).
 import { targetLines } from '@reps/app-core/food-targets';
 import { RetryBlock } from '../RetryBlock.tsx';
+import { endsAccess } from '../use-foreground.ts';
 import { macroText } from '@reps/app-core/food';
 import { withoutText } from '@reps/i18n/food-keys';
 import { formatPercent, t, type MessageKey } from '@reps/i18n';
@@ -24,12 +25,19 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL } from './shared.ts';
 
-type Props = { date: CivilDate; accountId: AccountId; reloadKey: number };
+type Props = {
+  date: CivilDate;
+  accountId: AccountId;
+  reloadKey: number;
+  /** The read follows a return to the app, not a change: its passing failure keeps the shown value. */
+  keep?: boolean;
+};
 
 /** The result stored with the date and account it belongs to; another key reads as nothing (no stale day). A failed
- * read drops the old value and keeps the error, so old totals never stay after a change (QG-15). */
+ * read drops the old value and keeps the error, so old totals never stay after a change (QG-15);
+ * `keep` is the one exception. */
 function useDayRead<T>(
-  { date, accountId, reloadKey }: Props,
+  { date, accountId, reloadKey, keep = false }: Props,
   read: (input: {
     date: CivilDate;
     accountId: AccountId;
@@ -44,7 +52,10 @@ function useDayRead<T>(
     let live = true;
     void read({ date, accountId }).then((result) => {
       if (!live) return;
-      setStored(result.ok ? { key, value: result.value } : { key, value: null, error: result.error });
+      if (result.ok) return setStored({ key, value: result.value });
+      const { error } = result;
+      const keeps = keep && !endsAccess(error);
+      setStored((prev) => (keeps && prev?.key === key && prev.value !== null ? prev : { key, value: null, error }));
     });
     return () => {
       live = false;
@@ -144,7 +155,7 @@ export function NutrientTotals(props: Props) {
 }
 
 /** The day's logged nutrients and water against the target that applies to the date (F-095, D-484). Amounts only. */
-export function TargetProgress({ date, accountId, reloadKey }: Props) {
+export function TargetProgress({ date, accountId, reloadKey, keep = false }: Props) {
   const theme = useTheme();
   const [stored, setStored] = useState<{
     key: string;
@@ -164,18 +175,21 @@ export function TargetProgress({ date, accountId, reloadKey }: Props) {
       foodData.getWaterDay({ date, accountId }),
     ]).then(([found, day, water]) => {
       if (!live) return;
-      setStored({
+      const failures = [found, day, water].flatMap((read) => (read.ok ? [] : [read.error]));
+      const keeps = keep && failures.length > 0 && !failures.some(endsAccess);
+      const next = {
         key,
         targets: found.ok ? found.value : [],
         nutrients: day.ok ? day.value : null,
         waterMl: water.ok ? water.value.totalMl : null,
         error: found.ok ? undefined : found.error,
-      });
+      };
+      setStored((prev) => (keeps && prev?.key === key && !prev.error ? prev : next));
     });
     return () => {
       live = false;
     };
-  }, [key, date, accountId, reloadKey, attempt]);
+  }, [key, date, accountId, reloadKey, keep, attempt]);
   const view = stored?.key === key ? stored : null;
   const lines = view ? targetLines({ ...view, date }) : [];
   if (lines.length === 0 && !view?.error) return null;

@@ -59,7 +59,11 @@ export function FriendRequestScreen({ data, accountId, onSent }: FriendRequestSc
           {...(missing ? { error: tSocial('social.request.required') } : {})}
         />
         <Checkbox label={tSocial('social.friends.shareName')} checked={shareName} onChange={setShareName} />
-        {failure ? <p role="alert">{failure}</p> : null}
+        {failure ? (
+          <p role="alert" className="field__error">
+            {failure}
+          </p>
+        ) : null}
         <Button variant="primary" type="submit" busy={busy}>
           {tSocial('social.request.send')}
         </Button>

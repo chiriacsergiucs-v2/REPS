@@ -65,6 +65,8 @@ type Loaded = { list: GroceryList | null; recipes: Recipe[]; plans: MealPlan[] }
 type Action = {
   /** A build from diary entries. */
   diary?: boolean;
+  /** A build is read again; the answer of any other command already is the whole list. */
+  reread?: boolean;
   key: string;
   input: unknown;
   send(operationId: OperationId): Promise<Result<GroceryList, CommandError<GroceryError>>>;
@@ -132,7 +134,8 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
       setHeld(null);
       setAnswered((prev) => (prev && prev.revision > done.value.revision ? prev : done.value));
       action.done?.(done.value);
-      return reload();
+      if (action.reread) reload();
+      return;
     }
     const failure = done.error;
     if (failure.kind === 'offline') return setError(t('error.offlineWrite'));
@@ -175,6 +178,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
       key: pendingKey(accountId, 'food_build_grocery_list'),
       input,
       diary: input.from !== undefined,
+      reread: true,
       send: (operationId) => grocery.buildList(input, { operationId, accountId }),
       done: (built) => {
         setDialog(null);

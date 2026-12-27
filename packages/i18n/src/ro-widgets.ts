@@ -54,7 +54,7 @@ export const roWidgets = {
   'widgets.progress.title': 'Progres pe exercițiu',
   'widgets.progress.exercise': 'Exercițiu',
   'widgets.progress.period': 'Perioadă',
-  'widgets.progress.weeks': '{count} săptămâni',
+  'widgets.progress.weeks': '{count} săptămână | {count} săptămâni | {count} de săptămâni',
   'widgets.progress.change': '{change} în perioadă',
   'widgets.progress.one': 'O singură măsurătoare.',
   'widgets.progress.chart': 'Maxim estimat pentru o repetare',

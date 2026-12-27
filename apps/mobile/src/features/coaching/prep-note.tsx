@@ -11,6 +11,7 @@ import { useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { LoadingLine, NoteField, Row, Section } from '../ui.tsx';
+import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { useLoad } from '../useLoad.ts';
 import { blockedTextReason, commandText } from './text.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -129,8 +130,10 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
     if (note && note.hidden) void setHidden(note, false);
   };
 
+  const dirty = editor !== null && editor.text.trim() !== '' && editor.text !== (pinned?.body ?? '');
+  // An unconfirmed save asks too: a later read may show the typed text while its answer is still unknown.
+  useConfirmLeave(dirty || editor?.status === 'unconfirmed');
   const close = () => {
-    const dirty = editor !== null && editor.text.trim() !== '' && editor.text !== (pinned?.body ?? '');
     if (!dirty) return setEditor(null);
     Alert.alert(t('form.discardText'), undefined, [
       { text: t('note.keepEditing'), style: 'cancel' },

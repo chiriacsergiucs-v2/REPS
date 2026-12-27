@@ -61,6 +61,12 @@ describe('recipe view', () => {
     await view();
     expect(await screen.findByText(t('notFound.title'))).toBeTruthy();
   });
+  it('keeps the text of a copied recipe under its own heading once it has rows', async () => {
+    recipeReads([recipe({ copiedLines: ['Ovăz: 50 g'] } as never)]);
+    await view();
+    expect(await screen.findByText(tRecipe('food.recipe.copiedLines'))).toBeTruthy();
+    expect(screen.getByText('Ovăz: 50 g')).toBeTruthy();
+  });
   it('logs one portion once: a retry sends the same operation id and entry', async () => {
     recipeReads();
     ports.foodData.saveFoodEntry = unconfirmedThen({});

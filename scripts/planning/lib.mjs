@@ -54,21 +54,6 @@ export function blocks(text, level, re) {
   return out;
 }
 
-/** Bullet fields of a block: `- Name: value` with indented continuation lines. */
-export function bullets(block) {
-  const out = {};
-  let key = null;
-  for (const line of block.split('\n')) {
-    const m = line.match(/^- ([A-Z][A-Za-z ]+?):\s?(.*)$/);
-    if (m) {
-      key = m[1];
-      out[key] = m[2];
-    } else if (key && /^ {2,}\S/.test(line)) out[key] += ' ' + line.trim();
-    else if (!line.trim()) key = null;
-  }
-  return out;
-}
-
 export const ids = (text, prefix) => [...new Set(text.match(new RegExp(`\\b${prefix}-\\d+\\b`, 'g')) ?? [])];
 
 /** The id families the frozen sources define, with where and how each is defined. Used by the migration and,

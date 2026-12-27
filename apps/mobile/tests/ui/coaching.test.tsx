@@ -15,6 +15,8 @@ jest.mock('expo-router', () => {
     router,
     useRouter: () => router,
     useLocalSearchParams: () => mockParams,
+    useNavigation: () => ({ dispatch: jest.fn() }),
+    usePreventRemove: jest.fn(),
     Redirect: ({ href }: { href: string }) => {
       const { Text } = jest.requireActual('react-native');
       return <Text>{`redirect:${href}`}</Text>;
@@ -55,7 +57,7 @@ jest.mock('@reps/domain-strength', () => ({
   strengthTrainerReads: new Proxy({}, { get: (_t, name: string) => (mockReads[name] ??= jest.fn(mockOffline)) }),
 }));
 
-import { router as mockRouter } from 'expo-router';
+import { router as mockRouter, usePreventRemove } from 'expo-router';
 import { ClientScreen } from '../../src/features/coaching/client-screen.tsx';
 import { ClientsScreen } from '../../src/features/coaching/clients-screen.tsx';
 import { PreparationNote } from '../../src/features/coaching/prep-note.tsx';
@@ -215,6 +217,14 @@ describe('PreparationNote', () => {
       ),
     );
     expect(await screen.findByText('Genunchiul drept')).toBeTruthy();
+  });
+  it('asks before leaving only while the typed text is not saved', async () => {
+    const asks = () => jest.mocked(usePreventRemove).mock.calls.at(-1)?.[0];
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: t('prep.pin') }));
+    expect(asks()).toBe(false);
+    await fireEvent.changeText(await screen.findByLabelText(t('prep.text')), 'Genunchiul drept');
+    await waitFor(() => expect(asks()).toBe(true));
   });
   it('shows a pinned note with an edit and a delete', async () => {
     mockCoaching.getPreparationNote = jest.fn(async () => ok(note()));

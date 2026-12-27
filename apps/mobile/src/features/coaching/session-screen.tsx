@@ -9,9 +9,10 @@ import { t } from '@reps/i18n';
 import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { AppText, BackControl, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useOnline } from '../../platform/network.ts';
 import { LoadingLine, Section, useAccountGuard } from '../ui.tsx';
+import { endsAccess } from '../use-foreground.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { clientLabel, dayText, setText, todayHere } from './format.ts';
 import { SessionCoaching } from './session-coaching.tsx';
@@ -41,17 +42,28 @@ export function ClientSessionScreen() {
   const [cleared, setCleared] = useState(false);
   const clientId = conn.status === 'ready' ? conn.value.clientId : null;
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
-  useRefocus(reload); // a revocation seen on focus clears the session (BR-024)
+  // A revocation seen on focus, or on the return from the background, clears the session (BR-024). The second read is
+  // quiet: a passing failure keeps the session, and with it a note being typed.
+  const quiet = useRef(false);
+  useRefocus((background) => {
+    quiet.current = background;
+    reload();
+  });
   const onDenied = useCallback(() => setCleared(true), []);
 
   useEffect(() => {
     if (!idsValid || !clientId || !online) return;
     let live = true;
+    const background = quiet.current;
+    quiet.current = false;
     void (async () => {
       const one = await strengthTrainerReads.getClientSession(sessionId);
       if (!live) return;
       if (!one.ok) {
-        setRead(one.error.kind === 'not_found' ? { status: 'denied' } : { status: 'error', error: one.error });
+        const { error } = one;
+        const next: Read = error.kind === 'not_found' ? { status: 'denied' } : { status: 'error', error };
+        const keeps = background && !endsAccess(error);
+        setRead((prev) => (keeps && prev.status === 'ready' && prev.session.id === sessionId ? prev : next));
         return;
       }
       // Task 782: the server returns, per exercise, only the previous comparable session and its sets, never the whole
@@ -59,7 +71,13 @@ export function ClientSessionScreen() {
       const all = await strengthTrainerReads.listPreviousSessions(sessionId);
       if (!live) return;
       const readable = all.ok ? all.value : [];
-      setRead({ status: 'ready', session: one.value, previous: selectComparisonSets(one.value, readable) });
+      const previous = selectComparisonSets(one.value, readable);
+      const keeps = background && !all.ok && !endsAccess(all.error);
+      setRead((prev) => ({
+        status: 'ready',
+        session: one.value,
+        previous: keeps && prev.status === 'ready' && prev.session.id === sessionId ? prev.previous : previous,
+      }));
     })();
     return () => {
       live = false;

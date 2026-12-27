@@ -2,7 +2,7 @@
 -- 200100). Synthetic accounts and rows only (FX-01).
 begin;
 \ir _helpers.psql
-select plan(14);
+select plan(17);
 
 select tap.new_account('e2830000-0000-4000-8000-0000000000a1', 'copy-reader@example.test');
 select tap.new_account_without_consent('e2830000-0000-4000-8000-0000000000a2', 'copy-noconsent@example.test');
@@ -35,13 +35,29 @@ select is(tap.copy(:a, 'e2830000-0000-4000-8000-00000000000a', 'e2830000-0000-40
   'true', 'the same operation id answers again');
 select is((select count(*) from public.food_recipes where client_id = :a::uuid), 1::bigint,
   'and there is one recipe');
-select is((select ingredient_lines from public.food_recipes where client_id = :a::uuid), array['Linte: 200,5 g'],
+select is((select copied_lines from public.food_recipes where client_id = :a::uuid), array['Linte: 200,5 g'],
   'the lines are kept as text');
+select is((select ingredient_lines from public.food_recipes where client_id = :a::uuid), null::text[],
+  'COR-3 apart from the lines the owner types');
 select is((select batch_weight_grams from public.food_recipes where client_id = :a::uuid), null::numeric,
   'no weight is invented');
 select is((select count(*) from public.food_recipe_steps where client_id = :a::uuid), 2::bigint, 'the steps are copied');
 select is((select count(*) from public.food_library_recipes where title = 'Zzsupa'), 1::bigint,
   'the library row stays');
+
+-- COR-3: a save with real ingredients keeps the copied text, in the answer and in the row.
+insert into public.food_personal_foods (id, client_id, name, basis, energy_value, energy_unit, entry_zone, entry_date,
+  created_operation_id)
+values ('e2830000-0000-4000-8000-0000000000f1', :a, 'Linte', 'per_100_g', 350, 'kcal', 'Europe/Bucharest', current_date,
+  gen_random_uuid());
+create temp table saved as select tap.as_role('authenticated', :a, format('select public.food_save_recipe(gen_random_uuid(), %L)',
+  jsonb_build_object('recipeId', (select id from public.food_recipes where client_id = :a::uuid), 'baseRevision', '1',
+    'name', 'Zzsupa', 'batchWeightGrams', '900', 'entryZone', 'Europe/Bucharest', 'ingredientLines', null,
+    'ingredients', jsonb_build_array(jsonb_build_object('foodId', 'e2830000-0000-4000-8000-0000000000f1', 'grams', '200')))))
+  -> 'value' as r;
+select is((select r #> '{value,copiedLines}' from saved), '["Linte: 200,5 g"]'::jsonb, 'a save answers the copied text');
+select is((select copied_lines from public.food_recipes where client_id = :a::uuid), array['Linte: 200,5 g'],
+  'and keeps it in the row');
 
 delete from public.strength_exercise_catalog;
 insert into public.strength_exercise_catalog (source, source_code, name, name_source, equipment) values

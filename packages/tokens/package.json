@@ -15,5 +15,8 @@
   "scripts": {
     "generate": "node scripts/generate-native.mjs",
     "check": "node scripts/generate-native.mjs --check"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2"
   }
 }

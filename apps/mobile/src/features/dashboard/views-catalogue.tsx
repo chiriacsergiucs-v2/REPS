@@ -192,7 +192,7 @@ function Progress({ sessions, exercises }: { sessions: readonly WorkoutSession[]
         {PERIODS.map((value) => (
           <Chip
             key={value}
-            text={tWidgets('widgets.progress.weeks', { count: String(value) })}
+            text={pluralText(tWidgets('widgets.progress.weeks', { count: String(value) }), value)}
             selected={value === weeks}
             onPress={() => setWeeks(value)}
           />

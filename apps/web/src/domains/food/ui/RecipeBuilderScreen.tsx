@@ -70,10 +70,10 @@ type Loaded = {
 export function RecipeBuilderScreen(props: RecipeBuilderScreenProps): ReactElement {
   // Dropping the typed values after a conflict starts the builder again from a fresh read.
   const [attempt, setAttempt] = useState(0);
-  return <Builder key={attempt} {...props} onDrop={() => setAttempt((n) => n + 1)} />;
+  return <Builder key={attempt} {...props} dropped={attempt > 0} onDrop={() => setAttempt((n) => n + 1)} />;
 }
 
-function Builder(props: RecipeBuilderScreenProps & { onDrop(): void }): ReactElement {
+function Builder(props: RecipeBuilderScreenProps & { dropped: boolean; onDrop(): void }): ReactElement {
   const { recipes, personalFoods, recipeId, accountId, missing } = props;
   const read = useCallback(async () => {
     const [foods, names] = await Promise.all([
@@ -96,10 +96,16 @@ function Builder(props: RecipeBuilderScreenProps & { onDrop(): void }): ReactEle
   const [load, reload] = useLoad<Loaded, { readonly kind: string }>(read);
   const title = tRecipe(recipeId === null ? 'food.recipe.new' : 'food.recipe.edit');
   useDocumentTitle(title);
+  // The button that dropped the changes left with the old builder.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const { dropped } = props;
+  useEffect(() => {
+    if (dropped) heading.current?.focus();
+  }, [dropped]);
 
   return (
     <div className="screen food">
-      <h1 tabIndex={-1} className="screen__title">
+      <h1 ref={heading} tabIndex={-1} className="screen__title">
         {title}
       </h1>
       {load.status === 'loading' ? <LoadingState rows={4} /> : null}
@@ -119,7 +125,6 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
   const [start] = useState(() => ({
     draft: recipeDraftOf(loaded.recipe, loaded.portions),
     revision: loaded.recipe?.revision ?? null,
-    keptLines: storedLinesStale(loaded.recipe) ? (loaded.recipe?.ingredientLines ?? []) : [],
     staleLines: storedLinesStale(loaded.recipe),
   }));
   const [draft, setDraft] = useState<Draft>(start.draft);
@@ -230,13 +235,10 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
     }
     setRecipeFormErrors({});
     if (!online) return setFailure(t('error.offlineWrite'));
-    const extra = recipeExtraFields(draft, start, loaded.names, __INGREDIENT_BUILDER__);
-    // Stored texts that belong to no row (a copy's) are sent back as they are, never cleared or written over.
-    if (start.keptLines.length > 0) extra.ingredientLines = start.keptLines;
     const values = {
       ...checked.value,
       portions: portions === '' ? null : Number(portions),
-      ...extra,
+      ...recipeExtraFields(draft, start, loaded.names, __INGREDIENT_BUILDER__),
     };
     held.current =
       props.recipeId === null || start.revision === null
@@ -270,13 +272,27 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
             onChange={(name) => update({ name })}
             {...withError(errors.name)}
           />
-          <section aria-labelledby="recipe-lines">
+          <section className="food__edit" aria-labelledby="recipe-lines">
             <h2 ref={linesHeading} id="recipe-lines" tabIndex={-1}>
               {tRecipe('food.recipe.ingredients')}
             </h2>
-            {start.keptLines.length > 0 ? (
+            {/* The text of a copied recipe, for reference while the rows are typed; no save sends it. */}
+            {loaded.recipe?.copiedLines?.length ? (
+              <>
+                <h3>{tRecipe('food.recipe.copiedLines')}</h3>
+                <ul className="food__list">
+                  {loaded.recipe.copiedLines.map((line, index) => (
+                    <li key={index} className="food__entry">
+                      <span className="food__entry-text">{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+            {/* Stored texts that no longer match the rows (ERR-10): cleared once the rows change. */}
+            {start.staleLines && loaded.recipe?.ingredientLines?.length ? (
               <ul className="food__list">
-                {start.keptLines.map((line, index) => (
+                {loaded.recipe.ingredientLines.map((line, index) => (
                   <li key={index} className="food__entry">
                     <span className="food__entry-text">{line}</span>
                   </li>
@@ -446,7 +462,7 @@ function IngredientSheet(props: {
       {props.foods.length === 0 ? (
         <p>{t('food.personal.empty')}</p>
       ) : (
-        <div ref={box}>
+        <div ref={box} className="food__edit">
           <label className="field">
             <span className="field__label">{tRecipe('food.recipe.builder.food')}</span>
             <select

@@ -160,7 +160,7 @@ function RecipeView({ recipeId, ctx }: { recipeId: Uuid; ctx: Context }) {
           <AppText accessibilityRole="header">{tRecipe('food.recipe.ingredients')}</AppText>
           {/* A copied library recipe has its lines as text only (C-FO-101). */}
           {recipe.ingredients.length === 0
-            ? recipe.ingredientLines?.map((text, index) => <ListRow key={index} title={text} />)
+            ? recipe.copiedLines?.map((text, index) => <ListRow key={index} title={text} />)
             : null}
           {recipe.ingredients.map((line, index) => (
             <ListRow
@@ -169,6 +169,14 @@ function RecipeView({ recipeId, ctx }: { recipeId: Uuid; ctx: Context }) {
               subtitle={[decimalText(line.grams), t('food.measure.g')].join(' ')}
             />
           ))}
+          {recipe.ingredients.length > 0 && recipe.copiedLines?.length ? (
+            <>
+              <AppText accessibilityRole="header">{tRecipe('food.recipe.copiedLines')}</AppText>
+              {recipe.copiedLines.map((text, index) => (
+                <ListRow key={index} title={text} />
+              ))}
+            </>
+          ) : null}
           {FEATURE_F_127 ? (
             <Button
               variant="secondary"

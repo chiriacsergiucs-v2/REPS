@@ -49,8 +49,6 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
   const [date, setDate] = useState<CivilDate>(today);
   const [error, setError] = useState<string | null>(null);
   const [said, setSaid] = useState('');
-  // Kept apart from a command's error: a later read clears only its own, never "conflict.title".
-  const [energyError, setEnergyError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [swapping, setSwapping] = useState<{ plan: MealPlan; item: MealPlanItem } | null>(null);
   const inFlight = useRef(false);
@@ -77,19 +75,22 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
   const revision = plan ? `${plan.id} ${plan.revision}` : null;
   // Energy read for another revision is not shown: after a swap it belongs to the old recipe.
   const energies = read && read.revision === revision ? read.map : null;
+  // Kept apart from a command's error, and tied to its revision: it is shown only for the plan on screen.
+  const [energyFailure, setEnergyFailure] = useState<{ revision: string; text: string } | null>(null);
+  const [energyTry, setEnergyTry] = useState(0);
   useEffect(() => {
     if (planId === null || revision === null) return;
     let live = true;
     void plans.listItemEnergy({ accountId, planId }).then((result) => {
       if (!live) return;
-      if (!result.ok) return setEnergyError(readFailureText(result.error));
-      setEnergyError(null);
+      if (!result.ok) return setEnergyFailure({ revision, text: readFailureText(result.error) });
+      setEnergyFailure(null);
       setRead({ revision, map: new Map(result.value.map((row) => [row.itemId as string, row])) });
     });
     return () => {
       live = false;
     };
-  }, [plans, accountId, planId, revision]);
+  }, [plans, accountId, planId, revision, energyTry]);
 
   /** Runs one item command; the answer, or the current plan of a stale revision, replaces what is shown. */
   const run = async (
@@ -193,7 +194,7 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
         }}
       />
       <p role="alert" className="field__error">
-        {error ?? energyError ?? ''}
+        {error ?? ''}
       </p>
       <p role="status" className={said === tPlan('food.plan.diary.done') ? undefined : 'visually-hidden'}>
         {said}
@@ -201,6 +202,15 @@ export function PlanReviewScreen(props: PlanReviewScreenProps): ReactElement {
       {weeks.load.status === 'loading' ? <LoadingState rows={3} /> : null}
       {weeks.load.status === 'error' ? (
         <ReadError text={readFailureText(weeks.load.error)} onRetry={weeks.reload} />
+      ) : null}
+      {energyFailure && energyFailure.revision === revision ? (
+        <ReadError
+          text={energyFailure.text}
+          onRetry={() => {
+            setEnergyFailure(null);
+            setEnergyTry((count) => count + 1);
+          }}
+        />
       ) : null}
       {data && items.length === 0 ? <p>{tPlan('food.plan.dayEmpty')}</p> : null}
       {data && plan && items.length > 0 ? (

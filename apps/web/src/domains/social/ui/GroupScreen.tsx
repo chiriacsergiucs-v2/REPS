@@ -23,10 +23,13 @@ export interface GroupScreenProps {
   accountId: AccountId;
   groupId: Uuid;
   backHref: string;
+  /** Where a friend is added, offered to an owner who has none to invite. */
+  requestHref: string;
   onLeft(): void;
 }
 
-export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: GroupScreenProps): ReactElement {
+export function GroupScreen(props: GroupScreenProps): ReactElement {
+  const { data, accountId, groupId, backHref, requestHref, onLeft } = props;
   const [group, reload] = useLoad(useCallback(() => data.getGroup({ groupId }), [data, groupId]));
   const [friends, reloadFriends] = useLoad(useCallback(() => data.overview(), [data]));
   const { run, busy, running, failure } = useSocialCommand(accountId, () => {
@@ -70,8 +73,12 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
   return (
     <div className="screen social">
       <ScreenTitle>{name}</ScreenTitle>
-      {failure ? <p role="alert">{failure}</p> : null}
-      {invited ? <p role="status">{tSocial('social.group.invitedDone')}</p> : null}
+      {failure ? (
+        <p role="alert" className="field__error">
+          {failure}
+        </p>
+      ) : null}
+      <p role="status">{invited ? tSocial('social.group.invitedDone') : ''}</p>
       <h2 ref={membersHeading} tabIndex={-1}>
         {tSocial('social.group.members')}
       </h2>
@@ -109,7 +116,15 @@ export function GroupScreen({ data, accountId, groupId, backHref, onLeft }: Grou
       {owner && friends.status === 'error' ? (
         <ReadError text={readFailureText(friends.error)} onRetry={reloadFriends} />
       ) : null}
-      {owner ? (
+      {owner && friends.status === 'ready' && accepted.length === 0 ? (
+        <>
+          <p>{tSocial('social.group.noFriends')}</p>
+          <a className="btn btn--secondary" href={requestHref}>
+            <span className="btn__label">{tSocial('social.request.title')}</span>
+          </a>
+        </>
+      ) : null}
+      {owner && accepted.length > 0 ? (
         <div className="social__actions">
           {accepted.map((friend) => (
             <Button

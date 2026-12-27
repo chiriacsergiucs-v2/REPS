@@ -56,12 +56,14 @@ export type CircleErrorKey =
   | 'circle.error.notFound'
   | 'circle.error.consent'
   | 'circle.error.circlesFull'
+  | 'circle.error.membersFull'
+  | 'circle.error.occurredAt'
   | 'circle.error.invitationsFull'
   | 'circle.error.offline'
   | 'circle.error.generic';
 
 /** The message key of a typed failure (QG-15): a server error is never shown as its own text. */
-export function circleErrorKey(error: { kind: string; field?: string }): CircleErrorKey {
+export function circleErrorKey(error: { kind: string; field?: string }, action?: 'join'): CircleErrorKey {
   switch (error.kind) {
     case 'double_entry':
       return 'circle.error.doubleEntry';
@@ -78,7 +80,9 @@ export function circleErrorKey(error: { kind: string; field?: string }): CircleE
     case 'offline':
       return 'circle.error.offline';
     case 'invalid':
-      if (error.field === 'circle') return 'circle.error.circlesFull';
+      // Creating and joining both answer `circle`: the limit is of child profiles or of members.
+      if (error.field === 'circle') return action === 'join' ? 'circle.error.membersFull' : 'circle.error.circlesFull';
+      if (error.field === 'occurredAt') return 'circle.error.occurredAt';
       if (error.field === 'invitation') return 'circle.error.invitationsFull';
       if (error.field === 'role') return 'circle.error.role';
       if (error.field === 'permissions') return 'circle.error.permissions';

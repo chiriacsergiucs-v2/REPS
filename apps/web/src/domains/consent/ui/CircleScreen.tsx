@@ -35,7 +35,8 @@ export function CircleScreen({ data, accountId, circleHref }: CircleScreenProps)
     setProblem(null);
     const result = await runWithPending(pendingKey(accountId, 'circle', form), input, send);
     setBusy(null);
-    if (!result.ok) return setProblem({ form, text: tCircle(circleErrorKey(result.error)) });
+    if (!result.ok)
+      return setProblem({ form, text: tCircle(circleErrorKey(result.error, form === 'join' ? 'join' : undefined)) });
     if (form === 'create') setRole('');
     else setCode('');
     reload();

@@ -55,6 +55,7 @@ insert into tap.exposed_function values
   ('public.consent_accept_circle_invitation(uuid,text)'),
   ('public.feeding_log_event(uuid,uuid,text,timestamp with time zone)'),
   ('public.consent_circle_roster(uuid)'),
+  ('public.consent_circle_events_list(uuid,integer)'),
   ('public.consent_remove_circle_member(uuid,uuid,uuid)'),
   ('public.consent_cancel_circle_invitation(uuid,uuid)'),
   ('public.consent_leave_circle(uuid,uuid)');

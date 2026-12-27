@@ -14,6 +14,9 @@ select tap.new_account('e3890000-0000-4000-8000-0000000000a4', 'circle-stranger@
 \set r '''e3890000-0000-4000-8000-0000000000a3'''
 \set s '''e3890000-0000-4000-8000-0000000000a4'''
 
+-- Event times follow the clock: an event is at most one year old (SEC-5).
+select (current_date - 2)::text as day1, (current_date - 1)::text as day2 \gset
+
 create function tap.call(p_sub uuid, p_sql text) returns jsonb language sql as $$
   select tap.as_role('authenticated', p_sub, p_sql) -> 'value' $$;
 create function tap.create_circle(p_sub uuid, p_role text, p_op uuid default gen_random_uuid()) returns jsonb
@@ -94,20 +97,20 @@ select is(tap.accept(:s, (select r #>> '{value,code}' from ie)) #>> '{error,kind
   'an expired code is refused');
 
 -- Events and who recorded them.
-select is(tap.log(:s, :'circle', 'feeding', '2026-12-01T10:00:00Z') #>> '{error,kind}', 'not_found',
+select is(tap.log(:s, :'circle', 'feeding', :'day1' || 'T10:00:00Z') #>> '{error,kind}', 'not_found',
   '388 (1) no grant, no write');
-select is(tap.log(:r, :'circle', 'feeding', '2026-12-01T10:00:00Z') #>> '{error,kind}', 'not_found',
+select is(tap.log(:r, :'circle', 'feeding', :'day1' || 'T10:00:00Z') #>> '{error,kind}', 'not_found',
   '388 (1) a read-only member cannot write');
-select is(tap.log(:w, :'circle', 'nappy', '2026-12-01T10:00:00Z') #>> '{error,kind}', 'not_found',
+select is(tap.log(:w, :'circle', 'nappy', :'day1' || 'T10:00:00Z') #>> '{error,kind}', 'not_found',
   'a category not granted cannot be written');
-select is(tap.log(:w, :'circle', 'bath', '2026-12-01T10:00:00Z') #>> '{error,field}', 'kind', 'an unknown kind is invalid');
-create temp table ev as select tap.log(:w, :'circle', 'feeding', '2026-12-01T10:00:00Z',
+select is(tap.log(:w, :'circle', 'bath', :'day1' || 'T10:00:00Z') #>> '{error,field}', 'kind', 'an unknown kind is invalid');
+create temp table ev as select tap.log(:w, :'circle', 'feeding', :'day1' || 'T10:00:00Z',
   'e3890000-0000-4000-8000-000000000003') r;
 select is((select r ->> 'ok' from ev), 'true', 'the writer logs a feeding');
-select is(tap.log(:w, :'circle', 'feeding', '2026-12-01T10:00:00Z', 'e3890000-0000-4000-8000-000000000003'),
+select is(tap.log(:w, :'circle', 'feeding', :'day1' || 'T10:00:00Z', 'e3890000-0000-4000-8000-000000000003'),
   (select r from ev), 'a replay answers the first result');
 select is((select count(*) from public.consent_circle_events), 1::bigint, 'and stores one event');
-select is(tap.log(:g, :'circle', 'nappy', '2026-12-01T11:00:00Z') #>> '{ok}', 'true', 'the guardian logs a nappy');
+select is(tap.log(:g, :'circle', 'nappy', :'day1' || 'T11:00:00Z') #>> '{ok}', 'true', 'the guardian logs a nappy');
 select is((select concat_ws('/', recorded_role, actor_id::text) from public.consent_circle_events where kind = 'feeding'),
   'bona/' || :w, '389 (3) the event shows who recorded it');
 select is(tap.seen(:g, 'consent_circle_events'), '2', 'the guardian reads both kinds');
@@ -121,9 +124,9 @@ select ok(not has_table_privilege('authenticated', 'public.consent_circle_invita
 -- 389 (2): the window length is an owner value, so it is set here only for this transaction.
 create or replace function private.circle_double_entry_window() returns interval
 language sql immutable set search_path = '' as $$ select interval '10 minutes' $$;
-select is(tap.log(:g, :'circle', 'feeding', '2026-12-01T10:05:00Z') #>> '{error,kind}', 'double_entry',
+select is(tap.log(:g, :'circle', 'feeding', :'day1' || 'T10:05:00Z') #>> '{error,kind}', 'double_entry',
   'a second event inside the window is a typed refusal, also from another caregiver');
-select is(tap.log(:g, :'circle', 'feeding', '2026-12-01T12:00:00Z') #>> '{ok}', 'true', 'outside the window it is stored');
+select is(tap.log(:g, :'circle', 'feeding', :'day1' || 'T12:00:00Z') #>> '{ok}', 'true', 'outside the window it is stored');
 
 -- Roster: the guardian only, no account id.
 select is(tap.roster(:w, :'circle') #>> '{error,kind}', 'not_found', 'a member reads no roster');
@@ -145,7 +148,7 @@ select is(tap.leave(:g, :'circle') #>> '{error,code}', 'guardian', 'the guardian
 select is(tap.leave(:s, :'circle') #>> '{error,kind}', 'not_found', 'leaving a circle one is not in');
 select is(tap.remove(:g, :'circle', :'wm') #>> '{ok}', 'true', 'the guardian removes a caregiver');
 select is(tap.seen(:w, 'consent_circle_events'), '0', 'who reads nothing at once');
-select is(tap.log(:w, :'circle', 'feeding', '2026-12-02T10:00:00Z') #>> '{error,kind}', 'not_found', 'and writes nothing');
+select is(tap.log(:w, :'circle', 'feeding', :'day2' || 'T10:00:00Z') #>> '{error,kind}', 'not_found', 'and writes nothing');
 select is((select count(*) from public.consent_circle_events), 3::bigint, 'what was recorded stays');
 select is(tap.leave(:r, :'circle') #>> '{ok}', 'true', 'a member leaves');
 select is(tap.seen(:r, 'consent_circle_events'), '0', 'and reads nothing');

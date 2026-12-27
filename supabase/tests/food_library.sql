@@ -5,7 +5,7 @@
 -- only (FX-01).
 begin;
 \ir _helpers.psql
-select plan(52);
+select plan(57);
 
 select tap.new_account('e2810000-0000-4000-8000-0000000000a1', 'library-reader@example.test');
 select tap.new_account('e2810000-0000-4000-8000-0000000000a2', 'library-other@example.test');
@@ -77,7 +77,13 @@ select is(tap.search(:a, 'zzsupa') #> '{value,recipes,0}',
       jsonb_build_object('foodName', 'Linte', 'quantity', '200.5', 'measure', 'g'),
       jsonb_build_object('foodName', 'Apa', 'quantity', '500', 'measure', 'mL'))),
   'the recipe value holds the steps and lines in position order');
-select is(tap.search(:a, 'lin') #> '{value,recipes}', '[]'::jsonb, 'a part of a word matches nothing');
+select is(tap.titles(tap.search(:a, 'zzsup lin'), 'recipes'), array['Zzsupa de linte'], 'COR-4 each word matches as a prefix');
+select is(tap.search(:a, 'inte') #> '{value,recipes}', '[]'::jsonb, 'a part inside a word matches nothing');
+select is(tap.titles(tap.search(:a, 'ZZSALATĂ'), 'recipes'), array['Zzsalata de linte'], 'case and diacritics are ignored');
+select is(tap.search(:a, 'linte & ! ( zzsupa') ->> 'ok', 'true', 'query operators are plain separators');
+select is(tap.search(:a, repeat('a', 201)) -> 'error', '{"kind": "invalid", "field": "query", "code": "too_long"}'::jsonb,
+  'over 200 characters is refused');
+select is(tap.search(:a, repeat('a', 200)) #> '{value,recipes}', '[]'::jsonb, 'and 200 is searched');
 select is(tap.search(:a, q.v) #> '{error}', '{"kind": "invalid", "field": "query", "code": "required"}'::jsonb,
   'a blank query is invalid (' || coalesce(quote_literal(q.v), 'null') || ')')
 from (values (''), ('   '), (null)) q(v);
@@ -118,8 +124,8 @@ begin
   return v_plan;
 end $$;
 select matches(tap.plan_of(:a, $q$ select * from public.food_library_recipes x
-    where to_tsvector('simple', x.title) @@ websearch_to_tsquery('simple', 'linte') $q$),
-  'food_library_recipes_title_search', 'T-199 the title search uses food_library_recipes_title_search');
+    where x.search_words @@ to_tsquery('simple'::regconfig, 'linte:*') $q$),
+  'food_library_recipes_search', 'T-199 the title search uses food_library_recipes_search');
 
 -- food_meal_ideas: an empty day (remaining = limit), fullest first, other unit never returned.
 select is(tap.titles(tap.ideas(:a, '2026-12-10', '500', 'kcal'), 'ideas'),

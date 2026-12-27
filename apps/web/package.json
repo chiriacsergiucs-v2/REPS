@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./src/platform/camera/library-decoder.ts"
   ],
   "description": "Reps web app: the phone-first installable client (PWA), built with Vite.",
   "engines": {

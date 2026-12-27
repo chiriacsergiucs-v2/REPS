@@ -78,7 +78,7 @@ describe.each(WIDTHS)('SCR-071 scan at %i px', (width) => {
     read(CODE);
     const { user } = open();
     expect(await screen.findByText(t('food.scan.fallback.notFound'))).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: t('food.scan.fallback.cancel') }));
+    await user.click(await screen.findByRole('button', { name: t('food.scan.fallback.cancel') }));
     await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(2));
     expect(screen.queryByText(t('food.scan.fallback.notFound'))).toBeNull();
   });

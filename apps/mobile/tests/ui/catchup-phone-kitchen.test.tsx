@@ -85,12 +85,12 @@ describe('grocery commands', () => {
     mockPorts.foodGrocery.buildList = failing();
     await open(<GroceryScreen />);
     await press(tGrocery('food.grocery.fromRecipe'));
-    await fireEvent.press(await screen.findByRole('checkbox', { name: 'Terci' }));
+    await fireEvent.press(await screen.findByRole('checkbox', { name: /^Terci, / }));
     await press(t('action.continue'));
     expect(await screen.findByText(t('error.generic'))).toBeTruthy();
     expect(mockPorts.foodGrocery.buildList).toHaveBeenCalledTimes(1);
     expect(mockPorts.foodGrocery.buildList?.mock.calls[0]?.[0]).toEqual({ recipeIds: [RID] });
-    expect(screen.getByRole('checkbox', { name: 'Terci' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /^Terci, / })).toBeChecked();
   });
   it('deletes a line once after the question and says a failure', async () => {
     reads(list());
@@ -318,7 +318,7 @@ describe('an unconfirmed generated plan', () => {
     ] as const) {
       await type(tPlan(`food.plan.generate.${field}`), value);
     }
-    for (const box of screen.getAllByRole('checkbox', { name: 'Terci' })) await fireEvent.press(box);
+    for (const box of screen.getAllByRole('checkbox', { name: /^Terci, / })) await fireEvent.press(box);
     await type(tPlan('food.plan.generate.portion', { recipe: 'Terci' }), '200');
     // A draft needs a day type for each of the seven days.
     for (const rest of screen.getAllByRole('radio', { name: tPlan('food.plan.generate.rest') })) {

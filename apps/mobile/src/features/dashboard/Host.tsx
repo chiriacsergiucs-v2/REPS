@@ -32,6 +32,7 @@ import {
   Button,
   Icon,
   IconButton,
+  MIN_TARGET,
   OfflineBanner,
   Surface,
   TextButton,
@@ -222,7 +223,7 @@ export function DashboardHost({
                   testID="dashboard-drag-handle"
                   accessibilityElementsHidden
                   importantForAccessibility="no-hide-descendants"
-                  style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+                  style={{ width: MIN_TARGET, height: MIN_TARGET, alignItems: 'center', justifyContent: 'center' }}
                 >
                   <Icon name="more-vertical" color={theme.colors.ink} />
                 </View>

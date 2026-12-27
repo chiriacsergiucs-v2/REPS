@@ -193,6 +193,19 @@ describe('ConsentSection', () => {
     );
     expect(await screen.findByText(/Acord retras pe/)).toBeTruthy();
   });
+  it('offers what the route passes in only once consent is withdrawn', async () => {
+    const extra = <Text>după retragere</Text>;
+    const view = await renderInSession(<ConsentSection afterWithdrawal={extra} />, signedInIdentity());
+    expect(await screen.findByRole('button', { name: 'Retrage acordul' })).toBeTruthy();
+    expect(screen.queryByText('după retragere')).toBeNull();
+    await view.unmount();
+    const withdrawn = { ...consentGiven, withdrawnAt: '2026-12-10T10:00:00.000Z' };
+    await renderInSession(
+      <ConsentSection afterWithdrawal={extra} />,
+      signedInIdentity({ getHealthConsents: async () => ok([withdrawn]) }),
+    );
+    expect(await screen.findByText('după retragere')).toBeTruthy();
+  });
   it('says there is no consent and offers to give it', async () => {
     await renderInSession(<ConsentSection />, signedInIdentity({ getHealthConsents: async () => ok([]) }));
     expect(await screen.findByText('Nu ai dat acordul.')).toBeTruthy();

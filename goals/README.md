@@ -27,7 +27,8 @@ goal file in this folder that is not listed here records one past or current run
 | `run goal-runner-all`        | `goals/goal-runner-all.md`       | Runs the three above one by one: ready, design, ask. Merge is on by default; `goal runner no merge` stops at green pull requests.                                                                                                                         |
 | `run goal android-apk-2026-12-24` | `goals/android-apk-2026-12-24.md` | Gets a sideloadable Android test APK to start on the owner's phone and pass nine checks (owner request 2026-12-24).                                                                                                                                       |
 
-The run file `goals/ready-2026-12-18.md` is also live.
+The run file `goals/ready-2026-12-18.md` is also live. The audit ledger of the 2026-12-27 run is
+`goals/run-2026-12-27.md`.
 
 ## Deleted goal files
 

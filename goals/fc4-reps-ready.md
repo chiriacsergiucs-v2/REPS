@@ -7,8 +7,8 @@ Base: `main` after #534. Branch: `claude/fc4-reps-ready`. Status values: todo, b
 | Id  | Item                                                                                   | Batch  | Status |
 | --- | -------------------------------------------------------------------------------------- | ------ | ------ |
 | R1  | Task 868: one exercise name key for strength and transfer                              | parent | todo   |
-| R2  | Task 886: boundary test case for `@reps/app-core` (a test; written with the tests)     | parent | built   |
-| R3  | `planning/test-gaps.md` rows at unit, ui, jest or sql level with no test yet            | M1, M2, W1, W2, S1 | built |
+| R2  | Task 886: boundary test case for `@reps/app-core` (a test; written with the tests)     | parent | merged (#537) |
+| R3  | `planning/test-gaps.md` rows at unit, ui, jest or sql level with no test yet            | M1, M2, W1, W2, S1 | merged (#537) |
 
 ## Already built (not redone)
 

@@ -12,6 +12,7 @@ import { tSlot } from '@reps/i18n/w4food';
 import {
   BASIS_MEASURE,
   catalogDraft,
+  nutrientsOnBasis,
   computePortionEnergy,
   draftFromEntry,
   macrosOnBasis,
@@ -418,7 +419,11 @@ export function FoodEntryScreen({
                     : loaded.kind === 'ready'
                       ? draftFromEntry(loaded.entry)
                       : null;
-                  update({ basis, ...(origin ? { macros: macrosOnBasis(origin, basis) } : {}) });
+                  update({
+                    basis,
+                    ...(origin ? { macros: macrosOnBasis(origin, basis) } : {}),
+                    ...(origin && product ? { nutrients: nutrientsOnBasis(origin, basis, label.nutrients) } : {}),
+                  });
                 }}
                 {...errorProp('basis')}
               />

@@ -24,6 +24,7 @@ import {
   BASIS_MEASURE,
   type CatalogProduct,
   catalogDraft,
+  nutrientsOnBasis,
   computePortionEnergy,
   draftFromEntry,
   type FoodEntry,
@@ -175,6 +176,11 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     openedAt.current = performance.now();
   }, []);
   const initialDate = (mode.kind === 'edit' ? null : mode.date) ?? today;
+  // Without the nutrient fields (F-094) a product's values are not carried along unseen.
+  const shownNutrients = (from: LabelEntryDraft): LabelEntryDraft => {
+    if (props.NutrientsSlot) return from;
+    return { ...from, nutrients: {} };
+  };
   // The catalog product the form is filled from: given by the route, or picked in the search tab.
   const [product, setProduct] = useState(props.product);
   const [ownTab, setOwnTab] = useState<string>('manual');
@@ -188,7 +194,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     props.onTab?.(next);
   };
   const [draft, setDraft] = useState<LabelEntryDraft>(() =>
-    product ? catalogDraft(product, initialDate, zone) : emptyDraft(initialDate, zone),
+    product ? shownNutrients(catalogDraft(product, initialDate, zone)) : emptyDraft(initialDate, zone),
   );
   const [details, setDetails] = useState<EntryDetailsDraft>({ mealSlotId: props.mealSlotId ?? null, time: '' });
   const [timeError, setTimeError] = useState<string>();
@@ -372,7 +378,10 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
         <props.SearchTab
           onPick={(picked) => {
             setProduct(picked);
-            setDraft((d) => ({ ...catalogDraft(picked, initialDate, zone), journalDate: d.journalDate }));
+            setDraft((d) => ({
+              ...shownNutrients(catalogDraft(picked, initialDate, zone)),
+              journalDate: d.journalDate,
+            }));
             setTouched(new Set());
             setShowAll(false);
             setBlockedNotice(null);
@@ -505,7 +514,11 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
                   : source.kind === 'ready'
                     ? draftFromEntry(source.entry)
                     : null;
-                update({ basis, ...(origin ? { macros: macrosOnBasis(origin, basis) } : {}) });
+                update({
+                  basis,
+                  ...(origin ? { macros: macrosOnBasis(origin, basis) } : {}),
+                  ...(origin && product ? { nutrients: nutrientsOnBasis(origin, basis, draft.nutrients) } : {}),
+                });
               }}
               {...(shown('basis') ? { error: shown('basis') as string } : {})}
             />

@@ -271,6 +271,8 @@ export {
   type CatalogAllergen,
   type CatalogFacts,
   type CatalogProduct,
+  nutrientsOnBasis,
+  portionText,
   type CatalogSource,
   type ScanResult,
 } from './model/index.ts';

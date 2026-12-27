@@ -71,6 +71,13 @@ describe('T-201 disabled features are absent from the bundle', () => {
     expect(js).toContain('food-water-title');
   });
 
+  test('T-201 a build with F-119 disabled carries no recipe link screen while the food day stays', async () => {
+    expect(scripts(await buildApp())).toContain('recipe-source-saved');
+    const js = scripts(await buildApp({ disable: ['F-119'] }));
+    expect(js).not.toContain('recipe-source-saved');
+    expect(js).toContain('/mancare');
+  });
+
   test('T-201 a build with F-052 disabled carries no places route, text or filter while the workouts stay', async () => {
     const js = scripts(await buildApp({ disable: ['F-052'] }));
     for (const marker of ['/locuri', 'strength.location.', 'strength__places', 'reps.trainingPlace'])

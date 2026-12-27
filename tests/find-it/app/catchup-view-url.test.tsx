@@ -54,6 +54,21 @@ describe('SCR-065 range in the URL', () => {
     expect(pressed(t('charts.range.90'))).toBe('true');
   });
 
+  test('leaving and going back keeps the chosen range', async () => {
+    const { user } = open('/istoric');
+    await screen.findByRole('heading', { level: 1, name: t('charts.title') });
+    await user.click(screen.getByRole('button', { name: t('charts.range.30') }));
+    await waitFor(() => expect(appPath()).toBe('/istoric?zile=30'));
+    await user.click(screen.getByRole('link', { name: t('nav.account') }));
+    await screen.findByRole('heading', { level: 1, name: t('account.title') });
+
+    window.history.back();
+
+    await screen.findByRole('heading', { level: 1, name: t('charts.title') });
+    expect(appPath()).toBe('/istoric?zile=30');
+    expect(pressed(t('charts.range.30'))).toBe('true');
+  });
+
   test.each(['abc', '365', ''])('the unreadable range "%s" shows 7 days', async (value) => {
     open(`/istoric?zile=${value}`);
     await screen.findByRole('heading', { level: 1, name: t('charts.title') });

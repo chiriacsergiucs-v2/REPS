@@ -167,4 +167,30 @@ describe('preparation note dialogs focus', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     expect(document.activeElement).toBe(remove);
   });
+
+  test('saving an edited cue gives focus back to "edit"', async () => {
+    const user = userEvent.setup();
+    panel(pinned());
+    const edit = await screen.findByRole('button', { name: t('action.edit') });
+    await user.click(edit);
+    const dialog = screen.getByRole('dialog', { name: t('prep.heading') });
+    await user.type(within(dialog).getByRole('textbox', { name: t('prep.text') }), ' stâng');
+    await user.click(within(dialog).getByRole('button', { name: t('action.save') }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByText('Verifică genunchiul stâng')).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(edit));
+  });
+
+  test('a confirmed delete and its undo never leave focus on the page body', async () => {
+    const user = userEvent.setup();
+    panel(pinned());
+    await user.click(await screen.findByRole('button', { name: t('prep.delete') }));
+    const dialog = screen.getByRole('alertdialog', { name: t('prep.deleteConfirm') });
+    await user.click(within(dialog).getByRole('button', { name: t('prep.delete') }));
+    const title = screen.getByRole('heading', { level: 2, name: t('prep.heading') });
+    await waitFor(() => expect(document.activeElement).toBe(title));
+    await user.click(await screen.findByRole('button', { name: t('action.undoDelete') }));
+    await screen.findByText('Verifică genunchiul');
+    await waitFor(() => expect(document.activeElement).not.toBe(document.body));
+  });
 });

@@ -206,6 +206,8 @@ export {
   type CatalogAllergen,
   type CatalogFacts,
   type CatalogProduct,
+  nutrientsOnBasis,
+  portionText,
   type CatalogSource,
 } from './catalog.ts';
 export { nutriScore, type NutriScore, type NutriScoreGrade } from './nutriscore.ts';

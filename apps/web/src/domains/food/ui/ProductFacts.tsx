@@ -1,13 +1,18 @@
 // What the source states beyond energy and macros (F-005): portion weights to pick, extra values per 100 g, declared
 // allergens and ingredients. A value the source lacks is not shown, never zero (BR-008).
 import type { ReactElement } from 'react';
-import type { CatalogFacts } from '@reps/domain-food';
+import { portionText, type CatalogFacts } from '@reps/domain-food';
 import { formatDecimal, t } from '@reps/i18n';
 import { canonicalDecimal } from '@reps/shared/decimal';
 import { Button } from '../../../ui-kit/index.ts';
 
 const EXTRAS = ['fiber', 'sugar', 'saturatedFat', 'salt'] as const;
 const text = (value: number) => formatDecimal(canonicalDecimal(String(value)));
+function button(portion: { label: string; grams: number }): string {
+  const label = portionText(portion.label);
+  const grams = text(portion.grams);
+  return label ? t('food.facts.portion', { label, grams }) : t('food.facts.portionGrams', { grams });
+}
 
 export function ProductFacts({
   facts,
@@ -30,7 +35,7 @@ export function ProductFacts({
               variant="secondary"
               onPress={() => onPortion(String(portion.grams).replace('.', ','))}
             >
-              {t('food.facts.portion', { label: portion.label, grams: text(portion.grams) })}
+              {button(portion)}
             </Button>
           ))}
         </div>

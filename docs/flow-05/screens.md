@@ -2629,7 +2629,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Actions:** "Înapoi"; the notice link.
 - **Copy:** `k:legal.about.title` "Despre Reps" (About Reps) [P]; `k:legal.about.app` "Aplicația" (The app) [P];
   `k:legal.about.appName` "Reps" (Reps, the product name) [P]; `k:legal.about.build` "Versiunea" (Version) [P];
-  `k:legal.about.buildValue` "{build} ({sha})" (build number and commit) [P]; `k:food.facts.per100` "La 100 g" (Per 100 g) [P]; `k:food.facts.fiber` "Fibre {value} g" (Fibre) [P]; `k:food.facts.sugar` "Zaharuri {value} g" (Sugars) [P]; `k:food.facts.saturatedFat` "Grăsimi saturate {value} g" (Saturated fat) [P]; `k:food.facts.salt` "Sare {value} g" (Salt) [P]; `k:food.facts.allergens` "Alergeni declarați: {list}. Lista poate fi incompletă." (Declared allergens; the list may be incomplete) [P]; `k:food.facts.ingredients` "Ingrediente: {list}" (Ingredients) [P]; `k:food.facts.portions` "Porții" (Portions) [P]; `k:food.facts.portion` "{label} · {grams} g" (One portion button) [P]; `k:food.allergen.gluten` "gluten" (gluten) [P]; `k:food.allergen.milk` "lapte" (milk) [P]; `k:food.allergen.eggs` "ouă" (eggs) [P]; `k:food.allergen.nuts` "fructe cu coajă" (tree nuts) [P]; `k:food.allergen.peanuts` "arahide" (peanuts) [P]; `k:food.allergen.soy` "soia" (soy) [P]; `k:food.allergen.fish` "pește" (fish) [P]; `k:food.allergen.crustaceans` "crustacee" (crustaceans) [P]; `k:food.allergen.molluscs` "moluște" (molluscs) [P]; `k:food.allergen.celery` "țelină" (celery) [P]; `k:food.allergen.mustard` "muștar" (mustard) [P]; `k:food.allergen.sesame` "susan" (sesame) [P]; `k:food.allergen.sulphites` "sulfiți" (sulphites) [P]; `k:food.allergen.lupin` "lupin" (lupin) [P];
+  `k:legal.about.buildValue` "{build} ({sha})" (build number and commit) [P]; `k:food.facts.per100` "La 100 g" (Per 100 g) [P]; `k:food.facts.fiber` "Fibre {value} g" (Fibre) [P]; `k:food.facts.sugar` "Zaharuri {value} g" (Sugars) [P]; `k:food.facts.saturatedFat` "Grăsimi saturate {value} g" (Saturated fat) [P]; `k:food.facts.salt` "Sare {value} g" (Salt) [P]; `k:food.facts.allergens` "Alergeni declarați: {list}. Lista poate fi incompletă." (Declared allergens; the list may be incomplete) [P]; `k:food.facts.ingredients` "Ingrediente: {list}" (Ingredients) [P]; `k:food.facts.portions` "Porții" (Portions) [P]; `k:food.facts.portionGrams` "{grams} g" (One portion button without a name) [P]; `k:food.facts.portion` "{label} · {grams} g" (One portion button) [P]; `k:food.allergen.gluten` "gluten" (gluten) [P]; `k:food.allergen.milk` "lapte" (milk) [P]; `k:food.allergen.eggs` "ouă" (eggs) [P]; `k:food.allergen.nuts` "fructe cu coajă" (tree nuts) [P]; `k:food.allergen.peanuts` "arahide" (peanuts) [P]; `k:food.allergen.soy` "soia" (soy) [P]; `k:food.allergen.fish` "pește" (fish) [P]; `k:food.allergen.crustaceans` "crustacee" (crustaceans) [P]; `k:food.allergen.molluscs` "moluște" (molluscs) [P]; `k:food.allergen.celery` "țelină" (celery) [P]; `k:food.allergen.mustard` "muștar" (mustard) [P]; `k:food.allergen.sesame` "susan" (sesame) [P]; `k:food.allergen.sulphites` "sulfiți" (sulphites) [P]; `k:food.allergen.lupin` "lupin" (lupin) [P];
   `k:legal.about.sources` "Surse de date" (Data sources) [P]; `k:legal.about.sourcesFood` "Alimente: Open Food Facts (licența ODbL), USDA FoodData Central și instrucțiunea alimentară L-12." (food data credits) [P];
   `k:legal.about.sourcesExercises` "Exerciții: Open Exercise Atlas, free-exercise-db și „Exercise data by MoveKit (movekit.com), CC BY 4.0”." (exercise data credits) [P]; `k:legal.about.controller` "Operatorul
   datelor" (The data controller) [P]; the identity labels and the notice link as SCR-058.
@@ -3478,6 +3478,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.facts.ingredients` | Ingrediente: {list} | Ingredients | proposed copy |
 | `food.facts.per100` | La 100 g | Per 100 g | proposed copy |
 | `food.facts.portion` | {label} · {grams} g | One portion button | proposed copy |
+| `food.facts.portionGrams` | {grams} g | One portion button without a name | proposed copy |
 | `food.facts.portions` | Porții | Portions | proposed copy |
 | `food.facts.salt` | Sare {value} g | Salt | proposed copy |
 | `food.facts.saturatedFat` | Grăsimi saturate {value} g | Saturated fat | proposed copy |
@@ -3987,7 +3988,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 825 keys; 744 proposed copy, 71 approved by the owner, 10 observed in the baseline.
+Total: 826 keys; 745 proposed copy, 71 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

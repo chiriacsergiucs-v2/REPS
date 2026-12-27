@@ -38,6 +38,7 @@ export const roFoodCatalog = {
   'food.facts.ingredients': 'Ingrediente: {list}',
   'food.facts.portions': 'Porții',
   'food.facts.portion': '{label} · {grams} g',
+  'food.facts.portionGrams': '{grams} g',
   'food.allergen.gluten': 'gluten',
   'food.allergen.milk': 'lapte',
   'food.allergen.eggs': 'ouă',

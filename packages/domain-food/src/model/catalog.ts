@@ -3,6 +3,7 @@
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate, IanaZone, Instant } from '@reps/shared/time';
+import type { NutrientDraft } from './nutrients.ts';
 import type { NutriScoreGrade } from './nutriscore.ts';
 import type { LabelEntryDraft, MacroValues } from './validate.ts';
 
@@ -57,6 +58,43 @@ export type CatalogProduct = {
   facts?: CatalogFacts | null;
 };
 
+/** The source facts that are also entry nutrient fields (F-094). */
+const FACT_NUTRIENTS = [
+  ['fiber', 'fibre'],
+  ['sugar', 'sugars'],
+  ['salt', 'salt'],
+  ['saturatedFat', 'saturatedFat'],
+] as const;
+
+/**
+ * The nutrient fields after the basis changes: the values filled from a product are per 100 g, so on another basis an
+ * unchanged one is emptied; on the product's basis the empty ones are filled again. Typed values stay.
+ */
+export function nutrientsOnBasis(
+  origin: Pick<LabelEntryDraft, 'basis' | 'nutrients'>,
+  basis: LabelEntryDraft['basis'],
+  current: NutrientDraft = {},
+): NutrientDraft {
+  if (basis === origin.basis) return { ...origin.nutrients, ...current };
+  const filled = new Set<string>(
+    FACT_NUTRIENTS.map(([, key]) => key).filter((key) => current[key] === origin.nutrients?.[key]),
+  );
+  return Object.fromEntries(Object.entries(current).filter(([key]) => !filled.has(key)));
+}
+
+/** A source's portion text for a button that also shows the grams: the repeated weight goes, "portion" is Romanian. */
+export function portionText(label: string): string {
+  const text = label
+    .replace(/\(\s*[\d.,]+\s*(g|gr|grams?|grame)\s*\)/gi, '')
+    .replace(/\/\s*[\d.,]+\s*(g|gr|grams?|grame)\b/gi, '')
+    .trim();
+  if (/^[\d.,]*\s*(g|gr|grams?|grame)?\.?$/i.test(text)) return '';
+  return text
+    .replace(/^(1\s+)?(portions?|servings?)\b/i, '1 porție')
+    .replace(/\b(portions|servings)\b/gi, 'porții')
+    .replace(/\b(portion|serving)\b/gi, 'porție');
+}
+
 /** The most products one search asks for; the database refuses more. */
 export const CATALOG_PAGE = 50;
 
@@ -81,6 +119,11 @@ export function catalogDraft(product: CatalogProduct, journalDate: CivilDate, en
   if (product.proteinPer100g !== null) macros.proteinPerBasis = product.proteinPer100g;
   if (product.fatPer100g !== null) macros.fatPerBasis = product.fatPer100g;
   if (product.carbohydratePer100g !== null) macros.carbohydratePerBasis = product.carbohydratePer100g;
+  const nutrients: NutrientDraft = {};
+  for (const [fact, key] of FACT_NUTRIENTS) {
+    const value = product.facts?.[fact];
+    if (value !== undefined) nutrients[key] = String(value).replace('.', ',');
+  }
   return {
     route: 'catalog',
     catalogProductId: product.id,
@@ -96,5 +139,6 @@ export function catalogDraft(product: CatalogProduct, journalDate: CivilDate, en
     entryZone,
     copiedFrom: null,
     macros,
+    ...(Object.keys(nutrients).length ? { nutrients } : {}),
   };
 }

@@ -8,7 +8,9 @@ import { tRecipe } from '@reps/i18n/food-recipe';
 import type { PendingLine } from '@reps/app-core/recipe';
 import { readDecimal, type PersonalFood } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
-import { AppText, Button, ChoiceGroup, Surface, TextField, useTheme } from '@reps/ui-native';
+import { AppText, Button, Surface, TextField, useTheme } from '@reps/ui-native';
+
+import { FoodPicker } from './FoodPicker.tsx';
 
 export function IngredientLines(props: {
   typed: string;
@@ -48,9 +50,8 @@ export function IngredientLines(props: {
           <Surface key={row.key} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
             <AppText>{row.text}</AppText>
             {complete ? null : <AppText color="muted">{tLines('food.recipe.lines.unresolved')}</AppText>}
-            <ChoiceGroup<string>
+            <FoodPicker
               legend={named(tRecipe('food.recipe.builder.food'))}
-              layout="stack"
               value={row.foodId === '' ? null : row.foodId}
               options={props.foods.map((f) => ({ value: f.id as string, label: f.name }))}
               disabled={props.disabled}

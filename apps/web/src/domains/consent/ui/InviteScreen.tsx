@@ -5,10 +5,16 @@
 import { useRef, useState, type FormEvent, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
-import { Button, TextField, useDiscardGuard, useFocusRefusal, useFocusWhenLost } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  TextField,
+  useDiscardGuard,
+  useFocusRefusal,
+  useFocusWhenLost,
+  ScreenTitle,
+} from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
-import { Title } from './parts.tsx';
 import './consent.css';
 
 export interface InviteScreenProps {
@@ -105,7 +111,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
 
   return (
     <div ref={screen} className="screen consent consent--form">
-      <Title>{t('invite.title')}</Title>
+      <ScreenTitle>{t('invite.title')}</ScreenTitle>
       {issued ? (
         <InviteLinkPanel
           token={issued.token}

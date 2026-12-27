@@ -6,8 +6,8 @@ import { clockText, foodPrep, foodRecipes, type PrepStep, type Recipe } from '@r
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import { AppText, BackControl, Button, Screen, useAnnounce } from '@reps/ui-native';
-import { useState } from 'react';
-import { useScreenAwake } from '../../platform/rest-alerts.ts';
+import { useEffect, useState } from 'react';
+import { restEndHaptic, useScreenAwake } from '../../platform/rest-alerts.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
@@ -52,10 +52,13 @@ function Kitchen({ accountId, recipeId }: { accountId: AccountId; recipeId: Uuid
   const step = loaded?.steps[index];
   useScreenAwake(step !== undefined, AWAKE_TAG);
   const position = tPrep('food.kitchen.position', { n: String(index + 1), total: String(total) });
-  useAnnounce(step ? [position, step.text].join('. ') : null);
+  useAnnounce(step ? [position, step.text].join('. ') : null, { everywhere: true });
   // Announced once, when the time is up.
   const timeUp = timer.remaining === 0 ? tPrep('food.kitchen.timer.done') : null;
   useAnnounce(timeUp);
+  useEffect(() => {
+    if (timeUp) void restEndHaptic();
+  }, [timeUp]);
 
   if (loaded && !loaded.recipe) return <MissingRecipe />;
 

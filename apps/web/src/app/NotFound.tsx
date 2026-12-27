@@ -1,10 +1,10 @@
 // SCR-003 Page not found (screens.md): the h1 and one link, to the journal when signed in, to sign-in otherwise.
+import { ScreenTitle } from '../ui-kit/index.ts';
 import type { ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { PATHS } from './routes.ts';
 import { href } from './router.tsx';
 import { useServices } from './services.tsx';
-import { ScreenTitle } from './ScreenTitle.tsx';
 
 export function NotFound(): ReactElement {
   const { account } = useServices();

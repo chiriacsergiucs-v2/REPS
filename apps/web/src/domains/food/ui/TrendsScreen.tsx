@@ -5,8 +5,9 @@
 // Not shown, because no rule or read defines them: the drawing's change against the previous period and its weekly
 // protein averages (the protein follows the same daily moving average). Owner-only, no trainer view.
 import { useEffect, useState, type ReactElement } from 'react';
-import { formatCivilDate, pluralText, t, type MessageKey } from '@reps/i18n';
+import { formatCivilDate, pluralText, t } from '@reps/i18n';
 import { tTrends } from '@reps/i18n/trends';
+import { trendRangeText } from '@reps/app-core/food-trends';
 import {
   TREND_RANGES,
   type FoodSeriesReads,
@@ -33,14 +34,6 @@ import {
 } from '../../../ui-kit/index.ts';
 import { Sparkline } from './Sparkline.tsx';
 import './food.css';
-
-const RANGE_KEY = {
-  7: 'charts.range.7',
-  30: 'charts.range.30',
-  90: 'charts.range.90',
-} as const satisfies Record<Exclude<TrendRange, 365>, MessageKey>;
-
-const rangeText = (days: TrendRange): string => (days === 365 ? tTrends('food.trends.year') : t(RANGE_KEY[days]));
 
 function TrendCard(props: {
   title: string;
@@ -196,7 +189,7 @@ export function TrendsScreen({ today, reads, range: named, onRange }: TrendsScre
       <p>{tTrends('food.trends.intro')}</p>
       <div role="group" aria-label={t('charts.range')} className="history__range">
         {TREND_RANGES.map((days) => (
-          <Chip key={days} text={rangeText(days)} selected={days === range} onPress={() => setRange(days)} />
+          <Chip key={days} text={trendRangeText(days)} selected={days === range} onPress={() => setRange(days)} />
         ))}
       </div>
       <p aria-live="polite">

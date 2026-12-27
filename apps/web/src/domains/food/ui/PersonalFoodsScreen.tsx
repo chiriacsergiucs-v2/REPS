@@ -5,24 +5,17 @@
 // double press does nothing and a retry after an unconfirmed answer resends the same id and payload, so the food is
 // written once (ADR-010). Recipes are the drawing's second tab (RecipeListScreen). Out: editing a food, deleting. A chosen amount of a food
 // is logged from its row (Task 145). All text through t() (QG-07).
+import { EMPTY_PERSONAL_FOOD, PERSONAL_FOOD_BASES, personalFoodMessage } from '@reps/app-core/food-forms';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
-import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { pendingKey, runWithPending } from '@reps/backend';
 import {
   validatePersonalFood,
-  type PersonalFoodBasis,
   type PersonalFoodDraft,
   type PersonalFoodField,
   type PersonalFoodValues,
 } from '@reps/domain-food/model';
-import type {
-  FoodPersonalFoods,
-  FoodServings,
-  PersonalFood,
-  PersonalFoodError,
-  PersonalFoodInput,
-  Serving,
-} from '@reps/domain-food';
+import type { FoodPersonalFoods, FoodServings, PersonalFood, PersonalFoodInput, Serving } from '@reps/domain-food';
 import {
   Button,
   ChoiceGroup,
@@ -37,7 +30,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import { LogAmount, LogServing, personalLogSource } from './LogAmount.tsx';
 import { ServingControls } from './ServingControls.tsx';
-import { BASIS_KEY, baseCommandMessage, energyText, UNIT_KEY, type FoodContext, UNITS } from './shared.ts';
+import { BASIS_KEY, energyText, UNIT_KEY, type FoodContext, UNITS } from './shared.ts';
 import './food.css';
 
 export interface PersonalFoodsScreenProps extends FoodContext {
@@ -48,33 +41,8 @@ export interface PersonalFoodsScreenProps extends FoodContext {
   tabs?: ReactNode;
 }
 
-const BASES: ReadonlyArray<PersonalFoodBasis> = ['per_100_g', 'per_100_ml'];
 /** Foods drawn at first and added by each "show more". */
 export const PERSONAL_FOODS_PAGE = 30;
-
-const EMPTY_DRAFT: PersonalFoodDraft = {
-  name: '',
-  basis: null,
-  energyUnit: null,
-  energyValue: '',
-  proteinPerBasis: '',
-  fatPerBasis: '',
-  carbohydratePerBasis: '',
-  code: '',
-};
-
-function failMessage(error: CommandError<PersonalFoodError>): MessageKey {
-  const base = baseCommandMessage(error);
-  if (base) return base;
-  switch (error.kind) {
-    case 'invalid':
-      return 'code' in error && error.code === 'duplicate' && error.field === 'code'
-        ? 'food.personal.code.duplicate'
-        : 'food.personal.invalid';
-    default:
-      return 'error.generic';
-  }
-}
 
 type Foods =
   { kind: 'loading' } | { kind: 'ready'; foods: PersonalFood[] } | { kind: 'error'; error: { readonly kind: string } };
@@ -88,7 +56,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
   const [foods, setFoods] = useState<Foods>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [limit, setLimit] = useState(PERSONAL_FOODS_PAGE);
-  const [draft, setDraft] = useState<PersonalFoodDraft>(EMPTY_DRAFT);
+  const [draft, setDraft] = useState<PersonalFoodDraft>(EMPTY_PERSONAL_FOOD);
   const [errors, setErrors] = useState<Partial<Record<PersonalFoodField, MessageKey>>>({});
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -99,7 +67,9 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
   useEffect(() => focusFirstInvalid(formRef.current), [errors]);
   const held = useRef<PersonalFoodInput | null>(null);
   const discard = useDiscardGuard(
-    (Object.keys(EMPTY_DRAFT) as Array<keyof PersonalFoodDraft>).some((key) => draft[key] !== EMPTY_DRAFT[key]),
+    (Object.keys(EMPTY_PERSONAL_FOOD) as Array<keyof PersonalFoodDraft>).some(
+      (key) => draft[key] !== EMPTY_PERSONAL_FOOD[key],
+    ),
   );
 
   useEffect(() => {
@@ -155,11 +125,11 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
         held.current = null;
         setUnconfirmed(false);
       }
-      return setMessage({ tone: 'error', text: t(failMessage(done.error)) });
+      return setMessage({ tone: 'error', text: t(personalFoodMessage(done.error)) });
     }
     held.current = null;
     setUnconfirmed(false);
-    setDraft(EMPTY_DRAFT);
+    setDraft(EMPTY_PERSONAL_FOOD);
     setErrors({});
     setMessage({ tone: 'ok', text: t('food.personal.saved') });
     setAttempt((n) => n + 1);
@@ -279,7 +249,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
             <ChoiceGroup
               legend={t('food.personal.basis')}
               value={draft.basis}
-              options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
+              options={PERSONAL_FOOD_BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
               onChange={(basis) => update({ basis })}
               {...withError(error('basis'))}
             />

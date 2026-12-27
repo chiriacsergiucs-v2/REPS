@@ -1,10 +1,17 @@
 // The additional client-home widgets (F-098, ADR-033, Task 759; web: app/dashboard/widgets-more.tsx). The same existing
 // reads and commands as the web, through the domain packages; each loads, empties and fails on its own (AC-F098-06).
 // Texts are the web's keys.
+import { energySeries } from '@reps/app-core/dashboard-food';
+import {
+  latestExerciseId,
+  readExerciseEstimate,
+  readRecentNotes,
+  readReminderRows,
+} from '@reps/app-core/dashboard-strength';
 import { coachingData } from '@reps/domain-coaching';
 import { foodData, foodSeriesReads, type SeriesDay } from '@reps/domain-food';
-import { EPLEY_MODEL, exerciseRecords, strengthData, type Equipment } from '@reps/domain-strength';
-import { formatCivilDate, formatDateTime, formatDecimal, t } from '@reps/i18n';
+import { EPLEY_MODEL, strengthData, type Equipment } from '@reps/domain-strength';
+import { formatDateTime, formatDecimal, t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import {
   ESTIMATED_1RM,
@@ -17,7 +24,6 @@ import {
   WEEK_CALORIES,
 } from '@reps/shared/dashboard-specs-more';
 import type { Uuid } from '@reps/shared/ids';
-import { err, ok } from '@reps/shared/result';
 import { addDays } from '@reps/shared/time';
 import { AppText, BottomSheet, Button, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
@@ -30,8 +36,6 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { PlatesPanel } from '../strength/ExercisePanels.tsx';
 import type { NativeViews } from './Host.tsx';
 import { Loaded, readId } from './Loaded.tsx';
-
-const NOTE_SESSIONS = 3;
 
 /** F-094 and F-095: the day's amounts against the targets (SCR-011's own progress lines). */
 function NutrientsVsTargets() {
@@ -61,28 +65,19 @@ function WeekCalories() {
   return (
     <Loaded id={readId(accountId, today)} read={() => foodSeriesReads.getDailySeries(addDays(today, -6), today)}>
       {(days: SeriesDay[]) => {
-        const units = (['kcal', 'kJ'] as const).filter((unit) =>
-          days.some((d) => d.totals.lines.some((l) => l.unit === unit)),
-        );
-        if (units.length === 0) return <AppText>{tWidgets('widgets.week.empty')}</AppText>;
-        return units.map((unit) => (
+        const series = energySeries(days);
+        if (series.length === 0) return <AppText>{tWidgets('widgets.week.empty')}</AppText>;
+        return series.map(({ unit, points }) => (
           <Series
             key={unit}
             title={tWidgets('widgets.week.title')}
             xLabel={tWidgets('widgets.week.x')}
             yLabel={tWidgets('widgets.week.y', { unit: t(`food.unit.${unit}`) })}
-            points={days.flatMap((d) => {
-              const line = d.totals.lines.find((l) => l.unit === unit);
-              return line
-                ? [
-                    {
-                      label: formatCivilDate(d.totals.journalDate, 'dayMonth'),
-                      value: Number(line.totalUnrounded),
-                      text: formatDecimal(line.totalUnrounded, 0),
-                    },
-                  ]
-                : [];
-            })}
+            points={points.map(({ label, total }) => ({
+              label,
+              value: Number(total),
+              text: formatDecimal(total, 0),
+            }))}
           />
         ));
       }}
@@ -128,22 +123,9 @@ function Estimated1RM({ exerciseId }: { exerciseId: string | undefined }) {
   if (!exerciseId) return <AppText>{tWidgets('widgets.oneRm.unset')}</AppText>;
   const id = exerciseId as Uuid;
   return (
-    <Loaded
-      id={readId(accountId, id)}
-      read={async () => {
-        const [sessions, exercises] = await Promise.all([
-          strengthData.listExerciseSessions(id),
-          strengthData.listExercises(),
-        ]);
-        if (!sessions.ok) return err(sessions.error);
-        if (!exercises.ok) return err(exercises.error);
-        return ok({ sessions: sessions.value, exercises: exercises.value });
-      }}
-    >
-      {({ sessions, exercises }) => {
-        const best = exerciseRecords({ exerciseId: id, sessions }).bestEstimate;
+    <Loaded id={readId(accountId, id)} read={() => readExerciseEstimate(strengthData, id)}>
+      {({ name, best }) => {
         if (!best) return <AppText>{tWidgets('widgets.oneRm.none')}</AppText>;
-        const name = exercises.find((e) => e.id === id)?.name ?? '';
         return (
           <View accessible>
             <AppText>{[name, formatDecimal(best.estimate.value), best.estimate.unit].join(' ')}</AppText>
@@ -162,10 +144,7 @@ export function LatestOneRM() {
   const { accountId } = useJournalContext();
   return (
     <Loaded id={readId(accountId)} read={() => strengthData.listSessions(null, null, 1)}>
-      {(sessions) => {
-        const first = [...(sessions[0]?.sets ?? [])].sort((a, b) => a.position - b.position)[0];
-        return <Estimated1RM exerciseId={first?.exerciseId} />;
-      }}
+      {(sessions) => <Estimated1RM exerciseId={latestExerciseId(sessions)} />}
     </Loaded>
   );
 }
@@ -229,29 +208,18 @@ function ExerciseReminders() {
   const theme = useTheme();
   const { accountId } = useJournalContext();
   return (
-    <Loaded
-      id={readId(accountId)}
-      read={async () => {
-        const [reminders, exercises] = await Promise.all([strengthData.reminders(), strengthData.listExercises()]);
-        if (!reminders.ok) return err(reminders.error);
-        if (!exercises.ok) return err(exercises.error);
-        return ok({ reminders: reminders.value, exercises: exercises.value });
-      }}
-    >
-      {({ reminders, exercises }) => {
-        const live = reminders.filter((r) => r.deletedAt === null);
-        return live.length === 0 ? (
+    <Loaded id={readId(accountId)} read={() => readReminderRows(strengthData)}>
+      {(rows) =>
+        rows.length === 0 ? (
           <AppText>{tWidgets('widgets.reminders.empty')}</AppText>
         ) : (
           <View style={{ gap: theme.spacing.space2 }}>
-            {live.map((r) => (
-              <AppText key={r.exerciseId}>
-                {[exercises.find((e) => e.id === r.exerciseId)?.name ?? '', r.body].join(' ')}
-              </AppText>
+            {rows.map((r) => (
+              <AppText key={r.exerciseId}>{[r.name, r.body].join(' ')}</AppText>
             ))}
           </View>
-        );
-      }}
+        )
+      }
     </Loaded>
   );
 }
@@ -261,25 +229,7 @@ function RecentTrainerNotes() {
   const theme = useTheme();
   const { accountId } = useJournalContext();
   return (
-    <Loaded
-      id={readId(accountId)}
-      read={async () => {
-        const unread = await coachingData.listUnreadNotes();
-        if (!unread.ok) return err(unread.error);
-        const rows = await Promise.all(
-          unread.value.slice(0, NOTE_SESSIONS).map(async ({ sessionId }) => {
-            const notes = await coachingData.listSessionNotes({ sessionId });
-            return notes.ok ? ok({ sessionId, note: notes.value[notes.value.length - 1] }) : notes;
-          }),
-        );
-        const found = [];
-        for (const row of rows) {
-          if (!row.ok) return err(row.error);
-          found.push(row.value);
-        }
-        return ok(found);
-      }}
-    >
+    <Loaded id={readId(accountId)} read={() => readRecentNotes(coachingData)}>
       {(rows) =>
         rows.length === 0 ? (
           <AppText>{tWidgets('widgets.notes.empty')}</AppText>

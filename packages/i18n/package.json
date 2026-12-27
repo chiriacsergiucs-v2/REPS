@@ -6,6 +6,7 @@
   "description": "Reps copy: t(), the typed Romanian key tables and ro-RO formatting (ADR-014, ADR-032, source-only).",
   "exports": {
     ".": "./src/index.ts",
+    "./command-message": "./src/command-message.ts",
     "./food-keys": "./src/food-keys.ts",
     "./activity": "./src/ro-activity.ts",
     "./circle": "./src/ro-circle.ts",

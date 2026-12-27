@@ -2,6 +2,7 @@ import type { ComponentRef, Ref } from 'react';
 import { Pressable } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { Icon, type IconName } from './Icon.tsx';
+import { notePress } from './modal-focus.ts';
 import { MIN_TARGET } from './target.ts';
 import { useTheme } from './theme.tsx';
 
@@ -14,6 +15,8 @@ export type TextButtonProps = {
   /** `link` (default) is the focus colour, as the web's links; `ink` is the web's text button; `danger` the error colour. */
   tone?: 'link' | 'ink' | 'danger';
   disabled?: boolean;
+  /** Set on a button that shows and hides content below it. */
+  expanded?: boolean;
   ref?: Ref<ComponentRef<typeof Pressable>>;
 };
 
@@ -25,6 +28,7 @@ export function TextButton({
   icon,
   tone = 'link',
   disabled = false,
+  expanded,
   ref,
 }: TextButtonProps) {
   const theme = useTheme();
@@ -34,9 +38,12 @@ export function TextButton({
       {...(ref ? { ref } : {})}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, ...(expanded === undefined ? {} : { expanded }) }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={(event) => {
+        notePress(event);
+        onPress();
+      }}
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',

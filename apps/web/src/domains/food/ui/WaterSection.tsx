@@ -1,9 +1,10 @@
 // Water section of SCR-011 (F-091; screens.md › SCR-011; D-477): the day's water total in millilitres, two quick-add
 // amounts and a typed amount, delete with Undo. Owner-only; no goal, no target, no advice. The save is confirmed
 // before the total changes, as for food entries (F-004).
+import { waterMessage } from '@reps/app-core/food-forms';
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
-import { t, type MessageKey } from '@reps/i18n';
-import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { t } from '@reps/i18n';
+import { pendingKey, runWithPending } from '@reps/backend';
 import {
   Button,
   EmptyState,
@@ -16,28 +17,9 @@ import {
   ReadError,
 } from '../../../ui-kit/index.ts';
 import type { CivilDate } from '@reps/shared/time';
-import {
-  validateWaterAmount,
-  WATER_QUICK_ML,
-  type WaterDay,
-  type WaterEntry,
-  type WaterError,
-} from '@reps/domain-food/model';
-import { baseCommandMessage, type FoodContext, mlFormat } from './shared.ts';
+import { validateWaterAmount, WATER_QUICK_ML, type WaterDay, type WaterEntry } from '@reps/domain-food/model';
+import { type FoodContext, mlText } from './shared.ts';
 import './food.css';
-
-function waterMessage(error: CommandError<WaterError>): MessageKey {
-  const base = baseCommandMessage(error);
-  if (base) return base;
-  switch (error.kind) {
-    case 'stale_revision':
-      return 'conflict.title';
-    case 'invalid':
-      return error.field === 'amountMl' ? 'food.water.invalid' : 'error.generic';
-    default:
-      return 'error.generic';
-  }
-}
 
 /** `embedded` (the dashboard widget, ADR-053): the widget frame is the titled region, so no second one is drawn. */
 export function WaterSection(props: FoodContext & { date: CivilDate; embedded?: boolean }): ReactElement {
@@ -158,7 +140,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate; embedded?: 
   };
 
   // Equal amounts get an ordinal, so no two row menus share a name.
-  const amounts = uniqueNames((day?.entries ?? []).map((entry) => mlFormat.format(entry.amountMl)));
+  const amounts = uniqueNames((day?.entries ?? []).map((entry) => mlText(entry.amountMl)));
 
   const Frame = props.embedded ? 'div' : 'section';
   const Title = props.embedded ? 'h3' : 'h2';
@@ -168,7 +150,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate; embedded?: 
         {t('food.water.title')}
       </Title>
       {day && day.entries.length > 0 ? (
-        <p className="food__totals">{t('food.water.total', { ml: mlFormat.format(day.totalMl) })}</p>
+        <p className="food__totals">{t('food.water.total', { ml: mlText(day.totalMl) })}</p>
       ) : null}
       <div className="food__row">
         {WATER_QUICK_ML.map((ml) => (
@@ -217,7 +199,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate; embedded?: 
       {day && day.entries.length > 0 ? (
         <ul className="food__list">
           {day.entries.map((entry, index) => {
-            const label = t('food.water.row', { ml: mlFormat.format(entry.amountMl) });
+            const label = t('food.water.row', { ml: mlText(entry.amountMl) });
             return (
               <li key={entry.id} className="food__entry">
                 <span className="food__entry-text">{label}</span>

@@ -318,7 +318,7 @@ describe('an unconfirmed generated plan', () => {
     ] as const) {
       await type(tPlan(`food.plan.generate.${field}`), value);
     }
-    for (const box of screen.getAllByRole('checkbox', { name: 'Terci' })) await fireEvent.press(box);
+    for (const box of screen.getAllByRole('checkbox', { name: /^Terci, / })) await fireEvent.press(box);
     await type(tPlan('food.plan.generate.portion', { recipe: 'Terci' }), '200');
     // A draft needs a day type for each of the seven days.
     for (const rest of screen.getAllByRole('radio', { name: tPlan('food.plan.generate.rest') })) {

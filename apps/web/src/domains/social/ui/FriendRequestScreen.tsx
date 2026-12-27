@@ -1,11 +1,11 @@
 // Add a friend by their code (Task 406, RT-91). The request shows the sender's name only if they choose so, and only
 // after it is accepted.
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { tSocial } from '@reps/i18n/social';
 import type { SocialCommandError, SocialData } from '@reps/domain-social/data';
 import type { AccountId } from '@reps/shared/ids';
-import { Button, Checkbox, TextField, useToast } from '../../../ui-kit/index.ts';
-import { Title, useSocialCommand } from './shared.tsx';
+import { Button, Checkbox, TextField, useToast, ScreenTitle } from '../../../ui-kit/index.ts';
+import { useSocialCommand } from './shared.tsx';
 
 export interface FriendRequestScreenProps {
   data: SocialData;
@@ -27,19 +27,20 @@ export function FriendRequestScreen({ data, accountId, onSent }: FriendRequestSc
   const [code, setCode] = useState('');
   const [shareName, setShareName] = useState(false);
   const [missing, setMissing] = useState(false);
+  const field = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const send = () => {
     const input = { code: code.trim(), shareName };
     setMissing(input.code === '');
-    if (input.code === '') return;
+    if (input.code === '') return field.current?.focus();
     void run('social_request_friend', input, (opts) => data.requestFriend(input, opts), refusal).then((ok) => {
-      if (!ok) return;
+      if (!ok) return field.current?.focus();
       toast.show({ text: tSocial('social.request.sent'), tone: 'info' }, { afterNavigation: true });
       onSent();
     });
   };
   return (
     <div className="screen social">
-      <Title>{tSocial('social.request.title')}</Title>
+      <ScreenTitle>{tSocial('social.request.title')}</ScreenTitle>
       <form
         noValidate
         onSubmit={(event) => {
@@ -50,6 +51,7 @@ export function FriendRequestScreen({ data, accountId, onSent }: FriendRequestSc
         <TextField
           label={tSocial('social.request.code')}
           value={code}
+          inputRef={field}
           onChange={setCode}
           autoCapitalize="off"
           autoComplete="off"

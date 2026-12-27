@@ -1,7 +1,8 @@
 // The wording of a strength or activity command's error, once for the web and the Expo app (ADR-041).
 import type { CommandError } from '@reps/backend';
-import type { LoadUnit, PlateResult, StrengthError } from '@reps/domain-strength';
-import { formatDecimal, t, type MessageKey } from '@reps/i18n';
+import type { LoadUnit, PlateResult, SetProblem, StrengthError } from '@reps/domain-strength';
+import { formatDecimal, pluralText, t, type MessageKey } from '@reps/i18n';
+import { baseCommandMessage as sharedCommandMessage } from '@reps/i18n/command-message';
 import type { Decimal } from '@reps/shared/decimal';
 
 /**
@@ -9,20 +10,8 @@ import type { Decimal } from '@reps/shared/decimal';
  * required), or null for a kind the screen maps itself. Each screen's mapper asks this first, so the copies cannot
  * disagree; unconfirmed says so, as in food, instead of the generic error.
  */
-export function baseCommandMessage(error: { kind: string }): MessageKey | null {
-  switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'state.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
-    case 'consent_required':
-      return 'consent.required';
-    default:
-      return null;
-  }
-}
+export const baseCommandMessage = (error: { kind: string }): MessageKey | null =>
+  sharedCommandMessage(error, 'state.unconfirmed');
 
 /** The message of a command error that has no field of its own. */
 export function commandText(error: CommandError<StrengthError>): string {
@@ -37,6 +26,20 @@ export function activityMessage(error: { kind: string }): MessageKey {
 /** "37,5 kg × 8": the stored value and unit, never converted (BR-015, D-310). */
 export function setSummary(set: { loadValue: Decimal; loadUnit: LoadUnit; reps: number }): string {
   return t('set.summary', { load: formatDecimal(set.loadValue), unit: set.loadUnit, reps: String(set.reps) });
+}
+
+export const setsText = (count: number): string => pluralText(t('workouts.sets', { n: String(count) }), count);
+
+/** The message of a set field problem (F-018 E1..E3). */
+export function setProblemText(problem: SetProblem): string {
+  if (problem.field === 'loadUnit') return t('active.unitRequired');
+  if (problem.field === 'loadValue')
+    return problem.code === 'negative' ? t('active.loadNotNegative') : t('form.number');
+  return problem.code === 'below_one'
+    ? t('active.repsMin')
+    : problem.code === 'not_integer'
+      ? t('active.repsInteger')
+      : t('form.number');
 }
 
 /** One line per fact: "5 kg pe fiecare parte"; "Nu se poate forma" then "Cele mai apropiate: …" (UIAC-SCR025-01/02). */

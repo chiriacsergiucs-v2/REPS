@@ -2,7 +2,8 @@
 // equipment. Picking one creates the own exercise by name (C-ST-02) and, where F-052 passes `tags`, saves its equipment
 // (C-ST-47). A name the person already has is not listed: the own list above offers it.
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
-import { equipmentWords, tExerciseCatalog } from '@reps/i18n/w2strength';
+import { t } from '@reps/i18n';
+import { catalogCountText, equipmentWords, tExerciseCatalog } from '@reps/i18n/w2strength';
 import {
   searchExerciseCatalog,
   type CatalogExercise,
@@ -10,7 +11,7 @@ import {
   type Exercise,
 } from '@reps/domain-strength';
 import { findSameName } from '@reps/domain-strength/model';
-import { useToast } from '../../../ui-kit/index.ts';
+import { Button, ReadError, useToast } from '../../../ui-kit/index.ts';
 import { commandText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
 
 export type CatalogProps = {
@@ -22,10 +23,15 @@ export type CatalogProps = {
 
 /** The catalog list bound to its equipment command; `tags` is left out while F-052 is off. */
 export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogProps> {
-  return function Catalog({ ctx, query, exercises, onCreated }: CatalogProps): ReactElement | null {
+  return function Catalog({ ctx, query, exercises, onCreated }: CatalogProps): ReactElement {
     // The rows with the text they answer, so rows of an earlier text are never shown.
-    const [found, setFound] = useState<{ text: string; rows: CatalogExercise[] }>({ text: '', rows: [] });
-    const [busy, setBusy] = useState(false);
+    const [found, setFound] = useState<{ text: string; rows: CatalogExercise[]; failed: boolean }>({
+      text: '',
+      rows: [],
+      failed: false,
+    });
+    const [attempt, setAttempt] = useState(0); // a retry reads the same text again
+    const [picking, setPicking] = useState<string | null>(null); // the id of the row being added
     const [error, setError] = useState<string | null>(null);
     const toast = useToast();
     const text = query.trim();
@@ -36,24 +42,24 @@ export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogPr
       // A short pause so a typed word is one read.
       const timer = setTimeout(() => {
         void searchExerciseCatalog(text).then((result) => {
-          if (live) setFound({ text, rows: result.ok ? result.value : [] });
+          if (live) setFound({ text, rows: result.ok ? result.value : [], failed: !result.ok });
         });
       }, 300);
       return () => {
         live = false;
         clearTimeout(timer);
       };
-    }, [text, ctx.online]);
+    }, [text, ctx.online, attempt]);
 
     const pick = async (entry: CatalogExercise): Promise<void> => {
-      if (busy) return;
-      setBusy(true);
+      if (picking !== null) return;
+      setPicking(entry.id);
       setError(null);
       const created = await sendOnce(ctx.accountId, 'createExercise', entry.name, (o) =>
         ctx.data.createExercise(entry.name, o),
       );
       if (!created.ok) {
-        setBusy(false);
+        setPicking(null);
         return setError(commandText(created.error));
       }
       let { exercise } = created.value;
@@ -65,31 +71,47 @@ export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogPr
         );
         // The exercise exists either way, so it is picked and the missing equipment is said.
         if (tagged.ok) exercise = tagged.value;
-        else toast.show({ tone: 'ok', text: tExerciseCatalog('picker.catalog.equipmentFailed') });
+        else toast.show({ tone: 'info', text: tExerciseCatalog('picker.catalog.equipmentFailed') });
       }
-      setBusy(false);
+      setPicking(null);
       onCreated(exercise);
     };
 
-    const shown = (ctx.online && found.text === text ? found.rows : []).filter(
-      (entry) => !findSameName(entry.name, exercises),
-    );
-    if (shown.length === 0) return <Problem text={error} />;
+    const answered = ctx.online && text.length >= 2 && found.text === text;
+    const shown = (answered ? found.rows : []).filter((entry) => !findSameName(entry.name, exercises));
+    const retry = () => {
+      setFound({ text: '', rows: [], failed: false });
+      setAttempt((n) => n + 1);
+    };
     return (
-      <section aria-label={tExerciseCatalog('picker.catalog.title')}>
-        <h3>{tExerciseCatalog('picker.catalog.title')}</h3>
-        <ul className="strength__list">
-          {shown.map((entry) => (
-            <li key={entry.id}>
-              <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => void pick(entry)}>
-                <span className="btn__label">{[entry.name, ...equipmentWords(entry.equipment)].join(' · ')}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <p>{tExerciseCatalog('picker.catalog.attribution')}</p>
+      <>
+        {/* Always in the page, so the count of a later answer is announced. */}
+        <p className="visually-hidden" role="status">
+          {answered && !found.failed ? catalogCountText(shown.length) : null}
+        </p>
+        {answered && found.failed ? <ReadError text={t('error.generic')} onRetry={retry} /> : null}
+        {shown.length > 0 ? (
+          <section aria-label={tExerciseCatalog('picker.catalog.title')}>
+            <h3>{tExerciseCatalog('picker.catalog.title')}</h3>
+            <ul className="strength__list">
+              {shown.map((entry) => (
+                <li key={entry.id}>
+                  <Button
+                    variant="secondary"
+                    busy={picking === entry.id}
+                    locked={picking !== null && picking !== entry.id}
+                    onPress={() => void pick(entry)}
+                  >
+                    {[entry.name, ...equipmentWords(entry.equipment)].join(' · ')}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            <p>{tExerciseCatalog('picker.catalog.attribution')}</p>
+          </section>
+        ) : null}
         <Problem text={error} />
-      </section>
+      </>
     );
   };
 }

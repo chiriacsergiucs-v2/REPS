@@ -3,7 +3,7 @@
 // entries: from the goal (F-129), from the meal grid (SCR-085, F-112) and from the training week (SCR-083, F-110).
 // Nothing is derived that no rule gives: a meal of the day is a meal slot, the client says which recipes go to it and how
 // many grams a portion has. Stored recipes carry no allergens or diet tags, so none is filtered, and the screen says so.
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tPlan } from '@reps/i18n/food-plan';
 import { pendingKey, runWithPending } from '@reps/backend';
@@ -121,6 +121,11 @@ function Builder(
   const [edited, setEdited] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const guard = useDiscardGuard(state !== 'saved' && (edited || held));
+
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (preview) previewHeading.current?.focus();
+  }, [preview]);
 
   /** Any change of an input drops the shown draft, so what is confirmed is what is shown. */
   const edit = (change: () => void): void => {
@@ -355,13 +360,19 @@ function Builder(
       <p role="alert" className="field__error">
         {error ?? (exists && !saveError ? tPlan('food.plan.generate.exists') : '')}
       </p>
-      <Button variant="primary" locked={exists || state === 'saving' || state === 'unconfirmed'} onPress={generate}>
+      <Button
+        variant={preview ? 'secondary' : 'primary'}
+        locked={exists || state === 'saving' || state === 'unconfirmed'}
+        onPress={generate}
+      >
         {tPlan('food.plan.generate.submit')}
       </Button>
 
       {preview ? (
         <section aria-label={tPlan('food.plan.generate.preview')}>
-          <h2>{tPlan('food.plan.generate.preview')}</h2>
+          <h2 ref={previewHeading} tabIndex={-1}>
+            {tPlan('food.plan.generate.preview')}
+          </h2>
           <ul className="food__list food__plan">
             {preview.draft.days.map((day) => (
               <li key={day.date}>

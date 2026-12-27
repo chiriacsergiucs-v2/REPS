@@ -2,16 +2,10 @@
 // the owner's own foods. No ranking and no advice; an unknown value reads "necunoscut", never 0 (BR-008). A personal
 // food is offered only when its values are per 100 g (nothing is converted); its energy in kJ reads unknown.
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import {
-  COMPARED_FIELDS,
-  type CatalogReads,
-  type ComparableFood,
-  type ComparedField,
-  type FoodPersonalFoods,
-  type PersonalFood,
-} from '@reps/domain-food';
+import { COMPARED_FIELDS, type ComparedField, type CatalogReads, type FoodPersonalFoods } from '@reps/domain-food';
 import { t } from '@reps/i18n';
-import { tFoodMarks, type FoodMarksKey } from '@reps/i18n/food-marks';
+import { tFoodMarks } from '@reps/i18n/food-marks';
+import { COMPARED_LABEL, ownFood, type ChosenFood as Chosen } from '@reps/app-core/food-compare';
 import type { AccountId } from '@reps/shared/ids';
 import {
   BackControl,
@@ -31,23 +25,6 @@ export interface CompareScreenProps extends FoodContext {
   /** The owner's own foods; undefined while F-099 is off. */
   personalFoods?: Pick<FoodPersonalFoods, 'listPersonalFoods'> | undefined;
 }
-
-type Chosen = ComparableFood & { name: string };
-
-const LABEL: Record<ComparedField, FoodMarksKey> = {
-  energyKcalPer100g: 'food.compare.energy',
-  proteinPer100g: 'food.compare.protein',
-  fatPer100g: 'food.compare.fat',
-  carbohydratePer100g: 'food.compare.carbs',
-};
-
-const ownFood = (food: PersonalFood): Chosen => ({
-  name: food.name,
-  energyKcalPer100g: food.energyUnit === 'kcal' ? food.energyValue : null,
-  proteinPer100g: food.proteinPerBasis ?? null,
-  fatPer100g: food.fatPerBasis ?? null,
-  carbohydratePer100g: food.carbohydratePerBasis ?? null,
-});
 
 function OwnFoods(props: {
   personalFoods: Pick<FoodPersonalFoods, 'listPersonalFoods'>;
@@ -157,7 +134,7 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
               <tbody>
                 {COMPARED_FIELDS.map((field) => (
                   <tr key={field}>
-                    <th scope="row">{tFoodMarks(LABEL[field])}</th>
+                    <th scope="row">{tFoodMarks(COMPARED_LABEL[field])}</th>
                     <td>{value(chosen[0], field)}</td>
                     <td>{value(chosen[1], field)}</td>
                   </tr>

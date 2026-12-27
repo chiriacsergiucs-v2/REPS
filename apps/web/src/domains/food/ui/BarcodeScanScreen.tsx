@@ -42,6 +42,11 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
   const video = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<State>({ kind: 'scanning' });
   const [attempt, setAttempt] = useState(0);
+  // The result replaces the camera view, so its heading takes the focus and is read out.
+  const ownHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (state.kind === 'own') ownHeading.current?.focus();
+  }, [state.kind]);
 
   useEffect(() => {
     document.title = `${t('food.scan.title')} · ${t('shell.wordmark')}`;
@@ -125,7 +130,9 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
       {state.kind === 'looking' ? <p role="status">{t('food.scan.looking')}</p> : null}
       {__FEATURE_F_028__ && state.kind === 'own' ? (
         <section aria-labelledby="scan-own">
-          <h2 id="scan-own">{t('food.scan.own')}</h2>
+          <h2 id="scan-own" ref={ownHeading} tabIndex={-1}>
+            {t('food.scan.own')}
+          </h2>
           <p>{state.food.name}</p>
           <p className="food__meta">
             {t('food.personal.rowMeta', {

@@ -6,8 +6,8 @@ import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { tCircle } from '@reps/i18n/circle';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
-import { Button, EmptyState, LoadingState, TextField, useLoad } from '../../../ui-kit/index.ts';
-import { RetryBlock, Title } from './parts.tsx';
+import { Button, EmptyState, LoadingState, TextField, useLoad, ScreenTitle } from '../../../ui-kit/index.ts';
+import { RetryBlock } from './parts.tsx';
 
 export interface CircleScreenProps {
   data: CircleData;
@@ -44,7 +44,7 @@ export function CircleScreen({ data, accountId, circleHref }: CircleScreenProps)
 
   return (
     <div className="screen consent">
-      <Title>{tCircle('circle.title')}</Title>
+      <ScreenTitle>{tCircle('circle.title')}</ScreenTitle>
       {list.status === 'loading' ? <LoadingState rows={2} /> : null}
       {list.status === 'error' ? <RetryBlock onRetry={reload} error={list.error} /> : null}
       {list.status === 'ready' && list.value.length === 0 ? <EmptyState text={tCircle('circle.empty')} /> : null}

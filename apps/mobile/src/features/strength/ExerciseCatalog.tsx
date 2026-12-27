@@ -10,10 +10,12 @@ import {
   type CatalogExercise,
   type Exercise,
 } from '@reps/domain-strength';
+import { t } from '@reps/i18n';
 import { equipmentWords, tExerciseCatalog } from '@reps/i18n/w2strength';
 import { AppText, List, ListRow, StatusBanner } from '@reps/ui-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { FEATURE_F_052 } from '../feature-constants.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { useSingleFlight } from '../use-single-flight.ts';
 import { commandText } from './shared.ts';
 
@@ -22,12 +24,18 @@ export function ExerciseCatalog(props: {
   query: string;
   online: boolean;
   exercises: Exercise[];
-  onCreated: (exercise: Exercise) => void;
+  /** `warning`: already translated; the parent shows it, because picking closes this list. */
+  onCreated: (exercise: Exercise, warning?: string) => void;
 }) {
   const { query, online, exercises, onCreated } = props;
   const accountId = props.accountId as Parameters<typeof pendingKey>[0];
   // The rows with the text they answer, so rows of an earlier text are never shown.
-  const [found, setFound] = useState<{ text: string; rows: CatalogExercise[] }>({ text: '', rows: [] });
+  const [found, setFound] = useState<{ text: string; rows: CatalogExercise[]; failed: boolean }>({
+    text: '',
+    rows: [],
+    failed: false,
+  });
+  const [attempt, setAttempt] = useState(0); // a retry reads the same text again
   const [message, setMessage] = useState<string | null>(null);
   const [busy, once] = useSingleFlight();
   const text = query.trim();
@@ -38,14 +46,14 @@ export function ExerciseCatalog(props: {
     // A short pause so a typed word is one read.
     const timer = setTimeout(() => {
       void searchExerciseCatalog(text).then((result) => {
-        if (live) setFound({ text, rows: result.ok ? result.value : [] });
+        if (live) setFound({ text, rows: result.ok ? result.value : [], failed: !result.ok });
       });
     }, 300);
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [text, online]);
+  }, [text, online, attempt]);
 
   const pick = async (entry: CatalogExercise) => {
     setMessage(null);
@@ -54,6 +62,7 @@ export function ExerciseCatalog(props: {
     );
     if (!created.ok) return setMessage(commandText(created.error));
     let { exercise } = created.value;
+    let warning: string | undefined;
     const words = equipmentWords(entry.equipment);
     if (FEATURE_F_052 && words.length > 0 && !exercise.equipmentNeeded?.length) {
       const input = { exerciseId: exercise.id, baseRevision: exercise.revision, tags: words };
@@ -64,16 +73,20 @@ export function ExerciseCatalog(props: {
       );
       // The exercise exists either way, so it is picked and the missing equipment is said.
       if (tagged.ok) exercise = tagged.value;
-      else setMessage(tExerciseCatalog('picker.catalog.equipmentFailed'));
+      else warning = tExerciseCatalog('picker.catalog.equipmentFailed');
     }
-    onCreated(exercise);
+    onCreated(exercise, warning);
   };
 
-  const shown = (online && found.text === text ? found.rows : []).filter(
-    (entry) => !findSameName(entry.name, exercises),
-  );
+  const answered = online && text.length >= 2 && found.text === text;
+  const shown = (answered ? found.rows : []).filter((entry) => !findSameName(entry.name, exercises));
+  const retry = () => {
+    setFound({ text: '', rows: [], failed: false });
+    setAttempt((n) => n + 1);
+  };
   return (
     <>
+      {answered && found.failed ? <RetryBlock text={t('error.generic')} onRetry={retry} /> : null}
       {shown.length > 0 ? (
         <>
           <AppText accessibilityRole="header">{tExerciseCatalog('picker.catalog.title')}</AppText>

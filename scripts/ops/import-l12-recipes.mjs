@@ -16,7 +16,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isMain } from '../lib/is-main.mjs';
-import { ImportError, upsert as upsertCatalog } from './import-food-catalog.mjs';
+import { ImportError, parserEnv, upsert as upsertCatalog } from './import-food-catalog.mjs';
 
 export const SOURCE_URL = 'https://mta.ro/wp-content/uploads/2023/03/bibliografie%20concurs%20bucatari.pdf';
 const PORTIONS = 10;
@@ -166,12 +166,9 @@ export function parse(text) {
   const found = blocks(text);
   for (const block of found) {
     const { recipe, dish, skip } = parseRecipe(block);
-    if (dish) {
-      dishes.set(dish.title, dish);
-      continue;
-    }
-    const reason = skip ?? (recipes.has(recipe.title) ? 'duplicateTitle' : null);
+    const reason = skip ?? ((dish ? dishes.has(dish.title) : recipes.has(recipe.title)) ? 'duplicateTitle' : null);
     if (reason) skipped[reason] = (skipped[reason] ?? 0) + 1;
+    else if (dish) dishes.set(dish.title, dish);
     else recipes.set(recipe.title, { source: 'ro_army_l12', sourceCode: recipe.title, ...recipe });
   }
   return { found: found.length, recipes: [...recipes.values()], dishes: [...dishes.values()], skipped };
@@ -242,7 +239,11 @@ export async function run({ file, dryRun, databaseUrl, counts = {} }) {
       pdf = join(directory, 'l12.pdf');
       writeFileSync(pdf, Buffer.from(await response.arrayBuffer()));
     }
-    const text = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8', maxBuffer: 50_000_000 });
+    const text = execFileSync('pdftotext', ['-layout', pdf, '-'], {
+      encoding: 'utf8',
+      maxBuffer: 50_000_000,
+      env: parserEnv(),
+    });
     const { found, recipes, dishes, skipped } = parse(text);
     const catalog = catalogRows(
       recipes,
@@ -295,6 +296,7 @@ async function main() {
     console.error(
       `::error::l12 import: ${error instanceof ImportError ? error.message : (error.cause?.code ?? error.code ?? error.name)}`,
     );
+    console.error(`written before the failure: ${counts.written ?? 0}`);
     process.exit(1);
   }
 }

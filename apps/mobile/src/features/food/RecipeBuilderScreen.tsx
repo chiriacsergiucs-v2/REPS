@@ -46,6 +46,8 @@ import {
   Screen,
   StatusBanner,
   TextField,
+  useSubmitErrors,
+  type SubmitAttempt,
 } from '@reps/ui-native';
 import { useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -57,6 +59,7 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
+import { FoodPicker } from './FoodPicker.tsx';
 import { IngredientLines } from './IngredientLines.tsx';
 import { MissingRecipe } from './MissingRecipe.tsx';
 
@@ -145,6 +148,8 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
   const inFlight = useRef(false);
   const held = useRef<RecipeInput | null>(null);
   const rowKey = useRef(0);
+  const [attempt, setAttempt] = useState<SubmitAttempt | null>(null);
+  const fieldRef = useSubmitErrors(attempt);
   const foods = new Map(loaded.foods.map((f) => [f.id as string, f]));
   const own = loaded.foods.filter((f) => f.basis === 'per_100_g');
   const perPortion = recipePortionEnergy(draft, foods);
@@ -156,8 +161,11 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
     if (saved) foodRoutes.back();
   }, [saved]);
 
+  // The values stay as sent while a save is in flight or its answer is unknown.
+  const locked = busy || unconfirmed;
+
   const update = (next: Partial<Draft>): void => {
-    if (unconfirmed) return; // the values stay as sent until the answer is known
+    if (inFlight.current || unconfirmed) return;
     setFailure(null);
     setErrors({});
     setDraft((d) => ({ ...d, ...next }));
@@ -201,6 +209,16 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
     update({ typed: '', pending: [...draft.pending, ...rows] });
   };
 
+  /** Shows the refused fields, speaks them and focuses the first one. */
+  const refuse = (found: RecipeFormErrors): void => {
+    setErrors(found);
+    const fields = (['name', 'ingredients', 'weight', 'portions', 'cookMinutes'] as const).flatMap((field) => {
+      const key = found[field];
+      return key === undefined ? [] : [{ field, message: recipeText(key) }];
+    });
+    setAttempt({ messages: fields.map((f) => f.message), field: fields[0]?.field });
+  };
+
   const submit = (): void => {
     if (unconfirmed && held.current) return void send(held.current);
     const checked = validateRecipe({ name: draft.name, batchWeightGrams: draft.weight, ingredients: draft.lines });
@@ -212,7 +230,7 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
       found.cookMinutes = 'food.recipe.builder.cookMinutesWhole';
     const waiting = draft.pending.length > 0 || draft.typed.trim() !== '';
     if (waiting) found.ingredients = 'food.recipe.builder.linesPending';
-    if (!checked.ok || waiting || found.portions || found.cookMinutes) return setErrors(found);
+    if (!checked.ok || waiting || found.portions || found.cookMinutes) return refuse(found);
     const totals = recipeTotals(
       checked.value.ingredients.flatMap(({ foodId, grams }) => {
         const food = foods.get(foodId);
@@ -220,10 +238,13 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
       }),
     );
     if (!totals.ok && totals.error.field === 'energyUnit') {
-      return setErrors({ ingredients: 'food.recipe.builder.oneUnit' });
+      return refuse({ ingredients: 'food.recipe.builder.oneUnit' });
     }
     setErrors({});
-    if (!online) return setFailure(t('error.offlineWrite'));
+    if (!online) {
+      setAttempt({ messages: [t('error.offlineWrite')] });
+      return setFailure(t('error.offlineWrite'));
+    }
     const values = {
       ...checked.value,
       portions: portions === '' ? null : Number(portions),
@@ -243,12 +264,21 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
     <>
       <TextField
         label={tRecipe('food.recipe.builder.name')}
+        ref={fieldRef('name')}
         value={draft.name}
-        editable={!unconfirmed}
+        editable={!locked}
         onChangeText={(name) => update({ name })}
         {...withError(errors.name)}
       />
       <AppText accessibilityRole="header">{tRecipe('food.recipe.ingredients')}</AppText>
+      {start.staleLines && loaded.recipe?.ingredientLines?.length ? (
+        <>
+          <AppText color="muted">{t('food.recipe.storedLines')}</AppText>
+          {loaded.recipe.ingredientLines.map((text, index) => (
+            <ListRow key={index} title={text} />
+          ))}
+        </>
+      ) : null}
       {draft.lines.map((line, index) => {
         const food = foods.get(line.foodId);
         const name = loaded.names.get(line.foodId) ?? food?.name ?? t('food.entry.unnamed');
@@ -262,7 +292,7 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
                 variant="secondary"
                 label={t('action.delete')}
                 accessibilityLabel={t('a11y.itemAction', { action: t('action.delete'), item: name })}
-                disabled={unconfirmed}
+                disabled={locked}
                 onPress={() => update({ lines: draft.lines.filter((_, at) => at !== index) })}
               />
             }
@@ -273,14 +303,15 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
       <Button
         variant="secondary"
         label={tRecipe('food.recipe.builder.addIngredient')}
-        disabled={unconfirmed}
+        ref={fieldRef('ingredients')}
+        disabled={locked}
         onPress={() => setPicking(true)}
       />
       <IngredientLines
         typed={draft.typed}
         pending={draft.pending}
         foods={own}
-        disabled={unconfirmed}
+        disabled={locked}
         onTyped={(typed) => update({ typed })}
         onPropose={propose}
         onRow={(row) => update({ pending: draft.pending.map((r) => (r.key === row.key ? row : r)) })}
@@ -296,24 +327,27 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
         label={tRecipe('food.recipe.builder.weight')}
         hint={t('food.measure.g')}
         keyboardType="decimal-pad"
+        ref={fieldRef('weight')}
         value={draft.weight}
-        editable={!unconfirmed}
+        editable={!locked}
         onChangeText={(weight) => update({ weight })}
         {...withError(errors.weight)}
       />
       <TextField
         label={tRecipe('food.recipe.builder.portions')}
         keyboardType="number-pad"
+        ref={fieldRef('portions')}
         value={draft.portions}
-        editable={!unconfirmed}
+        editable={!locked}
         onChangeText={(portions) => update({ portions })}
         {...withError(errors.portions)}
       />
       <TextField
         label={tRecipe('food.recipe.builder.cookMinutes')}
         keyboardType="number-pad"
+        ref={fieldRef('cookMinutes')}
         value={draft.cookMinutes}
-        editable={!unconfirmed}
+        editable={!locked}
         onChangeText={(cookMinutes) => update({ cookMinutes })}
         {...withError(errors.cookMinutes)}
       />
@@ -324,7 +358,7 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
           { value: '', label: tRecipe('food.recipe.builder.noCost') },
           ...RECIPE_COST_LEVELS.map((level) => ({ value: level as string, label: t(`food.ideas.cost.${level}`) })),
         ]}
-        disabled={unconfirmed}
+        disabled={locked}
         onChange={(level) => update({ costLevel: level as Draft['costLevel'] })}
       />
       {perPortion ? <AppText>{tLines('food.recipe.lines.perPortion', { energy: perPortion })}</AppText> : null}
@@ -358,6 +392,9 @@ function IngredientSheet(props: {
   const [foodId, setFoodId] = useState<Uuid | null>(null);
   const [grams, setGrams] = useState('');
   const [errors, setErrors] = useState<{ food?: string; grams?: string }>({});
+  const [attempt, setAttempt] = useState<SubmitAttempt | null>(null);
+  const fieldRef = useSubmitErrors(attempt);
+  const dirty = foodId !== null || grams !== '';
   const reset = () => {
     setFoodId(null);
     setGrams('');
@@ -372,29 +409,39 @@ function IngredientSheet(props: {
     const parsed = parseDecimalRo(grams);
     const positive = parsed.ok && parsed.value !== '0' && !parsed.value.startsWith('-');
     if (!food || !positive) {
-      return setErrors({
+      const found = {
         ...(food ? {} : { food: tRecipe('food.recipe.builder.chooseFood') }),
         ...(positive ? {} : { grams: tRecipe('food.recipe.builder.weightPositive') }),
-      });
+      };
+      setAttempt({ messages: Object.values(found), field: food ? 'grams' : 'food' });
+      return setErrors(found);
     }
     reset();
     props.onAdd({ foodId: food.id, grams: grams.trim() });
   };
   return (
-    <BottomSheet open={props.open} title={tRecipe('food.recipe.builder.addIngredient')} onClose={close}>
+    <BottomSheet
+      open={props.open}
+      title={tRecipe('food.recipe.builder.addIngredient')}
+      onClose={close}
+      closeOnBackdrop={!dirty}
+    >
       {props.foods.length === 0 ? (
         <AppText>{t('food.personal.empty')}</AppText>
       ) : (
         <>
-          <ChoiceGroup<string>
+          {/* Remounted on each opening, so the search starts empty. */}
+          <FoodPicker
+            key={String(props.open)}
+            ref={fieldRef('food')}
             legend={tRecipe('food.recipe.builder.food')}
-            layout="stack"
             value={foodId}
             options={props.foods.map((food) => ({ value: food.id as string, label: food.name }))}
             onChange={(id) => setFoodId(id as Uuid)}
-            {...(errors.food ? { errorText: errors.food } : {})}
+            errorText={errors.food}
           />
           <TextField
+            ref={fieldRef('grams')}
             label={tRecipe('food.recipe.builder.grams')}
             hint={t('food.measure.g')}
             keyboardType="decimal-pad"

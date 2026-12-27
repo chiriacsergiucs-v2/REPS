@@ -3,13 +3,15 @@
 import { presetLayout, type PresetId } from '@reps/shared/dashboard-presets';
 import { ESTIMATED_1RM } from '@reps/shared/dashboard-specs-more';
 import { AppText, Surface, useTheme } from '@reps/ui-native';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { CLIENT_HOME_REGISTRY } from './registries.ts';
 import { LatestOneRM } from './views-more.tsx';
 import { CLIENT_HOME_VIEWS } from './views.tsx';
 
 export function PresetList({ preset, omit = [] }: { preset: PresetId; omit?: readonly string[] }) {
   const theme = useTheme();
+  // At a large font a half-width widget clips its text (1.4.4).
+  const { fontScale } = useWindowDimensions();
   const widgets = presetLayout(preset, CLIENT_HOME_REGISTRY).widgets.filter((w) => !omit.includes(w.type));
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
@@ -17,7 +19,7 @@ export function PresetList({ preset, omit = [] }: { preset: PresetId; omit?: rea
         const view = CLIENT_HOME_VIEWS[placement.type];
         const content = placement.type === ESTIMATED_1RM.type ? <LatestOneRM /> : view?.render(placement);
         return view ? (
-          <View key={placement.id} style={{ width: placement.size === 'S' ? '48.5%' : '100%' }}>
+          <View key={placement.id} style={{ width: placement.size === 'S' && fontScale <= 1.3 ? '48.5%' : '100%' }}>
             <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2, flexGrow: 1 }}>
               <AppText accessibilityRole="header" color="muted">
                 {view.title()}

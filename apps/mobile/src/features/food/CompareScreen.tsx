@@ -1,15 +1,10 @@
 // SCR-074 Compare foods on the phone (Task 261, F-101; web: food/ui/CompareScreen.tsx; Question 117): two foods side by
 // side, per 100 g; an unknown value reads "necunoscut", never 0 (BR-008). A personal food is offered only when its
 // values are per 100 g (nothing is converted); its energy in kJ reads unknown.
-import {
-  COMPARED_FIELDS,
-  foodPersonalFoods,
-  type ComparableFood,
-  type ComparedField,
-  type PersonalFood,
-} from '@reps/domain-food';
+import { COMPARED_FIELDS, type ComparedField, foodPersonalFoods } from '@reps/domain-food';
 import { t } from '@reps/i18n';
-import { tFoodMarks, type FoodMarksKey } from '@reps/i18n/food-marks';
+import { tFoodMarks } from '@reps/i18n/food-marks';
+import { COMPARED_LABEL, ownFood, type ChosenFood as Chosen } from '@reps/app-core/food-compare';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, BackControl, Button, Screen, useTheme } from '@reps/ui-native';
 import { usePreventRemove } from 'expo-router';
@@ -23,23 +18,6 @@ import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { CatalogSearch } from './CatalogSearch.tsx';
 import { decimalText } from './shared.ts';
-
-type Chosen = ComparableFood & { name: string };
-
-const LABEL: Record<ComparedField, FoodMarksKey> = {
-  energyKcalPer100g: 'food.compare.energy',
-  proteinPer100g: 'food.compare.protein',
-  fatPer100g: 'food.compare.fat',
-  carbohydratePer100g: 'food.compare.carbs',
-};
-
-const ownFood = (food: PersonalFood): Chosen => ({
-  name: food.name,
-  energyKcalPer100g: food.energyUnit === 'kcal' ? food.energyValue : null,
-  proteinPer100g: food.proteinPerBasis ?? null,
-  fatPer100g: food.fatPerBasis ?? null,
-  carbohydratePer100g: food.carbohydratePerBasis ?? null,
-});
 
 function OwnFoods({ accountId, onPick }: { accountId: AccountId; onPick: (food: Chosen) => void }) {
   const read = useCallback(() => foodPersonalFoods.listPersonalFoods({ accountId }), [accountId]);
@@ -134,12 +112,12 @@ export function CompareScreen() {
                   style={row}
                   accessible
                   accessibilityLabel={[
-                    tFoodMarks(LABEL[field]),
+                    tFoodMarks(COMPARED_LABEL[field]),
                     ...chosen.map((food) => [food?.name, value(food, field)].filter(Boolean).join(' ')),
                   ].join(', ')}
                 >
                   <View style={cell}>
-                    <AppText>{tFoodMarks(LABEL[field])}</AppText>
+                    <AppText>{tFoodMarks(COMPARED_LABEL[field])}</AppText>
                   </View>
                   {chosen.map((food, index) => (
                     <View key={index} style={cell}>

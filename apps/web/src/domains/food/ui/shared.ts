@@ -1,26 +1,33 @@
 // Text and error helpers shared by the food screens: every visible string goes through t() (QG-07, ADR-014), every
 // number through the model's formatters (BR-006) or Intl in ro-RO.
-import * as keys from '@reps/i18n/food-keys';
-import { baseCommandMessage, measuredAmount } from '@reps/i18n/food-keys';
-import { LOCALE, shortDate, t, type MessageKey } from '@reps/i18n';
+import { baseCommandMessage } from '@reps/i18n/food-keys';
+import { shortDate, type MessageKey } from '@reps/i18n';
 import type { AccountId, Uuid } from '@reps/shared/ids';
-import { parseCivilDate, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
-import {
-  type Basis,
-  type EnergyUnit,
-  type FoodEntry,
-  type PortionMeasure,
-  type PreparationState,
-  readDecimal,
-  type TargetNutrient,
-  type TargetUnit,
-  type Weekday,
-} from '@reps/domain-food/model';
+import type { CivilDate, IanaZone, Instant } from '@reps/shared/time';
+import { type Basis, readDecimal } from '@reps/domain-food/model';
 import type { FoodData } from '@reps/domain-food/data';
-import { decimalText, energyText } from '@reps/app-core/food';
 
-export { commandMessage, entriesText } from '@reps/app-core/food';
-export { decimalText, energyText };
+export {
+  AMOUNT_UNIT_KEY,
+  BASES,
+  BASIS_KEY,
+  commandMessage,
+  dateOr,
+  decimalText,
+  energyText,
+  entriesText,
+  entryName,
+  instantText,
+  MEASURE_KEY,
+  mlText,
+  NUTRIENT_LABEL,
+  portionText,
+  PREP_KEY,
+  ROUTE_KEY,
+  UNIT_KEY,
+  UNITS,
+  WEEKDAY_KEY,
+} from '@reps/app-core/food';
 
 /** In-app paths of the food routes, built by src/app from its route constants (UI-D02). */
 export interface FoodNav {
@@ -58,35 +65,6 @@ export interface FoodContext {
   now(): Instant;
 }
 
-export const UNIT_KEY: Record<EnergyUnit, MessageKey> = keys.UNIT_KEY;
-export const BASIS_KEY: Record<Basis, MessageKey> = keys.BASIS_KEY;
-export const PREP_KEY: Record<PreparationState, MessageKey> = keys.PREP_KEY;
-export const MEASURE_KEY: Record<PortionMeasure, MessageKey> = keys.MEASURE_KEY;
-
-export const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
-export const BASES: ReadonlyArray<Basis> = ['per_100_g', 'per_100_ml', 'per_serving'];
-export const mlFormat = new Intl.NumberFormat(LOCALE);
-
-export const NUTRIENT_LABEL: Record<TargetNutrient, MessageKey> = keys.NUTRIENT_LABEL;
-export const AMOUNT_UNIT_KEY: Record<TargetUnit, MessageKey> = keys.AMOUNT_UNIT_KEY;
-export const WEEKDAY_KEY: Record<Weekday, MessageKey> = keys.WEEKDAY_KEY;
-
-/** "150 g" — the portion in its measure. */
-export function portionText(entry: FoodEntry): string | null {
-  if (entry.portionQuantity === null || entry.portionMeasure === null) return null;
-  return measuredAmount(decimalText(entry.portionQuantity), Number(entry.portionQuantity), entry.portionMeasure);
-}
-
-export const entryName = (entry: FoodEntry): string => entry.foodName ?? t('food.entry.unnamed');
-
-export { shortDate };
-
-/** A server instant as local date and time in the entry's zone, e.g. "8 dec. 2026, 00:15". */
-export const instantText = (instant: Instant, zone: IanaZone): string =>
-  new Intl.DateTimeFormat(LOCALE, { timeZone: zone, dateStyle: 'medium', timeStyle: 'short' }).format(
-    new Date(instant),
-  );
-
 /** The message of a value field: empty or not a number, else negative (BR-001). */
 export const valueMessage = (raw: string): MessageKey =>
   readDecimal(raw) === null ? 'form.number' : 'form.notNegative';
@@ -103,15 +81,9 @@ export function portionMessage(raw: string, code: string, basis: Basis | null): 
   return readDecimal(raw) === null ? 'form.number' : 'food.form.portionPositive';
 }
 
-export { baseCommandMessage };
+export { baseCommandMessage, shortDate };
 
 /** Elapsed milliseconds since the form opened, measured on the device (AC-F014-07, D-421). */
 export const elapsedSince = (openedAt: number): number => Math.max(0, Math.round(performance.now() - openedAt));
-
-/** The draft's journal date when it is a calendar date, else `fallback` (the day a form returns to). */
-export function dateOr(raw: string, fallback: CivilDate): CivilDate {
-  const parsed = parseCivilDate(raw);
-  return parsed.ok ? parsed.value : fallback;
-}
 
 export { afterDialogClosed } from '../../../ui-kit/index.ts';

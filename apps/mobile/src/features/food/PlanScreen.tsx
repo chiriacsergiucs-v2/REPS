@@ -42,6 +42,8 @@ import {
   StatusBanner,
   TextButton,
   TextField,
+  useSubmitErrors,
+  type SubmitAttempt,
 } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -62,6 +64,7 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes } from '../routes.ts';
 import { LoadingLine, Section } from '../ui.tsx';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
+import { FoodPicker } from './FoodPicker.tsx';
 import { MEASURE_KEY, WEEKDAY_KEY } from './shared.ts';
 import { usePlanWeeks } from './use-plan-weeks.ts';
 
@@ -321,6 +324,8 @@ function AddMealForm(props: {
   const [days, setDays] = useState<ReadonlySet<Weekday>>(new Set());
   const [portion, setPortion] = useState('');
   const [errors, setErrors] = useState<AddMealErrors>({});
+  const [attempt, setAttempt] = useState<SubmitAttempt | null>(null);
+  const fieldRef = useSubmitErrors(attempt);
   const dirty = reference !== null || slot !== null || days.size > 0 || portion !== '';
   useEffect(() => {
     onDirty(dirty);
@@ -338,7 +343,12 @@ function AddMealForm(props: {
   const add = (): void => {
     const made = addedItems({ reference, slot, days, portion });
     setErrors(made.ok ? {} : made.error);
-    if (made.ok) onAdd(made.value);
+    if (made.ok) return onAdd(made.value);
+    const fields = (['reference', 'slot', 'days', 'portion'] as const).flatMap((field) => {
+      const message = made.error[field];
+      return message === undefined ? [] : [{ field, message }];
+    });
+    setAttempt({ messages: fields.map((f) => f.message), field: fields[0]?.field });
   };
   const cancel = () => (dirty ? confirmDiscard(onClose) : onClose());
 
@@ -348,15 +358,16 @@ function AddMealForm(props: {
         <AppText>{t('food.personal.empty')}</AppText>
       ) : (
         <>
-          <ChoiceGroup
+          <FoodPicker
+            ref={fieldRef('reference')}
             legend={tFoodMarks('food.compare.food')}
-            layout="stack"
             value={reference}
             options={options}
             onChange={setReference}
-            {...(errors.reference ? { errorText: errors.reference } : {})}
+            errorText={errors.reference}
           />
           <ChoiceGroup
+            ref={fieldRef('slot')}
             legend={tSlot('food.meals.slot')}
             layout="stack"
             value={slot}
@@ -365,9 +376,10 @@ function AddMealForm(props: {
             {...(errors.slot ? { errorText: errors.slot } : {})}
           />
           <AppText>{tPlan('food.plan.days')}</AppText>
-          {PLAN_WEEKDAYS.map((day) => (
+          {PLAN_WEEKDAYS.map((day, index) => (
             <Checkbox
               key={day}
+              {...(index === 0 ? { ref: fieldRef('days') } : {})}
               label={t(WEEKDAY_KEY[day])}
               checked={days.has(day)}
               onChange={(on) => {
@@ -380,6 +392,7 @@ function AddMealForm(props: {
           ))}
           {errors.days ? <ErrorCaption text={errors.days} /> : null}
           <TextField
+            ref={fieldRef('portion')}
             label={portionLabel}
             value={portion}
             keyboardType="decimal-pad"

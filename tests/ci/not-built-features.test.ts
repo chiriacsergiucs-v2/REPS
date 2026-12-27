@@ -1,5 +1,5 @@
 // Task 854 (D-729 catch-up): a feature listed in NOT_BUILT_FEATURES has no code behind it. No source file of an app or a
-// package names its id or its compile-time constant (features.ts lists them, feature-constants.d.ts declares them). When
+// package names its id or its compile-time constant (@reps/shared/features lists them, feature-constants.d.ts declares them). When
 // a feature gets code, it leaves the list in the same pull request.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,7 +12,7 @@ import {
   NOT_BUILT_FEATURES,
 } from '../../apps/web/src/app/features.ts';
 
-const listings = ['apps/web/src/app/features.ts', 'apps/web/src/app/feature-constants.d.ts'];
+const listings = ['packages/shared/src/features.ts', 'apps/web/src/app/feature-constants.d.ts'];
 const walk = (dir: string): string[] =>
   readdirSync(dir)
     .filter((name) => name !== 'node_modules')

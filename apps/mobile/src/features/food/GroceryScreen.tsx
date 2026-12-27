@@ -41,7 +41,9 @@ import {
   StatusBanner,
   TextField,
   useAnnounce,
+  useSubmitErrors,
   useTheme,
+  type SubmitAttempt,
 } from '@reps/ui-native';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -58,6 +60,8 @@ type Props = { accountId: AccountId; online: boolean; today: CivilDate };
 
 /** One command as it was sent; kept while unconfirmed so a retry is the same intent. */
 type Action = {
+  /** The answered list is the whole new state: nothing is read again. */
+  noReread?: boolean;
   /** A build from diary entries. */
   diary?: boolean;
   key: string;
@@ -98,6 +102,8 @@ function Grocery({ accountId, online, today }: Props) {
   const [said, setSaid] = useState('');
   const [dialog, setDialog] = useState<'add' | 'diary' | 'recipes' | 'clear' | null>(null);
   const [removing, setRemoving] = useState<{ id: Uuid; name: string } | null>(null);
+  /** Recipes of the last build that have no ingredient rows, so gave no lines. */
+  const [skipped, setSkipped] = useState<string[]>([]);
   const inFlight = useRef(false);
   useAnnounce(said, { everywhere: true });
 
@@ -127,7 +133,7 @@ function Grocery({ accountId, online, today }: Props) {
       setHeld(null);
       setAnswered((prev) => (prev && prev.revision > done.value.revision ? prev : done.value));
       action.done?.(done.value);
-      return reload();
+      return action.noReread ? undefined : reload();
     }
     const failure = done.error;
     if (failure.kind === 'offline') return setError(t('error.offlineWrite'));
@@ -162,6 +168,12 @@ function Grocery({ accountId, online, today }: Props) {
   };
 
   const build = (input: GroceryBuild, nothing: string): void => {
+    const plan = data?.plans.find((p) => p.id === input.planId);
+    const used = new Set<Uuid | null>(input.recipeIds ?? plan?.items.map((item) => item.recipeId) ?? []);
+    const without = (data?.recipes ?? [])
+      .filter((r) => used.has(r.id) && r.ingredients.length === 0)
+      .map((r) => r.name);
+    setSkipped([]);
     void run({
       key: pendingKey(accountId, 'food_build_grocery_list'),
       input,
@@ -169,7 +181,8 @@ function Grocery({ accountId, online, today }: Props) {
       send: (operationId) => foodGrocery.buildList(input, { operationId, accountId }),
       done: (built) => {
         setDialog(null);
-        if (built.items.length === 0) setError(nothing);
+        setSkipped(without);
+        if (built.items.length === 0) setError(without.length > 0 ? tGrocery('food.grocery.noLines') : nothing);
       },
     });
   };
@@ -185,6 +198,7 @@ function Grocery({ accountId, online, today }: Props) {
     void run({
       key: pendingKey(accountId, 'food_check_grocery_item', item.id),
       input,
+      noReread: true,
       send: (operationId) => foodGrocery.checkItem(input, { operationId, accountId }),
     });
   };
@@ -207,15 +221,14 @@ function Grocery({ accountId, online, today }: Props) {
                   onChange={(on) => check(item, on)}
                 />
               </View>
-              {locked ? null : (
-                <MenuButton
-                  label={t('food.entry.menu', { name })}
-                  closeLabel={t('action.cancel')}
-                  items={[
-                    { label: t('action.delete'), tone: 'danger', onPress: () => setRemoving({ id: item.id, name }) },
-                  ]}
-                />
-              )}
+              <MenuButton
+                label={t('food.entry.menu', { name })}
+                closeLabel={t('action.cancel')}
+                disabled={locked}
+                items={[
+                  { label: t('action.delete'), tone: 'danger', onPress: () => setRemoving({ id: item.id, name }) },
+                ]}
+              />
             </View>
           );
         })}
@@ -261,6 +274,9 @@ function Grocery({ accountId, online, today }: Props) {
                 />
               ) : null}
             </>
+          ) : null}
+          {skipped.length > 0 ? (
+            <StatusBanner message={tGrocery('food.grocery.notIncluded', { names: skipped.join(', ') })} />
           ) : null}
           {rows(false)}
           {rows(true)}
@@ -311,7 +327,7 @@ function Grocery({ accountId, online, today }: Props) {
           busy={busy}
           error={error}
           onClose={() => show(null)}
-          onBuild={(recipeIds) => build({ recipeIds }, t('error.generic'))}
+          onBuild={(recipeIds) => build({ recipeIds }, tGrocery('food.grocery.noLines'))}
         />
       ) : null}
       <ConfirmDialog
@@ -336,6 +352,7 @@ function Grocery({ accountId, online, today }: Props) {
         tone="danger"
         onConfirm={() => {
           setDialog(null);
+          setSkipped([]);
           // Only the lines on screen are named, so one added elsewhere since stays.
           save('clear', { removeIds: items.map((item) => item.id) });
         }}
@@ -354,6 +371,8 @@ function AddItemSheet(props: SheetBase & { onAdd: (line: NonNullable<GrocerySave
   const [quantity, setQuantity] = useState('');
   const [unit, setUnit] = useState<GroceryUnit | null>(null);
   const [errors, setErrors] = useState<AddErrors>({});
+  const [attempt, setAttempt] = useState<SubmitAttempt | null>(null);
+  const fieldRef = useSubmitErrors(attempt);
   // Asked inside the sheet: iOS presents no alert over a modal that is up.
   const [asking, setAsking] = useState(false);
   const dirty = name !== '' || quantity !== '' || unit !== null;
@@ -366,6 +385,8 @@ function AddItemSheet(props: SheetBase & { onAdd: (line: NonNullable<GrocerySave
     if (!positive) found.quantity = t(amount === null ? 'form.number' : 'food.targets.invalid');
     if (unit === null) found.unit = tPlan('food.plan.choiceNeeded');
     setErrors(found);
+    const messages = Object.values(found);
+    if (messages.length > 0) setAttempt({ messages, field: Object.keys(found)[0] });
     if (name.trim() === '' || !positive || unit === null) return;
     props.onAdd({ label: name.trim(), quantity: amount, unit });
   };
@@ -386,6 +407,7 @@ function AddItemSheet(props: SheetBase & { onAdd: (line: NonNullable<GrocerySave
       ) : (
         <>
           <TextField
+            ref={fieldRef('name')}
             label={t('food.personal.name')}
             value={name}
             onChangeText={setName}
@@ -393,6 +415,7 @@ function AddItemSheet(props: SheetBase & { onAdd: (line: NonNullable<GrocerySave
             {...(errors.name ? { errorText: errors.name } : {})}
           />
           <TextField
+            ref={fieldRef('quantity')}
             label={t('food.targets.amount')}
             keyboardType="decimal-pad"
             value={quantity}
@@ -400,6 +423,7 @@ function AddItemSheet(props: SheetBase & { onAdd: (line: NonNullable<GrocerySave
             {...(errors.quantity ? { errorText: errors.quantity } : {})}
           />
           <ChoiceGroup
+            ref={fieldRef('unit')}
             legend={t('food.form.unit')}
             value={unit}
             options={GROCERY_UNITS.map((value) => ({ value, label: groceryUnitLabel(value) }))}

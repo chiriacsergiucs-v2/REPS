@@ -1,11 +1,11 @@
 // SCR-059 About (screens.md; ADR-027, WP-083): the app, this build and the data controller's name, CUI and Reg. Com.
 // number from release configuration, with a link to the privacy notice (SCR-058).
+import { ScreenTitle } from '../../ui-kit/index.ts';
 import type { ReactElement } from 'react';
 import type { ControllerResult } from '../../platform/controller.ts';
 import { t } from '@reps/i18n';
 import { BackButton } from '../BackButton.tsx';
 import { href } from '../router.tsx';
-import { ScreenTitle } from '../ScreenTitle.tsx';
 import { ControllerDetails } from './ControllerDetails.tsx';
 
 export interface AboutProps {

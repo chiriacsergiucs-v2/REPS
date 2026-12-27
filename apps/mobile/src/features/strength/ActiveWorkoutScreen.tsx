@@ -71,7 +71,7 @@ function ExercisePicker(props: {
   exercises: Exercise[];
   online: boolean;
   onPick: (exercise: Exercise) => void;
-  onCreated: (exercise: Exercise) => void;
+  onCreated: (exercise: Exercise, warning?: string) => void;
   onClose: () => void;
 }) {
   const theme = useTheme();
@@ -708,9 +708,10 @@ export function ActiveWorkoutScreen() {
               exercises={exercises}
               online={online}
               onPick={(exercise) => void choose(exercise)}
-              onCreated={(exercise) => {
+              onCreated={(exercise, warning) => {
                 setExercises((all) => (all.some((e) => e.id === exercise.id) ? all : [...all, exercise]));
                 void choose(exercise);
+                if (warning) setMessage(warning);
               }}
               onClose={closeSheet}
             />

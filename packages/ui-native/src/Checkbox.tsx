@@ -9,6 +9,8 @@ import { MIN_TARGET } from './target.ts';
 export type CheckboxProps = {
   /** Already translated label; it is also the accessibility label. */
   label: string;
+  /** Already translated name for screen readers, when the visible label does not say which group it belongs to. */
+  accessibilityLabel?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
   /** Already translated error text; shown under the box when set. */
@@ -19,14 +21,22 @@ export type CheckboxProps = {
 };
 
 /** A labelled box the person ticks; the state is read out by screen readers, never colour alone. */
-export function Checkbox({ label, checked, onChange, errorText, disabled = false, ref }: CheckboxProps) {
+export function Checkbox({
+  label,
+  accessibilityLabel = label,
+  checked,
+  onChange,
+  errorText,
+  disabled = false,
+  ref,
+}: CheckboxProps) {
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space1 }}>
       <Pressable
         {...(ref ? { ref } : {})}
         accessibilityRole="checkbox"
-        accessibilityLabel={label}
+        accessibilityLabel={accessibilityLabel}
         accessibilityHint={errorText}
         accessibilityState={{ checked, disabled }}
         disabled={disabled}

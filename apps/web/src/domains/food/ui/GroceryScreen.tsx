@@ -91,6 +91,8 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [said, setSaid] = useState('');
+  // The names of the copied recipes the last build left out: they have no ingredient rows.
+  const [skipped, setSkipped] = useState<string[]>([]);
   const [dialog, setDialog] = useState<'add' | 'diary' | 'recipes' | 'clear' | null>(null);
   const [removing, setRemoving] = useState<{ id: Uuid; name: string; row: Element | null } | null>(null);
   const inFlight = useRef(false);
@@ -166,7 +168,9 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
     });
   };
 
-  const build = (input: GroceryBuild, nothing: string): void => {
+  const build = (input: GroceryBuild, nothing: string, recipeIds: ReadonlyArray<Uuid | null> = []): void => {
+    const left = (data?.recipes ?? []).filter((r) => r.ingredients.length === 0 && recipeIds.includes(r.id));
+    setSkipped([]);
     void run({
       key: pendingKey(accountId, 'food_build_grocery_list'),
       input,
@@ -174,8 +178,10 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
       send: (operationId) => grocery.buildList(input, { operationId, accountId }),
       done: (built) => {
         setDialog(null);
-        if (built.items.length === 0) setError(nothing);
-        else setBuilt((n) => n + 1);
+        setSkipped(left.map((r) => r.name));
+        if (built.items.length > 0) setBuilt((n) => n + 1);
+        // Where only copied recipes were asked for, their notice says why the list is empty.
+        else if (left.length === 0) setError(nothing);
       },
     });
   };
@@ -183,7 +189,11 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
   const fromPlan = (): void => {
     const plan = weekPlan(data?.plans ?? [], weekStartOf(today));
     if (!plan) return setError(tPlan('food.plan.dayEmpty'));
-    build({ planId: plan.id }, tPlan('food.plan.dayEmpty'));
+    build(
+      { planId: plan.id },
+      tPlan('food.plan.dayEmpty'),
+      plan.items.map((item) => item.recipeId),
+    );
   };
 
   const check = (item: GroceryItem, checked: boolean, row: Element | null): void => {
@@ -277,6 +287,9 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
           <p role="status" className="visually-hidden">
             {said}
           </p>
+          <p role="status">
+            {skipped.length > 0 ? tGrocery('food.grocery.notIncluded', { names: skipped.join(', ') }) : ''}
+          </p>
           <Button variant="primary" locked={locked} onPress={() => show('add')}>
             {tGrocery('food.grocery.add')}
           </Button>
@@ -315,7 +328,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
           busy={busy}
           error={error}
           onClose={() => show(null)}
-          onBuild={(recipeIds) => build({ recipeIds }, t('error.generic'))}
+          onBuild={(recipeIds) => build({ recipeIds }, t('error.generic'), recipeIds)}
         />
       ) : null}
       <ConfirmDialog
@@ -345,6 +358,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
           setDialog(null);
           // Only the lines on screen are named, so one added elsewhere since stays.
           const removeIds = items.map((item) => item.id);
+          setSkipped([]);
           afterDialogClosed(() => save('clear', { removeIds }, () => heading.current?.focus()));
         }}
         onCancel={() => show(null)}

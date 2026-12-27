@@ -28,6 +28,7 @@ import {
   instantText,
   portionText,
   PREP_KEY,
+  ROUTE_KEY,
   shortDate,
   UNIT_KEY,
   type FoodContext,
@@ -66,13 +67,6 @@ export function NutrientList(props: { protein: Decimal | null; fat: Decimal | nu
     </dl>
   );
 }
-
-const ROUTE_KEY: Record<FoodEntry['route'], MessageKey> = {
-  manual: 'food.route.label',
-  copy: 'food.route.copy',
-  catalog: 'food.route.catalog',
-  energy_only: 'food.entry.energyOnly',
-};
 
 /** CMP-106 FoodEntryDetails. */
 function FoodEntryDetails({

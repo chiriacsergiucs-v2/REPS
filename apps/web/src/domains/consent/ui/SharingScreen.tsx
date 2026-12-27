@@ -6,11 +6,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { AccountId, Uuid } from '@reps/shared/ids';
-import { Button, ConfirmDialog, LoadingState, useLoad } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog, LoadingState, useLoad, ScreenTitle } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import { CATEGORIES, type Category, type Connection, type GrantState } from '@reps/domain-consent/model';
 import { categoryName, formatDateTime, stateName } from './format.ts';
-import { RetryBlock, Title } from './parts.tsx';
+import { RetryBlock } from './parts.tsx';
 import './consent.css';
 
 export interface SharingScreenProps {
@@ -82,7 +82,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
     return (
       <div className="screen consent">
         {notFound ? (
-          <Title>{t('notFound.title')}</Title>
+          <ScreenTitle>{t('notFound.title')}</ScreenTitle>
         ) : (
           <RetryBlock onRetry={reloadConnection} error={connection.error} />
         )}
@@ -94,7 +94,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
     // Only the owning client changes grants (AC-F002-04; the server refuses the trainer anyway).
     return (
       <div className="screen consent">
-        <Title>{t('notFound.title')}</Title>
+        <ScreenTitle>{t('notFound.title')}</ScreenTitle>
       </div>
     );
   }
@@ -140,7 +140,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
 
   return (
     <div className="screen consent">
-      <Title>{t('sharing.title', { trainer })}</Title>
+      <ScreenTitle>{t('sharing.title', { trainer })}</ScreenTitle>
       <p className="consent__identity">{t('inv.identity', { trainer, email: c.trainerEmail })}</p>
       {stale ? (
         <p role="alert" className="consent__alert">

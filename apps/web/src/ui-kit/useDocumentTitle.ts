@@ -1,5 +1,5 @@
-// Names the document after the screen, as app/ScreenTitle.tsx does, for the domain screens that draw their own h1
-// (domains may not import src/app). `null` leaves the title as it is, e.g. while the screen's name is still unknown.
+// Names the document after the screen, as ScreenTitle.tsx does, for the domain screens that draw their own h1.
+// `null` leaves the title as it is, e.g. while the screen's name is still unknown.
 import { useEffect } from 'react';
 import { t } from '@reps/i18n';
 

@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { KitStateView, READY, type KitState } from './KitState.tsx';
+import { notePress } from './modal-focus.ts';
 import { useTheme } from './theme.tsx';
 import { MIN_TARGET } from './target.ts';
 
@@ -43,8 +44,10 @@ export function Chip({ text, selected, onPress, state = READY, disabled = false 
       accessibilityRole="button"
       accessibilityLabel={text}
       accessibilityState={{ disabled, ...(selected === undefined ? {} : { selected }) }}
-      onPress={() => {
-        if (!disabled) onPress();
+      onPress={(event) => {
+        if (disabled) return;
+        notePress(event);
+        onPress();
       }}
     >
       {pill}

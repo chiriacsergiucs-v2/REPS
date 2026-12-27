@@ -5,9 +5,10 @@
 // held operation id (ADR-010): a second press while one is in flight does nothing, and a retry after an unconfirmed
 // answer reuses the id, so the lines are written once. Energy-only entries have no label basis and are not offered
 // (BR-002). No sharing, no editing of lines, no delete (no command exists for it). Texts through t().
+import { savedMealMessage } from '@reps/app-core/food-forms';
 import { useEffect, useId, useRef, useState, type ComponentType, type ReactElement } from 'react';
-import { t, type MessageKey } from '@reps/i18n';
-import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { t } from '@reps/i18n';
+import { pendingKey, runWithPending } from '@reps/backend';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import type { Uuid } from '@reps/shared/ids';
 import { savedMealLineFromEntry, savedMealTotals, type FoodEntry, type SavedMeal } from '@reps/domain-food/model';
@@ -24,7 +25,7 @@ import {
   useFocusRefusal,
 } from '../../../ui-kit/index.ts';
 import { DayTotalsLines } from './FoodDayScreen.tsx';
-import { baseCommandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
+import { energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 import './food.css';
 
 export interface SavedMealScreenProps extends FoodContext {
@@ -39,17 +40,6 @@ export const SaveMealLink: ComponentType<FoodContext & { date: CivilDate }> = ({
     {t('food.savedMeal.saveAction')}
   </a>
 );
-
-function failMessage(error: CommandError<{ kind: string }>, fallback: MessageKey): MessageKey {
-  const base = baseCommandMessage(error);
-  if (base) return base;
-  switch (error.kind) {
-    case 'not_found':
-      return 'food.detail.missing';
-    default:
-      return fallback;
-  }
-}
 
 type Meals =
   { kind: 'loading' } | { kind: 'ready'; meals: SavedMeal[] } | { kind: 'error'; error: { readonly kind: string } };
@@ -100,7 +90,7 @@ export function SavedMealScreen(props: SavedMealScreenProps): ReactElement {
     );
     inFlight.current.delete(meal.id);
     setBusyId(null);
-    if (!done.ok) return setStatus({ tone: 'error', text: t(failMessage(done.error, 'error.generic')) });
+    if (!done.ok) return setStatus({ tone: 'error', text: t(savedMealMessage(done.error)) });
     setStatus({
       tone: 'ok',
       text: t('food.savedMeal.logged', { name: meal.name }),
@@ -235,7 +225,7 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
     );
     inFlight.current = false;
     setBusy(false);
-    if (!done.ok) return setMessage({ tone: 'error', text: t(failMessage(done.error, 'error.generic')) });
+    if (!done.ok) return setMessage({ tone: 'error', text: t(savedMealMessage(done.error)) });
     setMessage({ tone: 'ok', text: t('food.savedMeal.saved') });
     setName('');
     setPicked(new Set());

@@ -3,10 +3,10 @@
 // target, protocol or advice. Owner-only. The elapsed time is computed on the device from the stored start. The correction
 // picks the date and time in the native date and time picker (DateField, Question 763) as YYYY-MM-DDTHH:MM in the journal's
 // zone; an unreadable value still shows the invalid-time message.
-import { LOCALE, t, type MessageKey } from '@reps/i18n';
-import { fastDuration, foodData, type Fast } from '@reps/domain-food';
+import { t, type MessageKey } from '@reps/i18n';
+import { foodData, type Fast } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
-import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
+import { type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, IconButton, List, ListRow, StatusBanner, useFormFocus, useTheme } from '@reps/ui-native';
 import { useEffect, useRef, useState, type ComponentRef, type Ref } from 'react';
 import { AccessibilityInfo, View, type Text } from 'react-native';
@@ -19,27 +19,9 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { fastMessage } from '@reps/app-core/food';
+import { durationText, fromLocalInput, toLocalInput, whenText } from '@reps/app-core/food-fasting';
 
 const HISTORY = 5;
-
-/** "Durată: 16 h 5 min"; nothing when the end is before the start (the error stays a value, never a clamp). */
-function durationText(fast: Fast, now: Instant): string | null {
-  const d = fastDuration({ startedAt: fast.startedAt, endedAt: fast.endedAt, now });
-  if (!d.ok) return null;
-  return t('food.fasting.elapsed', { h: String(Math.floor(d.value.minutes / 60)), m: String(d.value.minutes % 60) });
-}
-
-const toLocalInput = (instant: Instant, zone: IanaZone): string => {
-  const wall = wallClock(instant, zone);
-  return `${wall.date}T${wall.time}`;
-};
-const fromLocalInput = (value: string, zone: IanaZone): Instant | null => {
-  const [date, time] = value.trim().split('T');
-  if (!date || !time) return null;
-  return instantsAt(date as CivilDate, time.slice(0, 5), zone)[0] ?? null;
-};
-const whenText = (instant: Instant, zone: IanaZone): string =>
-  new Intl.DateTimeFormat(LOCALE, { timeZone: zone, dateStyle: 'short', timeStyle: 'short' }).format(new Date(instant));
 
 function EditForm({
   headingRef,

@@ -26,9 +26,9 @@ import {
   type ChartPoint,
   type Load,
   ReadError,
+  ScreenTitle,
 } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
-import { ScreenTitle } from '../ScreenTitle.tsx';
 import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
 

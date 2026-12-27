@@ -15,11 +15,12 @@ import {
   useToast,
   useLoad,
   useFocusAfterRemoval,
+  ScreenTitle,
 } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import type { PendingInvitation } from '@reps/domain-consent/model';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
-import { RetryBlock, Title } from './parts.tsx';
+import { RetryBlock } from './parts.tsx';
 import './consent.css';
 
 export interface PendingInvitationsScreenProps {
@@ -79,7 +80,7 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
   const rows = list.status === 'ready' ? list.value.filter((r) => !gone.has(r.id)) : [];
   return (
     <div ref={screen} className="screen consent">
-      <Title>{t('pending.title')}</Title>
+      <ScreenTitle>{t('pending.title')}</ScreenTitle>
       {issued ? (
         <InviteLinkPanel
           token={issued.token}

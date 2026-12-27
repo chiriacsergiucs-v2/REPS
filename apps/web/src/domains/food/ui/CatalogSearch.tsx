@@ -205,6 +205,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
               value={query}
               onChange={setQuery}
               maxLength={CATALOG_QUERY_MAX_LENGTH}
+              search
               {...(problem
                 ? { error: t(problem === 'too_short' ? 'food.catalog.search.short' : 'food.catalog.search.manyWords') }
                 : {})}

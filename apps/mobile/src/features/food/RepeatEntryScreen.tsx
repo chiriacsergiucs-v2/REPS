@@ -4,39 +4,22 @@
 // (QG-15). Confirm sends one command with one operation id: an unconfirmed answer locks the list and Retry resends the same
 // id and dates (BR-019); offline sends nothing and keeps the dates. Each date is picked in the native date picker
 // (DateField, Question 763); Adaugă checks it with addRepeatDate, as before.
+import { REPEAT_PROBLEM_KEY, repeatMessage, repeatText } from '@reps/app-core/food-forms';
 import { t, formatCivilDate, type MessageKey } from '@reps/i18n';
-import { addRepeatDate, foodData, REPEAT_MAX_DATES, type RepeatDateProblem, type RepeatError } from '@reps/domain-food';
+import { addRepeatDate, foodData, REPEAT_MAX_DATES } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { AppText, BackControl, Button, IconButton, List, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
-import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes } from '../routes.ts';
-import { commandMessage, entryName } from './shared.ts';
+import { entryName } from './shared.ts';
 import { MissingEntry } from './EntryDetailScreen.tsx';
 import { useLoad } from '../useLoad.ts';
 import { LoadingLine } from '../ui.tsx';
-
-const PROBLEM_KEY: Record<RepeatDateProblem, MessageKey> = {
-  source_day: 'food.repeat.sameDay',
-  duplicate: 'food.repeat.duplicate',
-  too_many: 'food.repeat.limit',
-};
-
-const limitText = t('food.repeat.limit', { max: String(REPEAT_MAX_DATES) });
-const say = (key: MessageKey): string => (key === 'food.repeat.limit' ? limitText : t(key));
-
-function repeatMessage(error: CommandError<RepeatError>): MessageKey {
-  if (error.kind === 'invalid' && error.field === 'dates') {
-    if (error.code === 'too_many') return 'food.repeat.limit';
-    if (error.code === 'duplicate') return 'food.repeat.duplicate';
-    return 'food.repeat.none';
-  }
-  return commandMessage(error as Exclude<CommandError<RepeatError>, { field: 'dates' }>);
-}
 
 type Sent = { key: string; input: { sourceId: Uuid; dates: CivilDate[] } };
 
@@ -82,7 +65,7 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
     const date = parseCivilDate(picked);
     if (!date.ok) return setProblem('food.repeat.pickDate');
     const next = addRepeatDate(dates, entry.journalDate, date.value);
-    if (!next.ok) return setProblem(PROBLEM_KEY[next.error]);
+    if (!next.ok) return setProblem(REPEAT_PROBLEM_KEY[next.error]);
     setDates(next.value);
     setPicked('');
     setProblem(null);
@@ -148,7 +131,7 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
           setPicked(value);
           setProblem(null);
         }}
-        {...(full ? { errorText: limitText } : problem ? { errorText: say(problem) } : {})}
+        {...(full ? { errorText: repeatText('food.repeat.limit') } : problem ? { errorText: repeatText(problem) } : {})}
       />
       <Button variant="secondary" label={t('food.repeat.add')} disabled={full || locked || !entry} onPress={add} />
       <AppText accessibilityRole="header">{t('food.repeat.chosen')}</AppText>
@@ -177,7 +160,7 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
           message={created === 1 ? t('food.repeat.savedOne') : t('food.repeat.savedMany', { n: String(created) })}
         />
       ) : null}
-      {message ? <StatusBanner tone="error" message={say(message)} /> : null}
+      {message ? <StatusBanner tone="error" message={repeatText(message)} /> : null}
       {state === 'saving' ? <StatusBanner message={t('state.saving')} /> : null}
       {state === 'unconfirmed' ? (
         <Button label={t('action.retry')} onPress={() => void attempt()} />

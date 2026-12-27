@@ -124,7 +124,7 @@ describe.each(WIDTHS)('SCR-100 kitchen mode at %i px', (width) => {
     expect(screen.getByText(position(1, 2))).toBeTruthy();
   });
 
-  test('a step with minutes has a timer that stops on leaving the step', async () => {
+  test('a step with minutes has a timer that keeps running on other steps', async () => {
     server([step(1, 'Fierbe.', 2), step(2, 'Servește.')]);
     const { user } = open();
     await screen.findByText('Fierbe.');
@@ -132,10 +132,12 @@ describe.each(WIDTHS)('SCR-100 kitchen mode at %i px', (width) => {
     await user.click(button(start));
     expect(screen.getByText(tPrep('food.kitchen.timer.left', { time: '2:00' }))).toBeTruthy();
     await user.click(button(tPrep('food.kitchen.next')));
+    expect(screen.getByText(/Pasul 1/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: start })).toBeNull();
     await user.click(button(tPrep('food.kitchen.back')));
+    expect(screen.queryByRole('button', { name: start })).toBeNull();
+    await user.click(button(tPrep('food.kitchen.timer.stop')));
     expect(button(start)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: tPrep('food.kitchen.timer.stop') })).toBeNull();
   });
 
   test('the end of the time is announced', async () => {

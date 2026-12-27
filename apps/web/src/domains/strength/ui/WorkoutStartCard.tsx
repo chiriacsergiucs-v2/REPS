@@ -20,7 +20,7 @@ type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
 export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElement {
   const { data, accountId, nav, now, zone, online } = ctx;
   const [draft, setDraft] = useState<DraftState>('loading');
-  const [sessions, setSessions] = useState<WorkoutSession[]>([]);
+  const [sessions, setSessions] = useState<WorkoutSession[] | 'failed'>([]);
   const [conflict, setConflict] = useState<WorkoutDraft | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -32,7 +32,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   const [noted, setNoted] = useState<WorkoutSession | null>(null);
   // Task 782: the card shows the newest session, so it reads one.
   const loadSessions = useCallback(
-    () => data.listSessions(null, null, 1).then((r): WorkoutSession[] => (r.ok ? r.value : [])),
+    () => data.listSessions(null, null, 1).then((r): WorkoutSession[] | 'failed' => (r.ok ? r.value : 'failed')),
     [data],
   );
 
@@ -54,7 +54,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
 
   // Task 880: the newest session with an unread note reads only the unread sessions, a few at a time, unless the newest
   // session is one of them. A session that cannot be read is left out.
-  const newest = sessions[0];
+  const newest = sessions === 'failed' ? undefined : sessions[0];
   useEffect(() => {
     let live = true;
     const find = async () => {
@@ -133,8 +133,13 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
     setDraft(null);
   };
 
+  const reloadSessions = async () => {
+    setSessions([]); // a second failure is announced again
+    setSessions(await loadSessions());
+  };
+
   const current = typeof draft === 'object' ? draft : null;
-  const last = sessions[0] ?? null;
+  const last = newest ?? null;
   const withNote = noted && unread.has(noted.id) ? noted : null;
   return (
     <div className="strength__card">
@@ -163,6 +168,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
         </Button>
       ) : null}
       <Problem text={message} />
+      {sessions === 'failed' ? <ReadError text={t('error.generic')} onRetry={() => void reloadSessions()} /> : null}
       {last ? (
         <p>
           {t('journal.lastSession', { date: shortDate(last.sessionDate, today), sets: setsText(last.sets.length) })}

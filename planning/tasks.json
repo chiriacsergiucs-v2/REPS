@@ -47830,7 +47830,7 @@
       "title": "More catalog information: portion weights, fibre, sugar, saturated fat, salt, allergens, ingredients and exercise muscle groups",
       "epic": 5,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -47842,11 +47842,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "PR #542 merged 2026-12-27, staging deploy run 52076246795 and Food catalog import run 52076796930 succeeded; staging database holds extra facts on 17331 Open Food Facts and 8121 USDA rows and muscle groups on 1646 exercises. Screens checked on a local stack with the merged code: portion buttons, extra values, allergens, ingredients and muscle names show. Open: the extra values do not prefill the entry nutrient fields; some portion labels are raw source text. Not on production.",
       "history": [
         {
           "date": "2026-12-27",
           "note": "Created from the owner choice of 2026-12-27."
+        },
+        {
+          "date": "2026-12-27",
+          "note": "Merged, deployed to staging, data loaded; screens checked locally."
         }
       ],
       "was": [],

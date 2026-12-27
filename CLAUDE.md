@@ -119,6 +119,7 @@ Failures CI has caught more than once:
 - A change to `apps/mobile` or a package it imports also runs the mobile jest suite (the `test` script of `apps/mobile`).
 - A change to imports or package dependencies runs `pnpm test:unit` (boundary tests are not "related" tests).
 - `apps/mobile/src/features/<domain>` follows the domain matrix: a piece of another domain is passed in from the route.
+- `pnpm legal:check` writes `planning/tasks.json`: run it only when asked, and check `git status` before `git add -A`.
 - A new table or view is classified in `supabase/tests/data_paths.json`, or the staging deploy check (T-200) fails.
 
 ## Grounding

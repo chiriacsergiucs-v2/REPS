@@ -12,9 +12,11 @@ create function tap.connect(p_name text) returns integer language plpgsql as $$
 declare v_pid integer;
 begin
   -- The server's own network address, so the password of the local stack is asked for (dblink refuses trust logins).
+  -- Over a local socket (sql-test-summary.sh) there is no address, so the database container's name is used.
   perform extensions.dblink_connect(p_name, format(
     'host=%s port=%s dbname=%s user=postgres password=postgres',
-    host(inet_server_addr()), inet_server_port(), current_database()));
+    coalesce(host(inet_server_addr()), 'supabase_db_reps'),
+    coalesce(inet_server_port(), current_setting('port')::integer), current_database()));
   perform extensions.dblink_exec(p_name, 'set statement_timeout = ''20s''');
   select t.pid into v_pid from extensions.dblink(p_name, 'select pg_backend_pid()') t(pid integer);
   return v_pid;

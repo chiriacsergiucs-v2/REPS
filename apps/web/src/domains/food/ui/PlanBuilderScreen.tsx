@@ -369,7 +369,7 @@ function Builder(
       </Button>
 
       {preview ? (
-        <section aria-label={tPlan('food.plan.generate.preview')}>
+        <section className="food__edit" aria-label={tPlan('food.plan.generate.preview')}>
           <h2 ref={previewHeading} tabIndex={-1}>
             {tPlan('food.plan.generate.preview')}
           </h2>

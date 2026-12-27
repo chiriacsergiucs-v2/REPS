@@ -202,3 +202,13 @@ describe('plan builder', () => {
     expect(screen.getByRole('checkbox', { name: cell })).toBeChecked();
   });
 });
+
+describe('plan builder recipes', () => {
+  it('names each checkbox by recipe and meal', async () => {
+    planReads();
+    await open(<PlanBuilderScreen variant="goal" grid={false} />);
+    for (const slot of SLOTS) {
+      expect(await screen.findByRole('checkbox', { name: `Terci, ${slot.label}` })).toBeTruthy();
+    }
+  });
+});

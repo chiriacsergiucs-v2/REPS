@@ -58,24 +58,21 @@ export interface CircleData {
   ): Promise<Result<unknown, CommandError<CircleError>>>;
 }
 
-type EventRow = { id: string; kind: CircleKind; occurred_at: string; actor_id: string | null; recorded_role: string };
-
 export const circleData: CircleData = {
   async listCircles() {
-    const members = await query<{ circle_id: string; role: string }>('consent_circle_members', 'circle_id, role');
+    const [members, circles, permissions, guarded] = await Promise.all([
+      query<{ circle_id: string; role: string }>('consent_circle_members', 'circle_id, role'),
+      query<{ id: string; subject_profile_id: string }>('consent_circles', 'id, subject_profile_id'),
+      query<{ circle_id: string; category: CircleKind; can_write: boolean }>(
+        'consent_circle_permissions',
+        'circle_id, category, can_write',
+      ),
+      // Row-level security shows a dependent profile to its guardian only.
+      query<{ id: string }>('identity_dependent_profiles', 'id'),
+    ]);
     if (!members.ok) return err(readError(members.error));
-    const circles = await query<{ id: string; subject_profile_id: string }>(
-      'consent_circles',
-      'id, subject_profile_id',
-    );
     if (!circles.ok) return err(readError(circles.error));
-    const permissions = await query<{ circle_id: string; category: CircleKind; can_write: boolean }>(
-      'consent_circle_permissions',
-      'circle_id, category, can_write',
-    );
     if (!permissions.ok) return err(readError(permissions.error));
-    // Row-level security shows a dependent profile to its guardian only.
-    const guarded = await query<{ id: string }>('identity_dependent_profiles', 'id');
     if (!guarded.ok) return err(readError(guarded.error));
     const mine = new Set(guarded.value.map((p) => p.id));
     return ok(
@@ -96,25 +93,16 @@ export const circleData: CircleData = {
       }),
     );
   },
-  async listEvents({ profileId, accountId }) {
-    const rows = await query<EventRow>(
-      'consent_circle_events',
-      'id, kind, occurred_at, actor_id, recorded_role',
-      { subject_profile_id: profileId },
-      undefined,
-      { column: 'occurred_at', ascending: false },
-      { from: 0, size: CIRCLE_EVENTS_MAX },
-    );
-    if (!rows.ok) return err(readError(rows.error));
-    return ok(
-      rows.value.map((r) => ({
-        id: r.id as Uuid,
-        kind: r.kind,
-        occurredAt: r.occurred_at as Instant,
-        recordedRole: r.recorded_role,
-        recordedByMe: r.actor_id === accountId,
-      })),
-    );
+  async listEvents({ profileId }) {
+    const outcome = await callFunction('consent_circle_events_list', {
+      p_profile_id: profileId,
+      p_limit: CIRCLE_EVENTS_MAX,
+    });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
+    const body = outcome.body as
+      { ok: true; value: { events: CircleEvent[] } } | { ok: false; error: { kind: string } };
+    if (body.ok) return ok(body.value.events);
+    return err({ kind: body.error.kind === 'unauthenticated' ? 'unauthenticated' : 'unconfirmed' });
   },
   async roster({ circleId }) {
     const outcome = await callFunction('consent_circle_roster', { p_circle_id: circleId });

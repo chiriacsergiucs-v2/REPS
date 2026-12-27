@@ -553,7 +553,11 @@ importers:
 
   packages/shared: {}
 
-  packages/tokens: {}
+  packages/tokens:
+    devDependencies:
+      prettier:
+        specifier: 3.10.2
+        version: 3.10.2
 
   packages/ui-native:
     dependencies:

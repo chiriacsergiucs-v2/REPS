@@ -32,6 +32,7 @@ import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { readFailureText } from '../read-failure.ts';
+import { endsAccess } from '../use-foreground.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { commandMessage } from './shared.ts';
@@ -82,8 +83,10 @@ export function MealTargetLines(props: {
   slots: ReadonlyArray<MealSlot>;
   entries: ReadonlyArray<FoodEntry>;
   reloadKey: number;
+  /** The read follows a return to the app: its passing failure keeps the shown lines. */
+  keep?: boolean;
 }) {
-  const { accountId, date, slots, entries, reloadKey } = props;
+  const { accountId, date, slots, entries, reloadKey, keep = false } = props;
   const { online } = useJournalContext();
   const [stored, setStored] = useState<{ accountId: AccountId; targets: MealTarget[] } | null>(null);
   const [failed, setFailed] = useState<{ kind: string } | null>(null);
@@ -101,7 +104,8 @@ export function MealTargetLines(props: {
     };
   }, [accountId, reloadKey, attempt, online]);
 
-  if (failed && online && failed.kind !== 'offline') {
+  const kept = keep && stored?.accountId === accountId && !endsAccess(failed);
+  if (failed && online && failed.kind !== 'offline' && !kept) {
     return <ReadFailure error={failed} onRetry={() => setAttempt((n) => n + 1)} />;
   }
   const targets = stored?.accountId === accountId ? stored.targets : [];

@@ -30,6 +30,7 @@ import { PreparationNote } from './prep-note.tsx';
 import { useTrainerConnection } from './use-trainer-connection.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useSingleFlight } from '../use-single-flight.ts';
+import { endsAccess } from '../use-foreground.ts';
 
 type Rows =
   | { status: 'loading' }
@@ -131,7 +132,11 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
     if (!shared || !online) return;
     let live = true;
     void strengthTrainerReads.listClientSessions(clientId, { limit: readSize.current }).then((found) => {
-      if (live) setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
+      if (!live) return;
+      if (found.ok) return setRows({ status: 'ready', value: found.value });
+      // Shown rows are read again only behind the screen (a new connection answer): a passing failure keeps them.
+      const { error } = found;
+      setRows((prev) => (prev.status === 'ready' && !endsAccess(error) ? prev : { status: 'error', error }));
     });
     return () => {
       live = false;

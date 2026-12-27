@@ -45,6 +45,8 @@ export const roCircle = {
   'circle.error.consent':
     'Tutorele copilului trebuie să accepte prelucrarea datelor de sănătate înainte de a salva evenimente.',
   'circle.error.circlesFull': 'Ai atins limita de 5 profiluri de copil.',
+  'circle.error.membersFull': 'Cercul are deja 20 de membri, numărul maxim.',
+  'circle.error.occurredAt': 'Ora trebuie să fie din ultimul an sau cel mult 24 de ore în viitor. Verifică ceasul.',
   'circle.error.invitationsFull': 'Ai atins limita de 20 de invitații în așteptare. Anulează una.',
   'circle.error.doubleEntry': 'Există deja o înregistrare foarte apropiată de aceasta.',
   'circle.error.invitationInvalid': 'Codul nu este valabil.',

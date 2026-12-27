@@ -45,6 +45,17 @@ describe.each(WIDTHS)('SCR-101 recipe library at %i px', (width) => {
     await waitFor(() => expect(search).toHaveBeenLastCalledWith({ query: 'linte' }));
   });
 
+  test('a search with no letter or digit is refused on the field and sends nothing', async () => {
+    const { search } = server();
+    const { user } = renderApp({ route: '/mancare/retete', width, account: CLIENT });
+    const input = await screen.findByRole('textbox', { name: tRecipe('food.library.search') });
+    expect(input.getAttribute('maxlength')).toBe('200');
+    await user.type(input, '!!!');
+    await user.click(screen.getByRole('button', { name: tRecipe('food.library.searchAction') }));
+    expect(await screen.findByText(tRecipe('food.library.queryRequired'))).toBeTruthy();
+    expect(search).not.toHaveBeenCalled();
+  });
+
   test('an opened recipe shows the attribution and is copied once', async () => {
     const { copy } = server();
     const { user } = renderApp({ route: `/mancare/retete?reteta=${ID}`, width, account: CLIENT });

@@ -9,16 +9,16 @@ Deferred: waits for the ready pull request (migration numbers, shared planning f
 
 | Batch | Rows | Status |
 | ----- | ---- | ------ |
-| B1 strength | UI-3 UI-4 COR-5 COR-6 COR-7 COR-9 MOB-5 MOB-6 | built |
-| B2 mobile forms | MOB-4 MOB-7 MOB-9 MOB-10 (not grocery) MOB-17 MOB-19 COR-3 (mobile) | built |
-| B3 mobile screens and kit | MOB-1 MOB-2 MOB-3 MOB-8 MOB-10 (grocery) MOB-11 MOB-12 MOB-14 MOB-16 MOB-18 MOB-20 COR-1 COR-2 (mobile) | built |
-| B4 web recipes | UI-1 UI-6 (food) UI-7 UI-9 (plan builder) UI-17 COR-1 COR-2 COR-3 COR-8 (web) | built |
-| B5 web screens | UI-2 UI-5 UI-6 (social) UI-8 UI-9 (friends) UI-10 UI-12 UI-13 UI-14 UI-15 | built |
-| B6 scripts, packages, icons | SEC-6 COR-10 ARC-6 ARC-7 ARC-9 ARC-13 | built |
-| B7 shared code (after B1-B6 merge locally) | ARC-1 ARC-2 ARC-3 ARC-4 ARC-5 ARC-10 ARC-11 ARC-12 | built |
-| D1 migrations (after ready merge) | SEC-1 SEC-3 SEC-4 SEC-5 COR-3 COR-4 | deferred |
-| D2 docs (after ready merge) | DOC-1 to DOC-5, DOC-7 to DOC-10, DOC-12 to DOC-15 | deferred |
-| D3 consent notice | SEC-2 | deferred |
+| B1 strength | UI-3 UI-4 COR-5 COR-6 COR-7 COR-9 MOB-5 MOB-6 | merged (#539) |
+| B2 mobile forms | MOB-4 MOB-7 MOB-9 MOB-10 (not grocery) MOB-17 MOB-19 COR-3 (mobile) | merged (#539) |
+| B3 mobile screens and kit | MOB-1 MOB-2 MOB-3 MOB-8 MOB-10 (grocery) MOB-11 MOB-12 MOB-14 MOB-16 MOB-18 MOB-20 COR-1 COR-2 (mobile) | merged (#539) |
+| B4 web recipes | UI-1 UI-6 (food) UI-7 UI-9 (plan builder) UI-17 COR-1 COR-2 COR-3 COR-8 (web) | merged (#539) |
+| B5 web screens | UI-2 UI-5 UI-6 (social) UI-8 UI-9 (friends) UI-10 UI-12 UI-13 UI-14 UI-15 | merged (#539) |
+| B6 scripts, packages, icons | SEC-6 COR-10 ARC-6 ARC-7 ARC-9 ARC-13 | merged (#539) |
+| B7 shared code (after B1-B6 merge locally) | ARC-1 ARC-2 ARC-3 ARC-4 ARC-5 ARC-10 ARC-11 ARC-12 | merged (#539) |
+| D1 migrations (after ready merge) | SEC-1 SEC-3 SEC-4 SEC-5 COR-3 COR-4 | built in `goals/run-2026-12-27.md` |
+| D2 docs (after ready merge) | DOC-1 to DOC-5, DOC-7 to DOC-10, DOC-12 to DOC-15 | built in `goals/run-2026-12-27.md` |
+| D3 consent notice | SEC-2 | held: the owner approves the wording |
 
 ## Rows
 

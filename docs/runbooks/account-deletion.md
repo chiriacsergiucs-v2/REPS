@@ -60,8 +60,9 @@ The function runs in one transaction (data-model §6.5, D-434): the receipts of 
 data, then the account's workout sessions (their sets first), then the auth user, whose cascade removes the profile and
 every row the account owns in every domain: food entries, water, fasts, goals and targets; exercises, sessions, sets,
 rest timers, equipment and reminders; imports; its relationships with their grant history, notes, comments and cues;
-invitations it issued; its own receipts; its pilot roster and pairing rows (allowed even when the pilot frame is
-frozen).
+invitations it issued; its own receipts; the profiles of the children it cares for, with their circles and every event in them, those
+recorded by other caregivers included; its friend links, friend code, group memberships, the groups it owns and its
+blocks; its pilot roster and pairing rows (allowed even when the pilot frame is frozen).
 
 ### 3.3 Delete the stored photos
 

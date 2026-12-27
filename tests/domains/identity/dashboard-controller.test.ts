@@ -66,6 +66,18 @@ describe('dashboard controller: reading', () => {
     expect(s.shown).toEqual([layout('device'), layout('server')]);
   });
 
+  test('a grown default is not shown before the device copy, and shows when there is none', async () => {
+    const grown = layout('grown');
+    const stored = setup({ device: record('device', 1) });
+    stored.controller.load({ ...stored.context, fallback: grown });
+    await settle();
+    expect(stored.shown).toEqual([layout('device')]);
+    const none = setup();
+    none.controller.load({ ...none.context, fallback: grown });
+    await settle();
+    expect(none.controller.getSnapshot().shown).toBe(grown);
+  });
+
   test('the snapshot is the same object between changes and an unchanged read does not notify', async () => {
     const s = setup({ server: record('server', 2) });
     s.controller.load(s.context);

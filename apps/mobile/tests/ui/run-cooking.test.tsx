@@ -136,8 +136,13 @@ describe('kitchen mode', () => {
     await press(tPrep('food.kitchen.next'));
     expect(screen.getByText('Adaugă fulgii')).toBeTruthy();
     expect(screen.getByRole('button', { name: tPrep('food.kitchen.next') })).toBeDisabled();
+    // The timer runs on across steps and names its own.
+    expect(
+      screen.getByText(new RegExp(`^${tPrep('food.kitchen.timer.stepLeft', { n: '1', time: '' }).trim()}`)),
+    ).toBeTruthy();
     await press(tPrep('food.kitchen.back'));
-    // Leaving the step stopped its timer.
+    expect(screen.queryByRole('button', { name: tPrep('food.kitchen.timer.start', { n: '5' }) })).toBeNull();
+    await press(tPrep('food.kitchen.timer.stop'));
     expect(screen.getByRole('button', { name: tPrep('food.kitchen.timer.start', { n: '5' }) })).toBeTruthy();
   });
 });

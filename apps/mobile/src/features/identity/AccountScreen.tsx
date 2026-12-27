@@ -5,7 +5,7 @@
 // entries are Task 721's. The admin entry shows only when the database says the account is an admin (Task 901).
 import { t } from '@reps/i18n';
 import { AppText, Button, List, ListRow, OfflineBanner, Screen } from '@reps/ui-native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'expo-router';
 import { useOnline } from '../../platform/network.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
@@ -20,7 +20,7 @@ import { RestAlertSetting } from './RestAlertSetting.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
 
-export function AccountScreen() {
+export function AccountScreen({ afterWithdrawal }: { afterWithdrawal?: ReactNode } = {}) {
   const { identity, signOut } = useSession();
   const account = useAccount();
   const online = useOnline();
@@ -62,7 +62,7 @@ export function AccountScreen() {
       <AppText variant="title">{t('account.title')}</AppText>
       {failed ? <RetryBlock onRetry={() => setAttempt((n) => n + 1)} /> : null}
       {email === null ? <LoadingLine quiet /> : <AppText>{t('account.signedInAs', { email })}</AppText>}
-      <ConsentSection />
+      <ConsentSection afterWithdrawal={afterWithdrawal} />
       <AppearanceSection />
       {FEATURE_F_124 ? <AccentSection /> : null}
       <RestAlertSetting />

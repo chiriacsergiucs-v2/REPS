@@ -43,7 +43,10 @@ describe('trends', () => {
     await retry();
     expect(await screen.findByText(tTrends('food.trends.protein'))).toBeTruthy();
     for (const title of [tTrends('food.trends.energy'), tTrends('food.trends.protein')]) {
-      await press(`${t('chart.showTable')}: ${title}`);
+      const toggle = () => screen.getByRole('button', { name: `${t('chart.showTable')}: ${title}` });
+      expect(toggle()).toBeCollapsed();
+      await fireEvent.press(toggle());
+      expect(toggle()).toBeExpanded();
     }
     await fireEvent.press(screen.getByText(t('charts.range.7')));
     await waitFor(() =>

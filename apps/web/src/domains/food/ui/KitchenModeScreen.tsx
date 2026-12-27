@@ -16,6 +16,7 @@ import {
   readFailureText,
   ReadError,
   useDocumentTitle,
+  useFocusWhenLost,
   useLoad,
 } from '../../../ui-kit/index.ts';
 import { prepareEndSound, signalEnd } from '../../../platform/end-signal.ts';
@@ -66,6 +67,10 @@ export function KitchenModeScreen(props: KitchenModeScreenProps): ReactElement {
   const step = loaded?.steps[index];
   useWakeLock(step !== undefined);
   useDocumentTitle(loaded?.recipe?.name ?? tPrep('food.kitchen.title'));
+  // A stop on a step with no timer of its own removes the button that had the focus.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const offered = timer.running || (step?.minutes ?? 0) > 0;
+  useFocusWhenLost(timer.running, () => (offered ? null : heading.current));
 
   if (loaded && !loaded.recipe) return <>{props.missing}</>;
 
@@ -81,7 +86,7 @@ export function KitchenModeScreen(props: KitchenModeScreenProps): ReactElement {
       <Button variant="text" onPress={props.onExit}>
         {tPrep('food.kitchen.exit')}
       </Button>
-      <h1 tabIndex={-1} className="screen__title">
+      <h1 ref={heading} tabIndex={-1} className="screen__title">
         {loaded?.recipe?.name ?? tPrep('food.kitchen.title')}
       </h1>
       {load.status === 'loading' ? <LoadingState rows={4} /> : null}
@@ -108,20 +113,20 @@ export function KitchenModeScreen(props: KitchenModeScreenProps): ReactElement {
                 ? tPrep('food.kitchen.timer.done')
                 : tPrep('food.kitchen.timer.stepDone', { n: stepNumber })}
           </p>
-          {timer.running ? (
-            <Button variant="secondary" onPress={timer.stop}>
-              {tPrep('food.kitchen.timer.stop')}
-            </Button>
-          ) : null}
-          {startable ? (
+          {/* One slot for start and stop, so the focused button stays when it switches. */}
+          {timer.running || startable ? (
             <Button
               variant="secondary"
               onPress={() => {
+                if (timer.running) return timer.stop();
+                if (minutes === null) return;
                 prepareEndSound();
                 if (timer.start(minutes * 60)) setTimed(index + 1);
               }}
             >
-              {tPrep('food.kitchen.timer.start', { n: String(minutes) })}
+              {timer.running
+                ? tPrep('food.kitchen.timer.stop')
+                : tPrep('food.kitchen.timer.start', { n: String(minutes) })}
             </Button>
           ) : null}
           <Button variant="secondary" locked={index === 0} onPress={() => setAt(index - 1)}>

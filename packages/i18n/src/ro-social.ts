@@ -53,6 +53,7 @@ export const roSocial = {
   'social.group.members': 'Membri',
   'social.group.invite': 'Invită: {name}',
   'social.group.invitedDone': 'Invitația a fost trimisă.',
+  'social.group.noFriends': 'Poți invita doar prieteni. Nu ai încă niciun prieten acceptat.',
   'social.group.already': 'Persoana este deja în grup sau invitată.',
   'social.group.remove': 'Elimină: {name}',
   'social.group.cancelInvite': 'Anulează invitația: {name}',

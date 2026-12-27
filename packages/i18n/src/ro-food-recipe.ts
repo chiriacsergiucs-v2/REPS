@@ -13,6 +13,7 @@ export const roFoodRecipe = {
   'food.recipe.perPortion.log': 'Adaugă o porție în jurnal',
   'food.recipe.perPortion.none': 'Valorile nutriționale nu pot fi calculate pentru această rețetă.',
   'food.recipe.ingredients': 'Ingrediente',
+  'food.recipe.copiedLines': 'Ingrediente din rețeta copiată',
   // The recipe tab of SCR-072 and the builder (audit S31, F-099; drawings UI-192..UI-195, owner approved).
   'food.recipe.tab.foods': 'Alimente',
   'food.recipe.tab.recipes': 'Rețete',

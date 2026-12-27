@@ -82,8 +82,11 @@ export const foodLibrary: FoodLibrary = {
       ...(maxCostLevel === undefined ? {} : { p_max_cost_level: maxCostLevel }),
     });
     if (outcome.kind !== 'answer') return err(readError(outcome));
-    const body = outcome.body as { ok: true; value: { recipes: Stored[] } } | { ok: false; error: { kind: string } };
+    const body = outcome.body as
+      { ok: true; value: { recipes: Stored[] } } | { ok: false; error: { kind: string; field?: string } };
     if (!body.ok) {
+      // A query with no letter or digit, or over the length limit, is refused as typed: it matches nothing.
+      if (body.error.kind === 'invalid' && body.error.field === 'query') return ok([]);
       return err({ kind: body.error.kind === 'unauthenticated' ? 'unauthenticated' : 'unconfirmed' });
     }
     return ok(body.value.recipes.map(toRecipe));

@@ -223,7 +223,7 @@ describe('the nine catalogue widgets', () => {
     expect(await text(formatDecimal('116.67' as never, 1))).toBeTruthy();
     expect(screen.getByText(formatDecimal('106.17' as never, 1))).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Genuflexiuni' })).toBeSelected();
-    await fireEvent.press(screen.getByRole('button', { name: tWidgets('widgets.progress.weeks', { count: '4' }) }));
+    await fireEvent.press(screen.getByRole('button', { name: '4 săptămâni' }));
     expect(screen.queryByText(formatDecimal('106.17' as never, 1))).toBeNull();
     expect(screen.getByText(formatDecimal('116.67' as never, 1))).toBeTruthy();
   });

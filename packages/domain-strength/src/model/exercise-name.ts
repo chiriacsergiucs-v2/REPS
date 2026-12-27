@@ -1,7 +1,6 @@
 // C-ST-26 normalizeExerciseName: the device twin of the server name key `lower(NFC(trim(name)))` (D-416, D-309); the
 // SQL test strength_exercises.sql holds the parity vector. A name is valid when it is not empty after trimming
 // (F-007 E1).
-import { nameKey } from '@reps/shared/name-key';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { Invalid } from '@reps/shared/errors';
 import type { Exercise } from './types.ts';
@@ -17,7 +16,7 @@ export function sessionExerciseNames(sets: readonly { exerciseName: string }[]):
 }
 
 export function normalizeExerciseName(name: string): string {
-  return nameKey(name);
+  return cleanExerciseName(name).toLowerCase();
 }
 
 export function validateExerciseName(name: string): Result<string, Invalid<'name'>> {

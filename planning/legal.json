@@ -703,6 +703,15 @@
       "sources": [],
       "added": "2026-12-26",
       "note": "Added by Claude from the source check of 2026-12-26. A warning only; it blocks no work. Owner acknowledged on 2026-12-26 and asked for the credits to be shown."
+    },
+    {
+      "number": 58,
+      "title": "The copy of an account's data leaves out that another person blocked the account, so that the block stays hidden: whether the right of access (GDPR art. 15) allows this omission to protect the other person is not confirmed",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2026-12-27",
+      "note": "Owner decision 2026-12-26 (audit SEC-4): leave the block record out. A warning only; it blocks no work."
     }
   ]
 }

@@ -78,6 +78,16 @@ describe('Task 323 add a planned day to the diary', () => {
     });
   });
 
+  // Audit fc4 B5 (UI-2): a message is about the day it was made on.
+  test('changing the day clears the message of the earlier day', async () => {
+    const { user } = open();
+    await user.click(await add());
+    await user.click(confirm());
+    await screen.findByText(tPlan('food.plan.diary.done'));
+    await user.click(screen.getByRole('button', { name: t('date.nextDay') }));
+    expect(screen.queryByText(tPlan('food.plan.diary.done'))).toBeNull();
+  });
+
   test('a retry after an unconfirmed answer reuses the operation id', async () => {
     hold.addDay.mockResolvedValueOnce(err({ kind: 'unconfirmed' }));
     const { user } = open();

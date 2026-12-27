@@ -110,6 +110,8 @@ describe('Task 322 plan from the goal', () => {
     await chooseRecipes(user);
     await user.click(submit());
     await screen.findByRole('region', { name: tPlan('food.plan.generate.preview') });
+    // Audit fc4 B4 (UI-7): the new draft takes focus.
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: tPlan('food.plan.generate.preview') }));
     expect(hold.savePlan).not.toHaveBeenCalled();
     await user.click(saveButton() as HTMLElement);
     await screen.findByText(tPlan('food.plan.generate.saved'));

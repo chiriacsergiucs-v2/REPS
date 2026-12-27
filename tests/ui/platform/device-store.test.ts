@@ -5,7 +5,14 @@
 // An unreadable record is returned with its raw value and kept.
 import { IDBDatabase as FakeIDBDatabase, IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { draftStore, importDraftStore, importResultStore, layoutStore, purgeImportRecordsExcept } from '@reps/device';
+import {
+  draftStore,
+  importDraftStore,
+  importResultStore,
+  layoutStore,
+  pendingCommands,
+  purgeImportRecordsExcept,
+} from '@reps/device';
 import { closeDeviceStore, DB_NAME, DB_VERSION, STORES } from '../../../apps/web/src/platform/device-store/index.ts';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
@@ -130,6 +137,24 @@ describe('C-PL-03 account scoping and unreadable records', () => {
     expect(await draftStore.remove(A)).toEqual({ ok: true, value: null });
     expect(await draftStore.get<Draft>(A)).toEqual({ ok: true, value: null });
     expect((await draftStore.get<Draft>(B)).ok).toBe(true);
+  });
+});
+
+// Audit fc4 B6 (ARC): a record without its creation time cannot be ordered for a resend, so it is not listed.
+describe('a pending command without createdAt', () => {
+  test('is not listed, and the complete one beside it is', async () => {
+    const complete = {
+      accountId: A,
+      operationId: 'cccccccc-0000-4000-8000-000000000004' as OperationId,
+      name: 'identity_update_display_name',
+      input: {},
+      createdAt: '2026-12-08T10:00:00.000Z' as Instant,
+    };
+    const partial = { ...complete, operationId: 'cccccccc-0000-4000-8000-000000000005', createdAt: undefined };
+    await pendingCommands.put(complete);
+    await pendingCommands.put(partial as never);
+    const listed = await pendingCommands.list(A);
+    expect(listed.ok && listed.value.map((c) => c.operationId)).toEqual([complete.operationId]);
   });
 });
 

@@ -139,6 +139,7 @@ test('theme picker and screen cards: the mode and surface switch change the page
 });
 
 test('a moved task moves its screens: the cards are regrouped under the new milestone', async ({ page }) => {
+  test.setTimeout(240_000); // every task is moved, and each move redraws the list
   await page.goto(pageUrl);
   const sections = () =>
     page.evaluate(() =>

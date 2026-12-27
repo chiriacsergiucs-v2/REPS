@@ -4,7 +4,7 @@
 // half), and no cancel or Back while sending or unconfirmed, with one retry on the same operation id (UIAC-SCR053-04,
 // RV3-006, T-118 client half). Below 600 px (`--bp-sm`) each row is a list item card with the table's labels; from
 // 600 px it is the table (screens.md SCR-053 Accessibility; ui-tests.md §7; G-076).
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import type { CivilDate } from '@reps/shared/time';
@@ -67,6 +67,33 @@ describe.each(WIDTHS)('SCR-053 at %i px', (width) => {
     await user.click(within(dialog).getByRole('radio', { name: 'kg' }));
     await user.click(within(dialog).getByRole('button', { name: t('import.confirmRow') }));
     expect(await screen.findByRole('button', { name: importLabel(2) })).toBeTruthy();
+  });
+
+  // Audit P5-23: a changed row dialog asks before it closes; an untouched one does not.
+  test('Escape on a changed row dialog asks first; keeping stays with the input', async () => {
+    const transfer = fakeTransfer();
+    transfer.seedExercise('Genuflexiuni');
+    const { user } = renderTransfer({ width, transfer });
+    await toPreview(user, '03/04/2026;Genuflexiuni;60;kgs?;5\n', {
+      Genuflexiuni: t('import.exSuggested', { name: 'Genuflexiuni' }),
+    });
+    const open = () => user.click(within(rowOf('kgs?')).getByRole('button', { name: rowName('import.confirmRow') }));
+    const name = t('import.row', { n: '1' });
+    await open();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name })).toBeNull());
+    await open();
+    const dialog = await screen.findByRole('dialog', { name });
+    await user.click(within(dialog).getByRole('radio', { name: 'kg' }));
+    await user.keyboard('{Escape}');
+    await user.click(await screen.findByRole('button', { name: t('dialog.discard.keep') }));
+    expect(
+      within(screen.getByRole('dialog', { name })).getByRole<HTMLInputElement>('radio', { name: 'kg' }).checked,
+    ).toBe(true);
+    await user.keyboard('{Escape}');
+    await user.click(await screen.findByRole('button', { name: t('dialog.discard.confirm') }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name })).toBeNull());
+    expect(screen.getByRole('button', { name: importLabel(0) })).toBeTruthy();
   });
 
   test('UIAC-SCR053-03 T-222 a manual set on the date is "Posibil duplicat" and counts only after "Importă oricum"', async () => {

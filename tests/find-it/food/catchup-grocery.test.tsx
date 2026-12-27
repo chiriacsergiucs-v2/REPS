@@ -147,6 +147,17 @@ describe.each(WIDTHS)('SCR-091 at %i px', (width) => {
     expect(hold.checkItem).not.toHaveBeenCalled();
   });
 
+  // Audit fc4 B4 (COR-1): a copied recipe has no ingredient rows, so it is named as left out.
+  test('a recipe without ingredient lines is named as not included, not shown as a failure', async () => {
+    hold.buildList.mockImplementation(async () => ok(list([])));
+    const { user } = open();
+    await user.click(await button(tGrocery('food.grocery.fromRecipe')));
+    await user.click(screen.getByRole('checkbox', { name: 'Terci' }));
+    await user.click(screen.getByRole('button', { name: t('action.continue') }));
+    expect(await screen.findByText(tGrocery('food.grocery.notIncluded', { names: 'Terci' }))).toBeTruthy();
+    expect(screen.queryByText(t('error.generic'))).toBeNull();
+  });
+
   test('the weekly plan links to the list', async () => {
     const { user } = renderApp({ route: '/mancare/plan', account: CLIENT, now: '2026-12-07T09:00:00Z', width });
     await user.click(await screen.findByRole('link', { name: tGrocery('food.grocery.title') }));

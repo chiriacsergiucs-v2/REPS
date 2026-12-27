@@ -1,11 +1,11 @@
 // Goal all-fix batch 6, what was left of SCR-082 and SCR-086: a saved plan reopens, a blocked plan takes no save, unsaved
 // meals are asked about on leaving, and the review says a stale revision, sends nothing offline and follows the date.
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { formatCivilDate, t } from '@reps/i18n';
 import { tPlan } from '@reps/i18n/food-plan';
 import type { CivilDate } from '@reps/shared/time';
-import { err } from '@reps/shared/result';
+import { err, ok } from '@reps/shared/result';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 
 const SLOT = 'bbbbbbbb-1111-4000-8000-000000000001';
@@ -86,6 +86,43 @@ describe.each(WIDTHS)('SCR-082 at %i px', (width) => {
     }
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(hold.savePlan).not.toHaveBeenCalled();
+  });
+
+  // Audit P5-25: removing a meal takes its row menu with it.
+  test('a removed meal moves focus to the heading', async () => {
+    hold.plans = [week([item()])];
+    hold.savePlan.mockImplementation(async () => ok({ ...week([]), revision: 2 }));
+    const { user } = open();
+    await user.click(await button(t('food.entry.menu', { name: `Terci, ${t('food.weekday.1')}` })));
+    await user.click(await screen.findByRole('menuitem', { name: t('action.delete') }));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: t('action.delete') }));
+    await waitFor(() => expect(hold.savePlan).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 })));
+  });
+
+  // Tasks 927 to 929: a retry while offline sends nothing and keeps the unconfirmed save held.
+  test('an offline retry keeps an unconfirmed save held, and it goes again with the same id', async () => {
+    hold.savePlan.mockResolvedValueOnce(err({ kind: 'unconfirmed' }));
+    hold.savePlan.mockImplementation(async () => ok({ ...week([item()]), revision: 2 }));
+    const { user } = open();
+    await user.click(await button(tPlan('food.plan.add')));
+    await user.click(screen.getByRole('radio', { name: 'Terci' }));
+    await user.click(screen.getByRole('radio', { name: 'Mic dejun' }));
+    await user.click(screen.getByRole('checkbox', { name: t('food.weekday.1') }));
+    await user.type(screen.getByRole('textbox', { name: new RegExp(t('food.detail.portion')) }), '250');
+    await user.click(screen.getAllByRole('button', { name: tPlan('food.plan.add') }).at(-1) as HTMLElement);
+    const save = await button(tPlan('food.plan.save'));
+    await user.click(save);
+    await waitFor(() => expect(hold.savePlan).toHaveBeenCalledTimes(1));
+    setOnline(false);
+    await user.click(save);
+    expect(await screen.findByText(t('error.offlineWrite'))).toBeTruthy();
+    expect(hold.savePlan).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: tPlan('food.plan.add') }).getAttribute('aria-disabled')).toBe('true');
+    setOnline(true);
+    await user.click(save);
+    await waitFor(() => expect(hold.savePlan).toHaveBeenCalledTimes(2));
+    expect(hold.savePlan.mock.calls[1]).toEqual(hold.savePlan.mock.calls[0]);
   });
 
   test('leaving with an added meal asks; keeping stays, discarding leaves', async () => {

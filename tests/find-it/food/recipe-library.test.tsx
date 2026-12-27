@@ -2,10 +2,11 @@
 // the app's own object with its calls replaced.
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { t } from '@reps/i18n';
 import { tRecipe } from '@reps/i18n/food-recipe';
 import type { LibraryRecipe } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
-import { ok } from '@reps/shared/result';
+import { err, ok } from '@reps/shared/result';
 import { foodLibrary } from '../../../apps/web/src/domains/food/index.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 
@@ -53,5 +54,43 @@ describe.each(WIDTHS)('SCR-101 recipe library at %i px', (width) => {
     await user.click(button);
     await waitFor(() => expect(copy).toHaveBeenCalledTimes(1));
     expect(copy.mock.calls[0]?.[0]).toMatchObject({ libraryRecipeId: ID });
+  });
+
+  // Audit fc4 B4 (UI-1, UI-6, COR-8).
+  test('a failed second search shows none of the first answer', async () => {
+    const { search } = server();
+    const { user } = renderApp({ route: '/mancare/retete', width, account: CLIENT });
+    const box = await screen.findByRole('textbox', { name: tRecipe('food.library.search') });
+    await user.type(box, 'linte');
+    await user.click(screen.getByRole('button', { name: tRecipe('food.library.searchAction') }));
+    await screen.findByRole('link', { name: RECIPE.title });
+    search.mockImplementation(async () => err({ kind: 'unconfirmed' }));
+    await user.clear(box);
+    await user.type(box, 'orez');
+    await user.click(screen.getByRole('button', { name: tRecipe('food.library.searchAction') }));
+    await screen.findByRole('button', { name: t('action.retry') });
+    expect(screen.queryByRole('link', { name: RECIPE.title })).toBeNull();
+    expect(screen.queryByText(tRecipe('food.filter.count', { n: '1' }))).toBeNull();
+  });
+
+  test('a full answer says it shows the first 50 only', async () => {
+    const { search } = server();
+    search.mockImplementation(async () =>
+      ok(Array.from({ length: 50 }, (_, i) => ({ ...RECIPE, id: `${ID.slice(0, -2)}${10 + i}` as Uuid }))),
+    );
+    const { user } = renderApp({ route: '/mancare/retete', width, account: CLIENT });
+    await user.type(await screen.findByRole('textbox', { name: tRecipe('food.library.search') }), 'linte');
+    await user.click(screen.getByRole('button', { name: tRecipe('food.library.searchAction') }));
+    expect(await screen.findByText(tRecipe('food.library.capped', { n: '50' }))).toBeTruthy();
+  });
+
+  test('an empty search sends nothing and moves focus to the field', async () => {
+    const { search } = server();
+    const { user } = renderApp({ route: '/mancare/retete', width, account: CLIENT });
+    const box = await screen.findByRole('textbox', { name: tRecipe('food.library.search') });
+    await user.click(screen.getByRole('button', { name: tRecipe('food.library.searchAction') }));
+    await waitFor(() => expect(document.activeElement).toBe(box));
+    expect(screen.getByText(tRecipe('food.library.queryRequired'))).toBeTruthy();
+    expect(search).not.toHaveBeenCalled();
   });
 });

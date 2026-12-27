@@ -1,0 +1,92 @@
+// planning/test-gaps.md (UI audit B6): the leave guards of phone forms outside the workout screens. A clean form leaves
+// freely; a dirty one asks before it closes and goes on only after "discard".
+import { t } from '@reps/i18n';
+import { tRunA } from '@reps/i18n/run-a';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+import { ACCOUNT_ID, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
+
+const mockDispatch = jest.fn();
+const mockGuard: { on: boolean; leave: (event: { data: { action: unknown } }) => void } = {
+  on: false,
+  leave: () => undefined,
+};
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), push: jest.fn(), replace: jest.fn(), navigate: jest.fn(), canGoBack: () => true },
+  useRouter: () => ({ back: jest.fn(), push: jest.fn(), replace: jest.fn() }),
+  useNavigation: () => ({ dispatch: mockDispatch }),
+  usePreventRemove: (on: boolean, leave: typeof mockGuard.leave) => Object.assign(mockGuard, { on, leave }),
+  useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
+  Redirect: () => null,
+}));
+jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => true, isOnline: () => true }));
+jest.mock('../../src/platform/commands.ts', () => ({
+  resendPendingCommands: jest.fn(async () => ({ ok: true, value: { answers: [] } })),
+  newOperationId: () => '22222222-2222-4222-8222-222222222222',
+  checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
+}));
+jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
+jest.mock('@reps/domain-transfer', () => ({
+  transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
+  },
+  clearImportSession: jest.fn(),
+}));
+const mockReads: Record<string, unknown> = {};
+jest.mock('@reps/domain-food', () => {
+  // Every read answers empty unless a test put a value in `mockReads`.
+  const port = new Proxy({}, { get: (_t, name: string) => async () => ({ ok: true, value: mockReads[name] ?? [] }) });
+  return {
+    ...jest.requireActual('@reps/domain-food'),
+    foodData: port,
+    foodPersonalFoods: port,
+    foodServings: port,
+    foodSavedMeals: port,
+    foodRecipes: port,
+  };
+});
+
+import { TrainerGoalForm } from '../../src/features/coaching/TrainerGoalForm.tsx';
+import { PersonalFoodsScreen } from '../../src/features/food/PersonalFoodsScreen.tsx';
+import { RecipeLinkScreen } from '../../src/features/food/RecipeLinkScreen.tsx';
+import { SavedMealScreen } from '../../src/features/food/SavedMealScreen.tsx';
+
+let alert: jest.SpyInstance;
+beforeEach(() => {
+  jest.clearAllMocks();
+  Object.assign(mockGuard, { on: false, leave: () => undefined });
+  alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  mockReads.getFoodDay = { date: '2026-12-01', entries: [], totals: { journalDate: '2026-12-01', lines: [] } };
+  mockReads.listRecipes = [{ id: 'r1', name: 'Supă', sourceUrl: null, revision: 1 }];
+});
+
+it.each([
+  ['personal food', <PersonalFoodsScreen key="p" />, () => t('food.personal.name')],
+  ['saved meal', <SavedMealScreen key="s" date={null} />, () => t('food.savedMeal.name')],
+  ['recipe link', <RecipeLinkScreen key="r" recipeId={'r1' as never} />, () => tRunA('food.recipe.sourceUrl')],
+  [
+    'trainer goal',
+    <TrainerGoalForm
+      key="g"
+      accountId={ACCOUNT_ID}
+      clientId={'77777777-7777-4777-8777-777777777777' as never}
+      today={'2026-12-01' as never}
+      online
+    />,
+    () => t('food.goals.energy'),
+  ],
+])('%s: free while clean, asks once typed', async (_name, ui, label) => {
+  await renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
+  const field = await screen.findByLabelText(label());
+  expect(mockGuard.on).toBe(false);
+  await fireEvent.changeText(field, '12');
+  expect(mockGuard.on).toBe(true);
+  const action = { type: 'GO_BACK' };
+  await act(async () => mockGuard.leave({ data: { action } }));
+  expect(alert).toHaveBeenCalledTimes(1);
+  expect(mockDispatch).not.toHaveBeenCalled();
+  const buttons = alert.mock.calls[0]?.[2] as { style: string; onPress?: () => void }[];
+  await act(async () => buttons.find((b) => b.style === 'destructive')?.onPress?.());
+  expect(mockDispatch).toHaveBeenCalledWith(action);
+});

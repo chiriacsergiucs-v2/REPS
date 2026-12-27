@@ -93,6 +93,7 @@ which CI stage.
 | Full tests       | `pnpm test`                                      | S1, S2                                             |
 | Build            | `pnpm build`                                     | S4                                                 |
 | SQL tests        | `pnpm test:sql`                                  | S3                                                 |
+| Integration tests| `pnpm test:integration`                          | S3; needs the local stack                          |
 | E2E smoke        | `pnpm test:e2e`                                  | S5, paused until the first prod release (G-124)    |
 | Planning check   | `pnpm plan:check`                                | Local, S0; run by Docs check                       |
 | Planning apply   | `pnpm plan:apply <file>`                         | Local                                              |
@@ -202,7 +203,7 @@ A feature id in a reply is followed by its name, for example "F-017 Food journal
 - `release` — release candidate, rehearsals and the owner-approved deploy
 - `ledger-check` — compare merged pull requests with the ledger and report only discrepancies (`/ledger-check`)
 - `maker`, `goal-builder`, `goal-runner` — owner skills (D-733): pick a subagent per task; build a goal file when none matches; run a goal's tasks, goal files in `goals/<slug>.md`; `goal-improver` — measure and improve those skills with a dry run on a fixed benchmark (`.claude/skills/goal-improver/`); `cleanup-sweep` — read the project in areas into a Must/Should/Nice ledger with a route per row, then apply the safe rows after a boundary gate (`.claude/skills/cleanup-sweep/`)
-- `apf`, `apl`, `pick` — owner skills copied from `ai-config`; each runs only on its explicit command
+- `apf`, `apl`, `pick`, `prompt-composer` — owner skills, the first three copied from `ai-config`; each runs only on its explicit command
 - `archive-insights` (keeps the private Insights archive page),
   `feedback-optimizer` (analyzes feedback and fixes through one human-merge pull request),
   `skill-improver` (evaluates and improves named skills) — owner

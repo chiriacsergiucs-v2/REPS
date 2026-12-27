@@ -34,7 +34,8 @@ The answer is one JSON document: `{"ok": true, "value": {"accountId", "exportedA
 It holds every row of every public table that names the account as client, trainer, actor, roster member, grant
 author, goal author or acceptor of an invitation, the profile itself, and the account's admin grant and setting changes: journal, consent and coaching rows, notes and
 comments about the person's sessions written by a trainer, operation receipts and pilot events (ids only, BR-044).
-Invitation token and code hashes and receipt payload hashes are left out. `{"ok": false, "error": {"kind":
+A block that another person placed on the account is left out too, so the copy does not tell the account about it
+(migration `20261231210100`, Legal 58). Invitation token and code hashes and receipt payload hashes are left out. `{"ok": false, "error": {"kind":
 "not_found"}}` means no such account.
 
 The function reads only; it changes nothing (T-299).

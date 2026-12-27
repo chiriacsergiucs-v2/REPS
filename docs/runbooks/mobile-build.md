@@ -146,8 +146,8 @@ Start a build: Actions, "EAS build (manual)", Run workflow, choose `platform` (`
 (`development`, `preview` or `production`), then approve the run if the environment requires it. If `EXPO_TOKEN` is
 missing from the environment the first step fails with an error that names it and nothing else runs; the value is never
 printed. The job then runs `pnpm check:mobile` and `pnpm tokens:check` (the S4 `mobile` checks) and
-`pnpm dlx eas-cli@28.5.0 build --platform <platform> --profile <profile> --non-interactive --no-wait` in `apps/mobile`
-with `EXPO_NO_TELEMETRY=1`. The CLI is pinned in the workflow, not a repository dependency; change the version there.
+`pnpm exec eas build --platform <platform> --profile <profile> --non-interactive --no-wait` in `apps/mobile`
+with `EXPO_NO_TELEMETRY=1`. The CLI version is pinned as `eas-cli` in `apps/mobile/package.json`; change it there.
 
 What it does not do: wait for or download the build (follow it on expo.dev), submit to TestFlight or Play (`eas submit`
 stays manual), run the Metro export, hold or create signing material (EAS manages credentials), or choose the

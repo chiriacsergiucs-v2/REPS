@@ -232,7 +232,7 @@ function Progress({
         <select value={weeks} onChange={(event) => setWeeks(Number(event.target.value))}>
           {PERIODS.map((value) => (
             <option key={value} value={value}>
-              {tWidgets('widgets.progress.weeks', { count: String(value) })}
+              {pluralText(tWidgets('widgets.progress.weeks', { count: String(value) }), value)}
             </option>
           ))}
         </select>

@@ -1,6 +1,5 @@
 // Care Circle model (Task 390, Epic 173): a circle around a dependent profile, the member's role and permissions, and
 // the events recorded for the profile. A profile holds no personal field (child data). Pure: kernel types only (EN-4).
-import type { Invalid, NotFound } from '@reps/shared/errors';
 import type { Uuid } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
 
@@ -43,8 +42,6 @@ export type CircleError =
   | { kind: 'invitation_invalid' }
   | { kind: 'invitation_expired' }
   | { kind: 'already_connected' };
-
-export type CircleFailure = CircleError | Invalid | NotFound | { kind: string };
 
 export type CircleErrorKey =
   | 'circle.error.doubleEntry'

@@ -5,7 +5,7 @@ import { fill, type Params } from './index.ts';
 export const roReminders = {
   'notifications.title': 'Notificări',
   'notifications.intro':
-    'Mementourile și rezumatele ajung prin e-mail, pe adresa cu care te-ai autentificat, sau ca mesaj în aplicație când o deschizi. Nu trimitem notificări push.',
+    'Alegerile tale se salvează, dar trimiterea mementourilor și a rezumatelor nu este încă disponibilă. Nu trimitem notificări push.',
   'notifications.appWorks':
     'Aplicația funcționează la fel și fără notificări. Poți porni sau opri fiecare memento oricând.',
   'notifications.mealLink': 'Memento pentru mese',
@@ -19,7 +19,7 @@ export const roReminders = {
   'reminders.channel.email': 'E-mail',
   'reminders.channel.in_app': 'În aplicație',
   'reminders.zone': 'Fus orar: {zone}',
-  'reminders.state.on': 'Mementoul este pornit.',
+  'reminders.state.on': 'Mementoul este salvat ca pornit. Trimiterea nu este încă disponibilă.',
   'reminders.state.off': 'Mementoul este oprit.',
   'reminders.state.none': 'Nu ai setat niciun memento.',
   'reminders.save': 'Salvează mementoul',

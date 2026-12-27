@@ -36,6 +36,7 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   const [shown, setShown] = useState(PAGE);
   // Task 782: the read asks for the shown page and one more session, which tells whether "more" shows.
   const readSize = useRef(PAGE + 1);
+  const starting = useRef(false);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -157,8 +158,12 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   };
 
   const start = async () => {
+    // A second press while the draft is being made starts nothing.
+    if (starting.current) return;
+    starting.current = true;
     setMessage(null);
     const started = await strengthData.startDraft({ accountId, now: now(), zone });
+    starting.current = false;
     if (started.ok) return strengthRoutes.active();
     if (started.error.kind === 'session_active') {
       const other = started.error.draft;

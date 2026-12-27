@@ -344,6 +344,7 @@ describe('T-174 the app-core layer (Task 886)', () => {
     ['the web kit', "import '../../../apps/web/src/ui-kit/Button.tsx';"],
     ['React', "import { useState } from 'react';"],
     ['the backend SDK', "import { createClient } from '@supabase/supabase-js';"],
+    ['a value re-export of the backend', "export * from '@reps/backend';"],
   ])('%s fails', (_name, text) => {
     expect(rules(checkBoundaries(file(text)))).toContain('layer');
   });
@@ -356,6 +357,19 @@ describe('T-174 the app-core layer (Task 886)', () => {
     ] as const) {
       expect(rules(checkBoundaries(plus({ ...core, [from]: `import '${path}';` }))), from).toContain('layer');
     }
+  });
+
+  // domains.md (revision 2026-12-24): "No domain, `shared` or `i18n` imports it; both apps may."
+  test.each([
+    ['i18n', 'packages/i18n/src/y.ts'],
+    ['shared', 'packages/shared/src/y.ts'],
+    ['the backend package', 'packages/backend/src/y.ts'],
+    ['the device package', 'packages/device/src/y.ts'],
+    ['a domain package', 'packages/domain-strength/src/data/y.ts'],
+  ])('%s importing app-core by its name fails', (_name, from) => {
+    const found = checkBoundaries(plus({ ...core, [from]: "import '@reps/app-core/food';" }));
+    expect(rules(found)).toContain('layer');
+    expect(rules(found)).not.toContain('resolve');
   });
 
   test('the real app-core package depends on no app, UI kit or device package', () => {

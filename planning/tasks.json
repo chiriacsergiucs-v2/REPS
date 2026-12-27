@@ -44794,7 +44794,7 @@
         ],
         "tests": []
       },
-      "evidence": "2026-12-26: not built: a model file may not import @reps/domain-strength (EN-4), so the copy stays.",
+      "evidence": "2026-12-26: not built: a model file may not import @reps/domain-strength (EN-4), so the copy stays. Run 4: a shared key in @reps/shared/name-key was tried and reverted: EN-4 lets model files import only result, errors, ids, time and decimal; widening that list is an ADR-022 decision.",
       "history": [
         {
           "date": "2026-12-21",
@@ -45277,7 +45277,7 @@
         ],
         "tests": []
       },
-      "evidence": "2026-12-24: @reps/app-core built (PR #498); ADR-041 index updated; no boundary test case.",
+      "evidence": "2026-12-24: @reps/app-core built (PR #498); ADR-041 index updated; no boundary test case. Run 4: boundary cases for importing @reps/app-core added in tests/architecture (most already existed).",
       "history": [
         {
           "date": "2026-12-24",

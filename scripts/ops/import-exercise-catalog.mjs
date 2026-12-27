@@ -23,6 +23,13 @@ const ALIASES = new URL('./data/exercise-aliases.tsv', import.meta.url);
 const EXTRA = new URL('./data/exercises-extra.json', import.meta.url);
 
 /** An exercise without a Romanian name is an error, never shown in another language. */
+// One vocabulary for the three sources.
+const MUSCLE_NAMES = { abdominals: 'abs', 'tibialis-anterior': 'tibialis', trapezius: 'traps' };
+export function muscles(list = []) {
+  const code = (name) => name.toLowerCase().replaceAll(' ', '-');
+  return [...new Set(list.map((name) => MUSCLE_NAMES[code(name)] ?? code(name)))];
+}
+
 export function toRows(exercises, names, aliases = new Map()) {
   return exercises.map((exercise) => {
     const name = names[exercise.id];
@@ -33,6 +40,8 @@ export function toRows(exercises, names, aliases = new Map()) {
       name,
       nameSource: exercise.name.en,
       equipment: exercise.equipment ?? [],
+      muscles: muscles(exercise.primaryMuscles),
+      secondaryMuscles: muscles(exercise.secondaryMuscles),
       aliases: [exercise.name.en, aliases.get(exercise.id)].filter(Boolean).join(' '),
     };
   });

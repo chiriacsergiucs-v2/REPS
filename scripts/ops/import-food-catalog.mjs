@@ -31,6 +31,48 @@ const RO_NAME = /[șț]|(?<!\p{L})(fără|brânză|branza|cașcaval|cascaval|iau
 // The export's `stores` column is free text as contributors typed it.
 const RO_STORE = /mega[\s-]?image|(^|,)\s*profi\s*(,|$)|la[\s-]doi[\s-]pa[sș]i|annabella|artima/i;
 
+/** The 14 allergens of Regulation (EU) 1169/2011, by the export's tag. */
+const ALLERGENS = new Map(
+  Object.entries({
+    gluten: 'gluten',
+    milk: 'milk',
+    eggs: 'eggs',
+    nuts: 'nuts',
+    peanuts: 'peanuts',
+    soybeans: 'soy',
+    fish: 'fish',
+    crustaceans: 'crustaceans',
+    molluscs: 'molluscs',
+    celery: 'celery',
+    mustard: 'mustard',
+    'sesame-seeds': 'sesame',
+    'sulphur-dioxide-and-sulphites': 'sulphites',
+    lupin: 'lupin',
+  }),
+);
+
+/** What the product states beyond energy and macros; null when it states nothing. */
+export function facts(cell) {
+  const out = {};
+  for (const key of ['fiber', 'sugar', 'saturatedFat', 'salt']) {
+    const value = cell(key) === '' ? NaN : Number(cell(key));
+    if (value >= 0 && value <= 100) out[key] = Math.round(value * 1000) / 1000;
+  }
+  // `allergens` holds tags as typed, `allergens_en` their English names; both are read.
+  const tags = `${cell('allergens')},${cell('allergensEn')}`.split(',');
+  const code = (tag) => ALLERGENS.get(tag.trim().toLowerCase().replace(/^en:/, '').replaceAll(' ', '-')) ?? [];
+  const allergens = [...new Set(tags.flatMap(code))];
+  if (allergens.length) out.allergens = allergens;
+  const ingredients = cell('ingredients').replaceAll('\0', '').slice(0, 1000).trim();
+  if (ingredients) out.ingredients = ingredients;
+  const grams = Number(cell('servingQuantity'));
+  if (grams >= 1 && grams <= 2000) {
+    const label = cell('servingSize').slice(0, 40).trim();
+    out.portions = [{ label: label || 'porție', grams: Math.round(grams * 10) / 10 }];
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 /** Our field → the export's column. */
 const COLUMNS = {
   code: 'code',
@@ -38,6 +80,15 @@ const COLUMNS = {
   countries: 'countries_tags',
   genericName: 'generic_name',
   brands: 'brands',
+  fiber: 'fiber_100g',
+  sugar: 'sugars_100g',
+  saturatedFat: 'saturated-fat_100g',
+  salt: 'salt_100g',
+  allergens: 'allergens',
+  allergensEn: 'allergens_en',
+  ingredients: 'ingredients_text',
+  servingSize: 'serving_size',
+  servingQuantity: 'serving_quantity',
   stores: 'stores',
   energyKcalPer100g: 'energy-kcal_100g',
   proteinPer100g: 'proteins_100g',
@@ -95,6 +146,7 @@ export function mapLine(line, indexes, width, fetchedAt) {
     fetchedAt,
     brand,
     aliases: brand,
+    facts: facts((key) => cells[indexes[key]].trim()),
   };
   let invalid = 0;
   for (const field of NUMBERS) {

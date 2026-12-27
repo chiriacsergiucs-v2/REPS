@@ -2,7 +2,7 @@
 // equipment. Picking one creates the own exercise by name (C-ST-02) and, where F-052 passes `tags`, saves its equipment
 // (C-ST-47). A name the person already has is not listed: the own list above offers it.
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
-import { equipmentWords, tExerciseCatalog } from '@reps/i18n/w2strength';
+import { equipmentWords, muscleWords, tExerciseCatalog } from '@reps/i18n/w2strength';
 import {
   searchExerciseCatalog,
   type CatalogExercise,
@@ -82,7 +82,9 @@ export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogPr
           {shown.map((entry) => (
             <li key={entry.id}>
               <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => void pick(entry)}>
-                <span className="btn__label">{[entry.name, ...equipmentWords(entry.equipment)].join(' · ')}</span>
+                <span className="btn__label">
+                  {[entry.name, ...muscleWords(entry.muscles ?? []), ...equipmentWords(entry.equipment)].join(' · ')}
+                </span>
               </button>
             </li>
           ))}

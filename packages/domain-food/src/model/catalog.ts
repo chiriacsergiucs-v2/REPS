@@ -8,6 +8,34 @@ import type { LabelEntryDraft, MacroValues } from './validate.ts';
 
 export type CatalogSource = 'open_food_facts' | 'usda_fdc' | 'curated';
 
+/** What a source states beyond energy and macros; a key it lacks is absent. */
+export type CatalogFacts = {
+  /** Grams per 100 g. */
+  fiber?: number;
+  sugar?: number;
+  saturatedFat?: number;
+  salt?: number;
+  /** Declared allergens; an empty or absent list does not mean the product has none. */
+  allergens?: CatalogAllergen[];
+  ingredients?: string;
+  portions?: { label: string; grams: number }[];
+};
+export type CatalogAllergen =
+  | 'gluten'
+  | 'milk'
+  | 'eggs'
+  | 'nuts'
+  | 'peanuts'
+  | 'soy'
+  | 'fish'
+  | 'crustaceans'
+  | 'molluscs'
+  | 'celery'
+  | 'mustard'
+  | 'sesame'
+  | 'sulphites'
+  | 'lupin';
+
 export type CatalogProduct = {
   id: Uuid;
   source: CatalogSource;
@@ -25,6 +53,8 @@ export type CatalogProduct = {
   verification?: 'verified' | null;
   /** The product's brand; null when the source has none, absent on a read that does not carry it. */
   brand?: string | null;
+  /** Null when the source states nothing more, absent on a read that does not carry it. */
+  facts?: CatalogFacts | null;
 };
 
 /** The most products one search asks for; the database refuses more. */

@@ -268,6 +268,8 @@ export {
   type NutriScore,
   type NutriScoreGrade,
   resolveScannedCode,
+  type CatalogAllergen,
+  type CatalogFacts,
   type CatalogProduct,
   type CatalogSource,
   type ScanResult,

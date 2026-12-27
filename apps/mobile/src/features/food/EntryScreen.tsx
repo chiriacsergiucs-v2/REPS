@@ -78,6 +78,7 @@ import { useSave } from './use-save.ts';
 import { ConflictPanel } from '../ConflictPanel.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
+import { ProductFacts } from './ProductFacts.tsx';
 
 /** What a refused draft says, in form order: the banner's key, every message and the field that takes focus. */
 function refusal(problems: Partial<Record<FoodField, MessageKey>>) {
@@ -340,6 +341,12 @@ export function FoodEntryScreen({
             .join(' ')
             .trim()}
         </AppText>
+      ) : null}
+      {product?.facts && tab === 'manual' ? (
+        <ProductFacts
+          facts={product.facts}
+          onPortion={(portionQuantity) => !locked && update({ portionQuantity, portionMeasure: 'g' })}
+        />
       ) : null}
       {sourceDeleted ? <AppText color="muted">{t('food.form.sourceDeleted')}</AppText> : null}
       {loaded.kind === 'loading' ? <LoadingLine /> : null}

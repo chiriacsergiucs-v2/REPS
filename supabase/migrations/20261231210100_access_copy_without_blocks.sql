@@ -1,6 +1,8 @@
 -- access_copy_without_blocks (owner decision 2026-12-26: leave the block record out; audit SEC-4). The access copy does
 -- not tell a person that they were blocked: of public.social_blocks it lists only the rows where the account is the
--- blocker. Redefined whole from 20261231160100_consent_circle_commands.sql; nothing else changes. Forward-only (QG-10).
+-- blocker. A circle event of the account's dependent also leaves out `actor_id`, which names another caregiver's
+-- account, and says `recordedByMe` instead. Redefined whole from 20261231160100_consent_circle_commands.sql; nothing
+-- else changes. Forward-only (QG-10).
 
 -- The operator's access copy (LEG-11): the guardian also receives the events others recorded for their dependents. The
 -- other columns are reached by the generic loop (`actor_id`, `account_id`).
@@ -40,11 +42,14 @@ begin
       or exists (select 1 from public.identity_dependent_profiles d
                   where d.id = c.subject_profile_id and d.account_id = p_account);
   if v_rows is not null then v_tables := v_tables || jsonb_build_object('consent_circles', v_rows); end if;
-  select jsonb_agg(to_jsonb(e) order by e.id) into v_rows
+  -- Own dependent's events: no account id of another caregiver. Events recorded in other circles hold only the own id.
+  select jsonb_agg(case when d.id is null then to_jsonb(e)
+                        else to_jsonb(e) - 'actor_id'
+                          || jsonb_build_object('recordedByMe', e.actor_id is not distinct from p_account)
+                   end order by e.id) into v_rows
     from public.consent_circle_events e
-   where e.actor_id = p_account
-      or exists (select 1 from public.identity_dependent_profiles d
-                  where d.id = e.subject_profile_id and d.account_id = p_account);
+    left join public.identity_dependent_profiles d on d.id = e.subject_profile_id and d.account_id = p_account
+   where e.actor_id = p_account or d.id is not null;
   if v_rows is not null then v_tables := v_tables || jsonb_build_object('consent_circle_events', v_rows); end if;
   -- The two private tables that name an account. A key is present only when it has rows.
   select jsonb_agg(to_jsonb(t) order by t.account_id) into v_rows

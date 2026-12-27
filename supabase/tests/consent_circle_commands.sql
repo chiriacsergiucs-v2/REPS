@@ -3,7 +3,7 @@
 -- caregiver's account is deleted, and the access copy. T-010, T-013, T-017, T-018, T-020. Synthetic accounts only.
 begin;
 \ir _helpers.psql
-select plan(61);
+select plan(62);
 
 select tap.new_account('e3890000-0000-4000-8000-0000000000a1', 'circle-guardian@example.test');
 select tap.new_account('e3890000-0000-4000-8000-0000000000a2', 'circle-writer@example.test');
@@ -163,6 +163,9 @@ select is((select count(*) from public.consent_circle_events where actor_id is n
 select is(tap.seen(:g, 'consent_circle_events'), '3', 'the guardian still reads them');
 select is(jsonb_array_length(private.export_account(:g) #> '{value,tables,consent_circle_events}'), 3,
   'the guardian''s access copy holds the events others recorded');
+select is((select count(*) from jsonb_array_elements(
+    private.export_account(:g) #> '{value,tables,consent_circle_events}') e
+   where e ? 'actor_id' or not e ? 'recordedByMe'), 0::bigint, 'and names no recorder, only whether it was the guardian');
 
 delete from public.identity_profiles where id = :g;
 select is((select count(*) from public.consent_circle_events), 0::bigint, 'events go with the guardian');

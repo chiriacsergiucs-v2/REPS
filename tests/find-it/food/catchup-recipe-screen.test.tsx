@@ -1,6 +1,6 @@
 // SCR-088 (goal all-fix batch 6): one portion is logged once on a retry, a recipe without portions offers no log, a
 // recipe that is not the person's is not found, and kJ values are logged and named as kJ.
-import { screen, waitFor } from '@testing-library/react';
+import { cleanup, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
 import { tRecipe } from '@reps/i18n/food-recipe';
@@ -63,6 +63,17 @@ describe.each(WIDTHS)('SCR-088 at %i px', (width) => {
   test('a recipe that is not listed is not found', async () => {
     open(values(), width, [{ id: 'dddddddd-1111-4000-8000-000000000001', name: 'Alta', ingredients: [] }]);
     expect(await screen.findByRole('heading', { level: 1, name: t('notFound.title') })).toBeTruthy();
+  });
+
+  test('a copied recipe keeps its ingredient text, under its own heading once it has rows', async () => {
+    const copy = { id: ID, name: 'Copie', batchWeightGrams: null, ingredients: [], copiedLines: ['Orez: 300 g'] };
+    open(values(), width, [copy]);
+    expect(await screen.findByText('Orez: 300 g')).toBeTruthy();
+    expect(screen.queryByText(tRecipe('food.recipe.copiedLines'))).toBeNull();
+    cleanup();
+    open(values(), width, [{ ...copy, ingredients: [{ foodId: 'f1', grams: '300' }] }]);
+    expect(await screen.findByText(tRecipe('food.recipe.copiedLines'))).toBeTruthy();
+    expect(screen.getByText('Orez: 300 g')).toBeTruthy();
   });
 
   test('kJ values are shown as kJ and logged as kJ', async () => {

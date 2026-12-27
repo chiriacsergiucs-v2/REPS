@@ -59,6 +59,16 @@ export function readWorkspaceTree(): SourceTree {
   return Object.assign({}, ...workspaceRoots().map((root) => readTree(root)));
 }
 
+/**
+ * The workspace tree with its comments already blanked. Parsing every file takes over a second, several on a loaded
+ * machine, so a test file calls this at module level, outside the per-test time limit.
+ */
+export function preparedWorkspaceTree(): SourceTree {
+  const tree = readWorkspaceTree();
+  imports(tree);
+  return tree;
+}
+
 /** Every workspace package.json the architecture checks read: the root, apps/web, apps/mobile and each packages/*, keyed by path. */
 export function readManifests(): Record<string, Manifest> {
   const paths = [

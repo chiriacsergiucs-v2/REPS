@@ -2,8 +2,9 @@
 // test with its empty matrix row; an import of another domain from it fails EN-1/EN-2.
 import { describe, expect, test } from 'vitest';
 import { checkBoundaries, checkCycles, MATRIX, SRC_DOMAINS } from './rules.ts';
-import { readWorkspaceTree, type SourceTree } from './source.ts';
+import { preparedWorkspaceTree, type SourceTree } from './source.ts';
 
+const tree = preparedWorkspaceTree();
 const base: SourceTree = {
   'packages/shared/src/result.ts': 'export type R = 1;',
   'packages/domain-measurement/src/index.ts': "export * from './model/index.ts';",
@@ -32,7 +33,6 @@ describe('T-174 measurement domain boundaries (Task 115)', () => {
   });
 
   test('T-174 the real measurement folders have no boundary violation', () => {
-    const tree = readWorkspaceTree();
     expect(Object.keys(tree).some((f) => f.startsWith('packages/domain-measurement/src/'))).toBe(true);
     const mine = checkBoundaries(tree).filter((v) => v.detail.includes('measurement'));
     expect(mine).toEqual([]);

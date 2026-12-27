@@ -13,10 +13,10 @@ import {
   docsMatrix,
   MATRIX,
 } from './rules.ts';
-import { readManifests, readWorkspaceTree, specifiers, type Manifest, type SourceTree } from './source.ts';
+import { readManifests, preparedWorkspaceTree, specifiers, type Manifest, type SourceTree } from './source.ts';
 
 // EN-1..EN-7 read the web app and every package (ADR-032, Task 704).
-const tree = readWorkspaceTree();
+const tree = preparedWorkspaceTree();
 const domainsDoc = readFileSync('docs/flow-04/domains.md', 'utf8');
 const rules = (violations: Array<{ rule: string }>) => violations.map((v) => v.rule);
 

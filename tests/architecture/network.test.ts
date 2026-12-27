@@ -2,7 +2,9 @@
 // only in packages/backend, the one network door (`@reps/backend`, ADR-032). Proven first on synthetic violations.
 import { describe, expect, test } from 'vitest';
 import { checkNetwork } from './rules.ts';
-import { readWorkspaceTree } from './source.ts';
+import { preparedWorkspaceTree } from './source.ts';
+
+const real = preparedWorkspaceTree();
 
 describe('T-176 one network door', () => {
   test('T-176 each network API and the SDK outside packages/backend is found', () => {
@@ -41,6 +43,6 @@ describe('T-176 one network door', () => {
   });
 
   test('T-176 the real tree uses no network API outside the door', () => {
-    expect(checkNetwork(readWorkspaceTree())).toEqual([]);
+    expect(checkNetwork(real)).toEqual([]);
   });
 });

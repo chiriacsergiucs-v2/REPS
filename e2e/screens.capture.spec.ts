@@ -5,7 +5,7 @@
 // `REPS_SCREENS_DIR=docs/flow-08/screens node scripts/with-local-stack.mjs pnpm exec playwright test e2e/screens.capture.spec.ts`.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { choose, codeFor, MAILPIT } from './support/stack.ts';
+import { choose, codeFor, giveConsent, MAILPIT } from './support/stack.ts';
 
 const DIR = process.env.REPS_SCREENS_DIR ?? '';
 
@@ -45,7 +45,7 @@ test('first screens for the dashboard', async ({ page }) => {
   await page.getByRole('button', { name: 'Intră în cont' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Acord pentru datele de sănătate' })).toBeVisible();
   await capture(page, 'consent', 'Consent for health data before the first journal use (SCR-057)');
-  await page.getByRole('button', { name: 'Sunt de acord' }).click();
+  await giveConsent(page);
   await expect(page).toHaveURL(/\/REPS\/jurnal$/);
 
   // Food: one label entry (60 kcal per 100 g × 150 g) and one energy-only entry.

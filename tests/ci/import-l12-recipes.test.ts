@@ -85,6 +85,19 @@ describe('Task 931 L-12 parsing', () => {
     expect(read.skipped).toEqual({ duplicateTitle: 1 });
   });
 
+  // Audit fc4 B6 (COR-10): a repeated dish title is counted like a repeated recipe title.
+  test('a repeated dish title is kept once and counted as duplicate', () => {
+    const dishBlock = (title: string) => [
+      title,
+      'Materii prime',
+      ingredient('Zzfaina', 'g', '100'),
+      'Calorii: 500 cal/200 g',
+    ];
+    const read = parse(['ANEXA Nr. 9', ...dishBlock('1. ZZ PAINE'), ...dishBlock('2. ZZ PAINE')].join('\n'));
+    expect(read.dishes.map((d) => d.title)).toEqual(['ZZ PAINE']);
+    expect(read.skipped).toEqual({ duplicateTitle: 1 });
+  });
+
   test('a document without annex 9 fails', () => {
     expect(() => parse('1. ZZ SUPA\nMaterii prime')).toThrow('annex 9');
   });

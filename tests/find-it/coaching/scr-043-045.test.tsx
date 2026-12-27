@@ -1,6 +1,6 @@
 // SCR-043 Preparation note dialog and SCR-045 Client food day (trainer; screens.md; ui-tests.md §3): UIAC-SCR043-01,
 // F-068 E2, UIAC-SCR045-01..04 and T-239 (day part) at 390 and 1280 px (WP-056, WP-036).
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
@@ -104,6 +104,21 @@ describe.each(WIDTHS)('SCR-045 at %i px', (width) => {
     expect(await screen.findByText(t('error.denied'))).toBeTruthy();
     expect(world.reads.calls.filter((c) => c.name === 'getClientFoodDay')).toHaveLength(0);
   });
+  // Audit P5-23: a typed trainer goal is unsaved input.
+  test('a typed goal is asked about on reload; an untouched or saved form is not', async () => {
+    const world = trainerWorld();
+    const { user } = renderTrainer(world, { route: day(world), width });
+    const reloadAsked = () => !fireEvent(window, new Event('beforeunload', { cancelable: true }));
+    const energy = await screen.findByRole('textbox', { name: t('food.goals.energy') });
+    expect(reloadAsked()).toBe(false);
+    await user.type(energy, '2200');
+    expect(reloadAsked()).toBe(true);
+    await user.click(screen.getByRole('radio', { name: t('food.unit.kcal') }));
+    await user.click(screen.getByRole('button', { name: t('tfood.goal.save') }));
+    await screen.findByText(t('tfood.goal.saved'));
+    expect(reloadAsked()).toBe(false);
+  });
+
   test('UIAC-SCR045-04 T-279 a trainer goal of 2200 kcal is saved while nutrition is shared; after revoke the save is denied and no goal shows', async () => {
     const world = trainerWorld();
     const { user } = renderTrainer(world, { route: day(world), width });

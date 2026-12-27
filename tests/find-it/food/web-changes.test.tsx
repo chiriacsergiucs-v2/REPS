@@ -213,7 +213,9 @@ describe('personal food code (F-028 stubbed on)', () => {
     );
     const lookup = vi.spyOn(catalogReads, 'lookupGtin');
     renderApp({ route: '/mancare/scaneaza', account: CLIENT, data: { food: fakeFood() } });
-    expect(await screen.findByRole('heading', { level: 2, name: t('food.scan.own') })).toBeTruthy();
+    const heading = await screen.findByRole('heading', { level: 2, name: t('food.scan.own') });
+    // Audit fc4 B5 (UI-5): the result replaces the camera, so its heading takes focus.
+    await waitFor(() => expect(document.activeElement).toBe(heading));
     expect(screen.getByText('Iaurtul meu')).toBeTruthy();
     expect(lookup).not.toHaveBeenCalled();
   });

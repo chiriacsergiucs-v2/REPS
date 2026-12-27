@@ -73,6 +73,22 @@ describe.each(WIDTHS)('Task 406 at %i px', (width) => {
     expect(input('acceptFriend')).toEqual({ friendshipId: F, shareName: false });
   });
 
+  // Audit fc4 B5 (UI-8): a refusal shows beside the control that was pressed.
+  test('a refused accept is said in the row of that request', async () => {
+    const data = fake({
+      overview: {
+        friends: [link('pending', false, 'Bogdan'), { ...link('pending', false, 'Ana'), friendshipId: G as never }],
+      },
+    });
+    data.acceptFriend?.mockResolvedValue(err({ kind: 'offline' }) as never);
+    const { user } = open();
+    const row = (await screen.findByText('Ana')).closest('li') as HTMLElement;
+    await user.click(within(row).getByRole('button', { name: new RegExp(tSocial('social.friends.accept')) }));
+    const alert = await within(row).findByRole('alert');
+    expect(alert.textContent).not.toBe('');
+    expect(screen.getAllByRole('alert').filter((a) => a.textContent !== '')).toEqual([alert]);
+  });
+
   test('focus follows the button that an accepted request, a joined group and a shown code take away', async () => {
     const group = { groupId: G as never, name: 'Alergare', role: 'member' };
     const data = fake({

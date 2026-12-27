@@ -5,7 +5,8 @@ import { t } from '@reps/i18n';
 import type { PersonalFood, Recipe } from '@reps/domain-food';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
-import { ok } from '@reps/shared/result';
+import { err, ok } from '@reps/shared/result';
+import { tRecipe } from '@reps/i18n/food-recipe';
 import { foodPersonalFoods, foodRecipes, foodServings } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp } from '../setup.tsx';
@@ -74,5 +75,36 @@ describe('SCR-088 logging a recipe by grams', () => {
       portionQuantity: '250',
       labelEnergyValue: '183.3',
     });
+  });
+});
+
+// Tasks 927 to 929: the portion log and the amount log hold their own pending operation ids.
+describe('SCR-088 an unconfirmed portion log', () => {
+  test('a retry repeats its id; an amount log beside it has its own', async () => {
+    const id = 'cccccccc-1111-4000-8000-000000000002' as Uuid;
+    vi.spyOn(foodRecipes, 'listRecipes').mockImplementation(async () =>
+      ok([{ id, name: 'Ciorbă', ingredients: [], batchWeightGrams: '600', portions: 2 } as unknown as Recipe]),
+    );
+    vi.spyOn(foodRecipes, 'getNutrition').mockImplementation(async () =>
+      ok({ portions: 2, energy: '300', energyUnit: 'kcal', protein: null, fat: null, carbohydrate: null } as never),
+    );
+    vi.spyOn(foodRecipes, 'listIngredientNames').mockImplementation(async () => ok([]));
+    vi.spyOn(foodRecipes, 'getPer100g').mockImplementation(async () =>
+      ok({ energyUnit: 'kcal', energy: '100' as Decimal, protein: null, fat: null, carbohydrate: null }),
+    );
+    const food = fakeFood();
+    const saved = vi.spyOn(food, 'saveFoodEntry').mockImplementation(async () => err({ kind: 'unconfirmed' }));
+    const { user } = renderApp({ route: `/mancare/reteta/${id}`, account: CLIENT, data: { food } });
+    const portion = await screen.findByRole('button', { name: tRecipe('food.recipe.perPortion.log') });
+    await user.click(portion);
+    await waitFor(() => expect(saved).toHaveBeenCalledTimes(1));
+    await user.click(portion);
+    await waitFor(() => expect(saved).toHaveBeenCalledTimes(2));
+    await user.type(screen.getByRole('textbox', { name: new RegExp(`^${t('food.detail.portion')}`) }), '250');
+    await user.click(screen.getByRole('button', { name: new RegExp(`^${t('food.form.save')}: Ciorbă`) }));
+    await waitFor(() => expect(saved).toHaveBeenCalledTimes(3));
+    const ids = saved.mock.calls.map(([, opts]) => opts.operationId);
+    expect(ids[1]).toBe(ids[0]);
+    expect(ids[2]).not.toBe(ids[0]);
   });
 });

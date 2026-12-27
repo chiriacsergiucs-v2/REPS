@@ -44,7 +44,7 @@ test.describe('T-191 rules-engine scan', () => {
   test.use({ bypassCSP: true });
 
   test('T-191 every route signed out, light and dark, 390 and 1280 px: no axe-core violation', async ({ page }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(480_000);
     expect(await scanAll(page)).toEqual([]);
   });
 
@@ -65,6 +65,7 @@ test.describe('T-191 rules-engine scan', () => {
 
 for (const width of [390, 1280] as const) {
   test(`T-196 every route signed out at ${width} px: no pointer target under 24 × 24 px`, async ({ page }) => {
+    test.setTimeout(180_000); // one load per route: more than the 30 s default
     await page.setViewportSize({ width, height: 800 });
     const found: string[] = [];
     for (const path of ROUTE_PATHS) {

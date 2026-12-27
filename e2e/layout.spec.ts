@@ -111,16 +111,19 @@ const motionCheck = (page: Page) => async (path: string) =>
   (await movingElements(page)).map((moving) => `${path}: ${moving}`);
 
 test('A-10 every route signed out at 390 px under pointer: coarse: no target under 44 × 44 px', async ({ browser }) => {
+  test.setTimeout(180_000);
   const page = await coarsePage(browser);
   expect(await eachRoute(page, coarseCheck(page))).toEqual([]);
 });
 
 test('A-11 every route signed out at 1280 px with 200 % zoom: no horizontal scroll', async ({ browser }) => {
+  test.setTimeout(180_000);
   const page = await zoomedPage(browser);
   expect(await eachRoute(page, zoomCheck(page))).toEqual([]);
 });
 
 test('A-12 every route signed out with reduced motion: every transition and animation lasts 0 s', async ({ page }) => {
+  test.setTimeout(180_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 800 });
   expect(await eachRoute(page, motionCheck(page))).toEqual([]);

@@ -5,7 +5,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import axe from 'axe-core';
 import { AXE_EXTRA_RULES, AXE_TAGS, describeViolations } from '../../tests/find-it/axe-rules.ts';
-import { codeFor } from './stack.ts';
+import { codeFor, walkthrough, walkthroughMarked } from './stack.ts';
 
 export { MAILPIT } from './stack.ts';
 
@@ -73,6 +73,11 @@ export async function signInByKeyboard(page: Page, email: string): Promise<void>
 export async function giveConsentByKeyboard(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Acord pentru datele de sănătate' })).toBeVisible();
   await activate(page, page.getByRole('button', { name: 'Sunt de acord' }));
+  // The first-run walkthrough that follows (Task 480) is closed by keyboard too.
+  const marked = walkthroughMarked(page);
+  await activate(page, walkthrough(page).getByRole('button', { name: 'Sari peste' }));
+  await marked;
+  await expect(walkthrough(page)).toHaveCount(0);
 }
 
 /**

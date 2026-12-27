@@ -59,7 +59,8 @@ async function mountGrid(page: Page, sizes: readonly string[], toolbar: boolean)
           for (const [variant, label] of buttons) bar.append(button(variant, label));
           section.append(bar);
         }
-        const content = make('p', undefined, 'Conținut');
+        // Not a paragraph: on a phone a small widget with a sentence takes the whole row (checked below).
+        const content = make('div', undefined, 'Conținut');
         content.style.height = '80px';
         section.append(content);
         grid.append(section);
@@ -88,6 +89,14 @@ async function gridBox(page: Page): Promise<Box> {
 }
 
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+test('757 at 390 px a small widget with a sentence takes the whole row', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mountGrid(page, ['S', 'S'], false);
+  await page.evaluate(() => document.querySelector('#grid > .widget')?.append(document.createElement('p')));
+  const [first] = await boxes(page);
+  expect(first?.width).toBeCloseTo((await gridBox(page)).width, 0);
+});
 
 test('757 at 390 px two consecutive S widgets share a row; an S before an M leaves the other half empty', async ({
   page,

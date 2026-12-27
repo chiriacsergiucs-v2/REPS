@@ -32,20 +32,35 @@ export async function signInHere(page: Page, email: string): Promise<void> {
   await page.getByRole('button', { name: 'Intră în cont' }).click();
 }
 
+/** The first-run walkthrough a new account meets after its consent (Task 480, PF-087). */
+export const walkthrough = (page: Page) => page.getByRole('dialog', { name: 'Bine ai venit în Reps' });
+
+/** Waits for the command that records the walkthrough as seen, so a following page load does not show it again. */
+export const walkthroughMarked = (page: Page) =>
+  page.waitForResponse((r) => r.url().includes('identity_mark_onboarding_seen') && r.ok());
+
+/** What to do with the walkthrough: `skip` closes it, `keep` leaves it open for the spec that checks it. */
+export type Walkthrough = 'skip' | 'keep';
+
 /**
  * SCR-057 (WP-065, AC-F001-05): a new account meets the consent step before the first journal use; this agrees and
- * ends where the step was opened from (`next`).
+ * ends where the step was opened from (`next`), with the first-run walkthrough closed.
  */
-export async function giveConsent(page: Page): Promise<void> {
+export async function giveConsent(page: Page, then: Walkthrough = 'skip'): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Acord pentru datele de sănătate' })).toBeVisible();
   await page.getByRole('button', { name: 'Sunt de acord' }).click();
+  if (then === 'keep') return;
+  const marked = walkthroughMarked(page);
+  await walkthrough(page).getByRole('button', { name: 'Sari peste' }).click();
+  await marked;
+  await expect(walkthrough(page)).toHaveCount(0);
 }
 
 /** Opens the app and signs in, giving consent at the step a new account meets; ends on the journal (SCR-010). */
-export async function signIn(page: Page, email: string): Promise<void> {
+export async function signIn(page: Page, email: string, then: Walkthrough = 'skip'): Promise<void> {
   await page.goto('');
   await signInHere(page, email);
-  await giveConsent(page);
+  await giveConsent(page, then);
   await expect(page).toHaveURL(/\/REPS\/jurnal$/);
 }
 

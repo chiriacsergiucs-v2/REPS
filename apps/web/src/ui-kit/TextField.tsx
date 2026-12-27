@@ -14,6 +14,8 @@ export interface TextFieldProps {
   error?: string;
   autoComplete?: string;
   inputMode?: 'text' | 'numeric' | 'email' | 'decimal';
+  /** A search field: the on-screen keyboard offers search. The role stays a textbox. */
+  search?: boolean;
   /** The on-screen keyboard's capitalization (e.g. `characters` for invitation codes). */
   autoCapitalize?: 'off' | 'none' | 'sentences' | 'words' | 'characters';
   readOnly?: boolean;
@@ -53,7 +55,8 @@ export function TextField(props: TextFieldProps): ReactElement {
     maxLength: props.maxLength,
     autoFocus: props.autoFocus,
     autoComplete: props.autoComplete,
-    inputMode: props.inputMode,
+    inputMode: props.search ? ('search' as const) : props.inputMode,
+    enterKeyHint: props.search ? ('search' as const) : undefined,
     autoCapitalize: props.autoCapitalize,
     spellCheck: props.spellCheck,
     'aria-invalid': invalid ? true : undefined,

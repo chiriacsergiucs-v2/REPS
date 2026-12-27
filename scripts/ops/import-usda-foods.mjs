@@ -13,7 +13,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isMain } from '../lib/is-main.mjs';
-import { ImportError, upsert } from './import-food-catalog.mjs';
+import { ImportError, parserEnv, upsert } from './import-food-catalog.mjs';
 
 const BASE = 'https://fdc.nal.usda.gov/fdc-datasets/';
 export const FOUNDATION_URL = `${BASE}FoodData_Central_foundation_food_json_2026-10-29.zip`;
@@ -189,7 +189,7 @@ export function translate(rows, tsv) {
 }
 
 const unzip = (zip, pattern) =>
-  execFileSync('unzip', ['-p', zip, pattern], { encoding: 'utf8', maxBuffer: 200_000_000 });
+  execFileSync('unzip', ['-p', zip, pattern], { encoding: 'utf8', maxBuffer: 200_000_000, env: parserEnv() });
 
 async function download(url, directory, name) {
   const response = await fetch(url, { headers: { 'user-agent': 'Reps-catalog-import/1.0' }, redirect: 'error' });

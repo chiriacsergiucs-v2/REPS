@@ -4,10 +4,10 @@
 import { useCallback, type ReactElement, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
-import { EmptyState, ListRow, LoadingState, useLoad } from '../../../ui-kit/index.ts';
+import { EmptyState, ListRow, LoadingState, useLoad, ScreenTitle } from '../../../ui-kit/index.ts';
 import type { ConsentData } from '@reps/domain-consent/data';
 import { type Connection, sharedCategories } from '@reps/domain-consent/model';
-import { RetryBlock, Title } from './parts.tsx';
+import { RetryBlock } from './parts.tsx';
 import { sharingSummaryText, type SharingPerspective } from './SharingSummary.tsx';
 import './consent.css';
 
@@ -59,7 +59,7 @@ export function ConnectionsScreen({ data, hrefs, ClientsSlot }: ConnectionsScree
 
   return (
     <div className="screen consent">
-      <Title>{t('conn.title')}</Title>
+      <ScreenTitle>{t('conn.title')}</ScreenTitle>
       <div className="consent__panes">
         <section className="consent__section" aria-labelledby="conn-trainers">
           <h2 id="conn-trainers">{t('conn.myTrainers')}</h2>

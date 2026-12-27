@@ -1,7 +1,8 @@
 // SCR-066 Saved meals (web: food/ui/SavedMealScreen.tsx; F-017): log a saved meal to a chosen day and see that day's total,
 // and save the ticked entries of a day as one meal. One held operation id per intent (ADR-010): a second press while one is
 // in flight does nothing, and offline sends nothing. Energy-only entries have no label basis and are not offered (BR-002).
-import { t, type MessageKey } from '@reps/i18n';
+import { savedMealMessage } from '@reps/app-core/food-forms';
+import { t } from '@reps/i18n';
 import {
   foodData,
   foodSavedMeals,
@@ -14,7 +15,7 @@ import type { AccountId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate, type IanaZone } from '@reps/shared/time';
 import { AppText, BackControl, Button, Checkbox, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useRef, useState } from 'react';
-import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
@@ -22,14 +23,10 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { DayTotalsLines } from './DayScreen.tsx';
-import { baseCommandMessage, type Note } from './forms.ts';
+import { type Note } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { energyText, entriesText, entryName, portionText } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
-
-function failMessage(error: CommandError<{ kind: string }>): MessageKey {
-  return baseCommandMessage(error) ?? (error.kind === 'not_found' ? 'food.detail.missing' : 'error.generic');
-}
 
 type Common = { accountId: AccountId; online: boolean; zone: IanaZone; today: CivilDate; date: CivilDate };
 
@@ -71,7 +68,7 @@ function SavedMeals(props: Common) {
     );
     inFlight.current.delete(meal.id);
     setBusyId(null);
-    if (!done.ok) return setStatus({ tone: 'error', text: t(failMessage(done.error)) });
+    if (!done.ok) return setStatus({ tone: 'error', text: t(savedMealMessage(done.error)) });
     setStatus({ tone: 'ok', text: t('food.savedMeal.logged', { name: meal.name }) });
     const day = await foodData.getFoodDay({ date: parsed.value, accountId });
     if (read === dayRead.current) setDayAfterLog(day.ok ? day.value : null);
@@ -160,7 +157,7 @@ function SaveSection({ accountId, online, today, date: initialDate, onSaved }: C
     );
     inFlight.current = false;
     setBusy(false);
-    if (!done.ok) return setMessage({ tone: 'error', text: t(failMessage(done.error)) });
+    if (!done.ok) return setMessage({ tone: 'error', text: t(savedMealMessage(done.error)) });
     setMessage({ tone: 'ok', text: t('food.savedMeal.saved') });
     setName('');
     setPicked(new Set());

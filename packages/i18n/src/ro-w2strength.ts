@@ -1,7 +1,7 @@
 // Romanian text of the schedule override removal (Task 158, SCR-081) and of the finish confirmation state (Task 247,
 // SCR-020, SCR-021). All wording is PROPOSED, for the copy review. Kept out of the merged `ro` table and loaded with the
 // strength route chunk. Two tables, so the finish texts leave a build without F-059 with their code (T-201).
-import { fill, type Params } from './index.ts';
+import { fill, plural, type Params } from './index.ts';
 
 export const roScheduleRemove = {
   'schedule.override.remove': 'Elimină: {action}, {day}',
@@ -35,6 +35,9 @@ export const roExerciseCatalog = {
   'picker.catalog.title': 'Din catalog',
   'picker.catalog.attribution': 'Exerciții din Open Exercise Atlas, MoveKit (CC BY 4.0) și free-exercise-db.',
   'picker.catalog.equipmentFailed': 'Exercițiul a fost adăugat, dar echipamentul nu a fost salvat.',
+  'picker.catalog.count.one': 'Un rezultat din catalog.',
+  'picker.catalog.count.few': '{n} rezultate din catalog.',
+  'picker.catalog.count.other': '{n} de rezultate din catalog.',
   'equipment.barbell': 'bară',
   'equipment.dumbbell': 'gantere',
   'equipment.band': 'bandă elastică',
@@ -72,6 +75,16 @@ export const roExerciseCatalog = {
 
 export function tExerciseCatalog(key: keyof typeof roExerciseCatalog): string {
   return roExerciseCatalog[key];
+}
+
+/** How many catalog matches are shown, in the Romanian plural form of the count. */
+export function catalogCountText(count: number): string {
+  const text = plural(count, {
+    one: roExerciseCatalog['picker.catalog.count.one'],
+    few: roExerciseCatalog['picker.catalog.count.few'],
+    other: roExerciseCatalog['picker.catalog.count.other'],
+  });
+  return fill(text, { n: String(count) });
 }
 
 /** The Romanian words for the catalog's equipment codes, in the catalog's order. */

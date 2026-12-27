@@ -39,6 +39,8 @@ function Prep({ accountId, today }: { accountId: AccountId; today: CivilDate }) 
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
   const answer = load.status === 'ready' ? load.value.read : undefined;
   const session = answer ? buildPrepSession(answer) : null;
+  // A recipe with no cooked weight (a copied library recipe) adds nothing to the ingredients.
+  const unweighed = answer?.recipes.filter((r) => r.batchWeightGrams === null).map((r) => r.name) ?? [];
   const toggle = (key: string, checked: boolean) =>
     setDone((prev) => {
       const next = new Set(prev);
@@ -96,6 +98,9 @@ function Prep({ accountId, today }: { accountId: AccountId; today: CivilDate }) 
             ))}
           </Card>
           <Card title={tPrep('food.prep.ingredients')}>
+            {unweighed.length > 0 ? (
+              <AppText color="muted">{tPrep('food.prep.notIncluded', { names: unweighed.join(', ') })}</AppText>
+            ) : null}
             {session.value.ingredients.map((line) => (
               <ListRow
                 key={line.foodId}

@@ -7,13 +7,11 @@
 // no text is added here). The date of an entry is chosen with a day stepper; it was never typed, so the native date picker
 // (DateField, Question 763) did not replace it.
 // The activity adapter is loaded on first use, as on the web. Each day's list is kept with the account it answers for.
-import { formatCivilDate, formatDecimal, t, uniqueNames } from '@reps/i18n';
-import { tActivity, tActivityText } from '@reps/i18n/activity';
+import { formatCivilDate, t, uniqueNames } from '@reps/i18n';
+import { tActivity } from '@reps/i18n/activity';
 import {
-  activityProblemKey,
   activityValuesOf,
   emptyActivityValues,
-  activityProblemMax,
   loadActivityServer,
   toActivityFormValues,
   validateActivity,
@@ -24,7 +22,6 @@ import {
   type ActivityServer,
   type ActivityValues,
 } from '@reps/domain-strength';
-import type { Decimal } from '@reps/shared/decimal';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import {
   AppText,
@@ -53,19 +50,10 @@ import { useLoad } from '../useLoad.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { NoteField, LoadingLine } from '../ui.tsx';
-import { measuresText, typedText } from '@reps/app-core/activity';
+import { activityProblemText, isActivityField, measuresText, typedText } from '@reps/app-core/activity';
 import { ConflictPanel } from '../ConflictPanel.tsx';
 import { activityMessage } from '@reps/app-core/strength';
 import { confirmDiscard } from '../confirm-discard.ts';
-
-/** The text of a problem; a too-long problem names its limit (A10-8). */
-function problemMessage(problem: ActivityProblem): string {
-  const max = activityProblemMax(problem);
-  return tActivityText(
-    activityProblemKey(problem),
-    max === null ? undefined : { max: formatDecimal(String(max) as Decimal) },
-  );
-}
 
 type Values = ActivityValues<CivilDate>;
 
@@ -79,9 +67,6 @@ type Form = {
 };
 type Save = { kind: 'idle' } | { kind: 'saving' } | { kind: 'unconfirmed' } | { kind: 'error'; message: string };
 type Conflict = { current: ActivityEntry; mine: Values };
-
-const isField = (field: string): field is ActivityField =>
-  ['activityDate', 'kind', 'durationSeconds', 'distanceM', 'steps', 'note', 'measures'].includes(field);
 
 /** The activity adapter, loaded on first use; null until then. */
 function useActivityServer(): ActivityServer | null {
@@ -176,7 +161,7 @@ export function ActivityScreen() {
       setSaveState({ kind: 'idle' });
       return setConflict({ current: error.current, mine: current.values });
     }
-    if (error.kind === 'invalid' && isField(error.field)) {
+    if (error.kind === 'invalid' && isActivityField(error.field)) {
       setSaveState({ kind: 'idle' });
       return setForm({ ...current, problems: [{ kind: 'invalid', field: error.field, code: error.code }] });
     }
@@ -240,7 +225,7 @@ export function ActivityScreen() {
     form && setForm({ ...form, dirty: true, values: { ...form.values, ...patch } });
   const problemText = (...fields: ActivityField[]): string | undefined => {
     const found = form?.problems.find((p) => fields.includes(p.field));
-    return found ? problemMessage(found) : undefined;
+    return found ? activityProblemText(found) : undefined;
   };
   const problemOf = (...fields: ActivityField[]): { errorText: string } | Record<string, never> => {
     const text = problemText(...fields);
@@ -329,7 +314,7 @@ export function ActivityScreen() {
             onChangeText={(steps) => set({ steps })}
             {...problemOf('steps')}
           />
-          {measuresProblem ? <StatusBanner tone="error" message={problemMessage(measuresProblem)} /> : null}
+          {measuresProblem ? <StatusBanner tone="error" message={activityProblemText(measuresProblem)} /> : null}
           <NoteField
             label={tAuditW4('activity.noteOptional')}
             value={form.values.note}

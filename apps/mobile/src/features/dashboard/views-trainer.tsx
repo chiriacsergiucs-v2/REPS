@@ -2,11 +2,12 @@
 // app/dashboard/widgets-trainer.tsx and the coaching ClientsList). Each uses the web's trainer read; the database decides
 // every read (ADR-009), and a pinned widget holds only the relationship id (AC-F098-12). No widget shows a total, an
 // average or a count over a client's entries (AC-F003-04).
+import { currentGoalText, newestSession, readPinnedClient, trainerClients } from '@reps/app-core/dashboard-trainer';
 import { coachingData, coachingWeekTags, type WeekTag } from '@reps/domain-coaching';
 import { consentData, type Connection } from '@reps/domain-consent';
 import { foodTrainerReads } from '@reps/domain-food';
 import { sessionExerciseNames, strengthTrainerReads, weekStartOfDate } from '@reps/domain-strength';
-import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
+import { formatCivilDate, t } from '@reps/i18n';
 import { tWidgets, type WidgetsKey } from '@reps/i18n/widgets';
 import type { PinnedCategory, WidgetSpec } from '@reps/shared/dashboard';
 import {
@@ -18,7 +19,6 @@ import {
   WEEKLY_TAGS,
 } from '@reps/shared/dashboard-specs-trainer';
 import type { AccountId, Uuid } from '@reps/shared/ids';
-import { err, ok } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { AppText, Button, ChoiceGroup, List, ListRow, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { confirmDiscard } from '../confirm-discard.ts';
@@ -174,7 +174,7 @@ function WeeklyTags() {
   return (
     <Loaded id={accountId} read={() => consentData.listMyConnections()}>
       {(all) => {
-        const clients = all.filter((c) => c.myPosition === 'trainer');
+        const clients = trainerClients(all);
         return clients.length === 0 ? (
           <AppText>{tWidgets('trainerWidgets.tags.empty')}</AppText>
         ) : (
@@ -196,14 +196,7 @@ function Pinned({
   const { accountId } = useJournalContext();
   if (!relationshipId) return null;
   return (
-    <Loaded
-      id={readId(accountId, relationshipId)}
-      read={async () => {
-        const found = await consentData.getConnection({ relationshipId: relationshipId as Uuid });
-        if (!found.ok) return err(found.error);
-        return found.value.myPosition === 'trainer' ? ok(found.value) : err({ kind: 'denied' } as const);
-      }}
-    >
+    <Loaded id={readId(accountId, relationshipId)} read={() => readPinnedClient(consentData, relationshipId)}>
       {children}
     </Loaded>
   );
@@ -235,7 +228,7 @@ function ClientLastSession({ relationshipId }: { relationshipId: string | undefi
       {(c) => (
         <Loaded id={c.clientId} read={() => strengthTrainerReads.listClientSessions(c.clientId, { limit: 1 })}>
           {(sessions) => {
-            const newest = [...sessions].sort((a, b) => b.sessionDate.localeCompare(a.sessionDate))[0];
+            const newest = newestSession(sessions);
             return newest ? (
               <List plain>
                 <ListRow
@@ -312,22 +305,7 @@ function ClientGoal({ relationshipId }: { relationshipId: string | undefined }) 
     <Pinned relationshipId={relationshipId}>
       {(c) => (
         <Loaded id={c.clientId} read={() => foodTrainerReads.getClientGoals({ clientId: c.clientId })}>
-          {(goals) => {
-            const today = todayHere();
-            const current = [...goals]
-              .filter((g) => g.effectiveFrom <= today)
-              .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))[0];
-            return (
-              <AppText>
-                {current
-                  ? tWidgets('trainerWidgets.goal.energy', {
-                      value: formatDecimal(current.energy.value),
-                      unit: t(`food.unit.${current.energy.unit}`),
-                    })
-                  : tWidgets('trainerWidgets.goal.none')}
-              </AppText>
-            );
-          }}
+          {(goals) => <AppText>{currentGoalText(goals, todayHere()) ?? tWidgets('trainerWidgets.goal.none')}</AppText>}
         </Loaded>
       )}
     </Pinned>
@@ -347,9 +325,7 @@ function ClientChooser({
   return (
     <Loaded id={readId(accountId, category)} read={() => consentData.listMyConnections()}>
       {(all) => {
-        const clients = all.filter(
-          (c) => c.myPosition === 'trainer' && (category === null || c.grants[category].state === 'shared'),
-        );
+        const clients = trainerClients(all, category);
         return clients.length === 0 ? (
           <AppText>{tWidgets('trainerWidgets.choose.none')}</AppText>
         ) : (

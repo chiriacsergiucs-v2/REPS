@@ -2,31 +2,13 @@
 // invalid / missing / failed / truncated problem table, the range text and the idle / loading / empty / ready views.
 // The screen supplies how a read becomes its result (`compose`); the hook sends nothing itself.
 import { useState } from 'react';
-import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
+import { RANGE_PROBLEM_KEY, rangeText, readRange, type RangeComposed, type RangeView } from '@reps/app-core/food-range';
+import { t } from '@reps/i18n';
 import type { Result } from '@reps/shared/result';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { useFocusRefusal } from '../../../ui-kit/index.ts';
 
-export type RangeProblem = 'invalid' | 'missing' | 'failed' | 'truncated';
-
-export type RangeView<Out> =
-  | { phase: 'idle'; problem?: RangeProblem }
-  | { phase: 'loading' }
-  | { phase: 'empty'; from: CivilDate; to: CivilDate }
-  | { phase: 'ready'; from: CivilDate; to: CivilDate; value: Out };
-
-/** What a screen makes of the rows it read: nothing to show, an invalid range, or the result. */
-export type RangeComposed<Out> = { kind: 'invalid' } | { kind: 'empty' } | { kind: 'ready'; value: Out };
-
-const PROBLEM_KEY = {
-  invalid: 'food.report.rangeInvalid',
-  missing: 'food.report.rangeMissing',
-  failed: 'food.report.loadFailed',
-  truncated: 'state.truncatedPeriod',
-} as const satisfies Record<RangeProblem, MessageKey>;
-
-export const rangeText = (a: CivilDate, b: CivilDate): string =>
-  t('food.report.range', { from: formatCivilDate(a, 'short'), to: formatCivilDate(b, 'short') });
+export { rangeText, type RangeComposed };
 
 export function useRangeLoad<Rows, Out>(options: {
   initialFrom: string;
@@ -51,15 +33,7 @@ export function useRangeLoad<Rows, Out>(options: {
       return refused();
     }
     setView({ phase: 'loading' });
-    const rows = await options.load(a.value, b.value);
-    if (!rows.ok) return setView({ phase: 'idle', problem: rows.error.kind === 'truncated' ? 'truncated' : 'failed' });
-    const composed = options.compose(rows.value, a.value, b.value);
-    if (composed.kind === 'invalid') return setView({ phase: 'idle', problem: 'invalid' });
-    setView(
-      composed.kind === 'empty'
-        ? { phase: 'empty', from: a.value, to: b.value }
-        : { phase: 'ready', from: a.value, to: b.value, value: composed.value },
-    );
+    setView(await readRange(a.value, b.value, options));
   };
 
   // A problem with a date is said on its field; a failed read has no field.
@@ -69,8 +43,8 @@ export function useRangeLoad<Rows, Out>(options: {
     problem === 'missing' && !parseCivilDate(to).ok
       ? t('food.dateNeeded')
       : problem === 'invalid'
-        ? t(PROBLEM_KEY.invalid)
+        ? t(RANGE_PROBLEM_KEY.invalid)
         : null;
-  const problemKey = problem === 'failed' || problem === 'truncated' ? PROBLEM_KEY[problem] : null;
+  const problemKey = problem === 'failed' || problem === 'truncated' ? RANGE_PROBLEM_KEY[problem] : null;
   return { box, from, setFrom, to, setTo, view, show, problemKey, fromError, toError };
 }

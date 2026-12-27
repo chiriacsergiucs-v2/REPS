@@ -1,8 +1,9 @@
 // The native water section of the food day (F-091; web: WaterSection): the day's total in millilitres, the quick amounts and
 // a typed whole number, delete with Undo until leaving. Owner-only; no goal, no advice. The save is confirmed before the
 // total changes. One operation id per amount and date, kept until a definitive answer (platform/journal).
+import { waterMessage } from '@reps/app-core/food-forms';
 import { t, type MessageKey, uniqueNames } from '@reps/i18n';
-import { foodData, validateWaterAmount, WATER_QUICK_ML, type WaterEntry, type WaterError } from '@reps/domain-food';
+import { foodData, validateWaterAmount, WATER_QUICK_ML, type WaterEntry } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import {
@@ -19,7 +20,7 @@ import {
 } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
-import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { SectionCard } from '../ui.tsx';
 import { mlText } from './shared.ts';
@@ -27,20 +28,6 @@ import { useLoad } from '../useLoad.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
-import { baseCommandMessage } from './forms.ts';
-
-function waterMessage(error: CommandError<WaterError>): MessageKey {
-  const shared = baseCommandMessage(error);
-  if (shared) return shared;
-  switch (error.kind) {
-    case 'stale_revision':
-      return 'conflict.title';
-    case 'invalid':
-      return error.field === 'amountMl' ? 'food.water.invalid' : 'error.generic';
-    default:
-      return 'error.generic';
-  }
-}
 
 export function WaterSection({
   date,

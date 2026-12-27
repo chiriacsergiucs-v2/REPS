@@ -7,6 +7,8 @@ export type StepTimer = {
   /** Whole seconds left: `null` before a start and after a stop, 0 once the time is up. */
   remaining: number | null;
   running: boolean;
+  /** The end instant (epoch ms) once the time is up, else `null`. */
+  endedAt: number | null;
   /** Starts or restarts; anything but a whole number of seconds above 0 is refused, never rounded (QG-15). */
   start: (seconds: number) => boolean;
   stop: () => void;
@@ -35,5 +37,11 @@ export function useStepTimer(): StepTimer {
   }, []);
   const stop = useCallback(() => setTimer(null), []);
 
-  return { remaining: timer?.remaining ?? null, running: timer !== null && timer.remaining > 0, start, stop };
+  return {
+    remaining: timer?.remaining ?? null,
+    running: timer !== null && timer.remaining > 0,
+    endedAt: timer?.remaining === 0 ? timer.endsAt : null,
+    start,
+    stop,
+  };
 }

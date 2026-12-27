@@ -2,6 +2,7 @@
 // preparation state, a measure, a nutrient, a target unit and a weekday, and the message of the command errors every
 // write shares. The keys are the model's values; each screen types a table with its model type, so a missing value fails
 // the typecheck there.
+import { baseCommandMessage as sharedCommandMessage } from './command-message.ts';
 import { plural, pluralText, t, type Key } from './index.ts';
 
 export const UNIT_KEY = { kcal: 'food.unit.kcal', kJ: 'food.unit.kJ' } as const satisfies Record<string, Key>;
@@ -72,17 +73,5 @@ export const WEEKDAY_KEY = {
  * The food message of the command errors every write shares (offline, unconfirmed, unauthenticated, consent required),
  * or null for a kind the screen maps itself. Each screen's mapper asks this first, so the copies cannot disagree.
  */
-export function baseCommandMessage(error: { kind: string }): Key | null {
-  switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
-    case 'consent_required':
-      return 'consent.required';
-    default:
-      return null;
-  }
-}
+export const baseCommandMessage = (error: { kind: string }): Key | null =>
+  sharedCommandMessage(error, 'food.form.unconfirmed');

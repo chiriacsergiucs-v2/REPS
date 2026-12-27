@@ -1,12 +1,12 @@
 // SCR-072 Personal foods (web: food/ui/PersonalFoodsScreen.tsx; F-099, with the F-030 servings): the own foods and the
 // form that creates one. The basis and the unit are never preselected (D-301, D-302), Save stays blocked until the basis
 // is chosen, a refused value shows the model's field error (QG-15). One held operation id per save (ADR-010).
+import { EMPTY_PERSONAL_FOOD, PERSONAL_FOOD_BASES, personalFoodMessage } from '@reps/app-core/food-forms';
 import { t, type MessageKey } from '@reps/i18n';
 import {
   foodPersonalFoods,
   foodServings,
   validatePersonalFood,
-  type PersonalFoodBasis,
   type PersonalFoodDraft,
   type PersonalFoodError,
   type PersonalFoodField,
@@ -17,14 +17,13 @@ import type { CivilDate, IanaZone } from '@reps/shared/time';
 import { AppText, BackControl, Button, ChoiceGroup, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { FlatList, View } from 'react-native';
-import { pendingKey, type CommandError } from '../../platform/journal.ts';
+import { pendingKey } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { FEATURE_F_028, FEATURE_F_030 } from '../feature-constants.ts';
-import { baseCommandMessage } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { LogServing } from './LogServing.tsx';
 import { RecipeTabs } from './RecipeTabs.tsx';
@@ -33,33 +32,11 @@ import { BASIS_KEY, energyText, UNIT_KEY, UNITS } from './shared.ts';
 import { useHeldCommand } from './use-held-command.ts';
 import { LoadingLine } from '../ui.tsx';
 
-const BASES: ReadonlyArray<PersonalFoodBasis> = ['per_100_g', 'per_100_ml'];
-
-const EMPTY_DRAFT: PersonalFoodDraft = {
-  name: '',
-  basis: null,
-  energyUnit: null,
-  energyValue: '',
-  proteinPerBasis: '',
-  fatPerBasis: '',
-  carbohydratePerBasis: '',
-  code: '',
-};
-
 const MACROS = [
   ['proteinPerBasis', 'food.personal.protein'],
   ['fatPerBasis', 'food.personal.fat'],
   ['carbohydratePerBasis', 'food.personal.carbohydrate'],
 ] as const;
-
-function failMessage(error: CommandError<PersonalFoodError>): MessageKey {
-  const base = baseCommandMessage(error);
-  if (base) return base;
-  if (error.kind !== 'invalid') return 'error.generic';
-  return 'code' in error && error.code === 'duplicate' && error.field === 'code'
-    ? 'food.personal.code.duplicate'
-    : 'food.personal.invalid';
-}
 
 export function PersonalFoodsScreen() {
   const { accountId, online, zone, today } = useJournalContext();
@@ -85,21 +62,23 @@ function PersonalFoods({
   const [servingLoad, reloadServings] = useLoad(readServings, { key: FEATURE_F_030 ? accountId : null });
   // A read that has not answered, or failed, is not "no servings" (QG-15).
   const servingRows = servingLoad.status === 'ready' ? servingLoad.value : null;
-  const [draft, setDraft] = useState<PersonalFoodDraft>(EMPTY_DRAFT);
+  const [draft, setDraft] = useState<PersonalFoodDraft>(EMPTY_PERSONAL_FOOD);
   const [errors, setErrors] = useState<Partial<Record<PersonalFoodField, MessageKey>>>({});
   const { message, setMessage, busy, unconfirmed, submit } = useHeldCommand<PersonalFoodInput, PersonalFoodError>({
     key: pendingKey(accountId, 'food_save_personal_food', 'new'),
     send: (input, operationId) => foodPersonalFoods.savePersonalFood(input, { operationId, accountId }),
-    failMessage,
+    failMessage: personalFoodMessage,
     savedKey: 'food.personal.saved',
     onSaved: () => {
-      setDraft(EMPTY_DRAFT);
+      setDraft(EMPTY_PERSONAL_FOOD);
       setErrors({});
       reload();
     },
   });
 
-  useConfirmLeave((Object.keys(EMPTY_DRAFT) as (keyof PersonalFoodDraft)[]).some((k) => draft[k] !== EMPTY_DRAFT[k]));
+  useConfirmLeave(
+    (Object.keys(EMPTY_PERSONAL_FOOD) as (keyof PersonalFoodDraft)[]).some((k) => draft[k] !== EMPTY_PERSONAL_FOOD[k]),
+  );
 
   const update = (next: Partial<PersonalFoodDraft>): void => {
     if (unconfirmed) return; // the values stay as sent until the answer is known
@@ -197,7 +176,7 @@ function PersonalFoods({
             <ChoiceGroup
               legend={t('food.personal.basis')}
               value={draft.basis}
-              options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
+              options={PERSONAL_FOOD_BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
               disabled={unconfirmed}
               onChange={(basis) => update({ basis })}
               {...error('basis')}

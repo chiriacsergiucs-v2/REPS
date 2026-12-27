@@ -49,6 +49,9 @@ export function LayoutTools({
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // A typed name not yet saved keeps the sheet open on a tap outside.
+  const dirty = name !== (renaming?.name ?? '');
+
   const say = (text: string) => AccessibilityInfo.announceForAccessibility(text);
   const reload = async () => {
     const read = await identityData.listNamedLayouts({ surface });
@@ -152,6 +155,7 @@ export function LayoutTools({
         open={open}
         title={tWidgets('dashboard.layouts')}
         onClose={close}
+        closeOnBackdrop={!dirty}
         footer={<Button label={t('action.close')} variant="secondary" onPress={close} />}
       >
         <View style={{ gap: theme.spacing.space2 }}>

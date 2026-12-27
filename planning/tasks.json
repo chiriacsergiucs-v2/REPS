@@ -46740,7 +46740,7 @@
       "title": "Show the product brand in food search results, and the data-source credits on the About screen",
       "epic": 5,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -46754,11 +46754,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "PR #533 merged 2026-12-26, CI and staging Deploy succeeded. The catalog import was not run again (owner choice), so staging rows have no brand yet. Not on production; not checked in the app.",
       "history": [
         {
           "date": "2026-12-26",
           "note": "Created from the owner choices of 2026-12-26."
+        },
+        {
+          "date": "2026-12-26",
+          "note": "Merged and deployed to staging; brand load pending."
         }
       ],
       "was": [],

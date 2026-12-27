@@ -1,7 +1,8 @@
 // CMP-023 SaveStatus: the shared save-status vocabulary (screens.md › Save-status vocabulary).
-import type { ReactElement } from 'react';
+import { useRef, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { Icon } from './Icon.tsx';
+import { useFocusWhenLost } from './useFocusWhenLost.ts';
 
 export type SaveState =
   | { kind: 'idle' }
@@ -12,8 +13,13 @@ export type SaveState =
   | { kind: 'error'; messageKey: MessageKey };
 
 export function SaveStatus({ state }: { state: SaveState }): ReactElement {
+  const box = useRef<HTMLDivElement>(null);
+  // Retry leaves the page once the state moves on, so the status takes its focus. Only on leaving `unconfirmed`:
+  // a row removed by the same save moves focus by its own rule.
+  const unconfirmed = state.kind === 'unconfirmed';
+  useFocusWhenLost(unconfirmed, () => (unconfirmed ? null : box.current));
   return (
-    <div className="save-status" role="status">
+    <div ref={box} className="save-status" role="status" tabIndex={-1}>
       {state.kind === 'saving' ? (
         <span className="save-status__text" aria-busy="true">
           <span className="spinner" aria-hidden="true" />

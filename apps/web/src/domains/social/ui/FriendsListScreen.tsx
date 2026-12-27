@@ -17,6 +17,7 @@ import {
   repeatedNames,
   TextField,
   useFocusAfterRemoval,
+  useFocusWhenLost,
   useLoad,
   ScreenTitle,
 } from '../../../ui-kit/index.ts';
@@ -45,6 +46,23 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
   const press = (at: string) => {
     if (!busy) setPressed(at);
   };
+  // Accept, join and show code remove the pressed button once the reload answers: focus goes to what took its place.
+  const [landing, setLanding] = useState<{ kind: 'accept' | 'join' | 'code'; id: string } | null>(null);
+  const codeLine = useRef<HTMLParagraphElement>(null);
+  const landed =
+    landing === null || overview.status !== 'ready'
+      ? null
+      : landing.kind === 'code'
+        ? Boolean(overview.value.code)
+        : landing.kind === 'accept'
+          ? overview.value.friends.some((f) => f.friendshipId === landing.id && f.state === 'accepted')
+          : overview.value.groups.some((g) => g.groupId === landing.id && g.state === 'member');
+  useFocusWhenLost(landed, () => {
+    if (!landed) return null;
+    if (landing?.kind === 'code') return codeLine.current;
+    if (landing?.kind === 'join') return document.getElementById('social-groups');
+    return document.querySelector<HTMLElement>(`[data-row="${landing?.id}"] h3`);
+  });
   const after = (done: Promise<boolean>) => void done.then((ok) => ok && reload());
   const nameOf = (friend: Friendship) => friend.name ?? tSocial('social.friends.unnamed');
 
@@ -139,7 +157,11 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
       <ScreenTitle>{tSocial('social.friends.title')}</ScreenTitle>
       <p>{tSocial('social.friends.privacy')}</p>
       {/* The pressed row may be gone after a reload: its refusal then shows here. */}
-      {failure && !anchors.some((at) => at === pressed) ? <p role="alert">{failure}</p> : null}
+      {failure && !anchors.some((at) => at === pressed) ? (
+        <p role="alert" className="field__error">
+          {failure}
+        </p>
+      ) : null}
       {overview.status === 'loading' ? <LoadingState rows={3} /> : null}
       {overview.status === 'error' ? <ReadError text={readFailureText(overview.error)} onRetry={reload} /> : null}
       {overview.status === 'ready' ? (
@@ -155,7 +177,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                 const incoming = incomingOf(friend);
                 return (
                   <li key={id} className="social__item" data-row={id}>
-                    <h3>{headingOf(friend)}</h3>
+                    <h3 tabIndex={-1}>{headingOf(friend)}</h3>
                     {incoming && friend.name ? <p>{friend.name}</p> : null}
                     {incoming ? (
                       <Checkbox
@@ -200,6 +222,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                           onPress={() => {
                             const input = { friendshipId: id, shareName: shareOnAccept.has(id) };
                             press(id);
+                            setLanding({ kind: 'accept', id });
                             after(run('social_accept_friend', input, (opts) => data.acceptFriend(input, opts)));
                           }}
                         >
@@ -239,7 +262,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
             <p>{tSocial('social.code.hint')}</p>
             {overview.value.code ? (
               <>
-                <p className="social__code">
+                <p ref={codeLine} className="social__code" tabIndex={-1}>
                   <code>{overview.value.code}</code>
                 </p>
                 <Button
@@ -258,6 +281,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                 locked={busy}
                 onPress={() => {
                   press('code');
+                  setLanding({ kind: 'code', id: '' });
                   after(run('social_get_friend_code', {}, (opts) => data.getFriendCode(opts)));
                 }}
               >
@@ -327,6 +351,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                           onPress={() => {
                             const input = { groupId: group.groupId };
                             press(group.groupId);
+                            setLanding({ kind: 'join', id: group.groupId });
                             after(run('social_join_group', input, (opts) => data.joinGroup(input, opts)));
                           }}
                         >

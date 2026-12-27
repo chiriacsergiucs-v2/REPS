@@ -3,7 +3,7 @@
 // unconfirmed command is resent with its operation id on the next press (ADR-010).
 import { useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
-import { baseCommandMessage } from '@reps/i18n/food-keys';
+import { baseCommandMessage } from '@reps/i18n/command-message';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
@@ -59,7 +59,7 @@ export function DeleteFoodData({ accountId }: { accountId: AccountId }): ReactEl
       deletion.send({ operationId, accountId }),
     );
     setBusy(null);
-    if (!done.ok) return setFailure(baseCommandMessage(done.error) ?? 'error.generic');
+    if (!done.ok) return setFailure(baseCommandMessage(done.error, 'state.unconfirmed') ?? 'error.generic');
     toast.show({ text: t(`${deletion.label}.done`), tone: 'info' });
   };
 

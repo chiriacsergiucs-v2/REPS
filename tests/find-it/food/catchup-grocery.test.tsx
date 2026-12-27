@@ -11,6 +11,7 @@ import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 
 const hold = vi.hoisted(() => ({
   list: null as unknown,
+  reads: 0,
   buildList: vi.fn(),
   checkItem: vi.fn(),
   saveList: vi.fn(),
@@ -41,7 +42,10 @@ vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
       ]),
     },
     foodGrocery: {
-      readList: async () => ({ ok: true, value: hold.list }),
+      readList: async () => {
+        hold.reads += 1;
+        return { ok: true, value: hold.list };
+      },
       buildList: hold.buildList,
       checkItem: hold.checkItem,
       saveList: hold.saveList,
@@ -104,8 +108,10 @@ describe.each(WIDTHS)('SCR-091 at %i px', (width) => {
     expect(screen.getByRole('region', { name: tGrocery('food.grocery.bought') })).toBeTruthy();
     expect(screen.queryByRole('button', { name: tGrocery('food.grocery.fromPlan') })).toBeNull();
     expectHeadingOutline();
+    const reads = hold.reads;
     await user.click(screen.getByRole('checkbox', { name: 'Lapte' }));
     await waitFor(() => expect(screen.queryByRole('region', { name: tGrocery('food.grocery.toBuy') })).toBeNull());
+    expect(hold.reads).toBe(reads); // the answer is the whole list
     expect(hold.checkItem.mock.calls[0]?.[0]).toEqual({ itemId: 'g0', checked: true });
   });
 

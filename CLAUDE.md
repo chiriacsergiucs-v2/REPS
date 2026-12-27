@@ -46,7 +46,7 @@ creates it.
   `packages/backend` (`@reps/backend`: the one network door and the commands, configured by `configureBackend`) and
   `packages/domain-<d>` (`@reps/domain-<d>`: the platform-neutral `src/{model,data,index.ts}` of each domain; its
   dependencies are the domain matrix, Task 704b), `packages/tokens` (`@reps/tokens`: the design-system artifact's
-  `tokens.json` and the generated typed native theme) and `packages/ui-native` (`@reps/ui-native`: the React Native kit,
+  `tokens.json` and the generated typed native theme), `packages/app-core` (`@reps/app-core`: wording and host helpers both apps need, ADR-041) and `packages/ui-native` (`@reps/ui-native`: the React Native kit,
   text through props), all source-only, no build step; `apps/mobile` (`@reps/mobile`: Expo and Expo Router, `app/` routes,
   `src/platform` the only place that imports `@reps/backend` and `@reps/device`; runbook `docs/runbooks/mobile-build.md`,
   Task 705)
@@ -57,8 +57,8 @@ creates it.
   smoke, driving the built app by URL
 - `planning/` the planning store: milestones, epics, tasks, questions and legal items (D-728)
 - `docs/adr/` the ADR index and pending or in-progress ADRs; `docs/adr-done/` ADRs merged on `main` (D-731)
-- `scripts/` docs, id, ledger and CI checks; `docs/` APF, baseline and stage artifacts; `goals/` retired goal files,
-  frozen (`goals/README.md`)
+- `scripts/` docs, id, ledger and CI checks; `docs/` APF, baseline and stage artifacts; `goals/` goal and run
+  files: the live ones are listed in `goals/README.md`, the rest is history
 - `.claude/skills/` the seven skills and the owner skills beside them (D-733); `.claude/settings.json` permissions for the Commands table
   and the caveman SessionStart and UserPromptSubmit hooks (D-719)
 
@@ -68,39 +68,40 @@ CI (`.github/workflows/ci.yml`) is the source of truth for passing; stages S0-S5
 `docs/flow-06/test-matrix.md` › CI stages. _Runs in_ says where each command runs before a pull request (Local) and in
 which CI stage.
 
-| Check            | Command                                          | Runs in                                            |
-| ---------------- | ------------------------------------------------ | -------------------------------------------------- |
-| Install          | `pnpm install --frozen-lockfile`                 | Local, S0                                          |
-| Lint             | `pnpm lint`                                      | Local, S0                                          |
-| Format check     | `pnpm format:check`                              | Local, S0                                          |
-| Format fix       | `pnpm format`                                    | Local                                              |
-| Typecheck        | `pnpm typecheck`                                 | Local, S0                                          |
-| Docs check       | `pnpm docs:check`                                | Local, S0                                          |
-| Docs generate    | `pnpm docs:generate`                             | Local                                              |
-| Integrated draft | `pnpm docs:integrated`                           | On demand; not tracked (D-725)                     |
-| Refs check       | `pnpm check:refs`                                | S0; run locally by Docs check                      |
-| Coverage         | `pnpm check:coverage`                            | S0; run locally by Docs check                      |
-| Id collisions    | `pnpm check:ids`                                 | S0                                                 |
-| Licences         | `pnpm check:licences`                            | S0                                                 |
-| Audit            | `pnpm audit --audit-level high`                  | S0                                                 |
-| Secret scan      | `pnpm scan:secrets:tracked`                      | Local, on demand; S0 (all tracked files)           |
-| Workflows        | `pnpm check:workflows`                           | S0                                                 |
-| Quarantine       | `pnpm check:quarantine`                          | S0                                                 |
-| CI matchers      | `pnpm test:ci-matchers`                          | S0                                                 |
-| Related tests    | `pnpm exec vitest related --run <changed files>` | Local                                              |
-| Unit tests       | `pnpm test:unit`                                 | S1                                                 |
-| UI tests         | `pnpm test:ui`                                   | S2                                                 |
-| Full tests       | `pnpm test`                                      | S1, S2                                             |
-| Build            | `pnpm build`                                     | S4                                                 |
-| SQL tests        | `pnpm test:sql`                                  | S3                                                 |
-| E2E smoke        | `pnpm test:e2e`                                  | S5, paused until the first prod release (G-124)    |
-| Planning check   | `pnpm plan:check`                                | Local, S0; run by Docs check                       |
-| Planning apply   | `pnpm plan:apply <file>`                         | Local                                              |
-| Legal check      | `pnpm legal:check`                               | Local, on demand                                   |
-| Tokens check     | `pnpm tokens:check`                              | Local, on demand; the mobile build runs it         |
-| Mobile export    | `pnpm mobile:export`                             | On demand; CI S4 `mobile` when the matcher says so |
-| Mobile check     | `pnpm check:mobile`                              | Local, on demand; CI S4 `mobile`                   |
-| Maestro check    | `pnpm check:maestro`                             | Local, on demand; CI S4 `mobile`                   |
+| Check             | Command                                          | Runs in                                            |
+| ----------------- | ------------------------------------------------ | -------------------------------------------------- |
+| Install           | `pnpm install --frozen-lockfile`                 | Local, S0                                          |
+| Lint              | `pnpm lint`                                      | Local, S0                                          |
+| Format check      | `pnpm format:check`                              | Local, S0                                          |
+| Format fix        | `pnpm format`                                    | Local                                              |
+| Typecheck         | `pnpm typecheck`                                 | Local, S0                                          |
+| Docs check        | `pnpm docs:check`                                | Local, S0                                          |
+| Docs generate     | `pnpm docs:generate`                             | Local                                              |
+| Integrated draft  | `pnpm docs:integrated`                           | On demand; not tracked (D-725)                     |
+| Refs check        | `pnpm check:refs`                                | S0; run locally by Docs check                      |
+| Coverage          | `pnpm check:coverage`                            | S0; run locally by Docs check                      |
+| Id collisions     | `pnpm check:ids`                                 | S0                                                 |
+| Licences          | `pnpm check:licences`                            | S0                                                 |
+| Audit             | `pnpm audit --audit-level high`                  | S0                                                 |
+| Secret scan       | `pnpm scan:secrets:tracked`                      | Local, on demand; S0 (all tracked files)           |
+| Workflows         | `pnpm check:workflows`                           | S0                                                 |
+| Quarantine        | `pnpm check:quarantine`                          | S0                                                 |
+| CI matchers       | `pnpm test:ci-matchers`                          | S0                                                 |
+| Related tests     | `pnpm exec vitest related --run <changed files>` | Local                                              |
+| Unit tests        | `pnpm test:unit`                                 | S1                                                 |
+| UI tests          | `pnpm test:ui`                                   | S2                                                 |
+| Full tests        | `pnpm test`                                      | S1, S2                                             |
+| Build             | `pnpm build`                                     | S4                                                 |
+| SQL tests         | `pnpm test:sql`                                  | S3                                                 |
+| Integration tests | `pnpm test:integration`                          | S3; needs the local stack                          |
+| E2E smoke         | `pnpm test:e2e`                                  | S5, paused until the first prod release (G-124)    |
+| Planning check    | `pnpm plan:check`                                | Local, S0; run by Docs check                       |
+| Planning apply    | `pnpm plan:apply <file>`                         | Local                                              |
+| Legal check       | `pnpm legal:check`                               | Local, on demand                                   |
+| Tokens check      | `pnpm tokens:check`                              | Local, on demand; the mobile build runs it         |
+| Mobile export     | `pnpm mobile:export`                             | On demand; CI S4 `mobile` when the matcher says so |
+| Mobile check      | `pnpm check:mobile`                              | Local, on demand; CI S4 `mobile`                   |
+| Maestro check     | `pnpm check:maestro`                             | Local, on demand; CI S4 `mobile`                   |
 
 Before a pull request only the fast Local set runs; the rest runs in CI (D-723). SQL tests need the local stack
 (`pnpm exec supabase start`, Docker) and run when asked (D-714). The agent-file check is `node .claude/scripts/check-agent-files.mjs` (WP-010; also CI S0).
@@ -117,6 +118,7 @@ Failures CI has caught more than once:
 - The shell needs Node 24 (`export PATH=/opt/node24/bin:$PATH`) and, for docs:check, full history (`git fetch --unshallow`).
 - A change to `apps/mobile` or a package it imports also runs the mobile jest suite (the `test` script of `apps/mobile`).
 - A change to imports or package dependencies runs `pnpm test:unit` (boundary tests are not "related" tests).
+- `apps/mobile/src/features/<domain>` follows the domain matrix: a piece of another domain is passed in from the route.
 - A new table or view is classified in `supabase/tests/data_paths.json`, or the staging deploy check (T-200) fails.
 
 ## Grounding
@@ -202,7 +204,7 @@ A feature id in a reply is followed by its name, for example "F-017 Food journal
 - `release` — release candidate, rehearsals and the owner-approved deploy
 - `ledger-check` — compare merged pull requests with the ledger and report only discrepancies (`/ledger-check`)
 - `maker`, `goal-builder`, `goal-runner` — owner skills (D-733): pick a subagent per task; build a goal file when none matches; run a goal's tasks, goal files in `goals/<slug>.md`; `goal-improver` — measure and improve those skills with a dry run on a fixed benchmark (`.claude/skills/goal-improver/`); `cleanup-sweep` — read the project in areas into a Must/Should/Nice ledger with a route per row, then apply the safe rows after a boundary gate (`.claude/skills/cleanup-sweep/`)
-- `apf`, `apl`, `pick` — owner skills copied from `ai-config`; each runs only on its explicit command
+- `apf`, `apl`, `pick`, `prompt-composer` — owner skills, the first three copied from `ai-config`; each runs only on its explicit command
 - `archive-insights` (keeps the private Insights archive page),
   `feedback-optimizer` (analyzes feedback and fixes through one human-merge pull request),
   `skill-improver` (evaluates and improves named skills) — owner

@@ -203,6 +203,8 @@ export {
   CATALOG_QUERY_MAX_LENGTH,
   catalogQueryProblem,
   catalogDraft,
+  type CatalogAllergen,
+  type CatalogFacts,
   type CatalogProduct,
   type CatalogSource,
 } from './catalog.ts';

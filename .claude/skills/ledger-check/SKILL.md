@@ -11,7 +11,7 @@ Ledger files here:
 
 - `planning/tasks.json`
 - `planning/test-gaps.md`
-- the audit ledgers `goals/audit-*.md`
+- the audit and run ledgers in `goals/` (`audit-*.md`, `fc*-*.md`, `fix-clean-*.md`, `ui-audit-*.md`, `run-*.md`)
 
 ## Steps
 

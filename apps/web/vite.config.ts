@@ -19,7 +19,7 @@ function backendOrigin(): string | null {
 /**
  * Content-Security-Policy as a meta tag (ADR-018: GitHub Pages sets no headers; ADR-021, TH-025): only this origin and
  * the backend origin. `'wasm-unsafe-eval'` lets the self-hosted code reader compile its `.wasm` file (owner decision
- * 2026-12-26, Question 782); it allows no JavaScript `eval`. Also no referrer (UI-D25) and the build sha on <html data-build> (D-428 update checks).
+ * 2026-12-26, Question 782); it allows no JavaScript `eval`. index.html itself sets no referrer (UI-D25). Also the build sha on <html data-build> (D-428 update checks).
  */
 export function cspContent(backend: string | null): string {
   return [
@@ -63,7 +63,7 @@ function securityHeaders(): Plugin {
           )
           .replace(
             '<meta charset="UTF-8" />',
-            `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${cspContent(backendOrigin())}" />\n    <meta name="referrer" content="no-referrer" />`,
+            `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${cspContent(backendOrigin())}" />`,
           ),
     },
   };

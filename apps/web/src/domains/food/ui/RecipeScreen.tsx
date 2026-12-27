@@ -182,7 +182,7 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
             <ul className="food__list">
               {/* A copied library recipe has its lines as text only (C-FO-101). */}
               {recipe.ingredients.length === 0
-                ? recipe.ingredientLines?.map((text, index) => (
+                ? recipe.copiedLines?.map((text, index) => (
                     <li key={index} className="food__entry">
                       <span className="food__entry-text">{text}</span>
                     </li>
@@ -198,6 +198,17 @@ export function RecipeScreen(props: RecipeScreenProps): ReactElement {
               ))}
             </ul>
           </Card>
+          {recipe.ingredients.length > 0 && recipe.copiedLines?.length ? (
+            <Card title={tRecipe('food.recipe.copiedLines')}>
+              <ul className="food__list">
+                {recipe.copiedLines.map((text, index) => (
+                  <li key={index} className="food__entry">
+                    <span className="food__entry-text">{text}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
           {props.kitchenHref ? (
             <a className="link link--standalone" href={props.kitchenHref}>
               {tPrep('food.kitchen.open')}

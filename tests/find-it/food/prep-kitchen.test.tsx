@@ -131,13 +131,14 @@ describe.each(WIDTHS)('SCR-100 kitchen mode at %i px', (width) => {
     const start = tPrep('food.kitchen.timer.start', { n: '2' });
     await user.click(button(start));
     expect(screen.getByText(tPrep('food.kitchen.timer.left', { time: '2:00' }))).toBeTruthy();
+    expect(document.activeElement).toBe(button(tPrep('food.kitchen.timer.stop')));
     await user.click(button(tPrep('food.kitchen.next')));
     expect(screen.getByText(/Pasul 1/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: start })).toBeNull();
     await user.click(button(tPrep('food.kitchen.back')));
     expect(screen.queryByRole('button', { name: start })).toBeNull();
     await user.click(button(tPrep('food.kitchen.timer.stop')));
-    expect(button(start)).toBeTruthy();
+    expect(document.activeElement).toBe(button(start));
   });
 
   test('the end of the time is announced', async () => {

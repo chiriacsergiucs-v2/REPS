@@ -10,6 +10,8 @@ export type CatalogExercise = {
   name: string;
   /** Equipment codes of the source, e.g. `barbell`. */
   equipment: string[];
+  /** Primary muscle codes; absent on an older server. */
+  muscles?: string[];
 };
 
 export const searchExerciseCatalog = (query: string): Promise<Result<CatalogExercise[], ReadError>> =>

@@ -15,6 +15,14 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, 'vibrate');
 });
 
+test('an end seen more than three seconds late gives no signal', () => {
+  Object.defineProperty(navigator, 'vibrate', { configurable: true, value: vibrate });
+  renderHook(() => useRestEndSignal(1_000, 4_001));
+  expect(vibrate).not.toHaveBeenCalled();
+  renderHook(() => useRestEndSignal(1_000, 4_000));
+  expect(vibrate).toHaveBeenCalledTimes(1);
+});
+
 describe.each(WIDTHS)('audit S34 at %i px', (width) => {
   test('the switch is on by default, silences the signal when off and stays off', async () => {
     Object.defineProperty(navigator, 'vibrate', { configurable: true, value: vibrate });

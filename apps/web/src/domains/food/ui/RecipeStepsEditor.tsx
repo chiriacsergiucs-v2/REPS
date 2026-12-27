@@ -116,9 +116,9 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
     problem?.row === row.id && problem.field === field ? { error: tPrep(`food.steps.${problem.code}`) } : {};
 
   return (
-    <>
+    <div className="food__edit">
       {rows.length === 0 ? <p>{tPrep('food.steps.empty')}</p> : null}
-      <ol ref={list} className="food__list">
+      <ol ref={list} className="food__list food__steps">
         {rows.map((row, index) => {
           const n = String(index + 1);
           return (
@@ -189,6 +189,6 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
         {tPrep('food.steps.save')}
       </Button>
       {guard}
-    </>
+    </div>
   );
 }

@@ -23,6 +23,15 @@ const HEADER = [
   'generic_name',
   'stores',
   'brands',
+  'fiber_100g',
+  'sugars_100g',
+  'saturated-fat_100g',
+  'salt_100g',
+  'allergens',
+  'allergens_en',
+  'ingredients_text',
+  'serving_size',
+  'serving_quantity',
 ];
 const line = (cells: Partial<Record<string, string>>) =>
   HEADER.map(
@@ -63,6 +72,7 @@ describe('column mapping', () => {
         verification: null,
         brand: null,
         aliases: null,
+        facts: null,
       },
     });
   });

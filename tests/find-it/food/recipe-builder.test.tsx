@@ -107,6 +107,18 @@ describe('recipe builder', () => {
     expect(save.mock.calls[0]?.[0]).toMatchObject({ recipeId: ID, baseRevision: 4, name: 'Pilaf nou', portions: null });
   });
 
+  test('the text of a copied recipe shows for reference, and no save sends it', async () => {
+    const save = stub();
+    const copy = { ...RECIPE, copiedLines: ['Orez: 300 g'], ingredientLines: null } as unknown as Recipe;
+    vi.spyOn(foodRecipes, 'listRecipes').mockImplementation(async () => ok([copy]));
+    const { user } = renderApp({ route: `/mancare/alimente-proprii?reteta=${ID}`, account: CLIENT });
+    expect(await screen.findByRole('heading', { name: tRecipe('food.recipe.copiedLines') })).toBeTruthy();
+    expect(screen.getByText('Orez: 300 g')).toBeTruthy();
+    await press(user, 'food.recipe.builder.save');
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(JSON.stringify(save.mock.calls[0]?.[0])).not.toContain('Orez: 300 g');
+  });
+
   test('a refused edit offers to drop the typed values and read the recipe again', async () => {
     const save = stub();
     save.mockImplementation(async () => err({ kind: 'stale_revision' } as never));
@@ -116,5 +128,6 @@ describe('recipe builder', () => {
     await press(user, 'food.recipe.builder.save');
     await user.click(await screen.findByRole('button', { name: t('conflict.drop') }));
     expect(((await field('food.recipe.builder.name')) as HTMLInputElement).value).toBe('Pilaf');
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
   });
 });

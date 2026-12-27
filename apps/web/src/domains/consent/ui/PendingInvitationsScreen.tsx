@@ -5,9 +5,11 @@
 // (SCR-040) under the list sends a new invitation from it; the database returns pending rows only (an accepted one is
 // absent) and only the issuer's own (BR-043).
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { pendingKey, runWithPending } from '@reps/backend';
 import { t, formatDay, reissueText } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import {
+  Button,
   ConfirmDialog,
   EmptyState,
   LoadingState,
@@ -17,8 +19,8 @@ import {
   useFocusAfterRemoval,
   ScreenTitle,
 } from '../../../ui-kit/index.ts';
-import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
-import type { PendingInvitation } from '@reps/domain-consent/model';
+import type { ConsentData } from '@reps/domain-consent/data';
+import type { InvitationChangeError, IssuedInvitation, PendingInvitation } from '@reps/domain-consent/model';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
 import { RetryBlock } from './parts.tsx';
 import './consent.css';
@@ -41,7 +43,9 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [ask, setAsk] = useState<Ask | null>(null);
   const [issued, setIssued] = useState<{ token: string; code: string } | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  // The row whose reissue was answered from its receipt, which carries no link or code (D-410).
+  const [withheld, setWithheld] = useState<string | null>(null);
   const screen = useRef<HTMLDivElement>(null);
   const watchRemoval = useFocusAfterRemoval();
   const heading = () => screen.current?.querySelector<HTMLElement>('h1') ?? null;
@@ -52,15 +56,26 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
 
   const run = async ({ kind, row }: Ask) => {
     setAsk(null);
-    setFailed(false);
+    setFailed(null);
     watchRemoval(screen.current?.querySelector(`[data-invitation="${row.id}"]`) ?? null, heading);
-    const opts = { operationId: newConsentOperationId(), accountId };
     const input = { invitationId: row.id, baseRevision: row.revision };
-    const result =
-      kind === 'reissue' ? await data.reissueInvitation(input, opts) : await data.cancelInvitation(input, opts);
+    // The operation id is kept until a definitive answer (`runWithPending`, BR-019), under the phone's key.
+    const result = await runWithPending<unknown, InvitationChangeError>(
+      pendingKey(accountId, `consent_${kind}_invitation`, row.id),
+      input,
+      (operationId) => {
+        const opts = { operationId, accountId };
+        return kind === 'reissue' ? data.reissueInvitation(input, opts) : data.cancelInvitation(input, opts);
+      },
+    );
     if (result.ok) {
-      if (kind === 'reissue' && result.value && 'token' in result.value) {
-        setIssued({ token: result.value.token, code: result.value.code });
+      const reissued = kind === 'reissue' ? (result.value as IssuedInvitation) : null;
+      if (reissued && 'token' in reissued) {
+        setIssued({ token: reissued.token, code: reissued.code });
+        setWithheld(null);
+      } else if (reissued) {
+        setIssued(null); // the link on screen, if any, belongs to an earlier answer
+        setWithheld(row.id);
       }
       reload();
       return;
@@ -73,11 +88,12 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
     } else if (e.kind === 'stale_revision') {
       reload();
     } else {
-      setFailed(true);
+      setFailed(e.kind === 'unconfirmed' ? t('state.unconfirmed') : t('error.generic'));
     }
   };
 
   const rows = list.status === 'ready' ? list.value.filter((r) => !gone.has(r.id)) : [];
+  const withheldRow = rows.find((r) => r.id === withheld);
   return (
     <div ref={screen} className="screen consent">
       <ScreenTitle>{t('pending.title')}</ScreenTitle>
@@ -89,7 +105,20 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
           invitationPath={props.invitationPath}
         />
       ) : null}
-      {failed ? <p role="alert">{t('error.generic')}</p> : null}
+      {withheldRow ? (
+        <>
+          <p>{withheldRow.label}</p>
+          <p role="alert">{t('invite.withheld')}</p>
+          <Button
+            variant="secondary"
+            accessibleName={t('a11y.itemAction', { action: t('pending.reissue'), item: withheldRow.label })}
+            onPress={() => void run({ kind: 'reissue', row: withheldRow })}
+          >
+            {t('pending.reissue')}
+          </Button>
+        </>
+      ) : null}
+      {failed ? <p role="alert">{failed}</p> : null}
       {list.status === 'loading' ? <LoadingState rows={3} /> : null}
       {list.status === 'error' ? <RetryBlock onRetry={reload} error={list.error} /> : null}
       {list.status === 'ready' && rows.length === 0 ? <EmptyState text={t('pending.empty')} /> : null}

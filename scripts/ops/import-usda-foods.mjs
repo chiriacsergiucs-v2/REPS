@@ -23,7 +23,46 @@ const NAMES = new URL('./data/usda-names-ro.tsv', import.meta.url);
 // FDC nutrient ids. Energy: Foundation foods carry Atwater specific (2048) or general (2047) instead of 1008.
 const ENERGY = [2048, 2047, 1008];
 const MACROS = { proteinPer100g: 1003, fatPer100g: 1004, carbohydratePer100g: 1005 };
-const WANTED = new Set([...ENERGY, ...Object.values(MACROS)]);
+// Fibre, total sugars (SR Legacy 2000, Foundation also 1063), saturated fat (g) and sodium (mg).
+const FIBER = [1079];
+const SUGAR = [2000, 1063];
+const SATURATED_FAT = [1258];
+const SODIUM = 1093;
+const WANTED = new Set([...ENERGY, ...Object.values(MACROS), ...FIBER, ...SUGAR, ...SATURATED_FAT, SODIUM]);
+// The portion words that can be said in Romanian; a weight unit (oz, lb) or an unknown word is left out.
+// Singular and plural, as the amount needs.
+const CUP = ['ceașcă', 'cești'];
+const SPOON = ['lingură', 'linguri'];
+const TEASPOON = ['linguriță', 'lingurițe'];
+const PORTION_WORDS = {
+  cup: CUP,
+  tbsp: SPOON,
+  tablespoon: SPOON,
+  tsp: TEASPOON,
+  teaspoon: TEASPOON,
+  slice: ['felie', 'felii'],
+  piece: ['bucată', 'bucăți'],
+  large: ['bucată mare', 'bucăți mari'],
+  medium: ['bucată medie', 'bucăți medii'],
+  small: ['bucată mică', 'bucăți mici'],
+  serving: ['porție', 'porții'],
+  fruit: ['fruct', 'fructe'],
+  fillet: ['file', 'fileuri'],
+};
+
+/** `{ amount, word, grams }` → `[{ label, grams }]`, at most 4, one per Romanian word. */
+export function portions(list) {
+  const out = new Map();
+  for (const { amount, word, grams } of list) {
+    const first = /^[a-z]+/.exec((word ?? '').trim().toLowerCase())?.[0];
+    const ro = PORTION_WORDS[first] ?? PORTION_WORDS[first?.replace(/s$/, '')];
+    if (!ro || !(grams > 0 && grams <= 2000) || out.has(ro) || out.size === 4) continue;
+    const count = amount || 1;
+    const label = `${String(count).replace('.', ',')} ${ro[count > 1 ? 1 : 0]}`;
+    out.set(ro, { label, grams: Math.round(grams * 10) / 10 });
+  }
+  return [...out.values()];
+}
 
 /** Comma separated values with quoted fields and doubled quotes. */
 export function parseCsv(text) {
@@ -53,11 +92,23 @@ export function parseCsv(text) {
 }
 
 /** A value the source does not give, or a negative one, is null, never zero (BR-008). */
-export function toRow(fdcId, name, amounts, fetchedAt) {
+export function toRow(fdcId, name, amounts, fetchedAt, weights = []) {
   const value = (id) => {
     const amount = amounts.get(id);
     return Number.isFinite(amount) && amount >= 0 ? amount : null;
   };
+  const facts = {};
+  const sodium = value(SODIUM);
+  for (const [key, number] of [
+    ['fiber', FIBER.map(value).find((v) => v !== null)],
+    ['sugar', SUGAR.map(value).find((v) => v !== null)],
+    ['saturatedFat', SATURATED_FAT.map(value).find((v) => v !== null)],
+    // Salt is sodium × 2.5 (Regulation (EU) 1169/2011, Annex I); sodium is in mg.
+    ['salt', sodium === null ? undefined : (sodium * 2.5) / 1000],
+  ])
+    if (number !== undefined && number !== null) facts[key] = Math.round(number * 1000) / 1000;
+  const list = portions(weights);
+  if (list.length) facts.portions = list;
   return {
     source: 'usda_fdc',
     sourceCode: String(fdcId),
@@ -67,6 +118,7 @@ export function toRow(fdcId, name, amounts, fetchedAt) {
     ...Object.fromEntries(Object.entries(MACROS).map(([field, id]) => [field, value(id)])),
     nutriscoreGrade: null,
     verification: null,
+    facts: Object.keys(facts).length ? facts : null,
     fetchedAt,
   };
 }
@@ -78,11 +130,16 @@ export function foundationRows(json, fetchedAt) {
       food.description,
       new Map((food.foodNutrients ?? []).map((n) => [n.nutrient?.id, n.amount])),
       fetchedAt,
+      (food.foodPortions ?? []).map((part) => ({
+        amount: part.amount,
+        word: part.modifier || part.measureUnit?.name,
+        grams: part.gramWeight,
+      })),
     ),
   );
 }
 
-export function srLegacyRows(foodCsv, nutrientCsv, fetchedAt) {
+export function srLegacyRows(foodCsv, nutrientCsv, fetchedAt, portionCsv = '') {
   const table = (text) => {
     const [header, ...rows] = parseCsv(text);
     return { rows, at: (name) => header.indexOf(name) };
@@ -96,13 +153,25 @@ export function srLegacyRows(foodCsv, nutrientCsv, fetchedAt) {
     if (!amounts.has(row[fdc])) amounts.set(row[fdc], new Map());
     amounts.get(row[fdc]).set(nutrient, Number(row[amount]));
   }
+  const weights = new Map();
+  if (portionCsv) {
+    const parts = table(portionCsv);
+    const [food, count, word, grams] = ['fdc_id', 'amount', 'modifier', 'gram_weight'].map(parts.at);
+    if (food < 0 || word < 0 || grams < 0) throw new ImportError('an SR Legacy file lost a column');
+    for (const row of parts.rows) {
+      if (!weights.has(row[food])) weights.set(row[food], []);
+      weights.get(row[food]).push({ amount: Number(row[count]), word: row[word], grams: Number(row[grams]) });
+    }
+  }
   const foods = table(foodCsv);
   const [foodId, description] = ['fdc_id', 'description'].map(foods.at);
   if (fdc < 0 || id < 0 || amount < 0 || foodId < 0 || description < 0)
     throw new ImportError('an SR Legacy file lost a column');
   return foods.rows
     .filter((row) => row[foodId])
-    .map((row) => toRow(row[foodId], row[description], amounts.get(row[foodId]) ?? new Map(), fetchedAt));
+    .map((row) =>
+      toRow(row[foodId], row[description], amounts.get(row[foodId]) ?? new Map(), fetchedAt, weights.get(row[foodId])),
+    );
 }
 
 /** `id<TAB>Romanian name` lines → the row with that name, the English one kept as an alias. */
@@ -138,7 +207,12 @@ export async function run({ foundation, srLegacy, dryRun, databaseUrl, counts = 
     const srZip = srLegacy ?? (await download(SR_LEGACY_URL, directory, 'sr.zip'));
     const all = [
       ...foundationRows(unzip(foundationZip, '*.json'), fetchedAt),
-      ...srLegacyRows(unzip(srZip, '*/food.csv'), unzip(srZip, '*/food_nutrient.csv'), fetchedAt),
+      ...srLegacyRows(
+        unzip(srZip, '*/food.csv'),
+        unzip(srZip, '*/food_nutrient.csv'),
+        fetchedAt,
+        unzip(srZip, '*/food_portion.csv'),
+      ),
     ];
     const rows = translate(
       all.filter((row) => row.name && row.energyKcalPer100g !== null),
@@ -150,6 +224,7 @@ export async function run({ foundation, srLegacy, dryRun, databaseUrl, counts = 
       skippedNoNameOrEnergy: all.length - rows.length,
       allFourNutrients: rows.filter((row) => Object.keys(MACROS).every((f) => row[f] !== null)).length,
       translated: rows.filter((row) => row.aliases).length,
+      withPortions: rows.filter((row) => row.facts?.portions).length,
       written: 0,
     });
     if (!rows.length) throw new ImportError('no food was found: the download or its format changed');

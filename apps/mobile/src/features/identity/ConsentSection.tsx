@@ -1,12 +1,13 @@
 // SCR-002 health consent section (WP-065; AC-F001-07; Art. 7(3): as easy to withdraw as to give). Shows when consent was
 // given or withdrawn; "Retrage acordul" asks one confirmation and withdraws (C-ID-08); after a withdrawal, "Dă din nou
-// acordul" opens the consent step. Journal data stays (D-488); the server refuses new journal writes (D-494).
+// acordul" opens the consent step. Journal data stays (D-488); the server refuses new journal writes (D-494). The meal
+// plans and the grocery list can then be deleted (ADR-049).
 import { formatCivilDate, t } from '@reps/i18n';
 import { consentStatus } from '@reps/domain-identity';
 import { civilDateAt, deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, ConfirmDialog, StatusBanner, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useHealthConsent } from '../../session/health-consent.tsx';
@@ -20,7 +21,8 @@ function dateText(instant: Instant): string {
   return formatCivilDate(civilDateAt(instant, zone), 'long');
 }
 
-export function ConsentSection() {
+/** `afterWithdrawal` is what the route offers once consent is withdrawn: identity does not import another domain. */
+export function ConsentSection({ afterWithdrawal }: { afterWithdrawal?: ReactNode } = {}) {
   const router = useRouter();
   const theme = useTheme();
   const { identity } = useSession();
@@ -77,6 +79,7 @@ export function ConsentSection() {
       {status === 'none' || status === 'withdrawn' ? (
         <Button label={t('consent.giveAgain')} variant="secondary" onPress={() => router.push('/consent')} />
       ) : null}
+      {status === 'withdrawn' ? afterWithdrawal : null}
       {done && status === 'withdrawn' ? <StatusBanner message={t('account.consent.withdrawn.toast')} /> : null}
       {failed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
       <ConfirmDialog

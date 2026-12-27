@@ -134,7 +134,8 @@ describe.each(WIDTHS)('SCR-011 at %i px', (width) => {
     expect(screen.getByText(total('90', '1 intrare'))).toBeTruthy();
     await user.click(screen.getByRole('button', { name: t('food.entry.menu', { name: 'Iaurt natural' }) }));
     await user.click(screen.getByRole('menuitem', { name: t('action.delete') }));
-    expect((await screen.findByRole('alert')).textContent).toBe(t('error.offlineWrite'));
+    // A section whose own read starts after the connection drops adds its alert; this is the one of the delete.
+    expect((await screen.findByText(t('error.offlineWrite'))).getAttribute('role')).toBe('alert');
     expect(food.calls.filter((c) => c.name === 'deleteFoodEntry')).toHaveLength(0);
   });
 

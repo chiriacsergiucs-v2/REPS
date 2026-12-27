@@ -1,6 +1,11 @@
 # FLOW 04 — Data model (second pass)
 
 - Revision 2026-12-24: `Profile` gains `onboarding_seen_at timestamptz null` (Task 479); the device store gains `settings`, one record per account for the accent (Task 229, ADR-010).
+- **Revision 2026-12-27 (audit A8-3, A8-4, SEC-1, SEC-3, SEC-4, SEC-5, COR-3, COR-4; change class C4, cites ADR-009 and
+  ADR-025):** documents what the migrations already hold: the library recipe tables and their search column, recipe
+  steps, `food_recipes.copied_lines` and the nullable `batch_weight_grams`, the catalog's `brand` and `aliases`, the
+  shared exercise catalog, the care circle tables and the social tables (§4.3 to §4.5), and what the access copy leaves
+  out (§6.5).
 - Stage: RUN FLOW 04, second pass (04b), 2026-12-08: data model, after FLOW 03. Companion files: `contracts.md`,
   `reconciliation.md`, `architecture.md`, `stage-report.md`; first pass: `domains.md`, `adr/`.
 - Inputs: `docs/flow-03/` (functional specs, business rules BR-001..BR-047, state models SM-1..SM-5, decisions
@@ -1076,6 +1081,17 @@ end $$;
 A same-state change (shared → shared) returns `ok` with the current version and stores nothing: no version, no
 `grant_changed` event (TV-038; verified in `sql-checks.sql`, FLOW 09 RV2-032).
 
+Care circles and social links (column definitions are in the migrations named; no client role writes any of them, only
+the commands of `contracts.md` §2.3 and §2.9; no trainer read):
+
+| Tables | Migrations | Client read |
+| --- | --- | --- |
+| `identity_dependent_profiles`, `consent_circles`, `consent_circle_members` (`member_id` handle; at most 20 per circle), `consent_circle_permissions` | `20261231103870`, `20261231160000`, `20261231160100`, `20261231170000`, `20261231210000` | Own memberships and permissions; a child profile by its guardian only |
+| `consent_circle_invitations` (code hash only, 7 days) | `20261231160100` | None; the guardian through `consent_circle_roster` |
+| `consent_circle_events` (`occurred_at` at most 24 hours ahead and one year back when saved) | `20261231160100`, `20261231210000` | Column select without `actor_id`, with the kind's read permission and the guardian's health consent; `consent_circle_events_list` answers `recordedByMe` |
+| `social_friend_codes`, `social_friendships`, `social_groups`, `social_group_members` | `20261231161000`, `20261231161100`, `20261231170000` | Own rows, and a group once a member of it; others through `social_get_group` |
+| `social_blocks` (two rows, `blocker` true on the side that blocked) | `20261231170000`, `20261231170100` | None; `social_overview` lists the caller's own blocks |
+
 ### 4.4 Food
 
 ```sql
@@ -1334,7 +1350,10 @@ the commands of `contracts.md` §2.4; an owner's read needs a current health con
 | Tables | Migrations | Trainer read |
 | --- | --- | --- |
 | `food_personal_foods`, `food_personal_servings` | `20261231030100`, `20261231030200`, `20261231092600`, `20261231096100` | Through the nutrition grant; deleted foods excluded |
-| `food_recipes`, `food_recipe_ingredients` | `20261231092700`, `20261231096100`, `20261231096700`, `20261231096710`, `20261231097350` | Through the nutrition grant |
+| `food_recipes` (`copied_lines`: the text of a copied library recipe, at most 100; `batch_weight_grams` null on an unweighed copy), `food_recipe_ingredients` | `20261231092700`, `20261231096100`, `20261231096700`, `20261231096710`, `20261231097350`, `20261231200000`, `20261231220000` | Through the nutrition grant |
+| `food_recipe_steps` (owner read only, health consent) | `20261231104900`, `20261231150000` | None |
+| `food_library_recipes` (`search_words`, generated from the title, GIN index `food_library_recipes_search`), `food_library_recipe_steps`, `food_library_recipe_ingredients`: shared read-only | `20261231030300`, `20261231163100`, `20261231210200` | No client write; every signed-in user reads |
+| `food_catalog_products` (`brand`, at most 200; `aliases`, other words that find a product, at most 2000): shared read-only | `20261231094400`, `20261231180000`, `20261231190000` | No client write; every signed-in user reads |
 | `food_meal_plans`, `food_meal_plan_items` | `20261231097300`, `20261231097700`, `20261231097800` | None |
 | `food_grocery_lists`, `food_grocery_items` | `20261231098000` | None |
 
@@ -1596,6 +1615,10 @@ create function public.strength_list_activities(p_from date, p_to date) returns 
 -- 20261220000241_strength_activity_bounds.sql (Task 84, D-514): kind ≤ 200 and note ≤ 2,000 characters
 -- (char_length), at least one of duration_seconds, distance_m, steps; the same rules in private.strength_activity_invalid
 ```
+
+| Tables | Migrations | Client access |
+| --- | --- | --- |
+| `strength_exercise_catalog` (`name`, `name_source`, `equipment`, `aliases` at most 2000): shared read-only | `20261231163200`, `20261231180000`, `20261231200100` | Every signed-in user reads; no client write |
 
 ### 4.6 Coaching
 
@@ -2009,7 +2032,7 @@ periods below stay as recorded.
 | Soft-deleted rows (food entries, sessions, comments, reminders, hidden preparation cues) | Per-domain operator functions (`private.food_purge_deleted`, `private.strength_purge_deleted`, `private.coaching_purge_deleted`, SQL below) hard-delete rows whose `deleted_at` is older than the parameter; cascades remove dependent sets, notes and comments on deleted sessions, and lineage links are set null | OPEN-314 (with OPEN-403); until set, nothing is scheduled |
 | Operation receipts | `private.platform_purge_receipts` (§4.1), by `created_at`; a receipt must outlive any retry the device can still send (pending commands retry at the next launch, D-317, D-427), and its period must not exceed the soft-delete period, so no receipt keeps a copy of a purged row (D-435, FLOW 09 RV2-015) | OPEN-403 |
 | Account deletion | `private.delete_account(p_account uuid)` (§4.1) run by the operator. Order (D-434): (1) receipts of other actors whose stored value belongs to the account (`result.value.client_id`, for example a trainer's note receipts) are deleted (D-435); (2) the account's strength sessions are deleted first (their sets cascade; sets reference exercises without a cascade, so a single cascade from `auth.users` would fail on that check); (3) the `auth.users` row is deleted, which cascades through `identity_profiles` to every owned row: food, strength, transfer, relationships (and with them grant versions, notes, comments, cues), invitations the account issued, its own receipts, its pilot roster and pairing rows (the freeze trigger lets rows of a deleted account go); (4) invitations the account accepted keep `status = accepted` and `accepted_at`, with `accepted_by` and `relationship_id` set null; (5) `measurement_account_deleted` records an `account_deleted` event. Pilot events are never rewritten: they keep the ids (no FK, D-413). Whether events must instead lose the ids is part of OPEN-314 and would need a decision that overrides their append-only rule. Verified for a connected client, a connected trainer and a client with a pending invitation (`sql-checks.sql`) | Operator procedure (D-488): `docs/runbooks/account-deletion.md`; built by WP-083 (T-189, T-227) |
-| Access request (full copy) | `private.export_account(p_account uuid)` (WP-083) run by the operator: every row of every public table that names the account under `client_id`, `trainer_id`, `actor_id`, `account_id`, `changed_by`, `set_by` or `accepted_by` (and its profile), read from the catalog so a new table is included; token, code and payload hashes are left out. Runbook `docs/runbooks/access-request-export.md`; T-299, rehearsed on staging as T-190 | — |
+| Access request (full copy) | `private.export_account(p_account uuid)` (WP-083) run by the operator: every row of every public table that names the account under `client_id`, `trainer_id`, `actor_id`, `account_id`, `changed_by`, `set_by` or `accepted_by` (and its profile), read from the catalog so a new table is included; token, code and payload hashes are left out, and so is every `social_blocks` row where the account is the blocked one (migration `20261231210100`), so the copy does not tell a person they were blocked. A guardian's copy holds the circle events of their child profiles as stored, `actor_id` included; other caregivers are not named to members in client reads, which answer `recordedByMe` (§4.3). Runbook `docs/runbooks/access-request-export.md`; T-299, rehearsed on staging as T-190 | — |
 | Dashboard layouts (F-098) | Deleted with the account (FK cascade); a trainer layout may keep the relationship id of a client whose account was deleted until its next save (legal item 50) | Until account deletion (D-488) |
 | Unpinned preparation note | Hidden at unpin (`deleted_at`, FLOW 03 D-348); purged with the soft-deleted rows | OPEN-317, OPEN-314 |
 | Device drafts | Removed by discard or confirmed finish only | — |

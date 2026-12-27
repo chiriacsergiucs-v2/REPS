@@ -1,6 +1,7 @@
 // SCR-002 health consent section (WP-065; AC-F001-07; Art. 7(3): as easy to withdraw as to give). Shows when consent was
 // given or withdrawn; "Retrage acordul" asks one confirmation and withdraws (C-ID-08); after a withdrawal, "Dă din nou
-// acordul" opens the consent step. Journal data stays (D-488); the server refuses new journal writes (D-494).
+// acordul" opens the consent step. Journal data stays (D-488); the server refuses new journal writes (D-494). The meal
+// plans and the grocery list can then be deleted (ADR-049).
 import { formatCivilDate, t } from '@reps/i18n';
 import { consentStatus } from '@reps/domain-identity';
 import { civilDateAt, deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
@@ -13,6 +14,7 @@ import { useHealthConsent } from '../../session/health-consent.tsx';
 import { useAccount, useSession } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
+import { DeleteFoodData } from './DeleteFoodData.tsx';
 
 /** The day in the device's zone; a zone the device does not name falls back to the pilot zone (D-490). */
 function dateText(instant: Instant): string {
@@ -77,6 +79,7 @@ export function ConsentSection() {
       {status === 'none' || status === 'withdrawn' ? (
         <Button label={t('consent.giveAgain')} variant="secondary" onPress={() => router.push('/consent')} />
       ) : null}
+      {status === 'withdrawn' ? <DeleteFoodData accountId={account.id} /> : null}
       {done && status === 'withdrawn' ? <StatusBanner message={t('account.consent.withdrawn.toast')} /> : null}
       {failed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
       <ConfirmDialog

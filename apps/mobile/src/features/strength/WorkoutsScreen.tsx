@@ -15,6 +15,7 @@ import { FEATURE_F_018, FEATURE_F_108 } from '../feature-constants.ts';
 import { SCHEDULE_HREF } from '../routes.ts';
 import { cancelRestEndNotification } from '../../platform/rest-alerts.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { endsAccess } from '../use-foreground.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { strengthRoutes } from '../routes.ts';
 import { queueDraftWrite } from './draft-writes.ts';
@@ -95,14 +96,23 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   // The tab stays mounted under the active workout: back from it (finished, discarded or started), read the draft and
   // the sessions again, without the launch retry above (Task 778).
   const [refocus, setRefocus] = useState(0);
-  useRefocus(() => setRefocus((n) => n + 1));
+  const quiet = useRef(false);
+  useRefocus((background) => {
+    quiet.current = background;
+    setRefocus((n) => n + 1);
+  });
   useEffect(() => {
     if (refocus === 0 || accountId === null) return;
     let live = true;
+    const background = quiet.current;
+    quiet.current = false;
     void strengthData.loadDraft(accountId).then((r) => live && setDraft(r.ok ? r.value : 'unreadable'));
-    void strengthData
-      .listSessions(null, null, readSize.current)
-      .then((r) => live && setSessions(r.ok ? r.value : 'failed'));
+    void strengthData.listSessions(null, null, readSize.current).then((r) => {
+      if (!live) return;
+      if (r.ok) return setSessions(r.value);
+      const keeps = background && !endsAccess(r.error);
+      setSessions((prev) => (keeps && Array.isArray(prev) ? prev : 'failed'));
+    });
     return () => {
       live = false;
     };

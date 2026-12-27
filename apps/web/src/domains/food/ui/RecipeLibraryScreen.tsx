@@ -111,6 +111,7 @@ function Search(props: RecipeLibraryScreenProps): ReactElement {
           value={text}
           onChange={setText}
           search
+          maxLength={200}
           {...(missing ? { error: tRecipe('food.library.queryRequired') } : {})}
         />
         <Button variant="primary" onPress={search}>

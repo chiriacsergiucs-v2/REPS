@@ -34,7 +34,7 @@ export function IngredientLines(props: IngredientLinesProps): ReactElement {
   const leaving = () =>
     watchRemoval(document.activeElement?.closest('li') ?? null, () => document.getElementById('recipe-typed-lines'));
   return (
-    <div>
+    <div className="food__edit">
       <TextField
         id="recipe-typed-lines"
         multiline

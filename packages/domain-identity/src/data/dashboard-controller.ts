@@ -154,14 +154,17 @@ export function createDashboardController(
     for (const listener of listeners) listener();
   };
 
-  /** A stored record as the user sees it: reconciled, then checked; a layout this build cannot show is the default. */
+  /**
+   * A stored record as the user sees it: reconciled, then checked; a layout this build cannot show is the default.
+   * Answers whether the record was applied.
+   */
   const apply = async (context: DashboardContext, record: DashboardLayoutRecord, fromRead = false) => {
     const { readRecord } = await loadSync();
     const grants = context.connections ? await context.connections() : [];
     // Connections unreadable: a pinned widget cannot be checked and a layout shown without it could be saved over the
     // stored one, so nothing is applied: the default stays, the revision stays unknown and a save answers with the
     // stored layout instead of overwriting it (AC-F098-08, AC-F098-12).
-    if (grants === null) return;
+    if (grants === null) return false;
     const read = readRecord(record, {
       registry: context.registry,
       known: context.known,
@@ -171,17 +174,18 @@ export function createDashboardController(
       connections: grants,
     });
     // A read older than what is already known (a late answer, an old device copy) changes nothing.
-    if (fromRead && revision !== null && record.revision < revision) return;
+    if (fromRead && revision !== null && record.revision < revision) return false;
     // A read that answers while an edit is open with another layout than the one the draft was copied from is left out:
     // keeping the older revision makes the save answer stale_revision instead of overwriting it (AC-F098-08).
     if (fromRead && snapshot.draft !== null && !sameData(snapshot.shown, read.layout)) {
       skipped = { context, record };
-      return;
+      return false;
     }
     if (skipped && skipped.record.revision <= record.revision) skipped = null;
     revision = record.revision;
     // The same layout read again keeps the shown object, so an unchanged read is not a change (see `set`).
     set({ shown: sameData(snapshot.shown, read.layout) ? snapshot.shown : read.layout, message: read.message });
+    return true;
   };
 
   /** A new step of the edit: the current draft joins the past and nothing is left to repeat. */
@@ -238,16 +242,22 @@ export function createDashboardController(
     },
     getSnapshot: () => snapshot,
     load(context) {
-      if (snapshot.shown === defaultShown && snapshot.draft === null) set({ shown: context.fallback });
-      defaultShown = context.fallback;
       let live = true;
       void (async () => {
-        const local = await layoutStore.get<CachedLayouts>(context.accountId);
+        // A device store that cannot be read is no copy.
+        const cached = await layoutStore.get<CachedLayouts>(context.accountId).then(
+          (local) => (local.ok ? local.value : null),
+          () => null,
+        );
         if (!live) return;
-        const cached = local.ok ? local.value : null;
         if (cached) cache = cached;
         const copy = cached?.layouts[context.surface];
-        if (copy) await apply(context, copy, true);
+        // The default is published only when no copy takes its place: a customised home would otherwise flash the
+        // default widgets and fire their reads.
+        const copied = copy ? await apply(context, copy, true).catch(() => false) : false;
+        if (!live) return;
+        if (!copied && snapshot.shown === defaultShown && snapshot.draft === null) set({ shown: context.fallback });
+        defaultShown = context.fallback;
         const server = await context.identity.getDashboardLayout({ surface: context.surface });
         if (!live || !server.ok) return;
         if (server.value) {

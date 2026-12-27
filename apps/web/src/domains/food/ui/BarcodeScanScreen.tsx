@@ -127,7 +127,8 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
           <video ref={video} className="food__camera" aria-label={t('food.scan.video')} autoPlay muted playsInline />
         </>
       ) : null}
-      {state.kind === 'looking' ? <p role="status">{t('food.scan.looking')}</p> : null}
+      {/* Always mounted: a status that arrives with its text is not reliably read out. */}
+      <p role="status">{state.kind === 'looking' ? t('food.scan.looking') : ''}</p>
       {__FEATURE_F_028__ && state.kind === 'own' ? (
         <section aria-labelledby="scan-own">
           <h2 id="scan-own" ref={ownHeading} tabIndex={-1}>

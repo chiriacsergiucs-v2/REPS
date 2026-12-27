@@ -60,20 +60,19 @@ export interface CircleData {
 
 export const circleData: CircleData = {
   async listCircles() {
-    const members = await query<{ circle_id: string; role: string }>('consent_circle_members', 'circle_id, role');
+    const [members, circles, permissions, guarded] = await Promise.all([
+      query<{ circle_id: string; role: string }>('consent_circle_members', 'circle_id, role'),
+      query<{ id: string; subject_profile_id: string }>('consent_circles', 'id, subject_profile_id'),
+      query<{ circle_id: string; category: CircleKind; can_write: boolean }>(
+        'consent_circle_permissions',
+        'circle_id, category, can_write',
+      ),
+      // Row-level security shows a dependent profile to its guardian only.
+      query<{ id: string }>('identity_dependent_profiles', 'id'),
+    ]);
     if (!members.ok) return err(readError(members.error));
-    const circles = await query<{ id: string; subject_profile_id: string }>(
-      'consent_circles',
-      'id, subject_profile_id',
-    );
     if (!circles.ok) return err(readError(circles.error));
-    const permissions = await query<{ circle_id: string; category: CircleKind; can_write: boolean }>(
-      'consent_circle_permissions',
-      'circle_id, category, can_write',
-    );
     if (!permissions.ok) return err(readError(permissions.error));
-    // Row-level security shows a dependent profile to its guardian only.
-    const guarded = await query<{ id: string }>('identity_dependent_profiles', 'id');
     if (!guarded.ok) return err(readError(guarded.error));
     const mine = new Set(guarded.value.map((p) => p.id));
     return ok(

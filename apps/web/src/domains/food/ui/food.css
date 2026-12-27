@@ -131,6 +131,10 @@
 .food__list > li + li {
   border-top: 1px solid var(--card-border);
 }
+/* SCR-088: a step's text takes the whole row; its minutes and moves wrap below. */
+.food__steps > li > .field:first-child {
+  flex: 1 1 100%;
+}
 /* The list draws the line between entries, so the row draws none. */
 .food__list > li + li > .row {
   border-top: 0;

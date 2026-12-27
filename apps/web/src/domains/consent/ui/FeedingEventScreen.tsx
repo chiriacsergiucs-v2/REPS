@@ -25,6 +25,7 @@ import {
   repeatedNames,
   TextField,
   useFocusAfterRemoval,
+  useFocusRefusal,
   useLoad,
   ScreenTitle,
 } from '../../../ui-kit/index.ts';
@@ -122,7 +123,11 @@ function Events({ data, accountId, circle, now }: FeedingEventScreenProps & { ci
           ))}
       </div>
       <p role="status">{saved ? tCircle('circle.saved') : ''}</p>
-      {failed ? <p role="alert">{failed}</p> : null}
+      {failed ? (
+        <p role="alert" className="field__error">
+          {failed}
+        </p>
+      ) : null}
       <h2 ref={heading} tabIndex={-1}>
         {tCircle('circle.events')}
       </h2>
@@ -133,7 +138,7 @@ function Events({ data, accountId, circle, now }: FeedingEventScreenProps & { ci
         <p className="consent__meta">{tCircle('circle.eventsCapped', { n: String(CIRCLE_EVENTS_MAX) })}</p>
       ) : null}
       {list.status === 'ready' && list.value.length > 0 ? (
-        <ul className="consent__list">
+        <ul className="consent__list consent__pending">
           {list.value.map((event) => (
             <li key={event.id} className="consent__invitation" data-row={event.id}>
               <p>{[tCircle(`circle.kind.${event.kind}`), formatDateTime(event.occurredAt)].join(' · ')}</p>
@@ -239,7 +244,7 @@ function Roster({ data, accountId, circle }: FeedingEventScreenProps & { circle:
       ) : null}
       {roster.status === 'ready' && shown.length === 0 ? <EmptyState text={tCircle('circle.members.empty')} /> : null}
       {shown.length > 0 ? (
-        <ul ref={list} className="consent__list">
+        <ul ref={list} className="consent__list consent__pending">
           {shown.map((row) => {
             const accessibleName = names.get(row.id);
             return (
@@ -259,7 +264,11 @@ function Roster({ data, accountId, circle }: FeedingEventScreenProps & { circle:
           })}
         </ul>
       ) : null}
-      {failed ? <p role="alert">{failed}</p> : null}
+      {failed ? (
+        <p role="alert" className="field__error">
+          {failed}
+        </p>
+      ) : null}
       <ConfirmDialog
         open={ending !== null}
         title={
@@ -304,7 +313,11 @@ function Leave({ data, accountId, circle, onLeft }: FeedingEventScreenProps & { 
 
   return (
     <section className="consent__section">
-      {failed ? <p role="alert">{failed}</p> : null}
+      {failed ? (
+        <p role="alert" className="field__error">
+          {failed}
+        </p>
+      ) : null}
       <Button variant="secondary" busy={busy} onPress={() => setAsking(true)}>
         {tCircle('circle.leave')}
       </Button>
@@ -330,7 +343,8 @@ function Invite({
   const [role, setRole] = useState('');
   const [picked, setPicked] = useState<Partial<Record<CircleKind, 'read' | 'write'>>>({});
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<string | null>(null);
+  const [failed, setFailed] = useState<{ text: string; onRole: boolean } | null>(null);
+  const [form, refused] = useFocusRefusal<HTMLFormElement>();
   const [issued, setIssued] = useState<{ code?: string } | null>(null);
   const [copied, setCopied] = useState('');
 
@@ -361,15 +375,27 @@ function Invite({
       (operationId) => data.inviteMember(input, { operationId, accountId }),
     );
     setBusy(false);
-    if (!result.ok) return setFailed(tCircle(circleErrorKey(result.error)));
+    if (!result.ok) {
+      const error: { kind: string; field?: string } = result.error;
+      const onRole = error.kind === 'invalid' && error.field === 'role';
+      setFailed({ onRole, text: tCircle(circleErrorKey(error)) });
+      if (onRole) refused();
+      return;
+    }
     setIssued(result.value);
     onInvited();
   };
 
   return (
-    <form className="consent__form" onSubmit={(e) => void send(e)}>
+    <form ref={form} className="consent__form" onSubmit={(e) => void send(e)}>
       <h2>{tCircle('circle.invite')}</h2>
-      <TextField label={tCircle('circle.role')} value={role} onChange={setRole} maxLength={64} />
+      <TextField
+        label={tCircle('circle.role')}
+        value={role}
+        onChange={setRole}
+        maxLength={64}
+        {...(failed?.onRole ? { error: failed.text } : {})}
+      />
       {CIRCLE_KINDS.map((kind) => {
         const name = tCircle(`circle.kind.${kind}`);
         return (
@@ -387,7 +413,11 @@ function Invite({
           </div>
         );
       })}
-      {failed ? <p role="alert">{failed}</p> : null}
+      {failed && !failed.onRole ? (
+        <p role="alert" className="field__error">
+          {failed.text}
+        </p>
+      ) : null}
       <p aria-live="polite">
         {issued
           ? issued.code
@@ -433,8 +463,12 @@ function DeleteCircle({ data, accountId, circle, onLeft }: FeedingEventScreenPro
 
   return (
     <section className="consent__section">
-      {failed ? <p role="alert">{failed}</p> : null}
-      <Button variant="secondary" busy={busy} onPress={() => setAsking(true)}>
+      {failed ? (
+        <p role="alert" className="field__error">
+          {failed}
+        </p>
+      ) : null}
+      <Button variant="danger" busy={busy} onPress={() => setAsking(true)}>
         {tCircle('circle.delete')}
       </Button>
       <ConfirmDialog

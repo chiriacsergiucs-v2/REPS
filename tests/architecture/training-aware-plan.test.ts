@@ -1,9 +1,9 @@
 // Task 318 (F-110): the training week and the plan meet only in src/app, each reached through its domain index (EN-3).
 import { describe, expect, test } from 'vitest';
 import { checkBoundaries } from './rules.ts';
-import { readWorkspaceTree, specifiers } from './source.ts';
+import { preparedWorkspaceTree, specifiers } from './source.ts';
 
-const tree = readWorkspaceTree();
+const tree = preparedWorkspaceTree();
 const PATH = 'apps/web/src/app/training-aware-plan.ts';
 const domainSpecifiers = (path: string) =>
   specifiers(tree[path] ?? '', path)

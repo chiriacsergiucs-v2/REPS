@@ -31,3 +31,6 @@ apps/mobile/expo-env.d.ts
 *.pem
 *.key
 *.dump
+
+# Python bytecode from the skill scripts
+__pycache__/

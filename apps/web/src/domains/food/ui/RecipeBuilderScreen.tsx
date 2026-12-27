@@ -119,6 +119,7 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
   const [start] = useState(() => ({
     draft: recipeDraftOf(loaded.recipe, loaded.portions),
     revision: loaded.recipe?.revision ?? null,
+    keptLines: storedLinesStale(loaded.recipe) ? (loaded.recipe?.ingredientLines ?? []) : [],
     staleLines: storedLinesStale(loaded.recipe),
   }));
   const [draft, setDraft] = useState<Draft>(start.draft);
@@ -229,10 +230,13 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
     }
     setRecipeFormErrors({});
     if (!online) return setFailure(t('error.offlineWrite'));
+    const extra = recipeExtraFields(draft, start, loaded.names, __INGREDIENT_BUILDER__);
+    // Stored texts that belong to no row (a copy's) are sent back as they are, never cleared or written over.
+    if (start.keptLines.length > 0) extra.ingredientLines = start.keptLines;
     const values = {
       ...checked.value,
       portions: portions === '' ? null : Number(portions),
-      ...recipeExtraFields(draft, start, loaded.names, __INGREDIENT_BUILDER__),
+      ...extra,
     };
     held.current =
       props.recipeId === null || start.revision === null
@@ -270,6 +274,15 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
             <h2 ref={linesHeading} id="recipe-lines" tabIndex={-1}>
               {tRecipe('food.recipe.ingredients')}
             </h2>
+            {start.keptLines.length > 0 ? (
+              <ul className="food__list">
+                {start.keptLines.map((line, index) => (
+                  <li key={index} className="food__entry">
+                    <span className="food__entry-text">{line}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <ul className="food__list">
               {draft.lines.map((line, index) => {
                 const food = foods.get(line.foodId);

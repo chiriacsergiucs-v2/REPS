@@ -1,15 +1,12 @@
 // SCR-068 Routine items (web: food/ui/RoutineScreen.tsx; F-031, closed while the feature is not selected): the list and the
 // editor of the meals the suggestions card offers. Nothing is preselected (D-301); one held operation id per save
 // (ADR-010); an item is switched off with "active", there is no delete.
-import { t, type MessageKey } from '@reps/i18n';
+import { EMPTY_ROUTINE, routineForm, routineMessage, type RoutineForm } from '@reps/app-core/food-forms';
+import { t } from '@reps/i18n';
 import {
   foodRoutineItems,
   foodSuggestions,
   validateRoutineItem,
-  type Basis,
-  type EnergyUnit,
-  type RoutineItem,
-  type RoutineItemError,
   type RoutineItemProblems,
   type Weekday,
 } from '@reps/domain-food';
@@ -30,50 +27,23 @@ import {
 import { usePreventRemove } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { confirmDiscard } from '../confirm-discard.ts';
 import { useLoad } from '../useLoad.ts';
-import { baseCommandMessage, type Note } from './forms.ts';
+import { type Note } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { BASIS_KEY, UNIT_KEY, WEEKDAY_KEY, UNITS, BASES } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
-import { inputText } from '@reps/shared/decimal';
 
 const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
 
-type Form = {
-  itemId?: Uuid;
-  revision?: number;
-  name: string;
-  energy: string;
-  unit: EnergyUnit | null;
-  basis: Basis | null;
-  portion: string;
-  days: ReadonlySet<Weekday>;
-  active: boolean;
+type Form = RoutineForm & {
   /** Something was typed or chosen since the editor opened. */
   dirty?: boolean;
 };
-const EMPTY: Form = { name: '', energy: '', unit: null, basis: null, portion: '', days: new Set(), active: true };
-
-const fromItem = (item: RoutineItem): Form => ({
-  itemId: item.id,
-  ...(item.revision === undefined ? {} : { revision: item.revision }),
-  name: item.foodName ?? '',
-  energy: inputText(item.labelEnergyValue),
-  unit: item.energyUnit,
-  basis: item.basis,
-  portion: inputText(item.portionQuantity),
-  days: new Set(item.weekdays),
-  active: item.active,
-});
-
-function failMessage(error: CommandError<RoutineItemError>): MessageKey {
-  return baseCommandMessage(error) ?? (error.kind === 'stale_revision' ? 'conflict.title' : 'error.generic');
-}
 
 export function RoutineScreen({ itemId }: { itemId: Uuid | null }) {
   const { accountId, online, today } = useJournalContext();
@@ -94,7 +64,7 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
       const wanted = result.value.items.find((i) => i.id === itemId);
       if (wanted) {
         opened.current = true;
-        setForm(fromItem(wanted));
+        setForm(routineForm(wanted));
       }
     }
     return result;
@@ -139,7 +109,7 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
     inFlight.current = false;
     setBusy(false);
     if (!done.ok) {
-      setMessage({ tone: 'error', text: t(failMessage(done.error)) });
+      setMessage({ tone: 'error', text: t(routineMessage(done.error)) });
       // The form holds the old revision: close it and read the list again.
       if (done.error.kind === 'stale_revision') {
         setForm(null);
@@ -186,7 +156,7 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
                         label={t('food.suggestions.edit', { name })}
                         onPress={() => {
                           setErrors({});
-                          setForm(fromItem(item));
+                          setForm(routineForm(item));
                           AccessibilityInfo.announceForAccessibility(t('food.suggestions.edit', { name }));
                         }}
                       />
@@ -199,7 +169,7 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
             label={t('food.routine.add')}
             onPress={() => {
               setErrors({});
-              setForm(EMPTY);
+              setForm(EMPTY_ROUTINE);
               AccessibilityInfo.announceForAccessibility(t('food.routine.add'));
             }}
           />

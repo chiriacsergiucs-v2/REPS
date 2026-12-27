@@ -133,6 +133,13 @@ async function* linesOf(chunks) {
   if (rest) yield rest;
 }
 
+/** The environment for a parser of downloaded files: without the database URL. */
+export function parserEnv() {
+  const env = { ...process.env };
+  delete env.REPS_DB_URL;
+  return env;
+}
+
 /** Base64 keeps every product character out of the SQL text; `sqlstate` keeps row values out of error output. */
 export function upsert(databaseUrl, rows) {
   const data = Buffer.from(JSON.stringify(rows), 'utf8').toString('base64');

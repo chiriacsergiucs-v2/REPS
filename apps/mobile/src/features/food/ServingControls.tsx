@@ -1,6 +1,7 @@
 // The serving controls of a personal food (web: food/ui/ServingControls.tsx; F-030): the named servings of a food per
 // 100 g, each with its energy, and the form that saves one. A food per 100 mL has none (mass only, nothing converted).
 // One held operation id per save; an unconfirmed save locks the fields and Retry resends it (ADR-010).
+import { servingMessage } from '@reps/app-core/food-forms';
 import { t, type MessageKey } from '@reps/i18n';
 import {
   foodServings,
@@ -16,26 +17,12 @@ import {
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, ListRow, TextField } from '@reps/ui-native';
 import { Fragment, useState, type ReactNode } from 'react';
-import { pendingKey, type CommandError } from '../../platform/journal.ts';
-import { baseCommandMessage } from './forms.ts';
+import { pendingKey } from '../../platform/journal.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { decimalText, energyText } from './shared.ts';
 import { useHeldCommand } from './use-held-command.ts';
 
 const EMPTY: ServingDraft = { name: '', grams: '' };
-
-function failMessage(error: CommandError<ServingError>): MessageKey {
-  const base = baseCommandMessage(error);
-  if (base) return base;
-  switch (error.kind) {
-    case 'invalid':
-      return 'food.serving.invalid';
-    case 'not_found':
-      return 'food.serving.notFound';
-    default:
-      return 'error.generic';
-  }
-}
 
 export function ServingControls(props: {
   food: PersonalFood;
@@ -53,7 +40,7 @@ export function ServingControls(props: {
   const { message, setMessage, busy, unconfirmed, submit } = useHeldCommand<ServingInput, ServingError>({
     key: pendingKey(accountId, 'food_save_serving', food.id),
     send: (input, operationId) => foodServings.saveServing(input, { operationId, accountId }),
-    failMessage,
+    failMessage: servingMessage,
     savedKey: 'food.serving.saved',
     onSaved: () => {
       setDraft(EMPTY);

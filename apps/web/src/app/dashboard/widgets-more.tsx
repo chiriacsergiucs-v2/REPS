@@ -2,10 +2,16 @@
 // existing read or command the spec names for it, and loads, empties and fails on its own with a retry (AC-F098-06).
 // Composed in `src/app`, the only place that joins domains (UI-D02). Loaded as one chunk with `client-home-more.tsx`,
 // so the start bundle does not carry it (D-481). Texts: `ro-widgets.ts`.
+import { energySeries } from '@reps/app-core/dashboard-food';
+import {
+  latestExerciseId,
+  readExerciseEstimate,
+  readRecentNotes,
+  readReminderRows,
+} from '@reps/app-core/dashboard-strength';
 import { useState, type ReactElement } from 'react';
 import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
-import { err, ok } from '@reps/shared/result';
 import type { Uuid } from '@reps/shared/ids';
 import { addDays } from '@reps/shared/time';
 import {
@@ -15,13 +21,7 @@ import {
   type FoodEntry,
   type SeriesDay,
 } from '../../domains/food/index.ts';
-import {
-  EPLEY_MODEL,
-  exerciseRecords,
-  PlatesDialog,
-  type Equipment,
-  type Exercise,
-} from '../../domains/strength/index.ts';
+import { EPLEY_MODEL, PlatesDialog, type Equipment, type Exercise } from '../../domains/strength/index.ts';
 import { Button, EmptyState, LineChart, readFailureText, type ChartPoint, ReadError } from '../../ui-kit/index.ts';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
@@ -61,32 +61,19 @@ export function WeekCalories(): ReactElement | null {
   return (
     <Loaded read={() => foodSeriesReads.getDailySeries(addDays(ctx.today, -6), ctx.today)}>
       {(days: SeriesDay[]) => {
-        const units = (['kcal', 'kJ'] as const).filter((unit) =>
-          days.some((d) => d.totals.lines.some((l) => l.unit === unit)),
-        );
-        if (units.length === 0) return <EmptyState text={tWidgets('widgets.week.empty')} />;
+        const series = energySeries(days);
+        if (series.length === 0) return <EmptyState text={tWidgets('widgets.week.empty')} />;
         return (
           <>
-            {units.map((unit) => {
-              const points: ChartPoint[] = days.flatMap((d) => {
-                const line = d.totals.lines.find((l) => l.unit === unit);
-                return line
-                  ? [
-                      {
-                        label: formatCivilDate(d.totals.journalDate, 'dayMonth'),
-                        date: d.totals.journalDate,
-                        value: Number(line.totalUnrounded),
-                      },
-                    ]
-                  : [];
-              });
+            {series.map(({ unit, points }) => {
+              const drawn: ChartPoint[] = points.map(({ total, ...point }) => ({ ...point, value: Number(total) }));
               return (
                 <LineChart
                   key={unit}
                   title={tWidgets('widgets.week.title')}
                   xLabel={tWidgets('widgets.week.x')}
                   yLabel={tWidgets('widgets.week.y', { unit: t(`food.unit.${unit}`) })}
-                  points={points}
+                  points={drawn}
                   range={{
                     from: addDays(ctx.today, -6),
                     to: ctx.today,
@@ -165,12 +152,8 @@ export function LatestOneRM(): ReactElement | null {
   return (
     <Loaded read={() => ctx.data.listSessions(null, null, 1)}>
       {(sessions) => {
-        const first = [...(sessions[0]?.sets ?? [])].sort((a, b) => a.position - b.position)[0];
-        return first ? (
-          <Estimated1RM exerciseId={first.exerciseId} />
-        ) : (
-          <EmptyState text={tWidgets('widgets.oneRm.unset')} />
-        );
+        const latest = latestExerciseId(sessions);
+        return latest ? <Estimated1RM exerciseId={latest} /> : <EmptyState text={tWidgets('widgets.oneRm.unset')} />;
       }}
     </Loaded>
   );
@@ -183,19 +166,8 @@ export function Estimated1RM({ exerciseId }: { exerciseId: string | undefined })
   if (!exerciseId) return <EmptyState text={tWidgets('widgets.oneRm.unset')} />;
   const id = exerciseId as Uuid;
   return (
-    <Loaded
-      key={id}
-      read={async () => {
-        // Task 782: only the sessions that hold the exercise, with its sets; the best estimate needs no other set.
-        const [sessions, exercises] = await Promise.all([ctx.data.listExerciseSessions(id), ctx.data.listExercises()]);
-        if (!sessions.ok) return err(sessions.error);
-        if (!exercises.ok) return err(exercises.error);
-        return ok({ sessions: sessions.value, exercises: exercises.value });
-      }}
-    >
-      {({ sessions, exercises }) => {
-        const best = exerciseRecords({ exerciseId: id, sessions }).bestEstimate;
-        const name = exercises.find((e) => e.id === id)?.name ?? '';
+    <Loaded key={id} read={() => readExerciseEstimate(ctx.data, id)}>
+      {({ name, best }) => {
         const amount = best ? `${formatDecimal(best.estimate.value)} ${best.estimate.unit}` : '';
         return best ? (
           <p>
@@ -279,33 +251,23 @@ export function ExerciseReminders(): ReactElement | null {
   const ctx = useStrengthContext();
   if (!ctx) return null;
   return (
-    <Loaded
-      read={async () => {
-        const [reminders, exercises] = await Promise.all([ctx.data.reminders(), ctx.data.listExercises()]);
-        if (!reminders.ok) return err(reminders.error);
-        if (!exercises.ok) return err(exercises.error);
-        return ok({ reminders: reminders.value, exercises: exercises.value });
-      }}
-    >
-      {({ reminders, exercises }) => {
-        const live = reminders.filter((r) => r.deletedAt === null);
-        return live.length === 0 ? (
+    <Loaded read={() => readReminderRows(ctx.data)}>
+      {(rows) =>
+        rows.length === 0 ? (
           <EmptyState text={tWidgets('widgets.reminders.empty')} />
         ) : (
           <ul className="dashboard__available">
-            {live.map((r) => (
+            {rows.map((r) => (
               <li key={r.exerciseId}>
-                <strong>{exercises.find((e) => e.id === r.exerciseId)?.name ?? ''}</strong> {r.body}
+                <strong>{r.name}</strong> {r.body}
               </li>
             ))}
           </ul>
-        );
-      }}
+        )
+      }
     </Loaded>
   );
 }
-
-const NOTE_SESSIONS = 3;
 
 /** F-022: the newest note of each of up to 3 sessions with unread trainer notes (`listUnreadNotes`, `listSessionNotes`). */
 export function RecentTrainerNotes(): ReactElement | null {
@@ -313,24 +275,7 @@ export function RecentTrainerNotes(): ReactElement | null {
   const ctx = useStrengthContext();
   if (!ctx) return null;
   return (
-    <Loaded
-      read={async () => {
-        const unread = await data.coaching.listUnreadNotes();
-        if (!unread.ok) return err(unread.error);
-        const rows = await Promise.all(
-          unread.value.slice(0, NOTE_SESSIONS).map(async ({ sessionId }) => {
-            const notes = await data.coaching.listSessionNotes({ sessionId });
-            return notes.ok ? ok({ sessionId, note: notes.value[notes.value.length - 1] }) : notes;
-          }),
-        );
-        const found = [];
-        for (const row of rows) {
-          if (!row.ok) return err(row.error);
-          found.push(row.value);
-        }
-        return ok(found);
-      }}
-    >
+    <Loaded read={() => readRecentNotes(data.coaching)}>
       {(rows) =>
         rows.length === 0 ? (
           <EmptyState text={tWidgets('widgets.notes.empty')} />

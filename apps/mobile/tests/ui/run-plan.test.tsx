@@ -179,7 +179,7 @@ describe('plan builder', () => {
     ] as const) {
       await fireEvent.changeText(screen.getByLabelText(tPlan(`food.plan.generate.${field}`)), value);
     }
-    for (const box of screen.getAllByRole('checkbox', { name: 'Terci' })) await fireEvent.press(box);
+    for (const box of screen.getAllByRole('checkbox', { name: /^Terci, / })) await fireEvent.press(box);
     await fireEvent.changeText(screen.getByLabelText(tPlan('food.plan.generate.portion', { recipe: 'Terci' })), '200');
     await press(tPlan('food.plan.generate.submit'));
     await press(tPlan('food.plan.generate.save'));

@@ -3,12 +3,11 @@
 // relationship id (AC-F098-12). The client's own name is read from the connection, never stored in the layout. No widget
 // shows a total, an average or a count over a client's entries (AC-F003-04). Loads, empties and fails on its own with a
 // retry (AC-F098-06). Part of the coaching route chunk, so the start bundle does not carry it (D-481).
+import { currentGoalText, newestSession, readPinnedClient, trainerClients } from '@reps/app-core/dashboard-trainer';
 import type { ReactElement, ReactNode } from 'react';
-import { formatDecimal, t } from '@reps/i18n';
+import { t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
-import { err, ok } from '@reps/shared/result';
 import type { PinnedCategory } from '@reps/shared/dashboard';
-import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, deviceZone, mondayOf } from '@reps/shared/time';
 import { ClientsList, coachingWeekTags } from '../../domains/coaching/index.ts';
 import type { Connection } from '../../domains/consent/index.ts';
@@ -49,7 +48,7 @@ export function WeeklyTags(): ReactElement | null {
   return (
     <Loaded read={() => data.consent.listMyConnections()}>
       {(all) => {
-        const clients = all.filter((c) => c.myPosition === 'trainer');
+        const clients = trainerClients(all);
         return clients.length === 0 ? (
           <EmptyState text={tWidgets('trainerWidgets.tags.empty')} />
         ) : (
@@ -76,14 +75,7 @@ function Pinned({
   const { data } = useServices();
   if (!relationshipId) return null;
   return (
-    <Loaded
-      key={relationshipId}
-      read={async () => {
-        const found = await data.consent.getConnection({ relationshipId: relationshipId as Uuid });
-        if (!found.ok) return err(found.error);
-        return found.value.myPosition === 'trainer' ? ok(found.value) : err({ kind: 'denied' } as const);
-      }}
-    >
+    <Loaded key={relationshipId} read={() => readPinnedClient(data.consent, relationshipId)}>
       {children}
     </Loaded>
   );
@@ -109,7 +101,7 @@ export function ClientLastSession({ relationshipId }: { relationshipId: string |
       {(c) => (
         <Loaded read={() => data.strengthTrainer.listClientSessions(c.clientId, { limit: 1 })}>
           {(sessions) => {
-            const newest = [...sessions].sort((a, b) => b.sessionDate.localeCompare(a.sessionDate))[0];
+            const newest = newestSession(sessions);
             return newest ? (
               <ListRow
                 to={href(`${clientPath(c.relationshipId)}/sesiune/${newest.id}`)}
@@ -180,20 +172,8 @@ export function ClientGoal({ relationshipId }: { relationshipId: string | undefi
       {(c) => (
         <Loaded read={() => data.foodTrainer.getClientGoals({ clientId: c.clientId })}>
           {(goals) => {
-            const today = civilDateAt(now(), deviceZone());
-            const current = [...goals]
-              .filter((g) => g.effectiveFrom <= today)
-              .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))[0];
-            return current ? (
-              <p>
-                {tWidgets('trainerWidgets.goal.energy', {
-                  value: formatDecimal(current.energy.value),
-                  unit: t(`food.unit.${current.energy.unit}`),
-                })}
-              </p>
-            ) : (
-              <EmptyState text={tWidgets('trainerWidgets.goal.none')} />
-            );
+            const goal = currentGoalText(goals, civilDateAt(now(), deviceZone()));
+            return goal ? <p>{goal}</p> : <EmptyState text={tWidgets('trainerWidgets.goal.none')} />;
           }}
         </Loaded>
       )}
@@ -213,9 +193,7 @@ export function ClientChooser({
   return (
     <Loaded read={() => data.consent.listMyConnections()}>
       {(all) => {
-        const clients = all.filter(
-          (c) => c.myPosition === 'trainer' && (category === null || c.grants[category].state === 'shared'),
-        );
+        const clients = trainerClients(all, category);
         return clients.length === 0 ? (
           <EmptyState text={tWidgets('trainerWidgets.choose.none')} />
         ) : (

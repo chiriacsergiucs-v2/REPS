@@ -28,17 +28,11 @@ import {
   instantText,
   portionText,
   PREP_KEY,
+  ROUTE_KEY,
   shortDate,
   UNIT_KEY,
 } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
-
-const ROUTE_KEY: Record<FoodEntry['route'], MessageKey> = {
-  manual: 'food.route.label',
-  copy: 'food.route.copy',
-  catalog: 'food.route.catalog',
-  energy_only: 'food.entry.energyOnly',
-};
 
 /** The entry is gone or the id is not one: the typed "not found" screen with a way back. */
 export function MissingEntry() {

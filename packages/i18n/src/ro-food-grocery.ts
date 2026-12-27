@@ -10,6 +10,7 @@ export const roFoodGrocery = {
   'food.grocery.fromDiary': 'Din jurnal',
   // The chip drawn on SCR-104 (UI-180), for the recipe source UI-167 does not draw.
   'food.grocery.fromRecipe': 'Rețetă',
+  'food.grocery.noLines': 'Nu am găsit ingrediente de pus pe listă.',
   'food.grocery.toBuy': 'De cumpărat',
   'food.grocery.bought': 'Deja cumpărate',
   'food.grocery.add': 'Adaugă un articol',
@@ -19,6 +20,7 @@ export const roFoodGrocery = {
   'food.grocery.pieceCount': '{n} bucată | {n} bucăți | {n} de bucăți',
   'food.grocery.kg': 'kg',
   'food.grocery.l': 'l',
+  'food.grocery.notIncluded': 'Neincluse, fiindcă sunt rețete copiate fără ingrediente: {names}.',
 } as const satisfies Record<string, string>;
 
 export type FoodGroceryKey = keyof typeof roFoodGrocery;

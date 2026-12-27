@@ -21,9 +21,9 @@ import {
   readFailureText,
   useRefocus,
   ReadError,
+  ScreenTitle,
 } from '../ui-kit/index.ts';
 import { href } from './router.tsx';
-import { ScreenTitle } from './ScreenTitle.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { clientLabel, coachingSwitches, dayText } from './trainer-shared.ts';
 

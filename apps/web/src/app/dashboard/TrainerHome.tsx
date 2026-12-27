@@ -4,9 +4,8 @@
 // widget and no client read is made (UI-D01).
 import { useCallback, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { Button } from '../../ui-kit/index.ts';
+import { Button, ScreenTitle } from '../../ui-kit/index.ts';
 import { tWidgets } from '@reps/i18n/widgets';
-import { ScreenTitle } from '../ScreenTitle.tsx';
 import { useServices } from '../services.tsx';
 import { TRAINER_SPECS } from './specs-trainer.ts';
 import { DashboardHost } from './DashboardHost.tsx';

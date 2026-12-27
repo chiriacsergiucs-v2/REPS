@@ -2,19 +2,13 @@
 // amount against the target that applies to the date (a weekday target wins over an every-day target). Water comes from
 // the water entries (F-091). Amounts only: no recommendation. Passed to the day as a slot when F-095 is enabled.
 // A failed read is never shown as 0 or as nothing (QG-15, Task 877; native: features/food/DaySections.tsx).
+import { targetLines } from '@reps/app-core/food-targets';
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { tW2Mobile } from '@reps/i18n/w2mobile';
 import type { CivilDate } from '@reps/shared/time';
-import {
-  formatAmount,
-  resolveTarget,
-  TARGET_NUTRIENTS,
-  type DayNutrients,
-  type NutrientTarget,
-} from '@reps/domain-food/model';
+import type { DayNutrients, NutrientTarget } from '@reps/domain-food/model';
 import { readFailureText, ReadError } from '../../../ui-kit/index.ts';
-import { AMOUNT_UNIT_KEY, decimalText, NUTRIENT_LABEL, type FoodContext, mlFormat } from './shared.ts';
+import type { FoodContext } from './shared.ts';
 import './food.css';
 
 export function TargetProgress(props: FoodContext & { date: CivilDate; reloadKey: number }): ReactElement | null {
@@ -50,25 +44,7 @@ export function TargetProgress(props: FoodContext & { date: CivilDate; reloadKey
     };
   }, [data, key, accountId, date, reloadKey, attempt]);
   const view = stored?.key === key ? stored : null;
-  const lines = TARGET_NUTRIENTS.flatMap((nutrient) => {
-    const target = view ? resolveTarget({ targets: view.targets, nutrient, date }) : null;
-    if (!view || !target) return [];
-    const values = {
-      nutrient: t(NUTRIENT_LABEL[nutrient]),
-      target: decimalText(target.amount),
-      unit: t(AMOUNT_UNIT_KEY[target.unit]),
-    };
-    if (nutrient === 'water') {
-      if (view.waterMl === null) return [tW2Mobile('food.progress.targetUnread', values)];
-      return [t('food.progress.target', { ...values, logged: mlFormat.format(view.waterMl) })];
-    }
-    if (view.nutrients === null) return [tW2Mobile('food.progress.targetUnread', values)];
-    const line = view.nutrients.lines.find((l) => l.nutrient === nutrient);
-    // BR-008: a nutrient no entry carries is unknown, never 0 (water is its own log and has a real zero).
-    const entered = (line?.entriesWithValue ?? 0) > 0;
-    const logged = formatAmount(line?.total ?? ('0' as never));
-    return [t(entered ? 'food.progress.target' : 'food.progress.targetNone', { ...values, logged })];
-  });
+  const lines = view ? targetLines({ ...view, date }) : [];
   if (view?.error) {
     return <ReadError text={readFailureText(view.error)} onRetry={() => setAttempt((n) => n + 1)} />;
   }

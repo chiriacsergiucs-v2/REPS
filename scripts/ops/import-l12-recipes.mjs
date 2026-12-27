@@ -70,7 +70,13 @@ export function portionGrams(lines) {
   return weights.reduce((sum, weight) => sum + Number(weight), 0);
 }
 
-/** `ingredient, g per mL, g per piece, kcal, protein, fat, carbohydrate` (per 100 g, from USDA FoodData Central). */
+/** The extra values per 100 g an ingredient may state; a blank cell stays unknown. */
+const EXTRAS = ['fiber', 'sugar', 'saturatedFat', 'salt'];
+
+/**
+ * `ingredient, g per mL, g per piece, kcal, protein, fat, carbohydrate, fibre, sugar, saturated fat, salt` (per 100 g,
+ * from USDA FoodData Central).
+ */
 export function ingredientTable(tsv) {
   const number = (cell) => (cell ? Number(cell) : null);
   return new Map(
@@ -78,8 +84,9 @@ export function ingredientTable(tsv) {
       .split('\n')
       .filter((line) => line && !line.startsWith('#'))
       .map((line) => {
-        const [name, perMl, perPiece, kcal, protein, fat, carbohydrate] = line.split('\t');
-        const values = { perMl, perPiece, kcal, protein, fat, carbohydrate };
+        const [name, perMl, perPiece, kcal, protein, fat, carbohydrate, ...more] = line.split('\t');
+        const extras = Object.fromEntries(EXTRAS.map((key, i) => [key, more[i]]));
+        const values = { perMl, perPiece, kcal, protein, fat, carbohydrate, ...extras };
         return [name, Object.fromEntries(Object.entries(values).map(([key, value]) => [key, number(value)]))];
       }),
   );
@@ -110,6 +117,36 @@ export function computed(dish, table) {
     fatPer100g: per100(totals.fat),
     carbohydratePer100g: per100(totals.carbohydrate),
   };
+}
+
+/**
+ * What the source states or its ingredients give beyond energy and macros: one portion's weight, the ingredient list,
+ * and each extra value per 100 g that every ingredient states, only where the dish's macros could be computed. No
+ * allergen is derived from an ingredient name (owner choice 2026-12-27).
+ */
+export function facts(dish, table) {
+  const out = {};
+  if (computed(dish, table)) {
+    for (const key of EXTRAS) {
+      let total = 0;
+      for (const { foodName, quantity, measure } of dish.ingredients) {
+        const food = table.get(foodName.toLowerCase());
+        const value = food[key] ?? null;
+        if (value === null) {
+          total = null;
+          break;
+        }
+        const factor = measure === 'g' ? 1 : measure === 'mL' ? food.perMl : food.perPiece;
+        total += (value * quantity * factor) / 100;
+      }
+      if (total !== null) out[key] = Math.round((total / PORTIONS / dish.portionGrams) * 1000) / 10;
+    }
+  }
+  const names = dish.ingredients.map(({ foodName }) => foodName.replace(/\*+/g, '').toLowerCase());
+  out.ingredients = names.join(', ').slice(0, 1000);
+  if (dish.portionGrams >= 1 && dish.portionGrams <= 2000)
+    out.portions = [{ label: '1 porție', grams: dish.portionGrams }];
+  return out;
 }
 
 /** One block → { recipe } or { dish } or { skip: reason }. */
@@ -202,6 +239,7 @@ export function catalogRows(recipes, dishes, table, fetchedAt) {
       ...values,
       nutriscoreGrade: null,
       verification: null,
+      facts: facts(dish, table),
       fetchedAt,
     });
   }

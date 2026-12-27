@@ -73,6 +73,25 @@ describe.each(WIDTHS)('Task 406 at %i px', (width) => {
     expect(input('acceptFriend')).toEqual({ friendshipId: F, shareName: false });
   });
 
+  test('focus follows the button that an accepted request, a joined group and a shown code take away', async () => {
+    const group = { groupId: G as never, name: 'Alergare', role: 'member' };
+    const data = fake({
+      overview: { friends: [link('pending', false)], groups: [{ ...group, state: 'invited' }] as never },
+    });
+    const show = (over: object) =>
+      data.overview?.mockResolvedValue(ok({ code: null, friends: [], groups: [], blocked: [], ...over }) as never);
+    const { user } = open();
+    show({ friends: [link('accepted', false, 'Bogdan')], groups: [{ ...group, state: 'invited' }] });
+    await user.click(await find(tSocial('social.friends.accept')));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Bogdan' })));
+    show({ friends: [link('accepted', false, 'Bogdan')], groups: [{ ...group, state: 'member' }] });
+    await user.click(await find(tSocial('social.group.join')));
+    await waitFor(() => expect(document.activeElement?.id).toBe('social-groups'));
+    show({ code: '0123456789abcdef' });
+    await user.click(await find(tSocial('social.code.show')));
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('0123456789abcdef'));
+  });
+
   test('an accepted friend is removed only after confirming', async () => {
     const data = fake({ overview: { friends: [link('accepted', true, 'Bogdan')] } });
     const { user } = open();
@@ -179,6 +198,15 @@ describe.each(WIDTHS)('Task 406 at %i px', (width) => {
     await user.click(within(dialog).getByRole('button', { name: tSocial('social.group.leave') }));
     await screen.findByRole('heading', { level: 1, name: tSocial('social.friends.title') });
     expect(input('leaveGroup')).toEqual({ groupId: G });
+  });
+
+  test('an owner with no accepted friend is told why and led to add one', async () => {
+    fake({ group: group('owner') });
+    open(`/cont/prieteni/grup/${G}`);
+    expect(await screen.findByText(tSocial('social.group.noFriends'))).toBeTruthy();
+    expect(screen.getByRole('link', { name: tSocial('social.request.title') }).getAttribute('href')).toContain(
+      '/cont/prieteni/cerere',
+    );
   });
 
   test('the owner removes a member after confirming', async () => {

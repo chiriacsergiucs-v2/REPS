@@ -128,5 +128,6 @@ describe('recipe builder', () => {
     await press(user, 'food.recipe.builder.save');
     await user.click(await screen.findByRole('button', { name: t('conflict.drop') }));
     expect(((await field('food.recipe.builder.name')) as HTMLInputElement).value).toBe('Pilaf');
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
   });
 });

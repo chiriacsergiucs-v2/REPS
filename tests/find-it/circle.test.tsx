@@ -131,7 +131,10 @@ describe('Task 391 the circle list', () => {
     const user = list(data);
     await user.type(screen.getByRole('textbox', { name: tCircle('circle.code') }), 'abc');
     await user.click(button(tCircle('circle.joinAction')));
-    expect((await screen.findByRole('alert')).textContent).toBe(tCircle('circle.error.invitationExpired'));
+    const field = screen.getByRole('textbox', { name: tCircle('circle.code') });
+    await waitFor(() => expect(field.getAttribute('aria-invalid')).toBe('true'));
+    expect(screen.getByText(tCircle('circle.error.invitationExpired'))).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(field));
   });
 });
 

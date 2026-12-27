@@ -3,7 +3,7 @@
 // consent; nothing else changes. An unconfirmed command is resent with its operation id on the next press (ADR-010).
 import { foodGrocery, foodPlans } from '@reps/domain-food';
 import { t, type MessageKey } from '@reps/i18n';
-import { baseCommandMessage } from '@reps/i18n/food-keys';
+import { baseCommandMessage } from '@reps/i18n/command-message';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { Button, ConfirmDialog, StatusBanner } from '@reps/ui-native';
@@ -50,7 +50,7 @@ export function DeleteFoodData({ accountId }: { accountId: AccountId }) {
     setNote(
       done.ok
         ? { tone: 'info', key: `${deletion.label}.done` }
-        : { tone: 'error', key: baseCommandMessage(done.error) ?? 'error.generic' },
+        : { tone: 'error', key: baseCommandMessage(done.error, 'state.unconfirmed') ?? 'error.generic' },
     );
   };
 

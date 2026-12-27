@@ -9,7 +9,7 @@
   200 characters (index `food_library_recipes_search`). `Recipe` gains `copiedLines` and a nullable `batchWeightGrams`
   (C-FO-65). Circles: a feeding event's time is bounded, a circle holds at most 20 members, reads and writes need the
   guardian's health consent, and events are read with `recordedByMe`, not the recorder's account id. The access copy
-  leaves out the block rows of the blocked side.
+  leaves out the block rows of the blocked side and the account ids of other caregivers.
 - **Revision 2026-12-25 (Tasks 177, 257, 326, 332; change class C4, cites ADR-025 and ADR-039):** adds C-FO-99 `readPrepSession` and the `RecipeStep` type. C-FO-63 input gains optional `maxCookMinutes` (integer, 0 or more) and `maxCostLevel`, filtering as C-FO-62. `CatalogProduct` gains optional `nutriscoreGrade` ('a' to 'e' or null), answered by C-FO-72 and the favourites read. Model `prepareCatalogIssue(draft, reencode)` returns a `CatalogIssueReport` or the problems (at most 4 photos of 5 MB, JPEG, PNG or WebP; description at most 2000 characters).
 - **Revision 2026-12-25 (audit P4-20; change class C2, cites ADR-022 and ADR-032): path mapping.** The `src/...` paths
   in this file are from the single-package layout. Read them as follows; names, contracts and edges are unchanged.

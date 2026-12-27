@@ -1,0 +1,56 @@
+# Data sources: research and decisions
+
+Owner request of 2026-12-27: find free sources for the data the app lacks, at most 3 research rounds per type, and record
+the decisions taken on the owner's behalf. Bar: free; the licence allows commercial use and redistribution; no scraping
+against a site's terms; matched by barcode or exact id; source and licence stored or credited. An unclear licence means
+no import. Counts are from the research run of 2026-12-27 and were measured by the research session, not re-verified
+unless a line says so.
+
+## Energy and macros of Open Food Facts products
+
+- Round 1: **use** Open Food Facts' own export (ODbL, legal item 56). When the kcal column is empty, kcal is the kJ value
+  divided by 4.184 (a unit conversion). A value over 900 kcal, or beside macros summing over 105 g, is left empty. About
+  253 rows gain. USDA Branded matched 1 barcode: rejected. About 34,000 rows have no nutrients at all: not found.
+
+## Portion weights of packaged products
+
+- Round 1: **use** Open Food Facts `quantity` / `product_quantity` when there is no serving size. It is the package
+  weight, so it is labelled "1 ambalaj" (a multipack "1 bucată"), never a serving. About 5,200 rows. USDA Branded matched
+  12: rejected.
+
+## Exercise instructions
+
+- Round 1: **use** Open Exercise Atlas (CC0; 516 of 516; 14 records adapted from trainer organisations' material) and
+  free-exercise-db (Unlicense; 571 of 573; legal item 55), translated to Romanian and marked unreviewed. MoveKit ships no
+  instructions, so its 557 exercises stay without.
+
+## Exercise images
+
+- Round 1: **use** Open Exercise Atlas illustrations only (516; CC0 or MIT with the notice "Copyright (c) 2026 Yağız
+  Eren Tunay"; AI-generated, unreviewed), served from our own storage. free-exercise-db pictures (origin unclear) and
+  MoveKit media (not licensed) are rejected.
+
+## Exercise type and difficulty
+
+- Round 1: **use** the three catalog sources' own fields (difficulty 1,646; category 1,089; mechanic 1,377; force 1,304).
+  MoveKit has no category: left empty.
+
+## Food categories
+
+- Round 1: **use** Open Food Facts `pnns_groups_2`, then `categories_tags` (about 10,400 rows), and USDA food categories
+  (8,167). The 265 Romanian dishes have no source category: left empty, none assigned by us.
+
+## Vitamins and minerals
+
+- Round 1: **use** USDA FoodData Central (CC0; 8,141 rows) and Open Food Facts (about 2,800 rows). A value below 0 or
+  above a plausible bound is left empty.
+
+## Product photos
+
+- Round 1: **do not import**. Open Food Facts licenses the photo (CC BY-SA 3.0) but states that rights in the packaging
+  design and trademarks are not covered: unclear (legal item 59). 41,864 rows would have a photo if that is resolved.
+
+## Recipes
+
+- Round 1: **not found**. NHLBI recipes (54, English) are public domain but ask that nothing be changed, so translating
+  them is unclear. Openly licensed wikis and repositories state no energy per portion, which the recipe library requires.

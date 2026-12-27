@@ -91,6 +91,8 @@ const COLUMNS = {
   servingQuantity: 'serving_quantity',
   stores: 'stores',
   energyKcalPer100g: 'energy-kcal_100g',
+  energyKj: 'energy-kj_100g',
+  energyAny: 'energy_100g',
   proteinPer100g: 'proteins_100g',
   fatPer100g: 'fat_100g',
   carbohydratePer100g: 'carbohydrates_100g',
@@ -117,6 +119,14 @@ export function columnIndexes(header) {
 }
 
 export class ImportError extends Error {}
+
+// 1 kcal = 4.184 kJ. The export's `energy_100g` is in kJ.
+function fromKilojoules(cells, indexes, row) {
+  const kj = Number(cells[indexes.energyKj].trim() || cells[indexes.energyAny].trim() || NaN);
+  const kcal = Math.round((kj / 4.184) * 10) / 10;
+  const macros = (row.proteinPer100g ?? 0) + (row.fatPer100g ?? 0) + (row.carbohydratePer100g ?? 0);
+  return kj > 0 && kcal <= 900 && macros <= 105 ? kcal : null;
+}
 
 /**
  * One data line → { row } to upsert, { skip: reason } or null (not sold in Romania). A nutrient the source leaves empty
@@ -157,6 +167,7 @@ export function mapLine(line, indexes, width, fetchedAt) {
     if (!ok) invalid += 1;
     row[field] = ok ? value : null;
   }
+  if (row.energyKcalPer100g === null) row.energyKcalPer100g = fromKilojoules(cells, indexes, row);
   const grade = cells[indexes.nutriscoreGrade].trim();
   if (!GRADES.has(grade) && !NO_GRADE.has(grade)) invalid += 1;
   row.nutriscoreGrade = GRADES.has(grade) ? grade : null;

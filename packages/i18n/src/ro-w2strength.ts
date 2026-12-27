@@ -48,6 +48,29 @@ export const roExerciseCatalog = {
   'equipment.ez-bar': 'bară ez',
   'equipment.pull-up-bar': 'bară de tracțiuni',
   'equipment.exercise-ball': 'minge de exerciții',
+  'muscle.abs': 'abdomen',
+  'muscle.obliques': 'oblici',
+  'muscle.core': 'trunchi',
+  'muscle.chest': 'piept',
+  'muscle.shoulders': 'umeri',
+  'muscle.biceps': 'biceps',
+  'muscle.triceps': 'triceps',
+  'muscle.forearms': 'antebrațe',
+  'muscle.neck': 'gât',
+  'muscle.traps': 'trapez',
+  'muscle.back': 'spate',
+  'muscle.lats': 'dorsali',
+  'muscle.upper-back': 'spate superior',
+  'muscle.middle-back': 'mijlocul spatelui',
+  'muscle.lower-back': 'lombari',
+  'muscle.glutes': 'fesieri',
+  'muscle.quadriceps': 'cvadriceps',
+  'muscle.hamstrings': 'femurali',
+  'muscle.adductors': 'adductori',
+  'muscle.abductors': 'abductori',
+  'muscle.hip-flexors': 'flexori ai șoldului',
+  'muscle.calves': 'gambe',
+  'muscle.tibialis': 'tibial anterior',
 } as const satisfies Record<string, string>;
 
 export function tExerciseCatalog(key: keyof typeof roExerciseCatalog): string {
@@ -68,4 +91,10 @@ export function catalogCountText(count: number): string {
 export function equipmentWords(codes: ReadonlyArray<string>): string[] {
   const words: Record<string, string> = roExerciseCatalog;
   return codes.flatMap((code) => words[`equipment.${code}`] ?? []);
+}
+
+/** The muscle codes the catalog states, as words; an unknown code is left out. */
+export function muscleWords(codes: ReadonlyArray<string>): string[] {
+  const words: Record<string, string> = roExerciseCatalog;
+  return codes.flatMap((code) => words[`muscle.${code}`] ?? []);
 }

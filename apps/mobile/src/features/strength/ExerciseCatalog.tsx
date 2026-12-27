@@ -11,7 +11,7 @@ import {
   type Exercise,
 } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
-import { equipmentWords, tExerciseCatalog } from '@reps/i18n/w2strength';
+import { equipmentWords, muscleWords, tExerciseCatalog } from '@reps/i18n/w2strength';
 import { AppText, List, ListRow, StatusBanner } from '@reps/ui-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { FEATURE_F_052 } from '../feature-constants.ts';
@@ -95,7 +95,7 @@ export function ExerciseCatalog(props: {
               <ListRow
                 key={entry.id}
                 title={entry.name}
-                subtitle={equipmentWords(entry.equipment).join(' · ')}
+                subtitle={[...muscleWords(entry.muscles ?? []), ...equipmentWords(entry.equipment)].join(' · ')}
                 onPress={() => {
                   if (!busy) once(() => pick(entry));
                 }}

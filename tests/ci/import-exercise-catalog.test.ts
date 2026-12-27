@@ -9,7 +9,12 @@ import { run, toRows } from '../../scripts/ops/import-exercise-catalog.mjs';
 const folder = mkdtempSync(join(tmpdir(), 'reps-exercise-test-'));
 afterAll(() => rmSync(folder, { recursive: true, force: true }));
 
-const exercise = { id: 'zz-squat', name: { en: 'Zz Squat', tr: 'Zz' }, equipment: ['barbell'] };
+const exercise = {
+  id: 'zz-squat',
+  name: { en: 'Zz Squat', tr: 'Zz' },
+  equipment: ['barbell'],
+  primaryMuscles: ['abdominals'],
+};
 
 describe('Task 931 exercise mapping', () => {
   test('the Romanian name is shown; the English one and any alias are search words', () => {
@@ -20,6 +25,8 @@ describe('Task 931 exercise mapping', () => {
         name: 'Zzgenuflexiune',
         nameSource: 'Zz Squat',
         equipment: ['barbell'],
+        muscles: ['abs'],
+        secondaryMuscles: [],
         aliases: 'Zz Squat zzalias',
       },
     ]);

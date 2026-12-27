@@ -3,7 +3,7 @@
 // (C-ST-47). A name the person already has is not listed: the own list above offers it.
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { catalogCountText, equipmentWords, tExerciseCatalog } from '@reps/i18n/w2strength';
+import { catalogCountText, equipmentWords, muscleWords, tExerciseCatalog } from '@reps/i18n/w2strength';
 import {
   searchExerciseCatalog,
   type CatalogExercise,
@@ -102,7 +102,7 @@ export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogPr
                     locked={picking !== null && picking !== entry.id}
                     onPress={() => void pick(entry)}
                   >
-                    {[entry.name, ...equipmentWords(entry.equipment)].join(' · ')}
+                    {[entry.name, ...muscleWords(entry.muscles ?? []), ...equipmentWords(entry.equipment)].join(' · ')}
                   </Button>
                 </li>
               ))}

@@ -53,6 +53,7 @@ import {
   UNITS,
   BASES,
 } from './shared.ts';
+import { ProductFacts } from './ProductFacts.tsx';
 import { NutriScoreBadge } from './CatalogSearch.tsx';
 import { EnergyOnlyScreen } from './EnergyOnlyScreen.tsx';
 import type { NutrientFieldsProps } from './NutrientFields.tsx';
@@ -395,6 +396,12 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
         </p>
       ) : null}
       {__FEATURE_F_100__ && product && tab === 'manual' ? <NutriScoreBadge product={product} /> : null}
+      {product?.facts && tab === 'manual' ? (
+        <ProductFacts
+          facts={product.facts}
+          onPortion={(portionQuantity) => !locked && update({ portionQuantity, portionMeasure: 'g' })}
+        />
+      ) : null}
       {sourceDeleted ? <p className="food__notice">{t('food.form.sourceDeleted')}</p> : null}
       {source.kind === 'missing' ? <p role="alert">{t('food.detail.missing')}</p> : null}
       {source.kind === 'error' ? (

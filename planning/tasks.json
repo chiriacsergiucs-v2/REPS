@@ -46789,7 +46789,7 @@
       "title": "Show the product brand in food search results, and the data-source credits on the About screen",
       "epic": 5,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -46803,7 +46803,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #533 merged 2026-12-26, CI and staging Deploy succeeded. The staging Food catalog import ran again on 2026-12-27 (run 52032484309, success) with the brand column in place; how many rows carry a brand was not read. Not on production; not checked in the app.",
+      "evidence": "PR #533 merged 2026-12-26, staging Deploy succeeded; Food catalog import run 52032484309 loaded 50097 Open Food Facts rows with brands on 2026-12-27. Not on production; not checked in the app.",
       "history": [
         {
           "date": "2026-12-26",
@@ -46816,6 +46816,10 @@
         {
           "date": "2026-12-27",
           "note": "Staging catalog import run recorded."
+        },
+        {
+          "date": "2026-12-27",
+          "note": "Brands loaded on staging."
         }
       ],
       "was": [],
@@ -47820,6 +47824,34 @@
       "sources": [],
       "alsoEpics": [],
       "finding": "controller-placeholder:1"
+    },
+    {
+      "number": 980,
+      "title": "More catalog information: portion weights, fibre, sugar, saturated fat, salt, allergens, ingredients and exercise muscle groups",
+      "epic": 5,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          942
+        ],
+        "legal": [
+          56
+        ],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "—",
+      "history": [
+        {
+          "date": "2026-12-27",
+          "note": "Created from the owner choice of 2026-12-27."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

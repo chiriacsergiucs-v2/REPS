@@ -271,6 +271,17 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
         {...withError(errors.name)}
       />
       <AppText accessibilityRole="header">{tRecipe('food.recipe.ingredients')}</AppText>
+      {/* The text of a copied recipe, for reference while the rows are typed; no save sends it. */}
+      {loaded.recipe?.copiedLines?.length ? (
+        <>
+          <AppText color="muted" accessibilityRole="header">
+            {tRecipe('food.recipe.copiedLines')}
+          </AppText>
+          {loaded.recipe.copiedLines.map((text, index) => (
+            <ListRow key={index} title={text} />
+          ))}
+        </>
+      ) : null}
       {start.staleLines && loaded.recipe?.ingredientLines?.length ? (
         <>
           <AppText color="muted">{t('food.recipe.storedLines')}</AppText>

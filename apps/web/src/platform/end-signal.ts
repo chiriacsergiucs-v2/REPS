@@ -1,7 +1,6 @@
 // The in-app signal when a timer ends while the app is open: the phone vibrates where the browser can and a short tone,
 // made on the device, plays. It follows the rest alert setting. Same signal as the strength rest timer
 // (domains/strength/ui/useRestEndSignal.ts), which keeps its own copy: a domain does not import another's screens.
-import { useEffect, useRef } from 'react';
 import { readRestAlert } from './device-preferences.ts';
 
 /** Only when the end is seen this soon after it happened: a late return to the app stays silent. */
@@ -41,16 +40,11 @@ function playTone(): void {
   }
 }
 
-/** One signal per end while the page is visible. `endedAt` is the end instant (epoch ms) once done, else null. */
-export function useEndSignal(endedAt: number | null): void {
-  const seen = useRef<number | null>(null);
-  useEffect(() => {
-    if (endedAt === null || seen.current === endedAt) return;
-    seen.current = endedAt;
-    if (document.visibilityState !== 'visible' || Date.now() - endedAt > END_WINDOW_MS) return;
-    if (!readRestAlert()) return;
-    // Not every browser has it (iPhone); a refusal answers false and never throws.
-    if (typeof navigator.vibrate === 'function') navigator.vibrate(VIBRATION_MS);
-    playTone();
-  }, [endedAt]);
+/** Vibrates and plays the tone for an end at `endedAt` (epoch ms), unless the page is hidden or the end is old. */
+export function signalEnd(endedAt: number): void {
+  if (document.visibilityState !== 'visible' || Date.now() - endedAt > END_WINDOW_MS) return;
+  if (!readRestAlert()) return;
+  // Not every browser has it (iPhone); a refusal answers false and never throws.
+  if (typeof navigator.vibrate === 'function') navigator.vibrate(VIBRATION_MS);
+  playTone();
 }

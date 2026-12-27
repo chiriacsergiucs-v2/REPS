@@ -3,7 +3,7 @@
 // nothing says it does, since the lock may be refused (Task 182). One timer: it runs on
 // across steps, names its step elsewhere, and ends with the rest timer's vibration and tone.
 // Not shown from the drawing: the ingredients of a step (no data links them to it).
-import { useCallback, useState, type ReactElement, type ReactNode } from 'react';
+import { useCallback, useState, type ReactElement, type ReactNode, useRef, useEffect } from 'react';
 import { tPrep } from '@reps/i18n/food-prep';
 import type { FoodPrep, FoodRecipes, PrepStep, Recipe } from '@reps/domain-food';
 import { clockText } from '@reps/domain-food/model';
@@ -18,7 +18,7 @@ import {
   useDocumentTitle,
   useLoad,
 } from '../../../ui-kit/index.ts';
-import { prepareEndSound, useEndSignal } from '../../../platform/end-signal.ts';
+import { prepareEndSound, signalEnd } from '../../../platform/end-signal.ts';
 import { useStepTimer } from './use-step-timer.ts';
 import { useWakeLock } from './use-wake-lock.ts';
 import './food.css';
@@ -51,7 +51,14 @@ export function KitchenModeScreen(props: KitchenModeScreenProps): ReactElement {
   const timer = useStepTimer();
   // The step (from 1) the timer was started on.
   const [timed, setTimed] = useState(0);
-  useEndSignal(timer.endedAt);
+  // One signal per end; `signaled` keeps a later render from repeating it.
+  const signaled = useRef<number | null>(null);
+  const endedAt = timer.endedAt;
+  useEffect(() => {
+    if (endedAt === null || signaled.current === endedAt) return;
+    signaled.current = endedAt;
+    signalEnd(endedAt);
+  }, [endedAt]);
   const loaded = load.status === 'ready' ? load.value : null;
   const total = loaded?.steps.length ?? 0;
   // A reload can shorten the list under the open step.

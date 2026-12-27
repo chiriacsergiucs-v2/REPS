@@ -10,7 +10,9 @@ Base: `main` after #531. Branch: `claude/fc3-reps-ready`. Status values: todo, b
 | R2  | Task 325: cook time and budget filters (UI-165, F-116) on library and plan screens        | B1            | merged  |
 | R3  | Task 932: offer the shared exercise catalog, with equipment, when adding an exercise      | B1            | merged  |
 | R4  | Task 935: record that USDA attribution is shown; EFSA waits on Task 933 (no screen uses it) | parent (docs) | merged  |
-| R5  | `planning/test-gaps.md` rows at unit, ui or jest level that have no test yet              | parent (step 5) | todo |
+| R5  | `planning/test-gaps.md` rows at unit, ui or jest level that have no test yet              | T1 to T6 (child sessions) | merged |
+
+R5 (pull request 538): the owner approved children writing the tests. Pull request 537 covered many of the same rows first, so duplicated cases were dropped. Writing them found that a double press on "Start workout" on the Workouts screen started the flow twice (web and phone); fixed in the same pull request. Partly covered rows say in `planning/test-gaps.md` what is left.
 
 R2 decision (80%): use the drawn thresholds of UI-165 (15 and 30 minutes) and the three cost bands of Question 104.
 

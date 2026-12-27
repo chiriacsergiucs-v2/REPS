@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { clearPendingStore } from '@reps/backend';
+import { formatSource } from '@reps/app-core/transfer';
 import { t } from '@reps/i18n';
 import { err, ok } from '@reps/shared/result';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
@@ -49,11 +50,11 @@ describe('the preferred source retry', () => {
     const user = userEvent.setup();
     render(<ActivitySourceScreen ctx={ctx} />);
 
-    await user.click(await screen.findByRole('radio', { name: 'Polar' }));
+    await user.click(await screen.findByRole('radio', { name: formatSource('Polar') }));
     expect((await screen.findByRole('alert')).textContent).toBe(t('activitySource.source.failed'));
-    await user.click(screen.getByRole('radio', { name: 'Polar' }));
+    await user.click(screen.getByRole('radio', { name: formatSource('Polar') }));
     expect(await screen.findByText(t('activitySource.source.saved'))).toBeTruthy();
-    await user.click(screen.getByRole('radio', { name: 'Garmin' }));
+    await user.click(screen.getByRole('radio', { name: formatSource('Garmin') }));
     await screen.findByText(t('activitySource.source.saved'));
 
     expect(ids).toHaveLength(3);

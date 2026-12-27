@@ -13,7 +13,12 @@ import { tActivity } from '@reps/i18n/activity';
 import type { Recipe } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
-import { foodRecipes } from '../../../apps/web/src/domains/food/index.ts';
+import {
+  foodMealSlots,
+  foodMealTargets,
+  foodPersonalFoods,
+  foodRecipes,
+} from '../../../apps/web/src/domains/food/index.ts';
 import { CLIENT, expectAccessible, renderApp } from '../setup.tsx';
 
 afterEach(async () => {
@@ -29,6 +34,8 @@ afterEach(async () => {
 
 const ID = 'cccccccc-1111-4000-8000-000000000001' as Uuid;
 const RECIPE = { id: ID, name: 'Pilaf', batchWeightGrams: '600', ingredients: [], revision: 1 } as unknown as Recipe;
+
+const SLOT = { id: 'dddddddd-1111-4000-8000-000000000001' as Uuid, label: 'Mic dejun', position: 1, revision: 1 };
 
 const APP = { title: 'dialog.discard.title', keep: 'dialog.discard.keep', drop: 'dialog.discard.confirm' } as const;
 const FOOD = { title: 'food.form.discard.title', keep: 'food.form.keepEditing', drop: 'food.form.discard' } as const;
@@ -46,7 +53,8 @@ const FORMS = [
   {
     form: 'new recipe',
     route: '/mancare/alimente-proprii?reteta=noua',
-    field: () => tRecipe('food.recipe.builder.name'),
+    // The field's name carries its hint, so it is matched from the start.
+    field: () => new RegExp(`^${tRecipe('food.recipe.builder.name')}`),
     ask: FOOD,
   },
   { form: 'recipe link', route: `/mancare/reteta/${ID}/link`, field: () => tRunA('food.recipe.sourceUrl'), ask: FOOD },
@@ -56,9 +64,15 @@ const FORMS = [
 const open = (route: string) => {
   vi.spyOn(foodRecipes, 'listRecipes').mockImplementation(async () => ok([RECIPE]));
   vi.spyOn(foodRecipes, 'listIngredientNames').mockImplementation(async () => ok([]));
+  vi.spyOn(foodRecipes, 'listSummaries').mockImplementation(async () => ok([]));
+  vi.spyOn(foodRecipes, 'getNutrition').mockImplementation(async () => ok(null));
+  vi.spyOn(foodPersonalFoods, 'listPersonalFoods').mockImplementation(async () => ok([]));
+  // The meal target section shows only with the client's meal slots.
+  vi.spyOn(foodMealSlots, 'listMealSlots').mockImplementation(async () => ok([SLOT]));
+  vi.spyOn(foodMealTargets, 'getMealTargets').mockImplementation(async () => ok([]));
   return renderApp({ route, account: CLIENT });
 };
-const input = (name: string) => screen.findByRole<HTMLInputElement>('textbox', { name });
+const input = (name: string | RegExp) => screen.findByRole<HTMLInputElement>('textbox', { name });
 const leave = () => screen.getByRole('link', { name: t('nav.account') });
 const atAccount = () => screen.findByRole('heading', { level: 1, name: t('account.title') });
 const reloadAsked = () => !fireEvent(window, new Event('beforeunload', { cancelable: true }));

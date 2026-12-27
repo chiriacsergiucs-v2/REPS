@@ -1,7 +1,7 @@
 // SCR-091 (goal all-fix batch 8) at phone and desktop width: the three ways to fill an empty list, ticking and clearing
 // a filled one, a retry under the same operation id, offline, and the plan screen's link to the list. Layer A (axe) runs
 // after every test.
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { GroceryList } from '@reps/domain-food';
 import { t } from '@reps/i18n';
@@ -35,7 +35,11 @@ vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
     foodRecipes: {
       listRecipes: answer([{ id: 'cccccccc-1111-4000-8000-000000000001', name: 'Terci', ingredients: [] }]),
     },
-    foodMealSlots: { listMealSlots: answer([]) },
+    foodMealSlots: {
+      listMealSlots: answer([
+        { id: 'dddddddd-1111-4000-8000-000000000001', label: 'Mic dejun', position: 1, revision: 1 },
+      ]),
+    },
     foodGrocery: {
       readList: async () => ({ ok: true, value: hold.list }),
       buildList: hold.buildList,
@@ -50,8 +54,11 @@ const list = (items: [string, boolean][], revision = 1) =>
     revision,
     items: items.map(([label, checked], i) => ({ id: `g${i}`, label, quantity: '1', unit: 'g', checked })),
   }) as unknown as GroceryList;
-const setOnline = (online: boolean) =>
+// The screens follow the browser's online and offline events, so the flag alone is not enough.
+const setOnline = (online: boolean) => {
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => online });
+  act(() => void window.dispatchEvent(new Event(online ? 'online' : 'offline')));
+};
 const button = (name: string) => screen.findByRole('button', { name });
 
 beforeEach(() => {

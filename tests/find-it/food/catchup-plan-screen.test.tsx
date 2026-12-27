@@ -1,6 +1,6 @@
 // Goal all-fix batch 6, what was left of SCR-082 and SCR-086: a saved plan reopens, a blocked plan takes no save, unsaved
 // meals are asked about on leaving, and the review says a stale revision, sends nothing offline and follows the date.
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { formatCivilDate, t } from '@reps/i18n';
 import { tPlan } from '@reps/i18n/food-plan';
@@ -52,8 +52,11 @@ const week = (items: unknown[]) => ({
   items,
 });
 const button = (name: string) => screen.findByRole('button', { name });
-const setOnline = (online: boolean) =>
+// The screens follow the browser's online and offline events, so the flag alone is not enough.
+const setOnline = (online: boolean) => {
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => online });
+  act(() => void window.dispatchEvent(new Event(online ? 'online' : 'offline')));
+};
 
 beforeEach(() => {
   hold.plans = [];

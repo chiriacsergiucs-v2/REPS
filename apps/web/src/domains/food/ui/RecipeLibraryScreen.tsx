@@ -87,8 +87,10 @@ function Search(props: RecipeLibraryScreenProps): ReactElement {
   const maxCostLevel = limits?.maxCostLevel;
   const search = (): void => {
     const asked = text.trim();
-    setMissing(asked === '');
-    if (asked === '') return refused();
+    // Punctuation alone names no recipe: it counts as nothing written.
+    const empty = !/[\p{L}\p{N}]/u.test(asked);
+    setMissing(empty);
+    if (empty) return refused();
     if (asked === query) return setAttempt((n) => n + 1);
     onSearch(asked, choice);
   };

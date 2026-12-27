@@ -7,14 +7,13 @@ import { consentStatus } from '@reps/domain-identity';
 import { civilDateAt, deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, ConfirmDialog, StatusBanner, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useHealthConsent } from '../../session/health-consent.tsx';
 import { useAccount, useSession } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
-import { DeleteFoodData } from './DeleteFoodData.tsx';
 
 /** The day in the device's zone; a zone the device does not name falls back to the pilot zone (D-490). */
 function dateText(instant: Instant): string {
@@ -22,7 +21,8 @@ function dateText(instant: Instant): string {
   return formatCivilDate(civilDateAt(instant, zone), 'long');
 }
 
-export function ConsentSection() {
+/** `afterWithdrawal` is what the route offers once consent is withdrawn: identity does not import another domain. */
+export function ConsentSection({ afterWithdrawal }: { afterWithdrawal?: ReactNode } = {}) {
   const router = useRouter();
   const theme = useTheme();
   const { identity } = useSession();
@@ -79,7 +79,7 @@ export function ConsentSection() {
       {status === 'none' || status === 'withdrawn' ? (
         <Button label={t('consent.giveAgain')} variant="secondary" onPress={() => router.push('/consent')} />
       ) : null}
-      {status === 'withdrawn' ? <DeleteFoodData accountId={account.id} /> : null}
+      {status === 'withdrawn' ? afterWithdrawal : null}
       {done && status === 'withdrawn' ? <StatusBanner message={t('account.consent.withdrawn.toast')} /> : null}
       {failed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
       <ConfirmDialog

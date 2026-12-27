@@ -1,6 +1,7 @@
 // The two deletions of SCR-002 after a consent withdrawal (web: app/DeleteFoodData.tsx; ADR-049; C-FO-96, C-FO-97):
 // every meal plan and the grocery list, each after its own question, permanent. The database allows them without
-// consent; nothing else changes. An unconfirmed command is resent with its operation id on the next press (ADR-010).
+// consent; nothing else changes. The account route shows it, because identity does not import food. An unconfirmed
+// command is resent with its operation id on the next press (ADR-010).
 import { foodGrocery, foodPlans } from '@reps/domain-food';
 import { t, type MessageKey } from '@reps/i18n';
 import { baseCommandMessage } from '@reps/i18n/command-message';
@@ -9,8 +10,8 @@ import type { Result } from '@reps/shared/result';
 import { Button, ConfirmDialog, StatusBanner } from '@reps/ui-native';
 import { useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
-import { useOnline } from '../../platform/network.ts';
 import { FEATURE_F_109, FEATURE_F_118 } from '../feature-constants.ts';
+import { useJournalContext } from '../journal-context.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
 
 type Delete = (opts: {
@@ -36,11 +37,13 @@ const LIST: Deletion = {
 };
 const DELETIONS: ReadonlyArray<Deletion> = [...(FEATURE_F_109 ? [PLANS] : []), ...(FEATURE_F_118 ? [LIST] : [])];
 
-export function DeleteFoodData({ accountId }: { accountId: AccountId }) {
-  const online = useOnline();
+export function DeleteFoodData() {
+  const { accountId, online } = useJournalContext();
   const [asked, setAsked] = useState<Deletion | null>(null);
   const [note, setNote] = useState<{ tone: 'info' | 'error'; key: MessageKey } | null>(null);
   const [busy, once] = useSingleFlight();
+
+  if (accountId === null) return null;
 
   const remove = async (deletion: Deletion): Promise<void> => {
     if (!online) return setNote({ tone: 'error', key: 'error.offlineWrite' });

@@ -6,8 +6,8 @@ import { AccessibilityInfo } from 'react-native';
 import { t } from '@reps/i18n';
 import { mockPorts, open } from './run-mocks.ts';
 import { state } from './catchup-food-mocks.ts';
-import { ACCOUNT_ID, err, ok } from './harness.tsx';
-import { DeleteFoodData } from '../../src/features/identity/DeleteFoodData.tsx';
+import { err, ok } from './harness.tsx';
+import { DeleteFoodData } from '../../src/features/food/DeleteFoodData.tsx';
 import { FoodPicker } from '../../src/features/food/FoodPicker.tsx';
 
 const button = (name: string) => screen.getByRole('button', { name });
@@ -20,7 +20,7 @@ describe('deleting the plans and the grocery list', () => {
   it('asks first, sends one command and says it is done', async () => {
     const send = jest.fn(async () => ok({}));
     mockPorts.foodPlans.deletePlans = send;
-    await open(<DeleteFoodData accountId={ACCOUNT_ID} />);
+    await open(<DeleteFoodData />);
     await fireEvent.press(button(t('account.deletePlans')));
     expect(screen.getByText(t('account.deletePlans.body'))).toBeTruthy();
     expect(send).not.toHaveBeenCalled();
@@ -35,7 +35,7 @@ describe('deleting the plans and the grocery list', () => {
       .mockResolvedValueOnce(err({ kind: 'unconfirmed' }))
       .mockResolvedValue(ok({}));
     mockPorts.foodGrocery.deleteList = send;
-    await open(<DeleteFoodData accountId={ACCOUNT_ID} />);
+    await open(<DeleteFoodData />);
     await confirm(t('account.deleteList'));
     expect(await screen.findByText(t('state.unconfirmed'))).toBeTruthy();
     await confirm(t('account.deleteList'));
@@ -47,7 +47,7 @@ describe('deleting the plans and the grocery list', () => {
     const send = jest.fn();
     mockPorts.foodPlans.deletePlans = send;
     state.online = false;
-    await open(<DeleteFoodData accountId={ACCOUNT_ID} />);
+    await open(<DeleteFoodData />);
     await confirm(t('account.deletePlans'));
     expect(await screen.findByText(t('error.offlineWrite'))).toBeTruthy();
     expect(send).not.toHaveBeenCalled();

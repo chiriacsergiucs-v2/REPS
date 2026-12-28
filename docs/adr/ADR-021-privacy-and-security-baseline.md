@@ -45,7 +45,7 @@ Option A. Engineering baseline, applied from FLOW 11:
   connections to the backend origin (FB ADR-131 pattern); sessions stored on the device (ADR-007). Owner decision
   2026-12-26: `script-src` also allows `'wasm-unsafe-eval'` (WebAssembly compilation only, not JavaScript `eval`) for
   the self-hosted barcode reader (Question 782). Revision 2026-12-28: `img-src` also allows `data:` (no network origin)
-  for the exercise illustrations read from the database (C-ST-52).
+  for the exercise illustrations (C-ST-52) and food photos (C-FO-102) read from the database, to show the stored catalog data (owner request 2026-12-28, `docs/data-sources.md`).
 - **Files:** no private files in V1; if added, permission-checked delivery and stripped location metadata [B:65],
   [B:71].
 - **Rights:** in-app data export and account deletion, designed in FLOW 03/06 (FB ADR-130 is a pattern to adapt).

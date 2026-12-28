@@ -1,7 +1,6 @@
 // One shared catalog exercise (C-ST-52; F-007): its facts, instructions and illustrations. Every illustration carries its
 // credit, and an MIT one the licence text (docs/data-sources.md). Reached from the picker rows and the exercise history.
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { t } from '@reps/i18n';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import {
   catalogCreditText,
   catalogFacts,
@@ -12,9 +11,21 @@ import {
 } from '@reps/i18n/w2strength';
 import { catalogImageUri, getCatalogExercise, type CatalogExerciseDetail } from '@reps/domain-strength';
 import type { Uuid } from '@reps/shared/ids';
-import { Button, Dialog, LoadingState, ReadError, useLoad } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  Dialog,
+  LoadingState,
+  ReadError,
+  readFailureText,
+  useFocusWhenLost,
+  useLoad,
+} from '../../../ui-kit/index.ts';
 import type { StrengthContext } from './shared.tsx';
 import './strength.css';
+
+const MOVEKIT_URL = 'https://movekit.com';
+const CLOSE = ')';
+const CC_BY_URL = 'https://creativecommons.org/licenses/by/4.0/';
 
 function Detail({ exercise }: { exercise: CatalogExerciseDetail }): ReactElement {
   const { images, instructions, name } = exercise;
@@ -29,7 +40,7 @@ function Detail({ exercise }: { exercise: CatalogExerciseDetail }): ReactElement
         ))}
       </dl>
       {instructions.length > 0 ? (
-        <section>
+        <section className="strength__detail-section">
           <h3>{tExerciseCatalog('detail.instructions')}</h3>
           {exercise.instructionsReviewed ? null : <p>{tExerciseCatalog('detail.unreviewed')}</p>}
           <ol>
@@ -40,7 +51,7 @@ function Detail({ exercise }: { exercise: CatalogExerciseDetail }): ReactElement
         </section>
       ) : null}
       {images.length > 0 ? (
-        <section>
+        <section className="strength__detail-section">
           <h3>{tExerciseCatalog('detail.illustrations')}</h3>
           <p>{tExerciseCatalog('detail.illustrationsUnreviewed')}</p>
           {images.map((image, index) => (
@@ -64,7 +75,25 @@ function Detail({ exercise }: { exercise: CatalogExerciseDetail }): ReactElement
           ))}
         </section>
       ) : null}
-      <p>{catalogSourceText(exercise.source)}</p>
+      {exercise.source === 'movekit' ? (
+        // The credit MoveKit asks for, word for word (planning legal item 57).
+        <section className="strength__detail-section">
+          <p lang="en">
+            {[tExerciseCatalog('detail.movekitCredit'), '('].join(' ')}
+            <a className="link" href={MOVEKIT_URL} target="_blank" rel="noreferrer">
+              {MOVEKIT_URL}
+            </a>
+            {CLOSE}
+          </p>
+          <p>
+            <a className="link" href={CC_BY_URL} target="_blank" rel="noreferrer">
+              {tExerciseCatalog('detail.movekitLicence')}
+            </a>
+          </p>
+        </section>
+      ) : (
+        <p>{catalogSourceText(exercise.source)}</p>
+      )}
     </div>
   );
 }
@@ -72,18 +101,24 @@ function Detail({ exercise }: { exercise: CatalogExerciseDetail }): ReactElement
 export function CatalogDetailDialog(props: { id: Uuid; name: string; onClose: () => void }): ReactElement {
   const { id, name, onClose } = props;
   const read = useCallback(() => getCatalogExercise(id), [id]);
-  const [load, reload] = useLoad(read);
+  // A catalog row does not change while it is read: no new read on window focus.
+  const [load, reload] = useLoad(read, { refocus: false });
+  const body = useRef<HTMLDivElement>(null);
+  // After a retry the button is gone: the dialog's title takes the focus.
+  useFocusWhenLost(load.status, () => body.current?.closest('dialog')?.querySelector<HTMLElement>('.dialog__title'));
   return (
     <Dialog title={name} open onClose={onClose}>
-      {load.status === 'loading' ? <LoadingState rows={3} /> : null}
-      {load.status === 'error' ? <ReadError text={t('error.generic')} onRetry={reload} /> : null}
-      {load.status === 'ready' ? (
-        load.value ? (
-          <Detail exercise={load.value} />
-        ) : (
-          <p>{tExerciseCatalog('detail.notFound')}</p>
-        )
-      ) : null}
+      <div ref={body}>
+        {load.status === 'loading' ? <LoadingState rows={3} /> : null}
+        {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
+        {load.status === 'ready' ? (
+          load.value ? (
+            <Detail exercise={load.value} />
+          ) : (
+            <p>{tExerciseCatalog('detail.notFound')}</p>
+          )
+        ) : null}
+      </div>
     </Dialog>
   );
 }

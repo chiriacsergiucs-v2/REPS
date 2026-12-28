@@ -67,7 +67,7 @@
   font-size: var(--text-caption-size);
   line-height: var(--text-caption-line);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .btn:is(.btn--secondary, .btn--text):hover:not([aria-disabled='true']),
   .menu__item:hover {
     background: var(--surface-200);
@@ -202,6 +202,9 @@ textarea.field__input {
   border: 1px solid var(--control-border);
   background: var(--surface-200);
   cursor: pointer;
+}
+.choice__option:active {
+  transform: scale(0.97);
 }
 .choice__option:focus-within:has(:focus-visible) {
   outline: var(--focus-ring);

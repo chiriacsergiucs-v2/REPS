@@ -9,7 +9,7 @@ import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import type { FoodDayReviews, FoodTrainerDayReviews } from '@reps/domain-food';
 import { isDayReviewed } from '@reps/domain-food/model';
-import { Checkbox, ReadError, StatusTag } from '../../../ui-kit/index.ts';
+import { Checkbox, ReadError, StatusTag, useFocusWhenLost } from '../../../ui-kit/index.ts';
 import { commandMessage } from './shared.ts';
 import './food.css';
 
@@ -32,12 +32,19 @@ export function DayReviewToggle(props: DayReviewToggleProps): ReactElement | nul
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [status, setStatus] = useState('');
+  // The saved line is about the entries read then: it goes when they are read again.
+  const [statusKey, setStatusKey] = useState(reloadKey);
+  if (statusKey !== reloadKey) {
+    setStatusKey(reloadKey);
+    setStatus('');
+  }
   const inFlight = useRef(false);
-  const retried = useRef(false);
   const box = useRef<HTMLDivElement>(null);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
+    // Offline nothing is asked; reconnecting reads again.
+    if (!online) return;
     let live = true;
     void reviews.getDayReview({ clientId: accountId, date }).then((found) => {
       if (!live) return;
@@ -45,20 +52,20 @@ export function DayReviewToggle(props: DayReviewToggleProps): ReactElement | nul
         const marked = isDayReviewed(found.value, { clientId: accountId, journalDate: date });
         setRead({ kind: 'ready', marked });
       }
-      // A mark that cannot be read is not shown; offline the day's own state says why.
-      else setRead(found.error.kind === 'offline' ? null : { kind: 'error' });
+      // A mark that cannot be read is not shown; offline the day's own state says why. A failed re-read keeps what is
+      // already shown, with its status and error lines.
+      else {
+        const failed: Read = found.error.kind === 'offline' ? null : { kind: 'error' };
+        setRead((prev) => (prev?.kind === 'ready' ? prev : failed));
+      }
     });
     return () => {
       live = false;
     };
-  }, [reviews, accountId, date, reloadKey, attempt]);
+  }, [reviews, accountId, date, reloadKey, attempt, online]);
 
   // "Încearcă din nou" leaves with the error: focus goes to the checkbox that replaced it.
-  useEffect(() => {
-    if (!retried.current || read?.kind !== 'ready') return;
-    retried.current = false;
-    box.current?.querySelector('input')?.focus();
-  }, [read]);
+  useFocusWhenLost(read?.kind, () => box.current?.querySelector('input'));
 
   const change = async (reviewed: boolean) => {
     if (inFlight.current) return;
@@ -89,15 +96,7 @@ export function DayReviewToggle(props: DayReviewToggleProps): ReactElement | nul
 
   if (read === null) return null;
   if (read.kind === 'error') {
-    return (
-      <ReadError
-        text={tDayReview('food.dayReview.readFailed')}
-        onRetry={() => {
-          retried.current = true;
-          reload();
-        }}
-      />
-    );
+    return <ReadError text={tDayReview('food.dayReview.readFailed')} onRetry={reload} />;
   }
   return (
     <div ref={box}>
@@ -113,7 +112,7 @@ export function DayReviewToggle(props: DayReviewToggleProps): ReactElement | nul
           {message}
         </p>
       ) : null}
-      <p role="status">{status}</p>
+      <p role="status">{busy ? t('state.saving') : status}</p>
     </div>
   );
 }
@@ -127,6 +126,9 @@ export function ClientDayReviewMark(props: {
   const { reviews, clientId, date } = props;
   const [read, setRead] = useState<Read>(null);
   const [attempt, setAttempt] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  // After a retry the button is gone: the mark takes the focus, or the screen's heading where there is none to show.
+  useFocusWhenLost(read?.kind, () => box.current ?? document.querySelector<HTMLElement>('h1'));
 
   useEffect(() => {
     let live = true;
@@ -143,5 +145,9 @@ export function ClientDayReviewMark(props: {
   if (read?.kind === 'error') {
     return <ReadError text={tDayReview('food.dayReview.readFailed')} onRetry={() => setAttempt((n) => n + 1)} />;
   }
-  return read?.marked ? <StatusTag tone="neutral" text={tDayReview('food.dayReview.client')} /> : null;
+  return read?.marked ? (
+    <div ref={box} tabIndex={-1}>
+      <StatusTag tone="neutral" text={tDayReview('food.dayReview.client')} />
+    </div>
+  ) : null;
 }

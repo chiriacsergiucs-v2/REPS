@@ -338,9 +338,10 @@ function AddMealForm(props: {
   const all = data.recipes.length + data.foods.length;
   const options = mealOptions(data, choice);
   const filter = (next: TimeCostChoice) => {
+    if (next.time === choice.time && next.cost === choice.cost) return;
     setChoice(next);
     // A choice the filter hides is no longer chosen.
-    setReference(null);
+    if (!mealOptions(data, next).some((option) => option.value === reference)) setReference(null);
   };
   const food = data.foods.find((f) => `f:${f.id}` === reference);
   // Grams of cooked food for a recipe; the basis measure for a food.
@@ -380,7 +381,7 @@ function AddMealForm(props: {
                 onChange={(cost) => filter({ ...choice, cost })}
               />
               <AppText accessibilityLiveRegion="polite">
-                {tRecipe('food.filter.count', { n: String(options.length) })}
+                {tRecipe('food.filter.optionsShown', { n: String(options.length) })}
               </AppText>
             </>
           ) : null}

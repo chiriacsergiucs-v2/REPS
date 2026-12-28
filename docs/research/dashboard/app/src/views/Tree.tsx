@@ -51,6 +51,8 @@ function Card({
         <span className="tree-sub">
           {t(STATE[f.column])}
           {opens ? ` · ${t('mapOpens', { n: opens })}` : ''}
+          {mark === 'needs' ? ` · ${t('mapMarkNeeds')}` : ''}
+          {mark === 'unlocks' ? ` · ${t('mapMarkUnlocks')}` : ''}
         </span>
       </button>
     </div>

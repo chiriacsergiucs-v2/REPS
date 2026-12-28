@@ -90,7 +90,7 @@ export function ClientFoodDayScreen() {
       <DayStepper date={date} today={today} onChange={setDate} />
       {reviewed ? <AppText>{tDayReview('food.dayReview.client')}</AppText> : null}
       {review.status === 'error' && review.error.kind !== 'offline' ? (
-        <RetryBlock onRetry={reloadReview} error={review.error} />
+        <RetryBlock onRetry={reloadReview} text={tDayReview('food.dayReview.readFailed')} />
       ) : null}
       {!shared ? (
         <StatusBanner tone="error" message={t('error.denied')} />

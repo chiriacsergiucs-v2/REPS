@@ -95,13 +95,23 @@ export function ExerciseHistoryScreen({
     };
   }, [data, exerciseId, sessionEnded, attempt]);
 
-  if (sessions === 'loading') return <LoadingState rows={3} />;
-  if (sessions === 'failed') {
-    return (
-      <section className="strength">
+  const ready = loaded !== null;
+  // One tree for the three states, so About stays mounted and reads beside the sessions; it shows with the rows.
+  return (
+    <section className="strength">
+      {sessions === 'loading' ? (
+        <LoadingState rows={3} />
+      ) : (
         <h1 tabIndex={-1} className="screen__title">
-          {t('exerciseHistory.title')}
+          {named ?? t('exerciseHistory.title')}
         </h1>
+      )}
+      {About ? (
+        <div className="strength__about" hidden={!ready}>
+          <About ctx={ctx} exerciseId={exerciseId} />
+        </div>
+      ) : null}
+      {sessions === 'failed' ? (
         <ReadError
           text={t('error.generic')}
           onRetry={() => {
@@ -109,17 +119,8 @@ export function ExerciseHistoryScreen({
             setAttempt((n) => n + 1);
           }}
         />
-      </section>
-    );
-  }
-
-  return (
-    <section className="strength">
-      <h1 tabIndex={-1} className="screen__title">
-        {named ?? t('exerciseHistory.title')}
-      </h1>
-      {About ? <About ctx={ctx} exerciseId={exerciseId} /> : null}
-      {rows.length === 0 ? (
+      ) : null}
+      {!ready ? null : rows.length === 0 ? (
         <EmptyState text={t('exerciseHistory.empty')} />
       ) : (
         <>

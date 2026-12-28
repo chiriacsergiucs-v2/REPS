@@ -368,10 +368,10 @@ function AddMealDialog(props: {
                 onChange={(next) => {
                   setChoice(next);
                   // A choice the filter hides is no longer chosen.
-                  setReference(null);
+                  if (!mealOptions(data, next).some((option) => option.value === reference)) setReference(null);
                 }}
               />
-              <p role="status">{tRecipe('food.filter.count', { n: String(options.length) })}</p>
+              <p role="status">{tRecipe('food.filter.optionsShown', { n: String(options.length) })}</p>
             </>
           ) : null}
           <ChoiceGroup

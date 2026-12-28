@@ -98,10 +98,15 @@ function Heatmap(): ReactElement {
                     key={a.id}
                     className="cell"
                     role="cell"
-                    style={{ background: `color-mix(in srgb, var(--accent) ${Math.round(pct * 0.75)}%, var(--panel))` }}
+                    style={{ background: `color-mix(in srgb, var(--accent) ${Math.round(pct * 0.4)}%, var(--panel))` }}
                     title={`${a.short}: ${v} / ${max} ${area}`}
                   >
-                    {v || <span aria-label="0">·</span>}
+                    {v || (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="sr-only">0</span>
+                      </>
+                    )}
                   </div>
                 );
               })}

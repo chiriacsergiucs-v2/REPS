@@ -98,7 +98,7 @@ export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogPr
             <h3>{tExerciseCatalog('picker.catalog.title')}</h3>
             <ul className="strength__list">
               {shown.map((entry) => (
-                <li key={entry.id}>
+                <li key={entry.id} className="strength__catalog-row">
                   <Button
                     variant="secondary"
                     busy={picking === entry.id}
@@ -107,17 +107,16 @@ export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogPr
                   >
                     {[entry.name, ...muscleWords(entry.muscles ?? []), ...equipmentWords(entry.equipment)].join(' · ')}
                   </Button>
-                  <span id={['catalog', entry.id].join('-')} className="visually-hidden">
-                    {entry.name}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn btn--text"
-                    aria-describedby={['catalog', entry.id].join('-')}
-                    onClick={() => setAbout(entry)}
+                  <Button
+                    variant="text"
+                    accessibleName={t('a11y.itemAction', {
+                      action: tExerciseCatalog('detail.about'),
+                      item: entry.name,
+                    })}
+                    onPress={() => setAbout(entry)}
                   >
-                    <span className="btn__label">{tExerciseCatalog('detail.open')}</span>
-                  </button>
+                    {tExerciseCatalog('detail.about')}
+                  </Button>
                 </li>
               ))}
             </ul>

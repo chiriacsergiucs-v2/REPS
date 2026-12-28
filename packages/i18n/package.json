@@ -29,6 +29,7 @@
     "./catalog-report": "./src/ro-catalog-report.ts",
     "./food-grocery": "./src/ro-food-grocery.ts",
     "./food-recipe": "./src/ro-food-recipe.ts",
+    "./food-extras": "./src/ro-food-extras.ts",
     "./food-lines": "./src/ro-food-lines.ts",
     "./food-prep": "./src/ro-food-prep.ts",
     "./w6food": "./src/ro-w6food.ts",

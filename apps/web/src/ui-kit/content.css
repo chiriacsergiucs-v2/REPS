@@ -37,6 +37,9 @@ li + li > .row {
 button.row__main {
   cursor: pointer;
 }
+:is(a, button).row__main:active {
+  background: var(--brand-tint);
+}
 .row__main > .icon {
   color: var(--muted);
 }

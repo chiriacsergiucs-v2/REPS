@@ -12,7 +12,7 @@ import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { commandMessage } from './shared.ts';
 
-type Read = { kind: 'ready'; marked: boolean } | { kind: 'error'; error: { readonly kind: string } } | null;
+type Read = { kind: 'ready'; marked: boolean } | { kind: 'error' } | null;
 
 /** The caller mounts it per account and day: state never carries to another date. */
 export function DayReview({
@@ -31,6 +31,7 @@ export function DayReview({
   const [read, setRead] = useState<Read>(null);
   const [attempt, setAttempt] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -43,7 +44,7 @@ export function DayReview({
         setRead({ kind: 'ready', marked });
       }
       // A mark that cannot be read is not shown; offline the day's own state says why.
-      else setRead(found.error.kind === 'offline' ? null : { kind: 'error', error: found.error });
+      else setRead(found.error.kind === 'offline' ? null : { kind: 'error' });
     });
     return () => {
       live = false;
@@ -60,6 +61,7 @@ export function DayReview({
     }
     setMessage(null);
     inFlight.current = true;
+    setBusy(true);
     // One key for both directions: the other intent gets a new id, a retry of the same one keeps it (ADR-010).
     const done = await runWithPending(
       pendingKey(accountId, 'food_day_review', date),
@@ -70,6 +72,7 @@ export function DayReview({
           : foodDayReviews.clearDayReview({ date }, { operationId, accountId }),
     );
     inFlight.current = false;
+    setBusy(false);
     if (done.ok) {
       AccessibilityInfo.announceForAccessibility(
         tDayReview(reviewed ? 'food.dayReview.saved' : 'food.dayReview.cleared'),
@@ -80,10 +83,15 @@ export function DayReview({
   };
 
   if (read === null) return null;
-  if (read.kind === 'error') return <RetryBlock error={read.error} onRetry={reload} />;
+  if (read.kind === 'error') return <RetryBlock text={tDayReview('food.dayReview.readFailed')} onRetry={reload} />;
   return (
     <View style={{ gap: theme.spacing.space1 }}>
-      <Checkbox label={tDayReview('food.dayReview.label')} checked={read.marked} onChange={(v) => void change(v)} />
+      <Checkbox
+        label={tDayReview('food.dayReview.label')}
+        checked={read.marked}
+        disabled={busy}
+        onChange={(v) => void change(v)}
+      />
       <AppText variant="caption" color="muted">
         {tDayReview('food.dayReview.hint')}
       </AppText>

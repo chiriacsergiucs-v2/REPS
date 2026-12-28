@@ -52,3 +52,22 @@ export function store(databaseUrl, loader, rows) {
   }
   return written;
 }
+
+/**
+ * Removes the images of the loaded sources that are no longer in the full set, so a picture dropped from the pinned data
+ * file (licence or content) is not served. Call it only after every batch of `rows` was stored. `table` is a constant.
+ */
+export function prune(databaseUrl, table, rows) {
+  if (!rows.length) return 0;
+  const keys = rows.map(({ source, sourceCode, position }) => ({ source, sourceCode, position }));
+  const data = Buffer.from(JSON.stringify(keys), 'utf8').toString('base64');
+  return psqlNumber(
+    databaseUrl,
+    `with kept as (select * from jsonb_to_recordset(convert_from(decode('${data}', 'base64'), 'UTF8')::jsonb)
+       as k(source text, "sourceCode" text, position integer)),
+     gone as (delete from public.${table} i where i.source in (select source from kept)
+       and not exists (select 1 from kept k where k.source = i.source and k."sourceCode" = i.source_code
+         and k.position = i.position) returning 1)
+     select count(*) from gone;`,
+  );
+}

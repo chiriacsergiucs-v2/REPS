@@ -9,8 +9,10 @@ import {
   type CatalogImage,
 } from '@reps/domain-food';
 import { formatAmount, formatDecimal, t } from '@reps/i18n';
+import { tExerciseCatalog } from '@reps/i18n/w2strength';
+import { tFoodExtras } from '@reps/i18n/food-extras';
 import { canonicalDecimal } from '@reps/shared/decimal';
-import { AppText, Button, useTheme } from '@reps/ui-native';
+import { AppText, Button, StatusBanner, TextButton, useTheme } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { Image, Linking, View } from 'react-native';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -25,26 +27,39 @@ function button(portion: { label: string; grams: number }): string {
   return label ? t('food.facts.portion', { label, grams }) : t('food.facts.portionGrams', { grams });
 }
 
-// A link that cannot be opened changes nothing: the licence name and the author stay on screen.
-const open = (url: string) => void Linking.openURL(url).catch(() => undefined);
-
 function Photo({ image, name }: { image: CatalogImage; name: string }) {
   const theme = useTheme();
   const licence = licenceUrl(image.licence);
+  const [failed, setFailed] = useState(false);
+  const open = (url: string) => {
+    setFailed(false);
+    Linking.openURL(url).catch(() => setFailed(true));
+  };
   return (
     <View style={{ gap: theme.spacing.space2 }}>
       <Image
         accessible
-        accessibilityLabel={t('food.extras.photoAlt', { name })}
+        accessibilityLabel={tFoodExtras('food.extras.photoAlt', { name })}
         source={{ uri: `data:image/webp;base64,${image.data}` }}
         resizeMode="contain"
         style={{ width: '100%', height: 200 }}
       />
       <AppText variant="caption" color="muted">
-        {[t('food.extras.credit', { author: image.attribution }), image.licence].join(' · ')}
+        {[tFoodExtras('food.extras.credit', { author: image.attribution }), image.licence].join(' · ')}
       </AppText>
-      {licence ? <Button variant="secondary" label={image.licence} onPress={() => open(licence)} /> : null}
-      <Button variant="secondary" label={t('food.extras.photoSource')} onPress={() => open(image.sourceUrl)} />
+      {licence ? (
+        <Button
+          variant="secondary"
+          label={tFoodExtras('food.extras.licenceText', { licence: image.licence })}
+          onPress={() => open(licence)}
+        />
+      ) : null}
+      <Button
+        variant="secondary"
+        label={tFoodExtras('food.extras.photoSource')}
+        onPress={() => open(image.sourceUrl)}
+      />
+      {failed ? <StatusBanner tone="error" message={tExerciseCatalog('detail.imageSourceFailed')} /> : null}
     </View>
   );
 }
@@ -57,15 +72,16 @@ function ExtrasBody({ productId, name }: { productId: string; name: string }) {
   const { micronutrients, images } = load.value;
   const amounts = MICRONUTRIENT_KEYS.flatMap((key) => {
     const value = micronutrients?.[key];
-    return value === undefined ? [] : [{ key, text: t(`food.micro.${key}`, { value: formatAmount(value) }) }];
+    return value === undefined ? [] : [{ key, text: tFoodExtras(`food.micro.${key}`, { value: formatAmount(value) }) }];
   });
-  if (amounts.length === 0 && images.length === 0) return <AppText color="muted">{t('food.extras.none')}</AppText>;
+  if (amounts.length === 0 && images.length === 0)
+    return <AppText color="muted">{tFoodExtras('food.extras.none')}</AppText>;
   return (
     <>
       {images.map((image) => (
         <Photo key={image.sourceUrl} image={image} name={name} />
       ))}
-      {amounts.length ? <AppText color="muted">{t('food.extras.micronutrients')}</AppText> : null}
+      {amounts.length ? <AppText color="muted">{tFoodExtras('food.extras.micronutrients')}</AppText> : null}
       {amounts.map((amount) => (
         <AppText key={amount.key}>{amount.text}</AppText>
       ))}
@@ -111,9 +127,9 @@ export function ProductFacts({
       {facts?.ingredients ? (
         <AppText color="muted">{t('food.facts.ingredients', { list: facts.ingredients })}</AppText>
       ) : null}
-      <Button
-        variant="secondary"
-        label={t(expanded ? 'food.extras.hide' : 'food.extras.title')}
+      <TextButton
+        label={tFoodExtras(expanded ? 'food.extras.hide' : 'food.extras.title')}
+        expanded={expanded}
         onPress={() => setExpanded(!expanded)}
       />
       {expanded ? <ExtrasBody productId={productId} name={name} /> : null}

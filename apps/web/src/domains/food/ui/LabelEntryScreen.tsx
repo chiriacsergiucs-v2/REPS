@@ -274,16 +274,32 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     setDraft((d) => ({ ...d, ...next }));
   };
 
-  // The scanned product is the wrong one: its values leave the form; the portion, the date, the meal and the time stay.
+  // The scanned product is the wrong one: the values it filled and the person left alone go; what the person typed, the
+  // portion, the date, the meal and the time stay.
   const dropProduct = () => {
+    const filled = product ? shownNutrients(catalogDraft(product, initialDate, zone)) : null;
     setRejecting(false);
     setProduct(undefined);
-    setDraft((d) => ({
-      ...emptyDraft(initialDate, zone),
-      journalDate: d.journalDate,
-      portionQuantity: d.portionQuantity,
-      portionMeasure: d.portionMeasure,
-    }));
+    setDraft((d) => {
+      const empty = emptyDraft(initialDate, zone);
+      const own = <K extends keyof LabelEntryDraft>(key: K) => (filled && d[key] === filled[key] ? empty[key] : d[key]);
+      const nutrients = Object.entries(d.nutrients ?? {}).filter(
+        ([key, value]) => value !== filled?.nutrients?.[key as NutrientKey],
+      );
+      return {
+        ...empty,
+        foodName: own('foodName'),
+        labelEnergyValue: own('labelEnergyValue'),
+        energyUnit: own('energyUnit'),
+        basis: own('basis'),
+        preparationState: own('preparationState'),
+        weighedPrepared: own('weighedPrepared'),
+        journalDate: d.journalDate,
+        portionQuantity: d.portionQuantity,
+        portionMeasure: d.portionMeasure,
+        ...(nutrients.length ? { nutrients: Object.fromEntries(nutrients) } : {}),
+      };
+    });
     setTouched(new Set());
     setShowAll(false);
     setBlockedNotice(null);
@@ -425,7 +441,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       ) : null}
       {__FEATURE_F_015__ && props.onSearchName && product && tab === 'manual' ? (
         <>
-          <Button variant="text" onPress={() => !locked && setRejecting(true)}>
+          <Button variant="text" locked={locked} onPress={() => setRejecting(true)}>
             {t('food.scan.fallback.reject')}
           </Button>
           <ScanFallbackSheet

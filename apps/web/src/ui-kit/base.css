@@ -2,6 +2,8 @@
    class wins over them; they keep a bare button, field or file input at the touch target. Values are tokens only. */
 
 html {
+  /* Presses are shown by the :active states below, not by the browser's flash. */
+  -webkit-tap-highlight-color: transparent;
   scroll-padding-top: calc(var(--topbar-height) + var(--safe-top) + var(--space-2));
   scroll-padding-bottom: calc(var(--nav-height) + var(--nav-gap) * 2 + var(--safe-bottom));
 }

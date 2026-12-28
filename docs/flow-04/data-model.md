@@ -1,5 +1,6 @@
 # FLOW 04 — Data model (second pass)
 
+- **Revision 2026-12-28 (stored catalog data shown; change class C4, cites ADR-025):** `strength_exercises.catalog_exercise_id uuid null` references `strength_exercise_catalog(id)` on delete set null, with a partial index; backfilled by exact unambiguous name, set when an exercise is picked and cleared by a rename (`20261231380000`, `20261231390000`). The image tables `food_images` and `strength_exercise_images` (`20261231340000`, `20261231350000`: `source`, `source_code`, `position`, `licence`, `attribution`, `source_url`, `bytes`) are shared read-only: every signed-in user reads, no client write.
 - Revision 2026-12-24: `Profile` gains `onboarding_seen_at timestamptz null` (Task 479); the device store gains `settings`, one record per account for the accent (Task 229, ADR-010).
 - **Revision 2026-12-28 (audit; change class C2, ADR-025):** catalog columns added by `20261231240000` to `20261231270000`: food `facts`, `category`, `micronutrients`; exercise `muscles`, `secondary_muscles`, `difficulty`, `mechanic`, `force`. `20261231300000` adds finite-date checks on five date columns; `20261231310000` stores only `category` and `canWrite` in circle invitation permissions, drops a circle's expired invitations on a new invite and indexes `platform_operations (actor_id)`.
 - **Revision 2026-12-27 (audit A8-3, A8-4, SEC-1, SEC-3, SEC-4, SEC-5, COR-3, COR-4; change class C4, cites ADR-009 and
@@ -366,6 +367,7 @@ entry on its journal date (BR-010, BR-011).
 | name_key | text | no | `lower(NFC(trim(name)))`, computed by the write function (D-416) |
 | created_at | instant | no | |
 | revision | integer | no | Rename increments |
+| catalog_exercise_id | uuid | yes | The catalog movement it was picked from (`strength_exercise_catalog`, on delete set null); cleared when the name changes |
 
 Also `equipment_needed text[]` (Task 292, default empty, no content or seed, Question 18); a place is a row of
 `strength_locations` (`id`, `client_id`, `name`, `name_key`, `created_at`, `revision`), owner-only.

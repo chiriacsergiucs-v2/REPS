@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import { COMPARED_FIELDS, type ComparedField, type CatalogReads, type FoodPersonalFoods } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
+import { tFoodExtras } from '@reps/i18n/food-extras';
 import { COMPARED_LABEL, ownFood, type ChosenFood as Chosen } from '@reps/app-core/food-compare';
 import type { AccountId } from '@reps/shared/ids';
 import {
@@ -130,7 +131,7 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
                       {food?.category ? (
                         <>
                           <br />
-                          <span className="food__meta">{t(`food.category.${food.category}`)}</span>
+                          <span className="food__meta">{tFoodExtras(`food.category.${food.category}`)}</span>
                         </>
                       ) : null}
                     </th>

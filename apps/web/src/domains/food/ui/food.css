@@ -294,9 +294,11 @@ p > .food__energy {
   font-variant-numeric: tabular-nums;
 }
 
-/* A held press moves the entry (Task 204): iOS must not open its own link preview. */
-.food__entry .row__main {
+/* A held press moves the entry (Task 204): iOS must not open its own link preview or select the row's text. */
+.food__entry--logged > .row {
   -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* SCR-114: the preview keeps the picture's own proportions. */

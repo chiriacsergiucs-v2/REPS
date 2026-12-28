@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
+import { tFoodExtras } from '@reps/i18n/food-extras';
 import { tRunC } from '@reps/i18n/run-c';
 import {
   CATALOG_PAGE,
@@ -130,7 +131,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
           <span className="food__meta">
             {[
               product.brand,
-              product.category ? t(`food.category.${product.category}`) : null,
+              product.category ? tFoodExtras(`food.category.${product.category}`) : null,
               product.energyKcalPer100g === null
                 ? t('food.catalog.search.noEnergy')
                 : t('food.catalog.search.perHundred', { energy: energyText(product.energyKcalPer100g, 'kcal') }),

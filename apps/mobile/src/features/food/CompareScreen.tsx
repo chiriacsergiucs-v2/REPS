@@ -4,6 +4,7 @@
 import { COMPARED_FIELDS, type ComparedField, foodPersonalFoods } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
+import { tFoodExtras } from '@reps/i18n/food-extras';
 import { COMPARED_LABEL, ownFood, type ChosenFood as Chosen } from '@reps/app-core/food-compare';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, BackControl, Button, Screen, useTheme } from '@reps/ui-native';
@@ -97,7 +98,7 @@ export function CompareScreen() {
                 ? chosen.map((food, index) =>
                     food?.category ? (
                       <AppText key={index} variant="caption" color="muted">
-                        {[food.name, t(`food.category.${food.category}`)].join(': ')}
+                        {[food.name, tFoodExtras(`food.category.${food.category}`)].join(': ')}
                       </AppText>
                     ) : null,
                   )
@@ -112,7 +113,7 @@ export function CompareScreen() {
                       </AppText>
                       {food?.category ? (
                         <AppText variant="caption" color="muted">
-                          {t(`food.category.${food.category}`)}
+                          {tFoodExtras(`food.category.${food.category}`)}
                         </AppText>
                       ) : null}
                     </View>

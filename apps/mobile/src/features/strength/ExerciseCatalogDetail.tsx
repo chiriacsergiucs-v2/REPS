@@ -60,6 +60,28 @@ function Illustration({ image, alt }: { image: CatalogExerciseImage; alt: string
   );
 }
 
+// The attribution MoveKit asks for, in its own words: a licence notice is not translated (planning legal item 57).
+const MOVEKIT_URL = 'https://movekit.com';
+const CC_BY_URL = 'https://creativecommons.org/licenses/by/4.0/';
+
+function MoveKitCredit() {
+  const [failed, setFailed] = useState(false);
+  const open = (url: string) => {
+    setFailed(false);
+    Linking.openURL(url).catch(() => setFailed(true));
+  };
+  return (
+    <View>
+      <TextButton
+        label={[tExerciseCatalog('detail.movekitCredit'), ['(', MOVEKIT_URL, ')'].join('')].join(' ')}
+        onPress={() => open(MOVEKIT_URL)}
+      />
+      <TextButton label={tExerciseCatalog('detail.movekitLicence')} onPress={() => open(CC_BY_URL)} />
+      {failed ? <StatusBanner tone="error" message={tExerciseCatalog('detail.imageSourceFailed')} /> : null}
+    </View>
+  );
+}
+
 function Detail({ exercise }: { exercise: CatalogExerciseDetail }) {
   const theme = useTheme();
   const { images, instructions, name } = exercise;
@@ -89,11 +111,15 @@ function Detail({ exercise }: { exercise: CatalogExerciseDetail }) {
         </>
       ) : null}
       <AppText color="muted">{catalogSourceText(exercise.source)}</AppText>
+      {exercise.source === 'movekit' ? <MoveKitCredit /> : null}
     </View>
   );
 }
 
-type Read = { status: 'loading' } | { status: 'error' } | { status: 'ready'; value: CatalogExerciseDetail | null };
+type Read =
+  | { status: 'loading' }
+  | { status: 'error'; error: { readonly kind: string } }
+  | { status: 'ready'; value: CatalogExerciseDetail | null };
 
 function DetailBody({ id }: { id: Uuid }) {
   const [state, setState] = useState<Read>({ status: 'loading' });
@@ -101,7 +127,7 @@ function DetailBody({ id }: { id: Uuid }) {
   useEffect(() => {
     let live = true;
     void getCatalogExercise(id).then((r) => {
-      if (live) setState(r.ok ? { status: 'ready', value: r.value } : { status: 'error' });
+      if (live) setState(r.ok ? { status: 'ready', value: r.value } : { status: 'error', error: r.error });
     });
     return () => {
       live = false;
@@ -111,7 +137,7 @@ function DetailBody({ id }: { id: Uuid }) {
   if (state.status === 'error') {
     return (
       <RetryBlock
-        text={t('error.generic')}
+        error={state.error}
         onRetry={() => {
           setState({ status: 'loading' });
           setAttempt((n) => n + 1);

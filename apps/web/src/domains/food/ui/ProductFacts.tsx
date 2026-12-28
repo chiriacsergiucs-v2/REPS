@@ -28,12 +28,14 @@ type ExtrasReads = Pick<CatalogReads, 'readProductExtras'>;
 
 function Photo({ image, name }: { image: CatalogImage; name: string }): ReactElement {
   const licence = licenceUrl(image.licence);
+  const src = `data:image/webp;base64,${image.data}`;
+  const separator = ' · ';
   return (
     <figure className="food__photo">
-      <img src={`data:image/webp;base64,${image.data}`} alt={t('food.extras.photoAlt', { name })} />
+      <img src={src} alt={t('food.extras.photoAlt', { name })} />
       <figcaption className="food__meta">
         {t('food.extras.credit', { author: image.attribution })}
-        {' · '}
+        {separator}
         {licence ? (
           <a className="link" href={licence} target="_blank" rel="noopener noreferrer">
             {image.licence}
@@ -41,7 +43,7 @@ function Photo({ image, name }: { image: CatalogImage; name: string }): ReactEle
         ) : (
           image.licence
         )}
-        {' · '}
+        {separator}
         <a className="link" href={image.sourceUrl} target="_blank" rel="noopener noreferrer">
           {t('food.extras.photoSource')}
         </a>
@@ -101,7 +103,7 @@ export function ProductFacts({
   return (
     <div className="food">
       {facts?.portions?.length ? (
-        <div className="food__row" role="group" aria-label={t('food.facts?.portions')}>
+        <div className="food__row" role="group" aria-label={t('food.facts.portions')}>
           {facts?.portions.map((portion) => (
             <Button
               key={portion.label}

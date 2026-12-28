@@ -105,7 +105,7 @@ export function ExerciseCatalog(props: {
                 trailing={
                   <TextButton
                     label={tExerciseCatalog('detail.open')}
-                    accessibilityLabel={`${tExerciseCatalog('detail.open')}: ${entry.name}`}
+                    accessibilityLabel={[tExerciseCatalog('detail.open'), entry.name].join(': ')}
                     onPress={() => setAbout(entry)}
                   />
                 }

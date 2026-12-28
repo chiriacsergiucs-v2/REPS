@@ -421,9 +421,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
         />
       ) : null}
       {product && tab === 'manual' ? (
-        <p className="food__notice">
-          {`${t('food.catalog.check')} ${t('food.catalog.attribution')}`}
-        </p>
+        <p className="food__notice">{[t('food.catalog.check'), t('food.catalog.attribution')].join(' ')}</p>
       ) : null}
       {__FEATURE_F_015__ && props.onSearchName && product && tab === 'manual' ? (
         <>

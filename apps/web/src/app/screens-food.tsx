@@ -194,8 +194,9 @@ const AnalysisSlot: ComponentType | undefined = __FEATURE_F_094__
   : undefined;
 
 /** The reviewed mark of the day view bound to its adapter (F-039, Task 234); undefined while F-039 is off. */
-const ReviewSlot: ComponentType<Omit<ComponentProps<typeof DayReviewToggle>, 'reviews'>> | undefined =
-  __FEATURE_F_039__ ? (props) => <DayReviewToggle {...props} reviews={foodDayReviews} /> : undefined;
+const ReviewSlot: ComponentType<Omit<ComponentProps<typeof DayReviewToggle>, 'reviews'>> | undefined = __FEATURE_F_039__
+  ? (props) => <DayReviewToggle {...props} reviews={foodDayReviews} />
+  : undefined;
 
 /** The meal names of the day view bound to their adapter (F-124, Task 231); undefined while F-124 is off. */
 const MealsSlot: ComponentType<Omit<ComponentProps<typeof MealSlotsSection>, 'mealSlots'>> | undefined =

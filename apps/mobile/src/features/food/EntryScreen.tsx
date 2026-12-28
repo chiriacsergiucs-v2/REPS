@@ -337,9 +337,7 @@ export function FoodEntryScreen({
         <RecentEntries today={today} date={dateOr(label.journalDate, today)} meal={details.mealSlotId} />
       ) : null}
       {product && tab === 'manual' ? (
-        <AppText color="muted">
-          {`${t('food.catalog.check')} ${t('food.catalog.attribution')}`}
-        </AppText>
+        <AppText color="muted">{[t('food.catalog.check'), t('food.catalog.attribution')].join(' ')}</AppText>
       ) : null}
       {product && tab === 'manual' ? (
         <ProductFacts

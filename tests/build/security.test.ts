@@ -79,8 +79,7 @@ describe('T-178 CSP and origins', () => {
       if (directive !== 'connect-src')
         expect(
           sources.every(
-            (s) =>
-              ["'self'", "'none'", "'wasm-unsafe-eval'"].includes(s) || (directive === 'img-src' && s === 'data:'),
+            (s) => ["'self'", "'none'", "'wasm-unsafe-eval'"].includes(s) || (directive === 'img-src' && s === 'data:'),
           ),
           directive,
         ).toBe(true);

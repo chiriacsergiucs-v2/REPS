@@ -107,13 +107,13 @@ export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogPr
                   >
                     {[entry.name, ...muscleWords(entry.muscles ?? []), ...equipmentWords(entry.equipment)].join(' · ')}
                   </Button>
-                  <span id={`catalog-${entry.id}`} className="visually-hidden">
+                  <span id={['catalog', entry.id].join('-')} className="visually-hidden">
                     {entry.name}
                   </span>
                   <button
                     type="button"
                     className="btn btn--text"
-                    aria-describedby={`catalog-${entry.id}`}
+                    aria-describedby={['catalog', entry.id].join('-')}
                     onClick={() => setAbout(entry)}
                   >
                     <span className="btn__label">{tExerciseCatalog('detail.open')}</span>

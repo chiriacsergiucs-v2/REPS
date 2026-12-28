@@ -87,7 +87,7 @@ export function ClientFoodDayScreen(props: ClientFoodDayScreenProps): ReactEleme
       </h1>
       <DateStepper mode="day" value={date} today={today} onChange={onDate} />
       {props.reviews && nutritionShared && online ? (
-        <ClientDayReviewMark key={`${clientId}|${date}`} reviews={props.reviews} clientId={clientId} date={date} />
+        <ClientDayReviewMark key={[clientId, date].join('|')} reviews={props.reviews} clientId={clientId} date={date} />
       ) : null}
       {!nutritionShared ? (
         <DeniedState backTo={backHref} />

@@ -66,7 +66,7 @@ function Detail({ exercise }: { exercise: CatalogExerciseDetail }) {
   return (
     <View style={{ gap: theme.spacing.space2 }}>
       {catalogFacts(exercise).map((fact) => (
-        <AppText key={fact.label}>{`${fact.label}: ${fact.value}`}</AppText>
+        <AppText key={fact.label}>{[fact.label, fact.value].join(': ')}</AppText>
       ))}
       {instructions.length > 0 ? (
         <>
@@ -75,7 +75,7 @@ function Detail({ exercise }: { exercise: CatalogExerciseDetail }) {
             <AppText color="muted">{tExerciseCatalog('detail.unreviewed')}</AppText>
           )}
           {instructions.map((step, index) => (
-            <AppText key={index}>{`${index + 1}. ${step}`}</AppText>
+            <AppText key={index}>{[index + 1, step].join('. ')}</AppText>
           ))}
         </>
       ) : null}
@@ -119,11 +119,7 @@ function DetailBody({ id }: { id: Uuid }) {
       />
     );
   }
-  return state.value ? (
-    <Detail exercise={state.value} />
-  ) : (
-    <AppText>{tExerciseCatalog('detail.notFound')}</AppText>
-  );
+  return state.value ? <Detail exercise={state.value} /> : <AppText>{tExerciseCatalog('detail.notFound')}</AppText>;
 }
 
 export function CatalogDetailSheet({ id, name, onClose }: { id: Uuid; name: string; onClose: () => void }) {

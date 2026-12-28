@@ -97,7 +97,7 @@ export function CompareScreen() {
                 ? chosen.map((food, index) =>
                     food?.category ? (
                       <AppText key={index} variant="caption" color="muted">
-                        {`${food.name}: ${t(`food.category.${food.category}`)}`}
+                        {[food.name, t(`food.category.${food.category}`)].join(': ')}
                       </AppText>
                     ) : null,
                   )

@@ -459,6 +459,7 @@ export {
   parseAge,
   referenceAnswer,
   REFERENCE_NUTRIENTS,
+  REFERENCE_SOURCE,
   type MicronutrientTotal,
   type ProductMicronutrients,
   type ReferenceAnswer,

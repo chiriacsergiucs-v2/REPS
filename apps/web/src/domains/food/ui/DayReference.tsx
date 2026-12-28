@@ -139,7 +139,7 @@ export function DayReference(
   return (
     <details onToggle={(event) => setOpened(event.currentTarget.open)}>
       <summary>{tFoodExtras('food.drv.title')}</summary>
-      {opened ? <Body key={`${props.accountId}:${props.date}`} {...props} /> : null}
+      {opened ? <Body key={[props.accountId, props.date].join()} {...props} /> : null}
     </details>
   );
 }

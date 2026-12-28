@@ -64,8 +64,7 @@ export interface FoodDayScreenProps extends FoodContext {
   TargetSlot?: ComponentType<FoodContext & { date: CivilDate; reloadKey: number }> | undefined;
   /** Vitamins, minerals and the EFSA values of the day (Task 933), passed only when F-094 is enabled. */
   ReferenceSlot?:
-    | ComponentType<FoodContext & { date: CivilDate; entries: readonly FoodEntry[]; reloadKey: number }>
-    | undefined;
+    ComponentType<FoodContext & { date: CivilDate; entries: readonly FoodEntry[]; reloadKey: number }> | undefined;
   /**
    * The "Save as meal" action (Task 149), the suggestions card (F-031, Task 197) and the net-carbohydrate toggle
    * (Task 305), each passed only when its feature is enabled. `onChanged` makes the day read again.

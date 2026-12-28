@@ -146,7 +146,7 @@ export function DayReference(props: Props) {
         expanded={expanded}
         onPress={() => setExpanded(!expanded)}
       />
-      {expanded ? <Body key={`${props.accountId}:${props.date}`} {...props} /> : null}
+      {expanded ? <Body key={[props.accountId, props.date].join()} {...props} /> : null}
     </Surface>
   );
 }

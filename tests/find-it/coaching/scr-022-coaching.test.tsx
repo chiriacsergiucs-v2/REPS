@@ -310,9 +310,7 @@ describe('comment conflict and retry (audit batch B011)', () => {
     });
     await user.click(await screen.findByRole('button', { name: new RegExp(`^${t('action.delete')}: `) }));
     await user.click(await screen.findByRole('button', { name: t('action.retry') }));
-    await waitFor(() =>
-      expect(coaching.calls.filter((c) => c.name === 'setSessionCommentDeleted')).toHaveLength(2),
-    );
+    await waitFor(() => expect(coaching.calls.filter((c) => c.name === 'setSessionCommentDeleted')).toHaveLength(2));
     const sent = coaching.calls.filter((c) => c.name === 'setSessionCommentDeleted').map((c) => c.operationId);
     expect(new Set(sent).size).toBe(1);
   });

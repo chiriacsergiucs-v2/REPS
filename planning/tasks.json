@@ -48168,6 +48168,30 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 992,
+      "title": "Photos of generic foods in the database (Wikimedia Commons by exact identifier)",
+      "epic": 5,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "—",
+      "history": [
+        {
+          "date": "2026-12-28",
+          "note": "Owner request of 2026-12-27 (docs/data-sources.md)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

@@ -262,3 +262,58 @@ describe.each(WIDTHS)('SCR-022 coaching at %i px', (width) => {
     expect(await within(section).findByText('A doua variantă')).toBeTruthy();
   });
 });
+
+const comment = (sessionId: string, over: Record<string, unknown> = {}) => ({
+  id: 'ce000000-0000-4000-8000-000000000001' as never,
+  sessionId: sessionId as never,
+  clientId: CLIENT.id,
+  body: 'Primul',
+  revision: 1,
+  createdAt: '2026-12-08T17:30:00.000Z' as Instant,
+  editedAt: null,
+  deletedAt: null,
+  ...over,
+});
+
+describe('comment conflict and retry (audit batch B011)', () => {
+  test('a stale edit keeps the typed text beside the current one', async () => {
+    const { user } = open(390, {
+      connected: true,
+      seed: (c, sessionId) => {
+        c.comments.push(comment(sessionId) as never);
+        c.answer.set('editSessionComment', {
+          ok: false,
+          error: {
+            kind: 'stale_revision',
+            currentRevision: 2,
+            current: comment(sessionId, { body: 'Schimbat altundeva', revision: 2 }),
+          },
+        });
+      },
+    });
+    await user.click(await screen.findByRole('button', { name: new RegExp(`^${t('action.edit')}: `) }));
+    const box = screen.getByRole('textbox', { name: t('comment.label') });
+    await user.clear(box);
+    await user.type(box, 'Al meu');
+    await user.click(screen.getByRole('button', { name: t('comment.save') }));
+    expect(await screen.findByText('Schimbat altundeva')).toBeTruthy();
+    expect((screen.getByRole('textbox', { name: t('comment.label') }) as HTMLTextAreaElement).value).toBe('Al meu');
+  });
+
+  test('an unconfirmed delete is retried with the same operation id', async () => {
+    const { user, coaching } = open(390, {
+      connected: true,
+      seed: (c, sessionId) => {
+        c.comments.push(comment(sessionId) as never);
+        c.answer.set('setSessionCommentDeleted', { ok: false, error: { kind: 'unconfirmed' } });
+      },
+    });
+    await user.click(await screen.findByRole('button', { name: new RegExp(`^${t('action.delete')}: `) }));
+    await user.click(await screen.findByRole('button', { name: t('action.retry') }));
+    await waitFor(() =>
+      expect(coaching.calls.filter((c) => c.name === 'setSessionCommentDeleted')).toHaveLength(2),
+    );
+    const sent = coaching.calls.filter((c) => c.name === 'setSessionCommentDeleted').map((c) => c.operationId);
+    expect(new Set(sent).size).toBe(1);
+  });
+});

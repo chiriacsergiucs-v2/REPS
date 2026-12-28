@@ -325,6 +325,8 @@ export function fakeCoaching(options: {
     },
     async editSessionComment(input, opts) {
       fake.calls.push({ name: 'editSessionComment', args: input, operationId: opts.operationId });
+      const override = take('editSessionComment');
+      if (override) return override as never;
       const row = fake.comments.find((c) => c.id === input.commentId);
       if (!row) return err({ kind: 'not_found' });
       Object.assign(row, { body: input.body, editedAt: NOW, revision: row.revision + 1 });
@@ -332,6 +334,8 @@ export function fakeCoaching(options: {
     },
     async setSessionCommentDeleted(input, opts) {
       fake.calls.push({ name: 'setSessionCommentDeleted', args: input, operationId: opts.operationId });
+      const override = take('setSessionCommentDeleted');
+      if (override) return override as never;
       const row = fake.comments.find((c) => c.id === input.commentId);
       if (!row) return err({ kind: 'not_found' });
       Object.assign(row, { deletedAt: input.deleted ? NOW : null, revision: row.revision + 1 });

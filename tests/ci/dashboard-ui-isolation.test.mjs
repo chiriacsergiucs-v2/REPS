@@ -7,7 +7,7 @@ const files = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? files(join(dir, entry.name)) : [join(dir, entry.name)],
   );
-const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
+const runner = readFileSync('scripts/ci/run-tests.mjs', 'utf8');
 
 describe('T-218 dashboard UI isolation', () => {
   test('every UI-project test that imports the research dashboard lives in tests/ui/dashboard', () => {
@@ -24,7 +24,7 @@ describe('T-218 dashboard UI isolation', () => {
   });
 
   test('the dashboard UI step runs that folder and the product step excludes it', () => {
-    expect(ci).toContain('run: pnpm test:ui tests/ui/dashboard --reporter');
-    expect(ci).toContain("run: pnpm test:ui --exclude 'tests/ui/dashboard/**' --reporter");
+    expect(runner).toContain("args.push('tests/ui/dashboard')");
+    expect(runner).toContain("args.push('--exclude', 'tests/ui/dashboard/**')");
   });
 });

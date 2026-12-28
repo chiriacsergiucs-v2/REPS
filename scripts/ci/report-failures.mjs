@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Failure reporter for `verify` (WP-012; QG-27): lists each stage result and every failed test with its T-### ids,
+// Failure reporter for `verify` (WP-012; QG-27): lists each step outcome and every failed test with its T-### ids,
 // linked to docs/flow-06/test-matrix.md. Reads Vitest JSON reports from the directory given as the first argument and
-// job results from $NEEDS. Writes Markdown to stdout and, in CI, to $GITHUB_STEP_SUMMARY. Reporting only: exit 0
-// unless the reports cannot be read; the pass/fail decision is scripts/ci/verify-needs.mjs.
+// step outcomes from $STEPS (`toJSON(steps)`). Writes Markdown to stdout and, in CI, to $GITHUB_STEP_SUMMARY. Reporting only: exit 0
+// unless the reports cannot be read; the pass/fail decision is the `verify` job itself (a failed step fails it).
 import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { isMain } from '../lib/is-main.mjs';
@@ -25,9 +25,9 @@ export function failedTests(report) {
   return out;
 }
 
-export function render(needs, failures, matrixUrl) {
-  const lines = ['## CI result', '', '| Job | Result |', '| --- | --- |'];
-  for (const [job, v] of Object.entries(needs)) lines.push(`| ${job} | ${v?.result ?? 'missing'} |`);
+export function render(steps, failures, matrixUrl) {
+  const lines = ['## CI result', '', '| Step | Result |', '| --- | --- |'];
+  for (const [id, v] of Object.entries(steps)) lines.push(`| ${id} | ${v?.outcome ?? 'missing'} |`);
   lines.push('');
   if (failures.length === 0) {
     lines.push('No failed tests in the uploaded reports.');
@@ -51,17 +51,17 @@ function reportFiles(dir) {
 
 if (isMain(import.meta.url)) {
   const dir = process.argv[2] ?? 'reports';
-  let needs = {};
+  let steps = {};
   try {
-    needs = JSON.parse(process.env.NEEDS ?? '{}');
+    steps = JSON.parse(process.env.STEPS ?? '{}');
   } catch {
-    console.error('report: NEEDS is not JSON');
+    console.error('report: STEPS is not JSON');
   }
   const files = reportFiles(dir);
   const failures = files.flatMap((f) => failedTests(JSON.parse(readFileSync(f, 'utf8'))));
   const { GITHUB_SERVER_URL: s, GITHUB_REPOSITORY: r, GITHUB_SHA: sha } = process.env;
   const matrixUrl = s && r && sha ? `${s}/${r}/blob/${sha}/docs/flow-06/test-matrix.md` : 'docs/flow-06/test-matrix.md';
-  const md = `${render(needs, failures, matrixUrl)}\n\nTest reports read: ${files.length ? files.join(', ') : 'none'}\n`;
+  const md = `${render(steps, failures, matrixUrl)}\n\nTest reports read: ${files.length ? files.join(', ') : 'none'}\n`;
   process.stdout.write(md);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
 }

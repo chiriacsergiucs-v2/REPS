@@ -65,7 +65,8 @@ creates it.
 ## Commands
 
 CI (`.github/workflows/ci.yml`) is the source of truth for passing; stages S0-S5 are described in
-`docs/flow-06/test-matrix.md` › CI stages. _Runs in_ says where each command runs before a pull request (Local) and in
+`docs/flow-06/test-matrix.md` › CI stages: sequential steps of the one job `verify`, each only when the diff affects it,
+unit and UI tests only the affected ones plus those that read files (owner request 2026-12-28). _Runs in_ says where each command runs before a pull request (Local) and in
 which CI stage.
 
 | Check             | Command                                          | Runs in                                            |

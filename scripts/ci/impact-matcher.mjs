@@ -175,14 +175,11 @@ function resolveWorkspace(spec, packages) {
   return typeof target === 'string' ? normalize(join(pkg.dir, target)) : undefined;
 }
 
-// Repository files the S3 integration run loads: tests/integration, vitest.config.ts and their relative and `@reps/*`
-// workspace imports (Task 809). An import that does not resolve throws, so the caller fails closed.
-export function sqlClosure(root = '.') {
+// The files `entries` load: their relative and `@reps/*` workspace imports, followed while `follow` accepts the path.
+// An import that does not resolve throws, so the caller fails closed.
+function importClosure(root, entries, follow = () => true) {
   const packages = workspacePackages(root);
-  const queue = [
-    'vitest.config.ts',
-    ...readdirSync(join(root, 'tests/integration')).map((f) => `tests/integration/${f}`),
-  ];
+  const queue = [...entries];
   const seen = new Set();
   while (queue.length) {
     const file = queue.pop();
@@ -191,15 +188,24 @@ export function sqlClosure(root = '.') {
     const text = readFileSync(join(root, file), 'utf8');
     for (const [, spec] of text.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*['"]((?:\.{1,2}|@reps)\/[^'"]+)['"]/g)) {
       const base = spec.startsWith('@reps/') ? resolveWorkspace(spec, packages) : normalize(join(dirname(file), spec));
-      if (base === undefined) throw new Error(`sqlClosure: cannot resolve ${spec} from ${file}`);
+      if (base === undefined) throw new Error(`importClosure: cannot resolve ${spec} from ${file}`);
       const hit = [base, `${base}.ts`, `${base}.tsx`, `${base}.mjs`, `${base}/index.ts`].find(
         (c) => existsSync(join(root, c)) && statSync(join(root, c)).isFile(),
       );
-      if (!hit) throw new Error(`sqlClosure: cannot resolve ${spec} from ${file}`);
-      queue.push(hit);
+      if (!hit) throw new Error(`importClosure: cannot resolve ${spec} from ${file}`);
+      if (follow(hit)) queue.push(hit);
     }
   }
   return seen;
+}
+
+// Repository files the S3 integration run loads: tests/integration, vitest.config.ts and their relative and `@reps/*`
+// workspace imports (Task 809).
+export function sqlClosure(root = '.') {
+  return importClosure(root, [
+    'vitest.config.ts',
+    ...readdirSync(join(root, 'tests/integration')).map((f) => `tests/integration/${f}`),
+  ]);
 }
 
 export function needsSql(input, event, release = false, mainSafe = false, closure = sqlClosure()) {
@@ -235,17 +241,66 @@ export function needsMobile(input, event, release = false, mainSafe = false) {
   return changed.some((path) => !MOBILE_FREE.some((re) => re.test(path)));
 }
 
-// Usage: impact-matcher.mjs [--sql|--mobile] EVENT RELEASE MAIN_SAFE < `git diff --name-status -M`. With --sql it prints
-// whether S3 must run, with --mobile whether S4 mobile must run (true or false), instead of the impact; any error
-// prints true.
+// S1 and S2 (owner request 2026-12-28): a trusted diff may run only the tests its files reach through imports
+// (`vitest related`) plus the tests that read files. That is safe only for source, test, stylesheet and documentation
+// files; the lockfile, manifests, configs, workflows, scripts, supabase/, shared test helpers and unknown paths run
+// every test.
+const NARROWABLE = [
+  /^apps\/web\/src\/.+\.(?:tsx?|css)$/,
+  /^apps\/mobile\/(?:app|src)\/.+\.tsx?$/,
+  /^packages\/[^/]+\/src\/.+\.tsx?$/,
+  /^tests\/.+\.test\.(?:tsx?|mjs)$/,
+  /^(?!supabase\/).+\.md$/,
+  /^(?:docs|goals|planning)\/(?!(?:.*\/)?(?:package|tsconfig(?:\.[\w-]+)?)\.json$).+\.(?:json|html|png|csv)$/,
+  /^docs\/research\/dashboard\/(?:app\/src\/.+\.(?:tsx?|css)|build-data\.mjs)$/,
+];
+
+// What every test run loads before any test: the Vitest config and the jsdom setup file, with their imports.
+export function setupClosure(root = '.') {
+  return importClosure(root, ['vitest.config.ts', 'tests/ui/setup.ts']);
+}
+
+export function needsAllTests(input, event, release = false, mainSafe = false, closure = setupClosure()) {
+  if (!trusted(event, release, mainSafe)) return true;
+  const changed = paths(input);
+  if (!changed) return true;
+  return changed.some((path) => closure.has(path) || !NARROWABLE.some((re) => re.test(path)));
+}
+
+// A test that reads files, starts a process or lints with the repository's ESLint config guards something it has no import edge to (boundaries, workflows, CSS).
+const READS = /from\s+['"](?:(?:node:)?(?:fs|fs\/promises|child_process)|eslint)['"]|import\.meta\.glob|\?raw['"]/;
+// Whole folders of guards, run whatever their imports say.
+const GUARD_DIRS = /^tests\/(?:architecture|ci|docs)\//;
+
+// The Vitest test files that run on every affected-only run: the guard folders, and every test that reads files itself
+// or through a helper outside apps/ and packages/ (tests/, scripts/, docs/).
+export function alwaysRunTests(root = '.') {
+  const tests = readdirSync(join(root, 'tests'), { recursive: true, encoding: 'utf8' })
+    .map((f) => `tests/${f.replaceAll('\\', '/')}`)
+    .filter((f) => /\.test\.(?:tsx?|mjs)$/.test(f) && !/^tests\/(?:build|integration)\//.test(f));
+  const follow = (file) => !/^(?:apps|packages)\//.test(file);
+  return tests
+    .filter(
+      (test) =>
+        GUARD_DIRS.test(test) ||
+        [...importClosure(root, [test], follow)].some(
+          (f) => follow(f) && READS.test(readFileSync(join(root, f), 'utf8')),
+        ),
+    )
+    .sort();
+}
+
+// Usage: impact-matcher.mjs [--sql|--mobile|--tests] EVENT RELEASE MAIN_SAFE < `git diff --name-status -M`. With --sql it prints
+// whether S3 must run, with --mobile whether S4 mobile must run, with --tests whether S1 and S2 must run every test
+// (true or false), instead of the impact; any error prints true.
 if (isMain(import.meta.url)) {
-  const flag = ['--sql', '--mobile'].includes(process.argv[2]) ? process.argv[2] : undefined;
+  const flag = ['--sql', '--mobile', '--tests'].includes(process.argv[2]) ? process.argv[2] : undefined;
   const [event, release, mainSafe] = process.argv.slice(flag ? 3 : 2);
   const input = readFileSync(0, 'utf8');
   if (flag) {
     let result = true;
     try {
-      const decide = flag === '--sql' ? needsSql : needsMobile;
+      const decide = { '--sql': needsSql, '--mobile': needsMobile, '--tests': needsAllTests }[flag];
       result = decide(input, event, release === 'true', mainSafe === 'true');
     } catch (error) {
       console.error(String(error));

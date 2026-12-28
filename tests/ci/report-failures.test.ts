@@ -35,14 +35,14 @@ describe('failure reporter', () => {
     expect(failures[2]?.name).toBe('file failed to run: SyntaxError: x');
   });
 
-  test('renders job results and links ids to the matrix', () => {
-    const md = render({ unit: { result: 'failure' } }, failedTests(report), 'MATRIX');
+  test('renders step outcomes and links ids to the matrix', () => {
+    const md = render({ unit: { outcome: 'failure' } }, failedTests(report), 'MATRIX');
     expect(md).toContain('| unit | failure |');
     expect(md).toContain('[T-218](MATRIX)');
     expect(md).toContain('| no T-id | no id plain test |');
   });
 
   test('says so when nothing failed', () => {
-    expect(render({ unit: { result: 'success' } }, [], 'MATRIX')).toContain('No failed tests');
+    expect(render({ unit: { outcome: 'success' } }, [], 'MATRIX')).toContain('No failed tests');
   });
 });

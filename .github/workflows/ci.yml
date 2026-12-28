@@ -1,6 +1,7 @@
 name: CI
-# Stages S0-S5 (docs/flow-06/test-matrix.md › CI stages; operating-model.md §5). `verify` is the single required check
-# (QG-01, D-608). Least privilege, SHA-pinned actions, no pull_request_target, no secrets (QG-08, QG-14).
+# Stages S0-S5 (docs/flow-06/test-matrix.md › CI stages; operating-model.md §5): `changes` classifies the diff, then the
+# one job `verify`, the single required check (QG-01, D-608), runs the stages one after another and only what the diff
+# affects (owner request 2026-12-28). The weekly run and a manual run check everything. Least privilege, SHA-pinned actions, no pull_request_target, no secrets (QG-08, QG-14).
 on:
   pull_request:
     # Drafts run the same checks. Marking one ready changes neither its diff nor release labels.
@@ -8,6 +9,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  # Weekly full run (owner request 2026-12-28). Browser E2E stays paused (G-124).
+  schedule:
+    - cron: '23 3 * * 1'
 permissions:
   contents: read
 concurrency:
@@ -29,6 +33,8 @@ jobs:
       sql: ${{ steps.match.outputs.sql }}
       mobile: ${{ steps.match.outputs.mobile }}
       e2e: ${{ steps.match.outputs.e2e }}
+      all_tests: ${{ steps.match.outputs.all_tests }}
+      base: ${{ steps.match.outputs.base }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +53,7 @@ jobs:
           impact=full
           sql=true
           mobile=true
+          all_tests=true
           main_safe=false
           base=""
           if [ "$EVENT" = pull_request ]; then
@@ -62,122 +69,122 @@ jobs:
             sql=$(printf '%s\n' "$changed" | node scripts/ci/impact-matcher.mjs --sql "$EVENT" "$RELEASE" "$main_safe")
             # S4 mobile only when a changed path can reach the Expo bundle, the tokens or the mobile config (Task 706).
             mobile=$(printf '%s\n' "$changed" | node scripts/ci/impact-matcher.mjs --mobile "$EVENT" "$RELEASE" "$main_safe")
+            # S1/S2 run only the affected tests, plus the tests that read files (owner request 2026-12-28).
+            all_tests=$(printf '%s\n' "$changed" | node scripts/ci/impact-matcher.mjs --tests "$EVENT" "$RELEASE" "$main_safe")
             printf '%s\n' "$changed"
           fi
           case "$impact" in docs|docs-tooling|dashboard|product|full) ;; *) impact=full ;; esac
           [ "$sql" = false ] || sql=true
           [ "$mobile" = false ] || mobile=true
-          echo "impact=$impact sql=$sql mobile=$mobile"
+          [ "$all_tests" = false ] || all_tests=true
+          echo "impact=$impact sql=$sql mobile=$mobile all_tests=$all_tests"
+          echo "all_tests=$all_tests" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
           echo "impact=$impact" >> "$GITHUB_OUTPUT"
           echo "sql=$sql" >> "$GITHUB_OUTPUT"
           echo "mobile=$mobile" >> "$GITHUB_OUTPUT"
           echo "main_safe=$main_safe" >> "$GITHUB_OUTPUT"
           # Owner decision 2026-12-14 (G-124): browser E2E is paused in CI until the first production release.
-          # It still runs for a release pull request and a manual run; verify-needs.mjs requires it for a release.
+          # It still runs for a release pull request and a manual run, which `verify` below then requires.
           e2e=false
           if [ "$RELEASE" = true ] || [ "$EVENT" = workflow_dispatch ]; then e2e=true; fi
           echo "e2e=$e2e"
           echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
 
-  static:
-    name: S0 static
+  verify:
+    name: verify
+    needs: [changes]
+    # always(): a skipped required check would count as passed, so this job runs and fails when `changes` did not succeed.
+    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      # Read-only: find and download the size report of the last `main` build (T-201). Nothing is written.
+      actions: read
+    env:
+      # No telemetry, no Expo or EAS login, no secret: Metro bundles the app from the repository only (ADR-032, QG-08).
+      EXPO_NO_TELEMETRY: '1'
     steps:
+      - name: Require the impact classifier (fail closed)
+        id: classified
+        if: always() && needs.changes.result != 'success'
+        run: exit 1
+      # Full history: check-ids needs the merge base, the PT→WP mapping tests read cited revisions (G-127), and the
+      # affected-test runs and the migration check diff against the base.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # check-ids needs the merge base with origin/main.
           fetch-depth: 0
       - id: setup
         uses: ./.github/actions/setup
-      - run: pnpm format:check
+      # S0 static. Each step runs even when an earlier one failed, so one run reports every failure.
+      - id: format
         if: steps.setup.outcome == 'success' && !cancelled()
-      - run: pnpm lint
+        run: pnpm format:check
+      - id: lint
         if: steps.setup.outcome == 'success' && !cancelled()
-      - run: pnpm typecheck
+        run: pnpm lint
+      - id: typecheck
+        if: steps.setup.outcome == 'success' && !cancelled()
+        run: pnpm typecheck
       - name: Docs, features, refs, dashboard, integrated and scope checks
+        id: docs
+        if: steps.setup.outcome == 'success' && !cancelled()
         run: pnpm docs:check
       - name: Agent files (WP-010, QG-11)
+        id: agent_files
+        if: steps.setup.outcome == 'success' && !cancelled()
         run: node .claude/scripts/check-agent-files.mjs
       - name: Id collisions against origin/main (WP-013)
+        id: ids
+        if: steps.setup.outcome == 'success' && !cancelled()
         run: pnpm check:ids
       - name: Secret scan of every tracked file (T-177, QG-12)
+        id: secrets
+        if: steps.setup.outcome == 'success' && !cancelled()
         run: pnpm scan:secrets:tracked
       - name: Licence allowlist and telemetry denylist (T-179, T-180)
+        id: licences
+        if: steps.setup.outcome == 'success' && !cancelled()
         run: pnpm check:licences
       - name: Dependency audit, high and critical (T-179)
+        id: audit
+        if: steps.setup.outcome == 'success' && !cancelled()
         run: pnpm audit --audit-level high
       - name: Workflow lint (QG-14)
+        id: workflows
+        if: steps.setup.outcome == 'success' && !cancelled()
         run: pnpm check:workflows
       - name: Quarantine list (QG-20)
+        id: quarantine
+        if: steps.setup.outcome == 'success' && !cancelled()
         run: pnpm check:quarantine
       - name: Impact and legacy matcher tests (T-218)
+        id: matchers
+        if: steps.setup.outcome == 'success' && !cancelled()
         run: pnpm test:ci-matchers
-
-  unit:
-    name: S1 unit
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          # The PT→WP mapping tests read each cited source revision from history (G-127); a shallow clone fails them.
-          fetch-depth: 0
-      - uses: ./.github/actions/setup
-      - run: pnpm test:unit --reporter=default --reporter=json --outputFile.json=reports/unit.json
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-report-unit
-          path: reports/
-          if-no-files-found: warn
-          retention-days: 7
-
-  ui:
-    name: S2 ui
-    needs: [changes]
-    if: needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - if: needs.changes.outputs.impact == 'dashboard'
-        run: pnpm test:ui tests/ui/dashboard --reporter=default --reporter=json --outputFile.json=reports/ui.json
-      - if: needs.changes.outputs.impact == 'product'
-        run: pnpm test:ui --exclude 'tests/ui/dashboard/**' --reporter=default --reporter=json --outputFile.json=reports/ui.json
-      - if: needs.changes.outputs.impact == 'full'
-        run: pnpm test:ui --reporter=default --reporter=json --outputFile.json=reports/ui.json
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-report-ui
-          path: reports/
-          if-no-files-found: warn
-          retention-days: 7
-
-  sql:
-    name: S3 sql
-    needs: [changes]
-    if: needs.changes.outputs.sql == 'true' && (needs.changes.outputs.impact == 'product' || needs.changes.outputs.impact == 'full')
-    runs-on: ubuntu-latest
-    # First run pulls the local stack's images (several hundred MB); later steps take about a minute.
-    timeout-minutes: 20
-    env:
-      # Services the SQL tests do not use (WP-024); the database, auth, REST, storage, gateway and mail catcher start.
-      SUPABASE_EXCLUDE: studio,imgproxy,vector,logflare,realtime,edge-runtime,supavisor
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      # Installs the pinned provider CLI from the lockfile (devDependency `supabase`); no account, no secret.
-      - uses: ./.github/actions/setup
+      # S1 unit and S2 ui: the affected tests plus those that read files, or everything (scripts/ci/run-tests.mjs).
+      - name: S1 unit
+        id: unit
+        if: steps.setup.outcome == 'success' && !cancelled()
+        env:
+          ALL_TESTS: ${{ needs.changes.outputs.all_tests }}
+          BASE: ${{ needs.changes.outputs.base }}
+          IMPACT: ${{ needs.changes.outputs.impact }}
+        run: node scripts/ci/run-tests.mjs unit --reporter=default --reporter=json --outputFile.json=reports/unit.json
+      - name: S2 ui
+        id: ui
+        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
+        env:
+          ALL_TESTS: ${{ needs.changes.outputs.all_tests }}
+          BASE: ${{ needs.changes.outputs.base }}
+          IMPACT: ${{ needs.changes.outputs.impact }}
+        run: node scripts/ci/run-tests.mjs ui --reporter=default --reporter=json --outputFile.json=reports/ui.json
+      # S3 sql. The first run pulls the local stack's images (several hundred MB).
       - name: Migrations already on the base are byte-identical (T-203)
+        id: immutable
+        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.sql != 'false' && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling' && needs.changes.outputs.impact != 'dashboard'
         env:
           EVENT: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
@@ -185,27 +192,39 @@ jobs:
         run: |
           if [ "$EVENT" = pull_request ]; then base="$PR_BASE"; else base="$PUSH_BEFORE"; fi
           bash supabase/scripts/check-migrations.sh immutable "$base"
+      # SUPABASE_EXCLUDE: services the SQL tests do not use (WP-024).
       - name: Start the local stack and apply every migration from empty
+        id: stack
+        if: steps.immutable.outcome == 'success' && !cancelled()
+        env:
+          SUPABASE_EXCLUDE: studio,imgproxy,vector,logflare,realtime,edge-runtime,supavisor
         run: pnpm exec supabase start -x "$SUPABASE_EXCLUDE"
       - name: Every migration applied in order (T-203)
+        id: applied
+        if: steps.stack.outcome == 'success' && !cancelled()
         run: bash supabase/scripts/check-migrations.sh applied
       - name: SQL tests (pgTAP)
+        id: sql
+        if: steps.applied.outcome == 'success' && !cancelled()
         run: |
           set -o pipefail
           mkdir -p reports
           pnpm exec supabase test db 2>&1 | tee reports/sql-tests.log
       - name: Per-test summary with T-### ids
-        if: always()
+        id: sql_summary
+        if: always() && steps.sql.outcome != 'skipped'
         run: bash supabase/scripts/sql-test-summary.sh > reports/sql-summary.md
       - name: Integration tests on the local stack (sign-in T-001, T-005, T-002, T-184; two connections T-023, T-228)
         id: integration
+        if: steps.sql.outcome == 'success' && !cancelled()
         run: |
           set -o pipefail
           pnpm test:integration --reporter=default --reporter=json --outputFile.json=reports/integration.json 2>&1 |
             tee reports/integration.log
-      # Last, so the output of every test step and the containers' logs of their traffic are scanned.
+      # After both, so the output of every SQL-stage test step and the containers' logs of their traffic are scanned.
       - name: Log-marker scan (T-181)
-        if: always()
+        id: log_scan
+        if: always() && steps.sql.outcome != 'skipped'
         env:
           INTEGRATION: ${{ steps.integration.outcome }}
         run: |
@@ -213,48 +232,41 @@ jobs:
           # A skipped step (an earlier failure) wrote no report; a step that ran must have both.
           if [ "$INTEGRATION" != skipped ]; then files+=(reports/integration.log reports/integration.json); fi
           bash supabase/scripts/scan-log-markers.sh "${files[@]}"
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-report-sql
-          path: reports/
-          if-no-files-found: warn
-          retention-days: 7
       - name: Stop the local stack
-        if: always()
+        id: stack_stop
+        if: always() && steps.stack.outcome != 'skipped'
         run: pnpm exec supabase stop --no-backup
-
-  build:
-    name: S4 build
-    needs: [changes]
-    if: needs.changes.outputs.impact == 'product' || needs.changes.outputs.impact == 'full'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      # Read-only: find and download the size report of the last `main` build (T-201). Nothing is written.
-      actions: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: pnpm build
+      # S4 build.
+      - name: Build
+        id: build
+        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling' && needs.changes.outputs.impact != 'dashboard'
         env:
           VITE_BUILD_SHA: ${{ github.sha }}
+        run: pnpm build
       - name: Bundle size report of this build (T-201, QG-18)
+        id: size_report
+        if: steps.build.outcome == 'success' && !cancelled()
         run: node scripts/ci/bundle-size.mjs report apps/web/dist/assets bundle-size/bundle-size.json
       - name: Start chunk size budget (T-201, QG-18, D-481)
+        id: size_budget
+        if: steps.size_report.outcome == 'success' && !cancelled()
         run: node scripts/ci/bundle-size.mjs budget bundle-size/bundle-size.json
       - name: Secret scan of apps/web/src/, packages/ and apps/web/dist/ (T-177)
+        id: build_secrets
+        if: steps.build.outcome == 'success' && !cancelled()
         run: pnpm scan:secrets
       - name: Mobile build tools absent from the web bundle (Task 706)
+        id: web_dist
+        if: steps.build.outcome == 'success' && !cancelled()
         run: node scripts/check-mobile.mjs --web-dist apps/web/dist
       - name: Bundle presence, CSP and origins (T-201, T-178, T-177)
+        id: bundle_tests
+        if: steps.build.outcome == 'success' && !cancelled()
         run: pnpm test:build --reporter=default --reporter=json --outputFile.json=reports/build.json
       # The newest unexpired report uploaded by a `main` push run (the step below); none on the first run.
       - name: Size report of the previous main build (T-201)
-        if: always()
+        id: size_previous
+        if: ${{ !cancelled() && hashFiles('bundle-size/bundle-size.json') != '' }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -266,159 +278,106 @@ jobs:
           echo "Previous main build: run $run_id"
           gh run download "$run_id" --repo "$REPO" --name bundle-size-main --dir previous-bundle-size
       - name: Bundle size compared with the previous main build (T-201, report, QG-18)
+        id: size_compare
         if: ${{ !cancelled() && hashFiles('bundle-size/bundle-size.json') != '' }}
         run: node scripts/ci/bundle-size.mjs compare bundle-size/bundle-size.json previous-bundle-size/bundle-size.json
       - name: Keep this size report for the next comparison (main only, T-201)
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.bundle_tests.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bundle-size-main
           path: bundle-size/
           if-no-files-found: error
           retention-days: 90
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-report-build
-          path: reports/
-          if-no-files-found: warn
-          retention-days: 7
-
-  e2e:
-    name: S5 e2e
-    needs: [changes, static, unit, build]
-    if: needs.changes.outputs.e2e == 'true' && (needs.changes.outputs.impact == 'product' || needs.changes.outputs.impact == 'full')
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      SUPABASE_EXCLUDE: studio,imgproxy,vector,logflare,realtime,storage-api,edge-runtime,supavisor
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
+      # S4 mobile.
+      - name: Mobile config, EAS profiles and package check (Task 706)
+        id: mobile_config
+        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.mobile != 'false'
+        run: pnpm check:mobile
+      - name: Maestro flows are well formed (Task 716)
+        id: maestro
+        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.mobile != 'false'
+        run: pnpm check:maestro
+      - name: Native theme is fresh
+        id: tokens
+        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.mobile != 'false'
+        run: pnpm tokens:check
+      - name: Mobile unit tests (jest-expo, Task 715)
+        id: mobile_tests
+        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.mobile != 'false'
+        run: pnpm --filter @reps/mobile run test
+      - name: Bundle the app for iOS and Android (Metro, expo export)
+        id: mobile_export
+        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.mobile != 'false'
+        run: pnpm mobile:export
+      - name: A feature that is off leaves the native bundle (T-201, Task 210)
+        id: leave_out
+        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.mobile != 'false'
+        run: pnpm check:mobile-leave-out
+      # S4 dashboard build.
+      - name: Dashboard build
+        id: dashboard
+        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling' && needs.changes.outputs.impact != 'product'
+        run: pnpm plan:build
+      - name: Scan dashboard source and bundle
+        id: dashboard_scan
+        if: steps.dashboard.outcome == 'success' && !cancelled()
+        run: pnpm scan:secrets docs/research/dashboard/app/src docs/research/dashboard/app/dist
+      # S5 e2e: only after every earlier step succeeded (no status function, so success() applies).
       - name: Cache pinned Playwright browser binaries
+        if: needs.changes.outputs.e2e != 'false' && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
         uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install the Playwright browser (Chromium)
+        id: browser
+        if: needs.changes.outputs.e2e != 'false' && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
         run: pnpm exec playwright install --with-deps chromium
       # The sign-in journey needs the backend (WP-026): the build gets the stack's public URL and publishable key only
       # (scripts/with-local-stack.mjs passes nothing else).
       - name: Start the local stack (auth, REST, mail catcher)
+        id: e2e_stack
+        if: needs.changes.outputs.e2e != 'false' && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling' && needs.changes.outputs.impact != 'dashboard'
+        env:
+          SUPABASE_EXCLUDE: studio,imgproxy,vector,logflare,realtime,storage-api,edge-runtime,supavisor
         run: pnpm exec supabase start -x "$SUPABASE_EXCLUDE"
       - name: Build against the local stack
+        id: e2e_build
+        if: needs.changes.outputs.e2e != 'false' && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling' && needs.changes.outputs.impact != 'dashboard'
         run: node scripts/with-local-stack.mjs pnpm build
       - name: Browser smoke and sign-in journey on the production build (B3, B5, B8, T-195, T-245, T-002, T-184)
+        id: e2e
+        if: needs.changes.outputs.e2e != 'false' && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling' && needs.changes.outputs.impact != 'dashboard'
         run: node scripts/with-local-stack.mjs pnpm test:e2e
       - name: Theme screenshots (T-04, ui-tests.md; saved by e2e/layout.spec.ts, nothing compared)
-        if: always()
+        if: always() && steps.e2e.outcome != 'skipped'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: theme-screens
           path: reports/theme-screens/
           if-no-files-found: warn
           retention-days: 7
-      - name: Stop the local stack
-        if: always()
+      - name: Stop the local stack after E2E
+        id: e2e_stack_stop
+        if: always() && steps.e2e_stack.outcome != 'skipped'
         run: pnpm exec supabase stop --no-backup
-
-  mobile:
-    name: S4 mobile
-    needs: [changes]
-    if: needs.changes.outputs.mobile == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    env:
-      # No telemetry, no Expo or EAS login, no secret: Metro bundles the app from the repository only (ADR-032, QG-08).
-      EXPO_NO_TELEMETRY: '1'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Dashboard browser tests
+        id: dashboard_e2e
+        if: needs.changes.outputs.e2e != 'false' && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling' && needs.changes.outputs.impact != 'product'
+        run: pnpm exec playwright test --config docs/research/dashboard/playwright.config.ts
+      - name: Upload the test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - name: Mobile config, EAS profiles and package check (Task 706)
-        run: pnpm check:mobile
-      - name: Maestro flows are well formed (Task 716)
-        run: pnpm check:maestro
-      - name: Native theme is fresh
-        run: pnpm tokens:check
-      - name: Mobile unit tests (jest-expo, Task 715)
-        run: pnpm --filter @reps/mobile run test
-      - name: Bundle the app for iOS and Android (Metro, expo export)
-        run: pnpm mobile:export
-      - name: A feature that is off leaves the native bundle (T-201, Task 210)
-        run: pnpm check:mobile-leave-out
-
-  dashboard_build:
-    name: S4 dashboard build
-    needs: [changes]
-    if: needs.changes.outputs.impact == 'dashboard' || needs.changes.outputs.impact == 'full'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: pnpm plan:build
-      - name: Scan dashboard source and bundle
-        run: pnpm scan:secrets docs/research/dashboard/app/src docs/research/dashboard/app/dist
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dashboard-build
-          path: docs/research/dashboard/app/dist/
-          if-no-files-found: error
-          retention-days: 1
-
-  dashboard_e2e:
-    name: S5 dashboard e2e
-    needs: [changes, static, unit, dashboard_build]
-    if: needs.changes.outputs.e2e == 'true' && (needs.changes.outputs.impact == 'dashboard' || needs.changes.outputs.impact == 'full')
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: dashboard-build
-          path: docs/research/dashboard/app/dist/
-      - uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm exec playwright test --config docs/research/dashboard/playwright.config.ts
-
-  verify:
-    name: verify
-    needs: [changes, static, unit, ui, sql, build, mobile, dashboard_build, e2e, dashboard_e2e]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        continue-on-error: true
-        with:
-          pattern: test-report-*
-          path: reports/
-          merge-multiple: true
+          name: test-report
+          path: |
+            reports/
+            !reports/theme-screens/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Failure report (QG-27)
+        if: always()
         env:
-          NEEDS: ${{ toJSON(needs) }}
+          STEPS: ${{ toJSON(steps) }}
         run: node scripts/ci/report-failures.mjs reports
-      - name: Aggregate (QG-01)
-        env:
-          NEEDS: ${{ toJSON(needs) }}
-          EVENT: ${{ github.event_name }}
-          RELEASE: ${{ contains(github.event.pull_request.labels.*.name, 'release') || contains(github.event.pull_request.labels.*.name, 'release-candidate') || startsWith(github.head_ref, 'release/') }}
-        run: node scripts/ci/verify-needs.mjs

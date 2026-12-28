@@ -84,3 +84,10 @@ unless a line says so.
 - No research: `scripts/ops/data/efsa-drv.json` (EFSA DRV Finder, re-use with EFSA named) is loaded into the table
   `food_reference_values`. It holds energy, macronutrients, fibre, sugars and sodium only; extending the extract with
   vitamins and minerals is a follow-up. No screen shows it yet (Task 933).
+
+## Staging after the loads (counted 2026-12-28)
+
+Open Food Facts 50,103 rows: energy 16,410, all four macros 16,036, portion 13,394, category 10,406, micronutrients
+2,792, declared allergens 407. USDA 8,167 rows: all four macros 8,157, portion 4,404, category 8,167, micronutrients
+8,138. Dishes and recipes catalog 265 rows. Exercises 1,646: instructions 1,087, images on 516 (518 files). Generic food
+photos 227 rows. EFSA reference values 253 rows. No screen shows the new fields yet.

@@ -48048,7 +48048,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). docs/data-sources.md; the later types were Tasks 984 to 993.",
+      "evidence": "PR #550 merged; every data type is recorded in docs/data-sources.md as loaded or not found. Type pull requests: #551-#556, #558-#561.",
       "history": [
         {
           "date": "2026-12-27",
@@ -48076,7 +48076,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #551 merged; staging reload follows.",
+      "evidence": "PR #551 merged and reloaded. Staging counted 2026-12-28 after the loads: 407 Open Food Facts products with declared allergens.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48103,7 +48103,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #552 merged; CI and Deploy of the main tip with it green on 2026-12-28 (run 52221832595, deploy 52222412336). Catalog rows after reload not checked.",
+      "evidence": "PR #552 merged and loaded. Staging counted 2026-12-28 after the loads: 1,646 exercises with difficulty.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48129,7 +48129,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #553 merged; CI and Deploy of the main tip with it green on 2026-12-28 (run 52221832595, deploy 52222412336). Catalog rows after reload not checked.",
+      "evidence": "PR #553 merged and loaded. Staging counted 2026-12-28 after the loads: 13,394 Open Food Facts products with a portion.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48155,7 +48155,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #554 merged; CI and Deploy of the main tip with it green on 2026-12-28 (run 52221832595, deploy 52222412336). Catalog rows after reload not checked.",
+      "evidence": "PR #554 merged and loaded. Staging counted 2026-12-28 after the loads: category on 10,406 Open Food Facts and 8,167 USDA rows.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48181,7 +48181,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Merged in pull request 555; now shown per product.",
+      "evidence": "PR #555 merged and loaded. Staging counted 2026-12-28 after the loads: micronutrients on 2,792 Open Food Facts and 8,138 USDA rows.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48234,7 +48234,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Merged in pull request 556; staging import run 52244530919.",
+      "evidence": "PR #556 merged and loaded. Staging counted 2026-12-28 after the loads: 253 reference value rows.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48264,7 +48264,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Merged in pull request 558; now shown in the exercise detail, marked unreviewed.",
+      "evidence": "PR #558 merged, loaded after PR #560. Staging counted 2026-12-28 after the loads: instructions on 1,087 exercises, unreviewed.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48292,7 +48292,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Merged in pull request 559; now shown in the exercise detail.",
+      "evidence": "PR #559 merged, loaded after PR #560. Staging counted 2026-12-28 after the loads: 518 images for 516 exercises.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48320,7 +48320,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Merged in pull request 561; now shown on the product.",
+      "evidence": "PR #561 merged and loaded. Staging counted 2026-12-28 after the loads: 227 photo rows.",
       "history": [
         {
           "date": "2026-12-28",

@@ -3,11 +3,11 @@
 // the list. Offline, "Personalizează" is unavailable with `k:dashboard.offline` (ADR-010). The edit UI is its own chunk,
 // loaded on "Personalizează", so the start bundle stays in its budget (D-481). SCR-010 and SCR-069 differ only in the
 // registry, the views, the account's enabled features and the empty text.
-import { lazy, Suspense, useEffect, useMemo, useRef, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactElement, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
 import type { Surface, WidgetRegistry } from '@reps/shared/dashboard';
 import type { AccountId } from '@reps/shared/ids';
-import { Button } from '../../ui-kit/index.ts';
+import { Button, lazySection } from '../../ui-kit/index.ts';
 import { useOnlineStatus, useServices } from '../services.tsx';
 import { DashboardGrid, type WidgetViews } from './DashboardGrid.tsx';
 import { QuietWidgets } from './quiet-widgets.ts';
@@ -17,8 +17,8 @@ import { WIDGET_SPECS } from './specs.ts';
 import { useDashboard, type DashboardInput } from './useDashboard.ts';
 
 const loadEdit = () => import('./EditMode.tsx');
-const WidgetToolbar = lazy(() => loadEdit().then((m) => ({ default: m.WidgetToolbar })));
-const EditControls = lazy(() => loadEdit().then((m) => ({ default: m.EditControls })));
+const WidgetToolbar = lazySection(() => loadEdit().then((m) => m.WidgetToolbar));
+const EditControls = lazySection(() => loadEdit().then((m) => m.EditControls));
 
 export type DashboardHostProps = {
   surface: Surface;
@@ -102,20 +102,12 @@ export function DashboardHost({
           views={views}
           toolbar={
             dashboard.editing
-              ? (placement, index) => (
-                  <Suspense fallback={null}>
-                    <WidgetToolbar ctx={ctx} placement={placement} index={index} />
-                  </Suspense>
-                )
+              ? (placement, index) => <WidgetToolbar ctx={ctx} placement={placement} index={index} />
               : undefined
           }
         />
       </QuietWidgets>
-      {dashboard.editing ? (
-        <Suspense fallback={null}>
-          <EditControls ctx={ctx} />
-        </Suspense>
-      ) : null}
+      {dashboard.editing ? <EditControls ctx={ctx} /> : null}
     </>
   );
 }

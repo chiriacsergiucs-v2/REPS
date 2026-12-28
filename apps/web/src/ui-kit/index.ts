@@ -41,5 +41,6 @@ export { focusControl, focusFirstInvalid } from './focusFirstInvalid.ts';
 export { useFocusWhenLost } from './useFocusWhenLost.ts';
 export { useFocusRefusal } from './useFocusRefusal.ts';
 export { uniqueNames } from '@reps/i18n';
+export { lazySection } from './lazySection.tsx';
 export { useFocusAfterRemoval } from './useFocusAfterRemoval.ts';
 export { repeatedNames } from './repeatedNames.ts';

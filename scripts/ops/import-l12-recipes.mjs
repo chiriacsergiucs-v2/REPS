@@ -12,13 +12,20 @@
 //
 // Needs `pdftotext` (poppler-utils), and without --dry-run also REPS_DB_URL and psql.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isMain } from '../lib/is-main.mjs';
 import { ImportError, parserEnv, upsert as upsertCatalog } from './import-food-catalog.mjs';
+import { psqlNumber } from './psql.mjs';
 
 export const SOURCE_URL = 'https://mta.ro/wp-content/uploads/2023/03/bibliografie%20concurs%20bucatari.pdf';
+// The downloaded PDF as it was read on 2026-12-28; a changed one is checked again before it is parsed.
+export const SOURCE_SHA256 = '6ecbe6a8de4dc996abdf4fda0adab10f4abdc019725fdb6034cab0fde3040edd';
+// About half of the 334 recipes and 260 catalog rows read on 2026-12-28.
+const MIN_RECIPES = 167;
+const MIN_CATALOG = 130;
 const PORTIONS = 10;
 const INGREDIENTS = new URL('./data/l12-ingredients.tsv', import.meta.url);
 const UNITS = { g: ['g', 1], gr: ['g', 1], kg: ['g', 1000], ml: ['mL', 1], l: ['mL', 1000], buc: ['piece', 1] };
@@ -249,19 +256,7 @@ export function catalogRows(recipes, dishes, table, fetchedAt) {
 function upsertRecipes(databaseUrl, rows) {
   const data = Buffer.from(JSON.stringify(rows), 'utf8').toString('base64');
   const sql = `select private.food_library_upsert(convert_from(decode('${data}', 'base64'), 'UTF8')::jsonb);`;
-  try {
-    return Number(
-      execFileSync('psql', [databaseUrl, '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=sqlstate'], {
-        input: sql,
-        encoding: 'utf8',
-        stdio: ['pipe', 'pipe', 'pipe'],
-        timeout: 120_000,
-      }).trim(),
-    );
-  } catch (error) {
-    const state = String(error.stderr ?? '').match(/ERROR:\s+([0-9A-Z]{5})/)?.[1];
-    throw new ImportError(`the upsert failed (${state ? `SQLSTATE ${state}` : `psql exit ${error.status ?? '?'}`})`);
-  }
+  return psqlNumber(databaseUrl, sql);
 }
 
 export async function run({ file, dryRun, databaseUrl, counts = {} }) {
@@ -275,7 +270,10 @@ export async function run({ file, dryRun, databaseUrl, counts = {} }) {
       });
       if (!response.ok) throw new ImportError(`the download answered HTTP ${response.status}`);
       pdf = join(directory, 'l12.pdf');
-      writeFileSync(pdf, Buffer.from(await response.arrayBuffer()));
+      const bytes = Buffer.from(await response.arrayBuffer());
+      if (createHash('sha256').update(bytes).digest('hex') !== SOURCE_SHA256)
+        throw new ImportError('the document changed since it was checked');
+      writeFileSync(pdf, bytes);
     }
     const text = execFileSync('pdftotext', ['-layout', pdf, '-'], {
       encoding: 'utf8',
@@ -299,6 +297,8 @@ export async function run({ file, dryRun, databaseUrl, counts = {} }) {
       written: 0,
     });
     if (!recipes.length) throw new ImportError('no recipe was read: the document or its format changed');
+    if (!file && (recipes.length < MIN_RECIPES || catalog.length < MIN_CATALOG))
+      throw new ImportError('far fewer recipes than expected');
     if (!dryRun) {
       counts.written = upsertRecipes(databaseUrl, recipes);
       if (catalog.length) counts.written += upsertCatalog(databaseUrl, catalog);

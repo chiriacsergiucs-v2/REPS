@@ -2,6 +2,7 @@
 // consent, while `onboarding_seen_at` is unset. Its children (the other app-open sheets) wait for the answer and stay
 // away for the launch that showed the walkthrough, so two sheets never stack. A failed read shows no walkthrough.
 import { lazy, Suspense, useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { DropOnError } from './DropOnError.tsx';
 import { useHealthConsent } from './HealthConsent.tsx';
 import { useServices } from './services.tsx';
 
@@ -33,9 +34,12 @@ export function OnboardingGate({ children }: { children: ReactNode }): ReactElem
   if (!accountId || checked?.accountId !== accountId) return null;
   if (!checked.due) return <>{children}</>;
   if (!checked.open) return null;
+  // A walkthrough that cannot load was not shown: the other sheets go on, and it stays unseen for a later launch.
   return (
-    <Suspense fallback={null}>
-      <OnboardingSheet onDone={() => setChecked({ accountId, due: true, open: false })} />
-    </Suspense>
+    <DropOnError onError={() => setChecked({ accountId, due: false, open: false })}>
+      <Suspense fallback={null}>
+        <OnboardingSheet onDone={() => setChecked({ accountId, due: true, open: false })} />
+      </Suspense>
+    </DropOnError>
   );
 }

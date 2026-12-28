@@ -11,7 +11,6 @@
 // --dry-run counts and touches no database. Without it REPS_DB_URL is needed (database owner; psql on the PATH).
 // Upserts are idempotent per (source, source_code), so a failed run is simply run again. A product that left the dump
 // stays in the table.
-import { execFileSync } from 'node:child_process';
 import { createReadStream } from 'node:fs';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -20,13 +19,17 @@ import { createGunzip } from 'node:zlib';
 import { isMain } from '../lib/is-main.mjs';
 import { offCategory } from './food-categories.mjs';
 import { MICRONUTRIENTS, offMicronutrients } from './food-micronutrients.mjs';
+import { ImportError, psqlNumber } from './psql.mjs';
+
+export { ImportError };
 
 export const DUMP_URL = 'https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz';
 const BATCH_SIZE = 1000;
 // The export redirects to its object storage; no other host is followed.
 const HOSTS = new Set(['static.openfoodfacts.org', 'openfoodfacts-ds.s3.eu-west-3.amazonaws.com']);
 const MAX_LINE = 5_000_000;
-const UPSERT_TIMEOUT_MS = 120_000;
+// A downloaded export with fewer kept products is cut or changed; about half of the 50102 seen on 2026-12-28.
+const MIN_KEPT = 25_000;
 // A product is Romanian when it is sold in Romania, carries a Romanian (594) barcode, is sold by a Romania-only store
 // or has a name only Romanian writes (ș, ț with a comma, or these words).
 const RO_NAME = /[șț]|(?<!\p{L})(fără|brânză|branza|cașcaval|cascaval|iaurt|smântână|smantana|pâine|zahăr)(?!\p{L})/iu;
@@ -58,9 +61,11 @@ const inRange = (grams) => grams >= 1 && grams <= 2000;
 const GRAMS = /^(\d+(?:[.,]\d+)?)\s*(g|gr|grame|kg)\.?\s*,?\s*[e℮]?$/i;
 const MULTIPACK = /^\d+\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*(?:g|gr|grame)\.?\s*[e℮]?$/i;
 const number = (text) => Number(text.replace(',', '.'));
+// A stored string: no NUL (Postgres refuses it) and no half of a surrogate pair left by the cut.
+const stored = (text, max) => text.replaceAll('\0', '').slice(0, max).toWellFormed().trim();
 
 function servingPortion(cell) {
-  const size = cell('servingSize').slice(0, 40).trim();
+  const size = stored(cell('servingSize'), 40);
   const stated = size.match(GRAMS);
   const grams = Number(cell('servingQuantity')) || (stated && stated[2].toLowerCase() !== 'kg' ? number(stated[1]) : 0);
   return inRange(grams) ? { label: size || 'porție', grams: round1(grams) } : null;
@@ -92,7 +97,7 @@ export function facts(cell) {
   const code = (tag) => ALLERGENS.get(tag.trim().toLowerCase().replace(/^en:/, '').replaceAll(' ', '-')) ?? [];
   const allergens = [...new Set(tags.flatMap(code))];
   if (allergens.length) out.allergens = allergens;
-  const ingredients = cell('ingredients').replaceAll('\0', '').slice(0, 1000).trim();
+  const ingredients = stored(cell('ingredients'), 1000);
   if (ingredients) out.ingredients = ingredients;
   const portion = servingPortion(cell) ?? packagePortion(cell);
   if (portion) out.portions = [portion];
@@ -148,8 +153,6 @@ export function columnIndexes(header) {
   );
 }
 
-export class ImportError extends Error {}
-
 // 1 kcal = 4.184 kJ. The export's `energy_100g` is in kJ.
 function fromKilojoules(cells, indexes, row) {
   const kj = Number(cells[indexes.energyKj].trim() || cells[indexes.energyAny].trim() || NaN);
@@ -177,7 +180,7 @@ export function mapLine(line, indexes, width, fetchedAt) {
   if (!sourceCode || sourceCode.length > 200 || sourceCode.includes('\0')) return { skip: 'noCode' };
   if (!name || [...name].length > 2000 || name.includes('\0')) return { skip: 'noName' };
   // The first of the comma separated brands; also a search word.
-  const brand = cells[indexes.brands].split(',')[0].trim().slice(0, 200) || null;
+  const brand = stored(cells[indexes.brands].split(',')[0].trim(), 200) || null;
   const row = {
     source: 'open_food_facts',
     sourceCode,
@@ -191,15 +194,18 @@ export function mapLine(line, indexes, width, fetchedAt) {
     category: offCategory(cells[indexes.pnnsGroup].trim(), cells[indexes.categories].trim()),
   };
   let invalid = 0;
+  // A macro above 100 g per 100 g cannot be right; no energy is derived from kJ beside it.
+  let excess = false;
   for (const field of NUMBERS) {
     const text = cells[indexes[field]].trim();
     const value = text === '' ? null : Number(text);
-    const max = field === 'energyKcalPer100g' ? MAX_KCAL : Number.MAX_VALUE;
+    const max = field === 'energyKcalPer100g' ? MAX_KCAL : 100;
+    if (field !== 'energyKcalPer100g' && value > max) excess = true;
     const ok = value === null || (value >= 0 && value <= max);
     if (!ok) invalid += 1;
     row[field] = ok ? value : null;
   }
-  if (row.energyKcalPer100g === null) row.energyKcalPer100g = fromKilojoules(cells, indexes, row);
+  if (row.energyKcalPer100g === null && !excess) row.energyKcalPer100g = fromKilojoules(cells, indexes, row);
   const grade = cells[indexes.nutriscoreGrade].trim();
   if (!GRADES.has(grade) && !NO_GRADE.has(grade)) invalid += 1;
   row.nutriscoreGrade = GRADES.has(grade) ? grade : null;
@@ -239,19 +245,7 @@ export function parserEnv() {
 export function upsert(databaseUrl, rows) {
   const data = Buffer.from(JSON.stringify(rows), 'utf8').toString('base64');
   const sql = `select private.food_catalog_upsert(convert_from(decode('${data}', 'base64'), 'UTF8')::jsonb);`;
-  try {
-    const out = execFileSync('psql', [databaseUrl, '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=sqlstate'], {
-      input: sql,
-      encoding: 'utf8',
-      stdio: ['pipe', 'pipe', 'pipe'],
-      timeout: UPSERT_TIMEOUT_MS,
-    });
-    return Number(out.trim());
-  } catch (error) {
-    // The thrown error carries the command line (with the URL), so only its code leaves this function.
-    const state = String(error.stderr ?? '').match(/ERROR:\s+([0-9A-Z]{5})/)?.[1];
-    throw new ImportError(`the upsert failed (${state ? `SQLSTATE ${state}` : `psql exit ${error.status ?? '?'}`})`);
-  }
+  return psqlNumber(databaseUrl, sql);
 }
 
 async function source(file) {
@@ -327,6 +321,8 @@ export async function run({ file, dryRun, databaseUrl, counts = {} }) {
   await feed;
   flush();
   if (!counts.kept) throw new ImportError('no Romanian product was found: the export or its format changed');
+  // Known only at the end: the batches already upserted stay.
+  if (!file && counts.kept < MIN_KEPT) throw new ImportError('far fewer Romanian products than expected');
   return counts;
 }
 

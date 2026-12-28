@@ -4,6 +4,7 @@
 import { lazy, Suspense, useEffect, useState, type ReactElement } from 'react';
 import { civilDateAt, deviceZone } from '@reps/shared/time';
 import { recallDue } from '../domains/identity/index.ts';
+import { DropOnError } from './DropOnError.tsx';
 import { useHealthConsent } from './HealthConsent.tsx';
 import { useServices } from './services.tsx';
 
@@ -33,8 +34,10 @@ export function RecallGate(): ReactElement | null {
   if (data.signInLink?.waiting()) return null;
   if (!accountId || checked?.accountId !== accountId || !checked.due) return null;
   return (
-    <Suspense fallback={null}>
-      <RecallSheet onDone={() => setChecked({ accountId, due: false })} />
-    </Suspense>
+    <DropOnError onError={() => setChecked({ accountId, due: false })}>
+      <Suspense fallback={null}>
+        <RecallSheet onDone={() => setChecked({ accountId, due: false })} />
+      </Suspense>
+    </DropOnError>
   );
 }

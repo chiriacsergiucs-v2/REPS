@@ -21,6 +21,8 @@ const BASE = 'https://fdc.nal.usda.gov/fdc-datasets/';
 export const FOUNDATION_URL = `${BASE}FoodData_Central_foundation_food_json_2026-10-29.zip`;
 export const SR_LEGACY_URL = `${BASE}FoodData_Central_sr_legacy_food_csv_2018-04.zip`;
 const BATCH_SIZE = 1000;
+// About half of the 8167 foods kept from both downloads on 2026-12-28.
+const MIN_KEPT = 4000;
 const NAMES = new URL('./data/usda-names-ro.tsv', import.meta.url);
 // FDC nutrient ids. Energy: Foundation foods carry Atwater specific (2048) or general (2047) instead of 1008.
 const ENERGY = [2048, 2047, 1008];
@@ -258,6 +260,7 @@ export async function run({ foundation, srLegacy, dryRun, databaseUrl, counts = 
       written: 0,
     });
     if (!rows.length) throw new ImportError('no food was found: the download or its format changed');
+    if (!foundation && !srLegacy && rows.length < MIN_KEPT) throw new ImportError('far fewer foods than expected');
     for (let i = 0; !dryRun && i < rows.length; i += BATCH_SIZE)
       counts.written += upsert(databaseUrl, rows.slice(i, i + BATCH_SIZE));
     return counts;

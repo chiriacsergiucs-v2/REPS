@@ -42,6 +42,13 @@ jest.mock('../../src/features/identity/ConsentGate.tsx', () => ({
   ConsentGate: ({ children }: { children: ReactNode }) => children,
   consentScreenLayout: undefined,
 }));
+jest.mock('../../src/features/RefusedSaves.tsx', () => ({
+  RefusedSaves: ({ children }: { children: ReactNode }) => children,
+}));
+jest.mock('../../src/session/session.tsx', () => ({
+  ...jest.requireActual('../../src/session/session.tsx'),
+  useSession: () => ({ account: null }),
+}));
 jest.mock('../../src/session/health-consent.tsx', () => ({
   HealthConsentProvider: ({ children }: { children: ReactNode }) => children,
 }));

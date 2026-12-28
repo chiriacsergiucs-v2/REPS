@@ -2,7 +2,7 @@
 // chosen on this device, and its equipment tags. Pressing the chosen place again clears the choice. Tags are free text and
 // none is offered (Question 18). A stale answer reloads the places and says so (BR-020). Owner-only, no trainer path.
 // Not here: the equipment an exercise needs (C-ST-47) has no drawing, and a place cannot be renamed or deleted (no command).
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import type { CommandError } from '@reps/backend';
 import { pluralText, t } from '@reps/i18n';
 import { tPlaces } from '@reps/i18n/places';
@@ -39,7 +39,8 @@ function TextDialog(props: {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [box, refused] = useFocusRefusal<HTMLDivElement>();
+  const [box, refused] = useFocusRefusal<HTMLFormElement>();
+  const formId = useId();
   const refuse = (message: string) => {
     setError(message);
     refused();
@@ -59,19 +60,28 @@ function TextDialog(props: {
       dirty={text.trim() !== ''}
       onClose={onClose}
       footer={
-        <Button variant="primary" busy={busy} onPress={() => void save()}>
+        <Button variant="primary" busy={busy} type="submit" form={formId}>
           {t('action.save')}
         </Button>
       }
     >
-      <div ref={box} style={{ display: 'contents' }}>
+      <form
+        id={formId}
+        ref={box}
+        style={{ display: 'contents' }}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
         <TextField
           label={label}
           value={text}
           onChange={(next) => (setText(next), setError(null))}
           {...(error ? { error } : {})}
         />
-      </div>
+      </form>
     </Dialog>
   );
 }

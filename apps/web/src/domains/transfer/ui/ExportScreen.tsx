@@ -3,17 +3,17 @@
 // device. The base format is the comma variant of docs/flow-10/owner-decisions.md, decided
 // 2026-12-14 (OPEN-312, D-476; model/export-csv.ts, EXPORT_FORMAT). Online only. Moved from src/domains/strength (G-038); unchanged
 // behaviour (the root class is now `export`, with the same rules in transfer.css).
-import { lazy, Suspense, useState, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
-import { Button, useDocumentTitle } from '../../../ui-kit/index.ts';
+import { Button, lazySection, useDocumentTitle } from '../../../ui-kit/index.ts';
 import { formatExportCsv, type ExportHeaders } from '@reps/domain-transfer/model';
 import type { SaveFile, TransferContext } from './shared.tsx';
 import './transfer.css';
 
 // Task 98: the food section is its own chunk (start bundle budget, QG-18, D-481).
-const FoodExportSection = lazy(() => import('./FoodExportSection.tsx'));
-const JournalExportSection = lazy(() => import('./JournalExportSection.tsx'));
+const FoodExportSection = lazySection(() => import('./FoodExportSection.tsx').then((m) => m.default));
+const JournalExportSection = lazySection(() => import('./JournalExportSection.tsx').then((m) => m.default));
 
 const exportHeaders = (): ExportHeaders => ({
   sessionId: t('export.col.sessionId'),
@@ -79,10 +79,8 @@ export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext
           {t('export.failed')}
         </p>
       ) : null}
-      <Suspense fallback={null}>
-        <FoodExportSection ctx={ctx} save={save} />
-        <JournalExportSection ctx={ctx} save={save} />
-      </Suspense>
+      <FoodExportSection ctx={ctx} save={save} />
+      <JournalExportSection ctx={ctx} save={save} />
     </section>
   );
 }

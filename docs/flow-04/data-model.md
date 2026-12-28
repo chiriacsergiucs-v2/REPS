@@ -1,6 +1,7 @@
 # FLOW 04 — Data model (second pass)
 
 - Revision 2026-12-24: `Profile` gains `onboarding_seen_at timestamptz null` (Task 479); the device store gains `settings`, one record per account for the accent (Task 229, ADR-010).
+- **Revision 2026-12-28 (audit; change class C2, ADR-025):** catalog columns added by `20261231240000` to `20261231270000`: food `facts`, `category`, `micronutrients`; exercise `muscles`, `secondary_muscles`, `difficulty`, `mechanic`, `force`. `20261231300000` adds finite-date checks on five date columns; `20261231310000` stores only `category` and `canWrite` in circle invitation permissions, drops a circle's expired invitations on a new invite and indexes `platform_operations (actor_id)`.
 - **Revision 2026-12-27 (audit A8-3, A8-4, SEC-1, SEC-3, SEC-4, SEC-5, COR-3, COR-4; change class C4, cites ADR-009 and
   ADR-025):** documents what the migrations already hold: the library recipe tables and their search column, recipe
   steps, `food_recipes.copied_lines` and the nullable `batch_weight_grams`, the catalog's `brand` and `aliases`, the

@@ -2,13 +2,13 @@
 // Screens are composed here from each domain's public index (EN-3); links between domains are built from the route
 // constants (UI-D02). Each domain's screens load on demand in their own route chunk (G-092); the start chunk holds the
 // shell, sign-in, the account screen and the journal.
-import { Fragment, Suspense, useEffect, type ReactElement, lazy } from 'react';
+import { Fragment, Suspense, useEffect, type ReactElement } from 'react';
 import { clearHeldInvitation, ConnectionBanner } from '../domains/consent/index.ts';
 import { AccentSection, AccountScreen, ConsentScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
 import { applyAppearance, restoreAccent, saveDefaults, watchEnvironment } from '../platform/appearance/index.ts';
 import { config } from '../platform/config.ts';
 import type { MessageKey } from '@reps/i18n';
-import { LoadingState } from '../ui-kit/index.ts';
+import { lazySection, LoadingState } from '../ui-kit/index.ts';
 import { AppShell } from './AppShell.tsx';
 import { WithBack } from './BackButton.tsx';
 import { ConsentRedirect, HealthConsentProvider, isJournalPath, useHealthConsent } from './HealthConsent.tsx';
@@ -50,13 +50,14 @@ function JournalBanner(): ReactElement {
   );
 }
 
-// The route chunks (G-092). A chunk that fails to load throws to RouteErrorBoundary, which offers a retry.
+// The route chunks (G-092). A chunk that fails to load throws to RouteErrorBoundary, which offers a retry. An optional
+// part of a screen (`lazySection`) catches its own and leaves the screen in place.
 /** SCR-002 after a withdrawal (ADR-049), loaded on demand so the start chunk carries no food commands. */
-const DeleteFoodData = lazy(() => import('./DeleteFoodData.tsx').then((m) => ({ default: m.DeleteFoodData })));
+const DeleteFoodData = lazySection(() => import('./DeleteFoodData.tsx').then((m) => m.DeleteFoodData));
 /** The client's due questionnaire on SCR-010 (F-073, Task 461), loaded on demand. */
 const QuestionnairePrompt =
   __FEATURE_F_073__ && __FEATURE_F_020__
-    ? lazy(() => import('./QuestionnairePrompt.tsx').then((m) => ({ default: m.QuestionnairePrompt })))
+    ? lazySection(() => import('./QuestionnairePrompt.tsx').then((m) => m.QuestionnairePrompt))
     : null;
 const FoodRoute = lazyRoute(() => import('./screens-food.tsx').then((m) => m.FoodRoute));
 const StrengthRoute = lazyRoute(() => import('./screens-strength.tsx').then((m) => m.StrengthRoute));
@@ -208,11 +209,7 @@ function AccountRoute(): ReactElement {
               onChanged: set,
               ...(__FEATURE_F_109__ || __FEATURE_F_118__
                 ? {
-                    withdrawnActions: (
-                      <Suspense fallback={null}>
-                        <DeleteFoodData accountId={account.id} />
-                      </Suspense>
-                    ),
+                    withdrawnActions: <DeleteFoodData accountId={account.id} />,
                   }
                 : {}),
             },
@@ -377,11 +374,7 @@ function Outlet(): ReactElement | null {
               __FEATURE_F_020__ ? (
                 <>
                   <JournalBanner />
-                  {QuestionnairePrompt ? (
-                    <Suspense fallback={null}>
-                      <QuestionnairePrompt />
-                    </Suspense>
-                  ) : null}
+                  {QuestionnairePrompt ? <QuestionnairePrompt /> : null}
                 </>
               ) : null
             }

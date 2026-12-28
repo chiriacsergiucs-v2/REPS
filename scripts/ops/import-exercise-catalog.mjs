@@ -7,11 +7,10 @@
 //   node scripts/ops/import-exercise-catalog.mjs [--dry-run] [--file <exercises.json>]
 //
 // Without --dry-run it needs REPS_DB_URL and psql. Upserts are idempotent per (source, id). Only counts are printed.
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isMain } from '../lib/is-main.mjs';
-import { ImportError } from './import-food-catalog.mjs';
+import { ImportError, psqlNumber } from './psql.mjs';
 
 export const SOURCE_URL =
   'https://raw.githubusercontent.com/yagizerentunay/open-exercise-atlas/main/dist/exercises.json';
@@ -55,19 +54,7 @@ export function toRows(exercises, names, aliases = new Map()) {
 function upsert(databaseUrl, rows) {
   const data = Buffer.from(JSON.stringify(rows), 'utf8').toString('base64');
   const sql = `select private.strength_exercise_catalog_upsert(convert_from(decode('${data}', 'base64'), 'UTF8')::jsonb);`;
-  try {
-    return Number(
-      execFileSync('psql', [databaseUrl, '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=sqlstate'], {
-        input: sql,
-        encoding: 'utf8',
-        stdio: ['pipe', 'pipe', 'pipe'],
-        timeout: 120_000,
-      }).trim(),
-    );
-  } catch (error) {
-    const state = String(error.stderr ?? '').match(/ERROR:\s+([0-9A-Z]{5})/)?.[1];
-    throw new ImportError(`the upsert failed (${state ? `SQLSTATE ${state}` : `psql exit ${error.status ?? '?'}`})`);
-  }
+  return psqlNumber(databaseUrl, sql);
 }
 
 export async function run({ file, dryRun, databaseUrl, counts = {} }) {

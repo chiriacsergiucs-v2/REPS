@@ -10,6 +10,7 @@ import { UpdateRequired } from './pwa/UpdateRequired.tsx';
 import { NAV_ITEMS, screenKey, screenQuery } from './routes.ts';
 import { useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
+import { RefusedSaveNotice } from './RefusedSaveNotice.tsx';
 import { StatusBanner } from './StatusBanner.tsx';
 import { TopBar } from './TopBar.tsx';
 
@@ -72,6 +73,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
         <div className="shell__content">
           <StatusBanner status={online ? (expired ? 'expired' : null) : 'offline'} />
           <UpdatePrompt />
+          {account ? <RefusedSaveNotice accountId={account.id} /> : null}
           <main id="main" ref={mainRef} tabIndex={-1} className="main">
             {updateRequired ? <UpdateRequired /> : children}
           </main>

@@ -3,7 +3,14 @@
 // which runs under row-level security, and the trainer object holds no way to set a mark (BR-046). A set answer is the
 // result of that operation id, not the state now (a replay returns the first result, ADR-010), so a screen reads again.
 // Kept apart from `FoodData` and `FoodTrainerReads` so the existing screens and their fakes are unchanged (EN-3).
-import { callFunction, readError, runCommand, type CommandError, type CommandName } from '@reps/backend';
+import {
+  callFunction,
+  readError,
+  retryCommand,
+  type CommandError,
+  type CommandName,
+  type RunOptions,
+} from '@reps/backend';
 import type { Invalid } from '@reps/shared/errors';
 import type { AccountId } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -20,7 +27,11 @@ type Read = (input: ReadInput) => Promise<Result<DayReview | null, DayReviewRead
 export interface FoodDayReviews {
   /** C-FO-67: the caller's own mark of the day; `null` when there is none or the day changed since. */
   getDayReview: Read;
-  /** C-FO-66: marks the caller's own day; the account is the session's, never an input. */
+  /**
+   * C-FO-66: marks the caller's own day; the account is the session's, never an input. The server takes the day's
+   * fingerprint when the command arrives, so an unconfirmed mark is not kept for the launch resend: sent later, it would
+   * mark entries the person has not reviewed. A retry passes the same operation id.
+   */
   setDayReviewed(
     input: { date: CivilDate },
     opts: CommandOptions,
@@ -52,8 +63,9 @@ const read: Read = async ({ clientId, date }) => {
 
 export const foodDayReviews: FoodDayReviews = {
   getDayReview: read,
-  async setDayReviewed({ date }, opts) {
-    const done = await runCommand<DayReview, Invalid<'journalDate'>>(SET, { p_journal_date: date }, opts);
+  async setDayReviewed({ date }, opts: RunOptions) {
+    const input = { p_journal_date: date };
+    const done = await retryCommand<DayReview, Invalid<'journalDate'>>(SET, input, opts.operationId, opts.send);
     return done.ok ? ok(toReview(done.value)) : done;
   },
 };

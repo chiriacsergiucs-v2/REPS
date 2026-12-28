@@ -46,7 +46,8 @@ unless a line says so.
 ## Vitamins and minerals
 
 - Round 1: **use** USDA FoodData Central (CC0; 8,141 rows) and Open Food Facts (about 2,800 rows). A value below 0 or
-  above a plausible bound is left empty.
+  above a plausible bound is left empty (scripts/ops/food-micronutrients.mjs). Stored in the database, not shown in the
+  app yet.
 
 ## Product photos
 

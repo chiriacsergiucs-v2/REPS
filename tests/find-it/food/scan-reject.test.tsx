@@ -60,4 +60,17 @@ describe('rejecting a scanned product', () => {
     expect(portion.value).toBe('150');
     expect(screen.queryByRole('button', { name: t('food.scan.fallback.reject') })).toBeNull();
   });
+
+  test('searching by name instead keeps the day of the form', async () => {
+    const { user } = renderApp({
+      route: '/mancare/scaneaza?data=2026-12-05',
+      account: CLIENT,
+      data: { food: fakeFood() },
+    });
+    await screen.findByRole('textbox', { name: t('food.form.name') });
+    await user.click(screen.getByRole('button', { name: t('food.scan.fallback.reject') }));
+    await user.click(await screen.findByRole('button', { name: t('food.scan.fallback.searchName') }));
+    await waitFor(() => expect(window.location.search).toContain('data=2026-12-05'));
+    expect(screen.queryByRole('button', { name: t('food.scan.fallback.reject') })).toBeNull();
+  });
 });

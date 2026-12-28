@@ -126,11 +126,6 @@ Gaps that existed on 2026-12-15, from the test matrix (`docs/flow-06/test-matrix
 
 ## Second autonomous run 2026-12-28
 
-| Task           | Change                                                                                                        | Missing test level | Should prove                                                                                                       |
-| -------------- | ------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Task 234       | day-review toggle on web and phone, trainer mark                                                              | ui                 | toggle marks and unmarks; a failed save keeps the state; trainer sees the mark only under the nutrition grant      |
-| Task 994       | exercise catalog detail (web and phone), phone product extras, category and credit under the comparison table | ui                 | detail shows instructions, illustrations and credit; phone extras open and retry; credit shows with a catalog food |
-| Task 334       | rejecting a wrongly scanned product                                                                           | ui                 | edits kept until discard is confirmed; date and meal carried to name search                                        |
-| Tasks 928, 929 | phone plan time and cost filters, phone trends values line                                                    | ui                 | filters narrow the list and say how many are shown; values line matches the chart                                  |
-| Task 994       | importer image prune                                                                                          | unit               | images gone from the source are removed and counted                                                                |
-| Run 2026-12-28 | audit fixes on dashboard, design lab, BottomSheet footer and Android Surface shadow                           | device             | contrast and focus on the dashboard; footer and shadow on a real phone                                             |
+| Task           | Change                                                                              | Missing test level | Should prove                                                           |
+| -------------- | ----------------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------- |
+| Run 2026-12-28 | audit fixes on dashboard, design lab, BottomSheet footer and Android Surface shadow | device             | contrast and focus on the dashboard; footer and shadow on a real phone |

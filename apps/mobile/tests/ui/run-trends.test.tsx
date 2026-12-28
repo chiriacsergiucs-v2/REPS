@@ -42,6 +42,8 @@ describe('trends', () => {
     await open(<TrendsScreen />);
     await retry();
     expect(await screen.findByText(tTrends('food.trends.protein'))).toBeTruthy();
+    // Task 929: the ends and the range of the day totals are written under each chart.
+    expect(screen.getAllByText(/Maxim: 2\.?000/).length).toBeGreaterThan(0);
     for (const title of [tTrends('food.trends.energy'), tTrends('food.trends.protein')]) {
       const toggle = () => screen.getByRole('button', { name: `${t('chart.showTable')}: ${title}` });
       expect(toggle()).toBeCollapsed();

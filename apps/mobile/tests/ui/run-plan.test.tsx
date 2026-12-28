@@ -3,6 +3,7 @@
 import { RID, RID2, TODAY, WEEKDAY, mockPorts, opId, open, press, recipe, recipeReads, retry } from './run-mocks.ts';
 import { t } from '@reps/i18n';
 import { tPlan } from '@reps/i18n/food-plan';
+import { tRecipe } from '@reps/i18n/food-recipe';
 import { weekStartOf } from '@reps/domain-food';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import SlotsRoute from '../../app/(app)/food/plan/slots.tsx';
@@ -211,4 +212,16 @@ describe('plan builder recipes', () => {
       expect(await screen.findByRole('checkbox', { name: `Terci, ${slot.label}` })).toBeTruthy();
     }
   });
+});
+
+// Task 928: the add dialog's cook-time filter narrows what is offered and says how many are left.
+it('filters the offered recipes by cook time and says how many are shown', async () => {
+  planReads();
+  recipeReads([recipe({ cookMinutes: 10 }), recipe({ id: RID2, name: 'Supă', cookMinutes: 45 })]);
+  await open(<PlanScreen />);
+  await press(tPlan('food.plan.add'));
+  await fireEvent.press(screen.getByRole('radio', { name: tRecipe('food.filter.under15') }));
+  expect(screen.getByRole('radio', { name: 'Terci' })).toBeTruthy();
+  expect(screen.queryByRole('radio', { name: 'Supă' })).toBeNull();
+  expect(screen.getByText(tRecipe('food.filter.optionsShown', { n: '1' }))).toBeTruthy();
 });

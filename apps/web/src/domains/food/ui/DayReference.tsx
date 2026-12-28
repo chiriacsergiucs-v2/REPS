@@ -1,6 +1,6 @@
 // Vitamins, minerals and the EFSA reference values of the day (Task 933, under SCR-011): a disclosure that reads only when
 // opened. Age and sex are optional, never preset, and stay on this device. A value nobody stated is unknown, never zero.
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import {
   comparisonLines,
   entriesSignature,
@@ -48,6 +48,7 @@ function Body({ date, accountId, entries, reloadKey }: Props): ReactElement {
   const [notSaved, setNotSaved] = useState(false);
   // "Nu aleg" is kept as no sex; this only shows that the person picked it, so nothing is preset.
   const [declined, setDeclined] = useState(false);
+  const edited = useRef(false);
   const [load, setLoad] = useState<{ key: string; day?: Day; error?: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const key = `${accountId}:${date}:${entriesSignature(entries)}`;
@@ -56,7 +57,8 @@ function Body({ date, accountId, entries, reloadKey }: Props): ReactElement {
     let live = true;
     // A record that cannot be read leaves both unchosen; nothing is assumed.
     void foodReferenceReads.readProfile(accountId).then((found) => {
-      if (!live || !found.ok) return;
+      // What the person already changed wins over a late read.
+      if (!live || !found.ok || edited.current) return;
       setProfile(found.value);
       setAge(found.value.age === null ? '' : String(found.value.age));
     });
@@ -79,6 +81,7 @@ function Body({ date, accountId, entries, reloadKey }: Props): ReactElement {
   }, [key, reloadKey, attempt]);
 
   const choose = (next: ReferenceProfile) => {
+    edited.current = true;
     setProfile(next);
     void foodReferenceReads.saveProfile(accountId, next).then((saved) => setNotSaved(!saved.ok));
   };
@@ -116,7 +119,15 @@ function Body({ date, accountId, entries, reloadKey }: Props): ReactElement {
       <p className="food__meta">{tFoodExtras('food.drv.deviceOnly')}</p>
       {notSaved ? <p className="food__meta">{tFoodExtras('food.drv.notSaved')}</p> : null}
       {view === null ? <LoadingState rows={2} /> : null}
-      {view?.error ? <ReadError text={readFailureText(view.error)} onRetry={() => setAttempt((n) => n + 1)} /> : null}
+      {view?.error ? (
+        <ReadError
+          text={readFailureText(view.error)}
+          onRetry={() => {
+            setLoad(null);
+            setAttempt((n) => n + 1);
+          }}
+        />
+      ) : null}
       {day ? (
         <>
           <h2>{tFoodExtras('food.drv.compare')}</h2>

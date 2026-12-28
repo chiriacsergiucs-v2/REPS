@@ -35,6 +35,14 @@ describe('referenceAnswer', () => {
     expect(referenceAnswer(iron, 'iron_mg', { age: 30, sex: null })).toEqual({ kind: 'need_sex' });
   });
 
+  test('sex is asked only when it changes the answer', () => {
+    const same = [
+      row('Dietary Fibre', 'Female', { AIs: 25, 'AIs Unit': 'g/day' }),
+      row('Dietary Fibre', 'Male', { AIs: 25, 'AIs Unit': 'g/day' }),
+    ];
+    expect(referenceAnswer(same, 'fibre', { age: 30, sex: null })).toMatchObject({ kind: 'value', value: 25 });
+  });
+
   test('the value is the row of the age and sex, in its own unit', () => {
     expect(referenceAnswer([fibre], 'fibre', { age: 30, sex: null })).toEqual({
       kind: 'value',

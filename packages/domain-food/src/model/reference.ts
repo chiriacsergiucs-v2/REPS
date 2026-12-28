@@ -112,8 +112,12 @@ export function referenceAnswer(
   const found = applicable(rows, name, age, sex);
   const [row] = found;
   if (!row) {
-    const bySex = sex === null && (['female', 'male'] as const).some((s) => applicable(rows, name, age, s).length > 0);
-    return { kind: bySex ? 'need_sex' : 'none' };
+    if (sex !== null) return { kind: 'none' };
+    // Rows for one sex each: ask only when the choice changes what can be shown.
+    const female = referenceAnswer(rows, nutrient, { age, sex: 'female' });
+    const male = referenceAnswer(rows, nutrient, { age, sex: 'male' });
+    if (JSON.stringify(female) === JSON.stringify(male)) return female;
+    return female.kind === 'value' || male.kind === 'value' ? { kind: 'need_sex' } : { kind: 'several' };
   }
   const column = INTAKE_COLUMNS.find(([key]) => typeof row.cells[key] === 'number');
   const stated = micro(row.cells[`${column?.[0] ?? 'PRIs'} Unit`]);

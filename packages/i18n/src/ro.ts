@@ -66,7 +66,8 @@ const roBase = {
   'state.savedOnDevice': 'Salvat pe acest dispozitiv',
   'error.generic': 'Ceva nu a funcționat. Încearcă din nou.',
   /** proposed here: a save resent at launch and refused by the server (D-427). */
-  'save.refused': 'O modificare rămasă de trimis nu a fost acceptată și nu s-a salvat. Verifică datele și salvează din nou.',
+  'save.refused':
+    'O modificare rămasă de trimis nu a fost acceptată și nu s-a salvat. Verifică datele și salvează din nou.',
   'error.denied': 'Nu mai ai acces la aceste date.',
   'banner.offline': 'Fără conexiune — se afișează ultimele date încărcate',
   'error.offlineAction': 'Fără conexiune. Încearcă din nou când ai internet.',

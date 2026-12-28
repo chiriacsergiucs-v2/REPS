@@ -18,13 +18,7 @@ import { tStory } from '@reps/i18n/w2food';
 import type { Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import {
-  dayStory,
-  mealStory,
-  STORY_FIELDS,
-  type StoryContent,
-  type StoryField,
-} from '@reps/domain-food/model';
+import { dayStory, mealStory, STORY_FIELDS, type StoryContent, type StoryField } from '@reps/domain-food/model';
 import { createStoryController, type FoodStorySettings, type StorySettings } from '@reps/domain-food';
 import { canShareFile, downloadFile, pictureFile, shareFile } from '../../../platform/share-picture.ts';
 import {

@@ -50,9 +50,9 @@ export function connection(databaseUrl) {
 /** Runs `sql` and returns the number it selects. `sqlstate` keeps row values out of error output. */
 export function psqlNumber(databaseUrl, sql, timeout = 120_000) {
   const { env: variables, password } = connection(databaseUrl);
-  const env = { ...process.env };
   // Inherited settings would win over the URL's.
-  for (const name of ['REPS_DB_URL', 'PGPASSWORD', 'PGSERVICE', 'PGHOSTADDR', 'PGDATABASE']) delete env[name];
+  const dropped = new Set(['REPS_DB_URL', 'PGPASSWORD', 'PGSERVICE', 'PGHOSTADDR', 'PGDATABASE']);
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !dropped.has(name)));
   Object.assign(env, variables);
   const directory = mkdtempSync(join(tmpdir(), 'reps-pg-'));
   try {

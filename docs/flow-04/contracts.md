@@ -2,6 +2,7 @@
 
 - Stage: RUN FLOW 04, second pass (04b), 2026-12-08. Data model: `data-model.md`; domains: `domains.md`; decisions:
   `adr/`, reconciled in `reconciliation.md`.
+- **Revision 2026-12-28 (audit; change class C2):** C-ST-51 `CatalogExercise` also answers `muscles` (migration `20261231240000`). C-PL-04: a resent command the server refuses stays on the device with `refused` (the error kind) and `input: null` until the person closes the notice; `transfer_import_batch` keeps its own. Dates of `food_log_saved_meal`, `food_repeat_entry`, `food_set_day_reviewed`, the suggestion commands, the questionnaire commands and `coaching_set_week_tag` refuse `infinity` as `invalid` (`20261231280000`). No other signature changes.
 - **Revision 2026-12-27 (audit A1-2, A8-2, SEC-1, SEC-3, SEC-4, SEC-5, COR-3, COR-4, owner decisions 2026-12-26; change
   class C4, cites ADR-009, ADR-010, ADR-012 and ADR-025):** adds C-ST-51 `searchExerciseCatalog`, C-CO-13 to C-CO-24
   (care circles), §2.9 social with C-SO-01 to C-SO-15 and the row of C-FO-101 `copyLibraryRecipe`; §3 lists their

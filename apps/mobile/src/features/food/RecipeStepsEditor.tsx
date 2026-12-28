@@ -13,7 +13,17 @@ import {
   type StepRow,
 } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
-import { AppText, Button, Card, ErrorCaption, Surface, TextButton, TextField, useAnnounce, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  Card,
+  ErrorCaption,
+  Surface,
+  TextButton,
+  TextField,
+  useAnnounce,
+  useTheme,
+} from '@reps/ui-native';
 import { useNavigation, usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';

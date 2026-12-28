@@ -209,9 +209,7 @@ function AccountRoute(): ReactElement {
               onChanged: set,
               ...(__FEATURE_F_109__ || __FEATURE_F_118__
                 ? {
-                    withdrawnActions: (
-                      <DeleteFoodData accountId={account.id} />
-                    ),
+                    withdrawnActions: <DeleteFoodData accountId={account.id} />,
                   }
                 : {}),
             },

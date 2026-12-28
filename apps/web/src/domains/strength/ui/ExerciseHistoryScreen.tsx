@@ -20,6 +20,7 @@ import {
   type WorkoutSession,
 } from '@reps/domain-strength/model';
 import { setSummary, shortDate, type StrengthContext } from './shared.tsx';
+import type { EffortParts } from './effort.tsx';
 import './strength.css';
 
 /** "116,67 kg": the estimate in ro-RO notation with the unit of the set (BR-015: never converted). */
@@ -55,11 +56,14 @@ export function ExerciseHistoryScreen({
   records: slot,
   progress,
   About,
+  effort,
 }: {
   ctx: StrengthContext;
   exerciseId: Uuid;
   records?: RecordsSlot | undefined;
   progress?: ProgressSlot | undefined;
+  /** F-050 parts (the read-only rating), passed only by a build that enables it (T-201). */
+  effort?: EffortParts | undefined;
   /** The catalog detail of the exercise (C-ST-52), given by the shell only while F-007 is enabled. */
   About?: ((props: { ctx: StrengthContext; exerciseId: Uuid }) => ReactElement | null) | undefined;
 }): ReactElement {
@@ -144,6 +148,7 @@ export function ExerciseHistoryScreen({
                     {shortDate(session.sessionDate, today)}
                   </a>
                   <span>{setSummary(set)}</span>
+                  {effort ? <effort.Marker set={set} /> : null}
                   {records?.newRecordSetIds.has(set.id) ? (
                     <strong className="strength__new-record">{t('exerciseHistory.newRecord')}</strong>
                   ) : null}

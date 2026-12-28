@@ -102,3 +102,31 @@ describe.each(WIDTHS)('Task 243 F-050 effort at %i px', (width) => {
     expect(screen.queryByText(UNRATED())).toBeNull();
   });
 });
+
+describe('Task 243 F-050 effort in workout history', () => {
+  function seed() {
+    const strength = fakeStrength();
+    const squat = strength.seedExercise('Genuflexiuni');
+    const set = { exercise: squat, load: '80', unit: 'kg' as const, reps: 5 };
+    const session = strength.seedSession({ date: '2026-12-01', sets: [set, set] });
+    Object.assign(strength.sessions.get(session.id)?.sets[0] ?? {}, { effort: 8 });
+    return { strength, routes: [`/antrenamente/sesiune/${session.id}`, `/antrenamente/exercitiu/${squat.id}`] };
+  }
+
+  test.each([0, 1])('history screen %i shows each set’s rating; unrated is not 0', async (screenIndex) => {
+    vi.stubGlobal('__FEATURE_F_050__', true);
+    const { strength, routes } = seed();
+    renderStrength({ route: routes[screenIndex] as string, strength });
+    expect(await screen.findByText(rated('8'))).toBeTruthy();
+    expect(screen.getByText(UNRATED())).toBeTruthy();
+    expect(screen.queryByText(rated('0'))).toBeNull();
+  });
+
+  test.each([0, 1])('T-201 with F-050 off history screen %i shows no rating', async (screenIndex) => {
+    const { strength, routes } = seed();
+    renderStrength({ route: routes[screenIndex] as string, strength });
+    expect((await screen.findAllByText(/80 kg × 5/)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(rated('8'))).toBeNull();
+    expect(screen.queryByText(UNRATED())).toBeNull();
+  });
+});

@@ -39,7 +39,8 @@ import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { SetFields, toForm, type FormValues } from './SetFields.tsx';
-import { commandText, setSummary } from './shared.ts';
+import { commandText, effortText, setSummary } from './shared.ts';
+import { FEATURE_F_050 } from '../feature-constants.ts';
 import { ConflictPanel } from '../ConflictPanel.tsx';
 import { LoadingLine } from '../ui.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -282,6 +283,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
               <ListRow
                 key={s.id}
                 title={setSummary(s)}
+                {...(FEATURE_F_050 ? { subtitle: effortText(s) } : {})}
                 trailing={
                   <View style={{ flexDirection: 'row' }}>
                     <IconButton

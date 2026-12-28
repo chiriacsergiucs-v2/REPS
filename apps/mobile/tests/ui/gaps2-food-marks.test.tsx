@@ -157,7 +157,7 @@ describe('the values of the comparison (Task 261)', () => {
     await press(tFoodMarks('food.compare.chooseFirst'));
     await fireEvent.changeText(screen.getByLabelText(t('food.catalog.search.label')), 'lapte');
     await press(t('food.catalog.search.submit'));
-    await fireEvent.press((await screen.findAllByText(/Lapte bun/))[0]!);
+    await fireEvent.press((await screen.findAllByText(/Lapte bun/))[0] as never);
     await press(tFoodMarks('food.compare.chooseSecond'));
     await press('Kefir');
     expect(screen.getByText(t('food.catalog.attribution'))).toBeTruthy();

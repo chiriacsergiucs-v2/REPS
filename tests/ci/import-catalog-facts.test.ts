@@ -144,6 +144,6 @@ describe('image importers (Tasks 991, 992, 994)', () => {
 
 test('an L-12 document other than the pinned one fails before it is read (Task 990)', async () => {
   vi.stubGlobal('fetch', async () => new Response('zz'));
-  await expect(importL12({ dryRun: true, databaseUrl: '' })).rejects.toThrow('the document changed');
+  await expect(importL12({ file: undefined, dryRun: true, databaseUrl: '' })).rejects.toThrow('the document changed');
   vi.unstubAllGlobals();
 });

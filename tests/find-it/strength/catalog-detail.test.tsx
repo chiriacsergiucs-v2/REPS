@@ -36,7 +36,7 @@ describe('catalog detail', () => {
     expect(await screen.findByText('Pasul unu')).toBeTruthy();
     expect(screen.getByText(tExerciseCatalog('detail.unreviewed'))).toBeTruthy();
     expect(screen.getByRole('img', { hidden: true }).getAttribute('src')).toBe('data:image/webp;base64,UklGRg==');
-    expect(document.querySelector('.strength__licence')?.textContent).toBe(mitLicenceText('Ana'));
+    expect(screen.getByText(mitLicenceText('Ana'), { normalizer: (text) => text })).toBeTruthy();
     expect(screen.getByText('https://movekit.com')).toBeTruthy();
   });
 

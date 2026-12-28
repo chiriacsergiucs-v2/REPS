@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(30);
+select plan(31);
 
 create function tap.def(p_sub uuid, p_rel uuid, p_q text, p_day int, p_base int, p_op uuid default gen_random_uuid())
 returns jsonb language sql as $$
@@ -54,6 +54,10 @@ select is(tap.seen(:c4, 'coaching_questionnaire_answers'), '2', 'the client read
 select is(tap.seen(:t2, 'coaching_questionnaires'), '0', 'T-018 an unconnected trainer reads nothing');
 -- AC5: SQL half only, no measurement event carries an answer (receipts keep the result by design).
 select ok(not exists (select 1 from public.measurement_events e where to_jsonb(e)::text like '%"da"%'), 'AC5 no event holds an answer');
+
+-- T-181: the log scan looks for these values, so an answer or question text written to a log fails the run.
+select is(tap.ans(:c4, :r4, '2026-12-07', array[tap.marker(459), '']::text, 1) #>> '{value,answers,0}', tap.marker(459),
+  'a marker answer is stored and returned to its client only');
 
 delete from public.consent_relationships where id = :r4;
 select is(tap.seen(:t, 'coaching_questionnaires'), '0', 'AC4 after the pair ends the trainer reads nothing');

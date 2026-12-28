@@ -8,6 +8,8 @@ import { download, prune, sha256, shrink, store } from '../../scripts/ops/image-
 import { columnIndexes, facts, mapLine } from '../../scripts/ops/import-food-catalog.mjs';
 import { facts as dishFacts, ingredientTable, run as importL12 } from '../../scripts/ops/import-l12-recipes.mjs';
 import { portions } from '../../scripts/ops/import-usda-foods.mjs';
+import { run as importExerciseImages } from '../../scripts/ops/import-exercise-images.mjs';
+import { run as importFoodImages } from '../../scripts/ops/import-food-images.mjs';
 
 const cell = (cells: Record<string, string>) => (key: string) => cells[key] ?? '';
 
@@ -134,6 +136,8 @@ describe('image importers (Tasks 991, 992, 994)', () => {
     const png = execFileSync('convert', ['-size', '900x600', 'xc:red', 'png:-']);
     const out = shrink(png, 300);
     expect(out.subarray(8, 12).toString()).toBe('WEBP');
+    const size = execFileSync('convert', ['webp:-', '-format', '%wx%h', 'info:-'], { input: out }).toString();
+    expect(size).toBe('300x200');
   });
 
   test('an empty set stores and removes nothing', () => {
@@ -145,5 +149,12 @@ describe('image importers (Tasks 991, 992, 994)', () => {
 test('an L-12 document other than the pinned one fails before it is read (Task 990)', async () => {
   vi.stubGlobal('fetch', async () => new Response('zz'));
   await expect(importL12({ file: undefined, dryRun: true, databaseUrl: '' })).rejects.toThrow('the document changed');
+  vi.unstubAllGlobals();
+});
+
+test('an image that is not the pinned one is refused by both image importers (Tasks 991, 992)', async () => {
+  vi.stubGlobal('fetch', async () => new Response('zz'));
+  await expect(importExerciseImages({ dryRun: true, databaseUrl: '' })).rejects.toThrow('an image changed');
+  await expect(importFoodImages({ dryRun: true, databaseUrl: '' })).rejects.toThrow('an image changed');
   vi.unstubAllGlobals();
 });

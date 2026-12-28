@@ -20,6 +20,9 @@ const ALIASES = new URL('./data/exercise-aliases.tsv', import.meta.url);
 // Exercises MoveKit (https://movekit.com, CC BY 4.0, commit 8aeb7b5) and free-exercise-db (Unlicense; the origin of its
 // text is unconfirmed, planning/legal.json) add to the atlas, with their Romanian names, prepared once.
 const EXTRA = new URL('./data/exercises-extra.json', import.meta.url);
+// Instruction steps of the atlas and free-exercise-db, translated by an AI model on 2026-12-28 and not yet reviewed,
+// keyed by `source:sourceCode`. MoveKit publishes none.
+const INSTRUCTIONS = new URL('./data/exercise-instructions-ro.json', import.meta.url);
 
 /** An exercise without a Romanian name is an error, never shown in another language. */
 // One vocabulary for the three sources.
@@ -80,9 +83,12 @@ export async function run({ file, dryRun, databaseUrl, counts = {} }) {
     ...toRows(JSON.parse(bytes.toString('utf8')), JSON.parse(readFileSync(NAMES, 'utf8')), aliases),
     ...JSON.parse(readFileSync(EXTRA, 'utf8')),
   ];
+  const instructions = JSON.parse(readFileSync(INSTRUCTIONS, 'utf8'));
+  for (const row of rows) row.instructions = instructions[`${row.source}:${row.sourceCode}`] ?? [];
   Object.assign(counts, {
     exercises: rows.length,
     withEquipment: rows.filter((row) => row.equipment.length).length,
+    withInstructions: rows.filter((row) => row.instructions.length).length,
     written: 0,
   });
   if (!dryRun) counts.written = upsert(databaseUrl, rows);

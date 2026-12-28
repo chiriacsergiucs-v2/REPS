@@ -5,7 +5,7 @@
 - **Revision 2026-12-28 (stored catalog data shown; change class C4, cites ADR-025):** C-FO-72, C-FO-73 and the favourites read also answer `CatalogProduct.category` (one of the 15 codes, or null). §2.4 adds C-FO-102 `readProductExtras` (migration `20261231370000`). Additive (QG-10). Impact: unit, SQL and find-it tests deferred (D-729).
 - **Revision 2026-12-28 (Task 234; change class C4, cites ADR-037 and its revision 2026-12-28):** §2.4 adds C-FO-103 `clearDayReview` (`food_clear_day_review`); §3 lists the function. Migration `20261231360000`. Screens: the client's mark on the food day and the trainer's read of it (web and native).
 - **Revision 2026-12-28 (exercise catalog detail; change class C4, cites ADR-009, ADR-012 and ADR-021):** adds C-ST-52
-  `getCatalogExercise` (migration `20261231360000`). C-ST-02 takes an optional `catalogExerciseId` (stored on the own
+  `getCatalogExercise` (migration `20261231380000`). C-ST-02 takes an optional `catalogExerciseId` (stored on the own
   exercise; `Exercise` gains `catalogExerciseId`, backfilled by exact unambiguous name). The web CSP `img-src` adds
   `data:` for the illustrations; no network origin is added.
 - **Revision 2026-12-28 (audit; change class C2):** C-ST-51 `CatalogExercise` also answers `muscles` (migration `20261231240000`). C-PL-04: a resent command the server refuses stays on the device with `refused` (the error kind) and `input: null` until the person closes the notice; `transfer_import_batch` keeps its own. Dates of `food_log_saved_meal`, `food_repeat_entry`, `food_set_day_reviewed`, the suggestion commands, the questionnaire commands and `coaching_set_week_tag` refuse `infinity` as `invalid` (`20261231300000`). No other signature changes.

@@ -48144,6 +48144,30 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 991,
+      "title": "Exercise illustrations in the database (Open Exercise Atlas)",
+      "epic": 5,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "—",
+      "history": [
+        {
+          "date": "2026-12-28",
+          "note": "Owner request of 2026-12-27 (docs/data-sources.md)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

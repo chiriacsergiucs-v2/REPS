@@ -160,6 +160,7 @@ insert into tap.exposed_function values
   ('public.food_delete_grocery_list(uuid)');                       -- C-FO-97
 -- day review (Task 232); one statement of its own.
 insert into tap.exposed_function values
+  ('public.food_clear_day_review(uuid,date)'),                    -- C-FO-102 (Task 234)
   ('public.food_set_day_reviewed(uuid,date)'),                    -- C-FO-66 (Task 232)
   ('public.food_get_day_review(uuid,date)');                       -- C-FO-67 (Task 232)
 -- food favourites (Task 258); one statement of its own.

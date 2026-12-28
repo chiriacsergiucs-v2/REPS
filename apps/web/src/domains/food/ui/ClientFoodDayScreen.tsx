@@ -17,10 +17,11 @@ import {
   StatusTag,
   ReadError,
 } from '../../../ui-kit/index.ts';
-import type { FoodTrainerReads } from '@reps/domain-food';
+import type { FoodTrainerDayReviews, FoodTrainerReads } from '@reps/domain-food';
 import { entryTime, type FoodEntry } from '@reps/domain-food/model';
 import { energyText, entryName, portionText } from './shared.ts';
 import type { TrainerGoalFormProps } from './TrainerGoalForm.tsx';
+import { ClientDayReviewMark } from './DayReview.tsx';
 import './food.css';
 
 export interface ClientFoodDayScreenProps {
@@ -42,6 +43,8 @@ export interface ClientFoodDayScreenProps {
   accountId?: AccountId | undefined;
   /** The goal form (F-093), passed only when the feature is enabled (ADR-015). Shown only while nutrition is shared. */
   GoalSlot?: ComponentType<TrainerGoalFormProps> | undefined;
+  /** The client's reviewed mark (F-039), passed only when the feature is enabled (ADR-015). */
+  reviews?: FoodTrainerDayReviews | undefined;
 }
 
 /** An answer for one request key (date and attempt); another key reads as loading, so a new day never shows the last. */
@@ -83,6 +86,9 @@ export function ClientFoodDayScreen(props: ClientFoodDayScreenProps): ReactEleme
         {title}
       </h1>
       <DateStepper mode="day" value={date} today={today} onChange={onDate} />
+      {props.reviews && nutritionShared && online ? (
+        <ClientDayReviewMark key={`${clientId}|${date}`} reviews={props.reviews} clientId={clientId} date={date} />
+      ) : null}
       {!nutritionShared ? (
         <DeniedState backTo={backHref} />
       ) : !online ? (

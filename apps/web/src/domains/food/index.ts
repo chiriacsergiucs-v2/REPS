@@ -8,6 +8,8 @@ export {
   CatalogSearchScreen,
   CatalogSearch,
   CompareScreen,
+  DayReviewToggle,
+  type DayReviewToggleProps,
   EntryFavourite,
   RatingControl,
   RecentEntries,

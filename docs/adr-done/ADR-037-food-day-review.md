@@ -64,6 +64,12 @@ is equal, still computed at read time from the rows that pass the predicate, wit
 - Migration `20261231095800_food_day_review_fingerprint.sql` adds `food_day_reviews.fingerprint`; `revision_seen` stays
   in the table, nullable and unused (additive, QG-10). Test: `supabase/tests/food_day_reviews.sql`.
 
+## Revision 2026-12-28 (Task 234)
+
+Task 234 acceptance 1 is "The client marks and unmarks a day", so a second command joins point 2:
+`food_clear_day_review` (C-FO-102), owner only, with an operation id. It deletes the mark's row. Table, policies and the
+trainer read are unchanged. Migration `20261231360000_food_day_review_clear.sql`.
+
 ## Open questions
 
 Answered by the owner on 2026-12-20 (G7) and moved into the decision: the revision rule (point 6) and whether an add or

@@ -47,6 +47,7 @@ import {
   FEATURE_F_005,
   FEATURE_F_014,
   FEATURE_F_038,
+  FEATURE_F_039,
   FEATURE_F_103,
   FEATURE_F_106,
   FEATURE_F_124,
@@ -60,6 +61,7 @@ import { loadedDays } from './loaded-days.ts';
 import { MoreLinks } from './MoreLinks.tsx';
 import { WaterSection } from './WaterSection.tsx';
 import { DayStepper } from './DayStepper.tsx';
+import { DayReview } from './DayReview.tsx';
 import { commandMessage, energyText, entriesText, entryName, entrySubtitle } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
 
@@ -378,6 +380,9 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
           );
         })}
       </List>
+      {FEATURE_F_039 && day ? (
+        <DayReview key={viewKey} accountId={accountId} date={shown} online={online} reloadKey={attempt} />
+      ) : null}
       {day && day.entries.length > 0 ? (
         <MacroTotals date={shown} accountId={accountId} reloadKey={attempt} keep={background} totals={day.totals} />
       ) : null}

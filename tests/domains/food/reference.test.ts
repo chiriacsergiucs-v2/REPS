@@ -53,6 +53,14 @@ describe('referenceAnswer', () => {
     expect(referenceAnswer(iron, 'iron_mg', { age: 30, sex: 'male' })).toMatchObject({ value: 11, unit: 'mg' });
   });
 
+  test('a value is shown in the unit of the day total', () => {
+    const sodium = row('Sodium', 'Male/Female', { SSI: 2, 'SSI Unit': 'g/day' });
+    const fluoride = row('Fluoride', 'Male/Female', { AIs: 2.9, 'AIs Unit': 'mg/day' });
+    const profile = { age: 30, sex: null };
+    expect(referenceAnswer([sodium], 'sodium', profile)).toMatchObject({ value: 2000, unit: 'mg' });
+    expect(referenceAnswer([fluoride], 'fluoride_ug', profile)).toMatchObject({ value: 2900, unit: 'ug' });
+  });
+
   test('no value outside the ages, for another unit, per energy or with two rows', () => {
     const profile = { age: 30, sex: null };
     expect(referenceAnswer([fibre], 'fibre', { age: 10, sex: null })).toEqual({ kind: 'none' });

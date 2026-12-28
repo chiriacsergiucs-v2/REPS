@@ -6,6 +6,7 @@ import {
   entriesSignature,
   microTotalLines,
   readDayReference,
+  referenceCache,
   type DayReference as Day,
   type ReferenceLine,
 } from '@reps/app-core/food-reference';
@@ -29,7 +30,7 @@ function Lines({ lines }: { lines: ReferenceLine[] }): ReactElement {
   return (
     <ul className="food__list">
       {lines.map((line) => (
-        <li key={line.key} className="food__entry">
+        <li key={line.key} className="food__entry food__entry--stacked">
           <span className="food__entry-text">{line.total}</span>
           {line.notes.map((note) => (
             <span key={note} className="food__meta">
@@ -49,6 +50,7 @@ function Body({ date, accountId, entries, reloadKey }: Props): ReactElement {
   // "Nu aleg" is kept as no sex; this only shows that the person picked it, so nothing is preset.
   const [declined, setDeclined] = useState(false);
   const edited = useRef(false);
+  const [cache] = useState(referenceCache);
   const [load, setLoad] = useState<{ key: string; day?: Day; error?: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const key = `${accountId}:${date}:${entriesSignature(entries)}`;
@@ -69,7 +71,7 @@ function Body({ date, accountId, entries, reloadKey }: Props): ReactElement {
 
   useEffect(() => {
     let live = true;
-    void readDayReference({ date, accountId, entries }).then((result) => {
+    void readDayReference({ date, accountId, entries }, cache).then((result) => {
       if (!live) return;
       setLoad(result.ok ? { key, day: result.value } : { key, error: result.error });
     });
@@ -117,7 +119,9 @@ function Body({ date, accountId, entries, reloadKey }: Props): ReactElement {
         }}
       />
       <p className="food__meta">{tFoodExtras('food.drv.deviceOnly')}</p>
-      {notSaved ? <p className="food__meta">{tFoodExtras('food.drv.notSaved')}</p> : null}
+      <p className="food__meta" role="status">
+        {notSaved ? tFoodExtras('food.drv.notSaved') : null}
+      </p>
       {view === null ? <LoadingState rows={2} /> : null}
       {view?.error ? (
         <ReadError
@@ -130,14 +134,12 @@ function Body({ date, accountId, entries, reloadKey }: Props): ReactElement {
       ) : null}
       {day ? (
         <>
+          {profile.age === null ? <p className="food__meta">{tFoodExtras('food.drv.needAge')}</p> : null}
           <h2>{tFoodExtras('food.drv.compare')}</h2>
           <Lines lines={comparisonLines(day, profile, entries.length)} />
           <p className="food__meta">{tFoodExtras('food.drv.scope')}</p>
           <p className="food__meta">{tFoodExtras('food.drv.source')}</p>
           <h2>{tFoodExtras('food.drv.micro')}</h2>
-          {profile.age === null && micro.length ? (
-            <p className="food__meta">{tFoodExtras('food.drv.needAge')}</p>
-          ) : null}
           {micro.length ? <Lines lines={micro} /> : <p>{tFoodExtras('food.drv.microNone')}</p>}
           <p className="food__meta">{tFoodExtras('food.drv.microCoverage')}</p>
           <p className="food__meta">{tFoodExtras('food.drv.microSource')}</p>

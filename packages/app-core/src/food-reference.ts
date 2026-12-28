@@ -3,12 +3,14 @@
 import {
   foodData,
   foodReferenceReads,
+  hasCatalogAmount,
   formatAmount as formatDayAmount,
   micronutrientTotals,
   NUTRIENT_UNIT,
   referenceAnswer,
   REFERENCE_NUTRIENTS,
   REFERENCE_SOURCE,
+  type CatalogExtras,
   type DayNutrients,
   type FoodEntry,
   type MicronutrientTotal,
@@ -28,27 +30,32 @@ import { AMOUNT_UNIT_KEY } from './food.ts';
 
 export type DayReference = { rows: ReferenceRow[]; nutrients: DayNutrients; micronutrients: MicronutrientTotal[] };
 
+/** The public reference data one open section has already read; a failed read is not kept. */
+export type ReferenceCache = { rows?: ReferenceRow[]; products: Map<string, CatalogExtras['micronutrients']> };
+export const referenceCache = (): ReferenceCache => ({ products: new Map() });
+
 /** All three reads; one failure fails the whole, so no total is drawn from half of them (QG-15). */
-export async function readDayReference(input: {
-  date: CivilDate;
-  accountId: AccountId;
-  entries: readonly FoodEntry[];
-}): Promise<Result<DayReference, { readonly kind: string }>> {
+export async function readDayReference(
+  input: { date: CivilDate; accountId: AccountId; entries: readonly FoodEntry[] },
+  cache: ReferenceCache = referenceCache(),
+): Promise<Result<DayReference, { readonly kind: string }>> {
   const { date, accountId, entries } = input;
+  const wanted = entries.filter(hasCatalogAmount).map((entry) => entry.catalogProductId);
+  const missing = [...new Set(wanted)].filter((id) => !cache.products.has(id));
   const [rows, nutrients, products] = await Promise.all([
-    foodReferenceReads.readReferenceRows(),
+    cache.rows ? ok(cache.rows) : foodReferenceReads.readReferenceRows(),
     foodData.getDayNutrients({ date, accountId }),
-    foodReferenceReads.readMicronutrients(
-      entries.flatMap((entry) => (entry.catalogProductId ? [entry.catalogProductId] : [])),
-    ),
+    foodReferenceReads.readMicronutrients(missing),
   ]);
   if (!rows.ok) return rows;
   if (!nutrients.ok) return nutrients;
   if (!products.ok) return products;
+  cache.rows = rows.value;
+  for (const id of missing) cache.products.set(id, products.value.get(id) ?? {});
   return ok({
     rows: rows.value,
     nutrients: nutrients.value,
-    micronutrients: micronutrientTotals(entries, products.value),
+    micronutrients: micronutrientTotals(entries, cache.products),
   });
 }
 
@@ -77,6 +84,8 @@ const CAVEAT_KEY = {
 
 /** The EFSA value in its own unit, with its caveat, or why there is none. */
 function referenceNotes(day: DayReference, nutrient: ReferenceNutrient, profile: ReferenceProfile): string[] {
+  // Without an age the screen asks once, not on every line.
+  if (profile.age === null) return [];
   const answer = referenceAnswer(day.rows, nutrient, profile);
   if (answer.kind !== 'value') return [tFoodExtras(REASON_KEY[answer.kind])];
   const { caveat } = REFERENCE_SOURCE[nutrient];
@@ -111,17 +120,14 @@ export function comparisonLines(day: DayReference, profile: ReferenceProfile, en
   });
 }
 
-/**
- * The vitamins and minerals some entry states, each with the entries that do not and the EFSA value. Without an age the
- * screen asks once, not on every line.
- */
+/** The vitamins and minerals some entry states, each with the entries that do not and the EFSA value. */
 export function microTotalLines(day: DayReference, profile: ReferenceProfile): ReferenceLine[] {
   return day.micronutrients.map((line) => ({
     key: line.key,
     total: tFoodExtras(`food.micro.${line.key}`, { value: formatAmount(Number(line.total)) }),
     notes: [
       ...(line.entriesWithout > 0 ? [withoutText(line.entriesWithout)] : []),
-      ...(profile.age === null ? [] : referenceNotes(day, line.key, profile)),
+      ...referenceNotes(day, line.key, profile),
     ],
   }));
 }

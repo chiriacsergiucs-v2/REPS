@@ -1,8 +1,9 @@
 // Day vitamin and mineral totals and the EFSA reference values beside the day's totals (Task 933; F-094 Nutrient details).
-// Pure. Only what the data states is used: a value the source lacks is unknown, never 0 (BR-008); no unit or dietary
-// equivalent is converted and no reference value is derived. Of the label nutrients only fibre and sodium are compared:
+// Pure. Only what the data states is used: a value the source lacks is unknown, never 0 (BR-008); no dietary equivalent is
+// converted and no reference value is derived; a metric step (g to mg) is exact. Of the label nutrients only fibre and sodium are compared:
 // energy depends on an activity level, protein is per kg of body weight and fats and carbohydrates are shares of energy.
 import { addDecimals, canonicalDecimal, multiplyDecimals, type Decimal } from '@reps/shared/decimal';
+import type { Uuid } from '@reps/shared/ids';
 import { MICRONUTRIENT_KEYS, type CatalogExtras, type MicronutrientKey } from './catalog.ts';
 import type { FoodEntry } from './types.ts';
 
@@ -72,8 +73,15 @@ const INTAKE_COLUMNS = [
   ['SSI', 'safe_intake'],
 ] as const;
 
+/** Stated by EFSA in one metric unit and totalled here in the next smaller one: shown in the total's, exactly. */
+const TOTAL_UNIT: Partial<Record<ReferenceNutrient, 'mg' | 'ug'>> = {
+  sodium: 'mg',
+  chloride_mg: 'mg',
+  fluoride_ug: 'ug',
+};
+
 export type ReferenceAnswer =
-  /** `value` is per day in `unit`, which is the row's own unit and not always the unit of the day's total. */
+  /** `value` is per day in `unit`, the unit of the day's total. */
   | { kind: 'value'; value: number; unit: 'g' | 'mg' | 'ug'; intake: (typeof INTAKE_COLUMNS)[number][1] }
   /** `several`: rows with different values apply and nothing the person chose tells them apart. */
   | { kind: 'need_age' | 'need_sex' | 'several' | 'per_energy' | 'none' };
@@ -125,7 +133,11 @@ export function referenceAnswer(
   if (found.length > 1) return { kind: 'several' };
   if (!column || stated !== unit) return { kind: 'none' };
   const symbol = unit.startsWith('μg') ? 'ug' : unit.startsWith('mg') ? 'mg' : 'g';
-  return { kind: 'value', value: row.cells[column[0]] as number, unit: symbol, intake: column[1] };
+  const value = row.cells[column[0]] as number;
+  const total = TOTAL_UNIT[nutrient];
+  if (!total) return { kind: 'value', value, unit: symbol, intake: column[1] };
+  const exact = multiplyDecimals(canonicalDecimal(value.toFixed(12)), '1000' as Decimal);
+  return { kind: 'value', value: Number(exact), unit: total, intake: column[1] };
 }
 
 export type MicronutrientTotal = {
@@ -136,6 +148,12 @@ export type MicronutrientTotal = {
 };
 
 export type ProductMicronutrients = ReadonlyMap<string, CatalogExtras['micronutrients']>;
+
+/** Whether the entry's amount of a catalog value per 100 g is known. */
+export const hasCatalogAmount = (
+  entry: FoodEntry,
+): entry is FoodEntry & { catalogProductId: Uuid; portionQuantity: Decimal } =>
+  Boolean(entry.catalogProductId) && entry.basis === 'per_100_g' && entry.portionQuantity !== null;
 
 /**
  * The day's totals from the catalog's values per 100 g. Only an entry of a catalog product entered per 100 g counts: a
@@ -149,7 +167,7 @@ export function micronutrientTotals(
     let total = '0' as Decimal;
     let entriesWithValue = 0;
     for (const entry of entries) {
-      if (!entry.catalogProductId || entry.basis !== 'per_100_g' || entry.portionQuantity === null) continue;
+      if (!hasCatalogAmount(entry)) continue;
       const per100 = products.get(entry.catalogProductId)?.[key];
       if (per100 === undefined) continue;
       const amount = multiplyDecimals(canonicalDecimal(per100.toFixed(12)), entry.portionQuantity);

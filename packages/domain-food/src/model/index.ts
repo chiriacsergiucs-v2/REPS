@@ -312,6 +312,7 @@ export {
 export { weekPlan } from './plan.ts';
 export { sparklineLines, type SparklinePoint } from './trends.ts';
 export {
+  hasCatalogAmount,
   micronutrientTotals,
   parseAge,
   referenceAnswer,

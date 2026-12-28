@@ -5,6 +5,7 @@ import {
   entriesSignature,
   microTotalLines,
   readDayReference,
+  referenceCache,
   type DayReference as Day,
   type ReferenceLine,
 } from '@reps/app-core/food-reference';
@@ -20,7 +21,7 @@ import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, ChoiceGroup, Surface, TextButton, TextField, useTheme } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
 
@@ -55,6 +56,7 @@ function Body({ date, accountId, entries, reloadKey }: Props) {
   // "Nu aleg" is kept as no sex; this only shows that the person picked it, so nothing is preset.
   const [declined, setDeclined] = useState(false);
   const edited = useRef(false);
+  const [cache] = useState(referenceCache);
   const [load, setLoad] = useState<{ key: string; day?: Day; error?: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const key = `${accountId}:${date}:${entriesSignature(entries)}`;
@@ -75,7 +77,7 @@ function Body({ date, accountId, entries, reloadKey }: Props) {
 
   useEffect(() => {
     let live = true;
-    void readDayReference({ date, accountId, entries }).then((result) => {
+    void readDayReference({ date, accountId, entries }, cache).then((result) => {
       if (!live) return;
       setLoad(result.ok ? { key, day: result.value } : { key, error: result.error });
     });
@@ -96,6 +98,10 @@ function Body({ date, accountId, entries, reloadKey }: Props) {
     // An age that cannot be read counts as not chosen; the typed text stays.
     choose({ ...profile, age: parseAge(text) });
   };
+
+  useEffect(() => {
+    if (notSaved) AccessibilityInfo.announceForAccessibility(tFoodExtras('food.drv.notSaved'));
+  }, [notSaved]);
 
   const view = load?.key === key ? load : null;
   const day = view?.day;
@@ -136,12 +142,12 @@ function Body({ date, accountId, entries, reloadKey }: Props) {
       ) : null}
       {day ? (
         <>
+          {profile.age === null ? <Note text={tFoodExtras('food.drv.needAge')} /> : null}
           <AppText accessibilityRole="header">{tFoodExtras('food.drv.compare')}</AppText>
           <Lines lines={comparisonLines(day, profile, entries.length)} />
           <Note text={tFoodExtras('food.drv.scope')} />
           <Note text={tFoodExtras('food.drv.source')} />
           <AppText accessibilityRole="header">{tFoodExtras('food.drv.micro')}</AppText>
-          {profile.age === null && micro.length ? <Note text={tFoodExtras('food.drv.needAge')} /> : null}
           {micro.length ? <Lines lines={micro} /> : <AppText>{tFoodExtras('food.drv.microNone')}</AppText>}
           <Note text={tFoodExtras('food.drv.microCoverage')} />
           <Note text={tFoodExtras('food.drv.microSource')} />

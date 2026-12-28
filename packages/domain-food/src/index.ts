@@ -455,6 +455,7 @@ export {
 export { readTrendSummary, type TrendSummary, type TrendSummaryPoints } from './data/trends.ts';
 // Day vitamins and minerals and the EFSA reference values (Task 933).
 export {
+  hasCatalogAmount,
   micronutrientTotals,
   parseAge,
   referenceAnswer,

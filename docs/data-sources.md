@@ -56,6 +56,10 @@ unless a line says so.
 
 - Round 1: **do not import**. Open Food Facts licenses the photo (CC BY-SA 3.0) but states that rights in the packaging
   design and trademarks are not covered: unclear (legal item 59). 41,864 rows would have a photo if that is resolved.
+- Round 2: **use** Wikimedia Commons photos of Wikidata items that carry the food's FoodData Central id or NDB number,
+  CC0 or CC BY, for generic USDA foods only (table `food_images`, database as for exercise images). Each was checked by
+  eye; packaging, brands, living animals, whole trees and a CC BY file without an author were dropped. A photo is
+  representative, not the exact preparation. Not shown in the app yet; a screen that shows one must show its credit.
 
 ## Allergens
 

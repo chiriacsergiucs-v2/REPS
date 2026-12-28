@@ -1,5 +1,6 @@
 // The recipe screens of the run (F-099, F-115, F-119): list, view, builder and source link. Loading, failed read with
 // Retry, and each write with one operation id across a retry (ADR-010).
+import { AccessibilityInfo } from 'react-native';
 import { FID, RID, TODAY, mockPorts, oats, opId, open, press, recipe, recipeReads, retry } from './run-mocks.ts';
 import { t } from '@reps/i18n';
 import { tRecipe } from '@reps/i18n/food-recipe';
@@ -126,6 +127,28 @@ describe('recipe builder', () => {
     expect(opId(send, 1)).toBe(opId(send, 0));
     expect(send.mock.calls[1]?.[0]).toEqual(send.mock.calls[0]?.[0]);
     expect(send.mock.calls[0]?.[0]).toMatchObject({ recipeId: RID, baseRevision: 3, name: 'Terci dulce' });
+  });
+  it('refuses an empty name again on every submit and sends nothing', async () => {
+    recipeReads();
+    const said = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+    await edit();
+    await fireEvent.changeText(await screen.findByDisplayValue('Terci'), '');
+    const nameError = () =>
+      said.mock.calls.filter(([text]) => text.includes(tRecipe('food.recipe.builder.nameRequired')));
+    await save();
+    expect(await screen.findAllByText(tRecipe('food.recipe.builder.nameRequired'))).not.toHaveLength(0);
+    const first = nameError().length;
+    await save();
+    expect(nameError().length).toBeGreaterThan(first);
+    expect(mockPorts.foodRecipes.saveRecipe).toBeUndefined();
+  });
+  it('locks the fields while the save is in flight', async () => {
+    recipeReads();
+    mockPorts.foodRecipes.saveRecipe = jest.fn(() => deferred<never>().promise);
+    await edit();
+    await fireEvent.changeText(await screen.findByDisplayValue('Terci'), 'Terci dulce');
+    await save();
+    expect(screen.getByLabelText(tRecipe('food.recipe.builder.name'))).toHaveProp('editable', false);
   });
   it('builds a new recipe from an ingredient picked in the sheet', async () => {
     recipeReads();

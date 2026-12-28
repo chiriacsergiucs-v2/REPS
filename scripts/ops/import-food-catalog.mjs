@@ -58,8 +58,9 @@ export function facts(cell) {
     const value = cell(key) === '' ? NaN : Number(cell(key));
     if (value >= 0 && value <= 100) out[key] = Math.round(value * 1000) / 1000;
   }
-  // `allergens` holds tags as typed, `allergens_en` their English names; both are read.
-  const tags = `${cell('allergens')},${cell('allergensEn')}`.split(',');
+  // Only `allergens`, what contributors declared. `allergens_en` also holds what Open Food Facts reads out of the
+  // ingredient text, and no allergen is derived from ingredient names.
+  const tags = cell('allergens').split(',');
   const code = (tag) => ALLERGENS.get(tag.trim().toLowerCase().replace(/^en:/, '').replaceAll(' ', '-')) ?? [];
   const allergens = [...new Set(tags.flatMap(code))];
   if (allergens.length) out.allergens = allergens;
@@ -85,7 +86,6 @@ const COLUMNS = {
   saturatedFat: 'saturated-fat_100g',
   salt: 'salt_100g',
   allergens: 'allergens',
-  allergensEn: 'allergens_en',
   ingredients: 'ingredients_text',
   servingSize: 'serving_size',
   servingQuantity: 'serving_quantity',

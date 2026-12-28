@@ -1,4 +1,4 @@
--- Audit 2026-12-28, migrations 20261231280000 (non-finite dates refused) and 20261231290000 (stored permissions rebuilt,
+-- Audit 2026-12-28, migrations 20261231300000 (non-finite dates refused) and 20261231310000 (stored permissions rebuilt,
 -- expired invitations dropped, actor index). Synthetic accounts only.
 begin;
 \ir _helpers.psql

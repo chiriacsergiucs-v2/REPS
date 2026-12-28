@@ -48076,7 +48076,7 @@
       "sources": []
     },
     {
-      "number": 989,
+      "number": 990,
       "title": "Audit 2026-12-28: finite dates, circle invitations and locks, import script hardening, refused-resend notice, retryable lazy sections, form and announcement fixes",
       "epic": 192,
       "milestone": "v1",

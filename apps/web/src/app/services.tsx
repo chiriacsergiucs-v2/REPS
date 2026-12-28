@@ -23,7 +23,13 @@ import {
   type CoachingQuestionnaire,
 } from '../domains/coaching/index.ts';
 import { clearHeldInvitation, consentData, dismissAccepted, type ConsentData } from '../domains/consent/index.ts';
-import { foodData, foodTrainerReads, type FoodData, type FoodTrainerReads } from '../domains/food/index.ts';
+import {
+  foodData,
+  foodReferenceReads,
+  foodTrainerReads,
+  type FoodData,
+  type FoodTrainerReads,
+} from '../domains/food/index.ts';
 import {
   identityData,
   signInLinkData,
@@ -256,6 +262,7 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
       if (leaver) {
         await value.data.transfer.discardImportDraft(leaver.id);
         await value.data.transfer.discardSentImport(leaver.id);
+        await foodReferenceReads.forgetProfile(leaver.id); // age and sex leave the device (Task 933)
         if (__FEATURE_F_052__) {
           try {
             window.localStorage.removeItem(trainingPlaceKey(leaver.id));

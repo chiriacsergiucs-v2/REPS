@@ -69,6 +69,11 @@ export interface DeviceStore {
    * per account, so another account never inherits it; never sent to the server.
    */
   settingsStore: AccountDraftStore;
+  /**
+   * The age and sex a person chose for the EFSA reference values (Task 933), one record per account. Never sent to the
+   * server; removed at sign-out.
+   */
+  referenceProfileStore: AccountDraftStore;
   pendingCommands: PendingCommandStore;
   /**
    * G-133 (D-472): at launch, the import draft and result of any account other than the signed-in one are deleted
@@ -88,6 +93,7 @@ export const importDraftStore: AccountDraftStore = { get: none, put: none, remov
 export const importResultStore: AccountDraftStore = { get: none, put: none, remove: none };
 export const layoutStore: AccountDraftStore = { get: none, put: none, remove: none };
 export const settingsStore: AccountDraftStore = { get: none, put: none, remove: none };
+export const referenceProfileStore: AccountDraftStore = { get: none, put: none, remove: none };
 export const pendingCommands: PendingCommandStore = { put: none, remove: none, list: none };
 
 let purge: DeviceStore['purgeImportRecordsExcept'] = none;
@@ -104,6 +110,7 @@ export function registerDeviceStore(implementation: DeviceStore): void {
   Object.assign(importResultStore, implementation.importResultStore);
   Object.assign(layoutStore, implementation.layoutStore);
   Object.assign(settingsStore, implementation.settingsStore);
+  Object.assign(referenceProfileStore, implementation.referenceProfileStore);
   Object.assign(pendingCommands, implementation.pendingCommands);
   purge = implementation.purgeImportRecordsExcept;
 }

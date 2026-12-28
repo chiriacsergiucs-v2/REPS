@@ -2,7 +2,7 @@
 // Shared exercise catalog (F-007, F-052) from Open Exercise Atlas, data dedicated to the public domain under CC0 1.0
 // (https://github.com/yagizerentunay/open-exercise-atlas/blob/main/DATA-LICENSE.md). Media is not imported.
 // The source has English and Turkish names only: the Romanian names in data/exercise-names-ro.json were written by an
-// AI model on 2026-12-26 and are not yet reviewed. The export is pinned by its commit and sha256; a new one needs new names.
+// AI model on 2026-12-26 (a second AI pass fixed some on 2026-12-28); no person has reviewed them. The export is pinned by its commit and sha256; a new one needs new names.
 //
 //   node scripts/ops/import-exercise-catalog.mjs [--dry-run] [--file <exercises.json>]
 //

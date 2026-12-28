@@ -15,6 +15,7 @@ export { BudgetSection, type BudgetSectionProps } from './BudgetSection.tsx';
 export { GoalSection } from './GoalSection.tsx';
 export { NutrientFields, type NutrientFieldsProps } from './NutrientFields.tsx';
 export { NutrientTotals } from './NutrientTotals.tsx';
+export { DayReference } from './DayReference.tsx';
 export { TargetProgress } from './TargetProgress.tsx';
 export { TargetsSection } from './TargetsSection.tsx';
 export { TrainerGoalForm, type TrainerGoalFormProps } from './TrainerGoalForm.tsx';

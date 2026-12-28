@@ -50,6 +50,7 @@ import {
   MealTargetsSection,
   NutrientFields,
   NutrientTotals,
+  DayReference,
   NutritionReportScreen,
   PersonalFoodsScreen,
   RecipeListScreen,
@@ -276,6 +277,7 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       FastingSlot={__FEATURE_F_092__ ? FastingSection : undefined}
       GoalSlot={__FEATURE_F_093__ ? GoalProgress : undefined}
       NutrientSlot={__FEATURE_F_094__ ? NutrientTotals : undefined}
+      ReferenceSlot={__FEATURE_F_094__ ? DayReference : undefined}
       TargetSlot={__FEATURE_F_095__ ? TargetProgress : undefined}
       SaveMealSlot={__FEATURE_F_014__ ? SaveMealLink : undefined}
       IdeasSlot={IdeasSlot}

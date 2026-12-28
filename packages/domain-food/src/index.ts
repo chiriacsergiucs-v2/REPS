@@ -453,3 +453,21 @@ export {
   type StepRow,
 } from './model/index.ts';
 export { readTrendSummary, type TrendSummary, type TrendSummaryPoints } from './data/trends.ts';
+// Day vitamins and minerals and the EFSA reference values (Task 933).
+export {
+  hasCatalogAmount,
+  micronutrientTotals,
+  parseAge,
+  referenceAnswer,
+  REFERENCE_NUTRIENTS,
+  REFERENCE_SOURCE,
+  type MicronutrientTotal,
+  type ProductMicronutrients,
+  type ReferenceAnswer,
+  type ReferenceCaveat,
+  type ReferenceNutrient,
+  type ReferenceProfile,
+  type ReferenceRow,
+  type ReferenceSex,
+} from './model/index.ts';
+export { foodReferenceReads, type FoodReferenceReads } from './data/reference.ts';

@@ -139,6 +139,14 @@
 .food__list > li + li > .row {
   border-top: 0;
 }
+.food__list > li.food__entry--stacked {
+  flex-direction: column;
+  align-items: flex-start;
+}
+/* In a column the text keeps its own height. */
+.food__entry--stacked > .food__entry-text {
+  flex: 0 0 auto;
+}
 .food__entry > .row {
   flex: 1 1 calc(var(--target) * 4);
 }

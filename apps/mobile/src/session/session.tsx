@@ -5,6 +5,7 @@
 // without a sign-out from this app (expiry, revocation, an `unauthenticated` answer) drops the account and sets `expired`.
 // Sign-in is by e-mail code only: no link signs anyone in (owner decision, 2026-12-22). No global store: the account
 // lives in this provider, and signing out drops it, which unmounts every screen holding server data.
+import { foodReferenceReads } from '@reps/domain-food';
 import { identityData, type IdentityData, type Session } from '@reps/domain-identity';
 import { clearImportSession, restoreSentImport, transferData } from '@reps/domain-transfer';
 import type { AccountId } from '@reps/shared/ids';
@@ -145,6 +146,7 @@ export function SessionProvider({
     if (leaver) {
       await transferData.discardImportDraft(leaver.id);
       await transferData.discardSentImport(leaver.id);
+      await foodReferenceReads.forgetProfile(leaver.id); // age and sex leave the device (Task 933)
     }
     clearExportedCsvFiles(); // the exported journal files hold the leaver's data
     await cancelRestEndNotification();

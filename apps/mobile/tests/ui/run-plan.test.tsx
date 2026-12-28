@@ -6,6 +6,7 @@ import { tPlan } from '@reps/i18n/food-plan';
 import { tRecipe } from '@reps/i18n/food-recipe';
 import { weekStartOf } from '@reps/domain-food';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 import SlotsRoute from '../../app/(app)/food/plan/slots.tsx';
 import TrainingRoute from '../../app/(app)/food/plan/training.tsx';
 import { PlanBuilderScreen } from '../../src/features/food/PlanBuilderScreen.tsx';
@@ -182,7 +183,11 @@ describe('plan builder', () => {
     }
     for (const box of screen.getAllByRole('checkbox', { name: /^Terci, / })) await fireEvent.press(box);
     await fireEvent.changeText(screen.getByLabelText(tPlan('food.plan.generate.portion', { recipe: 'Terci' })), '200');
+    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => undefined);
     await press(tPlan('food.plan.generate.submit'));
+    // The generated preview takes screen-reader focus, so it is read out (audit fc4 MOB-9).
+    await waitFor(() => expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus'));
+    focus.mockRestore();
     await press(tPlan('food.plan.generate.save'));
     await waitFor(() => expect(mockPorts.foodPlans.savePlan).toHaveBeenCalledTimes(1));
     await press(tPlan('food.plan.generate.save'));

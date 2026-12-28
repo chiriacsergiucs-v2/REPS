@@ -12147,7 +12147,7 @@
           "T-180"
         ]
       },
-      "evidence": "PR #473, merged 2026-12-23. Web in-app signal per Question 97: useRestEndSignal on SCR-021 vibrates and plays one tone at a rest end; jsdom test tests/find-it/strength/rest-end-signal.test.tsx. Not built: an opt-in switch (acceptance 1 and 2 name one). Not tried on a device.",
+      "evidence": "PR #473, merged 2026-12-23. Web in-app signal per Question 97: useRestEndSignal on SCR-021 vibrates and plays one tone at a rest end; jsdom test tests/find-it/strength/rest-end-signal.test.tsx. Not built: an opt-in switch (acceptance 1 and 2 name one). Not tried on a device. 2026-12-28: Correction: the rest alert switch exists on web and phone (RestAlertSetting in both account screens). Open: tried on a device.",
       "history": [
         {
           "date": "",
@@ -21946,7 +21946,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #473, merged 2026-12-23. packages/domain-food/src/model/plan-generator.ts with tests/domains/food/plan-generator.test.ts (acceptance 1 to 4). Open: AC2 names no recipe quantity (no rule turns a day target into a serving size); AC5 save as draft needs the plan command of Task 169. 2026-12-24: Draft-to-plan save path built (PR #498); no quantity rule; no screen calls it (Task 318).",
+      "evidence": "PR #473, merged 2026-12-23. packages/domain-food/src/model/plan-generator.ts with tests/domains/food/plan-generator.test.ts (acceptance 1 to 4). Open: AC2 names no recipe quantity (no rule turns a day target into a serving size); AC5 save as draft needs the plan command of Task 169. 2026-12-24: Draft-to-plan save path built (PR #498); no quantity rule; no screen calls it (Task 318). 2026-12-28: Correction: SCR-083 calls the generator. Open: no recorded rule turns a day target into a serving size (acceptance 2).",
       "history": [
         {
           "date": "2026-12-19",
@@ -25157,7 +25157,7 @@
       "title": "Add the circle, member, permission and dependent profile tables",
       "epic": 173,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           58,
@@ -25184,7 +25184,7 @@
           "T-187"
         ]
       },
-      "evidence": "2026-12-24: Migration built (PR #498); SQL not applied or tested; role and category values undecided; legal 30, 36, 38 need owner acknowledgment.",
+      "evidence": "2026-12-24: Migration built (PR #498); SQL not applied or tested; role and category values undecided; legal 30, 36, 38 need owner acknowledgment. 2026-12-28: Acceptance covered by the SQL suite, which passes locally (4230 tests). Open owner values and legal items are not acceptance criteria.",
       "history": [
         {
           "date": "2026-12-24",
@@ -25576,7 +25576,7 @@
       "title": "Add the AI guidance and opt-in tables",
       "epic": 175,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -25604,7 +25604,7 @@
           "T-187"
         ]
       },
-      "evidence": "2026-12-24: Migration built (PR #498); no command sets enabled; no health consent gate; legal 30, 36 open.",
+      "evidence": "2026-12-24: Migration built (PR #498); no command sets enabled; no health consent gate; legal 30, 36 open. 2026-12-28: Acceptance covered by the SQL suite, which passes locally (4230 tests). Open owner values and legal items are not acceptance criteria.",
       "history": [
         {
           "date": "2026-12-24",
@@ -27405,7 +27405,7 @@
       "title": "Add the recipe instructions column and ingredient text lines",
       "epic": 151,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           64
@@ -27427,7 +27427,7 @@
           "T-186"
         ]
       },
-      "evidence": "2026-12-24: Column and adapter built (PR #498); 2000 character cap not owner-decided.",
+      "evidence": "2026-12-24: Column and adapter built (PR #498); 2000 character cap not owner-decided. 2026-12-28: Acceptance covered by the SQL suite, which passes locally (4230 tests). Open owner values and legal items are not acceptance criteria.",
       "history": [
         {
           "date": "2026-12-24",
@@ -27858,7 +27858,7 @@
       "title": "Add the plan template table, apply function and content import",
       "epic": 168,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           51,
@@ -27887,7 +27887,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "Acceptance 1 to 3 built (migration 20261231400000, supabase/tests/food_plan_templates.sql, passes locally). Not built: the content import (acceptance 4), no template row may be written before Question 865 is answered.",
       "history": [],
       "was": [
         "PT-840"
@@ -29392,7 +29392,7 @@
       "title": "Add the delete-account function across domains",
       "epic": 181,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           53,
@@ -29419,7 +29419,7 @@
           "T-203"
         ]
       },
-      "evidence": "",
+      "evidence": "private.delete_account exists (migrations 20261217000500, 20261231091100; docs/runbooks/account-deletion.md). Not checked: acceptance 3 operation id and coverage of newer tables.",
       "history": [
         {
           "date": "",
@@ -41568,7 +41568,7 @@
         ],
         "tests": []
       },
-      "evidence": "PARTIAL: renderer and edit mode on both surfaces, 4 of the 17 widget types drawn natively. Built in PR #311: the Expo app's dashboard on the same layout model and commands as the web. apps/mobile/src/features/dashboard: Host.tsx (the 2-column list in list order, edit mode with buttons only: Mută sus, Mută jos, Mărime, Elimină, Adaugă, Revino la aranjamentul implicit, Gata, Renunță; each change announced with AccessibilityInfo; targets are the kit Button, 44 pt or more), useDashboard.ts and sync.ts (the web hook and reconcile over getDashboardLayout and setDashboardLayout with base revision and the same-device layouts store via platform/layouts.ts), views.tsx (food_today, workout_start, my_clients, pending_invitations), screens.tsx; routes app/(app)/(tabs)/journal.tsx (Journal today tab) and app/(app)/clients/panou.tsx (SCR-069, RT-45) with the Panou antrenor link on the native Connections screen. The widget type data moved to packages/shared (dashboard-specs, -more, -trainer) so web and Expo read one list; the web files re-export it (start bundle unchanged at 119,322 of 119,429 gzip bytes). Types the Expo app cannot draw yet (the Task 762 and 763 widgets except two) stay in a saved layout, are not drawn and cannot be added there, so saving on the phone never loses a web widget. typecheck, lint, check:mobile and mobile:export pass. No new tests (D-729): rows in planning/test-gaps.md. Not done: native views for the other widgets and the pinned-client widgets (follow-up), the Journal tab is not yet the landing screen after sign-in. 2026-12-23: PR #473, merged 2026-12-23. Native views for the other 14 widget types with config choosers (apps/mobile/src/features/dashboard/views-more.tsx, views-trainer.tsx). Not device-verified; most new views have no test (planning/test-gaps.md). 2026-12-25: Checked: all spec widget types already have native views (PR #473); waits on a device run.",
+      "evidence": "PARTIAL: renderer and edit mode on both surfaces, 4 of the 17 widget types drawn natively. Built in PR #311: the Expo app's dashboard on the same layout model and commands as the web. apps/mobile/src/features/dashboard: Host.tsx (the 2-column list in list order, edit mode with buttons only: Mută sus, Mută jos, Mărime, Elimină, Adaugă, Revino la aranjamentul implicit, Gata, Renunță; each change announced with AccessibilityInfo; targets are the kit Button, 44 pt or more), useDashboard.ts and sync.ts (the web hook and reconcile over getDashboardLayout and setDashboardLayout with base revision and the same-device layouts store via platform/layouts.ts), views.tsx (food_today, workout_start, my_clients, pending_invitations), screens.tsx; routes app/(app)/(tabs)/journal.tsx (Journal today tab) and app/(app)/clients/panou.tsx (SCR-069, RT-45) with the Panou antrenor link on the native Connections screen. The widget type data moved to packages/shared (dashboard-specs, -more, -trainer) so web and Expo read one list; the web files re-export it (start bundle unchanged at 119,322 of 119,429 gzip bytes). Types the Expo app cannot draw yet (the Task 762 and 763 widgets except two) stay in a saved layout, are not drawn and cannot be added there, so saving on the phone never loses a web widget. typecheck, lint, check:mobile and mobile:export pass. No new tests (D-729): rows in planning/test-gaps.md. Not done: native views for the other widgets and the pinned-client widgets (follow-up), the Journal tab is not yet the landing screen after sign-in. 2026-12-23: PR #473, merged 2026-12-23. Native views for the other 14 widget types with config choosers (apps/mobile/src/features/dashboard/views-more.tsx, views-trainer.tsx). Not device-verified; most new views have no test (planning/test-gaps.md). 2026-12-25: Checked: all spec widget types already have native views (PR #473); waits on a device run. 2026-12-28: Correction: every widget type has a native view; \"4 of 17\" above is stale. Open: device run.",
       "history": [
         {
           "date": "2026-12-18",
@@ -46630,7 +46630,7 @@
       "title": "Compare nutrient totals with the EFSA reference values (scripts/ops/data/efsa-drv.json); needs a source for the person's age and sex",
       "epic": 112,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -46640,11 +46640,19 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "Built on web and phone (day view section; not yet tested, merged or deployed): fibre, sodium, vitamins and minerals against EFSA by age and sex. The extract has 538 rows; the import workflow still has to load them.",
       "history": [
         {
           "date": "2026-12-26",
           "note": "Created from the outside-data research and import requested by the owner on 2026-12-26."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Built the comparison; age and sex are kept on the device only."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Added the EFSA vitamin and mineral rows to the extract and compared the day totals with them."
         }
       ],
       "was": [],
@@ -46656,7 +46664,7 @@
       "title": "Review the 516 Romanian exercise names (written by an AI model, unreviewed)",
       "epic": 7,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -46664,7 +46672,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "All 516 names read against the English source by a second AI review, 15 corrected (exercise-names-ro.json, migration 20261231410000). Not a human review.",
       "history": [
         {
           "date": "2026-12-26",
@@ -46680,7 +46688,7 @@
       "title": "Show the attribution of EFSA and USDA data on the screens that use it",
       "epic": 5,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -46690,7 +46698,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Source credit shows for every catalog product. Open: EFSA credit waits for Task 933.",
+      "evidence": "Source credit shows for every catalog product; \"Sursa: EFSA\" and the USDA and Open Food Facts credit are built on the day reference section (not yet tested, merged or deployed). 2026-12-28: EFSA, USDA and Open Food Facts credits are on the day reference section, web and phone (tests/find-it/food/day-reference.test.tsx covers the EFSA line on the web).",
       "history": [
         {
           "date": "2026-12-26",
@@ -46703,6 +46711,10 @@
         {
           "date": "2026-12-28",
           "note": "Run of 2026-12-28, second pass: Source credit shows for every catalog product. Open: EFSA credit waits for Task 933."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "EFSA credit added with Task 933."
         }
       ],
       "was": [],

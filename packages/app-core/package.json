@@ -19,6 +19,7 @@
     "./food-forms": "./src/food-forms.ts",
     "./food-micronutrients": "./src/food-micronutrients.ts",
     "./food-range": "./src/food-range.ts",
+    "./food-reference": "./src/food-reference.ts",
     "./food-targets": "./src/food-targets.ts",
     "./food-trends": "./src/food-trends.ts",
     "./grocery": "./src/grocery.ts",

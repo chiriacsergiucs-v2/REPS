@@ -313,3 +313,16 @@ section.strength__superset {
   padding: 0;
   list-style: none;
 }
+
+/* A catalog illustration (C-ST-52). */
+.strength__illustration {
+  margin: 0;
+}
+.strength__illustration img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
+.strength__licence {
+  white-space: pre-wrap;
+}

@@ -12,11 +12,12 @@ import {
 } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import { equipmentWords, muscleWords, tExerciseCatalog } from '@reps/i18n/w2strength';
-import { AppText, List, ListRow, StatusBanner } from '@reps/ui-native';
+import { AppText, List, ListRow, StatusBanner, TextButton } from '@reps/ui-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { FEATURE_F_052 } from '../feature-constants.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useSingleFlight } from '../use-single-flight.ts';
+import { CatalogDetailSheet } from './ExerciseCatalogDetail.tsx';
 import { commandText } from './shared.ts';
 
 export function ExerciseCatalog(props: {
@@ -37,6 +38,7 @@ export function ExerciseCatalog(props: {
   });
   const [attempt, setAttempt] = useState(0); // a retry reads the same text again
   const [message, setMessage] = useState<string | null>(null);
+  const [about, setAbout] = useState<CatalogExercise | null>(null);
   const [busy, once] = useSingleFlight();
   const text = query.trim();
 
@@ -57,8 +59,9 @@ export function ExerciseCatalog(props: {
 
   const pick = async (entry: CatalogExercise) => {
     setMessage(null);
-    const created = await runWithPending(pendingKey(accountId, 'strength_create_exercise'), entry.name, (operationId) =>
-      strengthData.createExercise(entry.name, { operationId, accountId }),
+    const picked = { name: entry.name, catalogExerciseId: entry.id };
+    const created = await runWithPending(pendingKey(accountId, 'strength_create_exercise'), picked, (operationId) =>
+      strengthData.createExercise(entry.name, { operationId, accountId }, entry.id),
     );
     if (!created.ok) return setMessage(commandText(created.error));
     let { exercise } = created.value;
@@ -99,6 +102,13 @@ export function ExerciseCatalog(props: {
                 onPress={() => {
                   if (!busy) once(() => pick(entry));
                 }}
+                trailing={
+                  <TextButton
+                    label={tExerciseCatalog('detail.open')}
+                    accessibilityLabel={`${tExerciseCatalog('detail.open')}: ${entry.name}`}
+                    onPress={() => setAbout(entry)}
+                  />
+                }
               />
             ))}
           </List>
@@ -106,6 +116,7 @@ export function ExerciseCatalog(props: {
         </>
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
+      {about ? <CatalogDetailSheet id={about.id} name={about.name} onClose={() => setAbout(null)} /> : null}
     </>
   );
 }

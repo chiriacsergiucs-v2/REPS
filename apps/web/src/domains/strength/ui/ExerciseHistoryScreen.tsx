@@ -54,11 +54,14 @@ export function ExerciseHistoryScreen({
   exerciseId,
   records: slot,
   progress,
+  About,
 }: {
   ctx: StrengthContext;
   exerciseId: Uuid;
   records?: RecordsSlot | undefined;
   progress?: ProgressSlot | undefined;
+  /** The catalog detail of the exercise (C-ST-52), given by the shell only while F-007 is enabled. */
+  About?: ((props: { ctx: StrengthContext; exerciseId: Uuid }) => ReactElement | null) | undefined;
 }): ReactElement {
   const { data, nav, now, zone, sessionEnded } = ctx;
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
@@ -115,6 +118,7 @@ export function ExerciseHistoryScreen({
       <h1 tabIndex={-1} className="screen__title">
         {named ?? t('exerciseHistory.title')}
       </h1>
+      {About ? <About ctx={ctx} exerciseId={exerciseId} /> : null}
       {rows.length === 0 ? (
         <EmptyState text={t('exerciseHistory.empty')} />
       ) : (

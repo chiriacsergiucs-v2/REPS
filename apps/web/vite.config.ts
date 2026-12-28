@@ -26,7 +26,8 @@ export function cspContent(backend: string | null): string {
     "default-src 'self'",
     "script-src 'self' 'wasm-unsafe-eval'",
     "style-src 'self'",
-    "img-src 'self'",
+    // `data:` for the catalog illustrations read from the database (C-ST-52); no network origin.
+    "img-src 'self' data:",
     "font-src 'self'",
     `connect-src 'self'${backend ? ` ${backend}` : ''}`,
     "manifest-src 'self'",

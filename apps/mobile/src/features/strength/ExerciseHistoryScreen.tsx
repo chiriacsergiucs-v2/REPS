@@ -31,9 +31,10 @@ import { FlatList, View } from 'react-native';
 import { tReassign } from '@reps/i18n/reassign';
 import { router } from 'expo-router';
 import { useJournalContext } from '../journal-context.ts';
-import { FEATURE_F_054 } from '../feature-constants.ts';
+import { FEATURE_F_007, FEATURE_F_054 } from '../feature-constants.ts';
 import { reassignHref, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
+import { CatalogAbout } from './ExerciseCatalogDetail.tsx';
 import { setSummary, shortDate } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -190,6 +191,7 @@ export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
           <View style={{ gap: theme.spacing.space4 }}>
             <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
             <AppText variant="title">{history.name ?? t('exerciseHistory.title')}</AppText>
+            {FEATURE_F_007 ? <CatalogAbout exerciseId={exerciseId} /> : null}
             {history.items.length === 0 ? (
               <AppText color="muted">{t('exerciseHistory.empty')}</AppText>
             ) : (

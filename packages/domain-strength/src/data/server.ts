@@ -65,7 +65,12 @@ export type DeletedReminder = Pick<Reminder, 'exerciseId' | 'deletedAt' | 'revis
 export interface StrengthServer {
   listExercises(): Promise<Result<Exercise[], ReadError>>;
   /** C-ST-02: an existing name key answers the existing exercise with `created: false` (D-309). */
-  createExercise(name: string, opts: CommandOptions): StrengthCommandResult<{ exercise: Exercise; created: boolean }>;
+  createExercise(
+    name: string,
+    opts: CommandOptions,
+    /** Set when the name was picked from the shared catalog. */
+    catalogExerciseId?: Uuid,
+  ): StrengthCommandResult<{ exercise: Exercise; created: boolean }>;
   /** C-ST-03. */
   renameExercise(
     input: { exerciseId: Uuid; baseRevision: number; name: string },
@@ -210,13 +215,15 @@ export const backendServer: StrengthServer = {
   async listExercises() {
     const found = await queryAll<Exercise>(
       'strength_my_exercises',
-      'id,name,revision,equipmentNeeded:equipment_needed',
+      'id,name,revision,equipmentNeeded:equipment_needed,catalogExerciseId:catalog_exercise_id',
       'id',
     );
     return found.ok ? found : err(readError(found.error));
   },
-  async createExercise(nameText, opts) {
-    return runCommand(CREATE, { p_name: nameText }, opts);
+  async createExercise(nameText, opts, catalogExerciseId) {
+    // Left out when absent, so a typed name is sent as before.
+    const args = catalogExerciseId ? { p_catalog_exercise_id: catalogExerciseId } : {};
+    return runCommand(CREATE, { p_name: nameText, ...args }, opts);
   },
   async renameExercise({ exerciseId, baseRevision, name: newName }, opts) {
     return runCommand(RENAME, { p_exercise_id: exerciseId, p_base_revision: baseRevision, p_name: newName }, opts);

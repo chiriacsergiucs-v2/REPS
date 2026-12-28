@@ -19,6 +19,7 @@ import { StringDecoder } from 'node:string_decoder';
 import { createGunzip } from 'node:zlib';
 import { isMain } from '../lib/is-main.mjs';
 import { offCategory } from './food-categories.mjs';
+import { MICRONUTRIENTS, offMicronutrients } from './food-micronutrients.mjs';
 
 export const DUMP_URL = 'https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz';
 const BATCH_SIZE = 1000;
@@ -137,8 +138,9 @@ const NO_GRADE = new Set(['', 'unknown', 'not-applicable']);
 
 export function columnIndexes(header) {
   const names = header.split('\t');
+  const micro = Object.values(MICRONUTRIENTS).map(([, column]) => [`${column}_100g`, `${column}_100g`]);
   return Object.fromEntries(
-    Object.entries(COLUMNS).map(([field, column]) => {
+    [...Object.entries(COLUMNS), ...micro].map(([field, column]) => {
       const index = names.indexOf(column);
       if (index < 0) throw new ImportError(`the export has no column ${column}`);
       return [field, index];
@@ -185,6 +187,7 @@ export function mapLine(line, indexes, width, fetchedAt) {
     brand,
     aliases: brand,
     facts: facts((key) => cells[indexes[key]].trim()),
+    micronutrients: offMicronutrients((column) => cells[indexes[column]].trim()),
     category: offCategory(cells[indexes.pnnsGroup].trim(), cells[indexes.categories].trim()),
   };
   let invalid = 0;

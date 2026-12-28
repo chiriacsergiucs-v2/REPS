@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isMain } from '../lib/is-main.mjs';
 import { usdaCategory } from './food-categories.mjs';
+import { MICRONUTRIENTS, usdaMicronutrients } from './food-micronutrients.mjs';
 import { ImportError, parserEnv, upsert } from './import-food-catalog.mjs';
 
 const BASE = 'https://fdc.nal.usda.gov/fdc-datasets/';
@@ -29,7 +30,18 @@ const FIBER = [1079];
 const SUGAR = [2000, 1063];
 const SATURATED_FAT = [1258];
 const SODIUM = 1093;
-const WANTED = new Set([...ENERGY, ...Object.values(MACROS), ...FIBER, ...SUGAR, ...SATURATED_FAT, SODIUM]);
+const MICRO_IDS = Object.values(MICRONUTRIENTS)
+  .map(([id]) => id)
+  .filter(Boolean);
+const WANTED = new Set([
+  ...ENERGY,
+  ...Object.values(MACROS),
+  ...FIBER,
+  ...SUGAR,
+  ...SATURATED_FAT,
+  SODIUM,
+  ...MICRO_IDS,
+]);
 // The portion words that can be said in Romanian; a weight unit (oz, lb) or an unknown word is left out.
 // Singular and plural, as the amount needs.
 const CUP = ['ceașcă', 'cești'];
@@ -121,6 +133,7 @@ export function toRow(fdcId, name, amounts, fetchedAt, weights = [], category = 
     verification: null,
     facts: Object.keys(facts).length ? facts : null,
     category: usdaCategory(category),
+    micronutrients: usdaMicronutrients(amounts),
     fetchedAt,
   };
 }

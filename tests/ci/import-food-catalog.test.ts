@@ -8,6 +8,7 @@ import { gzipSync } from 'node:zlib';
 import { afterAll, describe, expect, test } from 'vitest';
 import { columnIndexes, mapLine } from '../../scripts/ops/import-food-catalog.mjs';
 
+import { MICRONUTRIENTS } from '../../scripts/ops/food-micronutrients.mjs';
 const HEADER = [
   'code',
   'creator',
@@ -17,6 +18,7 @@ const HEADER = [
   'energy-kj_100g',
   'pnns_groups_2',
   'categories_tags',
+  ...Object.values(MICRONUTRIENTS).map(([, column]) => `${column}_100g`),
   'quantity',
   'product_quantity',
   'energy_100g',
@@ -79,6 +81,7 @@ describe('column mapping', () => {
         aliases: null,
         facts: null,
         category: null,
+        micronutrients: null,
       },
     });
   });

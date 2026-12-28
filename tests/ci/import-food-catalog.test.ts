@@ -1,12 +1,13 @@
 // Task 249 (PT-501): the catalog import's pure half. Columns are taken by name, only products sold in Romania are kept,
 // an unknown nutrient stays null and what is printed holds counts, never a product value. No database is used.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { gzipSync } from 'node:zlib';
 import { afterAll, describe, expect, test } from 'vitest';
-import { columnIndexes, mapLine } from '../../scripts/ops/import-food-catalog.mjs';
+import { columnIndexes, download, mapLine } from '../../scripts/ops/import-food-catalog.mjs';
 
 import { MICRONUTRIENTS } from '../../scripts/ops/food-micronutrients.mjs';
 const HEADER = [
@@ -150,4 +151,21 @@ describe('a dry run over a file', () => {
     });
     expect(out).not.toMatch(/SECRET-NAME|PRIVATE-CREATOR|4006381333931/);
   });
+});
+
+test('downloads the export again after a cut connection', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'reps-dl-'));
+  let calls = 0;
+  const open = async () => {
+    calls += 1;
+    if (calls === 1) throw new Error('UND_ERR_SOCKET');
+    return Readable.from(['export']);
+  };
+  try {
+    const path = await download(join(folder, 'dump'), open);
+    expect(readFileSync(path, 'utf8')).toBe('export');
+    expect(calls).toBe(2);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });

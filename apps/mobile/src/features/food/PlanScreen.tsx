@@ -11,12 +11,14 @@ import {
   type AddMealErrors,
   type PlanData,
 } from '@reps/app-core/plan';
+import { costOptions, mealOptions, NO_TIME_COST, timeOptions, type TimeCostChoice } from '@reps/app-core/time-cost';
 import { t, uniqueNames, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { baseCommandMessage } from '@reps/i18n/food-keys';
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
 import { tPrep } from '@reps/i18n/food-prep';
+import { tRecipe } from '@reps/i18n/food-recipe';
 import { tSlot } from '@reps/i18n/w4food';
 import {
   foodPlans,
@@ -55,6 +57,7 @@ import {
   FEATURE_F_113,
   FEATURE_F_114,
   FEATURE_F_115,
+  FEATURE_F_116,
   FEATURE_F_118,
   FEATURE_F_129,
 } from '../feature-constants.ts';
@@ -319,6 +322,7 @@ function AddMealForm(props: {
   onAdd(items: MealPlanItemInput[]): void;
 }) {
   const { data, onDirty, onClose, onAdd } = props;
+  const [choice, setChoice] = useState<TimeCostChoice>(NO_TIME_COST);
   const [reference, setReference] = useState<string | null>(null);
   const [slot, setSlot] = useState<Uuid | null>(null);
   const [days, setDays] = useState<ReadonlySet<Weekday>>(new Set());
@@ -331,10 +335,13 @@ function AddMealForm(props: {
     onDirty(dirty);
     return () => onDirty(false);
   }, [dirty, onDirty]);
-  const options = [
-    ...data.recipes.map((recipe) => ({ value: `r:${recipe.id}`, label: recipe.name })),
-    ...data.foods.map((food) => ({ value: `f:${food.id}`, label: food.name })),
-  ];
+  const all = data.recipes.length + data.foods.length;
+  const options = mealOptions(data, choice);
+  const filter = (next: TimeCostChoice) => {
+    setChoice(next);
+    // A choice the filter hides is no longer chosen.
+    setReference(null);
+  };
   const food = data.foods.find((f) => `f:${f.id}` === reference);
   // Grams of cooked food for a recipe; the basis measure for a food.
   const measure = food?.basis === 'per_100_ml' ? 'mL' : 'g';
@@ -354,10 +361,29 @@ function AddMealForm(props: {
 
   return (
     <Section title={tPlan('food.plan.add')}>
-      {options.length === 0 ? (
+      {all === 0 ? (
         <AppText>{t('food.personal.empty')}</AppText>
       ) : (
         <>
+          {FEATURE_F_116 ? (
+            <>
+              <ChoiceGroup
+                legend={tRecipe('food.filter.time')}
+                value={choice.time}
+                options={timeOptions()}
+                onChange={(time) => filter({ ...choice, time })}
+              />
+              <ChoiceGroup
+                legend={tRecipe('food.filter.cost')}
+                value={choice.cost}
+                options={costOptions()}
+                onChange={(cost) => filter({ ...choice, cost })}
+              />
+              <AppText accessibilityLiveRegion="polite">
+                {tRecipe('food.filter.count', { n: String(options.length) })}
+              </AppText>
+            </>
+          ) : null}
           <FoodPicker
             ref={fieldRef('reference')}
             legend={tFoodMarks('food.compare.food')}

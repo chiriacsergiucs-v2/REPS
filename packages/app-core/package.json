@@ -25,6 +25,7 @@
     "./previous-set": "./src/previous-set.ts",
     "./recipe": "./src/recipe.ts",
     "./strength": "./src/strength.ts",
+    "./time-cost": "./src/time-cost.ts",
     "./training-progress": "./src/training-progress.ts",
     "./transfer": "./src/transfer.ts"
   },

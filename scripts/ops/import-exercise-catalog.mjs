@@ -43,6 +43,11 @@ export function toRows(exercises, names, aliases = new Map()) {
       muscles: muscles(exercise.primaryMuscles),
       secondaryMuscles: muscles(exercise.secondaryMuscles),
       aliases: [exercise.name.en, aliases.get(exercise.id)].filter(Boolean).join(' '),
+      // Type and difficulty as the source states them; null when it states none.
+      category: exercise.category ?? null,
+      difficulty: exercise.difficulty ?? null,
+      mechanic: exercise.mechanic ?? null,
+      force: exercise.force ?? null,
     };
   });
 }

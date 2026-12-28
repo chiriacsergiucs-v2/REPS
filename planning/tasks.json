@@ -46640,7 +46640,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Built on web and phone (day view section; not yet tested, merged or deployed): fibre and sodium against EFSA by age and sex, vitamin and mineral totals without a reference. Open: the loaded EFSA extract has no vitamins or minerals.",
+      "evidence": "Built on web and phone (day view section; not yet tested, merged or deployed): fibre, sodium, vitamins and minerals against EFSA by age and sex. The extract has 538 rows; the import workflow still has to load them.",
       "history": [
         {
           "date": "2026-12-26",
@@ -46649,6 +46649,10 @@
         {
           "date": "2026-12-28",
           "note": "Built the comparison; age and sex are kept on the device only."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Added the EFSA vitamin and mineral rows to the extract and compared the day totals with them."
         }
       ],
       "was": [],

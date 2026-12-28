@@ -314,14 +314,15 @@ export { sparklineLines, type SparklinePoint } from './trends.ts';
 export {
   micronutrientTotals,
   parseAge,
-  referenceValue,
+  referenceAnswer,
   REFERENCE_NUTRIENTS,
   REFERENCE_SOURCE,
   type MicronutrientTotal,
   type ProductMicronutrients,
+  type ReferenceAnswer,
+  type ReferenceCaveat,
   type ReferenceNutrient,
   type ReferenceProfile,
   type ReferenceRow,
   type ReferenceSex,
-  type ReferenceValue,
 } from './reference.ts';

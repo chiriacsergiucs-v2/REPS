@@ -82,8 +82,8 @@ unless a line says so.
 ## EFSA reference values
 
 - No research: `scripts/ops/data/efsa-drv.json` (EFSA DRV Finder, re-use with EFSA named) is loaded into the table
-  `food_reference_values`. It holds energy, macronutrients, fibre, sugars and sodium only; extending the extract with
-  vitamins and minerals is a follow-up. No screen shows it yet (Task 933).
+  `food_reference_values`. It holds energy, macronutrients, fibre, sugars, sodium and, since Task 933, every vitamin and
+  mineral row; the day view compares with it (below).
 
 ## Staging after the loads (counted 2026-12-28)
 
@@ -92,7 +92,9 @@ Open Food Facts 50,103 rows: energy 16,410, all four macros 16,036, portion 13,3
 8,138. Dishes and recipes catalog 265 rows. Exercises 1,646: instructions 1,087, images on 516 (518 files). Generic food
 photos 227 rows. EFSA reference values 253 rows. No screen shows the new fields yet.
 
-EFSA reference values on screen (Task 933): the day view (web and phone) has a section that compares the day's fibre and
-sodium with the EFSA value for the chosen age and sex and says "Sursa: EFSA". The loaded extract holds no vitamin or
-mineral, so those totals are shown without a reference. Energy, protein, fats, carbohydrates, sugars and saturated fat are
-not compared: their values depend on an activity level or body weight, are shares of energy, or are not numbers.
+EFSA reference values on screen (Task 933): the day view (web and phone) has a section that compares the day's fibre,
+sodium, vitamins and minerals with the EFSA value for the chosen age and sex and says "Sursa: EFSA". The extract holds
+538 rows: the label nutrients and every vitamin and mineral row, without upper levels. The import workflow has to run
+again to load them. Not compared: energy, protein, fats, carbohydrates, sugars and saturated fat; thiamin and niacin
+(per MJ); adult zinc (depends on phytate intake); iron for women aged 40 to 59 (menopause). Vitamin A (RE), folate (DFE)
+and vitamin K (K1) are shown with a note.

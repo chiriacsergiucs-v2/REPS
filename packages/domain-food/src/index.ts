@@ -457,14 +457,15 @@ export { readTrendSummary, type TrendSummary, type TrendSummaryPoints } from './
 export {
   micronutrientTotals,
   parseAge,
-  referenceValue,
+  referenceAnswer,
   REFERENCE_NUTRIENTS,
   type MicronutrientTotal,
   type ProductMicronutrients,
+  type ReferenceAnswer,
+  type ReferenceCaveat,
   type ReferenceNutrient,
   type ReferenceProfile,
   type ReferenceRow,
   type ReferenceSex,
-  type ReferenceValue,
 } from './model/index.ts';
 export { foodReferenceReads, type FoodReferenceReads } from './data/reference.ts';

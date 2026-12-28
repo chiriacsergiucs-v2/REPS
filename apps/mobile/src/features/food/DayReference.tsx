@@ -94,7 +94,7 @@ function Body({ date, accountId, entries, reloadKey }: Props) {
 
   const view = load?.key === key ? load : null;
   const day = view?.day;
-  const micro = day ? microTotalLines(day) : [];
+  const micro = day ? microTotalLines(day, profile) : [];
   return (
     <View style={{ gap: theme.spacing.space2 }}>
       <TextField
@@ -125,9 +125,9 @@ function Body({ date, accountId, entries, reloadKey }: Props) {
           <Note text={tFoodExtras('food.drv.scope')} />
           <Note text={tFoodExtras('food.drv.source')} />
           <AppText accessibilityRole="header">{tFoodExtras('food.drv.micro')}</AppText>
+          {profile.age === null && micro.length ? <Note text={tFoodExtras('food.drv.needAge')} /> : null}
           {micro.length ? <Lines lines={micro} /> : <AppText>{tFoodExtras('food.drv.microNone')}</AppText>}
           <Note text={tFoodExtras('food.drv.microCoverage')} />
-          <Note text={tFoodExtras('food.drv.microNoReference')} />
           <Note text={tFoodExtras('food.drv.microSource')} />
         </>
       ) : null}

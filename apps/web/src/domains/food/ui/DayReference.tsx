@@ -88,7 +88,7 @@ function Body({ date, accountId, entries, reloadKey }: Props): ReactElement {
 
   const view = load?.key === key ? load : null;
   const day = view?.day;
-  const micro = day ? microTotalLines(day) : [];
+  const micro = day ? microTotalLines(day, profile) : [];
   return (
     <div className="food">
       <TextField
@@ -119,9 +119,11 @@ function Body({ date, accountId, entries, reloadKey }: Props): ReactElement {
           <p className="food__meta">{tFoodExtras('food.drv.scope')}</p>
           <p className="food__meta">{tFoodExtras('food.drv.source')}</p>
           <h2>{tFoodExtras('food.drv.micro')}</h2>
+          {profile.age === null && micro.length ? (
+            <p className="food__meta">{tFoodExtras('food.drv.needAge')}</p>
+          ) : null}
           {micro.length ? <Lines lines={micro} /> : <p>{tFoodExtras('food.drv.microNone')}</p>}
           <p className="food__meta">{tFoodExtras('food.drv.microCoverage')}</p>
-          <p className="food__meta">{tFoodExtras('food.drv.microNoReference')}</p>
           <p className="food__meta">{tFoodExtras('food.drv.microSource')}</p>
         </>
       ) : null}

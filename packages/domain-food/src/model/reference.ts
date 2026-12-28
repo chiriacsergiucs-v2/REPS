@@ -1,8 +1,7 @@
 // Day vitamin and mineral totals and the EFSA reference values beside the day's totals (Task 933; F-094 Nutrient details).
-// Pure. Only what the data states is used: a value the source lacks is unknown, never 0 (BR-008); no unit is converted and
-// no reference value is derived. The loaded EFSA rows (table food_reference_values) hold no vitamin or mineral, and of the
-// label nutrients only fibre (AI) and sodium (SSI) are absolute daily amounts: energy depends on an activity level, protein
-// is per kg of body weight and fats and carbohydrates are shares of energy, so none of those is compared.
+// Pure. Only what the data states is used: a value the source lacks is unknown, never 0 (BR-008); no unit or dietary
+// equivalent is converted and no reference value is derived. Of the label nutrients only fibre and sodium are compared:
+// energy depends on an activity level, protein is per kg of body weight and fats and carbohydrates are shares of energy.
 import { addDecimals, canonicalDecimal, multiplyDecimals, type Decimal } from '@reps/shared/decimal';
 import { MICRONUTRIENT_KEYS, type CatalogExtras, type MicronutrientKey } from './catalog.ts';
 import type { FoodEntry } from './types.ts';
@@ -22,16 +21,62 @@ export type ReferenceRow = {
   cells: Record<string, unknown>;
 };
 
+/** The label nutrients compared; the vitamins and minerals are compared where some entry states them. */
 export const REFERENCE_NUTRIENTS = ['fibre', 'sodium'] as const;
-export type ReferenceNutrient = (typeof REFERENCE_NUTRIENTS)[number];
-/** The EFSA name of each compared nutrient, the column it is read from and the kind of value that column is. */
-export const REFERENCE_SOURCE = {
-  fibre: { name: 'Dietary Fibre', column: 'AIs', kind: 'adequate_intake' },
-  sodium: { name: 'Sodium', column: 'SSI', kind: 'safe_intake' },
-} as const;
+export type ReferenceNutrient = (typeof REFERENCE_NUTRIENTS)[number] | MicronutrientKey;
 
-/** `value` is in grams per day, the unit the row states. */
-export type ReferenceValue = { value: number; kind: (typeof REFERENCE_SOURCE)[ReferenceNutrient]['kind'] };
+/** What the person should know when EFSA's value is not defined the way the food sources define theirs. */
+export type ReferenceCaveat = 'retinol_equivalent' | 'folate_equivalent' | 'phylloquinone';
+
+/** Per nutrient its EFSA name, the absolute daily unit EFSA states it in, and the caveat to say with it. */
+export const REFERENCE_SOURCE: Record<
+  ReferenceNutrient,
+  { name: string; unit: string; caveat?: ReferenceCaveat | undefined }
+> = {
+  fibre: { name: 'Dietary Fibre', unit: 'g/day' },
+  sodium: { name: 'Sodium', unit: 'g/day' },
+  vitamin_a_ug: { name: 'Vitamin A', unit: 'μg RE/day', caveat: 'retinol_equivalent' },
+  vitamin_d_ug: { name: 'Vitamin D', unit: 'μg/day' },
+  vitamin_e_mg: { name: 'Vitamin E', unit: 'mg/day' },
+  vitamin_k_ug: { name: 'Vitamin K as phylloquinone', unit: 'μg/day', caveat: 'phylloquinone' },
+  vitamin_c_mg: { name: 'Vitamin C', unit: 'mg/day' },
+  // Thiamin and niacin are stated per MJ of energy, so they have no daily amount.
+  vitamin_b1_mg: { name: 'Thiamin', unit: 'mg/day' },
+  vitamin_b2_mg: { name: 'Riboflavin', unit: 'mg/day' },
+  niacin_mg: { name: 'Niacin', unit: 'mg/day' },
+  pantothenic_acid_mg: { name: 'Pantothenic acid', unit: 'mg/day' },
+  vitamin_b6_mg: { name: 'Vitamin B6', unit: 'mg/day' },
+  biotin_ug: { name: 'Biotin', unit: 'μg/day' },
+  folate_ug: { name: 'Folate', unit: 'μg DFE/day', caveat: 'folate_equivalent' },
+  vitamin_b12_ug: { name: 'Cobalamin (vitamin B12)', unit: 'μg/day' },
+  choline_mg: { name: 'Choline', unit: 'mg/day' },
+  calcium_mg: { name: 'Calcium', unit: 'mg/day' },
+  phosphorus_mg: { name: 'Phosphorus', unit: 'mg/day' },
+  magnesium_mg: { name: 'Magnesium', unit: 'mg/day' },
+  potassium_mg: { name: 'Potassium', unit: 'mg/day' },
+  chloride_mg: { name: 'Chloride', unit: 'g/day' },
+  iron_mg: { name: 'Iron', unit: 'mg/day' },
+  zinc_mg: { name: 'Zinc', unit: 'mg/day' },
+  copper_mg: { name: 'Copper', unit: 'mg/day' },
+  manganese_mg: { name: 'Manganese', unit: 'mg/day' },
+  selenium_ug: { name: 'Selenium', unit: 'μg/day' },
+  iodine_ug: { name: 'Iodine', unit: 'μg/day' },
+  molybdenum_ug: { name: 'Molybdenum', unit: 'μg/day' },
+  fluoride_ug: { name: 'Fluoride', unit: 'mg/day' },
+};
+
+/** The columns that are a daily intake to aim for, in EFSA's order of preference. Averages and upper levels are not. */
+const INTAKE_COLUMNS = [
+  ['PRIs', 'population_intake'],
+  ['AIs', 'adequate_intake'],
+  ['SSI', 'safe_intake'],
+] as const;
+
+export type ReferenceAnswer =
+  /** `value` is per day in `unit`, which is the row's own unit and not always the unit of the day's total. */
+  | { kind: 'value'; value: number; unit: 'g' | 'mg' | 'ug'; intake: (typeof INTAKE_COLUMNS)[number][1] }
+  /** `several`: rows with different values apply and nothing the person chose tells them apart. */
+  | { kind: 'need_age' | 'need_sex' | 'several' | 'per_energy' | 'none' };
 
 /** An age in completed years as typed; null when it is not a whole number from 1 to 999 (nothing is clamped). */
 export function parseAge(raw: string): number | null {
@@ -39,32 +84,44 @@ export function parseAge(raw: string): number | null {
   return /^[1-9]\d{0,2}$/.test(text) ? Number(text) : null;
 }
 
-/**
- * The EFSA value for the chosen age and sex, from the rows for children and adults (not pregnancy or lactation). Null when
- * the age is not chosen, no row applies (a row for one sex needs the sex), the row's unit is not g/day, or more than one
- * row applies.
- */
-export function referenceValue(
-  rows: readonly ReferenceRow[],
-  nutrient: ReferenceNutrient,
-  { age, sex }: ReferenceProfile,
-): ReferenceValue | null {
-  if (age === null) return null;
-  const { name, column, kind } = REFERENCE_SOURCE[nutrient];
+const micro = (unit: unknown): string => String(unit).replace('µ', 'μ');
+
+/** The rows for children and adults (not pregnancy or lactation) that hold this age; a row for one sex needs it. */
+function applicable(rows: readonly ReferenceRow[], name: string, age: number, sex: ReferenceSex | null) {
   const sexName = sex === null ? null : sex === 'male' ? 'Male' : 'Female';
-  const found = rows.filter(
+  return rows.filter(
     (row) =>
       row.nutrient === name &&
       (row.population === 'Children' || row.population === 'Adults') &&
       row.ageUnit === 'y' &&
       age >= row.ageFrom &&
       age <= row.ageTo &&
-      (row.sex === 'Male/Female' || row.sex === sexName),
+      // "Male (LPI 300 mg/day)" is a row for one sex that also depends on something not asked.
+      (row.sex === 'Male/Female' || row.sex.split(' (')[0] === sexName),
   );
+}
+
+/** The EFSA value for the chosen age and sex, or why there is none. */
+export function referenceAnswer(
+  rows: readonly ReferenceRow[],
+  nutrient: ReferenceNutrient,
+  { age, sex }: ReferenceProfile,
+): ReferenceAnswer {
+  if (age === null) return { kind: 'need_age' };
+  const { name, unit } = REFERENCE_SOURCE[nutrient];
+  const found = applicable(rows, name, age, sex);
   const [row] = found;
-  if (!row || found.length > 1 || row.cells[`${column} Unit`] !== 'g/day') return null;
-  const value = row.cells[column];
-  return typeof value === 'number' ? { value, kind } : null;
+  if (!row) {
+    const bySex = sex === null && (['female', 'male'] as const).some((s) => applicable(rows, name, age, s).length > 0);
+    return { kind: bySex ? 'need_sex' : 'none' };
+  }
+  const column = INTAKE_COLUMNS.find(([key]) => typeof row.cells[key] === 'number');
+  const stated = micro(row.cells[`${column?.[0] ?? 'PRIs'} Unit`]);
+  if (stated.endsWith('/MJ')) return { kind: 'per_energy' };
+  if (found.length > 1) return { kind: 'several' };
+  if (!column || stated !== unit) return { kind: 'none' };
+  const symbol = unit.startsWith('μg') ? 'ug' : unit.startsWith('mg') ? 'mg' : 'g';
+  return { kind: 'value', value: row.cells[column[0]] as number, unit: symbol, intake: column[1] };
 }
 
 export type MicronutrientTotal = {

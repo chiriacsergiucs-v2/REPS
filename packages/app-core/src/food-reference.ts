@@ -6,11 +6,15 @@ import {
   formatAmount as formatDayAmount,
   micronutrientTotals,
   NUTRIENT_UNIT,
-  referenceValue,
+  referenceAnswer,
   REFERENCE_NUTRIENTS,
+  REFERENCE_SOURCE,
   type DayNutrients,
   type FoodEntry,
   type MicronutrientTotal,
+  type ReferenceAnswer,
+  type ReferenceCaveat,
+  type ReferenceNutrient,
   type ReferenceProfile,
   type ReferenceRow,
 } from '@reps/domain-food';
@@ -53,9 +57,39 @@ const NUTRIENT_NAME = { fibre: 'food.nutrient.fibre', sodium: 'food.nutrient.sod
   MessageKey
 >;
 
+const INTAKE_KEY = {
+  population_intake: 'food.drv.population',
+  adequate_intake: 'food.drv.adequate',
+  safe_intake: 'food.drv.safe',
+} as const;
+const REASON_KEY = {
+  need_age: 'food.drv.needAge',
+  need_sex: 'food.drv.needSex',
+  several: 'food.drv.several',
+  per_energy: 'food.drv.perEnergy',
+  none: 'food.drv.noValue',
+} as const satisfies Record<Exclude<ReferenceAnswer['kind'], 'value'>, string>;
+const CAVEAT_KEY = {
+  retinol_equivalent: 'food.drv.noteRetinol',
+  folate_equivalent: 'food.drv.noteFolate',
+  phylloquinone: 'food.drv.notePhylloquinone',
+} as const satisfies Record<ReferenceCaveat, string>;
+
+/** The EFSA value in its own unit, with its caveat, or why there is none. */
+function referenceNotes(day: DayReference, nutrient: ReferenceNutrient, profile: ReferenceProfile): string[] {
+  const answer = referenceAnswer(day.rows, nutrient, profile);
+  if (answer.kind !== 'value') return [tFoodExtras(REASON_KEY[answer.kind])];
+  const { caveat } = REFERENCE_SOURCE[nutrient];
+  const text = tFoodExtras(INTAKE_KEY[answer.intake], {
+    value: formatAmount(answer.value),
+    unit: tFoodExtras(`food.drv.unit.${answer.unit}`),
+  });
+  return [text, ...(caveat ? [tFoodExtras(CAVEAT_KEY[caveat])] : [])];
+}
+
 export type ReferenceLine = { key: string; total: string; notes: string[] };
 
-/** Fibre and sodium: the day's total (unknown when no entry states it) and the EFSA value in its own unit. */
+/** Fibre and sodium: the day's total (unknown when no entry states it) and the EFSA value. */
 export function comparisonLines(day: DayReference, profile: ReferenceProfile, entryCount: number): ReferenceLine[] {
   return REFERENCE_NUTRIENTS.map((nutrient) => {
     const line = day.nutrients.lines.find((l) => l.nutrient === nutrient);
@@ -69,28 +103,26 @@ export function comparisonLines(day: DayReference, profile: ReferenceProfile, en
         })
       : tFoodExtras('food.drv.unknown', { nutrient: name });
     const without = known ? known.entriesWithout : entryCount;
-    const reference = referenceValue(day.rows, nutrient, profile);
-    const text = reference
-      ? tFoodExtras(reference.kind === 'adequate_intake' ? 'food.drv.adequate' : 'food.drv.safe', {
-          value: formatAmount(reference.value),
-        })
-      : tFoodExtras(
-          profile.age === null
-            ? 'food.drv.needAge'
-            : profile.sex === null && referenceValue(day.rows, nutrient, { ...profile, sex: 'female' })
-              ? 'food.drv.needSex'
-              : 'food.drv.noValue',
-        );
-    return { key: nutrient, total, notes: [...(without > 0 ? [withoutText(without)] : []), text] };
+    return {
+      key: nutrient,
+      total,
+      notes: [...(without > 0 ? [withoutText(without)] : []), ...referenceNotes(day, nutrient, profile)],
+    };
   });
 }
 
-/** The vitamins and minerals some entry states, each with the entries that do not. */
-export function microTotalLines(day: DayReference): ReferenceLine[] {
+/**
+ * The vitamins and minerals some entry states, each with the entries that do not and the EFSA value. Without an age the
+ * screen asks once, not on every line.
+ */
+export function microTotalLines(day: DayReference, profile: ReferenceProfile): ReferenceLine[] {
   return day.micronutrients.map((line) => ({
     key: line.key,
     total: tFoodExtras(`food.micro.${line.key}`, { value: formatAmount(Number(line.total)) }),
-    notes: line.entriesWithout > 0 ? [withoutText(line.entriesWithout)] : [],
+    notes: [
+      ...(line.entriesWithout > 0 ? [withoutText(line.entriesWithout)] : []),
+      ...(profile.age === null ? [] : referenceNotes(day, line.key, profile)),
+    ],
   }));
 }
 

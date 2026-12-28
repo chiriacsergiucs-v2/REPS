@@ -1,13 +1,11 @@
 // The reads of the day's vitamins, minerals and EFSA values (Task 933; C-FO-105) and the person's age and sex (C-FO-106).
 // The reference values and the catalog are public reference data every signed-in user reads; nothing is written to the
 // server. Age and sex stay in the same-device store (data minimisation): they are never sent.
-import { query, type ReadFault } from '@reps/backend';
+import { query, queryAll, type ReadFault } from '@reps/backend';
 import { referenceProfileStore, type DraftStoreError, type StorageUnavailable } from '@reps/device';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
 import {
-  REFERENCE_NUTRIENTS,
-  REFERENCE_SOURCE,
   type CatalogExtras,
   type ProductMicronutrients,
   type ReferenceProfile,
@@ -15,7 +13,7 @@ import {
 } from '../model/index.ts';
 
 export type FoodReferenceReads = {
-  /** The EFSA rows of the compared nutrients. */
+  /** Every loaded EFSA row. */
   readReferenceRows(): Promise<Result<ReferenceRow[], ReadFault>>;
   /** Per product id the catalog's vitamins and minerals per 100 g. */
   readMicronutrients(productIds: readonly Uuid[]): Promise<Result<ProductMicronutrients, ReadFault>>;
@@ -38,19 +36,7 @@ function parseProfile(raw: Record<string, unknown>): ProfileRecord | null {
 }
 
 export const foodReferenceReads: FoodReferenceReads = {
-  async readReferenceRows() {
-    const found = await Promise.all(
-      REFERENCE_NUTRIENTS.map((nutrient) =>
-        query<ReferenceRow>('food_reference_values', ROW_COLUMNS, { nutrient: REFERENCE_SOURCE[nutrient].name }),
-      ),
-    );
-    const rows: ReferenceRow[] = [];
-    for (const read of found) {
-      if (!read.ok) return read;
-      rows.push(...read.value);
-    }
-    return ok(rows);
-  },
+  readReferenceRows: () => queryAll<ReferenceRow>('food_reference_values', ROW_COLUMNS, 'position'),
   async readMicronutrients(productIds) {
     const ids = [...new Set(productIds)];
     const found = await Promise.all(

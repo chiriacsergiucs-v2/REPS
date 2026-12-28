@@ -490,12 +490,12 @@ function App() {
             ))}
           </div>
           {lowContrast(t.colors).length > 0 && (
-            <p role="alert" className="text-sm">
+            <p role="status" className="text-sm">
               {fill(S.lowContrast, { list: lowContrast(t.colors).join(', ') })}
             </p>
           )}
           {closeCharts(t.colors).length > 0 && (
-            <p role="alert" className="text-sm">
+            <p role="status" className="text-sm">
               {closeCharts(t.colors)
                 .map(([a, b]) => fill(S.alike, { a, b }))
                 .join(', ')}

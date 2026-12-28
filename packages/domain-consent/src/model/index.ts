@@ -1,7 +1,5 @@
 export * from './types.ts';
 export {
-  CODE_ALPHABET,
-  CODE_LENGTH,
   formatCode,
   invitationLink,
   normalizeCode,

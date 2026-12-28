@@ -362,6 +362,7 @@ function Phone({
         </div>
         <div
           tabIndex={0}
+          role="region"
           aria-label={fill(S.screenLabel, { name })}
           className="flex flex-1 flex-col gap-3 overflow-y-auto p-3 [&>*]:shrink-0"
         >

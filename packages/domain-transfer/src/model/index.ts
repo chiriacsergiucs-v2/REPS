@@ -5,21 +5,17 @@ export { decodeCsvText, parseCsv, parseCsvText, rawLines } from './csv.ts';
 export {
   applyLoadInterpretation,
   applyRowFix,
-  cleanLabel,
   exerciseNameKey,
   fingerprintRow,
   interpretRows,
   parseDateCell,
   parseNumberCell,
-  parseRepsCell,
-  parseUnitCell,
 } from './interpret.ts';
 export {
   buildImportPayload,
   buildImportPreview,
   countStatuses,
   distinctLabels,
-  newExerciseRefs,
   suggestExactMatches,
   type ImportBatchPayload,
   type ImportOutcome,

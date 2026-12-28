@@ -291,6 +291,19 @@ section.strength__superset {
 .strength__list > li > .btn {
   width: 100%;
 }
+/* A catalog match: the name takes the width its detail button leaves. */
+.strength__catalog-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.strength__catalog-row > .btn-wrap:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.strength__catalog-row > .btn-wrap:first-child > .btn {
+  width: 100%;
+}
 /* The kg/lb choice keeps both options side by side. */
 .strength__row > fieldset {
   flex: 0 0 auto;
@@ -312,4 +325,30 @@ section.strength__superset {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* A catalog illustration (C-ST-52). */
+.strength__detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.strength__illustration {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+/* The history's link to the catalog detail takes no gap until the exercise is known to have one. */
+.strength__about:empty {
+  display: none;
+}
+.strength__illustration img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
+.strength__licence {
+  white-space: pre-wrap;
 }

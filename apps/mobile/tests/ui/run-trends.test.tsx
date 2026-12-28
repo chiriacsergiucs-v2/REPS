@@ -42,6 +42,8 @@ describe('trends', () => {
     await open(<TrendsScreen />);
     await retry();
     expect(await screen.findByText(tTrends('food.trends.protein'))).toBeTruthy();
+    // Task 929: the ends and the range of the day totals are written under each chart.
+    expect(screen.getAllByText(/Maxim: 2\.?000/).length).toBeGreaterThan(0);
     for (const title of [tTrends('food.trends.energy'), tTrends('food.trends.protein')]) {
       const toggle = () => screen.getByRole('button', { name: `${t('chart.showTable')}: ${title}` });
       expect(toggle()).toBeCollapsed();
@@ -52,6 +54,20 @@ describe('trends', () => {
     await waitFor(() =>
       expect(ports.foodSeriesReads.getDailySeries).toHaveBeenLastCalledWith(addDays(TODAY, -6), TODAY),
     );
+  });
+  it('a long table shows the newest thirty days and the rest on request', async () => {
+    const long = Array.from({ length: 40 }, (_, i) => ({
+      totals: { journalDate: addDays(TODAY, i - 39), lines: [{ unit: 'kcal', totalUnrounded: '2000', entryCount: 1 }] },
+      macros: { lines: [] },
+    }));
+    ports.foodSeriesReads.getDailySeries = jest.fn(async () => ok(long));
+    await open(<TrendsScreen />);
+    const title = tTrends('food.trends.energy');
+    await fireEvent.press(await screen.findByRole('button', { name: `${t('chart.showTable')}: ${title}` }));
+    const rows = () => screen.queryAllByText(tTrends('food.trends.totalOf', { unit: 'kcal' }), { exact: false }).length;
+    expect(rows()).toBe(30);
+    await fireEvent.press(screen.getByRole('button', { name: `${t('workouts.loadMore')}: ${title}` }));
+    expect(rows()).toBe(40);
   });
   it('says there is nothing to draw with no entries', async () => {
     ports.foodSeriesReads.getDailySeries = jest.fn(async () => ok([]));

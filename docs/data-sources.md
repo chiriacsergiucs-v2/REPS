@@ -21,8 +21,8 @@ unless a line says so.
 ## Exercise instructions
 
 - Round 1: **use** Open Exercise Atlas (CC0; 516 of 516; 14 records adapted from trainer organisations' material) and
-  free-exercise-db (Unlicense; 571 of 573; legal item 55), translated to Romanian and marked unreviewed (`instructions_reviewed` false). Stored in the database, not shown in
-  the app yet. MoveKit ships no
+  free-exercise-db (Unlicense; 571 of 573; legal item 55), translated to Romanian and marked unreviewed (`instructions_reviewed` false). Shown in the exercise detail (C-ST-52).
+  MoveKit ships no
   instructions, so its 557 exercises stay without.
 
 ## Exercise images
@@ -30,27 +30,27 @@ unless a line says so.
 - Round 1: **use** Open Exercise Atlas illustrations only (516; CC0 or MIT with the notice "Copyright (c) 2026 Yağız
   Eren Tunay"; AI-generated, unreviewed), served from our own storage. free-exercise-db pictures (origin unclear) and
   MoveKit media (not licensed) are rejected. Owner choice of 2026-12-28: the files are kept in the database (table
-  `strength_exercise_images`, WebP, at most 512 px), since the import job has no storage key. Not shown in the app yet;
-  a screen that shows one must show its credit and, for MIT, the licence text.
+  `strength_exercise_images`, WebP, at most 512 px), since the import job has no storage key. Shown in the exercise detail
+  (C-ST-52) with its credit and, for MIT, the licence text.
 
 ## Exercise type and difficulty
 
 - Round 1: **use** the three catalog sources' own fields (difficulty 1,646; category 1,089; mechanic 1,377; force 1,304).
   MoveKit has no category: left empty. free-exercise-db
-  `expert` is stored as advanced; a MoveKit force other than push, pull or static is left empty. Stored in the database,
-  not shown in the app yet.
+  `expert` is stored as advanced; a MoveKit force other than push, pull or static is left empty. Shown in the exercise
+  detail (C-ST-52).
 
 ## Food categories
 
 - Round 1: **use** Open Food Facts `pnns_groups_2`, then `categories_tags` (about 10,400 rows), and USDA food categories
   (8,167). The 265 Romanian dishes have no source category: left empty, none assigned by us. Eggs share a category with
-  dairy, as USDA states them together. Stored in the database, not shown in the app yet.
+  dairy, as USDA states them together. Shown in the catalog search results and the comparison.
 
 ## Vitamins and minerals
 
 - Round 1: **use** USDA FoodData Central (CC0; 8,141 rows) and Open Food Facts (about 2,800 rows). A value below 0 or
-  above a plausible bound is left empty (scripts/ops/food-micronutrients.mjs). Stored in the database, not shown in the
-  app yet.
+  above a plausible bound is left empty (scripts/ops/food-micronutrients.mjs). Shown per 100 g on the form filled from a
+  product.
 
 ## Product photos
 
@@ -59,7 +59,8 @@ unless a line says so.
 - Round 2: **use** Wikimedia Commons photos of Wikidata items that carry the food's FoodData Central id or NDB number,
   CC0 or CC BY, for generic USDA foods only (table `food_images`, database as for exercise images). Each was checked by
   eye; packaging, brands, living animals, whole trees and a CC BY file without an author were dropped. A photo is
-  representative, not the exact preparation. Not shown in the app yet; a screen that shows one must show its credit.
+  representative, not the exact preparation. Shown on the form filled from a product, with its author, licence (linked)
+  and source.
 
 ## Allergens
 

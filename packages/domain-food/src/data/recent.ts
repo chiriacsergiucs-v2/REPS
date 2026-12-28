@@ -6,7 +6,7 @@ import type { FoodEntry } from '../model/types.ts';
 import { toEntry, type EntryRow, type ReadError } from './index.ts';
 
 /** How many entries the "recent" tab asks for (the database allows 1 to 50). */
-export const RECENT_LIMIT = 20;
+const RECENT_LIMIT = 20;
 
 export interface FoodRecent {
   getRecentEntries(): Promise<Result<FoodEntry[], ReadError>>;

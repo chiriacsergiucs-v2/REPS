@@ -23,7 +23,7 @@ export interface DialogProps {
   hideClose?: boolean;
 }
 
-const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href], button, input, select, summary, textarea, [tabindex]:not([tabindex="-1"])';
 const HISTORY_MARK = 'repsDialog';
 
 /** How many dialogs the current history entry holds: 0 for an entry that is no dialog's. */

@@ -35,7 +35,7 @@ export const TREND_RANGES = [...HISTORY_RANGES, 365] as const;
 export type TrendRange = (typeof TREND_RANGES)[number];
 
 /** Food is logged on at least 5 of the last 7 days of the window (Question 111); fewer is "not enough data". */
-export const MIN_LOGGED_DAYS = 5;
+const MIN_LOGGED_DAYS = 5;
 export function enoughFoodData(days: ReadonlyArray<SeriesDay>, to: CivilDate): boolean {
   const first = addDays(to, -6);
   const logged = new Set(days.filter((d) => d.totals.lines.length > 0).map((d) => d.totals.journalDate));

@@ -1,5 +1,6 @@
 // The shopping and cooking screens of the run (F-118 grocery list, F-114 prep session and recipe steps, F-127 kitchen
 // mode). Loading, failed read with Retry, and each write with one operation id across a retry (ADR-010).
+import { AccessibilityInfo } from 'react-native';
 import { FID, RID, TODAY, mockPorts, opId, open, press, recipe, recipeReads, retry } from './run-mocks.ts';
 import { t } from '@reps/i18n';
 import { tGrocery } from '@reps/i18n/food-grocery';
@@ -66,6 +67,23 @@ describe('grocery list', () => {
     const send = mockPorts.foodGrocery.checkItem;
     expect(opId(send, 1)).toBe(opId(send, 0));
     expect(await box()).toBeChecked();
+  });
+  it('names the recipes of the plan that gave no lines', async () => {
+    reads(null);
+    mockPorts.foodRecipes.listRecipes = jest.fn(async () => ok([recipe({ ingredients: [] })]));
+    mockPorts.foodPlans.listPlans = jest.fn(async () => ok([{ ...plan, items: [{ recipeId: RID }] }]));
+    mockPorts.foodGrocery.buildList = jest.fn(async () => ok(list()));
+    await open(<GroceryScreen />);
+    await press(tGrocery('food.grocery.fromPlan'));
+    expect(await screen.findByText(tGrocery('food.grocery.notIncluded', { names: 'Terci' }))).toBeTruthy();
+  });
+  it('a confirmed tick is not followed by a re-read', async () => {
+    reads();
+    mockPorts.foodGrocery.checkItem = jest.fn(async () => ok(list(true, 2)));
+    await open(<GroceryScreen />);
+    await fireEvent.press(await box());
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: /Lapte/ })).toBeChecked());
+    expect(mockPorts.foodGrocery.readList).toHaveBeenCalledTimes(1);
   });
   it('fills an empty list from the plan of the week', async () => {
     reads(null);
@@ -162,6 +180,17 @@ describe('recipe steps', () => {
     expect(await screen.findByText(t('error.generic'))).toBeTruthy();
     await retry();
     expect(await screen.findByDisplayValue('Fierbe apa')).toBeTruthy();
+  });
+  it('announces where a moved step went', async () => {
+    recipeReads();
+    mockPorts.foodPrep.listSteps = jest.fn(async () => ok(steps));
+    const said = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    await view();
+    await screen.findByDisplayValue('Fierbe apa');
+    const down = screen.getAllByRole('button', { name: new RegExp(tPrep('food.steps.down')) });
+    await fireEvent.press(down[0] as never);
+    const moved = tPrep('food.steps.moved', { from: '1', to: '2', total: '2' });
+    await waitFor(() => expect(said.mock.calls.map(([text]) => text.trim())).toContain(moved));
   });
   it('saves the whole list once: a second Save after no answer resends the same id', async () => {
     recipeReads();

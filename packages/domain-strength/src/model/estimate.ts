@@ -6,7 +6,7 @@ import { compareDecimals, divideRounded, multiplyDecimals, type Decimal } from '
 import type { LoadUnit, OneRepMaxEstimate, PerformedSet } from './types.ts';
 
 /** The rep ceiling of the estimate (D-498, owner choice). */
-export const ESTIMATE_MAX_REPS = 12;
+const ESTIMATE_MAX_REPS = 12;
 /** The model shown with every estimate (D-497). */
 export const EPLEY_MODEL = { name: 'Epley', version: 1 } as const;
 

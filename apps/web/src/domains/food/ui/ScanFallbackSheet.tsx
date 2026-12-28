@@ -33,15 +33,20 @@ export interface ScanFallbackSheetProps {
 
 export function ScanFallbackSheet(props: ScanFallbackSheetProps): ReactElement | null {
   const [dirty, setDirty] = useState(false);
-  const [asking, setAsking] = useState(false);
-  const cancel = () => (dirty ? setAsking(true) : props.onCancel());
+  // A discarded report starts over, so it no longer guards the move that follows.
+  const [round, setRound] = useState(0);
+  // What to do once the person agrees to drop the unsent report.
+  const [asking, setAsking] = useState<{ next: () => void } | null>(null);
+  // Every way out of the sheet asks first while the report holds unsent text or photos.
+  const leave = (next: () => void) => (dirty ? setAsking({ next }) : next());
+  const cancel = () => leave(props.onCancel);
   return (
     <BottomSheet
       open={props.open}
       title={t('food.scan.fallback.title')}
       onClose={props.onCancel}
       dirty={dirty}
-      onDiscardRequest={() => setAsking(true)}
+      onDiscardRequest={() => setAsking({ next: props.onCancel })}
       footer={
         <Button variant="text" onPress={cancel}>
           {t('food.scan.fallback.cancel')}
@@ -50,22 +55,24 @@ export function ScanFallbackSheet(props: ScanFallbackSheetProps): ReactElement |
     >
       <p>{t(BODY[props.reason])}</p>
       {props.onSearchName ? (
-        <Button variant="secondary" onPress={props.onSearchName}>
+        <Button variant="secondary" onPress={() => leave(() => props.onSearchName?.())}>
           {t('food.scan.fallback.searchName')}
         </Button>
       ) : null}
-      <Button variant="primary" onPress={props.onEnterLabel}>
+      <Button variant="primary" onPress={() => leave(props.onEnterLabel)}>
         {t('food.scan.fallback.enterLabel')}
       </Button>
       {__FEATURE_F_135__ && props.accountId ? (
-        <CatalogReport accountId={props.accountId} issues={props.issues} onDirtyChange={setDirty} />
+        <CatalogReport key={round} accountId={props.accountId} issues={props.issues} onDirtyChange={setDirty} />
       ) : null}
       <DiscardConfirm
-        open={asking}
-        onKeep={() => setAsking(false)}
+        open={asking !== null}
+        onKeep={() => setAsking(null)}
         onDiscard={() => {
-          setAsking(false);
-          afterDialogClosed(props.onCancel);
+          const next = asking?.next;
+          setAsking(null);
+          setRound((n) => n + 1);
+          if (next) afterDialogClosed(next);
         }}
       />
     </BottomSheet>

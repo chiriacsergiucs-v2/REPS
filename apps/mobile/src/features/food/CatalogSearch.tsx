@@ -12,6 +12,7 @@ import {
 } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
+import { tFoodExtras } from '@reps/i18n/food-extras';
 import { tRunC } from '@reps/i18n/run-c';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, Checkbox, TextField } from '@reps/ui-native';
@@ -107,7 +108,7 @@ export function CatalogSearch({
       />
     ));
   const attribution = (products: ReadonlyArray<CatalogProduct>) =>
-    products.some((p) => p.source === 'open_food_facts') ? (
+    products.length > 0 ? (
       <AppText variant="caption" color="muted">
         {t('food.catalog.attribution')}
       </AppText>
@@ -198,6 +199,7 @@ function Result({
         label={[
           product.name,
           ...(product.brand ? [product.brand] : []),
+          ...(product.category ? [tFoodExtras(`food.category.${product.category}`)] : []),
           product.energyKcalPer100g === null
             ? t('food.catalog.search.noEnergy')
             : t('food.catalog.search.perHundred', { energy: energyText(product.energyKcalPer100g, 'kcal') }),

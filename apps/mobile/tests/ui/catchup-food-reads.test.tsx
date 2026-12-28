@@ -259,6 +259,18 @@ describe('untouched fast times (Audit L-61)', () => {
   });
 });
 
+it('holds the back gesture only once a fast time was changed (B009)', async () => {
+  state.zone = 'Europe/Bucharest';
+  food.getFasts = jest.fn(async () =>
+    ok([{ id: 'f1', revision: 1, startedAt: '2026-10-25T01:30:42.000Z', endedAt: '2026-10-25T09:05:17.000Z' }]),
+  );
+  await open(<FastingSection accountId={ACCOUNT_ID} />);
+  await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('food.fasting.edit')}`) }));
+  expect(state.guard?.active).toBe(false);
+  await pickDate(t('food.fasting.endedAt'), '2026-10-25T12:00');
+  expect(state.guard?.active).toBe(true);
+});
+
 describe('late saved-meal day read (Audit L-64)', () => {
   it('shows no total of another date when the date changed while the day was read', async () => {
     const meal = { id: 'm1', name: 'Gustare', lines: [] };

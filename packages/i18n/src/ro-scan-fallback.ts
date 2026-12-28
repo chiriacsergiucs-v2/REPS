@@ -2,6 +2,7 @@
 // do not collide; merged into `ro`. All texts are proposed here, for the copy review (the title and the body of the
 // not-found case follow the drawing UI-145; the other two reasons are proposed).
 export const roScanFallback = {
+  'food.scan.fallback.reject': 'Nu este produsul acesta',
   'food.scan.fallback.title': 'Scanarea nu a mers',
   'food.scan.fallback.notFound': 'Codul nu a fost găsit. Alege cum continui; ce ai scris până acum rămâne.',
   'food.scan.fallback.wrongChoice': 'Produsul nu este cel potrivit. Alege cum continui; ce ai scris până acum rămâne.',

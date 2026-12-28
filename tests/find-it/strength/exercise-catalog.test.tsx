@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { searchExerciseCatalog, type CatalogExercise, type EquipmentTagServer } from '@reps/domain-strength';
 import { ok } from '@reps/shared/result';
-import { equipmentWords } from '@reps/i18n/w2strength';
+import { equipmentWords, muscleWords } from '@reps/i18n/w2strength';
 import { catalogParts } from '../../../apps/web/src/domains/strength/ui/catalog.tsx';
 import { ToastProvider } from '../../../apps/web/src/ui-kit/index.ts';
 import { fakeStrength } from '../fakes/strength.ts';
@@ -17,7 +17,12 @@ vi.mock('@reps/domain-strength', async (original) => ({
 }));
 afterEach(() => vi.restoreAllMocks());
 
-const ENTRY = { id: 'e1', name: 'Genuflexiuni cu bară', equipment: ['barbell'] } as unknown as CatalogExercise;
+const ENTRY = {
+  id: 'e1',
+  name: 'Genuflexiuni cu bară',
+  equipment: ['barbell'],
+  muscles: ['chest'],
+} as unknown as CatalogExercise;
 
 describe('shared exercise catalog in the picker', () => {
   test('a pick creates the exercise, saves its equipment and hands it on', async () => {
@@ -38,7 +43,10 @@ describe('shared exercise catalog in the picker', () => {
         />
       </ToastProvider>,
     );
-    await userEvent.click(await screen.findByRole('button', { name: new RegExp(ENTRY.name) }));
+    // Task 980: the row names the muscles in Romanian.
+    await userEvent.click(
+      await screen.findByRole('button', { name: new RegExp(`^${ENTRY.name}.*${muscleWords(['chest'])[0]}`) }),
+    );
     await waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
     expect(tags.mock.calls[0]?.[0].tags).toEqual(equipmentWords(ENTRY.equipment));
   });

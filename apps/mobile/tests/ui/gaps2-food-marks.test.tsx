@@ -48,6 +48,7 @@ const product = (id: string, name: string) => ({
   brand: null,
   source: 'manual',
   verification: 'unverified',
+  category: null,
   basis: 'per_100_g',
   energyKcalPer100g: '60',
   proteinPer100g: '3.5',
@@ -150,6 +151,17 @@ describe('the values of the comparison (Task 261)', () => {
     await press(tFoodMarks('food.compare.chooseSecond'));
     await press('Kefir');
   };
+
+  it('credits the source once a catalog food is compared', async () => {
+    await open(<CompareScreen />);
+    await press(tFoodMarks('food.compare.chooseFirst'));
+    await fireEvent.changeText(screen.getByLabelText(t('food.catalog.search.label')), 'lapte');
+    await press(t('food.catalog.search.submit'));
+    await fireEvent.press((await screen.findAllByText(/Lapte bun/))[0] as never);
+    await press(tFoodMarks('food.compare.chooseSecond'));
+    await press('Kefir');
+    expect(screen.getByText(t('food.catalog.attribution'))).toBeTruthy();
+  });
 
   it('offers only own foods given per 100 g', async () => {
     await open(<CompareScreen />);

@@ -12,6 +12,11 @@ export type SurfaceProps = {
   borderColor?: string | undefined;
 };
 
+const withAlpha = (hex: string, opacity: number): string =>
+  `${hex}${Math.round(opacity * 255)
+    .toString(16)
+    .padStart(2, '0')}`;
+
 /**
  * A card surface (Task 713). Solid themes: the fill and the border. Glass themes: the same translucent fill over a blur
  * (when the app gave the theme a blur component) with the glass edge from the tokens, a 1px inset highlight at the top
@@ -33,6 +38,19 @@ export function Surface({ children, style, radius = 'lg', borderColor }: Surface
           borderColor: borderColor ?? theme.colors.cardBorder,
           backgroundColor: theme.colors.surface200,
         },
+        // Android ignores the iOS shadow props; boxShadow takes the same token, its blur the CSS one again.
+        edge?.shadow && Platform.OS === 'android'
+          ? {
+              boxShadow: [
+                {
+                  offsetX: edge.shadow.offsetX,
+                  offsetY: edge.shadow.offsetY,
+                  blurRadius: edge.shadow.radius * 2,
+                  color: withAlpha(edge.shadow.color, edge.shadow.opacity),
+                },
+              ],
+            }
+          : null,
         edge?.shadow
           ? {
               shadowColor: edge.shadow.color,

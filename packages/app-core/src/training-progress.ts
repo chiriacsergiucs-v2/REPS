@@ -67,12 +67,17 @@ export async function readRecentRecords<E>(
     const best = exerciseRecords({ exerciseId: id, sessions }).heaviest;
     if (best) rows.push({ id, best });
   };
-  for (const id of new Set(newestFirst(recent.value).flatMap(exerciseIds))) {
-    if (rows.length === count) return ok(rows);
-    seen.add(id);
-    const own = await data.listExerciseSessions(id);
-    if (!own.ok) return own;
-    add(id, own.value);
+  const ids = [...new Set(newestFirst(recent.value).flatMap(exerciseIds))];
+  // Each batch asks for as many exercises as rows are still missing, so no more are read than one by one.
+  for (let next = 0; next < ids.length && rows.length < count;) {
+    const batch = ids.slice(next, next + count - rows.length);
+    next += batch.length;
+    const reads = await Promise.all(batch.map(async (id) => ({ id, own: await data.listExerciseSessions(id) })));
+    for (const { id, own } of reads) {
+      if (!own.ok) return own;
+      seen.add(id);
+      add(id, own.value);
+    }
   }
   if (rows.length === count || recent.value.length < RECENT_SESSIONS) return ok(rows);
   const all = await data.listSessions(null, null);

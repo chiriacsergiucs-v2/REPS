@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import {
+  afterDialogClosed,
   BackControl,
   Button,
   Checkbox,
@@ -57,6 +58,7 @@ import {
 import { ProductFacts } from './ProductFacts.tsx';
 import { NutriScoreBadge } from './CatalogSearch.tsx';
 import { EnergyOnlyScreen } from './EnergyOnlyScreen.tsx';
+import { ScanFallbackSheet } from './ScanFallbackSheet.tsx';
 import type { NutrientFieldsProps } from './NutrientFields.tsx';
 import { pendingKey } from '@reps/backend';
 import { tSlot } from '@reps/i18n/w4food';
@@ -86,6 +88,11 @@ export interface LabelEntryScreenProps extends FoodContext {
   mealSlotId?: Uuid | null;
   /** A catalog product a new entry starts from (Tasks 251, 254): filled in, checked and saved by the person. */
   product?: CatalogProduct;
+  /**
+   * Set when `product` came from a scan: it can be rejected (UI-145), and this opens the search by name. It gets the day
+   * and the meal the form holds then.
+   */
+  onSearchName?: (draft: { date?: CivilDate; meal?: Uuid }) => void;
   /** The search and recent tabs of a new entry (Task 263, F-102); passed only when enabled (ADR-015). */
   SearchTab?: ComponentType<{ onPick(product: CatalogProduct): void }> | undefined;
   /** `date` and `meal` are those of this screen, so the copy keeps them. */
@@ -183,6 +190,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   };
   // The catalog product the form is filled from: given by the route, or picked in the search tab.
   const [product, setProduct] = useState(props.product);
+  const [rejecting, setRejecting] = useState(false);
   const [ownTab, setOwnTab] = useState<string>('manual');
   const tabs: ReadonlyArray<AddTab> =
     mode.kind === 'new' && !props.product && (props.SearchTab || props.RecentTab)
@@ -267,6 +275,39 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     setDirty(true);
     setBlockedNotice(null);
     setDraft((d) => ({ ...d, ...next }));
+  };
+
+  // The scanned product is the wrong one: the values it filled and the person left alone go; what the person typed, the
+  // portion, the date, the meal and the time stay.
+  const dropProduct = () => {
+    const filled = product ? shownNutrients(catalogDraft(product, initialDate, zone)) : null;
+    setRejecting(false);
+    setProduct(undefined);
+    setDraft((d) => {
+      const empty = emptyDraft(initialDate, zone);
+      const own = <K extends keyof LabelEntryDraft>(key: K) => (filled && d[key] === filled[key] ? empty[key] : d[key]);
+      const nutrients = Object.entries(d.nutrients ?? {}).filter(
+        ([key, value]) => value !== filled?.nutrients?.[key as NutrientKey],
+      );
+      return {
+        ...empty,
+        foodName: own('foodName'),
+        labelEnergyValue: own('labelEnergyValue'),
+        energyUnit: own('energyUnit'),
+        basis: own('basis'),
+        preparationState: own('preparationState'),
+        weighedPrepared: own('weighedPrepared'),
+        journalDate: d.journalDate,
+        portionQuantity: d.portionQuantity,
+        portionMeasure: d.portionMeasure,
+        ...(nutrients.length ? { nutrients: Object.fromEntries(nutrients) } : {}),
+      };
+    });
+    setTouched(new Set());
+    setShowAll(false);
+    setBlockedNotice(null);
+    // The control that had the focus is gone: the heading takes it, once the dialog has closed.
+    afterDialogClosed(() => headingRef.current?.focus());
   };
 
   const energy = computePortionEnergy({
@@ -399,14 +440,37 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
         />
       ) : null}
       {product && tab === 'manual' ? (
-        <p className="food__notice">
-          {t('food.catalog.check')}
-          {product.source === 'open_food_facts' ? ` ${t('food.catalog.attribution')}` : null}
-        </p>
+        <p className="food__notice">{[t('food.catalog.check'), t('food.catalog.attribution')].join(' ')}</p>
+      ) : null}
+      {__FEATURE_F_015__ && props.onSearchName && product && tab === 'manual' ? (
+        <>
+          <Button variant="text" locked={locked} onPress={() => setRejecting(true)}>
+            {t('food.scan.fallback.reject')}
+          </Button>
+          <ScanFallbackSheet
+            open={rejecting}
+            reason="wrong_choice"
+            onEnterLabel={dropProduct}
+            onSearchName={() => {
+              // The sheet gives its history entry back before the screen changes.
+              setRejecting(false);
+              const day = parseCivilDate(draft.journalDate);
+              const meal = details.mealSlotId;
+              afterDialogClosed(() =>
+                props.onSearchName?.({ ...(day.ok ? { date: day.value } : {}), ...(meal ? { meal } : {}) }),
+              );
+            }}
+            onCancel={() => setRejecting(false)}
+            accountId={accountId}
+          />
+        </>
       ) : null}
       {__FEATURE_F_100__ && product && tab === 'manual' ? <NutriScoreBadge product={product} /> : null}
-      {product?.facts && tab === 'manual' ? (
+      {product && tab === 'manual' ? (
         <ProductFacts
+          key={product.id}
+          productId={product.id}
+          name={product.name}
           facts={product.facts}
           onPortion={(portionQuantity) => !locked && update({ portionQuantity, portionMeasure: 'g' })}
         />

@@ -45,7 +45,7 @@
   --text-2: #26324a;
   --muted: #5b6b85;
   --lead: #42526b;
-  --accent: #0a7fa3;
+  --accent: #0a6f90;
   --accent-soft: #0a6f90;
   --accent-bg: #d9f1fa;
   --accent-ink: #ffffff;
@@ -802,6 +802,7 @@ table.t tbody tr:last-child td {
   font-family: var(--mono);
   color: var(--text);
   border: 1px solid var(--line);
+  position: relative;
 }
 .heat .h {
   color: var(--muted);
@@ -1344,7 +1345,8 @@ details.sec summary {
   background: var(--warn-bg);
 }
 .tree-node[data-mark='other'] {
-  opacity: 0.35;
+  border-color: var(--line);
+  background: var(--ground);
 }
 .tree-grid {
   display: grid;
@@ -1353,4 +1355,8 @@ details.sec summary {
 }
 .tree-grid .tree-node {
   min-height: 64px;
+}
+/* A task link inside a line of text is told apart by more than its colour (WCAG 1.4.1). */
+.map-task .grow > a {
+  text-decoration: underline;
 }

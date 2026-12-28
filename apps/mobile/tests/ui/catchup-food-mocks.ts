@@ -15,6 +15,7 @@ export const ports = {
   foodRoutineItems: {} as Port,
   foodSuggestions: {} as Port,
   foodTrainerReads: {} as Port,
+  foodTrainerDayReviews: {} as Port,
 };
 
 const focusEffects = new Set<() => unknown>();

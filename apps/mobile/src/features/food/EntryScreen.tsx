@@ -337,14 +337,13 @@ export function FoodEntryScreen({
         <RecentEntries today={today} date={dateOr(label.journalDate, today)} meal={details.mealSlotId} />
       ) : null}
       {product && tab === 'manual' ? (
-        <AppText color="muted">
-          {[t('food.catalog.check'), product.source === 'open_food_facts' ? t('food.catalog.attribution') : '']
-            .join(' ')
-            .trim()}
-        </AppText>
+        <AppText color="muted">{[t('food.catalog.check'), t('food.catalog.attribution')].join(' ')}</AppText>
       ) : null}
-      {product?.facts && tab === 'manual' ? (
+      {product && tab === 'manual' ? (
         <ProductFacts
+          key={product.id}
+          productId={product.id}
+          name={product.name}
           facts={product.facts}
           onPortion={(portionQuantity) => !locked && update({ portionQuantity, portionMeasure: 'g' })}
         />

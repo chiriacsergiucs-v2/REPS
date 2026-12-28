@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import { COMPARED_FIELDS, type ComparedField, type CatalogReads, type FoodPersonalFoods } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
+import { tFoodExtras } from '@reps/i18n/food-extras';
 import { COMPARED_LABEL, ownFood, type ChosenFood as Chosen } from '@reps/app-core/food-compare';
 import type { AccountId } from '@reps/shared/ids';
 import {
@@ -104,6 +105,9 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
     });
   };
 
+  // Only a catalog food has a category (possibly null); its source asks to be credited beside the values.
+  const fromCatalog = chosen.some((food) => food?.category !== undefined);
+
   return (
     <div className="screen food">
       <BackControl
@@ -127,6 +131,12 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
                   {chosen.map((food, index) => (
                     <th key={index} scope="col">
                       {food?.name ?? tFoodMarks('food.compare.notChosen')}
+                      {food?.category ? (
+                        <>
+                          <br />
+                          <span className="food__meta">{tFoodExtras(`food.category.${food.category}`)}</span>
+                        </>
+                      ) : null}
                     </th>
                   ))}
                 </tr>
@@ -142,6 +152,7 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
               </tbody>
             </table>
           ) : null}
+          {fromCatalog ? <p className="food__notice">{t('food.catalog.attribution')}</p> : null}
           <div ref={actionsRef} className="food__actions">
             <Button variant="secondary" onPress={() => setPicking(0)}>
               {tFoodMarks(chosen[0] ? 'food.compare.changeFirst' : 'food.compare.chooseFirst')}

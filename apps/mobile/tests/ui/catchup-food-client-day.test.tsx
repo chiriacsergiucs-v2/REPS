@@ -2,6 +2,7 @@
 // shows its time in the entry's zone, only when one was entered (Task 905).
 import type { Connection } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
+import { tDayReview } from '@reps/i18n/day-review';
 import { screen, waitFor } from '@testing-library/react-native';
 import { ACCOUNT_ID, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 import { deferred, focusAgain, foodEntry, ports, resetFakes, state } from './catchup-food-mocks.ts';
@@ -26,9 +27,16 @@ jest.mock('@reps/domain-transfer', () => ({
   },
   clearImportSession: jest.fn(),
 }));
-jest.mock('@reps/domain-food', () =>
-  jest.requireActual('./catchup-food-mocks.ts').domainFood(jest.requireActual('@reps/domain-food')),
-);
+jest.mock('@reps/domain-food', () => ({
+  ...jest.requireActual('./catchup-food-mocks.ts').domainFood(jest.requireActual('@reps/domain-food')),
+  foodTrainerDayReviews: {
+    getClientDayReview: (query: unknown) =>
+      (
+        jest.requireActual('./catchup-food-mocks.ts').ports.foodTrainerDayReviews?.getClientDayReview ??
+        (async () => ({ ok: true, value: null }))
+      )(query),
+  },
+}));
 const mockConsent = { getConnection: jest.fn() };
 jest.mock('@reps/domain-consent', () => ({
   ...jest.requireActual('@reps/domain-consent'),
@@ -104,4 +112,19 @@ describe('client food day entry time (Task 905)', () => {
     await screen.findByText('Iaurt');
     expect(screen.queryByText(/\d\d:\d\d/)).toBeNull();
   });
+});
+
+// Task 234: the trainer sees the client's reviewed mark, and only under the nutrition grant.
+it('shows the client’s reviewed mark only while nutrition is shared', async () => {
+  const getClientDayReview = jest.fn(async ({ clientId, date }: { clientId: string; date: string }) =>
+    ok({ id: 'r', clientId, journalDate: date, createdAt: '2026-12-28T10:00:00.000Z' }),
+  );
+  ports.foodTrainerDayReviews = { getClientDayReview };
+  await open();
+  expect(await screen.findByText(tDayReview('food.dayReview.client'))).toBeTruthy();
+
+  mockConsent.getConnection.mockResolvedValue(ok(connection('not_shared')));
+  await focusAgain();
+  expect(await screen.findByText(t('error.denied'))).toBeTruthy();
+  expect(screen.queryByText(tDayReview('food.dayReview.client'))).toBeNull();
 });

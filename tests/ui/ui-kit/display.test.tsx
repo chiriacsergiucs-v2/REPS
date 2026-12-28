@@ -1,5 +1,5 @@
 // Component tests of the display components (components.md CMP-019..CMP-025, CMP-028, CMP-029).
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
@@ -99,6 +99,15 @@ describe('CMP-023 SaveStatus', () => {
     expect(screen.getByRole('status').textContent).toBe(t('error.generic'));
     rerender(<SaveStatus state={{ kind: 'idle' }} />);
     expect(screen.getByRole('status').textContent).toBe('');
+  });
+});
+
+describe('CMP-023 SaveStatus focus', () => {
+  test('the status takes the focus Retry held once the state moves on', async () => {
+    const { rerender } = render(<SaveStatus state={{ kind: 'unconfirmed', retry: () => undefined }} />);
+    screen.getByRole('button', { name: t('action.retry') }).focus();
+    rerender(<SaveStatus state={{ kind: 'saving' }} />);
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('status')));
   });
 });
 

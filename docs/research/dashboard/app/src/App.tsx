@@ -121,7 +121,6 @@ function Shell(): ReactElement {
           <button
             type="button"
             className="pill"
-            aria-pressed={lang === 'en'}
             onClick={() => setLang(lang === 'ro' ? 'en' : 'ro')}
             aria-label={lang === 'ro' ? t('toEnglish') : t('toRomanian')}
             translate="no"
@@ -131,7 +130,6 @@ function Shell(): ReactElement {
           <button
             type="button"
             className="pill"
-            aria-pressed={theme === 'light'}
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             aria-label={`${t('theme')}: ${theme === 'dark' ? t('themeLight') : t('themeDark')}`}
           >

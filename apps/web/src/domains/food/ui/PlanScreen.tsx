@@ -42,7 +42,8 @@ import {
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import { DiscardDialog } from './DiscardDialog.tsx';
-import { matchesTimeCost, NO_TIME_COST, type TimeCostChoice, type TimeCostFiltersProps } from './TimeCostFilters.tsx';
+import { mealOptions, NO_TIME_COST, type TimeCostChoice } from '@reps/app-core/time-cost';
+import type { TimeCostFiltersProps } from './TimeCostFilters.tsx';
 import './food.css';
 
 export interface PlanScreenProps extends FoodContext, PlanAdapters {
@@ -329,14 +330,7 @@ function AddMealDialog(props: {
   // A refused add: the first invalid field takes focus once the errors are rendered.
   useEffect(() => focusFirstInvalid(box.current), [errors]);
   const all = data.recipes.length + data.foods.length;
-  // A food has no cook time or cost, so like a recipe without the value it does not match a filter.
-  const filtered = choice.time !== 'any' || choice.cost !== 'any';
-  const options = [
-    ...data.recipes
-      .filter((recipe) => matchesTimeCost(recipe, choice))
-      .map((recipe) => ({ value: `r:${recipe.id}`, label: recipe.name })),
-    ...(filtered ? [] : data.foods.map((food) => ({ value: `f:${food.id}`, label: food.name }))),
-  ];
+  const options = mealOptions(data, choice);
   const food = data.foods.find((f) => `f:${f.id}` === reference);
   // Grams of cooked food for a recipe; the basis measure for a food.
   const measure = food?.basis === 'per_100_ml' ? 'mL' : 'g';
@@ -374,10 +368,10 @@ function AddMealDialog(props: {
                 onChange={(next) => {
                   setChoice(next);
                   // A choice the filter hides is no longer chosen.
-                  setReference(null);
+                  if (!mealOptions(data, next).some((option) => option.value === reference)) setReference(null);
                 }}
               />
-              <p role="status">{tRecipe('food.filter.count', { n: String(options.length) })}</p>
+              <p role="status">{tRecipe('food.filter.optionsShown', { n: String(options.length) })}</p>
             </>
           ) : null}
           <ChoiceGroup

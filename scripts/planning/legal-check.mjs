@@ -25,7 +25,7 @@ export function fileReader(root) {
 
 /** The repository files the probes read, by role. */
 export const FILES = {
-  controller: 'apps/web/src/platform/controller.ts',
+  controller: 'packages/shared/src/controller.ts',
   legalTexts: [
     'apps/web/src/app/legal/PrivacyNotice.tsx',
     'apps/web/src/app/legal/About.tsx',

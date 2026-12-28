@@ -16,7 +16,7 @@ import {
 } from '../domains/consent/index.ts';
 import { ClientsList, coachingWeekTags, commentAudience, SessionCoachingPanel } from '../domains/coaching/index.ts';
 import type { Connection } from '../domains/consent/index.ts';
-import { ClientFoodDayScreen, TrainerGoalForm } from '../domains/food/index.ts';
+import { ClientFoodDayScreen, foodTrainerDayReviews, TrainerGoalForm } from '../domains/food/index.ts';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { t } from '@reps/i18n';
 import { tCircle } from '@reps/i18n/circle';
@@ -276,6 +276,7 @@ function ClientFoodRoute({ relationshipId, date }: { relationshipId: Uuid; date:
       onDate={(next) => navigate(`${clientPath(relationshipId)}/mancare/${next}`, { replace: true })}
       accountId={account?.id}
       GoalSlot={__FEATURE_F_093__ ? TrainerGoalForm : undefined}
+      reviews={__FEATURE_F_039__ ? foodTrainerDayReviews : undefined}
     />
   );
 }

@@ -83,6 +83,15 @@ describe.each(WIDTHS)('SCR-071 scan at %i px', (width) => {
     expect(screen.queryByText(t('food.scan.fallback.notFound'))).toBeNull();
   });
 
+  test('a code being looked up is announced as a status', async () => {
+    vi.spyOn(catalogReads, 'lookupGtin').mockImplementation(() => new Promise(() => undefined));
+    read(CODE);
+    open();
+    await waitFor(() =>
+      expect(screen.getAllByRole('status').map((node) => node.textContent)).toContain(t('food.scan.looking')),
+    );
+  });
+
   test('an unreadable code says so and is never looked up', async () => {
     const lookup = vi.spyOn(catalogReads, 'lookupGtin');
     read(BAD_CHECK_DIGIT);

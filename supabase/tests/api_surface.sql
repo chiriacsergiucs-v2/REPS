@@ -22,7 +22,7 @@ insert into tap.exposed_function values
   ('public.platform_min_client_version()');                        -- C-PL-05, platform_client_version (G-009, D-450)
 -- strength (WP-040..WP-048) and the workout export (WP-061); one statement of their own so domain lists do not collide.
 insert into tap.exposed_function values
-  ('public.strength_create_exercise(uuid,text)'),                   -- C-ST-02 (WP-040)
+  ('public.strength_create_exercise(uuid,text,uuid)'),              -- C-ST-02 (WP-040)
   ('public.strength_rename_exercise(uuid,uuid,integer,text)'),      -- C-ST-03 (WP-040)
   ('public.strength_finish_session(uuid,jsonb)'),                   -- C-ST-08 (WP-041)
   ('public.strength_resume_set(uuid)'),                             -- C-ST-11 (WP-042)
@@ -144,7 +144,8 @@ insert into tap.exposed_function values
 -- food catalog reads (Tasks 248, 252); one statement of its own.
 insert into tap.exposed_function values
   ('public.food_search_catalog(text,integer,boolean)'),                   -- C-FO-72 (Task 248)
-  ('public.food_lookup_gtin(text)');                              -- C-FO-73 (Task 252)
+  ('public.food_lookup_gtin(text)'),                              -- C-FO-73 (Task 252)
+  ('public.food_catalog_extras(uuid)');                           -- C-FO-102
 -- food recent entries and text match (Tasks 262, 264); one statement of its own.
 insert into tap.exposed_function values
   ('public.food_recent_entries(integer)'),                         -- C-FO-79 (Task 262)
@@ -159,6 +160,7 @@ insert into tap.exposed_function values
   ('public.food_delete_grocery_list(uuid)');                       -- C-FO-97
 -- day review (Task 232); one statement of its own.
 insert into tap.exposed_function values
+  ('public.food_clear_day_review(uuid,date)'),                    -- C-FO-103 (Task 234)
   ('public.food_set_day_reviewed(uuid,date)'),                    -- C-FO-66 (Task 232)
   ('public.food_get_day_review(uuid,date)');                       -- C-FO-67 (Task 232)
 -- food favourites (Task 258); one statement of its own.
@@ -198,7 +200,8 @@ insert into tap.exposed_function values
   ('public.food_copy_library_recipe(uuid,jsonb)');                  -- C-FO-101 (Task 283)
 -- exercise catalog search (Task 932); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
-  ('public.strength_search_exercise_catalog(text)');
+  ('public.strength_search_exercise_catalog(text)'),
+  ('public.strength_get_catalog_exercise(uuid)');               -- C-ST-52
 -- meal targets (Task 208); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_set_meal_target(uuid,jsonb)');                     -- C-FO-69 (Task 208)

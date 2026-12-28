@@ -144,7 +144,7 @@ export function ChapterView({ n: num }: { n: number }): ReactElement {
           </Panel>
           <Panel title={t('pricing')}>
             {app.pricing.length ? (
-              <div className="twrap" tabIndex={0}>
+              <div className="twrap" tabIndex={0} role="region" aria-label={t('pricing')}>
                 <table className="t">
                   <thead>
                     <tr>

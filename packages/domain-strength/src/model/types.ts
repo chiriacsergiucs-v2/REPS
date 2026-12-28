@@ -14,6 +14,8 @@ export type Exercise = {
   revision: number;
   /** Equipment tags the exercise needs (Task 768, C-ST-47); free text stored trimmed and lower-case; absent or empty = none. */
   equipmentNeeded?: string[];
+  /** The catalog row the exercise was picked from (C-ST-52); null or absent for a typed one. */
+  catalogExerciseId?: Uuid | null;
 };
 /** A place of the owner with its equipment tags (Task 768, C-ST-46). */
 export type StrengthLocation = { id: Uuid; name: string; revision: number; equipmentTags: string[] };

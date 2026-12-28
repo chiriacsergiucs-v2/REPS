@@ -2,7 +2,7 @@
 // Shared exercise catalog (F-007, F-052) from Open Exercise Atlas, data dedicated to the public domain under CC0 1.0
 // (https://github.com/yagizerentunay/open-exercise-atlas/blob/main/DATA-LICENSE.md). Media is not imported.
 // The source has English and Turkish names only: the Romanian names in data/exercise-names-ro.json were written by an
-// AI model on 2026-12-26 and are not yet reviewed. The export is pinned by its sha256; a new one needs new names.
+// AI model on 2026-12-26 and are not yet reviewed. The export is pinned by its commit and sha256; a new one needs new names.
 //
 //   node scripts/ops/import-exercise-catalog.mjs [--dry-run] [--file <exercises.json>]
 //
@@ -13,7 +13,7 @@ import { isMain } from '../lib/is-main.mjs';
 import { ImportError, psqlNumber } from './psql.mjs';
 
 export const SOURCE_URL =
-  'https://raw.githubusercontent.com/yagizerentunay/open-exercise-atlas/main/dist/exercises.json';
+  'https://raw.githubusercontent.com/yagizerentunay/open-exercise-atlas/d46835681c450c1fb76d77e5e0cd74e799076e5e/dist/exercises.json';
 export const SOURCE_SHA256 = '34ba8e3ebcb1186a647042464a46db4943f21aac42a2abf0a6ccd7e55031776d';
 const NAMES = new URL('./data/exercise-names-ro.json', import.meta.url);
 const ALIASES = new URL('./data/exercise-aliases.tsv', import.meta.url);

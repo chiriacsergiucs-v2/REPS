@@ -1,5 +1,5 @@
 // Global search over every planning record ("task 44", a title, an old id) and every research id: a combobox with arrow keys, Enter opens the active hit, Escape closes.
-import { useId, useState, type ReactElement } from 'react';
+import { useEffect, useId, useState, type ReactElement } from 'react';
 import { useApp, useT } from '../ctx.tsx';
 import type { SearchHit } from '../data.ts';
 import { to } from '../router.ts';
@@ -30,6 +30,9 @@ export function Search(): ReactElement {
     setOpen(false);
   };
   const optionId = (i: number) => `${listId}-${i}`;
+  useEffect(() => {
+    if (expanded) document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [expanded, active, listId]);
   return (
     <div className="search">
       <input
@@ -71,14 +74,12 @@ export function Search(): ReactElement {
         <ul id={listId} role="listbox" aria-label={t('searchLabel')}>
           {hits.length ? (
             hits.map((h, i) => (
-              <li
-                key={h.path}
-                id={optionId(i)}
-                role="option"
-                aria-selected={i === active}
-                className={i === active ? 'active' : undefined}
-              >
+              // The link is the option: an option may not hold another control (WCAG 4.1.2).
+              <li key={h.path} role="presentation" className={i === active ? 'active' : undefined}>
                 <a
+                  id={optionId(i)}
+                  role="option"
+                  aria-selected={i === active}
                   href={to(h.path)}
                   tabIndex={-1}
                   onMouseDown={(e) => e.preventDefault()}

@@ -98,6 +98,9 @@
   text-align: center;
   text-decoration: none;
 }
+.nav__link:active {
+  background: var(--brand-tint);
+}
 .nav__link--current {
   border-color: color-mix(in srgb, var(--brand) 55%, transparent);
   background: var(--brand-tint);

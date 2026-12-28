@@ -1,9 +1,9 @@
 // The compared values of the food comparison (F-101): their names and an own food as a compared one, once for the web and
 // the Expo app (ADR-041).
-import type { ComparableFood, ComparedField, PersonalFood } from '@reps/domain-food';
+import type { ComparableFood, ComparedField, FoodCategory, PersonalFood } from '@reps/domain-food';
 import type { FoodMarksKey } from '@reps/i18n/food-marks';
 
-export type ChosenFood = ComparableFood & { name: string };
+export type ChosenFood = ComparableFood & { name: string; category?: FoodCategory | null };
 
 export const COMPARED_LABEL: Record<ComparedField, FoodMarksKey> = {
   energyKcalPer100g: 'food.compare.energy',

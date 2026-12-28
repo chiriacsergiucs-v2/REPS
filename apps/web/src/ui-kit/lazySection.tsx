@@ -55,11 +55,13 @@ export function lazySection<P extends object>(load: () => Promise<ComponentType<
     rejected = false;
     Loaded = make();
   };
+  // Reads `Loaded` when it renders: an element made before the failure would keep the rejected one.
+  const Current = (props: P): ReactElement => <Loaded {...props} />;
   return function Section(props: P): ReactElement {
     return (
       <SectionBoundary onError={renew}>
         <Suspense fallback={null}>
-          <Loaded {...props} />
+          <Current {...props} />
         </Suspense>
       </SectionBoundary>
     );

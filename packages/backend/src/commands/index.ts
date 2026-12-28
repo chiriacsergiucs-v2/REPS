@@ -49,8 +49,9 @@ export type CommandName =
   | 'food_revise_entry'
   | 'food_set_entry_deleted'
   | 'food_replace_energy_only'
-  // food day review mark (Task 232, C-FO-66; adapter Task 233)
+  // food day review mark (Task 232, C-FO-66; adapter Task 233; removal C-FO-103, Task 234)
   | 'food_set_day_reviewed'
+  | 'food_clear_day_review'
   // food multi-day repeat (Task 79, BR-049)
   | 'food_repeat_entry'
   // food saved meals (Task 147, 148) and routine suggestions (Task 195, 196)
@@ -413,5 +414,4 @@ export {
   operationIdFor,
   pendingKey,
   runWithPending,
-  settlePending,
 } from './pending-store.ts';

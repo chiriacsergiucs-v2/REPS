@@ -4,6 +4,7 @@
 // the entry points of disabled features (copy F-032, energy only F-033) are not passed (ADR-015, RV3-025).
 // This module is loaded on demand as its own route chunk (App.tsx, G-092); the context hook lives in context-food.ts so
 // the journal (RT-05, in the start chunk) does not pull these screens in.
+import { NO_TIME_COST, timeCostLimits, type TimeCostChoice } from '@reps/app-core/time-cost';
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
 import { tPrep } from '@reps/i18n/food-prep';
@@ -31,6 +32,8 @@ import {
   type FoodReference,
   EnergyOnlyScreen,
   FastingSection,
+  DayReviewToggle,
+  foodDayReviews,
   FoodDayScreen,
   FoodEntryScreen,
   GoalProgress,
@@ -52,9 +55,6 @@ import {
   RecipeListScreen,
   RecipeLibraryScreen,
   TimeCostFilters,
-  NO_TIME_COST,
-  timeCostLimits,
-  type TimeCostChoice,
   foodLibrary,
   RecipeBuilderScreen,
   RecipeTabs,
@@ -191,6 +191,11 @@ const AnalysisSlot: ComponentType | undefined = __FEATURE_F_094__
     )
   : undefined;
 
+/** The reviewed mark of the day view bound to its adapter (F-039, Task 234); undefined while F-039 is off. */
+const ReviewSlot: ComponentType<Omit<ComponentProps<typeof DayReviewToggle>, 'reviews'>> | undefined = __FEATURE_F_039__
+  ? (props) => <DayReviewToggle {...props} reviews={foodDayReviews} />
+  : undefined;
+
 /** The meal names of the day view bound to their adapter (F-124, Task 231); undefined while F-124 is off. */
 const MealsSlot: ComponentType<Omit<ComponentProps<typeof MealSlotsSection>, 'mealSlots'>> | undefined =
   __FEATURE_F_124__ ? (props) => <MealSlotsSection {...props} mealSlots={foodMealSlots} /> : undefined;
@@ -286,6 +291,7 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       MealTargetSlot={MealTargetSlot}
       MoveSlot={__FEATURE_F_103__ ? MealMovePanel : undefined}
       addToMeal={__FEATURE_F_038__}
+      ReviewSlot={ReviewSlot}
     />
   );
 }
@@ -361,6 +367,7 @@ function CatalogRoute({ scan }: { scan: boolean }): ReactElement | null {
         DetailsSlot={DetailsSlot}
         mealSlotId={meal}
         product={product}
+        {...(__FEATURE_F_015__ && scan ? { onSearchName: (draft) => ctx.nav.go(ctx.nav.search(draft)) } : {})}
       />
     );
   }

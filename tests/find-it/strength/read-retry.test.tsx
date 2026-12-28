@@ -64,7 +64,7 @@ describe('the exercise catalog', () => {
       .mockResolvedValue(ok([ENTRY]));
     render(picker(catalogParts()));
     await userEvent.click(await screen.findByRole('button', { name: t('action.retry') }));
-    expect(await screen.findByRole('button', { name: new RegExp(ENTRY.name) })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: new RegExp(`^${ENTRY.name}`) })).toBeTruthy();
     expect(screen.queryByRole('button', { name: t('action.retry') })).toBeNull();
     expect(vi.mocked(searchExerciseCatalog).mock.calls.map(([text]) => text)).toEqual(['genu', 'genu']);
   });
@@ -75,10 +75,10 @@ describe('the exercise catalog', () => {
     const Catalog = catalogParts(tags);
     const onCreated = vi.fn();
     const view = render(picker(Catalog, onCreated));
-    await userEvent.click(await screen.findByRole('button', { name: new RegExp(ENTRY.name) }));
+    await userEvent.click(await screen.findByRole('button', { name: new RegExp(`^${ENTRY.name}`) }));
     await waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
     view.rerender(picker(Catalog, onCreated, false));
-    expect(screen.queryByRole('button', { name: new RegExp(ENTRY.name) })).toBeNull();
+    expect(screen.queryByRole('button', { name: new RegExp(`^${ENTRY.name}`) })).toBeNull();
     expect(screen.getByText(tExerciseCatalog('picker.catalog.equipmentFailed'))).toBeTruthy();
   });
 });

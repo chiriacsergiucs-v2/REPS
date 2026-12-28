@@ -23,6 +23,7 @@ const PRODUCT = {
   proteinPer100g: '3.5',
   fatPer100g: null,
   carbohydratePer100g: null,
+  category: null,
 } as unknown as CatalogProduct;
 const OWN = [
   { id: 'f1', name: 'Ovăz', basis: 'per_100_g', energyUnit: 'kcal', energyValue: '380' },
@@ -74,6 +75,8 @@ describe.each(WIDTHS)('SCR-074 compare at %i px', (width) => {
       tFoodMarks('food.compare.kcal', { amount: '380' }),
     ]);
     expect(cells(tFoodMarks('food.compare.fat'))).toEqual([t('nutrient.unknown'), t('nutrient.unknown')]);
+    // A catalog value carries its source's credit beside the table.
+    expect(screen.getByText(t('food.catalog.attribution'))).toBeTruthy();
     expectHeadingOutline();
   });
 

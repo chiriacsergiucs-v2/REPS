@@ -8,8 +8,8 @@ import { Icon, type IconName } from './Icon.tsx';
 import { MIN_TARGET } from './target.ts';
 import { useBlur, useSurfaceKind, useTheme } from './theme.tsx';
 
-export const TOP_BAR_HEIGHT = 56;
-export const NAV_HEIGHT = 58;
+const TOP_BAR_HEIGHT = 56;
+const NAV_HEIGHT = 58;
 const NAV_GAP = 12;
 const NONE = { top: 0, bottom: 0 };
 

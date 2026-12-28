@@ -174,8 +174,18 @@ export function Crumbs({ items }: { items: [string, (string | undefined)?][] }):
   );
 }
 
-export function Empty({ children }: { children: ReactNode }): ReactElement {
-  return <div className="empty">{children}</div>;
+export function Empty({
+  children,
+  'aria-live': live,
+}: {
+  children: ReactNode;
+  'aria-live'?: 'polite' | 'assertive';
+}): ReactElement {
+  return (
+    <div className="empty" role={live ? 'status' : undefined} aria-live={live}>
+      {children}
+    </div>
+  );
 }
 
 /** A sortable table over plain rows. */

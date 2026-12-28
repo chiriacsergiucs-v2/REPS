@@ -6,7 +6,7 @@
 // no screen, no catalog lookup. Pure: imports only the kernel (EN-4).
 import { err, ok, type Result } from '@reps/shared/result';
 
-export const GTIN_LENGTHS = [8, 12, 13, 14] as const;
+const GTIN_LENGTHS = [8, 12, 13, 14] as const;
 
 export type CodeError = {
   kind: 'invalid';

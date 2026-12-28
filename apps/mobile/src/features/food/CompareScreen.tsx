@@ -4,6 +4,7 @@
 import { COMPARED_FIELDS, type ComparedField, foodPersonalFoods } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
+import { tFoodExtras } from '@reps/i18n/food-extras';
 import { COMPARED_LABEL, ownFood, type ChosenFood as Chosen } from '@reps/app-core/food-compare';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, BackControl, Button, Screen, useTheme } from '@reps/ui-native';
@@ -81,6 +82,9 @@ export function CompareScreen() {
   const cell = stacked ? {} : ({ flex: 1 } as const);
   const row = { flexDirection: stacked ? 'column' : 'row', gap: theme.spacing.space2 } as const;
 
+  // Only a catalog food has a category (possibly null); its source asks to be credited beside the values.
+  const fromCatalog = chosen.some((food) => food?.category !== undefined);
+
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={picking === null ? foodRoutes.back : () => setPicking(null)} />
@@ -93,6 +97,15 @@ export function CompareScreen() {
           {chosen[0] && chosen[1] ? (
             <>
               <AppText accessibilityRole="header">{tFoodMarks('food.compare.per100g')}</AppText>
+              {stacked
+                ? chosen.map((food, index) =>
+                    food?.category ? (
+                      <AppText key={index} variant="caption" color="muted">
+                        {[food.name, tFoodExtras(`food.category.${food.category}`)].join(': ')}
+                      </AppText>
+                    ) : null,
+                  )
+                : null}
               {stacked ? null : (
                 <View style={row}>
                   <View style={cell} />
@@ -101,6 +114,11 @@ export function CompareScreen() {
                       <AppText variant="caption" color="muted">
                         {food?.name ?? tFoodMarks('food.compare.notChosen')}
                       </AppText>
+                      {food?.category ? (
+                        <AppText variant="caption" color="muted">
+                          {tFoodExtras(`food.category.${food.category}`)}
+                        </AppText>
+                      ) : null}
                     </View>
                   ))}
                 </View>
@@ -126,6 +144,11 @@ export function CompareScreen() {
                   ))}
                 </View>
               ))}
+              {fromCatalog ? (
+                <AppText variant="caption" color="muted">
+                  {t('food.catalog.attribution')}
+                </AppText>
+              ) : null}
             </>
           ) : (
             // Until both are picked there is no table; the one already picked is still named.

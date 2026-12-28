@@ -138,6 +138,9 @@ button.stat {
 button.chip {
   cursor: pointer;
 }
+button.chip:active:not([aria-disabled='true']) {
+  transform: scale(0.97);
+}
 .chip__check::before {
   content: '✓';
   margin-inline-end: var(--space-1);

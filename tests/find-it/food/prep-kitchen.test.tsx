@@ -8,7 +8,10 @@ import type { MealPlan, PrepRead, PrepStep, Recipe, RecipeStepsInput } from '@re
 import type { Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { foodPlans, foodPrep, foodRecipes } from '../../../apps/web/src/domains/food/index.ts';
+import { signalEnd } from '../../../apps/web/src/platform/end-signal.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+
+vi.mock('../../../apps/web/src/platform/end-signal.ts', () => ({ prepareEndSound: vi.fn(), signalEnd: vi.fn() }));
 
 afterEach(() => {
   vi.useRealTimers();
@@ -142,6 +145,7 @@ describe.each(WIDTHS)('SCR-100 kitchen mode at %i px', (width) => {
   });
 
   test('the end of the time is announced', async () => {
+    vi.mocked(signalEnd).mockClear();
     server([step(1, 'Fierbe.', 1)]);
     const { user } = open();
     await screen.findByText('Fierbe.');
@@ -149,8 +153,11 @@ describe.each(WIDTHS)('SCR-100 kitchen mode at %i px', (width) => {
     vi.useFakeTimers();
     vi.setSystemTime(Date.now() + 61_000);
     act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
     vi.useRealTimers();
     expect(screen.getByText(tPrep('food.kitchen.timer.done'))).toBeTruthy();
+    // One signal per end, however often the screen renders after it.
+    expect(vi.mocked(signalEnd)).toHaveBeenCalledTimes(1);
   });
 
   test('a recipe without steps says so', async () => {

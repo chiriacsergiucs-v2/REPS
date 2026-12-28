@@ -12,6 +12,7 @@ import {
 } from '@reps/domain-strength';
 import { findSameName } from '@reps/domain-strength/model';
 import { Button, ReadError, useToast } from '../../../ui-kit/index.ts';
+import { CatalogDetailDialog } from './catalog-detail.tsx';
 import { commandText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
 
 export type CatalogProps = {
@@ -33,6 +34,7 @@ export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogPr
     const [attempt, setAttempt] = useState(0); // a retry reads the same text again
     const [picking, setPicking] = useState<string | null>(null); // the id of the row being added
     const [error, setError] = useState<string | null>(null);
+    const [about, setAbout] = useState<CatalogExercise | null>(null);
     const toast = useToast();
     const text = query.trim();
 
@@ -55,8 +57,9 @@ export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogPr
       if (picking !== null) return;
       setPicking(entry.id);
       setError(null);
-      const created = await sendOnce(ctx.accountId, 'createExercise', entry.name, (o) =>
-        ctx.data.createExercise(entry.name, o),
+      const input = { name: entry.name, catalogExerciseId: entry.id };
+      const created = await sendOnce(ctx.accountId, 'createExercise', input, (o) =>
+        ctx.data.createExercise(entry.name, o, entry.id),
       );
       if (!created.ok) {
         setPicking(null);
@@ -95,7 +98,7 @@ export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogPr
             <h3>{tExerciseCatalog('picker.catalog.title')}</h3>
             <ul className="strength__list">
               {shown.map((entry) => (
-                <li key={entry.id}>
+                <li key={entry.id} className="strength__catalog-row">
                   <Button
                     variant="secondary"
                     busy={picking === entry.id}
@@ -104,6 +107,16 @@ export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogPr
                   >
                     {[entry.name, ...muscleWords(entry.muscles ?? []), ...equipmentWords(entry.equipment)].join(' · ')}
                   </Button>
+                  <Button
+                    variant="text"
+                    accessibleName={t('a11y.itemAction', {
+                      action: tExerciseCatalog('detail.about'),
+                      item: entry.name,
+                    })}
+                    onPress={() => setAbout(entry)}
+                  >
+                    {tExerciseCatalog('detail.about')}
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -111,6 +124,7 @@ export function catalogParts(tags?: EquipmentTagServer): ComponentType<CatalogPr
           </section>
         ) : null}
         <Problem text={error} />
+        {about ? <CatalogDetailDialog id={about.id} name={about.name} onClose={() => setAbout(null)} /> : null}
       </>
     );
   };

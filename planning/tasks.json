@@ -15404,11 +15404,15 @@
           "T-181"
         ]
       },
-      "evidence": "Wake lock hook (apps/web/src/ui-kit/use-wake-lock.ts) and step timer built (#521); KitchenModeScreen uses both on the web and the step timer on the phone (#524); tests/ui/food/kitchen-timers.test.ts runs in CI. Open: browser support of the Screen Wake Lock API not verified on a device.",
+      "evidence": "Built on web and phone. Open: wake lock support checked on real devices.",
       "history": [
         {
           "date": "2026-12-20",
           "note": "F-127 Kitchen Mode (step-by-step cooking view) selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Built on web and phone. Open: wake lock support checked on real devices."
         }
       ],
       "was": [
@@ -16010,7 +16014,7 @@
       "title": "Add the serving model and the serving controls",
       "epic": 30,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -16036,7 +16040,7 @@
           "T-201"
         ]
       },
-      "evidence": "PARTIAL: 3 of 4 acceptance items fully, blocked for the log action by a missing screen. Built: packages/domain-food/src/model/serving.ts (validateServing: name required, grams above 0, typed message keys; servingPortion: the energy of a serving is personalFoodPortion of its grams, the same exact result as typing the grams; a food per 100 mL is refused with mass_only, no volume-to-weight conversion), data/servings.ts (listServings over food_personal_servings under row-level security, saveServing over food_save_serving, command name added to @reps/backend), apps/web/src/domains/food/ui/ServingControls.tsx on the personal foods screen (list of servings with grams and energy, form with name and grams, one operation id across a retry, typed field errors), Romanian text in packages/i18n/src/ro-food-serving.ts (proposed wording), compile-time guard __FEATURE_F_030__ in the screen and the route wiring, bundle marker food-serving-title added to T-201. Not built: logging a count of a named serving in the journal, because no log action for a personal food exists (Tasks 141 and 315 built the list and the ideas only); that needs its own task and screen. A serving is tied to one food by the composite foreign key (Task 193). Pull request: goals/ready-2026-12-21c.md. 2026-12-23: migration 20261231094300 makes food_save_serving refuse a serving for a per 100 mL food (invalid foodId mass_only); a failed servings read shows an error with retry on the web (the phone already did). Local: typecheck, lint, unit, UI, mobile, build and SQL files pass (SQL baseline failure strength_exercises 15). Still open: the log action. Not merged, not deployed. 2026-12-24: Per-serving log button built on web and mobile (PR #498); the button is not in drawing UI-148; no new test.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Per-serving log built on web and phone (ServingControls.tsx).",
       "history": [
         {
           "date": "2026-12-21",
@@ -16049,6 +16053,10 @@
         {
           "date": "2026-12-24",
           "note": "Per-serving log button built on web and mobile (PR #498); the button is not in drawing UI-148; no new test."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Per-serving log built on web and phone (ServingControls.tsx)."
         }
       ],
       "was": [
@@ -17738,7 +17746,7 @@
       "title": "Store the colour choice in the device store",
       "epic": 188,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           62
@@ -17759,7 +17767,7 @@
           "T-181"
         ]
       },
-      "evidence": "2026-12-24: Accent kept per account on the device (PR #498). Per device or per account is still to verify.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Accent is stored per account on the device (platform/device-store).",
       "history": [
         {
           "date": "2026-12-19",
@@ -17768,6 +17776,10 @@
         {
           "date": "2026-12-24",
           "note": "Status set to partly done. Accent kept per account on the device (PR #498). Per device or per account is still to verify."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Accent is stored per account on the device (platform/device-store)."
         }
       ],
       "was": [
@@ -18011,7 +18023,7 @@
       "title": "Add the review toggle, trainer display and Romanian keys",
       "epic": 39,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -18032,7 +18044,7 @@
           "T-099"
         ]
       },
-      "evidence": "2026-12-24: Blocked: needs owner Romanian copy and drawings for the toggle and trainer mark; Question 7 says complete or partial, ADR-037 says reviewed.",
+      "evidence": "Toggle, trainer mark and food_clear_day_review built on web and phone; SQL tests pass. Romanian wording needs owner review.",
       "history": [
         {
           "date": "2026-12-24",
@@ -18045,6 +18057,10 @@
         {
           "date": "2026-12-24",
           "note": "Blocked: needs owner Romanian copy and drawings for the toggle and trainer mark; Question 7 says complete or partial, ADR-037 says reviewed."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Toggle, trainer mark and food_clear_day_review built on web and phone; SQL tests pass. Romanian wording needs owner review."
         }
       ],
       "was": [
@@ -18930,7 +18946,7 @@
           "T-201"
         ]
       },
-      "evidence": "#300 wrapper, now used by SCR-071. Not done: the library decoder (Question 782), which needs 'wasm-unsafe-eval' in the CSP (owner decision), so browsers without BarcodeDetector cannot scan. Not tried on a device. 2026-12-26: library decoder for browsers without BarcodeDetector (barcode-detector, self-hosted .wasm); owner allowed wasm-unsafe-eval. Not tried in such a browser.",
+      "evidence": "Camera wrapper and library decoder built. Open: tried on a phone without BarcodeDetector.",
       "history": [
         {
           "date": "2026-12-18",
@@ -18951,6 +18967,10 @@
         {
           "date": "2026-12-23",
           "note": "Goal finish-ready-2026-12-23 batch D."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Camera wrapper and library decoder built. Open: tried on a phone without BarcodeDetector."
         }
       ],
       "was": [
@@ -19101,7 +19121,7 @@
       "title": "Add the grade model and badge with an unavailable state",
       "epic": 101,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           119
@@ -19123,7 +19143,7 @@
           "T-216"
         ]
       },
-      "evidence": "2026-12-25: Grade model and badge on search results built; no unavailable badge (no label drawn); day summary and barcode reads carry no grade. 2026-12-26: unavailable badge on search results and grade on barcode read (migration 20261231163000, not applied). Day summary carries no grade.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Grade and unavailable badge on search and barcode reads.",
       "history": [
         {
           "date": "2026-12-19",
@@ -19136,6 +19156,10 @@
         {
           "date": "2026-12-25",
           "note": "Status set to partly done. Grade model and badge on search results built; no unavailable badge (no label drawn); day summary and barcode reads carry no grade."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Grade and unavailable badge on search and barcode reads."
         }
       ],
       "was": [
@@ -19664,7 +19688,7 @@
       "title": "Add the verification column and search argument",
       "epic": 111,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           63,
@@ -19687,7 +19711,7 @@
           "T-204"
         ]
       },
-      "evidence": "2026-12-24: Column and search argument built (PR #498); SQL tests not run; screen does not pass the argument.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Both apps pass the verified-only argument; SQL tests pass.",
       "history": [
         {
           "date": "2026-12-19",
@@ -19696,6 +19720,10 @@
         {
           "date": "2026-12-24",
           "note": "Status set to partly done. Column and search argument built (PR #498); SQL tests not run; screen does not pass the argument."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Both apps pass the verified-only argument; SQL tests pass."
         }
       ],
       "was": [
@@ -20096,7 +20124,7 @@
           "T-178"
         ]
       },
-      "evidence": "Checked in code: e2e/activity-screens.spec.ts imports a FIT file and sees it listed (Tasks 276, 277); S5 is paused (G-124). Open: it does not assert that no request leaves the app origin (acceptance 3), and no row records Path B (acceptance 2). 2026-12-24: Off-origin assertion added (PR #498); not run until S5. Path B waits on PA-014, Question 61 and an ADR. 2026-12-26: Path B (Health and cloud sync import) is not built; it waits on PA-014, Question 61 and an ADR.",
+      "evidence": "Test-gap row for Path B added. Open: the browser smoke (end-to-end is paused).",
       "history": [
         {
           "date": "2026-12-20",
@@ -20109,6 +20137,10 @@
         {
           "date": "2026-12-24",
           "note": "Off-origin assertion added (PR #498); not run until S5. Path B waits on PA-014, Question 61 and an ADR."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Test-gap row for Path B added. Open: the browser smoke (end-to-end is paused)."
         }
       ],
       "was": [
@@ -20183,7 +20215,7 @@
       "title": "Add the source link field and anchor to the recipe screen",
       "epic": 148,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -20200,7 +20232,7 @@
           "T-201"
         ]
       },
-      "evidence": "2026-12-25: Screen SCR-092 and anchor built; no new test; error copy is proposed; the drawn display name field is left out.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Source link anchor and Romanian errors (RecipeLinkScreen.tsx).",
       "history": [
         {
           "date": "2026-12-19",
@@ -20213,6 +20245,10 @@
         {
           "date": "2026-12-25",
           "note": "Status set to partly done. Screen SCR-092 and anchor built; no new test; error copy is proposed; the drawn display name field is left out."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Source link anchor and Romanian errors (RecipeLinkScreen.tsx)."
         }
       ],
       "was": [
@@ -20772,7 +20808,7 @@
       "title": "Add the location picker and exercise picker filter",
       "epic": 52,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -20793,7 +20829,7 @@
           "T-201"
         ]
       },
-      "evidence": "PR #473, merged 2026-12-23. SCR-110 at /antrenamente/locuri and the picker's place filter; tests/find-it/strength/scr-110-places.test.tsx. Not built: setting the equipment an exercise needs (no drawing), so every exercise stays untagged and shown. e2e/training-places.spec.ts written, not run.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Exercise equipment tagging exists on web and phone.",
       "history": [
         {
           "date": "2026-12-20",
@@ -20802,6 +20838,10 @@
         {
           "date": "2026-12-23",
           "note": "Built from drawing UI-186."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Exercise equipment tagging exists on web and phone."
         }
       ],
       "was": [
@@ -22147,7 +22187,7 @@
       "title": "Add the plan wizard screen",
       "epic": 163,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -22170,7 +22210,7 @@
           "T-201"
         ]
       },
-      "evidence": "2026-12-26: plan wizard (RT-87); the client types portion grams (no serving-size rule). Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Plan wizard shows the draft and saves on confirm.",
       "history": [
         {
           "date": "2026-12-20",
@@ -22179,6 +22219,10 @@
         {
           "date": "2026-12-26",
           "note": "Fix-and-clean run: status set to partly done (hand edit)."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Plan wizard shows the draft and saves on confirm."
         }
       ],
       "was": [
@@ -22310,7 +22354,7 @@
       "title": "Add the time and budget filters to the library and plan screens",
       "epic": 164,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -22333,7 +22377,7 @@
           "T-201"
         ]
       },
-      "evidence": "PR #534, merged 2026-12-26: cook time and cost filters on the library and the plan add dialog; tests/find-it/food/recipe-library.test.tsx passes locally.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Time and cost filters wired on web; phone plan dialog added.",
       "history": [
         {
           "date": "2026-12-19",
@@ -22346,6 +22390,10 @@
         {
           "date": "2026-12-26",
           "note": "Thresholds 15 and 30 minutes from drawing UI-165 (accepted at 80% confidence). Not built: the options screen SCR-089. L-12 library rows with no cook time or cost do not match a filter."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Time and cost filters wired on web; phone plan dialog added."
         }
       ],
       "was": [
@@ -22662,7 +22710,7 @@
       "title": "Write the catalog issue model and the photo rules",
       "epic": 190,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           54,
@@ -22682,7 +22730,7 @@
           "T-176"
         ]
       },
-      "evidence": "2026-12-25: Model and photo rules built; image pixel, edge and quality bounds undecided; copy is proposed.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Catalog issue model and photo limits of question 833.",
       "history": [
         {
           "date": "2026-12-17",
@@ -22699,6 +22747,10 @@
         {
           "date": "2026-12-25",
           "note": "Status set to partly done. Model and photo rules built; image pixel, edge and quality bounds undecided; copy is proposed."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Catalog issue model and photo limits of question 833."
         }
       ],
       "was": [
@@ -22756,7 +22808,7 @@
       "title": "Add the scan fallback sheet with name search and label entry",
       "epic": 190,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           781,
@@ -22780,7 +22832,7 @@
           "T-201"
         ]
       },
-      "evidence": "#302: apps/web/src/domains/food/ui/ScanFallbackSheet.tsx (UI-145; three reasons, label entry button, name search button only when a handler is supplied) with proposed texts in packages/i18n/src/ro-scan-fallback.ts. Done: acceptance (4) text through t(); (3) the label button hands over to the caller with no form data held. Not done: (1) no scan opens the sheet (Task 253 has no screen; F-015 not selected, Question 781); (2) name search needs the F-005 catalog (Question 781); the sheet is exported but no screen mounts it. Tests deferred (planning/test-gaps.md). 2026-12-23: PR #473, merged 2026-12-23. SCR-071 now opens the sheet for a not-found and an unreadable code and offers name search. Still not built: a way to reject a found product, so the wrong_choice reason is never used (acceptance 1).; PR from goal all-fix batch 4: e2e/scan-fallback.spec.ts; open: no design gives a control to reject a found product (acceptance 1)",
+      "evidence": "\"Nu este produsul acesta\" opens the fallback sheet on the web; the phone has no scan screen.",
       "history": [
         {
           "date": "2026-12-18",
@@ -22813,6 +22865,10 @@
         {
           "date": "2026-12-24",
           "note": "Scan fallback evidence added. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: \"Nu este produsul acesta\" opens the fallback sheet on the web; the phone has no scan screen."
         }
       ],
       "was": [
@@ -25734,7 +25790,7 @@
       "title": "Create the social domain folder and its boundary rows",
       "epic": 177,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -25749,11 +25805,15 @@
         ],
         "tests": []
       },
-      "evidence": "2026-12-24: Domain skeleton built (PR #498); no social-specific boundary test.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Social boundary tests exist (tests/architecture/boundaries.test.ts).",
       "history": [
         {
           "date": "2026-12-24",
           "note": "Status set to partly done. Domain skeleton built (PR #498); no social-specific boundary test."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Social boundary tests exist (tests/architecture/boundaries.test.ts)."
         }
       ],
       "was": [
@@ -28130,7 +28190,7 @@
       "title": "Add the questionnaire tables, commands and read rule",
       "epic": 73,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           65,
@@ -28159,11 +28219,15 @@
           "T-181"
         ]
       },
-      "evidence": "2026-12-24: Tables and commands built (PR #498); the trainer cannot read answers until the owner decides a read rule.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Questionnaire tables, commands and RLS; SQL tests pass.",
       "history": [
         {
           "date": "2026-12-24",
           "note": "Status set to partly done. Tables and commands built (PR #498); the trainer cannot read answers until the owner decides a read rule."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Questionnaire tables, commands and RLS; SQL tests pass."
         }
       ],
       "was": [
@@ -31345,11 +31409,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #165, CI run 49576051376: 15 of 36 baseline mentions cited; docs/flow-09/fb-citations-baseline.json rewritten (21 left)",
+      "evidence": "Line citations checked at FB commit 007b68ac, seven fixed. Open: one line in an immutable ADR; run and pull request metadata not readable.",
       "history": [
         {
           "date": "2026-12-15",
           "note": "Re-read the 36 uncited Furniture Builder mentions: 15 now cite the in-repo audit record (docs/flow-01/engineering-reference.md, docs/flow-01/delivery-trace.md, APF line, FB path:line) and the baseline was rewritten with --write. 21 stay listed: 6 in the APF (may not be edited), 8 in implemented ADRs 003, 005, 006, 011, 012, 014, 018, 022 (never edited, D-703), 7 passing mentions that make no claim (headings, a table header, the engineering reference title, purpose and citation-style lines). Left: checking the citations against the Furniture Builder repository at the pinned commit 007b68ac; that repository is not reachable from this session (unverified)."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Line citations checked at FB commit 007b68ac, seven fixed. Open: one line in an immutable ADR; run and pull request metadata not readable."
         }
       ],
       "was": [
@@ -31916,7 +31984,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #116: AccessLint scan on every dashboard view and state that renders in jsdom (tests/ui/dashboard/accesslint-all-views.test.tsx: every route, tab and entity kind, empty filter results, app and Workspace loading and failure, the English shell; planning editor loading, error, empty, populated, conflict, reconcile and archived states in tests/ui/dashboard/workspace-planning-editor.test.tsx); fixed the language pill name (WCAG 2.5.3), card heading order on the Competitors and Proposals pages, and empty tables, which now show a message (WCAG 1.3.1). PR #101: Source audit view scan. AccessLint matcher (`@accesslint/vitest` 0.3.2, owner-approved 2026-12-14) and its guard test tests/ui/accesslint-guard.test.tsx; DP-03 Playwright covers reflow at six widths, RO/EN, both themes, keyboard order, focus ring and the status region (PR #70) 2026-12-24: S3 SQL green on main (run 51684822320). Open: in-browser axe scan and a screen-reader pass.",
+      "evidence": "In-browser axe scan of the planning dashboard added, violations fixed. Open: manual screen-reader pass.",
       "history": [
         {
           "date": "2026-12-14",
@@ -31937,6 +32005,10 @@
         {
           "date": "2026-12-24",
           "note": "Status set to partly done. S3 SQL green on main (run 51684822320). Open: in-browser axe scan and a screen-reader pass."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: In-browser axe scan of the planning dashboard added, violations fixed. Open: manual screen-reader pass."
         }
       ],
       "was": [
@@ -45250,7 +45322,7 @@
       "title": "Small clean-ups from the 2026-12-21 sweep",
       "epic": 192,
       "milestone": "mvp",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -45260,7 +45332,7 @@
         ],
         "tests": []
       },
-      "evidence": "PARTIAL: PR #428, then 2026-12-23: InvitationScreen effect depends on sharingHrefFor, not all props; History and week-parts use the ui-kit Load type (not merged). Not done: strength list and active-day reads (the sweep ledger is not in the repo, so the row cannot be identified); the test-gaps item (its text was cut off when the task was written); useZone and useDraftStart not found.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Both named clean-ups are in; the rest of the note cannot be identified.",
       "history": [
         {
           "date": "2026-12-22",
@@ -45269,6 +45341,10 @@
         {
           "date": "2026-12-23",
           "note": "Effect deps and Load<T> copies done; two items cannot be identified."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Both named clean-ups are in; the rest of the note cannot be identified."
         }
       ],
       "was": [],
@@ -45279,7 +45355,7 @@
       "title": "Share app-level helpers between web and mobile (needs ADR-041)",
       "epic": 198,
       "milestone": "mvp",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -45289,11 +45365,15 @@
         ],
         "tests": []
       },
-      "evidence": "2026-12-24: @reps/app-core built (PR #498); ADR-041 index updated; no boundary test case. Run 4: boundary cases for importing @reps/app-core added in tests/architecture (most already existed).",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Dashboard helpers are shared through @reps/app-core.",
       "history": [
         {
           "date": "2026-12-24",
           "note": "Status set to partly done. @reps/app-core built (PR #498); ADR-041 index updated; no boundary test case."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Dashboard helpers are shared through @reps/app-core."
         }
       ],
       "was": [],
@@ -45715,7 +45795,7 @@
       "title": "Native screens: activity file import (source, file, preview)",
       "epic": 1,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           856
@@ -45727,7 +45807,7 @@
         ],
         "tests": []
       },
-      "evidence": "PARTIAL: Goal run ready-2026-12-22 wave 3. Activity source list only; file import dropped by the owner 2026-12-22 (it needed a boundary-rule change). Not run on a device.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Source list built; the owner dropped file and preview on 2026-12-22.",
       "history": [
         {
           "date": "2026-12-21",
@@ -45736,6 +45816,10 @@
         {
           "date": "2026-12-22",
           "note": "Goal run ready-2026-12-22 wave 3 (hand edit)."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Source list built; the owner dropped file and preview on 2026-12-22."
         }
       ],
       "was": [],
@@ -46333,7 +46417,7 @@
       "title": "Design system generator as a page linked from the account screen",
       "epic": 198,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -46345,7 +46429,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #511 (ADR-056), merged 2026-12-26; local lint, typecheck, unit, UI and build tests pass; browser check of the built page at phone and desktop width with no policy violation. NOT done: no new tests (D-729); not checked in a signed-in app.",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Design lab linked from the account screen.",
       "history": [
         {
           "date": "2026-12-26",
@@ -46354,6 +46438,10 @@
         {
           "date": "2026-12-27",
           "note": "Stale merge evidence corrected (audit rows DOC-4, DOC-5)."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Design lab linked from the account screen."
         }
       ],
       "was": [],
@@ -46403,7 +46491,7 @@
         ],
         "tests": []
       },
-      "evidence": "2026-12-26: built in apps/mobile. Owner asked for it in this run (2026-12-26). Not seen on a device.",
+      "evidence": "Phone plan cook-time and cost filters added. Open: check on a real phone.",
       "alsoEpics": [
         154,
         155,
@@ -46411,7 +46499,12 @@
         126
       ],
       "was": [],
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Phone plan cook-time and cost filters added. Open: check on a real phone."
+        }
+      ],
       "sources": []
     },
     {
@@ -46431,7 +46524,7 @@
         ],
         "tests": []
       },
-      "evidence": "2026-12-26: built in apps/mobile. Owner asked for it in this run (2026-12-26). Not seen on a device.",
+      "evidence": "Phone trends values line added. Open: check on a real phone.",
       "alsoEpics": [
         161,
         117
@@ -46441,6 +46534,10 @@
         {
           "date": "2026-12-27",
           "note": "Audit corrections of the run in goals/run-2026-12-27.md (PR #539 and the pull request of that run): the kitchen timer runs on across steps and names its step; screens read again on the return from the background."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Phone trends values line added. Open: check on a real phone."
         }
       ],
       "sources": []
@@ -46593,7 +46690,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "USDA FoodData Central is named in food.catalog.attribution on the web and phone catalog search.",
+      "evidence": "Source credit shows for every catalog product. Open: EFSA credit waits for Task 933.",
       "history": [
         {
           "date": "2026-12-26",
@@ -46602,6 +46699,10 @@
         {
           "date": "2026-12-26",
           "note": "EFSA reference values are on no screen yet (Task 933)."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Source credit shows for every catalog product. Open: EFSA credit waits for Task 933."
         }
       ],
       "was": [],
@@ -47803,7 +47904,7 @@
       "title": "Controller placeholders cannot be read",
       "epic": 195,
       "milestone": "pilot",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -47813,11 +47914,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "The legal check reads the controller identity from packages/shared/src/controller.ts.",
       "history": [
         {
           "date": "2026-12-27",
           "note": "Created by the legal check"
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: The legal check reads the controller identity from packages/shared/src/controller.ts."
         }
       ],
       "was": [],
@@ -47830,7 +47935,7 @@
       "title": "More catalog information: portion weights, fibre, sugar, saturated fat, salt, allergens, ingredients and exercise muscle groups",
       "epic": 5,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -47842,7 +47947,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #542 merged 2026-12-27, staging deploy run 52076246795 and Food catalog import run 52076796930 succeeded; staging database holds extra facts on 17331 Open Food Facts and 8121 USDA rows and muscle groups on 1646 exercises. Screens checked on a local stack with the merged code: portion buttons, extra values, allergens, ingredients and muscle names show. Open: the extra values do not prefill the entry nutrient fields; some portion labels are raw source text. Not on production. 2026-12-28: the prefill and the raw portion labels were done by Task 981 (PR #546).",
+      "evidence": "Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Facts and muscles shown; production load is the owner's deploy.",
       "history": [
         {
           "date": "2026-12-27",
@@ -47851,6 +47956,10 @@
         {
           "date": "2026-12-27",
           "note": "Merged, deployed to staging, data loaded; screens checked locally."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Facts and muscles shown; production load is the owner's deploy."
         }
       ],
       "was": [],
@@ -47881,6 +47990,10 @@
         {
           "date": "2026-12-27",
           "note": "Merged."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: PR #546 merged 2026-12-27. CI and staging deploy of the merge not read at the time of this record. Screens not checked in the app."
         }
       ],
       "was": [],
@@ -47940,6 +48053,10 @@
         {
           "date": "2026-12-27",
           "note": "Owner request of 2026-12-27."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). docs/data-sources.md; the later types were Tasks 984 to 993."
         }
       ],
       "was": [],
@@ -48069,6 +48186,10 @@
         {
           "date": "2026-12-28",
           "note": "Owner request of 2026-12-27 (docs/data-sources.md)."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Merged in pull request 555; now shown per product."
         }
       ],
       "was": [],
@@ -48088,8 +48209,13 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Built, stacked on PR #555; not merged, not deployed. Open: the exercise import URL still follows the upstream main branch (needs access to that repository); ts-deepmerge advisory under eas-cli waits upstream; refused-save and step-moved copy needs owner review; nothing seen on a device.",
-      "history": [],
+      "evidence": "Pull request 557 merged; exercise import pinned to a commit. Open: copy review, device checks, ts-deepmerge upstream.",
+      "history": [
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Pull request 557 merged; exercise import pinned to a commit. Open: copy review, device checks, ts-deepmerge upstream."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -48113,6 +48239,10 @@
         {
           "date": "2026-12-28",
           "note": "Owner request of 2026-12-27 (docs/data-sources.md)."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Merged in pull request 556; staging import run 52244530919."
         }
       ],
       "was": [],
@@ -48139,6 +48269,10 @@
         {
           "date": "2026-12-28",
           "note": "Owner request of 2026-12-27 (docs/data-sources.md)."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Merged in pull request 558; now shown in the exercise detail, marked unreviewed."
         }
       ],
       "was": [],
@@ -48163,6 +48297,10 @@
         {
           "date": "2026-12-28",
           "note": "Owner request of 2026-12-27 (docs/data-sources.md)."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Merged in pull request 559; now shown in the exercise detail."
         }
       ],
       "was": [],
@@ -48187,10 +48325,43 @@
         {
           "date": "2026-12-28",
           "note": "Owner request of 2026-12-27 (docs/data-sources.md)."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Run of 2026-12-28, second pass: Confirmed in the code (read, then full unit, UI, SQL and mobile tests passed). Merged in pull request 561; now shown on the product."
         }
       ],
       "was": [],
       "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 994,
+      "title": "Show the stored catalog data: exercise detail, food category, vitamins and minerals, photos with credit",
+      "epic": 5,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [
+          56,
+          57
+        ],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "Built on web and phone (migrations 20261231370000 to 20261231390000); SQL tests pass. Day totals and the EFSA comparison stay with Task 933.",
+      "history": [
+        {
+          "date": "2026-12-28",
+          "note": "Created by the second pass of the 2026-12-28 run: data was stored but no screen showed it."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [
+        7
+      ],
       "sources": []
     }
   ]

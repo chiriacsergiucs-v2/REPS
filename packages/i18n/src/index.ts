@@ -37,6 +37,11 @@ export function formatDecimal(value: Decimal, maximumFractionDigits = 20): strin
 export type MassUnit = 'kg' | 'lb' | 'g';
 const UNIT = { kg: 'kilogram', lb: 'pound', g: 'gram' } as const;
 
+/** A source's amount already rounded to 4 significant digits (vitamins and minerals), in ro-RO notation. */
+export function formatAmount(value: number): string {
+  return new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 4 }).format(value);
+}
+
 /** A quantity with its unit, e.g. "37,5 kg" (BR-015: display only, the stored value is unchanged). */
 export function formatQuantity(value: Decimal, unit: MassUnit): string {
   return new Intl.NumberFormat(LOCALE, {

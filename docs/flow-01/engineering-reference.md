@@ -177,7 +177,7 @@
 
 ## C. CI gates (`.github/workflows/ci.yml`)
 
-- **Purpose.** CI is "the source of truth for what passing means" (`CLAUDE.md:72-73`, `CLAUDE.md:76`).
+- **Purpose.** CI is "the source of truth for what passing means" (`CLAUDE.md:71`, `CLAUDE.md:76`).
 - **Triggers:** `pull_request`, and `push` to `main` (`ci.yml:3-7`).
 - **Concurrency.** A newer run cancels older ones on a pull request. Runs on `main` get one group per commit
   (`ci.yml:12-16`).
@@ -226,7 +226,7 @@ This should transfer.
 | Template | Header lines (`Status`, `Date`, `Depends on`, `Design`, `Backlog`, optional `Acceptance`) are machine-read. Sections: Context (the user's words), Decision, Alternatives, Scope (out of scope cites a G id), Consequences, Done when (checkboxes), Open questions. | Configured (parsed by the scripts) | `docs/adr/_template.md:1-67` |
 | Size cap | About 110 lines, about 6.5 KB, at most 8 Done-when items; bigger means split. `next-adr.sh` prints `OVERSIZED=`. | Documented + helper | `docs/adr/README.md:31`; `next-adr/SKILL.md:49-55` |
 | Lifecycle scripts | `new-adr.sh` takes the next free number (it also looks at `origin/main`) and appends an index row. `next-adr.sh` picks the lowest Pending ADR whose dependencies are all in `adr-done/`. `ship-adr.sh` sets the status and date, runs `git mv`, rewrites links, sets the README row to `✅ Implemented` and marks the gaps Done. | Configured (shell helpers) | `new-adr/SKILL.md:32-43`; `next-adr/SKILL.md:38-41,45-50`; `ship-adr/SKILL.md:34-44` |
-| Build and ship in the same pull request | No separate ship pull request | Documented + Demonstrated (`69d1d53` #403, `939f265` #412 add files to `docs/adr-done/`) | `CLAUDE.md:197-198` |
+| Build and ship in the same pull request | No separate ship pull request | Documented + Demonstrated (`69d1d53` #403, `939f265` #412 add files to `docs/adr-done/`) | `CLAUDE.md:199-200` |
 | Immutability and authority | Implemented ADRs are never edited; a new ADR links the old one. Authority order: user decision › implemented ADR › code and tests › discussion › proposal. | Documented | `CLAUDE.md:201-204`; `docs/adr/README.md:23-25` |
 | Recommendations are not decisions | An unanswered open question blocks the work. An ADR blocked by open questions is `Deferred`. | Documented | `docs/adr/README.md:19-22` |
 | Index integrity | Each ADR appears in the index once, with the right link and status. Every `ADR-NNN` mention anywhere must exist. Broken ADR links fail. | Configured | `scripts/check-docs.py:79-140` |
@@ -482,7 +482,7 @@ the REPS stack, each with an adaptation header and restricted tools.
 | Layer | What | Trigger | Evidence | Citations | REPS |
 | --- | --- | --- | --- | --- | --- |
 | Unit and property tests (Vitest 4) | Two projects: `node` for `tests/**` and `packages/*/tests/**`; `jsdom` for `tests/find-it/**` without per-file isolation; 30 s timeout | `pnpm test` (CI, 3 shards); `vitest related --run <files>` locally | Configured | `vite.config.ts:71-95`; `package.json:25`; `ci.yml:206-208` | Transfer |
-| Related tests locally, full suite in CI | Fast local loop | Every change | Documented + Configured | `CLAUDE.md:83,103-104` | Transfer |
+| Related tests locally, full suite in CI | Fast local loop | Every change | Documented + Configured | `CLAUDE.md:86,103-104` | Transfer |
 | Fuzz | Seeded random designs checked against invariants; `FUZZ_N` scales it (3,000 default, 30,000 after geometry changes); timeout scales with N | Geometry change (manual) | Configured | `tests/fuzz.test.ts:6,684-717`; `CLAUDE.md:91` | Adapt (property tests for REPS's core invariants) |
 | Find-it acceptance, jsdom (default) | Render the bare app at 390 and 1280 px; find by role, accessible name and visible text only; `querySelector` refused by ESLint | Anything visible (R3) | Configured | `tests/find-it/setup.tsx:1-28`; `CLAUDE.md:275-284`; 131 files | Transfer the idea; adapt the widths |
 | Find-it, browser | `tools/<area>/find-it.mjs` against the production build in Chromium, for layout, CSS or 3D; `pnpm regress` runs all of them, on request only | ADR `- Acceptance: browser` | Configured (scripts) + Demonstrated (`b9a9f18` #433, `945ee99` #411) | `CLAUDE.md:94-96`; `package.json:32`; 111 scripts | Adapt; budget for staleness (section Q) |
@@ -523,7 +523,7 @@ the REPS stack, each with an adaptation header and restricted tools.
 | --- | --- | --- | --- |
 | Exact version pins (no `^`/`~`) for every dependency | Configured | `package.json:35-78` | Transfer |
 | `packageManager: pnpm@12.6.0`, `engines.node >=24.15 <25`, `.nvmrc` `24` | Configured | `package.json:7-10`; `.nvmrc` | Transfer (choose REPS's versions) |
-| `--frozen-lockfile` install; lockfile committed; CI `require-lockfile: true` | Configured | `CLAUDE.md:80,268`; `ci.yml:125-129` | Transfer |
+| `--frozen-lockfile` install; lockfile committed; CI `require-lockfile: true` | Configured | `CLAUDE.md:82,268`; `ci.yml:125-129` | Transfer |
 | Workspace packages consumed as TypeScript source through `exports`; no deep imports (lint + test) | Configured | `pnpm-workspace.yaml:1-4`; `eslint.config.js:9-13`; `CLAUDE.md:39-43` | Adapt (only once REPS needs packages) |
 | `allowBuilds` allowlist for install scripts (`esbuild` only) | Configured | `pnpm-workspace.yaml:5-7` | Transfer |
 | Transitive security `overrides` for dev and build packages | Configured | `pnpm-workspace.yaml:9-13` | Transfer as needed |
@@ -610,7 +610,7 @@ generalizes; it is noted where one does.
 | Layer list `core/store/persist/ui/viewer/online/shared` and its ESLint patterns | `eslint.config.js:14-80`; `CLAUDE.md:37-50` | Lint plus test for layer boundaries |
 | Find-it widths 390 and 1280 px; "no horizontal page scroll at 390 px" | `tests/find-it/setup.tsx:24-26`; `CLAUDE.md:265` | Fixed acceptance viewports |
 | Domain skills `add-model-feature`, `add-storage-version`, `implement-design`, `ui-rework` | `.claude/skills/*` | Write REPS's own |
-| Retired-tool name ban (a user decision about one specific tool) | `CLAUDE.md:200`; `retired_name_hook.py:1-3` | Banned-term guard, only if needed |
+| Retired-tool name ban (a user decision about one specific tool) | `CLAUDE.md:203`; `retired_name_hook.py:1-3` | Banned-term guard, only if needed |
 | Supabase `assistant` function deploy and its publishable keys | `deploy.yml:51-56`; `deploy-assistant.yml` | Secret-gated optional deploy |
 
 ---

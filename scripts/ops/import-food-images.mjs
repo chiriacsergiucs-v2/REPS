@@ -9,7 +9,7 @@
 // Needs ImageMagick, and without --dry-run REPS_DB_URL and psql. Upserts are idempotent per (food, position).
 import { readFileSync } from 'node:fs';
 import { isMain } from '../lib/is-main.mjs';
-import { download, sha256, shrink, store } from './image-import.mjs';
+import { download, prune, sha256, shrink, store } from './image-import.mjs';
 import { ImportError } from './import-food-catalog.mjs';
 
 const DATA = new URL('./data/usda-images.json', import.meta.url);
@@ -40,7 +40,10 @@ export async function run({ dryRun, databaseUrl, counts = {} }) {
     });
   }
   counts.files = files.size;
-  if (!dryRun) counts.written = store(databaseUrl, 'food_images_upsert', rows);
+  if (!dryRun) {
+    counts.written = store(databaseUrl, 'food_images_upsert', rows);
+    counts.removed = prune(databaseUrl, 'food_images', rows);
+  }
   return counts;
 }
 

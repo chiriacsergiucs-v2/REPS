@@ -8,7 +8,7 @@
 // Needs ImageMagick, and without --dry-run REPS_DB_URL and psql. Upserts are idempotent per (exercise, position).
 import { readFileSync } from 'node:fs';
 import { isMain } from '../lib/is-main.mjs';
-import { download, sha256, shrink, store } from './image-import.mjs';
+import { download, prune, sha256, shrink, store } from './image-import.mjs';
 import { ImportError } from './import-food-catalog.mjs';
 
 const DATA = new URL('./data/exercise-images.json', import.meta.url);
@@ -33,7 +33,10 @@ export async function run({ dryRun, databaseUrl, counts = {} }) {
       bytes: small.toString('base64'),
     });
   }
-  if (!dryRun) counts.written = store(databaseUrl, 'strength_exercise_images_upsert', rows);
+  if (!dryRun) {
+    counts.written = store(databaseUrl, 'strength_exercise_images_upsert', rows);
+    counts.removed = prune(databaseUrl, 'strength_exercise_images', rows);
+  }
   return counts;
 }
 

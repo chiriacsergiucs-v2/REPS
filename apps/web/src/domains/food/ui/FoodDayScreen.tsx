@@ -37,6 +37,7 @@ import { type DayTotals, type EnergyUnit, entryTime, type FoodEntry } from '@rep
 import type { FoodDay } from '@reps/domain-food/data';
 import type { MealSlot } from '@reps/domain-food';
 import type { MealMovePanelProps } from './MealMovePanel.tsx';
+import type { DayReviewToggleProps } from './DayReview.tsx';
 import { useLongPress } from './use-long-press.ts';
 import { MacroTotals } from './MacroTotalsLazy.tsx';
 import { commandMessage, energyText, entryName, portionText, type FoodContext } from './shared.ts';
@@ -96,6 +97,8 @@ export interface FoodDayScreenProps extends FoodContext {
   MoveSlot?: ComponentType<MealMovePanelProps> | undefined;
   /** Adding from a meal group (F-038, Task 204): one add link per meal, carrying the meal and the date. */
   addToMeal?: boolean;
+  /** The reviewed mark of the day (F-039, Task 234), passed only when the feature is enabled (ADR-015). */
+  ReviewSlot?: ComponentType<Omit<DayReviewToggleProps, 'reviews'>> | undefined;
 }
 
 /** CMP-100 DayTotals: nothing numeric for a day with no entries (AC-F017-05). */
@@ -428,6 +431,9 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
             </EntryRow>
           ))}
         </ul>
+      ) : null}
+      {props.ReviewSlot && load.kind === 'ready' ? (
+        <props.ReviewSlot accountId={accountId} date={date} online={online} reloadKey={attempt} />
       ) : null}
       <div className="list food__more">
         {props.SaveMealSlot && load.kind === 'ready' ? <props.SaveMealSlot {...props} /> : null}

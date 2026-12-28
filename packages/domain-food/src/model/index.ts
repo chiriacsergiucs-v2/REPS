@@ -17,7 +17,6 @@ export { addDecimals, compareDecimals, multiplyDecimals } from '@reps/shared/dec
 export { computePortionEnergy, formatDayTotals, formatEnergy, roundHalfAwayFromZero } from './energy.ts';
 export {
   BASIS_MEASURE,
-  portionStateOf,
   readDecimal,
   validateFoodEntryInput,
   type EnergyOnlyDraft,
@@ -132,7 +131,7 @@ export {
   type NetCarbs,
   type NetCarbsError,
 } from './net-carbs.ts';
-export { GTIN_LENGTHS, validateCode, type CodeError } from './gtin.ts';
+export { validateCode, type CodeError } from './gtin.ts';
 export {
   remainingBudget,
   weekStartOf,
@@ -192,7 +191,6 @@ export {
   dayStory,
   mealStory,
   STORY_FIELDS,
-  DEFAULT_EXCLUDED_FIELDS,
   storyExclusions,
   type StoryContent,
   type StoryField,
@@ -206,6 +204,12 @@ export {
   type CatalogAllergen,
   type CatalogFacts,
   type CatalogProduct,
+  type CatalogExtras,
+  type CatalogImage,
+  type FoodCategory,
+  type MicronutrientKey,
+  MICRONUTRIENT_KEYS,
+  licenceUrl,
   nutrientsOnBasis,
   portionText,
   type CatalogSource,
@@ -214,10 +218,8 @@ export { nutriScore, type NutriScore, type NutriScoreGrade } from './nutriscore.
 export { resolveScannedCode, type ScanResult } from './barcode.ts';
 export {
   CATALOG_ISSUE_MAX_DESCRIPTION,
-  CATALOG_ISSUE_MAX_PHOTOS,
   CATALOG_ISSUE_MAX_PHOTO_BYTES,
   CATALOG_ISSUE_PHOTO_TYPES,
-  catalogIssueProblems,
   prepareCatalogIssue,
   type CatalogIssueCode,
   type CatalogIssueDraft,
@@ -240,12 +242,10 @@ export {
   PLAN_FAT_PLACES,
   type GoalPlanError,
   type GoalPlanInput,
-  CARBOHYDRATE_FACTORS,
   generatePlan,
   draftToPlanInput,
   type DraftChoices,
   type DraftSaveError,
-  MIN_MEALS_PER_DAY,
   type DayType,
   type DraftPlan,
   type PlanDay,

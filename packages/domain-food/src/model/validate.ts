@@ -81,7 +81,7 @@ export function readDecimal(raw: string): Decimal | null {
 }
 
 /** The portion's state: prepared when the client weighed it prepared, otherwise the label's state (D-305). */
-export function portionStateOf(draft: LabelEntryDraft): PreparationState {
+function portionStateOf(draft: LabelEntryDraft): PreparationState {
   return draft.weighedPrepared ? 'prepared' : draft.preparationState;
 }
 

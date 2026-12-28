@@ -17,11 +17,11 @@ import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import type { ActivityEntry, ActivityInput, ActivityProblem } from './types.ts';
 
 /** D-514: the upper bound of an activity kind, in code points after trimming. */
-export const ACTIVITY_KIND_MAX = 200;
+const ACTIVITY_KIND_MAX = 200;
 /** D-514: the upper bound of an activity note, in code points after trimming. */
-export const ACTIVITY_NOTE_MAX = 2000;
+const ACTIVITY_NOTE_MAX = 2000;
 /** The largest duration or step count the server stores (the SQL integer range). */
-export const ACTIVITY_COUNT_MAX = 2_147_483_647;
+const ACTIVITY_COUNT_MAX = 2_147_483_647;
 
 /** The text of the activity form, as typed. An empty number field means "not given". */
 export type ActivityFormValues = {

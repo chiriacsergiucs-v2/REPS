@@ -23,13 +23,16 @@ function csp(html: string): Record<string, string[]> {
  * URL-like strings that are not requests: XML namespace names, React's error-page text, the backend SDK's
  * documentation links inside its warning texts, and the auth SDK's default URL constant (`http://localhost:9999`),
  * which is never used because the client is always built with the backend URL (WP-025). The CSP's connect-src is the
- * enforcement for real requests (T-178 above).
+ * enforcement for real requests (T-178 above). The licence deeds and the MoveKit page are link targets of required
+ * credits: the app opens them only when the person follows the link and never requests them.
  */
 const NOT_REQUESTS = [
   /^http:\/\/www\.w3\.org\//,
   /^https:\/\/react\.dev\/errors\//,
   /^https:\/\/github\.com\/(?:supabase\/supabase-js\/|orgs\/supabase\/discussions\/)/,
   /^http:\/\/localhost:9999$/,
+  /^https:\/\/creativecommons\.org\/(?:licenses\/by\/|publicdomain\/zero\/)/,
+  /^https:\/\/movekit\.com$/,
 ];
 
 function thirdPartyOrigins(built: Built, allowed: string[]): string[] {
@@ -61,7 +64,8 @@ describe('T-178 CSP and origins', () => {
     for (const page of ['index.html', '404.html']) {
       const policy = csp(built.files[page] ?? '');
       for (const [directive, sources] of Object.entries(policy)) {
-        const own = directive === 'script-src' ? ["'self'", "'wasm-unsafe-eval'"] : ["'self'"];
+        const extra = { 'script-src': ["'wasm-unsafe-eval'"], 'img-src': ['data:'] }[directive] ?? [];
+        const own = ["'self'", ...extra];
         expect(sources, directive).toEqual(directive === 'object-src' ? ["'none'"] : own);
       }
       expect(Object.keys(policy)).toEqual(expect.arrayContaining(['default-src', 'script-src', 'connect-src']));
@@ -77,7 +81,9 @@ describe('T-178 CSP and origins', () => {
     for (const [directive, sources] of Object.entries(policy)) {
       if (directive !== 'connect-src')
         expect(
-          sources.every((s) => s === "'self'" || s === "'none'" || s === "'wasm-unsafe-eval'"),
+          sources.every(
+            (s) => ["'self'", "'none'", "'wasm-unsafe-eval'"].includes(s) || (directive === 'img-src' && s === 'data:'),
+          ),
           directive,
         ).toBe(true);
     }

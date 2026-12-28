@@ -74,7 +74,8 @@ export function BottomSheet({
               contentContainerStyle={{
                 gap: theme.spacing.space4,
                 padding: theme.spacing.space6,
-                paddingBottom: theme.spacing.space6 + bottom,
+                // With a footer the bottom inset is the footer's.
+                paddingBottom: footer ? theme.spacing.space4 : theme.spacing.space6 + bottom,
               }}
               keyboardShouldPersistTaps="handled"
               // The sheet is lifted as a whole; the native inset would count the keyboard a second time.
@@ -89,8 +90,20 @@ export function BottomSheet({
               >
                 {state.kind === 'ready' ? children : <KitStateView state={state} />}
               </View>
-              {footer}
             </ScrollView>
+            {/* Outside the scroll, so the actions stay on screen however long the content is. */}
+            {footer ? (
+              <View
+                style={{
+                  gap: theme.spacing.space4,
+                  paddingHorizontal: theme.spacing.space6,
+                  paddingTop: theme.spacing.space2,
+                  paddingBottom: theme.spacing.space6 + bottom,
+                }}
+              >
+                {footer}
+              </View>
+            ) : null}
           </Surface>
         </View>
       </KeyboardAvoidingView>

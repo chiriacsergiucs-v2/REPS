@@ -4,14 +4,16 @@
 // screen passes the server-confirmed nutrition state, so a category that is not shared (or was revoked) shows the denied
 // state and sends no entry request. Offline: nothing from cache (UI-D09, ADR-011). The result is stored with the client and
 // date it belongs to, so another day or client reads as loading. The trainer's goal form (F-093) shows under the entries while nutrition is shared and the phone is online.
-import { entryTime, foodTrainerReads } from '@reps/domain-food';
+import { entryTime, foodTrainerDayReviews, foodTrainerReads, isDayReviewed } from '@reps/domain-food';
 import { t } from '@reps/i18n';
+import { tDayReview } from '@reps/i18n/day-review';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, BackControl, ListRow, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useOnline } from '../../platform/network.ts';
+import { FEATURE_F_039 } from '../feature-constants.ts';
 import { DayStepper } from '../food/DayStepper.tsx';
 import { entryName, entrySubtitle } from '../food/shared.ts';
 import { LoadingLine, useAccountGuard } from '../ui.tsx';
@@ -39,6 +41,17 @@ export function ClientFoodDayScreen() {
       key: clientId !== null && shared && online ? `${clientId}|${date}` : null,
     },
   );
+
+  // The client's reviewed mark (F-039): the same key rule as the entries, so a revoked share forgets it.
+  const [review, reloadReview] = useLoad(
+    () => foodTrainerDayReviews.getClientDayReview({ clientId: clientId as NonNullable<typeof clientId>, date }),
+    {
+      key: FEATURE_F_039 && clientId !== null && shared && online ? `${clientId}|${date}` : null,
+    },
+  );
+
+  const reviewed =
+    clientId !== null && review.status === 'ready' && isDayReviewed(review.value, { clientId, journalDate: date });
 
   if ('redirect' in guard) return guard.redirect;
   const back = <BackControl label={t('action.back')} onPress={() => router.back()} />;
@@ -75,6 +88,10 @@ export function ClientFoodDayScreen() {
         {t('tfood.title', { label: clientLabel(c) })}
       </AppText>
       <DayStepper date={date} today={today} onChange={setDate} />
+      {reviewed ? <AppText>{tDayReview('food.dayReview.client')}</AppText> : null}
+      {review.status === 'error' && review.error.kind !== 'offline' ? (
+        <RetryBlock onRetry={reloadReview} text={tDayReview('food.dayReview.readFailed')} />
+      ) : null}
       {!shared ? (
         <StatusBanner tone="error" message={t('error.denied')} />
       ) : !online ? (

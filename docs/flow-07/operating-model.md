@@ -65,7 +65,7 @@ When two instructions disagree, the higher one wins and the lower one is correct
 
 This adapts Furniture Builder's order "user decision › implemented ADR › code and tests › earlier discussion ›
 proposal" (FB `CLAUDE.md:201-204`, ER §E, Documented) by inserting the APF, which Reps has and Furniture Builder does
-not. CI is the source of truth for what "passing" means (FB `CLAUDE.md:72-76`, ER §C); in Reps the gate definitions
+not. CI is the source of truth for what "passing" means (FB `CLAUDE.md:71-76`, ER §C); in Reps the gate definitions
 live in `quality-gates.md` and their enforcement in the CI configuration that WP-012 creates.
 
 ### 1.2 One source per rule (anti-duplication)
@@ -121,7 +121,7 @@ the deviation.
 | 5 | Plan | A short plan: files to create or change, contracts, tests, risks, rollback; questions only when confidence is low (at most one batch) | Orchestrator | Plan in the pull request description | One flow, ask only when confidence is low (FB `CLAUDE.md:176-190`, ER §A1, §A6): Documented | Adapted: two modes, §7 |
 | 6 | Acceptance criteria | Copy the package's AC and UIAC ids into the pull request checklist; a missing or ambiguous criterion stops the package (change-management.md) | Orchestrator | Checklist | ADR "Done when" checkboxes (ER §E): Configured by `check-docs.py` | Adapted: the ids come from FLOW 03 and FLOW 05 |
 | 7 | Implementation | Smallest slice that meets the package; domain folders per ADR-022 | Implementer (`feature` or `build`) | Commits on the package branch | Smallest functional slice (FB `CLAUDE.md:382-387`): Documented | Adopted |
-| 8 | Targeted tests | Write the package's T-### tests; run the related tests locally (`vitest related`); SQL tests, build and the full suites run in CI (D-714, RV4-016, D-723) | Test author (`test`) | Local command output pasted in the pull request | Related tests locally, full suite in CI (FB `CLAUDE.md:83,103-104`, ER §K): Documented and Configured | Adopted |
+| 8 | Targeted tests | Write the package's T-### tests; run the related tests locally (`vitest related`); SQL tests, build and the full suites run in CI (D-714, RV4-016, D-723) | Test author (`test`) | Local command output pasted in the pull request | Related tests locally, full suite in CI (FB `CLAUDE.md:86,103-104`, ER §K): Documented and Configured | Adopted |
 | 9 | Integration | Rebase or merge the branch onto the current `main`; run the fast local checks (`CLAUDE.md` Commands rows marked Local), once, after the last edit (D-723) | Orchestrator | Branch up to date with `main` | Branch synchronization: long-lived branch merged from `main` in #403 (DT Trace 2): Demonstrated | Adopted, with short-lived branches (deviation from FB branch reuse, §4) |
 | 10 | Browser and platform validation | Find-it at 390 and 1280 px in jsdom for every visible change; the Playwright smoke on the production build in S5; device checks (S8) at release | Test author; orchestrator | Find-it and S5 results; device record at release | Find-it by role and text at 390 and 1280 px (FB `tests/find-it/setup.tsx:1-28`, ER §K): Configured; browser scripts: Configured and Demonstrated but went stale outside CI (ER §Q8) | Adapted: the browser layer is small and runs in CI (QG-17, ADR-017) |
 | 11 | Self-review | Implementer walks the QG checklist in the pull request template and the package's boundaries | Implementer | Ticked checklist | No pull request template in FB (ER §B, §Q15: not found) | Deviation: Reps adds a template (WP-012) |

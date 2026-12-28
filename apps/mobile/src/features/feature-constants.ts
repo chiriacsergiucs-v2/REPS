@@ -18,6 +18,7 @@ export const FEATURE_F_030: boolean = on('F-030');
 export const FEATURE_F_031: boolean = on('F-031');
 export const FEATURE_F_036: boolean = on('F-036');
 export const FEATURE_F_038: boolean = on('F-038');
+export const FEATURE_F_039: boolean = on('F-039');
 export const FEATURE_F_040: boolean = on('F-040');
 /** F-050 Record perceived effort on a set is registered but not selected, as in every web build (Task 243). */
 export const FEATURE_F_050: boolean = on('F-050');
@@ -44,6 +45,7 @@ export const FEATURE_F_112: boolean = on('F-112');
 export const FEATURE_F_113: boolean = on('F-113');
 export const FEATURE_F_114: boolean = on('F-114');
 export const FEATURE_F_115: boolean = on('F-115');
+export const FEATURE_F_116: boolean = on('F-116');
 export const FEATURE_F_117: boolean = on('F-117');
 export const FEATURE_F_118: boolean = on('F-118');
 export const FEATURE_F_119: boolean = on('F-119');

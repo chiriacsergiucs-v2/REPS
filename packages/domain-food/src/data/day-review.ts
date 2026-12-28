@@ -1,5 +1,5 @@
 // Day review adapter (Task 233, F-039 day review; ADR-037; C-FO-66 `food_set_day_reviewed`, C-FO-67
-// `food_get_day_review`). The database decides who may read the mark (ADR-009): both paths call only the read function,
+// `food_get_day_review`, C-FO-103 `food_clear_day_review`). The database decides who may read the mark (ADR-009): both paths call only the read function,
 // which runs under row-level security, and the trainer object holds no way to set a mark (BR-046). A set answer is the
 // result of that operation id, not the state now (a replay returns the first result, ADR-010), so a screen reads again.
 // Kept apart from `FoodData` and `FoodTrainerReads` so the existing screens and their fakes are unchanged (EN-3).
@@ -19,6 +19,7 @@ import type { DayReview } from '../model/day-review.ts';
 import type { CommandOptions, ReadError } from './index.ts';
 
 const SET: CommandName = 'food_set_day_reviewed';
+const CLEAR: CommandName = 'food_clear_day_review';
 
 export type DayReviewReadError = ReadError | Invalid<'clientId' | 'journalDate'>;
 type ReadInput = { clientId: AccountId; date: CivilDate };
@@ -36,6 +37,11 @@ export interface FoodDayReviews {
     input: { date: CivilDate },
     opts: CommandOptions,
   ): Promise<Result<DayReview, CommandError<Invalid<'journalDate'>>>>;
+  /** C-FO-103: removes the caller's own mark of the day; ok also when there is none. Never kept for the launch resend. */
+  clearDayReview(
+    input: { date: CivilDate },
+    opts: CommandOptions,
+  ): Promise<Result<unknown, CommandError<Invalid<'journalDate'>>>>;
 }
 
 export interface FoodTrainerDayReviews {
@@ -67,6 +73,10 @@ export const foodDayReviews: FoodDayReviews = {
     const input = { p_journal_date: date };
     const done = await retryCommand<DayReview, Invalid<'journalDate'>>(SET, input, opts.operationId, opts.send);
     return done.ok ? ok(toReview(done.value)) : done;
+  },
+  clearDayReview({ date }, opts: RunOptions) {
+    const input = { p_journal_date: date };
+    return retryCommand<unknown, Invalid<'journalDate'>>(CLEAR, input, opts.operationId, opts.send);
   },
 };
 

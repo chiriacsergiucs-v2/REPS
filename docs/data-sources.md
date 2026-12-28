@@ -29,7 +29,9 @@ unless a line says so.
 
 - Round 1: **use** Open Exercise Atlas illustrations only (516; CC0 or MIT with the notice "Copyright (c) 2026 Yağız
   Eren Tunay"; AI-generated, unreviewed), served from our own storage. free-exercise-db pictures (origin unclear) and
-  MoveKit media (not licensed) are rejected.
+  MoveKit media (not licensed) are rejected. Owner choice of 2026-12-28: the files are kept in the database (table
+  `strength_exercise_images`, WebP, at most 512 px), since the import job has no storage key. Not shown in the app yet;
+  a screen that shows one must show its credit and, for MIT, the licence text.
 
 ## Exercise type and difficulty
 
@@ -68,6 +70,9 @@ unless a line says so.
 
 - Round 1: **not found**. NHLBI recipes (54, English) are public domain but ask that nothing be changed, so translating
   them is unclear. Openly licensed wikis and repositories state no energy per portion, which the recipe library requires.
+- Round 2: **not found** (official Romanian and US school collections: no reuse licence or no per-recipe energy).
+- Round 3: NHS Healthier Families (Open Government Licence v3.0; 174 recipes with energy per portion) passes, but only
+  4 have every ingredient in g, mL or spoons, which the recipe table takes. Owner choice of 2026-12-28: **skip**.
 
 ## EFSA reference values
 

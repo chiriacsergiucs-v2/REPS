@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { t } from '@reps/i18n';
 import { tFoodExtras } from '@reps/i18n/food-extras';
 import { ok } from '@reps/shared/result';
 import { ProductFacts } from '../../../apps/web/src/domains/food/ui/ProductFacts.tsx';
@@ -27,5 +28,29 @@ describe('product extras', () => {
     render(<ProductFacts productId="p1" name="Iaurt" onPortion={() => undefined} reads={{ readProductExtras }} />);
     await userEvent.click(screen.getByText(tFoodExtras('food.extras.title')));
     expect(await screen.findByText(tFoodExtras('food.extras.none'))).toBeTruthy();
+  });
+});
+
+describe('product facts (Task 980)', () => {
+  test('the facts lines show and a portion button gives its grams with a comma', async () => {
+    const onPortion = vi.fn();
+    render(
+      <ProductFacts
+        productId="p1"
+        name="Iaurt"
+        onPortion={onPortion}
+        facts={{
+          fiber: 2.5,
+          allergens: ['milk'],
+          ingredients: 'lapte',
+          portions: [{ label: '1 serving', grams: 12.5 }],
+        }}
+      />,
+    );
+    expect(screen.getByText(new RegExp(t('food.facts.fiber', { value: '2,5' })))).toBeTruthy();
+    expect(screen.getByText(t('food.facts.ingredients', { list: 'lapte' }))).toBeTruthy();
+    expect(screen.getByText(t('food.facts.allergens', { list: t('food.allergen.milk') }))).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: /porție/ }));
+    expect(onPortion).toHaveBeenCalledWith('12,5');
   });
 });

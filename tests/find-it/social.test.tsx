@@ -89,6 +89,18 @@ describe.each(WIDTHS)('Task 406 at %i px', (width) => {
     expect(screen.getAllByRole('alert').filter((a) => a.textContent !== '')).toEqual([alert]);
   });
 
+  test('a refused group creation keeps the person in the name field', async () => {
+    const data = fake();
+    data.createGroup?.mockResolvedValue(err({ kind: 'invalid', code: 'too_many', field: 'name' }) as never);
+    const { user } = open();
+    await user.type(await screen.findByRole('textbox', { name: tSocial('social.group.name') }), 'Mers');
+    await user.click(screen.getByRole('button', { name: tSocial('social.group.create') }));
+    expect(await screen.findByText(tSocial('social.group.full'))).toBeTruthy();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('textbox', { name: tSocial('social.group.name') })),
+    );
+  });
+
   test('focus follows the button that an accepted request, a joined group and a shown code take away', async () => {
     const group = { groupId: G as never, name: 'Alergare', role: 'member' };
     const data = fake({

@@ -90,7 +90,7 @@ unless a line says so.
 Open Food Facts 50,103 rows: energy 16,410, all four macros 16,036, portion 13,394, category 10,406, micronutrients
 2,792, declared allergens 407. USDA 8,167 rows: all four macros 8,157, portion 4,404, category 8,167, micronutrients
 8,138. Dishes and recipes catalog 265 rows. Exercises 1,646: instructions 1,087, images on 516 (518 files). Generic food
-photos 227 rows. EFSA reference values 253 rows. No screen shows the new fields yet.
+photos 227 rows. EFSA reference values 253 rows; the energy, macronutrient, vitamin and mineral tables together are 538 rows (Task 933). The EFSA values are on screen (below).
 
 EFSA reference values on screen (Task 933): the day view (web and phone) has a section that compares the day's fibre,
 sodium, vitamins and minerals with the EFSA value for the chosen age and sex and says "Sursa: EFSA". The extract holds

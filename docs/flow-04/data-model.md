@@ -1356,6 +1356,7 @@ the commands of `contracts.md` §2.4; an owner's read needs a current health con
 | `food_recipes` (`copied_lines`: the text of a copied library recipe, at most 100; `batch_weight_grams` null on an unweighed copy), `food_recipe_ingredients` | `20261231092700`, `20261231096100`, `20261231096700`, `20261231096710`, `20261231097350`, `20261231200000`, `20261231220000` | Through the nutrition grant |
 | `food_recipe_steps` (owner read only, health consent) | `20261231104900`, `20261231150000` | None |
 | `food_library_recipes` (`search_words`, generated from the title, GIN index `food_library_recipes_search`), `food_library_recipe_steps`, `food_library_recipe_ingredients`: shared read-only | `20261231030300`, `20261231163100`, `20261231210200` | No client write; every signed-in user reads |
+| `food_plan_templates` (name, goal, `body` items; no row loaded, Question 865): shared read-only | `20261231400000` | No client write; every signed-in user reads |
 | `food_catalog_products` (`brand`, at most 200; `aliases`, other words that find a product, at most 2000): shared read-only | `20261231094400`, `20261231180000`, `20261231190000` | No client write; every signed-in user reads |
 | `food_meal_plans`, `food_meal_plan_items` | `20261231097300`, `20261231097700`, `20261231097800` | None |
 | `food_grocery_lists`, `food_grocery_items` | `20261231098000` | None |
@@ -2007,7 +2008,7 @@ because multiple editors are open (OPEN-308, [B:408], [B:830]).
 | `transfer_export_journal` | F-060, ADR-044 | `transfer_export_journal` (Task 908) |
 | `measurement_evaluation` | F-013 (last file of a release) | `measurement_event_gaps` (reads the groups selected) |
 
-- Device store (IndexedDB `reps`, version 3 since D-472: `workoutDrafts`, `pendingCommands`, `importDrafts`, `importResults`): versioned with the same rules; a record the app cannot read is kept, never deleted
+- Device store (IndexedDB `reps`, version 6: `workoutDrafts`, `pendingCommands`, `importDrafts`, `importResults`, `dashboardLayouts`, `settings`, `referenceProfiles`): versioned with the same rules; a record the app cannot read is kept, never deleted
   (F-019 Validation, ADR-010).
 - Example of an additive conditional migration (F-049, only if selected):
 

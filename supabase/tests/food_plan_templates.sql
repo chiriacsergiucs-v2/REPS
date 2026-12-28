@@ -2,7 +2,7 @@
 -- accounts and template only (FX-01): the food values are placeholders, not diet content.
 begin;
 \ir _helpers.psql
-select plan(11);
+select plan(14);
 
 select tap.new_account('45100000-0000-4000-8000-0000000000a1', 'tpl-a@example.test');
 select tap.new_account('45100000-0000-4000-8000-0000000000a2', 'tpl-noslot@example.test');
@@ -42,6 +42,15 @@ select is((select status from public.food_meal_plans where client_id = :a::uuid)
   'the plan is a draft');
 select is(tap.apply(:a, gen_random_uuid(), '2026-12-07') #>> '{error,kind}', 'stale_revision',
   'an existing plan of the week is never replaced');
+
+update public.food_meal_plans set status = 'active' where client_id = :a::uuid;
+select is(tap.apply(:a, gen_random_uuid(), '2026-12-07') #>> '{error,kind}', 'stale_revision',
+  'an accepted plan is not replaced either');
+select is((select status from public.food_meal_plans where client_id = :a::uuid), 'active', 'and stays accepted');
+
+select tap.new_account_without_consent('45100000-0000-4000-8000-0000000000a3', 'tpl-noconsent@example.test');
+select is(tap.apply('45100000-0000-4000-8000-0000000000a3', gen_random_uuid(), '2026-12-07') #>> '{error,kind}',
+  'consent_required', 'the health consent gate refuses');
 
 select * from finish();
 rollback;

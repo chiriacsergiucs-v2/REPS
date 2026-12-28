@@ -338,9 +338,7 @@ export function FoodEntryScreen({
       ) : null}
       {product && tab === 'manual' ? (
         <AppText color="muted">
-          {[t('food.catalog.check'), product.source === 'open_food_facts' ? t('food.catalog.attribution') : '']
-            .join(' ')
-            .trim()}
+          {`${t('food.catalog.check')} ${t('food.catalog.attribution')}`}
         </AppText>
       ) : null}
       {product?.facts && tab === 'manual' ? (

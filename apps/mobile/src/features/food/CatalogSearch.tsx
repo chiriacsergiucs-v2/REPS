@@ -107,7 +107,7 @@ export function CatalogSearch({
       />
     ));
   const attribution = (products: ReadonlyArray<CatalogProduct>) =>
-    products.some((p) => p.source === 'open_food_facts') ? (
+    products.length > 0 ? (
       <AppText variant="caption" color="muted">
         {t('food.catalog.attribution')}
       </AppText>

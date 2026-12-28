@@ -214,7 +214,8 @@ describe('the catalog search screen (Task 251)', () => {
   });
   it.each([
     ['open_food_facts', 1],
-    ['usda', 0],
+    ['usda_fdc', 1],
+    ['curated', 1],
   ])('shows the attribution for a %s result %s time', async (source, times) => {
     mockCatalog.searchCatalog = jest.fn(async () => ok([product({ source })]));
     await searchScreen();

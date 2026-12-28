@@ -147,7 +147,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
     </ul>
   );
   const attribution = (products: ReadonlyArray<CatalogProduct>) =>
-    products.some((p) => p.source === 'open_food_facts') ? (
+    products.length > 0 ? (
       <p className="food__meta">{t('food.catalog.attribution')}</p>
     ) : null;
   return (

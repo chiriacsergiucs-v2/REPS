@@ -361,6 +361,9 @@ function CatalogRoute({ scan }: { scan: boolean }): ReactElement | null {
         DetailsSlot={DetailsSlot}
         mealSlotId={meal}
         product={product}
+        {...(__FEATURE_F_015__ && scan
+          ? { onSearchName: () => ctx.nav.go(ctx.nav.search({ date, ...(meal ? { meal } : {}) })) }
+          : {})}
       />
     );
   }

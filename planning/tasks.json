@@ -18466,7 +18466,7 @@
           "T-216"
         ]
       },
-      "evidence": "2026-12-28: Read-only rating added to the session and exercise history screens, web and phone, behind F-050 (off in every build). Tests: tests/find-it/strength/catchup-effort.test.tsx, apps/mobile/tests/ui/catchup-phone-strength.test.tsx. Not seen on a device.",
+      "evidence": "2026-12-28: Read-only rating added to the session and exercise history screens, web and phone, behind F-050 (off in every build). PR #566. Tests: tests/find-it/strength/catchup-effort.test.tsx, apps/mobile/tests/ui/catchup-phone-strength.test.tsx. Not seen on a device.",
       "history": [
         {
           "date": "2026-12-25",

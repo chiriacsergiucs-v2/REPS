@@ -67,3 +67,9 @@ unless a line says so.
 
 - Round 1: **not found**. NHLBI recipes (54, English) are public domain but ask that nothing be changed, so translating
   them is unclear. Openly licensed wikis and repositories state no energy per portion, which the recipe library requires.
+
+## EFSA reference values
+
+- No research: `scripts/ops/data/efsa-drv.json` (EFSA DRV Finder, re-use with EFSA named) is loaded into the table
+  `food_reference_values`. It holds energy, macronutrients, fibre, sugars and sodium only; extending the extract with
+  vitamins and minerals is a follow-up. No screen shows it yet (Task 933).

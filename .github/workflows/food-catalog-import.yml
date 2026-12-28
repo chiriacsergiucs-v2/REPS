@@ -1,7 +1,7 @@
 name: Food catalog import
 # Manual import of the Romanian part of the Open Food Facts export into the staging catalog (Task 249; Questions 24, 51).
 # Run by hand only, from main, in the `staging` GitHub environment (secret REPS_DB_URL); no production target exists.
-# The same run loads USDA generic foods, the L-12 recipes and dishes (planning/legal.json) and the exercise catalog.
+# The same run loads USDA generic foods, the L-12 recipes and dishes (planning/legal.json) the exercise catalog and EFSA's reference values.
 # Logs hold counts only (QG-05, QG-12). A dry run downloads and counts and does not receive the database URL.
 on:
   workflow_dispatch:
@@ -39,6 +39,7 @@ jobs:
           node scripts/ops/import-usda-foods.mjs --dry-run
           node scripts/ops/import-l12-recipes.mjs --dry-run
           node scripts/ops/import-exercise-catalog.mjs --dry-run
+          node scripts/ops/import-efsa-drv.mjs --dry-run
       - name: Import
         if: ${{ !inputs.dry_run }}
         env:
@@ -48,3 +49,4 @@ jobs:
           node scripts/ops/import-usda-foods.mjs
           node scripts/ops/import-l12-recipes.mjs
           node scripts/ops/import-exercise-catalog.mjs
+          node scripts/ops/import-efsa-drv.mjs

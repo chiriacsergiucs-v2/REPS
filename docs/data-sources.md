@@ -40,7 +40,8 @@ unless a line says so.
 ## Food categories
 
 - Round 1: **use** Open Food Facts `pnns_groups_2`, then `categories_tags` (about 10,400 rows), and USDA food categories
-  (8,167). The 265 Romanian dishes have no source category: left empty, none assigned by us.
+  (8,167). The 265 Romanian dishes have no source category: left empty, none assigned by us. Eggs share a category with
+  dairy, as USDA states them together. Stored in the database, not shown in the app yet.
 
 ## Vitamins and minerals
 

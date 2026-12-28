@@ -71,14 +71,12 @@ export function Search(): ReactElement {
         <ul id={listId} role="listbox" aria-label={t('searchLabel')}>
           {hits.length ? (
             hits.map((h, i) => (
-              <li
-                key={h.path}
-                id={optionId(i)}
-                role="option"
-                aria-selected={i === active}
-                className={i === active ? 'active' : undefined}
-              >
+              // The link is the option: an option may not hold another control (WCAG 4.1.2).
+              <li key={h.path} role="presentation" className={i === active ? 'active' : undefined}>
                 <a
+                  id={optionId(i)}
+                  role="option"
+                  aria-selected={i === active}
                   href={to(h.path)}
                   tabIndex={-1}
                   onMouseDown={(e) => e.preventDefault()}

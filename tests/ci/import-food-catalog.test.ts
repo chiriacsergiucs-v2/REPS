@@ -15,6 +15,8 @@ const HEADER = [
   'countries_tags',
   'energy-kcal_100g',
   'energy-kj_100g',
+  'pnns_groups_2',
+  'categories_tags',
   'quantity',
   'product_quantity',
   'energy_100g',
@@ -76,6 +78,7 @@ describe('column mapping', () => {
         brand: null,
         aliases: null,
         facts: null,
+        category: null,
       },
     });
   });

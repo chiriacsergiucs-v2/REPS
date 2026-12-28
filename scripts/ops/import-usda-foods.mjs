@@ -13,6 +13,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isMain } from '../lib/is-main.mjs';
+import { usdaCategory } from './food-categories.mjs';
 import { ImportError, parserEnv, upsert } from './import-food-catalog.mjs';
 
 const BASE = 'https://fdc.nal.usda.gov/fdc-datasets/';
@@ -92,7 +93,7 @@ export function parseCsv(text) {
 }
 
 /** A value the source does not give, or a negative one, is null, never zero (BR-008). */
-export function toRow(fdcId, name, amounts, fetchedAt, weights = []) {
+export function toRow(fdcId, name, amounts, fetchedAt, weights = [], category = undefined) {
   const value = (id) => {
     const amount = amounts.get(id);
     return Number.isFinite(amount) && amount >= 0 ? amount : null;
@@ -119,6 +120,7 @@ export function toRow(fdcId, name, amounts, fetchedAt, weights = []) {
     nutriscoreGrade: null,
     verification: null,
     facts: Object.keys(facts).length ? facts : null,
+    category: usdaCategory(category),
     fetchedAt,
   };
 }
@@ -135,11 +137,12 @@ export function foundationRows(json, fetchedAt) {
         word: part.modifier || part.measureUnit?.name,
         grams: part.gramWeight,
       })),
+      food.foodCategory?.description,
     ),
   );
 }
 
-export function srLegacyRows(foodCsv, nutrientCsv, fetchedAt, portionCsv = '') {
+export function srLegacyRows(foodCsv, nutrientCsv, fetchedAt, portionCsv = '', categoryCsv = '') {
   const table = (text) => {
     const [header, ...rows] = parseCsv(text);
     return { rows, at: (name) => header.indexOf(name) };
@@ -167,10 +170,23 @@ export function srLegacyRows(foodCsv, nutrientCsv, fetchedAt, portionCsv = '') {
   const [foodId, description] = ['fdc_id', 'description'].map(foods.at);
   if (fdc < 0 || id < 0 || amount < 0 || foodId < 0 || description < 0)
     throw new ImportError('an SR Legacy file lost a column');
+  const categories = new Map();
+  if (categoryCsv) {
+    const list = table(categoryCsv);
+    for (const row of list.rows) categories.set(row[list.at('id')], row[list.at('description')]);
+  }
+  const categoryId = foods.at('food_category_id');
   return foods.rows
     .filter((row) => row[foodId])
     .map((row) =>
-      toRow(row[foodId], row[description], amounts.get(row[foodId]) ?? new Map(), fetchedAt, weights.get(row[foodId])),
+      toRow(
+        row[foodId],
+        row[description],
+        amounts.get(row[foodId]) ?? new Map(),
+        fetchedAt,
+        weights.get(row[foodId]),
+        categories.get(row[categoryId]),
+      ),
     );
 }
 
@@ -212,6 +228,7 @@ export async function run({ foundation, srLegacy, dryRun, databaseUrl, counts = 
         unzip(srZip, '*/food_nutrient.csv'),
         fetchedAt,
         unzip(srZip, '*/food_portion.csv'),
+        unzip(srZip, '*/food_category.csv'),
       ),
     ];
     const rows = translate(

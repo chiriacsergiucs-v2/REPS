@@ -18,6 +18,7 @@ import { pipeline } from 'node:stream/promises';
 import { StringDecoder } from 'node:string_decoder';
 import { createGunzip } from 'node:zlib';
 import { isMain } from '../lib/is-main.mjs';
+import { offCategory } from './food-categories.mjs';
 
 export const DUMP_URL = 'https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz';
 const BATCH_SIZE = 1000;
@@ -123,6 +124,8 @@ const COLUMNS = {
   carbohydratePer100g: 'carbohydrates_100g',
   nutriscoreGrade: 'nutriscore_grade',
   states: 'states_tags',
+  pnnsGroup: 'pnns_groups_2',
+  categories: 'categories_tags',
   dataQualityErrors: 'data_quality_errors_tags',
 };
 const NUMBERS = ['energyKcalPer100g', 'proteinPer100g', 'fatPer100g', 'carbohydratePer100g'];
@@ -182,6 +185,7 @@ export function mapLine(line, indexes, width, fetchedAt) {
     brand,
     aliases: brand,
     facts: facts((key) => cells[indexes[key]].trim()),
+    category: offCategory(cells[indexes.pnnsGroup].trim(), cells[indexes.categories].trim()),
   };
   let invalid = 0;
   for (const field of NUMBERS) {

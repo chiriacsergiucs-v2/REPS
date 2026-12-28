@@ -11,7 +11,9 @@
 // --dry-run counts and touches no database. Without it REPS_DB_URL is needed (database owner; psql on the PATH).
 // Upserts are idempotent per (source, source_code), so a failed run is simply run again. A product that left the dump
 // stays in the table.
-import { createReadStream } from 'node:fs';
+import { createReadStream, createWriteStream, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { StringDecoder } from 'node:string_decoder';
@@ -248,8 +250,7 @@ export function upsert(databaseUrl, rows) {
   return psqlNumber(databaseUrl, sql);
 }
 
-async function source(file) {
-  if (file) return createReadStream(file);
+async function request() {
   let url = new URL(DUMP_URL);
   let response;
   for (let hops = 0; hops < 3; hops += 1) {
@@ -262,6 +263,21 @@ async function source(file) {
   }
   if (!response.ok) throw new ImportError(`the dump answered HTTP ${response.status}`);
   return Readable.fromWeb(response.body);
+}
+
+/**
+ * The whole export is written to `path` before any row is read: database writes pause the reader, and the host drops a
+ * connection left idle that long. A cut download starts again.
+ */
+export async function download(path, open = request, attempts = 3) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await pipeline(await open(), createWriteStream(path));
+      return path;
+    } catch (error) {
+      if (attempt >= attempts) throw error;
+    }
+  }
 }
 
 export async function run({ file, dryRun, databaseUrl, counts = {} }) {
@@ -286,39 +302,45 @@ export async function run({ file, dryRun, databaseUrl, counts = {} }) {
     batch.clear();
   };
   const gunzip = createGunzip();
-  // A network or decompression error (a cut download included) destroys `gunzip`, so the loop below throws.
-  const feed = pipeline(await source(file), gunzip);
-  feed.catch(() => {});
-  let indexes;
-  let width;
-  for await (const line of linesOf(gunzip)) {
-    if (!indexes) {
-      indexes = columnIndexes(line);
-      width = line.split('\t').length;
-      continue;
+  const folder = mkdtempSync(join(tmpdir(), 'reps-off-'));
+  try {
+    // A network or decompression error (a cut download included) destroys `gunzip`, so the loop below throws.
+    const path = file ?? (await download(join(folder, 'dump.csv.gz')));
+    const feed = pipeline(createReadStream(path), gunzip);
+    feed.catch(() => {});
+    let indexes;
+    let width;
+    for await (const line of linesOf(gunzip)) {
+      if (!indexes) {
+        indexes = columnIndexes(line);
+        width = line.split('\t').length;
+        continue;
+      }
+      counts.products += 1;
+      const mapped = mapLine(line, indexes, width, fetchedAt);
+      if (!mapped) continue;
+      if (mapped.skip === 'malformed') {
+        counts.malformedLines += 1;
+        continue;
+      }
+      counts.romania += 1;
+      if (mapped.skip) {
+        counts[mapped.skip === 'noName' ? 'skippedNoName' : 'skippedNoCode'] += 1;
+        continue;
+      }
+      const { row, invalid } = mapped;
+      counts.kept += 1;
+      counts.invalidValuesSetToNull += invalid;
+      if (row.gtin) counts.withGtin += 1;
+      if (NUMBERS.every((field) => row[field] !== null)) counts.allFourNutrients += 1;
+      if (batch.has(row.sourceCode)) counts.duplicateCodesInBatch += 1;
+      batch.set(row.sourceCode, row);
+      if (batch.size >= BATCH_SIZE) flush();
     }
-    counts.products += 1;
-    const mapped = mapLine(line, indexes, width, fetchedAt);
-    if (!mapped) continue;
-    if (mapped.skip === 'malformed') {
-      counts.malformedLines += 1;
-      continue;
-    }
-    counts.romania += 1;
-    if (mapped.skip) {
-      counts[mapped.skip === 'noName' ? 'skippedNoName' : 'skippedNoCode'] += 1;
-      continue;
-    }
-    const { row, invalid } = mapped;
-    counts.kept += 1;
-    counts.invalidValuesSetToNull += invalid;
-    if (row.gtin) counts.withGtin += 1;
-    if (NUMBERS.every((field) => row[field] !== null)) counts.allFourNutrients += 1;
-    if (batch.has(row.sourceCode)) counts.duplicateCodesInBatch += 1;
-    batch.set(row.sourceCode, row);
-    if (batch.size >= BATCH_SIZE) flush();
+    await feed;
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
   }
-  await feed;
   flush();
   if (!counts.kept) throw new ImportError('no Romanian product was found: the export or its format changed');
   // Known only at the end: the batches already upserted stay.

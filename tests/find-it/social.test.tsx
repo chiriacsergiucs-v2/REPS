@@ -165,6 +165,10 @@ describe.each(WIDTHS)('Task 406 at %i px', (width) => {
     await user.type(await screen.findByRole('textbox', { name: tSocial('social.request.code') }), 'abc');
     await user.click(screen.getByRole('button', { name: tSocial('social.request.send') }));
     expect((await screen.findByRole('alert')).textContent).toBe(tSocial('social.request.notFound'));
+    // The refused form keeps the person in its field (fc4 B5).
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('textbox', { name: tSocial('social.request.code') })),
+    );
   });
 
   test('a group invitation is joined, and a group is created', async () => {

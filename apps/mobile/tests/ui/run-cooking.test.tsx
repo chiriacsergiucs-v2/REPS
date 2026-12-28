@@ -179,7 +179,7 @@ describe('recipe steps', () => {
     await view();
     await screen.findByDisplayValue('Fierbe apa');
     const down = screen.getAllByRole('button', { name: new RegExp(tPrep('food.steps.down')) });
-    await fireEvent.press(down[0]!);
+    await fireEvent.press(down[0] as never);
     const moved = tPrep('food.steps.moved', { from: '1', to: '2', total: '2' });
     await waitFor(() => expect(said.mock.calls.map(([text]) => text.trim())).toContain(moved));
   });

@@ -91,7 +91,7 @@ it.each([
   [
     'recipe steps',
     <RecipeStepsEditor key="e" recipeId={'r1' as never} revision={1} />,
-    () => tPrep('food.steps.text', { n: 1 }),
+    () => tPrep('food.steps.text', { n: '1' }),
   ],
 ])('%s: free while clean, asks once typed', async (_name, ui, label) => {
   if (_name === 'plan builder') {
@@ -104,7 +104,7 @@ it.each([
     expect(mockGuard.on).toBe(false);
     await fireEvent.press(add);
   }
-  const field = (await screen.findAllByLabelText(label()))[0]!;
+  const field = (await screen.findAllByLabelText(label()))[0] as never;
   if (_name !== 'recipe steps') expect(mockGuard.on).toBe(false);
   await fireEvent.changeText(field, '12');
   expect(mockGuard.on).toBe(true);

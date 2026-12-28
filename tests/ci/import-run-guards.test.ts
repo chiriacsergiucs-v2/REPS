@@ -11,7 +11,7 @@ import { run as importFood } from '../../scripts/ops/import-food-catalog.mjs';
 import { run as importL12, SOURCE_SHA256 as L12_SHA } from '../../scripts/ops/import-l12-recipes.mjs';
 import { run as importUsda } from '../../scripts/ops/import-usda-foods.mjs';
 
-const stand = vi.hoisted(() => ({ digest: '', text: (_args: string[]) => '' }));
+const stand = vi.hoisted(() => ({ digest: '', text: null as unknown as (args: string[]) => string }));
 vi.mock('node:crypto', async (original) => ({
   ...(await original<typeof import('node:crypto')>()),
   createHash: () => ({ update: () => ({ digest: () => stand.digest }) }),

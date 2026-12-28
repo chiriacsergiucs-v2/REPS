@@ -76,7 +76,7 @@ it('shows an exercise with its steps, marked unreviewed, and the licence text on
   await show(<CatalogDetailSheet id={'x' as never} name="Zz" onClose={() => undefined} />);
   expect(await screen.findByText('1. Pasul unu')).toBeTruthy();
   expect(screen.getByText(tExerciseCatalog('detail.unreviewed'))).toBeTruthy();
-  expect(screen.getByText(new RegExp(muscleWords(['chest'])[0]!))).toBeTruthy();
+  expect(screen.getByText(new RegExp(String(muscleWords(['chest'])[0])))).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: tExerciseCatalog('detail.licenceText') }));
   expect(screen.getByText(/MIT License/)).toBeTruthy();
 });

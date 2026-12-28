@@ -2,12 +2,12 @@
 import { t } from '@reps/i18n';
 import { tRunC } from '@reps/i18n/run-c';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { ports, resetFakes, state } from './catchup-food-mocks.ts';
+import { resetFakes } from './catchup-food-mocks.ts';
 import { fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
 const mockCatalog: Record<string, jest.Mock> = {};
 const mockFavourites: Record<string, jest.Mock> = {};
-let mockFontScale = 1;
+const mockFontScale = 1;
 
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   __esModule: true,

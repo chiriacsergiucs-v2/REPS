@@ -173,6 +173,22 @@ describe('Task 322 plan from the goal', () => {
   });
 });
 
+describe('Run 927-929 offline retry', () => {
+  test('a retry made offline keeps the unconfirmed save held', async () => {
+    hold.savePlan.mockResolvedValueOnce(err({ kind: 'unconfirmed' })).mockResolvedValueOnce(err({ kind: 'offline' }));
+    const { user } = open('/mancare/plan/obiectiv', goalFood());
+    await screen.findByRole('button', { name: tPlan('food.plan.generate.submit') });
+    await chooseDayTypes(user);
+    await chooseRecipes(user);
+    await user.click(submit());
+    await user.click(saveButton() as HTMLElement);
+    await waitFor(() => expect(hold.savePlan).toHaveBeenCalledTimes(1));
+    await user.click(saveButton() as HTMLElement);
+    await waitFor(() => expect(hold.savePlan).toHaveBeenCalledTimes(2));
+    expect(screen.getByRole('radio', { name: tPlan('food.plan.generate.thisWeek') }).matches(':disabled')).toBe(true);
+  });
+});
+
 describe('Task 320 meal grid', () => {
   const cell = (weekday: 1 | 3 | 7, meal: string) =>
     screen.getByRole('checkbox', {

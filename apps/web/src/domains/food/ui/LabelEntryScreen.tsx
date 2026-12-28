@@ -434,7 +434,11 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
             open={rejecting}
             reason="wrong_choice"
             onEnterLabel={dropProduct}
-            onSearchName={props.onSearchName}
+            onSearchName={() => {
+              // The sheet gives its history entry back before the screen changes.
+              setRejecting(false);
+              afterDialogClosed(() => props.onSearchName?.());
+            }}
             onCancel={() => setRejecting(false)}
             accountId={accountId}
           />

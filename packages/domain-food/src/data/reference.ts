@@ -1,4 +1,4 @@
-// The reads of the day's vitamins, minerals and EFSA values (Task 933; C-FO-104) and the person's age and sex (C-FO-105).
+// The reads of the day's vitamins, minerals and EFSA values (Task 933; C-FO-105) and the person's age and sex (C-FO-106).
 // The reference values and the catalog are public reference data every signed-in user reads; nothing is written to the
 // server. Age and sex stay in the same-device store (data minimisation): they are never sent.
 import { query, type ReadFault } from '@reps/backend';

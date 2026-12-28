@@ -194,7 +194,7 @@ const layoutStore = accountDraftStore(STORES.layouts);
 /** C-PL-03 for the device-only settings of an account (F-124, Task 229); kept at sign-out. */
 const settingsStore = accountDraftStore(STORES.settings);
 
-/** C-FO-105 (Task 933): age and sex for the EFSA values; removed at sign-out. */
+/** C-FO-106 (Task 933): age and sex for the EFSA values; removed at sign-out. */
 const referenceProfileStore = accountDraftStore(STORES.referenceProfiles);
 
 /**

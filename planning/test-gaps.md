@@ -75,6 +75,7 @@ Gaps that existed on 2026-12-15, from the test matrix (`docs/flow-06/test-matrix
 
 ## Second autonomous run 2026-12-28
 
-| Task           | Change                                                                              | Missing test level | Should prove                                                           |
-| -------------- | ----------------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------- |
-| Run 2026-12-28 | audit fixes on dashboard, design lab, BottomSheet footer and Android Surface shadow | device             | contrast and focus on the dashboard; footer and shadow on a real phone |
+| Task           | Change                                                                              | Missing test level | Should prove                                                            |
+| -------------- | ----------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------- |
+| Run 2026-12-28 | audit fixes on dashboard, design lab, BottomSheet footer and Android Surface shadow | device             | contrast and focus on the dashboard; footer and shadow on a real phone  |
+| Task 243       | effort rating in session and exercise history (F-050, off in every build)           | device             | layout of the rating on a phone, and how VoiceOver and TalkBack read it |

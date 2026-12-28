@@ -144,6 +144,7 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
                     sessionId={id.value}
                     superset={__FEATURE_F_046__ ? supersetParts : undefined}
                     warmup={__FEATURE_F_049__ ? warmupParts : undefined}
+                    effort={__FEATURE_F_050__ ? effortParts : undefined}
                     // The coaching slot (WP-055, WP-057; RV2-016): notes and comments when F-022 or F-069 is on.
                     coaching={
                       __FEATURE_F_022__ || __FEATURE_F_069__ ? <SessionCoachingSlot sessionId={id.value} /> : null
@@ -189,6 +190,7 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
               <ExerciseHistoryScreen
                 ctx={ctx}
                 exerciseId={id.value}
+                effort={__FEATURE_F_050__ ? effortParts : undefined}
                 About={__FEATURE_F_007__ ? CatalogAbout : undefined}
                 // F-096 (WP-100): the records only in a build that enables them (T-201).
                 records={__FEATURE_F_096__ ? { compute: exerciseRecords, Section: RecordsSection } : undefined}

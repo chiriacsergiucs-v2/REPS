@@ -40,6 +40,7 @@ import {
   type SupersetParts,
   type WarmupParts,
 } from './shared.tsx';
+import type { EffortParts } from './effort.tsx';
 import './strength.css';
 
 type Edit = { sets: RevisedSet[]; sessionDate: CivilDate };
@@ -58,6 +59,7 @@ export function SessionScreen({
   coaching,
   superset,
   warmup,
+  effort: effortView,
 }: {
   ctx: StrengthContext;
   sessionId: Uuid;
@@ -66,6 +68,8 @@ export function SessionScreen({
   superset?: SupersetParts | undefined;
   /** F-049 parts (the warm-up marker), passed only by a build that enables it (T-201). */
   warmup?: WarmupParts | undefined;
+  /** F-050 parts (the read-only rating), passed only by a build that enables it (T-201). */
+  effort?: EffortParts | undefined;
 }): ReactElement {
   const { data, accountId, nav } = ctx;
   const toast = useToast();
@@ -295,6 +299,7 @@ export function SessionScreen({
     <li key={s.id} data-set={s.id} className="strength__set">
       <span>{text}</span>
       {warmup ? <warmup.Marker set={s} /> : null}
+      {effortView ? <effortView.Marker set={s} /> : null}
       <span className="strength__set-actions">
         <button
           type="button"

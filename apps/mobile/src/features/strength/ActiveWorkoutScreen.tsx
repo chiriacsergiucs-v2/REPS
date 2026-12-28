@@ -63,7 +63,7 @@ import { finishEffect, isFrozen } from './finish-effect.ts';
 import { PreviousSetLabel } from './PreviousSetLabel.tsx';
 import { RestCountdown } from './RestCountdown.tsx';
 import { EMPTY, SetFields, toForm, type FormValues } from './SetFields.tsx';
-import { commandText, setSummary, shortDate } from './shared.ts';
+import { commandText, effortText, setSummary, shortDate } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
 
 /** C-ST-02 over the typed name: the exercises of the person, a search and the way to create one (online only). */
@@ -205,12 +205,6 @@ type Panel =
   | { kind: 'edit'; set: DraftSet; values: FormValues; problems: SetProblem[] }
   | { kind: 'effort'; set: DraftSet; text: string; error: string | null }
   | null;
-
-/** F-050 (Task 243): what a set row says about its rating; an unrated set is never shown as 0. */
-const effortText = (set: DraftSet): string =>
-  set.effort === undefined
-    ? tRunD('strength.effort.unrated')
-    : tRunD('strength.effort.rated', { value: String(set.effort) });
 
 export function ActiveWorkoutScreen() {
   const theme = useTheme();

@@ -279,3 +279,31 @@ describe('audit B026: a long exercise history', () => {
     expect(screen.getAllByRole('button').length).toBeLessThan(COUNT);
   });
 });
+
+describe('Task 243: the rating in workout history', () => {
+  const rated = () => tRunD('strength.effort.rated', { value: '8' });
+  const history = () => workout({ sets: [set({ effort: 8 }), set({ id: 's2', position: 2 })] });
+  const screens = [
+    ['session', () => <SessionScreen sessionId={'w1' as never} />],
+    ['exercise history', () => <ExerciseHistoryScreen exerciseId={EX as never} />],
+  ] as const;
+
+  beforeEach(() => {
+    strength.getSession = jest.fn(async () => ok(history()));
+    strength.listExerciseSessions = jest.fn(async () => ok([history()]));
+  });
+
+  it.each(screens)('the %s shows each set’s rating; unrated is not 0', async (_, ui) => {
+    await open(ui());
+    expect(await screen.findByText(rated(), { exact: false })).toBeTruthy();
+    expect(screen.getByText(tRunD('strength.effort.unrated'), { exact: false })).toBeTruthy();
+  });
+
+  it.each(screens)('T-201 with F-050 off the %s shows no rating', async (_, ui) => {
+    mockEffort = false;
+    await open(ui());
+    expect((await screen.findAllByText(/100 kg/)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(rated(), { exact: false })).toBeNull();
+    expect(screen.queryByText(tRunD('strength.effort.unrated'), { exact: false })).toBeNull();
+  });
+});

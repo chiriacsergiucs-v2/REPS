@@ -31,11 +31,11 @@ import { FlatList, View } from 'react-native';
 import { tReassign } from '@reps/i18n/reassign';
 import { router } from 'expo-router';
 import { useJournalContext } from '../journal-context.ts';
-import { FEATURE_F_007, FEATURE_F_054 } from '../feature-constants.ts';
+import { FEATURE_F_007, FEATURE_F_050, FEATURE_F_054 } from '../feature-constants.ts';
 import { reassignHref, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { CatalogAbout } from './ExerciseCatalogDetail.tsx';
-import { setSummary, shortDate } from './shared.ts';
+import { effortText, setSummary, shortDate } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 
@@ -163,6 +163,7 @@ export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
         const { estimate } = item;
         const parts = [
           setSummary(set),
+          FEATURE_F_050 ? effortText(set) : '',
           history.records.newRecordSetIds.has(set.id) ? t('exerciseHistory.newRecord') : '',
           estimate
             ? `${t('exerciseHistory.estimate', { model: EPLEY_MODEL.name, version: `v${estimate.version}` })} ${estimateValue(estimate)}`

@@ -1,5 +1,5 @@
-// F-050 perceived effort (Task 243, PF-118): the control on a set row of the active workout, RPE 1 to 10 (Question 114). The
-// row says whether the set is rated; an unrated set is never shown as 0. An empty field clears the rating; other input shows
+// F-050 perceived effort (Task 243, PF-118): the control on a set row of the active workout and its read-only marker in
+// history, RPE 1 to 10 (Question 114). The row says whether the set is rated; an unrated set is never shown as 0. An empty field clears the rating; other input shows
 // its typed problem and stores nothing (ADR-012). Mounted by src/app only in a build that enables F-050
 // (screens-strength.tsx), so this module is absent from a build without it (T-201).
 import { useState, type ReactElement } from 'react';
@@ -9,6 +9,8 @@ import { validateEffort, type DraftSet, type EffortProblem } from '@reps/domain-
 import { Button, Dialog, NumberField } from '../../../ui-kit/index.ts';
 
 export interface EffortParts {
+  /** The rating of a confirmed set, read-only (workout history). */
+  Marker: (props: { set: { effort?: number } }) => ReactElement;
   Control: (props: {
     set: DraftSet;
     /** The set's name for a screen reader, as the other row actions use it. */
@@ -26,15 +28,16 @@ const problemText = (problem: EffortProblem): string =>
       ? tRunD('strength.effort.notInteger')
       : t('form.number');
 
+const stateText = ({ effort }: { effort?: number }): string =>
+  effort === undefined ? tRunD('strength.effort.unrated') : tRunD('strength.effort.rated', { value: String(effort) });
+
 export const effortParts: EffortParts = {
+  Marker: ({ set }) => <span>{stateText(set)}</span>,
   Control({ set, item, frozen, onSave }) {
     const [open, setOpen] = useState(false);
     const [text, setText] = useState('');
     const [error, setError] = useState<string | null>(null);
-    const state =
-      set.effort === undefined
-        ? tRunD('strength.effort.unrated')
-        : tRunD('strength.effort.rated', { value: String(set.effort) });
+    const state = stateText(set);
     if (frozen) return <span>{state}</span>;
     const save = async () => {
       const valid = validateEffort(text);

@@ -46,6 +46,8 @@ function Body({ date, accountId, entries, reloadKey }: Props): ReactElement {
   const [profile, setProfile] = useState<ReferenceProfile>({ age: null, sex: null });
   const [age, setAge] = useState('');
   const [notSaved, setNotSaved] = useState(false);
+  // "Nu aleg" is kept as no sex; this only shows that the person picked it, so nothing is preset.
+  const [declined, setDeclined] = useState(false);
   const [load, setLoad] = useState<{ key: string; day?: Day; error?: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const key = `${accountId}:${date}:${entriesSignature(entries)}`;
@@ -100,13 +102,16 @@ function Body({ date, accountId, entries, reloadKey }: Props): ReactElement {
       />
       <ChoiceGroup<ReferenceSex | 'none'>
         legend={tFoodExtras('food.drv.sex')}
-        value={profile.sex}
+        value={profile.sex ?? (declined ? 'none' : null)}
         options={[
           { value: 'female', label: tFoodExtras('food.drv.female') },
           { value: 'male', label: tFoodExtras('food.drv.male') },
           { value: 'none', label: tFoodExtras('food.drv.sexNone') },
         ]}
-        onChange={(sex) => choose({ ...profile, sex: sex === 'none' ? null : sex })}
+        onChange={(sex) => {
+          setDeclined(sex === 'none');
+          choose({ ...profile, sex: sex === 'none' ? null : sex });
+        }}
       />
       <p className="food__meta">{tFoodExtras('food.drv.deviceOnly')}</p>
       {notSaved ? <p className="food__meta">{tFoodExtras('food.drv.notSaved')}</p> : null}

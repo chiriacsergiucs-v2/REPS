@@ -146,7 +146,7 @@ const pendingCommands: PendingCommandStore = {
  * nobody is signed in). A record is removed by its key, so another account's record is never read or parsed.
  */
 async function purgeImportRecordsExcept(keep: AccountId | null): Promise<Result<null, StorageUnavailable>> {
-  for (const store of [STORES.importDrafts, STORES.importResults]) {
+  for (const store of [STORES.importDrafts, STORES.importResults, STORES.referenceProfiles]) {
     const keys = await keysOf(store);
     if (!keys.ok) return keys;
     const doomed = keys.value.filter((key) => keep === null || key !== `${prefixOf(store)}${keep}`);

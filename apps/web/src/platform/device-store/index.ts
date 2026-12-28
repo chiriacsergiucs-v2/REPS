@@ -199,11 +199,11 @@ const referenceProfileStore = accountDraftStore(STORES.referenceProfiles);
 
 /**
  * G-133 (D-472): at launch, the import draft and result of any account other than the signed-in one are deleted (`null`:
- * nobody is signed in). They hold journal data and are not kept for an account whose session is gone. A record is
+ * nobody is signed in), with its age and sex (C-FO-106). They hold personal data and are not kept for an account whose session is gone. A record is
  * removed by its key, so another account's record is never read or parsed.
  */
 async function purgeImportRecordsExcept(keep: AccountId | null): Promise<Result<null, StorageUnavailable>> {
-  for (const store of [STORES.importDrafts, STORES.importResults]) {
+  for (const store of [STORES.importDrafts, STORES.importResults, STORES.referenceProfiles]) {
     const keys = await read<IDBValidKey[]>(store, (s) => s.getAllKeys());
     if (!keys.ok) return keys;
     for (const key of keys.value) {

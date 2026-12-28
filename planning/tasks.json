@@ -47924,7 +47924,7 @@
       "title": "Find free sources for the missing data and record the decisions (docs/data-sources.md); energy from kilojoules for Open Food Facts products",
       "epic": 5,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -47935,7 +47935,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #550 merged 2026-12-28 (decision log, kcal from kJ). Other types follow.",
+      "evidence": "PR #550 merged; every data type is recorded in docs/data-sources.md as loaded or not found. Type pull requests: #551-#556, #558-#561.",
       "history": [
         {
           "date": "2026-12-27",
@@ -47959,7 +47959,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #551 merged; staging reload follows.",
+      "evidence": "PR #551 merged and reloaded. Staging counted 2026-12-28 after the loads: 407 Open Food Facts products with declared allergens.",
       "history": [
         {
           "date": "2026-12-28",
@@ -47986,7 +47986,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #552 merged; CI and Deploy of the main tip with it green on 2026-12-28 (run 52221832595, deploy 52222412336). Catalog rows after reload not checked.",
+      "evidence": "PR #552 merged and loaded. Staging counted 2026-12-28 after the loads: 1,646 exercises with difficulty.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48012,7 +48012,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #553 merged; CI and Deploy of the main tip with it green on 2026-12-28 (run 52221832595, deploy 52222412336). Catalog rows after reload not checked.",
+      "evidence": "PR #553 merged and loaded. Staging counted 2026-12-28 after the loads: 13,394 Open Food Facts products with a portion.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48038,7 +48038,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #554 merged; CI and Deploy of the main tip with it green on 2026-12-28 (run 52221832595, deploy 52222412336). Catalog rows after reload not checked.",
+      "evidence": "PR #554 merged and loaded. Staging counted 2026-12-28 after the loads: category on 10,406 Open Food Facts and 8,167 USDA rows.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48054,7 +48054,7 @@
       "title": "Food catalog: vitamins and minerals from USDA and Open Food Facts",
       "epic": 5,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -48064,7 +48064,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "PR #555 merged and loaded. Staging counted 2026-12-28 after the loads: micronutrients on 2,792 Open Food Facts and 8,138 USDA rows.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48098,7 +48098,7 @@
       "title": "Load the EFSA reference values into the database",
       "epic": 5,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -48108,7 +48108,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "PR #556 merged and loaded. Staging counted 2026-12-28 after the loads: 253 reference value rows.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48124,7 +48124,7 @@
       "title": "Exercise catalog: Romanian instructions (unreviewed translation)",
       "epic": 5,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -48134,7 +48134,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "PR #558 merged, loaded after PR #560. Staging counted 2026-12-28 after the loads: instructions on 1,087 exercises, unreviewed.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48150,7 +48150,7 @@
       "title": "Exercise illustrations in the database (Open Exercise Atlas)",
       "epic": 5,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -48158,7 +48158,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "PR #559 merged, loaded after PR #560. Staging counted 2026-12-28 after the loads: 518 images for 516 exercises.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48174,7 +48174,7 @@
       "title": "Photos of generic foods in the database (Wikimedia Commons by exact identifier)",
       "epic": 5,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -48182,7 +48182,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "PR #561 merged and loaded. Staging counted 2026-12-28 after the loads: 227 photo rows.",
       "history": [
         {
           "date": "2026-12-28",

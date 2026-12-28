@@ -67,7 +67,7 @@ is equal, still computed at read time from the rows that pass the predicate, wit
 ## Revision 2026-12-28 (Task 234)
 
 Task 234 acceptance 1 is "The client marks and unmarks a day", so a second command joins point 2:
-`food_clear_day_review` (C-FO-102), owner only, with an operation id. It deletes the mark's row. Table, policies and the
+`food_clear_day_review` (C-FO-103), owner only, with an operation id. It deletes the mark's row. Table, policies and the
 trainer read are unchanged. Migration `20261231360000_food_day_review_clear.sql`.
 
 ## Open questions

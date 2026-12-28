@@ -1,4 +1,4 @@
--- Day review: the client removes their own mark (Task 234, F-039 day review; ADR-037; C-FO-102
+-- Day review: the client removes their own mark (Task 234, F-039 day review; ADR-037; C-FO-103
 -- `food_clear_day_review`). The row is deleted, so no unmarked day stays in the export as reviewed. The actor is the
 -- session account, so a trainer has no path to it (BR-046); `op_begin` refuses a `food_` command without a current health
 -- consent (ADR-044). Removing a mark that does not exist is ok. No table, column or policy change (additive, QG-10).

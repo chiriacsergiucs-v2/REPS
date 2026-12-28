@@ -712,6 +712,15 @@
       "sources": [],
       "added": "2026-12-27",
       "note": "Owner decision 2026-12-26 (audit SEC-4): leave the block record out. A warning only; it blocks no work."
+    },
+    {
+      "number": 59,
+      "title": "Open Food Facts product photos are CC BY-SA, but rights in the packaging design and trademarks shown are not licensed: whether the app may copy and show them is not confirmed",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2026-12-27",
+      "note": "Found in the data source research of 2026-12-27 (docs/data-sources.md). No photo is imported."
     }
   ]
 }

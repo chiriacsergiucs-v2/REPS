@@ -30,7 +30,6 @@ const HEADER = [
   'saturated-fat_100g',
   'salt_100g',
   'allergens',
-  'allergens_en',
   'ingredients_text',
   'serving_size',
   'serving_quantity',

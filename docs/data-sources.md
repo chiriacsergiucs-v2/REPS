@@ -50,6 +50,13 @@ unless a line says so.
 - Round 1: **do not import**. Open Food Facts licenses the photo (CC BY-SA 3.0) but states that rights in the packaging
   design and trademarks are not covered: unclear (legal item 59). 41,864 rows would have a photo if that is resolved.
 
+## Allergens
+
+- Round 1: **not found** (no source adds declared allergens matched by barcode or exact id). Found a fault in the loaded
+  data: the import read Open Food Facts `allergens_en`, which also holds allergens read out of ingredient text (15 of 25
+  sampled such products had no declared allergen). Decision: read `allergens` only and reload, so those are cleared.
+  Fewer products show allergens.
+
 ## Recipes
 
 - Round 1: **not found**. NHLBI recipes (54, English) are public domain but ask that nothing be changed, so translating

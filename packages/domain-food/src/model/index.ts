@@ -311,3 +311,17 @@ export {
 } from './prep.ts';
 export { weekPlan } from './plan.ts';
 export { sparklineLines, type SparklinePoint } from './trends.ts';
+export {
+  micronutrientTotals,
+  parseAge,
+  referenceValue,
+  REFERENCE_NUTRIENTS,
+  REFERENCE_SOURCE,
+  type MicronutrientTotal,
+  type ProductMicronutrients,
+  type ReferenceNutrient,
+  type ReferenceProfile,
+  type ReferenceRow,
+  type ReferenceSex,
+  type ReferenceValue,
+} from './reference.ts';

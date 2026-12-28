@@ -36,6 +36,7 @@ function fakeStore(tag: string): import('@reps/device').DeviceStore {
     importResultStore: draft(),
     layoutStore: draft(),
     settingsStore: draft(),
+    referenceProfileStore: draft(),
     pendingCommands: {
       put: vi.fn(async (c) => ({ ok: true as const, value: c })),
       remove: vi.fn(async () => ({ ok: true as const, value: null })),

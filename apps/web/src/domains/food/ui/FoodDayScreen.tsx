@@ -62,6 +62,10 @@ export interface FoodDayScreenProps extends FoodContext {
   GoalSlot?: ComponentType<FoodContext & { date: CivilDate; totals: DayTotals | null; reloadKey: number }> | undefined;
   NutrientSlot?: ComponentType<FoodContext & { date: CivilDate; reloadKey: number }> | undefined;
   TargetSlot?: ComponentType<FoodContext & { date: CivilDate; reloadKey: number }> | undefined;
+  /** Vitamins, minerals and the EFSA values of the day (Task 933), passed only when F-094 is enabled. */
+  ReferenceSlot?:
+    | ComponentType<FoodContext & { date: CivilDate; entries: readonly FoodEntry[]; reloadKey: number }>
+    | undefined;
   /**
    * The "Save as meal" action (Task 149), the suggestions card (F-031, Task 197) and the net-carbohydrate toggle
    * (Task 305), each passed only when its feature is enabled. `onChanged` makes the day read again.
@@ -349,6 +353,9 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
       ) : null}
       {props.SuggestionsSlot ? <props.SuggestionsSlot {...props} reloadKey={attempt} onChanged={reload} /> : null}
       {props.NutrientSlot && load.kind === 'ready' ? <props.NutrientSlot {...props} reloadKey={attempt} /> : null}
+      {props.ReferenceSlot && load.kind === 'ready' ? (
+        <props.ReferenceSlot {...props} entries={load.day.entries} reloadKey={attempt} />
+      ) : null}
       {props.TargetSlot && load.kind === 'ready' ? <props.TargetSlot {...props} reloadKey={attempt} /> : null}
       {props.MealTargetSlot && load.kind === 'ready' && slots.length > 0 ? (
         <props.MealTargetSlot {...props} slots={slots} entries={load.day.entries} reloadKey={attempt} />

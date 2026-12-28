@@ -46630,7 +46630,7 @@
       "title": "Compare nutrient totals with the EFSA reference values (scripts/ops/data/efsa-drv.json); needs a source for the person's age and sex",
       "epic": 112,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -46640,11 +46640,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "Built on web and phone (day view section; not yet tested, merged or deployed): fibre and sodium against EFSA by age and sex, vitamin and mineral totals without a reference. Open: the loaded EFSA extract has no vitamins or minerals.",
       "history": [
         {
           "date": "2026-12-26",
           "note": "Created from the outside-data research and import requested by the owner on 2026-12-26."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "Built the comparison; age and sex are kept on the device only."
         }
       ],
       "was": [],
@@ -46690,7 +46694,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Source credit shows for every catalog product. Open: EFSA credit waits for Task 933.",
+      "evidence": "Source credit shows for every catalog product; \"Sursa: EFSA\" and the USDA and Open Food Facts credit are built on the day reference section (not yet tested, merged or deployed).",
       "history": [
         {
           "date": "2026-12-26",
@@ -46703,6 +46707,10 @@
         {
           "date": "2026-12-28",
           "note": "Run of 2026-12-28, second pass: Source credit shows for every catalog product. Open: EFSA credit waits for Task 933."
+        },
+        {
+          "date": "2026-12-28",
+          "note": "EFSA credit added with Task 933."
         }
       ],
       "was": [],

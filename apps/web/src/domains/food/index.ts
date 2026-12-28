@@ -46,6 +46,7 @@ export {
   type StoryScreenProps,
   NutrientFields,
   NutrientTotals,
+  DayReference,
   NutritionReportScreen,
   MealIdeasLink,
   MealIdeasScreen,

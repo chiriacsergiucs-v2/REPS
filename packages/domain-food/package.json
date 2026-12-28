@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@reps/backend": "workspace:*",
+    "@reps/device": "workspace:*",
     "@reps/shared": "workspace:*"
   }
 }

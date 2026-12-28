@@ -93,3 +93,17 @@ it('reads a product’s extras only when opened and shows the photo credit', asy
   await fireEvent.press(screen.getByRole('button', { name: tFoodExtras('food.extras.title') }));
   expect(await screen.findByText(new RegExp(tFoodExtras('food.extras.credit', { author: 'Ana' })))).toBeTruthy();
 });
+
+it('a portion button shows the source portion in Romanian and gives its grams with a comma (Task 980)', async () => {
+  const onPortion = jest.fn();
+  await show(
+    <ProductFacts
+      productId="p"
+      name="Iaurt"
+      facts={{ portions: [{ label: '1 serving', grams: 12.5 }] }}
+      onPortion={onPortion}
+    />,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: /porție/ }));
+  expect(onPortion).toHaveBeenCalledWith('12,5');
+});

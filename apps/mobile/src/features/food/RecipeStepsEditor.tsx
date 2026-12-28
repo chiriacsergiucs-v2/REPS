@@ -13,7 +13,7 @@ import {
   type StepRow,
 } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
-import { AppText, Button, Card, ErrorCaption, Surface, TextButton, TextField, useTheme } from '@reps/ui-native';
+import { AppText, Button, Card, ErrorCaption, Surface, TextButton, TextField, useAnnounce, useTheme } from '@reps/ui-native';
 import { useNavigation, usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -74,14 +74,18 @@ function StepsForm(props: EditorProps & { stored: PrepStep[] }) {
   const [problem, setProblem] = useState<StepProblem | null>(null);
   const [message, setMessage] = useState<Note | null>(null);
   const [busy, setBusy] = useState(false);
+  const [moved, setMoved] = useState<string | null>(null);
+  const moves = useRef(0);
   const inFlight = useRef(false);
   usePreventRemove(JSON.stringify(stepsInput(rows)) !== saved.steps, ({ data }) =>
     confirmDiscard(() => navigation.dispatch(data.action)),
   );
+  useAnnounce(moved, { everywhere: true });
   const fail = (text: string) => setMessage({ tone: 'error', text });
 
   const change = (next: StepRow[]) => {
     setRows(next);
+    setMoved(null);
     setProblem(null);
     setMessage(null);
   };
@@ -91,6 +95,10 @@ function StepsForm(props: EditorProps & { stored: PrepStep[] }) {
     const next = [...rows];
     next.splice(to, 0, ...next.splice(from, 1));
     change(next);
+    const text = tPrep('food.steps.moved', { from: String(from + 1), to: String(to + 1), total: String(rows.length) });
+    // Two moves can read the same; the trailing space on every other one makes the second be said too.
+    moves.current += 1;
+    setMoved(moves.current % 2 ? text : `${text}\u00a0`);
   };
 
   const save = async (): Promise<void> => {

@@ -4,7 +4,7 @@
 // its operation id (ADR-010), and the list shown is the answered or read one with the higher revision. Each line has a
 // row menu that removes it after a question (audit S33). The dialogs and the menu are not drawn: they are the kit's over
 // existing texts.
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { GROCERY_UNITS, groceryQuantityText, groceryUnitLabel } from '@reps/app-core/grocery';
 import { tGrocery } from '@reps/i18n/food-grocery';
@@ -382,8 +382,9 @@ function AddItemDialog(
   const [quantity, setQuantity] = useState('');
   const [unit, setUnit] = useState<GroceryUnit | null>(null);
   const [errors, setErrors] = useState<AddErrors>({});
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLFormElement>(null);
   useEffect(() => focusFirstInvalid(box.current), [errors]);
+  const formId = useId();
   const [asking, setAsking] = useState(false);
   const dirty = name !== '' || quantity !== '' || unit !== null;
 
@@ -407,12 +408,21 @@ function AddItemDialog(
       dirty={dirty}
       onDiscardRequest={() => setAsking(true)}
       footer={
-        <Button variant="primary" busy={props.busy} onPress={submit}>
+        <Button variant="primary" busy={props.busy} type="submit" form={formId}>
           {tGrocery('food.grocery.add')}
         </Button>
       }
     >
-      <div ref={box} className="food__edit">
+      <form
+        id={formId}
+        ref={box}
+        className="food__edit"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
         <TextField
           label={t('food.personal.name')}
           value={name}
@@ -436,7 +446,7 @@ function AddItemDialog(
         <p role="alert" className="field__error">
           {props.error ?? ''}
         </p>
-      </div>
+      </form>
       <DiscardDialog open={asking} onKeep={() => setAsking(false)} onDiscard={props.onClose} />
     </Dialog>
   );
@@ -445,13 +455,15 @@ function AddItemDialog(
 function DiaryDialog(props: DialogBase & { today: string; onBuild(range: GroceryBuild): void }): ReactElement {
   const [from, setFrom] = useState<string>(props.today);
   const [to, setTo] = useState<string>(props.today);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<{ field: 'from' | 'to'; text: string } | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => focusFirstInvalid(box.current), [problem]);
 
   const submit = (): void => {
     const a = parseCivilDate(from);
     const b = parseCivilDate(to);
-    if (!a.ok || !b.ok) return setProblem(t('food.report.rangeMissing'));
-    if (a.value > b.value) return setProblem(t('food.report.rangeInvalid'));
+    if (!a.ok || !b.ok) return setProblem({ field: a.ok ? 'to' : 'from', text: t('food.report.rangeMissing') });
+    if (a.value > b.value) return setProblem({ field: 'to', text: t('food.report.rangeInvalid') });
     setProblem(null);
     props.onBuild({ from: a.value, to: b.value });
   };
@@ -467,11 +479,23 @@ function DiaryDialog(props: DialogBase & { today: string; onBuild(range: Grocery
         </Button>
       }
     >
-      <div className="food__edit">
-        <TextField type="date" label={t('food.report.from')} value={from} onChange={setFrom} />
-        <TextField type="date" label={t('food.report.to')} value={to} onChange={setTo} />
+      <div ref={box} className="food__edit">
+        <TextField
+          type="date"
+          label={t('food.report.from')}
+          value={from}
+          onChange={setFrom}
+          {...(problem?.field === 'from' ? { error: problem.text } : {})}
+        />
+        <TextField
+          type="date"
+          label={t('food.report.to')}
+          value={to}
+          onChange={setTo}
+          {...(problem?.field === 'to' ? { error: problem.text } : {})}
+        />
         <p role="alert" className="field__error">
-          {problem ?? props.error ?? ''}
+          {props.error ?? ''}
         </p>
       </div>
     </Dialog>

@@ -9,6 +9,8 @@ export interface ButtonProps {
   children: ReactNode;
   onPress?: () => void;
   type?: 'button' | 'submit';
+  /** The id of the form a submit button outside it belongs to (a dialog footer). */
+  form?: string;
   /** Sets aria-busy, shows a spinner and blocks repeat presses. */
   busy?: boolean;
   /** When set: aria-disabled, onPress is not called, onBlockedPress fires; the reason is shown next to the button. */
@@ -29,6 +31,7 @@ export function Button({
   children,
   onPress,
   type = 'button',
+  form,
   busy = false,
   blockedReason,
   onBlockedPress,
@@ -46,6 +49,7 @@ export function Button({
       <button
         ref={buttonRef}
         type={type}
+        form={form}
         aria-pressed={pressed}
         aria-label={accessibleName}
         className={className}

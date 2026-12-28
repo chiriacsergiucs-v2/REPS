@@ -21,7 +21,8 @@ unless a line says so.
 ## Exercise instructions
 
 - Round 1: **use** Open Exercise Atlas (CC0; 516 of 516; 14 records adapted from trainer organisations' material) and
-  free-exercise-db (Unlicense; 571 of 573; legal item 55), translated to Romanian and marked unreviewed. MoveKit ships no
+  free-exercise-db (Unlicense; 571 of 573; legal item 55), translated to Romanian and marked unreviewed (`instructions_reviewed` false). Stored in the database, not shown in
+  the app yet. MoveKit ships no
   instructions, so its 557 exercises stay without.
 
 ## Exercise images

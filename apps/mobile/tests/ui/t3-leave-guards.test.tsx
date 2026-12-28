@@ -1,6 +1,8 @@
 // planning/test-gaps.md (UI audit B6): the leave guards of phone forms outside the workout screens. A clean form leaves
 // freely; a dirty one asks before it closes and goes on only after "discard".
 import { t } from '@reps/i18n';
+import { tPlan } from '@reps/i18n/food-plan';
+import { tPrep } from '@reps/i18n/food-prep';
 import { tRunA } from '@reps/i18n/run-a';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
@@ -44,12 +46,19 @@ jest.mock('@reps/domain-food', () => {
     foodServings: port,
     foodSavedMeals: port,
     foodRecipes: port,
+    foodPrep: port,
+    foodPlan: port,
+    foodPlans: port,
+    foodMealSlots: port,
   };
 });
 
 import { TrainerGoalForm } from '../../src/features/coaching/TrainerGoalForm.tsx';
+import { GoalsScreen } from '../../src/features/food/GoalsScreen.tsx';
 import { PersonalFoodsScreen } from '../../src/features/food/PersonalFoodsScreen.tsx';
+import { PlanBuilderScreen } from '../../src/features/food/PlanBuilderScreen.tsx';
 import { RecipeLinkScreen } from '../../src/features/food/RecipeLinkScreen.tsx';
+import { RecipeStepsEditor } from '../../src/features/food/RecipeStepsEditor.tsx';
 import { SavedMealScreen } from '../../src/features/food/SavedMealScreen.tsx';
 
 let alert: jest.SpyInstance;
@@ -76,10 +85,26 @@ it.each([
     />,
     () => t('food.goals.energy'),
   ],
+  ['goals', <GoalsScreen key="t" />, () => t('food.goals.energy')],
+  ['plan builder', <PlanBuilderScreen key="b" variant="slots" grid />, () => tPlan('food.plan.generate.energy')],
+  [
+    'recipe steps',
+    <RecipeStepsEditor key="e" recipeId={'r1' as never} revision={1} />,
+    () => tPrep('food.steps.text', { n: 1 }),
+  ],
 ])('%s: free while clean, asks once typed', async (_name, ui, label) => {
+  if (_name === 'plan builder') {
+    mockReads.listRecipes = [];
+    mockReads.listMealSlots = [{ id: 's1', label: 'Prânz', position: 1 }];
+  }
   await renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
-  const field = await screen.findByLabelText(label());
-  expect(mockGuard.on).toBe(false);
+  if (_name === 'recipe steps') {
+    const add = await screen.findByRole('button', { name: tPrep('food.steps.add') });
+    expect(mockGuard.on).toBe(false);
+    await fireEvent.press(add);
+  }
+  const field = (await screen.findAllByLabelText(label()))[0]!;
+  if (_name !== 'recipe steps') expect(mockGuard.on).toBe(false);
   await fireEvent.changeText(field, '12');
   expect(mockGuard.on).toBe(true);
   const action = { type: 'GO_BACK' };

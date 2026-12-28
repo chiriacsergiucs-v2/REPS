@@ -101,8 +101,8 @@ describe.each(WIDTHS)('SCR-110 at %i px', (width) => {
     const dialog = await typeInDialog(user, title, tPlaces('strength.location.name'), '');
     expect(await within(dialog).findByText(tPlaces('strength.location.required'))).toBeTruthy();
     expect(server.createLocation).not.toHaveBeenCalled();
-    await user.type(within(dialog).getByRole('textbox'), 'Parc');
-    await user.click(within(dialog).getByRole('button', { name: t('action.save') }));
+    // Enter in the field saves, as the button does (Task 990).
+    await user.type(within(dialog).getByRole('textbox'), 'Parc{Enter}');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(within(await equipment('Parc')).getByText(tPlaces('strength.location.noTags'))).toBeTruthy();
     expect((await row('Parc')).getAttribute('aria-pressed')).toBe('true');

@@ -51,7 +51,7 @@ type Body =
 
 const INVALID_FIELDS = ['journalDate', 'energyUnit', 'limitEnergy', 'maxCookMinutes', 'maxCostLevel'] as const;
 
-export function toMealIdea(raw: RawIdea): MealIdea {
+function toMealIdea(raw: RawIdea): MealIdea {
   return {
     id: raw.id,
     title: raw.title,

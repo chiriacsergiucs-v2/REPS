@@ -34,7 +34,7 @@ export function distinctLabels(rows: ReadonlyArray<PreviewRow>): { label: string
 }
 
 /** Temp ids of the labels linked to a new exercise, `new:<n>` in label order (UI-D12: created only by the import). */
-export function newExerciseRefs(rows: ReadonlyArray<PreviewRow>, links: ExerciseLinks): Map<string, string> {
+function newExerciseRefs(rows: ReadonlyArray<PreviewRow>, links: ExerciseLinks): Map<string, string> {
   const refs = new Map<string, string>();
   for (const { label } of distinctLabels(rows)) {
     if (links[label]?.kind === 'new') refs.set(label, `new:${refs.size}`);

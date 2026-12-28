@@ -45,7 +45,7 @@ export function parseNumberCell(raw: string, mark: DecimalMark | null): Decimal 
 }
 
 /** Repetitions: a whole number ≥ 1 written with digits only (D-352). */
-export function parseRepsCell(raw: string): number | null {
+function parseRepsCell(raw: string): number | null {
   const text = raw.trim();
   if (!/^\d{1,9}$/.test(text)) return null;
   const n = Number(text);
@@ -53,13 +53,13 @@ export function parseRepsCell(raw: string): number | null {
 }
 
 /** "kg" or "lb" in any letter case; anything else is unknown (BR-039). */
-export function parseUnitCell(raw: string): LoadUnit | null {
+function parseUnitCell(raw: string): LoadUnit | null {
   const text = raw.trim().toLowerCase();
   return text === 'kg' || text === 'lb' ? text : null;
 }
 
 /** The label as kept: NFC and trimmed (BR-040 keeps the original text; this only removes edge spaces). */
-export const cleanLabel = (raw: string): string => raw.normalize('NFC').trim();
+const cleanLabel = (raw: string): string => raw.normalize('NFC').trim();
 
 /** The exercise name key of D-416 / C-ST-26: lower(NFC(trim(name))); parity with strength in tests/transfer. */
 export const exerciseNameKey = (name: string): string => cleanLabel(name).toLowerCase();

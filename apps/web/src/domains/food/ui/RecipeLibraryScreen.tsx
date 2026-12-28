@@ -26,7 +26,8 @@ import {
   useToast,
   ReadError,
 } from '../../../ui-kit/index.ts';
-import type { TimeCostChoice, TimeCostFiltersProps } from './TimeCostFilters.tsx';
+import type { TimeCostChoice } from '@reps/app-core/time-cost';
+import type { TimeCostFiltersProps } from './TimeCostFilters.tsx';
 import { baseCommandMessage, decimalText } from './shared.ts';
 import './food.css';
 

@@ -88,8 +88,11 @@ export interface LabelEntryScreenProps extends FoodContext {
   mealSlotId?: Uuid | null;
   /** A catalog product a new entry starts from (Tasks 251, 254): filled in, checked and saved by the person. */
   product?: CatalogProduct;
-  /** Set when `product` came from a scan: it can be rejected (UI-145), and this opens the search by name. */
-  onSearchName?: () => void;
+  /**
+   * Set when `product` came from a scan: it can be rejected (UI-145), and this opens the search by name. It gets the day
+   * and the meal the form holds then.
+   */
+  onSearchName?: (draft: { date?: CivilDate; meal?: Uuid }) => void;
   /** The search and recent tabs of a new entry (Task 263, F-102); passed only when enabled (ADR-015). */
   SearchTab?: ComponentType<{ onPick(product: CatalogProduct): void }> | undefined;
   /** `date` and `meal` are those of this screen, so the copy keeps them. */
@@ -451,7 +454,11 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
             onSearchName={() => {
               // The sheet gives its history entry back before the screen changes.
               setRejecting(false);
-              afterDialogClosed(() => props.onSearchName?.());
+              const day = parseCivilDate(draft.journalDate);
+              const meal = details.mealSlotId;
+              afterDialogClosed(() =>
+                props.onSearchName?.({ ...(day.ok ? { date: day.value } : {}), ...(meal ? { meal } : {}) }),
+              );
             }}
             onCancel={() => setRejecting(false)}
             accountId={accountId}

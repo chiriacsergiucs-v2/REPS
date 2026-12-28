@@ -65,6 +65,7 @@ const roBase = {
   'state.truncatedPeriod': 'Lista este prea lungă pentru a fi afișată integral. Restrânge perioada.',
   'state.savedOnDevice': 'Salvat pe acest dispozitiv',
   'error.generic': 'Ceva nu a funcționat. Încearcă din nou.',
+  'error.linkFailed': 'Linkul nu a putut fi deschis.',
   /** proposed here: a save resent at launch and refused by the server (D-427). */
   'save.refused':
     'O modificare rămasă de trimis nu a fost acceptată și nu s-a salvat. Verifică datele și salvează din nou.',

@@ -22,7 +22,7 @@ export const STORY_FIELDS = [
 export type StoryField = (typeof STORY_FIELDS)[number];
 
 /** Left out until the person saves a choice of their own (owner decision 2026-12-23). */
-export const DEFAULT_EXCLUDED_FIELDS: ReadonlyArray<StoryField> = ['food_names'];
+const DEFAULT_EXCLUDED_FIELDS: ReadonlyArray<StoryField> = ['food_names'];
 
 /** A saved choice wins, also an empty one (everything shown). */
 export const storyExclusions = (saved: { excludedFields: ReadonlyArray<string> } | null): ReadonlyArray<string> =>

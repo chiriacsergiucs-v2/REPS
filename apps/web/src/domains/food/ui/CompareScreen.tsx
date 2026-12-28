@@ -105,6 +105,9 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
     });
   };
 
+  // Only a catalog food has a category (possibly null); its source asks to be credited beside the values.
+  const fromCatalog = chosen.some((food) => food?.category !== undefined);
+
   return (
     <div className="screen food">
       <BackControl
@@ -149,6 +152,7 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
               </tbody>
             </table>
           ) : null}
+          {fromCatalog ? <p className="food__notice">{t('food.catalog.attribution')}</p> : null}
           <div ref={actionsRef} className="food__actions">
             <Button variant="secondary" onPress={() => setPicking(0)}>
               {tFoodMarks(chosen[0] ? 'food.compare.changeFirst' : 'food.compare.chooseFirst')}

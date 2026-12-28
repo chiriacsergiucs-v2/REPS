@@ -21,14 +21,14 @@ import { weekdayOf, type Weekday } from './targets.ts';
 export type DayType = 'hard' | 'easy' | 'rest';
 
 /** The carbohydrate factor of each day type (Question 820). */
-export const CARBOHYDRATE_FACTORS: Readonly<Record<DayType, Decimal>> = Object.freeze({
+const CARBOHYDRATE_FACTORS: Readonly<Record<DayType, Decimal>> = Object.freeze({
   hard: '1.2' as Decimal,
   easy: '1' as Decimal,
   rest: '0.8' as Decimal,
 });
 
 /** Protein is spread over at least this many meals (Questions 106 and 820). */
-export const MIN_MEALS_PER_DAY = 3;
+const MIN_MEALS_PER_DAY = 3;
 
 /** One recipe of the input, with its values per serving (Question 820). */
 export type PlanRecipe = {

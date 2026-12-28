@@ -17,15 +17,16 @@ import {
   tExerciseCatalog,
 } from '@reps/i18n/w2strength';
 import type { Uuid } from '@reps/shared/ids';
-import { AppText, BottomSheet, Button, StatusBanner, TextButton, useTheme } from '@reps/ui-native';
-import { useEffect, useState } from 'react';
-import { Image, Linking, View } from 'react-native';
+import { AppText, BottomSheet, Button, TextButton, useTheme } from '@reps/ui-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Image, View } from 'react-native';
+import { OpenLinks } from '../OpenLinks.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
+import { useLoad } from '../useLoad.ts';
 
 function Illustration({ image, alt }: { image: CatalogExerciseImage; alt: string }) {
   const [licence, setLicence] = useState(false);
-  const [failed, setFailed] = useState(false);
   return (
     <View>
       <Image
@@ -38,14 +39,9 @@ function Illustration({ image, alt }: { image: CatalogExerciseImage; alt: string
       <AppText variant="caption" color="muted">
         {catalogCreditText(image.attribution, image.licence)}
       </AppText>
-      <TextButton
-        label={tExerciseCatalog('detail.imageSource')}
-        onPress={() => {
-          setFailed(false);
-          Linking.openURL(image.sourceUrl).catch(() => setFailed(true));
-        }}
-      />
-      {failed ? <StatusBanner tone="error" message={tExerciseCatalog('detail.imageSourceFailed')} /> : null}
+      <OpenLinks>
+        {(open) => <TextButton label={tExerciseCatalog('detail.imageSource')} onPress={() => open(image.sourceUrl)} />}
+      </OpenLinks>
       {image.licence === 'MIT' ? (
         <>
           <TextButton
@@ -65,19 +61,19 @@ const MOVEKIT_URL = 'https://movekit.com';
 const CC_BY_URL = 'https://creativecommons.org/licenses/by/4.0/';
 
 function MoveKitCredit() {
-  const [failed, setFailed] = useState(false);
-  const open = (url: string) => {
-    setFailed(false);
-    Linking.openURL(url).catch(() => setFailed(true));
-  };
   return (
     <View>
-      <TextButton
-        label={[tExerciseCatalog('detail.movekitCredit'), ['(', MOVEKIT_URL, ')'].join('')].join(' ')}
-        onPress={() => open(MOVEKIT_URL)}
-      />
-      <TextButton label={tExerciseCatalog('detail.movekitLicence')} onPress={() => open(CC_BY_URL)} />
-      {failed ? <StatusBanner tone="error" message={tExerciseCatalog('detail.imageSourceFailed')} /> : null}
+      <OpenLinks>
+        {(open) => (
+          <>
+            <TextButton
+              label={[tExerciseCatalog('detail.movekitCredit'), ['(', MOVEKIT_URL, ')'].join('')].join(' ')}
+              onPress={() => open(MOVEKIT_URL)}
+            />
+            <TextButton label={tExerciseCatalog('detail.movekitLicence')} onPress={() => open(CC_BY_URL)} />
+          </>
+        )}
+      </OpenLinks>
     </View>
   );
 }
@@ -116,36 +112,12 @@ function Detail({ exercise }: { exercise: CatalogExerciseDetail }) {
   );
 }
 
-type Read =
-  | { status: 'loading' }
-  | { status: 'error'; error: { readonly kind: string } }
-  | { status: 'ready'; value: CatalogExerciseDetail | null };
-
 function DetailBody({ id }: { id: Uuid }) {
-  const [state, setState] = useState<Read>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let live = true;
-    void getCatalogExercise(id).then((r) => {
-      if (live) setState(r.ok ? { status: 'ready', value: r.value } : { status: 'error', error: r.error });
-    });
-    return () => {
-      live = false;
-    };
-  }, [id, attempt]);
-  if (state.status === 'loading') return <LoadingLine />;
-  if (state.status === 'error') {
-    return (
-      <RetryBlock
-        error={state.error}
-        onRetry={() => {
-          setState({ status: 'loading' });
-          setAttempt((n) => n + 1);
-        }}
-      />
-    );
-  }
-  return state.value ? <Detail exercise={state.value} /> : <AppText>{tExerciseCatalog('detail.notFound')}</AppText>;
+  const read = useCallback(() => getCatalogExercise(id), [id]);
+  const [load, reload] = useLoad(read);
+  if (load.status === 'loading') return <LoadingLine />;
+  if (load.status === 'error') return <RetryBlock error={load.error} onRetry={reload} />;
+  return load.value ? <Detail exercise={load.value} /> : <AppText>{tExerciseCatalog('detail.notFound')}</AppText>;
 }
 
 export function CatalogDetailSheet({ id, name, onClose }: { id: Uuid; name: string; onClose: () => void }) {

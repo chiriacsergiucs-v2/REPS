@@ -414,5 +414,4 @@ export {
   operationIdFor,
   pendingKey,
   runWithPending,
-  settlePending,
 } from './pending-store.ts';

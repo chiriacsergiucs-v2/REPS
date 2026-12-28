@@ -6,7 +6,7 @@ import type { Invalid } from '@reps/shared/errors';
 import type { Exercise } from './types.ts';
 
 /** The stored form of a typed name: trimmed and NFC (data-model.md, strength_exercises.name). */
-export function cleanExerciseName(name: string): string {
+function cleanExerciseName(name: string): string {
   return name.normalize('NFC').trim();
 }
 

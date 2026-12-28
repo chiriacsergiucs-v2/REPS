@@ -7,7 +7,7 @@ import type { Invalid } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
 
 export const CATALOG_ISSUE_MAX_DESCRIPTION = 2000;
-export const CATALOG_ISSUE_MAX_PHOTOS = 4;
+const CATALOG_ISSUE_MAX_PHOTOS = 4;
 export const CATALOG_ISSUE_MAX_PHOTO_BYTES = 5_242_880;
 export const CATALOG_ISSUE_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
@@ -66,7 +66,7 @@ function photoProblem(photo: ReportPhoto, position: number): CatalogIssueProblem
 }
 
 /** Every failing rule of a draft. A report needs a description or at least one photo. */
-export function catalogIssueProblems(draft: CatalogIssueDraft<ReportPhoto>): CatalogIssueProblem[] {
+function catalogIssueProblems(draft: CatalogIssueDraft<ReportPhoto>): CatalogIssueProblem[] {
   const problems: CatalogIssueProblem[] = [];
   const description = draft.description.trim();
   if (description === '' && draft.photos.length === 0)

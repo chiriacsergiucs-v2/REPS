@@ -2,6 +2,7 @@
 // SCR-045. The mark shown is only what the database read answers (C-FO-67), so a corrected day shows none, and a trainer
 // without the nutrition grant gets none. A change shows after the server confirms it.
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { loadDayReview, markDayReviewed, type DayReviewRead } from '@reps/app-core/day-review';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { t } from '@reps/i18n';
 import { tDayReview } from '@reps/i18n/day-review';
@@ -22,12 +23,10 @@ export interface DayReviewToggleProps {
   reloadKey: number;
 }
 
-type Read = { kind: 'ready'; marked: boolean } | { kind: 'error' } | null;
-
 /** The caller mounts it per day: state never carries to another date. */
 export function DayReviewToggle(props: DayReviewToggleProps): ReactElement | null {
   const { reviews, accountId, date, online, reloadKey } = props;
-  const [read, setRead] = useState<Read>(null);
+  const [read, setRead] = useState<DayReviewRead>(null);
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -43,25 +42,9 @@ export function DayReviewToggle(props: DayReviewToggleProps): ReactElement | nul
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
-    // Offline nothing is asked; reconnecting reads again.
+    // Offline nothing is asked; reconnecting reads again. A failed re-read keeps the shown mark, status and error lines.
     if (!online) return;
-    let live = true;
-    void reviews.getDayReview({ clientId: accountId, date }).then((found) => {
-      if (!live) return;
-      if (found.ok) {
-        const marked = isDayReviewed(found.value, { clientId: accountId, journalDate: date });
-        setRead({ kind: 'ready', marked });
-      }
-      // A mark that cannot be read is not shown; offline the day's own state says why. A failed re-read keeps what is
-      // already shown, with its status and error lines.
-      else {
-        const failed: Read = found.error.kind === 'offline' ? null : { kind: 'error' };
-        setRead((prev) => (prev?.kind === 'ready' ? prev : failed));
-      }
-    });
-    return () => {
-      live = false;
-    };
+    return loadDayReview(reviews, accountId, date, setRead);
   }, [reviews, accountId, date, reloadKey, attempt, online]);
 
   // "Încearcă din nou" leaves with the error: focus goes to the checkbox that replaced it.
@@ -77,15 +60,7 @@ export function DayReviewToggle(props: DayReviewToggleProps): ReactElement | nul
     }
     inFlight.current = true;
     setBusy(true);
-    // One key for both directions: the other intent gets a new id, a retry of the same one keeps it (ADR-010).
-    const done = await runWithPending(
-      pendingKey(accountId, 'food_day_review', date),
-      { date, reviewed },
-      (operationId) =>
-        reviewed
-          ? reviews.setDayReviewed({ date }, { operationId, accountId })
-          : reviews.clearDayReview({ date }, { operationId, accountId }),
-    );
+    const done = await markDayReviewed({ pendingKey, runWithPending }, reviews, accountId, date, reviewed);
     inFlight.current = false;
     setBusy(false);
     if (done.ok) setStatus(tDayReview(reviewed ? 'food.dayReview.saved' : 'food.dayReview.cleared'));
@@ -124,7 +99,7 @@ export function ClientDayReviewMark(props: {
   date: CivilDate;
 }): ReactElement | null {
   const { reviews, clientId, date } = props;
-  const [read, setRead] = useState<Read>(null);
+  const [read, setRead] = useState<DayReviewRead>(null);
   const [attempt, setAttempt] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   // After a retry the button is gone: the mark takes the focus, or the screen's heading where there is none to show.

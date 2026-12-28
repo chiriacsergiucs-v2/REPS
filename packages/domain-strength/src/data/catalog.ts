@@ -1,6 +1,7 @@
 // Shared exercise catalog reads (Task 932; F-007 Exercise library): at most 20 matches of the typed text, over
 // `strength_search_exercise_catalog`, and one exercise with its illustrations, over `strength_get_catalog_exercise`. The catalog is read-only reference data; an own exercise is made from a name
 // through `createExercise` (C-ST-02).
+import { webpDataUri } from '@reps/shared/data-uri';
 import type { Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { read, type ReadError } from './server.ts';
@@ -43,4 +44,4 @@ export type CatalogExerciseDetail = Required<CatalogExercise> & {
 export const getCatalogExercise = (id: Uuid): Promise<Result<CatalogExerciseDetail | null, ReadError>> =>
   read<CatalogExerciseDetail | null>('strength_get_catalog_exercise', { p_id: id });
 
-export const catalogImageUri = (image: CatalogExerciseImage): string => `data:image/webp;base64,${image.base64}`;
+export const catalogImageUri = (image: CatalogExerciseImage): string => webpDataUri(image.base64);

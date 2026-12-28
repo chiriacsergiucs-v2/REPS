@@ -79,7 +79,7 @@ export {
   type TargetUnit,
   type Weekday,
 } from './model/index.ts';
-export { GTIN_LENGTHS, validateCode, type CodeError } from './model/index.ts';
+export { validateCode, type CodeError } from './model/index.ts';
 export { foodData, type FoodData, type FoodDay, type RepeatError } from './data/index.ts';
 export {
   analyseNutrients,
@@ -94,7 +94,6 @@ export {
   enoughFoodData,
   foodSeriesReads,
   HISTORY_RANGES,
-  MIN_LOGGED_DAYS,
   type FoodSeriesReads,
   type HistoryRange,
   TREND_RANGES,
@@ -117,7 +116,6 @@ export {
 } from './data/meal-slots.ts';
 export {
   foodPersonalFoods,
-  toPersonalFood,
   type FoodPersonalFoods,
   type PersonalFood,
   type PersonalFoodError,
@@ -228,7 +226,7 @@ export {
   type MealIdeasResult,
   type UnitMismatch,
 } from './model/index.ts';
-export { mealIdeasReads, toMealIdea, type MealIdeasReads } from './data/ideas.ts';
+export { mealIdeasReads, type MealIdeasReads } from './data/ideas.ts';
 export {
   foodStorySettings,
   type FoodStorySettings,
@@ -241,7 +239,6 @@ export {
   dayStory,
   mealStory,
   STORY_FIELDS,
-  DEFAULT_EXCLUDED_FIELDS,
   storyExclusions,
   type StoryContent,
   type StoryField,
@@ -306,7 +303,6 @@ export { trendOf, type TargetDistance, type Trend, type TrendDay, type TrendPoin
 export { readFoodTrend, type TrendMeasure, type TrendRequest } from './data/trends.ts';
 // Weekly plan generator (Task 317, F-110): a draft week from typed targets, recipes and day types.
 export {
-  CARBOHYDRATE_FACTORS,
   generatePlan,
   generatePlanFromGoal,
   PLAN_FAT_PLACES,
@@ -315,7 +311,6 @@ export {
   draftToPlanInput,
   type DraftChoices,
   type DraftSaveError,
-  MIN_MEALS_PER_DAY,
   type DayType,
   type DraftPlan,
   type PlanDay,
@@ -414,10 +409,8 @@ export {
 // Catalog issue report (Task 332, F-135): the limits, the checks and the photo preparation.
 export {
   CATALOG_ISSUE_MAX_DESCRIPTION,
-  CATALOG_ISSUE_MAX_PHOTOS,
   CATALOG_ISSUE_MAX_PHOTO_BYTES,
   CATALOG_ISSUE_PHOTO_TYPES,
-  catalogIssueProblems,
   prepareCatalogIssue,
   type CatalogIssueCode,
   type CatalogIssueDraft,

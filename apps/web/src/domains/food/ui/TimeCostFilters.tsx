@@ -5,8 +5,6 @@ import { tRecipe } from '@reps/i18n/food-recipe';
 import { costOptions, timeOptions, type TimeCostChoice } from '@reps/app-core/time-cost';
 import { ChoiceGroup } from '../../../ui-kit/index.ts';
 
-export { NO_TIME_COST, timeCostLimits, type TimeCostChoice } from '@reps/app-core/time-cost';
-
 export interface TimeCostFiltersProps {
   value: TimeCostChoice;
   onChange(value: TimeCostChoice): void;

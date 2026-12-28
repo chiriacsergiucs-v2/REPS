@@ -82,7 +82,6 @@ export const roExerciseCatalog = {
   'detail.movekitCredit': 'Exercise data by MoveKit',
   'detail.movekitLicence': 'Licența CC BY 4.0',
   'detail.imageSource': 'Sursa ilustrației',
-  'detail.imageSourceFailed': 'Linkul nu a putut fi deschis.',
   'detail.licenceText': 'Textul licenței MIT',
   'detail.source': 'Sursa datelor: {source}',
   'detail.difficulty': 'Dificultate',

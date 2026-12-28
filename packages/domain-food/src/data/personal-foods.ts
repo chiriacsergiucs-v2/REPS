@@ -72,7 +72,7 @@ type Stored = {
 };
 
 /** The server sends a macro that was not entered as null (or leaves it out); the model leaves it out, never 0. */
-export function toPersonalFood(row: Omit<Stored, 'deletedAt'> & Partial<Pick<Stored, 'deletedAt'>>): PersonalFood {
+function toPersonalFood(row: Omit<Stored, 'deletedAt'> & Partial<Pick<Stored, 'deletedAt'>>): PersonalFood {
   const { energyValue, proteinPerBasis, fatPerBasis, carbohydratePerBasis, code, deletedAt, ...rest } = row;
   void deletedAt; // a stored row's deletion mark is not part of the value
   const protein = canonical(proteinPerBasis ?? null);

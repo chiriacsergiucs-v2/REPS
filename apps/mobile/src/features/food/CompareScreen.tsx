@@ -82,6 +82,9 @@ export function CompareScreen() {
   const cell = stacked ? {} : ({ flex: 1 } as const);
   const row = { flexDirection: stacked ? 'column' : 'row', gap: theme.spacing.space2 } as const;
 
+  // Only a catalog food has a category (possibly null); its source asks to be credited beside the values.
+  const fromCatalog = chosen.some((food) => food?.category !== undefined);
+
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={picking === null ? foodRoutes.back : () => setPicking(null)} />
@@ -141,6 +144,11 @@ export function CompareScreen() {
                   ))}
                 </View>
               ))}
+              {fromCatalog ? (
+                <AppText variant="caption" color="muted">
+                  {t('food.catalog.attribution')}
+                </AppText>
+              ) : null}
             </>
           ) : (
             // Until both are picked there is no table; the one already picked is still named.

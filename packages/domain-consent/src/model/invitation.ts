@@ -5,8 +5,8 @@ import type { Invalid } from '@reps/shared/errors';
 import type { InvitationError, InvitationPreview, InvitationSecret } from './types.ts';
 
 /** Crockford's base32 alphabet (D-441): no I, L, O or U. */
-export const CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-export const CODE_LENGTH = 10;
+const CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const CODE_LENGTH = 10;
 /** 32 random bytes in base64url without padding (D-410). */
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const CODE = new RegExp(`^[${CODE_ALPHABET}]{${CODE_LENGTH}}$`);

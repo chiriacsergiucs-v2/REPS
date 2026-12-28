@@ -2,7 +2,6 @@
 export type * from './types.ts';
 export { LOAD_UNITS } from './types.ts';
 export {
-  cleanExerciseName,
   findSameName,
   normalizeExerciseName,
   searchExerciseList,
@@ -21,9 +20,6 @@ export {
   type ValidSet,
 } from './set.ts';
 export {
-  ACTIVITY_COUNT_MAX,
-  ACTIVITY_KIND_MAX,
-  ACTIVITY_NOTE_MAX,
   activityDurationText,
   activityProblemKey,
   activityProblemMax,
@@ -60,10 +56,10 @@ export {
 } from './superset.ts';
 export { selectResumeSet } from './prefill.ts';
 export { previousSetLabel, type PreviousSet } from './previous-set.ts';
-export { EPLEY_MODEL, ESTIMATE_MAX_REPS, estimateForSet, estimateOneRepMax } from './estimate.ts';
+export { EPLEY_MODEL, estimateForSet, estimateOneRepMax } from './estimate.ts';
 export { exerciseRecords } from './records.ts';
 export { exerciseProgress } from './progress.ts';
-export { convertLoad, convertLoadForDisplay, KG_PER_LB, volumeLoad } from './load.ts';
+export { convertLoad, convertLoadForDisplay, volumeLoad } from './load.ts';
 export { formatCountdown, restCountdown, validateDuration } from './rest-countdown.ts';
 export { calculatePlates, plateFormOf, type PlateForm, type PlatePairDraft } from './plate-form.ts';
 export { computePlateBreakdown, parsePairCount, reachableSums, type PlateInput } from './plates.ts';

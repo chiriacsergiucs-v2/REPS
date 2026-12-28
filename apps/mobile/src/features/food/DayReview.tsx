@@ -1,6 +1,7 @@
 // The reviewed mark on the native food day (Task 234, F-039; ADR-037; web: DayReviewToggle). The box shows only what the
 // database read answers (C-FO-67), so a corrected day shows no mark; a change shows after the server confirms it.
-import { foodDayReviews, isDayReviewed } from '@reps/domain-food';
+import { loadDayReview, markDayReviewed, type DayReviewRead } from '@reps/app-core/day-review';
+import { foodDayReviews } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import { tDayReview } from '@reps/i18n/day-review';
 import type { AccountId } from '@reps/shared/ids';
@@ -11,8 +12,6 @@ import { AccessibilityInfo, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { commandMessage } from './shared.ts';
-
-type Read = { kind: 'ready'; marked: boolean } | { kind: 'error' } | null;
 
 /** The caller mounts it per account and day: state never carries to another date. */
 export function DayReview({
@@ -28,7 +27,7 @@ export function DayReview({
   reloadKey: number;
 }) {
   const theme = useTheme();
-  const [read, setRead] = useState<Read>(null);
+  const [read, setRead] = useState<DayReviewRead>(null);
   const [attempt, setAttempt] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -36,20 +35,10 @@ export function DayReview({
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
-    let live = true;
-    void foodDayReviews.getDayReview({ clientId: accountId, date }).then((found) => {
-      if (!live) return;
-      if (found.ok) {
-        const marked = isDayReviewed(found.value, { clientId: accountId, journalDate: date });
-        setRead({ kind: 'ready', marked });
-      }
-      // A mark that cannot be read is not shown; offline the day's own state says why.
-      else setRead(found.error.kind === 'offline' ? null : { kind: 'error' });
-    });
-    return () => {
-      live = false;
-    };
-  }, [accountId, date, reloadKey, attempt]);
+    // Offline nothing is asked; reconnecting reads again.
+    if (!online) return;
+    return loadDayReview(foodDayReviews, accountId, date, setRead);
+  }, [accountId, date, reloadKey, attempt, online]);
 
   const change = async (reviewed: boolean) => {
     if (inFlight.current) return;
@@ -62,15 +51,7 @@ export function DayReview({
     setMessage(null);
     inFlight.current = true;
     setBusy(true);
-    // One key for both directions: the other intent gets a new id, a retry of the same one keeps it (ADR-010).
-    const done = await runWithPending(
-      pendingKey(accountId, 'food_day_review', date),
-      { date, reviewed },
-      (operationId) =>
-        reviewed
-          ? foodDayReviews.setDayReviewed({ date }, { operationId, accountId })
-          : foodDayReviews.clearDayReview({ date }, { operationId, accountId }),
-    );
+    const done = await markDayReviewed({ pendingKey, runWithPending }, foodDayReviews, accountId, date, reviewed);
     inFlight.current = false;
     setBusy(false);
     if (done.ok) {

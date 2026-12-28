@@ -5,14 +5,15 @@ import { useCallback, useId, useRef, useState, type ReactElement } from 'react';
 import {
   catalogReads,
   licenceUrl,
-  MICRONUTRIENT_KEYS,
   portionText,
   type CatalogFacts,
   type CatalogImage,
   type CatalogReads,
 } from '@reps/domain-food';
-import { formatAmount, formatDecimal, t } from '@reps/i18n';
+import { micronutrientLines } from '@reps/app-core/food-micronutrients';
+import { formatDecimal, t } from '@reps/i18n';
 import { tFoodExtras } from '@reps/i18n/food-extras';
+import { webpDataUri } from '@reps/shared/data-uri';
 import { canonicalDecimal } from '@reps/shared/decimal';
 import { Button, LoadingState, readFailureText, ReadError, useFocusWhenLost, useLoad } from '../../../ui-kit/index.ts';
 import './food.css';
@@ -29,7 +30,7 @@ type ExtrasReads = Pick<CatalogReads, 'readProductExtras'>;
 
 function Photo({ image, name }: { image: CatalogImage; name: string }): ReactElement {
   const licence = licenceUrl(image.licence);
-  const src = `data:image/webp;base64,${image.data}`;
+  const src = webpDataUri(image.data);
   const separator = ' · ';
   return (
     <figure className="food__photo">
@@ -65,12 +66,7 @@ function ExtrasBody({ productId, name, reads }: { productId: string; name: strin
     if (load.status === 'loading') return <LoadingState rows={2} />;
     if (load.status === 'error') return <ReadError text={readFailureText(load.error)} onRetry={reload} />;
     const { micronutrients, images } = load.value;
-    const amounts = MICRONUTRIENT_KEYS.flatMap((key) => {
-      const value = micronutrients?.[key];
-      return value === undefined
-        ? []
-        : [{ key, text: tFoodExtras(`food.micro.${key}`, { value: formatAmount(value) }) }];
-    });
+    const amounts = micronutrientLines(micronutrients);
     if (amounts.length === 0 && images.length === 0) {
       return <p className="food__meta">{tFoodExtras('food.extras.none')}</p>;
     }

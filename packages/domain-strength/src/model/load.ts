@@ -3,7 +3,7 @@
 import { addDecimals, divideRounded, multiplyDecimals, type Decimal } from '@reps/shared/decimal';
 import type { LoadUnit } from './types.ts';
 
-export const KG_PER_LB = '0.45359237' as Decimal;
+const KG_PER_LB = '0.45359237' as Decimal;
 
 /** The exact value in `to` (lb → kg is exact; kg → lb is rounded to 12 places, a display input only). */
 export function convertLoad(value: Decimal, from: LoadUnit, to: LoadUnit): Decimal {

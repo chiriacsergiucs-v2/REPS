@@ -4,6 +4,7 @@
 // the entry points of disabled features (copy F-032, energy only F-033) are not passed (ADR-015, RV3-025).
 // This module is loaded on demand as its own route chunk (App.tsx, G-092); the context hook lives in context-food.ts so
 // the journal (RT-05, in the start chunk) does not pull these screens in.
+import { NO_TIME_COST, timeCostLimits, type TimeCostChoice } from '@reps/app-core/time-cost';
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
 import { tPrep } from '@reps/i18n/food-prep';
@@ -54,9 +55,6 @@ import {
   RecipeListScreen,
   RecipeLibraryScreen,
   TimeCostFilters,
-  NO_TIME_COST,
-  timeCostLimits,
-  type TimeCostChoice,
   foodLibrary,
   RecipeBuilderScreen,
   RecipeTabs,
@@ -369,9 +367,7 @@ function CatalogRoute({ scan }: { scan: boolean }): ReactElement | null {
         DetailsSlot={DetailsSlot}
         mealSlotId={meal}
         product={product}
-        {...(__FEATURE_F_015__ && scan
-          ? { onSearchName: () => ctx.nav.go(ctx.nav.search({ date, ...(meal ? { meal } : {}) })) }
-          : {})}
+        {...(__FEATURE_F_015__ && scan ? { onSearchName: (draft) => ctx.nav.go(ctx.nav.search(draft)) } : {})}
       />
     );
   }

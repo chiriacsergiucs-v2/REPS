@@ -174,7 +174,7 @@ export const CATALOG_PAGE = 50;
 
 /** The search bounds of `food_search_catalog` (C-FO-72); the database refuses anything outside them. */
 export const CATALOG_QUERY_MAX_LENGTH = 200;
-export const CATALOG_QUERY_MAX_WORDS = 10;
+const CATALOG_QUERY_MAX_WORDS = 10;
 
 /** Why a query is not sent: under 2 letters or digits, or over the word cap. */
 export function catalogQueryProblem(query: string): 'too_short' | 'too_many_words' | null {

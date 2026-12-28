@@ -1,7 +1,6 @@
 // The sparkline of the trends screen (Task 133, F-125): the day totals as a thin line and their moving average as a thick
 // one, placed by date so a gap in the log shows as distance. Inline SVG, no chart library (QG-08). `label` is its text
-// alternative; the numbers themselves are in the table beside it. Colours are token variables: the average takes --brand,
-// as on native, which `.chart__svg` keeps at 3:1 or more on the light themes (content.css).
+// alternative; the numbers themselves are in the table beside it. Colours are token variables.
 import type { ReactElement } from 'react';
 import { sparklineLines } from '@reps/domain-food/model';
 import type { CivilDate } from '@reps/shared/time';
@@ -35,7 +34,7 @@ export function Sparkline({ points, label }: SparklineProps): ReactElement {
         strokeWidth={3}
         strokeLinecap="round"
         strokeLinejoin="round"
-        style={{ stroke: 'var(--brand)' }}
+        style={{ stroke: 'var(--fresh)' }}
       />
     </svg>
   );

@@ -67,6 +67,14 @@ describe('grocery list', () => {
     expect(opId(send, 1)).toBe(opId(send, 0));
     expect(await box()).toBeChecked();
   });
+  it('a confirmed tick is not followed by a re-read', async () => {
+    reads();
+    mockPorts.foodGrocery.checkItem = jest.fn(async () => ok(list(true, 2)));
+    await open(<GroceryScreen />);
+    await fireEvent.press(await box());
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: /Lapte/ })).toBeChecked());
+    expect(mockPorts.foodGrocery.readList).toHaveBeenCalledTimes(1);
+  });
   it('fills an empty list from the plan of the week', async () => {
     reads(null);
     mockPorts.foodGrocery.buildList = jest.fn(async () => ok(list()));

@@ -1,7 +1,7 @@
 // Tasks 234 and 994 on the phone: the day's reviewed checkbox, the exercise catalog detail and a product's extras.
 import { tDayReview } from '@reps/i18n/day-review';
 import { tFoodExtras } from '@reps/i18n/food-extras';
-import { tExerciseCatalog } from '@reps/i18n/w2strength';
+import { muscleWords, tExerciseCatalog } from '@reps/i18n/w2strength';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from '@reps/ui-native';
 import type { ReactElement } from 'react';
@@ -62,7 +62,7 @@ it('shows an exercise with its steps, marked unreviewed, and the licence text on
       name: 'Zz',
       source: 'free_exercise_db',
       equipment: [],
-      muscles: [],
+      muscles: ['chest'],
       secondaryMuscles: [],
       category: null,
       difficulty: null,
@@ -76,6 +76,7 @@ it('shows an exercise with its steps, marked unreviewed, and the licence text on
   await show(<CatalogDetailSheet id={'x' as never} name="Zz" onClose={() => undefined} />);
   expect(await screen.findByText('1. Pasul unu')).toBeTruthy();
   expect(screen.getByText(tExerciseCatalog('detail.unreviewed'))).toBeTruthy();
+  expect(screen.getByText(new RegExp(muscleWords(['chest'])[0]!))).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: tExerciseCatalog('detail.licenceText') }));
   expect(screen.getByText(/MIT License/)).toBeTruthy();
 });

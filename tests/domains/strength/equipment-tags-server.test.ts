@@ -63,7 +63,7 @@ describe('Task 768 backendEquipmentTags reads', () => {
     expect(await backendServer.listExercises()).toEqual({ ok: true, value: rows });
     expect(door.queryAll).toHaveBeenCalledWith(
       'strength_my_exercises',
-      'id,name,revision,equipmentNeeded:equipment_needed',
+      'id,name,revision,equipmentNeeded:equipment_needed,catalogExerciseId:catalog_exercise_id',
       'id',
     );
   });

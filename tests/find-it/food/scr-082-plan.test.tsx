@@ -150,7 +150,7 @@ describe('SCR-082 add dialog filters (Task 325, F-116)', () => {
     await user.click(screen.getByRole('radio', { name: 'Terci' }));
     await user.click(screen.getByRole('radio', { name: tRecipe('food.filter.under15') }));
     expect(screen.queryByRole('radio', { name: 'Terci' })).toBeNull();
-    expect(screen.getByText(tRecipe('food.filter.count', { n: '0' }))).toBeTruthy();
+    expect(screen.getByText(tRecipe('food.filter.optionsShown', { n: '0' }))).toBeTruthy();
     await user.click(screen.getByRole('radio', { name: tRecipe('food.filter.anyTime') }));
     expect((screen.getByRole('radio', { name: 'Terci' }) as HTMLInputElement).checked).toBe(false);
   });

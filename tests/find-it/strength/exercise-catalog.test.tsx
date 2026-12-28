@@ -38,7 +38,7 @@ describe('shared exercise catalog in the picker', () => {
         />
       </ToastProvider>,
     );
-    await userEvent.click(await screen.findByRole('button', { name: new RegExp(ENTRY.name) }));
+    await userEvent.click(await screen.findByRole('button', { name: new RegExp(`^${ENTRY.name}`) }));
     await waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
     expect(tags.mock.calls[0]?.[0].tags).toEqual(equipmentWords(ENTRY.equipment));
   });

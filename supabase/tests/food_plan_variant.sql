@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(18);
+select plan(19);
 
 create function tap.setp(p_op uuid, p_extra jsonb) returns jsonb language sql as $$
   select tap.call('7e000000-0000-4000-8000-0000000000c4', format('select public.food_set_plan_settings(%L::uuid, %L::jsonb)',
@@ -39,6 +39,9 @@ select is(tap.call(:t, 'select to_jsonb(count(medication_flag)) from public.food
 select is(tap.call(:c3, 'select to_jsonb(count(medication_flag)) from public.food_plan_settings'), '0'::jsonb,
   'T-018 another account reads nothing');
 select is(tap.setp('e4340000-0000-4000-8000-000000000001', '{}'), (select r from first), 'a replay answers the first result');
+
+select ok(pg_get_functiondef('public.food_set_plan_settings(uuid,jsonb)'::regprocedure) !~* '\mraise\M',
+  'QG-05 the command writes nothing to the database log');
 
 select * from finish();
 rollback;

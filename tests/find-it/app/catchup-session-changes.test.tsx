@@ -3,6 +3,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
+import { foodReferenceReads } from '@reps/domain-food';
 import { err, ok } from '@reps/shared/result';
 import type { Instant } from '@reps/shared/time';
 import { trainingPlaceKey } from '../../../apps/web/src/platform/device-preferences.ts';
@@ -93,6 +94,14 @@ describe('a session that ends or changes', () => {
     // The first account was dropped before the second one was adopted.
     expect(window.sessionStorage.getItem(NOTE)).toBeNull();
     expect(screen.queryByText(t('auth.expired'))).toBeNull();
+  });
+
+  test('sign-out removes the age and sex kept for the account (Task 933)', async () => {
+    const forget = vi.spyOn(foodReferenceReads, 'forgetProfile');
+    const identity = fakeIdentity();
+    const { user } = renderApp({ route: '/cont', account: CLIENT, data: { identity } });
+    await user.click(await screen.findByRole('button', { name: t('account.signOut') }));
+    await waitFor(() => expect(forget).toHaveBeenCalledWith(CLIENT.id));
   });
 
   test('sign-out clears the training place kept for the account', async () => {

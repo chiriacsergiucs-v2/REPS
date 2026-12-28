@@ -23291,7 +23291,7 @@
       "title": "Add the on-device image resize and re-encode helper",
       "epic": 103,
       "milestone": "v2",
-      "status": "in progress",
+      "status": "partly done",
       "needs": {
         "questions": [
           54
@@ -47842,7 +47842,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #542 merged 2026-12-27, staging deploy run 52076246795 and Food catalog import run 52076796930 succeeded; staging database holds extra facts on 17331 Open Food Facts and 8121 USDA rows and muscle groups on 1646 exercises. Screens checked on a local stack with the merged code: portion buttons, extra values, allergens, ingredients and muscle names show. Open: the extra values do not prefill the entry nutrient fields; some portion labels are raw source text. Not on production.",
+      "evidence": "PR #542 merged 2026-12-27, staging deploy run 52076246795 and Food catalog import run 52076796930 succeeded; staging database holds extra facts on 17331 Open Food Facts and 8121 USDA rows and muscle groups on 1646 exercises. Screens checked on a local stack with the merged code: portion buttons, extra values, allergens, ingredients and muscle names show. Open: the extra values do not prefill the entry nutrient fields; some portion labels are raw source text. Not on production. 2026-12-28: the prefill and the raw portion labels were done by Task 981 (PR #546).",
       "history": [
         {
           "date": "2026-12-27",
@@ -47975,7 +47975,7 @@
       "title": "Exercise catalog: category, difficulty, mechanic and force from the three sources",
       "epic": 5,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -47986,7 +47986,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "PR #552 merged; CI and Deploy of the main tip with it green on 2026-12-28 (run 52221832595, deploy 52222412336). Catalog rows after reload not checked.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48002,7 +48002,7 @@
       "title": "Open Food Facts products without a serving size: the package or piece weight as a portion",
       "epic": 5,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -48012,7 +48012,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "PR #553 merged; CI and Deploy of the main tip with it green on 2026-12-28 (run 52221832595, deploy 52222412336). Catalog rows after reload not checked.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48028,7 +48028,7 @@
       "title": "Food catalog: a category from what Open Food Facts and USDA state",
       "epic": 5,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -48038,7 +48038,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "PR #554 merged; CI and Deploy of the main tip with it green on 2026-12-28 (run 52221832595, deploy 52222412336). Catalog rows after reload not checked.",
       "history": [
         {
           "date": "2026-12-28",
@@ -48073,6 +48073,24 @@
       ],
       "was": [],
       "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 990,
+      "title": "Audit 2026-12-28: finite dates, circle invitations and locks, import script hardening, refused-resend notice, retryable lazy sections, form and announcement fixes",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "Built, stacked on PR #555; not merged, not deployed. Open: the exercise import URL still follows the upstream main branch (needs access to that repository); ts-deepmerge advisory under eas-cli waits upstream; refused-save and step-moved copy needs owner review; nothing seen on a device.",
+      "history": [],
+      "was": [],
       "sources": []
     }
   ]

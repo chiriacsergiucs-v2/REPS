@@ -61,6 +61,8 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
   const [problem, setProblem] = useState<StepProblem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [moved, setMoved] = useState<string | null>(null);
+  const moves = useRef(0);
   const inFlight = useRef(false);
   const toast = useToast();
   const [list, refused] = useFocusRefusal<HTMLOListElement>();
@@ -70,6 +72,7 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
 
   const change = (next: StepRow[]) => {
     setRows(next);
+    setMoved(null);
     setProblem(null);
     setError(null);
   };
@@ -79,6 +82,10 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
     const next = [...rows];
     next.splice(to, 0, ...next.splice(from, 1));
     change(next);
+    const text = tPrep('food.steps.moved', { from: String(from + 1), to: String(to + 1), total: String(rows.length) });
+    // Two moves can read the same; the trailing space on every other one makes the second be said too.
+    moves.current += 1;
+    setMoved(moves.current % 2 ? text : `${text}\u00a0`);
   };
 
   const save = async (): Promise<void> => {
@@ -170,6 +177,9 @@ function StepsForm(props: RecipeStepsEditorProps & { stored: PrepStep[] }): Reac
           );
         })}
       </ol>
+      <p role="status" className="visually-hidden">
+        {moved ?? ''}
+      </p>
       <p role="alert" className="field__error">
         {error ?? ''}
       </p>

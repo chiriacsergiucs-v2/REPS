@@ -49,13 +49,20 @@ export function QuestionnairePrompt(): ReactElement | null {
         }
         return;
       }
-      const connections = await data.consent.listMyConnections();
+      const [connections, answered] = await Promise.all([
+        data.consent.listMyConnections(),
+        Promise.all(
+          listed.value.map(async (questionnaire) => ({
+            questionnaire,
+            answers: await source.listAnswers(questionnaire.relationshipId),
+          })),
+        ),
+      ]);
       const today = civilDateAt(now(), data.zone ?? deviceZone());
       const found: Due[] = [];
       const unread = new Set<string>();
-      for (const questionnaire of listed.value) {
+      for (const { questionnaire, answers } of answered) {
         const dueDate = latestDueDate(questionnaire.weekday, today);
-        const answers = await source.listAnswers(questionnaire.relationshipId);
         if (!answers.ok) {
           unread.add(questionnaire.relationshipId);
           continue;

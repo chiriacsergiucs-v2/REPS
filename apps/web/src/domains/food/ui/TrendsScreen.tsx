@@ -42,6 +42,8 @@ function TrendCard(props: {
   format: (value: Decimal) => string;
 }): ReactElement {
   const { title, unit, points, format } = props;
+  // The rows (up to a year of them) are drawn only while the table is shown.
+  const [tableOpen, setTableOpen] = useState(false);
   const first = points[0];
   const last = points[points.length - 1] ?? first;
   const table = tTrends('food.trends.table', { title, unit });
@@ -74,7 +76,7 @@ function TrendCard(props: {
       </p>
       <p className="chart__axes">{tTrends('food.trends.legend')}</p>
       <StatTile label={tTrends('food.trends.average')} value={format(last.average)} unit={unit} />
-      <details className="chart__table">
+      <details className="chart__table" onToggle={(event) => setTableOpen(event.currentTarget.open)}>
         <summary>{t('chart.showTable')}</summary>
         <table>
           <caption className="visually-hidden">{table}</caption>
@@ -86,7 +88,7 @@ function TrendCard(props: {
             </tr>
           </thead>
           <tbody>
-            {points.map((p) => (
+            {(tableOpen ? points : []).map((p) => (
               <tr key={p.date}>
                 <th scope="row">{formatCivilDate(p.date, 'dayMonth')}</th>
                 <td>{format(p.value)}</td>

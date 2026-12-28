@@ -235,6 +235,7 @@ export {
   type StorySettings,
   type StorySettingsError,
 } from './data/story-settings.ts';
+export { createStoryController, type StoryChoice, type StoryController } from './data/story-controller.ts';
 // Story image content (Task 472, F-137): the chosen values of a day or a meal.
 export {
   dayStory,

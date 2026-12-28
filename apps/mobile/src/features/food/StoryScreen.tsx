@@ -5,28 +5,27 @@
 // (QG-08, EN-5). Nothing is drawn before the saved choice is read, so an excluded field never shows. The preview is the
 // picture itself, so an excluded field is not in it. There is no separate download: the share sheet saves the file.
 import {
+  createStoryController,
   dayStory,
   foodData,
   foodStorySettings,
   mealStory,
   STORY_FIELDS,
-  storyExclusions,
   type DayMacros,
   type FoodDay,
   type StoryContent,
   type StoryField,
   type StorySettings,
 } from '@reps/domain-food';
-import { t, type MessageKey } from '@reps/i18n';
+import { t } from '@reps/i18n';
 import { storyLine } from '@reps/app-core/food';
 import { tStory } from '@reps/i18n/w2food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, BackControl, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, useTheme } from '@reps/ui-native';
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { View, useWindowDimensions } from 'react-native';
-import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { sharePicture } from '../../platform/picture.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { readFailureText } from '../read-failure.ts';
@@ -99,114 +98,24 @@ type StoryProps = {
   initial: StorySettings | null;
 };
 
-/** Every field either choice leaves out: merging never puts an excluded field back into the picture. */
-const union = (a: ReadonlyArray<string>, b: ReadonlyArray<string>): ReadonlyArray<string> => [...new Set([...a, ...b])];
-const sameFields = (a: ReadonlyArray<string>, b: ReadonlyArray<string> | null): boolean =>
-  b !== null && a.length === b.length && a.every((field) => b.includes(field));
-
-/** What the screen leaves out, the saved revision it knows, and whether that choice is known to be saved. */
-type Choice = { excluded: ReadonlyArray<string>; revision: number | null; unsaved: boolean };
+/** The words of why the choice is not saved. */
+const problemText = (problem: { kind: string }): string =>
+  [t(baseCommandMessage(problem) ?? 'error.generic'), tStory('food.story.notSaved')].join(' ');
 
 function Story({ accountId, online, day, macros, initial }: StoryProps) {
   const [kind, setKind] = useState<StoryContent['kind']>('day');
   const [entryId, setEntryId] = useState<Uuid | null>(null);
-  const [choice, setChoice] = useState<Choice>(() => ({
-    excluded: storyExclusions(initial),
-    revision: initial?.revision ?? null,
-    unsaved: false,
-  }));
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<MessageKey | null>(null);
-  const [note, setNote] = useState<string | null>(null);
-  const saving = useRef(false);
-  const wanted = useRef<ReadonlyArray<string> | null>(null);
-  // The choice of the last save that got no confirmation, to tell its own commit from a change made elsewhere.
-  const attempted = useRef<ReadonlyArray<string> | null>(null);
+  const [controller] = useState(() => createStoryController({ accountId, storySettings: foodStorySettings }, initial));
+  const { excluded, saving, problem, changed } = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
 
-  // A newer saved revision read on focus replaces the choice; a choice not known to be saved keeps its exclusions.
-  if (!busy && initial && initial.revision > (choice.revision ?? 0)) {
-    setChoice({
-      excluded: choice.unsaved ? union(choice.excluded, initial.excludedFields) : initial.excludedFields,
-      revision: initial.revision,
-      unsaved: choice.unsaved,
-    });
-  }
-  const { excluded } = choice;
+  // A newer saved choice read on focus, taken over before the screen is painted; after a save when one was running.
+  useLayoutEffect(() => controller.refresh(initial), [controller, initial, saving]);
 
   const entry = day.entries.find((e) => e.id === entryId) ?? day.entries[0];
   const content = useMemo(
     () => (kind === 'meal' && entry ? mealStory(entry, excluded) : dayStory(day, macros, excluded)),
     [kind, entry, day, macros, excluded],
   );
-
-  // One save at a time, each on the revision the last one answered; a newer choice made meanwhile is sent after it.
-  // After a save that was not confirmed the revision is read again first: it may have been committed.
-  const save = async (next: ReadonlyArray<string>): Promise<void> => {
-    wanted.current = next;
-    if (saving.current) return;
-    saving.current = true;
-    setBusy(true);
-    let { revision, unsaved: reread } = choice;
-    const failed = (error: { kind: string }): void => {
-      reread = true;
-      setChoice((held) => ({ ...held, unsaved: true }));
-      setMessage(baseCommandMessage(error) ?? 'error.generic');
-    };
-    while (wanted.current) {
-      let sent: ReadonlyArray<string> = wanted.current;
-      wanted.current = null;
-      if (reread) {
-        const fresh = await foodStorySettings.getStorySettings({ accountId });
-        if (!fresh.ok) {
-          failed(fresh.error);
-          continue;
-        }
-        const other = fresh.value;
-        if (other && other.revision > (revision ?? 0) && !sameFields(other.excludedFields, attempted.current)) {
-          sent = union(sent, other.excludedFields);
-          const later = wanted.current as ReadonlyArray<string> | null;
-          if (later) wanted.current = union(later, other.excludedFields);
-          setChoice((held) => ({ ...held, excluded: union(held.excluded, other.excludedFields) }));
-          setNote(tStory('food.story.changed'));
-        }
-        revision = other?.revision ?? null;
-        reread = false;
-      }
-      const input = { excludedFields: sent, baseRevision: revision };
-      const done = await runWithPending(
-        pendingKey(accountId, 'discovery_save_story_settings', accountId, 'save'),
-        input,
-        (operationId) => foodStorySettings.saveStorySettings(input, { operationId, accountId }),
-      );
-      if (done.ok) {
-        revision = done.value.revision;
-        attempted.current = null;
-        setChoice((held) => ({ ...held, revision: done.value.revision, unsaved: false }));
-        setMessage(null);
-      } else if (done.error.kind === 'stale_revision') {
-        const { current } = done.error;
-        const merged = union(union(current.excludedFields, sent), wanted.current ?? []);
-        wanted.current = sameFields(merged, current.excludedFields) ? null : merged;
-        revision = done.error.currentRevision;
-        setChoice({ excluded: merged, revision, unsaved: wanted.current !== null });
-        setMessage(null);
-        setNote(tStory('food.story.changed'));
-      } else {
-        attempted.current = sent;
-        failed(done.error);
-      }
-    }
-    saving.current = false;
-    setBusy(false);
-  };
-
-  const toggle = (field: StoryField, shown: boolean): void => {
-    const next = shown ? excluded.filter((f) => f !== field) : [...excluded, field];
-    setChoice((held) => ({ ...held, excluded: next, unsaved: held.unsaved || !online }));
-    setNote(null);
-    if (!online && !saving.current) setMessage('error.offlineWrite');
-    else void save(next);
-  };
 
   return (
     <>
@@ -238,15 +147,15 @@ function Story({ accountId, online, day, macros, initial }: StoryProps) {
           key={field}
           label={tStory(`food.story.field.${field}`)}
           checked={!excluded.includes(field)}
-          onChange={(shown) => toggle(field, shown)}
+          onChange={(shown) => controller.toggle(field, shown, online)}
         />
       ))}
-      {message ? (
+      {problem ? (
         <View accessible accessibilityRole="alert">
-          <ErrorCaption text={[t(message), tStory('food.story.notSaved')].join(' ')} />
+          <ErrorCaption text={problemText(problem)} />
         </View>
       ) : null}
-      {note ? <AppText accessibilityLiveRegion="polite">{note}</AppText> : null}
+      {changed ? <AppText accessibilityLiveRegion="polite">{tStory('food.story.changed')}</AppText> : null}
     </>
   );
 }

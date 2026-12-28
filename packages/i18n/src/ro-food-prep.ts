@@ -27,6 +27,7 @@ export const roFoodPrep = {
   'food.steps.upName': 'Mută mai sus pasul {n}',
   'food.steps.down': 'Mută mai jos',
   'food.steps.downName': 'Mută mai jos pasul {n}',
+  'food.steps.moved': 'Pasul {from} a fost mutat pe poziția {to} din {total}.',
   'food.steps.remove': 'Șterge pasul',
   'food.steps.removeName': 'Șterge pasul {n}',
   'food.steps.save': 'Salvează pașii',

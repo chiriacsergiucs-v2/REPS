@@ -116,7 +116,7 @@ describe('Task 233 setDayReviewed', () => {
     const invalid = { kind: 'invalid', field: 'journalDate', code: 'required' };
     expect(await run(answer({ ok: false, error: invalid })).result).toEqual({ ok: false, error: invalid });
     expect(await run({ kind: 'unconfirmed' }).result).toEqual({ ok: false, error: { kind: 'unconfirmed' } });
-    expect(records.has(OP)).toBe(true);
+    expect(records.has(OP)).toBe(false); // never resent: the fingerprint would be taken later;
   });
 
   test('the trainer has no way to set a mark', () => {

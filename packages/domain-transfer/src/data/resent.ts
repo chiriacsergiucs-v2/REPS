@@ -1,6 +1,8 @@
 // What the launch resend does with the imports it got answered (G-075, D-427), once for the web and the Expo app: an
 // accepted import is done with its same-device draft, and its result is held for SCR-054 and kept on the device until
-// seen (G-133). A refused one keeps any draft, and the refusal is held and kept the same way (P1-40). Each app keeps its own resend call and sign-out guard.
+// seen (G-133). A refused one keeps any draft, and the refusal is held and kept the same way (P1-40). Any other refused
+// save is kept by the resend itself (`refused-saves.ts` in @reps/backend). Each app keeps its own resend call and sign-out
+// guard.
 import type { AccountId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { parseSentImport, type ImportSummary } from '../model/index.ts';

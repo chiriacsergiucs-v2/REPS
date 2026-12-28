@@ -17,6 +17,7 @@ import { err, ok, type Result } from '@reps/shared/result';
 import type { Invalid, OperationConflict, Transport, Unauthenticated } from '@reps/shared/errors';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
+import { keepRefusedSave, withoutRefused } from './refused-saves.ts';
 
 /** The SQL functions in `public` a command may call (contracts.md §3); each package adds its own. */
 export type CommandName =
@@ -333,21 +334,25 @@ export type ResendAnswer = { name: string; operationId: OperationId; result: Res
 /** True while the device's session is still the account's: the server takes the owner from the session. */
 const sessionIs = (accountId: AccountId): boolean => !backendConfigured() || storedSession()?.accountId === accountId;
 
-/** D-427: at launch, resends each pending command of the account with its stored id, while it stays signed in. */
+/**
+ * D-427: at launch, resends each pending command of the account with its stored id, while it stays signed in. A refused
+ * one is kept for the app's notice (`refused-saves.ts`) and is not sent again.
+ */
 export async function resendPendingCommands(
   accountId: AccountId,
   send: Send = callFunction,
 ): Promise<Result<ResendReport, DeviceStoreError>> {
   const listed = await pendingCommands.list(accountId);
   if (!listed.ok) return listed;
+  const waiting = withoutRefused(accountId, listed.value);
   const report: ResendReport = { resent: 0, answered: 0, stillPending: 0, answers: [] };
-  for (const command of listed.value) {
+  for (const command of waiting) {
     // A newer save made while this resend runs removes the record it supersedes (P1-11): it is not sent.
     const current = await pendingCommands.list(accountId);
-    if (current.ok && !current.value.some((c) => c.operationId === command.operationId)) continue;
+    if (current.ok && !current.value.some((c) => c.operationId === command.operationId && !c.refused)) continue;
     // Signed out or another account signed in during the resend: the rest waits for this account (P2-02).
     if (!sessionIs(accountId)) {
-      report.stillPending = listed.value.length - report.answered;
+      report.stillPending = waiting.length - report.answered;
       break;
     }
     report.resent += 1;
@@ -361,6 +366,7 @@ export async function resendPendingCommands(
     if (definitive) {
       report.answered += 1;
       report.answers.push({ name: command.name, operationId: command.operationId, result });
+      if (!result.ok) await keepRefusedSave(command, result.error.kind);
     } else report.stillPending += 1;
   }
   return ok(report);
@@ -396,6 +402,8 @@ export async function checkClientVersion(
     }
   }
 }
+
+export { dismissRefusedSaves, hasRefusedSaves, subscribeRefusedSaves } from './refused-saves.ts';
 
 // Per-tab pending-command store (G-027): the same operation id on a retry of an unconfirmed command.
 export {

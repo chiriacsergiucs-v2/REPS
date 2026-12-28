@@ -3,22 +3,27 @@
 import { useReduceMotion, useTheme } from '@reps/ui-native';
 import { Stack } from 'expo-router';
 import { ConsentGate, consentScreenLayout } from '../../src/features/identity/ConsentGate.tsx';
+import { RefusedSaves } from '../../src/features/RefusedSaves.tsx';
 import { HealthConsentProvider } from '../../src/session/health-consent.tsx';
+import { useSession } from '../../src/session/session.tsx';
 
 export default function AppLayout() {
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
+  const { account } = useSession();
   return (
     <HealthConsentProvider>
       <ConsentGate>
-        <Stack
-          screenLayout={consentScreenLayout}
-          screenOptions={{
-            headerShown: false,
-            animation: reduceMotion ? 'fade' : 'default',
-            contentStyle: { backgroundColor: theme.colors.surface100 },
-          }}
-        />
+        <RefusedSaves accountId={account?.id ?? null}>
+          <Stack
+            screenLayout={consentScreenLayout}
+            screenOptions={{
+              headerShown: false,
+              animation: reduceMotion ? 'fade' : 'default',
+              contentStyle: { backgroundColor: theme.colors.surface100 },
+            }}
+          />
+        </RefusedSaves>
       </ConsentGate>
     </HealthConsentProvider>
   );

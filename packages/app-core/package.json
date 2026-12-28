@@ -22,6 +22,7 @@
     "./grocery": "./src/grocery.ts",
     "./named-layouts": "./src/named-layouts.ts",
     "./plan": "./src/plan.ts",
+    "./previous-set": "./src/previous-set.ts",
     "./recipe": "./src/recipe.ts",
     "./strength": "./src/strength.ts",
     "./training-progress": "./src/training-progress.ts",

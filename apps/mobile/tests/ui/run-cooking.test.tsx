@@ -68,6 +68,15 @@ describe('grocery list', () => {
     expect(opId(send, 1)).toBe(opId(send, 0));
     expect(await box()).toBeChecked();
   });
+  it('names the recipes of the plan that gave no lines', async () => {
+    reads(null);
+    mockPorts.foodRecipes.listRecipes = jest.fn(async () => ok([recipe({ ingredients: [] })]));
+    mockPorts.foodPlans.listPlans = jest.fn(async () => ok([{ ...plan, items: [{ recipeId: RID }] }]));
+    mockPorts.foodGrocery.buildList = jest.fn(async () => ok(list()));
+    await open(<GroceryScreen />);
+    await press(tGrocery('food.grocery.fromPlan'));
+    expect(await screen.findByText(tGrocery('food.grocery.notIncluded', { names: 'Terci' }))).toBeTruthy();
+  });
   it('a confirmed tick is not followed by a re-read', async () => {
     reads();
     mockPorts.foodGrocery.checkItem = jest.fn(async () => ok(list(true, 2)));

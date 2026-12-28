@@ -64,7 +64,7 @@ describe('trends', () => {
     await open(<TrendsScreen />);
     const title = tTrends('food.trends.energy');
     await fireEvent.press(await screen.findByRole('button', { name: `${t('chart.showTable')}: ${title}` }));
-    const rows = () => screen.queryAllByText(new RegExp(tTrends('food.trends.totalOf', { unit: 'kcal' }))).length;
+    const rows = () => screen.queryAllByText(tTrends('food.trends.totalOf', { unit: 'kcal' }), { exact: false }).length;
     expect(rows()).toBe(30);
     await fireEvent.press(screen.getByRole('button', { name: `${t('workouts.loadMore')}: ${title}` }));
     expect(rows()).toBe(40);

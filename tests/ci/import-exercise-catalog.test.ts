@@ -27,6 +27,10 @@ describe('Task 931 exercise mapping', () => {
         equipment: ['barbell'],
         muscles: ['abs'],
         secondaryMuscles: [],
+        category: null,
+        difficulty: null,
+        mechanic: null,
+        force: null,
         aliases: 'Zz Squat zzalias',
       },
     ]);

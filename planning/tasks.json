@@ -47951,7 +47951,7 @@
       "title": "Allergens: keep only the declared Open Food Facts allergens, not the ones read from ingredient text",
       "epic": 5,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -47959,11 +47959,38 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "PR #551 merged; staging reload follows.",
       "history": [
         {
           "date": "2026-12-28",
           "note": "Found by the data source research of task 983."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 985,
+      "title": "Exercise catalog: category, difficulty, mechanic and force from the three sources",
+      "epic": 5,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [
+          55,
+          57
+        ],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "—",
+      "history": [
+        {
+          "date": "2026-12-28",
+          "note": "Owner request of 2026-12-27 (docs/data-sources.md)."
         }
       ],
       "was": [],

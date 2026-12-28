@@ -33,7 +33,9 @@ unless a line says so.
 ## Exercise type and difficulty
 
 - Round 1: **use** the three catalog sources' own fields (difficulty 1,646; category 1,089; mechanic 1,377; force 1,304).
-  MoveKit has no category: left empty.
+  MoveKit has no category: left empty. free-exercise-db
+  `expert` is stored as advanced; a MoveKit force other than push, pull or static is left empty. Stored in the database,
+  not shown in the app yet.
 
 ## Food categories
 

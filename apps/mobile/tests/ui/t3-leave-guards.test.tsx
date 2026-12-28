@@ -57,6 +57,7 @@ import { TrainerGoalForm } from '../../src/features/coaching/TrainerGoalForm.tsx
 import { GoalsScreen } from '../../src/features/food/GoalsScreen.tsx';
 import { PersonalFoodsScreen } from '../../src/features/food/PersonalFoodsScreen.tsx';
 import { PlanBuilderScreen } from '../../src/features/food/PlanBuilderScreen.tsx';
+import { PlanScreen } from '../../src/features/food/PlanScreen.tsx';
 import { RecipeLinkScreen } from '../../src/features/food/RecipeLinkScreen.tsx';
 import { RecipeStepsEditor } from '../../src/features/food/RecipeStepsEditor.tsx';
 import { SavedMealScreen } from '../../src/features/food/SavedMealScreen.tsx';
@@ -114,4 +115,20 @@ it.each([
   const buttons = alert.mock.calls[0]?.[2] as { style: string; onPress?: () => void }[];
   await act(async () => buttons.find((b) => b.style === 'destructive')?.onPress?.());
   expect(mockDispatch).toHaveBeenCalledWith(action);
+});
+
+it('week plan: asks once a meal was added and not saved', async () => {
+  mockReads.listPlans = [];
+  mockReads.listRecipes = [{ id: 'r1', name: 'Terci', items: [], portions: '2', sourceUrl: null, revision: 1 }];
+  mockReads.listMealSlots = [{ id: 's1', label: 'Cină', position: 1 }];
+  await renderInSession(<PlanScreen />, fakeIdentity({ restoreSession: async () => ok(session) }));
+  await fireEvent.press(await screen.findByRole('button', { name: tPlan('food.plan.add') }));
+  expect(mockGuard.on).toBe(false);
+  await fireEvent.press(screen.getByRole('radio', { name: 'Terci' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'Cină' }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: t('food.weekday.1') }));
+  await fireEvent.changeText(screen.getByLabelText(`${t('food.detail.portion')} (${t('food.measure.g')})`), '200');
+  const adds = screen.getAllByRole('button', { name: tPlan('food.plan.add') });
+  await fireEvent.press(adds[adds.length - 1] as (typeof adds)[number]);
+  expect(mockGuard.on).toBe(true);
 });

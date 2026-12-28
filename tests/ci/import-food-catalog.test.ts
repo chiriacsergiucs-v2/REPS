@@ -15,6 +15,8 @@ const HEADER = [
   'countries_tags',
   'energy-kcal_100g',
   'energy-kj_100g',
+  'quantity',
+  'product_quantity',
   'energy_100g',
   'proteins_100g',
   'fat_100g',

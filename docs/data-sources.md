@@ -58,6 +58,8 @@ unless a line says so.
   data: the import read Open Food Facts `allergens_en`, which also holds allergens read out of ingredient text (15 of 25
   sampled such products had no declared allergen). Decision: read `allergens` only and reload, so those are cleared.
   Fewer products show allergens.
+- Rounds 2 and 3: **not found**. Official menu datasets state dish allergens without energy or a matching id;
+  manufacturer files have no reuse licence. Generic foods and Romanian dishes stay without allergens.
 
 ## Recipes
 

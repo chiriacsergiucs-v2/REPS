@@ -51,6 +51,32 @@ const ALLERGENS = new Map(
   }),
 );
 
+const round1 = (grams) => Math.round(grams * 10) / 10;
+const inRange = (grams) => grams >= 1 && grams <= 2000;
+const GRAMS = /^(\d+(?:[.,]\d+)?)\s*(g|gr|grame|kg)\.?\s*,?\s*[e℮]?$/i;
+const MULTIPACK = /^\d+\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*(?:g|gr|grame)\.?\s*[e℮]?$/i;
+const number = (text) => Number(text.replace(',', '.'));
+
+function servingPortion(cell) {
+  const size = cell('servingSize').slice(0, 40).trim();
+  const stated = size.match(GRAMS);
+  const grams = Number(cell('servingQuantity')) || (stated && stated[2].toLowerCase() !== 'kg' ? number(stated[1]) : 0);
+  return inRange(grams) ? { label: size || 'porție', grams: round1(grams) } : null;
+}
+
+// Without a serving size, the weight printed on the pack: a package, never called a serving. Volumes are left out,
+// since grams would need a density. `product_quantity` (the export's own reading) has to agree.
+function packagePortion(cell) {
+  const text = cell('quantity');
+  const piece = text.match(MULTIPACK);
+  if (piece) return inRange(number(piece[1])) ? { label: '1 bucată', grams: round1(number(piece[1])) } : null;
+  const whole = text.match(GRAMS);
+  if (!whole) return null;
+  const grams = number(whole[1]) * (whole[2].toLowerCase() === 'kg' ? 1000 : 1);
+  const agrees = Math.abs(grams - Number(cell('productQuantity') || NaN)) <= 0.5;
+  return agrees && inRange(grams) ? { label: '1 ambalaj', grams: round1(grams) } : null;
+}
+
 /** What the product states beyond energy and macros; null when it states nothing. */
 export function facts(cell) {
   const out = {};
@@ -66,11 +92,8 @@ export function facts(cell) {
   if (allergens.length) out.allergens = allergens;
   const ingredients = cell('ingredients').replaceAll('\0', '').slice(0, 1000).trim();
   if (ingredients) out.ingredients = ingredients;
-  const grams = Number(cell('servingQuantity'));
-  if (grams >= 1 && grams <= 2000) {
-    const label = cell('servingSize').slice(0, 40).trim();
-    out.portions = [{ label: label || 'porție', grams: Math.round(grams * 10) / 10 }];
-  }
+  const portion = servingPortion(cell) ?? packagePortion(cell);
+  if (portion) out.portions = [portion];
   return Object.keys(out).length ? out : null;
 }
 
@@ -89,6 +112,8 @@ const COLUMNS = {
   ingredients: 'ingredients_text',
   servingSize: 'serving_size',
   servingQuantity: 'serving_quantity',
+  quantity: 'quantity',
+  productQuantity: 'product_quantity',
   stores: 'stores',
   energyKcalPer100g: 'energy-kcal_100g',
   energyKj: 'energy-kj_100g',

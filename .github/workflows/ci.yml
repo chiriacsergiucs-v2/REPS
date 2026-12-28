@@ -350,6 +350,8 @@ jobs:
         run: pnpm --filter @reps/mobile run test
       - name: Bundle the app for iOS and Android (Metro, expo export)
         run: pnpm mobile:export
+      - name: A feature that is off leaves the native bundle (T-201, Task 210)
+        run: pnpm check:mobile-leave-out
 
   dashboard_build:
     name: S4 dashboard build

@@ -13,6 +13,7 @@ const OWN_STEP = new Set([
   'check:workflows',
   'check:quarantine',
   'check:mobile',
+  'check:mobile-leave-out',
   'check:maestro',
 ]);
 

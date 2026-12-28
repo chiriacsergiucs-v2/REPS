@@ -44,13 +44,13 @@ unless a line says so.
 
 - Round 1: **use** Open Food Facts `pnns_groups_2`, then `categories_tags` (about 10,400 rows), and USDA food categories
   (8,167). The 265 Romanian dishes have no source category: left empty, none assigned by us. Eggs share a category with
-  dairy, as USDA states them together. Stored in the database, not shown in the app yet.
+  dairy, as USDA states them together. Shown in the catalog search results and the comparison.
 
 ## Vitamins and minerals
 
 - Round 1: **use** USDA FoodData Central (CC0; 8,141 rows) and Open Food Facts (about 2,800 rows). A value below 0 or
-  above a plausible bound is left empty (scripts/ops/food-micronutrients.mjs). Stored in the database, not shown in the
-  app yet.
+  above a plausible bound is left empty (scripts/ops/food-micronutrients.mjs). Shown per 100 g on the form filled from a
+  product.
 
 ## Product photos
 
@@ -59,7 +59,8 @@ unless a line says so.
 - Round 2: **use** Wikimedia Commons photos of Wikidata items that carry the food's FoodData Central id or NDB number,
   CC0 or CC BY, for generic USDA foods only (table `food_images`, database as for exercise images). Each was checked by
   eye; packaging, brands, living animals, whole trees and a CC BY file without an author were dropped. A photo is
-  representative, not the exact preparation. Not shown in the app yet; a screen that shows one must show its credit.
+  representative, not the exact preparation. Shown on the form filled from a product, with its author, licence (linked)
+  and source.
 
 ## Allergens
 

@@ -341,8 +341,11 @@ export function FoodEntryScreen({
           {`${t('food.catalog.check')} ${t('food.catalog.attribution')}`}
         </AppText>
       ) : null}
-      {product?.facts && tab === 'manual' ? (
+      {product && tab === 'manual' ? (
         <ProductFacts
+          key={product.id}
+          productId={product.id}
+          name={product.name}
           facts={product.facts}
           onPortion={(portionQuantity) => !locked && update({ portionQuantity, portionMeasure: 'g' })}
         />

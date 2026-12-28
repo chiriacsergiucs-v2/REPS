@@ -144,7 +144,8 @@ insert into tap.exposed_function values
 -- food catalog reads (Tasks 248, 252); one statement of its own.
 insert into tap.exposed_function values
   ('public.food_search_catalog(text,integer,boolean)'),                   -- C-FO-72 (Task 248)
-  ('public.food_lookup_gtin(text)');                              -- C-FO-73 (Task 252)
+  ('public.food_lookup_gtin(text)'),                              -- C-FO-73 (Task 252)
+  ('public.food_catalog_extras(uuid)');                           -- C-FO-102
 -- food recent entries and text match (Tasks 262, 264); one statement of its own.
 insert into tap.exposed_function values
   ('public.food_recent_entries(integer)'),                         -- C-FO-79 (Task 262)

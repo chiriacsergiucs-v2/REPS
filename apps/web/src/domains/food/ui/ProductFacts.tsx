@@ -1,10 +1,20 @@
 // What the source states beyond energy and macros (F-005): portion weights to pick, extra values per 100 g, declared
-// allergens and ingredients. A value the source lacks is not shown, never zero (BR-008).
-import type { ReactElement } from 'react';
-import { portionText, type CatalogFacts } from '@reps/domain-food';
-import { formatDecimal, t } from '@reps/i18n';
+// allergens and ingredients. A value the source lacks is not shown, never zero (BR-008). Vitamins, minerals and the photo
+// are read only when the person opens their disclosure.
+import { useCallback, useState, type ReactElement } from 'react';
+import {
+  catalogReads,
+  licenceUrl,
+  MICRONUTRIENT_KEYS,
+  portionText,
+  type CatalogFacts,
+  type CatalogImage,
+  type CatalogReads,
+} from '@reps/domain-food';
+import { formatAmount, formatDecimal, t } from '@reps/i18n';
 import { canonicalDecimal } from '@reps/shared/decimal';
-import { Button } from '../../../ui-kit/index.ts';
+import { Button, LoadingState, readFailureText, ReadError, useLoad } from '../../../ui-kit/index.ts';
+import './food.css';
 
 const EXTRAS = ['fiber', 'sugar', 'saturatedFat', 'salt'] as const;
 const text = (value: number) => formatDecimal(canonicalDecimal(String(value)));
@@ -14,22 +24,85 @@ function button(portion: { label: string; grams: number }): string {
   return label ? t('food.facts.portion', { label, grams }) : t('food.facts.portionGrams', { grams });
 }
 
+type ExtrasReads = Pick<CatalogReads, 'readProductExtras'>;
+
+function Photo({ image, name }: { image: CatalogImage; name: string }): ReactElement {
+  const licence = licenceUrl(image.licence);
+  return (
+    <figure className="food__photo">
+      <img src={`data:image/webp;base64,${image.data}`} alt={t('food.extras.photoAlt', { name })} />
+      <figcaption className="food__meta">
+        {t('food.extras.credit', { author: image.attribution })}
+        {' · '}
+        {licence ? (
+          <a className="link" href={licence} target="_blank" rel="noopener noreferrer">
+            {image.licence}
+          </a>
+        ) : (
+          image.licence
+        )}
+        {' · '}
+        <a className="link" href={image.sourceUrl} target="_blank" rel="noopener noreferrer">
+          {t('food.extras.photoSource')}
+        </a>
+      </figcaption>
+    </figure>
+  );
+}
+
+function ExtrasBody({ productId, name, reads }: { productId: string; name: string; reads: ExtrasReads }): ReactElement {
+  const read = useCallback(() => reads.readProductExtras(productId), [reads, productId]);
+  const [load, reload] = useLoad(read);
+  if (load.status === 'loading') return <LoadingState rows={2} />;
+  if (load.status === 'error') return <ReadError text={readFailureText(load.error)} onRetry={reload} />;
+  const { micronutrients, images } = load.value;
+  const amounts = MICRONUTRIENT_KEYS.flatMap((key) => {
+    const value = micronutrients?.[key];
+    return value === undefined ? [] : [{ key, text: t(`food.micro.${key}`, { value: formatAmount(value) }) }];
+  });
+  if (amounts.length === 0 && images.length === 0) return <p className="food__meta">{t('food.extras.none')}</p>;
+  return (
+    <>
+      {images.map((image) => (
+        <Photo key={image.sourceUrl} image={image} name={name} />
+      ))}
+      {amounts.length ? (
+        <>
+          <p className="food__meta">{t('food.extras.micronutrients')}</p>
+          <ul>
+            {amounts.map((amount) => (
+              <li key={amount.key}>{amount.text}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </>
+  );
+}
+
 export function ProductFacts({
+  productId,
+  name,
   facts,
   onPortion,
+  reads = catalogReads,
 }: {
-  facts: CatalogFacts;
+  productId: string;
+  name: string;
+  facts?: CatalogFacts | null | undefined;
   onPortion(grams: string): void;
+  reads?: ExtrasReads;
 }): ReactElement {
+  const [open, setOpen] = useState(false);
   const extras = EXTRAS.flatMap((key) => {
-    const value = facts[key];
+    const value = facts?.[key];
     return value === undefined ? [] : [t(`food.facts.${key}`, { value: text(value) })];
   });
   return (
     <div className="food">
-      {facts.portions?.length ? (
-        <div className="food__row" role="group" aria-label={t('food.facts.portions')}>
-          {facts.portions.map((portion) => (
+      {facts?.portions?.length ? (
+        <div className="food__row" role="group" aria-label={t('food.facts?.portions')}>
+          {facts?.portions.map((portion) => (
             <Button
               key={portion.label}
               variant="secondary"
@@ -41,14 +114,18 @@ export function ProductFacts({
         </div>
       ) : null}
       {extras.length ? <p className="food__meta">{[t('food.facts.per100'), extras.join(' · ')].join(': ')}</p> : null}
-      {facts.allergens?.length ? (
+      {facts?.allergens?.length ? (
         <p className="food__meta">
           {t('food.facts.allergens', { list: facts.allergens.map((code) => t(`food.allergen.${code}`)).join(', ') })}
         </p>
       ) : null}
-      {facts.ingredients ? (
+      {facts?.ingredients ? (
         <p className="food__meta">{t('food.facts.ingredients', { list: facts.ingredients })}</p>
       ) : null}
+      <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+        <summary>{t('food.extras.title')}</summary>
+        {open ? <ExtrasBody productId={productId} name={name} reads={reads} /> : null}
+      </details>
     </div>
   );
 }

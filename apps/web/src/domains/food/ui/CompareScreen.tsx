@@ -127,6 +127,12 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
                   {chosen.map((food, index) => (
                     <th key={index} scope="col">
                       {food?.name ?? tFoodMarks('food.compare.notChosen')}
+                      {food?.category ? (
+                        <>
+                          <br />
+                          <span className="food__meta">{t(`food.category.${food.category}`)}</span>
+                        </>
+                      ) : null}
                     </th>
                   ))}
                 </tr>

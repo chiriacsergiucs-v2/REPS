@@ -198,6 +198,7 @@ function Result({
         label={[
           product.name,
           ...(product.brand ? [product.brand] : []),
+          ...(product.category ? [t(`food.category.${product.category}`)] : []),
           product.energyKcalPer100g === null
             ? t('food.catalog.search.noEnergy')
             : t('food.catalog.search.perHundred', { energy: energyText(product.energyKcalPer100g, 'kcal') }),

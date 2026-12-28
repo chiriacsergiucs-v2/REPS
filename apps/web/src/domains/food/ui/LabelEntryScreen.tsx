@@ -445,8 +445,11 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
         </>
       ) : null}
       {__FEATURE_F_100__ && product && tab === 'manual' ? <NutriScoreBadge product={product} /> : null}
-      {product?.facts && tab === 'manual' ? (
+      {product && tab === 'manual' ? (
         <ProductFacts
+          key={product.id}
+          productId={product.id}
+          name={product.name}
           facts={product.facts}
           onPortion={(portionQuantity) => !locked && update({ portionQuantity, portionMeasure: 'g' })}
         />

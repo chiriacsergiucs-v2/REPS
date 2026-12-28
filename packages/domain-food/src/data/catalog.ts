@@ -6,12 +6,14 @@ import { canonicalDecimal, type Decimal } from '@reps/shared/decimal';
 import type { NotFound } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { Instant } from '@reps/shared/time';
-import { CATALOG_PAGE, type CatalogProduct } from '../model/catalog.ts';
+import { CATALOG_PAGE, type CatalogExtras, type CatalogProduct } from '../model/catalog.ts';
 
 export interface CatalogReads {
   /** Products whose name has a word starting with each word of the query, by name, at most `CATALOG_PAGE`. */
   searchCatalog(query: string, verifiedOnly?: boolean): Promise<Result<CatalogProduct[], ReadError>>;
   lookupGtin(code: string): Promise<Result<CatalogProduct, NotFound | ReadError>>;
+  /** One product's vitamins, minerals and photos. */
+  readProductExtras(productId: string): Promise<Result<CatalogExtras, NotFound | ReadError>>;
 }
 
 const decimal = (raw: string | null): Decimal | null => (raw === null ? null : canonicalDecimal(raw));
@@ -49,6 +51,13 @@ export const catalogReads: CatalogReads = {
     if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as Body<CatalogProduct>;
     if (body.ok) return ok(toCatalogProduct(body.value));
+    return err(body.error.kind === 'not_found' ? { kind: 'not_found' } : refused(body.error.kind));
+  },
+  async readProductExtras(productId) {
+    const outcome = await callFunction('food_catalog_extras', { p_id: productId });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
+    const body = outcome.body as Body<CatalogExtras>;
+    if (body.ok) return ok(body.value);
     return err(body.error.kind === 'not_found' ? { kind: 'not_found' } : refused(body.error.kind));
   },
 };

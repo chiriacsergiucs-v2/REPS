@@ -130,6 +130,7 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
           <span className="food__meta">
             {[
               product.brand,
+              product.category ? t(`food.category.${product.category}`) : null,
               product.energyKcalPer100g === null
                 ? t('food.catalog.search.noEnergy')
                 : t('food.catalog.search.perHundred', { energy: energyText(product.energyKcalPer100g, 'kcal') }),

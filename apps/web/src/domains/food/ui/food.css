@@ -406,3 +406,13 @@ p > .food__energy {
   font-size: var(--text-title-size);
   overflow-wrap: anywhere;
 }
+
+/* The representative photo of a product and its credit. */
+.food__photo {
+  margin: 0;
+}
+.food__photo img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}

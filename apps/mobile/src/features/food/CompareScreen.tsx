@@ -93,6 +93,15 @@ export function CompareScreen() {
           {chosen[0] && chosen[1] ? (
             <>
               <AppText accessibilityRole="header">{tFoodMarks('food.compare.per100g')}</AppText>
+              {stacked
+                ? chosen.map((food, index) =>
+                    food?.category ? (
+                      <AppText key={index} variant="caption" color="muted">
+                        {`${food.name}: ${t(`food.category.${food.category}`)}`}
+                      </AppText>
+                    ) : null,
+                  )
+                : null}
               {stacked ? null : (
                 <View style={row}>
                   <View style={cell} />
@@ -101,6 +110,11 @@ export function CompareScreen() {
                       <AppText variant="caption" color="muted">
                         {food?.name ?? tFoodMarks('food.compare.notChosen')}
                       </AppText>
+                      {food?.category ? (
+                        <AppText variant="caption" color="muted">
+                          {t(`food.category.${food.category}`)}
+                        </AppText>
+                      ) : null}
                     </View>
                   ))}
                 </View>

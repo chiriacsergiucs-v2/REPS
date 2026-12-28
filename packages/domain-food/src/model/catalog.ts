@@ -37,6 +37,78 @@ export type CatalogAllergen =
   | 'sulphites'
   | 'lupin';
 
+/** The source's food category, as the database allows it. */
+export type FoodCategory =
+  | 'dairy_eggs'
+  | 'meat'
+  | 'fish'
+  | 'vegetables'
+  | 'fruit'
+  | 'nuts_seeds'
+  | 'cereals'
+  | 'sweets'
+  | 'salty_snacks'
+  | 'fats'
+  | 'sauces_soups_spices'
+  | 'drinks'
+  | 'alcohol'
+  | 'ready_meals'
+  | 'other';
+
+/** Vitamins and minerals per 100 g, in display order; the unit is the key's suffix. */
+export const MICRONUTRIENT_KEYS = [
+  'vitamin_a_ug',
+  'vitamin_d_ug',
+  'vitamin_e_mg',
+  'vitamin_k_ug',
+  'vitamin_c_mg',
+  'vitamin_b1_mg',
+  'vitamin_b2_mg',
+  'niacin_mg',
+  'pantothenic_acid_mg',
+  'vitamin_b6_mg',
+  'biotin_ug',
+  'folate_ug',
+  'vitamin_b12_ug',
+  'choline_mg',
+  'calcium_mg',
+  'phosphorus_mg',
+  'magnesium_mg',
+  'potassium_mg',
+  'chloride_mg',
+  'iron_mg',
+  'zinc_mg',
+  'copper_mg',
+  'manganese_mg',
+  'selenium_ug',
+  'iodine_ug',
+  'molybdenum_ug',
+  'fluoride_ug',
+] as const;
+export type MicronutrientKey = (typeof MICRONUTRIENT_KEYS)[number];
+
+/** A representative photo of a food, with the credit its licence asks for. */
+export type CatalogImage = {
+  licence: string;
+  attribution: string;
+  sourceUrl: string;
+  /** Base64 of a WebP file. */
+  data: string;
+};
+
+/** What one product has beyond the search answer; a key the source lacks is absent, never zero (BR-008). */
+export type CatalogExtras = {
+  micronutrients: Partial<Record<MicronutrientKey, number>> | null;
+  images: CatalogImage[];
+};
+
+/** The deed of a stored licence name ("CC BY 4.0", "CC0"); null for a name this does not know. */
+export function licenceUrl(licence: string): string | null {
+  if (licence === 'CC0') return 'https://creativecommons.org/publicdomain/zero/1.0/';
+  const version = /^CC BY (\d\.\d)$/.exec(licence)?.[1];
+  return version ? `https://creativecommons.org/licenses/by/${version}/` : null;
+}
+
 export type CatalogProduct = {
   id: Uuid;
   source: CatalogSource;
@@ -56,6 +128,8 @@ export type CatalogProduct = {
   brand?: string | null;
   /** Null when the source states nothing more, absent on a read that does not carry it. */
   facts?: CatalogFacts | null;
+  /** Null when the source states no category, absent on a read that does not carry it. */
+  category?: FoodCategory | null;
 };
 
 /** The source facts that are also entry nutrient fields (F-094). */

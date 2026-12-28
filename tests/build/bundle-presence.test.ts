@@ -71,6 +71,22 @@ describe('T-201 disabled features are absent from the bundle', () => {
     expect(js).toContain('food-water-title');
   });
 
+  test('T-201 a build without F-073 carries no questionnaire command while the food day stays', async () => {
+    const chunk = (files: Record<string, string>) =>
+      Object.keys(files).filter((name) => name.includes('QuestionnairePrompt'));
+    expect(chunk((await buildApp()).files)).not.toEqual([]);
+    const off = await buildApp({ disable: ['F-073'] });
+    expect(chunk(off.files)).toEqual([]);
+    expect(scripts(off)).toContain('/mancare');
+  });
+
+  test('T-201 a build that leaves dictation out carries no speech recognition', async () => {
+    expect(scripts(await buildApp())).toContain('SpeechRecognition');
+    const js = scripts(await buildApp({ env: { VITE_LEAVE_OUT: 'dictation' } }));
+    expect(js).not.toContain('SpeechRecognition');
+    expect(js).toContain('/mancare');
+  });
+
   test('T-201 a build with F-119 disabled carries no recipe link screen while the food day stays', async () => {
     expect(scripts(await buildApp())).toContain('recipe-source-saved');
     const js = scripts(await buildApp({ disable: ['F-119'] }));

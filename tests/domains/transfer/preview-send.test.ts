@@ -1,6 +1,13 @@
 // The steps of "Importă" (SCR-053; SM-5 rows 11, 20, 22; BR-019) over the wizard store.
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { EMPTY_MAPPING, fixImportRow, prepareImport, sendPendingImport, type PreviewRow } from '@reps/domain-transfer';
+import {
+  EMPTY_MAPPING,
+  fixImportRow,
+  prepareImport,
+  sendPendingImport,
+  type PreviewRow,
+  sentImportFor,
+} from '@reps/domain-transfer';
 import { resetWizard, updateWizard, wizardState } from '../../../packages/domain-transfer/src/data/wizard-store.ts';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { IanaZone } from '@reps/shared/time';
@@ -95,5 +102,19 @@ describe('sendPendingImport', () => {
     await sendPendingImport({ importWorkouts: async () => ({ ok: false, error: { kind } as never }) }, ME, on);
     expect(wizardState()).toMatchObject({ phase: 'editing', pending: null, result: null });
     expect(on.refused).toHaveBeenCalledExactlyOnceWith(reason);
+  });
+});
+
+describe('leaving the import while it is sending', () => {
+  test('the answer is kept for SCR-050 and the screen callbacks are not run', async () => {
+    updateWizard({ pending });
+    const on = callbacks();
+    const importWorkouts = vi.fn(async () => {
+      resetWizard();
+      return { ok: true as const, value: { batchId: 'b' } as never };
+    });
+    await sendPendingImport({ importWorkouts }, ME, on);
+    expect(on.stored).not.toHaveBeenCalled();
+    expect(sentImportFor(ME)).toEqual({ batchId: 'b' });
   });
 });

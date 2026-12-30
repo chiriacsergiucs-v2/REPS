@@ -63,6 +63,11 @@ begin
   return v_done;
 end $$;
 
+create function private.consent_bind_invitation(p_invitation_id uuid, p_invitee_id uuid) returns void
+language sql security definer set search_path = '' as $$
+  insert into private.invitation_bindings (invitation_id, invitee_id) values (p_invitation_id, p_invitee_id);
+$$;
+
 -- acceptInquiry, redefined whole from 20261231700000_discovery_accept_inquiry.sql: the invitation is bound to the
 -- inquirer, and no token or code is answered, since neither could redeem it.
 create or replace function public.discovery_accept_inquiry(p_operation_id uuid, p_inquiry_id uuid, p_label text)
@@ -92,7 +97,7 @@ begin
     update public.discovery_inquiries
        set status = 'accepted', invitation_id = (v_invite#>>'{value,invitationId}')::uuid, updated_at = now()
      where id = q.id returning * into q;
-    insert into private.invitation_bindings (invitation_id, invitee_id) values (q.invitation_id, q.account_id);
+    perform private.consent_bind_invitation(q.invitation_id, q.account_id);
   end if;
   return private.op_finish(p_operation_id, private.ok(
     jsonb_build_object('inquiryId', q.id, 'status', q.status, 'invitationId', q.invitation_id)));

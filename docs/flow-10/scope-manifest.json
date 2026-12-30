@@ -14,7 +14,7 @@
     },
     "features": {
       "path": "docs/flow-02/features.json",
-      "sha256": "ce8b91e76aef6bab9a3b0c2192eb7afa426b830525214117c55590434b5793de"
+      "sha256": "1de0aa2eeb1e0ed0a4dd03333d08ad67939c3fe28d12993af74452091a949c46"
     },
     "specs": {
       "path": "docs/flow-03/functional-specs.md",

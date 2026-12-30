@@ -1,6 +1,6 @@
-// PostToolUse hook for Edit and Write: formats the edited file with the repository's own Prettier,
-// so `pnpm format:check` does not fail later. Skips silently when dependencies are not installed,
-// the file is outside the project or Prettier ignores it. Never blocks: always exits 0.
+// PostToolUse hook for Edit and Write: formats the edited file with the repository's own Biome or
+// Prettier, so the format check does not fail later. Skips silently when dependencies are not
+// installed, the file is outside the project or the formatter ignores it. Always exits 0.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -17,11 +17,17 @@ try {
 }
 
 const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-const prettier = path.join(root, 'node_modules/.bin/prettier');
-const inside = file && !path.relative(root, path.resolve(root, file)).startsWith('..');
+const relative = file && path.relative(root, path.resolve(root, file));
+const outside = !relative || relative.startsWith('..') || path.isAbsolute(relative);
+if (outside || !existsSync(path.join(root, relative))) process.exit(0);
 
-if (inside && existsSync(file) && existsSync(prettier)) {
-  spawnSync(prettier, ['--write', '--ignore-unknown', '--log-level', 'silent', file], {
-    cwd: root,
-  });
+const bin = (name) => path.join(root, 'node_modules/.bin', name);
+// `./` keeps a file whose name starts with a dash from being read as an option.
+const target = `./${relative}`;
+if (existsSync(bin('biome'))) {
+  const flags = ['--write', '--files-ignore-unknown=true', '--no-errors-on-unmatched'];
+  spawnSync(bin('biome'), ['format', ...flags, target], { cwd: root });
+} else if (existsSync(bin('prettier'))) {
+  const flags = ['--write', '--ignore-unknown', '--log-level', 'silent'];
+  spawnSync(bin('prettier'), [...flags, target], { cwd: root });
 }

@@ -429,6 +429,9 @@ importers:
       '@reps/domain-food':
         specifier: workspace:*
         version: link:../domain-food
+      '@reps/domain-identity':
+        specifier: workspace:*
+        version: link:../domain-identity
       '@reps/domain-strength':
         specifier: workspace:*
         version: link:../domain-strength
@@ -468,6 +471,9 @@ importers:
       '@reps/domain-consent':
         specifier: workspace:*
         version: link:../domain-consent
+      '@reps/domain-food':
+        specifier: workspace:*
+        version: link:../domain-food
       '@reps/domain-strength':
         specifier: workspace:*
         version: link:../domain-strength

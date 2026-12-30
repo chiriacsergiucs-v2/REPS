@@ -29,7 +29,7 @@ import {
   useFocusRefusal,
   ReadError,
 } from '../../../ui-kit/index.ts';
-import { mealTargetText } from './MealTargetLines.tsx';
+import { mealTargetText } from '@reps/app-core/meal-targets';
 import { baseCommandMessage, decimalText, type FoodContext } from './shared.ts';
 import './food.css';
 

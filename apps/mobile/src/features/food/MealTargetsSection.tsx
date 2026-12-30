@@ -2,6 +2,7 @@
 // food/ui/MealTargetsSection.tsx and MealTargetLines.tsx): each meal with its kcal total against its target on a date
 // (BR-010, nothing converted, D-302) and, on the goals screen, the form that sets a target from a date. One save per
 // intent (ADR-010). Offline the sections add no alert of their own; they keep what they loaded, or show nothing.
+import { mealTargetText } from '@reps/app-core/meal-targets';
 import { t } from '@reps/i18n';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
 import { tSlot } from '@reps/i18n/w4food';
@@ -11,8 +12,6 @@ import {
   foodMealSlots,
   foodMealTargets,
   formatAmount,
-  formatEnergy,
-  mealTargetProgress,
   readOrSeedMealSlots,
   resolveMealTarget,
   validateGoalInput,
@@ -36,25 +35,6 @@ import { endsAccess } from '../use-foreground.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { commandMessage } from './shared.ts';
-
-/** The slot's line on a date: the total against the target, the target alone without a kcal entry, else no target. */
-function mealTargetText(
-  targets: ReadonlyArray<MealTarget>,
-  slot: MealSlot,
-  date: CivilDate,
-  entries: ReadonlyArray<FoodEntry>,
-): string {
-  const target = resolveMealTarget({ targets, mealSlotId: slot.id, date });
-  if (!target) return tMealTargets('food.mealTargets.none', { meal: slot.label });
-  const progress = mealTargetProgress({ targets, mealSlotId: slot.id, date, entries });
-  const values = { meal: slot.label, target: formatEnergy(target.energyKcal) };
-  const total = progress?.total ?? null;
-  const line =
-    total === null
-      ? tMealTargets('food.mealTargets.target', values)
-      : tMealTargets('food.mealTargets.progress', { ...values, logged: formatEnergy(total) });
-  return progress?.hasKj ? `${line} · ${tMealTargets('food.mealTargets.kj')}` : line;
-}
 
 const macrosText = (target: MealTarget): string => {
   const macros = [
@@ -114,7 +94,7 @@ export function MealTargetLines(props: {
       {slots
         .filter((slot) => resolveMealTarget({ targets, mealSlotId: slot.id, date }))
         .map((slot) => (
-          <AppText key={slot.id}>{mealTargetText(targets, slot, date, entries)}</AppText>
+          <AppText key={slot.id}>{mealTargetText({ targets, slot, date, entries })}</AppText>
         ))}
     </>
   );
@@ -237,7 +217,9 @@ export function MealTargetsSection({
         const macros = target ? macrosText(target) : '';
         return (
           <AppText key={slot.id}>
-            {[mealTargetText(loaded.targets, slot, today, loaded.entries), macros].filter(Boolean).join(' · ')}
+            {[mealTargetText({ targets: loaded.targets, slot, date: today, entries: loaded.entries }), macros]
+              .filter(Boolean)
+              .join(' · ')}
           </AppText>
         );
       })}

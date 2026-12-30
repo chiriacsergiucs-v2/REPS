@@ -120,7 +120,7 @@ export function colors(seed: number, mode: Mode): Tokens {
 }
 
 const RADII = ['0rem', '0.25rem', '0.45rem', '0.625rem', '0.875rem', '1.25rem'] as const;
-export const FONTS = [
+const FONTS = [
   ['System', 'ui-sans-serif, system-ui, sans-serif'],
   ['Humanist', 'Seravek, "Gill Sans Nova", Ubuntu, Calibri, sans-serif'],
   ['Geometric', 'Avenir, Montserrat, Corbel, "URW Gothic", sans-serif'],

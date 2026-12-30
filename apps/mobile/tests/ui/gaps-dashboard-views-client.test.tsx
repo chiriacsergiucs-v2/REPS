@@ -92,6 +92,7 @@ beforeEach(() => {
   mockSeries.getDailySeries.mockResolvedValue(ok([]));
   mockStrength.listSessions = jest.fn(async () => ok([]));
   mockStrength.listExerciseSessions = jest.fn(async () => ok([]));
+  mockStrength.listRecentRecords = jest.fn(async () => ok([]));
   mockStrength.listExercises = jest.fn(async () => ok(EXERCISES));
   mockStrength.reminders = jest.fn(async () => ok([]));
   mockCoaching.listUnreadNotes.mockResolvedValue(ok([]));
@@ -105,7 +106,7 @@ describe('a failed read is an error with Retry, and Retry reads again', () => {
     ['fasting', () => mockFood, 'getFasts'],
     ['last_session', () => mockStrength, 'listSessions'],
     ['workout_calendar', () => mockStrength, 'listSessions'],
-    ['personal_records', () => mockStrength, 'listSessions'],
+    ['personal_records', () => mockStrength, 'listRecentRecords'],
     ['exercise_progress', () => mockStrength, 'listExercises'],
     ['trainer_note', () => mockCoaching, 'listUnreadNotes'],
     ['nutrients_vs_targets', () => mockFood, 'getNutrientTargets'],
@@ -202,9 +203,10 @@ describe('the nine catalogue widgets', () => {
     const first = await open('personal_records');
     expect(await text(tWidgets('widgets.records.empty'))).toBeTruthy();
     await first.unmount();
-    mockStrength.listSessions?.mockResolvedValue(ok([workout('s1', '2026-12-07', '100')]));
-    mockStrength.listExerciseSessions?.mockResolvedValue(ok([workout('s1', '2026-12-07', '100')]));
+    const best = { sessionId: 's1', sessionDate: '2026-12-07', setId: 'set1', loadValue: '100', loadUnit: 'kg' };
+    mockStrength.listRecentRecords?.mockResolvedValue(ok([{ id: SQUAT, best }]));
     await open('personal_records');
+    expect(mockStrength.listRecentRecords).toHaveBeenLastCalledWith(3);
     await fireEvent.press(await screen.findByRole('button', { name: /^Genuflexiuni 100 kg/ }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/strength/exercise/[exerciseId]',

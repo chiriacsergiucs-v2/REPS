@@ -98,7 +98,7 @@ function ExportRoute(): ReactElement | null {
   );
 }
 
-export function transferScreen(routeId: string): ReactElement | null {
+function transferScreen(routeId: string): ReactElement | null {
   if (__FEATURE_F_023__) {
     const screens: Record<string, (ctx: TransferContext) => ReactElement | null> = {
       'RT-26': (ctx) => <FileScreen ctx={ctx} />,

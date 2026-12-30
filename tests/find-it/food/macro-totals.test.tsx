@@ -1,5 +1,5 @@
 // Macro totals of the day (Task 77, F-017; Task 82 breakdown) on SCR-011 Food day and the SCR-010 food summary at 390
-// and 1280 px with the in-memory food fake: grams per macro in ro-RO ("12,5 g"), "Total incomplet", "necunoscut" never 0,
+// and 1280 px with the in-memory food fake: grams per macro in ro-RO ("12,5 g"), "Total incomplet", "fără date" never 0,
 // the empty day, kcal and kJ on separate lines (T-191, T-193, T-194, T-197, T-198, T-216). The share of the macro energy
 // (D-512 factors 4/9/4 kcal/g) is shown in the SCR-010 summary only; SCR-011 shows grams.
 import { screen, within } from '@testing-library/react';
@@ -49,7 +49,7 @@ describe.each(WIDTHS)('macro totals at %i px', (width) => {
       expectHeadingOutline();
     });
 
-    test('"Total incomplet" when some entries lack a macro; "necunoscut", never 0, when none carries it', async () => {
+    test('"Total incomplet" when some entries lack a macro; "fără date", never 0, when none carries it', async () => {
       const food = fakeFood();
       food.seed({ journalDate: DAY, energyValue: '90', ...grams(null, '4', null) });
       food.seed({ journalDate: DAY, energyValue: '60', ...grams(null, null, null) });
@@ -60,7 +60,7 @@ describe.each(WIDTHS)('macro totals at %i px', (width) => {
       expect(protein).toContain(t('food.day.macros.incomplete', { without: t('food.nutrient.withoutOne') }));
       expect(carbohydrate).toBe(t('food.day.macros.unknown', { macro: t('nutrient.carbs') }));
       expect(fat).toBe(t('food.day.macros.unknown', { macro: t('nutrient.fat') }));
-      expect(carbohydrate).toContain('necunoscut');
+      expect(carbohydrate).toContain('fără date');
       expect(document.body.textContent ?? '').not.toMatch(/(^|\s)0 g/);
     });
 
@@ -80,14 +80,14 @@ describe.each(WIDTHS)('macro totals at %i px', (width) => {
     open(fakeFood(), `/mancare/${DAY}`, width);
     expect(await screen.findByText(t('food.day.empty'))).toBeTruthy();
     expect(screen.queryByRole('list', { name: t('food.day.macros.section') })).toBeNull();
-    expect(screen.queryByText(/Carbohidrați|Proteine|Grăsimi|necunoscut/)).toBeNull();
+    expect(screen.queryByText(/Carbohidrați|Proteine|Grăsimi|fără date/)).toBeNull();
   });
 
   test('SCR-010 an empty day says "Nicio intrare azi." and shows no macro line', async () => {
     open(fakeFood(), '/jurnal', width);
     expect(await screen.findByText(t('journal.food.empty'))).toBeTruthy();
     expect(screen.queryByRole('list', { name: t('food.day.macros.section') })).toBeNull();
-    expect(screen.queryByText(/Carbohidrați|Proteine|Grăsimi|necunoscut/)).toBeNull();
+    expect(screen.queryByText(/Carbohidrați|Proteine|Grăsimi|fără date/)).toBeNull();
   });
 });
 
@@ -141,7 +141,7 @@ describe.each(WIDTHS)('macro breakdown in the SCR-010 summary at %i px', (width)
     expect(lineTexts()[0]).toContain('Carbohidrați: 11 g');
   });
 
-  test('T-216 an unknown macro reads "necunoscut" with no share; the others keep theirs', async () => {
+  test('T-216 an unknown macro reads "fără date" with no share; the others keep theirs', async () => {
     const food = fakeFood();
     food.seed({ journalDate: DAY, energyValue: '100', ...grams(null, '10', '10') });
     open(food, '/jurnal', width);

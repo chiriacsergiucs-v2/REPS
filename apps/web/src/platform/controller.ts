@@ -26,7 +26,7 @@ export interface ControllerEnv {
 }
 
 /** The setting that carries each field. */
-export const CONTROLLER_SETTINGS: Readonly<Record<ControllerField, keyof ControllerEnv>> = {
+const CONTROLLER_SETTINGS: Readonly<Record<ControllerField, keyof ControllerEnv>> = {
   name: 'VITE_CONTROLLER_NAME',
   cui: 'VITE_CONTROLLER_CUI',
   regCom: 'VITE_CONTROLLER_REG_COM',

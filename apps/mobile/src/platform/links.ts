@@ -12,7 +12,7 @@ import { webRoot } from './web-origin.ts';
 const INVITATION_PATH = '/invitatie';
 
 /** The token of an invitation link; a malformed token is `{ token: '' }` (the invitation screen then says it is invalid). */
-export function invitationSecretOf(url: string, root: string | null = webRoot): InvitationSecret | null {
+function invitationSecretOf(url: string, root: string | null = webRoot): InvitationSecret | null {
   if (root === null || !url.startsWith(`${root}${INVITATION_PATH}#`)) return null;
   const read = readInvitationSecret(url, null);
   return read.ok ? read.value : { token: '' };
@@ -78,7 +78,7 @@ export function startLinkListener(): () => void {
 }
 
 /** Removes the listener (cleanup, tests). */
-export function stopLinkListener(): void {
+function stopLinkListener(): void {
   subscription?.remove();
   subscription = null;
 }

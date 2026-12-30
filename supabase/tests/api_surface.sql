@@ -258,7 +258,9 @@ insert into tap.exposed_function values
   ('public.coaching_set_week_tag(uuid,uuid,date,text)'),            -- C-CH-16 (Task 341)
   ('public.coaching_clear_week_tag(uuid,uuid,date)'),               -- C-CH-17 (Task 341)
   ('public.transfer_preview_undo(uuid[])'),                         -- PF-120 (ledger P6-22)
-  ('public.transfer_undo_import(uuid,uuid)');                       -- C-TR-12 (Task 198)
+  ('public.transfer_undo_import(uuid,uuid)'),                       -- C-TR-12 (Task 198)
+  ('public.strength_recent_records(integer)'),                      -- C-ST-53
+  ('public.coaching_session_note_counts(uuid[])');                  -- C-CH-24
 
 -- DP-01 private Workspace planning RPC boundary.
 insert into tap.exposed_function values

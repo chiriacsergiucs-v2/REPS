@@ -7,14 +7,25 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AccentSection } from '../../src/features/identity/AccentSection.tsx';
-import { AppearanceProvider } from '../../src/platform/appearance.tsx';
+import { AppearanceProvider, useAppearance } from '../../src/platform/appearance.tsx';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
 const inset = { frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
-const Brand = () => <Text testID="brand">{useTheme().colors.brand}</Text>;
+const Brand = () => {
+  const { colors } = useTheme();
+  const { choice, setChoice } = useAppearance();
+  return (
+    <>
+      <Text testID="design" onPress={() => setChoice({ ...choice, design: 'quiet-luxury' })} />
+      <Text testID="design-glass" onPress={() => setChoice({ ...choice, design: 'liquid-glass' })} />
+      <Text testID="brand">{colors.brand}</Text>
+      <Text testID="ink">{colors.brandInk}</Text>
+    </>
+  );
+};
 
 describe('accent section', () => {
   const colors = themes['dark-glass'].colors;
@@ -47,5 +58,27 @@ describe('accent section', () => {
     await fireEvent.press(radio('Verde'));
     expect(brand()).toBe(colors.brand);
     expect(set).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['quiet-luxury', 'design'],
+    ['liquid-glass', 'design-glass'],
+  ] as const)('light %s: the accents are numbered and a chosen one carries white text', async (_design, pick) => {
+    await render(
+      <SafeAreaProvider initialMetrics={inset}>
+        <AppearanceProvider defaults={{ ...FALLBACK_DEFAULTS, mode: 'light' }}>
+          <AccentSection />
+          <Brand />
+        </AppearanceProvider>
+      </SafeAreaProvider>,
+    );
+    await fireEvent.press(screen.getByTestId(pick));
+    const ink = () => screen.getByTestId('ink').props.children as string;
+    const own = ink();
+    expect(screen.queryByRole('radio', { name: 'Verde' })).toBeNull();
+    await fireEvent.press(radio('Accent 2'));
+    expect(ink()).toBe('#ffffff');
+    await fireEvent.press(radio('Accent 1'));
+    expect(ink()).toBe(own);
   });
 });

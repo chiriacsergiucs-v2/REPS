@@ -208,8 +208,12 @@ export function FastingSection({
         <>
           <AppText>{t('food.fasting.open', { time: whenText(open.startedAt, zone) })}</AppText>
           <AppText>{durationText(open, now) ?? ''}</AppText>
-          <Button variant="secondary" label={t('food.fasting.end')} disabled={busy}
-            onPress={() => single(() => end(open))} />
+          <Button
+            variant="secondary"
+            label={t('food.fasting.end')}
+            disabled={busy}
+            onPress={() => single(() => end(open))}
+          />
           <Button
             ref={openerRef(open.id)}
             variant="secondary"
@@ -219,8 +223,7 @@ export function FastingSection({
         </>
       ) : null}
       {fasts && !open ? (
-        <Button variant="secondary" label={t('food.fasting.start')} disabled={busy}
-          onPress={() => single(start)} />
+        <Button variant="secondary" label={t('food.fasting.start')} disabled={busy} onPress={() => single(start)} />
       ) : null}
       {editing ? (
         <EditForm

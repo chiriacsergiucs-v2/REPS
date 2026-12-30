@@ -901,7 +901,7 @@ function EntryRoute({ id }: { id: string }): ReactElement | null {
   );
 }
 
-export function foodScreen(routeId: string, params: Record<string, string>): ReactElement | null {
+function foodScreen(routeId: string, params: Record<string, string>): ReactElement | null {
   // With every food feature off the whole body, and with it FOOD_PATHS, folds away (T-201).
   if (!(
     __FEATURE_F_014__ ||

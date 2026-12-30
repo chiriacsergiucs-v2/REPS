@@ -2,8 +2,9 @@
 // steps and typed errors as apps/web/src/domains/identity/ui/SignInScreen.tsx). The session itself is held by the backend
 // door in the secure store, never in component state. The code is the only way in: a link from the e-mail signs nobody in
 // on the phone (owner decision, 2026-12-22).
+import { signInMessage } from '@reps/app-core/sign-in';
 import { t, type MessageKey } from '@reps/i18n';
-import { validateCode, validateEmail, type SignInError } from '@reps/domain-identity';
+import { validateCode, validateEmail } from '@reps/domain-identity';
 import {
   AppText,
   BackControl,
@@ -21,19 +22,6 @@ import { AccessibilityInfo } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { PRIVACY_HREF } from '../routes.ts';
 import { useSession } from '../../session/session.tsx';
-
-function messageFor(error: SignInError): MessageKey {
-  switch (error.kind) {
-    case 'code_invalid_or_expired':
-      return 'auth.failed';
-    case 'rate_limited':
-      return 'auth.tooMany';
-    case 'offline':
-      return 'error.offlineAction';
-    case 'unconfirmed':
-      return 'error.generic';
-  }
-}
 
 export function SignInScreen() {
   const router = useRouter();
@@ -63,7 +51,7 @@ export function SignInScreen() {
     const sent = await identity.requestSignInCode({ email: checked.value });
     setBusy(false);
     if (!sent.ok) {
-      setErrorKey(messageFor(sent.error));
+      setErrorKey(signInMessage(sent.error));
       return;
     }
     setEmail(checked.value);
@@ -87,7 +75,7 @@ export function SignInScreen() {
     const verified = await identity.verifySignInCode({ email, code: checked.value });
     setBusy(false);
     if (!verified.ok) {
-      setErrorKey(messageFor(verified.error));
+      setErrorKey(signInMessage(verified.error));
       return;
     }
     signedIn(verified.value);

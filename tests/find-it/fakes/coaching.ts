@@ -255,6 +255,14 @@ export function fakeCoaching(options: {
       const visible = fake.role === 'client' || fake.readable();
       return ok(visible ? fake.notes.filter((n) => n.sessionId === sessionId).map((n) => ({ ...n })) : []);
     },
+    async countSessionNotes({ sessionIds }) {
+      fake.calls.push({ name: 'countSessionNotes', args: { sessionIds } });
+      const counts = new Map<Uuid, number>();
+      for (const n of fake.role === 'client' || fake.readable() ? fake.notes : []) {
+        if (sessionIds.includes(n.sessionId)) counts.set(n.sessionId, (counts.get(n.sessionId) ?? 0) + 1);
+      }
+      return ok(counts);
+    },
     async publishSessionNote(input, opts) {
       fake.calls.push({ name: 'publishSessionNote', args: input, operationId: opts.operationId });
       if (fake.gate) await fake.gate;

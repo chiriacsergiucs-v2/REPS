@@ -19017,7 +19017,7 @@
           "T-216"
         ]
       },
-      "evidence": "model/barcode.ts and web SCR-071 /mancare/scaneaza with the fallback sheet. Not built: phone scan (needs a camera library, expo-camera, not added); e2e smoke (D-729). Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data. 2026-12-26: phone scan screen held: expo-camera on Android uses Google ML Kit, which sends usage metrics with no off switch (QG-08).",
+      "evidence": "model/barcode.ts and web SCR-071 /mancare/scaneaza with the fallback sheet. Not built: phone scan (needs a camera library, expo-camera, not added); e2e smoke (D-729). Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data. 2026-12-26: phone scan screen held: expo-camera on Android uses Google ML Kit, which sends usage metrics with no off switch (QG-08). 2026-12-30: merged in #459; an earlier \"not merged\" note above is out of date.",
       "history": [
         {
           "date": "2026-12-23",
@@ -45047,7 +45047,7 @@
         ],
         "tests": []
       },
-      "evidence": "Migration 20261231092400_food_validate_nan_order.sql restates private.food_validate once: a NaN labelEnergyValue now falls through to required_non_negative instead of too_large; each guard appears once. 20261231091800 is not edited (QG-10), so its repeated guards and header comments stay. Other 15 functions there have no behaviour defect and are not restated. Not run against a database (SQL tests need the local stack); gap row 874 in test-gaps.md. Not merged, deployed or live-verified.",
+      "evidence": "Migration 20261231092400_food_validate_nan_order.sql restates private.food_validate once: a NaN labelEnergyValue now falls through to required_non_negative instead of too_large; each guard appears once. 20261231091800 is not edited (QG-10), so its repeated guards and header comments stay. Other 15 functions there have no behaviour defect and are not restated. Not run against a database (SQL tests need the local stack); gap row 874 in test-gaps.md. Not merged, deployed or live-verified. 2026-12-30: merged in #411; an earlier \"not merged\" note above is out of date.",
       "history": [
         {
           "date": "2026-12-21",
@@ -45224,7 +45224,7 @@
         ],
         "tests": []
       },
-      "evidence": "Calendar loads per month (PR #428). Sign-out: the stored session is removed at once, the old SDK client is detached to an in-memory copy and replaced, other tabs are told SIGNED_OUT, and the wait is at most 5 s. Race checked with a throwaway script against the real SDK and a fake fetch; not run on a real backend, browser or device. Not merged, deployed or live-verified.",
+      "evidence": "Calendar loads per month (PR #428). Sign-out: the stored session is removed at once, the old SDK client is detached to an in-memory copy and replaced, other tabs are told SIGNED_OUT, and the wait is at most 5 s. Race checked with a throwaway script against the real SDK and a fake fetch; not run on a real backend, browser or device. Not merged, deployed or live-verified. 2026-12-30: merged in #468; an earlier \"not merged\" note above is out of date.",
       "history": [
         {
           "date": "2026-12-22",
@@ -45679,7 +45679,7 @@
         ],
         "tests": []
       },
-      "evidence": "Report print added: the report's HTML to the system print dialog (expo-print 58.0.9). The six screens from ready-2026-12-22. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device.",
+      "evidence": "Report print added: the report's HTML to the system print dialog (expo-print 58.0.9). The six screens from ready-2026-12-22. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device. 2026-12-30: merged in #457; an earlier \"not merged\" note above is out of date.",
       "history": [
         {
           "date": "2026-12-21",
@@ -45714,7 +45714,7 @@
         ],
         "tests": []
       },
-      "evidence": "Weekly save-as-picture (react-native-view-shot 6.1.1, share sheet) and history line charts drawn with plain views. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device.",
+      "evidence": "Weekly save-as-picture (react-native-view-shot 6.1.1, share sheet) and history line charts drawn with plain views. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device. 2026-12-30: merged in #457; an earlier \"not merged\" note above is out of date.",
       "history": [
         {
           "date": "2026-12-21",
@@ -45937,7 +45937,7 @@
         ],
         "tests": []
       },
-      "evidence": "Meal and date carried into catalog search (web, phone) and barcode scan (web). Phone barcode logging waits for the camera library of Task 254. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data. 2026-12-26: held with Task 254 (ML Kit telemetry).",
+      "evidence": "Meal and date carried into catalog search (web, phone) and barcode scan (web). Phone barcode logging waits for the camera library of Task 254. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data. 2026-12-26: held with Task 254 (ML Kit telemetry). 2026-12-30: merged in #459; an earlier \"not merged\" note above is out of date.",
       "history": [
         {
           "date": "2026-12-22",
@@ -46001,7 +46001,7 @@
         ],
         "tests": []
       },
-      "evidence": "ADR-044, migration 20261231093900, web and phone consent gate. Local: typecheck, lint, test:unit, test:ui, mobile jest, build pass; SQL suite passes except strength_exercises test 15 (also on main); throwaway SQL probe passed. Not pushed, merged or deployed; not tried on a device.",
+      "evidence": "ADR-044, migration 20261231093900, web and phone consent gate. Local: typecheck, lint, test:unit, test:ui, mobile jest, build pass; SQL suite passes except strength_exercises test 15 (also on main); throwaway SQL probe passed. Not pushed, merged or deployed; not tried on a device. 2026-12-30: merged in #450; an earlier \"not merged\" note above is out of date.",
       "history": [
         {
           "date": "2026-12-22",
@@ -46028,7 +46028,7 @@
         ],
         "tests": []
       },
-      "evidence": "Migration 20261231094100 (every transfer_ command is gated). Local SQL suite and a throwaway probe pass except strength_exercises test 15 (also on main). Not pushed, merged or deployed.",
+      "evidence": "Migration 20261231094100 (every transfer_ command is gated). Local SQL suite and a throwaway probe pass except strength_exercises test 15 (also on main). Not pushed, merged or deployed. 2026-12-30: merged in #451; an earlier \"not merged\" note above is out of date.",
       "history": [
         {
           "date": "2026-12-23",
@@ -46055,7 +46055,7 @@
         ],
         "tests": []
       },
-      "evidence": "transfer_export_journal (migration 20261231094200, C-TR-18, C-TR-19), JSON download on web and phone. Local checks and a throwaway SQL probe pass. Not pushed, merged or deployed; not tried on a device. Report photo files and trainer goals of an ended grant are not exported.",
+      "evidence": "transfer_export_journal (migration 20261231094200, C-TR-18, C-TR-19), JSON download on web and phone. Local checks and a throwaway SQL probe pass. Not pushed, merged or deployed; not tried on a device. Report photo files and trainer goals of an ended grant are not exported. 2026-12-30: merged in #452; an earlier \"not merged\" note above is out of date.",
       "history": [
         {
           "date": "2026-12-23",
@@ -46084,7 +46084,7 @@
         ],
         "tests": []
       },
-      "evidence": "SCR-114 at /food/share, behind the health consent, linked from the day view; same exclusions and revision handling as the web; shared as a PNG file, no separate download. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device.",
+      "evidence": "SCR-114 at /food/share, behind the health consent, linked from the day view; same exclusions and revision handling as the web; shared as a PNG file, no separate download. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device. 2026-12-30: merged in #457; an earlier \"not merged\" note above is out of date.",
       "history": [
         {
           "date": "2026-12-23",
@@ -46644,7 +46644,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Built on web and phone (day view section; not yet tested, merged or deployed): fibre, sodium, vitamins and minerals against EFSA by age and sex. The extract has 538 rows; the import workflow still has to load them.",
+      "evidence": "Built on web and phone (day view section; not yet tested, merged or deployed): fibre, sodium, vitamins and minerals against EFSA by age and sex. The extract has 538 rows; the import workflow still has to load them. 2026-12-30: merged in #564; an earlier \"not merged\" note above is out of date.",
       "history": [
         {
           "date": "2026-12-26",
@@ -46702,7 +46702,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Source credit shows for every catalog product; \"Sursa: EFSA\" and the USDA and Open Food Facts credit are built on the day reference section (not yet tested, merged or deployed). 2026-12-28: EFSA, USDA and Open Food Facts credits are on the day reference section, web and phone (tests/find-it/food/day-reference.test.tsx covers the EFSA line on the web).",
+      "evidence": "Source credit shows for every catalog product; \"Sursa: EFSA\" and the USDA and Open Food Facts credit are built on the day reference section (not yet tested, merged or deployed). 2026-12-28: EFSA, USDA and Open Food Facts credits are on the day reference section, web and phone (tests/find-it/food/day-reference.test.tsx covers the EFSA line on the web). 2026-12-30: merged in #564; an earlier \"not merged\" note above is out of date.",
       "history": [
         {
           "date": "2026-12-26",

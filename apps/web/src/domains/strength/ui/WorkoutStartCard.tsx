@@ -5,7 +5,6 @@
 // meets a draft opens SCR-029 (BR-022, D-315).
 import { useCallback, useEffect, useState, type ReactElement, useRef } from 'react';
 import { t } from '@reps/i18n';
-import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
 import { Button, LoadingState, StatusTag, ReadError, useRetryName } from '../../../ui-kit/index.ts';
 import type { WorkoutDraft, WorkoutSession } from '@reps/domain-strength/model';
@@ -13,7 +12,8 @@ import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
-const READS_AT_ONCE = 6;
+/** How many of the newest sessions are read first to find the newest one with an unread note. */
+const RECENT_SESSIONS = 20;
 
 type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
 
@@ -52,22 +52,20 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
     };
   }, [loadSessions]);
 
-  // Task 880: the newest session with an unread note reads only the unread sessions, a few at a time, unless the newest
-  // session is one of them. A session that cannot be read is left out.
+  // The newest session with an unread note: the newest session if it has one, else found in a list read (newest first as
+  // C-ST-12), the whole history only when the newest sessions hold none. A failed read shows no link.
   const newest = sessions === 'failed' ? undefined : sessions[0];
   useEffect(() => {
     let live = true;
     const find = async () => {
       if (newest && unread.has(newest.id)) return newest;
-      const ids = [...unread.keys()] as Uuid[];
-      const found: WorkoutSession[] = [];
-      for (let i = 0; i < ids.length && live; i += READS_AT_ONCE) {
-        const read = await Promise.all(ids.slice(i, i + READS_AT_ONCE).map((id) => data.getSession(id)));
-        for (const r of read) if (r.ok) found.push(r.value);
-      }
-      // Newest first as C-ST-12: session date, then confirmation time (D-350).
-      found.sort((a, b) => b.sessionDate.localeCompare(a.sessionDate) || b.confirmedAt.localeCompare(a.confirmedAt));
-      return found[0] ?? null;
+      if (unread.size === 0) return null;
+      const recent = await data.listSessions(null, null, RECENT_SESSIONS);
+      if (!recent.ok) return null;
+      const found = recent.value.find((s) => unread.has(s.id));
+      if (found || recent.value.length < RECENT_SESSIONS || !live) return found ?? null;
+      const all = await data.listSessions(null, null);
+      return (all.ok && all.value.find((s) => unread.has(s.id))) || null;
     };
     void find().then((found) => live && setNoted(found));
     return () => {

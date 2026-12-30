@@ -139,8 +139,8 @@ describe.each(WIDTHS)('SCR-070 at %i px', (width) => {
     const calls = spyReassign(strength);
     const coaching = fakeCoaching({ me: CLIENT.id, role: 'client' });
     let failing = true;
-    const read = coaching.listSessionNotes.bind(coaching);
-    coaching.listSessionNotes = async (input) => (failing ? err({ kind: 'offline' }) : read(input));
+    const read = coaching.countSessionNotes.bind(coaching);
+    coaching.countSessionNotes = async (input) => (failing ? err({ kind: 'offline' }) : read(input));
     const { user } = renderStrength({
       route: `/antrenamente/exercitiu/${wrong.id}/muta-seturi`,
       width,

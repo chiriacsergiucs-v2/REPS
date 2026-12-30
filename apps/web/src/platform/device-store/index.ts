@@ -241,7 +241,7 @@ const pendingCommands: PendingCommandStore = {
 };
 
 /** The IndexedDB implementation of the device-store port. */
-export const webDeviceStore: DeviceStore = {
+const webDeviceStore: DeviceStore = {
   draftStore,
   importDraftStore,
   importResultStore,

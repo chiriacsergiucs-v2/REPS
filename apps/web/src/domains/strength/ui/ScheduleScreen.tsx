@@ -31,7 +31,7 @@ import './strength.css';
 type Sheet = { date: CivilDate; action: OverrideAction | null };
 
 /** The typed message of a schedule error (every kind of C-ST-43, C-ST-44 and the common ones). */
-export function scheduleErrorKey(error: ScheduleError | CommandError<ScheduleError>): MessageKey {
+function scheduleErrorKey(error: ScheduleError | CommandError<ScheduleError>): MessageKey {
   return scheduleProblemKey(error) ?? baseCommandMessage(error as CommandError<ScheduleError>) ?? 'error.generic';
 }
 

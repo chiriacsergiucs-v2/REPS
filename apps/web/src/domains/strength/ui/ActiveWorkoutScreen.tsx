@@ -76,10 +76,23 @@ function problemFor(problems: SetProblem[], field: SetProblem['field']): Record<
   return found ? { error: setProblemText(found) } : {};
 }
 
-/** Holds the browser lock of the account's draft while it is read and written; a browser without locks just writes. */
+const draftQueues = new Map<string, Promise<unknown>>();
+
+/**
+ * Runs one read or write of the account's draft at a time: in order in this tab, and under the browser lock against the
+ * other tabs and windows; a browser without locks keeps only the order in this tab.
+ */
 function withDraftLock<T>(accountId: string, work: () => Promise<T>): Promise<T> {
-  if (typeof navigator === 'undefined' || !navigator.locks) return work();
-  return navigator.locks.request(`reps-draft-${accountId}`, work) as Promise<T>;
+  const locked = (): Promise<T> =>
+    typeof navigator === 'undefined' || !navigator.locks
+      ? work()
+      : (navigator.locks.request(`reps-draft-${accountId}`, work) as Promise<T>);
+  const done = (draftQueues.get(accountId) ?? Promise.resolve()).then(locked);
+  draftQueues.set(
+    accountId,
+    done.catch(() => undefined),
+  );
+  return done;
 }
 
 /** CMP: the set form (load, unit, reps) shared by "save set" and "edit set". */
@@ -227,8 +240,6 @@ export function ActiveWorkoutScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, accountId, settingsAttempt]);
 
-  // One write at a time in this screen; the browser lock orders them against the other tabs and windows.
-  const writes = useRef<Promise<unknown>>(Promise.resolve());
   const shownSession = typeof draft === 'object' && draft !== null ? draft.sessionId : null;
   /**
    * The one way the draft changes: the stored draft is read again, changed and written. Nothing is written to a draft
@@ -260,9 +271,7 @@ export function ActiveWorkoutScreen({
         setDraft(next);
         return true;
       };
-      const done = writes.current.then(() => withDraftLock(accountId, write));
-      writes.current = done.catch(() => undefined);
-      return done;
+      return withDraftLock(accountId, write);
     },
     [data, accountId, nav, shownSession],
   );
@@ -358,8 +367,7 @@ export function ActiveWorkoutScreen({
     setBusy(true);
     setFinishState(null);
     // Behind the writes already started, and with what is stored: another tab may have saved sets.
-    await writes.current;
-    const found = await data.loadDraft(accountId);
+    const found = await withDraftLock(accountId, () => data.loadDraft(accountId));
     if (!found.ok || found.value === null) {
       setBusy(false);
       if (!found.ok) return setMessage(t('active.finishFailed'));
@@ -512,7 +520,10 @@ export function ActiveWorkoutScreen({
                     ) : null}
                     {warmup && readOnly ? <warmup.Marker set={s} /> : null}
                     {warmup && !readOnly ? (
-                      <warmup.Toggle set={s} onChange={(isWarmup) => void persist((latest) => setWarmup(latest, s.id, isWarmup))} />
+                      <warmup.Toggle
+                        set={s}
+                        onChange={(isWarmup) => void persist((latest) => setWarmup(latest, s.id, isWarmup))}
+                      />
                     ) : null}
                     {readOnly ? null : (
                       <span className="strength__set-actions">

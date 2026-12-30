@@ -6,7 +6,7 @@
 import { parseControllerIdentity, type ControllerParse, type ControllerRaw } from '@reps/shared/controller';
 
 /** The four build values as Expo inlined them. */
-export const controllerRaw: ControllerRaw = {
+const controllerRaw: ControllerRaw = {
   name: process.env.EXPO_PUBLIC_CONTROLLER_NAME,
   cui: process.env.EXPO_PUBLIC_CONTROLLER_CUI,
   regCom: process.env.EXPO_PUBLIC_CONTROLLER_REG_COM,

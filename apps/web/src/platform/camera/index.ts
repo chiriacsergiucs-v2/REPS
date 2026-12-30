@@ -73,7 +73,7 @@ export type DecodedCode = { value: string; format: string };
 export type CodeDecoder = { decode: (frame: ImageBitmapSource) => Promise<DecodedCode | null> };
 
 /** The trade-item formats of the code model (`@reps/domain-food` GTIN-8, UPC-A, EAN-13); GTIN-14 is not read. */
-export const DEFAULT_FORMATS = ['ean_13', 'ean_8', 'upc_a'] as const;
+const DEFAULT_FORMATS = ['ean_13', 'ean_8', 'upc_a'] as const;
 
 // The shape of the browser's BarcodeDetector (not in the TypeScript DOM lib).
 type NativeDetector = { detect: (frame: ImageBitmapSource) => Promise<{ rawValue: string; format: string }[]> };

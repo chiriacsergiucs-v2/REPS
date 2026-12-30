@@ -75,13 +75,13 @@
 | SCR-002 | Account | `/cont` | identity | F-001, F-023, F-060 | page |
 | SCR-003 | Page not found | `*` | app | — | page |
 | SCR-010 | Journal today | `/jurnal` | app (composes food, strength, consent) | F-017, F-018, F-019, F-020, F-098, F-073 | page |
-| SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-036, F-038, F-039, F-091, F-092, F-093, F-094, F-095 | page |
-| SCR-012 | Label entry | `/mancare/adauga`, `/mancare/intrare/:id/editeaza` | food | F-006, F-014, F-032, F-033, F-036, F-038 | page |
+| SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-036, F-038, F-039, F-091, F-092, F-093, F-094, F-095, F-031 | page |
+| SCR-012 | Label entry | `/mancare/adauga`, `/mancare/intrare/:id/editeaza` | food | F-006, F-014, F-032, F-033, F-036, F-038, F-141 | page |
 | SCR-013 | Energy only | `/mancare/energie` | food | F-033, F-036 | page |
 | SCR-014 | Food entry | `/mancare/intrare/:id` | food | F-006, F-017, F-032, F-033 | page |
-| SCR-020 | Workouts | `/antrenamente` | strength | F-018, F-019, F-023 | page |
-| SCR-021 | Active workout | `/antrenamente/activ` | strength | F-004, F-007, F-008, F-018, F-019, F-048, F-051, F-056 | page |
-| SCR-022 | Session | `/antrenamente/sesiune/:id` | strength + coaching slot | F-004, F-018, F-022, F-056, F-069 | page |
+| SCR-020 | Workouts | `/antrenamente` | strength | F-018, F-019, F-023, F-010 | page |
+| SCR-021 | Active workout | `/antrenamente/activ` | strength | F-004, F-007, F-008, F-018, F-019, F-048, F-051, F-056, F-046, F-049, F-050, F-057, F-058, F-059 | page |
+| SCR-022 | Session | `/antrenamente/sesiune/:id` | strength + coaching slot | F-004, F-018, F-022, F-056, F-069, F-024 | page |
 | SCR-023 | Calendar | `/antrenamente/calendar/:luna` | strength | F-045 | page |
 | SCR-024 | Choose an exercise | dialog | strength | F-007 | dialog |
 | SCR-025 | Plates per side | dialog | strength | F-051 | dialog |
@@ -89,7 +89,7 @@
 | SCR-027 | Personal reminder | dialog | strength | F-056 | dialog |
 | SCR-028 | Rename exercise | dialog | strength | F-007 | dialog |
 | SCR-029 | Continue or discard | dialog | strength | F-008 | dialog |
-| SCR-030 | Connections | `/conexiuni` | consent | F-020, F-021, F-067, F-090 | page |
+| SCR-030 | Connections | `/conexiuni` | consent | F-020, F-021, F-067, F-090, F-065 | page |
 | SCR-031 | Invitation code | `/invitatie` (no fragment) | consent | F-020 | page |
 | SCR-032 | Invitation | `/invitatie#<token>` (fragment; RV3-001) | consent | F-001, F-002, F-020 | page |
 | SCR-033 | Sharing with a trainer | `/conexiuni/antrenor/:relatieId` | consent | F-002, F-021 | page |
@@ -104,7 +104,7 @@
 | SCR-051 | Import 2/5 columns | `/cont/import/coloane` | transfer | F-023 | page |
 | SCR-052 | Import 3/5 exercises | `/cont/import/exercitii` | transfer | F-023 | page |
 | SCR-053 | Import 4/5 preview | `/cont/import/previzualizare` | transfer | F-023 | page |
-| SCR-054 | Import 5/5 result | `/cont/import/rezultat` | transfer | F-023 | page |
+| SCR-054 | Import 5/5 result | `/cont/import/rezultat` | transfer | F-023, F-053 | page |
 | SCR-055 | Export workouts | `/cont/export` | transfer | F-060 | page |
 | SCR-056 | Goals and targets | `/mancare/obiective` | food | F-093, F-095 | page |
 | SCR-058 | Privacy notice | `/confidentialitate` | app (legal) | F-001 | page |
@@ -116,12 +116,12 @@
 | SCR-064 | Nutrition report | `/mancare/raport` | food | F-017 | page |
 | SCR-065 | History | `/istoric` | app | F-017, F-018 | page |
 | SCR-066 | Saved meals | `/mancare/mese` | food | F-017 | page |
-| SCR-067 | Nutrient analysis | `/mancare/analiza` | food | F-017, F-094 | page |
+| SCR-067 | Nutrient analysis | `/mancare/analiza` | food | F-017, F-094, F-142 | page |
 | SCR-068 | Routine items | `/mancare/rutine` | food | F-017 | page |
-| SCR-069 | Trainer home | `/conexiuni/panou` | app (F-098; composes consent, coaching, strength, food) | F-067, F-068, F-090, F-093, F-098 | page |
+| SCR-069 | Trainer home | `/conexiuni/panou` | app (F-098; composes consent, coaching, strength, food) | F-067, F-068, F-090, F-093, F-098, F-075 | page |
 | SCR-070 | Reassign sets | `/antrenamente/exercitiu/:id/muta-seturi` | strength | F-054 | page |
 | SCR-071 | Scan product | `/mancare/scaneaza` | food | F-005, F-015 | page |
-| SCR-072 | Custom foods and recipes | `/mancare/alimente-proprii` | food | F-012, F-030, F-099 | page |
+| SCR-072 | Custom foods and recipes | `/mancare/alimente-proprii` | food | F-012, F-030, F-099, F-028 | page |
 | SCR-073 | Nutri-Score | `/mancare/nutri-score` | food | F-100 | page |
 | SCR-074 | Compare foods | `/mancare/compara` | food | F-101 | page |
 | SCR-075 | Add a meal | `/mancare/adauga-masa` | food | F-102 | page |
@@ -173,6 +173,25 @@
 | SCR-121 | Trainer profile editor | `/cont/profil-antrenor` | discovery | F-076 | page |
 | SCR-122 | Trainer profile | `/antrenor/:profilId` | discovery | F-076 | page |
 | SCR-123 | Menstrual cycle | `/cont/ciclu` | health | F-140 | page |
+| SCR-124 | Trainer-authored plans and assignments | not designed | coaching | F-011 | planned |
+| SCR-125 | Weekly check-in summary | not designed | coaching | F-025 | planned |
+| SCR-126 | Stories sharing experiment (O01) | not designed | discovery | F-026 | planned |
+| SCR-127 | Meal photo for qualitative review | not designed | food | F-034 | planned |
+| SCR-128 | Date-limited printable nutrition report | not designed | food | F-037 | planned |
+| SCR-129 | Log a personal recipe by cooked batch weight | not designed | food | F-042 | planned |
+| SCR-130 | Trainer-shared food templates | not designed | food | F-044 | planned |
+| SCR-131 | Paired-watch set logging | not designed | strength | F-047 | planned |
+| SCR-132 | Import cardio session summaries from Android | not designed | import | F-061 | planned |
+| SCR-133 | Preferred activity source | not designed | import | F-062 | planned |
+| SCR-134 | Per-activity detail visibility | not designed | import | F-063 | planned |
+| SCR-135 | Review current sharing by recipient | not designed | consent | F-064 | planned |
+| SCR-136 | Save a starter routine from a link | not designed | coaching | F-066 | planned |
+| SCR-137 | Exercise-linked video for coach feedback | not designed | coaching | F-070 | planned |
+| SCR-138 | Scheduled coaching message | not designed | coaching | F-071 | planned |
+| SCR-139 | Move one assigned workout | not designed | coaching | F-074 | planned |
+| SCR-140 | Weight-loss diet plans | not designed | food | F-143 | planned |
+| SCR-141 | Care Circle (child feeding and caregiver coordination) | not designed | consent | F-144 | planned |
+| SCR-142 | AI nutrition coach and guidance | not designed | coaching | F-145 | planned |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3175,6 +3194,101 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **States:** no consent or withdrawn (consent text only, plus delete all when withdrawn); given (estimate, entry, history, sharing, withdraw, delete all). The estimate shows from 3 logged period starts and is labelled as not medical advice.
 - **Trainer view:** a section on SCR-042, read only, with the shared parts only; absent when nothing is shared or the device is offline.
 - **Copy:** `packages/i18n/src/ro-health.ts`, all proposed; the consent text waits for the owner's approval.
+
+## SCR-124 Trainer-authored plans and assignments
+
+- **Features:** F-011. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-125 Weekly check-in summary
+
+- **Features:** F-025. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-126 Stories sharing experiment (O01)
+
+- **Features:** F-026. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-127 Meal photo for qualitative review
+
+- **Features:** F-034. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-128 Date-limited printable nutrition report
+
+- **Features:** F-037. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-129 Log a personal recipe by cooked batch weight
+
+- **Features:** F-042. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-130 Trainer-shared food templates
+
+- **Features:** F-044. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-131 Paired-watch set logging
+
+- **Features:** F-047. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-132 Import cardio session summaries from Android
+
+- **Features:** F-061. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-133 Preferred activity source
+
+- **Features:** F-062. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-134 Per-activity detail visibility
+
+- **Features:** F-063. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-135 Review current sharing by recipient
+
+- **Features:** F-064. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-136 Save a starter routine from a link
+
+- **Features:** F-066. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-137 Exercise-linked video for coach feedback
+
+- **Features:** F-070. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-138 Scheduled coaching message
+
+- **Features:** F-071. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-139 Move one assigned workout
+
+- **Features:** F-074. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-140 Weight-loss diet plans
+
+- **Features:** F-143. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-141 Care Circle (child feeding and caregiver coordination)
+
+- **Features:** F-144. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+
+## SCR-142 AI nutrition coach and guidance
+
+- **Features:** F-145. **Route:** not designed yet.
+- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
 
 ## Copy register
 

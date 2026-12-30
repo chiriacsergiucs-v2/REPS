@@ -49020,6 +49020,749 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1018,
+      "title": "Add the plan, plan version and assignment tables with pair-only access rules",
+      "epic": 11,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          867
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1019,
+      "title": "Add the plan model, commands and data adapter",
+      "epic": 11,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          867
+        ],
+        "tasks": [
+          1018
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1020,
+      "title": "Add the trainer plan builder and the client assignment screen",
+      "epic": 11,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          867
+        ],
+        "tasks": [
+          1019
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1021,
+      "title": "Add the weekly summary model, applying the current sharing scope before totals",
+      "epic": 25,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          868,
+          869
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1022,
+      "title": "Add the weekly summary screen and note topic selection",
+      "epic": 25,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          868,
+          869
+        ],
+        "tasks": [
+          1021
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1023,
+      "title": "Add the share link and attribution tables with field exclusion and no journal values in the URL",
+      "epic": 26,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          870
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1024,
+      "title": "Add the field selection, preview, share and visitor landing screens",
+      "epic": 26,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          870
+        ],
+        "tasks": [
+          1023
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1025,
+      "title": "Add private photo entry storage with location metadata removed and nutrition-sharing access",
+      "epic": 34,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          873,
+          874,
+          875
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1026,
+      "title": "Add the photo and caption entry screens and the trainer view",
+      "epic": 34,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          873,
+          874,
+          875
+        ],
+        "tasks": [
+          1025
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1027,
+      "title": "Add the nutrition report model for a confirmed date range with coverage beside totals",
+      "epic": 37,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          868,
+          869
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1028,
+      "title": "Add the date, detail, preview and print screens",
+      "epic": 37,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          868,
+          869
+        ],
+        "tasks": [
+          1027
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1029,
+      "title": "Add the recipe version and cooked batch yield tables and calculation model",
+      "epic": 42,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          876,
+          877
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1030,
+      "title": "Add the recipe entry, cooked weight and portion-by-grams screens",
+      "epic": 42,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          876,
+          877
+        ],
+        "tasks": [
+          1029
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1031,
+      "title": "Add the trainer food template tables, commands and access rules (a template grants no journal access)",
+      "epic": 44,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1032,
+      "title": "Add the trainer template and client preview and save screens",
+      "epic": 44,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          1031
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1033,
+      "title": "Add the watch client and set confirmation sync with pending and synced states",
+      "epic": 47,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          878
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1034,
+      "title": "Add the disconnect recovery handling",
+      "epic": 47,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          878
+        ],
+        "tasks": [
+          1033
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1035,
+      "title": "Add Android activity read access and imported activity storage with source identity",
+      "epic": 61,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          883,
+          884
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1036,
+      "title": "Add the opt-in, activity selection and review screens",
+      "epic": 61,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          883,
+          884
+        ],
+        "tasks": [
+          1035
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1037,
+      "title": "Add the preferred source setting and apply it to reconciled activities",
+      "epic": 62,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          883
+        ],
+        "tasks": [
+          1035
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1038,
+      "title": "Add the per-trainer effective sharing view from server-confirmed grants",
+      "epic": 64,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          885
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1039,
+      "title": "Add the sharing overview screen with links to change or revoke",
+      "epic": 64,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          885
+        ],
+        "tasks": [
+          1038
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1040,
+      "title": "Add the starter routine link and personal copy command",
+      "epic": 66,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          870
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1041,
+      "title": "Add the link review and save copy screens",
+      "epic": 66,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          870
+        ],
+        "tasks": [
+          1040
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1042,
+      "title": "Add the exercise-linked private video clip, explicit share and trainer reply",
+      "epic": 199,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          873,
+          874
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [
+        197
+      ],
+      "sources": []
+    },
+    {
+      "number": 1043,
+      "title": "Add the move assignment command keeping original and revised due dates",
+      "epic": 74,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          867
+        ],
+        "tasks": [
+          1018
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1044,
+      "title": "Add the date move screen and the trainer view of the move",
+      "epic": 74,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          867
+        ],
+        "tasks": [
+          1043
+        ],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

@@ -17,8 +17,8 @@ the owner selects V1 scope later (APF line 14).
 | F-007 | Exercise library | strength | foundational | — | 0 | F-001 | low |
 | F-008 | Workout session and set model | strength | foundational | — | 0 | F-001, F-004, F-007, F-003, F-013 | high |
 | F-009 | Notification delivery (push and email) | platform | foundational | — | 0 | F-001 | medium |
-| F-010 | Personal routines | strength | conditional | — | 0 | F-008 | low |
-| F-011 | Trainer-authored plans and assignments | coaching | conditional | — | 0 | F-002, F-008 | low |
+| F-010 | Personal routines | strength | v1-standalone | — | 0 | F-008 | low |
+| F-011 | Trainer-authored plans and assignments | coaching | v1-standalone | — | 0 | F-002, F-008 | low |
 | F-012 | Reusable personal foods | food | v1-prereq | — | 0 | F-006 | medium |
 | F-013 | Pilot measurement event log | measurement | foundational | — | 0 | F-001 | medium |
 | F-014 | Manual label entry and portion calculation | food | v1-standalone | 79.5 | 1 | F-001, F-006, F-004 | high |
@@ -31,58 +31,58 @@ the owner selects V1 scope later (APF line 14).
 | F-021 | Per-category sharing and revocation | consent | v1-prereq | 66.5 | 1 | F-002, F-003, F-020 | high |
 | F-022 | Trainer session notes | coaching | v1-prereq | 73 | 1 | F-018, F-021, F-090 | high |
 | F-023 | Sheets CSV import | import | v1-prereq | 55.5 | 1 | F-018 | medium |
-| F-024 | Planned vs performed | coaching | conditional | 64 | 1 | F-011, F-022 | low |
-| F-025 | Weekly check-in summary | coaching | conditional | 59 | 1 | F-021, F-022, F-017 | low |
-| F-026 | Stories sharing experiment (O01) | discovery | conditional | 65.5 | 1 | F-017, F-013 | medium |
+| F-024 | Planned vs performed | coaching | v1-standalone | 64 | 1 | F-011, F-022 | low |
+| F-025 | Weekly check-in summary | coaching | v1-standalone | 59 | 1 | F-021, F-022, F-017 | low |
+| F-026 | Stories sharing experiment (O01) | discovery | v1-standalone | 65.5 | 1 | F-017, F-013 | medium |
 | F-027 | Correct a mismatched barcode result | food | blocked | 60 | 1 | F-015 | medium |
-| F-028 | Manual code for a personal food | food | conditional | 65.5 | 1 | F-012 | medium |
+| F-028 | Manual code for a personal food | food | v1-standalone | 65.5 | 1 | F-012 | medium |
 | F-029 | Save favorite foods for a new portion | food | blocked | 66 | 1 | F-005, F-014 | medium |
 | F-030 | Save a measured household serving for one food | food | v1-standalone | 63 | 1 | F-012 | medium |
-| F-031 | Scheduled food suggestions | food | conditional | 61.5 | 1 | F-017 | medium |
+| F-031 | Scheduled food suggestions | food | v1-standalone | 61.5 | 1 | F-017 | medium |
 | F-032 | Copy a previous diary entry | food | v1-prereq | 72 | 1 | F-017 | medium |
 | F-033 | Direct energy entry | food | v1-prereq | 70.5 | 1 | F-017 | medium |
-| F-034 | Meal photo for qualitative review | food | conditional | 49.5 | 1 | F-017, F-021 | medium |
+| F-034 | Meal photo for qualitative review | food | v1-standalone | 49.5 | 1 | F-017, F-021 | medium |
 | F-035 | Photo-backed catalog issue reports | food | blocked | 50 | 1 | F-015 | medium |
 | F-036 | Optional time on a food entry | food | v1-standalone | 71.5 | 1 | F-017 | medium |
-| F-037 | Date-limited printable nutrition report | food | conditional | 60 | 1 | F-017 | medium |
+| F-037 | Date-limited printable nutrition report | food | v1-standalone | 60 | 1 | F-017 | medium |
 | F-038 | Start logging from a meal group | food | v1-standalone | 71.5 | 1 | F-017 | low |
 | F-039 | Mark a food journal day as reviewed | food | v1-standalone | 72 | 1 | F-017 | medium |
 | F-040 | Remind clients about an unlogged meal | food | v1-standalone | 55.5 | 1 | F-017, F-009 | medium |
 | F-041 | Start a personal recipe from a web page | food | blocked | 44.5 | 1 | F-005, F-042 | medium |
-| F-042 | Log a personal recipe by cooked batch weight | food | conditional | 61 | 1 | F-012, F-017 | medium |
+| F-042 | Log a personal recipe by cooked batch weight | food | v1-standalone | 61 | 1 | F-012, F-017 | medium |
 | F-043 | Draft food entries from a meal description | food | blocked | 49 | 1 | F-005, F-017 | medium |
-| F-044 | Trainer-shared food templates | food | conditional | 55 | 1 | F-020, F-012 | medium |
+| F-044 | Trainer-shared food templates | food | v1-standalone | 55 | 1 | F-020, F-012 | medium |
 | F-045 | Completed workout calendar | strength | v1-prereq | 73.5 | 1 | F-018 | medium |
-| F-046 | Superset grouping | strength | conditional | 68 | 1 | F-018 | medium |
-| F-047 | Paired-watch set logging | strength | conditional | 49.5 | 1 | F-018 | medium |
+| F-046 | Superset grouping | strength | v1-standalone | 68 | 1 | F-018 | medium |
+| F-047 | Paired-watch set logging | strength | v1-standalone | 49.5 | 1 | F-018 | medium |
 | F-048 | Set-triggered rest timer | strength | v1-prereq | 70.5 | 1 | F-018 | medium |
-| F-049 | Mark a set as warm-up | strength | conditional | 72 | 1 | F-018 | medium |
-| F-050 | Record perceived effort on a set | strength | conditional | 60.5 | 1 | F-018 | medium |
+| F-049 | Mark a set as warm-up | strength | v1-standalone | 72 | 1 | F-018 | medium |
+| F-050 | Record perceived effort on a set | strength | v1-standalone | 60.5 | 1 | F-018 | medium |
 | F-051 | Plate breakdown for a target load | strength | v1-standalone | 70 | 1 | F-008 | medium |
 | F-052 | Equipment profiles by training location | strength | v1-standalone | 63.5 | 1 | F-007, F-018 | low |
-| F-053 | Undo a workout import batch | import | conditional | 60 | 1 | F-023 | medium |
+| F-053 | Undo a workout import batch | import | v1-standalone | 60 | 1 | F-023 | medium |
 | F-054 | Reassign exercise history | strength | v1-standalone | 58.5 | 1 | F-018 | medium |
 | F-055 | Estimated one-rep max | strength | v1-standalone | 66.5 | 1 | F-018 | medium |
 | F-056 | Personal exercise reminder | strength | v1-prereq | 72 | 1 | F-018 | medium |
-| F-057 | Previous set reference by routine | strength | conditional | 65 | 1 | F-010, F-018 | medium |
-| F-058 | Keep workout changes separate from the routine | strength | conditional | 65.5 | 1 | F-010 | medium |
-| F-059 | Finish a workout without connectivity | strength | conditional | 67.5 | 1 | F-018 | medium |
+| F-057 | Previous set reference by routine | strength | v1-standalone | 65 | 1 | F-010, F-018 | medium |
+| F-058 | Keep workout changes separate from the routine | strength | v1-standalone | 65.5 | 1 | F-010 | medium |
+| F-059 | Finish a workout without connectivity | strength | v1-standalone | 67.5 | 1 | F-018 | medium |
 | F-060 | Export a personal workout history CSV | import | v1-prereq | 71.5 | 1 | F-018 | medium |
-| F-061 | Import cardio session summaries from Android | import | conditional | 48.5 | 1 | F-021 | medium |
-| F-062 | Preferred activity source | import | conditional | 63.5 | 1 | F-061 | medium |
-| F-063 | Per-activity detail visibility | import | conditional | 53 | 1 | F-061, F-003 | medium |
-| F-064 | Review current sharing by recipient | consent | conditional | 67 | 1 | F-021 | medium |
-| F-065 | End a coaching connection and keep the client journal | consent | conditional | 61 | 1 | F-020, F-003 | medium |
-| F-066 | Save a starter routine from a link | coaching | conditional | 60 | 1 | F-010 | medium |
+| F-061 | Import cardio session summaries from Android | import | v1-standalone | 48.5 | 1 | F-021 | medium |
+| F-062 | Preferred activity source | import | v1-standalone | 63.5 | 1 | F-061 | medium |
+| F-063 | Per-activity detail visibility | import | v1-standalone | 53 | 1 | F-061, F-003 | medium |
+| F-064 | Review current sharing by recipient | consent | v1-standalone | 67 | 1 | F-021 | medium |
+| F-065 | End a coaching connection and keep the client journal | consent | v1-standalone | 61 | 1 | F-020, F-003 | medium |
+| F-066 | Save a starter routine from a link | coaching | v1-standalone | 60 | 1 | F-010 | medium |
 | F-067 | Pending coaching invitations | consent | v1-prereq | 69 | 1 | F-020 | medium |
 | F-068 | Pinned trainer preparation note | coaching | v1-prereq | 64.5 | 1 | F-020 | medium |
 | F-069 | Client comments on workout sessions | coaching | v1-prereq | 63 | 1 | F-018, F-021 | medium |
-| F-070 | Exercise-linked video for coach feedback | coaching | conditional | 43 | 1 | F-022 | medium |
-| F-071 | Scheduled coaching message | coaching | conditional | 51.5 | 1 | F-020, F-009 | low |
+| F-070 | Exercise-linked video for coach feedback | coaching | v1-standalone | 43 | 1 | F-022 | medium |
+| F-071 | Scheduled coaching message | coaching | v1-standalone | 51.5 | 1 | F-020, F-009 | low |
 | F-072 | Daily coaching activity digest | coaching | v1-standalone | 50 | 1 | F-022, F-009 | medium |
 | F-073 | Schedule a recurring client questionnaire | coaching | v1-standalone | 54 | 1 | F-020 | medium |
-| F-074 | Move one assigned workout | coaching | conditional | 58.5 | 1 | F-011 | medium |
-| F-075 | Weekly workout adherence tags | coaching | conditional | 50.5 | 1 | F-011 | medium |
+| F-074 | Move one assigned workout | coaching | v1-standalone | 58.5 | 1 | F-011 | medium |
+| F-075 | Weekly workout adherence tags | coaching | v1-standalone | 50.5 | 1 | F-011 | medium |
 | F-076 | Public trainer profile and offers | discovery | v1-standalone | 54 | 1 | F-001, F-003, F-013 | medium |
 | F-077 | Search trainers by format and location | discovery | deferred | 60.5 | 1 | F-076 | medium |
 | F-078 | Inquiries with accept or decline | discovery | deferred | 59.5 | 1 | F-076 | medium |
@@ -147,6 +147,11 @@ the owner selects V1 scope later (APF line 14).
 | F-137 | Share a day or meal as an image | composition | v1-standalone | — | 0 | F-001, F-017 | low |
 | F-138 | Cross-platform Premium entitlement | composition | v1-standalone | — | 0 | F-001, F-003, F-013 | low |
 | F-139 | Friends and support groups | social | v1-standalone | — | 0 | F-001, F-003, F-013 | low |
+| F-141 | Voice logging | food | v1-standalone | — | 0 | F-001, F-003, F-013, F-017 | low |
+| F-142 | Nutrient analysis and in-depth food analysis | food | v1-standalone | — | 0 | F-001, F-003, F-013, F-017 | low |
+| F-143 | Weight-loss diet plans | food | v1-standalone | — | 0 | F-001, F-003, F-013, F-017 | low |
+| F-144 | Care Circle (child feeding and caregiver coordination) | consent | v1-standalone | — | 0 | F-001, F-002, F-003, F-013 | low |
+| F-145 | AI nutrition coach and guidance | coaching | v1-standalone | — | 0 | F-001, F-003, F-013, F-017 | low |
 | F-140 | Menstrual cycle tracking | health | v1-standalone | — | 0 | F-001, F-003, F-020, F-021 | low |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
@@ -158,36 +163,38 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 9 |
-| v1-standalone | 66 |
+| v1-standalone | 100 |
 | v1-prereq | 17 |
-| conditional | 29 |
+| conditional | 0 |
 | deferred | 14 |
 | blocked | 5 |
-| **Total** | **139** |
+| **Total** | **145** |
 
 ### By domain
 
 | Domain | Count | foundational | v1-standalone | v1-prereq | conditional | deferred | blocked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| food | 57 | 1 | 39 | 5 | 6 | 1 | 5 |
-| strength | 22 | 2 | 8 | 4 | 8 | 0 | 0 |
-| coaching | 17 | 0 | 4 | 4 | 9 | 0 | 0 |
-| consent | 7 | 2 | 1 | 2 | 2 | 0 | 0 |
-| discovery | 6 | 0 | 0 | 0 | 1 | 5 | 0 |
+| food | 60 | 1 | 48 | 5 | 0 | 1 | 5 |
+| strength | 22 | 2 | 16 | 4 | 0 | 0 | 0 |
+| coaching | 18 | 0 | 14 | 4 | 0 | 0 | 0 |
+| consent | 8 | 2 | 4 | 2 | 0 | 0 | 0 |
+| discovery | 6 | 0 | 2 | 0 | 0 | 4 | 0 |
 | commerce | 9 | 0 | 0 | 0 | 0 | 9 | 0 |
-| import | 7 | 0 | 1 | 2 | 4 | 0 | 0 |
+| import | 7 | 0 | 5 | 2 | 0 | 0 | 0 |
 | platform | 3 | 3 | 0 | 0 | 0 | 0 | 0 |
 | measurement | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | composition | 9 | 0 | 9 | 0 | 0 | 0 | 0 |
-| **Total** | **138** | **8** | **54** | **16** | **38** | **15** | **5** |
+| social | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| health | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| **Total** | **145** | **9** | **100** | **17** | **0** | **14** | **5** |
 
 ### By source
 
 | Source | Count |
 | --- | --- |
-| baseline | 75 |
 | derived | 15 |
-| owner | 47 |
+| baseline | 75 |
+| owner | 55 |
 
 ### Top 10 by weighted score
 
@@ -298,15 +305,15 @@ feature gives value (2 = a connected pair). Lowest setup scores among non-deferr
 | ID | Name | Mandatory fields | Steps | Decisions | Accounts | Permissions | Setup score | Classification |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F-023 | Sheets CSV import | 4 | 5 | 4 | 1 | file access | 0 | v1-prereq |
-| F-070 | Exercise-linked video for coach feedback | 1 | 3 | 1 | 2 | camera, photos | 4 | conditional |
-| F-034 | Meal photo for qualitative review | 1 | 2 | 1 | 1 | camera, photos | 5 | conditional |
-| F-040 | Remind clients about an unlogged meal | 2 | 3 | 1 | 1 | notifications | 5 | conditional |
-| F-061 | Import cardio session summaries from Android | 0 | 3 | 2 | 1 | health-connect activity read | 5 | conditional |
+| F-070 | Exercise-linked video for coach feedback | 1 | 3 | 1 | 2 | camera, photos | 4 | v1-standalone |
+| F-034 | Meal photo for qualitative review | 1 | 2 | 1 | 1 | camera, photos | 5 | v1-standalone |
+| F-040 | Remind clients about an unlogged meal | 2 | 3 | 1 | 1 | notifications | 5 | v1-standalone |
+| F-061 | Import cardio session summaries from Android | 0 | 3 | 2 | 1 | health-connect activity read | 5 | v1-standalone |
 | F-014 | Manual label entry and portion calculation | 4 | 3 | 2 | 1 | — | 5 | v1-standalone |
 | F-015 | Barcode scan and catalog match | 1 | 3 | 1 | 1 | camera | 6 | blocked |
 | F-020 | Coaching invitation and connection | 1 | 3 | 2 | 2 | — | 6 | v1-standalone |
 | F-027 | Correct a mismatched barcode result | 1 | 3 | 1 | 1 | camera | 6 | blocked |
-| F-031 | Scheduled food suggestions | 3 | 3 | 1 | 1 | — | 6 | conditional |
+| F-031 | Scheduled food suggestions | 3 | 3 | 1 | 1 | — | 6 | v1-standalone |
 
 Scored features with unknown setup (criterion left unscored): F-081.
 
@@ -546,3 +553,5 @@ which depend on decisions still open:
 
 > Revision 2026-12-30 (owner decision, change class C5, discovery): moved F-076, *Public trainer profile and offers*, from deferred to v1-standalone (score 55 to 54: it now depends on F-003 and F-013 as every V1 feature does; Epic 76, ADR-057). A published profile is read by signed-in users only. The owner acknowledged the legal warning; Legal 30 and 43 stay open. The top-10 table and the domain totals are not recomputed.
 > Revision 2026-12-30 (owner decision, change class C5, health): added the owner-added feature F-140, *Menstrual cycle tracking* (PF-043; health; v1-standalone; not rated, coverage 0; ADR-058). The top-10 table and the domain totals are not recomputed.
+>
+> Revision 2026-12-30 (owner decision, change class C5): moved all 29 conditional features to v1-standalone and added the owner-added features F-141 to F-145 (Epics 108, 112, 168, 173, 175; not rated, coverage 0). Deferred and blocked features are unchanged. Open baseline decisions are planning questions. The top-10 table and the deferral rationale are not recomputed.

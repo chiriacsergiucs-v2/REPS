@@ -3719,6 +3719,195 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 867,
+      "title": "Rescheduled workouts in adherence reports (baseline line 813): Review assignment identity and cutoff cases before choosing weekly attribution or retrospective recalculation.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 868,
+      "title": "Derived journal summaries (baseline line 833): Test scope changes against aggregate inputs and cached results before exposing any trainer-facing totals.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 869,
+      "title": "Food journal coverage in summaries (baseline line 848): Test partial and unknown coverage cases before deciding whether a multi-day summary is interpretable in the pilot.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 870,
+      "title": "Participant actions from shared links (baseline line 818): Test automated previews and interactive steps before choosing the O01 visitor denominator or using link traffic as pilot evidence.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 871,
+      "title": "Barcode identity formats (baseline line 845): Check validated barcode representations and packaging levels before choosing normalization rules or interpreting catalog misses.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 872,
+      "title": "Planned food and reported intake (baseline line 842): Test unconfirmed, skipped and corrected servings before choosing how plans and totals appear in the pilot.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 873,
+      "title": "Shared media location metadata (baseline line 832): Test delivered media and previews before choosing a media delivery and original-retention policy for the pilot.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 874,
+      "title": "Private journal file delivery (baseline line 834): Test previously issued file links after revocation before relying on a delivery design for shared attachments. Decide how to handle already retrieved copies separately.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 875,
+      "title": "Unquantified meals in summaries (baseline line 846): Test reported occasions with missing quantities before deciding whether and how to show qualitative observations beside energy totals.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 876,
+      "title": "Cooked recipe calculations (baseline line 851): Test batch yield and nutrient retention cases before deciding whether a weight-only correction covers common homemade foods.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 877,
+      "title": "Recipe serving and piece counts (baseline line 850): Try distinct yield units and ambiguous nutrition bases before choosing supported recipe input formats.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 878,
+      "title": "Conflicting workout edits (baseline line 830): Test stale edits and exact retries before deciding whether the pilot supports multiple active editors.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 879,
+      "title": "Strength volume-load summary (baseline line 857): Test set inclusion and comparable load conventions before showing or ranking any volume totals.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 880,
+      "title": "Interpreting set effort (baseline line 859): Test self-reported effort and missing-rating cases before deciding whether trainers benefit from an optional effort scale.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 881,
+      "title": "Workout import provenance (baseline line 835): Test created, matched and later-edited sessions before deciding what a batch undo can safely affect.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 882,
+      "title": "Workout save confirmation (baseline line 831): Test lost acknowledgements and retries before relying on completed-session counts. Keep offline finishing open pending evidence from pilot gyms.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 883,
+      "title": "Activity records and aggregate totals (baseline line 852): Test session overlap and aggregate deduplication before deciding when to suggest a match or show totals.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 884,
+      "title": "Connected activity history (baseline line 853): Test Android history coverage before selecting any lookback or requesting expanded access.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 885,
+      "title": "Sharing time bounds (baseline line 854): Test request-time and entry-date windows separately before choosing history depth, duration or defaults.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 886,
+      "title": "Coaching exits and follow-up (baseline line 862): Trial separate exit and observation statuses before interpreting pilot attrition. Decide access to historical coaching material separately.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 887,
+      "title": "Mobile notification eligibility (baseline line 849): Test preference, device permission and delivery states before using reminder or alert results to judge client engagement.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

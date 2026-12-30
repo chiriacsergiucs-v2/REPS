@@ -33,6 +33,8 @@ export const PATHS = {
   progress: '/progres',
   /** SCR-065 history (Task 218); behind food and strength, which it composes. */
   history: '/istoric',
+  /** SCR-146 Today checklist (Task 448); behind meal plans, which create the planned meals. */
+  today: '/jurnal/lista',
 } as const;
 
 export type NavItem = { to: string; labelKey: MessageKey; icon: IconName };
@@ -88,6 +90,7 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
   ...(__FEATURE_F_017__ && __FEATURE_F_018__
     ? ([{ id: 'RT-41', pattern: PATHS.history, auth: 'signedIn' }] as const)
     : []),
+  ...(__FEATURE_F_109__ ? ([{ id: 'RT-110', pattern: PATHS.today, auth: 'signedIn' }] as const) : []),
   ...(__FEATURE_F_018__ ? ([{ id: 'RT-84', pattern: PATHS.progress, auth: 'signedIn' }] as const) : []),
   ...FOOD_ROUTES,
   ...STRENGTH_ROUTES,

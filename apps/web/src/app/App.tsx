@@ -68,6 +68,9 @@ const CoachingRoute = lazyRoute(() => import('./screens-coaching.tsx').then((m) 
 const TransferRoute = lazyRoute(() => import('./screens-transfer.tsx').then((m) => m.TransferRoute));
 const WeeklyRoute = lazyRoute(() => import('./routes/WeeklySummary.tsx').then((m) => m.WeeklySummary));
 const HistoryRoute = lazyRoute(() => import('./routes/History.tsx').then((m) => m.History));
+const TodayRoute = __FEATURE_F_109__
+  ? lazyRoute(() => import('./routes/TodayChecklist.tsx').then((m) => m.TodayChecklist))
+  : null;
 const ProgressRoute = __FEATURE_F_018__
   ? lazyRoute(() => import('./routes/ProgressHub.tsx').then((m) => m.ProgressHub))
   : null;
@@ -93,6 +96,7 @@ export function preloadRouteChunks(): Promise<unknown> {
       .concat(DiscoveryRoute ? [DiscoveryRoute] : [])
       .concat(HealthRoute ? [HealthRoute] : [])
       .concat(BodyRoute ? [BodyRoute] : [])
+      .concat(TodayRoute ? [TodayRoute] : [])
       .map((route) => route.preload()),
   );
 }
@@ -376,6 +380,13 @@ function Outlet(): ReactElement | null {
       screen = (
         <RouteGuard auth="signedIn" features={['F-017', 'F-018']}>
           <HistoryRoute />
+        </RouteGuard>
+      );
+      break;
+    case 'RT-110':
+      screen = (
+        <RouteGuard auth="signedIn" features={['F-109']}>
+          {TodayRoute ? <TodayRoute /> : null}
         </RouteGuard>
       );
       break;

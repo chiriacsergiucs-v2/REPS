@@ -1,0 +1,1 @@
+| Task 503  | `discovery_accept_inquiry` (`20261231700000`) | sql | one invitation per inquiry; repeat accept and same operation id create none; declined is refused; decline creates none; non-trainer not-found; no token or code in receipts; cross-domain edge check (T-010, T-017, T-187) |

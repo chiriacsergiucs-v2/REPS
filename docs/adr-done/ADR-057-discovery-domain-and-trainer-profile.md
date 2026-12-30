@@ -44,7 +44,8 @@ The owner selected F-078 Inquiries with accept or decline into scope. The domain
    directly.
 2. `discovery_send_inquiry` sends to a published profile, named by its `profile_id`, with an operation id. An absent,
    unpublished or own profile, and a block in either direction, answer `not_found`. `discovery_decline_inquiry` lets the trainer decline a sent inquiry;
-   any other caller answers `not_found`. Accepting is a later task.
+   any other caller answers `not_found`. `discovery_accept_inquiry` (Task 503) lets the trainer accept a sent inquiry:
+   it creates one invitation through `consent_create_invitation`, which adds the SQL edge `discovery -> consent`.
 3. Neither command keeps the message in its receipt, and the message is never logged.
 4. The view holds no account id of either side: an inquiry does not reveal the trainer's account, which the published
    view hides. It holds the profile's `profile_id` and whether the caller sent the inquiry.

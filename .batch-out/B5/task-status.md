@@ -1,0 +1,2 @@
+- Task 503: partly done. 2026-12-30: accept command built (`20261231700000`), edge discovery -> consent added; no client code; SQL not run.
+- Task 1033: todo. Not built: SCR-132 Trainer-shared food templates is "not designed" (docs/flow-05/screens.md:3232) and has no drawing in docs/ui-inventory.

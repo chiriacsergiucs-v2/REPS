@@ -3,6 +3,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
+import { err } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { clientRoute, renderTrainer, resetCoaching, trainerWorld } from '../coaching/coaching-render.tsx';
 import { session } from '../fakes/coaching.ts';
@@ -48,5 +49,20 @@ describe.each(WIDTHS)('SCR-042 load more at %i px', (width) => {
     expect(limits.filter((limit) => limit !== 21)).toEqual([41]);
     expect(workouts().queryByRole('button', { name: t('workouts.loadMore') })).toBeNull();
     await waitFor(() => expect(document.activeElement).toBe(workouts().getAllByRole('link')[20]));
+  });
+});
+
+describe('SCR-042 load more that fails', () => {
+  test('keeps the rows already read and shows the error beside the button', async () => {
+    const { world } = heldWorld();
+    const list = world.reads.strength.listClientSessions.bind(world.reads.strength);
+    world.reads.strength.listClientSessions = async (clientId, options) =>
+      options?.limit === 41 ? err({ kind: 'offline' as const }) : list(clientId, options);
+    const { user } = renderTrainer(world, { route: clientRoute(world), width: 390 });
+    await waitFor(() => expect(workouts().getAllByRole('link')).toHaveLength(20));
+    await user.click(workouts().getByRole('button', { name: t('workouts.loadMore') }));
+    expect(await workouts().findByRole('alert')).toBeTruthy();
+    expect(workouts().getAllByRole('link')).toHaveLength(20);
+    expect(workouts().getByRole('button', { name: t('workouts.loadMore') })).toBeTruthy();
   });
 });

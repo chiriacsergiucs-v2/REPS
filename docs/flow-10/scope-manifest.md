@@ -26,7 +26,7 @@ the gaps listed in `planning/test-gaps.md`.
 | features | `docs/flow-02/features.json` | `ce8b91e76aef6bab` |
 | specs | `docs/flow-03/functional-specs.md` | `f867bd4cf7c13f49` |
 | decisions | `docs/flow-03/decisions.md` | `25a8fe0dbc96bc73` |
-| tests | `docs/flow-06/test-matrix.md` | `f1ecde161d686515` |
+| tests | `docs/flow-06/test-matrix.md` | `ee7672ea622a4978` |
 | workPackages | `docs/flow-07/work-packages.json` | `6ea6ade5933fd0fa` |
 
 A change to any frozen source after this point goes through impact analysis

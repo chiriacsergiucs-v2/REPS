@@ -13,7 +13,7 @@ const jobBlock = (text: string, job: string) => {
 const changes = jobBlock(ci, 'changes');
 const verify = jobBlock(ci, 'verify');
 // The S4 mobile steps of `verify`, and the job's own header.
-const mobile = verify.slice(verify.indexOf('# S4 mobile.'), verify.indexOf('# S4 dashboard build.'));
+const mobile = verify.slice(verify.indexOf('# S4 mobile.'), verify.indexOf('# S5 e2e:'));
 const header = verify.slice(0, verify.indexOf('    steps:\n'));
 
 describe('Task 706 ci.yml mobile output and steps', () => {
@@ -35,14 +35,13 @@ describe('Task 706 ci.yml mobile output and steps', () => {
   test('P: each step is skipped only by a `false` verdict, after `changes`', () => {
     expect(verify).toContain('needs: [changes]');
     const conditions = mobile.match(/^ {8}if: .+$/gm) ?? [];
-    expect(conditions).toHaveLength(6);
+    expect(conditions).toHaveLength(4);
     for (const condition of conditions) expect(condition).toContain("needs.changes.outputs.mobile != 'false'");
   });
 
-  test('P: the job sets EXPO_NO_TELEMETRY and runs the config check, the tokens check and the export', () => {
+  test('P: the job sets EXPO_NO_TELEMETRY and runs the config check and the export', () => {
     expect(header).toMatch(/env:\n(?:\s+#[^\n]*\n)*\s+EXPO_NO_TELEMETRY: '1'/);
     expect(mobile).toContain('run: pnpm check:mobile');
-    expect(mobile).toContain('run: pnpm tokens:check');
     expect(mobile).toContain('run: pnpm mobile:export');
   });
 

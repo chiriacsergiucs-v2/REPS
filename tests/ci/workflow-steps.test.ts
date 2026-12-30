@@ -19,7 +19,7 @@ describe('B041 workflow steps', () => {
   });
 
   test('P6-15 CI runs the agent-file check', () => {
-    expect(ci).toContain('run: node .claude/scripts/check-agent-files.mjs');
+    expect(workflow('post-merge.yml')).toContain('run: node .claude/scripts/check-agent-files.mjs');
   });
 
   test('P6-27 the rollback caches the browser before installing it', () => {

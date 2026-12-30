@@ -291,6 +291,11 @@ describe('records and progress when there are sessions', () => {
     expect(
       await within(await view.region()).findByText(tWidgets('widgets.progress.change', { change: '+11,7 kg' })),
     ).toBeTruthy();
+    const periods = within(await view.region()).getByRole('combobox', { name: tWidgets('widgets.progress.period') });
+    const words = within(periods)
+      .getAllByRole('option')
+      .map((option) => option.textContent);
+    expect(words).toEqual(['4 săptămâni', '8 săptămâni', '13 săptămâni', '26 de săptămâni', '52 de săptămâni']);
   });
 });
 

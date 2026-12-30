@@ -48549,6 +48549,126 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1002,
+      "title": "History and weekly summary offer a retry after a failed read",
+      "epic": 17,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/app/scr-065-history.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run, second review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1003,
+      "title": "Activity import can retry the same file after the duplicate check fails",
+      "epic": 129,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/transfer/activity-screens.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run, second review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1004,
+      "title": "Leaving the scan fallback sheet leaves no dead Back step",
+      "epic": 15,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/food/scan-screen.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run, second review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1005,
+      "title": "A second press on the weekly picture does not also download it",
+      "epic": 17,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/app/scr-063-picture.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run, second review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1006,
+      "title": "Food export fails typed when its chunk does not load",
+      "epic": 17,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/domains/transfer/export-food-chunk.test.ts passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run, second review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

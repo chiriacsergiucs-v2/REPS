@@ -14,9 +14,9 @@ Baseline: unit and UI 5209 tests, integration 14, SQL 4258 (on a fresh database)
 | Sign in, account, consent, legal | F-001 | `/autentificare`, `/cont`, `/cont/acord`, `/confidentialitate`, `/despre` | works | identity; sign-in, sign-in-link, onboarding |
 | Admin | F-001 | `/admin` | works, fixed (Task 999); only the refusal was loaded in the browser | identity |
 | Home dashboard, journal | F-017, F-018, F-098 | `/jurnal` | works, fixed (Task 996) | app; dashboard-layout |
-| Week, history, progress | F-017, F-018 | `/saptamana`, `/istoric`, `/progres` | works | app |
+| Week, history, progress | F-017, F-018 | `/saptamana`, `/istoric`, `/progres` | works, fixed (Tasks 1002, 1005) | app |
 | Food day, add, edit, energy only | F-006, F-014, F-017, F-032, F-033 | `/mancare`, `/mancare/adauga`, `/mancare/energie`, `/mancare/intrare/:id` | works | food; food-day, pending-command |
-| Search, scan, compare | F-005, F-015, F-101 | `/mancare/cauta`, `/mancare/scaneaza`, `/mancare/compara` | works; camera itself unverified | food; scan-decoder, scan-fallback |
+| Search, scan, compare | F-005, F-015, F-101 | `/mancare/cauta`, `/mancare/scaneaza`, `/mancare/compara` | works, fixed (Task 1004); camera itself unverified | food; scan-decoder, scan-fallback |
 | Goals, reports, trends, analysis | F-093, F-094, F-095, F-125 | `/mancare/obiective`, `/mancare/raport`, `/mancare/analiza`, `/mancare/tendinte` | works | food; trends (Task 1001) |
 | Recipes, saved meals, own foods, ideas, grocery | F-099, F-115, F-117, F-118, F-128 | `/mancare/mese`, `/mancare/alimente-proprii`, `/mancare/retete`, `/mancare/idei`, `/mancare/cumparaturi` | works | food; recipe-builder |
 | Meal plan, prep, share | F-109 to F-114, F-129, F-137 | `/mancare/plan` and below, `/partajare` | works | food |
@@ -24,7 +24,7 @@ Baseline: unit and UI 5209 tests, integration 14, SQL 4258 (on a fresh database)
 | Calendar, activity, places, schedule, reassign | F-045, F-052, F-054, F-108 | `/antrenamente/calendar`, `/activitate`, `/locuri`, `/program`, `/muta-seturi` | works | strength; activity-screens, training-places |
 | Connections, invitations, sharing | F-020, F-021, F-067 | `/conexiuni`, `/invita`, `/invitatii`, `/invitatie` | works, fixed (Task 1000) | consent; coaching-invite, invite-accept-read |
 | Trainer reads a client, notes, comments | F-022, F-069, F-090 | `/conexiuni/panou`, `/conexiuni/client/:id` | works, fixed (Tasks 995, 998) | coaching, app |
-| Import, export, activity files | F-023, F-060, F-126 | `/cont/import`, `/cont/export`, `/cont/activitati` | works, fixed (Task 997); wizard steps 2 to 5 not loaded by URL (they redirect) | transfer |
+| Import, export, activity files | F-023, F-060, F-126 | `/cont/import`, `/cont/export`, `/cont/activitati` | works, fixed (Tasks 997, 1003, 1006); wizard steps 2 to 5 not loaded by URL (they redirect) | transfer |
 | Notifications, reminders | F-009, F-040 | `/setari/notificari`, `/setari/mementouri` | works; delivery unverified | identity |
 | Friends and groups | F-139 | `/cont/prieteni` | works; group page not loaded (no demo group) | social |
 
@@ -36,7 +36,7 @@ entitlement (`NOT_BUILT_FEATURES`). Their own tasks plan them; this run does not
 
 ## Not reviewed
 
-The failure-path review did not read or only skimmed: recipe library, link and steps, catalog search, barcode scan,
-share pictures, trends, favourites, ratings, kitchen mode, prep session, calendar, exercise history, exercise catalog,
-import columns and result, activity source, food and journal export, connections and circle screens, history, weekly
-and today routes, product facts.
+Two failure-path reviews covered the screens above (fixes: Tasks 995 to 1000 and 1002 to 1006). Still not read: the
+dashboard host and widget files, the shared chart components, the import file, exercises and preview steps, the export
+screen's own body, the invitation and sharing screens, the backend command runner, most food day and strength server
+adapters, most domain models and most SQL functions.

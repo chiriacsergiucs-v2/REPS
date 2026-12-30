@@ -1,0 +1,3 @@
+- `discovery_trainer_profiles`: new columns `format`, `area` (text, default empty).
+- `private.invitation_bindings` (`invitation_id`, `invitee_id`): the only account that can redeem an invitation made from an inquiry; cascades with the invitation and the invitee.
+- `discovery_my_inquiries`: new column `invitation` (`open`, `expired`, `accepted`, `closed`; inquirer only).

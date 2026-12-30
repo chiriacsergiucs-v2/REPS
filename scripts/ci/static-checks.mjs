@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// S0 of the CI `verify` job: every static check at once (owner request 2026-12-30, CI speed). Each check runs whatever the
-// others do, and all output is printed, so one run reports every failure. Exit 1 when any check fails.
-// Usage: node scripts/ci/static-checks.mjs [name ...] (default: all).
+// Every static check at once (owner request 2026-12-30, CI speed). Each check runs whatever the others do, and all output is
+// printed, so one run reports every failure. Exit 1 when any check fails.
+// Usage: node scripts/ci/static-checks.mjs [--gate | name ...]. Default: all, for local use. `--gate`: S0 of the CI `verify`
+// job; the others run after the merge (post-merge.yml, owner decision 2026-12-30).
 import { spawn } from 'node:child_process';
 import { isMain } from '../lib/is-main.mjs';
 
@@ -18,6 +19,8 @@ export const CHECKS = {
   workflows: 'pnpm check:workflows', // QG-14
   quarantine: 'pnpm check:quarantine', // QG-20
 };
+
+export const GATE = ['format', 'lint', 'typecheck', 'secrets', 'licences', 'audit', 'workflows'];
 
 function run(name, command) {
   const started = Date.now();
@@ -47,7 +50,8 @@ export async function runAll(checks = CHECKS, print = console.log) {
 }
 
 if (isMain(import.meta.url)) {
-  const names = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const names = args[0] === '--gate' ? GATE : args;
   const unknown = names.filter((n) => !Object.hasOwn(CHECKS, n));
   if (unknown.length) {
     console.error(`static-checks: unknown check ${unknown.join(', ')}; known: ${Object.keys(CHECKS).join(', ')}`);

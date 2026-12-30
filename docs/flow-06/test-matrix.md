@@ -53,7 +53,10 @@
 `.github/workflows/ci.yml` has two jobs: `changes` classifies the diff, then `verify` runs S0-S5 as sequential steps
 with one install, each only when the diff affects it (owner request 2026-12-28, D-726). A weekly scheduled run and a
 manual run check everything; S5 stays paused on the scheduled run (G-124). A merge with exactly the files its pull request's
-green run tested is not checked again (D-736).
+green run tested is not checked again (D-736). Since 2026-12-30 (owner decision) the docs,
+agent-file, id, quarantine, Maestro, native-theme and dashboard checks and the size comparison are not in `verify`: they
+run after a merge in `.github/workflows/post-merge.yml`, which blocks neither a merge nor a deploy; the stage rows below
+still say what each checks.
 
 | Stage | Name | Trigger | Blocks merge | Notes |
 | --- | --- | --- | --- | --- |

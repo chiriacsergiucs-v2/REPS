@@ -1,0 +1,101 @@
+name: Post-merge checks
+# The low-importance checks moved out of `verify` (owner decision 2026-12-30): they run after a merge and block neither
+# the merge nor the Deploy workflow, which follows `CI` only. A red run here is fixed forward. A manual run also runs the
+# dashboard browser tests (browser E2E stays paused on pushes, G-124). Least privilege, SHA-pinned actions, no secrets.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: post-merge-${{ github.sha }}
+env:
+  SUPABASE_TELEMETRY_DISABLED: '1'
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  checks:
+    name: post-merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Read-only: find and download the size report of the previous `main` build (T-201).
+      actions: read
+    steps:
+      # Full history: check-ids needs the merge base, docs:check reads cited revisions.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: setup
+        uses: ./.github/actions/setup
+      # Each step runs even when an earlier one failed, so one run reports every failure.
+      - name: Docs, features, refs, dashboard, integrated and scope checks
+        if: steps.setup.outcome == 'success' && !cancelled()
+        run: pnpm docs:check
+      - name: Agent files (WP-010, QG-11)
+        if: steps.setup.outcome == 'success' && !cancelled()
+        run: node .claude/scripts/check-agent-files.mjs
+      - name: Id collisions against origin/main (WP-013)
+        if: steps.setup.outcome == 'success' && !cancelled()
+        run: pnpm check:ids
+      - name: Quarantine list (QG-20)
+        if: steps.setup.outcome == 'success' && !cancelled()
+        run: pnpm check:quarantine
+      - name: Maestro flows are well formed (Task 716)
+        if: steps.setup.outcome == 'success' && !cancelled()
+        run: pnpm check:maestro
+      - name: Native theme is fresh
+        if: steps.setup.outcome == 'success' && !cancelled()
+        run: pnpm tokens:check
+      - name: Dashboard build
+        id: dashboard
+        if: steps.setup.outcome == 'success' && !cancelled()
+        run: pnpm plan:build
+      - name: Scan dashboard source and bundle
+        if: steps.dashboard.outcome == 'success' && !cancelled()
+        run: pnpm scan:secrets docs/research/dashboard/app/src docs/research/dashboard/app/dist
+      - name: Install the Playwright browser (Chromium)
+        id: browser
+        if: github.event_name == 'workflow_dispatch' && steps.dashboard.outcome == 'success' && !cancelled()
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Dashboard browser tests
+        if: steps.browser.outcome == 'success' && !cancelled()
+        run: pnpm exec playwright test --config docs/research/dashboard/playwright.config.ts
+      # Bundle size report and comparison with the previous main build (T-201, QG-18); the budget itself is in `verify`.
+      - name: Build
+        id: build
+        if: steps.setup.outcome == 'success' && !cancelled()
+        env:
+          VITE_BUILD_SHA: ${{ github.sha }}
+        run: pnpm build
+      - name: Bundle size report of this build
+        id: size_report
+        if: steps.build.outcome == 'success' && !cancelled()
+        run: node scripts/ci/bundle-size.mjs report apps/web/dist/assets bundle-size/bundle-size.json
+      # The newest unexpired report uploaded by a `main` push run (the last step); none on the first run.
+      - name: Size report of the previous main build
+        if: steps.size_report.outcome == 'success' && !cancelled()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          run_id=$(gh api "repos/$REPO/actions/artifacts?name=bundle-size-main&per_page=20" \
+            --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].workflow_run.id // empty')
+          if [ -z "$run_id" ]; then echo "No size report of a previous main build"; exit 0; fi
+          echo "Previous main build: run $run_id"
+          gh run download "$run_id" --repo "$REPO" --name bundle-size-main --dir previous-bundle-size
+      - name: Bundle size compared with the previous main build
+        if: steps.size_report.outcome == 'success' && !cancelled()
+        run: node scripts/ci/bundle-size.mjs compare bundle-size/bundle-size.json previous-bundle-size/bundle-size.json
+      - name: Keep this size report for the next comparison
+        if: steps.size_report.outcome == 'success' && !cancelled() && github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundle-size-main
+          path: bundle-size/
+          if-no-files-found: error
+          retention-days: 90

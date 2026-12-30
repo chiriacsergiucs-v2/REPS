@@ -116,8 +116,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-      # Read-only: find and download the size report of the last `main` build (T-201). Nothing is written.
-      actions: read
     env:
       # No telemetry, no Expo or EAS login, no secret: Metro bundles the app from the repository only (ADR-032, QG-08).
       EXPO_NO_TELEMETRY: '1'
@@ -136,12 +134,12 @@ jobs:
       - id: setup
         if: needs.changes.outputs.verified != 'true'
         uses: ./.github/actions/setup
-      # S0 static: format, lint, types, docs, agent files, ids, secrets, licences, audit, workflows and quarantine, all at
-      # once. The tests of the CI scripts (T-218) run in S1, which always holds tests/ci.
+      # S0 static: format, lint, types, secrets, licences, audit and workflows, all at once; the other static checks run after
+      # the merge (post-merge.yml). The tests of the CI scripts (T-218) run in S1, which always holds tests/ci.
       - name: S0 static (scripts/ci/static-checks.mjs)
         id: static
         if: steps.setup.outcome == 'success' && !cancelled()
-        run: node scripts/ci/static-checks.mjs
+        run: node scripts/ci/static-checks.mjs --gate
       # S1 unit and S2 ui: the affected tests plus those that read files, or everything (scripts/ci/run-tests.mjs).
       - name: S1 unit
         id: unit
@@ -244,45 +242,11 @@ jobs:
         id: bundle_tests
         if: steps.build.outcome == 'success' && !cancelled()
         run: pnpm test:build --reporter=default --reporter=json --outputFile.json=reports/build.json
-      # The newest unexpired report uploaded by a `main` push run (the step below); none on the first run.
-      - name: Size report of the previous main build (T-201)
-        id: size_previous
-        if: ${{ !cancelled() && hashFiles('bundle-size/bundle-size.json') != '' }}
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          run_id=$(gh api "repos/$REPO/actions/artifacts?name=bundle-size-main&per_page=20" \
-            --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].workflow_run.id // empty')
-          if [ -z "$run_id" ]; then echo "No size report of a previous main build"; exit 0; fi
-          echo "Previous main build: run $run_id"
-          gh run download "$run_id" --repo "$REPO" --name bundle-size-main --dir previous-bundle-size
-      - name: Bundle size compared with the previous main build (T-201, report, QG-18)
-        id: size_compare
-        if: ${{ !cancelled() && hashFiles('bundle-size/bundle-size.json') != '' }}
-        run: node scripts/ci/bundle-size.mjs compare bundle-size/bundle-size.json previous-bundle-size/bundle-size.json
-      - name: Keep this size report for the next comparison (main only, T-201)
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.bundle_tests.outcome == 'success'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: bundle-size-main
-          path: bundle-size/
-          if-no-files-found: error
-          retention-days: 90
       # S4 mobile.
       - name: Mobile config, EAS profiles and package check (Task 706)
         id: mobile_config
         if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.mobile != 'false'
         run: pnpm check:mobile
-      - name: Maestro flows are well formed (Task 716)
-        id: maestro
-        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.mobile != 'false'
-        run: pnpm check:maestro
-      - name: Native theme is fresh
-        id: tokens
-        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.mobile != 'false'
-        run: pnpm tokens:check
       - name: Mobile unit tests (jest-expo, Task 715)
         id: mobile_tests
         if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.mobile != 'false'
@@ -295,15 +259,6 @@ jobs:
         id: leave_out
         if: steps.mobile_export.outcome == 'success' && !cancelled() && needs.changes.outputs.mobile != 'false'
         run: pnpm check:mobile-leave-out --on apps/mobile/dist
-      # S4 dashboard build.
-      - name: Dashboard build
-        id: dashboard
-        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling' && needs.changes.outputs.impact != 'product'
-        run: pnpm plan:build
-      - name: Scan dashboard source and bundle
-        id: dashboard_scan
-        if: steps.dashboard.outcome == 'success' && !cancelled()
-        run: pnpm scan:secrets docs/research/dashboard/app/src docs/research/dashboard/app/dist
       # S5 e2e: only after every earlier step succeeded (no status function, so success() applies).
       - name: Cache pinned Playwright browser binaries
         if: needs.changes.outputs.e2e != 'false' && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
@@ -343,10 +298,6 @@ jobs:
         id: e2e_stack_stop
         if: always() && steps.e2e_stack.outcome != 'skipped'
         run: pnpm exec supabase stop --no-backup
-      - name: Dashboard browser tests
-        id: dashboard_e2e
-        if: needs.changes.outputs.e2e != 'false' && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling' && needs.changes.outputs.impact != 'product'
-        run: pnpm exec playwright test --config docs/research/dashboard/playwright.config.ts
       - name: Upload the test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

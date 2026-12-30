@@ -166,6 +166,9 @@ importers:
       '@reps/domain-food':
         specifier: workspace:*
         version: link:../../packages/domain-food
+      '@reps/domain-health':
+        specifier: workspace:*
+        version: link:../../packages/domain-health
       '@reps/domain-identity':
         specifier: workspace:*
         version: link:../../packages/domain-identity

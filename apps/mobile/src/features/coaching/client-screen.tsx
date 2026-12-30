@@ -7,7 +7,7 @@
 import type { Connection } from '@reps/domain-consent';
 import { sessionExerciseNames, strengthTrainerReads, type WorkoutSession } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
-import type { Uuid } from '@reps/shared/ids';
+import type { AccountId, Uuid } from '@reps/shared/ids';
 import {
   AppText,
   BackControl,
@@ -20,7 +20,7 @@ import {
   useTheme,
 } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { clientFoodHref, clientSessionHref } from '../routes.ts';
@@ -37,7 +37,7 @@ type Rows =
   | { status: 'ready'; value: WorkoutSession[] }
   | { status: 'error'; error: { readonly kind: string } };
 
-export function ClientScreen() {
+export function ClientScreen({ cycle }: { cycle?: (clientId: AccountId, online: boolean) => ReactNode } = {}) {
   const guard = useAccountGuard();
   const { relationshipId } = useLocalSearchParams<{ relationshipId: string }>();
   const router = useRouter();
@@ -99,6 +99,7 @@ export function ClientScreen() {
           />
         ) : null}
       </Section>
+      {cycle?.(c.clientId, online)}
     </Screen>
   );
 }

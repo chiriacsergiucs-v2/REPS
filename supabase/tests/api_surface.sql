@@ -51,7 +51,8 @@ insert into tap.exposed_function values
 -- body measurements (Task 355, ADR-059); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.body_save_measurement(uuid,uuid,integer,jsonb)'),        -- C-BO-01
-  ('public.body_set_measurement_deleted(uuid,uuid,integer,boolean)'); -- C-BO-02
+  ('public.body_set_measurement_deleted(uuid,uuid,integer,boolean)'), -- C-BO-02
+  ('public.body_delete_all_measurements(uuid)');                    -- C-BO-04
 
 -- care circle (Task 389); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values

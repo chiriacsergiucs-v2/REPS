@@ -11,6 +11,10 @@ export const roIdentity = {
   'account.deleteList.title': 'Ștergi lista de cumpărături?',
   'account.deleteList.body': 'Lista se șterge definitiv.',
   'account.deleteList.done': 'Lista de cumpărături a fost ștearsă.',
+  'account.deleteMeasurements': 'Șterge toate măsurătorile',
+  'account.deleteMeasurements.title': 'Ștergi toate măsurătorile?',
+  'account.deleteMeasurements.body': 'Toate măsurătorile se șterg definitiv.',
+  'account.deleteMeasurements.done': 'Măsurătorile au fost șterse.',
   'consent.title': 'Acord pentru datele de sănătate',
   'consent.intro':
     'Jurnalul tău de mâncare și de antrenamente poate conține date privind sănătatea: ce mănânci și bei, postul, greutatea ridicată, seriile și obiectivele tale.',

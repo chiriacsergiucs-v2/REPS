@@ -882,6 +882,7 @@ Body measurements (Epic 134, ADR-059): owner-only, no trainer read. `Measurement
 | C-BO-01 | `saveMeasurement` | command | owner | `{ entryId \| null; baseRevision \| null; kind; value: decimal text; unit; journalDate; entryZone }` → `Measurement` | `Invalid<'kind' \| 'unit' \| 'value' \| 'journalDate' \| 'entryZone'>`, `NotFound`, `StaleRevision`, `ConsentRequired`, common | Own rows; current health consent | `operationId` | `body_save_measurement` | — |
 | C-BO-02 | `setMeasurementDeleted` | command | owner | `{ entryId; baseRevision; deleted }` → `Measurement` (id, `deletedAt`, `revision` only without consent) | `NotFound`, `StaleRevision`, `ConsentRequired` (restore), common | Own rows; a delete needs no consent | `operationId` | `body_set_measurement_deleted` | — |
 | C-BO-03 | `listMeasurements` | query | owner | `()` → live `Measurement[]`, in no promised order (`groupByKind` sorts by journal date) | `Unauthenticated` | Row-level security: own rows, current consent | — | table `body_measurement_entries` | — |
+| C-BO-04 | `deleteAll` | command | owner | `{}` → `{ removed: integer }`; every measurement of the caller, soft-deleted ones included, for good; allowed without health consent | `Unauthenticated`; transport | Owner = caller (`client_id`) | Operation id | `body_delete_all_measurements`; `body/data` | — |
 
 ## 3. SQL surface (name index)
 
@@ -906,7 +907,7 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 `social_get_friend_code`, `social_rotate_friend_code`, `social_request_friend`, `social_accept_friend`,
 `social_remove_friend`, `social_set_friend_visibility`, `social_block_friend`, `social_unblock`,
 `social_create_group`, `social_invite_to_group`, `social_join_group`, `social_leave_group`,
-`social_remove_group_member`, `body_save_measurement`, `body_set_measurement_deleted` (Task 355).
+`social_remove_group_member`, `body_save_measurement`, `body_set_measurement_deleted` (Task 355), `body_delete_all_measurements`.
 
 Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
 `strength_get_session` (C-ST-13, own), `strength_list_activities` (C-ST-33, own), `strength_previous_set` (C-ST-48, own), `food_daily_series` (C-FO-35, own, Task 131), `transfer_export_food` (C-TR-10, own, Task 96), `transfer_export_journal` (C-TR-18, own, Task 908), `transfer_list_imported_activities`, `transfer_list_activity_source_preferences` (Task 277), `strength_list_exercise_sessions` (C-ST-12, own, one exercise, Task 782), `strength_list_client_sessions` (C-ST-12, trainer; with `p_limit`, Task 782), `strength_client_previous_sessions` (C-CH-12 input, trainer, Task 782), `strength_get_client_session`

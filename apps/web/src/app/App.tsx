@@ -226,7 +226,7 @@ function AccountRoute(): ReactElement {
               onRetry: view.status === 'unknown' ? refresh : undefined,
               giveAgainHref: href(PATHS.consent),
               onChanged: set,
-              ...(__FEATURE_F_109__ || __FEATURE_F_118__
+              ...(__FEATURE_F_109__ || __FEATURE_F_118__ || __FEATURE_F_141__
                 ? {
                     withdrawnActions: <DeleteFoodData accountId={account.id} />,
                   }

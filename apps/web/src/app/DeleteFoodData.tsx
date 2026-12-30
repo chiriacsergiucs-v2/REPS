@@ -1,5 +1,5 @@
-// The two deletions of SCR-002 after a consent withdrawal (ADR-049; C-FO-96, C-FO-97): every meal plan and the grocery
-// list, each after its own question, permanent. The database allows them without consent; nothing else changes. An
+// The deletions of SCR-002 after a consent withdrawal (ADR-049, ADR-059; C-FO-96, C-FO-97, C-BO-04): every meal plan,
+// the grocery list and every body measurement, each after its own question, permanent. The database allows them without consent; nothing else changes. An
 // unconfirmed command is resent with its operation id on the next press (ADR-010).
 import { useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
@@ -7,6 +7,7 @@ import { baseCommandMessage } from '@reps/i18n/command-message';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
+import { bodyData } from '../domains/body/index.ts';
 import { foodGrocery, foodPlans } from '../domains/food/index.ts';
 import { Button, ConfirmDialog, useToast } from '../ui-kit/index.ts';
 import { useOnlineStatus } from './services.tsx';
@@ -17,9 +18,9 @@ type Delete = (opts: {
 }) => Promise<Result<unknown, CommandError<never>>>;
 
 interface Deletion {
-  command: 'food_delete_meal_plans' | 'food_delete_grocery_list';
+  command: 'food_delete_meal_plans' | 'food_delete_grocery_list' | 'body_delete_all_measurements';
   send: Delete;
-  label: 'account.deletePlans' | 'account.deleteList';
+  label: 'account.deletePlans' | 'account.deleteList' | 'account.deleteMeasurements';
 }
 
 const DELETIONS: ReadonlyArray<Deletion> = [
@@ -38,6 +39,15 @@ const DELETIONS: ReadonlyArray<Deletion> = [
           command: 'food_delete_grocery_list',
           send: ((opts) => foodGrocery.deleteList(opts)) as Delete,
           label: 'account.deleteList',
+        } as const,
+      ]
+    : []),
+  ...(__FEATURE_F_141__
+    ? [
+        {
+          command: 'body_delete_all_measurements',
+          send: ((opts) => bodyData.deleteAll(opts)) as Delete,
+          label: 'account.deleteMeasurements',
         } as const,
       ]
     : []),

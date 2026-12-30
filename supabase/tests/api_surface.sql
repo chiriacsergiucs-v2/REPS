@@ -60,7 +60,7 @@ insert into tap.exposed_function values
   ('public.consent_cancel_circle_invitation(uuid,uuid)'),
   ('public.consent_leave_circle(uuid,uuid)');
 
--- menstrual cycle tracking (Task 363, ADR-057); one statement of its own so domain lists do not collide.
+-- menstrual cycle tracking (Task 363, ADR-058); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.health_give_cycle_consent(uuid,text)'),
   ('public.health_withdraw_cycle_consent(uuid)'),
@@ -310,6 +310,9 @@ insert into tap.exposed_function values
 -- story settings (Task 471, F-137); one statement of its own.
 insert into tap.exposed_function values
   ('public.discovery_save_story_settings(uuid,text[],integer)'); -- C-DI-01 (Task 471)                    -- C-CH-20 (Task 300)                                     -- WS-24 work-package request
+-- trainer profile (Task 498, F-076); one statement of its own.
+insert into tap.exposed_function values
+  ('public.discovery_publish_profile(uuid,text,text,text,text,text,boolean,integer)'); -- C-DI-02 (Task 498)
 insert into tap.exposed_function values
   ('public.transfer_export_journal()');                             -- C-TR-18 (Task 908)
 

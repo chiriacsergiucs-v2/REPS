@@ -1,4 +1,4 @@
--- health_cycle_commands (Task 363, PF-043, F-140; ADR-057, owner decisions 2026-12-30). Every write of the health
+-- health_cycle_commands (Task 363, PF-043, F-140; ADR-058, owner decisions 2026-12-30). Every write of the health
 -- domain, the trainer read and the estimate. Every function derives the actor from the session and has a fixed search
 -- path. Command receipts hold ids and revisions only, never a cycle value (QG-05).
 

@@ -1,4 +1,4 @@
-// The shared parts of a client's cycle, on the trainer's client page (F-140, ADR-057): read only. With nothing shared
+// The shared parts of a client's cycle, on the trainer's client page (F-140, ADR-058): read only. With nothing shared
 // the section is not there at all, so the page says nothing about the client's cycle.
 import { useCallback, type ReactElement } from 'react';
 import { formatCivilDate } from '@reps/i18n';

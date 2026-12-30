@@ -33,6 +33,8 @@ export const roIdentity = {
   'account.notifications': 'Notificări',
   // Task 406: the entry to friends and support groups on SCR-002.
   'account.social': 'Prieteni și grupuri',
+  // Task 499: the entry to the trainer profile editor on SCR-002.
+  'account.trainerProfile': 'Profil public de antrenor',
   'account.consent.title': 'Date de sănătate',
   'account.consent.given': 'Acord dat pe {date}.',
   'account.consent.withdrawn': 'Acord retras pe {date}.',

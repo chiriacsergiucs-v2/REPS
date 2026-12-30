@@ -1,4 +1,4 @@
--- Menstrual cycle tracking (Tasks 362, 363; PF-043; ADR-057): consent, owner-only reads, commands, sharing and the one
+-- Menstrual cycle tracking (Tasks 362, 363; PF-043; ADR-058): consent, owner-only reads, commands, sharing and the one
 -- trainer read. Synthetic accounts only (FX-01, FX-04).
 begin;
 \ir _helpers.psql

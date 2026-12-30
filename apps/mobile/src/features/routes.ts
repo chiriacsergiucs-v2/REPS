@@ -153,7 +153,7 @@ export const strengthRoutes = {
 // Task 721: the privacy notice (SCR-058) and About (SCR-059), open signed in and signed out (registry.ts).
 export const PRIVACY_HREF = PRIVACY_PATH satisfies Href;
 export const ABOUT_HREF = ABOUT_PATH satisfies Href;
-/** Task 365: the menstrual cycle (web RT-96, F-140). */
+/** Task 365: the menstrual cycle (web RT-98, F-140). */
 export const CYCLE_HREF = '/cycle' as const satisfies Href;
 export const CLIENTS_HREF = '/clients' as const satisfies Href;
 /** SCR-069 Trainer home (RT-45, F-098, Task 759). */

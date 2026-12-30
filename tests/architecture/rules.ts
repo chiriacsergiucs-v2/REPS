@@ -6,8 +6,8 @@
 import { cycles, imports, specifiers, stripComments, type Import, type Manifest, type SourceTree } from './source.ts';
 
 /**
- * Domains with a src folder in V1 (measurement since Task 115 and social since Task 402, with no edge; discovery and
- * commerce are deferred).
+ * Domains with a src folder in V1 (measurement since Task 115, social since Task 402 and discovery since Task 498, with
+ * no edge; commerce is deferred).
  */
 export const SRC_DOMAINS = [
   'identity',
@@ -19,6 +19,7 @@ export const SRC_DOMAINS = [
   'transfer',
   'social',
   'health',
+  'discovery',
 ] as const;
 export type SrcDomain = (typeof SRC_DOMAINS)[number];
 
@@ -36,6 +37,7 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
   transfer: ['strength', 'food'],
   social: [],
   health: [],
+  discovery: [],
 };
 
 /** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022; the kernel is `@reps/shared`). */

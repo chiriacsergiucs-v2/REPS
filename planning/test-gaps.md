@@ -89,6 +89,14 @@ Gaps that existed on 2026-12-15, from the test matrix (`docs/flow-06/test-matrix
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------- |
 | Audit run 7 | grocery clear confirm text, unreadable layout file, expired invitation status on the phone, draft lock between two real tabs (jsdom has none) | ui, e2e            | the confirm names what is removed; the import says it is not a layout; two tabs saving keep both sets |
 
+## Epic 76 trainer profile 2026-12-30
+
+| Task     | Change                                                                                                                             | Missing test level | Should prove                                                               |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------- |
+| Task 499 | no native screens: the trainer profile editor and page exist on the web only, `apps/mobile` has no route for `/antrenor/:profilId` | ui (mobile)        | once built, the phone app edits, publishes and opens a profile by its link |
+| Task 499 | the profile link opened in a real browser while signed out                                                                         | e2e                | sign-in returns to the profile                                             |
+| Task 499 | the editor `/cont/profil-antrenor` and the page `/antrenor/:profilId` in a real browser: 320 px width, target size, contrast       | e2e                | T-195 and T-196 hold on both routes                                        |
+
 ## Cycle tracking (F-140) 2026-12-30
 
 | Task     | Change                                                                                                | Missing test level | Should prove                                                                                                           |

@@ -1,4 +1,4 @@
-// Values of a cycle entry, as the database checks them (20261231430000_health_cycle.sql).
+// Values of a cycle entry, as the database checks them (20261231440000_health_cycle.sql).
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate, Instant } from '@reps/shared/time';
 

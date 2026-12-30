@@ -1,4 +1,4 @@
-"""Draws UI-196 to UI-199 (SCR-121 menstrual cycle and its section on SCR-042, Task 365) as built, in dark glass with
+"""Draws UI-196 to UI-199 (SCR-123 menstrual cycle and its section on SCR-042, Task 365) as built, in dark glass with
 kit.py and in the three other themes with themes.py. Run: python3 gen-ui-196.py <outdir>. Text is the built screens'
 (packages/i18n/src/ro-health.ts); dates, the trainer and the note are sample facts."""
 import sys,os
@@ -31,7 +31,7 @@ body=(H1('Ciclu menstrual')
    +'<div style="font-size:14px;margin:12px 0 0">Simptome</div>'
    +''.join(check(s,s in ('Crampe','Oboseală')) for s in ['Crampe','Durere de cap','Balonare','Oboseală','Schimbări de dispoziție','Sensibilitate a sânilor','Durere de spate','Acnee'])
    +'<div style="height:8px"></div>'+field('Notă')+btn1('Salvează ziua')))
-emit('UI-196','Ciclu menstrual, notează o zi (SCR-121)',body,1240,back='Cont',acct=False,navbar=False)
+emit('UI-196','Ciclu menstrual, notează o zi (SCR-123)',body,1240,back='Cont',acct=False,navbar=False)
 
 body=(sec('Istoric',day('10 decembrie 2026','Sfârșit de menstruație, Flux: Redus',first=True)
    +day('6 decembrie 2026','Început de menstruație, Flux: Mediu, Crampe','Notă de exemplu'),0)
@@ -40,7 +40,7 @@ body=(sec('Istoric',day('10 decembrie 2026','Sfârșit de menstruație, Flux: Re
    +small('Dacă partajezi fluxul sau simptomele, se văd și zilele în care le-ai notat.')
    +'<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">'+btn1('Salvează partajarea')+btnd('Oprește partajarea')+'</div>')
  +'<div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">'+btn2('Retrage acordul')+btnd('Șterge definitiv datele ciclului')+'</div>')
-emit('UI-197','Ciclu menstrual, istoric și partajare (SCR-121)',body,1020,back='Cont',acct=False,navbar=False)
+emit('UI-197','Ciclu menstrual, istoric și partajare (SCR-123)',body,1020,back='Cont',acct=False,navbar=False)
 
 body=(H1('Ciclu menstrual')+sec('Acord pentru datele ciclului menstrual',
    P('Datele despre ciclul menstrual sunt date despre sănătate. Reps le păstrează doar dacă îți dai acordul explicit.',False)
@@ -48,7 +48,7 @@ body=(H1('Ciclu menstrual')+sec('Acord pentru datele ciclului menstrual',
    +P('Le vezi tu. Un antrenor vede doar părțile pe care alegi să i le arăți și le poate doar citi.',False)
    +P('Poți retrage acordul oricând. Atunci datele se ascund, partajarea se oprește, iar tu le poți șterge definitiv. Fără acest acord, restul aplicației funcționează la fel.',False)
    +btn3('Informare despre confidențialitate')+'<div style="height:8px"></div>'+btn1('Sunt de acord')))
-emit('UI-198','Ciclu menstrual, acord (SCR-121)',body,844,back='Cont',acct=False,navbar=False)
+emit('UI-198','Ciclu menstrual, acord (SCR-123)',body,844,back='Cont',acct=False,navbar=False)
 
 body=(H1('Client exemplu')+P('client@exemplu.ro')
  +sec('Ciclu menstrual',P('Estimare: 4 ianuarie 2027',False)+small('Este o estimare din datele notate, nu un sfat medical.')

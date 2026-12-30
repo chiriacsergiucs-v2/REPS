@@ -1,0 +1,15 @@
+// Mounted discovery routes (Task 499, F-076), each inside the feature constant's branch (T-201). Both need a signed-in
+// account: a visitor without one goes to sign-in and comes back to the profile (`next`; owner decision 2026-12-30).
+import type { RouteDef } from './route-def.ts';
+
+export const DISCOVERY_PATHS = {
+  editor: '/cont/profil-antrenor',
+  profile: '/antrenor/:profilId',
+} as const;
+
+export const DISCOVERY_ROUTES: ReadonlyArray<RouteDef> = __FEATURE_F_076__
+  ? [
+      { id: 'RT-96', pattern: DISCOVERY_PATHS.editor, auth: 'signedIn' },
+      { id: 'RT-97', pattern: DISCOVERY_PATHS.profile, auth: 'signedIn' },
+    ]
+  : [];

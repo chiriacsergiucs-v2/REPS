@@ -179,13 +179,15 @@ export type CommandName =
   | 'social_join_group'
   | 'social_leave_group'
   | 'social_remove_group_member'
-  // menstrual cycle tracking (Task 363, ADR-057)
+  // menstrual cycle tracking (Task 363, ADR-058)
   | 'health_give_cycle_consent'
   | 'health_withdraw_cycle_consent'
   | 'health_save_cycle_entry'
   | 'health_set_cycle_entry_deleted'
   | 'health_delete_cycle_data'
-  | 'health_set_cycle_sharing';
+  | 'health_set_cycle_sharing'
+  // discovery trainer profile (Task 498, C-DI-02)
+  | 'discovery_publish_profile';
 
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
 export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;

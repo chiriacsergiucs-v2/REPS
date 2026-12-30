@@ -7,5 +7,5 @@ export const HEALTH_PATHS = {
 } as const;
 
 export const HEALTH_ROUTES: ReadonlyArray<RouteDef> = __FEATURE_F_140__
-  ? [{ id: 'RT-96', pattern: HEALTH_PATHS.cycle, auth: 'signedIn' }]
+  ? [{ id: 'RT-98', pattern: HEALTH_PATHS.cycle, auth: 'signedIn' }]
   : [];

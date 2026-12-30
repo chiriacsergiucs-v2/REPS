@@ -1,4 +1,4 @@
--- health_cycle_export (Task 363, F-140; ADR-057, question 60): the whole-journal export also reads the health_* tables
+-- health_cycle_export (Task 363, F-140; ADR-058, question 60): the whole-journal export also reads the health_* tables
 -- with a client_id, so cycle data can be exported with or without the cycle consent, like the journal (ADR-044). The
 -- body is that of 20261231124802 with only the table pattern changed. Forward-only (QG-10).
 

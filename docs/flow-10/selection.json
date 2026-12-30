@@ -95,6 +95,7 @@
     "F-038",
     "F-073",
     "F-139",
+    "F-076",
     "F-140"
   ],
   "additions": [
@@ -557,13 +558,24 @@
     },
     {
       "features": [
+        "F-076"
+      ],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-30",
+      "approvalText": "Goal of 2026-12-30 (goals/epic-76-2026-12-30.md): finish Epic 76; F-076 selected into scope, the discovery ADR approved, profile readable by signed-in users only",
+      "changeClass": "C5",
+      "adr": "ADR-057",
+      "note": "Covered by Epic 76 in planning/ (Tasks 497 to 499). No anonymous read, no search, booking, payment or image; web only. Legal 30 and 43 stay open."
+    },
+    {
+      "features": [
         "F-140"
       ],
       "approvedBy": "Owner (repository owner, in the Claude Code session)",
       "approvedOn": "2026-12-30",
       "approvalText": "Add PF-043 to the approved scope",
       "changeClass": "C5",
-      "adr": "ADR-057"
+      "adr": "ADR-058"
     }
   ],
   "clients": [

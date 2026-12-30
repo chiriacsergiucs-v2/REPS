@@ -24,6 +24,7 @@ import { JournalToday } from './routes/JournalToday.tsx';
 import { LinkAccountGate } from './LinkAccountGate.tsx';
 import { matchRoute, PATHS, safeNext, screenKey } from './routes.ts';
 import { COACHING_ROUTES } from './routes-coaching.ts';
+import { DISCOVERY_PATHS, DISCOVERY_ROUTES } from './routes-discovery.ts';
 import { FOOD_ROUTES } from './routes-food.ts';
 import { STRENGTH_ROUTES } from './routes-strength.ts';
 import { TRANSFER_ROUTES } from './routes-transfer.ts';
@@ -76,6 +77,9 @@ const SocialRoute = __FEATURE_F_139__
 const HealthRoute = __FEATURE_F_140__
   ? lazyRoute(() => import('./screens-health.tsx').then((m) => m.HealthRoute))
   : null;
+const DiscoveryRoute = __FEATURE_F_076__
+  ? lazyRoute(() => import('./screens-discovery.tsx').then((m) => m.DiscoveryRoute))
+  : null;
 const AdminRoute = lazyRoute(() => import('./screens-admin.tsx').then((m) => m.AdminRoute));
 
 /** Loads every route chunk now (tests render routes synchronously after it). */
@@ -84,6 +88,7 @@ export function preloadRouteChunks(): Promise<unknown> {
     [FoodRoute, StrengthRoute, CoachingRoute, TransferRoute, SettingsRoute, AdminRoute, WeeklyRoute, HistoryRoute]
       .concat(ProgressRoute ? [ProgressRoute] : [])
       .concat(SocialRoute ? [SocialRoute] : [])
+      .concat(DiscoveryRoute ? [DiscoveryRoute] : [])
       .concat(HealthRoute ? [HealthRoute] : [])
       .map((route) => route.preload()),
   );
@@ -99,6 +104,7 @@ function domainScreen(id: string, params: Record<string, string>): ReactElement 
   if (owns(TRANSFER_ROUTES, id)) return <TransferRoute routeId={id} />;
   if (owns(SETTINGS_ROUTES, id)) return <SettingsRoute routeId={id} />;
   if (SocialRoute && owns(SOCIAL_ROUTES, id)) return <SocialRoute routeId={id} params={params} />;
+  if (DiscoveryRoute && owns(DISCOVERY_ROUTES, id)) return <DiscoveryRoute routeId={id} params={params} />;
   if (HealthRoute && owns(HEALTH_ROUTES, id)) return <HealthRoute />;
   return <NotFound />;
 }
@@ -159,6 +165,7 @@ const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
     : []),
   ...(__FEATURE_F_126__ ? [{ to: href('/cont/activitati'), labelKey: 'activitySource.accountLink' } as const] : []),
   ...(__FEATURE_F_139__ ? [{ to: href(SOCIAL_PATHS.friends), labelKey: 'account.social' } as const] : []),
+  ...(__FEATURE_F_076__ ? [{ to: href(DISCOVERY_PATHS.editor), labelKey: 'account.trainerProfile' } as const] : []),
   ...(__FEATURE_F_140__ ? [{ to: href(HEALTH_PATHS.cycle), labelKey: 'account.cycle' } as const] : []),
   { to: href('/design/'), labelKey: 'account.design' },
   { to: href(PATHS.privacy), labelKey: 'legal.privacyLink' },

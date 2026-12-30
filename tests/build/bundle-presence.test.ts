@@ -119,6 +119,15 @@ describe('T-201 disabled features are absent from the bundle', () => {
     expect(js).toContain('strength__records');
   });
 
+  test('T-201 a build with F-076 disabled carries no trainer profile route, screen or command', async () => {
+    const markers = ['/cont/profil-antrenor', ':profilId', 'discovery.profile.', 'discovery_publish_profile'];
+    const on = scripts(await buildApp());
+    for (const marker of markers) expect(on, marker).toContain(marker);
+    const off = scripts(await buildApp({ disable: ['F-076'] }));
+    for (const marker of markers) expect(off, marker).not.toContain(marker);
+    expect(off).toContain('/cont/prieteni');
+  });
+
   test('T-201 a build with F-020 disabled carries no F-020 code while the rest stays', async () => {
     const js = scripts(await buildApp({ disable: ['F-020'] }));
     expect(js).not.toContain('/conexiuni');

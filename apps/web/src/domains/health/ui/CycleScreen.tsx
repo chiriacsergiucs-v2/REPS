@@ -1,4 +1,4 @@
-// The athlete's cycle screen (Task 365; F-140, ADR-057): the cycle consent, the estimate, one day's entry, the history,
+// The athlete's cycle screen (Task 365; F-140, ADR-058): the cycle consent, the estimate, one day's entry, the history,
 // sharing per trainer and the withdrawal. The database decides what is read and written (ADR-009).
 import { useCallback, useState, type ReactElement } from 'react';
 import { formatCivilDate, t } from '@reps/i18n';

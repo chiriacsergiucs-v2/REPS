@@ -25,13 +25,13 @@ insert into tap.allowed_edge values
   ('discovery', 'food'), ('discovery', 'measurement'), ('discovery', 'identity'),
   ('commerce', 'discovery'), ('commerce', 'identity'),
   ('social', 'identity'),                                  -- friends and groups (Task 403, Question 49)
-  ('health', 'identity'), ('health', 'consent');           -- cycle tracking (ADR-057)
+  ('health', 'identity'), ('health', 'consent');           -- cycle tracking (ADR-058)
 -- EN-8 allow-list: one entry, the operator view measurement_event_gaps (data-model.md §4.8; WP-075, 20261212000200).
 create table tap.edge_allow_list (relname text primary key);
 insert into tap.edge_allow_list values ('measurement_event_gaps');
 
 create function tap.domain_of(p_rel text) returns text language sql stable as $$
-  -- The journal health consent helpers (ADR-028) are identity's, older than the health_ prefix (ADR-057).
+  -- The journal health consent helpers (ADR-028) are identity's, older than the health_ prefix (ADR-058).
   select case when p_rel in ('health_consent_version', 'health_consent_subject', 'health_consent_json') then null
     else (select domain from tap.domain_prefix where p_rel like prefix || '%') end;
 $$;

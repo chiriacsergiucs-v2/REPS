@@ -1,4 +1,4 @@
-// The athlete's cycle screen (Task 365; F-140, ADR-057; native counterpart of the web CycleScreen): the cycle consent,
+// The athlete's cycle screen (Task 365; F-140, ADR-058; native counterpart of the web CycleScreen): the cycle consent,
 // the estimate, one day's entry, the history, sharing per trainer and the withdrawal. The database decides what is read
 // and written (ADR-009).
 import {

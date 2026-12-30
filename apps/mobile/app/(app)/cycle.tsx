@@ -1,4 +1,4 @@
-// The cycle route (RT-96, Task 365): /cycle. The trainers come from the consent domain here: health does not read it.
+// The cycle route (RT-98, Task 365): /cycle. The trainers come from the consent domain here: health does not read it.
 import { consentData } from '@reps/domain-consent';
 import { healthData } from '@reps/domain-health';
 import { ok } from '@reps/shared/result';

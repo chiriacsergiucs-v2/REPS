@@ -46,6 +46,9 @@ importers:
       '@reps/domain-consent':
         specifier: workspace:*
         version: link:packages/domain-consent
+      '@reps/domain-discovery':
+        specifier: workspace:*
+        version: link:packages/domain-discovery
       '@reps/domain-food':
         specifier: workspace:*
         version: link:packages/domain-food
@@ -338,6 +341,9 @@ importers:
       '@reps/domain-consent':
         specifier: workspace:*
         version: link:../../packages/domain-consent
+      '@reps/domain-discovery':
+        specifier: workspace:*
+        version: link:../../packages/domain-discovery
       '@reps/domain-food':
         specifier: workspace:*
         version: link:../../packages/domain-food
@@ -491,6 +497,15 @@ importers:
         version: link:../shared
 
   packages/domain-consent:
+    dependencies:
+      '@reps/backend':
+        specifier: workspace:*
+        version: link:../backend
+      '@reps/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/domain-discovery:
     dependencies:
       '@reps/backend':
         specifier: workspace:*

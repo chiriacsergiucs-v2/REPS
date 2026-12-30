@@ -7020,7 +7020,9 @@
       "Offer"
     ],
     "dependsOn": [
-      "F-001"
+      "F-001",
+      "F-003",
+      "F-013"
     ],
     "externalDeps": [],
     "failures": [
@@ -7039,7 +7041,7 @@
       "value": 6,
       "setup": 4,
       "standalone": 2,
-      "independence": 10,
+      "independence": 9,
       "feasibility": 6,
       "reliability": 6,
       "opsBurden": 6,
@@ -7049,16 +7051,16 @@
       "value": "Estimate (hypothesis, not observed): Hypothesis. Beneficiary and benefit from [B:30].",
       "setup": "Rule: 10 − (0.5×4 mandatory fields + 0.5×4 steps + 2 decisions + 1.5×0 permissions) = 4. Accounts (1) are scored under standalone, not here. Counts are estimates from the flow at [B:30], [B:474], [B:576], [B:876], [B:923].",
       "standalone": "Rule (market): needs marketplace supply and demand to coincide [B:594]. Actors: trainer, visitor.",
-      "independence": "Rule: 10 − 2×0 non-foundational deps − 0.5×1 foundational deps − 1×0 external deps = 10.",
+      "independence": "Rule: 10 − 2×0 non-foundational deps − 0.5×3 foundational deps − 1×0 external deps = 9.",
       "feasibility": "Rule: implementation complexity M (estimate) → 6.",
       "reliability": "Rule: testing complexity M (estimate) → 6; acceptance outline from [B:30], [B:474], [B:576], [B:876], [B:923].",
       "opsBurden": "Rule: operational complexity M (estimate) → 6 (10 = no operational burden).",
       "extensibility": "Rule: reused by 8 other register feature(s) → 8."
     },
-    "weightedScore": 55,
+    "weightedScore": 54,
     "scoreCoverage": 1,
-    "classification": "deferred",
-    "classificationReason": "Phase 2 discovery follows the private pilot; open a category or area only after repeated bookings [B:594], [B:811].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner selected it into the scope on 2026-12-30 (C5): signed-in readers only, no anonymous read (ADR-057). The owner acknowledged the legal warning; Legal 30 and 43 stay open. Was deferred: phase 2 discovery follows the private pilot [B:594], [B:811].",
     "openDecisions": [
       "B:808",
       "B:812"
@@ -12276,7 +12278,7 @@
       "steps": 1
     },
     "businessRules": [
-      "Cycle data is health data under its own explicit consent (ADR-057, legal item 36).",
+      "Cycle data is health data under its own explicit consent (ADR-058, legal item 36).",
       "The estimate is the mean of up to the last 6 cycles, shown only with at least 3 logged period starts, labelled as an estimate and not medical advice.",
       "A trainer reads only the shared parts and never writes."
     ],

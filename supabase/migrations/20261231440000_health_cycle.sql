@@ -1,4 +1,4 @@
--- health_cycle (Task 362, PF-043, F-140; ADR-057, owner decisions 2026-12-30). Tables, the cycle consent and read
+-- health_cycle (Task 362, PF-043, F-140; ADR-058, owner decisions 2026-12-30). Tables, the cycle consent and read
 -- policies of the health domain. Cycle data is health data under its own explicit consent, separate from the journal
 -- health consent (ADR-028) and withdrawable alone. No client role can write any of these tables: writes go through the
 -- functions of the next file. No trainer read policy exists: a trainer reads only through health_trainer_cycle, which

@@ -14,11 +14,11 @@
     },
     "features": {
       "path": "docs/flow-02/features.json",
-      "sha256": "ed4835427355477021bd7a59588c502099f5c565a8ace7528538ae484567bdc0"
+      "sha256": "837b3a6c0c9e6a04fabd2f8cbec665538d1100a5d55385266a33b8f569f41438"
     },
     "specs": {
       "path": "docs/flow-03/functional-specs.md",
-      "sha256": "ef3df6c77243ffb5ea55a1f3ec8af0d8005475d7c2c86a001a158389debd72dc"
+      "sha256": "0fdb946951a6b33f3af4dd3f5fe5553e313161b3aade9607ee9d1010a537736f"
     },
     "decisions": {
       "path": "docs/flow-03/decisions.md",
@@ -74,6 +74,7 @@
     "F-069",
     "F-072",
     "F-073",
+    "F-076",
     "F-090",
     "F-091",
     "F-092",
@@ -183,6 +184,7 @@
     "F-069",
     "F-072",
     "F-073",
+    "F-076",
     "F-090",
     "F-091",
     "F-092",
@@ -524,6 +526,7 @@
       ],
       "F-072": [],
       "F-073": [],
+      "F-076": [],
       "F-090": [
         "AC-F090-01",
         "AC-F090-02",

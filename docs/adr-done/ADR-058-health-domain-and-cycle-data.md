@@ -1,4 +1,4 @@
-# ADR-057: Health domain, cycle data and its authorization
+# ADR-058: Health domain, cycle data and its authorization
 
 - Status: Accepted (owner, 2026-12-30)
 - Date: 2026-12-30 · Stage: decision record; change class C4 (new domain, new consent, a second trainer read path)

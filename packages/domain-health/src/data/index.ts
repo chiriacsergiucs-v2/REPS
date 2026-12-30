@@ -1,4 +1,4 @@
-// The data adapters of the health domain (Task 364, ADR-057). The database decides what each account sees and writes
+// The data adapters of the health domain (Task 364, ADR-058). The database decides what each account sees and writes
 // (ADR-009); nothing is logged (QG-05). Writes keep no device record, so no cycle value is stored on the device; a
 // withdrawal carries no value and is recorded and resent (D-427).
 import { callFunction, query, queryAll, readError, type ReadError as BackendReadError } from '@reps/backend';

@@ -1,4 +1,4 @@
-// The shared parts of a client's cycle, on the trainer's client page (F-140, ADR-057; native counterpart of the web
+// The shared parts of a client's cycle, on the trainer's client page (F-140, ADR-058; native counterpart of the web
 // TrainerCycleSection): read only. With nothing shared the section is not there at all, so the page says nothing about
 // the client's cycle. Offline it is not mounted, so no client data stays in memory (ADR-011).
 import type { HealthData } from '@reps/domain-health';

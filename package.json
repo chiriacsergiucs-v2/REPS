@@ -85,6 +85,7 @@
     "@reps/device": "workspace:*",
     "@reps/domain-coaching": "workspace:*",
     "@reps/domain-consent": "workspace:*",
+    "@reps/domain-discovery": "workspace:*",
     "@reps/domain-food": "workspace:*",
     "@reps/domain-health": "workspace:*",
     "@reps/domain-identity": "workspace:*",

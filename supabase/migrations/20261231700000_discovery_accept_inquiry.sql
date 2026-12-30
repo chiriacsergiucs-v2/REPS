@@ -49,5 +49,40 @@ begin
   return private.ok(v_done || jsonb_build_object('token', v_invite#>>'{value,token}', 'code', v_invite#>>'{value,code}'));
 end $$;
 
+-- A block in either direction, made after sending, also takes the inquiry out of the trainer's list and answers decline
+-- as `not_found`: otherwise a visible inquiry that accept does not find would reveal the block. The inquirer's own list
+-- is unchanged. Both objects are redefined whole from 20261231600100_discovery_inquiries.sql.
+create or replace view public.discovery_my_inquiries with (security_barrier = true) as
+  select q.id, p.profile_id, q.account_id = (select auth.uid()) as sent, q.message, q.status, q.created_at,
+    q.updated_at
+  from public.discovery_inquiries q
+  left join public.discovery_trainer_profiles p on p.account_id = q.trainer_id
+  where q.account_id = (select auth.uid())
+     or (q.trainer_id = (select auth.uid())
+         and not exists (select 1 from public.social_blocks k
+                           join public.social_blocks o on o.block_id = k.block_id and o.account_id <> k.account_id
+                          where k.account_id = q.trainer_id and o.account_id = q.account_id));
+
+create or replace function public.discovery_decline_inquiry(p_operation_id uuid, p_inquiry_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v_prior jsonb; q public.discovery_inquiries;
+begin
+  if auth.uid() is null then return private.err('unauthenticated'); end if;
+  if p_operation_id is null then return private.err('invalid', '{"field":"operationId","code":"required"}'); end if;
+  v_prior := private.op_begin(p_operation_id, 'discovery_decline_inquiry',
+    jsonb_build_object('inquiryId', p_inquiry_id));
+  if v_prior is not null then return v_prior; end if;
+  select * into q from public.discovery_inquiries where id = p_inquiry_id and trainer_id = auth.uid() for update;
+  if not found or exists (select 1 from public.social_blocks k
+              join public.social_blocks o on o.block_id = k.block_id and o.account_id <> k.account_id
+              where k.account_id = auth.uid() and o.account_id = q.account_id) then
+    return private.op_finish(p_operation_id, private.err('not_found'));
+  end if;
+  if q.status = 'sent' then
+    update public.discovery_inquiries set status = 'declined', updated_at = now() where id = q.id returning * into q;
+  end if;
+  return private.op_finish(p_operation_id, private.ok(jsonb_build_object('inquiryId', q.id, 'status', q.status)));
+end $$;
+
 -- Exposed functions of this group (§4.8, D-438): last statement of the file.
 grant execute on function public.discovery_accept_inquiry(uuid, uuid, text) to authenticated;

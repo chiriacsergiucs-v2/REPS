@@ -338,7 +338,8 @@ insert into tap.exposed_function values
 -- Task 502 (ADR-057): inquiries.
 insert into tap.exposed_function values
   ('public.discovery_send_inquiry(uuid,uuid,text)'),
-  ('public.discovery_decline_inquiry(uuid,uuid)');
+  ('public.discovery_decline_inquiry(uuid,uuid)'),
+  ('public.discovery_accept_inquiry(uuid,uuid,text)');
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,

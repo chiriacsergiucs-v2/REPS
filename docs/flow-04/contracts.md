@@ -852,8 +852,9 @@ export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | De
 | C-DI-03 | `getOwnProfile` | query | signed-in | `{ accountId }` → `TrainerProfile \| null` | `Unauthenticated`, transport | RLS select policy `discovery_trainer_profiles_owner` | — | table `discovery_trainer_profiles` | Task 497 (3) |
 | C-DI-04 | `getPublishedProfile` | query | signed-in | `{ profileId }` → `ProfileText & { profileId }` | `NotFound` (unpublished and absent alike), `Unauthenticated`, transport | View with its owner's rights: published rows only, signed-in caller only, `anon` has no grant | — | view `discovery_published_profiles` | Task 497 (1), (2) |
 | C-DI-05 | `sendInquiry` | command | signed-in | `profileId, message` → `{ inquiryId, status }` | `Invalid` (message required, too_long), `NotFound` (absent, unpublished, own, or a blocked pair), transport | Signed in | operation id | `discovery_send_inquiry`; `discovery_inquiries` | Task 502 (1) to (5) |
-| C-DI-06 | `declineInquiry` | command | trainer | `inquiryId` → `{ inquiryId, status }` | `NotFound`, transport | The inquiry's trainer | operation id | `discovery_decline_inquiry`; `discovery_inquiries` | Task 502 (1), (4) |
-| C-DI-07 | `listMyInquiries` | query | signed-in | — → `{ id, profileId, sent, message, status, createdAt, updatedAt }` | transport | Inquirer or trainer; no account id | — | view `discovery_my_inquiries` | Task 502 (1) |
+| C-DI-06 | `declineInquiry` | command | trainer | `inquiryId` → `{ inquiryId, status }` | `NotFound` (also a blocked pair), transport | The inquiry's trainer | operation id | `discovery_decline_inquiry`; `discovery_inquiries` | Task 502 (1), (4) |
+| C-DI-07 | `listMyInquiries` | query | signed-in | — → `{ id, profileId, sent, message, status, createdAt, updatedAt }` | transport | Inquirer or trainer (the trainer not of a blocked pair); no account id | — | view `discovery_my_inquiries` | Task 502 (1) |
+| C-DI-08 | `acceptInquiry` | command | trainer | `inquiryId, label` → `{ inquiryId, status, invitationId, token, code }`; a repeat answers `secretsWithheld` and no token or code | `Invalid` (label empty, too_long; status not_sent), `NotFound` (also a blocked pair), transport | The inquiry's trainer | operation id | `discovery_accept_inquiry`; `discovery_inquiries`, `consent_create_invitation` | Task 503 (1) to (4) |
 
 ### 2.9 social (F-139)
 

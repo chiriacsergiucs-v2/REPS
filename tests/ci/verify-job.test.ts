@@ -69,21 +69,8 @@ function run({
   return { ran, green };
 }
 
-const STATIC = [
-  'format',
-  'lint',
-  'typecheck',
-  'docs',
-  'agent_files',
-  'ids',
-  'secrets',
-  'licences',
-  'audit',
-  'workflows',
-  'quarantine',
-  'matchers',
-];
-const SQL = ['immutable', 'stack', 'applied', 'sql', 'sql_summary', 'integration', 'log_scan', 'stack_stop'];
+const STATIC = ['static'];
+const SQL = ['immutable', 'stack', 'applied', 'sql', 'integration', 'log_scan', 'stack_stop'];
 const BUILD = ['build', 'size_report', 'size_budget', 'build_secrets', 'web_dist', 'bundle_tests'];
 const MOBILE = ['mobile_config', 'maestro', 'tokens', 'mobile_tests', 'mobile_export', 'leave_out'];
 const DASHBOARD = ['dashboard', 'dashboard_scan'];
@@ -118,7 +105,7 @@ describe('verify job', () => {
 
   test('N: a failure in any gate step fails the job', () => {
     const outputs = { ...full, e2e: 'true' };
-    for (const id of [...all, ...E2E, 'setup'].filter((i) => !['sql_summary', 'stack_stop'].includes(i))) {
+    for (const id of [...all, ...E2E, 'setup'].filter((i) => i !== 'stack_stop')) {
       expect(run({ outputs, failed: [id] }), id).toMatchObject({ green: false });
     }
     // Only the download of the previous size report may fail.
@@ -127,8 +114,8 @@ describe('verify job', () => {
 
   test('P: one failed check does not hide the others, but E2E needs a clean run', () => {
     const outputs = { ...full, e2e: 'true' };
-    expect(ran({ outputs, failed: ['lint'] }, all)).toEqual(all);
-    expect(ran({ outputs, failed: ['lint'] }, E2E)).toEqual([]);
+    expect(ran({ outputs, failed: ['static'] }, all)).toEqual(all);
+    expect(ran({ outputs, failed: ['static'] }, E2E)).toEqual([]);
   });
 
   test('P: docs-only and tooling changes keep S0 and S1 and skip the runtime stages', () => {
@@ -158,6 +145,33 @@ describe('verify job', () => {
   test('P: the sql and mobile verdicts exempt only their own stage (D-722, Task 706)', () => {
     expect(ran({ outputs: { ...full, sql: 'false' } }, all)).toEqual(all.filter((id) => !SQL.includes(id)));
     expect(ran({ outputs: { ...full, mobile: 'false' } }, all)).toEqual(all.filter((id) => !MOBILE.includes(id)));
+  });
+
+  test('P: a merge its pull request verified runs no check and stays green; any other verdict runs them', () => {
+    const outputs = { ...full, verified: 'true' };
+    expect(ran({ outputs, event: 'push' }, ['setup', ...all, ...E2E, 'tree'])).toEqual([]);
+    expect(run({ outputs, event: 'push' }).green).toBe(true);
+    for (const verified of ['false', '', 'True'])
+      expect(ran({ outputs: { ...full, verified }, event: 'push' }, all)).toEqual(all);
+    // Fail closed: false unless the script printed exactly true.
+    expect(ci).toMatch(/\n {10}verified=false\n/);
+    expect(ci).toContain('[ "$verified" = true ] || verified=false');
+  });
+
+  test('P: only a green pull request run records its verified files', () => {
+    expect(ran({ outputs: full }, ['tree'])).toEqual(['tree']);
+    expect(ran({ outputs: full, event: 'push' }, ['tree'])).toEqual([]);
+    expect(ran({ outputs: full, failed: ['ui'] }, ['tree'])).toEqual([]);
+  });
+
+  test('P: the second pass over the SQL tests runs only after a failure', () => {
+    expect(ran({ outputs: full }, ['sql_summary'])).toEqual([]);
+    expect(ran({ outputs: full, failed: ['sql'] }, ['sql_summary'])).toEqual(['sql_summary']);
+  });
+
+  test('P: the leave-out check reads the export made just before it', () => {
+    expect(step('leave_out').block).toContain('--on apps/mobile/dist');
+    expect(ran({ outputs: full, failed: ['mobile_export'] }, ['leave_out'])).toEqual([]);
   });
 
   test('no condition starts with a bare `!`, which YAML reads as a tag', () => {

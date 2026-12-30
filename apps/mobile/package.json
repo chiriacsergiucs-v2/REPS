@@ -10,7 +10,7 @@
     "android": "EXPO_NO_TELEMETRY=1 expo start --android",
     "typecheck": "tsc --noEmit",
     "test": "jest --forceExit",
-    "export:check": "EXPO_NO_TELEMETRY=1 expo export --platform ios --platform android --output-dir dist --clear",
+    "export:check": "EXPO_NO_TELEMETRY=1 expo export --platform ios --platform android --source-maps --output-dir dist --clear",
     "eas-build-post-install": "pnpm --filter @reps/tokens run check",
     "build:dev:ios": "EXPO_NO_TELEMETRY=1 DISABLE_EAS_ANALYTICS=1 pnpm exec eas build --profile development --platform ios",
     "build:dev:android": "EXPO_NO_TELEMETRY=1 DISABLE_EAS_ANALYTICS=1 pnpm exec eas build --profile development --platform android",

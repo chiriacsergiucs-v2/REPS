@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { checkVerified } from '../../scripts/ci/deploy-guard.mjs';
+import { CHECKS, runAll } from '../../scripts/ci/static-checks.mjs';
 
 const workflow = (name: string) => readFileSync(`.github/workflows/${name}`, 'utf8');
 const ci = workflow('ci.yml');
@@ -19,7 +20,19 @@ describe('B041 workflow steps', () => {
   });
 
   test('P6-15 CI runs the agent-file check', () => {
-    expect(ci).toContain('run: node .claude/scripts/check-agent-files.mjs');
+    expect(CHECKS.agent_files).toBe('node .claude/scripts/check-agent-files.mjs');
+  });
+
+  test('S0 holds every static check, and one failure or a killed check fails it without hiding the others', async () => {
+    expect(ci).toContain('run: node scripts/ci/static-checks.mjs\n');
+    expect(Object.keys(CHECKS)).toEqual(
+      'format lint typecheck docs agent_files ids secrets licences audit workflows quarantine'.split(' '),
+    );
+    const lines: string[] = [];
+    const checks = { good: 'echo fine', bad: 'echo broken; exit 3', killed: 'kill -9 $$' };
+    expect(await runAll(checks, (line: string) => lines.push(line))).toEqual(['bad', 'killed']);
+    expect(lines.join('\n')).toMatch(/fine[\s\S]*broken/);
+    expect(await runAll({ good: 'true' }, () => {})).toEqual([]);
   });
 
   test('P6-27 the rollback caches the browser before installing it', () => {

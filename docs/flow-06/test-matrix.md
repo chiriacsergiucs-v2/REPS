@@ -52,12 +52,13 @@
 
 `.github/workflows/ci.yml` has two jobs: `changes` classifies the diff, then `verify` runs S0-S5 as sequential steps
 with one install, each only when the diff affects it (owner request 2026-12-28, D-726). A weekly scheduled run and a
-manual run check everything; S5 stays paused on the scheduled run (G-124).
+manual run check everything; S5 stays paused on the scheduled run (G-124). A merge with exactly the files its pull request's
+green run tested is not checked again (D-736).
 
 | Stage | Name | Trigger | Blocks merge | Notes |
 | --- | --- | --- | --- | --- |
-| S0 | static | Every pull request and push to `main` | Yes (part of `verify`, QG-01) | install (frozen), lint, format check, typecheck, docs and id checks, dependency audit and licence check |
-| S1 | unit | Same | Yes | Vitest node project: unit, invariant, calculation, architecture. On a trusted diff of source, test and documentation files only: the tests that import a changed file plus the tests that read files; otherwise all |
+| S0 | static | Every pull request and push to `main` | Yes (part of `verify`, QG-01) | install (frozen), then lint, format check, typecheck, docs and id checks, dependency audit and licence check at once (`scripts/ci/static-checks.mjs`) |
+| S1 | unit | Same | Yes | Vitest node project: unit, invariant, calculation, architecture. On a trusted diff of source, test, SQL, repository script and documentation files only: the tests that import a changed file plus the tests that read files; otherwise all |
 | S2 | ui | Full verification or runtime change (QG-01) | Yes, except QG-01 exemption | Vitest jsdom project: component, find-it, theme, persistence with fake IndexedDB; narrowed to affected tests as S1 |
 | S3 | sql | Full verification or isolated product-domain change, and a changed path that reaches `supabase/`, the integration tests or their imports (QG-01, D-722) | Yes, except QG-01 exemption | Local backend in Docker; integration, security, contract, migration from empty, log scan |
 | S4 | build | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Product build, secret/CSP/origin scans and bundle report when affected; standalone dashboard build and secret scan when affected; mobile steps (Task 706, ADR-032): `pnpm check:mobile`, `pnpm tokens:check`, the jest-expo tests `pnpm --filter @reps/mobile run test` (Task 715) and the Expo bundle export for iOS and Android when the impact matcher's `--mobile` verdict is true (a path under `apps/mobile`, `packages/*`, the lockfile or root config, or any unknown path); the build steps also check that lightningcss and caniuse-lite are absent from `apps/web/dist` |

@@ -186,7 +186,7 @@
 | SCR-134 | Import cardio session summaries from Android | not designed | import | F-061 | planned |
 | SCR-135 | Preferred activity source | not designed | import | F-062 | planned |
 | SCR-136 | Per-activity detail visibility | not designed | import | F-063 | planned |
-| SCR-137 | Review current sharing by recipient | not designed | consent | F-064 | planned |
+| SCR-137 | Review current sharing by recipient | `/conexiuni/partajare` | consent | F-064 | page |
 | SCR-138 | Save a starter routine from a link | not designed | coaching | F-066 | planned |
 | SCR-139 | Exercise-linked video for coach feedback | not designed | coaching | F-070 | planned |
 | SCR-140 | Scheduled coaching message | not designed | coaching | F-071 | planned |
@@ -3261,8 +3261,12 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 
 ## SCR-137 Review current sharing by recipient
 
-- **Features:** F-064. **Route:** not designed yet.
-- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+- **Features:** F-064. **Route:** RT-151 `/conexiuni/partajare` (signed in). **Entry point:** "Vezi tot ce partajezi" on
+  SCR-030 under "Antrenorii mei". Designed from the existing components (owner decision 2026-12-30).
+- **Layout:** h1; one sentence; per trainer an h2, the categories with state, coverage and last change, and "Modifică sau
+  revocă pentru {trainer}" to SCR-033. No trainer connected shows one empty state.
+- **Data dependencies:** `consent_sharing_by_recipient` (read only). No history depth is offered (Question 885: the
+  database enforces none yet). Copy: `ro-screens-s5.ts` `overview.*` [P].
 
 ## SCR-138 Save a starter routine from a link
 

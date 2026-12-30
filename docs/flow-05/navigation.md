@@ -212,6 +212,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-100 | `/cont/masuratori/adauga` | SCR-125 | S | client | F-141 | body | — |
 | RT-101 | `/cont/masuratori/intrare/:masuratoareId` | SCR-125 | S | client | F-141 | body | `:masuratoareId` |
 | RT-150 | `/legatura/:token` | SCR-128 | S | any | F-026 | discovery | `:token` |
+| RT-151 | `/conexiuni/partajare` | SCR-137 | S | client | F-064, F-020, F-021 | consent | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

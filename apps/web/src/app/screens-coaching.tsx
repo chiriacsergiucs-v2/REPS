@@ -12,6 +12,8 @@ import {
   InvitationEntry,
   InviteScreen,
   PendingInvitationsScreen,
+  SharingOverviewScreen,
+  sharingOverviewData,
   SharingScreen,
 } from '../domains/consent/index.ts';
 import { ClientsList, coachingWeekTags, commentAudience, SessionCoachingPanel } from '../domains/coaching/index.ts';
@@ -30,7 +32,7 @@ import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { TrainerHome } from './dashboard/TrainerHome.tsx';
 import { PATHS } from './routes.ts';
-import { TRAINER_HOME_PATH } from './routes-coaching.ts';
+import { SHARING_OVERVIEW_PATH, TRAINER_HOME_PATH } from './routes-coaching.ts';
 import { href, useBack, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { clientLabel, coachingSwitches } from './trainer-shared.ts';
@@ -69,6 +71,7 @@ function ConnectionsRoute(): ReactElement {
         invite: href('/conexiuni/invita'),
         pending: href('/conexiuni/invitatii'),
         sharing: (id) => href(`/conexiuni/antrenor/${encodeURIComponent(id)}`),
+        overview: __FEATURE_F_021__ && __FEATURE_F_064__ ? href(SHARING_OVERVIEW_PATH) : null,
         trainerHome: __FEATURE_F_098__ && __FEATURE_F_090__ ? href(TRAINER_HOME_PATH) : null, // SCR-069 (Task 761)
         client: __FEATURE_F_090__ ? (id) => href(clientPath(id)) : null, // SCR-042 (WP-059)
       }}
@@ -347,6 +350,17 @@ function coachingScreen(routeId: string, params: Record<string, string>): ReactE
           <SharingRoute relationshipId={params.relatieId ?? ''} />
         </RouteGuard>
       );
+    case 'RT-151':
+      return __FEATURE_F_021__ && __FEATURE_F_064__ ? (
+        <RouteGuard auth="signedIn" features={['F-020', 'F-021', 'F-064']}>
+          <WithBack parent="/conexiuni">
+            <SharingOverviewScreen
+              data={sharingOverviewData}
+              sharingHref={(id) => href(`/conexiuni/antrenor/${encodeURIComponent(id)}`)}
+            />
+          </WithBack>
+        </RouteGuard>
+      ) : null;
     case 'RT-19':
       return (
         <RouteGuard auth="signedIn" features={['F-020']}>

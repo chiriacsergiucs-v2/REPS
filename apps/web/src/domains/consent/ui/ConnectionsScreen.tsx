@@ -3,6 +3,7 @@
 // are what the database lets this account read (C-CO-07, C-CO-06); the device only splits them by position.
 import { useCallback, type ReactElement, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
+import { tS5 } from '@reps/i18n/screens-s5';
 import { tWidgets } from '@reps/i18n/widgets';
 import { EmptyState, ListRow, LoadingState, useLoad, ScreenTitle } from '../../../ui-kit/index.ts';
 import type { ConsentData } from '@reps/domain-consent/data';
@@ -18,6 +19,8 @@ export interface ConnectionsScreenProps {
     invite: string;
     pending: string;
     sharing: (relationshipId: string) => string;
+    /** SCR-137 (F-064); null while that route is not mounted. */
+    overview?: string | null;
     /** SCR-069 (F-098); null while that route is not mounted. */
     trainerHome?: string | null;
     /** SCR-042 (F-090); null while that route is not mounted. */
@@ -78,6 +81,11 @@ export function ConnectionsScreen({ data, hrefs, ClientsSlot }: ConnectionsScree
                 </li>
               ))}
             </ul>
+          ) : null}
+          {trainers.length > 0 && hrefs.overview ? (
+            <a className="btn btn--secondary consent__link-button" href={hrefs.overview}>
+              <span className="btn__label">{tS5('overview.open')}</span>
+            </a>
           ) : null}
           <a className="btn btn--secondary consent__link-button" href={hrefs.haveCode}>
             <span className="btn__label">{t('conn.haveCode')}</span>

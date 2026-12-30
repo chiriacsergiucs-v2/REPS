@@ -9,3 +9,4 @@ export { InviteScreen, type InviteScreenProps } from './InviteScreen.tsx';
 export { PendingInvitationsScreen, type PendingInvitationsScreenProps } from './PendingInvitationsScreen.tsx';
 export { SharingScreen, type SharingScreenProps } from './SharingScreen.tsx';
 export { SharingSummary, type SharingPerspective } from './SharingSummary.tsx';
+export { SharingOverviewScreen, type SharingOverviewScreenProps } from './SharingOverviewScreen.tsx';

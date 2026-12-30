@@ -28,6 +28,7 @@ by `.github/workflows/pages.yml` (the original route `/REPS/dashboard/` is the p
 | `#/` | Milestones: the four milestones, their tasks by status, the open questions and legal warnings their tasks need |
 | `#/etapa/<id>` | One milestone: its tasks by epic, every question it needs; its name and description can be edited |
 | `#/epic/<n>` | One epic: its tasks by milestone, tasks of other epics that serve it, its questions, history |
+| `#/fluxuri` | The web flows with their status (`docs/ui-inventory/web-flows.md`), what has no code and what was not reviewed |
 | `#/sarcina/<n>` | One task: what it needs (questions with answers, tasks, acceptance, tests, legal warnings), evidence, history; status, milestone and pick can be changed |
 | `#/intrebari` | Every open question, filtered by milestone, kind and status, with an answer box on each |
 | `#/intrebare/<n>` | One question and the tasks and epics that need it |

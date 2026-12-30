@@ -124,6 +124,12 @@ export function Milestones(): ReactElement {
           {t('navLegal')}
         </a>
       </p>
+      <Panel title={t('overallStatus', { n: data.planning.tasks.length })}>
+        <StatusBars tasks={data.planning.tasks} />
+        <p>
+          <a href={to('/fluxuri')}>{t('seeFlows', { n: data.planning.web.flows.length })}</a>
+        </p>
+      </Panel>
       <div className="grid2">
         {data.planning.milestones.map((m) => (
           <MilestoneCard key={m.id} m={m} />

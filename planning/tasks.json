@@ -48861,6 +48861,30 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1015,
+      "title": "Both published dashboards show the delivery status and the web flows",
+      "epic": 193,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/docs/presentation.test.mjs, tests/ui/dashboard and tests/research pass; pnpm plan:build succeeds. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Owner decision: the presentation page /dashboard/ shows delivery status too; this replaces the instruction of 2026-12-16."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

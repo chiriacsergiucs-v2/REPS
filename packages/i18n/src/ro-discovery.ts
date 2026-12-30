@@ -34,6 +34,7 @@ export const roDiscovery = {
   'discovery.profile.changedKept':
     'Profilul a fost schimbat între timp. Textul tău este păstrat: verifică starea de sus și alege din nou.',
   'discovery.profile.empty': '(gol)',
+  'discovery.profile.savedNow': 'Varianta salvată acum',
   'discovery.profile.linkHeading': 'Linkul profilului',
   'discovery.profile.link': 'Link',
   'discovery.profile.linkHint': 'Persoana care deschide linkul trebuie să fie conectată la Reps.',

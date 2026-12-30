@@ -105,6 +105,8 @@ function Editor({
   /** The action that met a newer version while the form held unsaved text. */
   const [conflict, setConflict] = useState<Action | null>(null);
   const [confirming, setConfirming] = useState(false);
+  /** A newer version was met and the typed text was kept: the saved version is shown beside the form (BR-020). */
+  const [kept, setKept] = useState(false);
   const inFlight = useRef(false);
   const [box, refused] = useFocusRefusal<HTMLDivElement>();
   const status = useRef<HTMLParagraphElement>(null);
@@ -121,6 +123,7 @@ function Editor({
     const publish = action === 'publish' || (action === 'save' && published);
     const checked = checkProfile(content, publish);
     setFailure(null);
+    setKept(false);
     setProblems(checked.ok ? [] : checked.error);
     if (!checked.ok) return refused();
     inFlight.current = true;
@@ -159,6 +162,7 @@ function Editor({
     } else {
       setConflict(null);
       if (!unsaved) setText(profileText(current));
+      setKept(unsaved);
       setFailure(tDiscovery(unsaved ? 'discovery.profile.changedKept' : 'discovery.profile.changedElsewhere'));
     }
   };
@@ -199,6 +203,12 @@ function Editor({
         <p className="field__error" role="alert">
           {failure}
         </p>
+      ) : null}
+      {kept ? (
+        <section className="discovery__section">
+          <h2>{tDiscovery('discovery.profile.savedNow')}</h2>
+          <Pane text={savedText} published={published} />
+        </section>
       ) : null}
       {conflict ? (
         <ConflictPanel

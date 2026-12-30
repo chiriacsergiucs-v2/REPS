@@ -208,6 +208,8 @@ describe('the editor', () => {
     expect(await screen.findByText(tDiscovery('discovery.profile.changedKept'))).toBeTruthy();
     expect((await field('discovery.profile.description')).value).toBe('Antrenez începători. Al meu');
     expect(screen.queryByRole('button', { name: t('conflict.reapply') })).toBeNull();
+    expect(screen.getByRole('heading', { name: tDiscovery('discovery.profile.savedNow') })).toBeTruthy();
+    expect(screen.getByText('Text nou')).toBeTruthy();
     expect(publish).toHaveBeenCalledTimes(1);
   });
 

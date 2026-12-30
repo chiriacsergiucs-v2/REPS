@@ -3997,6 +3997,15 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 896,
+      "title": "Task 296: can a trainer read imported activities? Until then the visibility screen has no reader to hide fields from (see Questions 831, 67, 58).",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

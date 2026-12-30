@@ -20926,11 +20926,12 @@
       "title": "Add the activity visibility screen with preview",
       "epic": 63,
       "milestone": "v1",
-      "status": "dropped",
+      "status": "todo",
       "needs": {
-        "questions": [],
+        "questions": [
+          896
+        ],
         "tasks": [
-          295,
           276
         ],
         "legal": [],
@@ -20944,11 +20945,15 @@
           "T-201"
         ]
       },
-      "evidence": "2026-12-30: dropped by the owner answer to Question 831 (needs the dropped Task 295).",
+      "evidence": "2026-12-30: dropped by the owner answer to Question 831 (needs the dropped Task 295). 2026-12-30: kept, blocked on Question 896 (owner choice; keeps F-063 covered).",
       "history": [
         {
           "date": "2026-12-30",
           "note": "2026-12-30: dropped by the owner answer to Question 831 (needs the dropped Task 295)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "2026-12-30: kept, blocked on Question 896 (owner choice; keeps F-063 covered)."
         }
       ],
       "was": [

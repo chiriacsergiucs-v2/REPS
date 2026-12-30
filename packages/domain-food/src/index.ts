@@ -471,3 +471,11 @@ export {
   type ReferenceSex,
 } from './model/index.ts';
 export { foodReferenceReads, type FoodReferenceReads } from './data/reference.ts';
+export {
+  foodTemplates,
+  type FoodTemplate,
+  type FoodTemplateError,
+  type FoodTemplateInput,
+  type FoodTemplates,
+  type FoodTemplateSend,
+} from './data/templates.ts';

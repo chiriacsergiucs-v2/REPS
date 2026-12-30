@@ -31,6 +31,9 @@ import {
   type FoodContext,
   type FoodReference,
   EnergyOnlyScreen,
+  foodTemplates,
+  ReceivedTemplatesScreen,
+  TrainerTemplatesScreen,
   FastingSection,
   DayReviewToggle,
   foodDayReviews,
@@ -103,11 +106,13 @@ import {
 } from '../domains/food/index.ts';
 import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
+import { LoadingState, ReadError, readFailureText } from '../ui-kit/index.ts';
 import { FOOD_PATHS } from './routes-food.ts';
 import { TAB_PARAM } from './routes.ts';
 
 const RANGE_PARAM = 'zile';
 import { useFoodContext } from './context-food.ts';
+import { useClients } from './use-clients.ts';
 import { NetCarbsSlot } from './net-carbs-slot.tsx';
 import { WithBack } from './BackButton.tsx';
 import { NotFound } from './NotFound.tsx';
@@ -856,6 +861,38 @@ function RecipeLinkRoute({ id }: { id: string }): ReactElement | null {
   );
 }
 
+/** RT-129 SCR-132 (Task 1033): the templates the client received. */
+function ReceivedTemplatesRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <WithBack parent={FOOD_PATHS.food}>
+      <ReceivedTemplatesScreen
+        templates={foodTemplates}
+        accountId={ctx.accountId}
+        zone={ctx.zone}
+        foodsHref={ctx.nav.href(FOOD_PATHS.personalFoods)}
+      />
+    </WithBack>
+  );
+}
+
+/** RT-130 SCR-132 (Task 1033): the trainer's templates and who they were sent to. */
+function TrainerTemplatesRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  const [clients, reload] = useClients();
+  if (!ctx) return null;
+  return (
+    <WithBack parent="/conexiuni">
+      {clients.status === 'loading' ? <LoadingState rows={3} /> : null}
+      {clients.status === 'error' ? <ReadError text={readFailureText(clients.error)} onRetry={reload} /> : null}
+      {clients.status === 'ready' ? (
+        <TrainerTemplatesScreen templates={foodTemplates} accountId={ctx.accountId} clients={clients.value} />
+      ) : null}
+    </WithBack>
+  );
+}
+
 /** RT-50 SCR-090 (Task 315): the ideas of the day opened on `?data=`; the screen sends nothing. */
 function IdeasRoute(): ReactElement | null {
   const ctx = useFoodContext();
@@ -996,6 +1033,13 @@ function foodScreen(routeId: string, params: Record<string, string>): ReactEleme
       return __FEATURE_F_099__ ? (
         <RouteGuard auth="signedIn" features={['F-099']}>
           <PersonalFoodsRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-129':
+    case 'RT-130':
+      return __FEATURE_F_044__ && __FEATURE_F_020__ && __FEATURE_F_099__ ? (
+        <RouteGuard auth="signedIn" features={['F-044', 'F-020', 'F-099']}>
+          {routeId === 'RT-129' ? <ReceivedTemplatesRoute /> : <TrainerTemplatesRoute />}
         </RouteGuard>
       ) : null;
     case 'RT-95':

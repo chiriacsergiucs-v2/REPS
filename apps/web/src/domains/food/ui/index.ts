@@ -59,3 +59,5 @@ export { PrepSessionScreen, type PrepSessionScreenProps } from './PrepSessionScr
 export { RecipeStepsEditor, type RecipeStepsEditorProps } from './RecipeStepsEditor.tsx';
 export { KitchenModeScreen, type KitchenModeScreenProps } from './KitchenModeScreen.tsx';
 export { DayReviewToggle, type DayReviewToggleProps } from './DayReview.tsx';
+export { TrainerTemplatesScreen, type TrainerTemplatesScreenProps } from './TrainerTemplatesScreen.tsx';
+export { ReceivedTemplatesScreen, type ReceivedTemplatesScreenProps } from './ReceivedTemplatesScreen.tsx';

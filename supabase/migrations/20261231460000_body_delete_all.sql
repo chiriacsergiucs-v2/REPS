@@ -1,6 +1,6 @@
 -- Deleting every body measurement, also after a consent withdrawal (Epic 134, ADR-059; ADR-028: deletes stay allowed;
 -- the pattern of ADR-049). Forward-only (QG-10). Deletes only the caller's rows, for good, soft-deleted ones included.
--- Answers `{removed}`. The same operation id returns the first result (ADR-010).
+-- Answers `{removed}`. The values held in the caller's earlier body receipts are erased too. The same operation id returns the first result (ADR-010).
 
 create or replace function private.health_consent_subject(p_command text, p_input jsonb) returns uuid
 language plpgsql stable set search_path = '' as $$
@@ -69,6 +69,10 @@ begin
   if v_prior is not null then return v_prior; end if;
   delete from public.body_measurement_entries where client_id = auth.uid();
   get diagnostics v_removed = row_count;
+  -- The save and delete receipts hold the measurement itself. They keep their operation id, so a late retry writes
+  -- nothing and answers `not_found`.
+  update public.platform_operations set result = private.err('not_found')
+   where actor_id = auth.uid() and command in ('body_save_measurement', 'body_set_measurement_deleted');
   return private.op_finish(p_operation_id, private.ok(jsonb_build_object('removed', v_removed)));
 end $$;
 

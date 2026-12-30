@@ -882,7 +882,7 @@ Body measurements (Epic 134, ADR-059): owner-only, no trainer read. `Measurement
 | C-BO-01 | `saveMeasurement` | command | owner | `{ entryId \| null; baseRevision \| null; kind; value: decimal text; unit; journalDate; entryZone }` → `Measurement` | `Invalid<'kind' \| 'unit' \| 'value' \| 'journalDate' \| 'entryZone'>`, `NotFound`, `StaleRevision`, `ConsentRequired`, common | Own rows; current health consent | `operationId` | `body_save_measurement` | — |
 | C-BO-02 | `setMeasurementDeleted` | command | owner | `{ entryId; baseRevision; deleted }` → `Measurement` (id, `deletedAt`, `revision` only without consent) | `NotFound`, `StaleRevision`, `ConsentRequired` (restore), common | Own rows; a delete needs no consent | `operationId` | `body_set_measurement_deleted` | — |
 | C-BO-03 | `listMeasurements` | query | owner | `()` → live `Measurement[]`, in no promised order (`groupByKind` sorts by journal date) | `Unauthenticated` | Row-level security: own rows, current consent | — | table `body_measurement_entries` | — |
-| C-BO-04 | `deleteAll` | command | owner | `{}` → `{ removed: integer }`; every measurement of the caller, soft-deleted ones included, for good; allowed without health consent | `Unauthenticated`; transport | Owner = caller (`client_id`) | Operation id | `body_delete_all_measurements`; `body/data` | — |
+| C-BO-04 | `deleteAll` | command | owner | `{}` → `{ removed: integer }`; every measurement of the caller, soft-deleted ones included, for good, and the values held in the earlier body receipts; allowed without health consent | `Unauthenticated`; transport | Owner = caller (`client_id`) | Operation id | `body_delete_all_measurements`; `body/data` | — |
 
 ## 3. SQL surface (name index)
 

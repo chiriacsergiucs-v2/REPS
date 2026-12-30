@@ -17,9 +17,11 @@ export const DISCOVERY_ROUTES: ReadonlyArray<RouteDef> = [
     ? ([
         { id: 'RT-96', pattern: DISCOVERY_PATHS.editor, auth: 'signedIn' },
         { id: 'RT-97', pattern: DISCOVERY_PATHS.profile, auth: 'signedIn' },
-        // SCR-151 Trainer search (Task 501).
-        { id: 'RT-106', pattern: DISCOVERY_PATHS.search, auth: 'signedIn' },
       ] as const)
+    : []),
+  // SCR-151 Trainer search (Task 501); off until the owner selects F-077.
+  ...(__FEATURE_F_076__ && __FEATURE_F_077__
+    ? ([{ id: 'RT-106', pattern: DISCOVERY_PATHS.search, auth: 'signedIn' }] as const)
     : []),
   // SCR-145 Inquiries (Task 504).
   ...(__FEATURE_F_076__ && __FEATURE_F_078__

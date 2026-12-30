@@ -40,7 +40,7 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
       </WithBack>
     );
   }
-  if (routeId === 'RT-106') {
+  if (__FEATURE_F_077__ && routeId === 'RT-106') {
     return (
       <WithBack parent={PATHS.account}>
         <TrainerSearchScreen data={searchData} profileHref={profileHref} />

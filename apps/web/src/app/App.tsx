@@ -182,7 +182,9 @@ const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
   ...(__FEATURE_F_139__ ? [{ to: href(SOCIAL_PATHS.friends), labelKey: 'account.social' } as const] : []),
   ...(__FEATURE_F_076__ ? [{ to: href(DISCOVERY_PATHS.editor), labelKey: 'account.trainerProfile' } as const] : []),
   ...(__COMMUNITY__ ? [{ to: href(COMMUNITY_PATHS.feed), labelKey: 'account.community' } as const] : []),
-  ...(__FEATURE_F_076__ ? [{ to: href(DISCOVERY_PATHS.search), labelKey: 'account.trainerSearch' } as const] : []),
+  ...(__FEATURE_F_076__ && __FEATURE_F_077__
+    ? [{ to: href(DISCOVERY_PATHS.search), labelKey: 'account.trainerSearch' } as const]
+    : []),
   ...(__FEATURE_F_076__ && __FEATURE_F_078__
     ? [{ to: href(DISCOVERY_PATHS.inquiries), labelKey: 'account.inquiries' } as const]
     : []),

@@ -215,7 +215,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-103 | `/comunitate/postare/:postareId` | SCR-149 | S | public | PF-059 (switched off) | discovery | `:postareId` |
 | RT-104 | `/comunitate/scrie` | SCR-150 | S | any signed-in | PF-059 (switched off) | discovery | — |
 | RT-105 | `/comunitate/scrie/:postareId` | SCR-150 | S | any signed-in | PF-059 (switched off) | discovery | `:postareId` |
-| RT-106 | `/antrenori` | SCR-151 | S | any signed-in | F-076 | discovery | — |
+| RT-106 | `/antrenori` | SCR-151 | S | any signed-in | F-077 (switched off) | discovery | — |
 | RT-107 | `/cont/cereri` | SCR-145 | S | any signed-in | F-076, F-078 | discovery | — |
 | RT-110 | `/jurnal/lista` | SCR-146 | S | client | F-109 | composition | — |
 | RT-111 | `/cont/calculator-corporal` | SCR-147 | S | client | F-141 | body | — |

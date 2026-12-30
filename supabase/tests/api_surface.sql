@@ -352,15 +352,6 @@ insert into tap.exposed_function values
   ('public.discovery_decline_inquiry(uuid,uuid)'),
   ('public.discovery_accept_inquiry(uuid,uuid,text)');
 
--- Task 463: community post commands.
-insert into tap.exposed_function values
-  ('public.discovery_publish_post(uuid,uuid,text,text,text,boolean,integer)'),
-  ('public.discovery_hide_post(uuid,uuid,integer)'),
-  ('public.discovery_delete_post(uuid,uuid,integer)'),
-  ('public.discovery_comment_post(uuid,uuid,text)'),
-  ('public.discovery_save_post(uuid,uuid,boolean)'),
-  ('public.discovery_follow_author(uuid,uuid,boolean)'),
-  ('public.discovery_report_post(uuid,uuid,text)');
 -- Task 1020: coaching plan commands.
 insert into tap.exposed_function values
   ('public.coaching_save_plan(uuid,jsonb)'),

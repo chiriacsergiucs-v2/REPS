@@ -248,7 +248,7 @@ function Editor({
           </Button>
         </div>
       )}
-      {saved ? (
+      {__FEATURE_F_077__ && saved ? (
         <SearchTermsSection
           data={search}
           accountId={accountId}

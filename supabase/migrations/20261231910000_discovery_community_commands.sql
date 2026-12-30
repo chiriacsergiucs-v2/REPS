@@ -266,12 +266,5 @@ begin
   return private.op_finish(p_operation_id, private.ok(jsonb_build_object('reported', true)));
 end $$;
 
--- Exposed functions of this group (§4.8, D-438): last statements of the file.
-grant execute on function public.discovery_publish_post(uuid, uuid, text, text, text, boolean, integer)
-  to authenticated;
-grant execute on function public.discovery_hide_post(uuid, uuid, integer) to authenticated;
-grant execute on function public.discovery_delete_post(uuid, uuid, integer) to authenticated;
-grant execute on function public.discovery_comment_post(uuid, uuid, text) to authenticated;
-grant execute on function public.discovery_save_post(uuid, uuid, boolean) to authenticated;
-grant execute on function public.discovery_follow_author(uuid, uuid, boolean) to authenticated;
-grant execute on function public.discovery_report_post(uuid, uuid, text) to authenticated;
+-- No execute grant (security review of 2026-12-30): PF-059 has no feature id, the screens are off, and nothing acts on
+-- reports yet. A later migration grants these commands when the feature is selected.

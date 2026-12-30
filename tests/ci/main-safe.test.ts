@@ -2,7 +2,7 @@
 // failed predecessor run, a release label or branch, an ambiguous pull request association and any thrown check; true
 // only when every condition holds. The thunks are fakes: no git and no network.
 import { describe, expect, test, vi } from 'vitest';
-import { decideMainSafe } from '../../scripts/ci/main-safe.mjs';
+import { decideMainSafe, greenBase } from '../../scripts/ci/main-safe.mjs';
 
 const BEFORE = 'a'.repeat(40);
 const good = () => ({
@@ -15,6 +15,16 @@ const good = () => ({
   ordinary: (): unknown => true,
 });
 const decide = (over: Partial<ReturnType<typeof good>> = {}) => decideMainSafe({ ...good(), ...over });
+
+describe('T-218 greenBase', () => {
+  const [a, b, c] = ['a', 'b', 'c'].map((x) => x.repeat(40)) as [string, string, string];
+  test('is the newest green ancestor, never HEAD itself, and undefined when there is none', () => {
+    expect(greenBase([a, b, c], a, () => true)).toBe(b);
+    expect(greenBase([a, b, c], 'f'.repeat(40), (sha: string) => sha === c)).toBe(c);
+    expect(greenBase([a], a, () => true)).toBeUndefined();
+    expect(greenBase([''], a, () => true)).toBeUndefined();
+  });
+});
 
 describe('T-218 decideMainSafe', () => {
   test('true only when every condition holds', () => {

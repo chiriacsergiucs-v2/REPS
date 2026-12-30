@@ -1,7 +1,9 @@
 name: CI
 # Stages S0-S5 (docs/flow-06/test-matrix.md › CI stages; operating-model.md §5): `changes` classifies the diff, then the
 # one job `verify`, the single required check (QG-01, D-608), runs the stages one after another and only what the diff
-# affects (owner request 2026-12-28). The weekly run and a manual run check everything. Least privilege, SHA-pinned actions, no pull_request_target, no secrets (QG-08, QG-14).
+# affects (owner request 2026-12-28). A merge whose files are exactly those its pull request's green run tested checks
+# nothing again (D-736). The weekly run and a manual run check everything. Least privilege, SHA-pinned actions, no
+# pull_request_target, no secrets (QG-08, QG-14).
 on:
   pull_request:
     # Drafts run the same checks. Marking one ready changes neither its diff nor release labels.
@@ -39,6 +41,7 @@ jobs:
       e2e: ${{ steps.match.outputs.e2e }}
       all_tests: ${{ steps.match.outputs.all_tests }}
       base: ${{ steps.match.outputs.base }}
+      verified: ${{ steps.match.outputs.verified }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,13 +62,20 @@ jobs:
           mobile=true
           all_tests=true
           main_safe=false
+          verified=false
           base=""
           if [ "$EVENT" = pull_request ]; then
             base="$PR_BASE"
           elif [ "$EVENT" = push ]; then
             # The main-push skip decision is scripts/ci/main-safe.mjs (T-218): fail-closed, any error is false.
-            main_safe=$(node scripts/ci/main-safe.mjs) || main_safe=false
-            if [ "$main_safe" = true ]; then base="$PUSH_BEFORE"; else main_safe=false; fi
+            # It prints the last commit of main whose CI passed: everything since then is checked, so a failed or
+            # unfinished run in between is never skipped over.
+            base=$(node scripts/ci/main-safe.mjs) || base=""
+            if [[ "$base" =~ ^[0-9a-f]{40}$ ]]; then
+              main_safe=true
+              # The same files already passed on the pull request (scripts/ci/verified-tree.mjs, fail-closed too).
+              verified=$(GREEN_BASE="$base" node scripts/ci/verified-tree.mjs) || verified=false
+            fi
           fi
           if [[ "$base" =~ ^[0-9a-f]{40}$ ]] && changed=$(git diff --name-status -M "$base" HEAD); then
             impact=$(printf '%s\n' "$changed" | node scripts/ci/impact-matcher.mjs "$EVENT" "$RELEASE" "$main_safe")
@@ -88,6 +98,8 @@ jobs:
           echo "sql=$sql" >> "$GITHUB_OUTPUT"
           echo "mobile=$mobile" >> "$GITHUB_OUTPUT"
           echo "main_safe=$main_safe" >> "$GITHUB_OUTPUT"
+          [ "$verified" = true ] || verified=false
+          echo "verified=$verified" | tee -a "$GITHUB_OUTPUT"
           # Owner decision 2026-12-14 (G-124): browser E2E is paused in CI until the first production release.
           # It still runs for a release pull request and a manual run, which `verify` below then requires.
           e2e=false
@@ -118,38 +130,16 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      # Every step below needs this one, so a merge its pull request already verified ends here, green.
       - id: setup
+        if: needs.changes.outputs.verified != 'true'
         uses: ./.github/actions/setup
-      # S0 static. Each step runs even when an earlier one failed, so one run reports every failure.
-      - id: format
+      # S0 static: format, lint, types, secrets, licences, audit and workflows, all at once; the other static checks run after
+      # the merge (post-merge.yml). The tests of the CI scripts (T-218) run in S1, which always holds tests/ci.
+      - name: S0 static (scripts/ci/static-checks.mjs)
+        id: static
         if: steps.setup.outcome == 'success' && !cancelled()
-        run: pnpm format:check
-      - id: lint
-        if: steps.setup.outcome == 'success' && !cancelled()
-        run: pnpm lint
-      - id: typecheck
-        if: steps.setup.outcome == 'success' && !cancelled()
-        run: pnpm typecheck
-      - name: Secret scan of every tracked file (T-177, QG-12)
-        id: secrets
-        if: steps.setup.outcome == 'success' && !cancelled()
-        run: pnpm scan:secrets:tracked
-      - name: Licence allowlist and telemetry denylist (T-179, T-180)
-        id: licences
-        if: steps.setup.outcome == 'success' && !cancelled()
-        run: pnpm check:licences
-      - name: Dependency audit, high and critical (T-179)
-        id: audit
-        if: steps.setup.outcome == 'success' && !cancelled()
-        run: pnpm audit --audit-level high
-      - name: Workflow lint (QG-14)
-        id: workflows
-        if: steps.setup.outcome == 'success' && !cancelled()
-        run: pnpm check:workflows
-      - name: Impact and legacy matcher tests (T-218)
-        id: matchers
-        if: steps.setup.outcome == 'success' && !cancelled()
-        run: pnpm test:ci-matchers
+        run: node scripts/ci/static-checks.mjs --gate
       # S1 unit and S2 ui: the affected tests plus those that read files, or everything (scripts/ci/run-tests.mjs).
       - name: S1 unit
         id: unit
@@ -196,9 +186,10 @@ jobs:
           set -o pipefail
           mkdir -p reports
           pnpm exec supabase test db 2>&1 | tee reports/sql-tests.log
+      # Runs every SQL test a second time to list each T-### id, so only when one failed.
       - name: Per-test summary with T-### ids
         id: sql_summary
-        if: always() && steps.sql.outcome != 'skipped'
+        if: always() && steps.sql.outcome == 'failure'
         run: bash supabase/scripts/sql-test-summary.sh > reports/sql-summary.md
       - name: Integration tests on the local stack (sign-in T-001, T-005, T-002, T-184; two connections T-023, T-228)
         id: integration
@@ -213,8 +204,10 @@ jobs:
         if: always() && steps.sql.outcome != 'skipped'
         env:
           INTEGRATION: ${{ steps.integration.outcome }}
+          SUMMARY: ${{ steps.sql_summary.outcome }}
         run: |
-          files=(reports/sql-tests.log reports/sql-summary.md)
+          files=(reports/sql-tests.log)
+          if [ "$SUMMARY" != skipped ]; then files+=(reports/sql-summary.md); fi
           # A skipped step (an earlier failure) wrote no report; a step that ran must have both.
           if [ "$INTEGRATION" != skipped ]; then files+=(reports/integration.log reports/integration.json); fi
           bash supabase/scripts/scan-log-markers.sh "${files[@]}"
@@ -264,8 +257,8 @@ jobs:
         run: pnpm mobile:export
       - name: A feature that is off leaves the native bundle (T-201, Task 210)
         id: leave_out
-        if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.mobile != 'false'
-        run: pnpm check:mobile-leave-out
+        if: steps.mobile_export.outcome == 'success' && !cancelled() && needs.changes.outputs.mobile != 'false'
+        run: pnpm check:mobile-leave-out --on apps/mobile/dist
       # S5 e2e: only after every earlier step succeeded (no status function, so success() applies).
       - name: Cache pinned Playwright browser binaries
         if: needs.changes.outputs.e2e != 'false' && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
@@ -320,3 +313,20 @@ jobs:
         env:
           STEPS: ${{ toJSON(steps) }}
         run: node scripts/ci/report-failures.mjs reports
+      # Read by the push to main of these same files (scripts/ci/verified-tree.mjs). Only after every step succeeded, and
+      # only for a pull request into main: one into another branch was compared with that branch, not with main.
+      - name: Name the verified files
+        id: tree
+        if: success() && github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'
+        run: |
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+          git rev-parse 'HEAD^{tree}' > verified-tree.txt
+      - name: Record the verified files
+        if: steps.tree.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-tree-${{ steps.tree.outputs.tree }}
+          path: verified-tree.txt
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7

@@ -56,6 +56,7 @@ which CI stage.
 | Check             | Command                                          | Runs in                                            |
 | ----------------- | ------------------------------------------------ | -------------------------------------------------- |
 | Install           | `pnpm install --frozen-lockfile`                 | Local, S0                                          |
+| Static checks     | `node scripts/ci/static-checks.mjs`              | Local, every one at once; S0 runs `--gate`         |
 | Lint              | `pnpm lint`                                      | Local, S0                                          |
 | Format check      | `pnpm format:check`                              | Local, S0                                          |
 | Format fix        | `pnpm format`                                    | Local                                              |
@@ -71,7 +72,7 @@ which CI stage.
 | Secret scan       | `pnpm scan:secrets:tracked`                      | Local, on demand; S0 (all tracked files)           |
 | Workflows         | `pnpm check:workflows`                           | S0                                                 |
 | Quarantine        | `pnpm check:quarantine`                          | Post-merge                                         |
-| CI matchers       | `pnpm test:ci-matchers`                          | S0                                                 |
+| CI matchers       | `pnpm test:ci-matchers`                          | S1                                                 |
 | Related tests     | `pnpm exec vitest related --run <changed files>` | Local                                              |
 | Unit tests        | `pnpm test:unit`                                 | S1                                                 |
 | UI tests          | `pnpm test:ui`                                   | S2                                                 |
@@ -94,8 +95,9 @@ Before a pull request only the fast Local set runs; the rest runs in CI (D-723).
 
 ## Verify before done
 
-Run these before saying work is done: pnpm lint, pnpm format:check, pnpm typecheck, pnpm docs:check, pnpm check:ids,
-pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs. Healthy output: every command exits 0. Done also
+Run these before saying work is done: `node scripts/ci/static-checks.mjs` (every static check at once) and
+`pnpm exec vitest related --run <changed files>`; add `pnpm test:ci-matchers` when `.github/` or `scripts/ci/` changed.
+Healthy output: every command exits 0. Done also
 means the planning task in planning/tasks.json carries status and evidence (D-728), uncovered items are rows in
 planning/test-gaps.md (D-729), and the reply states pushed, merged, deployed and live-verified separately (QG-19).
 

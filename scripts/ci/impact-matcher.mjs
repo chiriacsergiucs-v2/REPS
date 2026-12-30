@@ -243,8 +243,9 @@ export function needsMobile(input, event, release = false, mainSafe = false) {
 
 // S1 and S2 (owner request 2026-12-28): a trusted diff may run only the tests its files reach through imports
 // (`vitest related`) plus the tests that read files. That is safe only for source, test, stylesheet and documentation
-// files; the lockfile, manifests, configs, workflows, scripts, supabase/, shared test helpers and unknown paths run
-// every test.
+// files, and for the SQL files, repository scripts, mobile and browser tests, agent files and other workflows, which a
+// Vitest test only reads, starts or imports (owner request 2026-12-30); the lockfile, manifests, configs, workflows, scripts/ci/, shared test helpers and unknown paths run every
+// test.
 const NARROWABLE = [
   /^apps\/web\/src\/.+\.(?:tsx?|css)$/,
   /^apps\/mobile\/(?:app|src)\/.+\.tsx?$/,
@@ -252,6 +253,13 @@ const NARROWABLE = [
   /^tests\/.+\.test\.(?:tsx?|mjs)$/,
   /^(?!supabase\/).+\.md$/,
   /^(?:docs|goals|planning)\/(?!(?:.*\/)?(?:package|tsconfig(?:\.[\w-]+)?)\.json$).+\.(?:json|html|png|csv)$/,
+  /^supabase\/(?:migrations|tests|demo)\/.+\.(?:sql|psql|json)$/,
+  /^scripts\/(?!ci\/).+\.mjs$/,
+  /^scripts\/ops\/data\/.+\.(?:json|tsv|csv)$/,
+  /^apps\/mobile\/tests\/.+\.tsx?$/, // jest-expo, run by S4 mobile
+  /^e2e\/.+\.ts$/,
+  /^\.claude\/.+\.(?:json|sh|mjs)$/,
+  /^\.github\/workflows\/(?!ci\.yml$).+\.yml$/,
   /^docs\/research\/dashboard\/(?:app\/src\/.+\.(?:tsx?|css)|build-data\.mjs)$/,
 ];
 

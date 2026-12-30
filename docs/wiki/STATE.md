@@ -8,6 +8,8 @@ or an ADR is linked, not copied.
 - Decisions: the ADR index, [`docs/adr/ADR-000-index.md`](../adr/ADR-000-index.md), and the D- ids it and `docs/flow-07/` cite.
 - Agent tooling uses free tools only (user, 2026-12-30): this wiki instead of a hosted memory server, and no
   Supercompress, which sends session content to a paid service.
+- CI checks only what a change affects, and a merge its pull request already verified is not checked again: D-736 in
+  [`operating-model.md`](../flow-07/operating-model.md).
 
 ## Failed approaches
 

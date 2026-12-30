@@ -11,6 +11,11 @@ test('133 five logged days are shown as trends, with a table of the same numbers
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page, freshEmail('e2e-trends'));
+  // Last week's days make the weekly recall sheet due on a later load (F-121), depending on today's weekday: close it.
+  const recall = page.getByRole('dialog', { name: 'Privire înapoi' });
+  await page.addLocatorHandler(recall, async () => {
+    await recall.getByRole('button', { name: 'Închide' }).last().click();
+  });
   await page.goto('mancare');
   await expect(page).toHaveURL(/\/REPS\/mancare\/\d{4}-\d{2}-\d{2}$/);
   const today = page.url().slice(-10);

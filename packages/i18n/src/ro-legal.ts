@@ -21,7 +21,7 @@ export const roLegal = {
     'Jurnalul: mesele, apa, posturile, obiectivele și antrenamentele pe care le înregistrezi. Le păstrăm ca să îți poți ține jurnalul.',
   'legal.data.sharing':
     'Partajarea cu un antrenor: doar dacă accepți invitația lui și doar categoriile pe care le alegi. Poți opri partajarea oricând, din Conexiuni.',
-  // PROPOSED, not approved by the owner (LEG-04): the cycle tracking line (F-140, ADR-058).
+  // Approved by the owner on 2026-12-30: the cycle tracking line (LEG-04, F-140, ADR-058). The rest of LEG-04 stays open.
   'legal.data.cycle':
     'Ciclul menstrual: doar dacă îți dai separat acordul explicit, păstrăm începutul și sfârșitul menstruației, fluxul, simptomele și nota ta și calculăm din ele o estimare a următoarei menstruații, ca să îți poți urmări ciclul. Un antrenor vede doar părțile pe care alegi să i le arăți și le poate doar citi. Poți retrage separat acest acord: datele se ascund, partajarea se oprește, iar tu le poți șterge definitiv. Datele intră în exportul jurnalului și se șterg odată cu contul.',
   'legal.data.pilot':

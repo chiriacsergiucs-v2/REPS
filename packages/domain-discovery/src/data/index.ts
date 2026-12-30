@@ -183,3 +183,5 @@ export const inquiryData: InquiryData = {
     ) as Promise<Result<{ relationshipId: Uuid }, AcceptInvitationError>>;
   },
 };
+
+export * from './community.ts';

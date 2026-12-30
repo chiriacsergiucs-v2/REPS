@@ -13,13 +13,6 @@ const steps = verify
     condition: /^ {6}(?:- | {2})if: (.+)$/m.exec(block)?.[1],
     block,
   }));
-const step = (id: string) => {
-  const found = steps.find((s) => s.id === id);
-  expect(found, `step ${id}`).toBeDefined();
-  if (!found) throw new Error(`no step ${id}`);
-  return found;
-};
-
 type Scenario = {
   outputs?: Record<string, string>;
   classified?: string;
@@ -47,8 +40,7 @@ function run({
       .replace(/needs\.changes\.result/g, JSON.stringify(classified))
       .replace(/steps\.(\w+)\.(?:outcome|conclusion)/g, (_, k) => JSON.stringify(state[k]?.outcome ?? 'skipped'))
       .replace(/github\.event_name/g, JSON.stringify(event))
-      .replace(/github\.ref\b/g, JSON.stringify('refs/heads/main'))
-      .replace(/hashFiles\([^)]*\)/g, () => JSON.stringify(state.size_report ? 'hash' : ''));
+      .replace(/github\.ref\b/g, JSON.stringify('refs/heads/main'));
     // Evaluates the workflow's own expression; the input is this repository's file.
     // eslint-disable-next-line no-new-func
     const result = new Function('always', 'cancelled', 'success', `return (${js});`)(
@@ -69,28 +61,26 @@ function run({
   return { ran, green };
 }
 
-const STATIC = [
-  'format',
-  'lint',
-  'typecheck',
+const STATIC = ['format', 'lint', 'typecheck', 'secrets', 'licences', 'audit', 'workflows', 'matchers'];
+const SQL = ['immutable', 'stack', 'applied', 'sql', 'sql_summary', 'integration', 'log_scan', 'stack_stop'];
+const BUILD = ['build', 'size_report', 'size_budget', 'build_secrets', 'web_dist', 'bundle_tests'];
+// Moved to post-merge.yml (owner decision 2026-12-30); `verify` must not run them.
+const MOVED = [
   'docs',
   'agent_files',
   'ids',
-  'secrets',
-  'licences',
-  'audit',
-  'workflows',
   'quarantine',
-  'matchers',
+  'maestro',
+  'tokens',
+  'dashboard',
+  'dashboard_scan',
+  'dashboard_e2e',
 ];
-const SQL = ['immutable', 'stack', 'applied', 'sql', 'sql_summary', 'integration', 'log_scan', 'stack_stop'];
-const BUILD = ['build', 'size_report', 'size_budget', 'build_secrets', 'web_dist', 'bundle_tests'];
-const MOBILE = ['mobile_config', 'maestro', 'tokens', 'mobile_tests', 'mobile_export', 'leave_out'];
-const DASHBOARD = ['dashboard', 'dashboard_scan'];
-const E2E = ['browser', 'e2e_stack', 'e2e_build', 'e2e', 'dashboard_e2e'];
+const MOBILE = ['mobile_config', 'mobile_tests', 'mobile_export', 'leave_out'];
+const E2E = ['browser', 'e2e_stack', 'e2e_build', 'e2e'];
 const full = { impact: 'full', sql: 'true', mobile: 'true', e2e: 'false' };
 const ran = (scenario: Scenario, ids: string[]) => ids.filter((id) => run(scenario).ran.includes(id));
-const all = [...STATIC, 'unit', 'ui', ...SQL, ...BUILD, ...MOBILE, ...DASHBOARD];
+const all = [...STATIC, 'unit', 'ui', ...SQL, ...BUILD, ...MOBILE];
 
 describe('verify job', () => {
   test('is the one job after `changes`, named verify, and runs even when `changes` did not succeed', () => {
@@ -121,8 +111,7 @@ describe('verify job', () => {
     for (const id of [...all, ...E2E, 'setup'].filter((i) => !['sql_summary', 'stack_stop'].includes(i))) {
       expect(run({ outputs, failed: [id] }), id).toMatchObject({ green: false });
     }
-    // Only the download of the previous size report may fail.
-    expect(steps.filter((s) => s.block.includes('continue-on-error')).map((s) => s.id)).toEqual(['size_previous']);
+    expect(steps.filter((s) => s.block.includes('continue-on-error'))).toEqual([]);
   });
 
   test('P: one failed check does not hide the others, but E2E needs a clean run', () => {
@@ -138,21 +127,13 @@ describe('verify job', () => {
     }
   });
 
-  test('P: dashboard changes skip the product runtime, not the dashboard', () => {
+  test('P: dashboard changes skip the product runtime', () => {
     const outputs = { impact: 'dashboard', sql: 'false', mobile: 'false', e2e: 'true' };
-    expect(ran({ outputs }, [...all, ...E2E])).toEqual([
-      ...STATIC,
-      'unit',
-      'ui',
-      ...DASHBOARD,
-      'browser',
-      'dashboard_e2e',
-    ]);
+    expect(ran({ outputs }, [...all, ...E2E])).toEqual([...STATIC, 'unit', 'ui', 'browser']);
   });
 
-  test('P: isolated product changes skip only the dashboard', () => {
-    const outputs = { ...full, impact: 'product' };
-    expect(ran({ outputs }, all)).toEqual(all.filter((id) => !DASHBOARD.includes(id)));
+  test('P: the moved checks are not in verify', () => {
+    expect(steps.map((s) => s.id).filter((id) => id && MOVED.includes(id))).toEqual([]);
   });
 
   test('P: the sql and mobile verdicts exempt only their own stage (D-722, Task 706)', () => {
@@ -183,10 +164,12 @@ describe('verify job', () => {
   });
 
   test('the size report is kept only from a main push whose build passed (T-201)', () => {
-    const upload = steps.find((s) => s.block.includes('name: bundle-size-main\n          path'));
-    expect(upload?.condition).toContain("github.event_name == 'push' && github.ref == 'refs/heads/main'");
-    expect(upload?.condition).toContain("steps.bundle_tests.outcome == 'success'");
-    expect(step('size_previous').condition).toContain('hashFiles(');
+    const post = readFileSync('.github/workflows/post-merge.yml', 'utf8');
+    const upload = post.slice(post.indexOf('- name: Keep this size report'));
+    expect(upload).toContain("steps.size_report.outcome == 'success'");
+    expect(upload).toContain("github.event_name == 'push'");
+    expect(upload).toContain('name: bundle-size-main\n');
+    expect(post).toMatch(/\n {2}push:\n {4}branches: \[main\]\n/);
   });
 
   test('a weekly schedule exists and, like a manual run, narrows nothing', () => {

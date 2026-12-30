@@ -60,17 +60,17 @@ which CI stage.
 | Format check      | `pnpm format:check`                              | Local, S0                                          |
 | Format fix        | `pnpm format`                                    | Local                                              |
 | Typecheck         | `pnpm typecheck`                                 | Local, S0                                          |
-| Docs check        | `pnpm docs:check`                                | Local, S0                                          |
+| Docs check        | `pnpm docs:check`                                | Local, post-merge                                  |
 | Docs generate     | `pnpm docs:generate`                             | Local                                              |
 | Integrated draft  | `pnpm docs:integrated`                           | On demand; not tracked (D-725)                     |
 | Refs check        | `pnpm check:refs`                                | S0; run locally by Docs check                      |
 | Coverage          | `pnpm check:coverage`                            | S0; run locally by Docs check                      |
-| Id collisions     | `pnpm check:ids`                                 | S0                                                 |
+| Id collisions     | `pnpm check:ids`                                 | Post-merge                                         |
 | Licences          | `pnpm check:licences`                            | S0                                                 |
 | Audit             | `pnpm audit --audit-level high`                  | S0                                                 |
 | Secret scan       | `pnpm scan:secrets:tracked`                      | Local, on demand; S0 (all tracked files)           |
 | Workflows         | `pnpm check:workflows`                           | S0                                                 |
-| Quarantine        | `pnpm check:quarantine`                          | S0                                                 |
+| Quarantine        | `pnpm check:quarantine`                          | Post-merge                                         |
 | CI matchers       | `pnpm test:ci-matchers`                          | S0                                                 |
 | Related tests     | `pnpm exec vitest related --run <changed files>` | Local                                              |
 | Unit tests        | `pnpm test:unit`                                 | S1                                                 |
@@ -83,14 +83,14 @@ which CI stage.
 | Planning check    | `pnpm plan:check`                                | Local, S0; run by Docs check                       |
 | Planning apply    | `pnpm plan:apply <file>`                         | Local                                              |
 | Legal check       | `pnpm legal:check`                               | Local, on demand                                   |
-| Tokens check      | `pnpm tokens:check`                              | Local, on demand; the mobile build runs it         |
+| Tokens check      | `pnpm tokens:check`                              | Local, on demand; post-merge; mobile build         |
 | Mobile export     | `pnpm mobile:export`                             | On demand; CI S4 `mobile` when the matcher says so |
 | Mobile check      | `pnpm check:mobile`                              | Local, on demand; CI S4 `mobile`                   |
-| Maestro check     | `pnpm check:maestro`                             | Local, on demand; CI S4 `mobile`                   |
+| Maestro check     | `pnpm check:maestro`                             | Local, on demand; post-merge                       |
 | Mobile leave-out  | `pnpm check:mobile-leave-out`                    | Local, on demand; CI S4 `mobile`                   |
 
 Before a pull request only the fast Local set runs; the rest runs in CI (D-723). SQL tests need the local stack
-(`pnpm exec supabase start`, Docker) and run when asked (D-714). The agent-file check is `node .claude/scripts/check-agent-files.mjs` (WP-010; also CI S0).
+(`pnpm exec supabase start`, Docker) and run when asked (D-714). The agent-file check is `node .claude/scripts/check-agent-files.mjs` (WP-010; also post-merge).
 
 ## Verify before done
 

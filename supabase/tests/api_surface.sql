@@ -60,6 +60,17 @@ insert into tap.exposed_function values
   ('public.consent_cancel_circle_invitation(uuid,uuid)'),
   ('public.consent_leave_circle(uuid,uuid)');
 
+-- menstrual cycle tracking (Task 363, ADR-057); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.health_give_cycle_consent(uuid,text)'),
+  ('public.health_withdraw_cycle_consent(uuid)'),
+  ('public.health_save_cycle_entry(uuid,integer,jsonb)'),
+  ('public.health_set_cycle_entry_deleted(uuid,uuid,integer,boolean)'),
+  ('public.health_delete_cycle_data(uuid)'),
+  ('public.health_set_cycle_sharing(uuid,uuid,integer,jsonb)'),
+  ('public.health_cycle_estimate()'),
+  ('public.health_trainer_cycle(uuid,date,date)');
+
 -- social friends and groups (Task 404); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.social_get_friend_code(uuid)'),

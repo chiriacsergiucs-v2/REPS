@@ -21946,7 +21946,8 @@
           69,
           52,
           106,
-          820
+          820,
+          888
         ],
         "tasks": [
           316
@@ -21976,6 +21977,10 @@
         {
           "date": "2026-12-24",
           "note": "Draft-to-plan save path built (PR #498); no quantity rule; no screen calls it (Task 318)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Not built: no rule turns a day target into a serving size (Question 888)."
         }
       ],
       "was": [
@@ -27043,13 +27048,14 @@
       "title": "Add the calorie target table and propose and accept commands",
       "epic": 123,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           50,
           53,
           58,
-          67
+          67,
+          891
         ],
         "tasks": [],
         "legal": [
@@ -27073,8 +27079,13 @@
           "T-181"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: table and propose, accept, decline commands built (goal ready-2026-12-30); SQL not run, no tests (D-729); not merged.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Built; SQL tests and the calorie-target erasure question are open."
+        }
+      ],
       "was": [
         "PT-818"
       ],
@@ -27365,7 +27376,7 @@
       "title": "Add the SQL read function for a measurement date range",
       "epic": 143,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           50
@@ -27391,8 +27402,13 @@
           "T-203"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: owner-only measurement range read built (goal ready-2026-12-30); weight left, no weight table; SQL not run; not merged.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Measurements built, weight left."
+        }
+      ],
       "was": [
         "PT-826"
       ],
@@ -30147,7 +30163,8 @@
       "needs": {
         "questions": [
           49,
-          53
+          53,
+          890
         ],
         "tasks": [
           497
@@ -30172,7 +30189,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Not built: F-078 is deferred and outside the scope manifest (Question 890)."
+        }
+      ],
       "was": [
         "PT-1040"
       ],
@@ -49420,7 +49442,9 @@
       "milestone": "v1",
       "status": "todo",
       "needs": {
-        "questions": [],
+        "questions": [
+          889
+        ],
         "tasks": [],
         "legal": [],
         "acceptance": [],
@@ -49431,6 +49455,10 @@
         {
           "date": "2026-12-30",
           "note": "Created when the owner brought the feature into scope (C5)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Not built: a client reading a trainer's rows needs a new ADR (Question 889)."
         }
       ],
       "was": [],

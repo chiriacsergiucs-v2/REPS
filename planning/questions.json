@@ -3968,6 +3968,15 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 894,
+      "title": "Task 503: how does the inquirer get the invitation code after a trainer accepts? Today the trainer must pass it on outside the app.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

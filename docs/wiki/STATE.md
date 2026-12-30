@@ -16,6 +16,7 @@ or an ADR is linked, not copied.
 
 ## Next steps
 
+- Ready-task iterations run by [`goals/ready-2026-12-30.md`](../../goals/ready-2026-12-30.md) until nothing is buildable.
 - Tasks: [`planning/tasks.json`](../../planning/tasks.json). Live goals: [`goals/README.md`](../../goals/README.md).
 - Confirm in a session opened on this repository alone that the hooks and `.mcp.json` servers load. They were only run by
   hand (2026-12-30).

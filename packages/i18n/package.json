@@ -40,7 +40,8 @@
     "./run-d": "./src/ro-run-d.ts",
     "./social": "./src/ro-social.ts",
     "./discovery": "./src/ro-discovery.ts",
-    "./health": "./src/ro-health.ts"
+    "./health": "./src/ro-health.ts",
+    "./body": "./src/ro-body.ts"
   },
   "dependencies": {
     "@reps/shared": "workspace:*"

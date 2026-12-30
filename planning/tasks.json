@@ -23552,7 +23552,7 @@
       "title": "Create the body domain folder and its boundary rows",
       "epic": 124,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49,
@@ -23568,7 +23568,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki (goal body-measurements-2026-12-30): ADR-059, packages/domain-body, apps/web/src/domains/body, matrix and domains.md rows, F-141. Checks and boundary tests not run; not merged",
       "history": [],
       "was": [
         "PT-707"
@@ -23748,7 +23748,7 @@
       "title": "Add the body measurement table and save functions",
       "epic": 134,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           50,
@@ -23779,7 +23779,7 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: migration 20261231450000_body_measurements.sql, data_paths.json, api_surface.sql, contracts C-BO-01..03, data-model. SQL tests not run; migration applied nowhere; not merged",
       "history": [],
       "was": [
         "PT-712"
@@ -23796,12 +23796,11 @@
       "title": "Add the measurement model and data adapter",
       "epic": 134,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
-          355,
-          353
+          355
         ],
         "legal": [],
         "acceptance": [
@@ -23814,7 +23813,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: packages/domain-body model and data (bodyData), command names, packages/i18n ro-body. Checks and tests not run; not merged",
       "history": [],
       "was": [
         "PT-713"
@@ -23831,7 +23830,7 @@
       "title": "Add the measurement list and entry screens",
       "epic": 134,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -23854,7 +23853,7 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: web screens (apps/web/src/domains/body/ui, routes RT-100..100) and native screens (apps/mobile/src/features/body), F-141 switch, consent-gated paths, SCR-124 and SCR-125. docs:check passed locally; lint, typecheck, tests and builds not run; not merged",
       "history": [],
       "was": [
         "PT-714"

@@ -57,3 +57,4 @@ export const FEATURE_F_127: boolean = on('F-127');
 export const FEATURE_F_129: boolean = on('F-129');
 export const FEATURE_F_137: boolean = on('F-137');
 export const FEATURE_F_140: boolean = on('F-140');
+export const FEATURE_F_141: boolean = on('F-141');

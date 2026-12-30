@@ -5221,7 +5221,7 @@
       "number": 134,
       "title": "Body measurements",
       "summary": "The person writes down body measurements and sees how they change over time. Eat & Track and Lose It! list body measurements, and a Lose It! story adds water and sleep to the set the person can log (lines 179, 360, 1480, 1531).",
-      "feature": null,
+      "feature": "F-141",
       "questions": [
         49,
         50,
@@ -5235,7 +5235,8 @@
       ],
       "history": [],
       "was": [
-        "PF-041"
+        "PF-041",
+        "F-141"
       ],
       "sources": [
         {

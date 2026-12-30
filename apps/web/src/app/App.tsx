@@ -31,6 +31,7 @@ import { TRANSFER_ROUTES } from './routes-transfer.ts';
 import { SETTINGS_PATHS, SETTINGS_ROUTES } from './routes-settings.ts';
 import { HEALTH_PATHS, HEALTH_ROUTES } from './routes-health.ts';
 import { SOCIAL_PATHS, SOCIAL_ROUTES } from './routes-social.ts';
+import { BODY_PATHS, BODY_ROUTES } from './routes-body.ts';
 import type { RouteDef } from './route-def.ts';
 import { href, RouterProvider, useRouter } from './router.tsx';
 import { defaultServices, ServicesProvider, useServices, type AppServices } from './services.tsx';
@@ -80,6 +81,7 @@ const HealthRoute = __FEATURE_F_140__
 const DiscoveryRoute = __FEATURE_F_076__
   ? lazyRoute(() => import('./screens-discovery.tsx').then((m) => m.DiscoveryRoute))
   : null;
+const BodyRoute = __FEATURE_F_141__ ? lazyRoute(() => import('./screens-body.tsx').then((m) => m.BodyRoute)) : null;
 const AdminRoute = lazyRoute(() => import('./screens-admin.tsx').then((m) => m.AdminRoute));
 
 /** Loads every route chunk now (tests render routes synchronously after it). */
@@ -90,6 +92,7 @@ export function preloadRouteChunks(): Promise<unknown> {
       .concat(SocialRoute ? [SocialRoute] : [])
       .concat(DiscoveryRoute ? [DiscoveryRoute] : [])
       .concat(HealthRoute ? [HealthRoute] : [])
+      .concat(BodyRoute ? [BodyRoute] : [])
       .map((route) => route.preload()),
   );
 }
@@ -106,6 +109,7 @@ function domainScreen(id: string, params: Record<string, string>): ReactElement 
   if (SocialRoute && owns(SOCIAL_ROUTES, id)) return <SocialRoute routeId={id} params={params} />;
   if (DiscoveryRoute && owns(DISCOVERY_ROUTES, id)) return <DiscoveryRoute routeId={id} params={params} />;
   if (HealthRoute && owns(HEALTH_ROUTES, id)) return <HealthRoute />;
+  if (BodyRoute && owns(BODY_ROUTES, id)) return <BodyRoute routeId={id} params={params} />;
   return <NotFound />;
 }
 
@@ -167,6 +171,7 @@ const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
   ...(__FEATURE_F_139__ ? [{ to: href(SOCIAL_PATHS.friends), labelKey: 'account.social' } as const] : []),
   ...(__FEATURE_F_076__ ? [{ to: href(DISCOVERY_PATHS.editor), labelKey: 'account.trainerProfile' } as const] : []),
   ...(__FEATURE_F_140__ ? [{ to: href(HEALTH_PATHS.cycle), labelKey: 'account.cycle' } as const] : []),
+  ...(__FEATURE_F_141__ ? [{ to: href(BODY_PATHS.measurements), labelKey: 'account.body' } as const] : []),
   { to: href('/design/'), labelKey: 'account.design' },
   { to: href(PATHS.privacy), labelKey: 'legal.privacyLink' },
   { to: href(PATHS.about), labelKey: 'legal.aboutLink' },

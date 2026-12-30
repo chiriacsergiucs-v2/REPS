@@ -173,6 +173,8 @@
 | SCR-121 | Trainer profile editor | `/cont/profil-antrenor` | discovery | F-076 | page |
 | SCR-122 | Trainer profile | `/antrenor/:profilId` | discovery | F-076 | page |
 | SCR-123 | Menstrual cycle | `/cont/ciclu` | health | F-140 | page |
+| SCR-124 | Body measurements | `/cont/masuratori` | body | F-141 | page |
+| SCR-125 | Body measurement entry | `/cont/masuratori/adauga`, `/cont/masuratori/intrare/:masuratoareId` | body | F-141 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3167,6 +3169,15 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **Objective:** a published profile as any signed-in user reads it; a withdrawn one looks like one that never existed (Task 499, Epic 76).
 - **Features:** F-076. **Route:** RT-97 (signed in; signed out leads to SCR-001 with `next`).
 - **Data dependencies:** `getPublishedProfile` (C-DI-04).
+## SCR-124 Body measurements
+
+- **Objective:** the person's own measurements, grouped by kind, with edit, delete and Undo; the entry is a link on SCR-002 (Task 357, Epic 134).
+- **Features:** F-141. **Route:** RT-99 (signed in).
+
+## SCR-125 Body measurement entry
+
+- **Objective:** add or edit one measurement: kind, value and journal date (Task 357, Epic 134).
+- **Features:** F-141. **Route:** RT-100, RT-101 (signed in).
 
 ## SCR-123 Menstrual cycle
 

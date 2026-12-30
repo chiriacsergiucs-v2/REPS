@@ -1,0 +1,66 @@
+// body data (C-BO-01..C-BO-03). Writes are one command each through `runCommand`; the list is read through the backend
+// door under row-level security (the owner's rows only; the database decides, ADR-009).
+import {
+  overwrites,
+  queryAll,
+  readError,
+  runCommand,
+  type CommandError,
+  type CommandName,
+  type ReadError,
+} from '@reps/backend';
+import { canonicalDecimal } from '@reps/shared/decimal';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { Measurement, MeasurementError, MeasurementInput } from '../model/measurement.ts';
+
+export type BodyCommandOptions = { operationId: OperationId; accountId: AccountId };
+/** What a delete answers without a current health consent (ADR-044): the record is a read and is left out. */
+export type DeletedMeasurement = Pick<Measurement, 'id' | 'deletedAt' | 'revision'>;
+type BodyResult<T> = Promise<Result<T, CommandError<MeasurementError>>>;
+
+export interface BodyData {
+  /** C-BO-01: `edit` is null for a new measurement. */
+  saveMeasurement(
+    input: { edit: { entryId: Uuid; baseRevision: number } | null; input: MeasurementInput },
+    opts: BodyCommandOptions,
+  ): BodyResult<Measurement>;
+  /** C-BO-02: a soft delete, restored with `deleted: false`. */
+  setMeasurementDeleted(
+    input: { entryId: Uuid; baseRevision: number; deleted: boolean },
+    opts: BodyCommandOptions,
+  ): BodyResult<Measurement | DeletedMeasurement>;
+  /** C-BO-03: the live measurements of the signed-in account. */
+  listMeasurements(input: { accountId: AccountId }): Promise<Result<Measurement[], ReadError>>;
+}
+
+const SAVE: CommandName = 'body_save_measurement';
+const SET_DELETED: CommandName = 'body_set_measurement_deleted';
+const COLUMNS =
+  'id,clientId:client_id,kind,value::text,unit,journalDate:journal_date,entryZone:entry_zone,deletedAt:deleted_at,revision';
+
+export const bodyData: BodyData = {
+  saveMeasurement({ edit, input }, opts) {
+    return runCommand<Measurement, MeasurementError>(
+      SAVE,
+      { p_entry_id: edit?.entryId ?? null, p_base_revision: edit?.baseRevision ?? null, p_entry: input },
+      edit ? { ...opts, overwrites: overwrites('body_measurement', edit.entryId) } : opts,
+    );
+  },
+  setMeasurementDeleted({ entryId, baseRevision, deleted }, opts) {
+    return runCommand<Measurement | DeletedMeasurement, MeasurementError>(
+      SET_DELETED,
+      { p_entry_id: entryId, p_base_revision: baseRevision, p_deleted: deleted },
+      { ...opts, overwrites: overwrites('body_measurement', entryId) },
+    );
+  },
+  async listMeasurements({ accountId }) {
+    const rows = await queryAll<Measurement>('body_measurement_entries', COLUMNS, 'id');
+    if (!rows.ok) return err(readError(rows.error));
+    return ok(
+      rows.value
+        .filter((row) => row.clientId === accountId && row.deletedAt === null)
+        .map((row) => ({ ...row, value: canonicalDecimal(row.value) })),
+    );
+  },
+};

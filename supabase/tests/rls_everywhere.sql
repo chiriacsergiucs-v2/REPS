@@ -11,7 +11,7 @@ insert into tap.domain_prefix values
   ('identity_', 'identity'), ('platform_', 'identity'), ('measurement_', 'measurement'), ('consent_', 'consent'),
   ('food_', 'food'), ('strength_', 'strength'), ('coaching_', 'coaching'), ('transfer_', 'transfer'),
   ('discovery_', 'discovery'), ('commerce_', 'commerce'), ('social_', 'social'),
-  ('health_', 'health');
+  ('health_', 'health'), ('body_', 'body');
 create table tap.allowed_edge (from_domain text, to_domain text, primary key (from_domain, to_domain));
 insert into tap.allowed_edge values
   ('measurement', 'identity'),
@@ -25,7 +25,8 @@ insert into tap.allowed_edge values
   ('discovery', 'food'), ('discovery', 'measurement'), ('discovery', 'identity'),
   ('commerce', 'discovery'), ('commerce', 'identity'),
   ('social', 'identity'),                                  -- friends and groups (Task 403, Question 49)
-  ('health', 'identity'), ('health', 'consent');           -- cycle tracking (ADR-058)
+  ('health', 'identity'), ('health', 'consent'),           -- cycle tracking (ADR-058)
+  ('body', 'identity'), ('body', 'consent'), ('body', 'measurement'); -- ADR-059
 -- EN-8 allow-list: one entry, the operator view measurement_event_gaps (data-model.md §4.8; WP-075, 20261212000200).
 create table tap.edge_allow_list (relname text primary key);
 insert into tap.edge_allow_list values ('measurement_event_gaps');

@@ -1,0 +1,29 @@
+/* Body measurement screens (Task 357): tokens only, one column at phone and desktop width. */
+.body-measure {
+  overflow-wrap: break-word;
+}
+.body-measure section,
+.body-measure form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.body-measure__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.body-measure__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--card-border);
+}
+.body-measure__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

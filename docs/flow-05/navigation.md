@@ -208,6 +208,9 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-96 | `/cont/profil-antrenor` | SCR-121 | S | any signed-in | F-076 | discovery | — |
 | RT-97 | `/antrenor/:profilId` | SCR-122 | S | any signed-in | F-076 | discovery | `:profilId` |
 | RT-98 | `/cont/ciclu` | SCR-123 | S | client | F-140 | health | — |
+| RT-99 | `/cont/masuratori` | SCR-124 | S | client | F-141 | body | — |
+| RT-100 | `/cont/masuratori/adauga` | SCR-125 | S | client | F-141 | body | — |
+| RT-101 | `/cont/masuratori/intrare/:masuratoareId` | SCR-125 | S | client | F-141 | body | `:masuratoareId` |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

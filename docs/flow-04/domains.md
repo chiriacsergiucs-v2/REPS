@@ -58,6 +58,11 @@
   `health_` (EN-8), with SQL edges to identity and consent (the relationship a trainer read needs). Its TypeScript matrix
   row is empty. The journal health consent functions `private.health_consent_*` predate the prefix and stay identity's.
 
+- **Revision 2026-12-30 (Task 350, ADR-059, owner decisions of 2026-12-30; change class C4):** the `body` domain is
+  created (`packages/domain-body`, `apps/web/src/domains/body`) for body measurements, owner-only; table and function
+  prefix `body_` (EN-8). SQL edges to identity and consent (the health consent gate, ADR-028) and, at feature level, to
+  measurement. No V1 TypeScript edge; the EN-7 matrix constant gains the empty `body` row in the same change.
+
 ## Method
 
 1. Start from the `domain` field of every feature in `features.json`.
@@ -98,12 +103,13 @@ identity and platform). Every domain may also use `packages/shared/src` (`@reps/
 | commerce (deferred) | Payments, entitlements, offers | deferred F-081 to F-089 | not modelled in this pass | Confirmed payment grants one licence even with repeated notifications [B:557]. Two competing requests for the last slot give one reservation [B:555]. | discovery, identity | measurement, consent, food, strength, coaching, transfer |
 | social | Friends and support groups (Task 403); table prefix `social_` | **F-139** | FriendCode, Friendship, Group, Membership | A request needs acceptance before any visibility applies; a friend sees at most a display name, by the other side's choice; a person joins a group only by its owner's invitation; no journal read. | identity; consent and measurement at feature level only | food, strength, coaching, transfer, discovery, commerce |
 | health | Menstrual cycle tracking (Task 361, ADR-057); table prefix `health_` | **F-140** | CycleConsent, CycleEntry, CycleShare | Nothing is stored or read without the cycle consent; a trainer reads only shared parts and never writes; no value is logged. | identity, consent | food, strength, coaching, transfer, discovery, commerce, social |
+| body | A person's own body measurements (waist, hips, chest, upper arm, thigh, neck, body fat); table prefix `body_` | **F-141** | Measurement | Owner-only: no trainer read. Saves need current health consent; a delete stays open without it (ADR-028). A value out of range is refused with a typed error, never clamped. | identity, consent, measurement | food, strength, coaching, transfer, discovery, commerce, social |
 
 Owned by composition, which is not a domain (ADR-033): **F-098**, **F-120**, **F-121**, **F-122**, **F-123**, **F-124**,
 **F-134**, **F-137**, **F-138**.
 
 Feature count by assigned domain: identity 3, measurement 1, consent 7, food 57, strength 22, coaching 17, transfer 7,
-discovery 6, commerce 9, composition 9, social 1, health 1; total 140 (2026-12-30).
+discovery 6, commerce 9, composition 9, social 1, health 1, body 1; total 141 (2026-12-30).
 
 ### Notes on the edges
 
@@ -201,7 +207,7 @@ folder also may not reach a domain outside its row through the files of `feature
 
 | From | May import (V1) | Needed by |
 | --- | --- | --- |
-| identity, measurement, consent, food, strength, social, discovery, health | no other domain | — (`CATEGORIES` lives in the consent domain package, `packages/domain-consent/src/model`; measurement has a `src` folder since Task 115, a read-only operator model and port with no screen and no edge) |
+| identity, measurement, consent, food, strength, social, discovery, health, body | no other domain | — (`CATEGORIES` lives in the consent domain package, `packages/domain-consent/src/model`; measurement has a `src` folder since Task 115, a read-only operator model and port with no screen and no edge) |
 | coaching | strength, food, consent | F-090 (`SessionView`, `ClientFoodDayView`, `listSessions`, `getClientFoodDay`, `getConnection`), F-022 |
 | transfer | strength, food | `Exercise`, `normalizeExerciseName`, `searchExercises`, `createExercise` (F-023); `backendServer.listSessions`, `WorkoutSession` (F-060); food: the types `FoodEntry`, `EnergyUnit` (food export file builder, Task 97, Epic 142) |
 | `apps/web/src/app` | every domain's `index.ts` | routes and composition (ADR-015) |
@@ -233,6 +239,7 @@ flowchart TD
   discovery["discovery"]
   commerce["commerce (deferred)"]
   social["social"]
+  body["body"]
   composition["composition (src/app, not a domain; F-098, ADR-033)"]
   measurement --> identity
   consent --> identity
@@ -265,6 +272,9 @@ flowchart TD
   social --> identity
   social --> consent
   social --> measurement
+  body --> identity
+  body --> consent
+  body --> measurement
   composition --> identity
   composition --> consent
   composition --> measurement
@@ -276,7 +286,7 @@ flowchart TD
 ```
 
 Topological order (bottom first): identity, measurement, consent, food, strength, coaching, transfer, discovery,
-commerce, social. social has one SQL edge, to identity (Task 403); its consent and measurement edges are feature-level
+commerce, social, body. social has one SQL edge, to identity (Task 403); its consent and measurement edges are feature-level
 only; no TypeScript edge to another domain. discovery's SQL edge in use is the one to identity (Task 497); it has no
 TypeScript edge either.
 
@@ -347,7 +357,10 @@ REPS/
 │   │           ├── discovery/                F-076
 │   │           │   ├── ui/                   trainer profile editor and profile page
 │   │           │   └── index.ts
-│   │           └── social/                   no screen yet (Task 402)
+│   │           ├── social/                   no screen yet (Task 402)
+│   │           │   └── index.ts
+│   │           └── body/                     F-141 (Task 357)
+│   │               ├── ui/                   measurement list and entry
 │   │               └── index.ts
 │   └── mobile/                       the mobile app, package @reps/mobile (ADR-032, Task 705): one role-aware Expo app for Android and iPhone; app.json, app.config.ts, eas.json, metro.config.js, assets/
 │       ├── app/                          Expo Router routes: _layout.tsx (platform set-up, theme, splash), index (signed-out welcome, or the journal when signed in), sign-in (e-mail code, Task 707), privacy, about, and the signed-in group (app)/ with the Jurnal, Mâncare, Antrenamente, Conexiuni and Cont tabs and the screens pushed over them
@@ -370,6 +383,7 @@ REPS/
 │   ├── domain-transfer/              @reps/domain-transfer: CSV parsing, date and decimal interpretation [B:354], the import wizard rules (`model/wizard.ts`) and its in-memory store (`data/wizard-store.ts`, Task 742; the React hooks stay in each client); imports strength, food (the matrix) and shared, backend, device
 │   ├── domain-social/                @reps/domain-social (Task 402): empty skeleton, src/{model,data,index.ts}; no dependency
 │   ├── domain-discovery/             @reps/domain-discovery (Task 498): trainer profile rules and adapter; imports shared, backend
+│   ├── domain-body/                  @reps/domain-body (ADR-059): measurement model and data; imports shared and backend
 │   └── backend/                      @reps/backend: the only importer of the backend SDK, session refresh, and the command layer (operation ids, uncertain-outcome handling; F-004, ADR-005, ADR-007, ADR-010, ADR-022); imports shared and device; settings, session store and environment injected
 ├── supabase/                         ADR-005, ADR-006, ADR-009
 │   ├── config.toml

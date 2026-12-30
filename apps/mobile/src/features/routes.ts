@@ -162,6 +162,10 @@ export const IMPORT_HREF = '/import' as const satisfies Href;
 export const EXPORT_HREF = '/export' as const satisfies Href;
 /** Task 900: imported activities (web RT-48). */
 export const ACTIVITIES_HREF = '/activities' as const satisfies Href;
+/** Task 357: body measurements (web RT-99) and the entry screen (web RT-100, RT-101). */
+export const MEASUREMENTS_HREF = '/measurements' as const satisfies Href;
+export const measurementHref = (id: string | null): Href =>
+  id === null ? '/measurements/entry' : { pathname: '/measurements/entry', params: { id } };
 /** Task 901: the admin dashboard (web RT-37, SCR-061). */
 export const ADMIN_HREF = '/admin' as const satisfies Href;
 /** Task 897: the weekly summary (web RT-39) and the history (web RT-41). */

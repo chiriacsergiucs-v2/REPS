@@ -1,7 +1,10 @@
 // SCR-041 Pending invitations, "Invită un client" link to SCR-040 under the list (Task 123; T-162..T-165, T-237) at
 // 390 and 1280 px with the in-memory consent fake. Queries are by role and Romanian text.
 import { screen, waitFor } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
+import { render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, test, vi } from 'vitest';
+import { InviteLinkPanel } from '../../../apps/web/src/domains/consent/ui/InviteLinkPanel.tsx';
 import { href } from '../../../apps/web/src/app/router.tsx';
 import { t } from '@reps/i18n';
 import type { Instant } from '@reps/shared/time';
@@ -47,5 +50,15 @@ describe.each(WIDTHS)('SCR-041 invite link at %i px', (width) => {
     const lastItem = screen.getAllByRole('listitem').at(-1) as HTMLElement;
     expect(lastItem.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expectHeadingOutline();
+  });
+});
+
+describe('invite link copy', () => {
+  test('a copy the browser refuses is said on screen', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'));
+    render(<InviteLinkPanel token="t" code="ABCD2345" appRoot="https://x.test/REPS" invitationPath="/invitatie" />);
+    await user.click(screen.getByRole('button', { name: t('invite.copyLink') }));
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', t('invite.copyFailed'));
   });
 });

@@ -99,7 +99,7 @@ export function ClientLastSession({ relationshipId }: { relationshipId: string |
   return (
     <Pinned relationshipId={relationshipId}>
       {(c) => (
-        <Loaded read={() => data.strengthTrainer.listClientSessions(c.clientId, { limit: 1 })}>
+        <Loaded clientData read={() => data.strengthTrainer.listClientSessions(c.clientId, { limit: 1 })}>
           {(sessions) => {
             const newest = newestSession(sessions);
             return newest ? (
@@ -126,7 +126,7 @@ export function ClientFoodToday({ relationshipId }: { relationshipId: string | u
       {(c) => {
         const today = civilDateAt(now(), deviceZone());
         return (
-          <Loaded read={() => data.foodTrainer.getClientFoodDay({ clientId: c.clientId, date: today })}>
+          <Loaded clientData read={() => data.foodTrainer.getClientFoodDay({ clientId: c.clientId, date: today })}>
             {(entries) =>
               entries.length === 0 ? (
                 <EmptyState text={tWidgets('trainerWidgets.food.none')} />
@@ -170,7 +170,7 @@ export function ClientGoal({ relationshipId }: { relationshipId: string | undefi
   return (
     <Pinned relationshipId={relationshipId}>
       {(c) => (
-        <Loaded read={() => data.foodTrainer.getClientGoals({ clientId: c.clientId })}>
+        <Loaded clientData read={() => data.foodTrainer.getClientGoals({ clientId: c.clientId })}>
           {(goals) => {
             const goal = currentGoalText(goals, civilDateAt(now(), deviceZone()));
             return goal ? <p>{goal}</p> : <EmptyState text={tWidgets('trainerWidgets.goal.none')} />;

@@ -8,9 +8,11 @@ import { useCallback, useEffect, useRef, useState, type ReactElement, type Compo
 import { t } from '@reps/i18n';
 import { tAuditW3 } from '@reps/i18n/audit-w3';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
+import { ok } from '@reps/shared/result';
 import type { Uuid } from '@reps/shared/ids';
 import type { Decimal } from '@reps/shared/decimal';
 import {
+  afterDialogClosed,
   Button,
   ChoiceGroup,
   ConfirmDialog,
@@ -406,12 +408,23 @@ export function ActiveWorkoutScreen({
   };
 
   const discard = async () => {
+    // Leaving before the confirmation took back its history entry would be undone by that step (CMP-012).
+    const closed = new Promise<void>((resolve) => afterDialogClosed(resolve));
     setDialog(null);
-    const done = await data.discardDraft(active);
+    // On the stored draft, as `persist`: another tab may have sent this one or started the next (D-426, BR-019).
+    const done = await withDraftLock(accountId, async () => {
+      const found = await data.loadDraft(accountId);
+      if (!found.ok) return found;
+      if (found.value === null || found.value.sessionId !== active.sessionId) return ok(null);
+      const removed = await data.discardDraft(found.value);
+      if (!removed.ok) setDraft(found.value);
+      return removed;
+    });
     if (!done.ok)
       return setMessage(
         done.error.kind === 'unconfirmed' ? t('active.unconfirmedNoDiscard') : t('active.discardFailed'),
       );
+    await closed;
     nav.go(nav.workouts, { replace: true });
   };
 

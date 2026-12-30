@@ -90,4 +90,40 @@ describe.each(WIDTHS)('a screen left behind by another tab at %i px', (width) =>
     await waitFor(() => expect(appPath()).toBe(href('/antrenamente')));
     expect(strength.draft).toEqual(other);
   });
+
+  const discardHere = async (user: Awaited<ReturnType<typeof open>>['user']) => {
+    await user.click(screen.getByRole('button', { name: t('active.discard') }));
+    const dialog = await screen.findByRole('alertdialog', { name: t('active.discard') });
+    await user.click(within(dialog).getByRole('button', { name: t('active.discard') }));
+  };
+
+  test('a discard in the stale screen keeps the new workout the other tab started', async () => {
+    const { strength } = world();
+    const { user } = await open(strength);
+    const other = newDraft({
+      accountId: CLIENT.id,
+      sessionId: uuid(9),
+      now: '2026-12-08T09:00:00.000Z' as Instant,
+      zone: 'Europe/Bucharest' as IanaZone,
+    });
+    strength.draft = other;
+    await discardHere(user);
+    await waitFor(() => expect(appPath()).toBe(href('/antrenamente')));
+    expect(strength.draft).toEqual(other);
+  });
+
+  test('a discard in the stale screen keeps the finish the other tab sent without an answer', async () => {
+    const { strength } = world();
+    const { user } = await open(strength);
+    const sent = {
+      ...(strength.draft as NonNullable<FakeStrength['draft']>),
+      status: 'unconfirmed' as const,
+      finishOperationId: uuid(7) as string as NonNullable<NonNullable<FakeStrength['draft']>['finishOperationId']>,
+    };
+    strength.draft = sent;
+    await discardHere(user);
+    expect(await screen.findByText(t('active.unconfirmedNoDiscard'))).toBeTruthy();
+    expect(screen.getByRole('button', { name: t('action.retry') })).toBeTruthy();
+    expect(strength.draft).toEqual(sent);
+  });
 });

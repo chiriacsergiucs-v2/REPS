@@ -5,7 +5,7 @@
 // The session widget shows the date and the exercise names and no count, the food widget lists entry names and no
 // total (AC-F003-04, BR-025), the chooser lists only the clients that share the category and hands back only the
 // relationship id (AC-F098-12). The widgets render under the real services and router with the in-memory fakes.
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -30,7 +30,7 @@ import { defaultData, ServicesProvider, type AppData } from '../../../apps/web/s
 import { MyClientsWidget } from '../../../apps/web/src/domains/consent/index.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { connection, invitation } from '../fakes/consent.ts';
-import { ANA, LABEL, TRAINER, trainerWorld, type Trainer } from '../coaching/coaching-render.tsx';
+import { ANA, LABEL, revoke, TRAINER, trainerWorld, type Trainer } from '../coaching/coaching-render.tsx';
 
 const NOW = '2026-12-08T10:00:00.000Z' as Instant;
 
@@ -365,6 +365,76 @@ describe('SCR-069 Client goal widget (Task 762)', () => {
       await screen.findByText(tWidgets('trainerWidgets.goal.energy', { value: '2.000', unit: 'kcal' })),
     ).toBeTruthy();
     expect(screen.queryByText(/2\.600/)).toBeNull();
+  });
+});
+
+describe('SCR-069 client widgets on an open trainer home (BR-024, ADR-011)', () => {
+  function threeWidgets() {
+    const w = trainerWorld();
+    w.reads.goals.push({
+      id: '00000000-0000-4000-8000-0000000000e1' as Uuid,
+      clientId: ANA.id as AccountId,
+      setBy: TRAINER.id,
+      energy: { value: '2000' as Decimal, unit: 'kcal' },
+      proteinG: null,
+      fatG: null,
+      carbohydrateG: null,
+      effectiveFrom: '2026-12-01' as CivilDate,
+      revision: 1,
+    });
+    const id = w.pair.relationshipId;
+    mount(
+      <>
+        <ClientFoodToday relationshipId={id} />
+        <ClientLastSession relationshipId={id} />
+        <ClientGoal relationshipId={id} />
+      </>,
+      w,
+    );
+    return w;
+  }
+  const goalText = tWidgets('trainerWidgets.goal.energy', { value: '2.000', unit: 'kcal' });
+  async function shown() {
+    expect(await screen.findByText('Iaurt natural')).toBeTruthy();
+    expect(await screen.findByText('Ramat cu haltera')).toBeTruthy();
+    expect(await screen.findByText(goalText)).toBeTruthy();
+  }
+  function gone() {
+    expect(screen.queryByText('Iaurt natural')).toBeNull();
+    expect(screen.queryByText('Ramat cu haltera')).toBeNull();
+    expect(screen.queryByText(goalText)).toBeNull();
+  }
+
+  test('a grant revoked while the home is open: on focus the client data leaves the screen', async () => {
+    const w = threeWidgets();
+    await shown();
+    revoke(w, 'workouts');
+    revoke(w, 'nutrition');
+    act(() => void window.dispatchEvent(new Event('focus')));
+    await waitFor(gone);
+  });
+
+  test('a reread on focus that is refused drops what was shown', async () => {
+    const w = threeWidgets();
+    await shown();
+    vi.spyOn(w.reads.food, 'getClientFoodDay').mockResolvedValue(err({ kind: 'unauthenticated' }));
+    vi.spyOn(w.reads.food, 'getClientGoals').mockResolvedValue(err({ kind: 'unauthenticated' }));
+    vi.spyOn(w.reads.strength, 'listClientSessions').mockResolvedValue(err({ kind: 'unauthenticated' }));
+    act(() => void window.dispatchEvent(new Event('focus')));
+    await waitFor(gone);
+  });
+
+  test('offline the client data leaves the screen and each widget says why; online it is read again', async () => {
+    threeWidgets();
+    await shown();
+    const onLine = vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false);
+    act(() => void window.dispatchEvent(new Event('offline')));
+    gone();
+    expect(screen.getAllByText(t('client.offline'))).toHaveLength(3);
+    onLine.mockReturnValue(true);
+    act(() => void window.dispatchEvent(new Event('online')));
+    await shown();
+    expect(screen.queryByText(t('client.offline'))).toBeNull();
   });
 });
 

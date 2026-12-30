@@ -29855,7 +29855,7 @@
       "title": "Add the trainer profile table, published-only view and public read policy",
       "epic": 76,
       "milestone": "v2",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [
           49,
@@ -29869,7 +29869,7 @@
         ],
         "acceptance": [
           {
-            "text": "(1) An anonymous caller reads only published rows through the view. (2) No private or journal field is exposed. (3) A trainer edits only their own profile. (4) Every other table stays denied to the anonymous role. (5) The migration is additive."
+            "text": "(1) A signed-in caller reads only published rows through the view; an anonymous caller is denied. (2) No private or journal field is exposed. (3) A trainer edits only their own profile. (4) Every other table stays denied to the anonymous role. (5) The migration is additive."
           }
         ],
         "tests": [
@@ -29883,8 +29883,10 @@
           "T-013"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: started (goals/epic-76-2026-12-30.md).",
+      "history": [
+        "2026-12-30: owner approved signed-in-only reads (no anonymous), acknowledged the legal warning (Legal 30, 43), selected F-076 and approved the discovery ADR."
+      ],
       "was": [
         "PT-1035"
       ],
@@ -29900,7 +29902,7 @@
       "title": "Add the profile publish command and the discovery profile model",
       "epic": 76,
       "milestone": "v2",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [
           49
@@ -29918,8 +29920,10 @@
           "T-186"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: started (goals/epic-76-2026-12-30.md).",
+      "history": [
+        "2026-12-30: owner approved signed-in-only reads (no anonymous), acknowledged the legal warning (Legal 30, 43), selected F-076 and approved the discovery ADR."
+      ],
       "was": [
         "PT-1036"
       ],
@@ -29935,7 +29939,7 @@
       "title": "Build the public profile route and the trainer profile editor",
       "epic": 76,
       "milestone": "v2",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [
           59
@@ -29962,8 +29966,10 @@
           "T-020"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: started (goals/epic-76-2026-12-30.md).",
+      "history": [
+        "2026-12-30: owner approved signed-in-only reads (no anonymous), acknowledged the legal warning (Legal 30, 43), selected F-076 and approved the discovery ADR."
+      ],
       "was": [
         "PT-1037"
       ],

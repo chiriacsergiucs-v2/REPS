@@ -2,7 +2,13 @@
 // the adapter is taken here, not through the services, so it stays out of the start chunk (D-481).
 import type { ReactElement } from 'react';
 import { parseUuid } from '@reps/shared/ids';
-import { discoveryData, ProfileEditorScreen, TrainerProfileScreen } from '../domains/discovery/index.ts';
+import {
+  discoveryData,
+  ProfileEditorScreen,
+  searchData,
+  TrainerProfileScreen,
+  TrainerSearchScreen,
+} from '../domains/discovery/index.ts';
 import { WithBack } from './BackButton.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
@@ -21,10 +27,18 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
       <WithBack parent={PATHS.account}>
         <ProfileEditorScreen
           data={discoveryData}
+          search={searchData}
           accountId={account.id}
           profileHref={profileHref}
           origin={window.location.origin}
         />
+      </WithBack>
+    );
+  }
+  if (routeId === 'RT-102') {
+    return (
+      <WithBack parent={PATHS.account}>
+        <TrainerSearchScreen data={searchData} profileHref={profileHref} />
       </WithBack>
     );
   }

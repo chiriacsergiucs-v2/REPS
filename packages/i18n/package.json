@@ -40,6 +40,7 @@
     "./run-d": "./src/ro-run-d.ts",
     "./social": "./src/ro-social.ts",
     "./discovery": "./src/ro-discovery.ts",
+    "./screens-s3": "./src/ro-screens-s3.ts",
     "./health": "./src/ro-health.ts",
     "./body": "./src/ro-body.ts",
     "./goalready-b3": "./src/ro-goalready-b3.ts"

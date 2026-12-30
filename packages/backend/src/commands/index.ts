@@ -193,6 +193,7 @@ export type CommandName =
   | 'health_set_cycle_sharing'
   // discovery trainer profile (Task 498, C-DI-02)
   | 'discovery_publish_profile'
+  | 'discovery_set_search_terms'
   // discovery inquiries (Task 504, F-078)
   | 'discovery_send_inquiry'
   | 'discovery_decline_inquiry'

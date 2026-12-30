@@ -1,0 +1,2 @@
+- Task 501: built. SCR-146 `/antrenori` (RT-102), format and area fields on SCR-121. Gated by F-076: F-077 is not in the scope manifest (owner decision needed). Typecheck, lint, tests not run in the child.
+- Task 504: built. Send form on SCR-122, SCR-145 `/cont/cereri` (RT-103), F-078 added to ELIGIBLE_FEATURES. Typecheck, lint, tests not run in the child.

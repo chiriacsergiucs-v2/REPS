@@ -1,0 +1,2 @@
+- Task 501: no find-it tests for trainer search, the format/area section or their accessibility and widths; `searchData` adapter untested.
+- Task 504: no find-it tests for the inquiry form, inbox, accept/decline, invitation accept; T-201 has no F-078 marker check.

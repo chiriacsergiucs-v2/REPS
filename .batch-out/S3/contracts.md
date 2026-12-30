@@ -1,0 +1,1 @@
+- discovery `SearchData` (packages/domain-discovery/src/data): `searchTrainers` (RPC `discovery_search_trainers`), `getOwnSearchTerms` (own row of `discovery_trainer_profiles`: format, area), `setSearchTerms` (command `discovery_set_search_terms`). No SQL change.

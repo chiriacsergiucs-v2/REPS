@@ -171,6 +171,9 @@ const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
   ...(__FEATURE_F_139__ ? [{ to: href(SOCIAL_PATHS.friends), labelKey: 'account.social' } as const] : []),
   ...(__FEATURE_F_076__ ? [{ to: href(DISCOVERY_PATHS.editor), labelKey: 'account.trainerProfile' } as const] : []),
   ...(__FEATURE_F_076__ ? [{ to: href(DISCOVERY_PATHS.search), labelKey: 'account.trainerSearch' } as const] : []),
+  ...(__FEATURE_F_076__ && __FEATURE_F_078__
+    ? [{ to: href(DISCOVERY_PATHS.inquiries), labelKey: 'account.inquiries' } as const]
+    : []),
   ...(__FEATURE_F_140__ ? [{ to: href(HEALTH_PATHS.cycle), labelKey: 'account.cycle' } as const] : []),
   ...(__FEATURE_F_141__ ? [{ to: href(BODY_PATHS.measurements), labelKey: 'account.body' } as const] : []),
   { to: href('/design/'), labelKey: 'account.design' },

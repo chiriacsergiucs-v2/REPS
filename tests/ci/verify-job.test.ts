@@ -26,6 +26,7 @@ type Scenario = {
   failed?: string[];
   cancelled?: boolean;
   event?: string;
+  base?: string;
 };
 
 /** Which step ids run, walking the job in order with GitHub's status-function rules. */
@@ -35,6 +36,7 @@ function run({
   failed = [],
   cancelled = false,
   event = 'pull_request',
+  base = 'main',
 }: Scenario) {
   const state: Record<string, { outcome: string }> = {};
   const ran: string[] = [];
@@ -47,6 +49,7 @@ function run({
       .replace(/needs\.changes\.result/g, JSON.stringify(classified))
       .replace(/steps\.(\w+)\.(?:outcome|conclusion)/g, (_, k) => JSON.stringify(state[k]?.outcome ?? 'skipped'))
       .replace(/github\.event_name/g, JSON.stringify(event))
+      .replace(/github\.event\.pull_request\.base\.ref/g, JSON.stringify(base))
       .replace(/github\.ref\b/g, JSON.stringify('refs/heads/main'))
       .replace(/hashFiles\([^)]*\)/g, () => JSON.stringify(state.size_report ? 'hash' : ''));
     // Evaluates the workflow's own expression; the input is this repository's file.
@@ -158,9 +161,10 @@ describe('verify job', () => {
     expect(ci).toContain('[ "$verified" = true ] || verified=false');
   });
 
-  test('P: only a green pull request run records its verified files', () => {
+  test('P: only a green run of a pull request into main records its verified files', () => {
     expect(ran({ outputs: full }, ['tree'])).toEqual(['tree']);
     expect(ran({ outputs: full, event: 'push' }, ['tree'])).toEqual([]);
+    expect(ran({ outputs: full, base: 'feature' }, ['tree'])).toEqual([]);
     expect(ran({ outputs: full, failed: ['ui'] }, ['tree'])).toEqual([]);
   });
 

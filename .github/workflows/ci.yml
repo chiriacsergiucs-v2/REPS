@@ -362,10 +362,11 @@ jobs:
         env:
           STEPS: ${{ toJSON(steps) }}
         run: node scripts/ci/report-failures.mjs reports
-      # Read by the push to main of these same files (scripts/ci/verified-tree.mjs). Only after every step succeeded.
+      # Read by the push to main of these same files (scripts/ci/verified-tree.mjs). Only after every step succeeded, and
+      # only for a pull request into main: one into another branch was compared with that branch, not with main.
       - name: Name the verified files
         id: tree
-        if: success() && github.event_name == 'pull_request'
+        if: success() && github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'
         run: |
           echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
           git rev-parse 'HEAD^{tree}' > verified-tree.txt

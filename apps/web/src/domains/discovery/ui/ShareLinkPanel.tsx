@@ -67,7 +67,7 @@ export function ShareLinkPanel({ data, excluded, linkOf }: ShareLinkPanelProps):
           </div>
         </>
       ) : (
-        <Button variant="secondary" disabled={busy} onPress={() => void create()}>
+        <Button variant="secondary" busy={busy} onPress={() => void create()}>
           {tS5('share.link.create')}
         </Button>
       )}

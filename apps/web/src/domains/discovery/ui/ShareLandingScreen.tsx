@@ -42,7 +42,7 @@ export function ShareLandingScreen(props: ShareLandingScreenProps): ReactElement
         <>
           <p>{tS5('share.landing.text')}</p>
           {signedIn ? (
-            <Button variant="primary" disabled={busy} onPress={() => void proceed()}>
+            <Button variant="primary" busy={busy} onPress={() => void proceed()}>
               {tS5('share.landing.continue')}
             </Button>
           ) : (

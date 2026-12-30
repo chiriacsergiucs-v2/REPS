@@ -17,7 +17,7 @@ import {
   type LoadDraft,
   type MappingDraft,
 } from '@reps/domain-transfer';
-import { useWizard } from './wizard-hooks.ts';
+import { useHeldImport, useWizard } from './wizard-hooks.ts';
 import './transfer.css';
 
 type ColumnField = 'date' | 'exercise' | 'load' | 'reps' | 'setOrder' | 'session' | 'unitColumn';
@@ -70,6 +70,7 @@ function ColumnSelect({
 
 export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const state = useWizard(ctx.accountId);
+  useHeldImport(ctx, state);
   const [announce, setAnnounce] = useState(false);
   const ready = stepReady(state, 2);
   useEffect(() => {

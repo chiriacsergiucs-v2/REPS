@@ -190,6 +190,24 @@ describe.each(WIDTHS)('SCR-053 at %i px', (width) => {
     expect(screen.getAllByText(t('import.needsOnline')).length).toBeGreaterThan(0);
     expect(transfer.importCalls).toHaveLength(0);
   });
+
+  test('an earlier step opened while the import is unanswered leads back to the preview', async () => {
+    const transfer = fakeTransfer();
+    transfer.seedExercise('Genuflexiuni');
+    const { user } = renderTransfer({ width, transfer });
+    await toPreview(user, '03/04/2026;Genuflexiuni;60;kg;5\n', {
+      Genuflexiuni: t('import.exSuggested', { name: 'Genuflexiuni' }),
+    });
+    transfer.importFault = 'lose_answer';
+    await user.click(await screen.findByRole('button', { name: importLabel(1) }));
+    await screen.findByText(t('import.unconfirmed'));
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(await screen.findByText(t('import.unconfirmed'))).toBeTruthy();
+    expect(screen.queryByRole('heading', { level: 2, name: t('import.exTitle') })).toBeNull();
+  });
 });
 
 test('WCAG 2.4.3 G-076 a focused row action removed when the width crosses 600 px leaves focus on the preview rows', async () => {

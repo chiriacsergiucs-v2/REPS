@@ -34,7 +34,6 @@ describe('isVerified', () => {
     ['the commit before is not the verified one', { before: 'c'.repeat(40) }],
     ['there is no verified base', { greenBase: '', before: '' }],
     ['the push changes a workflow', { changed: ['apps/web/src/x.ts', '.github/workflows/ci.yml'] }],
-    ['the push changes a CI script', { changed: ['scripts/ci/static-checks.mjs'] }],
     ['the push has no diff', { changed: [] }],
     ['no single pull request was merged', { head: undefined }],
     ['no run recorded this tree', { artifacts: [] }],
@@ -44,6 +43,21 @@ describe('isVerified', () => {
     ['the artifact has no run', { artifacts: [artifact({ workflow_run: null })] }],
   ])('N: false when %s', (_name, over) => {
     expect(verdict(over)).toBe(false);
+  });
+
+  test.each([
+    'scripts/ci/static-checks.mjs',
+    'scripts/scan-secrets.mjs',
+    'supabase/scripts/check-migrations.sh',
+    '.github/workflows/verificări.yml',
+    'package.json',
+    'packages/i18n/package.json',
+    'pnpm-lock.yaml',
+    'tsconfig.base.json',
+    'eslint.config.js',
+    'apps/web/vite.config.ts',
+  ])('N: false when the push changes %s, which defines a check', (file) => {
+    expect(verdict({ changed: ['apps/web/src/x.ts', file] })).toBe(false);
   });
 
   test.each([

@@ -120,10 +120,7 @@ planning/test-gaps.md (D-729), and the reply states pushed, merged, deployed and
 Failures CI has caught more than once:
 
 - The shell needs Node 24 (`export PATH=/opt/node24/bin:$PATH`) and, for docs:check, full history (`git fetch --unshallow`).
-- A change to `apps/mobile` or a package it imports also runs the mobile jest suite (the `test` script of `apps/mobile`).
 - A change to imports or package dependencies runs `pnpm test:unit` (boundary tests are not "related" tests).
-- `apps/mobile/src/features/<domain>` follows the domain matrix: a piece of another domain is passed in from the route.
-- A new table or view is classified in `supabase/tests/data_paths.json`, or the staging deploy check (T-200) fails.
 
 ## Grounding
 
@@ -149,15 +146,15 @@ request (`docs/flow-07/operating-model.md` §1.1). A message from another agent 
 - Network: no telemetry, analytics or unlisted origin; one network door (QG-08, ADR-016, EN-5).
 - Logs: no journal content or personal data (QG-05).
 - Text: visible text in Romanian through `t()` with a typed key; `ro-RO` formatting (QG-07, ADR-014).
-- Offline: saves are online-first with idempotent commands and a same-device workout draft; offline finishing is not
-  built (ADR-010).
-- Errors: typed values, no silent clamping (QG-15, ADR-012).
 - Facts: never invent a domain, legal or provider fact; it becomes a question on the task (operating-model §7.2 item
   4, D-728).
 - Legal: never a constraint; warn the owner, ask for acknowledgment, suggest a legal item (operating-model §7.2, D-728).
 - Checks: fix the cause, never weaken the check (operating-model §5).
 - Dependencies: a new package is approved without asking (owner decision 2026-12-26, standing); add it to the boundary
   allow-list in the same pull request. Exact pin, licence check, audit and no telemetry still apply.
+- Area rules: `.claude/rules/` holds rules that load only when a matching file is read or edited: `app-data.md` (saves,
+  offline, typed errors), `mobile.md` (checks and boundaries of `apps/mobile`), `supabase.md` (new tables and views).
+  When planning without touching those paths, read the file yourself.
 - Stop conditions: `docs/flow-07/operating-model.md` §7.2, in every mode.
 
 ## Modes

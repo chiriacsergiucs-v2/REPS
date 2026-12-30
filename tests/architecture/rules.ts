@@ -18,6 +18,7 @@ export const SRC_DOMAINS = [
   'coaching',
   'transfer',
   'social',
+  'health',
 ] as const;
 export type SrcDomain = (typeof SRC_DOMAINS)[number];
 
@@ -34,6 +35,7 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
   coaching: ['strength', 'food', 'consent'],
   transfer: ['strength', 'food'],
   social: [],
+  health: [],
 };
 
 /** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022; the kernel is `@reps/shared`). */
@@ -362,6 +364,7 @@ export function docsMatrix(doc: string): {
     'discovery',
     'commerce',
     'social',
+    'health',
   ];
   const words = (cell: string) => names.filter((n) => new RegExp(`\\b${n}\\b`).test(cell));
   const table = (heading: string) => {

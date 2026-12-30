@@ -103,5 +103,7 @@ declare const __FEATURE_F_141__: boolean;
 declare const __FEATURE_F_039__: boolean;
 declare const __FEATURE_F_030__: boolean;
 declare const __FEATURE_F_012__: boolean;
+declare const __FEATURE_F_011__: boolean;
+declare const __FEATURE_F_044__: boolean;
 declare const __INGREDIENT_BUILDER__: boolean;
 declare const __DICTATION__: boolean;

@@ -1,0 +1,71 @@
+// SCR-126 Assigned workouts (client; Task 1021, F-011): what trainers assigned, grouped by the week it was originally
+// assigned (Question 867: a moved workout still counts there), each with its own version's exercises. Read only; the
+// database answers only assignments of an accepted relationship (ADR-009).
+import { useCallback, type ReactElement } from 'react';
+import type { AssignedWorkout, CoachingPlans, PlanExercise } from '@reps/domain-coaching';
+import { formatCivilDate, formatDecimal } from '@reps/i18n';
+import { tS4 } from '@reps/i18n/screens-s4';
+import type { AccountId } from '@reps/shared/ids';
+import {
+  EmptyState,
+  LoadingState,
+  ReadError,
+  readFailureText,
+  ScreenTitle,
+  useLoad,
+} from '../../../ui-kit/index.ts';
+import './coaching.css';
+
+const exerciseText = (e: PlanExercise): string => {
+  const params = { name: e.name, sets: String(e.sets), reps: String(e.reps) };
+  return e.loadKg
+    ? tS4('assigned.exerciseLoad', { ...params, load: formatDecimal(e.loadKg) })
+    : tS4('assigned.exercise', params);
+};
+
+export function AssignedWorkoutsScreen({ data, accountId }: { data: CoachingPlans; accountId: AccountId }): ReactElement {
+  const read = useCallback(() => data.listAssignedWorkouts({ clientId: accountId }), [data, accountId]);
+  const [loaded, reload] = useLoad(read);
+  const weeks = new Map<string, AssignedWorkout[]>();
+  if (loaded.status === 'ready') {
+    for (const workout of [...loaded.value].sort((a, b) => b.countedWeek.localeCompare(a.countedWeek))) {
+      weeks.set(workout.countedWeek, [...(weeks.get(workout.countedWeek) ?? []), workout]);
+    }
+  }
+  return (
+    <div className="screen coaching">
+      <ScreenTitle>{tS4('assigned.title')}</ScreenTitle>
+      {loaded.status === 'loading' ? <LoadingState rows={3} /> : null}
+      {loaded.status === 'error' ? <ReadError text={readFailureText(loaded.error)} onRetry={reload} /> : null}
+      {loaded.status === 'ready' && loaded.value.length === 0 ? <EmptyState text={tS4('assigned.empty')} /> : null}
+      {[...weeks].map(([week, workouts]) => (
+        <section key={week} className="coaching__composer" aria-labelledby={`week-${week}`}>
+          <h2 id={`week-${week}`}>
+            {tS4('assigned.week', { date: formatCivilDate(workouts[0]!.countedWeek, 'long') })}
+          </h2>
+          {[...workouts]
+            .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+            .map((w) => (
+              <article key={w.id} className="coaching__section">
+                <h3 className="clients__name">{w.name}</h3>
+                <p className="coaching__meta">{tS4('assigned.due', { date: formatCivilDate(w.dueDate) })}</p>
+                {w.dueDate !== w.originalDueDate ? (
+                  <p className="coaching__meta">
+                    {tS4('assigned.moved', { date: formatCivilDate(w.originalDueDate) })}
+                  </p>
+                ) : null}
+                <ul>
+                  {w.content.exercises.map((e, index) => (
+                    <li key={index} className="clients__name">
+                      {exerciseText(e)}
+                    </li>
+                  ))}
+                </ul>
+                {w.content.note ? <p className="coaching__body">{w.content.note}</p> : null}
+              </article>
+            ))}
+        </section>
+      ))}
+    </div>
+  );
+}

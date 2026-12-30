@@ -14,15 +14,25 @@ import {
   PendingInvitationsScreen,
   SharingScreen,
 } from '../domains/consent/index.ts';
-import { ClientsList, coachingWeekTags, commentAudience, SessionCoachingPanel } from '../domains/coaching/index.ts';
+import {
+  AssignedWorkoutsScreen,
+  AssignPlanScreen,
+  ClientsList,
+  coachingPlans,
+  coachingWeekTags,
+  commentAudience,
+  PlansScreen,
+  SessionCoachingPanel,
+} from '../domains/coaching/index.ts';
 import type { Connection } from '../domains/consent/index.ts';
 import { ClientFoodDayScreen, foodTrainerDayReviews, TrainerGoalForm } from '../domains/food/index.ts';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { t } from '@reps/i18n';
 import { tCircle } from '@reps/i18n/circle';
+import { tS4 } from '@reps/i18n/screens-s4';
 import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { civilDateAt, parseCivilDate, type CivilDate, deviceZone, mondayOf } from '@reps/shared/time';
-import { LoadingState, useToast } from '../ui-kit/index.ts';
+import { LoadingState, ReadError, readFailureText, useToast } from '../ui-kit/index.ts';
 import { BackButton, WithBack } from './BackButton.tsx';
 import { ClientPage, clientPath, ConnectionError, DeniedScreen, useTrainerConnection } from './ClientPage.tsx';
 import { ClientSession } from './ClientSession.tsx';
@@ -30,7 +40,9 @@ import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { TrainerHome } from './dashboard/TrainerHome.tsx';
 import { PATHS } from './routes.ts';
-import { TRAINER_HOME_PATH } from './routes-coaching.ts';
+import { ASSIGNED_PATH, PLANS_PATH, TRAINER_HOME_PATH } from './routes-coaching.ts';
+import { TEMPLATES_PATH, TEMPLATES_SENT_PATH } from './routes-food.ts';
+import { useClients } from './use-clients.ts';
 import { href, useBack, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { clientLabel, coachingSwitches } from './trainer-shared.ts';
@@ -75,16 +87,90 @@ function ConnectionsRoute(): ReactElement {
       {...(__FEATURE_F_090__ ? { ClientsSlot: TaggedClients } : {})}
     />
   );
-  if (!__CARE_CIRCLE__) return list;
+  const links = [
+    ...(__FEATURE_F_011__
+      ? [
+          { to: PLANS_PATH, label: tS4('plans.link') },
+          { to: ASSIGNED_PATH, label: tS4('assigned.link') },
+        ]
+      : []),
+    ...(__FEATURE_F_044__ && __FEATURE_F_099__
+      ? [
+          { to: TEMPLATES_SENT_PATH, label: tS4('templates.link') },
+          { to: TEMPLATES_PATH, label: tS4('received.link') },
+        ]
+      : []),
+    ...(__CARE_CIRCLE__ ? [{ to: '/conexiuni/cerc', label: tCircle('circle.title') }] : []),
+  ];
+  if (links.length === 0) return list;
   return (
     <>
       {list}
       <div className="screen consent">
-        <a className="btn btn--secondary consent__link-button" href={href('/conexiuni/cerc')}>
-          <span className="btn__label">{tCircle('circle.title')}</span>
-        </a>
+        {links.map((link) => (
+          <a key={link.to} className="btn btn--secondary consent__link-button" href={href(link.to)}>
+            <span className="btn__label">{link.label}</span>
+          </a>
+        ))}
       </div>
     </>
+  );
+}
+
+/** RT-126..RT-128 SCR-126 (Task 1021): the trainer's plans, one plan's assignment and the client's assigned workouts. */
+function PlansRoute(): ReactElement | null {
+  const { account } = useServices();
+  if (!account) return null;
+  return (
+    <WithBack parent="/conexiuni">
+      <PlansScreen
+        data={coachingPlans}
+        accountId={account.id}
+        assignHref={(planId) => href(`${PLANS_PATH}/${planId}/atribuie`)}
+      />
+    </WithBack>
+  );
+}
+
+function AssignPlanRoute({ planId }: { planId: Uuid }): ReactElement | null {
+  const { account } = useServices();
+  const [clients, reload] = useClients();
+  if (!account) return null;
+  return (
+    <WithBack parent={PLANS_PATH}>
+      {clients.status === 'loading' ? <LoadingState rows={3} /> : null}
+      {clients.status === 'error' ? <ReadError text={readFailureText(clients.error)} onRetry={reload} /> : null}
+      {clients.status === 'ready' ? (
+        <AssignPlanScreen data={coachingPlans} accountId={account.id} planId={planId} clients={clients.value} />
+      ) : null}
+    </WithBack>
+  );
+}
+
+function AssignedRoute(): ReactElement | null {
+  const { account } = useServices();
+  if (!account) return null;
+  return (
+    <WithBack parent="/conexiuni">
+      <AssignedWorkoutsScreen data={coachingPlans} accountId={account.id} />
+    </WithBack>
+  );
+}
+
+function planScreen(routeId: string, params: Record<string, string>): ReactElement {
+  if (routeId === 'RT-127') {
+    const plan = parseUuid(params.planId ?? '');
+    if (!plan.ok) return <NotFound />;
+    return (
+      <RouteGuard auth="signedIn" features={['F-020', 'F-011']}>
+        <AssignPlanRoute planId={plan.value} />
+      </RouteGuard>
+    );
+  }
+  return (
+    <RouteGuard auth="signedIn" features={['F-020', 'F-011']}>
+      {routeId === 'RT-126' ? <PlansRoute /> : <AssignedRoute />}
+    </RouteGuard>
   );
 }
 
@@ -369,6 +455,10 @@ function coachingScreen(routeId: string, params: Record<string, string>): ReactE
     case 'RT-22':
     case 'RT-23':
       return __FEATURE_F_090__ ? trainerScreen(routeId, params) : null;
+    case 'RT-126':
+    case 'RT-127':
+    case 'RT-128':
+      return __FEATURE_F_011__ ? planScreen(routeId, params) : null;
     case 'RT-45':
       return __FEATURE_F_090__ && __FEATURE_F_098__ ? (
         <RouteGuard auth="signedIn" features={['F-020', 'F-090', 'F-098']}>

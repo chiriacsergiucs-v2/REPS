@@ -211,6 +211,11 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-99 | `/cont/masuratori` | SCR-124 | S | client | F-141 | body | — |
 | RT-100 | `/cont/masuratori/adauga` | SCR-125 | S | client | F-141 | body | — |
 | RT-101 | `/cont/masuratori/intrare/:masuratoareId` | SCR-125 | S | client | F-141 | body | `:masuratoareId` |
+| RT-126 | `/conexiuni/planuri` | SCR-126 | S | any signed-in | F-020, F-011 | coaching | — |
+| RT-127 | `/conexiuni/planuri/:planId/atribuie` | SCR-126 | S | trainer | F-020, F-011 | coaching | `:planId` |
+| RT-128 | `/conexiuni/antrenamente-primite` | SCR-126 | S | client | F-020, F-011 | coaching | — |
+| RT-129 | `/mancare/sabloane` | SCR-132 | S | client | F-044, F-020, F-099 | food | — |
+| RT-130 | `/mancare/sabloane/trimise` | SCR-132 | S | trainer | F-044, F-020, F-099 | food | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

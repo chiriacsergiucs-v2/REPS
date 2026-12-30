@@ -15,3 +15,4 @@ export { ProfileEditorScreen, TrainerProfileScreen, TrainerSearchScreen } from '
   TrainerProfileScreen,
   TrainerSearchScreen,
 } from './ui/index.ts';
+export { ProfileEditorScreen, ShareLandingScreen, ShareLinkPanel, TrainerProfileScreen } from './ui/index.ts';

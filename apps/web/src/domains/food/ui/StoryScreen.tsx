@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentType,
   type ReactElement,
 } from 'react';
 import { t } from '@reps/i18n';
@@ -38,6 +39,8 @@ import './food.css';
 export interface StoryScreenProps extends FoodContext {
   storySettings: FoodStorySettings;
   date: CivilDate;
+  /** The share link of the chosen fields (F-026, Task 1025); absent while that feature is off. */
+  LinkSlot?: ComponentType<{ excluded: ReadonlyArray<string> }>;
 }
 
 /** The fields each variant can carry (`dayStory`, `mealStory`). */
@@ -96,7 +99,7 @@ type StoryProps = StoryScreenProps & {
 const problemText = (problem: { kind: string }): string =>
   [t(baseCommandMessage(problem) ?? 'error.generic'), tStory('food.story.notSaved')].join(' ');
 
-function Story({ day, macros, initial, storySettings, accountId, online }: StoryProps): ReactElement {
+function Story({ day, macros, initial, storySettings, accountId, online, LinkSlot }: StoryProps): ReactElement {
   const [kind, setKind] = useState<StoryContent['kind']>('day');
   const [entryId, setEntryId] = useState<Uuid | null>(null);
   const [controller] = useState(() => createStoryController({ accountId, storySettings }, initial));
@@ -152,6 +155,7 @@ function Story({ day, macros, initial, storySettings, accountId, online }: Story
         </p>
       ) : null}
       <p role="status">{changed ? tStory('food.story.changed') : null}</p>
+      {LinkSlot ? <LinkSlot key={excluded.join()} excluded={excluded} /> : null}
     </>
   );
 }

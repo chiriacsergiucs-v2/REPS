@@ -219,6 +219,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-128 | `/conexiuni/antrenamente-primite` | SCR-126 | S | client | F-020, F-011 | coaching | — |
 | RT-129 | `/mancare/sabloane` | SCR-132 | S | client | F-044, F-020, F-099 | food | — |
 | RT-130 | `/mancare/sabloane/trimise` | SCR-132 | S | trainer | F-044, F-020, F-099 | food | — |
+| RT-150 | `/legatura/:token` | SCR-128 | S | any | F-026 | discovery | `:token` |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):
@@ -342,7 +343,7 @@ No overlay opens on app start. There is no onboarding carousel, questionnaire or
   content="no-referrer">` (recorded for FLOW 06). UIAC-SCR032-07 checks that no request URL holds the token (RV5-003).
 - Static hosting (ADR-018, proposed GitHub Pages) needs a single-page-app fallback so `/invitatie` and other deep paths
   load the app; the mechanism (404 fallback page or host rewrite) is a FLOW 11 choice and does not change the route.
-- Attributable links (Stories, F-026) are **conditional**, not eligible: no route.
+- Attributable links (Stories, F-026) use RT-150 (Task 1025; scope C5 of 2026-12-30).
 - No other deep link exists in V1. Food days and sessions are linkable by URL for the signed-in owner only.
 
 ## 9. Route map

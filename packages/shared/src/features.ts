@@ -106,6 +106,9 @@ export const ELIGIBLE_FEATURES = [
   // Trainer plans and trainer food templates (Tasks 1019-1021, 1032, 1033): owner added to scope 2026-12-30.
   'F-011',
   'F-044',
+  // Stories sharing experiment and the per-recipient sharing overview (Tasks 1025, 1040): owner C5 of 2026-12-30.
+  'F-026',
+  'F-064',
 ] as const;
 
 /**

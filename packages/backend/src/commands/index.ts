@@ -167,6 +167,15 @@ export type CommandName =
   | 'coaching_edit_comment'
   | 'coaching_set_comment_deleted'
   // coaching week tags (Task 341, C-CH-16 and C-CH-17)
+  | 'coaching_save_plan'
+  | 'coaching_delete_plan'
+  | 'coaching_assign_plan'
+  | 'coaching_unassign_plan'
+  | 'food_save_trainer_template'
+  | 'food_delete_trainer_template'
+  | 'food_send_trainer_template'
+  | 'food_unsend_trainer_template'
+  | 'food_copy_trainer_template'
   | 'coaching_set_week_tag'
   | 'coaching_clear_week_tag'
   // questionnaire (Task 460, F-073)

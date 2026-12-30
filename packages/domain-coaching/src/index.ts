@@ -42,3 +42,21 @@ export {
   type QuestionnaireAnswer,
 } from './model/questionnaire.ts';
 export { coachingQuestionnaire, type CoachingQuestionnaire, type QuestionnaireError } from './data/questionnaire.ts';
+export {
+  checkPlanDraft,
+  EMPTY_PLAN_EXERCISE,
+  planDraft,
+  PLAN_EXERCISES_MAX,
+  PLAN_NAME_MAX,
+  PLAN_NOTE_MAX,
+  type AssignedWorkout,
+  type CoachingPlan,
+  type PlanAssignment,
+  type PlanContent,
+  type PlanDraft,
+  type PlanExercise,
+  type PlanExerciseDraft,
+  type PlanField,
+  type PlanProblem,
+} from './model/plan.ts';
+export { coachingPlans, type CoachingPlans, type PlanError } from './data/plans.ts';

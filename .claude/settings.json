@@ -27,6 +27,16 @@
             "command": "echo 'MANDATORY: caveman mode is ON in this repository (D-719). Before your first reply, load .claude/skills/caveman/SKILL.md (Skill tool, skill caveman) and write every reply in it, including status updates and the very first message, until the user says \"stop caveman\" or \"normal mode\". Long prose is a defect.'"
           }
         ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/compact-state.sh\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
@@ -35,6 +45,40 @@
           {
             "type": "command",
             "command": "echo 'Reminder: caveman mode on. Terse reply, answer first, no ceremony (.claude/skills/caveman/SKILL.md).'"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"$CLAUDE_PROJECT_DIR/.claude/hooks/compact-instructions.md\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-edit.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-check.mjs\"",
+            "timeout": 180
           }
         ]
       }

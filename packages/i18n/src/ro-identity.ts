@@ -65,6 +65,8 @@ export const roIdentity = {
   'account.theme.accent.brand': 'Verde',
   'account.theme.accent.accent': 'Roșu',
   'account.theme.accent.fresh': 'Turcoaz',
+  // Under a catalogue theme the three colours are not green, red and turquoise.
+  'account.theme.accent.numbered': 'Accent {n}',
   // Admin dashboard (Task 694, ADR-031): defaults and a limit for every device.
   'account.admin': 'Administrare',
   'account.design': 'Generator de design (previzualizare)',

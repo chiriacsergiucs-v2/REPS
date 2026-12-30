@@ -5,14 +5,15 @@
 // banner is a slot that consent fills after an acceptance (CMP-169, WP-058, RV4-018); with F-020 off it stays empty.
 // A launch at `/` with a draft opens SCR-021 before this screen (RootRedirect, UI-D23); so does a launch at `/jurnal`
 // (navigation.md › Draft at launch), told from an in-app visit by the router's launch flag.
-import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { LOCALE, t } from '@reps/i18n';
-import { civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
+import { type CivilDate } from '@reps/shared/time';
 import { ListRow } from '../../ui-kit/index.ts';
 import { ClientHome } from '../dashboard/ClientHome.tsx';
 import { href, useRouter } from '../router.tsx';
 import { PATHS } from '../routes.ts';
 import { useServices } from '../services.tsx';
+import { useToday } from '../use-today.ts';
 
 /** "marți, 8 dec.": today's date under the title, not part of the h1 (RV3-022). */
 function dayLine(date: CivilDate): string {
@@ -25,7 +26,7 @@ function dayLine(date: CivilDate): string {
 export function JournalToday({ banner = null }: { banner?: ReactNode }): ReactElement | null {
   const { now, data, account } = useServices();
   const { launch, navigate } = useRouter();
-  const today = useMemo(() => civilDateAt(now(), data.zone ?? deviceZone()), [now, data]);
+  const today = useToday(now, data.zone);
   // UI-D23: on a launch at `/jurnal`, a draft of this account opens SCR-021 without a tap; nothing shows meanwhile.
   const [checking, setChecking] = useState(() => launch && __FEATURE_F_018__ && account !== null);
   useEffect(() => {

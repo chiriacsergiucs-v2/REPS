@@ -355,6 +355,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
       <ConfirmDialog
         open={dialog === 'clear'}
         title={tGrocery('food.grocery.clear')}
+        body={tGrocery('food.grocery.clearConfirm')}
         confirmLabel={tGrocery('food.grocery.clear')}
         cancelLabel={t('action.cancel')}
         tone="danger"

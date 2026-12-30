@@ -55,7 +55,11 @@ export function ThemeProvider({
 }) {
   const theme = useMemo<NativeTheme>(() => {
     const base = applyDesign(themes[themeId], design);
-    return accent === 'brand' ? base : { ...base, colors: { ...base.colors, brand: base.colors[accent] } };
+    if (accent === 'brand') return base;
+    // Light catalogue themes: a chosen accent is darker than the brand, so the text on it is white (WCAG 1.4.3).
+    const whiteInk = base.scheme === 'light' && (design === 'quiet-luxury' || design === 'liquid-glass');
+    const brandInk = whiteInk ? '#ffffff' : base.colors.brandInk;
+    return { ...base, colors: { ...base.colors, brand: base.colors[accent], brandInk } };
   }, [themeId, accent, design]);
   return (
     <ThemeContext.Provider value={theme}>

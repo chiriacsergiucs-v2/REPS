@@ -15,6 +15,7 @@ import './identity.css';
 
 export function AccentSection({ accountId }: { accountId?: AccountId }): ReactElement {
   const accent = useSyncExternalStore(watchAccent, () => readAccent());
+  const themed = useSyncExternalStore(watchAccent, () => document.documentElement.dataset.theme !== undefined);
   const choose = (next: Accent) => {
     applyAccent(next);
     if (accountId) saveAccent(accountId, next);
@@ -25,7 +26,7 @@ export function AccentSection({ accountId }: { accountId?: AccountId }): ReactEl
         {t('account.theme.accent')}
       </h2>
       <div className="account__accent" role="radiogroup" aria-labelledby="accent-title">
-        {ACCENTS.map((value) => (
+        {ACCENTS.map((value, index) => (
           <input
             key={value}
             type="radio"
@@ -38,7 +39,11 @@ export function AccentSection({ accountId }: { accountId?: AccountId }): ReactEl
                   ? 'account__accent-dot account__accent-dot--accent'
                   : 'account__accent-dot account__accent-dot--fresh'
             }
-            aria-label={t(`account.theme.accent.${value}`)}
+            aria-label={
+              themed
+                ? t('account.theme.accent.numbered', { n: String(index + 1) })
+                : t(`account.theme.accent.${value}`)
+            }
             checked={accent === value}
             onChange={() => choose(value)}
           />

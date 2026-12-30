@@ -19,13 +19,14 @@ import { useState, type ReactElement, type ReactNode } from 'react';
 import { formatCivilDate, formatDecimal, LOCALE, pluralText } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import type { Uuid } from '@reps/shared/ids';
-import { addDays, civilDateAt, deviceZone, type CivilDate } from '@reps/shared/time';
+import { addDays, type CivilDate } from '@reps/shared/time';
 import { EnergyGoal, FastingSection, WaterSection } from '../../domains/food/index.ts';
 import { type Exercise, type WorkoutSession } from '../../domains/strength/index.ts';
 import { EmptyState, LineChart, MacroBar, type ChartPoint } from '../../ui-kit/index.ts';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
+import { useToday } from '../use-today.ts';
 import { Loaded } from './loaded.tsx';
 
 const link = (to: string, label: string): ReactNode => (
@@ -104,7 +105,7 @@ export function LastSession(): ReactElement | null {
 export function WorkoutCalendar({ large }: { large: boolean }): ReactElement | null {
   const ctx = useStrengthContext();
   const { now, data } = useServices();
-  const today = useStrengthToday(ctx?.zone ?? data.zone, now);
+  const today = useToday(now, ctx?.zone ?? data.zone);
   if (!ctx) return null;
   const { monday, from, to } = calendarRange(today, large);
   const days = Array.from({ length: large ? 35 : 7 }, (_, i) => addDays(from, i));
@@ -147,14 +148,6 @@ export function WorkoutCalendar({ large }: { large: boolean }): ReactElement | n
       }}
     </Loaded>
   );
-}
-
-function useStrengthToday(
-  zone: Parameters<typeof civilDateAt>[1] | undefined,
-  now: () => Parameters<typeof civilDateAt>[0],
-) {
-  const [today] = useState(() => civilDateAt(now(), zone ?? deviceZone()));
-  return today;
 }
 
 /** F-096: the heaviest load of the three most recently trained exercises (`exerciseRecords`). */
@@ -272,7 +265,7 @@ const formatNumber = (value: number) => new Intl.NumberFormat(LOCALE, { maximumF
 export function ExerciseProgress(): ReactElement | null {
   const ctx = useStrengthContext();
   const { now, data } = useServices();
-  const today = useStrengthToday(ctx?.zone ?? data.zone, now);
+  const today = useToday(now, ctx?.zone ?? data.zone);
   if (!ctx) return null;
   return (
     <Loaded read={() => readSessionsWithExercises(ctx.data, progressReadFrom(today))}>

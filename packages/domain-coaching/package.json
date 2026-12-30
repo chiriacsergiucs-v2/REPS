@@ -13,7 +13,6 @@
   "dependencies": {
     "@reps/backend": "workspace:*",
     "@reps/domain-consent": "workspace:*",
-    "@reps/domain-food": "workspace:*",
     "@reps/domain-strength": "workspace:*",
     "@reps/shared": "workspace:*"
   }

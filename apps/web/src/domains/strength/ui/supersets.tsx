@@ -24,13 +24,13 @@ export const supersetParts: SupersetParts = {
       )
       .map((e) => ({
         label: t('strength.superset.groupWith', { exercise: e.exerciseName }),
-        onSelect: () => void persist(groupExercises(draft, exerciseId, e.exerciseId, newId())),
+        onSelect: () => void persist((latest) => groupExercises(latest, exerciseId, e.exerciseId, newId())),
       }));
     // An exercise that already shares a group with another one can be taken out of it; a lone one has nothing to leave.
     if (mine !== undefined)
       items.push({
         label: t('strength.superset.ungroup'),
-        onSelect: () => void persist(ungroupExercise(draft, exerciseId)),
+        onSelect: () => void persist((latest) => ungroupExercise(latest, exerciseId)),
       });
     return items;
   },

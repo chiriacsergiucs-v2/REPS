@@ -26,7 +26,7 @@
   /* Current or chosen: a wash of brand under ink, with a check, a border or a weight beside it (WCAG 1.4.1). */
   --brand-tint: color-mix(in srgb, var(--brand) 18%, transparent);
   /* The artifact's sheet scrim: black at 35%. */
-  --scrim: color-mix(in srgb, var(--brand-ink) 35%, transparent);
+  --scrim: color-mix(in srgb, black 35%, transparent);
   /* Surfaces that lie over other content. surface-200 is translucent on glass, so it gets the page colour under it: all of
      it for menus and toasts, part of it where the backdrop is blurred too (bars, dialogs), so text keeps its contrast. */
   --raised: linear-gradient(var(--surface-200), var(--surface-200)), var(--surface-100);

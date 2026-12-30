@@ -132,6 +132,8 @@ export function applyAppearance(
   if (resolved.design) root.dataset.theme = resolved.design;
   else delete root.dataset.theme;
   paintBrowserBar(root);
+  // The accent names depend on the theme shown.
+  for (const listener of accentListeners) listener();
   return resolved;
 }
 

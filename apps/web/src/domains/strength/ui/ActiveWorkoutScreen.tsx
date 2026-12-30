@@ -76,6 +76,12 @@ function problemFor(problems: SetProblem[], field: SetProblem['field']): Record<
   return found ? { error: setProblemText(found) } : {};
 }
 
+/** Holds the browser lock of the account's draft while it is read and written; a browser without locks just writes. */
+function withDraftLock<T>(accountId: string, work: () => Promise<T>): Promise<T> {
+  if (typeof navigator === 'undefined' || !navigator.locks) return work();
+  return navigator.locks.request(`reps-draft-${accountId}`, work) as Promise<T>;
+}
+
 /** CMP: the set form (load, unit, reps) shared by "save set" and "edit set". */
 export function SetFields(props: {
   values: FormValues;
@@ -221,17 +227,44 @@ export function ActiveWorkoutScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, accountId, settingsAttempt]);
 
+  // One write at a time in this screen; the browser lock orders them against the other tabs and windows.
+  const writes = useRef<Promise<unknown>>(Promise.resolve());
+  const shownSession = typeof draft === 'object' && draft !== null ? draft.sessionId : null;
+  /**
+   * The one way the draft changes: the stored draft is read again, changed and written. Nothing is written to a draft
+   * that is gone, was replaced or may have been sent (D-426, BR-019).
+   */
   const persist = useCallback(
-    async (next: WorkoutDraft): Promise<boolean> => {
-      const stored = await data.saveDraft(next);
-      if (!stored.ok) {
-        if (stored.error.kind !== 'finish_in_flight') setMessage(t('active.storageFailed'));
-        return false;
-      }
-      setDraft(next);
-      return true;
+    (change: (latest: WorkoutDraft) => WorkoutDraft): Promise<boolean> => {
+      const write = async (): Promise<boolean> => {
+        const found = await data.loadDraft(accountId);
+        if (!found.ok) {
+          setMessage(t('active.storageFailed'));
+          return false;
+        }
+        const latest = found.value;
+        if (latest === null || latest.sessionId !== shownSession) {
+          nav.go(nav.workouts, { replace: true });
+          return false;
+        }
+        if (latest.status === 'unconfirmed' || latest.finishOperationId !== null) {
+          setDraft(latest);
+          return false;
+        }
+        const next = change(latest);
+        const stored = await data.saveDraft(next);
+        if (!stored.ok) {
+          if (stored.error.kind !== 'finish_in_flight') setMessage(t('active.storageFailed'));
+          return false;
+        }
+        setDraft(next);
+        return true;
+      };
+      const done = writes.current.then(() => withDraftLock(accountId, write));
+      writes.current = done.catch(() => undefined);
+      return done;
     },
-    [data],
+    [data, accountId, nav, shownSession],
   );
 
   const choose = async (exercise: Exercise, active: WorkoutDraft) => {
@@ -280,49 +313,42 @@ export function ActiveWorkoutScreen({
     const timer = timers.find((x) => x.exerciseId === current.id);
     const savedAt = now();
     const setId = newId();
-    let next = addSet(active, {
-      ...valid.value,
-      id: setId,
-      exerciseId: current.id,
-      exerciseName: current.name,
-      savedAt,
-    });
-    // F-046: a new set of an exercise that is in a superset joins its group.
-    const group = superset?.groupOf(active, current.id);
-    if (group !== undefined) next = assignGroup(next, [setId], group);
-    if (features.restTimer && timer?.enabled && timer.durationSeconds) {
-      prepareRestEndSound();
-      next = {
-        ...next,
-        restTimerRun: { exerciseId: current.id, startedAt: savedAt, durationSeconds: timer.durationSeconds },
-      };
-    }
+    const added = { ...valid.value, id: setId, exerciseId: current.id, exerciseName: current.name, savedAt };
+    const rest = features.restTimer && timer?.enabled ? timer.durationSeconds : null;
+    if (rest) prepareRestEndSound();
+    let count = 0;
     savingSet.current = true;
-    const stored = await persist(next);
+    const stored = await persist((latest) => {
+      let next = addSet(latest, added);
+      // F-046: a new set of an exercise that is in a superset joins its group.
+      const group = superset?.groupOf(latest, added.exerciseId);
+      if (group !== undefined) next = assignGroup(next, [setId], group);
+      if (rest) {
+        next = { ...next, restTimerRun: { exerciseId: added.exerciseId, startedAt: savedAt, durationSeconds: rest } };
+      }
+      count = next.sets.length;
+      return next;
+    });
     savingSet.current = false;
     if (!stored) return;
     setMessage(null);
     setPrefillHint(null);
     toast.show({
-      text: t('active.setSavedAnnounce', { n: String(next.sets.length), summary: setSummary(valid.value) }),
+      text: t('active.setSavedAnnounce', { n: String(count), summary: setSummary(valid.value) }),
       tone: 'ok',
     });
   };
 
   const removeSet = async (set: DraftSet) => {
     watchRemoval(document.querySelector(`[data-set="${set.id}"]`), () => heading.current);
-    if (!(await persist(deleteSet(active, set.id)))) return;
+    if (!(await persist((latest) => deleteSet(latest, set.id)))) return;
     toast.show({
       text: t('active.setDeleted'),
       tone: 'info',
       action: {
         label: t('action.undoDelete'),
         onPress: () =>
-          void data.loadDraft(accountId).then((found) => {
-            // A finish that was sent or is unconfirmed keeps the draft as it is under its operation id (D-426).
-            if (found.ok && found.value?.status === 'in_progress' && found.value.finishOperationId === null)
-              void persist(restoreSet(found.value, set));
-          }),
+          void persist((latest) => (latest.sets.some((x) => x.id === set.id) ? latest : restoreSet(latest, set))),
       },
     });
   };
@@ -331,7 +357,15 @@ export function ActiveWorkoutScreen({
     if (active.sets.length === 0) return setMessage(t('active.finishNeedsSet'));
     setBusy(true);
     setFinishState(null);
-    const outcome = await data.finishDraft(active, { now: now(), online: ctx.online });
+    // Behind the writes already started, and with what is stored: another tab may have saved sets.
+    await writes.current;
+    const found = await data.loadDraft(accountId);
+    if (!found.ok || found.value === null) {
+      setBusy(false);
+      if (!found.ok) return setMessage(t('active.finishFailed'));
+      return nav.go(nav.workouts, { replace: true });
+    }
+    const outcome = await data.finishDraft(found.value, { now: now(), online: ctx.online });
     setBusy(false);
     switch (outcome.kind) {
       case 'finished':
@@ -375,7 +409,7 @@ export function ActiveWorkoutScreen({
 
   const changeDate = async (raw: string) => {
     const parsed = parseCivilDate(raw);
-    if (parsed.ok) await persist({ ...active, sessionDate: parsed.value });
+    if (parsed.ok) await persist((latest) => ({ ...latest, sessionDate: parsed.value }));
   };
 
   const settingsError = settingsFailed ? (
@@ -423,7 +457,7 @@ export function ActiveWorkoutScreen({
         run={active.restTimerRun}
         now={now}
         busy={busy}
-        onStop={() => void persist({ ...active, restTimerRun: null })}
+        onStop={() => void persist((latest) => ({ ...latest, restTimerRun: null }))}
       />
 
       {exerciseOrder(active).map(({ exerciseId, exerciseName }) => {
@@ -473,12 +507,12 @@ export function ActiveWorkoutScreen({
                           exercise: exercise.name,
                         })}
                         frozen={readOnly}
-                        onSave={(value) => persist(setEffort(active, s.id, value))}
+                        onSave={(value) => persist((latest) => setEffort(latest, s.id, value))}
                       />
                     ) : null}
                     {warmup && readOnly ? <warmup.Marker set={s} /> : null}
                     {warmup && !readOnly ? (
-                      <warmup.Toggle set={s} onChange={(isWarmup) => void persist(setWarmup(active, s.id, isWarmup))} />
+                      <warmup.Toggle set={s} onChange={(isWarmup) => void persist((latest) => setWarmup(latest, s.id, isWarmup))} />
                     ) : null}
                     {readOnly ? null : (
                       <span className="strength__set-actions">
@@ -615,10 +649,10 @@ export function ActiveWorkoutScreen({
           exercise={dialog.exercise}
           onRenamed={(renamed) => {
             setExercises((all) => all.map((e) => (e.id === renamed.id ? renamed : e)));
-            void persist({
-              ...active,
-              sets: active.sets.map((s) => (s.exerciseId === renamed.id ? { ...s, exerciseName: renamed.name } : s)),
-            });
+            void persist((latest) => ({
+              ...latest,
+              sets: latest.sets.map((s) => (s.exerciseId === renamed.id ? { ...s, exerciseName: renamed.name } : s)),
+            }));
             if (current?.id === renamed.id) setCurrent({ id: renamed.id, name: renamed.name });
             setDialog(null);
           }}
@@ -638,7 +672,7 @@ export function ActiveWorkoutScreen({
                 const valid = validateSet(dialog.values);
                 if (!valid.ok) return setDialog({ ...dialog, problems: valid.error });
                 setMessage(null);
-                void persist(editSet(active, dialog.set.id, valid.value)).then((saved) => {
+                void persist((latest) => editSet(latest, dialog.set.id, valid.value)).then((saved) => {
                   if (saved) return setDialog(null);
                   setDialog((open) => (open?.kind === 'edit' ? { ...open, failed: true } : open));
                 });

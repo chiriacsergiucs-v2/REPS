@@ -103,7 +103,9 @@ discovery 6, commerce 9, composition 9, social 1; total 139 (2026-12-26).
   category passes the consent predicate (ADR-009, [B:43-45]). In code the dependency is limited to consent's public
   contract (category constants, the denial error kind); the check itself runs in the database.
 - **coaching → food** exists only through conditional F-025 Weekly check-in (→ F-017). It is allowed so that a trainer
-  view can compose the client's food day view; it does not let coaching read food tables directly.
+  view can compose the client's food day view; it does not let coaching read food tables directly. One recorded exception: the weekly digest
+  (`supabase/migrations/20261231092100_coaching_digest.sql`) counts food entries and returns counts to the trainer (owner
+  decision 2026-12-20); no entry content is read.
 - **Every journal domain → measurement**: commands record pilot events in their own transaction, in a subtransaction
   that cannot roll the command back (ADR-016, R-11), for example invitation acceptance [B:627-633], session finished
   [B:671-675], note published [B:722-724]. This is a SQL-level edge; no V1 TypeScript import needs it (see below).

@@ -22,13 +22,17 @@ export function AccentSection() {
         accessibilityLabel={t('account.theme.accent')}
         style={{ flexDirection: 'row', gap: theme.spacing.space4 }}
       >
-        {ACCENTS.map((value) => {
+        {ACCENTS.map((value, index) => {
           const selected = value === accent;
           return (
             <Pressable
               key={value}
               accessibilityRole="radio"
-              accessibilityLabel={t(`account.theme.accent.${value}`)}
+              accessibilityLabel={
+                (choice.design ?? 'reps') === 'reps'
+                  ? t(`account.theme.accent.${value}`)
+                  : t('account.theme.accent.numbered', { n: String(index + 1) })
+              }
               accessibilityHint={t('account.theme.accent')}
               accessibilityState={{ selected, checked: selected }}
               onPress={() => setAccent(value)}

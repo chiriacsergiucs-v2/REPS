@@ -63,7 +63,7 @@ export const roCoaching = {
   'invite.create': 'Creează invitația',
   'invite.link': 'Link de invitație',
   'invite.code': 'Cod',
-  'invite.sendHint': 'Trimite linkul sau codul clientului pe ce canal vrei.',
+  'invite.sendHint': 'Trimite-i clientului linkul sau codul pe orice canal vrei.',
   'invite.copyLink': 'Copiază linkul',
   'invite.copyCode': 'Copiază codul',
   'invite.share': 'Trimite…',

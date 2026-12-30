@@ -34,7 +34,7 @@ import { LoadingLine } from '../ui.tsx';
 import { spellCode } from './spell-code.ts';
 
 const statusLine = (row: PendingInvitation): string =>
-  `${t('pending.status')} · ${row.validity === 'expired' ? t('pending.expired') : t('pending.valid')}`;
+  row.validity === 'expired' ? t('pending.expired') : `${t('pending.status')} · ${t('pending.valid')}`;
 
 type Ask = { kind: 'reissue' | 'cancel'; row: PendingInvitation };
 

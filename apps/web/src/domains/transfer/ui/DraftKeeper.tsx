@@ -5,7 +5,7 @@
 // "Anulează importul" and at sign-out, and it is never logged (QG-05).
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog, ReadError } from '../../../ui-kit/index.ts';
 import type { ImportDraft } from '@reps/domain-transfer/model';
 import type { TransferContext } from './shared.tsx';
 import {
@@ -82,19 +82,25 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | n
   const state = useWizard(ctx.accountId);
   const [draft, setDraft] = useState<ImportDraft | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [failed, setFailed] = useState<'read' | 'discard' | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const { data, accountId } = ctx;
   const empty = state.file === null;
   useEffect(() => {
     if (!empty) return;
     let live = true;
     void data.readImportDraft(accountId).then((read) => {
-      if (live && read.ok) setDraft(read.value);
+      if (!live) return;
+      if (read.ok) setDraft(read.value);
+      setFailed(read.ok ? null : 'read');
     });
     return () => {
       live = false;
     };
-  }, [empty, data, accountId]);
-  if (!empty || !draft) return null;
+  }, [empty, data, accountId, attempt]);
+  if (!empty) return null;
+  if (failed === 'read') return <ReadError text={t('error.generic')} onRetry={() => setAttempt((n) => n + 1)} />;
+  if (!draft) return null;
 
   const resume = () => {
     restoreWizard(draft);
@@ -103,9 +109,12 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | n
     else if (stepReady(restored, 2)) ctx.nav.go(ctx.nav.columns);
   };
   const discard = () => {
-    void data.discardImportDraft(accountId);
-    setDraft(null);
     setConfirming(false);
+    setFailed(null); // a second failure is announced again
+    void data.discardImportDraft(accountId).then((done) => {
+      if (done.ok) setDraft(null);
+      else setFailed('discard');
+    });
   };
   return (
     <section aria-label={t('import.resume.title')} className="import__resume">
@@ -117,6 +126,7 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | n
       <Button variant="text" onPress={() => setConfirming(true)}>
         {t('import.resume.discard')}
       </Button>
+      {failed === 'discard' ? <p role="alert">{t('error.generic')}</p> : null}
       <ConfirmDialog
         open={confirming}
         title={t('import.resume.discard.title')}

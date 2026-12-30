@@ -10,6 +10,7 @@ import {
   type ImportSummary,
 } from '../../../apps/web/src/domains/transfer/index.ts';
 import { t } from '@reps/i18n';
+import { err } from '@reps/shared/result';
 import type { Uuid } from '@reps/shared/ids';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeTransfer } from '../fakes/transfer.ts';
@@ -194,5 +195,30 @@ describe('G-075 import draft', () => {
     await user.click(screen.getByRole('link', { name: t('import.sentResult.see') }));
     expect(await screen.findByRole('heading', { level: 2, name: t('import.doneTitle') })).toBeTruthy();
     expect(screen.getByText(t('import.doneSummary', { sets: '3', sessions: '1' }))).toBeTruthy();
+  });
+});
+
+describe('G-075 import draft, device store failures', () => {
+  test('a discard that fails keeps the offer and says so', async () => {
+    const transfer = fakeTransfer();
+    const first = renderTransfer({ width: 390, transfer });
+    await chooseFile(first.user, csvFile(FILE));
+    await waitFor(() => expect(transfer.drafts.size).toBe(1));
+    await reload();
+    transfer.discardImportDraft = async () => err({ kind: 'storage_unavailable' as const });
+    const second = renderTransfer({ width: 390, transfer });
+    await second.user.click(await screen.findByRole('button', { name: t('import.resume.discard') }));
+    await second.user.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: t('import.resume.discard') }),
+    );
+    expect((await screen.findByRole('alert')).textContent).toBe(t('error.generic'));
+    expect(screen.getByText(t('import.resume.title'))).toBeTruthy();
+  });
+
+  test('a draft that cannot be read shows the error with a retry', async () => {
+    const transfer = fakeTransfer();
+    transfer.readImportDraft = async () => err({ kind: 'storage_unavailable' as const });
+    renderTransfer({ width: 390, transfer });
+    expect(await screen.findByRole('button', { name: t('action.retry') })).toBeTruthy();
   });
 });

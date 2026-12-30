@@ -2,8 +2,9 @@
 -- 2026-12-30), ADR-009 (authorization in the database), ADR-010 (operation ids), ADR-012 (errors are values), owner
 -- answer to Question 890. Forward-only and additive (QG-10). Accepting is a later task.
 --
--- Only the inquirer (`account_id`, the identity column the access copy reads) and the trainer read an inquiry; no role
--- writes the table directly and `anon` has no grant. The message is in the row and nowhere else: no receipt and no log
+-- Only the inquirer (`account_id`, the identity column the access copy reads) and the trainer read an inquiry, through
+-- the view `discovery_my_inquiries`; no role reads or writes the table directly and `anon` has no grant. The view holds
+-- no account id: the published view hides the trainer's, and an inquiry must not reveal it (ADR-057). The message is in the row and nowhere else: no receipt and no log
 -- holds it (QG-05). An inquiry creates no relationship and no grant. Deleting either account deletes it.
 
 create table public.discovery_inquiries (
@@ -20,9 +21,16 @@ create index discovery_inquiries_account on public.discovery_inquiries (account_
 create index discovery_inquiries_trainer on public.discovery_inquiries (trainer_id);
 
 alter table public.discovery_inquiries enable row level security;
-grant select on public.discovery_inquiries to authenticated;
-create policy discovery_inquiries_parties_read on public.discovery_inquiries for select to authenticated
-  using ((select auth.uid()) in (account_id, trainer_id));
+
+-- It runs with its owner's rights, like discovery_published_profiles. `sent` is true for the inquirer and false for the
+-- trainer; `profile_id` is the public handle of the profile the inquiry was sent to.
+create view public.discovery_my_inquiries with (security_barrier = true) as
+  select q.id, p.profile_id, q.account_id = (select auth.uid()) as sent, q.message, q.status, q.created_at,
+    q.updated_at
+  from public.discovery_inquiries q
+  left join public.discovery_trainer_profiles p on p.account_id = q.trainer_id
+  where (select auth.uid()) in (q.account_id, q.trainer_id);
+grant select on public.discovery_my_inquiries to authenticated;
 
 -- sendInquiry: to a published profile, named by its public handle. An absent, unpublished or own profile answers
 -- `not_found`. The same operation id answers the first result and stores one inquiry.

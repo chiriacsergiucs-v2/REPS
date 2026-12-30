@@ -294,3 +294,26 @@ describe('T-201 the activity routes (RT-47, RT-48)', () => {
     vi.resetModules();
   });
 });
+
+describe('activity import, the imported list cannot be read', () => {
+  test('choosing the same file again tries again', async () => {
+    const fake = fakeActivities();
+    let fail = true;
+    const read = fake.data.listActivities;
+    fake.data.listActivities = async () => {
+      if (!fail) return read();
+      fail = false;
+      return err({ kind: 'offline' as const }) as unknown as Awaited<ReturnType<typeof read>>;
+    };
+    const user = userEvent.setup();
+    render(<ActivityFileScreen ctx={context(fake.data)} />);
+    const input = () => screen.getByLabelText(t('activitySource.import.chooseFile'));
+    const first = input();
+    await pick(user);
+    expect(await screen.findByText(t('activitySource.import.loadFailed'))).toBeTruthy();
+    // A browser fires no change for the same file on the same input: the input must be a new one.
+    expect(input()).not.toBe(first);
+    await pick(user);
+    expect(await screen.findByRole('button', { name: t('activitySource.import.confirm') })).toBeTruthy();
+  });
+});

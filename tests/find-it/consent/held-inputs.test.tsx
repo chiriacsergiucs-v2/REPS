@@ -23,6 +23,7 @@ describe('SCR-032 already_connected start', () => {
         initial={{ preview: null, error: { kind: 'already_connected' } }}
         onAccepted={() => undefined}
         onDeclined={() => undefined}
+        connectionsHref="/conexiuni"
         sharingHrefFor={async () => '/partajare/1'}
       />,
     );
@@ -50,6 +51,7 @@ describe('SCR-032 sharing link read (Task 885)', () => {
         initial={initial}
         onAccepted={() => undefined}
         onDeclined={() => undefined}
+        connectionsHref="/conexiuni"
         sharingHrefFor={sharingHrefFor}
       />
     );
@@ -106,6 +108,7 @@ describe.each(WIDTHS)('consent inputs while an operation id is held at %i px', (
         secret={{ token: TOKEN }}
         onAccepted={() => undefined}
         onDeclined={() => undefined}
+        connectionsHref="/conexiuni"
         sharingHrefFor={async () => null}
       />,
     );

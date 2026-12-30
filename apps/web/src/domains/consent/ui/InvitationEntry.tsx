@@ -21,6 +21,7 @@ export interface InvitationEntryProps {
   /** After Decline (SCR-010 with a toast); nothing was sent. */
   onDeclined: () => void;
   sharingHrefFor: (trainerEmail: string) => Promise<string | null>;
+  connectionsHref: string;
 }
 
 const MALFORMED: InvitationSecret = { token: '' };
@@ -97,6 +98,7 @@ export function InvitationEntry(props: InvitationEntryProps): ReactElement | nul
       onUnusable={clearHeldInvitation}
       onEnterCode={onEnterCode}
       sharingHrefFor={props.sharingHrefFor}
+      connectionsHref={props.connectionsHref}
     />
   );
 }

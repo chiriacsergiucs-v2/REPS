@@ -37,7 +37,7 @@ Option C (owner, 2026-12-30).
    relationship and the client's current consent. `private.can_read` is unchanged and a journal grant gives nothing.
 5. Withdrawal stops the athlete's reads and writes and every trainer read at once and turns sharing off. Entries stay
    hidden until the athlete consents again or deletes them (`health_delete_cycle_data`, permanent).
-6. Estimate of the next period start: the mean of the last 6 cycles, only with at least 3 completed cycles, labelled an
+6. Estimate of the next period start: the mean of up to the last 6 cycles, only with at least 3 logged period starts, labelled an
    estimate and not medical advice.
 7. Account deletion reaches the rows by cascade; the operator copy and the whole-journal export include them.
 

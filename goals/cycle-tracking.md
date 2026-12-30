@@ -19,13 +19,15 @@ Planning: Tasks 361-365 (PT-718..722) and Task 136 in `planning/tasks.json`.
 - Web and mobile.
 - Entries: period start and end, flow (spotting, light, medium, heavy), symptoms (cramps, headache, bloating, fatigue,
   mood change, breast tenderness, back pain, acne; several per day), optional note.
-- Estimate of next period start: mean of the last 6 cycles, shown only with at least 3 logged cycles, labelled as an
+- Estimate of next period start: mean of up to the last 6 cycle lengths, shown only with at least 3 logged period
+  starts (2 lengths), labelled as an
   estimate and not medical advice. This replaces "No prediction" in PT-719 and PT-721.
 - Trainer sharing is opt-in, read-only, chosen per part (period dates, flow, symptoms, notes, estimate). After opting
   in, period start and end dates are preselected; every other part is off. This replaces "no trainer path" in PT-719,
   PT-720, PT-722 and the owner-only answer to question 58 for this data.
 - Consent withdrawal: trainer reads and writes stop at once; entries stay hidden until the athlete deletes or re-consents.
 - A new ADR for the domain, data and authorization is accepted by the owner on these answers.
+- Consent withdrawal also turns trainer sharing off (re-opt-in needed); a "delete all cycle data" command stays.
 - Developer merges. Children push to the goal branch, one at a time.
 - Task 136: prove with component checks and code reading; browser checks are `not run (e2e)`; task stays partial.
 

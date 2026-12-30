@@ -232,7 +232,7 @@ begin
 end $$;
 
 -- Estimated next period start: the last logged start plus the mean length of the last 6 cycles (rounded to a day),
--- shown only with at least 3 completed cycles (4 logged starts). Not medical advice.
+-- shown only with at least 3 logged period starts (2 cycle lengths). Not medical advice.
 create function private.health_cycle_estimate(p_client uuid) returns date
 language sql stable set search_path = '' as $$
   with starts as (
@@ -240,7 +240,7 @@ language sql stable set search_path = '' as $$
       from public.health_cycle_entries
      where client_id = p_client and period_start and deleted_at is null),
   cycles as (select d, len from starts where len is not null order by d desc limit 6)
-  select case when count(*) >= 3
+  select case when count(*) >= 2
     then (select max(d) from starts) + round(avg(len))::integer end
   from cycles;
 $$;

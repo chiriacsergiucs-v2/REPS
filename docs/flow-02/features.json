@@ -12277,7 +12277,7 @@
     },
     "businessRules": [
       "Cycle data is health data under its own explicit consent (ADR-057, legal item 36).",
-      "The estimate is the mean of the last 6 cycles, shown only with at least 3 logged cycles, labelled as an estimate and not medical advice.",
+      "The estimate is the mean of up to the last 6 cycles, shown only with at least 3 logged period starts, labelled as an estimate and not medical advice.",
       "A trainer reads only the shared parts and never writes."
     ],
     "data": [],

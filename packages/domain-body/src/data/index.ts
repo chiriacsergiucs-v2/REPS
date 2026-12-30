@@ -32,6 +32,8 @@ export interface BodyData {
   ): BodyResult<Measurement | DeletedMeasurement>;
   /** C-BO-04: every measurement of the signed-in account, for good; also without consent. */
   deleteAll(opts: BodyCommandOptions): BodyResult<{ removed: number }>;
+  /** C-BO-09: every calorie target of the signed-in account, for good; also without consent. */
+  deleteAllCalorieTargets(opts: BodyCommandOptions): BodyResult<{ removed: number }>;
   /** C-BO-03: the live measurements of the signed-in account. */
   listMeasurements(input: { accountId: AccountId }): Promise<Result<Measurement[], ReadError>>;
 }
@@ -39,6 +41,7 @@ export interface BodyData {
 const SAVE: CommandName = 'body_save_measurement';
 const SET_DELETED: CommandName = 'body_set_measurement_deleted';
 const DELETE_ALL: CommandName = 'body_delete_all_measurements';
+const DELETE_TARGETS: CommandName = 'body_delete_all_calorie_targets';
 const COLUMNS =
   'id,clientId:client_id,kind,value::text,unit,journalDate:journal_date,entryZone:entry_zone,deletedAt:deleted_at,revision';
 
@@ -59,6 +62,9 @@ export const bodyData: BodyData = {
   },
   deleteAll(opts) {
     return runCommand<{ removed: number }, MeasurementError>(DELETE_ALL, {}, opts);
+  },
+  deleteAllCalorieTargets(opts) {
+    return runCommand<{ removed: number }, MeasurementError>(DELETE_TARGETS, {}, opts);
   },
   async listMeasurements({ accountId }) {
     const rows = await queryAll<Measurement>('body_measurement_entries', COLUMNS, 'id');

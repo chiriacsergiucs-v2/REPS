@@ -1,0 +1,1 @@
+| Task 429  | delete-all button also calls `body_delete_all_calorie_targets`, web and native | ui, ui (jest) | both commands called once; either failure shows the error, never "done"; text names calorie targets |

@@ -1,0 +1,1 @@
+docs/flow-04/contracts.md, C-BO-09 row: no text change needed. Optional note: called by the delete-all button after a health consent withdrawal (web `app/DeleteFoodData.tsx`, native `features/body/DeleteBodyData.tsx`), together with C-BO-04 (owner decision 2026-12-30, Question 891).

@@ -10,6 +10,7 @@ import { FOOD_ROUTES, TRENDS_PATH } from './routes-food.ts';
 import { HEALTH_ROUTES } from './routes-health.ts';
 import { SETTINGS_ROUTES } from './routes-settings.ts';
 import { SOCIAL_ROUTES } from './routes-social.ts';
+import { BODY_ROUTES } from './routes-body.ts';
 import { STRENGTH_ROUTES } from './routes-strength.ts';
 import { TRANSFER_ROUTES } from './routes-transfer.ts';
 
@@ -96,6 +97,7 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
   ...SOCIAL_ROUTES,
   ...DISCOVERY_ROUTES,
   ...HEALTH_ROUTES,
+  ...BODY_ROUTES,
 ];
 
 export type { RouteDef };

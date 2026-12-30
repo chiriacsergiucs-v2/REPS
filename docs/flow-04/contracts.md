@@ -835,7 +835,7 @@ export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | De
 | C-TR-15 | `setActivitySourcePreference` | command | client | `{ activityKind: string; preferredSource: string }` → `{ activityKind: string; preferredSource: string }` | `Unauthenticated`, `ConsentRequired`, `Invalid<'activityKind' \| 'preferredSource'>` (codes `required`, `too_long` over 64 characters; never trimmed to fit), common | Owner = actor; no trainer path (ADR-030) | `operationId`; an upsert per (client, kind) | `transfer_set_activity_source_preference` (Task 277) | — |
 | C-TR-16 | `listImportedActivities` | query | client | `()` → `StoredActivity[]` (`{ id, source, sourceRef, startedAt, durationSeconds, distanceM, energyKcal }`, newest first) | `Unauthenticated`, `Transport`, `Truncated` | Owner only (invoker function, RLS) | — | `transfer_list_imported_activities` (Task 276) | — |
 | C-TR-17 | `listActivitySourcePreferences` | query | client | `()` → `{ activityKind; preferredSource }[]` | `Unauthenticated`, `Transport` | Owner only (invoker function, RLS) | — | `transfer_list_activity_source_preferences` (Task 277) | — |
-| C-TR-18 | `exportJournal` | query | client | `()` → `JournalExport` = `{ tables: { <table>: row[] } }`: the caller's own rows of every `food_*`, `strength_*` and `transfer_*` table with a `client_id`; soft-deleted rows left out; decimals as text (D-408); no client id is sent | `Unauthenticated`, `Transport` | Owner only; open without health consent (ADR-044); a trainer-set goal only while the grant is shared | — (a read; no event) | `transfer_export_journal` (Task 908) | — |
+| C-TR-18 | `exportJournal` | query | client | `()` → `JournalExport` = `{ tables: { <table>: row[] } }`: the caller's own rows of every `food_*`, `strength_*`, `transfer_*` and `body_*` table with a `client_id`; soft-deleted rows left out; decimals as text (D-408); no client id is sent | `Unauthenticated`, `Transport` | Owner only; open without health consent (ADR-044); a trainer-set goal only while the grant is shared | — (a read; no event) | `transfer_export_journal` (Task 908) | — |
 | C-TR-19 | `formatJournalExport` | model | device | `(journal: JournalExport, today: CivilDate)` → `{ fileName: string; text: string }`: `reps-jurnal-<date>.json`, the C-TR-18 answer as indented JSON; `journalIsEmpty` tells the screen to write no file | — | — | Pure; no React, no backend SDK | `transfer/model` (Task 908) | — |
 
 ### 2.8 discovery (F-137, proposed placement, no ADR fixes it; F-076, ADR-057)
@@ -872,6 +872,17 @@ account id is answered. No health consent is needed. Migrations `20261231161000`
 | C-SO-14 | `overview` | query | signed-in | `()` → `{ code \| null; friends: { friendshipId; state: 'pending' \| 'accepted'; requestedByMe; visibility; name \| null }[]; groups: { groupId; name; role; state }[]; blocked: { blockId; createdAt }[] }`; a received request shows its sender's name when the sender chose to share it; `blocked` lists only blocks the caller placed | `Unauthenticated` | Own rows | — | `social_overview` | — |
 | C-SO-15 | `getGroup` | query | member | `{ groupId }` → `{ groupId; name; role; members: { role; state; isMe; memberId \| null (owner only); name \| null }[] }`; invited rows are listed to the owner only | `NotFound`, `Unauthenticated` | Members only | — | `social_get_group` | — |
 
+### 2.10 body (F-141)
+
+Body measurements (Epic 134, ADR-059): owner-only, no trainer read. `MeasurementKind = 'waist' \| 'hips' \| 'chest' \|
+'upper_arm' \| 'thigh' \| 'neck' \| 'body_fat'`; lengths are in `cm`, body fat in `%`. Migration `20261231450000`.
+
+| ID | Name | Kind | Actor | Input → Output | Errors | Authorization | Idempotency | Implementation | ACs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C-BO-01 | `saveMeasurement` | command | owner | `{ entryId \| null; baseRevision \| null; kind; value: decimal text; unit; journalDate; entryZone }` → `Measurement` | `Invalid<'kind' \| 'unit' \| 'value' \| 'journalDate' \| 'entryZone'>`, `NotFound`, `StaleRevision`, `ConsentRequired`, common | Own rows; current health consent | `operationId` | `body_save_measurement` | — |
+| C-BO-02 | `setMeasurementDeleted` | command | owner | `{ entryId; baseRevision; deleted }` → `Measurement` (id, `deletedAt`, `revision` only without consent) | `NotFound`, `StaleRevision`, `ConsentRequired` (restore), common | Own rows; a delete needs no consent | `operationId` | `body_set_measurement_deleted` | — |
+| C-BO-03 | `listMeasurements` | query | owner | `()` → live `Measurement[]`, in no promised order (`groupByKind` sorts by journal date) | `Unauthenticated` | Row-level security: own rows, current consent | — | table `body_measurement_entries` | — |
+
 ## 3. SQL surface (name index)
 
 Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): `identity_update_display_name`,
@@ -895,7 +906,7 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 `social_get_friend_code`, `social_rotate_friend_code`, `social_request_friend`, `social_accept_friend`,
 `social_remove_friend`, `social_set_friend_visibility`, `social_block_friend`, `social_unblock`,
 `social_create_group`, `social_invite_to_group`, `social_join_group`, `social_leave_group`,
-`social_remove_group_member`.
+`social_remove_group_member`, `body_save_measurement`, `body_set_measurement_deleted` (Task 355).
 
 Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
 `strength_get_session` (C-ST-13, own), `strength_list_activities` (C-ST-33, own), `strength_previous_set` (C-ST-48, own), `food_daily_series` (C-FO-35, own, Task 131), `transfer_export_food` (C-TR-10, own, Task 96), `transfer_export_journal` (C-TR-18, own, Task 908), `transfer_list_imported_activities`, `transfer_list_activity_source_preferences` (Task 277), `strength_list_exercise_sessions` (C-ST-12, own, one exercise, Task 782), `strength_list_client_sessions` (C-ST-12, trainer; with `p_limit`, Task 782), `strength_client_previous_sessions` (C-CH-12 input, trainer, Task 782), `strength_get_client_session`

@@ -3756,7 +3756,7 @@
       "number": 108,
       "title": "Voice logging",
       "summary": "The person speaks what they ate and the app logs it, so no typing is needed (lines 1204, 1238, 1468).",
-      "feature": "F-141",
+      "feature": "F-142",
       "questions": [
         53,
         56,
@@ -3766,7 +3766,7 @@
       "history": [],
       "was": [
         "PF-015",
-        "F-141"
+        "F-142"
       ],
       "sources": [
         {
@@ -3976,7 +3976,7 @@
       "number": 112,
       "title": "Nutrient analysis and in-depth food analysis",
       "summary": "The person gets a deeper look at what they eat, for example fibre, sugar, salt and saturated fat compared with recommendations (lines 197, 352, 1343, 1375).",
-      "feature": "F-142",
+      "feature": "F-143",
       "questions": [
         53,
         63,
@@ -4006,7 +4006,7 @@
       ],
       "was": [
         "PF-019",
-        "F-142"
+        "F-143"
       ],
       "sources": [
         {
@@ -5233,7 +5233,7 @@
       "number": 134,
       "title": "Body measurements",
       "summary": "The person writes down body measurements and sees how they change over time. Eat & Track and Lose It! list body measurements, and a Lose It! story adds water and sleep to the set the person can log (lines 179, 360, 1480, 1531).",
-      "feature": null,
+      "feature": "F-141",
       "questions": [
         49,
         50,
@@ -5247,7 +5247,8 @@
       ],
       "history": [],
       "was": [
-        "PF-041"
+        "PF-041",
+        "F-141"
       ],
       "sources": [
         {
@@ -7026,7 +7027,7 @@
       "number": 168,
       "title": "Weight-loss diet plans",
       "summary": "The person follows a structured diet plan for weight loss (lines 1474, 1523). The sources do not say what a plan contains.",
-      "feature": "F-143",
+      "feature": "F-144",
       "questions": [
         52,
         53,
@@ -7038,7 +7039,7 @@
       "history": [],
       "was": [
         "PF-075",
-        "F-143"
+        "F-144"
       ],
       "sources": [
         {
@@ -7356,7 +7357,7 @@
       "number": 173,
       "title": "Care Circle (child feeding and caregiver coordination)",
       "summary": "A family can create child profiles, log feeding and nappy events, see who recorded each entry, share feeding reminders with a live countdown and invite parents, grandparents or sitters with different permissions (chapter lines 577, 651, 652). A 15-second lock prevents double entries (line 577). It is seen on one vendor's iOS app and the catalogue marks all three rows as unconfirmed.",
-      "feature": "F-144",
+      "feature": "F-145",
       "questions": [
         53,
         57,
@@ -7368,7 +7369,7 @@
       "history": [],
       "was": [
         "PF-080",
-        "F-144"
+        "F-145"
       ],
       "sources": [
         {
@@ -7457,7 +7458,7 @@
       "number": 175,
       "title": "AI nutrition coach and guidance",
       "summary": "An AI coach gives nutrition and workout guidance from the person's diary, suggests meals from a photo of the fridge and gives weekly insights (chapter lines 1205, 1255). The catalogue records it as paid, with a conflict between two sources on the tier (line 1205).",
-      "feature": "F-145",
+      "feature": "F-146",
       "questions": [
         53,
         54,
@@ -7472,7 +7473,7 @@
       "history": [],
       "was": [
         "PF-082",
-        "F-145"
+        "F-146"
       ],
       "sources": [
         {

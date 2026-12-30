@@ -40,6 +40,9 @@ importers:
       '@reps/device':
         specifier: workspace:*
         version: link:packages/device
+      '@reps/domain-body':
+        specifier: workspace:*
+        version: link:packages/domain-body
       '@reps/domain-coaching':
         specifier: workspace:*
         version: link:packages/domain-coaching
@@ -160,6 +163,9 @@ importers:
       '@reps/device':
         specifier: workspace:*
         version: link:../../packages/device
+      '@reps/domain-body':
+        specifier: workspace:*
+        version: link:../../packages/domain-body
       '@reps/domain-coaching':
         specifier: workspace:*
         version: link:../../packages/domain-coaching
@@ -335,6 +341,9 @@ importers:
       '@reps/device':
         specifier: workspace:*
         version: link:../../packages/device
+      '@reps/domain-body':
+        specifier: workspace:*
+        version: link:../../packages/domain-body
       '@reps/domain-coaching':
         specifier: workspace:*
         version: link:../../packages/domain-coaching
@@ -438,6 +447,9 @@ importers:
       '@reps/backend':
         specifier: workspace:*
         version: link:../backend
+      '@reps/domain-body':
+        specifier: workspace:*
+        version: link:../domain-body
       '@reps/domain-coaching':
         specifier: workspace:*
         version: link:../domain-coaching
@@ -474,6 +486,15 @@ importers:
 
   packages/device:
     dependencies:
+      '@reps/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/domain-body:
+    dependencies:
+      '@reps/backend':
+        specifier: workspace:*
+        version: link:../backend
       '@reps/shared':
         specifier: workspace:*
         version: link:../shared

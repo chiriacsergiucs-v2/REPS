@@ -1,4 +1,4 @@
--- Journal fixture (FX-01; Tasks 906, 908): one live row in every `food_*`, `strength_*` and `transfer_*` table that has a
+-- Journal fixture (FX-01; Tasks 906, 908): one live row in every `food_*`, `strength_*`, `transfer_*` and `body_*` table that has a
 -- `client_id` (two strength sessions, so there is a previous one). Included after `\ir _helpers.psql`, inside the test
 -- transaction. Not a test file. A new journal table gets a row here; the tests that use it fail until it has one.
 
@@ -106,6 +106,10 @@ begin
   values (p, 'Ceas', '2026-12-08T08:00:00Z', 1.5, batch, 'r1');
   insert into public.transfer_activity_source_preferences (client_id, activity_kind, preferred_source)
   values (p, 'run', 'Ceas');
+
+  insert into public.body_measurement_entries (client_id, kind, value, unit, journal_date, entry_zone,
+    created_operation_id)
+  values (p, 'waist', 82.5, 'cm', '2026-12-08', 'Europe/Bucharest', gen_random_uuid());
 end $f$;
 
 -- The tables the gate and the journal export cover, from the catalog.
@@ -113,6 +117,6 @@ create view tap.journal_tables as
   select c.relname::text as rel from pg_catalog.pg_class c
    join pg_catalog.pg_namespace n on n.oid = c.relnamespace
    join pg_catalog.pg_attribute a on a.attrelid = c.oid and a.attname = 'client_id' and not a.attisdropped
-  where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname ~ '^(food|strength|transfer)_';
+  where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname ~ '^(food|strength|transfer|body)_';
 grant usage on schema tap to authenticated;
 grant select on tap.journal_tables to authenticated;

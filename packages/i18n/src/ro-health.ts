@@ -1,5 +1,6 @@
-// Romanian text of the cycle tracking screens (Tasks 365, F-140). All PROPOSED, for the copy review; the consent text
-// waits for the owner's approval. Kept out of the merged `ro` table and loaded with the health chunks, so it leaves a
+// Romanian text of the cycle tracking screens (Tasks 365, F-140). All PROPOSED, for the copy review, except the consent
+// text (`health.consent.title` and the data, what, who and withdraw lines; version ro-2026-12-30), approved by the owner
+// as drafted on 2026-12-30 (OA-13). Kept out of the merged `ro` table and loaded with the health chunks, so it leaves a
 // build without F-140 (T-201).
 import { fill, type Params } from './index.ts';
 

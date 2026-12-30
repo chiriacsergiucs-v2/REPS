@@ -147,12 +147,13 @@ the owner selects V1 scope later (APF line 14).
 | F-137 | Share a day or meal as an image | composition | v1-standalone | — | 0 | F-001, F-017 | low |
 | F-138 | Cross-platform Premium entitlement | composition | v1-standalone | — | 0 | F-001, F-003, F-013 | low |
 | F-139 | Friends and support groups | social | v1-standalone | — | 0 | F-001, F-003, F-013 | low |
-| F-141 | Voice logging | food | v1-standalone | — | 0 | F-001, F-003, F-013, F-017 | low |
-| F-142 | Nutrient analysis and in-depth food analysis | food | v1-standalone | — | 0 | F-001, F-003, F-013, F-017 | low |
-| F-143 | Weight-loss diet plans | food | v1-standalone | — | 0 | F-001, F-003, F-013, F-017 | low |
-| F-144 | Care Circle (child feeding and caregiver coordination) | consent | v1-standalone | — | 0 | F-001, F-002, F-003, F-013 | low |
-| F-145 | AI nutrition coach and guidance | coaching | v1-standalone | — | 0 | F-001, F-003, F-013, F-017 | low |
+| F-142 | Voice logging | food | v1-standalone | — | 0 | F-001, F-003, F-013, F-017 | low |
+| F-143 | Nutrient analysis and in-depth food analysis | food | v1-standalone | — | 0 | F-001, F-003, F-013, F-017 | low |
+| F-144 | Weight-loss diet plans | food | v1-standalone | — | 0 | F-001, F-003, F-013, F-017 | low |
+| F-145 | Care Circle (child feeding and caregiver coordination) | consent | v1-standalone | — | 0 | F-001, F-002, F-003, F-013 | low |
+| F-146 | AI nutrition coach and guidance | coaching | v1-standalone | — | 0 | F-001, F-003, F-013, F-017 | low |
 | F-140 | Menstrual cycle tracking | health | v1-standalone | — | 0 | F-001, F-003, F-020, F-021 | low |
+| F-141 | Body measurements | body | v1-standalone | — | 0 | F-001, F-003, F-013 | low |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
 
@@ -163,12 +164,12 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 9 |
-| v1-standalone | 100 |
+| v1-standalone | 101 |
 | v1-prereq | 17 |
 | conditional | 0 |
 | deferred | 14 |
 | blocked | 5 |
-| **Total** | **145** |
+| **Total** | **146** |
 
 ### By domain
 
@@ -186,7 +187,8 @@ the owner selects V1 scope later (APF line 14).
 | composition | 9 | 0 | 9 | 0 | 0 | 0 | 0 |
 | social | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
 | health | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
-| **Total** | **145** | **9** | **100** | **17** | **0** | **14** | **5** |
+| body | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| **Total** | **146** | **9** | **101** | **17** | **0** | **14** | **5** |
 
 ### By source
 
@@ -194,7 +196,7 @@ the owner selects V1 scope later (APF line 14).
 | --- | --- |
 | derived | 15 |
 | baseline | 75 |
-| owner | 55 |
+| owner | 56 |
 
 ### Top 10 by weighted score
 
@@ -553,5 +555,6 @@ which depend on decisions still open:
 
 > Revision 2026-12-30 (owner decision, change class C5, discovery): moved F-076, *Public trainer profile and offers*, from deferred to v1-standalone (score 55 to 54: it now depends on F-003 and F-013 as every V1 feature does; Epic 76, ADR-057). A published profile is read by signed-in users only. The owner acknowledged the legal warning; Legal 30 and 43 stay open. The top-10 table and the domain totals are not recomputed.
 > Revision 2026-12-30 (owner decision, change class C5, health): added the owner-added feature F-140, *Menstrual cycle tracking* (PF-043; health; v1-standalone; not rated, coverage 0; ADR-058). The top-10 table and the domain totals are not recomputed.
+> Revision 2026-12-30 (owner decision, change class C5, body): added the owner-added feature F-141, *Body measurements* (body; v1-standalone; not rated, coverage 0; Epic 134, ADR-059). The owner acknowledged the open legal items 30 and 36. The top-10 table and the domain totals are not recomputed.
 >
-> Revision 2026-12-30 (owner decision, change class C5): moved all 29 conditional features to v1-standalone and added the owner-added features F-141 to F-145 (Epics 108, 112, 168, 173, 175; not rated, coverage 0). Deferred and blocked features are unchanged. Open baseline decisions are planning questions. The top-10 table and the deferral rationale are not recomputed.
+> Revision 2026-12-30 (owner decision, change class C5): moved all 29 conditional features to v1-standalone and added the owner-added features F-142 to F-146 (Epics 108, 112, 168, 173, 175; not rated, coverage 0). Deferred and blocked features are unchanged. Open baseline decisions are planning questions. The top-10 table and the deferral rationale are not recomputed.

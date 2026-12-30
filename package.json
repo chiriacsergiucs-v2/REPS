@@ -83,6 +83,7 @@
     "@reps/app-core": "workspace:*",
     "@reps/backend": "workspace:*",
     "@reps/device": "workspace:*",
+    "@reps/domain-body": "workspace:*",
     "@reps/domain-coaching": "workspace:*",
     "@reps/domain-consent": "workspace:*",
     "@reps/domain-discovery": "workspace:*",

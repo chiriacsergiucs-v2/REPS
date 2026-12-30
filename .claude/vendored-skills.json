@@ -2,22 +2,9 @@
   "decision": "D-717 (docs/flow-07/operating-model.md §9)",
   "note": "Third-party skills, copied unchanged except where 'omitted' says. They rank below code and tests in the precedence of operating-model.md §1.1: an owner decision, the APF, an ADR, a QG or a stage artifact always wins. Update by re-copying from the source at a new sha and changing 'sha' here.",
   "skills": {
-    "taste-skill": {
-      "source": "https://github.com/Leonxlnx/taste-skill",
-      "path": "skills/taste-skill",
-      "sha": "952435f",
-      "licence": "MIT (LICENSE in folder)",
-      "omitted": "assets/, library/, scripts/ (38 MB of demo media and components loading third-party origins, QG-08); the references that name them point at files not vendored"
-    },
     "composition-patterns": {
       "source": "https://github.com/vercel-labs/agent-skills",
       "path": "skills/composition-patterns",
-      "sha": "18e8440",
-      "licence": "MIT (upstream README)"
-    },
-    "deploy-to-vercel": {
-      "source": "https://github.com/vercel-labs/agent-skills",
-      "path": "skills/deploy-to-vercel",
       "sha": "18e8440",
       "licence": "MIT (upstream README)"
     },
@@ -39,27 +26,9 @@
       "sha": "18e8440",
       "licence": "MIT (upstream README)"
     },
-    "vercel-cli-with-tokens": {
-      "source": "https://github.com/vercel-labs/agent-skills",
-      "path": "skills/vercel-cli-with-tokens",
-      "sha": "18e8440",
-      "licence": "MIT (upstream README)"
-    },
-    "vercel-optimize": {
-      "source": "https://github.com/vercel-labs/agent-skills",
-      "path": "skills/vercel-optimize",
-      "sha": "18e8440",
-      "licence": "MIT (upstream README)"
-    },
     "web-design-guidelines": {
       "source": "https://github.com/vercel-labs/agent-skills",
       "path": "skills/web-design-guidelines",
-      "sha": "18e8440",
-      "licence": "MIT (upstream README)"
-    },
-    "writing-guidelines": {
-      "source": "https://github.com/vercel-labs/agent-skills",
-      "path": "skills/writing-guidelines",
       "sha": "18e8440",
       "licence": "MIT (upstream README)"
     },
@@ -91,14 +60,6 @@
       "edited": "§10 Length budget: 83% cut changed to 70% (owner instruction 2026-12-14, D-719); otherwise unchanged",
       "repository rules win": "on by default through the SessionStart hook in .claude/settings.json (D-719); the skill's own exemption keeps code, comments, commits, docs and pull requests in plain prose; the `ultracave`, `megacave` and `/caveman-compress` it names are not vendored"
     },
-    "ui-ux-pro-max": {
-      "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-      "path": ".claude/skills/ui-ux-pro-max",
-      "sha": "babcba7",
-      "licence": "MIT (LICENSE in folder)",
-      "omitted": "scripts/tests/ (upstream test suite and fixtures)",
-      "repository rules win": "design source and QG-16 rule Reps app screens; no analytics or telemetry (QG-08)"
-    },
     "impeccable": {
       "source": "https://github.com/pbakaus/impeccable",
       "path": ".claude/skills/impeccable",
@@ -107,33 +68,15 @@
       "repository rules win": "design source and QG-16 rule Reps app screens; no binary download or live browser mode without the owner's consent (QG-08, QG-21)",
       "omitted": "scripts/ (binary launcher, live-browser and font-index files; the SKILL.md steps that call scripts/impeccable do not run here)"
     },
-    "baseline-ui": {
-      "source": "https://github.com/ibelick/skills",
-      "path": "skills/baseline-ui",
-      "sha": "9cbc21e",
-      "licence": "MIT (LICENSE in folder)"
-    },
     "fixing-accessibility": {
       "source": "https://github.com/ibelick/skills",
       "path": "skills/fixing-accessibility",
       "sha": "9cbc21e",
       "licence": "MIT (LICENSE in folder)"
     },
-    "fixing-metadata": {
-      "source": "https://github.com/ibelick/skills",
-      "path": "skills/fixing-metadata",
-      "sha": "9cbc21e",
-      "licence": "MIT (LICENSE in folder)"
-    },
     "fixing-motion-performance": {
       "source": "https://github.com/ibelick/skills",
       "path": "skills/fixing-motion-performance",
-      "sha": "9cbc21e",
-      "licence": "MIT (LICENSE in folder)"
-    },
-    "improve-ui": {
-      "source": "https://github.com/ibelick/skills",
-      "path": "skills/improve-ui",
       "sha": "9cbc21e",
       "licence": "MIT (LICENSE in folder)"
     },

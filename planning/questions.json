@@ -3710,6 +3710,15 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 866,
+      "title": "Supported-device list for the release checklist (Task 136): which desktop browsers and widths, tablets and phones does the release support? Question 126 sets phones 360-430 px and tablets 768 and 820 px; it names no desktop target.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

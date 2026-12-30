@@ -1,7 +1,7 @@
 # ADR-057 Discovery domain, its edges and the signed-in trainer profile
 
-- **Status:** Accepted (owner, 2026-12-30)
-- **Tasks:** 497, 498, 499. **Relates to:** ADR-009 (authorization in the database), ADR-010 (operation ids),
+- **Status:** Accepted (owner, 2026-12-30); revised 2026-12-30 for F-078 (below)
+- **Tasks:** 497, 498, 499, 502. **Relates to:** ADR-009 (authorization in the database), ADR-010 (operation ids),
   ADR-022 (domain folders), ADR-032 (packages), ADR-034 (planned domains).
 
 ## Problem
@@ -34,6 +34,20 @@ ADR decides a new domain and its edges before it is built.
    The client keeps no device record of it, so a publish is never resent on its own at a later launch.
 7. Any signed-in account may write a profile: "trainer" is a position in a relationship, not a role (D-318, D-414).
 8. The profile page says that the trainer wrote the text and that Reps did not check it.
+
+## Revision 2026-12-30: inquiries (F-078, Question 890)
+
+The owner selected F-078 Inquiries with accept or decline into scope. The domain and its edges do not change.
+
+1. `discovery_inquiries` holds the inquirer account, the trainer account, the message, the status and the change times.
+   Only those two accounts read a row. No role writes the table directly.
+2. `discovery_send_inquiry` sends to a published profile, named by its `profile_id`, with an operation id. An absent,
+   unpublished or own profile answers `not_found`. `discovery_decline_inquiry` lets the trainer decline a sent inquiry;
+   any other caller answers `not_found`. Accepting is a later task.
+3. Neither command keeps the message in its receipt, and the message is never logged.
+4. The inquirer's account id is visible to the trainer in the row; the trainer's account id is visible to the inquirer.
+   The published view still holds no account id.
+5. An inquiry creates no relationship and no grant.
 
 ## Alternatives
 

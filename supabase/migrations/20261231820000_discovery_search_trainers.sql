@@ -76,6 +76,16 @@ begin
     ) x));
 end $$;
 
+-- The published view hides a blocked pair too, so it cannot tell what search and send do not. Redefined from
+-- 20261231430000_discovery_trainer_profiles.sql; only the block condition is new.
+create or replace view public.discovery_published_profiles with (security_barrier = true) as
+  select p.profile_id, p.name, p.description, p.services, p.conditions, p.availability
+  from public.discovery_trainer_profiles p
+  where p.published and (select auth.uid()) is not null
+    and not exists (select 1 from public.social_blocks k
+                      join public.social_blocks o on o.block_id = k.block_id and o.account_id <> k.account_id
+                     where k.account_id = (select auth.uid()) and o.account_id = p.account_id);
+
 -- Exposed functions of this group (§4.8, D-438): last statements of the file.
 grant execute on function public.discovery_set_search_terms(uuid, text, text, integer) to authenticated;
 grant execute on function public.discovery_search_trainers(text, text) to authenticated;

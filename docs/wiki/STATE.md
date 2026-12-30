@@ -1,0 +1,21 @@
+# State
+
+At most 60 lines: a session reads this page after a compaction. Remove what is no longer true. A fact owned by a ledger
+or an ADR is linked, not copied.
+
+## Decisions in force
+
+- Decisions: the ADR index, [`docs/adr/ADR-000-index.md`](../adr/ADR-000-index.md), and the D- ids it and `docs/flow-07/` cite.
+- Agent tooling uses free tools only (user, 2026-12-30): this wiki instead of a hosted memory server, and no
+  Supercompress, which sends session content to a paid service.
+
+## Failed approaches
+
+- RTK rewrites `pnpm lint` and `npm run lint` to its own ESLint call, which is not the repository's check.
+  `.claude/hooks/rtk.mjs` keeps lint, format, type-check, build and diffs away from it.
+
+## Next steps
+
+- Tasks: [`planning/tasks.json`](../../planning/tasks.json). Live goals: [`goals/README.md`](../../goals/README.md).
+- Confirm in a session opened on this repository alone that the hooks and `.mcp.json` servers load. They were only run by
+  hand (2026-12-30).

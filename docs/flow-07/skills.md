@@ -36,6 +36,9 @@
   backlog, the gaps ledgers and the goal files are frozen. §1.2 rows 2, 5 and 7, the common rules of §2, §2.1, §2.2,
   §2.3, §2.6 and §2.7 now pick and record work as tasks in `planning/tasks.json`, ask a task's open questions in one
   batch without blocking, and treat a legal issue as a warning to acknowledge (`operating-model.md` §7.4).
+- Revision 2026-12-30 (owner instruction, keep the root file short): reference text and area rules moved out of
+  `CLAUDE.md` to `docs/wiki/` and `.claude/rules/`; §1.1 lists both, and §1.2 rows 4 and 11 name the page that holds the
+  detail. No rule changed.
 
 ## 1. Root agent instruction file
 
@@ -48,7 +51,8 @@
 | `.claude/skills/<name>/SKILL.md` (to be created, seven files) | One per skill of §2 | Procedure only |
 | `.claude/skills/<name>/` (vendored) | Third-party skills listed in `.claude/vendored-skills.json` with source, sha and licence (D-717) | Copied unchanged; below code and tests in precedence |
 | `.claude/settings.json` (to be created) | Permission allowlist for the Commands table, and one SessionStart hook that turns the vendored `caveman` reply voice on (D-719; owner instruction 2026-12-14 overrides ER §Q12's no style hooks) | Configuration |
-| `.claude/rules/*.md` | Area rules with `paths:` front matter (owner request 2026-12-30) | Rules moved out of `CLAUDE.md` that apply to one area; loaded only when a matching file is read or edited |
+| `.claude/rules/*.md` | Area rules with `paths:` front matter (owner request 2026-12-30) | Rules moved out of `CLAUDE.md` that apply to one area; loaded only when a matching file is read or edited: `app-data.md`, `coding-conduct.md`, `mobile.md`, `supabase.md` |
+| `docs/wiki/*.md` | Memory between sessions and reference pages (owner instruction 2026-12-30); `INDEX.md` lists the pages | Reference text moved out of `CLAUDE.md`, read when its pointer says so: `repository-layout.md`, `skills-and-agents.md` |
 | `.claude/agents/` (to be created) | A small curated set: an implementer, a test author and two read-only reviewers (code and architecture/security) | Briefs; third-party agents only as the curated subset in `.claude/vendored-agents.json`, no wholesale import (ER §Q7, D-705; owner instruction 2026-12-14) |
 
 ### 1.2 Required sections of `CLAUDE.md`
@@ -58,14 +62,14 @@
 | 1 | Product in one paragraph | What Reps is, phone-first PWA, roles (athlete, trainer) | `docs/flow-02/` |
 | 2 | Read first | At most five paths: this file's precedence table, `planning/README.md` with `planning/tasks.json` (`work-packages.json` before D-728), `quality-gates.md`, `docs/flow-04/domains.md`, the ADR-000 index | — |
 | 3 | Stack | One line per fixed choice with its ADR id | ADR-002, ADR-003, ADR-004, ADR-005 (or its owner decision, OD-1), ADR-017, ADR-019, ADR-022 |
-| 4 | Repository layout | Folder purposes in one line each | ADR-022, `domains.md` |
+| 4 | Repository layout | Folder purposes in one line each | ADR-022, `domains.md`, `docs/wiki/repository-layout.md` |
 | 5 | Commands | The single Commands table: install, lint, format check, typecheck, related tests, full tests, SQL tests, build, docs check, refs check, coverage check, planning check, planning apply, legal check (D-728); with where each runs (local or CI) | `test-matrix.md` › CI stages |
 | 6 | Precedence | The five ranks | `operating-model.md` §1.1 |
 | 7 | Hard rules | One line each with its id: scope (APF line 14), authorization in the database (QG-13), migrations forward only (QG-10), no secret in client or repo (QG-11), no telemetry or unlisted origin (QG-12), typed text keys (QG-07), facts become questions on the task and legal issues are warnings (D-728), stop conditions | `operating-model.md` §7.2, §7.4 |
 | 8 | Modes | normal and `auto` | `operating-model.md` §7.1 |
 | 9 | Git and merge | Branch per package, squash, `verify` required, never force-push `main` | `operating-model.md` §4 |
 | 10 | Evidence | Evidence ladder, `PARTIAL: X of Y`, claims need evidence | `operating-model.md` §6 |
-| 11 | Skills | The seven skill names with one-line triggers, and the owner skills beside them (D-733) | `.claude/skills/` |
+| 11 | Skills | The seven skill names with one-line triggers, and the owner skills beside them (D-733) | `.claude/skills/`, `docs/wiki/skills-and-agents.md` |
 
 ### 1.3 Size and change discipline
 

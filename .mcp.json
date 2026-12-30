@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
+    },
+    "context-rot-detection": {
+      "command": "npx",
+      "args": ["-y", "context-rot-detection@0.1.3"]
+    }
+  }
+}

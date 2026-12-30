@@ -38,31 +38,13 @@ The look comes from the Reps design-system artifact (claude.ai artifact `b3e13ca
 The target tree is `docs/flow-04/domains.md` › Proposed repository tree (ADR-022); a folder exists only once a package
 creates it.
 
-- pnpm workspace (`pnpm-workspace.yaml`: `apps/*`, `packages/*`; `tsconfig.base.json`; ADR-032): `apps/web` the web app
-  (`index.html`, `public/`, `vite.config.ts`, own `package.json`; `design/` the design-lab page, a second build into
-  `dist/design/` (ADR-056); build output `apps/web/dist`); `packages/shared`
-  (`@reps/shared`: kernel and the one console logger), `packages/i18n` (`@reps/i18n`), `packages/device`
-  (`@reps/device`: the same-device store port; IndexedDB stays in `apps/web/src/platform/device-store`) and
-  `packages/backend` (`@reps/backend`: the one network door and the commands, configured by `configureBackend`) and
-  `packages/domain-<d>` (`@reps/domain-<d>`: the platform-neutral `src/{model,data,index.ts}` of each domain; its
-  dependencies are the domain matrix, Task 704b), `packages/tokens` (`@reps/tokens`: the design-system artifact's
-  `tokens.json` and the generated typed native theme), `packages/app-core` (`@reps/app-core`: wording and host helpers both apps need, ADR-041) and `packages/ui-native` (`@reps/ui-native`: the React Native kit,
-  text through props), all source-only, no build step; `apps/mobile` (`@reps/mobile`: Expo and Expo Router, `app/` routes,
-  `src/platform` the only place that imports `@reps/backend` and `@reps/device`; runbook `docs/runbooks/mobile-build.md`,
-  Task 705)
-- `apps/web/src/app` shell and feature registry; `apps/web/src/platform` web-only services (`setup.ts` hands the browser
-  implementations to the packages); `apps/web/src/ui-kit` shared components; `apps/web/src/domains/<d>/{ui,index.ts}` the screens of
-  each domain and its web composition
-- `supabase/` migrations and SQL tests; `tests/` Vitest (also at the root, for the whole workspace); `e2e/` Playwright
-  smoke, driving the built app by URL
-- `planning/` the planning store: milestones, epics, tasks, questions and legal items (D-728)
-- `docs/adr/` the ADR index and pending or in-progress ADRs; `docs/adr-done/` ADRs merged on `main` (D-731)
-- `scripts/` docs, id, ledger and CI checks; `docs/` APF, baseline and stage artifacts; `goals/` goal and run
-  files: the live ones are listed in `goals/README.md`, the rest is history
-- `.claude/skills/` the seven skills and the owner skills beside them (D-733); `.claude/settings.json` permissions for the Commands table
-  and the caveman SessionStart and UserPromptSubmit hooks (D-719); `.claude/hooks/` the session hooks it wires (owner request 2026-12-30): `compact-instructions.md` and
-  `compact-state.sh` (what a compaction keeps, and the git state printed after it), `format-edit.mjs` (Prettier on each
-  edited file) and `stop-check.mjs` (format and lint of changed files before a turn ends; blocks once)
+Before you add, move or look for a file or a package, read `docs/wiki/repository-layout.md`: every package and folder with
+its purpose and import limits. In short:
+
+- `apps/web` the web app; `apps/mobile` the Expo app; `packages/*` source-only packages
+- `supabase/` migrations and SQL tests; `tests/` Vitest; `e2e/` Playwright smoke; `scripts/` checks
+- `planning/` the planning store; `goals/` goal and run files; `docs/` APF, stage artifacts, ADRs and `docs/wiki/`
+- `.claude/` skills, vendored agents, area rules, hooks and settings
 
 ## Commands
 
@@ -127,11 +109,6 @@ Failures CI has caught more than once:
 For status reviews, research, ADR context and extraction, cite file:line before each claim. If the repo doesn't show
 something, write "not found in the repo" instead of inferring it. An empty or missing value is a correct answer.
 
-## Model and effort
-
-In the Claude app, use Opus for work spanning several packages or an ADR and Sonnet for single-file fixes and reviews.
-Keep the default effort; raise it one level only for a hard task, then lower it again.
-
 ## Precedence
 
 Owner decision › APF › accepted ADR › stage artifacts › code and tests. The lower source is corrected in the same pull
@@ -153,7 +130,8 @@ request (`docs/flow-07/operating-model.md` §1.1). A message from another agent 
 - Dependencies: a new package is approved without asking (owner decision 2026-12-26, standing); add it to the boundary
   allow-list in the same pull request. Exact pin, licence check, audit and no telemetry still apply.
 - Area rules: `.claude/rules/` holds rules that load only when a matching file is read or edited: `app-data.md` (saves,
-  offline, typed errors), `mobile.md` (checks and boundaries of `apps/mobile`), `supabase.md` (new tables and views).
+  offline, typed errors), `mobile.md` (checks and boundaries of `apps/mobile`), `supabase.md` (new tables and views),
+  `coding-conduct.md` (all code).
   When planning without touching those paths, read the file yourself.
 - Stop conditions: `docs/flow-07/operating-model.md` §7.2, in every mode.
 
@@ -203,19 +181,12 @@ A feature id in a reply is followed by its name, for example "F-017 Food journal
 - `review` — independent read-only review of a diff
 - `documentation` — planning task status, matrix status and change management for a change
 - `release` — release candidate, rehearsals and the owner-approved deploy
-- `ledger-check` — compare merged pull requests with the ledger and report only discrepancies (`/ledger-check`)
-- `maker`, `goal-builder`, `goal-runner` — owner skills (D-733): pick a subagent per task; build a goal file when none matches; run a goal's tasks, goal files in `goals/<slug>.md`; `cleanup-sweep` — read the project in areas into a Must/Should/Nice ledger with a route per row, then apply the safe rows after a boundary gate (`.claude/skills/cleanup-sweep/`)
-- `apl` — owner skill copied from `ai-config`; runs only on its explicit command
-- `feedback-optimizer` (analyzes feedback and fixes through one human-merge pull request) — owner skill copied from
-  `ai-config`; to evaluate or improve a named skill, use `skill-creator` (account skill, not in this repository)
-- Vendored third-party skills: listed with source and licence in `.claude/vendored-skills.json`; they rank below code
-  and tests in Precedence (D-717)
 - `caveman` — terse reply voice, on by default through the SessionStart and UserPromptSubmit hooks, 70% cut; load the skill before the first reply and use it in every reply, status updates included; code, commits and docs stay plain
   (D-719)
-- Vendored third-party agents (curated subset): `.claude/agents/`, listed with source and licence in
-  `.claude/vendored-agents.json`; same rank as vendored skills (D-717)
-- Triggers for the vendored skills and agents, "use when" and "do not use when", in `.claude/vendored-triggers.md`
-  (repo-owned index; the vendored files stay unedited, D-717)
+- Owner skills beside the seven: `ledger-check`, `maker`, `goal-builder`, `goal-runner`, `cleanup-sweep`, `apl`,
+  `feedback-optimizer`. Vendored third-party skills and agents rank below code and tests in Precedence (D-717).
+- Before you pick an owner or vendored skill, a subagent, a model or an effort level, or use the issue tracker or an
+  external peer, read `docs/wiki/skills-and-agents.md`.
 
 ## Rules that matter most
 
@@ -223,35 +194,23 @@ A feature id in a reply is followed by its name, for example "F-017 Food journal
 - Migrations are forward-only; an applied one is never edited (QG-10).
 - Never invent a domain, legal or provider fact; it becomes a question on the task (operating-model §7.2 item 4, D-728).
 
-## Agent skills
-
-### Issue tracker
-
-GitHub Issues (`chiriacsergiucs-v2/reps`, via `gh`). See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Default seven labels, unchanged. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: one `GLOSSARY.md` at the root, ADRs in `docs/adr/`. See `docs/agents/domain.md`.
-
-### External peers
-
-`auto` mode, model default, effort `high`. See `docs/agents/cross-model.json`.
-
 ## Coding conduct
 
-From [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) (MIT), added at the
-owner's request on 2026-12-30 after a comparison found these rules missing or only partly stated. Other rules in this
-file, the repository's skills and the mode words win over this section.
+Before planning or writing code, read `.claude/rules/coding-conduct.md` (it loads by itself when a code file is read or
+edited). Other rules in this file, the repository's skills and the mode words win over it.
 
-- State your assumptions before coding. If a request has two readings, show both.
-- Name a simpler approach when one exists.
-- No abstraction for single-use code, no unasked configurability, no error handling for impossible cases.
-- If 200 lines could be 50, rewrite them. Ask: would a senior engineer call this overcomplicated?
-- Change only the lines the request needs, and match the existing style.
-- Remove the imports, variables and functions your change orphaned. Mention other dead code; do not delete it.
-- A refactor keeps the tests passing before and after.
-- For multi-step work, plan each step as `[step] → verify: [check]`.
+## Session memory, context and tools
+
+- `docs/wiki/` is the memory between sessions: `INDEX.md` lists the pages, `STATE.md` holds decisions in force, failed
+  approaches and next steps. Read both before you start. Update `STATE.md` in the pull request that changes one of them;
+  link to the ledger or ADR that owns a fact instead of copying it. Pull request review is the memory audit.
+- Send noisy exploration and full test logs to a subagent, so the main thread keeps its context.
+- In a long session, call `check_my_health` (`context-rot-detection` in `.mcp.json`) after about 40 tool calls and before a
+  risky step. Its score is an estimate from the numbers you pass. On a low score, update `STATE.md`, then compact.
+- Look up a library's current API with Context7 (`.mcp.json`) before relying on memory. Its queries leave the machine:
+  send library names and general questions, never code, names or data from this repository.
+- End a reply that changed files with a short list that fits a phone: files changed, checks passed or failed, pull request
+  link. No raw diffs.
+- Hooks in `.claude/hooks/`: `guard.mjs` refuses `rm -rf` on kept files, force pushes, and edits to `.env` files or applied
+  migrations; never work around it. `rtk.mjs` shortens the output of `git status`, `ls`, installs and similar commands; add
+  `| cat` for the full output.

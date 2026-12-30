@@ -1201,7 +1201,7 @@ and, for an account with a client or a pending invitation, the trainer home (SCR
 | F-075 | Weekly workout adherence tags | not specified: conditional |
 | F-076 | Public trainer profile and offers | not specified here; built from Epic 76 (ADR-057) |
 | F-077 | Search trainers by format and location | not specified: deferred |
-| F-078 | Inquiries with accept or decline | not specified: deferred |
+| F-078 | Inquiries with accept or decline | not specified here; built from Epic 78 (ADR-057) |
 | F-079 | Availability, slot booking and rescheduling | not specified: deferred |
 | F-080 | Lead time and booking horizon for self-booking | not specified: deferred |
 | F-081 | Payments, reconciliation and refunds | not specified: deferred |

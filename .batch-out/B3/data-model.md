@@ -5,3 +5,8 @@
 energy, optional macros, optional default portion, revision). `food_trainer_template_sends`: template, relationship,
 client, trainer; deleted with the template or the relationship. Reads: the trainer, and a client with a send whose
 relationship is accepted. No client write; no grant is read. A saved copy is a `food_personal_foods` row.
+
+<!-- Task 502 -->
+`20261231600100_discovery_inquiries.sql`, additive. `discovery_inquiries`: inquirer (`account_id`), trainer, message (1 to
+2000), status (`sent`, `declined`), created and changed times. Read by those two accounts; no client write; cascade with
+either account.

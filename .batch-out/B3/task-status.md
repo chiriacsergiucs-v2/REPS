@@ -1,0 +1,3 @@
+- Task 317: acceptance 2 and 5 built (Question 888 answer: equal share of the day's kcal, 0.25 serving steps, 0.5..2). Recipes without kcal per serving keep the typed grams. Question 888 can be answered.
+- Task 1032: tables, commands and rules built (ADR-060); no client adapter or screen (Task 1033). Question 889 answered.
+- Task 502: scope change (F-078), ADR-057 revision, table, send and decline built; no client code. Question 890 answered.

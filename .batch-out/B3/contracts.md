@@ -5,3 +5,7 @@
 | `unsendTrainerTemplate` (`food_unsend_trainer_template`) | `templateId, clientId` | `{ templateId, clientId }` | `NotFound`, transport | Own sends; no health consent needed | operation id | `food_trainer_template_sends` | Task 1032 |
 | `copyTrainerTemplate` (`food_copy_trainer_template`) | `{ templateId, entryZone }` | `PersonalFood` | `Invalid`, `NotFound`, `consent_required`, transport | Sent to the caller, relationship accepted | operation id | `food_personal_foods` | Task 1032 |
 Exposed functions (§3): `food_save_trainer_template`, `food_delete_trainer_template`, `food_send_trainer_template`, `food_unsend_trainer_template`, `food_copy_trainer_template` (Task 1032).
+<!-- Task 502 -->
+| `sendInquiry` (`discovery_send_inquiry`) | `profileId, message` | `{ inquiryId, status }` | `Invalid` (message required, too_long), `NotFound` (absent, unpublished, own), transport | Signed in | operation id | `discovery_inquiries` | Task 502 (1) to (5) |
+| `declineInquiry` (`discovery_decline_inquiry`) | `inquiryId` | `{ inquiryId, status }` | `NotFound`, transport | The inquiry's trainer | operation id | `discovery_inquiries` | Task 502 (1), (4) |
+Exposed functions (§3): `discovery_send_inquiry`, `discovery_decline_inquiry` (Task 502).

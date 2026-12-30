@@ -48968,6 +48968,58 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1016,
+      "title": "Android home dashboard: cards take widths from the measured grid",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "apps/mobile/tests/ui/dashboard-grid-width.test.tsx failed before and passes after; mobile jest 155 suites pass. The owner screenshot (Samsung S24) shows the content-width cards the fix addresses. Not run on a device or emulator. Pull request #577, not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Owner report: on the Android home screen each block is on its own line. react-native-sortables wraps each card in a content-sized cell, so the percentage widths of the host did not resolve against the grid."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1017,
+      "title": "Android app closes when adding a food through the name search",
+      "epic": 5,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/domains/food/energy-hermes.test.ts failed before and passes after. Pull request #577, not merged yet. Not run on a device or emulator.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Owner report 2026-12-30. Not reproduced: no emulator in the cloud session, no crash log, and mobile jest runs on Node, not Hermes. Needs adb logcat output, the device model and the Android version."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Cause: formatEnergy passed a BigInt to Intl.NumberFormat.format; Hermes converts the argument with ToNumber, which throws on a BigInt. Owner's phone: Samsung S24; the server answered the search, then the app restarted."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

@@ -1,0 +1,3 @@
+- 392: built (not run). Folder, rows, EN-8 prefix. Parent: add `packages/domain-community: {}` to pnpm-lock importers. No package depends on it yet.
+- 426: built (not run). `public` auth value; no route uses it yet, so "absent from bundle" holds by the feature-constant convention.
+- 462: built (not run). Migration 20261231810000. SQL tests deferred. Legal 30 and 37 open; built as owner was told.

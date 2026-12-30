@@ -1,15 +1,18 @@
 // CMP-005 RouteGuard: signed-out visitors on a signed-in route go to sign-in with `next`; signed-in visitors on a
-// signed-out route go to the journal; a route whose feature is not enabled renders SCR-003. No capability is checked
+// signed-out route go to the journal; a `public` route renders for everyone and every route is signed-in unless it says
+// otherwise (Task 426); a route whose feature is not enabled renders SCR-003. No capability is checked
 // (UI-D01 as revised, RV3-009).
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { ENABLED_FEATURES, type FeatureId } from './features.ts';
 import { NotFound } from './NotFound.tsx';
+import type { RouteDef } from './route-def.ts';
 import { PATHS, screenKey } from './routes.ts';
 import { useRouter } from './router.tsx';
 import { useServices } from './services.tsx';
 
 export interface RouteGuardProps {
-  auth: 'signedIn' | 'signedOut' | 'any';
+  /** Defaults to `signedIn`: deny by default. */
+  auth?: RouteDef['auth'];
   features: ReadonlyArray<FeatureId>;
   children: ReactNode;
   /** The enabled features; defaults to this build's list (tests pass their own). */
@@ -17,7 +20,7 @@ export interface RouteGuardProps {
 }
 
 export function RouteGuard({
-  auth,
+  auth = 'signedIn',
   features,
   children,
   enabled = ENABLED_FEATURES,

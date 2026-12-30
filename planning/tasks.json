@@ -12955,11 +12955,12 @@
       "title": "Check the installed app at desktop width and list what remains",
       "epic": 187,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           45,
-          126
+          126,
+          866
         ],
         "tasks": [
           20,
@@ -12982,11 +12983,19 @@
           "T-192"
         ]
       },
-      "evidence": "",
+      "evidence": "Code reading only: docs/ui-inventory/desktop-width-check-2026-12-30.md. Criteria 1 and 2 not run (e2e); no defect found by reading; supported-device list is question 866.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-123 Web app access selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to in progress (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from in progress to partly done (built or read, not verified)"
         }
       ],
       "was": [
@@ -24032,7 +24041,7 @@
       "title": "Create the health domain folder and its boundary rows",
       "epic": 136,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49,
@@ -24050,8 +24059,21 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built on branch: packages/domain-health, boundary rows in tests/architecture/rules.ts, eslint.config.js and docs/flow-04/domains.md. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to in progress (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Owner 2026-12-30 (ADR-058): replaces 'No prediction' (PT-719, PT-721) with a next-period estimate, and 'no trainer path' (PT-719, PT-720, PT-722) with opt-in, per-part, read-only trainer sharing under a separate cycle consent."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from in progress to partly done (built or read, not verified)"
+        }
+      ],
       "was": [
         "PT-718"
       ],
@@ -24067,7 +24089,7 @@
       "title": "Add the cycle entries table with an owner-only policy",
       "epic": 136,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           58
@@ -24097,8 +24119,21 @@
           "T-224"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built on branch: supabase/migrations/20261231440000_health_cycle.sql, supabase/tests/health_cycle.sql, data_paths.json. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to in progress (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Owner 2026-12-30 (ADR-058): replaces 'No prediction' (PT-719, PT-721) with a next-period estimate, and 'no trainer path' (PT-719, PT-720, PT-722) with opt-in, per-part, read-only trainer sharing under a separate cycle consent."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from in progress to partly done (built or read, not verified)"
+        }
+      ],
       "was": [
         "PT-719"
       ],
@@ -24114,7 +24149,7 @@
       "title": "Add the cycle save and delete functions",
       "epic": 136,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           60
@@ -24139,8 +24174,21 @@
           "T-013"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built on branch: supabase/migrations/20261231440100_health_cycle_commands.sql and 20261231440200_health_cycle_export.sql. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to in progress (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Owner 2026-12-30 (ADR-058): replaces 'No prediction' (PT-719, PT-721) with a next-period estimate, and 'no trainer path' (PT-719, PT-720, PT-722) with opt-in, per-part, read-only trainer sharing under a separate cycle consent."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from in progress to partly done (built or read, not verified)"
+        }
+      ],
       "was": [
         "PT-720"
       ],
@@ -24156,7 +24204,7 @@
       "title": "Add the cycle model and data adapter",
       "epic": 136,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -24172,8 +24220,21 @@
           "T-176"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built on branch: packages/domain-health/src/{model,data}. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to in progress (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Owner 2026-12-30 (ADR-058): replaces 'No prediction' (PT-719, PT-721) with a next-period estimate, and 'no trainer path' (PT-719, PT-720, PT-722) with opt-in, per-part, read-only trainer sharing under a separate cycle consent."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from in progress to partly done (built or read, not verified)"
+        }
+      ],
       "was": [
         "PT-721"
       ],
@@ -24189,7 +24250,7 @@
       "title": "Add the cycle entry screen and history list",
       "epic": 136,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -24212,8 +24273,21 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built on branch: web screens (apps/web/src/domains/health), mobile screens (apps/mobile/src/features/health, route /cycle, trainer section on the client page), tests/find-it/health.test.tsx. Gaps in planning/test-gaps.md. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to in progress (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Owner 2026-12-30 (ADR-058): replaces 'No prediction' (PT-719, PT-721) with a next-period estimate, and 'no trainer path' (PT-719, PT-720, PT-722) with opt-in, per-part, read-only trainer sharing under a separate cycle consent."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from in progress to partly done (built or read, not verified)"
+        }
+      ],
       "was": [
         "PT-722"
       ],

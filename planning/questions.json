@@ -995,8 +995,9 @@
       "number": 50,
       "title": "Which folder and table prefix hold weight, measurements, cycle, digestion, medication, mood and the body profile?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-30: a new health domain, table prefix health_, separate from body and journal data (option b). ADR-058.",
+      "answeredOn": "2026-12-30",
       "was": [
         "PA-002"
       ],
@@ -1134,7 +1135,8 @@
       "title": "How does a new data kind or a new kind of relationship (specialist, friend, circle) enter the single authorization predicate?",
       "kind": "decision",
       "status": "answered",
-      "answer": "PA-010, PA-020 (2026-12-15): owner-only class, no trainer path (option b).\nPA-010, PA-020 for PF-099 (2026-12-15): the pilot operator stays outside the app (service role or SQL console);\n  PT-040 and PT-041 are not built.",
+      "answer": "PA-010, PA-020 (2026-12-15): owner-only class, no trainer path (option b).\nPA-010, PA-020 for PF-099 (2026-12-15): the pilot operator stays outside the app (service role or SQL console);\n  PT-040 and PT-041 are not built.\nOwner 2026-12-30, menstrual cycle data only (PF-043, ADR-058): the trainer reads the parts the athlete opts to share; this replaces the owner-only answer for this data.",
+      "answeredOn": "2026-12-30",
       "was": [
         "PA-010"
       ],
@@ -3703,6 +3705,15 @@
     {
       "number": 865,
       "title": "Reviewed diet plan content source (Task 450, PF-075, under OD-5): which source supplies the plan content, who reviews it, and under which licence? None is named in the repo, so no diet plan content is written before the owner supplies all three. Question 69 (generated meal plans are a rules-based function with no stored content) does not name a source for reviewed content.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 866,
+      "title": "Supported-device list for the release checklist (Task 136): which desktop browsers and widths, tablets and phones does the release support? Question 126 sets phones 360-430 px and tablets 768 and 820 px; it names no desktop target.",
       "kind": "decision",
       "status": "open",
       "answer": null,

@@ -53,6 +53,10 @@
 - **Revision 2026-12-30 (Tasks 497 to 499, ADR-057; change class C4):** discovery is no longer deferred: it gets
   `packages/domain-discovery` and `apps/web/src/domains/discovery` for F-076. Its EN-7 matrix row is added, empty. The
   diagram gains `discovery --> consent`, a feature-level edge for the reason above; consent leaves its Forbidden column.
+- **Revision 2026-12-30 (Task 361, ADR-058, owner decision; change class C4):** the `health` domain folder is created
+  (`packages/domain-health`), separate from food and strength because cycle data has its own consent. Its table prefix is
+  `health_` (EN-8), with SQL edges to identity and consent (the relationship a trainer read needs). Its TypeScript matrix
+  row is empty. The journal health consent functions `private.health_consent_*` predate the prefix and stay identity's.
 
 ## Method
 
@@ -93,12 +97,13 @@ identity and platform). Every domain may also use `packages/shared/src` (`@reps/
 | discovery | Trainer profiles that signed-in users read once published; later search, inquiries, booking; the Stories experiment; table prefix `discovery_` | **F-076**; conditional F-026; deferred F-077, F-078, F-079, F-080 | TrainerProfile; the rest is not modelled in this pass | A published profile shows only the text its trainer typed for it, to signed-in accounts only; an unpublished one is read by its owner alone (ADR-057). The public link exposes only published information; client journals stay private [B:474]. Excluded Stories fields disappear from image and link; no journal values in the URL [B:581]. | food, measurement, identity; consent at feature level only | strength, coaching, transfer, commerce |
 | commerce (deferred) | Payments, entitlements, offers | deferred F-081 to F-089 | not modelled in this pass | Confirmed payment grants one licence even with repeated notifications [B:557]. Two competing requests for the last slot give one reservation [B:555]. | discovery, identity | measurement, consent, food, strength, coaching, transfer |
 | social | Friends and support groups (Task 403); table prefix `social_` | **F-139** | FriendCode, Friendship, Group, Membership | A request needs acceptance before any visibility applies; a friend sees at most a display name, by the other side's choice; a person joins a group only by its owner's invitation; no journal read. | identity; consent and measurement at feature level only | food, strength, coaching, transfer, discovery, commerce |
+| health | Menstrual cycle tracking (Task 361, ADR-057); table prefix `health_` | **F-140** | CycleConsent, CycleEntry, CycleShare | Nothing is stored or read without the cycle consent; a trainer reads only shared parts and never writes; no value is logged. | identity, consent | food, strength, coaching, transfer, discovery, commerce, social |
 
 Owned by composition, which is not a domain (ADR-033): **F-098**, **F-120**, **F-121**, **F-122**, **F-123**, **F-124**,
 **F-134**, **F-137**, **F-138**.
 
 Feature count by assigned domain: identity 3, measurement 1, consent 7, food 57, strength 22, coaching 17, transfer 7,
-discovery 6, commerce 9, composition 9, social 1; total 139 (2026-12-26).
+discovery 6, commerce 9, composition 9, social 1, health 1; total 140 (2026-12-30).
 
 ### Notes on the edges
 
@@ -196,7 +201,7 @@ folder also may not reach a domain outside its row through the files of `feature
 
 | From | May import (V1) | Needed by |
 | --- | --- | --- |
-| identity, measurement, consent, food, strength, social, discovery | no other domain | — (`CATEGORIES` lives in the consent domain package, `packages/domain-consent/src/model`; measurement has a `src` folder since Task 115, a read-only operator model and port with no screen and no edge) |
+| identity, measurement, consent, food, strength, social, discovery, health | no other domain | — (`CATEGORIES` lives in the consent domain package, `packages/domain-consent/src/model`; measurement has a `src` folder since Task 115, a read-only operator model and port with no screen and no edge) |
 | coaching | strength, food, consent | F-090 (`SessionView`, `ClientFoodDayView`, `listSessions`, `getClientFoodDay`, `getConnection`), F-022 |
 | transfer | strength, food | `Exercise`, `normalizeExerciseName`, `searchExercises`, `createExercise` (F-023); `backendServer.listSessions`, `WorkoutSession` (F-060); food: the types `FoodEntry`, `EnergyUnit` (food export file builder, Task 97, Epic 142) |
 | `apps/web/src/app` | every domain's `index.ts` | routes and composition (ADR-015) |
@@ -224,6 +229,7 @@ flowchart TD
   strength["strength"]
   coaching["coaching"]
   transfer["transfer (import/export)"]
+  health["health"]
   discovery["discovery"]
   commerce["commerce (deferred)"]
   social["social"]
@@ -254,6 +260,8 @@ flowchart TD
   discovery --> identity
   commerce --> discovery
   commerce --> identity
+  health --> identity
+  health --> consent
   social --> identity
   social --> consent
   social --> measurement

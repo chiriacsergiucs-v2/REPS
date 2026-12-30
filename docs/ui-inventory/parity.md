@@ -24,6 +24,7 @@ screen exists in the app; it does not say the screen matches its drawing.
 | CSV import (5 steps), export | yes | yes | none |
 | Connections, invitations, sharing, trainer client pages | yes | yes | none |
 | Admin dashboard | yes | yes | none |
+| Menstrual cycle and the trainer's read of it (2026-12-30) | yes | yes | none |
 | Screens drawn for F-099 to F-138 with no code | not built | not built | the feature's own tasks |
 
 Not checked: that each native screen has the web's states, text keys and feature constants, and the dashboard widgets'

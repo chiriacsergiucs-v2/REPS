@@ -52,6 +52,9 @@ importers:
       '@reps/domain-food':
         specifier: workspace:*
         version: link:packages/domain-food
+      '@reps/domain-health':
+        specifier: workspace:*
+        version: link:packages/domain-health
       '@reps/domain-identity':
         specifier: workspace:*
         version: link:packages/domain-identity
@@ -166,6 +169,9 @@ importers:
       '@reps/domain-food':
         specifier: workspace:*
         version: link:../../packages/domain-food
+      '@reps/domain-health':
+        specifier: workspace:*
+        version: link:../../packages/domain-health
       '@reps/domain-identity':
         specifier: workspace:*
         version: link:../../packages/domain-identity
@@ -341,6 +347,9 @@ importers:
       '@reps/domain-food':
         specifier: workspace:*
         version: link:../../packages/domain-food
+      '@reps/domain-health':
+        specifier: workspace:*
+        version: link:../../packages/domain-health
       '@reps/domain-identity':
         specifier: workspace:*
         version: link:../../packages/domain-identity
@@ -513,6 +522,15 @@ importers:
       '@reps/device':
         specifier: workspace:*
         version: link:../device
+      '@reps/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/domain-health:
+    dependencies:
+      '@reps/backend':
+        specifier: workspace:*
+        version: link:../backend
       '@reps/shared':
         specifier: workspace:*
         version: link:../shared

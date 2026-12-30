@@ -9,8 +9,8 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'expo-router';
 import { useOnline } from '../../platform/network.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
-import { FEATURE_F_009, FEATURE_F_124, FEATURE_F_126 } from '../feature-constants.ts';
-import { NOTIFICATIONS_HREF } from '../routes.ts';
+import { FEATURE_F_009, FEATURE_F_124, FEATURE_F_126, FEATURE_F_140 } from '../feature-constants.ts';
+import { CYCLE_HREF, NOTIFICATIONS_HREF } from '../routes.ts';
 import { ABOUT_HREF, ACTIVITIES_HREF, ADMIN_HREF, EXPORT_HREF, IMPORT_HREF, PRIVACY_HREF } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { AccentSection } from './AccentSection.tsx';
@@ -67,6 +67,7 @@ export function AccountScreen({ afterWithdrawal }: { afterWithdrawal?: ReactNode
       {FEATURE_F_124 ? <AccentSection /> : null}
       <RestAlertSetting />
       <List>
+        {FEATURE_F_140 ? <ListRow title={t('account.cycle')} onPress={() => router.push(CYCLE_HREF)} /> : null}
         <ListRow title={t('account.import')} onPress={() => router.push(IMPORT_HREF)} />
         <ListRow title={t('account.export')} onPress={() => router.push(EXPORT_HREF)} />
         {FEATURE_F_009 ? (

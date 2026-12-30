@@ -27,6 +27,7 @@
     "@reps/domain-consent": "workspace:*",
     "@reps/domain-discovery": "workspace:*",
     "@reps/domain-food": "workspace:*",
+    "@reps/domain-health": "workspace:*",
     "@reps/domain-identity": "workspace:*",
     "@reps/domain-measurement": "workspace:*",
     "@reps/domain-social": "workspace:*",

@@ -147,6 +147,7 @@ the owner selects V1 scope later (APF line 14).
 | F-137 | Share a day or meal as an image | composition | v1-standalone | — | 0 | F-001, F-017 | low |
 | F-138 | Cross-platform Premium entitlement | composition | v1-standalone | — | 0 | F-001, F-003, F-013 | low |
 | F-139 | Friends and support groups | social | v1-standalone | — | 0 | F-001, F-003, F-013 | low |
+| F-140 | Menstrual cycle tracking | health | v1-standalone | — | 0 | F-001, F-003, F-020, F-021 | low |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
 
@@ -157,7 +158,7 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 9 |
-| v1-standalone | 65 |
+| v1-standalone | 66 |
 | v1-prereq | 17 |
 | conditional | 29 |
 | deferred | 14 |
@@ -544,3 +545,4 @@ which depend on decisions still open:
 > Revision 2026-12-26 (owner decision, change class C5, coaching, social): moved F-073, *Schedule a recurring client questionnaire*, from conditional to v1-standalone (score unchanged; B:855 stays noted), and added the owner-added feature F-139, *Friends and support groups* (social; v1-standalone; not rated, coverage 0; Epic 177). The owner acknowledged the open legal items 30 and 38 and the missing rate limit and trainer read rule. The top-10 table and the domain totals are not recomputed.
 
 > Revision 2026-12-30 (owner decision, change class C5, discovery): moved F-076, *Public trainer profile and offers*, from deferred to v1-standalone (score 55 to 54: it now depends on F-003 and F-013 as every V1 feature does; Epic 76, ADR-057). A published profile is read by signed-in users only. The owner acknowledged the legal warning; Legal 30 and 43 stay open. The top-10 table and the domain totals are not recomputed.
+> Revision 2026-12-30 (owner decision, change class C5, health): added the owner-added feature F-140, *Menstrual cycle tracking* (PF-043; health; v1-standalone; not rated, coverage 0; ADR-058). The top-10 table and the domain totals are not recomputed.

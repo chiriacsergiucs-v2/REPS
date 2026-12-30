@@ -172,6 +172,7 @@
 | SCR-120 | Support group | `/cont/prieteni/grup/:grupId` | social | F-139 | page |
 | SCR-121 | Trainer profile editor | `/cont/profil-antrenor` | discovery | F-076 | page |
 | SCR-122 | Trainer profile | `/antrenor/:profilId` | discovery | F-076 | page |
+| SCR-123 | Menstrual cycle | `/cont/ciclu` | health | F-140 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3166,6 +3167,14 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **Objective:** a published profile as any signed-in user reads it; a withdrawn one looks like one that never existed (Task 499, Epic 76).
 - **Features:** F-076. **Route:** RT-97 (signed in; signed out leads to SCR-001 with `next`).
 - **Data dependencies:** `getPublishedProfile` (C-DI-04).
+
+## SCR-123 Menstrual cycle
+
+- **Objective:** the athlete gives the cycle consent, logs one day (period start and end, flow, symptoms, note), reads the history and the estimated next period, and chooses per trainer and per part what is shared; the entry is a link on SCR-002 (Tasks 365, ADR-058).
+- **Features:** F-140. **Route:** RT-98 (signed in); phone app `/cycle`.
+- **States:** no consent or withdrawn (consent text only, plus delete all when withdrawn); given (estimate, entry, history, sharing, withdraw, delete all). The estimate shows from 3 logged period starts and is labelled as not medical advice.
+- **Trainer view:** a section on SCR-042, read only, with the shared parts only; absent when nothing is shared or the device is offline.
+- **Copy:** `packages/i18n/src/ro-health.ts`, all proposed; the consent text waits for the owner's approval.
 
 ## Copy register
 

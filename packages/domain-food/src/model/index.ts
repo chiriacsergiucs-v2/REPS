@@ -295,6 +295,21 @@ export {
   type MealPlanSource,
   type PlannedSlot,
 } from './plan.ts';
+// Day checklist (Task 447).
+export {
+  orderPlanDayItems,
+  PLAN_DAY_KINDS,
+  PLAN_DAY_LABEL_MAX,
+  togglePlanDayItem,
+  validatePlanDayLabel,
+  type PlanDayError,
+  type PlanDayField,
+  type PlanDayItem,
+  type PlanDayItemState,
+  type PlanDayKind,
+  type PlanDayNewItem,
+  type PlanDayStateChange,
+} from './plan-day.ts';
 // Prep session (Task 178, F-114).
 export {
   buildPrepSession,

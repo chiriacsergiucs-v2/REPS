@@ -65,6 +65,10 @@ begin
     from (
       select p.* from public.discovery_trainer_profiles p
        where p.published
+         -- A blocked pair is absent, as discovery_send_inquiry answers it.
+         and not exists (select 1 from public.social_blocks k
+                           join public.social_blocks o on o.block_id = k.block_id and o.account_id <> k.account_id
+                          where k.account_id = auth.uid() and o.account_id = p.account_id)
          and (v_format is null or lower(p.format) = v_format)
          and (v_area is null or lower(p.area) = v_area)
        order by p.name, p.profile_id

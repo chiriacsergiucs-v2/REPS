@@ -74,6 +74,10 @@ begin
   select * into p from public.food_meal_plans where id = p_plan_id and source = 'generator';
   if not found then return; end if;
   delete from public.food_plan_day_items where plan_id = p.id and state = 'planned';
+  -- A newer generated plan of the same week replaces the planned meals of the older one.
+  delete from public.food_plan_day_items x using public.food_meal_plans o
+   where x.plan_id = o.id and o.client_id = p.client_id and o.week_start = p.week_start and o.id <> p.id
+     and o.source = 'generator' and x.state = 'planned';
   for r in
     with wanted as (
       select p.week_start + (i.weekday - 1) as day, i.meal_slot_id,

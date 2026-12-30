@@ -23,6 +23,8 @@
     "discovery_follows",
     "discovery_badges_earned",
     "discovery_published_posts",
+    "discovery_post_reports",
+    "discovery_post_comment_list",
     "coaching_plans",
     "coaching_plan_versions",
     "coaching_plan_assignments",

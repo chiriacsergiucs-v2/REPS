@@ -449,6 +449,8 @@ gated by it. An account id never leaves the database: a member is named by `memb
 | C-CO-23 | `listCircleEvents` | query | member | `{ profileId; limit: 1 to 100 (the client sends 100) }` → `{ events: { id; kind; occurredAt; recordedRole; recordedByMe: boolean }[] }`, newest first, only the kinds the caller may read; the recorder's account id is not answered and no client role may select `actor_id` | `Invalid<'limit'>` (`out_of_range`), `Unauthenticated` | `private.can_read` per event kind, so none without the guardian's consent | — | `consent_circle_events_list` | — |
 | C-CO-24 | `circleRoster` | query | guardian | `{ circleId }` → `{ members: { memberId; role }[] (not the guardian); invitations: { invitationId; role }[] (open and unexpired) }` | `NotFound`, `Unauthenticated` | Guardian only | — | `consent_circle_roster` | — |
 | C-CO-25 | `listSharingByRecipient` | query | client | — → relationship, trainer name, category, state, version, changedAt, window | transport | Client only | — | view `consent_sharing_by_recipient` | Task 1039 |
+| C-CO-26 | `saveCoachingPlan`, `deleteCoachingPlan` | command | signed-in | name, exercises, note, base revision → plan; `planId` | `Invalid`, `NotFound`, `StaleRevision`, transport | Own plan | operation id | `coaching_save_plan`, `coaching_delete_plan` | Task 1020 |
+| C-CO-27 | `assignCoachingPlan`, `unassignCoachingPlan` | command | trainer | `planId, clientId, dueDate`; `assignmentId` → assignment | `Invalid` (dueDate), `NotFound` (no accepted relationship), transport | The trainer of an accepted relationship | operation id | `coaching_assign_plan`, `coaching_unassign_plan` | Task 1020 |
 
 Decline (F-020 A1) has no contract: it leaves the screen and changes nothing on the server (SM-1 row 7). FLOW 05's
 `declineInvitation` / `useDeclineInvitation` are not contracts; whether a declined invitation is recorded is OPEN-324
@@ -864,6 +866,8 @@ export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | De
 | C-DI-12 | `createShareLink` | command | signed-in | `{ excludedFields: string[] }` → `{ linkId, token, excludedFields }` | `Invalid` (excludedFields), transport | Own link | operation id | `discovery_create_share_link`; `discovery_share_links` | Task 1024 |
 | C-DI-13 | `continueFromShare` | command | signed-in | `token` → `{ counted }` | `NotFound`, transport | Signed in; own link not counted | operation id | `discovery_continue_from_share`; `discovery_share_attributions` | Task 1024 |
 | C-DI-14 | `listPublishedPosts` | query | public | — → `{ postId, authorHandle, authorName, title, body, publishedAt }` | transport | Published posts, signed out too (Question 59) | — | view `discovery_published_posts` | Task 462 |
+| C-DI-15 | `publishPost`, `hidePost`, `deletePost` | command | signed-in | post texts, publish flag, base revision → post | `Invalid`, `NotFound`, `StaleRevision`, transport | Own post | operation id | `discovery_publish_post`, `discovery_hide_post`, `discovery_delete_post` | Task 463 |
+| C-DI-16 | `commentPost`, `savePost`, `followAuthor`, `reportPost` | command | signed-in | `postId` or `authorHandle` and the value → result | `Invalid`, `NotFound` (also a blocked pair), transport | Signed in | operation id | `discovery_comment_post`, `discovery_save_post`, `discovery_follow_author`, `discovery_report_post` | Task 463 |
 
 ### 2.9 social (F-139)
 

@@ -1,8 +1,9 @@
-// The presentation page at /REPS/dashboard/ (scripts/build-presentation.mjs) shows the plan without any sign of
-// delivery state, and never names its audience (owner instruction 2026-12-16).
+// The presentation page at /REPS/dashboard/ (scripts/build-presentation.mjs) shows the plan with its status (owner
+// decision 2026-12-30), carries no evidence or history, and never names its audience (owner instruction 2026-12-16).
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { buildPresentation, HIDDEN_EPICS } from '../../scripts/build-presentation.mjs';
+import { webFlows } from '../../scripts/lib/web-flows.mjs';
 
 const html = buildPresentation('.');
 const data = JSON.parse(/<script type="application\/json" id="data">\s*([\s\S]*?)\s*<\/script>/.exec(html)[1]);
@@ -27,6 +28,14 @@ describe('presentation page', () => {
     }
     const planned = planning.filter((task) => task.status !== 'dropped' && !HIDDEN_EPICS.has(task.epic));
     expect(data.tasks.map((task) => task.n)).toEqual(planned.map((task) => task.number));
+  });
+
+  test('shows the status per milestone and every web flow of the inventory', () => {
+    const section = /<section class="pz-sec" id="stare"[\s\S]*?<\/section>/.exec(html)[0];
+    const shown = planning.filter((task) => task.status !== 'dropped' && !HIDDEN_EPICS.has(task.epic));
+    const done = shown.filter((task) => task.status === 'done').length;
+    expect(section).toMatch(new RegExp(`<th scope="row">Toate</th><td>${done}</td>`));
+    for (const flow of webFlows('.').flows) expect(section).toContain(flow.name.replace(/&/g, '&amp;'));
   });
 
   test('lists the four milestones in order, each with a Romanian description', () => {

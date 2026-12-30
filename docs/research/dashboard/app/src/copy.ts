@@ -221,6 +221,13 @@ const table = {
   exportThen: ['Apoi rulează', 'Then run'],
   // the feature map
   navMap: ['Hartă', 'Map'],
+  navFlows: ['Fluxuri', 'Flows'],
+  flowsTitle: ['Fluxuri web', 'Web flows'],
+  flowsLead: ['{n} fluxuri, cu starea și testele lor.', '{n} flows, with their status and tests.'],
+  flowsMissing: ['Fără cod', 'No code yet'],
+  flowsNotReviewed: ['Neverificat', 'Not reviewed'],
+  overallStatus: ['Stare generală: {n} sarcini', 'Overall status: {n} tasks'],
+  seeFlows: ['Vezi cele {n} fluxuri web', 'See the {n} web flows'],
   mapTitle: ['Harta funcțiilor', 'Feature map'],
   mapLead: [
     'Fiecare casetă este o funcție (epic). Apasă pe ea ca să vezi tot lanțul pe care îl deschide și de ce are nevoie. „Gata” înseamnă starea din planificare, nu o verificare a codului.',

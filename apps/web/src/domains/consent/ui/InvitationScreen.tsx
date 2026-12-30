@@ -33,6 +33,8 @@ export interface InvitationScreenProps {
   onUnusable?: () => void;
   /** Leave an unusable invitation and type another code (SCR-031). */
   onEnterCode?: () => void;
+  /** SCR-030, where an accept that may have landed shows. */
+  connectionsHref: string;
   /** The SCR-033 href of an existing connection with this trainer, when one is listed. */
   sharingHrefFor: (trainerEmail: string) => Promise<string | null>;
 }
@@ -52,6 +54,8 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
   const [operationId, setOperationId] = useState<OperationId | null>(null);
   const [busy, setBusy] = useState(false);
   const [acceptError, setAcceptError] = useState<string | null>(null);
+  // An accept with no answer may have connected already: "Refuz" would then claim what is not true.
+  const [maybeAccepted, setMaybeAccepted] = useState(false);
   const [connectedHref, setConnectedHref] = useState<string | null>(null);
   const alreadyConnected =
     (view.kind === 'preview' && view.preview.alreadyConnected) || initial?.error?.kind === 'already_connected';
@@ -123,10 +127,12 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     }
     const e = result.error;
     if (e.kind === 'unconfirmed') {
+      setMaybeAccepted(true);
       setAcceptError(t('state.unconfirmed'));
       return;
     }
     // A definitive answer: the next press is a new intended action. Offline sent nothing, so a held id stays.
+    if (e.kind !== 'offline') setMaybeAccepted(false);
     if (e.kind !== 'offline' || !operationId) setOperationId(null);
     if (e.kind === 'offline') setAcceptError(t('error.offlineWrite'));
     else if (e.kind === 'already_connected') setView({ ...view, preview: { ...view.preview, alreadyConnected: true } });
@@ -199,9 +205,15 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
         <Button variant="primary" busy={busy} onPress={() => void accept()}>
           {acceptError === t('state.unconfirmed') ? t('action.retry') : t('inv.accept')}
         </Button>
-        <Button variant="secondary" onPress={props.onDeclined}>
-          {t('inv.decline')}
-        </Button>
+        {maybeAccepted ? (
+          <a className="link" href={props.connectionsHref}>
+            {t('conn.title')}
+          </a>
+        ) : (
+          <Button variant="secondary" onPress={props.onDeclined}>
+            {t('inv.decline')}
+          </Button>
+        )}
       </div>
     </div>
   );

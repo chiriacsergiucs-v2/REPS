@@ -22,7 +22,15 @@ import {
   type SeriesDay,
 } from '../../domains/food/index.ts';
 import { EPLEY_MODEL, PlatesDialog, type Equipment, type Exercise } from '../../domains/strength/index.ts';
-import { Button, EmptyState, LineChart, readFailureText, type ChartPoint, ReadError } from '../../ui-kit/index.ts';
+import {
+  Button,
+  EmptyState,
+  LineChart,
+  readFailureText,
+  type ChartPoint,
+  ReadError,
+  useToast,
+} from '../../ui-kit/index.ts';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
@@ -59,7 +67,7 @@ export function WeekCalories(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
   return (
-    <Loaded read={() => foodSeriesReads.getDailySeries(addDays(ctx.today, -6), ctx.today)}>
+    <Loaded key={ctx.today} read={() => foodSeriesReads.getDailySeries(addDays(ctx.today, -6), ctx.today)}>
       {(days: SeriesDay[]) => {
         const series = energySeries(days);
         if (series.length === 0) return <EmptyState text={tWidgets('widgets.week.empty')} />;
@@ -100,6 +108,7 @@ function RepeatLast({
   reload: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const toast = useToast();
   const food = entry.foodName ?? tWidgets('widgets.repeat.unnamed');
   return (
     <>
@@ -111,8 +120,14 @@ function RepeatLast({
         open={open}
         entry={entry}
         onClose={() => setOpen(false)}
-        onRepeated={() => {
+        onRepeated={(created) => {
           setOpen(false);
+          // The copies go to other days, so today's widget looks unchanged: say what was saved.
+          const text =
+            created.length === 1
+              ? t('food.repeat.savedOne')
+              : t('food.repeat.savedMany', { n: String(created.length) });
+          toast.show({ text, tone: 'ok' });
           reload();
         }}
       />
@@ -125,7 +140,7 @@ export function RepeatRecent(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
   return (
-    <Loaded read={() => ctx.data.getFoodDay({ date: ctx.today, accountId: ctx.accountId })}>
+    <Loaded key={ctx.today} read={() => ctx.data.getFoodDay({ date: ctx.today, accountId: ctx.accountId })}>
       {(day, reload) => {
         const entry = day.entries[day.entries.length - 1];
         return entry ? (

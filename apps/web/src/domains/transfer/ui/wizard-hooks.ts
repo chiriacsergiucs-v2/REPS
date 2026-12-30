@@ -2,6 +2,7 @@
 // the two hooks that bind the store to React live here. The routes `/cont/import/*` are separate screens, so the state is dropped once
 // none is mounted.
 import { useEffect, useSyncExternalStore } from 'react';
+import type { TransferContext } from './shared.tsx';
 import {
   adoptAccount,
   initialWizard,
@@ -38,4 +39,12 @@ export function useWizard(accountId: AccountId): WizardState {
   useEffect(() => mountWizard(), []);
   const snapshot = useSyncExternalStore(subscribeWizard, wizardState);
   return snapshot.accountId === accountId ? snapshot : initialWizard(accountId);
+}
+
+/** An import sent and not answered keeps its rows: an earlier step leads back to the preview, where it is retried. */
+export function useHeldImport(ctx: TransferContext, state: WizardState): void {
+  const held = state.phase !== 'editing';
+  useEffect(() => {
+    if (held) ctx.nav.go(ctx.nav.preview, { replace: true });
+  }, [held, ctx.nav]);
 }

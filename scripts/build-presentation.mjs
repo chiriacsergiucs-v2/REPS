@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Builds the presentation page published at /REPS/dashboard/ (the technical dashboards live under
 // /REPS/dashboard-technical/, .github/workflows/pages.yml). Usage: node scripts/build-presentation.mjs <out.html>.
-// The page shows the four milestones, the design choices, a task-to-milestone picker, the theme picker and every
-// drawn screen. It must show no sign of delivery state: the data embedded below is an allow-list of fields (task
-// number, title, epic, milestone), never status, evidence or history; dropped tasks are not planned work and the tooling epics
-// (HIDDEN_EPICS) are internal, so both are left out. tests/docs/presentation.test.mjs checks both.
+// The page shows the delivery status (task counts per milestone and the web flows, owner decision 2026-12-30, which
+// replaces the one of 2026-12-16 to show none), the four milestones, the design choices, a task-to-milestone picker, the
+// theme picker and every drawn screen. The embedded data stays an allow-list of fields (task number, title, epic,
+// milestone), never evidence or history; dropped tasks are not planned work and the tooling epics (HIDDEN_EPICS) are
+// internal, so both are left out. tests/docs/presentation.test.mjs checks this.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { isMain } from './lib/is-main.mjs';
+import { webFlows } from './lib/web-flows.mjs';
 
 const TEMPLATE = 'scripts/presentation/page.template.html';
 const DRAWINGS = 'docs/ui-inventory/drawings';
@@ -94,6 +96,54 @@ function boards(root) {
 
 const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+// The status section: written into the page at build time, so it needs no script and no data in the data block.
+const STATUSES = [
+  ['done', 'Gata'],
+  ['partly done', 'Parțial'],
+  ['in progress', 'În lucru'],
+  ['todo', 'De făcut'],
+];
+
+function statusSection(root) {
+  const tasks = readJson(`${root}/planning/tasks.json`).tasks.filter(
+    (t) => t.status !== 'dropped' && !HIDDEN_EPICS.has(t.epic),
+  );
+  const row = (name, list) =>
+    `<tr><th scope="row">${escAttr(name)}</th>` +
+    STATUSES.map(([s]) => `<td>${list.filter((t) => t.status === s).length}</td>`).join('') +
+    `<td>${list.length}</td></tr>`;
+  const counts = milestones(root).map((m) =>
+    row(
+      m.name,
+      tasks.filter((t) => t.milestone === m.id),
+    ),
+  );
+  const { flows, missing, notReviewed } = webFlows(root);
+  const table = (label, head, body) =>
+    `<div class="pz-wrap" style="margin-bottom: 16px"><table class="pz-t" aria-label="${label}"><thead><tr>` +
+    head.map((h) => `<th scope="col">${h}</th>`).join('') +
+    `</tr></thead><tbody>${body}</tbody></table></div>`;
+  return (
+    table(
+      'Stare pe etape',
+      ['Etapa', ...STATUSES.map(([, label]) => label), 'Total'],
+      counts.join('') + row('Toate', tasks),
+    ) +
+    '<h3 id="fluxuri">Fluxuri web</h3><p class="pz-note">Textele sunt în limba engleză, ca în sursă.</p>' +
+    table(
+      'Fluxuri web',
+      ['Flux', 'Funcții', 'Stare'],
+      flows
+        .map(
+          (f) =>
+            `<tr><th scope="row">${escAttr(f.name)}</th><td>${escAttr(f.features)}</td><td>${escAttr(f.status)}</td></tr>`,
+        )
+        .join(''),
+    ) +
+    `<p class="pz-note">${escAttr(missing)}</p><p class="pz-note">${escAttr(notReviewed)}</p>`
+  );
+}
+
 export function buildPresentation(root = '.') {
   const { tasks, epics } = tasksAndEpics(root);
   const bs = boards(root);
@@ -111,6 +161,7 @@ export function buildPresentation(root = '.') {
   const templates = bs.map((b) => `<template data-f="${escAttr(b.file)}">${b.markup}</template>`).join('\n');
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
   return readFileSync(`${root}/${TEMPLATE}`, 'utf8')
+    .replace('<!--@@STATUS@@-->', () => statusSection(root))
     .replace('@@DATA@@', () => json)
     .replace('<!--@@TEMPLATES@@-->', () => templates);
 }

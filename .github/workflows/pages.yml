@@ -2,8 +2,8 @@ name: Pages
 # Publishes the production build of the app at the repository's GitHub Pages URL (ADR-018; owner instruction
 # 2026-12-09: "Deploy prod build", app at /REPS/, no backend yet), the FLOW 08 dashboard at /REPS/dashboard-technical/
 # and the feature-plan dashboard (docs/research/dashboard/README.md) at /REPS/dashboard-technical/plan/. The original
-# route /REPS/dashboard/ shows the presentation page (scripts/build-presentation.mjs): milestones and design choices, no
-# delivery state (owner instruction 2026-12-16).
+# route /REPS/dashboard/ shows the presentation page (scripts/build-presentation.mjs): status, milestones and design
+# choices (status since the owner decision of 2026-12-30).
 # Deploy (deploy.yml) starts it after the staging migrations and S6 of a `main` deploy succeed, with that sha, which is
 # published only while it is still the `main` tip (deploy-guard.mjs --tip); or it runs by hand. Its own run number stays
 # the build number (VITE_CLIENT_BUILD, environments-and-operations.md §10). Owner instruction

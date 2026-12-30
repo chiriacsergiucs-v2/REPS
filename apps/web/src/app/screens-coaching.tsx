@@ -152,6 +152,7 @@ function InvitationRoute(): ReactElement | null {
           navigate(PATHS.journal, { replace: true });
         }}
         sharingHrefFor={sharingHrefFor}
+        connectionsHref={href('/conexiuni')}
       />
     </div>
   );

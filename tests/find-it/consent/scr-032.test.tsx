@@ -172,6 +172,9 @@ describe.each(WIDTHS)('SCR-032 at %i px', (width) => {
     await user.click(await screen.findByRole('button', { name: t('inv.accept') }));
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText(t('state.unconfirmed'))).toBeTruthy();
+    // The accept may have landed: nothing offers to decline it, and SCR-030 shows whether it did.
+    expect(screen.queryByRole('button', { name: t('inv.decline') })).toBeNull();
+    expect(within(screen.getByRole('main')).getByRole('link', { name: t('conn.title') })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: t('action.retry') }));
     await waitFor(() => expect(appPath()).toBe('/jurnal'));
     expect(consent.connections).toHaveLength(1);

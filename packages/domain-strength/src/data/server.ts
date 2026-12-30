@@ -285,7 +285,12 @@ export const backendServer: StrengthServer = {
       { p_session_id: sessionId, p_base_revision: baseRevision, p_session: { sessionDate, sets } },
       { ...opts, overwrites: overwrites('session', sessionId) },
     );
-    return done.ok ? ok(toSession(done.value)) : done;
+    if (done.ok) return ok(toSession(done.value));
+    // The stale answer carries the current session in the same form as every other read.
+    const { error } = done;
+    return error.kind === 'stale_revision' && 'current' in error
+      ? err({ ...error, current: toSession(error.current as RawSession) } as typeof error)
+      : done;
   },
   async setSessionDeleted({ sessionId, baseRevision, deleted }, opts) {
     const done = await runCommand<RawSession | DeletedSession, StrengthError>(

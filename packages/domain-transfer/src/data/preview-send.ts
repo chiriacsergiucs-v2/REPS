@@ -4,6 +4,7 @@ import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { IanaZone } from '@reps/shared/time';
 import { buildImportPayload, mappingOf, type PreviewRow, type RowFix } from '../model/index.ts';
 import type { TransferData } from './index.ts';
+import { importSessionGeneration, keepRefusedImport, keepSentImport } from './import-session.ts';
 import { updateWizard, wizardState } from './wizard-store.ts';
 
 export function fixImportRow(rowNumber: number, change: RowFix): void {
@@ -48,7 +49,17 @@ export async function sendPendingImport(
   if (!pending) return;
   updateWizard({ phase: 'sending' });
   on.sending();
+  const generation = importSessionGeneration();
   const answer = await data.importWorkouts(pending.payload, { operationId: pending.operationId, accountId });
+  // The wizard was left while the send was in flight: the answer is kept like a launch resend's (SCR-050 says it), and
+  // the screen the person moved to stays. An unknown outcome is resent at the next launch from the device record.
+  if (wizardState().pending?.operationId !== pending.operationId) {
+    if (importSessionGeneration() !== generation) return; // signed out meanwhile
+    if (answer.ok) keepSentImport(accountId, answer.value);
+    else if (!['offline', 'unconfirmed', 'unauthenticated'].includes(answer.error.kind))
+      keepRefusedImport(accountId, answer.error.kind === 'consent_required' ? 'consent' : 'rejected');
+    return;
+  }
   if (answer.ok) {
     updateWizard({ result: answer.value, phase: 'editing', pending: null });
     on.stored();

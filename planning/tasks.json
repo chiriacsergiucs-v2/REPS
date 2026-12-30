@@ -48393,7 +48393,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/ui/coaching/edit-keeps-text.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/ui/coaching/edit-keeps-text.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Merged in pull request #573.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48419,7 +48419,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/app/dashboard-edit.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/app/dashboard-edit.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Merged in pull request #573.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48443,7 +48443,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/transfer/import-draft.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/transfer/import-draft.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Merged in pull request #573.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48467,7 +48467,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/app/client-page-load-more.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/app/client-page-load-more.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Merged in pull request #573.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48491,7 +48491,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/identity/appearance-admin.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/identity/appearance-admin.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Merged in pull request #573.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48515,7 +48515,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/consent/scr-041-invite-link.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/consent/scr-041-invite-link.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Merged in pull request #573.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48539,7 +48539,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "e2e/trends.spec.ts passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "e2e/trends.spec.ts passes; web flow inventory docs/ui-inventory/web-flows.md. Merged in pull request #573.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48563,7 +48563,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/app/scr-065-history.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/app/scr-065-history.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Merged in pull request #573.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48587,7 +48587,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/transfer/activity-screens.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/transfer/activity-screens.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Merged in pull request #573.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48611,7 +48611,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/food/scan-screen.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/food/scan-screen.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Merged in pull request #573.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48635,7 +48635,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/app/scr-063-picture.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/app/scr-063-picture.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Merged in pull request #573.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48659,11 +48659,227 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/domains/transfer/export-food-chunk.test.ts passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/domains/transfer/export-food-chunk.test.ts passes; web flow inventory docs/ui-inventory/web-flows.md. Merged in pull request #573.",
       "history": [
         {
           "date": "2026-12-30",
           "note": "Web flow stabilization run, second review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1007,
+      "title": "Leaving an import while it sends keeps the result and the screen",
+      "epic": 23,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/domains/transfer/preview-send.test.ts passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run, third review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1008,
+      "title": "An invitation accept with no answer offers no decline",
+      "epic": 20,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/consent/scr-032.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run, third review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1009,
+      "title": "Home widgets read the new day and confirm a repeat",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/app/client-home-widgets.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run, third review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1010,
+      "title": "A saved layout can be renamed after it changed elsewhere",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/app/dashboard-layout-tools.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run, third review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1011,
+      "title": "A cancelled invitation takes its link off the screen",
+      "epic": 20,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/consent/scr-041.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run, third review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1012,
+      "title": "An import exercise picked by hand can be changed",
+      "epic": 23,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/transfer/scr-052.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run, third review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1013,
+      "title": "An unanswered import keeps the earlier steps closed",
+      "epic": 23,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/transfer/scr-053.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run, third review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1014,
+      "title": "A stale session revise returns the current session as read",
+      "epic": 18,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/domains/strength/data-server.test.ts passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run, third review pass; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1015,
+      "title": "Both published dashboards show the delivery status and the web flows",
+      "epic": 193,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/docs/presentation.test.mjs, tests/ui/dashboard and tests/research pass; pnpm plan:build succeeds. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Owner decision: the presentation page /dashboard/ shows delivery status too; this replaces the instruction of 2026-12-16."
         }
       ],
       "was": [],

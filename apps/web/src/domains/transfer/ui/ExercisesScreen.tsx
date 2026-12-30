@@ -10,13 +10,14 @@ import type { Exercise } from '@reps/domain-strength';
 import { distinctLabels, suggestExactMatches } from '@reps/domain-transfer/model';
 import { pluralText, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import { rowsOf, stepReady, updateWizard } from '@reps/domain-transfer';
-import { useWizard } from './wizard-hooks.ts';
+import { useHeldImport, useWizard } from './wizard-hooks.ts';
 import './transfer.css';
 
 type Choice = 'suggested' | 'choose' | 'new' | 'leave';
 
 export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const state = useWizard(ctx.accountId);
+  useHeldImport(ctx, state);
   const ready = stepReady(state, 3);
   const [exercises, setExercises] = useState<Exercise[] | 'loading' | 'failed' | 'truncated'>('loading');
   const [picking, setPicking] = useState<string | null>(null);
@@ -111,6 +112,15 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
                     options={options}
                     onChange={(choice) => onChoice(label, choice)}
                   />
+                  {chosenOther && !suggested ? (
+                    <Button
+                      variant="text"
+                      accessibleName={t('a11y.itemAction', { action: t('import.exChange'), item: label })}
+                      onPress={() => setPicking(label)}
+                    >
+                      {t('import.exChange')}
+                    </Button>
+                  ) : null}
                   {unlinked ? <p className="field__hint">{t('import.exUnlinkedNote')}</p> : null}
                 </div>
               </li>

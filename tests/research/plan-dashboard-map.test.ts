@@ -66,6 +66,7 @@ function planningOf(over: Partial<Planning>): Planning {
     legal: [],
     legalFindings: null,
     map: { ready: [], next: [], screens: [] },
+    web: { flows: [], missing: '', notReviewed: '' },
     ...over,
   };
 }

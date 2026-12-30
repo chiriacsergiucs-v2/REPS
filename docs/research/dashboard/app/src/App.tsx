@@ -9,6 +9,7 @@ import { Search } from './components/Search.tsx';
 import { Empty, formatDate } from './components/ui.tsx';
 import { Competitors, CatalogueDetail, RawDetail } from './views/Competitors.tsx';
 import { EpicView } from './views/Epic.tsx';
+import { Flows } from './views/Flows.tsx';
 import { Export } from './views/Export.tsx';
 import { Legal, LegalDetail } from './views/Legal.tsx';
 import { MapView } from './views/Map.tsx';
@@ -20,6 +21,7 @@ import { TaskView } from './views/Task.tsx';
 const NAV = [
   ['/', 'navHome'],
   ['/harta', 'navMap'],
+  ['/fluxuri', 'navFlows'],
   ['/intrebari', 'navQuestions'],
   ['/legal', 'navLegal'],
   ['/competitori', 'navCompetitors'],
@@ -28,6 +30,7 @@ const NAV = [
 function sectionOf(path: string): string {
   if (path === '/' || /^\/(etapa|epic|sarcina)\//.test(path)) return '/';
   if (path === '/harta') return '/harta';
+  if (path === '/fluxuri') return '/fluxuri';
   if (path === '/intrebari' || path.startsWith('/intrebare/')) return '/intrebari';
   if (path === '/legal' || path.startsWith('/legal/')) return '/legal';
   if (/^\/(competitori|CAT-|RAW-|linie|capitol)/.test(path)) return '/competitori';
@@ -57,6 +60,7 @@ function Outlet(): ReactElement {
   if (target === '/') view = <Milestones />;
   else if (section === 'etapa' && rest) view = <MilestoneDetail id={rest} />;
   else if (target === '/harta') view = <MapView params={params} />;
+  else if (target === '/fluxuri') view = <Flows />;
   else if (section === 'epic') view = <EpicView n={num(rest)} />;
   else if (section === 'sarcina') view = <TaskView n={num(rest)} />;
   else if (target === '/intrebari') view = <Questions params={params} />;

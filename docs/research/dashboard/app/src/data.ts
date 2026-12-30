@@ -137,8 +137,12 @@ export type LegalItem = {
   excerpt: string;
   sourceFiles: string[];
 };
+export type WebFlow = { name: string; features: string; routes: string; status: string; tests: string };
+/** docs/ui-inventory/web-flows.md (scripts/lib/web-flows.mjs). */
+export type WebFlows = { flows: WebFlow[]; missing: string; notReviewed: string };
 export type Screen = { id: string; name: string; features: string[]; design: string; code: string };
 export type Planning = {
+  web: WebFlows;
   meta: { generatedAt: string; head: string };
   milestones: PlanningMilestone[];
   epics: Epic[];

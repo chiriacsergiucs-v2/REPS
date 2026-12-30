@@ -41,7 +41,7 @@ export function GoalsSummary(): ReactElement | null {
   if (!ctx) return null;
   const query = { date: ctx.today, accountId: ctx.accountId };
   return (
-    <Loaded read={() => readGoalsSummary(ctx.data, query)}>
+    <Loaded key={ctx.today} read={() => readGoalsSummary(ctx.data, query)}>
       {(read) => {
         const { energy, macros } = goalsSummaryView(read, ctx.today);
         return (
@@ -110,7 +110,7 @@ export function WorkoutCalendar({ large }: { large: boolean }): ReactElement | n
   const { monday, from, to } = calendarRange(today, large);
   const days = Array.from({ length: large ? 35 : 7 }, (_, i) => addDays(from, i));
   return (
-    <Loaded key={String(large)} read={() => ctx.data.listSessions(from, to)}>
+    <Loaded key={[large, from, to].join()} read={() => ctx.data.listSessions(from, to)}>
       {(sessions) => {
         const trained = new Set(sessions.map((s) => s.sessionDate));
         const thisWeek = sessions.filter((s) => s.sessionDate >= monday).length;

@@ -11,6 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { webFlows } from '../../../scripts/lib/web-flows.mjs';
 import { readyTasks } from '../../../scripts/planning/ready.mjs';
 
 const read = (p) => readFileSync(p, 'utf8');
@@ -442,6 +443,7 @@ function buildMap({ tasks, questions }) {
 
 const planning = buildPlanning(process.env.REPS_PLANNING_DIR || 'planning');
 planning.map = buildMap(planning);
+planning.web = webFlows();
 writeFileSync(join(outDir, 'planning.json'), JSON.stringify(planning));
 writeFileSync(join(outDir, 'plan.json'), JSON.stringify(plan));
 writeFileSync(join(outDir, 'research.json'), JSON.stringify(research));

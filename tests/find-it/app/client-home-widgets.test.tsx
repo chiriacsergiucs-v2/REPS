@@ -5,7 +5,7 @@
 // plate calculator make no read when they mount, so they have no loading or error state of their own; the plate
 // calculator reads the saved equipment only when it is opened. The widgets render under the real services and router
 // with the in-memory fakes; the series read of the 7-day chart is replaced at the food domain index.
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -30,6 +30,7 @@ import { fakeCoaching, note } from '../fakes/coaching.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength } from '../fakes/strength.ts';
+import { ToastProvider, ToastRegion } from '../../../apps/web/src/ui-kit/index.ts';
 import { CLIENT } from '../setup.tsx';
 import { ZONE } from '../strength/strength-render.tsx';
 
@@ -55,7 +56,7 @@ function world() {
 }
 type World = ReturnType<typeof world>;
 
-function mount(ui: ReactElement, w: World) {
+function mount(ui: ReactElement, w: World, now: () => Instant = () => NOW) {
   window.history.replaceState(null, '', href('/jurnal'));
   const data: AppData = {
     ...defaultData,
@@ -66,8 +67,10 @@ function mount(ui: ReactElement, w: World) {
     zone: ZONE,
   };
   return render(
-    <ServicesProvider value={{ now: () => NOW, account: CLIENT, data }}>
-      <RouterProvider>{ui}</RouterProvider>
+    <ServicesProvider value={{ now, account: CLIENT, data }}>
+      <ToastProvider routeKey="/jurnal">
+        <RouterProvider>{ui}</RouterProvider>
+      </ToastProvider>
     </ServicesProvider>,
   );
 }
@@ -190,6 +193,40 @@ describe('F-032 Repeat a recent entry', () => {
     ).toBeTruthy();
     expect(w.food.calls.map((c) => c.name)).toEqual(['getFoodDay']);
     expect(w.food.calls[0]?.payload).toBe('2026-12-08');
+  });
+});
+
+describe('F-032 F-017 what a widget shows after use and past midnight', () => {
+  const entry = { journalDate: '2026-12-08', energyValue: '90', foodName: 'Iaurt natural' } as const;
+  test('a repeat says how many entries it saved', async () => {
+    const w = world();
+    w.food.seed(entry);
+    mount(
+      <>
+        <RepeatRecent />
+        <ToastRegion />
+      </>,
+      w,
+    );
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', { name: tWidgets('widgets.repeat.action', { food: 'Iaurt natural' }) }),
+    );
+    fireEvent.change(screen.getByLabelText(t('food.repeat.date')), { target: { value: '2026-12-09' } });
+    await user.click(screen.getByRole('button', { name: t('food.repeat.add') }));
+    await user.click(screen.getByRole('button', { name: t('food.repeat.confirm') }));
+    expect(await screen.findByText(t('food.repeat.savedOne'))).toBeTruthy();
+  });
+
+  test("the next day it reads that day, not yesterday's", async () => {
+    let now = NOW;
+    const w = world();
+    w.food.seed(entry);
+    mount(<RepeatRecent />, w, () => now);
+    await screen.findByRole('button', { name: tWidgets('widgets.repeat.action', { food: 'Iaurt natural' }) });
+    now = '2026-12-09T10:00:00.000Z' as Instant;
+    fireEvent.focus(window);
+    expect(await screen.findByText(tWidgets('widgets.repeat.empty'))).toBeTruthy();
   });
 });
 

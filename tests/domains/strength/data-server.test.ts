@@ -193,3 +193,18 @@ describe('listRecentRecords (C-ST-53)', () => {
     expect((await backendServer.listRecentRecords(-1)).ok).toBe(false);
   });
 });
+
+describe('a stale revise', () => {
+  test('the current session it answers with is read like any other', async () => {
+    door.runCommand.mockResolvedValueOnce(fail({ kind: 'stale_revision', current: session([rawSet]) }));
+    const answered = await backendServer.reviseSession(
+      { sessionId: ID, baseRevision: 1, sessionDate: '2026-12-08' as CivilDate, sets: [] },
+      opts,
+    );
+    expect(!answered.ok && answered.error.kind === 'stale_revision' && answered.error.current.sets[0]).toEqual({
+      id: 's1',
+      loadValue: '50',
+      reps: 5,
+    });
+  });
+});

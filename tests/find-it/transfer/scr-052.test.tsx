@@ -71,4 +71,22 @@ describe.each(WIDTHS)('SCR-052 at %i px', (width) => {
       await within(other).findByRole('radio', { name: t('import.exLinked', { name: 'Ramat cu haltera' }) }),
     ).toBeTruthy();
   });
+
+  test('an exercise picked by hand can be changed', async () => {
+    const transfer = fakeTransfer();
+    transfer.seedExercise('Presa');
+    transfer.seedExercise('Genuflexiuni');
+    const { user } = renderTransfer({ width, transfer });
+    await toExercises(user);
+    const group = await screen.findByRole('group', { name: 'Fandări' });
+    await user.click(within(group).getByRole('radio', { name: t('import.exChoose') }));
+    await user.click(screen.getByRole('button', { name: 'Presa' }));
+    await user.click(
+      within(group).getByRole('button', {
+        name: t('a11y.itemAction', { action: t('import.exChange'), item: 'Fandări' }),
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Genuflexiuni' }));
+    expect(within(group).getByRole('radio', { name: t('import.exLinked', { name: 'Genuflexiuni' }) })).toBeTruthy();
+  });
 });

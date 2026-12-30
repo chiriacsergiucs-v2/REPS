@@ -170,6 +170,8 @@
 | SCR-118 | Friends and groups | `/cont/prieteni` | social | F-139 | page |
 | SCR-119 | Send a friend request | `/cont/prieteni/cerere` | social | F-139 | page |
 | SCR-120 | Support group | `/cont/prieteni/grup/:grupId` | social | F-139 | page |
+| SCR-121 | Trainer profile editor | `/cont/profil-antrenor` | discovery | F-076 | page |
+| SCR-122 | Trainer profile | `/antrenor/:profilId` | discovery | F-076 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3151,6 +3153,19 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 
 - **Objective:** the members of one group; only the owner invites (Task 406, Epic 177).
 - **Features:** F-139. **Route:** RT-94 (signed in).
+
+## SCR-121 Trainer profile editor
+
+- **Objective:** write, publish and withdraw the own profile, and copy or send its link; the entry is a link on SCR-002 (Task 499, Epic 76).
+- **Features:** F-076. **Route:** RT-96 (signed in).
+- **Data dependencies:** `getOwnProfile` (C-DI-03), `publishProfile` (C-DI-02).
+- **States:** loading, read error with retry, not published, published (with the link), field errors, a newer version saved elsewhere (CMP-024), unconfirmed.
+
+## SCR-122 Trainer profile
+
+- **Objective:** a published profile as any signed-in user reads it; a withdrawn one looks like one that never existed (Task 499, Epic 76).
+- **Features:** F-076. **Route:** RT-97 (signed in; signed out leads to SCR-001 with `next`).
+- **Data dependencies:** `getPublishedProfile` (C-DI-04).
 
 ## Copy register
 

@@ -157,6 +157,9 @@ importers:
       '@reps/device':
         specifier: workspace:*
         version: link:../../packages/device
+      '@reps/domain-body':
+        specifier: workspace:*
+        version: link:../../packages/domain-body
       '@reps/domain-coaching':
         specifier: workspace:*
         version: link:../../packages/domain-coaching

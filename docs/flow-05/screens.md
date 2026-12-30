@@ -170,6 +170,8 @@
 | SCR-118 | Friends and groups | `/cont/prieteni` | social | F-139 | page |
 | SCR-119 | Send a friend request | `/cont/prieteni/cerere` | social | F-139 | page |
 | SCR-120 | Support group | `/cont/prieteni/grup/:grupId` | social | F-139 | page |
+| SCR-121 | Body measurements | `/cont/masuratori` | body | F-140 | page |
+| SCR-122 | Body measurement entry | `/cont/masuratori/adauga`, `/cont/masuratori/intrare/:masuratoareId` | body | F-140 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3151,6 +3153,16 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 
 - **Objective:** the members of one group; only the owner invites (Task 406, Epic 177).
 - **Features:** F-139. **Route:** RT-94 (signed in).
+
+## SCR-121 Body measurements
+
+- **Objective:** the person's own measurements, grouped by kind, with edit, delete and Undo; the entry is a link on SCR-002 (Task 357, Epic 134).
+- **Features:** F-140. **Route:** RT-96 (signed in).
+
+## SCR-122 Body measurement entry
+
+- **Objective:** add or edit one measurement: kind, value and journal date (Task 357, Epic 134).
+- **Features:** F-140. **Route:** RT-97, RT-98 (signed in).
 
 ## Copy register
 

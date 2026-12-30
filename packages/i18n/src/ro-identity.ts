@@ -33,6 +33,7 @@ export const roIdentity = {
   'account.notifications': 'Notificări',
   // Task 406: the entry to friends and support groups on SCR-002.
   'account.social': 'Prieteni și grupuri',
+  'account.body': 'Măsurători',
   'account.consent.title': 'Date de sănătate',
   'account.consent.given': 'Acord dat pe {date}.',
   'account.consent.withdrawn': 'Acord retras pe {date}.',

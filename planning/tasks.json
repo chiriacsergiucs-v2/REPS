@@ -23821,7 +23821,7 @@
       "title": "Add the measurement list and entry screens",
       "epic": 134,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -23844,7 +23844,7 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: web screens (apps/web/src/domains/body/ui, routes RT-96..98) and native screens (apps/mobile/src/features/body), F-140 switch, consent-gated paths, SCR-121 and SCR-122. docs:check passed locally; lint, typecheck, tests and builds not run; not merged",
       "history": [],
       "was": [
         "PT-714"

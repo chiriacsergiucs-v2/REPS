@@ -9,9 +9,17 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'expo-router';
 import { useOnline } from '../../platform/network.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
-import { FEATURE_F_009, FEATURE_F_124, FEATURE_F_126 } from '../feature-constants.ts';
+import { FEATURE_F_009, FEATURE_F_124, FEATURE_F_126, FEATURE_F_140 } from '../feature-constants.ts';
 import { NOTIFICATIONS_HREF } from '../routes.ts';
-import { ABOUT_HREF, ACTIVITIES_HREF, ADMIN_HREF, EXPORT_HREF, IMPORT_HREF, PRIVACY_HREF } from '../routes.ts';
+import {
+  ABOUT_HREF,
+  ACTIVITIES_HREF,
+  ADMIN_HREF,
+  EXPORT_HREF,
+  IMPORT_HREF,
+  MEASUREMENTS_HREF,
+  PRIVACY_HREF,
+} from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { AccentSection } from './AccentSection.tsx';
 import { AppearanceSection } from './AppearanceSection.tsx';
@@ -75,6 +83,7 @@ export function AccountScreen({ afterWithdrawal }: { afterWithdrawal?: ReactNode
         {FEATURE_F_126 ? (
           <ListRow title={t('activitySource.accountLink')} onPress={() => router.push(ACTIVITIES_HREF)} />
         ) : null}
+        {FEATURE_F_140 ? <ListRow title={t('account.body')} onPress={() => router.push(MEASUREMENTS_HREF)} /> : null}
         {admin ? <ListRow title={t('account.admin')} onPress={() => router.push(ADMIN_HREF)} /> : null}
         <ListRow title={t('legal.privacyLink')} onPress={() => router.push(PRIVACY_HREF)} />
         <ListRow title={t('legal.aboutLink')} onPress={() => router.push(ABOUT_HREF)} />

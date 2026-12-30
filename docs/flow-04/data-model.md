@@ -1383,6 +1383,7 @@ no client write grant; commands `body_save_measurement`, `body_set_measurement_d
 Owner-only select policy with current health consent; no client write grant; commands `body_propose_calorie_target`,
 `body_accept_calorie_target` and `body_decline_calorie_target`.
 `20261231510100_body_measurement_range.sql` adds the security invoker read `body_measurements_between(from, to)`.
+`20261231510200_body_calorie_targets_delete_all.sql` adds `body_delete_all_calorie_targets` (hard delete, also without consent).
 
 ### 4.5 Strength
 

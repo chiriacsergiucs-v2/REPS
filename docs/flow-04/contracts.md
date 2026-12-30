@@ -887,6 +887,7 @@ Body measurements (Epic 134, ADR-059): owner-only, no trainer read. `Measurement
 | C-BO-06 | `acceptCalorieTarget` | command | owner | `{ targetId; baseRevision }` → `CalorieTarget` | `NotFound`, `StaleRevision`, `Invalid<'targetId'>` (already decided), `ConsentRequired`, common | Own rows; current health consent | `operationId` | `body_accept_calorie_target` | — |
 | C-BO-07 | `declineCalorieTarget` | command | owner | `{ targetId; baseRevision }` → `CalorieTarget` | as C-BO-06 | Own rows; current health consent | `operationId` | `body_decline_calorie_target` | — |
 | C-BO-08 | `measurementsBetween` | query | owner | `{ from; to }` → live `Measurement[]` by journal date; `[]` when none | `Unauthenticated` | Row-level security: own rows, current consent | — | `body_measurements_between` | — |
+| C-BO-09 | `deleteAllCalorieTargets` | command | owner | `{}` → `{ removed: integer }`; every target of the caller, for good, and the values held in the earlier target receipts; allowed without health consent | `Unauthenticated`; transport | Owner = caller (`client_id`) | Operation id | `body_delete_all_calorie_targets` | — |
 
 ## 3. SQL surface (name index)
 

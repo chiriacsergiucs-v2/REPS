@@ -3940,7 +3940,7 @@
     },
     {
       "number": 891,
-      "title": "Calorie targets (Task 429): should delete-all after a health consent withdrawal also delete them? Today only account deletion does.",
+      "title": "Calorie targets (Task 429): should the delete-all button shown after a health consent withdrawal also call body_delete_all_calorie_targets? The command exists; no screen calls it.",
       "kind": "decision",
       "status": "open",
       "answer": null,

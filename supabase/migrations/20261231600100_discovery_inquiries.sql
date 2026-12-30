@@ -87,6 +87,73 @@ begin
   return private.op_finish(p_operation_id, private.ok(jsonb_build_object('inquiryId', q.id, 'status', q.status)));
 end $$;
 
+-- The access copy without the other party's account id. Redefined whole from 20261231210100_access_copy_without_blocks.sql;
+-- only the inquiry step is new.
+create or replace function private.export_account(p_account uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  r record;
+  v_rows jsonb;
+  v_tables jsonb := '{}'::jsonb;
+begin
+  if p_account is null or not exists (select 1 from public.identity_profiles where id = p_account) then
+    return private.err('not_found');
+  end if;
+  for r in
+    select c.relname as rel, string_agg(format('t.%I = $1', a.attname), ' or ' order by a.attnum) as cond
+      from pg_catalog.pg_class c
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+      join pg_catalog.pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+     where n.nspname = 'public' and c.relkind in ('r', 'p') and a.atttypid = 'pg_catalog.uuid'::pg_catalog.regtype
+       and (a.attname in ('client_id', 'trainer_id', 'actor_id', 'account_id', 'changed_by', 'set_by', 'accepted_by', 'updated_by', 'granted_by')
+            or (c.relname = 'identity_profiles' and a.attname = 'id'))
+     group by c.relname
+     order by c.relname
+  loop
+    execute format(
+      'select coalesce(jsonb_agg(x.doc order by x.doc::text), ''[]''::jsonb) from '
+      || '(select to_jsonb(t) - ''token_hash'' - ''code_hash'' - ''payload_hash'' as doc from public.%I t where %s) x',
+      r.rel, case when r.rel = 'social_blocks' then '(' || r.cond || ') and t.blocker' else r.cond end)
+      into v_rows using p_account;
+    v_tables := v_tables || jsonb_build_object(r.rel, v_rows);
+  end loop;
+  -- An inquiry names two accounts, and the published profile hides the trainer's (ADR-057): each party gets their own id
+  -- only. The inquirer also gets the profile's public handle.
+  select jsonb_agg(case when x->>'account_id' = p_account::text
+                        then x - 'trainer_id' || jsonb_build_object('profile_id', p.profile_id)
+                        else x - 'account_id' end order by x->>'id') into v_rows
+    from jsonb_array_elements(v_tables->'discovery_inquiries') x
+    left join public.discovery_trainer_profiles p on p.account_id = (x->>'trainer_id')::uuid;
+  v_tables := v_tables || jsonb_build_object('discovery_inquiries', coalesce(v_rows, '[]'::jsonb));
+  -- consent_circles has no identity column, so the loop above does not reach it (Task 387): a circle is the account's
+  -- when the account is a member of it or is the guardian of its subject. A key is present only when it has rows.
+  select jsonb_agg(to_jsonb(c) order by c.id) into v_rows
+    from public.consent_circles c
+   where exists (select 1 from public.consent_circle_members m where m.circle_id = c.id and m.account_id = p_account)
+      or exists (select 1 from public.identity_dependent_profiles d
+                  where d.id = c.subject_profile_id and d.account_id = p_account);
+  if v_rows is not null then v_tables := v_tables || jsonb_build_object('consent_circles', v_rows); end if;
+  -- Own dependent's events: no account id of another caregiver. Events recorded in other circles hold only the own id.
+  select jsonb_agg(case when d.id is null then to_jsonb(e)
+                        else to_jsonb(e) - 'actor_id'
+                          || jsonb_build_object('recordedByMe', e.actor_id is not distinct from p_account)
+                   end order by e.id) into v_rows
+    from public.consent_circle_events e
+    left join public.identity_dependent_profiles d on d.id = e.subject_profile_id and d.account_id = p_account
+   where e.actor_id = p_account or d.id is not null;
+  if v_rows is not null then v_tables := v_tables || jsonb_build_object('consent_circle_events', v_rows); end if;
+  -- The two private tables that name an account. A key is present only when it has rows.
+  select jsonb_agg(to_jsonb(t) order by t.account_id) into v_rows
+    from private.admins t where t.account_id = p_account or t.granted_by = p_account;
+  if v_rows is not null then v_tables := v_tables || jsonb_build_object('admins', v_rows); end if;
+  select jsonb_agg(to_jsonb(t) order by t.id) into v_rows
+    from private.app_settings_audit t where t.actor_id = p_account;
+  if v_rows is not null then v_tables := v_tables || jsonb_build_object('app_settings_audit', v_rows); end if;
+  return private.ok(jsonb_build_object('accountId', p_account, 'exportedAt', now(), 'tables', v_tables));
+end $$;
+
+grant execute on function private.export_account(uuid) to service_role;
+
 -- Exposed functions of this group (§4.8, D-438): last statements of the file.
 grant execute on function public.discovery_send_inquiry(uuid, uuid, text) to authenticated;
 grant execute on function public.discovery_decline_inquiry(uuid, uuid) to authenticated;

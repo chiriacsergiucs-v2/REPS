@@ -1159,8 +1159,9 @@
       "number": 59,
       "title": "Is any read or route allowed without a signed-in actor, and in which form?",
       "kind": "decision",
-      "status": "open",
-      "answer": "Partial (owner, 2026-12-30), Epic 76 only: the trainer profile is read by signed-in users only; no anonymous read and no signed-out route. Other features stay undecided.",
+      "status": "answered",
+      "answer": "Static signed-out pages with compiled data and no database read. No policy change, no anonymous sign-in.",
+      "answeredOn": "2026-12-30",
       "was": [
         "PA-011"
       ],
@@ -2089,8 +2090,9 @@
       "number": 108,
       "title": "How many meals and at which times does the three-meal plan variant use?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Three meals with default times 08:00, 13:00 and 19:00 that the athlete can change.",
+      "answeredOn": "2026-12-30",
       "was": [
         "PO-031"
       ],
@@ -2105,8 +2107,9 @@
       "number": 109,
       "title": "Which formulas and activity factors does the body-stat calculator use, what are the sample-week rules, and who may set goals?",
       "kind": "decision",
-      "status": "open",
-      "answer": "Partial (owner, 2026-12-17): Mifflin-St Jeor times standard activity factors, labelled as an estimate, and Katch-McArdle when body fat is known. Still open: the sample-week rules and who may set goals.",
+      "status": "answered",
+      "answer": "Mifflin-St Jeor with activity factors 1.2, 1.375, 1.55, 1.725 and 1.9. The athlete sets their own goals. Sample-week rules are asked separately.",
+      "answeredOn": "2026-12-30",
       "was": [
         "PO-032"
       ],
@@ -2341,8 +2344,9 @@
       "number": 123,
       "title": "How are planned meals created for the Today checklist?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Saving the generated meal plan creates the planned meals; the athlete can also add items by hand.",
+      "answeredOn": "2026-12-30",
       "was": [
         "PO-049"
       ],
@@ -3125,8 +3129,9 @@
       "number": 181,
       "title": "Chat rules: text only or also photos and video; allowed per consent category or for the whole pair; allowed after a connection ends (Epic 65); message retention and deletion; moderation and reporting?",
       "kind": "decision",
-      "status": "open",
-      "answer": "Partial (owner, 2026-12-16): photos and video are included, not text only. Still open: per category or per pair, after a connection ends, retention, moderation, size and length limits. Owner 2026-12-17: allowed for the whole trainer-client pair, not per consent category. Still open: after a connection ends, retention, moderation, size and length limits.",
+      "status": "answered",
+      "answer": "Chat allows text, photos and video, allowed per consent category, stops when the connection ends; the sender can delete a message and either side can report. Retention and legal basis stay with Question 182.",
+      "answeredOn": "2026-12-30",
       "was": [],
       "sources": []
     },
@@ -3346,8 +3351,9 @@
       "number": 831,
       "title": "Task 295 (Detail level on imported activities): which detail levels exist, and which is the default? The records name only the example of hiding the exact start time; the set of levels is a product fact and is not invented. F-063 (per-activity detail visibility) is also not selected into the approved scope, and with no trainer path (Questions 67 and 58) the column has no reader to hide fields from. Select F-063 and name the levels, or drop Task 295?",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Drop Task 295; no detail levels until a trainer can read imports.",
+      "answeredOn": "2026-12-30",
       "was": [],
       "sources": []
     },
@@ -3726,8 +3732,9 @@
       "number": 867,
       "title": "Rescheduled workouts in adherence reports (baseline line 813): Review assignment identity and cutoff cases before choosing weekly attribution or retrospective recalculation.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "A rescheduled workout counts in the week it was originally assigned.",
+      "answeredOn": "2026-12-30",
       "was": [],
       "sources": []
     },
@@ -3753,8 +3760,9 @@
       "number": 870,
       "title": "Participant actions from shared links (baseline line 818): Test automated previews and interactive steps before choosing the O01 visitor denominator or using link traffic as pilot evidence.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Count a visitor only after an explicit action; automated previews do not count.",
+      "answeredOn": "2026-12-30",
       "was": [],
       "sources": []
     },
@@ -3825,8 +3833,9 @@
       "number": 878,
       "title": "Conflicting workout edits (baseline line 830): Test stale edits and exact retries before deciding whether the pilot supports multiple active editors.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "An exact retry changes nothing; a stale edit is refused and the user is shown both values.",
+      "answeredOn": "2026-12-30",
       "was": [],
       "sources": []
     },
@@ -3888,8 +3897,9 @@
       "number": 885,
       "title": "Sharing time bounds (baseline line 854): Test request-time and entry-date windows separately before choosing history depth, duration or defaults.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "The athlete chooses how much history is shared (30 days, 90 days or all), default 30 days, with no expiry until revoked.",
+      "answeredOn": "2026-12-30",
       "was": [],
       "sources": []
     },
@@ -3972,6 +3982,16 @@
     {
       "number": 894,
       "title": "Task 503: how does the inquirer get the invitation code after a trainer accepts? Today the trainer must pass it on outside the app.",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "The inquirer sees the accepted invitation in their inquiry and accepts it in the app; only the inquirer can redeem it. This needs a new server rule.",
+      "answeredOn": "2026-12-30",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 895,
+      "title": "Task 427: what are the sample-week rules for macro targets? (Split from Question 109.)",
       "kind": "decision",
       "status": "open",
       "answer": null,

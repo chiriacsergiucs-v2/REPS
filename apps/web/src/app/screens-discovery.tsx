@@ -4,6 +4,9 @@ import type { ReactElement } from 'react';
 import { parseUuid } from '@reps/shared/ids';
 import {
   discoveryData,
+  InquiriesScreen,
+  inquiryData,
+  InquiryForm,
   ProfileEditorScreen,
   searchData,
   TrainerProfileScreen,
@@ -36,6 +39,20 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
     );
   }
   if (routeId === 'RT-106') {
+  if (__FEATURE_F_078__ && routeId === 'RT-107') {
+    return (
+      <WithBack parent={PATHS.account}>
+        <InquiriesScreen
+          data={inquiryData}
+          accountId={account.id}
+          profileHref={profileHref}
+          connectionsHref={href('/conexiuni')}
+          pendingHref={__FEATURE_F_020__ && __FEATURE_F_067__ ? href('/conexiuni/invitatii') : null}
+        />
+      </WithBack>
+    );
+  }
+  if (routeId === 'RT-102') {
     return (
       <WithBack parent={PATHS.account}>
         <TrainerSearchScreen data={searchData} profileHref={profileHref} />
@@ -46,7 +63,17 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
   if (routeId !== 'RT-97' || !profile.ok) return <NotFound />;
   return (
     <WithBack parent={PATHS.account}>
-      <TrainerProfileScreen data={discoveryData} profileId={profile.value} />
+      <TrainerProfileScreen data={discoveryData} profileId={profile.value}>
+        {__FEATURE_F_078__ ? (
+          <InquiryForm
+            data={inquiryData}
+            profiles={discoveryData}
+            accountId={account.id}
+            profileId={profile.value}
+            inquiriesHref={href(DISCOVERY_PATHS.inquiries)}
+          />
+        ) : null}
+      </TrainerProfileScreen>
     </WithBack>
   );
 }

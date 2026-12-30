@@ -6,6 +6,7 @@ export const DISCOVERY_PATHS = {
   editor: '/cont/profil-antrenor',
   profile: '/antrenor/:profilId',
   search: '/antrenori',
+  inquiries: '/cont/cereri',
 } as const;
 
 export const DISCOVERY_ROUTES: ReadonlyArray<RouteDef> = __FEATURE_F_076__
@@ -14,5 +15,9 @@ export const DISCOVERY_ROUTES: ReadonlyArray<RouteDef> = __FEATURE_F_076__
       { id: 'RT-97', pattern: DISCOVERY_PATHS.profile, auth: 'signedIn' },
       // SCR-151 Trainer search (Task 501).
       { id: 'RT-106', pattern: DISCOVERY_PATHS.search, auth: 'signedIn' },
+      // SCR-146 Trainer search (Task 501).
+      { id: 'RT-102', pattern: DISCOVERY_PATHS.search, auth: 'signedIn' },
+      // SCR-145 Inquiries (Task 504).
+      ...(__FEATURE_F_078__ ? ([{ id: 'RT-107', pattern: DISCOVERY_PATHS.inquiries, auth: 'signedIn' }] as const) : []),
     ]
   : [];

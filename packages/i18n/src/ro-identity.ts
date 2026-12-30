@@ -42,6 +42,8 @@ export const roIdentity = {
   'account.community': 'Comunitate',
   // Task 501: the entry to the trainer search on SCR-002.
   'account.trainerSearch': 'Caută antrenori',
+  // Task 504: the entry to the inquiries on SCR-002.
+  'account.inquiries': 'Cereri către antrenori',
   'account.body': 'Măsurători',
   'account.consent.title': 'Date de sănătate',
   'account.consent.given': 'Acord dat pe {date}.',

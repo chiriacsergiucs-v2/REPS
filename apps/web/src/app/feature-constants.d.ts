@@ -99,6 +99,7 @@ declare const __FEATURE_F_137__: boolean;
 declare const __FEATURE_F_138__: boolean;
 declare const __FEATURE_F_139__: boolean;
 declare const __FEATURE_F_076__: boolean;
+declare const __FEATURE_F_078__: boolean;
 declare const __FEATURE_F_140__: boolean;
 declare const __FEATURE_F_141__: boolean;
 declare const __FEATURE_F_039__: boolean;

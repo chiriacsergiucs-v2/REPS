@@ -9,3 +9,9 @@ export {
   TrainerProfileScreen,
 } from './ui/index.ts';
 export { ProfileEditorScreen, TrainerProfileScreen, TrainerSearchScreen } from './ui/index.ts';
+  InquiriesScreen,
+  InquiryForm,
+  ProfileEditorScreen,
+  TrainerProfileScreen,
+  TrainerSearchScreen,
+} from './ui/index.ts';

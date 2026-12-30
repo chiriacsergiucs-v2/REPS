@@ -41,7 +41,8 @@
     "./social": "./src/ro-social.ts",
     "./discovery": "./src/ro-discovery.ts",
     "./health": "./src/ro-health.ts",
-    "./body": "./src/ro-body.ts"
+    "./body": "./src/ro-body.ts",
+    "./goalready-b3": "./src/ro-goalready-b3.ts"
   },
   "dependencies": {
     "@reps/shared": "workspace:*"

@@ -97,7 +97,14 @@ export type RecipePer100g = {
 };
 
 /** What a row of the recipe list shows: one portion where the recipe has a portions count, else 100 g cooked. */
-export type RecipeSummary = { recipeId: Uuid; energyUnit: EnergyUnit; energy: Decimal; per: 'portion' | '100g' };
+export type RecipeSummary = {
+  recipeId: Uuid;
+  energyUnit: EnergyUnit;
+  energy: Decimal;
+  per: 'portion' | '100g';
+  /** The portions count, with `per: 'portion'` only. */
+  portions?: number;
+};
 
 export interface FoodRecipes {
   /** The energy of each of the owner's recipes from the two views; a recipe with none has no row. */
@@ -144,11 +151,13 @@ export const foodRecipes: FoodRecipes = {
     );
   },
   async listSummaries({ accountId }) {
-    type Row = { recipeId: Uuid; energyUnit: EnergyUnit | null; energy: string | null };
+    type Row = { recipeId: Uuid; energyUnit: EnergyUnit | null; energy: string | null; portions?: number | null };
     const [portion, per100g] = await Promise.all([
-      query<Row>('food_recipe_nutrition', 'recipeId:recipe_id,energyUnit:energy_unit,energy:energy_per_portion::text', {
-        client_id: accountId,
-      }),
+      query<Row>(
+        'food_recipe_nutrition',
+        'recipeId:recipe_id,portions,energyUnit:energy_unit,energy:energy_per_portion::text',
+        { client_id: accountId },
+      ),
       query<Row>('food_recipe_per_100g', 'recipeId:recipe_id,energyUnit:energy_unit,energy:energy_per_100g::text', {
         client_id: accountId,
       }),
@@ -160,9 +169,16 @@ export const foodRecipes: FoodRecipes = {
       [per100g.value, '100g'],
       [portion.value, 'portion'],
     ] as const) {
-      for (const { recipeId, energyUnit, energy } of rows) {
-        if (energyUnit && energy)
-          found.set(recipeId, { recipeId, energyUnit, energy: canonical(energy) as Decimal, per });
+      for (const { recipeId, energyUnit, energy, portions } of rows) {
+        if (energyUnit && energy) {
+          found.set(recipeId, {
+            recipeId,
+            energyUnit,
+            energy: canonical(energy) as Decimal,
+            per,
+            ...(portions ? { portions: Number(portions) } : {}),
+          });
+        }
       }
     }
     return ok([...found.values()]);

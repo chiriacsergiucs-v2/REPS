@@ -1,0 +1,3 @@
+Add to "other" in supabase/tests/data_paths.json:
+    "food_plan_days",
+    "food_plan_day_items",

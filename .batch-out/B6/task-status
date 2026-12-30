@@ -1,0 +1,3 @@
+348: partly. Model in packages/domain-body/src/model/body-stats.ts. Open: acceptance (2), no owner test vectors.
+435: partly. Model in packages/domain-food/src/model/plan-variant.ts; times are caller input, not stored (Task 436). Caller names the three meals.
+446: built, untested. Migration 20261231800000_food_plan_days.sql.

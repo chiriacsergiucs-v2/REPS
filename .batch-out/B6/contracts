@@ -1,0 +1,3 @@
+(ids C-FO-next to assign)
+| C-FO-? | `addPlanDayItem` | command | client | `{ date: CivilDate; kind: 'meal' \| 'workout'; label: string }` → `PlanDayItem` (`{ id, date, position, kind, label, state, planId, mealSlotId, revision }`) | `Invalid` on `date`, `kind`, `label`, `operationId`; `ConsentRequired` |
+| C-FO-? | `setPlanDayItemState` | command | client | `{ itemId: Uuid; baseRevision: number; state: 'planned' \| 'done' \| 'skipped' }` → `PlanDayItem` | `Invalid` on `itemId`, `baseRevision`, `state`, `operationId`; `NotFound`; `StaleRevision`; `ConsentRequired` |

@@ -1,0 +1,3 @@
+| Task 348 | body-stat functions; no owner-supplied test vectors exist (T-216) | unit | BMR, BMI, daily need and each typed refusal | |
+| Task 435 | three-meal variant (T-216) | unit | off returns the input; on gives three meals and default times; missing meals and bad times are typed errors | |
+| Task 446 | plan day tables, commands and sync trigger (T-010, T-013, T-017, T-018, T-020, T-186, T-187, T-203, T-204, T-199) | sql | owner-only, idempotent state, stale revision, sync keeps done and skipped items across swap and replace | |

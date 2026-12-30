@@ -1,0 +1,2 @@
+| `food_plan_days`, `food_plan_day_items` | `20261231800000` | None |
+Today checklist (Task 446, ADR-025 owner-only class): one day row per client and date; items are meals or workouts with state planned, done or skipped. A generated meal plan creates its meals through a deferred trigger on `food_meal_plan_items`; items go with their plan, day and account.

@@ -1,0 +1,4 @@
+-- today checklist (Task 446); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_add_plan_day_item(uuid,jsonb)'),                    -- Task 446
+  ('public.food_set_plan_day_item_state(uuid,jsonb)');              -- Task 446

@@ -11,7 +11,7 @@ insert into tap.domain_prefix values
   ('identity_', 'identity'), ('platform_', 'identity'), ('measurement_', 'measurement'), ('consent_', 'consent'),
   ('food_', 'food'), ('strength_', 'strength'), ('coaching_', 'coaching'), ('transfer_', 'transfer'),
   ('discovery_', 'discovery'), ('commerce_', 'commerce'), ('social_', 'social'),
-  ('health_', 'health'), ('body_', 'body');
+  ('health_', 'health'), ('body_', 'body'), ('community_', 'community');
 create table tap.allowed_edge (from_domain text, to_domain text, primary key (from_domain, to_domain));
 insert into tap.allowed_edge values
   ('measurement', 'identity'),

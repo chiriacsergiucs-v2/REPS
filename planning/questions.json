@@ -1160,7 +1160,7 @@
       "title": "Is any read or route allowed without a signed-in actor, and in which form?",
       "kind": "decision",
       "status": "answered",
-      "answer": "Static signed-out pages with compiled data and no database read. No policy change, no anonymous sign-in.",
+      "answer": "Signed-out visitors may see static pages and read published-only views (published profiles and recipes). Deny by default stays for everything else; no anonymous sign-in.",
       "answeredOn": "2026-12-30",
       "was": [
         "PA-011"

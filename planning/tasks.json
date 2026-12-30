@@ -20926,7 +20926,7 @@
       "title": "Add the activity visibility screen with preview",
       "epic": 63,
       "milestone": "v1",
-      "status": "todo",
+      "status": "dropped",
       "needs": {
         "questions": [],
         "tasks": [
@@ -20944,8 +20944,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: dropped by the owner answer to Question 831 (needs the dropped Task 295).",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "2026-12-30: dropped by the owner answer to Question 831 (needs the dropped Task 295)."
+        }
+      ],
       "was": [
         "PT-548"
       ],
@@ -26112,7 +26117,7 @@
       "title": "Add anonymous sign-in to the backend door and the guest button",
       "epic": 189,
       "milestone": "v2",
-      "status": "todo",
+      "status": "dropped",
       "needs": {
         "questions": [
           59,
@@ -26142,8 +26147,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: dropped by the owner answer to Question 59 (no anonymous sign-in).",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "2026-12-30: dropped by the owner answer to Question 59 (no anonymous sign-in)."
+        }
+      ],
       "was": [
         "PT-764"
       ],

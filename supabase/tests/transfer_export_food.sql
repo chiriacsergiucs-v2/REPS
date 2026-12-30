@@ -161,14 +161,16 @@ values (tap.jid(:a, 'batch'), 2, :a, 'gone-fp', 'imported', '["x"]', tap.jid(:a,
 insert into public.strength_activity_entries (id, client_id, activity_date, kind, steps, deleted_at)
 values (tap.jid(:a, 'gone-activity'), :a, '2026-12-08', 'Sters', 1, now());
 create function tap.counts(p_tables jsonb) returns jsonb language sql as $$
-  select jsonb_object_agg(x.key, jsonb_array_length(x.value)) from jsonb_each(p_tables) x;
+  select jsonb_object_agg(x.key, jsonb_array_length(x.value)) from jsonb_each(p_tables) x
+    where x.key !~ '^health_';  -- cycle tables: health_cycle.sql
 $$;
 create temp table doc as select tap.journal(:a) as d;
 
 select is(tap.as_role('anon', null, 'select public.transfer_export_journal()') ->> 'sqlstate', '42501',
   'Task 908 anon cannot export the journal');
 select is(tap.journal(null) #>> '{error,kind}', 'unauthenticated', 'Task 908 no actor is refused');
-select is((select array_agg(k order by k) from live, jsonb_object_keys(t) k),
+select is((select array_agg(k order by k) from live, jsonb_object_keys(t) k
+    where k !~ '^health_'),
   (select array_agg(rel order by rel) from tap.journal_tables), 'Task 908 every journal table is in the export');
 select is((select tap.counts(t) from live),
   (select jsonb_object_agg(rel, case when rel in ('strength_sessions', 'strength_sets') then 2 else 1 end)

@@ -117,7 +117,8 @@ describe('strength route files', () => {
 describe('clients, import and export route files', () => {
   it('default-export the screen of their feature', () => {
     expect(ClientsRoute).toBe(coaching.ClientsScreen);
-    expect(ClientRoute).toBe(coaching.ClientScreen);
+    // The route composes: it passes the health section into the coaching screen (F-140).
+    expect(ClientRoute().type).toBe(coaching.ClientScreen);
     expect(ClientFoodRoute).toBe(coaching.ClientFoodDayScreen);
     expect(ClientSessionRoute).toBe(coaching.ClientSessionScreen);
     expect(ImportFileRoute).toBe(transfer.FileScreen);

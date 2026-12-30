@@ -61,6 +61,7 @@ export function NoteField({
   errorText,
   minLines = 4,
   labelRef,
+  maxLength,
 }: {
   label: string;
   hint?: string;
@@ -69,6 +70,7 @@ export function NoteField({
   editable?: boolean;
   errorText?: string | undefined;
   minLines?: number;
+  maxLength?: number;
   /** The label, for a screen that moves screen-reader focus to the field's form. */
   labelRef?: Ref<ComponentRef<typeof Text>> | undefined;
 }) {
@@ -83,6 +85,7 @@ export function NoteField({
         accessibilityHint={errorText}
         value={value}
         editable={editable}
+        {...(maxLength === undefined ? {} : { maxLength })}
         onChangeText={onChangeText}
         autoCapitalize="sentences"
         style={{

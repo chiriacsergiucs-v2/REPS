@@ -98,6 +98,8 @@ export const ELIGIBLE_FEATURES = [
   'F-139',
   // Public trainer profile and offers (Epic 76, Tasks 497-499): owner added to scope 2026-12-30.
   'F-076',
+  // Menstrual cycle tracking (Tasks 361-365, ADR-058): owner added to scope 2026-12-30.
+  'F-140',
   'F-141',
 ] as const;
 

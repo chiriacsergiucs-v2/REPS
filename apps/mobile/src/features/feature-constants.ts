@@ -10,6 +10,7 @@ export const FEATURE_F_009: boolean = on('F-009');
 export const FEATURE_F_014: boolean = on('F-014');
 export const FEATURE_F_017: boolean = on('F-017');
 export const FEATURE_F_018: boolean = on('F-018');
+export const FEATURE_F_020: boolean = on('F-020');
 export const FEATURE_F_023: boolean = on('F-023');
 /** F-028 Manual code for a personal food is registered but not selected, as in every web build (Task 291). */
 export const FEATURE_F_028: boolean = on('F-028');
@@ -55,4 +56,5 @@ export const FEATURE_F_126: boolean = on('F-126');
 export const FEATURE_F_127: boolean = on('F-127');
 export const FEATURE_F_129: boolean = on('F-129');
 export const FEATURE_F_137: boolean = on('F-137');
+export const FEATURE_F_140: boolean = on('F-140');
 export const FEATURE_F_141: boolean = on('F-141');

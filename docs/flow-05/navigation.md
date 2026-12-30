@@ -207,6 +207,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-95 | `/mancare/retete` | SCR-101 | S | client | F-099, F-128 | food | — |
 | RT-96 | `/cont/profil-antrenor` | SCR-121 | S | any signed-in | F-076 | discovery | — |
 | RT-97 | `/antrenor/:profilId` | SCR-122 | S | any signed-in | F-076 | discovery | `:profilId` |
+| RT-98 | `/cont/ciclu` | SCR-123 | S | client | F-140 | health | — |
 | RT-99 | `/cont/masuratori` | SCR-124 | S | client | F-141 | body | — |
 | RT-100 | `/cont/masuratori/adauga` | SCR-125 | S | client | F-141 | body | — |
 | RT-101 | `/cont/masuratori/intrare/:masuratoareId` | SCR-125 | S | client | F-141 | body | `:masuratoareId` |

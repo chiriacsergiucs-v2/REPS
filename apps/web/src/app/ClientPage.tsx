@@ -16,6 +16,7 @@ import {
   Button,
   DeniedState,
   EmptyState,
+  lazySection,
   ListRow,
   LoadingState,
   readFailureText,
@@ -26,6 +27,11 @@ import {
 import { href } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { clientLabel, coachingSwitches, dayText } from './trainer-shared.ts';
+
+// The client's shared cycle parts (F-140), in their own chunk (T-201).
+const ClientCycle = __FEATURE_F_140__
+  ? lazySection(() => import('./ClientCycle.tsx').then((m) => m.ClientCycle))
+  : null;
 
 export const clientPath = (relationshipId: string): string => `/conexiuni/client/${encodeURIComponent(relationshipId)}`;
 
@@ -122,6 +128,9 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
               relationshipId={c.relationshipId}
               online={online}
             />
+          ) : null}
+          {__FEATURE_F_140__ && ClientCycle ? (
+            <ClientCycle clientId={c.clientId} today={today} online={online} />
           ) : null}
           {/* CMP-170: what the client shares now, from the server-confirmed grants (C-CO-12, D-322). */}
           <SharingSummary perspective="trainer" shared={sharedCategories(c.grants)} />

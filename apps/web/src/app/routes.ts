@@ -7,6 +7,7 @@ import type { RouteDef } from './route-def.ts';
 import { COACHING_ROUTES } from './routes-coaching.ts';
 import { DISCOVERY_ROUTES } from './routes-discovery.ts';
 import { FOOD_ROUTES, TRENDS_PATH } from './routes-food.ts';
+import { HEALTH_ROUTES } from './routes-health.ts';
 import { SETTINGS_ROUTES } from './routes-settings.ts';
 import { SOCIAL_ROUTES } from './routes-social.ts';
 import { BODY_ROUTES } from './routes-body.ts';
@@ -95,6 +96,7 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
   ...SETTINGS_ROUTES,
   ...SOCIAL_ROUTES,
   ...DISCOVERY_ROUTES,
+  ...HEALTH_ROUTES,
   ...BODY_ROUTES,
 ];
 

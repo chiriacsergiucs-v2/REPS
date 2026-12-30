@@ -18,6 +18,7 @@ export const SRC_DOMAINS = [
   'coaching',
   'transfer',
   'social',
+  'health',
   'discovery',
   'body',
 ] as const;
@@ -36,6 +37,7 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
   coaching: ['strength', 'food', 'consent'],
   transfer: ['strength', 'food'],
   social: [],
+  health: [],
   discovery: [],
   body: [],
 };
@@ -366,6 +368,7 @@ export function docsMatrix(doc: string): {
     'discovery',
     'commerce',
     'social',
+    'health',
     'body',
   ];
   const words = (cell: string) => names.filter((n) => new RegExp(`\\b${n}\\b`).test(cell));

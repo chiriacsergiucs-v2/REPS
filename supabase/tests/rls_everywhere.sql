@@ -10,7 +10,8 @@ create table tap.domain_prefix (prefix text primary key, domain text not null);
 insert into tap.domain_prefix values
   ('identity_', 'identity'), ('platform_', 'identity'), ('measurement_', 'measurement'), ('consent_', 'consent'),
   ('food_', 'food'), ('strength_', 'strength'), ('coaching_', 'coaching'), ('transfer_', 'transfer'),
-  ('discovery_', 'discovery'), ('commerce_', 'commerce'), ('social_', 'social');
+  ('discovery_', 'discovery'), ('commerce_', 'commerce'), ('social_', 'social'),
+  ('health_', 'health');
 create table tap.allowed_edge (from_domain text, to_domain text, primary key (from_domain, to_domain));
 insert into tap.allowed_edge values
   ('measurement', 'identity'),
@@ -23,13 +24,16 @@ insert into tap.allowed_edge values
   ('transfer', 'food'),                                    -- food export (Task 96; Task 95 note, Questions 49, 86)
   ('discovery', 'food'), ('discovery', 'measurement'), ('discovery', 'identity'),
   ('commerce', 'discovery'), ('commerce', 'identity'),
-  ('social', 'identity');                                  -- friends and groups (Task 403, Question 49)
+  ('social', 'identity'),                                  -- friends and groups (Task 403, Question 49)
+  ('health', 'identity'), ('health', 'consent');           -- cycle tracking (ADR-057)
 -- EN-8 allow-list: one entry, the operator view measurement_event_gaps (data-model.md §4.8; WP-075, 20261212000200).
 create table tap.edge_allow_list (relname text primary key);
 insert into tap.edge_allow_list values ('measurement_event_gaps');
 
 create function tap.domain_of(p_rel text) returns text language sql stable as $$
-  select domain from tap.domain_prefix where p_rel like prefix || '%';
+  -- The journal health consent helpers (ADR-028) are identity's, older than the health_ prefix (ADR-057).
+  select case when p_rel in ('health_consent_version', 'health_consent_subject', 'health_consent_json') then 'identity'
+    else (select domain from tap.domain_prefix where p_rel like prefix || '%') end;
 $$;
 
 -- Exposed relations: the schemas the API serves (config.toml [api] schemas).

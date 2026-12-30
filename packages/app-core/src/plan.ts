@@ -27,6 +27,7 @@ import {
   type PlanInput,
   type PlanItemEnergy,
   type Recipe,
+  type RecipeSummary,
   type Weekday,
 } from '@reps/domain-food';
 import { t, type MessageKey } from '@reps/i18n';
@@ -203,11 +204,28 @@ export type PlanDraftForm = {
   off: ReadonlySet<string>;
   /** `<slot id> <recipe id>` of each recipe chosen for a meal. */
   chosen: ReadonlySet<string>;
-  /** Typed grams of a portion by recipe id. */
+  /** `listSummaries` by recipe id: the values of one serving (Question 888). */
+  summaries?: ReadonlyMap<Uuid, RecipeSummary>;
+  /** Typed grams of a portion by recipe id, for a recipe without the values of a serving. */
   portions: Readonly<Record<string, string>>;
   slots: ReadonlyArray<MealSlot>;
   recipes: ReadonlyArray<Recipe>;
 };
+
+/** What the serving rule reads of a recipe: kcal of one serving, the cooked batch and its servings. */
+function servingOf(recipe: Recipe, summary: RecipeSummary | undefined) {
+  if (summary?.per !== 'portion' || summary.energyUnit !== 'kcal' || !summary.portions) return null;
+  if (!recipe.batchWeightGrams) return null;
+  return { energyKcal: summary.energy, batch: { weightGrams: recipe.batchWeightGrams, servings: summary.portions } };
+}
+
+/** The recipes whose portion the client types: no rule can scale them. */
+export function typedPortionRecipes(
+  recipes: ReadonlyArray<Recipe>,
+  summaries: ReadonlyMap<Uuid, RecipeSummary>,
+): Recipe[] {
+  return recipes.filter((recipe) => servingOf(recipe, summaries.get(recipe.id)) === null);
+}
 
 /** The recipes chosen for at least one meal. */
 export function chosenRecipes(
@@ -246,6 +264,7 @@ function draftFailure(failure: GoalPlanError, form: PlanDraftForm): string {
 /** The draft week and the input that saves it, or the message to show. Nothing is sent. */
 export function buildPlanDraft(form: PlanDraftForm): Result<{ draft: DraftPlan; input: MealPlanInput }, string> {
   const { variant, grid, goal, start, dayTypes, targets, off, chosen, portions, slots, recipes } = form;
+  const summaries = form.summaries ?? new Map<Uuid, RecipeSummary>();
   const refuse = (error: string) => ({ ok: false, error }) as const;
   if (!PLAN_WEEKDAYS.every((day) => dayTypes[day] !== undefined)) {
     return refuse(tPlan('food.plan.generate.needDayTypes'));
@@ -260,7 +279,14 @@ export function buildPlanDraft(form: PlanDraftForm): Result<{ draft: DraftPlan; 
     recipes: slots.flatMap((slot) =>
       recipes
         .filter((recipe) => chosen.has(`${slot.id} ${recipe.id}`))
-        .map((recipe) => ({ id: recipe.id, name: recipe.name, mealType: slot.id, allergens: [], dietTags: [] })),
+        .map((recipe) => ({
+          id: recipe.id,
+          name: recipe.name,
+          mealType: slot.id,
+          allergens: [],
+          dietTags: [],
+          ...servingOf(recipe, summaries.get(recipe.id)),
+        })),
     ),
     allergens: [],
     dietTags: [],

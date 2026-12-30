@@ -1,15 +1,23 @@
 // The plan generator screen (Tasks 318, 320, 322): targets, day types, meals and recipes in; a draft week shown; saved
 // only on the confirm button (C-FO-81, source `generator`) with the held operation id (ADR-010). One screen, three
 // entries: from the goal (F-129), from the meal grid (SCR-085, F-112) and from the training week (SCR-083, F-110).
-// Nothing is derived that no rule gives: a meal of the day is a meal slot, the client says which recipes go to it and how
-// many grams a portion has. Stored recipes carry no allergens or diet tags, so none is filtered, and the screen says so.
+// Nothing is derived that no rule gives: a meal of the day is a meal slot and the client says which recipes go to it. A
+// recipe's portion is scaled by the owner's rule (Question 888); only one without calories per serving is typed. Stored recipes carry no allergens or diet tags, so none is filtered, and the screen says so.
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tPlan } from '@reps/i18n/food-plan';
 import { pendingKey, runWithPending } from '@reps/backend';
-import type { DayType, DraftPlan, FoodGoal, MealPlanInput } from '@reps/domain-food';
+import { tB3 } from '@reps/i18n/goalready-b3';
+import type { DayType, DraftPlan, FoodGoal, FoodRecipes, MealPlanInput, RecipeSummary } from '@reps/domain-food';
 import { resolveGoal, weekStartOf } from '@reps/domain-food/model';
-import { buildPlanDraft, chosenRecipes, PLAN_TITLE_KEY, PLAN_WEEKDAYS, type TrainingWeek } from '@reps/app-core/plan';
+import {
+  buildPlanDraft,
+  chosenRecipes,
+  PLAN_TITLE_KEY,
+  PLAN_WEEKDAYS,
+  typedPortionRecipes,
+  type TrainingWeek,
+} from '@reps/app-core/plan';
 import { inputText } from '@reps/shared/decimal';
 import type { Result } from '@reps/shared/result';
 import { addDays, isoWeekday, type CivilDate } from '@reps/shared/time';
@@ -33,6 +41,7 @@ import './food.css';
 export type { TrainingWeek };
 
 export interface PlanBuilderScreenProps extends FoodContext, PlanAdapters {
+  recipes: Pick<FoodRecipes, 'listRecipes' | 'listSummaries'>;
   /** `goal`: the targets are the goal's and are not edited; `training`: the day types come from the schedule. */
   variant: 'goal' | 'slots' | 'training';
   /** The weekday by meal grid, passed only while F-112 is enabled. */
@@ -50,6 +59,8 @@ export function PlanBuilderScreen(props: PlanBuilderScreenProps): ReactElement {
   const weeks = usePlanWeeks(props, accountId);
   const readGoals = useCallback(() => data.getGoals(), [data]);
   const [goals, reloadGoals] = useLoad<FoodGoal[], { readonly kind: string }>(readGoals);
+  const readSummaries = useCallback(() => props.recipes.listSummaries({ accountId }), [props.recipes, accountId]);
+  const [summaries, reloadSummaries] = useLoad<RecipeSummary[], { readonly kind: string }>(readSummaries);
   const title = tPlan(PLAN_TITLE_KEY[variant]);
   const loaded = weeks.load.status === 'ready' ? weeks.load.value : null;
   useDocumentTitle(title);
@@ -62,15 +73,21 @@ export function PlanBuilderScreen(props: PlanBuilderScreenProps): ReactElement {
       </h1>
       {variant === 'slots' ? <p>{tPlan('food.plan.slots.intro')}</p> : null}
       {variant === 'training' ? <p>{tPlan('food.plan.training.intro')}</p> : null}
-      {weeks.load.status === 'loading' || goals.status === 'loading' ? <LoadingState rows={7} /> : null}
+      {weeks.load.status === 'loading' || goals.status === 'loading' || summaries.status === 'loading' ? (
+        <LoadingState rows={7} />
+      ) : null}
       {weeks.load.status === 'error' ? (
         <ReadError text={readFailureText(weeks.load.error)} onRetry={weeks.reload} />
       ) : null}
       {goals.status === 'error' ? <ReadError text={readFailureText(goals.error)} onRetry={reloadGoals} /> : null}
-      {loaded && goals.status === 'ready' ? (
+      {summaries.status === 'error' ? (
+        <ReadError text={readFailureText(summaries.error)} onRetry={reloadSummaries} />
+      ) : null}
+      {loaded && goals.status === 'ready' && summaries.status === 'ready' ? (
         <Builder
           {...props}
           loaded={loaded}
+          summaries={new Map(summaries.value.map((summary) => [summary.recipeId, summary]))}
           hasPlan={(weekStart) => weeks.planOf(loaded, weekStart) !== null}
           reload={weeks.reload}
           // Precedent of the meal ideas screen: the client's own goal, else the trainer's.
@@ -89,6 +106,7 @@ type Preview = { draft: DraftPlan; input: MealPlanInput };
 function Builder(
   props: PlanBuilderScreenProps & {
     loaded: PlanData;
+    summaries: ReadonlyMap<RecipeSummary['recipeId'], RecipeSummary>;
     goal: FoodGoal | null;
     hasPlan(weekStart: CivilDate): boolean;
     reload(): void;
@@ -173,6 +191,7 @@ function Builder(
       portions,
       slots: loaded.slots,
       recipes: loaded.recipes,
+      summaries: props.summaries,
     });
     if (!built.ok) return setError(built.error);
     setPreview(built.value);
@@ -346,7 +365,7 @@ function Builder(
               </fieldset>
             ))
           : null}
-        {recipesChosen.map((recipe) => (
+        {typedPortionRecipes(recipesChosen, props.summaries).map((recipe) => (
           <NumberField
             key={recipe.id}
             label={tPlan('food.plan.generate.portion', { recipe: recipe.name })}
@@ -355,7 +374,7 @@ function Builder(
           />
         ))}
       </fieldset>
-      <p>{tPlan('food.plan.generate.unchecked')}</p>
+      <p>{tB3('food.plan.generate.scaled')}</p>
 
       <p role="alert" className="field__error">
         {error ?? (exists && !saveError ? tPlan('food.plan.generate.exists') : '')}

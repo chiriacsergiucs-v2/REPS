@@ -68,7 +68,7 @@
   `discovery_inquiries`; its only SQL edge stays the one to identity.
 - **Revision 2026-12-30 (Task 503, ADR-057; change class C4, Question 49):** adds the SQL edge `discovery --> consent`:
   `discovery_accept_inquiry` calls `consent_create_invitation`, and an accepted inquiry references the invitation. No
-  direct write to a consent table and no TypeScript edge.
+  direct write to a consent table and no TypeScript edge. It also reads `social_blocks`, over the edge of Task 502.
 
 ## Method
 

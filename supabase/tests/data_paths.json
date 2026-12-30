@@ -16,6 +16,7 @@
   },
   "other": [
     "body_measurement_entries",
+    "body_calorie_targets",
     "identity_app_settings",
     "coaching_scheduled_messages",
     "coaching_week_tags",

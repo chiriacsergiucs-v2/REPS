@@ -110,6 +110,9 @@ begin
   insert into public.body_measurement_entries (client_id, kind, value, unit, journal_date, entry_zone,
     created_operation_id)
   values (p, 'waist', 82.5, 'cm', '2026-12-08', 'Europe/Bucharest', gen_random_uuid());
+
+  insert into public.body_calorie_targets (client_id, effective_from, value, unit, source, created_operation_id)
+  values (p, '2026-12-08', 2000, 'kcal', 'manual', gen_random_uuid());
 end $f$;
 
 -- The tables the gate and the journal export cover, from the catalog.

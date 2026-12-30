@@ -60,7 +60,9 @@ creates it.
 - `scripts/` docs, id, ledger and CI checks; `docs/` APF, baseline and stage artifacts; `goals/` goal and run
   files: the live ones are listed in `goals/README.md`, the rest is history
 - `.claude/skills/` the seven skills and the owner skills beside them (D-733); `.claude/settings.json` permissions for the Commands table
-  and the caveman SessionStart and UserPromptSubmit hooks (D-719)
+  and the caveman SessionStart and UserPromptSubmit hooks (D-719); `.claude/hooks/` the session hooks it wires (owner request 2026-12-30): `compact-instructions.md` and
+  `compact-state.sh` (what a compaction keeps, and the git state printed after it), `format-edit.mjs` (Prettier on each
+  edited file) and `stop-check.mjs` (format and lint of changed files before a turn ends; blocks once)
 
 ## Commands
 

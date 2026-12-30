@@ -48899,7 +48899,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "apps/mobile/tests/ui/dashboard-grid-width.test.tsx failed before and passes after; mobile jest 155 suites pass. Not run on a device or emulator. Not merged yet.",
+      "evidence": "apps/mobile/tests/ui/dashboard-grid-width.test.tsx failed before and passes after; mobile jest 155 suites pass. Not run on a device or emulator. Pull request #577, not merged yet.",
       "history": [
         {
           "date": "2026-12-30",

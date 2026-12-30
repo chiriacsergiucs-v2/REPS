@@ -1,5 +1,6 @@
 # FLOW 04 — Data model (second pass)
 
+- **Revision 2026-12-30 (Task 497; change class C4, cites ADR-057):** adds TrainerProfile (`discovery_trainer_profiles`) and the view `discovery_published_profiles` (`20261231430000`).
 - **Revision 2026-12-28 (stored catalog data shown; change class C4, cites ADR-025):** `strength_exercises.catalog_exercise_id uuid null` references `strength_exercise_catalog(id)` on delete set null, with a partial index; backfilled by exact unambiguous name, set when an exercise is picked and cleared by a rename (`20261231380000`, `20261231390000`). The image tables `food_images` and `strength_exercise_images` (`20261231340000`, `20261231350000`: `source`, `source_code`, `position`, `licence`, `attribution`, `source_url`, `bytes`) are shared read-only: every signed-in user reads, no client write.
 - Revision 2026-12-24: `Profile` gains `onboarding_seen_at timestamptz null` (Task 479); the device store gains `settings`, one record per account for the accent (Task 229, ADR-010).
 - **Revision 2026-12-28 (audit; change class C2, ADR-025):** catalog columns added by `20261231240000` to `20261231270000`: food `facts`, `category`, `micronutrients`; exercise `muscles`, `secondary_muscles`, `difficulty`, `mechanic`, `force`. `20261231300000` adds finite-date checks on five date columns; `20261231310000` stores only `category` and `canWrite` in circle invitation permissions, drops a circle's expired invitations on a new invite and indexes `platform_operations (actor_id)`.
@@ -224,6 +225,15 @@ Fields: `client_id uuid` (PK; FK to `identity_profiles`, cascade), `excluded_fie
 `^[a-z][a-z0-9_]{0,63}$`, no duplicates; the allowed names are an open question), `revision`, `updated_at`.
 Invariants: owner-only select; no client write grant; the only write is C-DI-01 with an operation receipt and a base
 revision (a stale base is a conflict, never a silent overwrite).
+
+### Entity: TrainerProfile (`discovery_trainer_profiles`) — owner: the trainer (F-076; Task 497, ADR-057)
+
+Fields: `account_id uuid` (PK; FK to `identity_profiles`, cascade), `profile_id uuid` (unique, random; the handle in the
+link), `name` (at most 100 characters), `description`, `services`, `conditions`, `availability` (at most 2000 each),
+`published boolean`, `revision`, `updated_at`. Invariants: owner-only select; no client write grant; the only write is
+C-DI-02; a published row has a description. Other signed-in accounts read the view `discovery_published_profiles`
+(`profile_id` and the five texts of published rows, never the account id); `anon` reads neither. The full copy of an
+access request includes the row (`account_id`, §6.5).
 
 ### Entity: OperationReceipt (`platform_operations`) — owner: identity/platform (F-004)
 

@@ -75,6 +75,7 @@ export const roTransfer = {
   'import.exTitle': 'Leagă fiecare denumire din fișier de un exercițiu',
   'import.exSuggested': 'Potrivire exactă: {name}',
   'import.exChoose': 'Alege un exercițiu',
+  'import.exChange': 'Schimbă exercițiul',
   'import.exCreate': 'Exercițiu nou „{label}”',
   'import.exLeave': 'Lasă nelegat',
   'import.exUnlinkedNote': 'Rândurile cu denumiri nelegate nu se importă.',

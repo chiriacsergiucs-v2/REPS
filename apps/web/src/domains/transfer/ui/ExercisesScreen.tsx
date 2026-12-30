@@ -111,6 +111,15 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
                     options={options}
                     onChange={(choice) => onChoice(label, choice)}
                   />
+                  {chosenOther && !suggested ? (
+                    <Button
+                      variant="text"
+                      accessibleName={t('a11y.itemAction', { action: t('import.exChange'), item: label })}
+                      onPress={() => setPicking(label)}
+                    >
+                      {t('import.exChange')}
+                    </Button>
+                  ) : null}
                   {unlinked ? <p className="field__hint">{t('import.exUnlinkedNote')}</p> : null}
                 </div>
               </li>

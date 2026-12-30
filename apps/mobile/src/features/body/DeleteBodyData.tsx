@@ -1,4 +1,4 @@
-// Deleting every body measurement after a consent withdrawal (web: app/DeleteFoodData.tsx; ADR-059, C-BO-04), after its
+// Deleting every body measurement and calorie target after a consent withdrawal (web: app/DeleteFoodData.tsx; ADR-059, C-BO-04, C-BO-09), after its
 // own question, permanent. The database allows it without consent. The account route shows it, because identity does not
 // import body. An unconfirmed command is resent with its operation id on the next press (ADR-010).
 import { bodyData } from '@reps/domain-body';
@@ -21,13 +21,20 @@ export function DeleteBodyData() {
 
   const remove = async (): Promise<void> => {
     if (!online) return setNote({ tone: 'error', key: 'error.offlineWrite' });
-    const done = await runWithPending(pendingKey(accountId, 'body_delete_all_measurements'), {}, (operationId) =>
+    // Both are always sent, each with its own pending operation id; either failure is reported.
+    const measurements = await runWithPending(pendingKey(accountId, 'body_delete_all_measurements'), {}, (operationId) =>
       bodyData.deleteAll({ operationId, accountId }),
     );
+    const targets = await runWithPending(
+      pendingKey(accountId, 'body_delete_all_calorie_targets'),
+      {},
+      (operationId) => bodyData.deleteAllCalorieTargets({ operationId, accountId }),
+    );
+    const failed = !measurements.ok ? measurements : !targets.ok ? targets : null;
     setNote(
-      done.ok
+      failed === null
         ? { tone: 'info', key: 'account.deleteMeasurements.done' }
-        : { tone: 'error', key: baseCommandMessage(done.error, 'state.unconfirmed') ?? 'error.generic' },
+        : { tone: 'error', key: baseCommandMessage(failed.error, 'state.unconfirmed') ?? 'error.generic' },
     );
   };
 

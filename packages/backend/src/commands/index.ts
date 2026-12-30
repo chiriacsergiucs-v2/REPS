@@ -107,6 +107,7 @@ export type CommandName =
   | 'body_save_measurement'
   | 'body_set_measurement_deleted'
   | 'body_delete_all_measurements'
+  | 'body_delete_all_calorie_targets'
   // food goals and targets (WP-096, WP-098)
   | 'food_save_goal'
   | 'food_set_trainer_goal'

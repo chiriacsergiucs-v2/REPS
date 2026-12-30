@@ -25,6 +25,7 @@
     "@reps/device": "workspace:*",
     "@reps/domain-body": "workspace:*",
     "@reps/domain-coaching": "workspace:*",
+    "@reps/domain-community": "workspace:*",
     "@reps/domain-consent": "workspace:*",
     "@reps/domain-discovery": "workspace:*",
     "@reps/domain-food": "workspace:*",

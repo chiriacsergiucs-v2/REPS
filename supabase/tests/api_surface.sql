@@ -2,7 +2,7 @@
 -- functions"). docs/flow-04/data-model.md §4.8, D-436, D-438; contracts.md §3.
 begin;
 \ir _helpers.psql
-select plan(15);
+select plan(16);
 
 -- Exposed functions of the feature groups in the series (contracts.md §3, data-model.md §6.3). A package that adds a
 -- group adds its functions here in the same pull request.
@@ -328,6 +328,17 @@ insert into tap.exposed_function values
   ('public.body_decline_calorie_target(uuid,uuid,integer)'),    -- C-BO-07
   ('public.body_measurements_between(date,date)'),              -- C-BO-08
   ('public.body_delete_all_calorie_targets(uuid)');             -- C-BO-09
+-- today checklist (Task 446); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_add_plan_day_item(uuid,jsonb)'),                    -- C-FO-112 (Task 446)
+  ('public.food_set_plan_day_item_state(uuid,jsonb)');              -- C-FO-113 (Task 446)
+-- trainer search, invitation accept, share links (Tasks 500, 504, 1024); one statement of its own.
+insert into tap.exposed_function values
+  ('public.discovery_set_search_terms(uuid,text,text,integer)'),    -- C-DI-09 (Task 500)
+  ('public.discovery_search_trainers(text,text)'),                  -- C-DI-10 (Task 500)
+  ('public.discovery_accept_invitation(uuid,uuid,boolean,boolean)'), -- C-DI-11 (Task 504)
+  ('public.discovery_create_share_link(uuid,text[])'),              -- C-DI-12 (Task 1024)
+  ('public.discovery_continue_from_share(uuid,text)');              -- C-DI-13 (Task 1024)
 -- Task 1032 (ADR-060): trainer food templates.
 insert into tap.exposed_function values
   ('public.food_save_trainer_template(uuid,jsonb)'),
@@ -389,8 +400,12 @@ select is_empty(
      from pg_class c join pg_namespace n on n.oid = c.relnamespace
      where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm')
        and tap.as_role('anon', null, format('select count(*)::int from %I.%I', n.nspname, c.relname))->>'sqlstate'
-           is distinct from '42501' $$,
+           is distinct from '42501'
+       -- The one published-only view a signed-out visitor reads (owner answer to Question 59, Task 462).
+       and c.relname <> 'discovery_published_posts' $$,
   'T-020 every table and view in public refuses an anonymous read');
+select ok(tap.as_role('anon', null, 'select count(*)::int from public.discovery_published_posts') ? 'value',
+  'T-020 a signed-out visitor reads the published posts');
 select is(
   tap.as_role('anon', null, $$ select public.consent_change_grant(gen_random_uuid(), gen_random_uuid(),
                                 'workouts', 'not_shared', 1) $$)->>'sqlstate',

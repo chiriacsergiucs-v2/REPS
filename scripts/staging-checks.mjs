@@ -102,6 +102,9 @@ export function parseHosted(text) {
     });
 }
 
+// The published-only views a signed-out visitor may read (ADR-009 revision 2026-12-30); writes stay refused.
+const PUBLIC_VIEWS = new Set(['discovery_published_posts']);
+
 /**
  * Listed signatures + hosted rows (+ the data-path classification) → { problems, readable } (T-200; names only).
  * @param {string[]} listed
@@ -116,7 +119,8 @@ export function compareSurface(listed, hosted, paths = null) {
   for (const sig of runnable)
     if (!listed.includes(sig)) problems.push(`unlisted function runnable on the host: ${sig}`);
   for (const r of hosted) {
-    if (r.anon) problems.push(`anonymous role can ${r.kind === 'function' ? 'run' : 'read'} ${r.name}`);
+    if (r.anon && !(r.kind === 'v' && PUBLIC_VIEWS.has(r.name)))
+      problems.push(`anonymous role can ${r.kind === 'function' ? 'run' : 'read'} ${r.name}`);
     if (r.anonWrite) problems.push(`anonymous role can write ${r.name}`);
   }
   const readable = hosted.filter((r) => r.kind !== 'function' && r.authenticated).map((r) => r.name);

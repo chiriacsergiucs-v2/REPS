@@ -315,8 +315,9 @@ function Outlet(): ReactElement | null {
     if (journal) refresh();
   }, [path, journal, refresh]);
   const pending = <LoadingState rows={3} delayMs={LOADING_DELAY_MS} />;
-  if (restoring) return pending;
   const match = matchRoute(path);
+  // A public page does not wait for the session restore, so it needs no request to show (Task 426).
+  if (restoring && match?.route.auth !== 'public') return pending;
   let screen: ReactElement;
   switch (match?.route.id) {
     case 'RT-01':

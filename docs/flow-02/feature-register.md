@@ -559,3 +559,5 @@ which depend on decisions still open:
 > Revision 2026-12-30 (owner decision, change class C5): moved all 29 conditional features to v1-standalone and added the owner-added features F-142 to F-146 (Epics 108, 112, 168, 173, 175; not rated, coverage 0). Deferred and blocked features are unchanged. Open baseline decisions are planning questions. The top-10 table and the deferral rationale are not recomputed.
 
 > Revision 2026-12-30 (owner decision, change class C5, discovery): moved F-078, *Inquiries with accept or decline*, from deferred to v1-standalone (score 59.5 to 58.5: it now depends on F-003 and F-013 as every V1 feature does; Question 890, ADR-057). The top-10 table and the deferral rationale are not recomputed.
+
+> Revision 2026-12-30 (owner decision, change class C3, coaching): F-136, *Realtime trainer-client chat with photos and video*, follows the answer to Question 181: text, photos and video, allowed per consent category (replaces the whole-pair rule of 2026-12-17), stops when the connection ends, the sender can delete a message and either side can report. Retention and legal basis stay with Question 182. The selection is unchanged.

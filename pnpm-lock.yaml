@@ -46,6 +46,9 @@ importers:
       '@reps/domain-coaching':
         specifier: workspace:*
         version: link:packages/domain-coaching
+      '@reps/domain-community':
+        specifier: workspace:*
+        version: link:packages/domain-community
       '@reps/domain-consent':
         specifier: workspace:*
         version: link:packages/domain-consent
@@ -347,6 +350,9 @@ importers:
       '@reps/domain-coaching':
         specifier: workspace:*
         version: link:../../packages/domain-coaching
+      '@reps/domain-community':
+        specifier: workspace:*
+        version: link:../../packages/domain-community
       '@reps/domain-consent':
         specifier: workspace:*
         version: link:../../packages/domain-consent
@@ -516,6 +522,8 @@ importers:
       '@reps/shared':
         specifier: workspace:*
         version: link:../shared
+
+  packages/domain-community: {}
 
   packages/domain-consent:
     dependencies:

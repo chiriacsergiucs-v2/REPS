@@ -675,6 +675,11 @@
   ],
   "caveats": [
     {
+      "features": ["F-136"],
+      "text": "Chat is selected (owner, 2026-12-20). Chat rules (Question 181, owner 2026-12-30): text, photos and video, allowed per consent category, stops when the connection ends; the sender can delete a message and either side can report. Retention and legal basis stay with Question 182 (open).",
+      "source": "planning/questions.json, Questions 181 and 182"
+    },
+    {
       "features": [
         "F-120",
         "F-122"

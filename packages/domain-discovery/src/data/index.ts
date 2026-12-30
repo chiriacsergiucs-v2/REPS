@@ -8,13 +8,33 @@ import { err, ok, type Result } from '@reps/shared/result';
 import type { Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
-import { profileText, type ProfileText, type PublishedProfile, type TrainerProfile } from '../model/index.ts';
+import {
+  profileText,
+  type Inquiry,
+  type InquiryInvitation,
+  type InquiryStatus,
+  type ProfileText,
+  type PublishedProfile,
+  type TrainerProfile,
+} from '../model/index.ts';
 
 export type DiscoveryReadError = BackendReadError;
 export type PublishProfileError = CommandError<Invalid | StaleRevision<TrainerProfile>>;
 export type DiscoveryCommandOpts = Pick<RunOptions, 'operationId' | 'accountId'>;
 /** `baseRevision` is null when the account has no profile yet. */
 export type PublishProfileInput = { text: ProfileText; published: boolean; baseRevision: number | null };
+
+export type InquiryCommandError = CommandError<Invalid | NotFound>;
+export type AcceptInvitationError = CommandError<
+  | Invalid
+  | NotFound
+  | { kind: 'invitation_invalid' }
+  | { kind: 'invitation_expired' }
+  | { kind: 'own_invitation' }
+  | { kind: 'already_connected' }
+  | { kind: 'rate_limited' }
+>;
+export type InquiryResult = { inquiryId: Uuid; status: InquiryStatus };
 
 export interface DiscoveryData {
   /** The signed-in account's own profile, published or not; null when there is none. */
@@ -28,9 +48,43 @@ export interface DiscoveryData {
   ): Promise<Result<TrainerProfile, PublishProfileError>>;
 }
 
+/** Inquiries (Tasks 502 to 504, F-078). Kept apart from the profile port, which its screens take. */
+export interface InquiryData {
+  /** The signed-in account's inquiries, sent and received, newest first. */
+  listInquiries(): Promise<Result<Inquiry[], DiscoveryReadError>>;
+  sendInquiry(
+    input: { profileId: Uuid; message: string },
+    opts: DiscoveryCommandOpts,
+  ): Promise<Result<InquiryResult, InquiryCommandError>>;
+  declineInquiry(
+    input: { inquiryId: Uuid },
+    opts: DiscoveryCommandOpts,
+  ): Promise<Result<InquiryResult, InquiryCommandError>>;
+  /** The trainer accepts: an invitation is made that only the inquirer can accept. `label` is the trainer's own. */
+  acceptInquiry(
+    input: { inquiryId: Uuid; label: string },
+    opts: DiscoveryCommandOpts,
+  ): Promise<Result<InquiryResult, InquiryCommandError>>;
+  /** The inquirer accepts that invitation, choosing what to share (no default, BR-027). */
+  acceptInvitation(
+    input: { inquiryId: Uuid; shareWorkouts: boolean; shareNutrition: boolean },
+    opts: DiscoveryCommandOpts,
+  ): Promise<Result<{ relationshipId: Uuid }, AcceptInvitationError>>;
+}
+
 const TEXT_COLUMNS = 'profile_id, name, description, services, conditions, availability';
 type TextRow = ProfileText & { profile_id: string };
 type OwnRow = TextRow & { published: boolean; revision: number; updated_at: string };
+
+type InquiryRow = {
+  id: string;
+  profile_id: string | null;
+  sent: boolean;
+  message: string;
+  status: InquiryStatus;
+  created_at: string;
+  invitation: InquiryInvitation | null;
+};
 
 const toPublished = (row: TextRow): PublishedProfile => ({ ...profileText(row), profileId: row.profile_id as Uuid });
 
@@ -71,5 +125,61 @@ export const discoveryData: DiscoveryData = {
       },
       opts.operationId,
     );
+  },
+};
+
+export const inquiryData: InquiryData = {
+  async listInquiries() {
+    const rows = await query<InquiryRow>(
+      'discovery_my_inquiries',
+      'id, profile_id, sent, message, status, created_at, invitation',
+      {},
+    );
+    if (!rows.ok) return err(readError(rows.error));
+    return ok(
+      rows.value
+        .map((row) => ({
+          id: row.id as Uuid,
+          profileId: row.profile_id as Uuid | null,
+          sent: row.sent,
+          message: row.message,
+          status: row.status,
+          createdAt: row.created_at as Instant,
+          invitation: row.invitation,
+        }))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    );
+  },
+
+  sendInquiry({ profileId, message }, opts) {
+    return retryCommand<InquiryResult, Invalid | NotFound>(
+      'discovery_send_inquiry',
+      { p_profile_id: profileId, p_message: message },
+      opts.operationId,
+    );
+  },
+
+  declineInquiry({ inquiryId }, opts) {
+    return retryCommand<InquiryResult, Invalid | NotFound>(
+      'discovery_decline_inquiry',
+      { p_inquiry_id: inquiryId },
+      opts.operationId,
+    );
+  },
+
+  acceptInquiry({ inquiryId, label }, opts) {
+    return retryCommand<InquiryResult, Invalid | NotFound>(
+      'discovery_accept_inquiry',
+      { p_inquiry_id: inquiryId, p_label: label },
+      opts.operationId,
+    );
+  },
+
+  acceptInvitation({ inquiryId, shareWorkouts, shareNutrition }, opts) {
+    return retryCommand(
+      'discovery_accept_invitation',
+      { p_inquiry_id: inquiryId, p_share_workouts: shareWorkouts, p_share_nutrition: shareNutrition },
+      opts.operationId,
+    ) as Promise<Result<{ relationshipId: Uuid }, AcceptInvitationError>>;
   },
 };

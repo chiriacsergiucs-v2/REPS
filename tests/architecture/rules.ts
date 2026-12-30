@@ -21,6 +21,7 @@ export const SRC_DOMAINS = [
   'health',
   'discovery',
   'body',
+  'community',
 ] as const;
 export type SrcDomain = (typeof SRC_DOMAINS)[number];
 
@@ -40,6 +41,7 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
   health: [],
   discovery: [],
   body: [],
+  community: [],
 };
 
 /** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022; the kernel is `@reps/shared`). */
@@ -370,6 +372,7 @@ export function docsMatrix(doc: string): {
     'social',
     'health',
     'body',
+    'community',
   ];
   const words = (cell: string) => names.filter((n) => new RegExp(`\\b${n}\\b`).test(cell));
   const table = (heading: string) => {
@@ -421,8 +424,8 @@ export function checkDocs(doc: string, matrix: Record<string, readonly string[]>
         out.push({ rule: 'EN-7', detail: `${from} → ${to} is not a domain edge in domains.md` });
     }
   }
-  if (Object.keys(domainEdges).length !== 12)
-    out.push({ rule: 'EN-7', detail: `domain table: ${Object.keys(domainEdges).length} domains parsed, 12 expected` });
+  if (Object.keys(domainEdges).length !== 13)
+    out.push({ rule: 'EN-7', detail: `domain table: ${Object.keys(domainEdges).length} domains parsed, 13 expected` });
   return out;
 }
 

@@ -76,3 +76,23 @@ export function checkProfile(text: ProfileText, published: boolean): Result<Prof
 export function sameProfileText(a: ProfileText, b: ProfileText): boolean {
   return PROFILE_FIELDS.every((field) => a[field].trim() === b[field].trim());
 }
+
+/** The longest inquiry message, in characters; equal to the check of 20261231600100_discovery_inquiries.sql. */
+export const INQUIRY_MAX = 2000;
+export type InquiryStatus = 'sent' | 'declined' | 'accepted';
+/** The state of an accepted inquiry's invitation, as its inquirer reads it. */
+export type InquiryInvitation = 'open' | 'expired' | 'accepted' | 'closed';
+
+/** One of the signed-in account's inquiries, sent or received. It names no account. */
+export type Inquiry = {
+  id: Uuid;
+  /** The profile the inquiry was sent to; null when there is none any more. */
+  profileId: Uuid | null;
+  /** True for the inquirer, false for the trainer. */
+  sent: boolean;
+  message: string;
+  status: InquiryStatus;
+  createdAt: Instant;
+  /** Null for the trainer and until the inquiry is accepted. */
+  invitation: InquiryInvitation | null;
+};

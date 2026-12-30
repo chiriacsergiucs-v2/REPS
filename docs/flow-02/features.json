@@ -11983,7 +11983,7 @@
       "steps": 1
     },
     "businessRules": [
-      "A consent-gated realtime conversation between a trainer and a client for one coaching connection: text, photos and video, allowed for the whole pair, not per consent category (Question 181, owner 2026-12-17). It extends F-071 Scheduled coaching message (Question 179), which is not in scope, so F-071 is not a dependency; it also includes the former F-070 Exercise-linked video (Epic 70), which is not selected as its own row. A WebSocket (Supabase Realtime) behind the one network door needs an ADR-016 / EN-5 amendment and a QG-08 review first (Question 180, answered). No ADR fixes this epic's placement; coaching is the proposed domain"
+      "A consent-gated realtime conversation between a trainer and a client for one coaching connection: text, photos and video, allowed per consent category; it stops when the connection ends; the sender can delete a message and either side can report (Question 181, owner 2026-12-30, which replaces the whole-pair rule of 2026-12-17). Retention and legal basis stay with Question 182. It extends F-071 Scheduled coaching message (Question 179), which is not in scope, so F-071 is not a dependency; it also includes the former F-070 Exercise-linked video (Epic 70), which is not selected as its own row. A WebSocket (Supabase Realtime) behind the one network door needs an ADR-016 / EN-5 amendment and a QG-08 review first (Question 180, answered). No ADR fixes this epic's placement; coaching is the proposed domain"
     ],
     "data": [],
     "dependsOn": [
@@ -12025,8 +12025,7 @@
     "classification": "v1-standalone",
     "classificationReason": "Owner approved adding Epic 197 to scope on 2026-12-20 (C5; the owner selected the 14 epics skipped on 2026-12-19); no ADR fixes its domain placement (ADR-034 leaves Epics 117, 129, 161 to 163, 165, 166, 169, 172, 182, 190 and 197 undecided), so the domain is proposed.",
     "openDecisions": [
-      "Question 181 (open): after a connection ends, retention and deletion, moderation and reporting, size and length limits; the owner skipped it on 2026-12-19",
-      "Question 182 (open, risk): legal basis, retention period and controller duties for stored conversations with photos and video; owner or counsel must supply them; the owner skipped it on 2026-12-19"
+            "Question 182 (open, risk): legal basis, retention period and controller duties for stored conversations with photos and video; owner or counsel must supply them; the owner skipped it on 2026-12-19"
     ],
     "confidence": "low"
   },

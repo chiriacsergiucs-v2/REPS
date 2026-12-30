@@ -23505,7 +23505,7 @@
       "title": "Add the pure body-stat model with typed validation errors",
       "epic": 120,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           50,
@@ -23523,8 +23523,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: model built; acceptance (2) open, no owner test vectors.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "model built; acceptance (2) open, no owner test vectors."
+        }
+      ],
       "was": [
         "PT-705"
       ],
@@ -25490,7 +25495,7 @@
       "title": "Create the community domain folder and its boundary rows",
       "epic": 174,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -25505,8 +25510,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md."
+        }
+      ],
       "was": [
         "PT-749"
       ],
@@ -26967,7 +26977,7 @@
       "title": "Add a public-route option to the route guard",
       "epic": 122,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           59
@@ -26987,8 +26997,13 @@
           "T-020"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md."
+        }
+      ],
       "was": [
         "PT-815"
       ],
@@ -27338,7 +27353,7 @@
       "title": "Add the three-meal variant to the plan model",
       "epic": 139,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           69,
@@ -27357,8 +27372,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: variant model built; edited times are not stored (Task 436).",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "variant model built; edited times are not stored (Task 436)."
+        }
+      ],
       "was": [
         "PT-824"
       ],
@@ -27790,7 +27810,7 @@
       "title": "Add the plan day and item tables and the state command",
       "epic": 159,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -27819,8 +27839,13 @@
           "T-199"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md."
+        }
+      ],
       "was": [
         "PT-835"
       ],
@@ -28455,7 +28480,7 @@
       "title": "Add community post tables and a published-only read view",
       "epic": 152,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -28484,8 +28509,13 @@
           "T-013"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md."
+        }
+      ],
       "was": [
         "PT-1000"
       ],
@@ -30113,7 +30143,7 @@
       "title": "Add the trainer search function with an index",
       "epic": 77,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -30137,8 +30167,13 @@
           "T-020"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md."
+        }
+      ],
       "was": [
         "PT-1038"
       ],
@@ -30301,7 +30336,7 @@
       "title": "Build the inquiry send form and status screens",
       "epic": 78,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           894
@@ -30328,11 +30363,15 @@
           "T-201"
         ]
       },
-      "evidence": "2026-12-30: Question 894 answered; the inquirer redeems the invitation in the app, which needs a new server rule.",
+      "evidence": "2026-12-30: Question 894 answered; the inquirer redeems the invitation in the app, which needs a new server rule. 2026-12-30: redeem rule and data adapter built; no screens, SCR-145 is not designed.",
       "history": [
         {
           "date": "2026-12-30",
           "note": "2026-12-30: Question 894 answered; the inquirer redeems the invitation in the app, which needs a new server rule."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "redeem rule and data adapter built; no screens, SCR-145 is not designed."
         }
       ],
       "was": [
@@ -40772,7 +40811,7 @@
       "title": "Record the owner scope decision for chat and add it to the scope manifest",
       "epic": 197,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           179,
@@ -40785,11 +40824,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "2026-12-30: built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md.",
       "history": [
         {
           "date": "2026-12-20",
           "note": "F-136 Realtime trainer-client chat with photos and video selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md."
         }
       ],
       "was": [],
@@ -49143,7 +49186,7 @@
       "title": "Add the plan, plan version and assignment tables with pair-only access rules",
       "epic": 11,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           867
@@ -49153,11 +49196,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "2026-12-30: built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md.",
       "history": [
         {
           "date": "2026-12-30",
           "note": "Created when the owner brought the feature into scope (C5)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md."
         }
       ],
       "was": [],
@@ -49281,7 +49328,7 @@
       "title": "Add the share link and attribution tables with field exclusion and no journal values in the URL",
       "epic": 26,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           870
@@ -49291,11 +49338,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "2026-12-30: built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md.",
       "history": [
         {
           "date": "2026-12-30",
           "note": "Created when the owner brought the feature into scope (C5)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md."
         }
       ],
       "was": [],
@@ -49715,7 +49766,7 @@
       "title": "Add the per-trainer effective sharing view from server-confirmed grants",
       "epic": 64,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           885
@@ -49725,11 +49776,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "2026-12-30: built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md.",
       "history": [
         {
           "date": "2026-12-30",
           "note": "Created when the owner brought the feature into scope (C5)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "built (goal ready-2026-12-30), merged with its pull request once verify is green; SQL run only in CI; untested items in planning/test-gaps.md."
         }
       ],
       "was": [],
@@ -49758,6 +49813,10 @@
         {
           "date": "2026-12-30",
           "note": "Created when the owner brought the feature into scope (C5)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Question 885: the 30 days / 90 days / all choice (default 30) is not enforced by the database yet; grant windows and can_read need the change."
         }
       ],
       "was": [],
@@ -49779,11 +49838,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "2026-12-30: not built: needs the routine entity of Task 767 (ADR-042 not accepted).",
       "history": [
         {
           "date": "2026-12-30",
           "note": "Created when the owner brought the feature into scope (C5)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "not built: needs the routine entity of Task 767 (ADR-042 not accepted)."
         }
       ],
       "was": [],

@@ -1996,6 +1996,19 @@ atomic: accept invitation (relationship + two grant versions + invitation update
 sessions, sets, batch, rows, F-023). Reads run under RLS in the caller's transaction; a trainer read evaluates the
 current grant at that statement (BR-024).
 
+Additive migrations of 2026-12-30 (Tasks 446, 462, 500, 504, 1019, 1024, 1039):
+
+- `20261231800000`: `food_plan_days`, `food_plan_day_items`, the Today checklist (ADR-025 owner-only class). A generated
+  meal plan creates its meals through a deferred trigger on `food_meal_plan_items`; items go with their plan, day and account.
+- `20261231810000`: `discovery_recipe_posts`, `discovery_post_comments`, `discovery_post_saves`, `discovery_follows`,
+  `discovery_badges_earned` (owner-only select, no client write) and the published-only view `discovery_published_posts`.
+- `202612318200*`: `discovery_trainer_profiles.format` and `area`; `private.invitation_bindings`, the only account that can
+  redeem an invitation made from an inquiry; `discovery_my_inquiries.invitation` (inquirer only).
+- `20261231830000`: `coaching_plans`, `coaching_plan_versions` (append-only), `coaching_plan_assignments` (immutable
+  `original_due_date`, generated `counted_week`); pair-only reads, no client write.
+- `20261231830100`: `discovery_share_links` (no journal value) and `discovery_share_attributions`.
+- `20261231830200`: `consent_sharing_by_recipient`, an invoker view; no table change.
+
 ### 6.2 Concurrency and conflict resolution
 
 | Case | Rule | Mechanism | Test |

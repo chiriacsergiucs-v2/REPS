@@ -49019,6 +49019,37 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1018,
+      "title": "Delete all body measurements after a health consent withdrawal",
+      "epic": 134,
+      "milestone": "v2",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          355,
+          357
+        ],
+        "legal": [],
+        "acceptance": [
+          {
+            "text": "(1) After a withdrawal the account screen on web and mobile deletes every measurement, after a confirmation; (2) the database allows it without consent and deletes only the caller's rows."
+          }
+        ],
+        "tests": []
+      },
+      "evidence": "Code: supabase/migrations/20261231460000_body_delete_all.sql, supabase/tests/body_delete_all.sql, apps/web/src/app/DeleteFoodData.tsx, apps/mobile/src/features/body/DeleteBodyData.tsx. UI tests not written; not run on a device.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Owner asked for delete-all after the merge of pull request #579."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

@@ -73,6 +73,12 @@ declare
 begin
   select * into p from public.food_meal_plans where id = p_plan_id and source = 'generator';
   if not found then return; end if;
+  -- Only the newest generated plan of a week is shown; a change to an older one adds nothing.
+  if exists (select 1 from public.food_meal_plans n
+              where n.client_id = p.client_id and n.week_start = p.week_start and n.source = 'generator'
+                and (n.created_at, n.id) > (p.created_at, p.id)) then
+    return;
+  end if;
   delete from public.food_plan_day_items where plan_id = p.id and state = 'planned';
   -- A newer generated plan of the same week replaces the planned meals of the older one.
   delete from public.food_plan_day_items x using public.food_meal_plans o

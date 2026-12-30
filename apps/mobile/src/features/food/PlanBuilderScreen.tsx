@@ -74,8 +74,7 @@ export function PlanBuilderScreen(props: PlanBuilderScreenProps) {
   const readGoals = useCallback(() => foodData.getGoals(), []);
   const [goals, reloadGoals] = useLoad(readGoals, { key: accountId, onUnauthenticated: strengthRoutes.signIn });
   const readSummaries = useCallback(
-    async () =>
-      accountId === null ? { ok: true as const, value: [] } : foodRecipes.listSummaries({ accountId }),
+    async () => (accountId === null ? { ok: true as const, value: [] } : foodRecipes.listSummaries({ accountId })),
     [accountId],
   );
   const [summaries, reloadSummaries] = useLoad(readSummaries, {

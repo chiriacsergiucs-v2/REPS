@@ -118,11 +118,7 @@ function scaledGrams(recipe: PlanRecipe, dayKcal: Decimal, mealsPerDay: number):
       : compareDecimals(nearest, MAX_QUARTERS) > 0
         ? MAX_QUARTERS
         : nearest;
-  const grams = divideRounded(
-    multiplyDecimals(batch.weightGrams, quarters),
-    String(batch.servings * 4) as Decimal,
-    1,
-  );
+  const grams = divideRounded(multiplyDecimals(batch.weightGrams, quarters), String(batch.servings * 4) as Decimal, 1);
   return compareDecimals(grams, '0' as Decimal) > 0 ? grams : undefined;
 }
 

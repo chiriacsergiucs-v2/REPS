@@ -43,8 +43,11 @@ export function LayoutTools({ ctx }: { ctx: EditContext }): ReactElement {
 
   const reload = async () => {
     const read = await data.identity.listNamedLayouts({ surface });
-    if (read.ok) setList(read.value);
-    else setProblem(namedErrorText(read.error));
+    if (read.ok) {
+      setList(read.value);
+      // A layout changed elsewhere is renamed from its saved revision, not the one first picked.
+      setRenaming((held) => (held ? (read.value.find((l) => l.id === held.id) ?? null) : null));
+    } else setProblem(namedErrorText(read.error));
   };
   const say = (text: string) => toast.show({ text, tone: 'info' });
   const close = () => {

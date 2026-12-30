@@ -2,7 +2,8 @@
 // the edit; a layout is saved under a name, used, duplicated and deleted; a file that is not a layout is refused.
 import { screen, waitFor, within } from '@testing-library/react';
 import { IDBFactory } from 'fake-indexeddb';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { err } from '@reps/shared/result';
 import { closeDeviceStore } from '../../../apps/web/src/platform/device-store/index.ts';
 import { t } from '@reps/i18n';
 import { tWidgets } from '../../../packages/i18n/src/ro-widgets.ts';
@@ -75,4 +76,33 @@ test('undo and redo, then save, use, duplicate and delete a named layout', async
   await user.click(within(sheet).getByRole('button', { name: action(tWidgets('dashboard.layouts.use'), 'Sală') }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(widgetNames()[1]).toBe(food);
+});
+
+test('a rename refused because the layout changed elsewhere works on the second try', async () => {
+  const identity = fakeIdentity();
+  const view = renderStrength({ route: '/jurnal', width: 390, strength: fakeStrength(), data: { identity } });
+  const { user } = view;
+  await user.click(await screen.findByRole('button', { name: t('dashboard.edit') }));
+  await user.click(screen.getByRole('button', { name: tWidgets('dashboard.layouts') }));
+  const sheet = await screen.findByRole('dialog', { name: tWidgets('dashboard.layouts') });
+  const field = within(sheet).getByLabelText(tWidgets('dashboard.layouts.name'));
+  await user.type(field, 'Sală');
+  await user.click(within(sheet).getByRole('button', { name: tWidgets('dashboard.layouts.save') }));
+  await within(sheet).findByRole('listitem', { name: 'Sală' });
+  await user.click(within(sheet).getByRole('button', { name: action(tWidgets('dashboard.layouts.rename'), 'Sală') }));
+  await user.clear(field);
+  await user.type(field, 'Parc');
+  const [saved] = identity.named;
+  if (!saved) throw new Error('nothing saved');
+  const changed = { ...saved, revision: saved.revision + 1 };
+  identity.named = [changed];
+  const save = vi
+    .spyOn(identity, 'saveNamedLayout')
+    .mockResolvedValueOnce(err({ kind: 'stale_revision', current: changed } as never));
+  const rename = () => within(sheet).getByRole('button', { name: tWidgets('dashboard.layouts.saveName') });
+  await user.click(rename());
+  await within(sheet).findByRole('alert');
+  await user.click(rename());
+  await within(sheet).findByRole('listitem', { name: 'Parc' });
+  expect(save.mock.calls.map((c) => c[0].baseRevision)).toEqual([saved.revision, saved.revision + 1]);
 });

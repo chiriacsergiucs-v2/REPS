@@ -48,6 +48,7 @@
 | `.claude/skills/<name>/SKILL.md` (to be created, seven files) | One per skill of §2 | Procedure only |
 | `.claude/skills/<name>/` (vendored) | Third-party skills listed in `.claude/vendored-skills.json` with source, sha and licence (D-717) | Copied unchanged; below code and tests in precedence |
 | `.claude/settings.json` (to be created) | Permission allowlist for the Commands table, and one SessionStart hook that turns the vendored `caveman` reply voice on (D-719; owner instruction 2026-12-14 overrides ER §Q12's no style hooks) | Configuration |
+| `.claude/rules/*.md` | Area rules with `paths:` front matter (owner request 2026-12-30) | Rules moved out of `CLAUDE.md` that apply to one area; loaded only when a matching file is read or edited |
 | `.claude/agents/` (to be created) | A small curated set: an implementer, a test author and two read-only reviewers (code and architecture/security) | Briefs; third-party agents only as the curated subset in `.claude/vendored-agents.json`, no wholesale import (ER §Q7, D-705; owner instruction 2026-12-14) |
 
 ### 1.2 Required sections of `CLAUDE.md`

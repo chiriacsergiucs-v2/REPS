@@ -40,13 +40,14 @@ ADR decides a new domain and its edges before it is built.
 The owner selected F-078 Inquiries with accept or decline into scope. The domain and its edges do not change.
 
 1. `discovery_inquiries` holds the inquirer account, the trainer account, the message, the status and the change times.
-   Only those two accounts read a row. No role writes the table directly.
+   Only those two accounts read it, through the view `discovery_my_inquiries`. No role reads or writes the table
+   directly.
 2. `discovery_send_inquiry` sends to a published profile, named by its `profile_id`, with an operation id. An absent,
    unpublished or own profile answers `not_found`. `discovery_decline_inquiry` lets the trainer decline a sent inquiry;
    any other caller answers `not_found`. Accepting is a later task.
 3. Neither command keeps the message in its receipt, and the message is never logged.
-4. The inquirer's account id is visible to the trainer in the row; the trainer's account id is visible to the inquirer.
-   The published view still holds no account id.
+4. The view holds no account id of either side: an inquiry does not reveal the trainer's account, which the published
+   view hides. It holds the profile's `profile_id` and whether the caller sent the inquiry.
 5. An inquiry creates no relationship and no grant.
 
 ## Alternatives

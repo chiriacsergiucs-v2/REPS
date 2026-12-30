@@ -8,5 +8,5 @@ relationship is accepted. No client write; no grant is read. A saved copy is a `
 
 <!-- Task 502 -->
 `20261231600100_discovery_inquiries.sql`, additive. `discovery_inquiries`: inquirer (`account_id`), trainer, message (1 to
-2000), status (`sent`, `declined`), created and changed times. Read by those two accounts; no client write; cascade with
-either account.
+2000), status (`sent`, `declined`), created and changed times. No client grant; those two accounts read through the view
+`discovery_my_inquiries` (`id`, `profile_id`, `sent`, message, status, times; no account id). Cascade with either account.

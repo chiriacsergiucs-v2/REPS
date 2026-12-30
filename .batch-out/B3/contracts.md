@@ -8,4 +8,5 @@ Exposed functions (§3): `food_save_trainer_template`, `food_delete_trainer_temp
 <!-- Task 502 -->
 | `sendInquiry` (`discovery_send_inquiry`) | `profileId, message` | `{ inquiryId, status }` | `Invalid` (message required, too_long), `NotFound` (absent, unpublished, own), transport | Signed in | operation id | `discovery_inquiries` | Task 502 (1) to (5) |
 | `declineInquiry` (`discovery_decline_inquiry`) | `inquiryId` | `{ inquiryId, status }` | `NotFound`, transport | The inquiry's trainer | operation id | `discovery_inquiries` | Task 502 (1), (4) |
+| `listMyInquiries` (view) | — | `{ id, profileId, sent, message, status, createdAt, updatedAt }` | transport | Inquirer or trainer; no account id | — | view `discovery_my_inquiries` | Task 502 (1) |
 Exposed functions (§3): `discovery_send_inquiry`, `discovery_decline_inquiry` (Task 502).

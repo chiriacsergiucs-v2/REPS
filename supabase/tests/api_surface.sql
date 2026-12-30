@@ -48,6 +48,11 @@ insert into tap.exposed_function values
   ('public.strength_set_exercise_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-47 (Task 768)
   ('public.transfer_export_workouts()');                            -- C-TR-07 (WP-061)
 
+-- body measurements (Task 355, ADR-057); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.body_save_measurement(uuid,uuid,integer,jsonb)'),        -- C-BO-01
+  ('public.body_set_measurement_deleted(uuid,uuid,integer,boolean)'); -- C-BO-02
+
 -- care circle (Task 389); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.consent_create_circle(uuid,text)'),

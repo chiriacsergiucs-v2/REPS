@@ -1361,6 +1361,13 @@ the commands of `contracts.md` §2.4; an owner's read needs a current health con
 | `food_meal_plans`, `food_meal_plan_items` | `20261231097300`, `20261231097700`, `20261231097800` | None |
 | `food_grocery_lists`, `food_grocery_items` | `20261231098000` | None |
 
+#### Body measurements (Task 355, ADR-057)
+
+`20261231430000_body_measurements.sql`, additive. `body_measurement_entries`: client, `kind` (`waist`, `hips`, `chest`,
+`upper_arm`, `thigh`, `neck`, `body_fat`), `value` numeric above 0 (body fat at most 100), `unit` (`cm`, or `%` for body
+fat), journal date, entry zone, soft delete, revision, operation id. Owner-only select policy with current health consent;
+no client write grant; commands `body_save_measurement` and `body_set_measurement_deleted`.
+
 ### 4.5 Strength
 
 ```sql

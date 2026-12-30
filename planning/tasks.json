@@ -23739,7 +23739,7 @@
       "title": "Add the body measurement table and save functions",
       "epic": 134,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           50,
@@ -23770,7 +23770,7 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: migration 20261231430000_body_measurements.sql, data_paths.json, api_surface.sql, contracts C-BO-01..03, data-model. SQL tests not run; migration applied nowhere; not merged",
       "history": [],
       "was": [
         "PT-712"

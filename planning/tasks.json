@@ -24059,7 +24059,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built on branch: packages/domain-health, boundary rows in tests/architecture/rules.ts, eslint.config.js and docs/flow-04/domains.md. Nothing run: no format, lint, type-check, test or SQL run (code first); not merged, deployed or live-verified.",
+      "evidence": "Built on branch: packages/domain-health, boundary rows in tests/architecture/rules.ts, eslint.config.js and docs/flow-04/domains.md. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
       "history": [
         {
           "date": "2026-12-30",
@@ -24119,7 +24119,7 @@
           "T-224"
         ]
       },
-      "evidence": "Built on branch: supabase/migrations/20261231440000_health_cycle.sql, supabase/tests/health_cycle.sql, data_paths.json. Nothing run: no format, lint, type-check, test or SQL run (code first); not merged, deployed or live-verified.",
+      "evidence": "Built on branch: supabase/migrations/20261231440000_health_cycle.sql, supabase/tests/health_cycle.sql, data_paths.json. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
       "history": [
         {
           "date": "2026-12-30",
@@ -24174,7 +24174,7 @@
           "T-013"
         ]
       },
-      "evidence": "Built on branch: supabase/migrations/20261231440100_health_cycle_commands.sql and 20261231440200_health_cycle_export.sql. Nothing run: no format, lint, type-check, test or SQL run (code first); not merged, deployed or live-verified.",
+      "evidence": "Built on branch: supabase/migrations/20261231440100_health_cycle_commands.sql and 20261231440200_health_cycle_export.sql. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
       "history": [
         {
           "date": "2026-12-30",
@@ -24220,7 +24220,7 @@
           "T-176"
         ]
       },
-      "evidence": "Built on branch: packages/domain-health/src/{model,data}. Nothing run: no format, lint, type-check, test or SQL run (code first); not merged, deployed or live-verified.",
+      "evidence": "Built on branch: packages/domain-health/src/{model,data}. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
       "history": [
         {
           "date": "2026-12-30",
@@ -24273,7 +24273,7 @@
           "T-201"
         ]
       },
-      "evidence": "Built on branch: web screens (apps/web/src/domains/health), mobile screens (apps/mobile/src/features/health, route /cycle, trainer section on the client page), tests/find-it/health.test.tsx. Gaps in planning/test-gaps.md. Nothing run: no format, lint, type-check, test or SQL run (code first); not merged, deployed or live-verified.",
+      "evidence": "Built on branch: web screens (apps/web/src/domains/health), mobile screens (apps/mobile/src/features/health, route /cycle, trainer section on the client page), tests/find-it/health.test.tsx. Gaps in planning/test-gaps.md. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
       "history": [
         {
           "date": "2026-12-30",

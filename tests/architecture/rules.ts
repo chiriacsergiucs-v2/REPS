@@ -424,8 +424,8 @@ export function checkDocs(doc: string, matrix: Record<string, readonly string[]>
         out.push({ rule: 'EN-7', detail: `${from} → ${to} is not a domain edge in domains.md` });
     }
   }
-  if (Object.keys(domainEdges).length !== 12)
-    out.push({ rule: 'EN-7', detail: `domain table: ${Object.keys(domainEdges).length} domains parsed, 12 expected` });
+  if (Object.keys(domainEdges).length !== 13)
+    out.push({ rule: 'EN-7', detail: `domain table: ${Object.keys(domainEdges).length} domains parsed, 13 expected` });
   return out;
 }
 

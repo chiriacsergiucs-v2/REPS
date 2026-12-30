@@ -111,3 +111,9 @@ ADR-005, ADR-007. Realized through ADR-006 (write functions) and used by every d
 ## Revision 2026-12-15 (ADR-031)
 
 - ADR-031 adds an admin role for app-wide settings. It grants no journal access: `can_read` and every journal policy are unchanged. Status of ADR-009 is unchanged.
+
+## Revision 2026-12-30 (owner answer to Question 59, Task 462)
+
+Deny by default stays. One exception class exists: a published-only view may be granted to `anon`, listed by name in the
+T-020 check of `supabase/tests/api_surface.sql`. Today the only one is `discovery_published_posts`. No table, function or
+write is granted to `anon`, and no anonymous sign-in exists.

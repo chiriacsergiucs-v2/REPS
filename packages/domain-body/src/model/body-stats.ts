@@ -50,9 +50,7 @@ export function bodyMassIndex(
 }
 
 /** Mifflin-St Jeor, in kcal per day. A result of zero or less is refused, never raised to a floor. */
-export function basalMetabolicRate(
-  input: Omit<BodyStatsInput, 'activityFactor'>,
-): Result<Decimal, BodyStatsError> {
+export function basalMetabolicRate(input: Omit<BodyStatsInput, 'activityFactor'>): Result<Decimal, BodyStatsError> {
   if (!Number.isSafeInteger(input.ageYears) || input.ageYears <= 0)
     return err({ kind: 'invalid', field: 'ageYears', code: 'positive_integer' });
   const height = positive(input.heightCm, 'heightCm');

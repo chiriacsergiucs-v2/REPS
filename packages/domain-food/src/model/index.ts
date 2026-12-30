@@ -254,7 +254,14 @@ export {
   type PlanInput,
   type PlanRecipe,
 } from './plan-generator.ts';
-export { applyPlanVariant, THREE_MEAL_TIMES, type MealTimes, type PlanVariant, type PlanVariantError, type VariantPlanInput } from './plan-variant.ts';
+export {
+  applyPlanVariant,
+  THREE_MEAL_TIMES,
+  type MealTimes,
+  type PlanVariant,
+  type PlanVariantError,
+  type VariantPlanInput,
+} from './plan-variant.ts';
 export {
   recipeTotals,
   roundOnce,

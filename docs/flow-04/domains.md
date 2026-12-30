@@ -374,8 +374,8 @@ REPS/
 │   │           ├── social/                   no screen yet (Task 402)
 │   │           │   └── index.ts
 │   │           ├── community/                no screen yet (Task 392)
-│           │   └── index.ts
-│           └── body/                     F-141 (Task 357)
+│   │           │   └── index.ts
+│   │           └── body/                     F-141 (Task 357)
 │   │               ├── ui/                   measurement list and entry
 │   │               └── index.ts
 │   └── mobile/                       the mobile app, package @reps/mobile (ADR-032, Task 705): one role-aware Expo app for Android and iPhone; app.json, app.config.ts, eas.json, metro.config.js, assets/

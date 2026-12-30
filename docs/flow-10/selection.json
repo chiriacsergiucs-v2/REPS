@@ -96,6 +96,7 @@
     "F-073",
     "F-139",
     "F-076",
+    "F-078",
     "F-140",
     "F-141",
     "F-010",
@@ -601,6 +602,17 @@
       "changeClass": "C5",
       "adr": "ADR-057",
       "note": "Covered by Epic 76 in planning/ (Tasks 497 to 499). No anonymous read, no search, booking, payment or image; web only. Legal 30 and 43 stay open."
+    },
+    {
+      "features": [
+        "F-078"
+      ],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-30",
+      "approvalText": "Answer to Question 890: F-078 Inquiries with accept or decline is selected into scope",
+      "changeClass": "C5",
+      "adr": "ADR-057",
+      "note": "Covered by Epic 78 in planning/ (Task 502). Legal 30 and 43 stay open."
     },
     {
       "features": [

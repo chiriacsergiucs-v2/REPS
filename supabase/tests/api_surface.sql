@@ -328,6 +328,17 @@ insert into tap.exposed_function values
   ('public.body_decline_calorie_target(uuid,uuid,integer)'),    -- C-BO-07
   ('public.body_measurements_between(date,date)'),              -- C-BO-08
   ('public.body_delete_all_calorie_targets(uuid)');             -- C-BO-09
+-- Task 1032 (ADR-060): trainer food templates.
+insert into tap.exposed_function values
+  ('public.food_save_trainer_template(uuid,jsonb)'),
+  ('public.food_delete_trainer_template(uuid,uuid)'),
+  ('public.food_send_trainer_template(uuid,uuid,uuid)'),
+  ('public.food_unsend_trainer_template(uuid,uuid,uuid)'),
+  ('public.food_copy_trainer_template(uuid,jsonb)');
+-- Task 502 (ADR-057): inquiries.
+insert into tap.exposed_function values
+  ('public.discovery_send_inquiry(uuid,uuid,text)'),
+  ('public.discovery_decline_inquiry(uuid,uuid)');
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,

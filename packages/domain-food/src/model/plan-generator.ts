@@ -3,9 +3,11 @@
 // the owner's (Question 820): the day's carbohydrate is the target × 1.2 (hard), 1.0 (easy) or 0.8 (rest), protein is
 // the same every day over 3 or more meals, and fat balances the energy target with the factors of D-512.
 //
-// No rule turns a day target into a recipe serving size, so the plan names one recipe per meal and no quantity. Recipes
-// are filtered by allergens and diet tags and taken in turn, in the order given, per meal type. A stored item needs a
-// meal slot and a portion, so the caller gives both to `draftToPlanInput`; `saveGeneratedDraft` (data/plans.ts) sends
+// The serving size is the owner's too (Question 888): each recipe is scaled to its meal's equal share of the day's kcal,
+// in steps of 0.25 serving, limited to 0.5..2 servings, and no other rule. Protein is therefore not exactly the same
+// every day. A recipe without the values of one serving is not scaled; the caller gives its portion. Recipes are
+// filtered by allergens and diet tags and taken in turn, in the order given, per meal type. A stored item needs a meal
+// slot and a portion, so the caller gives the slot to `draftToPlanInput`; `saveGeneratedDraft` (data/plans.ts) sends
 // the result to the plan command (C-FO-81) as a draft of source `generator`.
 import { addDecimals, compareDecimals, divideRounded, multiplyDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Invalid } from '@reps/shared/errors';
@@ -35,13 +37,15 @@ export type PlanRecipe = {
   id: string;
   name: string;
   mealType: string;
-  /** Per serving. No rule reads them yet, and a stored recipe may lack them: left out, never zero. */
+  /** Per serving. A stored recipe may lack them: left out, never zero. Only `energyKcal` is read (Question 888). */
   energyKcal?: Decimal;
   proteinG?: Decimal;
   carbohydrateG?: Decimal;
   fatG?: Decimal;
   allergens: ReadonlyArray<string>;
   dietTags: ReadonlyArray<string>;
+  /** The cooked batch and its number of servings; with `energyKcal` they give the portion in grams. */
+  batch?: { weightGrams: Decimal; servings: number };
 };
 
 export type PlanInput = {
@@ -74,7 +78,12 @@ export type PlanDay = {
   /** With `PlanInput.planned` only: the index in `PlanInput.meals` of each entry of `meals`. */
   mealIndexes?: number[];
 };
-export type DraftPlan = { status: 'draft'; days: PlanDay[] };
+export type DraftPlan = {
+  status: 'draft';
+  days: PlanDay[];
+  /** Grams of cooked food by recipe id, for the recipes the serving rule scaled (Question 888). */
+  portions?: Readonly<Record<string, Decimal>>;
+};
 
 export type PlanError =
   | { kind: 'missing_target'; field: 'energy' | 'proteinG' | 'carbohydrateG' }
@@ -85,6 +94,33 @@ export type PlanError =
   | Invalid<'meals'>
   | { kind: 'no_recipes' }
   | { kind: 'no_recipe_for_meal'; mealType: string };
+
+/** Quarter servings: 0.5..2 servings in steps of 0.25 (Question 888). */
+const MIN_QUARTERS = '2' as Decimal;
+const MAX_QUARTERS = '8' as Decimal;
+
+/**
+ * Grams of one recipe at one meal: the servings nearest to the meal's equal share of the day's kcal. Every day has the
+ * same energy target, so a recipe has one portion. Undefined when the recipe lacks the values of a serving.
+ */
+function scaledGrams(recipe: PlanRecipe, dayKcal: Decimal, mealsPerDay: number): Decimal | undefined {
+  const { energyKcal, batch } = recipe;
+  if (energyKcal === undefined || batch === undefined) return undefined;
+  if (compareDecimals(energyKcal, '0' as Decimal) <= 0) return undefined;
+  const nearest = divideRounded(
+    multiplyDecimals(dayKcal, '4' as Decimal),
+    multiplyDecimals(energyKcal, String(mealsPerDay) as Decimal),
+    0,
+  );
+  const quarters =
+    compareDecimals(nearest, MIN_QUARTERS) < 0
+      ? MIN_QUARTERS
+      : compareDecimals(nearest, MAX_QUARTERS) > 0
+        ? MAX_QUARTERS
+        : nearest;
+  const grams = divideRounded(multiplyDecimals(batch.weightGrams, quarters), String(batch.servings * 4) as Decimal, 1);
+  return compareDecimals(grams, '0' as Decimal) > 0 ? grams : undefined;
+}
 
 export function generatePlan(input: PlanInput): Result<DraftPlan, PlanError> {
   const { energy, proteinG, carbohydrateG } = input.targets;
@@ -152,14 +188,19 @@ export function generatePlan(input: PlanInput): Result<DraftPlan, PlanError> {
       ...(input.planned === undefined ? {} : { mealIndexes }),
     });
   }
-  return ok({ status: 'draft', days });
+  const portions: Record<string, Decimal> = {};
+  for (const recipe of days.flatMap((day) => day.meals)) {
+    const grams = scaledGrams(recipe, energy.value, input.meals.length);
+    if (grams !== undefined) portions[recipe.id] = grams;
+  }
+  return ok({ status: 'draft', days, ...(Object.keys(portions).length === 0 ? {} : { portions }) });
 }
 
-/** What a stored plan needs and the generator does not decide. No rule gives a portion, so none has a default. */
+/** What a stored plan needs and the generator does not decide. A recipe it did not scale has no default portion. */
 export type DraftChoices = {
   /** The meal slot of each meal of a day, in the order of `PlanInput.meals`. */
   mealSlotIds: ReadonlyArray<Uuid>;
-  /** The portion of each recipe by id: grams of cooked food. */
+  /** The portion, by id, of each recipe the draft has none for: grams of cooked food. */
   portions: Readonly<Record<string, Decimal>>;
   /** Task 320: the planned weekday and slot pairs of the whole week, stored with the plan. */
   plannedSlots?: PlannedSlot[];
@@ -178,7 +219,7 @@ export function draftToPlanInput(draft: DraftPlan, choices: DraftChoices): Resul
       const meal = day.mealIndexes?.[position] ?? position;
       const mealSlotId = choices.mealSlotIds[meal];
       if (mealSlotId === undefined) return err({ kind: 'missing_slot', meal });
-      const portion = choices.portions[recipe.id];
+      const portion = draft.portions?.[recipe.id] ?? choices.portions[recipe.id];
       if (portion === undefined) return err({ kind: 'missing_portion', recipeId: recipe.id });
       items.push({ weekday: weekdayOf(day.date), mealSlotId, recipeId: recipe.id as Uuid, portion });
     }

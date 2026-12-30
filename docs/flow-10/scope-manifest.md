@@ -7,12 +7,12 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 
 - Approved by: Owner (repository owner, in the Claude Code session), 2026-12-09.
 - Owner's words: "Select all eligible features and start FLOW 10".
-- Selected: 127 features. Closure: 127. Prerequisites added by the closure:
+- Selected: 128 features. Closure: 128. Prerequisites added by the closure:
   none. Cycles: none. Ineligible items: none.
 
 ## Clients
 
-web, android, ios. The 127 selected features are delivered on every listed client, except
+web, android, ios. The 128 selected features are delivered on every listed client, except
 the gaps listed in `planning/test-gaps.md`.
 
 - android, ios: added by C5 on 2026-12-16 (ADR-032).
@@ -23,8 +23,8 @@ the gaps listed in `planning/test-gaps.md`.
 | --- | --- | --- |
 | apf | `docs/apf/Reps-V1-APF.md` | `63961b0ac54fbd25` |
 | baseline | `docs/baseline/Reps-baseline.md` | `b4086b373340bfbf` |
-| features | `docs/flow-02/features.json` | `e84785cc26984c0f` |
-| specs | `docs/flow-03/functional-specs.md` | `0fdb946951a6b33f` |
+| features | `docs/flow-02/features.json` | `ce8b91e76aef6bab` |
+| specs | `docs/flow-03/functional-specs.md` | `f867bd4cf7c13f49` |
 | decisions | `docs/flow-03/decisions.md` | `25a8fe0dbc96bc73` |
 | tests | `docs/flow-06/test-matrix.md` | `f1ecde161d686515` |
 | workPackages | `docs/flow-07/work-packages.json` | `6ea6ade5933fd0fa` |
@@ -106,6 +106,7 @@ A change to any frozen source after this point goes through impact analysis
 | F-074 | Move one assigned workout | coaching | v1-standalone | 0 |
 | F-075 | Weekly workout adherence tags | coaching | v1-standalone | 0 |
 | F-076 | Public trainer profile and offers | discovery | v1-standalone | 0 |
+| F-078 | Inquiries with accept or decline | discovery | v1-standalone | 0 |
 | F-090 | Trainer reads an authorized client journal | coaching | v1-prereq | 7 |
 | F-091 | Water tracking | food | v1-standalone | 5 |
 | F-092 | Intermittent fasting timer | food | v1-standalone | 5 |
@@ -205,12 +206,12 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 
 ## Acceptance baseline
 
-201 acceptance criteria across 127 features (per-feature list in the
+201 acceptance criteria across 128 features (per-feature list in the
 JSON) and 311 tests (T-001…T-312), frozen with the sources above.
 A release is accepted when every listed AC holds and every listed test passes on the release commit.
 
 ## Caveats
 
-- 91 of 127 selected features list no acceptance criteria yet (F-005, F-009, F-010, F-011, F-012, F-015, F-024, F-025, F-026, F-028, F-030, F-031, F-034, F-036, F-037, F-038, F-039, F-040, F-042, F-044, F-046, F-047, F-049, F-050, F-052, F-053, F-054, F-057, F-058, F-059, F-061, F-062, F-063, F-064, F-065, F-066, F-070, F-071, F-072, F-073, F-074, F-075, F-076, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139, F-140, F-141, F-142, F-143, F-144, F-145, F-146). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.
+- 92 of 128 selected features list no acceptance criteria yet (F-005, F-009, F-010, F-011, F-012, F-015, F-024, F-025, F-026, F-028, F-030, F-031, F-034, F-036, F-037, F-038, F-039, F-040, F-042, F-044, F-046, F-047, F-049, F-050, F-052, F-053, F-054, F-057, F-058, F-059, F-061, F-062, F-063, F-064, F-065, F-066, F-070, F-071, F-072, F-073, F-074, F-075, F-076, F-078, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139, F-140, F-141, F-142, F-143, F-144, F-145, F-146). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.
 - 57 selected features carry confidence low in the feature register (F-007, F-010, F-011, F-024, F-025, F-038, F-052, F-071, F-098, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139, F-140, F-141, F-142, F-143, F-144, F-145, F-146): treat their scope text as provisional.
 - F-120, F-122: Need the native shell (Question 83, open) for the tablet layout check and the home-screen widget; until the owner answers Question 83 they cannot be delivered on android and ios, so the client statement above holds for them only after that answer (ADR-034).

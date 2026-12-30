@@ -7200,7 +7200,9 @@
       "Request"
     ],
     "dependsOn": [
-      "F-076"
+      "F-076",
+      "F-003",
+      "F-013"
     ],
     "externalDeps": [],
     "failures": [
@@ -7219,7 +7221,7 @@
       "value": 5,
       "setup": 9,
       "standalone": 2,
-      "independence": 8,
+      "independence": 7,
       "feasibility": 6,
       "reliability": 6,
       "opsBurden": 6,
@@ -7229,16 +7231,16 @@
       "value": "Estimate (hypothesis, not observed): Hypothesis. Beneficiary and benefit from [B:28].",
       "setup": "Rule: 10 − (0.5×1 mandatory fields + 0.5×2 steps + 0 decisions + 1.5×0 permissions) = 9. Accounts (1) are scored under standalone, not here. Counts are estimates from the flow at [B:28], [B:474], [B:893].",
       "standalone": "Rule (market): needs marketplace supply and demand to coincide [B:594]. Actors: visitor, trainer.",
-      "independence": "Rule: 10 − 2×1 non-foundational deps − 0.5×0 foundational deps − 1×0 external deps = 8.",
+      "independence": "Rule: 10 − 2×1 non-foundational deps − 0.5×2 foundational deps − 1×0 external deps = 7.",
       "feasibility": "Rule: implementation complexity M (estimate) → 6.",
       "reliability": "Rule: testing complexity M (estimate) → 6; acceptance outline from [B:28], [B:474], [B:893].",
       "opsBurden": "Rule: operational complexity M (estimate) → 6 (10 = no operational burden).",
       "extensibility": "Rule: reused by 1 other register feature(s) → 6."
     },
-    "weightedScore": 59.5,
+    "weightedScore": 58.5,
     "scoreCoverage": 1,
-    "classification": "deferred",
-    "classificationReason": "Phase 2 discovery follows the private pilot; open a category or area only after repeated bookings [B:594], [B:811].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner selected it into the scope on 2026-12-30 (C5, Question 890; ADR-057). The legal items of discovery (Legal 30 and 43) stay open. Was deferred: phase 2 discovery follows the private pilot [B:594], [B:811].",
     "openDecisions": [],
     "confidence": "medium"
   },

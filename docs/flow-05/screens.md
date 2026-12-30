@@ -194,6 +194,7 @@
 | SCR-142 | Weight-loss diet plans | not designed | food | F-144 | planned |
 | SCR-143 | Care Circle (child feeding and caregiver coordination) | not designed | consent | F-145 | planned |
 | SCR-144 | AI nutrition coach and guidance | not designed | coaching | F-146 | planned |
+| SCR-145 | Inquiries with accept or decline | not designed | discovery | F-078 | planned |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.

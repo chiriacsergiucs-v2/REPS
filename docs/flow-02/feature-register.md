@@ -85,7 +85,7 @@ the owner selects V1 scope later (APF line 14).
 | F-075 | Weekly workout adherence tags | coaching | v1-standalone | 50.5 | 1 | F-011 | medium |
 | F-076 | Public trainer profile and offers | discovery | v1-standalone | 54 | 1 | F-001, F-003, F-013 | medium |
 | F-077 | Search trainers by format and location | discovery | deferred | 60.5 | 1 | F-076 | medium |
-| F-078 | Inquiries with accept or decline | discovery | deferred | 59.5 | 1 | F-076 | medium |
+| F-078 | Inquiries with accept or decline | discovery | v1-standalone | 58.5 | 1 | F-076, F-003, F-013 | medium |
 | F-079 | Availability, slot booking and rescheduling | discovery | deferred | 45.5 | 1 | F-078 | medium |
 | F-080 | Lead time and booking horizon for self-booking | discovery | deferred | 52 | 1 | F-079 | medium |
 | F-081 | Payments, reconciliation and refunds | commerce | deferred | 32.5 | 0.8 | F-001 | medium |
@@ -164,10 +164,10 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 9 |
-| v1-standalone | 101 |
+| v1-standalone | 102 |
 | v1-prereq | 17 |
 | conditional | 0 |
-| deferred | 14 |
+| deferred | 13 |
 | blocked | 5 |
 | **Total** | **146** |
 
@@ -179,7 +179,7 @@ the owner selects V1 scope later (APF line 14).
 | strength | 22 | 2 | 16 | 4 | 0 | 0 | 0 |
 | coaching | 18 | 0 | 14 | 4 | 0 | 0 | 0 |
 | consent | 8 | 2 | 4 | 2 | 0 | 0 | 0 |
-| discovery | 6 | 0 | 2 | 0 | 0 | 4 | 0 |
+| discovery | 6 | 0 | 3 | 0 | 0 | 3 | 0 |
 | commerce | 9 | 0 | 0 | 0 | 0 | 9 | 0 |
 | import | 7 | 0 | 5 | 2 | 0 | 0 | 0 |
 | platform | 3 | 3 | 0 | 0 | 0 | 0 | 0 |
@@ -188,7 +188,7 @@ the owner selects V1 scope later (APF line 14).
 | social | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
 | health | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
 | body | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
-| **Total** | **146** | **9** | **101** | **17** | **0** | **14** | **5** |
+| **Total** | **146** | **9** | **102** | **17** | **0** | **13** | **5** |
 
 ### By source
 
@@ -357,13 +357,12 @@ Every deferred, blocked and conditional feature, with its reason (copied from `c
 | F-041 | Start a personal recipe from a web page | Depends on blocked F-005 Food catalog lookup by GTIN and name; the catalog provider decision is open [B:805]. | [B:850], [B:805] |
 | F-043 | Draft food entries from a meal description | Depends on blocked F-005 Food catalog lookup by GTIN and name; the catalog provider decision is open [B:805]. | [B:858], [B:805] |
 
-### deferred (14)
+### deferred (13)
 
 | ID | Name | Reason | Open decisions |
 | --- | --- | --- | --- |
 | F-016 | OCR of the nutrition table | "Measure catalog misses before prioritizing OCR" [B:81]; prioritize only if missing products dominate abandonment [B:806]. | [B:806], [B:828] |
 | F-077 | Search trainers by format and location | Phase 2 discovery follows the private pilot; open a category or area only after repeated bookings [B:594], [B:811]. | [B:808] |
-| F-078 | Inquiries with accept or decline | Phase 2 discovery follows the private pilot; open a category or area only after repeated bookings [B:594], [B:811]. | — |
 | F-079 | Availability, slot booking and rescheduling | Phase 2 discovery follows the private pilot; open a category or area only after repeated bookings [B:594], [B:811]. Booking time-zone semantics are open [B:856]. | [B:856] |
 | F-080 | Lead time and booking horizon for self-booking | Depends on deferred F-079 Availability, slot booking and rescheduling (phase 2 discovery [B:594]). | [B:856] |
 | F-081 | Payments, reconciliation and refunds | Phase 3 commerce is added after demand is validated [B:595]; payment provider and commercial rules are open [B:809], [B:810]. | [B:809], [B:810] |
@@ -558,3 +557,5 @@ which depend on decisions still open:
 > Revision 2026-12-30 (owner decision, change class C5, body): added the owner-added feature F-141, *Body measurements* (body; v1-standalone; not rated, coverage 0; Epic 134, ADR-059). The owner acknowledged the open legal items 30 and 36. The top-10 table and the domain totals are not recomputed.
 >
 > Revision 2026-12-30 (owner decision, change class C5): moved all 29 conditional features to v1-standalone and added the owner-added features F-142 to F-146 (Epics 108, 112, 168, 173, 175; not rated, coverage 0). Deferred and blocked features are unchanged. Open baseline decisions are planning questions. The top-10 table and the deferral rationale are not recomputed.
+
+> Revision 2026-12-30 (owner decision, change class C5, discovery): moved F-078, *Inquiries with accept or decline*, from deferred to v1-standalone (score 59.5 to 58.5: it now depends on F-003 and F-013 as every V1 feature does; Question 890, ADR-057). The top-10 table and the deferral rationale are not recomputed.

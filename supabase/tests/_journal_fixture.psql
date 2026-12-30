@@ -77,6 +77,20 @@ begin
   insert into public.food_catalog_issue_photos (report_id, client_id, storage_path, position)
   values (report, p, p::text || '/photo.jpg', 1);
 
+  -- A trainer template sent to the account (Task 1032): the send row carries its `client_id`.
+  perform tap.new_account(tap.jid(p, 'trainer'), tap.jid(p, 'trainer')::text || '@example.test');
+  insert into public.consent_invitations (id, trainer_id, label, token_hash, code_hash, status, accepted_at)
+  values (tap.jid(p, 'invitation'), tap.jid(p, 'trainer'), 'Client',
+    extensions.digest(p::text || '-token', 'sha256'), extensions.digest(p::text || '-code', 'sha256'),
+    'accepted', now());
+  insert into public.consent_relationships (id, client_id, trainer_id, invitation_id)
+  values (tap.jid(p, 'template-relationship'), p, tap.jid(p, 'trainer'), tap.jid(p, 'invitation'));
+  insert into public.food_trainer_templates (id, trainer_id, name, basis, energy_unit, energy_value,
+    created_operation_id)
+  values (tap.jid(p, 'template'), tap.jid(p, 'trainer'), 'Terci', 'per_100_g', 'kcal', 60, gen_random_uuid());
+  insert into public.food_trainer_template_sends (template_id, relationship_id, client_id, trainer_id)
+  values (tap.jid(p, 'template'), tap.jid(p, 'template-relationship'), p, tap.jid(p, 'trainer'));
+
   insert into public.strength_exercises (id, client_id, name, name_key) values (ex, p, 'Ramat', 'ramat');
   insert into public.strength_locations (id, client_id, name, name_key) values (place, p, 'Sala', 'sala');
   insert into public.strength_equipment (client_id, unit, bar_mass, collars_counted, plate_pairs, location_id)

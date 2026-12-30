@@ -17,6 +17,7 @@ vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
     },
     foodPersonalFoods: { listPersonalFoods: answer([]) },
     foodRecipes: {
+      listSummaries: answer([]),
       listRecipes: answer([
         { id: 'cccccccc-1111-4000-8000-000000000001', name: 'Terci', ingredients: [], batchWeightGrams: '500' },
       ]),

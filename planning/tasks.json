@@ -21947,7 +21947,8 @@
           52,
           106,
           820,
-          888
+          888,
+          892
         ],
         "tasks": [
           316
@@ -21960,7 +21961,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #473, merged 2026-12-23. packages/domain-food/src/model/plan-generator.ts with tests/domains/food/plan-generator.test.ts (acceptance 1 to 4). Open: AC2 names no recipe quantity (no rule turns a day target into a serving size); AC5 save as draft needs the plan command of Task 169. 2026-12-24: Draft-to-plan save path built (PR #498); no quantity rule; no screen calls it (Task 318). 2026-12-28: Correction: SCR-083 calls the generator. Open: no recorded rule turns a day target into a serving size (acceptance 2).",
+      "evidence": "PR #473, merged 2026-12-23. packages/domain-food/src/model/plan-generator.ts with tests/domains/food/plan-generator.test.ts (acceptance 1 to 4). Open: AC2 names no recipe quantity (no rule turns a day target into a serving size); AC5 save as draft needs the plan command of Task 169. 2026-12-24: Draft-to-plan save path built (PR #498); no quantity rule; no screen calls it (Task 318). 2026-12-28: Correction: SCR-083 calls the generator. Open: no recorded rule turns a day target into a serving size (acceptance 2). 2026-12-30: portion scaling built (Question 888), web and native; no tests; not merged.",
       "history": [
         {
           "date": "2026-12-19",
@@ -21981,6 +21982,10 @@
         {
           "date": "2026-12-30",
           "note": "Not built: no rule turns a day target into a serving size (Question 888)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "2026-12-30: portion scaling built (Question 888), web and native; no tests; not merged."
         }
       ],
       "was": [
@@ -27079,11 +27084,15 @@
           "T-181"
         ]
       },
-      "evidence": "2026-12-30: table and propose, accept, decline commands built (goal ready-2026-12-30); SQL not run, no tests (D-729); not merged.",
+      "evidence": "2026-12-30: table and propose, accept, decline commands built (goal ready-2026-12-30); SQL not run, no tests (D-729); not merged. 2026-12-30: delete-all button now also deletes calorie targets, web and native; new wording not owner-approved.",
       "history": [
         {
           "date": "2026-12-30",
           "note": "Built; SQL tests and the calorie-target erasure question are open."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "2026-12-30: delete-all button now also deletes calorie targets, web and native; new wording not owner-approved."
         }
       ],
       "was": [
@@ -30159,12 +30168,13 @@
       "title": "Add inquiry table and send and decline commands",
       "epic": 78,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49,
           53,
-          890
+          890,
+          893
         ],
         "tasks": [
           497
@@ -30188,11 +30198,19 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "2026-12-30: F-078 selected, inquiry table, view, send and decline built; no client code, no limit on sends; SQL not run.",
       "history": [
         {
           "date": "2026-12-30",
           "note": "Not built: F-078 is deferred and outside the scope manifest (Question 890)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to partly done (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-30",
+          "note": "2026-12-30: F-078 selected, inquiry table, view, send and decline built; no client code, no limit on sends; SQL not run."
         }
       ],
       "was": [
@@ -49440,7 +49458,7 @@
       "title": "Add the trainer food template tables, commands and access rules (a template grants no journal access)",
       "epic": 44,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           889
@@ -49450,7 +49468,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "2026-12-30: tables, commands and access rules built (ADR-060); no client adapter or screen; SQL not run. A saved copy does not keep the trainer's default portion.",
       "history": [
         {
           "date": "2026-12-30",
@@ -49459,6 +49477,14 @@
         {
           "date": "2026-12-30",
           "note": "Not built: a client reading a trainer's rows needs a new ADR (Question 889)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to partly done (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-30",
+          "note": "2026-12-30: tables, commands and access rules built (ADR-060); no client adapter or screen; SQL not run."
         }
       ],
       "was": [],

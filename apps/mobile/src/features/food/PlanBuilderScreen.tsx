@@ -7,6 +7,7 @@ import {
   chosenRecipes,
   PLAN_TITLE_KEY,
   PLAN_WEEKDAYS,
+  typedPortionRecipes,
   type PlanData,
   type PlanVariant,
   type TrainingWeek,
@@ -14,15 +15,18 @@ import {
 import { t, uniqueNames } from '@reps/i18n';
 import { baseCommandMessage } from '@reps/i18n/food-keys';
 import { tPlan } from '@reps/i18n/food-plan';
+import { tB3 } from '@reps/i18n/goalready-b3';
 import {
   foodData,
   foodPlans,
+  foodRecipes,
   resolveGoal,
   weekStartOf,
   type DayType,
   type DraftPlan,
   type FoodGoal,
   type MealPlanInput,
+  type RecipeSummary,
 } from '@reps/domain-food';
 import { inputText } from '@reps/shared/decimal';
 import type { AccountId } from '@reps/shared/ids';
@@ -69,6 +73,14 @@ export function PlanBuilderScreen(props: PlanBuilderScreenProps) {
   const weeks = usePlanWeeks(accountId);
   const readGoals = useCallback(() => foodData.getGoals(), []);
   const [goals, reloadGoals] = useLoad(readGoals, { key: accountId, onUnauthenticated: strengthRoutes.signIn });
+  const readSummaries = useCallback(
+    async () => (accountId === null ? { ok: true as const, value: [] } : foodRecipes.listSummaries({ accountId })),
+    [accountId],
+  );
+  const [summaries, reloadSummaries] = useLoad(readSummaries, {
+    key: accountId,
+    onUnauthenticated: strengthRoutes.signIn,
+  });
   if (accountId === null) return null;
   const loaded = weeks.load.status === 'ready' ? weeks.load.value : null;
 
@@ -80,16 +92,22 @@ export function PlanBuilderScreen(props: PlanBuilderScreenProps) {
       </AppText>
       {variant === 'slots' ? <AppText>{tPlan('food.plan.slots.intro')}</AppText> : null}
       {variant === 'training' ? <AppText>{tPlan('food.plan.training.intro')}</AppText> : null}
-      {weeks.load.status === 'loading' || goals.status === 'loading' ? <LoadingLine /> : null}
+      {weeks.load.status === 'loading' || goals.status === 'loading' || summaries.status === 'loading' ? (
+        <LoadingLine />
+      ) : null}
       {weeks.load.status === 'error' ? (
         <RetryBlock text={readFailureText(weeks.load.error)} onRetry={weeks.reload} />
       ) : null}
       {goals.status === 'error' ? <RetryBlock text={readFailureText(goals.error)} onRetry={reloadGoals} /> : null}
-      {loaded && goals.status === 'ready' ? (
+      {summaries.status === 'error' ? (
+        <RetryBlock text={readFailureText(summaries.error)} onRetry={reloadSummaries} />
+      ) : null}
+      {loaded && goals.status === 'ready' && summaries.status === 'ready' ? (
         <Builder
           {...props}
           accountId={accountId}
           loaded={loaded}
+          summaries={new Map(summaries.value.map((summary) => [summary.recipeId, summary]))}
           hasPlan={(weekStart) => weeks.planOf(loaded, weekStart) !== null}
           reload={weeks.reload}
           // Precedent of the meal ideas screen: the client's own goal, else the trainer's.
@@ -110,6 +128,7 @@ function Builder(
   props: PlanBuilderScreenProps & {
     accountId: AccountId;
     loaded: PlanData;
+    summaries: ReadonlyMap<RecipeSummary['recipeId'], RecipeSummary>;
     goal: FoodGoal | null;
     hasPlan(weekStart: CivilDate): boolean;
     reload(): void;
@@ -198,6 +217,7 @@ function Builder(
       portions,
       slots: loaded.slots,
       recipes: loaded.recipes,
+      summaries: props.summaries,
     });
     if (!built.ok) return setError(built.error);
     setPreview({ ...built.value, shown: ++generated.current });
@@ -362,7 +382,7 @@ function Builder(
             </Section>
           ))
         : null}
-      {recipesChosen.map((recipe) => (
+      {typedPortionRecipes(recipesChosen, props.summaries).map((recipe) => (
         <TextField
           key={recipe.id}
           label={tPlan('food.plan.generate.portion', { recipe: recipe.name })}
@@ -372,7 +392,7 @@ function Builder(
           onChangeText={(raw) => edit(() => setPortions((prev) => ({ ...prev, [recipe.id]: raw })))}
         />
       ))}
-      <AppText>{tPlan('food.plan.generate.unchecked')}</AppText>
+      <AppText>{tB3('food.plan.generate.scaled')}</AppText>
 
       {error || exists ? <StatusBanner tone="error" message={error ?? tPlan('food.plan.generate.exists')} /> : null}
       <Button label={tPlan('food.plan.generate.submit')} disabled={exists || held} onPress={generate} />

@@ -23,6 +23,7 @@ insert into tap.allowed_edge values
   ('transfer', 'strength'), ('transfer', 'consent'), ('transfer', 'measurement'), ('transfer', 'identity'),
   ('transfer', 'food'),                                    -- food export (Task 96; Task 95 note, Questions 49, 86)
   ('discovery', 'food'), ('discovery', 'measurement'), ('discovery', 'identity'),
+  ('discovery', 'social'),                                  -- a blocked pair sends no inquiry (Task 502)
   ('commerce', 'discovery'), ('commerce', 'identity'),
   ('social', 'identity'),                                  -- friends and groups (Task 403, Question 49)
   ('health', 'identity'), ('health', 'consent'),           -- cycle tracking (ADR-058)

@@ -15,7 +15,7 @@ import {
   ScreenTitle,
   useToast,
 } from '../../../ui-kit/index.ts';
-import { nameParts, valueText } from './shared.ts';
+import { nameParts } from './shared.ts';
 import './body.css';
 
 export interface MeasurementListScreenProps {
@@ -102,36 +102,37 @@ export function MeasurementListScreen({
         />
       ) : null}
       {entries && entries.length === 0 ? <EmptyState text={tBody('body.measure.empty')} /> : null}
-      {groupByKind(entries ?? []).map((group) => (
-        <section key={group.kind} aria-labelledby={`body-${group.kind}`}>
-          <h2 id={`body-${group.kind}`}>{tBody(kindKey(group.kind))}</h2>
-          <ul className="body-measure__list">
-            {group.entries.map((m) => (
-              <li key={m.id} className="body-measure__item">
-                <span>
-                  {valueText(m)} · {nameParts(m).date}
-                </span>
-                <span className="body-measure__actions">
-                  <a
-                    className="link link--standalone"
-                    href={editHref(m.id)}
-                    aria-label={tBody('body.measure.editName', nameParts(m))}
-                  >
-                    {tBody('body.measure.editAction')}
-                  </a>
-                  <Button
-                    variant="secondary"
-                    accessibleName={tBody('body.measure.deleteName', nameParts(m))}
-                    onPress={() => void remove(m)}
-                  >
-                    {tBody('body.measure.delete')}
-                  </Button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {groupByKind(entries ?? []).map((group) => {
+        const headingId = `body-${group.kind}`;
+        return (
+          <section key={group.kind} aria-labelledby={headingId}>
+            <h2 id={headingId}>{tBody(kindKey(group.kind))}</h2>
+            <ul className="body-measure__list">
+              {group.entries.map((m) => (
+                <li key={m.id} className="body-measure__item">
+                  <span>{tBody('body.measure.row', nameParts(m))}</span>
+                  <span className="body-measure__actions">
+                    <a
+                      className="link link--standalone"
+                      href={editHref(m.id)}
+                      aria-label={tBody('body.measure.editName', nameParts(m))}
+                    >
+                      {tBody('body.measure.editAction')}
+                    </a>
+                    <Button
+                      variant="secondary"
+                      accessibleName={tBody('body.measure.deleteName', nameParts(m))}
+                      onPress={() => void remove(m)}
+                    >
+                      {tBody('body.measure.delete')}
+                    </Button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

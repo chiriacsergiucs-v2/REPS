@@ -11,6 +11,7 @@ export const roBody = {
   'body.measure.date': 'Data',
   'body.measure.save': 'Salvează',
   'body.measure.cancel': 'Anulează',
+  'body.measure.row': '{value} · {date}',
   'body.measure.empty': 'Încă nu ai măsurători.',
   'body.measure.editName': 'Modifică: {kind}, {value}, {date}',
   'body.measure.deleteName': 'Șterge: {kind}, {value}, {date}',

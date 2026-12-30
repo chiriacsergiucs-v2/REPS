@@ -25,7 +25,7 @@ import { settingsBack } from '../settings/back.ts';
 import { LoadingLine, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
-import { nameParts, valueText } from './format.ts';
+import { nameParts } from './format.ts';
 
 export function MeasurementListScreen() {
   const theme = useTheme();
@@ -84,7 +84,7 @@ export function MeasurementListScreen() {
         <Section key={group.kind} title={tBody(kindKey(group.kind))}>
           {group.entries.map((m) => (
             <View key={m.id} style={{ gap: theme.spacing.space1 }}>
-              <AppText>{`${valueText(m)} · ${nameParts(m).date}`}</AppText>
+              <AppText>{tBody('body.measure.row', nameParts(m))}</AppText>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space4 }}>
                 <TextButton
                   label={tBody('body.measure.editAction')}

@@ -38,7 +38,8 @@
     "./audit-w4": "./src/ro-audit-w4.ts",
     "./run-a": "./src/ro-run-a.ts",
     "./run-d": "./src/ro-run-d.ts",
-    "./social": "./src/ro-social.ts"
+    "./social": "./src/ro-social.ts",
+    "./discovery": "./src/ro-discovery.ts"
   },
   "dependencies": {
     "@reps/shared": "workspace:*"

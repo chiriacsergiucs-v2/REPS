@@ -14,6 +14,8 @@ export const TRAINER_HOME_PATH = '/conexiuni/panou';
 // SCR-126 trainer plans and assignments (Task 1021, F-011), under `/conexiuni` like the other trainer pages.
 export const PLANS_PATH = '/conexiuni/planuri';
 export const ASSIGNED_PATH = '/conexiuni/antrenamente-primite';
+/** RT-151 SCR-137 What is shared with each trainer (Task 1040); empty in a build without F-064 (T-201). */
+export const SHARING_OVERVIEW_PATH = __FEATURE_F_064__ ? '/conexiuni/partajare' : '';
 
 export const COACHING_ROUTES: ReadonlyArray<RouteDef> = [
   ...(__FEATURE_F_020__
@@ -32,6 +34,9 @@ export const COACHING_ROUTES: ReadonlyArray<RouteDef> = [
     : []),
   ...(__FEATURE_F_020__ && __FEATURE_F_021__
     ? ([{ id: 'RT-18', pattern: '/conexiuni/antrenor/:relatieId', auth: 'signedIn' }] as const)
+    : []),
+  ...(__FEATURE_F_020__ && __FEATURE_F_021__ && __FEATURE_F_064__
+    ? ([{ id: 'RT-151', pattern: SHARING_OVERVIEW_PATH, auth: 'signedIn' }] as const)
     : []),
   // Care Circle screens (Task 391), absent from every build while the switch is off.
   ...(__CARE_CIRCLE__

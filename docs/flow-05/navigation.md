@@ -220,6 +220,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-129 | `/mancare/sabloane` | SCR-132 | S | client | F-044, F-020, F-099 | food | — |
 | RT-130 | `/mancare/sabloane/trimise` | SCR-132 | S | trainer | F-044, F-020, F-099 | food | — |
 | RT-150 | `/legatura/:token` | SCR-128 | S | any | F-026 | discovery | `:token` |
+| RT-151 | `/conexiuni/partajare` | SCR-137 | S | client | F-064, F-020, F-021 | consent | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

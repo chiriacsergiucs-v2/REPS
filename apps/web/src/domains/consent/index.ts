@@ -12,6 +12,7 @@ export {
   InvitationEntry,
   InviteScreen,
   PendingInvitationsScreen,
+  SharingOverviewScreen,
   SharingScreen,
   SharingSummary,
   type SharingPerspective,

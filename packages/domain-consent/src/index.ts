@@ -39,3 +39,4 @@ export {
 } from './model/index.ts';
 export { consentData, type ConsentData } from './data/index.ts';
 export { circleData, type CircleData } from './data/circle.ts';
+export { sharingOverviewData, type RecipientGrant, type SharingOverviewData } from './data/overview.ts';

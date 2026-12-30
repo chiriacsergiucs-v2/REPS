@@ -3,7 +3,12 @@
 import type { ReactElement } from 'react';
 import { parseUuid } from '@reps/shared/ids';
 import { civilDateAt, deviceZone, type Instant } from '@reps/shared/time';
-import { bodyData, MeasurementEntryScreen, MeasurementListScreen } from '../domains/body/index.ts';
+import {
+  BodyCalculatorScreen,
+  bodyData,
+  MeasurementEntryScreen,
+  MeasurementListScreen,
+} from '../domains/body/index.ts';
 import { WithBack } from './BackButton.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
@@ -16,6 +21,13 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
   const { account } = useServices();
   const { navigate } = useRouter();
   if (!account) return null;
+  if (routeId === 'RT-111') {
+    return (
+      <WithBack parent={BODY_PATHS.measurements}>
+        <BodyCalculatorScreen />
+      </WithBack>
+    );
+  }
   if (routeId === 'RT-99') {
     return (
       <WithBack parent={PATHS.account}>
@@ -23,6 +35,7 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
           data={bodyData}
           accountId={account.id}
           addHref={href(BODY_PATHS.add)}
+          calculatorHref={href(BODY_PATHS.calculator)}
           editHref={(id) => href(BODY_PATHS.edit.replace(':masuratoareId', encodeURIComponent(id)))}
         />
       </WithBack>

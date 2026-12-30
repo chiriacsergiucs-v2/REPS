@@ -98,18 +98,26 @@ export const ELIGIBLE_FEATURES = [
   'F-139',
   // Public trainer profile and offers (Epic 76, Tasks 497-499): owner added to scope 2026-12-30.
   'F-076',
+  // Inquiries with accept or decline (Tasks 502-504): owner added to scope 2026-12-30.
+  'F-078',
   // Menstrual cycle tracking (Tasks 361-365, ADR-058): owner added to scope 2026-12-30.
   'F-140',
   'F-141',
+  // Trainer plans and trainer food templates (Tasks 1019-1021, 1032, 1033): owner added to scope 2026-12-30.
+  'F-011',
+  'F-044',
+  // Stories sharing experiment and the per-recipient sharing overview (Tasks 1025, 1040): owner C5 of 2026-12-30.
+  'F-026',
+  'F-064',
 ] as const;
 
 /**
  * Registered features the owner has not selected (docs/flow-02/feature-register.md, class conditional): known to the
  * build and defined as `false`, so the code behind them is absent from every build until the owner selects them and
  * the id moves to ELIGIBLE_FEATURES (Task 197, F-031 Scheduled food suggestions; Task 247, F-059 confirmation state of a
- * finish, display only; Task 201, F-057 previous set reference by routine; Task 291, F-028 manual code for a personal food; Task 243, F-050 perceived effort on a set).
+ * finish, display only; Task 201, F-057 previous set reference by routine; Task 291, F-028 manual code for a personal food; Task 243, F-050 perceived effort on a set; Task 501, F-077 trainer search).
  */
-export const NOT_SELECTED_FEATURES = ['F-028', 'F-031', 'F-050', 'F-057', 'F-059'] as const;
+export const NOT_SELECTED_FEATURES = ['F-028', 'F-031', 'F-050', 'F-057', 'F-059', 'F-077'] as const;
 
 export type FeatureId = (typeof ELIGIBLE_FEATURES)[number] | (typeof NOT_SELECTED_FEATURES)[number];
 

@@ -39,6 +39,11 @@ export const roIdentity = {
   'account.social': 'Prieteni și grupuri',
   // Task 499: the entry to the trainer profile editor on SCR-002.
   'account.trainerProfile': 'Profil public de antrenor',
+  'account.community': 'Comunitate',
+  // Task 501: the entry to the trainer search on SCR-002.
+  'account.trainerSearch': 'Caută antrenori',
+  // Task 504: the entry to the inquiries on SCR-002.
+  'account.inquiries': 'Cereri către antrenori',
   'account.body': 'Măsurători',
   'account.consent.title': 'Date de sănătate',
   'account.consent.given': 'Acord dat pe {date}.',

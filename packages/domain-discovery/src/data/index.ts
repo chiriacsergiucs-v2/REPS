@@ -2,7 +2,7 @@
 // backend door, and the one command goes through the command layer (C-PL-01). The database decides what each account
 // sees (ADR-009). Publishing makes a text visible to others, so the command keeps no device record: it is never resent
 // on its own at a later launch (retryCommand). Nothing is logged (QG-05).
-import { query, readError, retryCommand } from '@reps/backend';
+import { callFunction, query, readError, retryCommand } from '@reps/backend';
 import type { CommandError, ReadError as BackendReadError, RunOptions } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
@@ -10,6 +10,8 @@ import type { AccountId, Uuid } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
 import {
   profileText,
+  type FoundProfile,
+  type SearchTerms,
   type Inquiry,
   type InquiryInvitation,
   type InquiryStatus,
@@ -24,6 +26,7 @@ export type DiscoveryCommandOpts = Pick<RunOptions, 'operationId' | 'accountId'>
 /** `baseRevision` is null when the account has no profile yet. */
 export type PublishProfileInput = { text: ProfileText; published: boolean; baseRevision: number | null };
 
+export type SetSearchTermsError = CommandError<Invalid | NotFound | StaleRevision<TrainerProfile>>;
 export type InquiryCommandError = CommandError<Invalid | NotFound>;
 export type AcceptInvitationError = CommandError<
   | Invalid
@@ -46,6 +49,19 @@ export interface DiscoveryData {
     input: PublishProfileInput,
     opts: DiscoveryCommandOpts,
   ): Promise<Result<TrainerProfile, PublishProfileError>>;
+}
+
+/** Search and its terms (Tasks 500 and 501, F-077). Kept apart from the profile port, which its screens take. */
+export interface SearchData {
+  /** Published profiles; an empty filter matches every profile, a filled one the whole text without case. */
+  searchTrainers(filters: SearchTerms): Promise<Result<FoundProfile[], DiscoveryReadError>>;
+  /** The terms of the signed-in account's own profile; empty when there is no profile. */
+  getOwnSearchTerms(input: { accountId: AccountId }): Promise<Result<SearchTerms, DiscoveryReadError>>;
+  /** Saves the terms of the own profile; the answer is the profile with its new revision. */
+  setSearchTerms(
+    input: SearchTerms & { baseRevision: number },
+    opts: DiscoveryCommandOpts,
+  ): Promise<Result<TrainerProfile, SetSearchTermsError>>;
 }
 
 /** Inquiries (Tasks 502 to 504, F-078). Kept apart from the profile port, which its screens take. */
@@ -128,6 +144,30 @@ export const discoveryData: DiscoveryData = {
   },
 };
 
+export const searchData: SearchData = {
+  async searchTrainers({ format, area }) {
+    const outcome = await callFunction('discovery_search_trainers', { p_format: format, p_area: area });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
+    const body = outcome.body as { ok?: boolean; value?: FoundProfile[] } | null;
+    return body?.ok === true && Array.isArray(body.value) ? ok(body.value) : err({ kind: 'unconfirmed' });
+  },
+
+  async getOwnSearchTerms({ accountId }) {
+    const rows = await query<SearchTerms>('discovery_trainer_profiles', 'format, area', { account_id: accountId });
+    if (!rows.ok) return err(readError(rows.error));
+    const row = rows.value[0];
+    return ok({ format: row?.format ?? '', area: row?.area ?? '' });
+  },
+
+  setSearchTerms({ format, area, baseRevision }, opts) {
+    return retryCommand<TrainerProfile, Invalid | NotFound | StaleRevision<TrainerProfile>>(
+      'discovery_set_search_terms',
+      { p_format: format, p_area: area, p_base_revision: baseRevision },
+      opts.operationId,
+    );
+  },
+};
+
 export const inquiryData: InquiryData = {
   async listInquiries() {
     const rows = await query<InquiryRow>(
@@ -183,3 +223,5 @@ export const inquiryData: InquiryData = {
     ) as Promise<Result<{ relationshipId: Uuid }, AcceptInvitationError>>;
   },
 };
+
+export * from './community.ts';

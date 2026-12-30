@@ -83,6 +83,9 @@ export type CommandName =
   | 'food_unlock_plan_item'
   // planned day to the diary (Task 170, C-FO-85; screen Task 323)
   | 'food_add_plan_day_to_diary'
+  // day checklist (Task 447, C-FO-112, C-FO-113)
+  | 'food_add_plan_day_item'
+  | 'food_set_plan_day_item_state'
   // food grocery list (Task 166, C-FO-90 to C-FO-92)
   | 'food_save_grocery_list'
   | 'food_check_grocery_item'
@@ -167,6 +170,15 @@ export type CommandName =
   | 'coaching_edit_comment'
   | 'coaching_set_comment_deleted'
   // coaching week tags (Task 341, C-CH-16 and C-CH-17)
+  | 'coaching_save_plan'
+  | 'coaching_delete_plan'
+  | 'coaching_assign_plan'
+  | 'coaching_unassign_plan'
+  | 'food_save_trainer_template'
+  | 'food_delete_trainer_template'
+  | 'food_send_trainer_template'
+  | 'food_unsend_trainer_template'
+  | 'food_copy_trainer_template'
   | 'coaching_set_week_tag'
   | 'coaching_clear_week_tag'
   // questionnaire (Task 460, F-073)
@@ -193,11 +205,22 @@ export type CommandName =
   | 'health_set_cycle_sharing'
   // discovery trainer profile (Task 498, C-DI-02)
   | 'discovery_publish_profile'
+  | 'discovery_set_search_terms'
   // discovery inquiries (Task 504, F-078)
   | 'discovery_send_inquiry'
   | 'discovery_decline_inquiry'
   | 'discovery_accept_inquiry'
-  | 'discovery_accept_invitation';
+  | 'discovery_accept_invitation'
+  // community recipe posts (Tasks 463, 464)
+  | 'discovery_publish_post'
+  | 'discovery_hide_post'
+  | 'discovery_delete_post'
+  | 'discovery_comment_post'
+  | 'discovery_save_post'
+  | 'discovery_follow_author'
+  | 'discovery_report_post'
+  | 'discovery_create_share_link'
+  | 'discovery_continue_from_share';
 
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
 export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;

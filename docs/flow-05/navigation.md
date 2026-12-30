@@ -211,6 +211,21 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-99 | `/cont/masuratori` | SCR-124 | S | client | F-141 | body | — |
 | RT-100 | `/cont/masuratori/adauga` | SCR-125 | S | client | F-141 | body | — |
 | RT-101 | `/cont/masuratori/intrare/:masuratoareId` | SCR-125 | S | client | F-141 | body | `:masuratoareId` |
+| RT-102 | `/comunitate` | SCR-148 | S | public | PF-059 (switched off) | discovery | — |
+| RT-103 | `/comunitate/postare/:postareId` | SCR-149 | S | public | PF-059 (switched off) | discovery | `:postareId` |
+| RT-104 | `/comunitate/scrie` | SCR-150 | S | any signed-in | PF-059 (switched off) | discovery | — |
+| RT-105 | `/comunitate/scrie/:postareId` | SCR-150 | S | any signed-in | PF-059 (switched off) | discovery | `:postareId` |
+| RT-106 | `/antrenori` | SCR-151 | S | any signed-in | F-077 (switched off) | discovery | — |
+| RT-107 | `/cont/cereri` | SCR-145 | S | any signed-in | F-076, F-078 | discovery | — |
+| RT-110 | `/jurnal/lista` | SCR-146 | S | client | F-109 | composition | — |
+| RT-111 | `/cont/calculator-corporal` | SCR-147 | S | client | F-141 | body | — |
+| RT-126 | `/conexiuni/planuri` | SCR-126 | S | any signed-in | F-020, F-011 | coaching | — |
+| RT-127 | `/conexiuni/planuri/:planId/atribuie` | SCR-126 | S | trainer | F-020, F-011 | coaching | `:planId` |
+| RT-128 | `/conexiuni/antrenamente-primite` | SCR-126 | S | client | F-020, F-011 | coaching | — |
+| RT-129 | `/mancare/sabloane` | SCR-132 | S | client | F-044, F-020, F-099 | food | — |
+| RT-130 | `/mancare/sabloane/trimise` | SCR-132 | S | trainer | F-044, F-020, F-099 | food | — |
+| RT-150 | `/legatura/:token` | SCR-128 | S | any | F-026 | discovery | `:token` |
+| RT-151 | `/conexiuni/partajare` | SCR-137 | S | client | F-064, F-020, F-021 | consent | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):
@@ -334,7 +349,7 @@ No overlay opens on app start. There is no onboarding carousel, questionnaire or
   content="no-referrer">` (recorded for FLOW 06). UIAC-SCR032-07 checks that no request URL holds the token (RV5-003).
 - Static hosting (ADR-018, proposed GitHub Pages) needs a single-page-app fallback so `/invitatie` and other deep paths
   load the app; the mechanism (404 fallback page or host rewrite) is a FLOW 11 choice and does not change the route.
-- Attributable links (Stories, F-026) are **conditional**, not eligible: no route.
+- Attributable links (Stories, F-026) use RT-150 (Task 1025; scope C5 of 2026-12-30).
 - No other deep link exists in V1. Food days and sessions are linkable by URL for the signed-in owner only.
 
 ## 9. Route map

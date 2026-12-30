@@ -352,6 +352,13 @@ insert into tap.exposed_function values
   ('public.discovery_decline_inquiry(uuid,uuid)'),
   ('public.discovery_accept_inquiry(uuid,uuid,text)');
 
+-- Task 1020: coaching plan commands.
+insert into tap.exposed_function values
+  ('public.coaching_save_plan(uuid,jsonb)'),
+  ('public.coaching_delete_plan(uuid,uuid)'),
+  ('public.coaching_assign_plan(uuid,uuid,uuid,date)'),
+  ('public.coaching_unassign_plan(uuid,uuid)');
+
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,
          n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' as sig,

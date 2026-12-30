@@ -7,6 +7,7 @@
 // (navigation.md › Draft at launch), told from an in-app visit by the router's launch flag.
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { LOCALE, t } from '@reps/i18n';
+import { tS1 } from '@reps/i18n/screens-s1';
 import { type CivilDate } from '@reps/shared/time';
 import { ListRow } from '../../ui-kit/index.ts';
 import { ClientHome } from '../dashboard/ClientHome.tsx';
@@ -52,6 +53,13 @@ export function JournalToday({ banner = null }: { banner?: ReactNode }): ReactEl
       </h1>
       <p>{dayLine(today)}</p>
       <ClientHome banner={banner} />
+      {__FEATURE_F_109__ ? (
+        <ul className="list">
+          <li>
+            <ListRow to={href(PATHS.today)} title={tS1('plan.today.title')} />
+          </li>
+        </ul>
+      ) : null}
       {/* SCR-063 and SCR-065 compose food and strength, so both features are needed. */}
       {__FEATURE_F_017__ && __FEATURE_F_018__ ? (
         <ul className="list">

@@ -1,0 +1,32 @@
+/* Today checklist (Task 448): tokens only, one column from 320 CSS px. */
+.today-checklist {
+  overflow-wrap: anywhere;
+}
+.today-checklist__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.today-checklist__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--card-border);
+}
+.today-checklist__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.today-checklist__add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.today-checklist__label {
+  font-weight: 600;
+}
+.today-checklist__status {
+  color: var(--muted);
+}

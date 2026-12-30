@@ -175,18 +175,18 @@
 | SCR-123 | Menstrual cycle | `/cont/ciclu` | health | F-140 | page |
 | SCR-124 | Body measurements | `/cont/masuratori` | body | F-141 | page |
 | SCR-125 | Body measurement entry | `/cont/masuratori/adauga`, `/cont/masuratori/intrare/:masuratoareId` | body | F-141 | page |
-| SCR-126 | Trainer-authored plans and assignments | not designed | coaching | F-011 | planned |
+| SCR-126 | Trainer-authored plans and assignments | `/conexiuni/planuri`, `/conexiuni/planuri/:planId/atribuie`, `/conexiuni/antrenamente-primite` | coaching | F-011 | page |
 | SCR-127 | Weekly check-in summary | not designed | coaching | F-025 | planned |
-| SCR-128 | Stories sharing experiment (O01) | not designed | discovery | F-026 | planned |
+| SCR-128 | Stories sharing experiment (O01) | `/legatura/:token` | discovery | F-026 | page |
 | SCR-129 | Meal photo for qualitative review | not designed | food | F-034 | planned |
 | SCR-130 | Date-limited printable nutrition report | not designed | food | F-037 | planned |
 | SCR-131 | Log a personal recipe by cooked batch weight | not designed | food | F-042 | planned |
-| SCR-132 | Trainer-shared food templates | not designed | food | F-044 | planned |
+| SCR-132 | Trainer-shared food templates | `/mancare/sabloane`, `/mancare/sabloane/trimise` | food | F-044 | page |
 | SCR-133 | Paired-watch set logging | not designed | strength | F-047 | planned |
 | SCR-134 | Import cardio session summaries from Android | not designed | import | F-061 | planned |
 | SCR-135 | Preferred activity source | not designed | import | F-062 | planned |
 | SCR-136 | Per-activity detail visibility | not designed | import | F-063 | planned |
-| SCR-137 | Review current sharing by recipient | not designed | consent | F-064 | planned |
+| SCR-137 | Review current sharing by recipient | `/conexiuni/partajare` | consent | F-064 | page |
 | SCR-138 | Save a starter routine from a link | not designed | coaching | F-066 | planned |
 | SCR-139 | Exercise-linked video for coach feedback | not designed | coaching | F-070 | planned |
 | SCR-140 | Scheduled coaching message | not designed | coaching | F-071 | planned |
@@ -194,7 +194,13 @@
 | SCR-142 | Weight-loss diet plans | not designed | food | F-144 | planned |
 | SCR-143 | Care Circle (child feeding and caregiver coordination) | not designed | consent | F-145 | planned |
 | SCR-144 | AI nutrition coach and guidance | not designed | coaching | F-146 | planned |
-| SCR-145 | Inquiries with accept or decline | not designed | discovery | F-078 | planned |
+| SCR-145 | Inquiries with accept or decline | `/cont/cereri` | discovery | F-078 | page |
+| SCR-146 | Today checklist | `/jurnal/lista` | composition | F-109 | page |
+| SCR-147 | Body-stat calculator | `/cont/calculator-corporal` | body | F-141 | page |
+| SCR-148 | Community feed | `/comunitate` | discovery | PF-059 | page, switched off |
+| SCR-149 | Community post | `/comunitate/postare/:postareId` | discovery | PF-059 | page, switched off |
+| SCR-150 | Recipe composer | `/comunitate/scrie`, `/comunitate/scrie/:postareId` | discovery | PF-059 | page, switched off |
+| SCR-151 | Trainer search | `/antrenori` | discovery | F-076 | page, switched off |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3189,6 +3195,20 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **Objective:** a published profile as any signed-in user reads it; a withdrawn one looks like one that never existed (Task 499, Epic 76).
 - **Features:** F-076. **Route:** RT-97 (signed in; signed out leads to SCR-001 with `next`).
 - **Data dependencies:** `getPublishedProfile` (C-DI-04).
+## SCR-145 Inquiries with accept or decline
+
+- **Objective:** send an inquiry from a published profile (SCR-122), answer the received ones, and see the status of the sent ones; the entry is a link on SCR-002 (Task 504, Epic 78). Designed from the existing components (owner decision 2026-12-30).
+- **Features:** F-078. **Route:** RT-107 (signed in).
+- **Data dependencies:** `listInquiries`, `sendInquiry`, `declineInquiry`, `acceptInquiry`, `acceptInvitation`.
+- **States:** loading, read error with retry, empty per section; received: waiting (accept with a label, decline with confirm), accepted, declined; sent: waiting, declined, accepted with the invitation open (share choices unticked), accepted, expired or closed.
+
+## SCR-151 Trainer search
+
+- **Objective:** find published profiles by the format and area their trainers typed; the entry is a link on SCR-002 (Task 501, Epic 77). Designed from the existing components (owner decision 2026-12-30).
+- **Features:** F-077, not selected: switched off. **Route:** RT-106 (signed in).
+- **Data dependencies:** `discovery_search_trainers`; SCR-121 writes the two texts with `discovery_set_search_terms`.
+- **States:** loading, read error with retry, results (at most 100), no result.
+
 ## SCR-124 Body measurements
 
 - **Objective:** the person's own measurements, grouped by kind, with edit, delete and Undo; the entry is a link on SCR-002 (Task 357, Epic 134).
@@ -3201,8 +3221,12 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 
 ## SCR-126 Trainer-authored plans and assignments
 
-- **Features:** F-011. **Route:** not designed yet.
-- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+- **Features:** F-011. **Route:** RT-126, RT-127, RT-128 (signed in). No drawing; designed from the design system.
+- Plans (RT-126): the trainer's plans, each with "Atribuie", edit and delete; the builder holds a name, exercises (name,
+  sets, reps, optional kg) and an optional note. Editing saves a new version; assignments keep theirs.
+- Assign (RT-127): one client, one day; the plan's assignments below, each removable after a confirmation.
+- Assigned workouts (RT-128, client): read only, grouped by the originally assigned week (Question 867).
+- States: loading, empty, read error with retry, command errors under the control; delete and removal confirm first.
 
 ## SCR-127 Weekly check-in summary
 
@@ -3211,8 +3235,13 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 
 ## SCR-128 Stories sharing experiment (O01)
 
-- **Features:** F-026. **Route:** not designed yet.
-- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+- **Features:** F-026. **Route:** RT-150 `/legatura/:token` (open signed in and signed out); the link is made on SCR-114.
+  Designed from the existing components (owner decision 2026-12-30).
+- **Layout:** on SCR-114, under the field checkboxes: h2, what the link carries, "Creează link"; after it the link field,
+  "Copiază linkul" and "Trimite linkul" where the browser shares. The landing page: h1, one sentence, then "Autentifică-te
+  ca să continui" (signed out) or "Continuă spre jurnalul meu" (signed in); an unknown token shows one empty state.
+- **Data dependencies:** `discovery_create_share_link`, `discovery_continue_from_share`. Opening the page reads and
+  writes nothing; a visitor counts only after "continue" (Question 870). Copy: `ro-screens-s5.ts` `share.*` [P].
 
 ## SCR-129 Meal photo for qualitative review
 
@@ -3231,8 +3260,10 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 
 ## SCR-132 Trainer-shared food templates
 
-- **Features:** F-044. **Route:** not designed yet.
-- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+- **Features:** F-044. **Route:** RT-129, RT-130 (signed in). No drawing; designed from the design system.
+- Trainer (RT-130): own templates with the clients each is sent to (checkboxes), a form for one food per 100 g or
+  100 mL with an optional portion, delete after a confirmation.
+- Client (RT-129): received foods, a preview of every value (missing says so), save as a personal food.
 
 ## SCR-133 Paired-watch set logging
 
@@ -3256,8 +3287,12 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 
 ## SCR-137 Review current sharing by recipient
 
-- **Features:** F-064. **Route:** not designed yet.
-- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+- **Features:** F-064. **Route:** RT-151 `/conexiuni/partajare` (signed in). **Entry point:** "Vezi tot ce partajezi" on
+  SCR-030 under "Antrenorii mei". Designed from the existing components (owner decision 2026-12-30).
+- **Layout:** h1; one sentence; per trainer an h2, the categories with state, coverage and last change, and "Modifică sau
+  revocă pentru {trainer}" to SCR-033. No trainer connected shows one empty state.
+- **Data dependencies:** `consent_sharing_by_recipient` (read only). No history depth is offered (Question 885: the
+  database enforces none yet). Copy: `ro-screens-s5.ts` `overview.*` [P].
 
 ## SCR-138 Save a starter routine from a link
 
@@ -4371,3 +4406,50 @@ Total: 826 keys; 745 proposed copy, 71 approved by the owner, 10 observed in the
 - **Responsive:** 390 px one column; 1280 px the same column in 720 px.
 - **Validation:** BR-046 (own sets only).
 - **Proves:** none yet: F-054 has no acceptance ids (Question 786); the criteria are the acceptance text of Task 245.
+
+## SCR-146 Today checklist
+
+- **Objective:** an athlete sees today's planned meals and workouts and marks each done or skipped without logging food
+  (Task 448, Question 123). A skipped item stays on the list.
+- **Features:** behind F-109 (saving a generated plan creates the planned meals). **Route:** RT-110 (signed in, health
+  consent). **Entry:** the "Lista de azi" row on SCR-010.
+- **Layout:** drawn from the design system (owner decision 2026-12-30): "Înapoi", h1, date; one list row per item with
+  label, kind and state, and the toggle buttons "Făcut" and "Sărit" (a second press returns it to planned); below, a
+  form that adds a meal or workout by hand. One column from 320 px.
+- **Data:** `listDay` (owner-only rows), `addItem` (C-FO-112), `setState` (C-FO-113), one operation id per intent.
+- **States:** loading; empty; read error with retry; offline press refused with "Fără conexiune. Modificarea nu a fost
+  trimisă. Încearcă din nou când ai internet."; stale or missing item is said and the list is reread.
+- **Accessibility:** buttons are named with their item (repeated labels get an ordinal) and carry `aria-pressed`; the
+  state is always text.
+
+## SCR-147 Body-stat calculator
+
+- **Objective:** estimate body mass index, basal metabolic rate (Mifflin-St Jeor) and daily calorie need (Task 349,
+  Question 109). Nothing is saved.
+- **Features:** behind F-141. **Route:** RT-111 (signed in). **Entry:** the "Calculator corporal" row on the body
+  measurements screen.
+- **Layout:** drawn from the design system: "Înapoi", h1, fields age, height, weight, sex, activity factor,
+  "Calculează", then the three results. One column at phone and desktop width.
+- **States:** a bad field shows its own message and takes focus, no value is clamped; a formula result of zero or less
+  is said, not replaced; a changed field drops the results.
+- **Accessibility:** labelled fields and radiogroups; results are announced in a `status` region.
+## SCR-148 Community feed
+
+- **Objective:** read published recipes; narrow them to saved, followed or own posts (Task 465). Behind the `__COMMUNITY__` switch: PF-059 has no feature id.
+- **Features:** PF-059. **Route:** RT-102 (public; a signed-out visitor reads published posts only, Question 59).
+- **Data dependencies:** `listPosts`, `getViewer`, `listOwnPosts`.
+- **States:** loading, read error with retry, empty per filter, signed out with a sign-in link.
+
+## SCR-149 Community post
+
+- **Objective:** read one recipe; comment, save, follow the author, report (Task 465).
+- **Features:** PF-059. **Route:** RT-103 (public; actions need a session).
+- **Data dependencies:** `getPost`, `listComments`, `getViewer`, `comment`, `setSaved`, `setFollowing`, `report`.
+- **States:** loading, read error with retry, not available (hidden, deleted and blocked look alike), reported, failed command.
+
+## SCR-150 Recipe composer
+
+- **Objective:** write, publish, edit, hide and delete the own recipe (Task 465).
+- **Features:** PF-059. **Route:** RT-104, RT-105 (signed in).
+- **Data dependencies:** `listOwnPosts`, `savePost`, `hidePost`, `deletePost`.
+- **States:** new, draft, published, hidden, field errors, newer version (CMP-024), delete confirm, discard guard.

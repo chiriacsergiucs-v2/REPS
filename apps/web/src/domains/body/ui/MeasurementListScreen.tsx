@@ -3,12 +3,14 @@
 import { useCallback, useRef, useState, type ReactElement } from 'react';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { tBody } from '@reps/i18n/body';
+import { tS1 } from '@reps/i18n/screens-s1';
 import { groupByKind, kindKey, measurementErrorKey, type Measurement } from '@reps/domain-body/model';
 import type { BodyData } from '@reps/domain-body/data';
 import type { AccountId } from '@reps/shared/ids';
 import {
   Button,
   EmptyState,
+  ListRow,
   LoadingState,
   ReadError,
   readFailureText,
@@ -24,6 +26,7 @@ export interface MeasurementListScreenProps {
   data: BodyData;
   accountId: AccountId;
   addHref: string;
+  calculatorHref?: string;
   editHref(id: string): string;
 }
 
@@ -31,6 +34,7 @@ export function MeasurementListScreen({
   data,
   accountId,
   addHref,
+  calculatorHref,
   editHref,
 }: MeasurementListScreenProps): ReactElement {
   const toast = useToast();
@@ -75,6 +79,7 @@ export function MeasurementListScreen({
       <a id="body-add" className="btn btn--primary" href={addHref}>
         <span className="btn__label">{tBody('body.measure.add')}</span>
       </a>
+      {calculatorHref ? <ListRow to={calculatorHref} title={tS1('calc.title')} /> : null}
       {message ? (
         <p role="alert" className="field__error">
           {message}

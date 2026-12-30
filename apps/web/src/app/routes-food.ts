@@ -55,6 +55,10 @@ export const FOOD_PATHS = {
   story: '/partajare',
 } as const;
 
+/** SCR-132 trainer food templates (Task 1033, F-044): what the client received, and what the trainer wrote. */
+export const TEMPLATES_PATH = '/mancare/sabloane';
+export const TEMPLATES_SENT_PATH = '/mancare/sabloane/trimise';
+
 export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
   ...(__FEATURE_F_017__
     ? ([
@@ -77,6 +81,12 @@ export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
     : []),
   // SCR-072 and SCR-090 are behind their own features (F-099, F-117); the ideas read the day goal, so also F-093 or F-095 (the goals route, RT-32).
   ...(__FEATURE_F_099__ ? ([{ id: 'RT-49', pattern: FOOD_PATHS.personalFoods, auth: 'signedIn' }] as const) : []),
+  ...(__FEATURE_F_044__ && __FEATURE_F_020__ && __FEATURE_F_099__
+    ? ([
+        { id: 'RT-129', pattern: TEMPLATES_PATH, auth: 'signedIn' },
+        { id: 'RT-130', pattern: TEMPLATES_SENT_PATH, auth: 'signedIn' },
+      ] as const)
+    : []),
   ...(__FEATURE_F_128__ && __FEATURE_F_099__
     ? ([{ id: 'RT-95', pattern: FOOD_PATHS.library, auth: 'signedIn' }] as const)
     : []),

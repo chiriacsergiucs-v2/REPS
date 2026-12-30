@@ -11,6 +11,12 @@ import type { RouteDef } from './route-def.ts';
 /** RT-45 SCR-069 Trainer home (Task 761): reached from the link on SCR-030, never a navigation tab. */
 export const TRAINER_HOME_PATH = '/conexiuni/panou';
 
+// SCR-126 trainer plans and assignments (Task 1021, F-011), under `/conexiuni` like the other trainer pages.
+export const PLANS_PATH = __FEATURE_F_020__ && __FEATURE_F_011__ ? '/conexiuni/planuri' : '';
+export const ASSIGNED_PATH = __FEATURE_F_020__ && __FEATURE_F_011__ ? '/conexiuni/antrenamente-primite' : '';
+/** RT-151 SCR-137 What is shared with each trainer (Task 1040); empty in a build without F-064 (T-201). */
+export const SHARING_OVERVIEW_PATH = __FEATURE_F_020__ && __FEATURE_F_064__ ? '/conexiuni/partajare' : '';
+
 export const COACHING_ROUTES: ReadonlyArray<RouteDef> = [
   ...(__FEATURE_F_020__
     ? ([
@@ -19,8 +25,18 @@ export const COACHING_ROUTES: ReadonlyArray<RouteDef> = [
         { id: 'RT-24', pattern: '/invitatie', auth: 'any' },
       ] as const)
     : []),
+  ...(__FEATURE_F_020__ && __FEATURE_F_011__
+    ? ([
+        { id: 'RT-126', pattern: PLANS_PATH, auth: 'signedIn' },
+        { id: 'RT-127', pattern: `${PLANS_PATH}/:planId/atribuie`, auth: 'signedIn' },
+        { id: 'RT-128', pattern: ASSIGNED_PATH, auth: 'signedIn' },
+      ] as const)
+    : []),
   ...(__FEATURE_F_020__ && __FEATURE_F_021__
     ? ([{ id: 'RT-18', pattern: '/conexiuni/antrenor/:relatieId', auth: 'signedIn' }] as const)
+    : []),
+  ...(__FEATURE_F_020__ && __FEATURE_F_021__ && __FEATURE_F_064__
+    ? ([{ id: 'RT-151', pattern: SHARING_OVERVIEW_PATH, auth: 'signedIn' }] as const)
     : []),
   // Care Circle screens (Task 391), absent from every build while the switch is off.
   ...(__CARE_CIRCLE__

@@ -1,7 +1,14 @@
 // Body-stat estimates (Task 348, PT-705; Question 109). Mifflin-St Jeor basal metabolic rate, body mass index and daily
 // calorie need with the owner's activity factors. Pure: nothing is stored or logged, no value is clamped (ADR-012), and
 // only the body mass index, a quotient, is rounded, to the places the caller gives.
-import { addDecimals, compareDecimals, divideRounded, multiplyDecimals, type Decimal } from '@reps/shared/decimal';
+import {
+  addDecimals,
+  compareDecimals,
+  divideRounded,
+  multiplyDecimals,
+  parseDecimalRo,
+  type Decimal,
+} from '@reps/shared/decimal';
 import type { Invalid } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
 
@@ -73,4 +80,38 @@ export function dailyEnergyNeed(input: BodyStatsInput): Result<Decimal, BodyStat
     return err({ kind: 'invalid', field: 'activityFactor', code: 'invalid' });
   const basal = basalMetabolicRate(input);
   return basal.ok ? ok(multiplyDecimals(basal.value, input.activityFactor as Decimal)) : basal;
+}
+
+/** The calculator's fields as typed; `null` is a choice not made yet. */
+export type BodyStatsForm = {
+  age: string;
+  height: string;
+  weight: string;
+  sex: BodySex | null;
+  activityFactor: ActivityFactor | null;
+};
+
+export type BodyStatsFieldErrors = Partial<Record<BodyStatsField, Invalid<BodyStatsField>>>;
+
+/** Reads the typed fields; every bad one is reported with its code and no value is changed to fit (ADR-012). */
+export function parseBodyStatsForm(form: BodyStatsForm): Result<BodyStatsInput, BodyStatsFieldErrors> {
+  const errors: BodyStatsFieldErrors = {};
+  const refuse = (field: BodyStatsField, code: string): void => {
+    errors[field] = { kind: 'invalid', field, code };
+  };
+  const measure = (raw: string, field: 'heightCm' | 'weightKg'): Decimal => {
+    const parsed = parseDecimalRo(raw);
+    if (!parsed.ok) refuse(field, 'not_a_number');
+    else if (compareDecimals(parsed.value, ZERO) <= 0) refuse(field, 'positive');
+    else return parsed.value;
+    return ZERO;
+  };
+  const age = /^\d+$/.test(form.age.trim()) ? Number(form.age.trim()) : Number.NaN;
+  if (!Number.isSafeInteger(age) || age <= 0) refuse('ageYears', 'positive_integer');
+  const heightCm = measure(form.height, 'heightCm');
+  const weightKg = measure(form.weight, 'weightKg');
+  if (form.sex === null) refuse('sex', 'required');
+  if (form.activityFactor === null) refuse('activityFactor', 'required');
+  if (Object.keys(errors).length > 0 || form.sex === null || form.activityFactor === null) return err(errors);
+  return ok({ ageYears: age, heightCm, weightKg, sex: form.sex, activityFactor: form.activityFactor });
 }

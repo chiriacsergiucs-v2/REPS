@@ -1,6 +1,6 @@
 // SCR-122 Trainer profile (Task 499, F-076): a published profile as any signed-in user reads it. One that was withdrawn
 // and one that never existed look the same. The text is the trainer's own and the screen says nobody checked it.
-import { useCallback, type ReactElement } from 'react';
+import { useCallback, type ReactElement, type ReactNode } from 'react';
 import { tDiscovery } from '@reps/i18n/discovery';
 import type { DiscoveryData } from '@reps/domain-discovery/data';
 import type { Uuid } from '@reps/shared/ids';
@@ -12,9 +12,11 @@ import './discovery.css';
 export interface TrainerProfileScreenProps {
   data: DiscoveryData;
   profileId: Uuid;
+  /** Under a profile that is shown: how to reach its trainer. */
+  children?: ReactNode;
 }
 
-export function TrainerProfileScreen({ data, profileId }: TrainerProfileScreenProps): ReactElement {
+export function TrainerProfileScreen({ data, profileId, children }: TrainerProfileScreenProps): ReactElement {
   // "Not found" is an answer here, not a failed read: a profile withdrawn while it is open leaves the screen at the next
   // refetch (useLoad keeps the shown value when a refetch fails).
   const read = useCallback(async () => {
@@ -33,6 +35,7 @@ export function TrainerProfileScreen({ data, profileId }: TrainerProfileScreenPr
         <>
           <ProfileTexts text={shown} />
           <p className="field__hint">{tDiscovery('discovery.profile.unverified')}</p>
+          {children}
         </>
       ) : null}
     </div>

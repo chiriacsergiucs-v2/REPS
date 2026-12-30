@@ -471,3 +471,27 @@ export {
   type ReferenceSex,
 } from './model/index.ts';
 export { foodReferenceReads, type FoodReferenceReads } from './data/reference.ts';
+// Day checklist (Task 447).
+export { foodPlanDays, type FoodPlanDays } from './data/plan-days.ts';
+export {
+  orderPlanDayItems,
+  PLAN_DAY_KINDS,
+  PLAN_DAY_LABEL_MAX,
+  togglePlanDayItem,
+  validatePlanDayLabel,
+  type PlanDayError,
+  type PlanDayField,
+  type PlanDayItem,
+  type PlanDayItemState,
+  type PlanDayKind,
+  type PlanDayNewItem,
+  type PlanDayStateChange,
+} from './model/index.ts';
+export {
+  foodTemplates,
+  type FoodTemplate,
+  type FoodTemplateError,
+  type FoodTemplateInput,
+  type FoodTemplates,
+  type FoodTemplateSend,
+} from './data/templates.ts';

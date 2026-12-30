@@ -21,10 +21,11 @@ export function CycleSharing({ trainer, share, busy, onSave }: CycleSharingProps
   const shared = share !== undefined && sharesSomething(share.parts);
   const [opening, setOpening] = useState(false);
   // What was ticked and not saved yet; null shows what the server holds.
-  const [draft, setDraft] = useState<ShareParts | null>(null);
+  const [draft, setDraft] = useState<{ parts: ShareParts; base: number } | null>(null);
   const [noneError, setNoneError] = useState(false);
-  const parts = draft ?? (shared ? share.parts : DEFAULT_SHARE);
   const revision = share?.revision ?? 0;
+  // Ticks made on an older version are dropped, so they cannot turn a stopped part back on.
+  const parts = draft?.base === revision ? draft.parts : shared ? share.parts : DEFAULT_SHARE;
   const name = { trainer: trainer.name };
 
   const close = () => {
@@ -55,7 +56,7 @@ export function CycleSharing({ trainer, share, busy, onSave }: CycleSharingProps
             checked={parts[part]}
             onChange={(on) => {
               setNoneError(false);
-              setDraft({ ...parts, [part]: on });
+              setDraft({ parts: { ...parts, [part]: on }, base: revision });
             }}
           />
         ))}

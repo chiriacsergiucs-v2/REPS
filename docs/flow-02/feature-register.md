@@ -158,7 +158,7 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 9 |
-| v1-standalone | 64 |
+| v1-standalone | 65 |
 | v1-prereq | 17 |
 | conditional | 29 |
 | deferred | 15 |

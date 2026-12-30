@@ -1,7 +1,13 @@
 // The athlete's cycle screen (Task 365; F-140, ADR-057; native counterpart of the web CycleScreen): the cycle consent,
 // the estimate, one day's entry, the history, sharing per trainer and the withdrawal. The database decides what is read
 // and written (ADR-009).
-import { consentStatus, type CycleEntry, type CycleEntryInput, type HealthData, type ShareParts } from '@reps/domain-health';
+import {
+  consentStatus,
+  type CycleEntry,
+  type CycleEntryInput,
+  type HealthData,
+  type ShareParts,
+} from '@reps/domain-health';
 import { formatCivilDate, t } from '@reps/i18n';
 import { tHealth } from '@reps/i18n/health';
 import type { AccountId } from '@reps/shared/ids';
@@ -48,6 +54,8 @@ export function CycleScreen(props: CycleScreenProps) {
   const { run, running, failure } = useHealthCommand(props.accountId, reloadConsent);
   const [asking, setAsking] = useState<'withdraw' | 'deleteAll' | null>(null);
   const [notice, setNotice] = useState('');
+  // A new number remounts the journal, so erased data leaves the screen.
+  const [erased, setErased] = useState(0);
   const status = consent.status === 'ready' ? consentStatus(consent.value) : null;
 
   const act = (action: 'give' | 'withdraw' | 'deleteAll') => {
@@ -60,7 +68,10 @@ export function CycleScreen(props: CycleScreenProps) {
     }[action];
     void run(action, {}, (opts) => command.call(data, opts)).then((done) => {
       if (!done) return;
-      if (action === 'deleteAll') setNotice(tHealth('health.deleteAllDone'));
+      if (action === 'deleteAll') {
+        setNotice(tHealth('health.deleteAllDone'));
+        setErased((n) => n + 1);
+      }
       reloadConsent();
     });
   };
@@ -100,6 +111,7 @@ export function CycleScreen(props: CycleScreenProps) {
         {status === 'given' ? (
           <>
             <Journal
+              key={erased}
               {...props}
               onConsentChange={reloadConsent}
               onEdit={() => scroll.current?.scrollTo({ y: 0, animated: false })}
@@ -276,7 +288,9 @@ function Journal({
       <ConfirmDialog
         open={deleting !== null}
         title={
-          deleting ? tHealth('health.history.deleteConfirm', { date: formatCivilDate(deleting.journalDate, 'long') }) : ''
+          deleting
+            ? tHealth('health.history.deleteConfirm', { date: formatCivilDate(deleting.journalDate, 'long') })
+            : ''
         }
         confirmLabel={tHealth('health.history.delete')}
         cancelLabel={t('action.cancel')}

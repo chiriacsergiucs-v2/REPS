@@ -172,6 +172,8 @@ declare v_prior jsonb; v_n integer;
 begin
   if auth.uid() is null then return private.err('unauthenticated'); end if;
   if p_operation_id is null then return private.err('invalid', '{"field":"operationId","code":"required"}'); end if;
+  -- Waits for saves and shares in flight (they hold the consent row), so none of their rows survives the erasure.
+  perform 1 from public.health_cycle_consents where account_id = auth.uid() and withdrawn_at is null for update;
   v_prior := private.op_begin(p_operation_id, 'health_delete_cycle_data', '{}'::jsonb);
   if v_prior is not null then return v_prior; end if;
   delete from public.health_cycle_shares where client_id = auth.uid();

@@ -41,10 +41,7 @@ export interface HealthData {
   /** The estimated next period start; null without consent or with too few cycles. */
   estimate(): Promise<Result<CivilDate | null, BackendReadError>>;
   listShares(): Promise<Result<CycleShare[], BackendReadError>>;
-  setSharing(
-    input: { relationshipId: Uuid; baseRevision: number; parts: ShareParts },
-    opts: HealthCommandOpts,
-  ): Done;
+  setSharing(input: { relationshipId: Uuid; baseRevision: number; parts: ShareParts }, opts: HealthCommandOpts): Done;
   /** The shared parts of a client; null when nothing is shared with this trainer. */
   trainerCycle(input: {
     clientId: AccountId;
@@ -104,8 +101,7 @@ export const healthData: HealthData = {
     );
   },
   giveConsent: (opts) => send('health_give_cycle_consent', { p_text_version: CYCLE_CONSENT_VERSION }, opts),
-  withdrawConsent: (opts) =>
-    runCommand<unknown, NotFound>('health_withdraw_cycle_consent', {}, opts),
+  withdrawConsent: (opts) => runCommand<unknown, NotFound>('health_withdraw_cycle_consent', {}, opts),
   async listEntries() {
     const rows = await queryAll<EntryRow>(
       'health_cycle_entries',

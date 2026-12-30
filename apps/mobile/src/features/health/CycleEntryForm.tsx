@@ -50,6 +50,14 @@ export function CycleEntryForm({ entries, today, initialDate, busy, onSave }: Cy
   const [touched, setTouched] = useState(false);
   const [dateError, setDateError] = useState<string>();
   const [emptyError, setEmptyError] = useState(false);
+  // The revision the fields were loaded from.
+  const [base, setBase] = useState(() => entryOn(initialDate)?.revision ?? 0);
+  const [stale, setStale] = useState(false);
+  const current = entryOn(date)?.revision ?? 0;
+  if (!touched && current !== base) {
+    setBase(current);
+    setFields(fieldsOf(entryOn(date)));
+  }
   useConfirmLeave(touched && !sameFields(fields, fieldsOf(entryOn(date))));
 
   const change = (next: Partial<Fields>) => {
@@ -64,6 +72,8 @@ export function CycleEntryForm({ entries, today, initialDate, busy, onSave }: Cy
       setFields(fieldsOf(next));
       setTouched(false);
     }
+    setBase(next?.revision ?? 0);
+    setStale(false);
     setDate(day);
     setDateError(undefined);
   };
@@ -81,7 +91,14 @@ export function CycleEntryForm({ entries, today, initialDate, busy, onSave }: Cy
       return;
     }
     const entry: CycleEntryInput = { ...fields, journalDate: parsed.value, flow, note: note === '' ? null : note };
-    void onSave(entry, entryOn(date)?.revision ?? 0).then((ok) => ok && setTouched(false));
+    // Changed elsewhere since the fields were loaded: say so once; a second save replaces it knowingly.
+    if (current !== base) {
+      setBase(current);
+      setStale(true);
+      return;
+    }
+    setStale(false);
+    void onSave(entry, base).then((ok) => ok && setTouched(false));
   };
 
   return (
@@ -128,6 +145,7 @@ export function CycleEntryForm({ entries, today, initialDate, busy, onSave }: Cy
         maxLength={NOTE_MAX}
         onChangeText={(note) => change({ note })}
       />
+      {stale ? <ErrorCaption text={tHealth('health.stale')} /> : null}
       {emptyError ? <ErrorCaption text={tHealth('health.entry.empty')} /> : null}
       <Button label={tHealth('health.entry.save')} disabled={busy} onPress={submit} />
     </View>

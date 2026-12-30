@@ -22,7 +22,7 @@ web, android, ios. The 91 selected features are delivered on every listed client
 | --- | --- | --- |
 | apf | `docs/apf/Reps-V1-APF.md` | `63961b0ac54fbd25` |
 | baseline | `docs/baseline/Reps-baseline.md` | `b4086b373340bfbf` |
-| features | `docs/flow-02/features.json` | `5e7c4b20ff163c43` |
+| features | `docs/flow-02/features.json` | `ed48354273554770` |
 | specs | `docs/flow-03/functional-specs.md` | `ef3df6c77243ffb5` |
 | decisions | `docs/flow-03/decisions.md` | `25a8fe0dbc96bc73` |
 | tests | `docs/flow-06/test-matrix.md` | `f1ecde161d686515` |

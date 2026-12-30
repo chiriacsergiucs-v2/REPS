@@ -8,6 +8,9 @@ import type { Result } from '@reps/shared/result';
 import { useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 
+/** Successful commands so far: after one, an id still held is for an older state and is not sent again. */
+let successes = 0;
+
 export type Run = (
   action: string,
   input: unknown,
@@ -37,7 +40,7 @@ export function useHealthCommand(
     busy.current = true;
     setRunning(action);
     setFailure(null);
-    const result = await runWithPending(pendingKey(accountId, action), input, (operationId) =>
+    const result = await runWithPending(pendingKey(accountId, action), { input, successes }, (operationId) =>
       command({ operationId, accountId }),
     );
     busy.current = false;
@@ -46,6 +49,7 @@ export function useHealthCommand(
       setFailure(failureText(result.error));
       if (result.error.kind !== 'offline') onRefused();
     }
+    if (result.ok) successes += 1;
     return result.ok;
   };
   return { run, running, failure };

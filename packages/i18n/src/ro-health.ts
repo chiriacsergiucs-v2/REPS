@@ -11,16 +11,14 @@ export const roHealth = {
     'Datele despre ciclul menstrual sunt date despre sănătate. Reps le păstrează doar dacă îți dai acordul explicit.',
   'health.consent.what':
     'Notezi începutul și sfârșitul menstruației, fluxul, simptomele și, dacă vrei, o notă. Din datele de început calculăm o estimare a următoarei menstruații. Estimarea nu este un sfat medical.',
-  'health.consent.who':
-    'Le vezi tu. Un antrenor vede doar părțile pe care alegi să i le arăți și le poate doar citi.',
+  'health.consent.who': 'Le vezi tu. Un antrenor vede doar părțile pe care alegi să i le arăți și le poate doar citi.',
   'health.consent.withdraw':
     'Poți retrage acordul oricând. Atunci datele se ascund, partajarea se oprește, iar tu le poți șterge definitiv. Fără acest acord, restul aplicației funcționează la fel.',
   'health.consent.give': 'Sunt de acord',
   'health.consent.withdrawn':
     'Ai retras acordul. Datele sunt ascunse și nimeni nu le vede. Le poți șterge definitiv sau îți poți da din nou acordul.',
   'health.consent.withdrawAction': 'Retrage acordul',
-  'health.consent.withdrawConfirm':
-    'Retragi acordul? Datele se ascund, iar partajarea cu antrenorul se oprește.',
+  'health.consent.withdrawConfirm': 'Retragi acordul? Datele se ascund, iar partajarea cu antrenorul se oprește.',
   'health.deleteAll': 'Șterge definitiv datele ciclului',
   'health.deleteAllConfirm': 'Ștergi definitiv toate datele ciclului? Nu le poți recupera.',
   'health.deleteAllDone': 'Datele ciclului au fost șterse.',

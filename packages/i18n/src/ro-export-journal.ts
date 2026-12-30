@@ -3,7 +3,7 @@
 export const roExportJournal = {
   'exportJournal.title': 'Exportă tot jurnalul (JSON)',
   'exportJournal.scope':
-    'Fișierul conține jurnalul tău: antrenamente, exerciții și program, activități introduse și importate, mâncare, alimente și rețete proprii, apă, posturi, obiective, rutine și setări. Nu conține înregistrările șterse, fotografiile trimise cu sesizările și check-in-urile săptămânale. Și nici obiectivele stabilite de un antrenor care nu mai are acces.',
+    'Fișierul conține jurnalul tău: antrenamente, exerciții și program, activități introduse și importate, mâncare, alimente și rețete proprii, apă, posturi, obiective, rutine și setări, plus datele ciclului menstrual și alegerile de partajare a lor, dacă le ai. Nu conține înregistrările șterse, fotografiile trimise cu sesizările și check-in-urile săptămânale. Și nici obiectivele stabilite de un antrenor care nu mai are acces.',
   'exportJournal.download': 'Descarcă tot jurnalul',
   'exportJournal.none': 'Nicio înregistrare de exportat',
 } as const satisfies Record<string, string>;

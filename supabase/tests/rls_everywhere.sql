@@ -32,7 +32,7 @@ insert into tap.edge_allow_list values ('measurement_event_gaps');
 
 create function tap.domain_of(p_rel text) returns text language sql stable as $$
   -- The journal health consent helpers (ADR-028) are identity's, older than the health_ prefix (ADR-057).
-  select case when p_rel in ('health_consent_version', 'health_consent_subject', 'health_consent_json') then 'identity'
+  select case when p_rel in ('health_consent_version', 'health_consent_subject', 'health_consent_json') then null
     else (select domain from tap.domain_prefix where p_rel like prefix || '%') end;
 $$;
 

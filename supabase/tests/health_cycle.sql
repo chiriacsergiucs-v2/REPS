@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(40);
+select plan(43);
 
 create function tap.cmd(p_sub uuid, p_fn text, p_args text) returns jsonb language sql as $$
   select tap.call(p_sub, format('select public.%I(gen_random_uuid()%s)', p_fn, p_args)) $$;
@@ -41,7 +41,7 @@ select is(tap.save(:c3, 0, '2026-03-02', '{"symptoms":["nausea"]}') #>> '{error,
 select is(tap.save(:c3, 0, '2026-03-02', '{}') #>> '{error,field}', 'entry', 'an empty entry');
 select is(tap.save(:c3, 0, 'infinity') #>> '{error,field}', 'journalDate', 'a non-finite date');
 select is(tap.save(:c3, 0, '2026-03-29') #>> '{ok}', 'true', 'second start');
-select is(tap.call(:c3, 'select to_jsonb(public.health_cycle_estimate())'), null, 'two starts give no estimate');
+select is(tap.call(:c3, 'select to_jsonb(public.health_cycle_estimate())') #>> '{}', null, 'two starts give no estimate');
 select is(tap.save(:c3, 0, '2026-04-26') #>> '{ok}', 'true', 'third start');
 select is(tap.call(:c3, 'select to_jsonb(public.health_cycle_estimate())') #>> '{}', '2026-05-24',
   'three starts give an estimate');
@@ -50,6 +50,13 @@ select is(tap.call(:c3, 'select to_jsonb(public.health_cycle_estimate())') #>> '
   'it moves with the fourth start');
 select is(tap.n(:c3, 'health_cycle_entries'), '4', 'the owner reads her entries');
 select is(tap.n(:t, 'health_cycle_entries'), '0', 'a trainer with a nutrition grant reads no cycle row');
+
+select is(tap.as_role('authenticated', :t, 'select count(*)::int from public.health_cycle_consents')->>'value', '0',
+  'T-010 a trainer reads no cycle consent');
+select is(tap.as_role('authenticated', :t, 'select count(*)::int from public.health_cycle_entries')->>'value', '0',
+  'T-010 a trainer reads no cycle entry');
+select is(tap.as_role('authenticated', :t, 'select count(*)::int from public.health_cycle_shares')->>'value', '0',
+  'T-010 a trainer reads no share row');
 
 -- Sharing.
 select is(tap.trainer(:t, :c3) #>> '{error,kind}', 'denied', 'nothing is shared by default');

@@ -17,7 +17,12 @@ export interface TrainerCycleSectionProps {
   online: boolean;
 }
 
-export function TrainerCycleSection({ data, clientId, today, online }: TrainerCycleSectionProps): ReactElement | null {
+export function TrainerCycleSection({ online, ...props }: TrainerCycleSectionProps): ReactElement | null {
+  // Offline it is not mounted, so no client data stays in memory (ADR-011).
+  return online ? <Shared {...props} /> : null;
+}
+
+function Shared({ data, clientId, today }: Omit<TrainerCycleSectionProps, 'online'>): ReactElement | null {
   const [loaded, reload] = useLoad(
     useCallback(
       // One year back; one day ahead for a client whose zone is past the trainer's date.
@@ -25,8 +30,7 @@ export function TrainerCycleSection({ data, clientId, today, online }: TrainerCy
       [data, clientId, today],
     ),
   );
-  // Offline, no client data is shown from memory (ADR-011), and whether anything is shared is not known.
-  if (!online || loaded.status === 'loading') return null;
+  if (loaded.status === 'loading') return null;
   if (loaded.status === 'error' && loaded.error.kind === 'offline') return null;
   if (loaded.status === 'ready' && loaded.value === null) return null;
   return (

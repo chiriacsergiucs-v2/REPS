@@ -7,12 +7,12 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 
 - Approved by: Owner (repository owner, in the Claude Code session), 2026-12-09.
 - Owner's words: "Select all eligible features and start FLOW 10".
-- Selected: 93 features. Closure: 93. Prerequisites added by the closure:
+- Selected: 127 features. Closure: 127. Prerequisites added by the closure:
   none. Cycles: none. Ineligible items: none.
 
 ## Clients
 
-web, android, ios. The 93 selected features are delivered on every listed client, except
+web, android, ios. The 127 selected features are delivered on every listed client, except
 the gaps listed in `planning/test-gaps.md`.
 
 - android, ios: added by C5 on 2026-12-16 (ADR-032).
@@ -23,7 +23,7 @@ the gaps listed in `planning/test-gaps.md`.
 | --- | --- | --- |
 | apf | `docs/apf/Reps-V1-APF.md` | `63961b0ac54fbd25` |
 | baseline | `docs/baseline/Reps-baseline.md` | `b4086b373340bfbf` |
-| features | `docs/flow-02/features.json` | `e7869a551d0b6f73` |
+| features | `docs/flow-02/features.json` | `e84785cc26984c0f` |
 | specs | `docs/flow-03/functional-specs.md` | `0fdb946951a6b33f` |
 | decisions | `docs/flow-03/decisions.md` | `25a8fe0dbc96bc73` |
 | tests | `docs/flow-06/test-matrix.md` | `f1ecde161d686515` |
@@ -45,6 +45,8 @@ A change to any frozen source after this point goes through impact analysis
 | F-007 | Exercise library | strength | foundational | 3 |
 | F-008 | Workout session and set model | strength | foundational | 4 |
 | F-009 | Notification delivery (push and email) | platform | foundational | 0 |
+| F-010 | Personal routines | strength | v1-standalone | 0 |
+| F-011 | Trainer-authored plans and assignments | coaching | v1-standalone | 0 |
 | F-012 | Reusable personal foods | food | v1-prereq | 0 |
 | F-013 | Pilot measurement event log | measurement | foundational | 4 |
 | F-014 | Manual label entry and portion calculation | food | v1-standalone | 7 |
@@ -56,26 +58,53 @@ A change to any frozen source after this point goes through impact analysis
 | F-021 | Per-category sharing and revocation | consent | v1-prereq | 4 |
 | F-022 | Trainer session notes | coaching | v1-prereq | 7 |
 | F-023 | Sheets CSV import | import | v1-prereq | 9 |
+| F-024 | Planned vs performed | coaching | v1-standalone | 0 |
+| F-025 | Weekly check-in summary | coaching | v1-standalone | 0 |
+| F-026 | Stories sharing experiment (O01) | discovery | v1-standalone | 0 |
+| F-028 | Manual code for a personal food | food | v1-standalone | 0 |
 | F-030 | Save a measured household serving for one food | food | v1-standalone | 0 |
+| F-031 | Scheduled food suggestions | food | v1-standalone | 0 |
 | F-032 | Copy a previous diary entry | food | v1-prereq | 4 |
 | F-033 | Direct energy entry | food | v1-prereq | 4 |
+| F-034 | Meal photo for qualitative review | food | v1-standalone | 0 |
 | F-036 | Optional time on a food entry | food | v1-standalone | 0 |
+| F-037 | Date-limited printable nutrition report | food | v1-standalone | 0 |
 | F-038 | Start logging from a meal group | food | v1-standalone | 0 |
 | F-039 | Mark a food journal day as reviewed | food | v1-standalone | 0 |
 | F-040 | Remind clients about an unlogged meal | food | v1-standalone | 0 |
+| F-042 | Log a personal recipe by cooked batch weight | food | v1-standalone | 0 |
+| F-044 | Trainer-shared food templates | food | v1-standalone | 0 |
 | F-045 | Completed workout calendar | strength | v1-prereq | 4 |
+| F-046 | Superset grouping | strength | v1-standalone | 0 |
+| F-047 | Paired-watch set logging | strength | v1-standalone | 0 |
 | F-048 | Set-triggered rest timer | strength | v1-prereq | 5 |
+| F-049 | Mark a set as warm-up | strength | v1-standalone | 0 |
+| F-050 | Record perceived effort on a set | strength | v1-standalone | 0 |
 | F-051 | Plate breakdown for a target load | strength | v1-standalone | 5 |
 | F-052 | Equipment profiles by training location | strength | v1-standalone | 0 |
+| F-053 | Undo a workout import batch | import | v1-standalone | 0 |
 | F-054 | Reassign exercise history | strength | v1-standalone | 0 |
 | F-055 | Estimated one-rep max | strength | v1-standalone | 3 |
 | F-056 | Personal exercise reminder | strength | v1-prereq | 3 |
+| F-057 | Previous set reference by routine | strength | v1-standalone | 0 |
+| F-058 | Keep workout changes separate from the routine | strength | v1-standalone | 0 |
+| F-059 | Finish a workout without connectivity | strength | v1-standalone | 0 |
 | F-060 | Export a personal workout history CSV | import | v1-prereq | 4 |
+| F-061 | Import cardio session summaries from Android | import | v1-standalone | 0 |
+| F-062 | Preferred activity source | import | v1-standalone | 0 |
+| F-063 | Per-activity detail visibility | import | v1-standalone | 0 |
+| F-064 | Review current sharing by recipient | consent | v1-standalone | 0 |
+| F-065 | End a coaching connection and keep the client journal | consent | v1-standalone | 0 |
+| F-066 | Save a starter routine from a link | coaching | v1-standalone | 0 |
 | F-067 | Pending coaching invitations | consent | v1-prereq | 4 |
 | F-068 | Pinned trainer preparation note | coaching | v1-prereq | 5 |
 | F-069 | Client comments on workout sessions | coaching | v1-prereq | 5 |
+| F-070 | Exercise-linked video for coach feedback | coaching | v1-standalone | 0 |
+| F-071 | Scheduled coaching message | coaching | v1-standalone | 0 |
 | F-072 | Daily coaching activity digest | coaching | v1-standalone | 0 |
 | F-073 | Schedule a recurring client questionnaire | coaching | v1-standalone | 0 |
+| F-074 | Move one assigned workout | coaching | v1-standalone | 0 |
+| F-075 | Weekly workout adherence tags | coaching | v1-standalone | 0 |
 | F-076 | Public trainer profile and offers | discovery | v1-standalone | 0 |
 | F-090 | Trainer reads an authorized client journal | coaching | v1-prereq | 7 |
 | F-091 | Water tracking | food | v1-standalone | 5 |
@@ -129,6 +158,11 @@ A change to any frozen source after this point goes through impact analysis
 | F-139 | Friends and support groups | social | v1-standalone | 0 |
 | F-140 | Menstrual cycle tracking | health | v1-standalone | 0 |
 | F-141 | Body measurements | body | v1-standalone | 0 |
+| F-142 | Voice logging | food | v1-standalone | 0 |
+| F-143 | Nutrient analysis and in-depth food analysis | food | v1-standalone | 0 |
+| F-144 | Weight-loss diet plans | food | v1-standalone | 0 |
+| F-145 | Care Circle (child feeding and caregiver coordination) | consent | v1-standalone | 0 |
+| F-146 | AI nutrition coach and guidance | coaching | v1-standalone | 0 |
 
 ## Revised plan
 
@@ -171,12 +205,12 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 
 ## Acceptance baseline
 
-201 acceptance criteria across 93 features (per-feature list in the
+201 acceptance criteria across 127 features (per-feature list in the
 JSON) and 311 tests (T-001…T-312), frozen with the sources above.
 A release is accepted when every listed AC holds and every listed test passes on the release commit.
 
 ## Caveats
 
-- 57 of 93 selected features list no acceptance criteria yet (F-005, F-009, F-012, F-015, F-030, F-036, F-038, F-039, F-040, F-052, F-054, F-072, F-073, F-076, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139, F-140, F-141). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.
-- 47 selected features carry confidence low in the feature register (F-007, F-038, F-052, F-098, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139, F-140, F-141): treat their scope text as provisional.
+- 91 of 127 selected features list no acceptance criteria yet (F-005, F-009, F-010, F-011, F-012, F-015, F-024, F-025, F-026, F-028, F-030, F-031, F-034, F-036, F-037, F-038, F-039, F-040, F-042, F-044, F-046, F-047, F-049, F-050, F-052, F-053, F-054, F-057, F-058, F-059, F-061, F-062, F-063, F-064, F-065, F-066, F-070, F-071, F-072, F-073, F-074, F-075, F-076, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139, F-140, F-141, F-142, F-143, F-144, F-145, F-146). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.
+- 57 selected features carry confidence low in the feature register (F-007, F-010, F-011, F-024, F-025, F-038, F-052, F-071, F-098, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139, F-140, F-141, F-142, F-143, F-144, F-145, F-146): treat their scope text as provisional.
 - F-120, F-122: Need the native shell (Question 83, open) for the tablet layout check and the home-screen widget; until the owner answers Question 83 they cannot be delivered on android and ios, so the client statement above holds for them only after that answer (ADR-034).

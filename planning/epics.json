@@ -753,7 +753,8 @@
       "feature": "F-028",
       "questions": [
         53,
-        74
+        74,
+        871
       ],
       "history": [],
       "was": [
@@ -905,7 +906,8 @@
       "questions": [
         53,
         64,
-        74
+        74,
+        872
       ],
       "history": [],
       "was": [
@@ -1363,7 +1365,8 @@
         53,
         62,
         74,
-        84
+        84,
+        879
       ],
       "history": [],
       "was": [
@@ -1411,7 +1414,8 @@
         62,
         65,
         74,
-        84
+        84,
+        880
       ],
       "history": [],
       "was": [
@@ -1573,7 +1577,8 @@
         49,
         53,
         70,
-        74
+        74,
+        881
       ],
       "history": [],
       "was": [
@@ -1848,7 +1853,9 @@
         53,
         62,
         74,
-        84
+        84,
+        882,
+        878
       ],
       "history": [],
       "was": [
@@ -1998,7 +2005,8 @@
         53,
         58,
         74,
-        79
+        79,
+        886
       ],
       "history": [],
       "was": [
@@ -2255,7 +2263,8 @@
         57,
         74,
         76,
-        78
+        78,
+        887
       ],
       "history": [],
       "was": [
@@ -2413,7 +2422,8 @@
         53,
         65,
         73,
-        74
+        74,
+        867
       ],
       "history": [],
       "was": [
@@ -3746,7 +3756,7 @@
       "number": 108,
       "title": "Voice logging",
       "summary": "The person speaks what they ate and the app logs it, so no typing is needed (lines 1204, 1238, 1468).",
-      "feature": null,
+      "feature": "F-142",
       "questions": [
         53,
         56,
@@ -3755,7 +3765,8 @@
       ],
       "history": [],
       "was": [
-        "PF-015"
+        "PF-015",
+        "F-142"
       ],
       "sources": [
         {
@@ -3965,7 +3976,7 @@
       "number": 112,
       "title": "Nutrient analysis and in-depth food analysis",
       "summary": "The person gets a deeper look at what they eat, for example fibre, sugar, salt and saturated fat compared with recommendations (lines 197, 352, 1343, 1375).",
-      "feature": null,
+      "feature": "F-143",
       "questions": [
         53,
         63,
@@ -3994,7 +4005,8 @@
         }
       ],
       "was": [
-        "PF-019"
+        "PF-019",
+        "F-143"
       ],
       "sources": [
         {
@@ -7015,7 +7027,7 @@
       "number": 168,
       "title": "Weight-loss diet plans",
       "summary": "The person follows a structured diet plan for weight loss (lines 1474, 1523). The sources do not say what a plan contains.",
-      "feature": null,
+      "feature": "F-144",
       "questions": [
         52,
         53,
@@ -7026,7 +7038,8 @@
       ],
       "history": [],
       "was": [
-        "PF-075"
+        "PF-075",
+        "F-144"
       ],
       "sources": [
         {
@@ -7344,7 +7357,7 @@
       "number": 173,
       "title": "Care Circle (child feeding and caregiver coordination)",
       "summary": "A family can create child profiles, log feeding and nappy events, see who recorded each entry, share feeding reminders with a live countdown and invite parents, grandparents or sitters with different permissions (chapter lines 577, 651, 652). A 15-second lock prevents double entries (line 577). It is seen on one vendor's iOS app and the catalogue marks all three rows as unconfirmed.",
-      "feature": null,
+      "feature": "F-145",
       "questions": [
         53,
         57,
@@ -7355,7 +7368,8 @@
       ],
       "history": [],
       "was": [
-        "PF-080"
+        "PF-080",
+        "F-145"
       ],
       "sources": [
         {
@@ -7444,7 +7458,7 @@
       "number": 175,
       "title": "AI nutrition coach and guidance",
       "summary": "An AI coach gives nutrition and workout guidance from the person's diary, suggests meals from a photo of the fridge and gives weekly insights (chapter lines 1205, 1255). The catalogue records it as paid, with a conflict between two sources on the tier (line 1205).",
-      "feature": null,
+      "feature": "F-146",
       "questions": [
         53,
         54,
@@ -7458,7 +7472,8 @@
       ],
       "history": [],
       "was": [
-        "PF-082"
+        "PF-082",
+        "F-146"
       ],
       "sources": [
         {
@@ -8436,7 +8451,6 @@
       ],
       "history": [],
       "was": [
-        "F-070",
         "F-136"
       ],
       "sources": []
@@ -8468,6 +8482,23 @@
       ],
       "was": [
         "F-098"
+      ],
+      "sources": []
+    },
+    {
+      "number": 199,
+      "title": "Exercise-linked video for coach feedback",
+      "summary": "A private clip linked to one exercise, shared explicitly with an accepted trainer [B:498].",
+      "feature": "F-070",
+      "questions": [],
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Split from Epic 197 when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [
+        "F-070"
       ],
       "sources": []
     }

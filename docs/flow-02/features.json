@@ -967,8 +967,8 @@
     },
     "weightedScore": null,
     "scoreCoverage": 0,
-    "classification": "conditional",
-    "classificationReason": "Not in the MVP list [B:593]; needed only by open candidates.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Not in the MVP list [B:593]; needed only by open candidates.",
     "openDecisions": [],
     "confidence": "low"
   },
@@ -1062,8 +1062,8 @@
     },
     "weightedScore": null,
     "scoreCoverage": 0,
-    "classification": "conditional",
-    "classificationReason": "Not in the MVP list [B:593]; no authoring flow in the baseline (KA-064).",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Not in the MVP list [B:593]; no authoring flow in the baseline (KA-064).",
     "openDecisions": [
       "B:813"
     ],
@@ -2352,8 +2352,8 @@
     },
     "weightedScore": 64,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Depends on conditional F-011 Trainer-authored plans and assignments.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Depends on conditional F-011 Trainer-authored plans and assignments.",
     "openDecisions": [],
     "confidence": "low"
   },
@@ -2436,8 +2436,8 @@
     },
     "weightedScore": 59,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Trainer-facing totals wait for the derived-summary checks [B:833]; content undefined (KA-070).",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Trainer-facing totals wait for the derived-summary checks [B:833]; content undefined (KA-070).",
     "openDecisions": [
       "B:833",
       "B:848"
@@ -2536,8 +2536,8 @@
     },
     "weightedScore": 65.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Sharing and attribution depend on the mobile platform [B:581]; visitor denominator open [B:818].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Sharing and attribution depend on the mobile platform [B:581]; visitor denominator open [B:818].",
     "openDecisions": [
       "B:818"
     ],
@@ -2722,8 +2722,8 @@
     },
     "weightedScore": 65.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:98) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-012 Reusable personal foods.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:98) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-012 Reusable personal foods.",
     "openDecisions": [
       "B:845"
     ],
@@ -2992,8 +2992,8 @@
     },
     "weightedScore": 61.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:200) and the candidate carries a material risk or an unresolved dependency.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:200) and the candidate carries a material risk or an unresolved dependency.",
     "openDecisions": [
       "B:842"
     ],
@@ -3276,8 +3276,8 @@
     },
     "weightedScore": 49.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:224) and the candidate carries a material risk or an unresolved dependency. Private media delivery and location metadata are open [B:832], [B:834].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:224) and the candidate carries a material risk or an unresolved dependency. Private media delivery and location metadata are open [B:832], [B:834].",
     "openDecisions": [
       "B:832",
       "B:834",
@@ -3557,8 +3557,8 @@
     },
     "weightedScore": 60,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:248) and the candidate carries a material risk or an unresolved dependency. Summary coverage and derived-summary rules are open [B:833], [B:848].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:248) and the candidate carries a material risk or an unresolved dependency. Summary coverage and derived-summary rules are open [B:833], [B:848].",
     "openDecisions": [
       "B:833",
       "B:848"
@@ -4021,8 +4021,8 @@
     },
     "weightedScore": 61,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:164) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-012 Reusable personal foods.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:164) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-012 Reusable personal foods.",
     "openDecisions": [
       "B:851",
       "B:850"
@@ -4207,8 +4207,8 @@
     },
     "weightedScore": 55,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:206) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-012 Reusable personal foods.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:206) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-012 Reusable personal foods.",
     "openDecisions": [],
     "confidence": "medium"
   },
@@ -4374,8 +4374,8 @@
     },
     "weightedScore": 68,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:426) and the candidate carries a material risk or an unresolved dependency.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:426) and the candidate carries a material risk or an unresolved dependency.",
     "openDecisions": [],
     "confidence": "medium"
   },
@@ -4463,8 +4463,8 @@
     },
     "weightedScore": 49.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:414) and the candidate carries a material risk or an unresolved dependency. Needs a wearable client; multiple-editor policy open [B:830].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:414) and the candidate carries a material risk or an unresolved dependency. Needs a wearable client; multiple-editor policy open [B:830].",
     "openDecisions": [
       "B:830"
     ],
@@ -4641,8 +4641,8 @@
     },
     "weightedScore": 72,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:282) and the candidate carries a material risk or an unresolved dependency. Its effect on previous-set references and volume is open [B:857].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:282) and the candidate carries a material risk or an unresolved dependency. Its effect on previous-set references and volume is open [B:857].",
     "openDecisions": [
       "B:857"
     ],
@@ -4731,8 +4731,8 @@
     },
     "weightedScore": 60.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:270) and the candidate carries a material risk or an unresolved dependency. [B:859].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:270) and the candidate carries a material risk or an unresolved dependency. [B:859].",
     "openDecisions": [
       "B:859"
     ],
@@ -4997,8 +4997,8 @@
     },
     "weightedScore": 60,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:366) and the candidate carries a material risk or an unresolved dependency. [B:835].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:366) and the candidate carries a material risk or an unresolved dependency. [B:835].",
     "openDecisions": [
       "B:835"
     ],
@@ -5347,8 +5347,8 @@
     },
     "weightedScore": 65,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:258) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-010 Personal routines.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:258) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-010 Personal routines.",
     "openDecisions": [],
     "confidence": "medium"
   },
@@ -5433,8 +5433,8 @@
     },
     "weightedScore": 65.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:384) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-010 Personal routines.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:384) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-010 Personal routines.",
     "openDecisions": [],
     "confidence": "medium"
   },
@@ -5519,8 +5519,8 @@
     },
     "weightedScore": 67.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Baseline keeps offline finishing open pending evidence from pilot gyms [B:831].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Baseline keeps offline finishing open pending evidence from pilot gyms [B:831].",
     "openDecisions": [
       "B:831",
       "B:830"
@@ -5702,8 +5702,8 @@
     },
     "weightedScore": 48.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:444) and the candidate carries a material risk or an unresolved dependency. History coverage and deduplication are open [B:852], [B:853].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:444) and the candidate carries a material risk or an unresolved dependency. History coverage and deduplication are open [B:852], [B:853].",
     "openDecisions": [
       "B:852",
       "B:853"
@@ -5790,8 +5790,8 @@
     },
     "weightedScore": 63.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:462) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-061 Import cardio session summaries from Android.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:462) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-061 Import cardio session summaries from Android.",
     "openDecisions": [
       "B:852"
     ],
@@ -5876,8 +5876,8 @@
     },
     "weightedScore": 53,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:468) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-061 Import cardio session summaries from Android.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:468) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-061 Import cardio session summaries from Android.",
     "openDecisions": [],
     "confidence": "medium"
   },
@@ -5960,8 +5960,8 @@
     },
     "weightedScore": 67,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:53) and the candidate carries a material risk or an unresolved dependency. Time-bound interpretation is open [B:854].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:53) and the candidate carries a material risk or an unresolved dependency. Time-bound interpretation is open [B:854].",
     "openDecisions": [
       "B:854"
     ],
@@ -6047,8 +6047,8 @@
     },
     "weightedScore": 61,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:528) and the candidate carries a material risk or an unresolved dependency. Historical coaching material policy is open [B:862].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:528) and the candidate carries a material risk or an unresolved dependency. Historical coaching material policy is open [B:862].",
     "openDecisions": [
       "B:862"
     ],
@@ -6133,8 +6133,8 @@
     },
     "weightedScore": 60,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:534) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-010 Personal routines.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:534) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-010 Personal routines.",
     "openDecisions": [
       "B:818"
     ],
@@ -6497,8 +6497,8 @@
     },
     "weightedScore": 43,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:498) and the candidate carries a material risk or an unresolved dependency. Private file delivery and media metadata are open [B:832], [B:834].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:498) and the candidate carries a material risk or an unresolved dependency. Private file delivery and media metadata are open [B:832], [B:834].",
     "openDecisions": [
       "B:832",
       "B:834"
@@ -6593,8 +6593,8 @@
     },
     "weightedScore": 51.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:510) and the candidate carries a material risk or an unresolved dependency. No in-app messaging channel is defined (KA-068). Depends on conditional F-009 Notification delivery (push and email).",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:510) and the candidate carries a material risk or an unresolved dependency. No in-app messaging channel is defined (KA-068). Depends on conditional F-009 Notification delivery (push and email).",
     "openDecisions": [
       "B:849"
     ],
@@ -6870,8 +6870,8 @@
     },
     "weightedScore": 58.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:516) and the candidate carries a material risk or an unresolved dependency. [B:813]. Depends on conditional F-011 Trainer-authored plans and assignments.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:516) and the candidate carries a material risk or an unresolved dependency. [B:813]. Depends on conditional F-011 Trainer-authored plans and assignments.",
     "openDecisions": [
       "B:813"
     ],
@@ -6960,8 +6960,8 @@
     },
     "weightedScore": 50.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:797) and the candidate carries a material risk or an unresolved dependency. [B:813]. Depends on conditional F-011 Trainer-authored plans and assignments.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner brought every conditional feature into scope on 2026-12-30 (C5); open decisions become planning questions. Earlier reason: Adoption remains open in the baseline (B:797) and the candidate carries a material risk or an unresolved dependency. [B:813]. Depends on conditional F-011 Trainer-authored plans and assignments.",
     "openDecisions": [
       "B:813"
     ],
@@ -12398,6 +12398,381 @@
     "classificationReason": "Owner asked to implement it on 2026-12-30 (C5), acknowledging the open legal items 30 and 36.",
     "openDecisions": [
       "Legal items 30 and 36"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-142",
+    "name": "Voice logging",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-30"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Voice logging is tracked as Epic 108 and was not in the feature register.",
+    "outcome": "The person speaks what they ate and the app logs it, so no typing is needed (lines 1204, 1238, 1468).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [],
+    "flowOutline": [],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Covered by Epic 108 in planning/. Unknown facts stay questions on its tasks."
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-001",
+      "F-003",
+      "F-013",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-30 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner added it to the register and scope on 2026-12-30 (C5).",
+    "openDecisions": [
+      "Open planning questions of Epic 108"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-143",
+    "name": "Nutrient analysis and in-depth food analysis",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-30"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Nutrient analysis and in-depth food analysis is tracked as Epic 112 and was not in the feature register.",
+    "outcome": "The person gets a deeper look at what they eat, for example fibre, sugar, salt and saturated fat compared with recommendations (lines 197, 352, 1343, 1375).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [],
+    "flowOutline": [],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Covered by Epic 112 in planning/. Unknown facts stay questions on its tasks."
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-001",
+      "F-003",
+      "F-013",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-30 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner added it to the register and scope on 2026-12-30 (C5).",
+    "openDecisions": [
+      "Open planning questions of Epic 112"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-144",
+    "name": "Weight-loss diet plans",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-30"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Weight-loss diet plans is tracked as Epic 168 and was not in the feature register.",
+    "outcome": "The person follows a structured diet plan for weight loss (lines 1474, 1523). The sources do not say what a plan contains.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [],
+    "flowOutline": [],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Covered by Epic 168 in planning/. Unknown facts stay questions on its tasks."
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-001",
+      "F-003",
+      "F-013",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-30 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner added it to the register and scope on 2026-12-30 (C5).",
+    "openDecisions": [
+      "Open planning questions of Epic 168"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-145",
+    "name": "Care Circle (child feeding and caregiver coordination)",
+    "domain": "consent",
+    "sources": [
+      "OWNER:2026-12-30"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Care Circle (child feeding and caregiver coordination) is tracked as Epic 173 and was not in the feature register.",
+    "outcome": "A family can create child profiles, log feeding and nappy events, see who recorded each entry, share feeding reminders with a live countdown and invite parents, grandparents or sitters with different permissions (chapter lines 577, 651, 652). A 15-second lock prevents double entries (line 577). It is seen on one vendor's iOS app and the catalogue marks all three rows as unconfirmed.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [],
+    "flowOutline": [],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Covered by Epic 173 in planning/. Unknown facts stay questions on its tasks."
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-001",
+      "F-002",
+      "F-003",
+      "F-013"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-30 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner added it to the register and scope on 2026-12-30 (C5).",
+    "openDecisions": [
+      "Open planning questions of Epic 173"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-146",
+    "name": "AI nutrition coach and guidance",
+    "domain": "coaching",
+    "sources": [
+      "OWNER:2026-12-30"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "AI nutrition coach and guidance is tracked as Epic 175 and was not in the feature register.",
+    "outcome": "An AI coach gives nutrition and workout guidance from the person's diary, suggests meals from a photo of the fridge and gives weekly insights (chapter lines 1205, 1255). The catalogue records it as paid, with a conflict between two sources on the tier (line 1205).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [],
+    "flowOutline": [],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Covered by Epic 175 in planning/. Unknown facts stay questions on its tasks."
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-001",
+      "F-003",
+      "F-013",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-30 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner added it to the register and scope on 2026-12-30 (C5).",
+    "openDecisions": [
+      "Open planning questions of Epic 175"
     ],
     "confidence": "low"
   }

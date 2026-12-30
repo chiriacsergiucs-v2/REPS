@@ -16,7 +16,7 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
   const { account } = useServices();
   const { navigate } = useRouter();
   if (!account) return null;
-  if (routeId === 'RT-96') {
+  if (routeId === 'RT-98') {
     return (
       <WithBack parent={PATHS.account}>
         <MeasurementListScreen
@@ -28,7 +28,7 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
       </WithBack>
     );
   }
-  const id = routeId === 'RT-98' ? parseUuid(params.masuratoareId ?? '') : null;
+  const id = routeId === 'RT-100' ? parseUuid(params.masuratoareId ?? '') : null;
   if (id && !id.ok) return <NotFound />;
   const zone = deviceZone();
   return (

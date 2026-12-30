@@ -160,7 +160,7 @@ export const IMPORT_HREF = '/import' as const satisfies Href;
 export const EXPORT_HREF = '/export' as const satisfies Href;
 /** Task 900: imported activities (web RT-48). */
 export const ACTIVITIES_HREF = '/activities' as const satisfies Href;
-/** Task 357: body measurements (web RT-96) and the entry screen (web RT-97, RT-98). */
+/** Task 357: body measurements (web RT-98) and the entry screen (web RT-99, RT-100). */
 export const MEASUREMENTS_HREF = '/measurements' as const satisfies Href;
 export const measurementHref = (id: string | null): Href =>
   id === null ? '/measurements/entry' : { pathname: '/measurements/entry', params: { id } };

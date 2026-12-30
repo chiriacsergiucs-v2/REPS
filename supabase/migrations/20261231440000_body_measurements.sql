@@ -1,4 +1,4 @@
--- body_measurement_entries (Task 355; ADR-057, owner decisions 2026-12-30). Owner-only: no trainer policy and no
+-- body_measurement_entries (Task 355; ADR-058, owner decisions 2026-12-30). Owner-only: no trainer policy and no
 -- can_read call (ADR-025). Reads go through row-level security and need current health consent (ADR-044); writes go
 -- only through the two commands below, each with an operation receipt, gated by ADR-028. Forward-only (QG-10).
 

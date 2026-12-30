@@ -10,8 +10,8 @@ export const BODY_PATHS = {
 
 export const BODY_ROUTES: ReadonlyArray<RouteDef> = __FEATURE_F_140__
   ? [
-      { id: 'RT-96', pattern: BODY_PATHS.measurements, auth: 'signedIn' },
-      { id: 'RT-97', pattern: BODY_PATHS.add, auth: 'signedIn' },
-      { id: 'RT-98', pattern: BODY_PATHS.edit, auth: 'signedIn' },
+      { id: 'RT-98', pattern: BODY_PATHS.measurements, auth: 'signedIn' },
+      { id: 'RT-99', pattern: BODY_PATHS.add, auth: 'signedIn' },
+      { id: 'RT-100', pattern: BODY_PATHS.edit, auth: 'signedIn' },
     ]
   : [];

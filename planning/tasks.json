@@ -23559,7 +23559,7 @@
         ],
         "tests": []
       },
-      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki (goal body-measurements-2026-12-30): ADR-057, packages/domain-body, apps/web/src/domains/body, matrix and domains.md rows, F-140. Checks and boundary tests not run; not merged",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki (goal body-measurements-2026-12-30): ADR-058, packages/domain-body, apps/web/src/domains/body, matrix and domains.md rows, F-140. Checks and boundary tests not run; not merged",
       "history": [],
       "was": [
         "PT-707"
@@ -23770,7 +23770,7 @@
           "T-181"
         ]
       },
-      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: migration 20261231430000_body_measurements.sql, data_paths.json, api_surface.sql, contracts C-BO-01..03, data-model. SQL tests not run; migration applied nowhere; not merged",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: migration 20261231440000_body_measurements.sql, data_paths.json, api_surface.sql, contracts C-BO-01..03, data-model. SQL tests not run; migration applied nowhere; not merged",
       "history": [],
       "was": [
         "PT-712"
@@ -23844,7 +23844,7 @@
           "T-201"
         ]
       },
-      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: web screens (apps/web/src/domains/body/ui, routes RT-96..98) and native screens (apps/mobile/src/features/body), F-140 switch, consent-gated paths, SCR-121 and SCR-122. docs:check passed locally; lint, typecheck, tests and builds not run; not merged",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: web screens (apps/web/src/domains/body/ui, routes RT-100..100) and native screens (apps/mobile/src/features/body), F-140 switch, consent-gated paths, SCR-123 and SCR-124. docs:check passed locally; lint, typecheck, tests and builds not run; not merged",
       "history": [],
       "was": [
         "PT-714"

@@ -545,4 +545,4 @@ which depend on decisions still open:
 
 > Revision 2026-12-26 (owner decision, change class C5, coaching, social): moved F-073, *Schedule a recurring client questionnaire*, from conditional to v1-standalone (score unchanged; B:855 stays noted), and added the owner-added feature F-139, *Friends and support groups* (social; v1-standalone; not rated, coverage 0; Epic 177). The owner acknowledged the open legal items 30 and 38 and the missing rate limit and trainer read rule. The top-10 table and the domain totals are not recomputed.
 
-> Revision 2026-12-30 (owner decision, change class C5, body): added the owner-added feature F-140, *Body measurements* (body; v1-standalone; not rated, coverage 0; Epic 134, ADR-057). The owner acknowledged the open legal items 30 and 36. The top-10 table and the domain totals are not recomputed.
+> Revision 2026-12-30 (owner decision, change class C5, body): added the owner-added feature F-140, *Body measurements* (body; v1-standalone; not rated, coverage 0; Epic 134, ADR-058). The owner acknowledged the open legal items 30 and 36. The top-10 table and the domain totals are not recomputed.

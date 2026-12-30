@@ -51,7 +51,7 @@
   `social --> consent` and `social --> measurement`: every V1 feature depends on F-003 and F-013, so F-139 does too.
   These are feature-level edges; no code import is added and the EN-7 matrix row stays empty.
 
-- **Revision 2026-12-30 (Task 350, ADR-057, owner decisions of 2026-12-30; change class C4):** the `body` domain is
+- **Revision 2026-12-30 (Task 350, ADR-058, owner decisions of 2026-12-30; change class C4):** the `body` domain is
   created (`packages/domain-body`, `apps/web/src/domains/body`) for body measurements, owner-only; table and function
   prefix `body_` (EN-8). SQL edges to identity and consent (the health consent gate, ADR-028) and, at feature level, to
   measurement. No V1 TypeScript edge; the EN-7 matrix constant gains the empty `body` row in the same change.
@@ -366,7 +366,7 @@ REPS/
 │   ├── domain-coaching/              @reps/domain-coaching: comparison with the previous readable session (F-090, C-CH-12); imports strength, food, consent (the matrix) and shared, backend
 │   ├── domain-transfer/              @reps/domain-transfer: CSV parsing, date and decimal interpretation [B:354], the import wizard rules (`model/wizard.ts`) and its in-memory store (`data/wizard-store.ts`, Task 742; the React hooks stay in each client); imports strength, food (the matrix) and shared, backend, device
 │   ├── domain-social/                @reps/domain-social (Task 402): empty skeleton, src/{model,data,index.ts}; no dependency
-│   ├── domain-body/                  @reps/domain-body (ADR-057): measurement model and data; imports shared and backend
+│   ├── domain-body/                  @reps/domain-body (ADR-058): measurement model and data; imports shared and backend
 │   └── backend/                      @reps/backend: the only importer of the backend SDK, session refresh, and the command layer (operation ids, uncertain-outcome handling; F-004, ADR-005, ADR-007, ADR-010, ADR-022); imports shared and device; settings, session store and environment injected
 ├── supabase/                         ADR-005, ADR-006, ADR-009
 │   ├── config.toml

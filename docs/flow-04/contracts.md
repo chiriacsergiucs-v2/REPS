@@ -870,8 +870,8 @@ account id is answered. No health consent is needed. Migrations `20261231161000`
 
 ### 2.10 body (F-140)
 
-Body measurements (Epic 134, ADR-057): owner-only, no trainer read. `MeasurementKind = 'waist' \| 'hips' \| 'chest' \|
-'upper_arm' \| 'thigh' \| 'neck' \| 'body_fat'`; lengths are in `cm`, body fat in `%`. Migration `20261231430000`.
+Body measurements (Epic 134, ADR-058): owner-only, no trainer read. `MeasurementKind = 'waist' \| 'hips' \| 'chest' \|
+'upper_arm' \| 'thigh' \| 'neck' \| 'body_fat'`; lengths are in `cm`, body fat in `%`. Migration `20261231440000`.
 
 | ID | Name | Kind | Actor | Input → Output | Errors | Authorization | Idempotency | Implementation | ACs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

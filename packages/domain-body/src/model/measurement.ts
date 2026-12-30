@@ -1,4 +1,4 @@
-// Body measurement model (Task 356, ADR-057; Question 122). Pure: the database decides what is stored (ADR-009); these
+// Body measurement model (Task 356, ADR-058; Question 122). Pure: the database decides what is stored (ADR-009); these
 // rules name a refusal before a save. No value is rounded or clamped (ADR-012).
 import { parseDecimalRo, toScaled, type Decimal } from '@reps/shared/decimal';
 import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@reps/shared/errors';

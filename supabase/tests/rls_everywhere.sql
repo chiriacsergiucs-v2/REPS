@@ -24,7 +24,7 @@ insert into tap.allowed_edge values
   ('discovery', 'food'), ('discovery', 'measurement'), ('discovery', 'identity'),
   ('commerce', 'discovery'), ('commerce', 'identity'),
   ('social', 'identity'),                                  -- friends and groups (Task 403, Question 49)
-  ('body', 'identity'), ('body', 'consent'), ('body', 'measurement'); -- ADR-057
+  ('body', 'identity'), ('body', 'consent'), ('body', 'measurement'); -- ADR-058
 -- EN-8 allow-list: one entry, the operator view measurement_event_gaps (data-model.md §4.8; WP-075, 20261212000200).
 create table tap.edge_allow_list (relname text primary key);
 insert into tap.edge_allow_list values ('measurement_event_gaps');

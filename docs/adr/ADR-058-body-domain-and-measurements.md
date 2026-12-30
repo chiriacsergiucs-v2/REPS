@@ -1,4 +1,4 @@
-# ADR-057 Body domain and body measurements
+# ADR-058 Body domain and body measurements
 
 - **Status:** Accepted (owner, 2026-12-30)
 - **Tasks:** 350, 355, 356, 357. **Relates to:** ADR-022 (domain boundaries), ADR-025 (additive owner-only tables),

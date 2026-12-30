@@ -10,6 +10,7 @@ import {
   type Measurement,
   type MeasurementKind,
 } from '@reps/domain-body';
+import { valueText } from '@reps/app-core/body';
 import { t } from '@reps/i18n';
 import { tBody, type BodyKey } from '@reps/i18n/body';
 import { inputText } from '@reps/shared/decimal';
@@ -19,6 +20,7 @@ import { AppText, BackControl, Button, ChoiceGroup, Screen, StatusBanner, TextFi
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
+import { ConflictPanel } from '../ConflictPanel.tsx';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -26,6 +28,7 @@ import { LoadingLine } from '../ui.tsx';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
 
+const storedText = (m: Measurement) => `${tBody(kindKey(m.kind))} · ${valueText(m)}`;
 const back = () => (router.canGoBack() ? router.back() : router.replace('/measurements'));
 
 export function MeasurementEntryScreen({ entryId }: { entryId: Uuid | null }) {
@@ -33,6 +36,8 @@ export function MeasurementEntryScreen({ entryId }: { entryId: Uuid | null }) {
   const [current, setCurrent] = useState<Measurement | null>(null);
   const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // The stored row a save lost to; the typed values stay until the person picks (BR-020).
+  const [conflict, setConflict] = useState<Measurement | null>(null);
   const [kind, setKind] = useState<MeasurementKind | null>(null);
   const [value, setValue] = useState('');
   const [date, setDate] = useState<string>(today);
@@ -41,6 +46,13 @@ export function MeasurementEntryScreen({ entryId }: { entryId: Uuid | null }) {
   const [busy, once] = useSingleFlight();
   const left = useRef(false);
   useConfirmLeave(dirty, left);
+
+  const fill = (m: Measurement) => {
+    setCurrent(m);
+    setKind(m.kind);
+    setValue(inputText(m.value));
+    setDate(m.journalDate);
+  };
 
   useEffect(() => {
     if (entryId === null || accountId === null) return;
@@ -51,10 +63,7 @@ export function MeasurementEntryScreen({ entryId }: { entryId: Uuid | null }) {
       const found = result.value.find((m) => m.id === entryId);
       if (!found) return setFailed({ error: { kind: 'not_found' } });
       setFailed(null);
-      setCurrent(found);
-      setKind(found.kind);
-      setValue(inputText(found.value));
-      setDate(found.journalDate);
+      fill(found);
     });
     return () => {
       live = false;
@@ -68,7 +77,7 @@ export function MeasurementEntryScreen({ entryId }: { entryId: Uuid | null }) {
       set(v);
     };
 
-  const send = async () => {
+  const send = async (base: Measurement | null = current) => {
     if (accountId === null) return;
     setMessage(null);
     if (kind === null) return setMessage('body.measure.kind');
@@ -77,11 +86,11 @@ export function MeasurementEntryScreen({ entryId }: { entryId: Uuid | null }) {
     const day = parseCivilDate(date);
     if (!day.ok) return setMessage('body.error.date');
     const input = {
-      edit: current ? { entryId: current.id, baseRevision: current.revision } : null,
+      edit: base ? { entryId: base.id, baseRevision: base.revision } : null,
       input: { kind, value: parsed.value, unit: unitOf(kind), journalDate: day.value, entryZone: zone },
     };
     const saved = await runWithPending(
-      pendingKey(accountId, 'body_save_measurement', current?.id ?? 'new', kind, day.value, parsed.value),
+      pendingKey(accountId, 'body_save_measurement', base?.id ?? 'new', kind, day.value, parsed.value),
       input,
       (operationId) => bodyData.saveMeasurement(input, { operationId, accountId }),
     );
@@ -89,8 +98,11 @@ export function MeasurementEntryScreen({ entryId }: { entryId: Uuid | null }) {
       left.current = true;
       return back();
     }
+    if (saved.error.kind === 'stale_revision') {
+      setCurrent(saved.error.current);
+      return setConflict(saved.error.current);
+    }
     setMessage(measurementErrorKey(saved.error));
-    if (saved.error.kind === 'stale_revision') setAttempt((n) => n + 1);
   };
 
   const loading = entryId !== null && current === null;
@@ -110,6 +122,22 @@ export function MeasurementEntryScreen({ entryId }: { entryId: Uuid | null }) {
         />
       ) : null}
       {loading && !failed ? <LoadingLine /> : null}
+      {conflict ? (
+        <ConflictPanel
+          disabled={busy}
+          onReapply={() => {
+            setConflict(null);
+            once(() => send(conflict));
+          }}
+          onDrop={() => {
+            fill(conflict);
+            setDirty(false);
+            setConflict(null);
+          }}
+        >
+          <AppText>{storedText(conflict)}</AppText>
+        </ConflictPanel>
+      ) : null}
       {loading ? null : (
         <>
           <ChoiceGroup
@@ -126,7 +154,7 @@ export function MeasurementEntryScreen({ entryId }: { entryId: Uuid | null }) {
           />
           <DateField label={tBody('body.measure.date')} value={date} initial={today} onChange={edited(setDate)} />
           {message ? <StatusBanner tone="error" message={tBody(message)} /> : null}
-          <Button label={tBody('body.measure.save')} disabled={busy} onPress={() => once(send)} />
+          <Button label={tBody('body.measure.save')} disabled={busy} onPress={() => once(() => send())} />
         </>
       )}
     </Screen>

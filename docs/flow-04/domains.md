@@ -342,7 +342,9 @@ REPS/
 │   │           │   ├── ui/                   import preview and confirmation, export
 │   │           │   └── index.ts
 │   │           ├── social/                   no screen yet (Task 402)
-│   │           └── body/                     F-140 measurement screens (Task 357)
+│   │           │   └── index.ts
+│   │           └── body/                     F-140 (Task 357)
+│   │               ├── ui/                   measurement list and entry
 │   │               └── index.ts
 │   └── mobile/                       the mobile app, package @reps/mobile (ADR-032, Task 705): one role-aware Expo app for Android and iPhone; app.json, app.config.ts, eas.json, metro.config.js, assets/
 │       ├── app/                          Expo Router routes: _layout.tsx (platform set-up, theme, splash), index (signed-out welcome, or the journal when signed in), sign-in (e-mail code, Task 707), privacy, about, and the signed-in group (app)/ with the Jurnal, Mâncare, Antrenamente, Conexiuni and Cont tabs and the screens pushed over them

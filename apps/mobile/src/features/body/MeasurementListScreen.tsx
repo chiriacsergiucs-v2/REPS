@@ -25,7 +25,7 @@ import { settingsBack } from '../settings/back.ts';
 import { LoadingLine, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
-import { nameParts } from './format.ts';
+import { nameParts } from '@reps/app-core/body';
 
 export function MeasurementListScreen() {
   const theme = useTheme();

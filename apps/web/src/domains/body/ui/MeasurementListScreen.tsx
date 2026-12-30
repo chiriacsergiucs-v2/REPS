@@ -1,6 +1,6 @@
 // The measurements of the signed-in account, grouped by kind (Task 357, F-140). Owner-only; no chart, no advice. A
 // delete offers Undo; the list changes only after the database confirms.
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useRef, useState, type ReactElement } from 'react';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { tBody } from '@reps/i18n/body';
 import { groupByKind, kindKey, measurementErrorKey, type Measurement } from '@reps/domain-body/model';
@@ -13,9 +13,11 @@ import {
   ReadError,
   readFailureText,
   ScreenTitle,
+  useFocusAfterRemoval,
+  useLoad,
   useToast,
 } from '../../../ui-kit/index.ts';
-import { nameParts } from './shared.ts';
+import { nameParts } from '@reps/app-core/body';
 import './body.css';
 
 export interface MeasurementListScreenProps {
@@ -32,27 +34,12 @@ export function MeasurementListScreen({
   editHref,
 }: MeasurementListScreenProps): ReactElement {
   const toast = useToast();
-  const [entries, setEntries] = useState<Measurement[] | null>(null);
-  const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const [load, reload] = useLoad(useCallback(() => data.listMeasurements({ accountId }), [data, accountId]));
   const [message, setMessage] = useState<string | null>(null);
+  const watchRemoval = useFocusAfterRemoval();
+  const entries = load.status === 'ready' ? load.value : null;
   // Rows with a delete or undo on its way: a second tap would report a false conflict.
   const writing = useRef(new Set<string>());
-  const reload = useCallback(() => setAttempt((n) => n + 1), []);
-
-  useEffect(() => {
-    let live = true;
-    void data.listMeasurements({ accountId }).then((result) => {
-      if (!live) return;
-      if (result.ok) {
-        setEntries(result.value);
-        setFailed(null);
-      } else setFailed({ error: result.error });
-    });
-    return () => {
-      live = false;
-    };
-  }, [data, accountId, attempt]);
 
   const setDeleted = async (id: string, baseRevision: number, deleted: boolean, entryId: Measurement['id']) => {
     if (writing.current.has(id)) return null;
@@ -71,6 +58,8 @@ export function MeasurementListScreen({
   };
 
   const remove = async (m: Measurement) => {
+    // The row leaves with the pressed button: focus goes to a neighbour, else to the add link.
+    watchRemoval(document.querySelector(`[data-row="${m.id}"]`), () => document.getElementById('body-add'));
     const gone = await setDeleted(m.id, m.revision, true, m.id);
     if (!gone) return;
     toast.show({
@@ -83,7 +72,7 @@ export function MeasurementListScreen({
   return (
     <div className="screen body-measure">
       <ScreenTitle>{tBody('body.measure.title')}</ScreenTitle>
-      <a className="btn btn--primary" href={addHref}>
+      <a id="body-add" className="btn btn--primary" href={addHref}>
         <span className="btn__label">{tBody('body.measure.add')}</span>
       </a>
       {message ? (
@@ -91,16 +80,8 @@ export function MeasurementListScreen({
           {message}
         </p>
       ) : null}
-      {entries === null && !failed ? <LoadingState rows={3} /> : null}
-      {failed ? (
-        <ReadError
-          text={readFailureText(failed.error)}
-          onRetry={() => {
-            setFailed(null);
-            reload();
-          }}
-        />
-      ) : null}
+      {load.status === 'loading' ? <LoadingState rows={3} /> : null}
+      {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {entries && entries.length === 0 ? <EmptyState text={tBody('body.measure.empty')} /> : null}
       {groupByKind(entries ?? []).map((group) => {
         const headingId = `body-${group.kind}`;
@@ -109,7 +90,7 @@ export function MeasurementListScreen({
             <h2 id={headingId}>{tBody(kindKey(group.kind))}</h2>
             <ul className="body-measure__list">
               {group.entries.map((m) => (
-                <li key={m.id} className="body-measure__item">
+                <li key={m.id} data-row={m.id} className="body-measure__item">
                   <span>{tBody('body.measure.row', nameParts(m))}</span>
                   <span className="body-measure__actions">
                     <a

@@ -1,6 +1,7 @@
 // Add or edit one measurement (Task 357, F-140): kind, value and journal date. A refusal is shown by its typed code;
 // nothing is clamped (QG-15).
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { valueText } from '@reps/app-core/body';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { inputText } from '@reps/shared/decimal';
 import { tBody } from '@reps/i18n/body';
@@ -19,12 +20,14 @@ import { parseCivilDate, type CivilDate, type IanaZone } from '@reps/shared/time
 import {
   Button,
   ChoiceGroup,
+  ConflictPanel,
   LoadingState,
   ReadError,
   readFailureText,
   ScreenTitle,
   TextField,
   useDiscardGuard,
+  useLoad,
 } from '../../../ui-kit/index.ts';
 import './body.css';
 
@@ -41,8 +44,8 @@ export interface MeasurementEntryScreenProps {
 export function MeasurementEntryScreen(props: MeasurementEntryScreenProps): ReactElement {
   const { data, accountId, entryId, today, zone, onSaved } = props;
   const [current, setCurrent] = useState<Measurement | null>(null);
-  const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  // The stored row a save lost to; the typed values stay until the person picks (BR-020).
+  const [conflict, setConflict] = useState<Measurement | null>(null);
   const [kind, setKind] = useState<MeasurementKind | null>(null);
   const [value, setValue] = useState('');
   const [date, setDate] = useState<string>(today);
@@ -50,26 +53,25 @@ export function MeasurementEntryScreen(props: MeasurementEntryScreenProps): Reac
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const guard = useDiscardGuard(dirty);
-  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  // No refetch on focus: a silent new revision would overwrite another device's change.
+  const [load, reload] = useLoad(
+    useCallback(() => data.listMeasurements({ accountId }), [data, accountId]),
+    { refocus: false },
+  );
+  const filled = useRef(false);
+  const fill = (m: Measurement) => {
+    setCurrent(m);
+    setKind(m.kind);
+    setValue(inputText(m.value));
+    setDate(m.journalDate);
+  };
+  const found = load.status === 'ready' ? load.value.find((m) => m.id === entryId) : undefined;
 
   useEffect(() => {
-    if (entryId === null) return;
-    let live = true;
-    void data.listMeasurements({ accountId }).then((result) => {
-      if (!live) return;
-      if (!result.ok) return setFailed({ error: result.error });
-      const found = result.value.find((m) => m.id === entryId);
-      if (!found) return setFailed({ error: { kind: 'not_found' } });
-      setFailed(null);
-      setCurrent(found);
-      setKind(found.kind);
-      setValue(inputText(found.value));
-      setDate(found.journalDate);
-    });
-    return () => {
-      live = false;
-    };
-  }, [data, accountId, entryId, attempt]);
+    if (!found || filled.current) return;
+    filled.current = true;
+    fill(found);
+  }, [found]);
 
   const edited =
     <T,>(set: (v: T) => void) =>
@@ -78,7 +80,7 @@ export function MeasurementEntryScreen(props: MeasurementEntryScreenProps): Reac
       set(v);
     };
 
-  const send = async () => {
+  const send = async (base: Measurement | null = current) => {
     setMessage(null);
     if (kind === null) return setMessage(tBody('body.measure.kind'));
     const parsed = validateMeasurementValue(kind, value);
@@ -86,12 +88,12 @@ export function MeasurementEntryScreen(props: MeasurementEntryScreenProps): Reac
     const day = parseCivilDate(date);
     if (!day.ok) return setMessage(tBody('body.error.date'));
     const input = {
-      edit: current ? { entryId: current.id, baseRevision: current.revision } : null,
+      edit: base ? { entryId: base.id, baseRevision: base.revision } : null,
       input: { kind, value: parsed.value, unit: unitOf(kind), journalDate: day.value, entryZone: zone },
     };
     setBusy(true);
     const saved = await runWithPending(
-      pendingKey(accountId, 'body_save_measurement', current?.id ?? 'new', kind, day.value, parsed.value),
+      pendingKey(accountId, 'body_save_measurement', base?.id ?? 'new', kind, day.value, parsed.value),
       input,
       (operationId) => data.saveMeasurement(input, { operationId, accountId }),
     );
@@ -101,26 +103,42 @@ export function MeasurementEntryScreen(props: MeasurementEntryScreenProps): Reac
       // After the guard has let go, so leaving does not ask.
       return setTimeout(onSaved, 0);
     }
+    if (saved.error.kind === 'stale_revision') {
+      setCurrent(saved.error.current);
+      return setConflict(saved.error.current);
+    }
     setMessage(tBody(measurementErrorKey(saved.error)));
-    if (saved.error.kind === 'stale_revision') reload();
   };
 
   const loading = entryId !== null && current === null;
+  const gone = entryId !== null && load.status === 'ready' && !found && current === null;
+  const stored = (m: Measurement) => `${tBody(kindKey(m.kind))} · ${valueText(m)}`;
 
   return (
     <div className="screen body-measure">
       {guard}
       <ScreenTitle>{tBody(entryId === null ? 'body.measure.add' : 'body.measure.edit')}</ScreenTitle>
-      {failed ? (
-        <ReadError
-          text={failed.error.kind === 'not_found' ? tBody('body.error.notFound') : readFailureText(failed.error)}
-          onRetry={() => {
-            setFailed(null);
-            reload();
+      {entryId !== null && load.status === 'error' ? (
+        <ReadError text={readFailureText(load.error)} onRetry={reload} />
+      ) : null}
+      {gone ? <ReadError text={tBody('body.error.notFound')} onRetry={reload} /> : null}
+      {loading && load.status === 'loading' ? <LoadingState rows={3} /> : null}
+      {conflict ? (
+        <ConflictPanel
+          current={<p>{stored(conflict)}</p>}
+          mine={<p>{[kind ? tBody(kindKey(kind)) : '', value, date].filter(Boolean).join(' · ')}</p>}
+          onReapply={() => {
+            const base = conflict;
+            setConflict(null);
+            void send(base);
+          }}
+          onDrop={() => {
+            fill(conflict);
+            setDirty(false);
+            setConflict(null);
           }}
         />
       ) : null}
-      {loading && !failed ? <LoadingState rows={3} /> : null}
       {loading ? null : (
         <form
           noValidate

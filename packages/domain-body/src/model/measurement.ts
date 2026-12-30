@@ -62,6 +62,8 @@ export type MeasurementErrorKey =
   | 'body.error.notFound'
   | 'body.error.consent'
   | 'body.error.offline'
+  | 'body.error.unconfirmed'
+  | 'body.error.signedOut'
   | 'body.error.generic';
 
 /** The copy key of a typed refusal (QG-15). */
@@ -73,7 +75,9 @@ export function measurementErrorKey(error: { kind: string; field?: string; code?
   if (error.kind === 'stale_revision') return 'body.error.stale';
   if (error.kind === 'not_found') return 'body.error.notFound';
   if (error.kind === 'consent_required') return 'body.error.consent';
-  return error.kind === 'offline' || error.kind === 'unconfirmed' ? 'body.error.offline' : 'body.error.generic';
+  if (error.kind === 'unconfirmed') return 'body.error.unconfirmed';
+  if (error.kind === 'unauthenticated') return 'body.error.signedOut';
+  return error.kind === 'offline' ? 'body.error.offline' : 'body.error.generic';
 }
 
 /** The kinds that have entries, in the list's order, each with its entries newest journal date first. */

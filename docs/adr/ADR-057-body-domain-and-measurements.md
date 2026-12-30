@@ -23,7 +23,7 @@ entries will need the same home.
    no V1 TypeScript edge.
 2. `body_measurement_entries` is an owner-only table (ADR-025): row-level security, no client write grant, writes only
    through `body_save_measurement` and `body_set_measurement_deleted` with operation receipts.
-3. The database gates saves and reads on current health consent (ADR-028, ADR-044). A delete stays open without it.
+3. The database gates saves and reads on current health consent (ADR-028, ADR-044). The database accepts a delete without it, but both apps gate the screens, so after a withdrawal there is no in-app delete.
 4. A value outside its range is refused with a typed error, never clamped (ADR-012): every value is above 0, a length
    has no upper bound, a body fat percentage is at most 100.
 5. Later body entries (for example weight) go to this domain and cite this ADR (Questions 70, 74).

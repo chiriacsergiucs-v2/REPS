@@ -432,6 +432,9 @@ importers:
       '@reps/backend':
         specifier: workspace:*
         version: link:../backend
+      '@reps/domain-body':
+        specifier: workspace:*
+        version: link:../domain-body
       '@reps/domain-coaching':
         specifier: workspace:*
         version: link:../domain-coaching

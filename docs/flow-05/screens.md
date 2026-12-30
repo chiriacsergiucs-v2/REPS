@@ -195,6 +195,7 @@
 | SCR-143 | Care Circle (child feeding and caregiver coordination) | not designed | consent | F-145 | planned |
 | SCR-144 | AI nutrition coach and guidance | not designed | coaching | F-146 | planned |
 | SCR-145 | Inquiries with accept or decline | not designed | discovery | F-078 | planned |
+| SCR-146 | Today checklist | `/jurnal/lista` | composition | F-109 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -4371,3 +4372,18 @@ Total: 826 keys; 745 proposed copy, 71 approved by the owner, 10 observed in the
 - **Responsive:** 390 px one column; 1280 px the same column in 720 px.
 - **Validation:** BR-046 (own sets only).
 - **Proves:** none yet: F-054 has no acceptance ids (Question 786); the criteria are the acceptance text of Task 245.
+
+## SCR-146 Today checklist
+
+- **Objective:** an athlete sees today's planned meals and workouts and marks each done or skipped without logging food
+  (Task 448, Question 123). A skipped item stays on the list.
+- **Features:** behind F-109 (saving a generated plan creates the planned meals). **Route:** RT-110 (signed in, health
+  consent). **Entry:** the "Lista de azi" row on SCR-010.
+- **Layout:** drawn from the design system (owner decision 2026-12-30): "Înapoi", h1, date; one list row per item with
+  label, kind and state, and the toggle buttons "Făcut" and "Sărit" (a second press returns it to planned); below, a
+  form that adds a meal or workout by hand. One column from 320 px.
+- **Data:** `listDay` (owner-only rows), `addItem` (C-FO-112), `setState` (C-FO-113), one operation id per intent.
+- **States:** loading; empty; read error with retry; offline press refused with "Fără conexiune. Modificarea nu a fost
+  trimisă. Încearcă din nou când ai internet."; stale or missing item is said and the list is reread.
+- **Accessibility:** buttons are named with their item (repeated labels get an ordinal) and carry `aria-pressed`; the
+  state is always text.

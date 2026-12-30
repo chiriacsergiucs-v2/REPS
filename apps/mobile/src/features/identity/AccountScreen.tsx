@@ -4,7 +4,6 @@
 // server data (ADR-011). The import and export entries open the Task 709 screens; the appearance section, the privacy notice and About
 // entries are Task 721's. The admin entry shows only when the database says the account is an admin (Task 901).
 import { t } from '@reps/i18n';
-import { tHealth } from '@reps/i18n/health';
 import { AppText, Button, List, ListRow, OfflineBanner, Screen } from '@reps/ui-native';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'expo-router';
@@ -68,7 +67,7 @@ export function AccountScreen({ afterWithdrawal }: { afterWithdrawal?: ReactNode
       {FEATURE_F_124 ? <AccentSection /> : null}
       <RestAlertSetting />
       <List>
-        {FEATURE_F_140 ? <ListRow title={tHealth('health.title')} onPress={() => router.push(CYCLE_HREF)} /> : null}
+        {FEATURE_F_140 ? <ListRow title={t('account.cycle')} onPress={() => router.push(CYCLE_HREF)} /> : null}
         <ListRow title={t('account.import')} onPress={() => router.push(IMPORT_HREF)} />
         <ListRow title={t('account.export')} onPress={() => router.push(EXPORT_HREF)} />
         {FEATURE_F_009 ? (

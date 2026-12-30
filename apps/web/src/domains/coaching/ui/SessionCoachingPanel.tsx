@@ -362,6 +362,17 @@ function ClientComments({
     setText('');
     setConflict(null);
   };
+  /** Opens another comment in the composer; typed text is dropped only on a yes. */
+  const edit = (c: SessionComment) => {
+    const apply = () => {
+      reset();
+      setConflict(null);
+      setText(c.body);
+      setOpen({ editing: c });
+    };
+    if (open && text.trim() !== '' && text !== (open.editing?.body ?? '')) setLeaving(() => apply);
+    else apply();
+  };
 
   const watchRemoval = useFocusAfterRemoval();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -436,14 +447,9 @@ function ClientComments({
           <div className="coaching__actions">
             <Button
               variant="text"
-              locked={unknown}
+              locked={unknown || send.status !== 'idle'}
               accessibleName={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
-              onPress={() => {
-                reset();
-                setConflict(null);
-                setText(c.body);
-                setOpen({ editing: c });
-              }}
+              onPress={() => edit(c)}
             >
               {t('action.edit')}
             </Button>
@@ -583,6 +589,18 @@ function TrainerNotes({
     setText('');
   };
 
+  /** Opens a note in the composer; typed text is dropped only on a yes. */
+  const edit = (n: SessionNote) => {
+    const apply = () => {
+      reset();
+      setConflict(null);
+      setEditing(n);
+      setText(n.body);
+    };
+    if (text.trim() !== '' && text !== (editing?.body ?? '')) setLeaving(() => apply);
+    else apply();
+  };
+
   const mine = notes.status === 'ready' && !offline ? notes.value.filter((n) => n.trainerId === accountId) : [];
   const names = uniqueNames(mine.map((n) => formatDateTime(n.firstPublishedAt)));
   useEffect(() => {
@@ -607,13 +625,9 @@ function TrainerNotes({
           action={
             <Button
               variant="text"
+              locked={send.status !== 'idle'}
               accessibleName={t('a11y.itemAction', { action: t('note.editAction'), item: names[index] ?? '' })}
-              onPress={() => {
-                reset();
-                setConflict(null);
-                setEditing(n);
-                setText(n.body);
-              }}
+              onPress={() => edit(n)}
             >
               {t('note.editAction')}
             </Button>

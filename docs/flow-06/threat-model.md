@@ -24,7 +24,11 @@ The system of ADR-001: one static, installable web client (ADR-002, ADR-018) and
 row-level security, auth and SQL functions, ADR-005, recommended and pending OD-1), a transactional email sender
 (ADR-008, OD-2), GitHub for source and CI/CD (ADR-019). In scope: the 26 eligible features of FLOW 03 (eligibility is not
 approval). Out of scope for V1 and recorded as not applicable: private files, media and location metadata [B:61-71]
-(no eligible feature stores files, ADR-009 "Files"), payments and public profiles (deferred F-076..F-089).
+(no eligible feature stores files, ADR-009 "Files"), payments and the marketplace (deferred F-077..F-089).
+
+Revision 2026-12-30 (Task 497, ADR-057): trainer profiles (F-076) are in scope, for signed-in readers only. The new
+exposure is a view with its owner's rights over an owner-only table; TH-004, TH-007 and TH-017 cover it
+(`supabase/tests/discovery_trainer_profiles.sql`).
 
 ## 2. Assets
 

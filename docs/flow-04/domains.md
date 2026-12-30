@@ -50,6 +50,9 @@
 - **Revision 2026-12-26 (owner decision, choice picker in the session; change class C4):** the diagram gains
   `social --> consent` and `social --> measurement`: every V1 feature depends on F-003 and F-013, so F-139 does too.
   These are feature-level edges; no code import is added and the EN-7 matrix row stays empty.
+- **Revision 2026-12-30 (Tasks 497 to 499, ADR-057; change class C4):** discovery is no longer deferred: it gets
+  `packages/domain-discovery` and `apps/web/src/domains/discovery` for F-076. Its EN-7 matrix row is added, empty. The
+  diagram gains `discovery --> consent`, a feature-level edge for the reason above; consent leaves its Forbidden column.
 
 ## Method
 
@@ -87,7 +90,7 @@ identity and platform). Every domain may also use `packages/shared/src` (`@reps/
 | strength | The client's workout journal: exercises, sessions, sets, drafts and set-level helpers | **F-007**, **F-008**, **F-018**, **F-019**, **F-045**, **F-048**, **F-051**, **F-056**, **F-096**, **F-097**, **F-108**; conditional F-010, F-046, F-047, F-049, F-050, F-052, F-054, F-055, F-057, F-058, F-059 | Exercise, WorkoutSession, PerformedSet, Load (value object: amount and unit), WorkoutDraft, EquipmentInventory, ExerciseReminder, RestTimerSetting; later Routine | Track session, exercise, set, unit and date; correcting a set updates that session; a new day keeps the previous result [B:252]. A draft returns on the same device with sets in order, original units and no duplicates, stays out of completed history until finished, and a discarded draft stays gone [B:390]. One completed session per operation id [B:402]. The client controls recorded performance; trainers do not edit it [B:30]. Workout reads by a trainer pass the consent predicate [B:43-45]. | consent, measurement, identity | food, coaching, transfer, discovery, commerce |
 | coaching | What a trainer adds to a client's journal: session notes, client comments on sessions, preparation notes; later plans and assignments | **F-022**, **F-068**, **F-069**, **F-090**, **F-132**, **F-133**, **F-136**; conditional F-011, F-024, F-025, F-066, F-070, F-071, F-072, F-073, F-074, F-075 | SessionNote, SessionComment, PreparationNote, ClientJournalView (F-090, read-only composition); later Plan, Assignment, CheckIn | The trainer reads a client's journal only through consent-checked reads of the owning domains; no count, total or average over a client's entries is shown to a trainer (BR-025, BR-048). A note is published only for an accepted pair with workout sharing valid at publication, on a qualifying shared session [B:43-45], [B:722]. The client sees the author and context of a note [B:472]. A preparation note is trainer-only and distinct from session notes and personal reminders [B:486], [B:264]. A denied note write leaves nothing [B:38]. | strength, food, consent, measurement, identity | transfer, discovery, commerce |
 | transfer (import and export) | Moving a client's own records in and out: Sheets CSV import, workout CSV export; later cardio import | **F-023**, **F-060**, **F-126**; conditional F-053, F-061, F-062, F-063 | ImportBatch, ImportRowDecision, ColumnMapping, WorkoutExportFile; later ImportedActivity, SourcePreference | Import needs column mapping, preview and duplicate protection [B:252]. Delimiter, date format and decimal notation are confirmed separately; ambiguous rows stay out of history and last-set references until confirmed [B:354]. Export is scoped to the signed-in client's own strength and food records and excludes trainer notes and other categories; scope is explained before download [B:438] (food added by Task 96). Imported cardio stays outside the strength-session denominator [B:442]. | strength, food, consent, measurement, identity | coaching, discovery, commerce |
-| discovery (deferred) | Public trainer profiles, search, inquiries, booking; the Stories experiment | conditional F-026; deferred F-076, F-077, F-078, F-079, F-080 | not modelled in this pass | The public link exposes only published information; client journals stay private [B:474]. Excluded Stories fields disappear from image and link; no journal values in the URL [B:581]. | food, measurement, identity | consent, strength, coaching, transfer, commerce |
+| discovery | Trainer profiles that signed-in users read once published; later search, inquiries, booking; the Stories experiment; table prefix `discovery_` | **F-076**; conditional F-026; deferred F-077, F-078, F-079, F-080 | TrainerProfile; the rest is not modelled in this pass | A published profile shows only the text its trainer typed for it, to signed-in accounts only; an unpublished one is read by its owner alone (ADR-057). The public link exposes only published information; client journals stay private [B:474]. Excluded Stories fields disappear from image and link; no journal values in the URL [B:581]. | food, measurement, identity; consent at feature level only | strength, coaching, transfer, commerce |
 | commerce (deferred) | Payments, entitlements, offers | deferred F-081 to F-089 | not modelled in this pass | Confirmed payment grants one licence even with repeated notifications [B:557]. Two competing requests for the last slot give one reservation [B:555]. | discovery, identity | measurement, consent, food, strength, coaching, transfer |
 | social | Friends and support groups (Task 403); table prefix `social_` | **F-139** | FriendCode, Friendship, Group, Membership | A request needs acceptance before any visibility applies; a friend sees at most a display name, by the other side's choice; a person joins a group only by its owner's invitation; no journal read. | identity; consent and measurement at feature level only | food, strength, coaching, transfer, discovery, commerce |
 
@@ -193,7 +196,7 @@ folder also may not reach a domain outside its row through the files of `feature
 
 | From | May import (V1) | Needed by |
 | --- | --- | --- |
-| identity, measurement, consent, food, strength, social | no other domain | — (`CATEGORIES` lives in the consent domain package, `packages/domain-consent/src/model`; measurement has a `src` folder since Task 115, a read-only operator model and port with no screen and no edge) |
+| identity, measurement, consent, food, strength, social, discovery | no other domain | — (`CATEGORIES` lives in the consent domain package, `packages/domain-consent/src/model`; measurement has a `src` folder since Task 115, a read-only operator model and port with no screen and no edge) |
 | coaching | strength, food, consent | F-090 (`SessionView`, `ClientFoodDayView`, `listSessions`, `getClientFoodDay`, `getConnection`), F-022 |
 | transfer | strength, food | `Exercise`, `normalizeExerciseName`, `searchExercises`, `createExercise` (F-023); `backendServer.listSessions`, `WorkoutSession` (F-060); food: the types `FoodEntry`, `EnergyUnit` (food export file builder, Task 97, Epic 142) |
 | `apps/web/src/app` | every domain's `index.ts` | routes and composition (ADR-015) |
@@ -221,7 +224,7 @@ flowchart TD
   strength["strength"]
   coaching["coaching"]
   transfer["transfer (import/export)"]
-  discovery["discovery (deferred)"]
+  discovery["discovery"]
   commerce["commerce (deferred)"]
   social["social"]
   composition["composition (src/app, not a domain; F-098, ADR-033)"]
@@ -246,6 +249,7 @@ flowchart TD
   transfer --> measurement
   transfer --> identity
   discovery --> food
+  discovery --> consent
   discovery --> measurement
   discovery --> identity
   commerce --> discovery
@@ -260,12 +264,13 @@ flowchart TD
   composition --> strength
   composition --> coaching
   classDef deferred stroke-dasharray: 5 5
-  class discovery,commerce deferred
+  class commerce deferred
 ```
 
 Topological order (bottom first): identity, measurement, consent, food, strength, coaching, transfer, discovery,
 commerce, social. social has one SQL edge, to identity (Task 403); its consent and measurement edges are feature-level
-only; no TypeScript edge to another domain.
+only; no TypeScript edge to another domain. discovery's SQL edge in use is the one to identity (Task 497); it has no
+TypeScript edge either.
 
 ## System context
 
@@ -331,6 +336,9 @@ REPS/
 │   │           ├── transfer/                 F-023, F-060
 │   │           │   ├── ui/                   import preview and confirmation, export
 │   │           │   └── index.ts
+│   │           ├── discovery/                F-076
+│   │           │   ├── ui/                   trainer profile editor and profile page
+│   │           │   └── index.ts
 │   │           └── social/                   no screen yet (Task 402)
 │   │               └── index.ts
 │   └── mobile/                       the mobile app, package @reps/mobile (ADR-032, Task 705): one role-aware Expo app for Android and iPhone; app.json, app.config.ts, eas.json, metro.config.js, assets/
@@ -353,6 +361,7 @@ REPS/
 │   ├── domain-coaching/              @reps/domain-coaching: comparison with the previous readable session (F-090, C-CH-12); imports strength, food, consent (the matrix) and shared, backend
 │   ├── domain-transfer/              @reps/domain-transfer: CSV parsing, date and decimal interpretation [B:354], the import wizard rules (`model/wizard.ts`) and its in-memory store (`data/wizard-store.ts`, Task 742; the React hooks stay in each client); imports strength, food (the matrix) and shared, backend, device
 │   ├── domain-social/                @reps/domain-social (Task 402): empty skeleton, src/{model,data,index.ts}; no dependency
+│   ├── domain-discovery/             @reps/domain-discovery (Task 498): trainer profile rules and adapter; imports shared, backend
 │   └── backend/                      @reps/backend: the only importer of the backend SDK, session refresh, and the command layer (operation ids, uncertain-outcome handling; F-004, ADR-005, ADR-007, ADR-010, ADR-022); imports shared and device; settings, session store and environment injected
 ├── supabase/                         ADR-005, ADR-006, ADR-009
 │   ├── config.toml
@@ -368,7 +377,7 @@ REPS/
 └── .github/workflows/                ci.yml with a single verify job; deploy.yml; db-migrate.yml with an approval gate (ADR-019)
 ```
 
-Not created now: `apps/web/src/domains/discovery`, `apps/web/src/domains/commerce` (deferred),
+Not created now: `apps/web/src/domains/commerce` (deferred),
 `apps/mobile/src/domains` (the native screens, ADR-032 phase 4), `packages/ui-web` (ADR-032),
 a global store (ADR-011), any `utils/` folder ([APF:16]).
 
@@ -393,13 +402,13 @@ check is proven in FLOW 11 by a throwaway commit that breaks it and fails CI, th
 
 ## Validation
 
-Checked by a script over this file and `features.json`, re-run 2026-12-25:
+Checked by a script over this file and `features.json`, re-run 2026-12-30:
 
-- Every one of the 138 feature ids appears exactly once, in the _Owned features_ column or in the composition line under
+- Every one of the 139 feature ids appears exactly once, in the _Owned features_ column or in the composition line under
   the table.
-- The Mermaid edges, without the `composition` node's, equal the _Allowed dependencies_ column (25 edges) and contain no
+- The Mermaid edges, without the `composition` node's, equal the _Allowed dependencies_ column (29 edges) and contain no
   cycle.
-- Every cross-domain `dependsOn` pair in `features.json`, after the reassignments, is an allowed edge: 88 pairs, 0
+- Every cross-domain `dependsOn` pair in `features.json`, after the reassignments, is an allowed edge: 93 pairs, 0
   outside the allowed edges (domains `platform` and `import` in `features.json` read as identity and transfer; the
   composition pairs are checked against the `composition` edges of the graph).
 

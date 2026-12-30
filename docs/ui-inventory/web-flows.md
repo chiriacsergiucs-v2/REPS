@@ -27,6 +27,7 @@ Baseline: unit and UI 5209 tests, integration 14, SQL 4258 (on a fresh database)
 | Import, export, activity files | F-023, F-060, F-126 | `/cont/import`, `/cont/export`, `/cont/activitati` | works, fixed (Tasks 997, 1003, 1006, 1007, 1012, 1013); wizard steps 2 to 5 not loaded by URL (they redirect) | transfer |
 | Notifications, reminders | F-009, F-040 | `/setari/notificari`, `/setari/mementouri` | works; delivery unverified | identity |
 | Friends and groups | F-139 | `/cont/prieteni` | works; group page not loaded (no demo group) | social |
+| Trainer profile | F-076 | `/cont/profil-antrenor`, `/antrenor/:profilId` | built (Task 499); not loaded in a browser | discovery |
 
 ## Missing
 

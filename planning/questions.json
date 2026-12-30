@@ -1158,7 +1158,7 @@
       "title": "Is any read or route allowed without a signed-in actor, and in which form?",
       "kind": "decision",
       "status": "open",
-      "answer": null,
+      "answer": "Partial (owner, 2026-12-30), Epic 76 only: the trainer profile is read by signed-in users only; no anonymous read and no signed-out route. Other features stay undecided.",
       "was": [
         "PA-011"
       ],
@@ -1596,7 +1596,7 @@
       "title": "Public, signed-out and anonymous access",
       "kind": "decision",
       "status": "open",
-      "answer": null,
+      "answer": "Partial (owner, 2026-12-30), Epic 76 only: the trainer profile is read by signed-in users only; no anonymous read and no signed-out route. Other features stay undecided.",
       "was": [
         "ED-11"
       ],

@@ -419,3 +419,35 @@ describe('T-174 the social domain (Task 402)', () => {
     expect(domainsDoc).toMatch(/\| social \|.*table prefix `social_`/);
   });
 });
+
+// Task 498 (ADR-057): the discovery domain has no TypeScript edge, in or out, and its table prefix is registered.
+describe('T-174 the discovery domain (Task 498)', () => {
+  const discovery: SourceTree = {
+    'packages/domain-discovery/src/index.ts': "export * from './model/index.ts';",
+    'packages/domain-discovery/src/model/index.ts': '',
+  };
+  const others = ['identity', 'measurement', 'consent', 'food', 'strength', 'coaching', 'transfer', 'social'];
+
+  test('the matrix row is empty and no row names discovery', () => {
+    expect(MATRIX.discovery).toEqual([]);
+    expect(Object.values(MATRIX).flat()).not.toContain('discovery');
+    expect(checkBoundaries(plus(discovery))).toEqual([]);
+  });
+
+  test.each(others)('an edge between discovery and %s fails in both directions', (other) => {
+    const out = plus({
+      ...discovery,
+      [`packages/domain-${other}/src/index.ts`]: '',
+      'packages/domain-discovery/src/data/x.ts': `import '@reps/domain-${other}';`,
+    });
+    expect(rules(checkBoundaries(out))).toContain('EN-1/EN-2');
+    const back = plus({ ...discovery, [`packages/domain-${other}/src/data/x.ts`]: "import '@reps/domain-discovery';" });
+    expect(rules(checkBoundaries(back))).toContain('EN-1/EN-2');
+  });
+
+  test('the real manifest has no domain dependency and domains.md registers the discovery_ prefix', () => {
+    const deps = Object.keys(readManifests()['packages/domain-discovery/package.json']?.dependencies ?? {});
+    expect(deps.filter((d) => d.startsWith('@reps/domain-'))).toEqual([]);
+    expect(domainsDoc).toMatch(/\| discovery \|.*table prefix `discovery_`/);
+  });
+});

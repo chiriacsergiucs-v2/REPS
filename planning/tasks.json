@@ -29855,7 +29855,7 @@
       "title": "Add the trainer profile table, published-only view and public read policy",
       "epic": 76,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -29869,7 +29869,7 @@
         ],
         "acceptance": [
           {
-            "text": "(1) An anonymous caller reads only published rows through the view. (2) No private or journal field is exposed. (3) A trainer edits only their own profile. (4) Every other table stays denied to the anonymous role. (5) The migration is additive."
+            "text": "(1) A signed-in caller reads only published rows through the view; an anonymous caller is denied. (2) No private or journal field is exposed. (3) A trainer edits only their own profile. (4) Every other table stays denied to the anonymous role. (5) The migration is additive."
           }
         ],
         "tests": [
@@ -29883,8 +29883,11 @@
           "T-013"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: table discovery_trainer_profiles, view discovery_published_profiles and owner-only policy (migration 20261231430000, ADR-057). Local stack: supabase/tests/discovery_trainer_profiles.sql 46 of 46, full pnpm test:sql 153 files and 4304 tests pass. Not merged, not deployed.",
+      "history": [
+        "2026-12-30: owner approved signed-in-only reads (no anonymous), acknowledged the legal warning (Legal 30, 43), selected F-076 and approved the discovery ADR.",
+        "2026-12-30: owner answer (relayed by the parent session, question E76-Q1): a separate optional public field `name` that the trainer types, never copied from the account's private display name."
+      ],
       "was": [
         "PT-1035"
       ],
@@ -29900,7 +29903,7 @@
       "title": "Add the profile publish command and the discovery profile model",
       "epic": 76,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           49
@@ -29918,8 +29921,11 @@
           "T-186"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: command discovery_publish_profile and packages/domain-discovery (model, data), empty matrix row in domains.md, eslint.config.js and tests/architecture. Local: unit tests in tests/domains/discovery and the architecture tests pass; idempotency and stale revision proved in supabase/tests/discovery_trainer_profiles.sql. Not merged, not deployed.",
+      "history": [
+        "2026-12-30: owner approved signed-in-only reads (no anonymous), acknowledged the legal warning (Legal 30, 43), selected F-076 and approved the discovery ADR.",
+        "2026-12-30: the package imports no other domain; the consent edge of discovery is feature-level only (ADR-057)."
+      ],
       "was": [
         "PT-1036"
       ],
@@ -29935,7 +29941,7 @@
       "title": "Build the public profile route and the trainer profile editor",
       "epic": 76,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           59
@@ -29962,8 +29968,11 @@
           "T-020"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "2026-12-30: editor (SCR-121) and profile page (SCR-122), web only, F-076 switched on. Local: tests/find-it/discovery.test.tsx 19 of 19 at 390 and 1280 px with the accessibility scan, build and bundle tests, typecheck and lint pass. No e2e, not loaded in a real browser; native screens not built (planning/test-gaps.md). Not merged, not deployed.",
+      "history": [
+        "2026-12-30: owner approved signed-in-only reads (no anonymous), acknowledged the legal warning (Legal 30, 43), selected F-076 and approved the discovery ADR.",
+        "2026-12-30: no signed-out route; a signed-out visitor goes to sign-in and returns to the profile (owner, Question 59 partial answer)."
+      ],
       "was": [
         "PT-1037"
       ],

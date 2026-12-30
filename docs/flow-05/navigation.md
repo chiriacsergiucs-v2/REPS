@@ -205,6 +205,8 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-93 | `/cont/prieteni/cerere` | SCR-119 | S | client | F-139 | social | — |
 | RT-94 | `/cont/prieteni/grup/:grupId` | SCR-120 | S | client | F-139 | social | `:grupId` |
 | RT-95 | `/mancare/retete` | SCR-101 | S | client | F-099, F-128 | food | — |
+| RT-96 | `/cont/profil-antrenor` | SCR-121 | S | any signed-in | F-076 | discovery | — |
+| RT-97 | `/antrenor/:profilId` | SCR-122 | S | any signed-in | F-076 | discovery | `:profilId` |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

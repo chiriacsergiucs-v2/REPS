@@ -90,7 +90,7 @@ describe('ActivityScreen', () => {
   it('lists the days activities with their duration', async () => {
     await open(<ActivityScreen />);
     expect(await screen.findByText('Alergare')).toBeTruthy();
-    expect(screen.getByText(/30/)).toBeTruthy();
+    expect(screen.getByText(tActivity('activity.summary.minutes', { value: '30' }))).toBeTruthy();
   });
   it('says there is no activity on a day', async () => {
     mockActivity.listActivities = jest.fn(async () => ok([]));

@@ -5,6 +5,7 @@ import type { MessageKey } from '@reps/i18n';
 import type { IconName } from '../ui-kit/index.ts';
 import type { RouteDef } from './route-def.ts';
 import { COACHING_ROUTES } from './routes-coaching.ts';
+import { COMMUNITY_ROUTES } from './routes-community.ts';
 import { DISCOVERY_ROUTES } from './routes-discovery.ts';
 import { FOOD_ROUTES, TRENDS_PATH } from './routes-food.ts';
 import { HEALTH_ROUTES } from './routes-health.ts';
@@ -96,6 +97,7 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
   ...SETTINGS_ROUTES,
   ...SOCIAL_ROUTES,
   ...DISCOVERY_ROUTES,
+  ...COMMUNITY_ROUTES,
   ...HEALTH_ROUTES,
   ...BODY_ROUTES,
 ];

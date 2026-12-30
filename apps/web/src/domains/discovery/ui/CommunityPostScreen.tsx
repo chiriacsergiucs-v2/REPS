@@ -1,0 +1,267 @@
+// SCR-147 Community post (Task 465, PF-059): a published recipe. A signed-out visitor reads the post only; a signed-in
+// account reads and writes comments, saves, follows the author and reports. A post that is hidden, deleted or blocked
+// looks like one that never existed.
+import { useCallback, useState, type ReactElement } from 'react';
+import { formatDateTime, t } from '@reps/i18n';
+import { formatCount, tCommunity } from '@reps/i18n/screens-s2';
+import type { CommunityData } from '@reps/domain-discovery/data';
+import {
+  checkShortText,
+  COMMENT_MAX,
+  REPORT_REASON_MAX,
+  type CommunityViewer,
+  type OwnPost,
+  type PostComment,
+  type PublishedPost,
+} from '@reps/domain-discovery/model';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import { ok } from '@reps/shared/result';
+import {
+  Button,
+  Dialog,
+  EmptyState,
+  LoadingState,
+  ReadError,
+  readFailureText,
+  ScreenTitle,
+  TextField,
+  useLoad,
+  useToast,
+} from '../../../ui-kit/index.ts';
+import { useCommunityCommand } from './use-community-command.ts';
+import './discovery.css';
+
+export interface CommunityPostScreenProps {
+  data: CommunityData;
+  postId: Uuid;
+  /** Null for a signed-out visitor. */
+  accountId: AccountId | null;
+  editHref: (postId: string) => string;
+  signInHref: string;
+}
+
+type Shown = {
+  post: PublishedPost | null;
+  comments: PostComment[];
+  viewer: CommunityViewer | null;
+  own: OwnPost | null;
+};
+
+export function CommunityPostScreen(props: CommunityPostScreenProps): ReactElement {
+  const { data, postId, accountId } = props;
+  const read = useCallback(async () => {
+    const post = await data.getPost({ postId });
+    if (!post.ok) return post;
+    if (!accountId) return ok<Shown>({ post: post.value, comments: [], viewer: null, own: null });
+    const [comments, viewer, own] = await Promise.all([
+      data.listComments({ postId }),
+      data.getViewer({ accountId }),
+      data.listOwnPosts({ accountId }),
+    ]);
+    if (!comments.ok) return comments;
+    if (!viewer.ok) return viewer;
+    if (!own.ok) return own;
+    return ok<Shown>({
+      post: post.value,
+      comments: comments.value,
+      viewer: viewer.value,
+      own: own.value.find((p) => p.postId === postId) ?? null,
+    });
+  }, [data, postId, accountId]);
+  const [state, reload] = useLoad(read);
+  const shown = state.status === 'ready' ? state.value : null;
+  return (
+    <div className="screen discovery">
+      <ScreenTitle>{shown?.post?.title || tCommunity('community.post.title')}</ScreenTitle>
+      {state.status === 'loading' ? <LoadingState rows={4} /> : null}
+      {state.status === 'error' ? <ReadError text={readFailureText(state.error)} onRetry={reload} /> : null}
+      {shown && !shown.post ? <EmptyState text={tCommunity('community.post.gone')} /> : null}
+      {shown && !shown.post && shown.own ? (
+        <a className="link link--standalone" href={props.editHref(postId)}>
+          {tCommunity('community.post.edit')}
+        </a>
+      ) : null}
+      {shown?.post ? <Post {...props} post={shown.post} shown={shown} reload={reload} /> : null}
+    </div>
+  );
+}
+
+function Post({
+  data,
+  accountId,
+  editHref,
+  signInHref,
+  post,
+  shown,
+  reload,
+}: CommunityPostScreenProps & { post: PublishedPost; shown: Shown; reload: () => void }): ReactElement {
+  const { viewer, own, comments } = shown;
+  const { postId, authorHandle } = post;
+  const toast = useToast();
+  const { run, running, failure } = useCommunityCommand(accountId);
+  const [comment, setComment] = useState('');
+  const [commentError, setCommentError] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
+  const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState<string | null>(null);
+  const saved = viewer?.savedPostIds.includes(postId) ?? false;
+  const followed = viewer?.followedHandles.includes(authorHandle) ?? false;
+  const reported = viewer?.reportedPostIds.includes(postId) ?? false;
+
+  const toggleSaved = async () => {
+    const input = { postId, saved: !saved };
+    const result = await run('save', 'discovery_save_post', input, (operationId) =>
+      data.setSaved(input, { operationId }),
+    );
+    if (result) reload();
+  };
+  const toggleFollowed = async () => {
+    const input = { authorHandle, following: !followed };
+    const result = await run('follow', 'discovery_follow_author', input, (operationId) =>
+      data.setFollowing(input, { operationId }),
+    );
+    if (result) reload();
+  };
+  const send = async () => {
+    const checked = checkShortText(comment, COMMENT_MAX, true);
+    setCommentError(checked.ok ? null : tCommunity(checked.error, { max: String(COMMENT_MAX) }));
+    if (!checked.ok) return;
+    const input = { postId, body: checked.value };
+    const result = await run('comment', 'discovery_comment_post', input, (operationId) =>
+      data.comment(input, { operationId }),
+    );
+    if (result?.ok) setComment('');
+    if (result) reload();
+  };
+  const report = async () => {
+    const checked = checkShortText(reason, REPORT_REASON_MAX, false);
+    setReasonError(checked.ok ? null : tCommunity(checked.error, { max: String(REPORT_REASON_MAX) }));
+    if (!checked.ok) return;
+    setReporting(false);
+    const input = { postId, reason: checked.value };
+    const result = await run('report', 'discovery_report_post', input, (operationId) =>
+      data.report(input, { operationId }),
+    );
+    if (result?.ok) toast.show({ text: tCommunity('community.report.done'), tone: 'ok' });
+    if (result) reload();
+  };
+  const commenter = (c: PostComment) =>
+    tCommunity(
+      c.mine ? 'community.comments.you' : c.byAuthor ? 'community.comments.author' : 'community.comments.other',
+    );
+
+  return (
+    <>
+      <p className="field__hint">
+        {post.authorName || tCommunity('community.anonymous')} · {formatDateTime(post.publishedAt)}
+      </p>
+      <p className="discovery__text">{post.body}</p>
+      <p className="field__hint">{tCommunity('community.unverified')}</p>
+      {!accountId ? (
+        <a className="link link--standalone" href={signInHref}>
+          {tCommunity('community.signIn')}
+        </a>
+      ) : (
+        <>
+          <div className="discovery__actions">
+            <Button
+              variant="secondary"
+              onPress={() => void toggleSaved()}
+              busy={running === 'save'}
+              locked={running !== null}
+            >
+              {tCommunity(saved ? 'community.post.unsave' : 'community.post.save')}
+            </Button>
+            {own ? null : (
+              <>
+                <Button
+                  variant="secondary"
+                  onPress={() => void toggleFollowed()}
+                  busy={running === 'follow'}
+                  locked={running !== null}
+                >
+                  {tCommunity(followed ? 'community.post.unfollow' : 'community.post.follow')}
+                </Button>
+                {reported ? null : (
+                  <Button
+                    variant="text"
+                    onPress={() => setReporting(true)}
+                    busy={running === 'report'}
+                    locked={running !== null}
+                  >
+                    {tCommunity('community.post.report')}
+                  </Button>
+                )}
+              </>
+            )}
+          </div>
+          {reported ? <p role="status">{tCommunity('community.post.reported')}</p> : null}
+          {own ? (
+            <a className="link link--standalone" href={editHref(postId)}>
+              {tCommunity('community.post.edit')}
+            </a>
+          ) : null}
+          {failure ? (
+            <p className="field__error" role="alert">
+              {failure}
+            </p>
+          ) : null}
+          <section className="discovery__section">
+            <h2>{tCommunity('community.comments.title', { count: formatCount(comments.length) })}</h2>
+            {comments.length === 0 ? <p>{tCommunity('community.comments.empty')}</p> : null}
+            <ul className="discovery__list">
+              {comments.map((c) => (
+                <li key={c.commentId}>
+                  <p className="field__hint">
+                    {commenter(c)} · {formatDateTime(c.createdAt)}
+                  </p>
+                  <p className="discovery__text">{c.body}</p>
+                </li>
+              ))}
+            </ul>
+            <TextField
+              label={tCommunity('community.comments.label')}
+              value={comment}
+              onChange={(value) => {
+                setComment(value);
+                setCommentError(null);
+              }}
+              multiline
+              readOnly={running !== null}
+              {...(commentError ? { error: commentError } : {})}
+            />
+            <Button variant="primary" onPress={() => void send()} busy={running === 'comment'} locked={running !== null}>
+              {tCommunity('community.comments.send')}
+            </Button>
+          </section>
+        </>
+      )}
+      <Dialog
+        open={reporting}
+        title={tCommunity('community.report.title')}
+        onClose={() => setReporting(false)}
+        footer={
+          <>
+            <Button variant="secondary" onPress={() => setReporting(false)}>
+              {t('action.cancel')}
+            </Button>
+            <Button variant="primary" onPress={() => void report()}>
+              {tCommunity('community.report.send')}
+            </Button>
+          </>
+        }
+      >
+        <TextField
+          label={tCommunity('community.report.reason')}
+          value={reason}
+          onChange={(value) => {
+            setReason(value);
+            setReasonError(null);
+          }}
+          multiline
+          {...(reasonError ? { error: reasonError } : {})}
+        />
+      </Dialog>
+    </>
+  );
+}

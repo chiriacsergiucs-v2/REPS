@@ -195,6 +195,9 @@
 | SCR-143 | Care Circle (child feeding and caregiver coordination) | not designed | consent | F-145 | planned |
 | SCR-144 | AI nutrition coach and guidance | not designed | coaching | F-146 | planned |
 | SCR-145 | Inquiries with accept or decline | not designed | discovery | F-078 | planned |
+| SCR-146 | Community feed | `/comunitate` | discovery | PF-059 | page, switched off |
+| SCR-147 | Community post | `/comunitate/postare/:postareId` | discovery | PF-059 | page, switched off |
+| SCR-148 | Recipe composer | `/comunitate/scrie`, `/comunitate/scrie/:postareId` | discovery | PF-059 | page, switched off |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -4371,3 +4374,24 @@ Total: 826 keys; 745 proposed copy, 71 approved by the owner, 10 observed in the
 - **Responsive:** 390 px one column; 1280 px the same column in 720 px.
 - **Validation:** BR-046 (own sets only).
 - **Proves:** none yet: F-054 has no acceptance ids (Question 786); the criteria are the acceptance text of Task 245.
+
+## SCR-146 Community feed
+
+- **Objective:** read published recipes; narrow them to saved, followed or own posts (Task 465). Behind the `__COMMUNITY__` switch: PF-059 has no feature id.
+- **Features:** PF-059. **Route:** RT-102 (public; a signed-out visitor reads published posts only, Question 59).
+- **Data dependencies:** `listPosts`, `getViewer`, `listOwnPosts`.
+- **States:** loading, read error with retry, empty per filter, signed out with a sign-in link.
+
+## SCR-147 Community post
+
+- **Objective:** read one recipe; comment, save, follow the author, report (Task 465).
+- **Features:** PF-059. **Route:** RT-103 (public; actions need a session).
+- **Data dependencies:** `getPost`, `listComments`, `getViewer`, `comment`, `setSaved`, `setFollowing`, `report`.
+- **States:** loading, read error with retry, not available (hidden, deleted and blocked look alike), reported, failed command.
+
+## SCR-148 Recipe composer
+
+- **Objective:** write, publish, edit, hide and delete the own recipe (Task 465).
+- **Features:** PF-059. **Route:** RT-104, RT-105 (signed in).
+- **Data dependencies:** `listOwnPosts`, `savePost`, `hidePost`, `deletePost`.
+- **States:** new, draft, published, hidden, field errors, newer version (CMP-024), delete confirm, discard guard.

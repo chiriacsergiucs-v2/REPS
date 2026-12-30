@@ -24,6 +24,7 @@ import { JournalToday } from './routes/JournalToday.tsx';
 import { LinkAccountGate } from './LinkAccountGate.tsx';
 import { matchRoute, PATHS, safeNext, screenKey } from './routes.ts';
 import { COACHING_ROUTES } from './routes-coaching.ts';
+import { COMMUNITY_PATHS, COMMUNITY_ROUTES } from './routes-community.ts';
 import { DISCOVERY_PATHS, DISCOVERY_ROUTES } from './routes-discovery.ts';
 import { FOOD_ROUTES } from './routes-food.ts';
 import { STRENGTH_ROUTES } from './routes-strength.ts';
@@ -81,6 +82,9 @@ const HealthRoute = __FEATURE_F_140__
 const DiscoveryRoute = __FEATURE_F_076__
   ? lazyRoute(() => import('./screens-discovery.tsx').then((m) => m.DiscoveryRoute))
   : null;
+const CommunityRoute = __COMMUNITY__
+  ? lazyRoute(() => import('./screens-community.tsx').then((m) => m.CommunityRoute))
+  : null;
 const BodyRoute = __FEATURE_F_141__ ? lazyRoute(() => import('./screens-body.tsx').then((m) => m.BodyRoute)) : null;
 const AdminRoute = lazyRoute(() => import('./screens-admin.tsx').then((m) => m.AdminRoute));
 
@@ -93,6 +97,7 @@ export function preloadRouteChunks(): Promise<unknown> {
       .concat(DiscoveryRoute ? [DiscoveryRoute] : [])
       .concat(HealthRoute ? [HealthRoute] : [])
       .concat(BodyRoute ? [BodyRoute] : [])
+      .concat(CommunityRoute ? [CommunityRoute] : [])
       .map((route) => route.preload()),
   );
 }
@@ -108,6 +113,7 @@ function domainScreen(id: string, params: Record<string, string>): ReactElement 
   if (owns(SETTINGS_ROUTES, id)) return <SettingsRoute routeId={id} />;
   if (SocialRoute && owns(SOCIAL_ROUTES, id)) return <SocialRoute routeId={id} params={params} />;
   if (DiscoveryRoute && owns(DISCOVERY_ROUTES, id)) return <DiscoveryRoute routeId={id} params={params} />;
+  if (CommunityRoute && owns(COMMUNITY_ROUTES, id)) return <CommunityRoute routeId={id} params={params} />;
   if (HealthRoute && owns(HEALTH_ROUTES, id)) return <HealthRoute />;
   if (BodyRoute && owns(BODY_ROUTES, id)) return <BodyRoute routeId={id} params={params} />;
   return <NotFound />;
@@ -170,6 +176,7 @@ const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
   ...(__FEATURE_F_126__ ? [{ to: href('/cont/activitati'), labelKey: 'activitySource.accountLink' } as const] : []),
   ...(__FEATURE_F_139__ ? [{ to: href(SOCIAL_PATHS.friends), labelKey: 'account.social' } as const] : []),
   ...(__FEATURE_F_076__ ? [{ to: href(DISCOVERY_PATHS.editor), labelKey: 'account.trainerProfile' } as const] : []),
+  ...(__COMMUNITY__ ? [{ to: href(COMMUNITY_PATHS.feed), labelKey: 'account.community' } as const] : []),
   ...(__FEATURE_F_140__ ? [{ to: href(HEALTH_PATHS.cycle), labelKey: 'account.cycle' } as const] : []),
   ...(__FEATURE_F_141__ ? [{ to: href(BODY_PATHS.measurements), labelKey: 'account.body' } as const] : []),
   { to: href('/design/'), labelKey: 'account.design' },

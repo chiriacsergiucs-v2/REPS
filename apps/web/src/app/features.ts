@@ -10,9 +10,10 @@ export const featureConstant = (id: FeatureId): string => `__FEATURE_${id.replac
 /**
  * Built but not selected and with no id in the feature register, so none is invented here: the constants are `false` in
  * every build and the code behind them is absent from the bundle. `__CARE_CIRCLE__` is Care Circle (Epic 173, Task 391);
- * selecting it means registering a feature id and moving it into the lists above.
+ * selecting it means registering a feature id and moving it into the lists above. `__COMMUNITY__` is the community recipe
+ * feed (PF-059, Task 465), with no register id either.
  */
-export const UNREGISTERED_SWITCHES = { __CARE_CIRCLE__: 'false' } as const;
+export const UNREGISTERED_SWITCHES = { __CARE_CIRCLE__: 'false', __COMMUNITY__: 'false' } as const;
 
 /** Vite `define` entries: one boolean literal per eligible feature. */
 export function featureDefines(enabled: ReadonlyArray<FeatureId> = ENABLED_FEATURES): Record<string, string> {

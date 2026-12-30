@@ -12,10 +12,10 @@ import type { RouteDef } from './route-def.ts';
 export const TRAINER_HOME_PATH = '/conexiuni/panou';
 
 // SCR-126 trainer plans and assignments (Task 1021, F-011), under `/conexiuni` like the other trainer pages.
-export const PLANS_PATH = '/conexiuni/planuri';
-export const ASSIGNED_PATH = '/conexiuni/antrenamente-primite';
+export const PLANS_PATH = __FEATURE_F_020__ && __FEATURE_F_011__ ? '/conexiuni/planuri' : '';
+export const ASSIGNED_PATH = __FEATURE_F_020__ && __FEATURE_F_011__ ? '/conexiuni/antrenamente-primite' : '';
 /** RT-151 SCR-137 What is shared with each trainer (Task 1040); empty in a build without F-064 (T-201). */
-export const SHARING_OVERVIEW_PATH = __FEATURE_F_064__ ? '/conexiuni/partajare' : '';
+export const SHARING_OVERVIEW_PATH = __FEATURE_F_020__ && __FEATURE_F_064__ ? '/conexiuni/partajare' : '';
 
 export const COACHING_ROUTES: ReadonlyArray<RouteDef> = [
   ...(__FEATURE_F_020__

@@ -54,7 +54,7 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
           data={inquiryData}
           accountId={account.id}
           profileHref={profileHref}
-          connectionsHref={href('/conexiuni')}
+          connectionsHref={__FEATURE_F_020__ ? href('/conexiuni') : ''}
           pendingHref={__FEATURE_F_020__ && __FEATURE_F_067__ ? href('/conexiuni/invitatii') : null}
         />
       </WithBack>
@@ -89,7 +89,7 @@ function ShareLanding({ token }: { token: string }): ReactElement {
       token={token}
       signedIn={account !== null}
       signInHref={href(`${PATHS.signIn}?next=${encodeURIComponent(path)}`)}
-      onContinued={() => navigate('/mancare')}
+      onContinued={() => navigate(__FEATURE_F_017__ ? '/mancare' : PATHS.account)}
     />
   );
 }

@@ -4,10 +4,10 @@
 import type { RouteDef } from './route-def.ts';
 
 export const DISCOVERY_PATHS = {
-  editor: '/cont/profil-antrenor',
-  profile: '/antrenor/:profilId',
-  search: '/antrenori',
-  inquiries: '/cont/cereri',
+  editor: __FEATURE_F_076__ ? '/cont/profil-antrenor' : '',
+  profile: __FEATURE_F_076__ ? '/antrenor/:profilId' : '',
+  search: __FEATURE_F_076__ && __FEATURE_F_077__ ? '/antrenori' : '',
+  inquiries: __FEATURE_F_076__ && __FEATURE_F_078__ ? '/cont/cereri' : '',
   /** SCR-128 visitor landing (Task 1025, F-026); empty in a build without it (T-201). */
   share: __FEATURE_F_026__ ? '/legatura/:token' : '',
 } as const;

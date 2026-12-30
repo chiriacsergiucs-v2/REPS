@@ -24,7 +24,7 @@ const ERRORS: Readonly<Record<BodyStatsField, ScreensS1Key>> = {
   heightCm: 'calc.error.number',
   weightKg: 'calc.error.number',
   sex: 'calc.error.sex',
-  activityFactor: 'calc.error.activity',
+  activityFactor: 'calc.error.effort',
 };
 const EMPTY: BodyStatsForm = { age: '', height: '', weight: '', sex: null, activityFactor: null };
 
@@ -101,10 +101,10 @@ export function BodyCalculatorScreen(): ReactElement {
           {...error('sex')}
         />
         <ChoiceGroup<ActivityFactor>
-          legend={tS1('calc.activity')}
+          legend={tS1('calc.effort')}
           appearance="radios"
           value={form.activityFactor}
-          options={ACTIVITY_FACTORS.map((factor) => ({ value: factor, label: tS1(`calc.activity.${factor}`) }))}
+          options={ACTIVITY_FACTORS.map((factor) => ({ value: factor, label: tS1(`calc.effort.${factor}`) }))}
           onChange={(activityFactor) => edit({ activityFactor })}
           {...error('activityFactor')}
         />

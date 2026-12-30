@@ -52,7 +52,7 @@ create view public.discovery_post_comment_list with (security_barrier = true) as
 grant select on public.discovery_post_comment_list to authenticated;
 
 -- The author of a published post the caller may see, or null: absent, hidden, draft and blocked all answer null.
-create function private.community_post_author(p_post_id uuid) returns uuid
+create function private.discovery_post_author(p_post_id uuid) returns uuid
 language sql stable security definer set search_path = '' as $$
   select p.account_id from public.discovery_recipe_posts p
   where p.id = p_post_id and p.status = 'published'
@@ -61,7 +61,7 @@ language sql stable security definer set search_path = '' as $$
                      where k.account_id = auth.uid() and o.account_id = p.account_id);
 $$;
 
-create function private.community_post_json(p public.discovery_recipe_posts) returns jsonb
+create function private.discovery_post_json(p public.discovery_recipe_posts) returns jsonb
 language sql immutable set search_path = '' as $$
   select jsonb_build_object('postId', p.id, 'status', p.status, 'revision', p.revision);
 $$;
@@ -106,7 +106,7 @@ begin
     values (auth.uid(), v_handle, v_name, v_title, v_body,
       case when p_publish then 'published' else 'draft' end, case when p_publish then now() end)
     returning * into cur;
-    return private.op_finish(p_operation_id, private.ok(private.community_post_json(cur)));
+    return private.op_finish(p_operation_id, private.ok(private.discovery_post_json(cur)));
   end if;
 
   select * into cur from public.discovery_recipe_posts where id = p_post_id and account_id = auth.uid() for update;
@@ -122,7 +122,7 @@ begin
          revision = cur.revision + 1, updated_at = now()
    where id = cur.id
   returning * into cur;
-  return private.op_finish(p_operation_id, private.ok(private.community_post_json(cur)));
+  return private.op_finish(p_operation_id, private.ok(private.discovery_post_json(cur)));
 end $$;
 
 create function public.discovery_hide_post(p_operation_id uuid, p_post_id uuid, p_base_revision integer)
@@ -142,7 +142,7 @@ begin
   end if;
   update public.discovery_recipe_posts set status = 'hidden', revision = cur.revision + 1, updated_at = now()
    where id = cur.id returning * into cur;
-  return private.op_finish(p_operation_id, private.ok(private.community_post_json(cur)));
+  return private.op_finish(p_operation_id, private.ok(private.discovery_post_json(cur)));
 end $$;
 
 -- Deleting removes the post with its comments, saves and reports.
@@ -180,7 +180,7 @@ begin
   if char_length(v_body) > 2000 then
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"body","code":"too_long"}'));
   end if;
-  if private.community_post_author(p_post_id) is null then
+  if private.discovery_post_author(p_post_id) is null then
     return private.op_finish(p_operation_id, private.err('not_found'));
   end if;
   insert into public.discovery_post_comments (post_id, account_id, body) values (p_post_id, auth.uid(), v_body)
@@ -204,7 +204,7 @@ begin
   if not p_saved then
     delete from public.discovery_post_saves where account_id = auth.uid() and post_id = p_post_id;
   else
-    if private.community_post_author(p_post_id) is null then
+    if private.discovery_post_author(p_post_id) is null then
       return private.op_finish(p_operation_id, private.err('not_found'));
     end if;
     insert into public.discovery_post_saves (account_id, post_id) values (auth.uid(), p_post_id)
@@ -233,7 +233,7 @@ begin
       return private.op_finish(p_operation_id, private.err('invalid', '{"field":"authorHandle","code":"own"}'));
     end if;
     if not exists (select 1 from public.discovery_recipe_posts p
-                    where p.author_handle = p_author_handle and private.community_post_author(p.id) is not null) then
+                    where p.author_handle = p_author_handle and private.discovery_post_author(p.id) is not null) then
       return private.op_finish(p_operation_id, private.err('not_found'));
     end if;
     insert into public.discovery_follows (account_id, author_handle) values (auth.uid(), p_author_handle)
@@ -256,7 +256,7 @@ begin
     return private.op_finish(p_operation_id, private.err('invalid',
       jsonb_build_object('field', 'reason', 'code', case when v_reason is null then 'required' else 'too_long' end)));
   end if;
-  v_author := private.community_post_author(p_post_id);
+  v_author := private.discovery_post_author(p_post_id);
   if v_author is null then return private.op_finish(p_operation_id, private.err('not_found')); end if;
   if v_author = auth.uid() then
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"postId","code":"own"}'));

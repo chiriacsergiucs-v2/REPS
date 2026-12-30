@@ -21947,7 +21947,8 @@
           52,
           106,
           820,
-          888
+          888,
+          892
         ],
         "tasks": [
           316
@@ -30172,7 +30173,8 @@
         "questions": [
           49,
           53,
-          890
+          890,
+          893
         ],
         "tasks": [
           497
@@ -49466,7 +49468,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "2026-12-30: tables, commands and access rules built (ADR-060); no client adapter or screen; SQL not run.",
+      "evidence": "2026-12-30: tables, commands and access rules built (ADR-060); no client adapter or screen; SQL not run. A saved copy does not keep the trainer's default portion.",
       "history": [
         {
           "date": "2026-12-30",

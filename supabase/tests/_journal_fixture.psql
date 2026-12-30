@@ -84,12 +84,12 @@ begin
     extensions.digest(p::text || '-token', 'sha256'), extensions.digest(p::text || '-code', 'sha256'),
     'accepted', now());
   insert into public.consent_relationships (id, client_id, trainer_id, invitation_id)
-  values (tap.jid(p, 'relationship'), p, tap.jid(p, 'trainer'), tap.jid(p, 'invitation'));
+  values (tap.jid(p, 'template-relationship'), p, tap.jid(p, 'trainer'), tap.jid(p, 'invitation'));
   insert into public.food_trainer_templates (id, trainer_id, name, basis, energy_unit, energy_value,
     created_operation_id)
   values (tap.jid(p, 'template'), tap.jid(p, 'trainer'), 'Terci', 'per_100_g', 'kcal', 60, gen_random_uuid());
   insert into public.food_trainer_template_sends (template_id, relationship_id, client_id, trainer_id)
-  values (tap.jid(p, 'template'), tap.jid(p, 'relationship'), p, tap.jid(p, 'trainer'));
+  values (tap.jid(p, 'template'), tap.jid(p, 'template-relationship'), p, tap.jid(p, 'trainer'));
 
   insert into public.strength_exercises (id, client_id, name, name_key) values (ex, p, 'Ramat', 'ramat');
   insert into public.strength_locations (id, client_id, name, name_key) values (place, p, 'Sala', 'sala');

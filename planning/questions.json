@@ -3950,6 +3950,24 @@
       "answeredOn": "2026-12-30",
       "was": [],
       "sources": []
+    },
+    {
+      "number": 892,
+      "title": "Task 317: a meal turned off for a weekday still counts in the day's equal kcal shares, so that day comes out under target. Should only the meals planned that day share the kcal?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 893,
+      "title": "Task 502: how many inquiries may one account send (for example one open inquiry per trainer)? No limit exists today.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

@@ -45,7 +45,9 @@ alter table public.food_trainer_template_sends enable row level security;
 grant select on public.food_trainer_templates, public.food_trainer_template_sends to authenticated;
 
 create policy food_trainer_template_sends_parties on public.food_trainer_template_sends for select to authenticated
-  using ((select auth.uid()) in (client_id, trainer_id));
+  using (trainer_id = (select auth.uid()) or (client_id = (select auth.uid()) and (select exists (
+    select 1 from public.identity_health_consents h
+    where h.account_id = (select auth.uid()) and h.withdrawn_at is null))));
 create policy food_trainer_templates_trainer_or_sent on public.food_trainer_templates for select to authenticated using (
   trainer_id = (select auth.uid())
   or exists (

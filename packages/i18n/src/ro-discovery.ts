@@ -31,6 +31,9 @@ export const roDiscovery = {
   'discovery.profile.failed': 'Profilul nu a fost salvat. Încearcă din nou.',
   'discovery.profile.changedElsewhere':
     'Profilul a fost schimbat pe alt dispozitiv. Acum vezi varianta nouă: verific-o și încearcă din nou.',
+  'discovery.profile.changedKept':
+    'Profilul a fost schimbat între timp. Textul tău este păstrat: verifică starea de sus și alege din nou.',
+  'discovery.profile.empty': '(gol)',
   'discovery.profile.linkHeading': 'Linkul profilului',
   'discovery.profile.link': 'Link',
   'discovery.profile.linkHint': 'Persoana care deschide linkul trebuie să fie conectată la Reps.',

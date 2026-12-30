@@ -12,7 +12,8 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 
 ## Clients
 
-web, android, ios. The 91 selected features are delivered on every listed client.
+web, android, ios. The 91 selected features are delivered on every listed client, except
+the gaps listed in `planning/test-gaps.md`.
 
 - android, ios: added by C5 on 2026-12-16 (ADR-032).
 

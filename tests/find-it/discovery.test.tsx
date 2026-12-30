@@ -199,6 +199,31 @@ describe('the editor', () => {
     expect(screen.getByText(tDiscovery('discovery.profile.statusPublished'))).toBeTruthy();
   });
 
+  test('a draft save over a version published elsewhere keeps my text and publishes nothing by itself', async () => {
+    const publish = fake(profile({ published: false }));
+    publish.mockResolvedValueOnce(stale);
+    const { user } = open();
+    await user.type(await field('discovery.profile.description'), ' Al meu');
+    await user.click(await button('discovery.profile.saveDraft'));
+    expect(await screen.findByText(tDiscovery('discovery.profile.changedKept'))).toBeTruthy();
+    expect((await field('discovery.profile.description')).value).toBe('Antrenez începători. Al meu');
+    expect(screen.queryByRole('button', { name: t('conflict.reapply') })).toBeNull();
+    expect(publish).toHaveBeenCalledTimes(1);
+  });
+
+  test('a withdrawal over a newer version never sends my unsaved text', async () => {
+    const publish = fake(profile({ published: true }));
+    publish.mockResolvedValueOnce(stale);
+    const { user } = open();
+    await user.type(await field('discovery.profile.description'), ' Al meu');
+    await user.click(await button('discovery.profile.unpublish'));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: tDiscovery('discovery.profile.unpublish') }));
+    expect(await screen.findByText(tDiscovery('discovery.profile.changedKept'))).toBeTruthy();
+    expect((await field('discovery.profile.description')).value).toBe('Antrenez începători. Al meu');
+    expect(publish).toHaveBeenCalledTimes(1);
+  });
+
   test('an unanswered publish is resent under the same operation id', async () => {
     const publish = fake(profile());
     publish.mockResolvedValueOnce(err({ kind: 'unconfirmed' }));

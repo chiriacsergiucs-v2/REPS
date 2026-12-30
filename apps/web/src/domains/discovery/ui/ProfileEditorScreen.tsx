@@ -81,7 +81,7 @@ export function ProfileEditorScreen(props: ProfileEditorScreenProps): ReactEleme
       <ScreenTitle>{tDiscovery('discovery.profile.editorTitle')}</ScreenTitle>
       {own.status === 'loading' ? <LoadingState rows={4} /> : null}
       {own.status === 'error' ? <ReadError text={readFailureText(own.error)} onRetry={reload} /> : null}
-      {own.status === 'ready' ? <Editor {...props} initial={own.value} /> : null}
+      {own.status === 'ready' ? <Editor key={accountId} {...props} initial={own.value} /> : null}
     </div>
   );
 }
@@ -151,12 +151,15 @@ function Editor({
     }
     const { current } = result.error;
     setSaved(current);
-    if (dirty && !sameProfileText(text, current)) {
+    const unsaved = dirty && !sameProfileText(text, current);
+    // Reapplying repeats the first press only while the status it was pressed on still holds. A withdrawal or a status
+    // changed elsewhere keeps the typed text and asks for a new press, so a draft is never published or sent unasked.
+    if (unsaved && action !== 'unpublish' && (current?.published ?? false) === published) {
       setConflict(action);
     } else {
       setConflict(null);
-      setText(profileText(current));
-      setFailure(tDiscovery('discovery.profile.changedElsewhere'));
+      if (!unsaved) setText(profileText(current));
+      setFailure(tDiscovery(unsaved ? 'discovery.profile.changedKept' : 'discovery.profile.changedElsewhere'));
     }
   };
 
@@ -255,9 +258,11 @@ function Pane({ text, published }: { text: ProfileText; published: boolean }): R
   return (
     <>
       <p>{tDiscovery(published ? 'discovery.profile.statusPublished' : 'discovery.profile.statusDraft')}</p>
-      {FIELDS.filter(({ field }) => text[field].trim() !== '').map(({ field }) => (
+      {FIELDS.map(({ field, label }) => (
         <p key={field} className="discovery__text">
-          {text[field]}
+          <strong>{tDiscovery(label)}</strong>
+          <br />
+          {text[field].trim() || tDiscovery('discovery.profile.empty')}
         </p>
       ))}
     </>

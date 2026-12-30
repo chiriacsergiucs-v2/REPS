@@ -196,6 +196,7 @@
 | SCR-144 | AI nutrition coach and guidance | not designed | coaching | F-146 | planned |
 | SCR-145 | Inquiries with accept or decline | not designed | discovery | F-078 | planned |
 | SCR-146 | Today checklist | `/jurnal/lista` | composition | F-109 | page |
+| SCR-147 | Body-stat calculator | `/cont/calculator-corporal` | body | F-141 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -4387,3 +4388,15 @@ Total: 826 keys; 745 proposed copy, 71 approved by the owner, 10 observed in the
   trimisă. Încearcă din nou când ai internet."; stale or missing item is said and the list is reread.
 - **Accessibility:** buttons are named with their item (repeated labels get an ordinal) and carry `aria-pressed`; the
   state is always text.
+
+## SCR-147 Body-stat calculator
+
+- **Objective:** estimate body mass index, basal metabolic rate (Mifflin-St Jeor) and daily calorie need (Task 349,
+  Question 109). Nothing is saved.
+- **Features:** behind F-141. **Route:** RT-111 (signed in). **Entry:** the "Calculator corporal" row on the body
+  measurements screen.
+- **Layout:** drawn from the design system: "Înapoi", h1, fields age, height, weight, sex, activity factor,
+  "Calculează", then the three results. One column at phone and desktop width.
+- **States:** a bad field shows its own message and takes focus, no value is clamped; a formula result of zero or less
+  is said, not replaced; a changed field drops the results.
+- **Accessibility:** labelled fields and radiogroups; results are announced in a `status` region.

@@ -1,4 +1,4 @@
-// Add or edit one measurement (Task 357, F-140): kind, value and journal date. A refusal is shown by its typed code;
+// Add or edit one measurement (Task 357, F-141): kind, value and journal date. A refusal is shown by its typed code;
 // nothing is clamped (QG-15).
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { valueText } from '@reps/app-core/body';

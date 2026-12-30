@@ -1,4 +1,4 @@
--- body_measurement_entries (Task 355; ADR-058, owner decisions 2026-12-30). Owner-only: no trainer policy and no
+-- body_measurement_entries (Task 355; ADR-059, owner decisions 2026-12-30). Owner-only: no trainer policy and no
 -- can_read call (ADR-025). Reads go through row-level security and need current health consent (ADR-044); writes go
 -- only through the two commands below, each with an operation receipt, gated by ADR-028. Forward-only (QG-10).
 
@@ -219,7 +219,7 @@ begin
       from pg_catalog.pg_class c
       join pg_catalog.pg_namespace n on n.oid = c.relnamespace
       join pg_catalog.pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
-     where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname ~ '^(food|strength|transfer|body)_'
+     where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname ~ '^(food|strength|transfer|health|body)_'
      group by c.relname
     having bool_or(a.attname = 'client_id')
      order by c.relname

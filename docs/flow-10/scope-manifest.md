@@ -127,7 +127,7 @@ A change to any frozen source after this point goes through impact analysis
 | F-137 | Share a day or meal as an image | composition | v1-standalone | 0 |
 | F-138 | Cross-platform Premium entitlement | composition | v1-standalone | 0 |
 | F-139 | Friends and support groups | social | v1-standalone | 0 |
-| F-140 | Body measurements | body | v1-standalone | 0 |
+| F-141 | Body measurements | body | v1-standalone | 0 |
 
 ## Revised plan
 
@@ -176,6 +176,6 @@ A release is accepted when every listed AC holds and every listed test passes on
 
 ## Caveats
 
-- 56 of 92 selected features list no acceptance criteria yet (F-005, F-009, F-012, F-015, F-030, F-036, F-038, F-039, F-040, F-052, F-054, F-072, F-073, F-076, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139, F-140). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.
-- 46 selected features carry confidence low in the feature register (F-007, F-038, F-052, F-098, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139, F-140): treat their scope text as provisional.
+- 56 of 92 selected features list no acceptance criteria yet (F-005, F-009, F-012, F-015, F-030, F-036, F-038, F-039, F-040, F-052, F-054, F-072, F-073, F-076, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139, F-141). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.
+- 46 selected features carry confidence low in the feature register (F-007, F-038, F-052, F-098, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139, F-141): treat their scope text as provisional.
 - F-120, F-122: Need the native shell (Question 83, open) for the tablet layout check and the home-screen widget; until the owner answers Question 83 they cannot be delivered on android and ios, so the client statement above holds for them only after that answer (ADR-034).

@@ -51,7 +51,7 @@ const JOURNAL_ROOTS: ReadonlyArray<string> = [
   ...(__FEATURE_F_017__ && __FEATURE_F_018__ ? [PATHS.weekly, PATHS.history] : []),
   ...(__FEATURE_F_023__ ? ['/cont/import'] : []),
   ...(__FEATURE_F_126__ ? ['/cont/activitati'] : []),
-  ...(__FEATURE_F_140__ ? ['/cont/masuratori'] : []),
+  ...(__FEATURE_F_141__ ? ['/cont/masuratori'] : []),
 ];
 
 export function isJournalPath(path: string): boolean {

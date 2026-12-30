@@ -1,3 +1,3 @@
-// body web composition (ADR-032, ADR-058): the platform-neutral model and data come from @reps/domain-body.
+// body web composition (ADR-032, ADR-059): the platform-neutral model and data come from @reps/domain-body.
 export * from '@reps/domain-body';
 export { MeasurementEntryScreen, MeasurementListScreen } from './ui/index.ts';

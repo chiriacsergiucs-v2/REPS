@@ -872,10 +872,10 @@ account id is answered. No health consent is needed. Migrations `20261231161000`
 | C-SO-14 | `overview` | query | signed-in | `()` → `{ code \| null; friends: { friendshipId; state: 'pending' \| 'accepted'; requestedByMe; visibility; name \| null }[]; groups: { groupId; name; role; state }[]; blocked: { blockId; createdAt }[] }`; a received request shows its sender's name when the sender chose to share it; `blocked` lists only blocks the caller placed | `Unauthenticated` | Own rows | — | `social_overview` | — |
 | C-SO-15 | `getGroup` | query | member | `{ groupId }` → `{ groupId; name; role; members: { role; state; isMe; memberId \| null (owner only); name \| null }[] }`; invited rows are listed to the owner only | `NotFound`, `Unauthenticated` | Members only | — | `social_get_group` | — |
 
-### 2.10 body (F-140)
+### 2.10 body (F-141)
 
-Body measurements (Epic 134, ADR-058): owner-only, no trainer read. `MeasurementKind = 'waist' \| 'hips' \| 'chest' \|
-'upper_arm' \| 'thigh' \| 'neck' \| 'body_fat'`; lengths are in `cm`, body fat in `%`. Migration `20261231440000`.
+Body measurements (Epic 134, ADR-059): owner-only, no trainer read. `MeasurementKind = 'waist' \| 'hips' \| 'chest' \|
+'upper_arm' \| 'thigh' \| 'neck' \| 'body_fat'`; lengths are in `cm`, body fat in `%`. Migration `20261231450000`.
 
 | ID | Name | Kind | Actor | Input → Output | Errors | Authorization | Idempotency | Implementation | ACs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

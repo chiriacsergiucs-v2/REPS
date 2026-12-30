@@ -77,7 +77,7 @@ const SocialRoute = __FEATURE_F_139__
 const DiscoveryRoute = __FEATURE_F_076__
   ? lazyRoute(() => import('./screens-discovery.tsx').then((m) => m.DiscoveryRoute))
   : null;
-const BodyRoute = __FEATURE_F_140__ ? lazyRoute(() => import('./screens-body.tsx').then((m) => m.BodyRoute)) : null;
+const BodyRoute = __FEATURE_F_141__ ? lazyRoute(() => import('./screens-body.tsx').then((m) => m.BodyRoute)) : null;
 const AdminRoute = lazyRoute(() => import('./screens-admin.tsx').then((m) => m.AdminRoute));
 
 /** Loads every route chunk now (tests render routes synchronously after it). */
@@ -164,7 +164,7 @@ const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
   ...(__FEATURE_F_126__ ? [{ to: href('/cont/activitati'), labelKey: 'activitySource.accountLink' } as const] : []),
   ...(__FEATURE_F_139__ ? [{ to: href(SOCIAL_PATHS.friends), labelKey: 'account.social' } as const] : []),
   ...(__FEATURE_F_076__ ? [{ to: href(DISCOVERY_PATHS.editor), labelKey: 'account.trainerProfile' } as const] : []),
-  ...(__FEATURE_F_140__ ? [{ to: href(BODY_PATHS.measurements), labelKey: 'account.body' } as const] : []),
+  ...(__FEATURE_F_141__ ? [{ to: href(BODY_PATHS.measurements), labelKey: 'account.body' } as const] : []),
   { to: href('/design/'), labelKey: 'account.design' },
   { to: href(PATHS.privacy), labelKey: 'legal.privacyLink' },
   { to: href(PATHS.about), labelKey: 'legal.aboutLink' },

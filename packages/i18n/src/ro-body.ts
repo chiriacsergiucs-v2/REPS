@@ -1,5 +1,5 @@
 // Romanian text of the body measurement screens (Task 357, Epic 134). All PROPOSED, for the copy review. Kept out of
-// the merged `ro` table and loaded with the body route chunk, so it leaves a build without F-140 (T-201).
+// the merged `ro` table and loaded with the body route chunk, so it leaves a build without F-141 (T-201).
 import { fill, type Params } from './index.ts';
 
 export const roBody = {

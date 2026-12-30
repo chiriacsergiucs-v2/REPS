@@ -2484,7 +2484,7 @@
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
-          "text": "| PF-132 | Public trainer profile and offers | 4 | PF-088 | PF-133, PF-134, PF-137, PF-138, PF-139, PF-140, PF-141, PF-142, PF-143 | PF-134, PF-135 | PF-088: F-076 depends on F-001 (line 86), accounts; soft: later discovery rows use the profile, arrow reversed |"
+          "text": "| PF-132 | Public trainer profile and offers | 4 | PF-088 | PF-133, PF-134, PF-137, PF-138, PF-139, PF-141, PF-141, PF-142, PF-143 | PF-134, PF-135 | PF-088: F-076 depends on F-001 (line 86), accounts; soft: later discovery rows use the profile, arrow reversed |"
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
@@ -2905,40 +2905,40 @@
       "history": [],
       "was": [
         "F-086",
-        "PF-140"
+        "PF-141"
       ],
       "sources": [
         {
           "file": "docs/research/reps-feature-proposals.md",
-          "text": "| PF-140 | new, beyond the competition | none (beyond the competition) | commerce | in register | F-086 | not selected | Register row 'Course with lessons' (deferred); no catalogue row matches it (register `feature-register.md:96`; domain `domains.md:54`) | no (none in snapshot) |"
+          "text": "| PF-141 | new, beyond the competition | none (beyond the competition) | commerce | in register | F-086 | not selected | Register row 'Course with lessons' (deferred); no catalogue row matches it (register `feature-register.md:96`; domain `domains.md:54`) | no (none in snapshot) |"
         },
         {
           "file": "docs/research/reps-feature-proposals.md",
-          "text": "#### PF-140 Course with lessons\n\n- Plain explanation: A client buys a course and gets access to its published lessons. Expiry and refunds follow the\n  terms shown when they bought.\n- Technical summary: Commerce domain (deferred). The register row depends on F-082 and F-076 and needs video storage\n  as an external dependency. Terms at purchase time must be kept with the purchase.\n- Possible implementation: Lives in `src/domains/commerce` with tables `commerce_courses`, `commerce_lessons` and\n  entitlements (F-082), and a signed read of lesson media from private storage. The snapshot has no storage buckets;\n  Supabase Storage access control by row-level policies was read in the verified table. Terms are stored as a snapshot\n  on the purchase row. Keys `commerce.course.*`. No new dependency. Needs ADR (payments, video storage and delivery,\n  new origin if a video host is used).\n- Evidence: The deferred register row F-086 (`feature-register.md:96`); the catalogue has coach content inside a\n  subscription but no sale of a course by a trainer (not recorded in the research).\n- Dependencies: PF-132 (F-086 depends on F-082, F-076, register line 96), PF-083 (maps F-082, content library and\n  entitlements), PF-087 (maps F-081, payments), PF-141 (shares the private-storage read). Register: F-082 depends on\n  F-081 (line 92). Prerequisites: video storage, a payment provider, and the OD-1 plan (accepted by the owner\n  2026-12-09; payment remains an owner action, OA-01; ADR-005 lists 1 GB file storage on Free).\n- Conflicts: Scope (CLAUDE.md Scope; 7.2 item 7): not selected, and the register classifies it as deferred (phase 2 or\n  3 after the private pilot, register lines 306 to 319). ADR-021 Files: \"no private files in V1; if added,\n  permission-checked delivery\". Network (CLAUDE.md; QG-08, EN-5): a video host is a new origin. Authorization: signed\n  lesson reads must be decided in the database (QG-13). Facts: refund and expiry terms are not recorded.\n- Needs ADR: yes. Triggers (7.2 item 1): payments, private file storage and delivery, and a new origin if a host is\n  used. Owner item: yes, provider, storage plan (OD-1 was accepted by the owner 2026-12-09; payment remains an owner\n  action, OA-01) and spending.\n- Effort: 56 (basis: 3 tables, 1 function, 1 policy set, 1 text key group, 2 external services or libraries, 1 test\n  kind, 1 unknown)"
+          "text": "#### PF-141 Course with lessons\n\n- Plain explanation: A client buys a course and gets access to its published lessons. Expiry and refunds follow the\n  terms shown when they bought.\n- Technical summary: Commerce domain (deferred). The register row depends on F-082 and F-076 and needs video storage\n  as an external dependency. Terms at purchase time must be kept with the purchase.\n- Possible implementation: Lives in `src/domains/commerce` with tables `commerce_courses`, `commerce_lessons` and\n  entitlements (F-082), and a signed read of lesson media from private storage. The snapshot has no storage buckets;\n  Supabase Storage access control by row-level policies was read in the verified table. Terms are stored as a snapshot\n  on the purchase row. Keys `commerce.course.*`. No new dependency. Needs ADR (payments, video storage and delivery,\n  new origin if a video host is used).\n- Evidence: The deferred register row F-086 (`feature-register.md:96`); the catalogue has coach content inside a\n  subscription but no sale of a course by a trainer (not recorded in the research).\n- Dependencies: PF-132 (F-086 depends on F-082, F-076, register line 96), PF-083 (maps F-082, content library and\n  entitlements), PF-087 (maps F-081, payments), PF-141 (shares the private-storage read). Register: F-082 depends on\n  F-081 (line 92). Prerequisites: video storage, a payment provider, and the OD-1 plan (accepted by the owner\n  2026-12-09; payment remains an owner action, OA-01; ADR-005 lists 1 GB file storage on Free).\n- Conflicts: Scope (CLAUDE.md Scope; 7.2 item 7): not selected, and the register classifies it as deferred (phase 2 or\n  3 after the private pilot, register lines 306 to 319). ADR-021 Files: \"no private files in V1; if added,\n  permission-checked delivery\". Network (CLAUDE.md; QG-08, EN-5): a video host is a new origin. Authorization: signed\n  lesson reads must be decided in the database (QG-13). Facts: refund and expiry terms are not recorded.\n- Needs ADR: yes. Triggers (7.2 item 1): payments, private file storage and delivery, and a new origin if a host is\n  used. Owner item: yes, provider, storage plan (OD-1 was accepted by the owner 2026-12-09; payment remains an owner\n  action, OA-01) and spending.\n- Effort: 56 (basis: 3 tables, 1 function, 1 policy set, 1 text key group, 2 external services or libraries, 1 test\n  kind, 1 unknown)"
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
-          "text": "| PF-140 | Course with lessons | 5 | PF-083, PF-087, PF-132 | PF-142 | PF-141 | PF-132: F-086 depends on F-076 (line 96); PF-083: F-086 depends on F-082 (line 96), content library mapped by PF-083; PF-087: F-082 depends on F-081 (line 92), payments mapped by PF-087; soft: shares the private-storage read (mutual) |"
+          "text": "| PF-141 | Course with lessons | 5 | PF-083, PF-087, PF-132 | PF-142 | PF-141 | PF-132: F-086 depends on F-076 (line 96); PF-083: F-086 depends on F-082 (line 96), content library mapped by PF-083; PF-087: F-082 depends on F-081 (line 92), payments mapped by PF-087; soft: shares the private-storage read (mutual) |"
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
-          "text": "| PF-140 | Course with lessons | 56 | not selected |"
+          "text": "| PF-141 | Course with lessons | 56 | not selected |"
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
-          "text": "| PF-140 | 4 | 56 | 56 |"
+          "text": "| PF-141 | 4 | 56 | 56 |"
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
-          "text": "| PF-140 | PM-09 | PT-1046, PT-1047, PT-1048, PT-1049 | 4 | 56 | 56 |"
+          "text": "| PF-141 | PM-09 | PT-1046, PT-1047, PT-1048, PT-1049 | 4 | 56 | 56 |"
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
-          "text": "#### PF-140 Course with lessons"
+          "text": "#### PF-141 Course with lessons"
         },
         {
           "file": "docs/research/reps-feature-proposals.md",
-          "text": "| PF-140 | Course with lessons | 56 |"
+          "text": "| PF-141 | Course with lessons | 56 |"
         }
       ]
     },
@@ -2969,11 +2969,11 @@
         },
         {
           "file": "docs/research/reps-feature-proposals.md",
-          "text": "#### PF-141 Standalone video purchase\n\n- Plain explanation: A client buys one technique video and opens it from their library after the payment is confirmed.\n  It is a proposal only: the register row is not selected and nothing of it is built.\n- Technical summary: Commerce domain (deferred). The register row depends on F-082 and F-076 and needs video storage;\n  a confirmed payment grants exactly one license. Granting must be idempotent so a repeated payment message gives one\n  license.\n- Possible implementation: Lives in `src/domains/commerce` with the video entitlement of F-082 and the same\n  private-storage read as F-086. The grant function is called by the payment confirmation (F-081) with the provider's\n  event id as the operation id, so repeats do nothing. Keys `commerce.video.*`. No new dependency. Needs ADR with\n  F-086.\n- Evidence: The deferred register row F-087 (`feature-register.md:97`); not recorded in the research.\n- Dependencies: PF-140 (shares the storage read; F-087 depends on F-082, F-076, register line 97), PF-083 (maps\n  F-082), PF-087 (maps F-081, the payment confirmation that calls the grant), PF-132. Register: F-082 depends on\n  F-081. Prerequisites: payment provider and video storage (owner).\n- Conflicts: Scope (CLAUDE.md Scope; 7.2 item 7): not selected, and the register classifies it as deferred (phase 2 or\n  3 after the private pilot, register lines 306 to 319). Network (CLAUDE.md; EN-5): the provider event arrives as an\n  inbound call to a server function, a path no ADR defines. ADR-021 Files and QG-13 apply to the private media.\n  Idempotent grant by event id follows ADR-010.\n- Needs ADR: yes, with PF-140 (7.2 item 1: payments, private storage, network boundary). Owner item: yes, provider\n  account and spending.\n- Effort: 37 (basis: 1 table, 1 function, 1 text key group, 2 external services or libraries, 1 test kind, 1 unknown)"
+          "text": "#### PF-141 Standalone video purchase\n\n- Plain explanation: A client buys one technique video and opens it from their library after the payment is confirmed.\n  It is a proposal only: the register row is not selected and nothing of it is built.\n- Technical summary: Commerce domain (deferred). The register row depends on F-082 and F-076 and needs video storage;\n  a confirmed payment grants exactly one license. Granting must be idempotent so a repeated payment message gives one\n  license.\n- Possible implementation: Lives in `src/domains/commerce` with the video entitlement of F-082 and the same\n  private-storage read as F-086. The grant function is called by the payment confirmation (F-081) with the provider's\n  event id as the operation id, so repeats do nothing. Keys `commerce.video.*`. No new dependency. Needs ADR with\n  F-086.\n- Evidence: The deferred register row F-087 (`feature-register.md:97`); not recorded in the research.\n- Dependencies: PF-141 (shares the storage read; F-087 depends on F-082, F-076, register line 97), PF-083 (maps\n  F-082), PF-087 (maps F-081, the payment confirmation that calls the grant), PF-132. Register: F-082 depends on\n  F-081. Prerequisites: payment provider and video storage (owner).\n- Conflicts: Scope (CLAUDE.md Scope; 7.2 item 7): not selected, and the register classifies it as deferred (phase 2 or\n  3 after the private pilot, register lines 306 to 319). Network (CLAUDE.md; EN-5): the provider event arrives as an\n  inbound call to a server function, a path no ADR defines. ADR-021 Files and QG-13 apply to the private media.\n  Idempotent grant by event id follows ADR-010.\n- Needs ADR: yes, with PF-141 (7.2 item 1: payments, private storage, network boundary). Owner item: yes, provider\n  account and spending.\n- Effort: 37 (basis: 1 table, 1 function, 1 text key group, 2 external services or libraries, 1 test kind, 1 unknown)"
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
-          "text": "| PF-141 | Standalone video purchase | 5 | PF-083, PF-087, PF-132 | PF-142 | PF-140 | PF-083: F-087 depends on F-082 (line 97); PF-087: payment confirmation calls the grant; PF-132: F-087 depends on F-076 (line 97); soft: shares the storage read (mutual) |"
+          "text": "| PF-141 | Standalone video purchase | 5 | PF-083, PF-087, PF-132 | PF-142 | PF-141 | PF-083: F-087 depends on F-082 (line 97); PF-087: payment confirmation calls the grant; PF-132: F-087 depends on F-076 (line 97); soft: shares the storage read (mutual) |"
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
@@ -3022,11 +3022,11 @@
         },
         {
           "file": "docs/research/reps-feature-proposals.md",
-          "text": "#### PF-142 Bundle (service + video package)\n\n- Plain explanation: A trainer sells a service together with videos as one package. A package may add further\n  sessions.\n- Technical summary: Commerce domain (deferred). The register row depends on F-079 and F-082 and on calendar, payments\n  and licensing together, so it is the last of the commerce rows to be buildable. Nothing of it is in the snapshot and\n  the register row is not selected.\n- Possible implementation: Lives in `src/domains/commerce` as an offer with lines that reference a service offer and\n  video entitlements; one purchase creates a booking right and a license in one transaction. Keys `commerce.bundle.*`.\n  No new dependency. Needs ADR with F-083 and F-086; it adds no new technology of its own.\n- Evidence: The deferred register row F-088 (`feature-register.md:98`); the problem text is `Trainers reuse materials\n  after a session` (`docs/flow-02/features.json`); not recorded in the research.\n- Dependencies: PF-135 and PF-140/PF-141 (F-088 depends on F-079, F-082, register line 98), PF-137 and PF-138 (the\n  service offers a bundle references), PF-087 (maps F-081), PF-132. Register: F-082 depends on F-081; F-079 on F-078.\n  Prerequisites: calendar, payment and licensing together (register note line 318).\n- Conflicts: Scope (CLAUDE.md Scope; 7.2 item 7): not selected, and the register classifies it as deferred (phase 2 or\n  3 after the private pilot, register lines 306 to 319). Boundary: commerce may import discovery and identity only, so\n  a booking right from discovery fits, but the one-transaction purchase spans two domains' tables (EN-8) [VERIFY which\n  edge the SQL follows]. No other collision beyond those of its parents.\n- Needs ADR: yes, with PF-137 and PF-140 (7.2 item 1 and ADR-022). Owner item: yes, commercial rules and spending.\n- Effort: 19 (basis: 1 table, 1 text key group, 1 test kind, 2 unknowns)"
+          "text": "#### PF-142 Bundle (service + video package)\n\n- Plain explanation: A trainer sells a service together with videos as one package. A package may add further\n  sessions.\n- Technical summary: Commerce domain (deferred). The register row depends on F-079 and F-082 and on calendar, payments\n  and licensing together, so it is the last of the commerce rows to be buildable. Nothing of it is in the snapshot and\n  the register row is not selected.\n- Possible implementation: Lives in `src/domains/commerce` as an offer with lines that reference a service offer and\n  video entitlements; one purchase creates a booking right and a license in one transaction. Keys `commerce.bundle.*`.\n  No new dependency. Needs ADR with F-083 and F-086; it adds no new technology of its own.\n- Evidence: The deferred register row F-088 (`feature-register.md:98`); the problem text is `Trainers reuse materials\n  after a session` (`docs/flow-02/features.json`); not recorded in the research.\n- Dependencies: PF-135 and PF-141/PF-141 (F-088 depends on F-079, F-082, register line 98), PF-137 and PF-138 (the\n  service offers a bundle references), PF-087 (maps F-081), PF-132. Register: F-082 depends on F-081; F-079 on F-078.\n  Prerequisites: calendar, payment and licensing together (register note line 318).\n- Conflicts: Scope (CLAUDE.md Scope; 7.2 item 7): not selected, and the register classifies it as deferred (phase 2 or\n  3 after the private pilot, register lines 306 to 319). Boundary: commerce may import discovery and identity only, so\n  a booking right from discovery fits, but the one-transaction purchase spans two domains' tables (EN-8) [VERIFY which\n  edge the SQL follows]. No other collision beyond those of its parents.\n- Needs ADR: yes, with PF-137 and PF-141 (7.2 item 1 and ADR-022). Owner item: yes, commercial rules and spending.\n- Effort: 19 (basis: 1 table, 1 text key group, 1 test kind, 2 unknowns)"
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
-          "text": "| PF-142 | Bundle (service + video package) | 8 | PF-087, PF-132, PF-135, PF-137, PF-138, PF-140, PF-141 | — | — | PF-135: F-088 depends on F-079 (line 98); PF-140: F-088 depends on F-082 (line 98), course content; PF-141: F-088 depends on F-082 (line 98), video content; PF-137: the bundle references the service offer; PF-138: the bundle references the service offer; PF-087: payment F-081; PF-132: profile and offers |"
+          "text": "| PF-142 | Bundle (service + video package) | 8 | PF-087, PF-132, PF-135, PF-137, PF-138, PF-141, PF-141 | — | — | PF-135: F-088 depends on F-079 (line 98); PF-141: F-088 depends on F-082 (line 98), course content; PF-141: F-088 depends on F-082 (line 98), video content; PF-137: the bundle references the service offer; PF-138: the bundle references the service offer; PF-087: payment F-081; PF-132: profile and offers |"
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
@@ -5221,7 +5221,7 @@
       "number": 134,
       "title": "Body measurements",
       "summary": "The person writes down body measurements and sees how they change over time. Eat & Track and Lose It! list body measurements, and a Lose It! story adds water and sleep to the set the person can log (lines 179, 360, 1480, 1531).",
-      "feature": "F-140",
+      "feature": "F-141",
       "questions": [
         49,
         50,
@@ -5236,7 +5236,7 @@
       "history": [],
       "was": [
         "PF-041",
-        "F-140"
+        "F-141"
       ],
       "sources": [
         {
@@ -7516,7 +7516,7 @@
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
-          "text": "| PF-083 | Nutrition coach content | 0 | — | PF-140, PF-141 | PF-069, PF-082, PF-087, PF-090 | soft: cheapest slice needs no commerce; recipe content, entitlement gating and the AI coach are conditional or optional |"
+          "text": "| PF-083 | Nutrition coach content | 0 | — | PF-141, PF-141 | PF-069, PF-082, PF-087, PF-090 | soft: cheapest slice needs no commerce; recipe content, entitlement gating and the AI coach are conditional or optional |"
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
@@ -7740,7 +7740,7 @@
         },
         {
           "file": "docs/research/reps-implementation-plan.md",
-          "text": "| PF-087 | Pro trial, subscriptions and onboarding walkthrough | 1 | PF-086, PF-092 | PF-090, PF-091, PF-137, PF-138, PF-139, PF-140, PF-141, PF-142, PF-143 | PF-090, PF-091, PF-096 | PF-086: commerce_entitlements.plan_code refers to the plans entry; PF-092: the two-week notification re-prompt depends on the reminder entry; soft: PF-090/PF-091 build on this entitlement table; PF-096 first-run state is not needed for the walkthrough flag on identity_profiles |"
+          "text": "| PF-087 | Pro trial, subscriptions and onboarding walkthrough | 1 | PF-086, PF-092 | PF-090, PF-091, PF-137, PF-138, PF-139, PF-141, PF-141, PF-142, PF-143 | PF-090, PF-091, PF-096 | PF-086: commerce_entitlements.plan_code refers to the plans entry; PF-092: the two-week notification re-prompt depends on the reminder entry; soft: PF-090/PF-091 build on this entitlement table; PF-096 first-run state is not needed for the walkthrough flag on identity_profiles |"
         },
         {
           "file": "docs/research/reps-implementation-plan.md",

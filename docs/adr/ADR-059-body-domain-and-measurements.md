@@ -1,4 +1,4 @@
-# ADR-058 Body domain and body measurements
+# ADR-059 Body domain and body measurements
 
 - **Status:** Accepted (owner, 2026-12-30)
 - **Tasks:** 350, 355, 356, 357. **Relates to:** ADR-022 (domain boundaries), ADR-025 (additive owner-only tables),
@@ -19,7 +19,7 @@ entries will need the same home.
 
 ## Decision
 
-1. `packages/domain-body` (model and data) and the screens of both apps form the `body` domain (feature F-140). It has
+1. `packages/domain-body` (model and data) and the screens of both apps form the `body` domain (feature F-141). It has
    no V1 TypeScript edge.
 2. `body_measurement_entries` is an owner-only table (ADR-025): row-level security, no client write grant, writes only
    through `body_save_measurement` and `body_set_measurement_deleted` with operation receipts.

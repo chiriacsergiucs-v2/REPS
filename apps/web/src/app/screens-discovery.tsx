@@ -9,12 +9,10 @@ import {
   InquiryForm,
   ProfileEditorScreen,
   searchData,
-  TrainerProfileScreen,
-  TrainerSearchScreen,
-  ProfileEditorScreen,
   ShareLandingScreen,
   shareLinkData,
   TrainerProfileScreen,
+  TrainerSearchScreen,
 } from '../domains/discovery/index.ts';
 import { WithBack } from './BackButton.tsx';
 import { NotFound } from './NotFound.tsx';
@@ -43,6 +41,12 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
     );
   }
   if (routeId === 'RT-106') {
+    return (
+      <WithBack parent={PATHS.account}>
+        <TrainerSearchScreen data={searchData} profileHref={profileHref} />
+      </WithBack>
+    );
+  }
   if (__FEATURE_F_078__ && routeId === 'RT-107') {
     return (
       <WithBack parent={PATHS.account}>
@@ -53,13 +57,6 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
           connectionsHref={href('/conexiuni')}
           pendingHref={__FEATURE_F_020__ && __FEATURE_F_067__ ? href('/conexiuni/invitatii') : null}
         />
-      </WithBack>
-    );
-  }
-  if (routeId === 'RT-102') {
-    return (
-      <WithBack parent={PATHS.account}>
-        <TrainerSearchScreen data={searchData} profileHref={profileHref} />
       </WithBack>
     );
   }

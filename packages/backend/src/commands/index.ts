@@ -218,7 +218,9 @@ export type CommandName =
   | 'discovery_comment_post'
   | 'discovery_save_post'
   | 'discovery_follow_author'
-  | 'discovery_report_post';
+  | 'discovery_report_post'
+  | 'discovery_create_share_link'
+  | 'discovery_continue_from_share';
 
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
 export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;

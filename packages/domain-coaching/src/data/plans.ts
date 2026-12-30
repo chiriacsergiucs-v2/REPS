@@ -94,11 +94,7 @@ export const coachingPlans: CoachingPlans = {
       opts,
     ),
   unassignPlan: ({ assignmentId }, opts) =>
-    runCommand<{ assignmentId: Uuid }, PlanError>(
-      'coaching_unassign_plan',
-      { p_assignment_id: assignmentId },
-      opts,
-    ),
+    runCommand<{ assignmentId: Uuid }, PlanError>('coaching_unassign_plan', { p_assignment_id: assignmentId }, opts),
   async listAssignedWorkouts({ clientId }) {
     const assignments = await query<PlanAssignment>('coaching_plan_assignments', ASSIGNMENT_COLUMNS, {
       client_id: clientId,

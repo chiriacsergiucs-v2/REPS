@@ -151,7 +151,11 @@ function Composer({
 
   const errorOf = (field: PostField): { error?: string } => {
     const problem = problems.find((p) => p.field === field);
-    return problem ? { error: tCommunity(problem.messageKey, { max: String(POST_MAX[field]) }) } : {};
+    if (!problem) return {};
+    const key = problem.messageKey as 'community.error.required' | 'community.error.tooLong';
+    return {
+      error: key === 'community.error.tooLong' ? tCommunity(key, { max: String(POST_MAX[field]) }) : tCommunity(key),
+    };
   };
   const locked = running !== null || done;
 
@@ -160,10 +164,7 @@ function Composer({
       <p>{tCommunity('community.audience')}</p>
       {saved ? (
         <p>
-          <StatusTag
-            tone={published ? 'ok' : 'neutral'}
-            text={tCommunity(`community.status.${saved.status}`)}
-          />
+          <StatusTag tone={published ? 'ok' : 'neutral'} text={tCommunity(`community.status.${saved.status}`)} />
         </p>
       ) : null}
       <div ref={box} className="discovery__section">
@@ -205,12 +206,7 @@ function Composer({
         />
       ) : (
         <div className="discovery__actions">
-          <Button
-            variant="primary"
-            onPress={() => void save(true, saved)}
-            busy={running === 'publish'}
-            locked={locked}
-          >
+          <Button variant="primary" onPress={() => void save(true, saved)} busy={running === 'publish'} locked={locked}>
             {tCommunity(published ? 'community.composer.saveChanges' : 'community.composer.publish')}
           </Button>
           {published ? (

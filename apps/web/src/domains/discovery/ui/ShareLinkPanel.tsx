@@ -48,13 +48,7 @@ export function ShareLinkPanel({ data, excluded, linkOf }: ShareLinkPanelProps):
       <p className="field__hint">{tS5('share.link.hint')}</p>
       {link ? (
         <>
-          <TextField
-            label={tS5('share.link.label')}
-            value={link}
-            onChange={() => undefined}
-            readOnly
-            multiline
-          />
+          <TextField label={tS5('share.link.label')} value={link} onChange={() => undefined} readOnly multiline />
           <div className="discovery__actions">
             <Button variant="secondary" onPress={() => void onCopy(link)}>
               {tS5('share.link.copy')}

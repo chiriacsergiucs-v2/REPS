@@ -5,11 +5,7 @@ import { EMPTY_PERSONAL_FOOD, PERSONAL_FOOD_BASES } from '@reps/app-core/food-fo
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tS4 } from '@reps/i18n/screens-s4';
-import {
-  validatePersonalFood,
-  type PersonalFoodDraft,
-  type PersonalFoodField,
-} from '@reps/domain-food/model';
+import { validatePersonalFood, type PersonalFoodDraft, type PersonalFoodField } from '@reps/domain-food/model';
 import type { FoodTemplate, FoodTemplateInput, FoodTemplates } from '@reps/domain-food';
 import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import type { AccountId } from '@reps/shared/ids';
@@ -108,7 +104,7 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
                     <Checkbox
                       key={client.id}
                       label={client.label}
-                      accessibleName={`${client.label}, ${template.name}`}
+                      accessibleName={[client.label, template.name].join(', ')}
                       locked={command.busy}
                       checked={sends.value.some((s) => s.templateId === template.id && s.clientId === client.id)}
                       onChange={(send) => void toggle(template, client.id, send)}

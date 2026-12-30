@@ -47,7 +47,7 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
     return (
       <WithBack parent={COMMUNITY_PATHS.feed}>
         <CommunityPostScreen
-          key={`${accountId ?? ''}/${postId.value}`}
+          key={(accountId ?? '') + '/' + postId.value}
           data={communityData}
           postId={postId.value}
           accountId={accountId}

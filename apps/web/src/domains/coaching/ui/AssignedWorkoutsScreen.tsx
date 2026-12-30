@@ -6,14 +6,7 @@ import type { AssignedWorkout, CoachingPlans, PlanExercise } from '@reps/domain-
 import { formatCivilDate, formatDecimal } from '@reps/i18n';
 import { tS4 } from '@reps/i18n/screens-s4';
 import type { AccountId } from '@reps/shared/ids';
-import {
-  EmptyState,
-  LoadingState,
-  ReadError,
-  readFailureText,
-  ScreenTitle,
-  useLoad,
-} from '../../../ui-kit/index.ts';
+import { EmptyState, LoadingState, ReadError, readFailureText, ScreenTitle, useLoad } from '../../../ui-kit/index.ts';
 import './coaching.css';
 
 const exerciseText = (e: PlanExercise): string => {
@@ -23,10 +16,16 @@ const exerciseText = (e: PlanExercise): string => {
     : tS4('assigned.exercise', params);
 };
 
-export function AssignedWorkoutsScreen({ data, accountId }: { data: CoachingPlans; accountId: AccountId }): ReactElement {
+export function AssignedWorkoutsScreen({
+  data,
+  accountId,
+}: {
+  data: CoachingPlans;
+  accountId: AccountId;
+}): ReactElement {
   const read = useCallback(() => data.listAssignedWorkouts({ clientId: accountId }), [data, accountId]);
   const [loaded, reload] = useLoad(read);
-  const weeks = new Map<string, AssignedWorkout[]>();
+  const weeks = new Map<AssignedWorkout['countedWeek'], AssignedWorkout[]>();
   if (loaded.status === 'ready') {
     for (const workout of [...loaded.value].sort((a, b) => b.countedWeek.localeCompare(a.countedWeek))) {
       weeks.set(workout.countedWeek, [...(weeks.get(workout.countedWeek) ?? []), workout]);
@@ -39,10 +38,8 @@ export function AssignedWorkoutsScreen({ data, accountId }: { data: CoachingPlan
       {loaded.status === 'error' ? <ReadError text={readFailureText(loaded.error)} onRetry={reload} /> : null}
       {loaded.status === 'ready' && loaded.value.length === 0 ? <EmptyState text={tS4('assigned.empty')} /> : null}
       {[...weeks].map(([week, workouts]) => (
-        <section key={week} className="coaching__composer" aria-labelledby={`week-${week}`}>
-          <h2 id={`week-${week}`}>
-            {tS4('assigned.week', { date: formatCivilDate(workouts[0]!.countedWeek, 'long') })}
-          </h2>
+        <section key={week} className="coaching__composer" aria-labelledby={'week-' + week}>
+          <h2 id={'week-' + week}>{tS4('assigned.week', { date: formatCivilDate(week, 'long') })}</h2>
           {[...workouts]
             .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
             .map((w) => (

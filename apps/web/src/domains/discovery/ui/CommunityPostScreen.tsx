@@ -47,6 +47,9 @@ type Shown = {
   own: OwnPost | null;
 };
 
+const checkText = (key: 'community.error.required' | 'community.error.tooLong', max: number): string =>
+  key === 'community.error.tooLong' ? tCommunity(key, { max: String(max) }) : tCommunity(key);
+
 export function CommunityPostScreen(props: CommunityPostScreenProps): ReactElement {
   const { data, postId, accountId } = props;
   const read = useCallback(async () => {
@@ -124,7 +127,7 @@ function Post({
   };
   const send = async () => {
     const checked = checkShortText(comment, COMMENT_MAX, true);
-    setCommentError(checked.ok ? null : tCommunity(checked.error, { max: String(COMMENT_MAX) }));
+    setCommentError(checked.ok ? null : checkText(checked.error, COMMENT_MAX));
     if (!checked.ok) return;
     const input = { postId, body: checked.value };
     const result = await run('comment', 'discovery_comment_post', input, (operationId) =>
@@ -135,7 +138,7 @@ function Post({
   };
   const report = async () => {
     const checked = checkShortText(reason, REPORT_REASON_MAX, false);
-    setReasonError(checked.ok ? null : tCommunity(checked.error, { max: String(REPORT_REASON_MAX) }));
+    setReasonError(checked.ok ? null : checkText(checked.error, REPORT_REASON_MAX));
     if (!checked.ok) return;
     setReporting(false);
     const input = { postId, reason: checked.value };
@@ -153,7 +156,7 @@ function Post({
   return (
     <>
       <p className="field__hint">
-        {post.authorName || tCommunity('community.anonymous')} · {formatDateTime(post.publishedAt)}
+        {[post.authorName || tCommunity('community.anonymous'), formatDateTime(post.publishedAt)].join(' · ')}
       </p>
       <p className="discovery__text">{post.body}</p>
       <p className="field__hint">{tCommunity('community.unverified')}</p>
@@ -212,9 +215,7 @@ function Post({
             <ul className="discovery__list">
               {comments.map((c) => (
                 <li key={c.commentId}>
-                  <p className="field__hint">
-                    {commenter(c)} · {formatDateTime(c.createdAt)}
-                  </p>
+                  <p className="field__hint">{[commenter(c), formatDateTime(c.createdAt)].join(' · ')}</p>
                   <p className="discovery__text">{c.body}</p>
                 </li>
               ))}
@@ -230,7 +231,12 @@ function Post({
               readOnly={running !== null}
               {...(commentError ? { error: commentError } : {})}
             />
-            <Button variant="primary" onPress={() => void send()} busy={running === 'comment'} locked={running !== null}>
+            <Button
+              variant="primary"
+              onPress={() => void send()}
+              busy={running === 'comment'}
+              locked={running !== null}
+            >
               {tCommunity('community.comments.send')}
             </Button>
           </section>

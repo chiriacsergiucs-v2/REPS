@@ -47,8 +47,8 @@ export function SharingOverviewScreen({ data, sharingHref }: SharingOverviewScre
       {[...byTrainer].map(([relationshipId, rows]) => {
         const trainer = rows[0]?.trainerName ?? tS5('overview.unnamed');
         return (
-          <section key={relationshipId} className="consent__section" aria-labelledby={`overview-${relationshipId}`}>
-            <h2 id={`overview-${relationshipId}`}>{trainer}</h2>
+          <section key={relationshipId} className="consent__section" aria-labelledby={'overview-' + relationshipId}>
+            <h2 id={'overview-' + relationshipId}>{trainer}</h2>
             <dl className="consent__grants">
               {CATEGORIES.flatMap((category) => rows.filter((g) => g.category === category)).map((g) => (
                 <div key={g.category} className="consent__grant">

@@ -55,7 +55,10 @@ export interface FoodTemplates {
   copyTemplate(input: { templateId: Uuid; entryZone: IanaZone }, opts: CommandOptions): Answer<{ id: Uuid }>;
 }
 
-type Row = Omit<FoodTemplate, 'energyValue' | 'proteinPerBasis' | 'fatPerBasis' | 'carbohydratePerBasis' | 'defaultPortion'> & {
+type Row = Omit<
+  FoodTemplate,
+  'energyValue' | 'proteinPerBasis' | 'fatPerBasis' | 'carbohydratePerBasis' | 'defaultPortion'
+> & {
   energyValue: string | number;
   proteinPerBasis: string | number | null;
   fatPerBasis: string | number | null;

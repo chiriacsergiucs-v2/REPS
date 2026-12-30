@@ -3,7 +3,12 @@
 import type { ReactElement } from 'react';
 import { parseUuid } from '@reps/shared/ids';
 import { civilDateAt, deviceZone, type Instant } from '@reps/shared/time';
-import { BodyCalculatorScreen, bodyData, MeasurementEntryScreen, MeasurementListScreen } from '../domains/body/index.ts';
+import {
+  BodyCalculatorScreen,
+  bodyData,
+  MeasurementEntryScreen,
+  MeasurementListScreen,
+} from '../domains/body/index.ts';
 import { WithBack } from './BackButton.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';

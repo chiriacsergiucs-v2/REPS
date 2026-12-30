@@ -4,15 +4,12 @@ export * from '@reps/domain-discovery';
 export {
   CommunityFeedScreen,
   CommunityPostScreen,
-  PostComposerScreen,
-  ProfileEditorScreen,
-  TrainerProfileScreen,
-} from './ui/index.ts';
-export { ProfileEditorScreen, TrainerProfileScreen, TrainerSearchScreen } from './ui/index.ts';
   InquiriesScreen,
   InquiryForm,
+  PostComposerScreen,
   ProfileEditorScreen,
+  ShareLandingScreen,
+  ShareLinkPanel,
   TrainerProfileScreen,
   TrainerSearchScreen,
 } from './ui/index.ts';
-export { ProfileEditorScreen, ShareLandingScreen, ShareLinkPanel, TrainerProfileScreen } from './ui/index.ts';

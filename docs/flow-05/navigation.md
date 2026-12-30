@@ -211,9 +211,14 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-99 | `/cont/masuratori` | SCR-124 | S | client | F-141 | body | — |
 | RT-100 | `/cont/masuratori/adauga` | SCR-125 | S | client | F-141 | body | — |
 | RT-101 | `/cont/masuratori/intrare/:masuratoareId` | SCR-125 | S | client | F-141 | body | `:masuratoareId` |
+| RT-102 | `/comunitate` | SCR-148 | S | public | PF-059 (switched off) | discovery | — |
+| RT-103 | `/comunitate/postare/:postareId` | SCR-149 | S | public | PF-059 (switched off) | discovery | `:postareId` |
+| RT-104 | `/comunitate/scrie` | SCR-150 | S | any signed-in | PF-059 (switched off) | discovery | — |
+| RT-105 | `/comunitate/scrie/:postareId` | SCR-150 | S | any signed-in | PF-059 (switched off) | discovery | `:postareId` |
 | RT-106 | `/antrenori` | SCR-151 | S | any signed-in | F-076 | discovery | — |
-| RT-102 | `/antrenori` | SCR-146 | S | any signed-in | F-076 | discovery | — |
 | RT-107 | `/cont/cereri` | SCR-145 | S | any signed-in | F-076, F-078 | discovery | — |
+| RT-110 | `/jurnal/lista` | SCR-146 | S | client | F-109 | composition | — |
+| RT-111 | `/cont/calculator-corporal` | SCR-147 | S | client | F-141 | body | — |
 | RT-126 | `/conexiuni/planuri` | SCR-126 | S | any signed-in | F-020, F-011 | coaching | — |
 | RT-127 | `/conexiuni/planuri/:planId/atribuie` | SCR-126 | S | trainer | F-020, F-011 | coaching | `:planId` |
 | RT-128 | `/conexiuni/antrenamente-primite` | SCR-126 | S | client | F-020, F-011 | coaching | — |

@@ -1,7 +1,7 @@
 // The Today checklist (Task 448, PT-837; SCR-146, RT-110): the day's planned meals and workouts, each marked done or
 // skipped, plus items added by hand (Question 123). Online only: an offline press is refused with the shared message.
 // The list is reread after every write, so it shows what the database holds.
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useRef, useState, type ReactElement } from 'react';
 import { formatCivilDate, t, uniqueNames } from '@reps/i18n';
 import { baseCommandMessage } from '@reps/i18n/command-message';
 import { tS1 } from '@reps/i18n/screens-s1';
@@ -54,7 +54,7 @@ export function TodayChecklist({ data = foodPlanDays }: { data?: FoodPlanDays })
       <BackButton parent={PATHS.journal} />
       <ScreenTitle>{tS1('plan.today.title')}</ScreenTitle>
       <p>{formatCivilDate(date, 'long')}</p>
-      <Day key={`${account.id}|${date}`} data={data} accountId={account.id} date={date} />
+      <Day key={account.id + '|' + date} data={data} accountId={account.id} date={date} />
     </div>
   );
 }
@@ -71,9 +71,11 @@ function Day({
   const [load, reload] = useLoad(useCallback(() => data.listDay({ accountId, date }), [data, accountId, date]));
   // The last list read, kept while it is read again, so the pressed button stays on screen and keeps the focus.
   const [items, setItems] = useState<PlanDayItem[] | null>(null);
-  useEffect(() => {
+  const [seen, setSeen] = useState(load);
+  if (seen !== load) {
+    setSeen(load);
     if (load.status === 'ready') setItems(load.value);
-  }, [load]);
+  }
   const [message, setMessage] = useState<string | null>(null);
   const [kind, setKind] = useState<PlanDayKind>('meal');
   const [label, setLabel] = useState('');

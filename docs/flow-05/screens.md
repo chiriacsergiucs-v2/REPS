@@ -194,15 +194,13 @@
 | SCR-142 | Weight-loss diet plans | not designed | food | F-144 | planned |
 | SCR-143 | Care Circle (child feeding and caregiver coordination) | not designed | consent | F-145 | planned |
 | SCR-144 | AI nutrition coach and guidance | not designed | coaching | F-146 | planned |
-| SCR-145 | Inquiries with accept or decline | not designed | discovery | F-078 | planned |
+| SCR-145 | Inquiries with accept or decline | `/cont/cereri` | discovery | F-078 | page |
 | SCR-146 | Today checklist | `/jurnal/lista` | composition | F-109 | page |
 | SCR-147 | Body-stat calculator | `/cont/calculator-corporal` | body | F-141 | page |
 | SCR-148 | Community feed | `/comunitate` | discovery | PF-059 | page, switched off |
 | SCR-149 | Community post | `/comunitate/postare/:postareId` | discovery | PF-059 | page, switched off |
 | SCR-150 | Recipe composer | `/comunitate/scrie`, `/comunitate/scrie/:postareId` | discovery | PF-059 | page, switched off |
 | SCR-151 | Trainer search | `/antrenori` | discovery | F-076 | page |
-| SCR-145 | Inquiries with accept or decline | `/cont/cereri` | discovery | F-078 | page |
-| SCR-146 | Trainer search | `/antrenori` | discovery | F-076 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3197,7 +3195,6 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **Objective:** a published profile as any signed-in user reads it; a withdrawn one looks like one that never existed (Task 499, Epic 76).
 - **Features:** F-076. **Route:** RT-97 (signed in; signed out leads to SCR-001 with `next`).
 - **Data dependencies:** `getPublishedProfile` (C-DI-04).
-## SCR-151 Trainer search
 ## SCR-145 Inquiries with accept or decline
 
 - **Objective:** send an inquiry from a published profile (SCR-122), answer the received ones, and see the status of the sent ones; the entry is a link on SCR-002 (Task 504, Epic 78). Designed from the existing components (owner decision 2026-12-30).
@@ -3205,7 +3202,7 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **Data dependencies:** `listInquiries`, `sendInquiry`, `declineInquiry`, `acceptInquiry`, `acceptInvitation`.
 - **States:** loading, read error with retry, empty per section; received: waiting (accept with a label, decline with confirm), accepted, declined; sent: waiting, declined, accepted with the invitation open (share choices unticked), accepted, expired or closed.
 
-## SCR-146 Trainer search
+## SCR-151 Trainer search
 
 - **Objective:** find published profiles by the format and area their trainers typed; the entry is a link on SCR-002 (Task 501, Epic 77). Designed from the existing components (owner decision 2026-12-30).
 - **Features:** F-076. **Route:** RT-106 (signed in).

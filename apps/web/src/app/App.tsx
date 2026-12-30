@@ -82,9 +82,10 @@ const SocialRoute = __FEATURE_F_139__
 const HealthRoute = __FEATURE_F_140__
   ? lazyRoute(() => import('./screens-health.tsx').then((m) => m.HealthRoute))
   : null;
-const DiscoveryRoute = __FEATURE_F_076__ || __FEATURE_F_026__
-  ? lazyRoute(() => import('./screens-discovery.tsx').then((m) => m.DiscoveryRoute))
-  : null;
+const DiscoveryRoute =
+  __FEATURE_F_076__ || __FEATURE_F_026__
+    ? lazyRoute(() => import('./screens-discovery.tsx').then((m) => m.DiscoveryRoute))
+    : null;
 const CommunityRoute = __COMMUNITY__
   ? lazyRoute(() => import('./screens-community.tsx').then((m) => m.CommunityRoute))
   : null;

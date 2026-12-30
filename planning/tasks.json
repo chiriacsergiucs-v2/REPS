@@ -48379,6 +48379,176 @@
         7
       ],
       "sources": []
+    },
+    {
+      "number": 995,
+      "title": "Editing another comment or note asks before dropping typed text; edit is locked while a send is pending",
+      "epic": 69,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/ui/coaching/edit-keeps-text.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run requested by the owner; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [
+        22
+      ],
+      "sources": []
+    },
+    {
+      "number": 996,
+      "title": "Leaving the dashboard with an unsaved layout asks first",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/app/dashboard-edit.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run requested by the owner; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 997,
+      "title": "A failed read or discard of the import draft is shown, with retry",
+      "epic": 23,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/transfer/import-draft.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run requested by the owner; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 998,
+      "title": "A failed \"show more\" keeps the client sessions already read",
+      "epic": 90,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/app/client-page-load-more.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run requested by the owner; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 999,
+      "title": "Admin setting with a lost answer says it is unconfirmed and reads the settings again",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/identity/appearance-admin.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run requested by the owner; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1000,
+      "title": "A refused copy of the invite link or code is said on screen",
+      "epic": 20,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "tests/find-it/consent/scr-041-invite-link.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run requested by the owner; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1001,
+      "title": "Trends browser spec no longer depends on the weekday (closes the weekly recall sheet)",
+      "epic": 117,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "e2e/trends.spec.ts passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Web flow stabilization run requested by the owner; flow tests written on the owner's decision, an exception to D-729."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

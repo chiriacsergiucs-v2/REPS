@@ -119,6 +119,10 @@ export function DashboardHost({
   // At a large font a half-width widget clips its text (1.4.4).
   const { fontScale } = useWindowDimensions();
   const [sheet, setSheet] = useState<Sheet | null>(null);
+  // Each card sits in the sortable's own cell, which is as wide as its content, so a percentage width cannot resolve
+  // against the grid: the cards take pixel widths from the measured grid.
+  const [gridWidth, setGridWidth] = useState(0);
+  const half = Math.floor((gridWidth - theme.spacing.space2) / 2);
   const dashboard = useDashboard({
     surface,
     accountId,
@@ -207,7 +211,7 @@ export function DashboardHost({
         key={placement.id}
         testID="dashboard-widget"
         style={{
-          width: placement.size === 'S' && fontScale <= 1.3 ? '48.5%' : '100%',
+          width: !gridWidth ? '100%' : placement.size === 'S' && fontScale <= 1.3 ? half : gridWidth,
           minHeight: placement.size === 'L' ? 240 : undefined,
         }}
       >
@@ -309,21 +313,23 @@ export function DashboardHost({
         </AppText>
       ) : null}
       {visible.length === 0 && empty ? <AppText>{empty}</AppText> : null}
-      <Sortable.Flex
-        customHandle
-        sortEnabled={dashboard.editing && !dashboard.saving}
-        flexDirection="row"
-        flexWrap="wrap"
-        gap={theme.spacing.space2}
-        width="fill"
-        onDragEnd={({ fromIndex, toIndex }) => {
-          const dragged = visible[fromIndex];
-          if (dragged) moveTo(dragged, toIndex);
-        }}
-        {...(reduceMotion ? STILL : {})}
-      >
-        {cards}
-      </Sortable.Flex>
+      <View testID="dashboard-grid" onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
+        <Sortable.Flex
+          customHandle
+          sortEnabled={dashboard.editing && !dashboard.saving}
+          flexDirection="row"
+          flexWrap="wrap"
+          gap={theme.spacing.space2}
+          width="fill"
+          onDragEnd={({ fromIndex, toIndex }) => {
+            const dragged = visible[fromIndex];
+            if (dragged) moveTo(dragged, toIndex);
+          }}
+          {...(reduceMotion ? STILL : {})}
+        >
+          {cards}
+        </Sortable.Flex>
+      </View>
       {dashboard.editing ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <Button

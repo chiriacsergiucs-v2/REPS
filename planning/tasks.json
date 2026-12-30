@@ -23545,7 +23545,7 @@
       "title": "Add the calculator screen, route and Romanian keys",
       "epic": 120,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -23568,8 +23568,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #593; new tests in planning/test-gaps.md (D-729)",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
+        }
+      ],
       "was": [
         "PT-706"
       ],
@@ -27861,7 +27866,7 @@
       "title": "Add the checklist model and data adapter",
       "epic": 159,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -27878,8 +27883,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #593; new tests in planning/test-gaps.md (D-729)",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
+        }
+      ],
       "was": [
         "PT-836"
       ],
@@ -27895,7 +27905,7 @@
       "title": "Add the Today checklist screen and text keys",
       "epic": 159,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -27917,8 +27927,13 @@
           "T-065"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #593; new tests in planning/test-gaps.md (D-729); 320 px and both themes not looked at",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to partly done (plan:apply from the dashboard export)"
+        }
+      ],
       "was": [
         "PT-837"
       ],
@@ -28531,7 +28546,7 @@
       "title": "Add publish, hide, delete, comment, save, follow and report commands",
       "epic": 152,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53
@@ -28553,8 +28568,13 @@
           "T-181"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #593; new tests in planning/test-gaps.md (D-729)",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
+        }
+      ],
       "was": [
         "PT-1001"
       ],
@@ -28570,7 +28590,7 @@
       "title": "Create the discovery domain model and data adapter for community posts",
       "epic": 152,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           49
@@ -28587,8 +28607,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #593; new tests in planning/test-gaps.md (D-729)",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
+        }
+      ],
       "was": [
         "PT-1002"
       ],
@@ -28604,7 +28629,7 @@
       "title": "Build feed, post and composer screens with community text keys",
       "epic": 152,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49
@@ -28629,8 +28654,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #593; new tests in planning/test-gaps.md (D-729); built, switched off: PF-059 has no feature id; community command grants withheld",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to partly done (plan:apply from the dashboard export)"
+        }
+      ],
       "was": [
         "PT-1003"
       ],
@@ -30189,7 +30219,7 @@
       "title": "Build the trainer search screen",
       "epic": 77,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -30213,8 +30243,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #593; new tests in planning/test-gaps.md (D-729); built, switched off: F-077 is deferred, not in the scope manifest",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to partly done (plan:apply from the dashboard export)"
+        }
+      ],
       "was": [
         "PT-1039"
       ],
@@ -30336,7 +30371,7 @@
       "title": "Build the inquiry send form and status screens",
       "epic": 78,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           894
@@ -30363,7 +30398,7 @@
           "T-201"
         ]
       },
-      "evidence": "2026-12-30: Question 894 answered; the inquirer redeems the invitation in the app, which needs a new server rule. 2026-12-30: redeem rule and data adapter built; no screens, SCR-145 is not designed.",
+      "evidence": "2026-12-30: Question 894 answered; the inquirer redeems the invitation in the app, which needs a new server rule. 2026-12-30: redeem rule and data adapter built; no screens, SCR-145 is not designed.; PR #593; new tests in planning/test-gaps.md (D-729)",
       "history": [
         {
           "date": "2026-12-30",
@@ -30372,6 +30407,10 @@
         {
           "date": "2026-12-30",
           "note": "redeem rule and data adapter built; no screens, SCR-145 is not designed."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from partly done to done (plan:apply from the dashboard export)"
         }
       ],
       "was": [
@@ -49216,7 +49255,7 @@
       "title": "Add the plan model, commands and data adapter",
       "epic": 11,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           867
@@ -49228,11 +49267,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PR #593; new tests in planning/test-gaps.md (D-729)",
       "history": [
         {
           "date": "2026-12-30",
           "note": "Created when the owner brought the feature into scope (C5)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
         }
       ],
       "was": [],
@@ -49244,7 +49287,7 @@
       "title": "Add the trainer plan builder and the client assignment screen",
       "epic": 11,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           867
@@ -49256,11 +49299,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PR #593; new tests in planning/test-gaps.md (D-729)",
       "history": [
         {
           "date": "2026-12-30",
           "note": "Created when the owner brought the feature into scope (C5)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
         }
       ],
       "was": [],
@@ -49358,7 +49405,7 @@
       "title": "Add the field selection, preview, share and visitor landing screens",
       "epic": 26,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           870
@@ -49370,11 +49417,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PR #593; new tests in planning/test-gaps.md (D-729)",
       "history": [
         {
           "date": "2026-12-30",
           "note": "Created when the owner brought the feature into scope (C5)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
         }
       ],
       "was": [],
@@ -49598,7 +49649,7 @@
       "title": "Add the trainer template and client preview and save screens",
       "epic": 44,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -49608,7 +49659,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "2026-12-30: not built; SCR-132 is not designed and has no drawing.",
+      "evidence": "2026-12-30: not built; SCR-132 is not designed and has no drawing.; PR #593; new tests in planning/test-gaps.md (D-729)",
       "history": [
         {
           "date": "2026-12-30",
@@ -49617,6 +49668,10 @@
         {
           "date": "2026-12-30",
           "note": "2026-12-30: not built; SCR-132 is not designed and has no drawing."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
         }
       ],
       "was": [],
@@ -49796,7 +49851,7 @@
       "title": "Add the sharing overview screen with links to change or revoke",
       "epic": 64,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           885
@@ -49808,7 +49863,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PR #593; new tests in planning/test-gaps.md (D-729)",
       "history": [
         {
           "date": "2026-12-30",
@@ -49817,6 +49872,10 @@
         {
           "date": "2026-12-30",
           "note": "Question 885: the 30 days / 90 days / all choice (default 30) is not enforced by the database yet; grant windows and can_read need the change."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
         }
       ],
       "was": [],

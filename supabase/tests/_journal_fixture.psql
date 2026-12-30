@@ -59,6 +59,9 @@ begin
   values (tap.jid(p, 'plan'), p, '2026-12-07', gen_random_uuid());
   insert into public.food_meal_plan_items (plan_id, client_id, position, weekday, meal_slot_id, recipe_id, portion)
   values (tap.jid(p, 'plan'), p, 1, 2, slot, recipe, 250);
+  insert into public.food_plan_days (id, client_id, day) values (tap.jid(p, 'planday'), p, '2026-12-08');
+  insert into public.food_plan_day_items (day_id, client_id, position, kind, label, created_operation_id)
+  values (tap.jid(p, 'planday'), p, 1, 'meal', 'Pilaf', gen_random_uuid());
   insert into public.food_grocery_lists (id, client_id, created_operation_id)
   values (tap.jid(p, 'grocery'), p, gen_random_uuid());
   insert into public.food_grocery_items (list_id, client_id, position, label, quantity, unit, source_recipe_id)

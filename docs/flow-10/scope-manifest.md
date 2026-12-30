@@ -7,12 +7,12 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 
 - Approved by: Owner (repository owner, in the Claude Code session), 2026-12-09.
 - Owner's words: "Select all eligible features and start FLOW 10".
-- Selected: 90 features. Closure: 90. Prerequisites added by the closure:
+- Selected: 91 features. Closure: 91. Prerequisites added by the closure:
   none. Cycles: none. Ineligible items: none.
 
 ## Clients
 
-web, android, ios. The 90 selected features are delivered on every listed client.
+web, android, ios. The 91 selected features are delivered on every listed client.
 
 - android, ios: added by C5 on 2026-12-16 (ADR-032).
 
@@ -22,7 +22,7 @@ web, android, ios. The 90 selected features are delivered on every listed client
 | --- | --- | --- |
 | apf | `docs/apf/Reps-V1-APF.md` | `63961b0ac54fbd25` |
 | baseline | `docs/baseline/Reps-baseline.md` | `b4086b373340bfbf` |
-| features | `docs/flow-02/features.json` | `032118b91087a166` |
+| features | `docs/flow-02/features.json` | `5e7c4b20ff163c43` |
 | specs | `docs/flow-03/functional-specs.md` | `ef3df6c77243ffb5` |
 | decisions | `docs/flow-03/decisions.md` | `25a8fe0dbc96bc73` |
 | tests | `docs/flow-06/test-matrix.md` | `f1ecde161d686515` |
@@ -125,6 +125,7 @@ A change to any frozen source after this point goes through impact analysis
 | F-137 | Share a day or meal as an image | composition | v1-standalone | 0 |
 | F-138 | Cross-platform Premium entitlement | composition | v1-standalone | 0 |
 | F-139 | Friends and support groups | social | v1-standalone | 0 |
+| F-140 | Menstrual cycle tracking | health | v1-standalone | 0 |
 
 ## Revised plan
 
@@ -167,12 +168,12 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 
 ## Acceptance baseline
 
-201 acceptance criteria across 90 features (per-feature list in the
+201 acceptance criteria across 91 features (per-feature list in the
 JSON) and 311 tests (T-001…T-312), frozen with the sources above.
 A release is accepted when every listed AC holds and every listed test passes on the release commit.
 
 ## Caveats
 
-- 54 of 90 selected features list no acceptance criteria yet (F-005, F-009, F-012, F-015, F-030, F-036, F-038, F-039, F-040, F-052, F-054, F-072, F-073, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.
-- 45 selected features carry confidence low in the feature register (F-007, F-038, F-052, F-098, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139): treat their scope text as provisional.
+- 55 of 91 selected features list no acceptance criteria yet (F-005, F-009, F-012, F-015, F-030, F-036, F-038, F-039, F-040, F-052, F-054, F-072, F-073, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139, F-140). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.
+- 46 selected features carry confidence low in the feature register (F-007, F-038, F-052, F-098, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138, F-139, F-140): treat their scope text as provisional.
 - F-120, F-122: Need the native shell (Question 83, open) for the tablet layout check and the home-screen widget; until the owner answers Question 83 they cannot be delivered on android and ios, so the client statement above holds for them only after that answer (ADR-034).

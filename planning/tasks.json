@@ -12955,7 +12955,7 @@
       "title": "Check the installed app at desktop width and list what remains",
       "epic": 187,
       "milestone": "v1",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [
           45,
@@ -12987,6 +12987,10 @@
         {
           "date": "2026-12-19",
           "note": "F-123 Web app access selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to in progress (plan:apply from the dashboard export)"
         }
       ],
       "was": [
@@ -24032,7 +24036,7 @@
       "title": "Create the health domain folder and its boundary rows",
       "epic": 136,
       "milestone": "v2",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [
           49,
@@ -24051,7 +24055,16 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to in progress (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Owner 2026-12-30 (ADR-057): replaces 'No prediction' (PT-719, PT-721) with a next-period estimate, and 'no trainer path' (PT-719, PT-720, PT-722) with opt-in, per-part, read-only trainer sharing under a separate cycle consent."
+        }
+      ],
       "was": [
         "PT-718"
       ],
@@ -24067,7 +24080,7 @@
       "title": "Add the cycle entries table with an owner-only policy",
       "epic": 136,
       "milestone": "v2",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [
           58
@@ -24098,7 +24111,16 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to in progress (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Owner 2026-12-30 (ADR-057): replaces 'No prediction' (PT-719, PT-721) with a next-period estimate, and 'no trainer path' (PT-719, PT-720, PT-722) with opt-in, per-part, read-only trainer sharing under a separate cycle consent."
+        }
+      ],
       "was": [
         "PT-719"
       ],
@@ -24114,7 +24136,7 @@
       "title": "Add the cycle save and delete functions",
       "epic": 136,
       "milestone": "v2",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [
           60
@@ -24140,7 +24162,16 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to in progress (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Owner 2026-12-30 (ADR-057): replaces 'No prediction' (PT-719, PT-721) with a next-period estimate, and 'no trainer path' (PT-719, PT-720, PT-722) with opt-in, per-part, read-only trainer sharing under a separate cycle consent."
+        }
+      ],
       "was": [
         "PT-720"
       ],
@@ -24156,7 +24187,7 @@
       "title": "Add the cycle model and data adapter",
       "epic": 136,
       "milestone": "v2",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [
@@ -24173,7 +24204,16 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to in progress (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Owner 2026-12-30 (ADR-057): replaces 'No prediction' (PT-719, PT-721) with a next-period estimate, and 'no trainer path' (PT-719, PT-720, PT-722) with opt-in, per-part, read-only trainer sharing under a separate cycle consent."
+        }
+      ],
       "was": [
         "PT-721"
       ],
@@ -24189,7 +24229,7 @@
       "title": "Add the cycle entry screen and history list",
       "epic": 136,
       "milestone": "v2",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [
@@ -24213,7 +24253,16 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-30",
+          "note": "Status changed from todo to in progress (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Owner 2026-12-30 (ADR-057): replaces 'No prediction' (PT-719, PT-721) with a next-period estimate, and 'no trainer path' (PT-719, PT-720, PT-722) with opt-in, per-part, read-only trainer sharing under a separate cycle consent."
+        }
+      ],
       "was": [
         "PT-722"
       ],

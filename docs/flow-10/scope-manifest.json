@@ -14,7 +14,7 @@
     },
     "features": {
       "path": "docs/flow-02/features.json",
-      "sha256": "032118b91087a1662520e772232e2c138cf12305eb1d21ff61ce21ea27d2b56c"
+      "sha256": "5e7c4b20ff163c4312a40c79147a64300d9954f72fa09af972075beeeb1ff09b"
     },
     "specs": {
       "path": "docs/flow-03/functional-specs.md",
@@ -123,7 +123,8 @@
     "F-136",
     "F-137",
     "F-138",
-    "F-139"
+    "F-139",
+    "F-140"
   ],
   "clients": [
     "web",
@@ -231,7 +232,8 @@
     "F-136",
     "F-137",
     "F-138",
-    "F-139"
+    "F-139",
+    "F-140"
   ],
   "addedPrerequisites": [],
   "workPackages": {
@@ -642,7 +644,8 @@
       "F-136": [],
       "F-137": [],
       "F-138": [],
-      "F-139": []
+      "F-139": [],
+      "F-140": []
     },
     "criteriaCount": 201,
     "tests": [

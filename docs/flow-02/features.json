@@ -12246,5 +12246,83 @@
       "Legal items 30 and 38; friend-request rate limit; the domain is proposed"
     ],
     "confidence": "low"
+  },
+  {
+    "id": "F-140",
+    "name": "Menstrual cycle tracking",
+    "domain": "health",
+    "sources": [
+      "OWNER:2026-12-30"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "A person cannot log their menstrual cycle in Reps (PF-043, Task 361 to 365).",
+    "outcome": "A person logs periods, flow, symptoms and notes under a separate consent, sees history and an estimated next period start, and may share chosen parts with their trainer.",
+    "actors": [
+      "client",
+      "trainer"
+    ],
+    "entryPoints": [],
+    "flowOutline": [],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Cycle data is health data under its own explicit consent (ADR-057, legal item 36).",
+      "The estimate is the mean of the last 6 cycles, shown only with at least 3 logged cycles, labelled as an estimate and not medical advice.",
+      "A trainer reads only the shared parts and never writes."
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-001",
+      "F-003",
+      "F-020",
+      "F-021"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-30 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding PF-043 to the scope on 2026-12-30 (C5).",
+    "openDecisions": [
+      "Legal item 36 (health data basis) and legal item 30"
+    ],
+    "confidence": "low"
   }
 ]

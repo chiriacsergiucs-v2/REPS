@@ -94,7 +94,8 @@
     "F-036",
     "F-038",
     "F-073",
-    "F-139"
+    "F-139",
+    "F-140"
   ],
   "additions": [
     {
@@ -553,6 +554,16 @@
       "approvedOn": "2026-12-26",
       "approvalText": "Register and switch on both",
       "changeClass": "C5"
+    },
+    {
+      "features": [
+        "F-140"
+      ],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-30",
+      "approvalText": "Add PF-043 to the approved scope",
+      "changeClass": "C5",
+      "adr": "ADR-057"
     }
   ],
   "clients": [

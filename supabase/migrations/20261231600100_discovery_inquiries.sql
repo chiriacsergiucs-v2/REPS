@@ -32,8 +32,8 @@ create view public.discovery_my_inquiries with (security_barrier = true) as
   where (select auth.uid()) in (q.account_id, q.trainer_id);
 grant select on public.discovery_my_inquiries to authenticated;
 
--- sendInquiry: to a published profile, named by its public handle. An absent, unpublished or own profile answers
--- `not_found`. The same operation id answers the first result and stores one inquiry.
+-- sendInquiry: to a published profile, named by its public handle. An absent, unpublished, own or blocked profile
+-- answers `not_found`. The same operation id answers the first result and stores one inquiry.
 create function public.discovery_send_inquiry(p_operation_id uuid, p_profile_id uuid, p_message text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -54,6 +54,12 @@ begin
   select p.account_id into v_trainer from public.discovery_trainer_profiles p
    where p.profile_id = p_profile_id and p.published for share;
   if v_trainer is null or v_trainer = auth.uid() then
+    return private.op_finish(p_operation_id, private.err('not_found'));
+  end if;
+  -- A block in either direction answers as an absent profile, so it is not revealed (as social_request_friend).
+  if exists (select 1 from public.social_blocks k
+              join public.social_blocks o on o.block_id = k.block_id and o.account_id <> k.account_id
+              where k.account_id = auth.uid() and o.account_id = v_trainer) then
     return private.op_finish(p_operation_id, private.err('not_found'));
   end if;
   insert into public.discovery_inquiries (account_id, trainer_id, message)

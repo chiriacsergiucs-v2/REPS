@@ -995,8 +995,9 @@
       "number": 50,
       "title": "Which folder and table prefix hold weight, measurements, cycle, digestion, medication, mood and the body profile?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-30: one new body domain (option a), table and function prefix body_.",
+      "answeredOn": "2026-12-30",
       "was": [
         "PA-002"
       ],
@@ -1407,8 +1408,9 @@
       "number": 71,
       "title": "Placement of body, health and wellbeing data",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-30: one new body domain holds body data; health consent gate (ADR-028), owner-only class.",
+      "answeredOn": "2026-12-30",
       "was": [
         "ED-02"
       ],
@@ -2321,8 +2323,9 @@
       "number": 122,
       "title": "Which measurement, digestion, side-effect and health-metric kinds exist, and which domain holds them?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-30: body measurement kinds: waist, hips, chest, upper arm, thigh, neck (cm) and body fat (%). Weight stays in its own epic; digestion, side-effect and health-metric kinds are not decided here.",
+      "answeredOn": "2026-12-30",
       "was": [
         "PO-047"
       ],

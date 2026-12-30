@@ -5,11 +5,14 @@ import type { RouteDef } from './route-def.ts';
 export const DISCOVERY_PATHS = {
   editor: '/cont/profil-antrenor',
   profile: '/antrenor/:profilId',
+  search: '/antrenori',
 } as const;
 
 export const DISCOVERY_ROUTES: ReadonlyArray<RouteDef> = __FEATURE_F_076__
   ? [
       { id: 'RT-96', pattern: DISCOVERY_PATHS.editor, auth: 'signedIn' },
       { id: 'RT-97', pattern: DISCOVERY_PATHS.profile, auth: 'signedIn' },
+      // SCR-151 Trainer search (Task 501).
+      { id: 'RT-106', pattern: DISCOVERY_PATHS.search, auth: 'signedIn' },
     ]
   : [];

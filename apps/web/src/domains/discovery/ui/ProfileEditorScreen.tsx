@@ -5,7 +5,7 @@ import { useCallback, useRef, useState, type ReactElement } from 'react';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { t } from '@reps/i18n';
 import { tDiscovery } from '@reps/i18n/discovery';
-import type { DiscoveryData, PublishProfileError } from '@reps/domain-discovery/data';
+import type { DiscoveryData, PublishProfileError, SearchData } from '@reps/domain-discovery/data';
 import {
   checkProfile,
   EMPTY_PROFILE_TEXT,
@@ -35,10 +35,12 @@ import {
   useToast,
 } from '../../../ui-kit/index.ts';
 import { ProfileLinkPanel } from './ProfileLinkPanel.tsx';
+import { SearchTermsSection } from './SearchTermsSection.tsx';
 import './discovery.css';
 
 export interface ProfileEditorScreenProps {
   data: DiscoveryData;
+  search: SearchData;
   accountId: AccountId;
   /** The in-app address of a profile. */
   profileHref: (profileId: string) => string;
@@ -90,6 +92,7 @@ type Action = 'save' | 'publish' | 'unpublish';
 
 function Editor({
   data,
+  search,
   accountId,
   profileHref,
   origin,
@@ -114,7 +117,8 @@ function Editor({
   const savedText = saved ? profileText(saved) : EMPTY_PROFILE_TEXT;
   const published = saved?.published ?? false;
   const dirty = !sameProfileText(text, savedText);
-  const discard = useDiscardGuard(dirty);
+  const [termsDirty, setTermsDirty] = useState(false);
+  const discard = useDiscardGuard(dirty || termsDirty);
   // The conflict panel replaces the buttons and leaves again: the status line takes the focus they held.
   useFocusWhenLost(conflict !== null, () => status.current);
 
@@ -244,6 +248,22 @@ function Editor({
           </Button>
         </div>
       )}
+      {saved ? (
+        <SearchTermsSection
+          data={search}
+          accountId={accountId}
+          revision={saved.revision}
+          locked={running !== null || conflict !== null}
+          onSaved={setSaved}
+          onStale={(current) => {
+            setSaved(current);
+            // Unsaved text is kept and the newer version is shown beside it (BR-020).
+            if (dirty) setKept(true);
+            else setText(profileText(current));
+          }}
+          onDirty={setTermsDirty}
+        />
+      ) : null}
       {saved?.published ? <ProfileLinkPanel href={profileHref(saved.profileId)} origin={origin} /> : null}
       <ConfirmDialog
         open={confirming}

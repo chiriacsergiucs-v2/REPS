@@ -98,3 +98,11 @@ export type Inquiry = {
 };
 
 export * from './community.ts';
+/** The longest format or area, in characters; equal to the checks of 20261231820000_discovery_search_trainers.sql. */
+export const SEARCH_TERM_MAX = 100;
+/** How a trainer works and where, in their own words (Task 500, F-077): no list of values exists. */
+export type SearchTerms = { format: string; area: string };
+/** One search result: a published profile and its terms. */
+export type FoundProfile = PublishedProfile & SearchTerms;
+/** The most profiles one search answers; equal to the limit of discovery_search_trainers. */
+export const SEARCH_LIMIT = 100;

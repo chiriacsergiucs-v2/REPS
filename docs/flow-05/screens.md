@@ -200,6 +200,7 @@
 | SCR-148 | Community feed | `/comunitate` | discovery | PF-059 | page, switched off |
 | SCR-149 | Community post | `/comunitate/postare/:postareId` | discovery | PF-059 | page, switched off |
 | SCR-150 | Recipe composer | `/comunitate/scrie`, `/comunitate/scrie/:postareId` | discovery | PF-059 | page, switched off |
+| SCR-151 | Trainer search | `/antrenori` | discovery | F-076 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3194,6 +3195,13 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **Objective:** a published profile as any signed-in user reads it; a withdrawn one looks like one that never existed (Task 499, Epic 76).
 - **Features:** F-076. **Route:** RT-97 (signed in; signed out leads to SCR-001 with `next`).
 - **Data dependencies:** `getPublishedProfile` (C-DI-04).
+## SCR-151 Trainer search
+
+- **Objective:** find published profiles by the format and area their trainers typed; the entry is a link on SCR-002 (Task 501, Epic 77). Designed from the existing components (owner decision 2026-12-30).
+- **Features:** F-076. **Route:** RT-106 (signed in).
+- **Data dependencies:** `discovery_search_trainers`; SCR-121 writes the two texts with `discovery_set_search_terms`.
+- **States:** loading, read error with retry, results (at most 100), no result.
+
 ## SCR-124 Body measurements
 
 - **Objective:** the person's own measurements, grouped by kind, with edit, delete and Undo; the entry is a link on SCR-002 (Task 357, Epic 134).

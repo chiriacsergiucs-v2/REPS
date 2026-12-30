@@ -42,7 +42,7 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
   const [list, reload] = useLoad(useCallback(() => data.listPendingInvitations(), [data]));
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [ask, setAsk] = useState<Ask | null>(null);
-  const [issued, setIssued] = useState<{ token: string; code: string } | null>(null);
+  const [issued, setIssued] = useState<{ rowId: string; token: string; code: string } | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   // The row whose reissue was answered from its receipt, which carries no link or code (D-410).
   const [withheld, setWithheld] = useState<string | null>(null);
@@ -71,12 +71,14 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
     if (result.ok) {
       const reissued = kind === 'reissue' ? (result.value as IssuedInvitation) : null;
       if (reissued && 'token' in reissued) {
-        setIssued({ token: reissued.token, code: reissued.code });
+        setIssued({ rowId: reissued.invitationId, token: reissued.token, code: reissued.code });
         setWithheld(null);
       } else if (reissued) {
         setIssued(null); // the link on screen, if any, belongs to an earlier answer
         setWithheld(row.id);
       }
+      // A cancelled invitation's link no longer works: it leaves the screen.
+      if (kind === 'cancel') setIssued((shown) => (shown?.rowId === row.id ? null : shown));
       reload();
       return;
     }

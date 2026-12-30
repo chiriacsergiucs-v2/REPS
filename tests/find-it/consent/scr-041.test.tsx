@@ -91,4 +91,17 @@ describe.each(WIDTHS)('SCR-041 at %i px', (width) => {
     expect(await screen.findByText(t('pending.empty'))).toBeTruthy();
     expect(row.status).toBe('cancelled');
   });
+
+  test('cancelling an invitation takes its new link off the screen', async () => {
+    const row = invitation();
+    const consent = fakeConsent({ me: TRAINER.id, invitations: [row] });
+    const { user } = renderApp({ route: '/conexiuni/invitatii', width, account: TRAINER, data: { consent } });
+    await user.click(await screen.findByRole('button', { name: t('pending.reissueFor', { label: row.label }) }));
+    await user.click(screen.getByRole('button', { name: t('pending.reissue') }));
+    expect(await screen.findByRole('textbox', { name: t('invite.link') })).toBeTruthy();
+    await user.click(await screen.findByRole('button', { name: t('pending.cancelFor', { label: row.label }) }));
+    await user.click(screen.getByRole('button', { name: t('pending.cancel') }));
+    expect(await screen.findByText(t('pending.empty'))).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: t('invite.link') })).toBeNull();
+  });
 });

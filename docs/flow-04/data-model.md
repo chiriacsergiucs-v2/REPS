@@ -1376,7 +1376,7 @@ the commands of `contracts.md` §2.4; an owner's read needs a current health con
 `20261231450000_body_measurements.sql`, additive. `body_measurement_entries`: client, `kind` (`waist`, `hips`, `chest`,
 `upper_arm`, `thigh`, `neck`, `body_fat`), `value` numeric above 0 (body fat at most 100), `unit` (`cm`, or `%` for body
 fat), journal date, entry zone, soft delete, revision, operation id. Owner-only select policy with current health consent;
-no client write grant; commands `body_save_measurement` and `body_set_measurement_deleted`.
+no client write grant; commands `body_save_measurement`, `body_set_measurement_deleted` and `body_delete_all_measurements` (hard delete, also without consent; `20261231460000`).
 
 ### 4.5 Strength
 

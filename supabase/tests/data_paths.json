@@ -91,6 +91,8 @@
     "identity_notification_preferences",
     "coaching_client_seen",
     "discovery_story_settings",
+    "discovery_trainer_profiles",
+    "discovery_published_profiles",
     "identity_dependent_profiles",
     "consent_circles",
     "social_friend_codes",

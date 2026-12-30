@@ -83,7 +83,7 @@ the owner selects V1 scope later (APF line 14).
 | F-073 | Schedule a recurring client questionnaire | coaching | v1-standalone | 54 | 1 | F-020 | medium |
 | F-074 | Move one assigned workout | coaching | conditional | 58.5 | 1 | F-011 | medium |
 | F-075 | Weekly workout adherence tags | coaching | conditional | 50.5 | 1 | F-011 | medium |
-| F-076 | Public trainer profile and offers | discovery | deferred | 55 | 1 | F-001 | medium |
+| F-076 | Public trainer profile and offers | discovery | v1-standalone | 54 | 1 | F-001, F-003, F-013 | medium |
 | F-077 | Search trainers by format and location | discovery | deferred | 60.5 | 1 | F-076 | medium |
 | F-078 | Inquiries with accept or decline | discovery | deferred | 59.5 | 1 | F-076 | medium |
 | F-079 | Availability, slot booking and rescheduling | discovery | deferred | 45.5 | 1 | F-078 | medium |
@@ -158,12 +158,12 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 9 |
-| v1-standalone | 65 |
+| v1-standalone | 66 |
 | v1-prereq | 17 |
 | conditional | 29 |
-| deferred | 15 |
+| deferred | 14 |
 | blocked | 5 |
-| **Total** | **139** |
+| **Total** | **140** |
 
 ### By domain
 
@@ -348,12 +348,11 @@ Every deferred, blocked and conditional feature, with its reason (copied from `c
 | F-041 | Start a personal recipe from a web page | Depends on blocked F-005 Food catalog lookup by GTIN and name; the catalog provider decision is open [B:805]. | [B:850], [B:805] |
 | F-043 | Draft food entries from a meal description | Depends on blocked F-005 Food catalog lookup by GTIN and name; the catalog provider decision is open [B:805]. | [B:858], [B:805] |
 
-### deferred (15)
+### deferred (14)
 
 | ID | Name | Reason | Open decisions |
 | --- | --- | --- | --- |
 | F-016 | OCR of the nutrition table | "Measure catalog misses before prioritizing OCR" [B:81]; prioritize only if missing products dominate abandonment [B:806]. | [B:806], [B:828] |
-| F-076 | Public trainer profile and offers | Phase 2 discovery follows the private pilot; open a category or area only after repeated bookings [B:594], [B:811]. | [B:808], [B:812] |
 | F-077 | Search trainers by format and location | Phase 2 discovery follows the private pilot; open a category or area only after repeated bookings [B:594], [B:811]. | [B:808] |
 | F-078 | Inquiries with accept or decline | Phase 2 discovery follows the private pilot; open a category or area only after repeated bookings [B:594], [B:811]. | — |
 | F-079 | Availability, slot booking and rescheduling | Phase 2 discovery follows the private pilot; open a category or area only after repeated bookings [B:594], [B:811]. Booking time-zone semantics are open [B:856]. | [B:856] |
@@ -545,4 +544,5 @@ which depend on decisions still open:
 
 > Revision 2026-12-26 (owner decision, change class C5, coaching, social): moved F-073, *Schedule a recurring client questionnaire*, from conditional to v1-standalone (score unchanged; B:855 stays noted), and added the owner-added feature F-139, *Friends and support groups* (social; v1-standalone; not rated, coverage 0; Epic 177). The owner acknowledged the open legal items 30 and 38 and the missing rate limit and trainer read rule. The top-10 table and the domain totals are not recomputed.
 
+> Revision 2026-12-30 (owner decision, change class C5, discovery): moved F-076, *Public trainer profile and offers*, from deferred to v1-standalone (score 55 to 54: it now depends on F-003 and F-013 as every V1 feature does; Epic 76, ADR-057). A published profile is read by signed-in users only. The owner acknowledged the legal warning; Legal 30 and 43 stay open. The top-10 table and the domain totals are not recomputed.
 > Revision 2026-12-30 (owner decision, change class C5, body): added the owner-added feature F-140, *Body measurements* (body; v1-standalone; not rated, coverage 0; Epic 134, ADR-058). The owner acknowledged the open legal items 30 and 36. The top-10 table and the domain totals are not recomputed.

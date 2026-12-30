@@ -304,6 +304,9 @@ insert into tap.exposed_function values
 -- story settings (Task 471, F-137); one statement of its own.
 insert into tap.exposed_function values
   ('public.discovery_save_story_settings(uuid,text[],integer)'); -- C-DI-01 (Task 471)                    -- C-CH-20 (Task 300)                                     -- WS-24 work-package request
+-- trainer profile (Task 498, F-076); one statement of its own.
+insert into tap.exposed_function values
+  ('public.discovery_publish_profile(uuid,text,text,text,text,text,boolean,integer)'); -- C-DI-02 (Task 498)
 insert into tap.exposed_function values
   ('public.transfer_export_journal()');                             -- C-TR-18 (Task 908)
 

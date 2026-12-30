@@ -138,7 +138,8 @@ when it is stale. The JSON twin is \`docs/flow-10/scope-manifest.json\`.
 
 ## Clients
 
-${manifest.clients.join(', ')}. The ${manifest.selected.length} selected features are delivered on every listed client.${
+${manifest.clients.join(', ')}. The ${manifest.selected.length} selected features are delivered on every listed client, except
+the gaps listed in \`planning/test-gaps.md\`.${
   clientAdditions.length
     ? `
 

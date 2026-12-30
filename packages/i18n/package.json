@@ -39,6 +39,7 @@
     "./run-a": "./src/ro-run-a.ts",
     "./run-d": "./src/ro-run-d.ts",
     "./social": "./src/ro-social.ts",
+    "./discovery": "./src/ro-discovery.ts",
     "./body": "./src/ro-body.ts"
   },
   "dependencies": {

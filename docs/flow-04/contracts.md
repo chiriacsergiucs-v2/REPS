@@ -2,6 +2,7 @@
 
 - Stage: RUN FLOW 04, second pass (04b), 2026-12-08. Data model: `data-model.md`; domains: `domains.md`; decisions:
   `adr/`, reconciled in `reconciliation.md`.
+- **Revision 2026-12-30 (Tasks 497 to 499; change class C4, cites ADR-057, ADR-009, ADR-010 and ADR-012):** §2.8 adds C-DI-02 `publishProfile` (`discovery_publish_profile`), C-DI-03 `getOwnProfile` and C-DI-04 `getPublishedProfile` (view `discovery_published_profiles`); §3 lists them. Migration `20261231430000`. Additive (QG-10); no `anon` grant.
 - **Revision 2026-12-30 (bounded reads; change class C4, cites ADR-009):** adds C-ST-53 `listRecentRecords` (`strength_recent_records(p_count integer)`, the heaviest load per C-ST-28 of the most recently trained exercises, own) and C-CH-24 `countSessionNotes` (`coaching_session_note_counts(p_session_ids uuid[])`, note counts without text, the rows C-CH-03 answers); §3 lists both. Migration `20261231420000`. Both invoker reads; no existing contract changes. Impact: tests deferred (D-729, `planning/test-gaps.md`).
 - **Revision 2026-12-28 (Task 451; change class C4, cites ADR-025, ADR-034 and ADR-048):** adds C-FO-104 `applyPlanTemplate` (`food_apply_plan_template`) and the shared read-only table `food_plan_templates`; §3 lists the function. Structure only, no template row (Question 865). Migration `20261231400000`. Additive (QG-10). No client yet. Impact: SQL tests in `supabase/tests/food_plan_templates.sql`.
 - **Revision 2026-12-28 (Task 933; change class C4, cites ADR-009, ADR-010 and ADR-012):** adds C-FO-105 `readDayReference` and C-FO-106 (age and sex on the device). C-PL-03 gains `referenceProfileStore` (IndexedDB `reps` version 6, store `referenceProfiles`; AsyncStorage prefix of the same name), one record per account, removed at sign-out. No migration, function or grant changes; `food_reference_values` and `food_catalog_products` are read as they are.
@@ -837,11 +838,14 @@ export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | De
 | C-TR-18 | `exportJournal` | query | client | `()` → `JournalExport` = `{ tables: { <table>: row[] } }`: the caller's own rows of every `food_*`, `strength_*`, `transfer_*` and `body_*` table with a `client_id`; soft-deleted rows left out; decimals as text (D-408); no client id is sent | `Unauthenticated`, `Transport` | Owner only; open without health consent (ADR-044); a trainer-set goal only while the grant is shared | — (a read; no event) | `transfer_export_journal` (Task 908) | — |
 | C-TR-19 | `formatJournalExport` | model | device | `(journal: JournalExport, today: CivilDate)` → `{ fileName: string; text: string }`: `reps-jurnal-<date>.json`, the C-TR-18 answer as indented JSON; `journalIsEmpty` tells the screen to write no file | — | — | Pure; no React, no backend SDK | `transfer/model` (Task 908) | — |
 
-### 2.8 discovery (F-137; proposed placement, no ADR fixes it)
+### 2.8 discovery (F-137, proposed placement, no ADR fixes it; F-076, ADR-057)
 
 | ID | Name | Kind | Actor | Input → Output | Errors | Authorization | Idempotency | Implementation | ACs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | C-DI-01 | `saveStorySettings` | command | signed-in | `{ excludedFields: string[]; baseRevision: number \| null }` → `Result<StorySettings, Invalid<'excludedFields' \| 'baseRevision'> \| StaleRevision<StorySettings> \| CommonCommandError>`, `StorySettings = { excludedFields: string[]; revision: number; updatedAt: Instant }` | `invalid` with codes `required`, `too_many` (over 50), `invalid_field` (not `^[a-z][a-z0-9_]{0,63}$`, or null), `duplicate`; `baseRevision` `no_row`; `stale_revision` with the current settings; `operation_conflict` | Own row only (RLS select policy `discovery_story_settings_owner`, no write grant); `security definer`, `auth.uid()` required; no trainer read | `operationId` + `baseRevision` (null creates the first row; null while a row exists, or a base that differs, answers `stale_revision` with the current settings) | function `discovery_save_story_settings` over table `discovery_story_settings` (migration `20261231092200_discovery_story_settings.sql`, Task 471); no client adapter yet (PT-1009 Out: no screen); outside the health-consent gate | AC of PT-1009 (1)-(4) |
+| C-DI-02 | `publishProfile` | command | signed-in | `{ text: ProfileText; published: boolean; baseRevision: number \| null }` → `Result<TrainerProfile, Invalid \| StaleRevision<TrainerProfile> \| CommonCommandError>`, `ProfileText = { name; description; services; conditions; availability }` (strings), `TrainerProfile = ProfileText & { profileId; published; revision; updatedAt }` | `invalid` with field and code: `too_long` (`name` over 100, the others over 2000 characters), `required` (a null text or flag, or an empty `description` when `published`); `baseRevision` `no_row`; `stale_revision` with the current profile; `operation_conflict` | Own row only; `security definer`, `auth.uid()` required; no write grant; any signed-in account (D-318) | `operationId` + `baseRevision` (null creates the row); publish and unpublish are the same command | function `discovery_publish_profile` over table `discovery_trainer_profiles` (migration `20261231430000`, Tasks 497, 498); sent without a device record; outside the health-consent gate; `name` is typed, never the account's display name | Task 498 (1)-(3) |
+| C-DI-03 | `getOwnProfile` | query | signed-in | `{ accountId }` → `TrainerProfile \| null` | `Unauthenticated`, transport | RLS select policy `discovery_trainer_profiles_owner` | — | table `discovery_trainer_profiles` | Task 497 (3) |
+| C-DI-04 | `getPublishedProfile` | query | signed-in | `{ profileId }` → `ProfileText & { profileId }` | `NotFound` (unpublished and absent alike), `Unauthenticated`, transport | View with its owner's rights: published rows only, signed-in caller only, `anon` has no grant | — | view `discovery_published_profiles` | Task 497 (1), (2) |
 
 ### 2.9 social (F-139)
 
@@ -882,7 +886,7 @@ Body measurements (Epic 134, ADR-058): owner-only, no trainer read. `Measurement
 ## 3. SQL surface (name index)
 
 Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): `identity_update_display_name`,
-`identity_give_health_consent`, `identity_withdraw_health_consent` (WP-065), `identity_dismiss_recall` (Task 222), `identity_set_weekly_checkin` (Task 224), `identity_save_notification_preference` (Task 108), `discovery_save_story_settings` (Task 471), `transfer_set_activity_source_preference` (Task 277),
+`identity_give_health_consent`, `identity_withdraw_health_consent` (WP-065), `identity_dismiss_recall` (Task 222), `identity_set_weekly_checkin` (Task 224), `identity_save_notification_preference` (Task 108), `discovery_save_story_settings` (Task 471), `discovery_publish_profile` (Task 498), `transfer_set_activity_source_preference` (Task 277),
 `consent_create_invitation`, `consent_reissue_invitation`, `consent_cancel_invitation`, `consent_accept_invitation`,
 `consent_change_grant`, `food_save_entry`, `food_revise_entry`, `food_set_entry_deleted`, `food_replace_energy_only`,
 `food_set_settings` (Task 303), `food_save_grocery_list`, `food_check_grocery_item`, `food_build_grocery_list` (Tasks 164, 165), `food_set_weekly_budget`, `food_week_progress` (Task 211), `food_set_plan_settings` (Task 316), `food_report_catalog_issue` (Task 331), `food_save_routine_item` (Task 197),
@@ -910,7 +914,7 @@ Queries: `consent_preview_invitation` (function, records an event), `strength_li
 (returns `jsonb` in the C-TR-04 shape),
 `platform_min_client_version`, `strength_search_exercise_catalog` (C-ST-51), `strength_get_catalog_exercise` (C-ST-52), `consent_circle_events_list`,
 `consent_circle_roster`, `social_overview`, `social_get_group` (functions); views `consent_current_grants`, `consent_counterpart_profiles`,
-`consent_my_connections`, `consent_pending_invitations`, `food_day_totals`,
+`consent_my_connections`, `consent_pending_invitations`, `discovery_published_profiles`, `food_day_totals`,
 `strength_calendar_days`, `strength_my_exercises`, `coaching_session_notes_view`; tables under RLS listed per contract.
 
 Internal (schema `private`; no API role can execute them except `can_read`, D-436): `op_begin`, `op_finish`, `ok`,

@@ -6,8 +6,8 @@
 import { cycles, imports, specifiers, stripComments, type Import, type Manifest, type SourceTree } from './source.ts';
 
 /**
- * Domains with a src folder in V1 (measurement since Task 115 and social since Task 402, with no edge; discovery and
- * commerce are deferred).
+ * Domains with a src folder in V1 (measurement since Task 115, social since Task 402 and discovery since Task 498, with
+ * no edge; commerce is deferred).
  */
 export const SRC_DOMAINS = [
   'identity',
@@ -18,6 +18,7 @@ export const SRC_DOMAINS = [
   'coaching',
   'transfer',
   'social',
+  'discovery',
   'body',
 ] as const;
 export type SrcDomain = (typeof SRC_DOMAINS)[number];
@@ -35,6 +36,7 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
   coaching: ['strength', 'food', 'consent'],
   transfer: ['strength', 'food'],
   social: [],
+  discovery: [],
   body: [],
 };
 

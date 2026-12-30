@@ -1199,7 +1199,7 @@ and, for an account with a client or a pending invitation, the trainer home (SCR
 | F-073 | Schedule a recurring client questionnaire | not specified: conditional |
 | F-074 | Move one assigned workout | not specified: conditional |
 | F-075 | Weekly workout adherence tags | not specified: conditional |
-| F-076 | Public trainer profile and offers | not specified: deferred |
+| F-076 | Public trainer profile and offers | not specified here; built from Epic 76 (ADR-057) |
 | F-077 | Search trainers by format and location | not specified: deferred |
 | F-078 | Inquiries with accept or decline | not specified: deferred |
 | F-079 | Availability, slot booking and rescheduling | not specified: deferred |

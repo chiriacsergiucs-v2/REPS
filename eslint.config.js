@@ -105,10 +105,11 @@ export const DOMAIN_MATRIX = {
   coaching: ['strength', 'food', 'consent'],
   transfer: ['strength', 'food'],
   social: [],
+  discovery: [],
   body: [],
 };
 const SRC_DOMAINS = Object.keys(DOMAIN_MATRIX);
-const ALL_DOMAINS = [...SRC_DOMAINS, 'discovery', 'commerce'];
+const ALL_DOMAINS = [...SRC_DOMAINS, 'commerce'];
 const alt = (names) => names.join('|');
 
 /** A relative specifier that reaches any of `names` as a domain folder, or apps/web/src/app. */

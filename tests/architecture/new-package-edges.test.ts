@@ -1,4 +1,4 @@
-// Task 402 (social has no edge) and Task 886 (@reps/app-core edges), each proven on a synthetic violation.
+// Task 402 (social has no edge), Task 498 (discovery has no edge) and Task 886 (@reps/app-core edges), each proven on a synthetic violation.
 import { describe, expect, test } from 'vitest';
 import { checkBoundaries } from './rules.ts';
 import type { SourceTree } from './source.ts';
@@ -12,6 +12,13 @@ const found = (path: string, text: string) => checkBoundaries({ ...base, [path]:
 describe('Task 402 social', () => {
   test('an import from social into another domain is reported', () => {
     const violations = found('packages/domain-social/src/data/index.ts', "import { F } from '@reps/domain-food';");
+    expect(violations.map((v) => v.rule)).toContain('EN-1/EN-2');
+  });
+});
+
+describe('Task 498 discovery', () => {
+  test('an import from discovery into another domain is reported', () => {
+    const violations = found('packages/domain-discovery/src/data/index.ts', "import { F } from '@reps/domain-food';");
     expect(violations.map((v) => v.rule)).toContain('EN-1/EN-2');
   });
 });

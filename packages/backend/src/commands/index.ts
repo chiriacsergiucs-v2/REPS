@@ -181,7 +181,9 @@ export type CommandName =
   | 'social_invite_to_group'
   | 'social_join_group'
   | 'social_leave_group'
-  | 'social_remove_group_member';
+  | 'social_remove_group_member'
+  // discovery trainer profile (Task 498, C-DI-02)
+  | 'discovery_publish_profile';
 
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
 export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;

@@ -14,7 +14,7 @@ import {
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { loadDecoder, openCamera, startScan } from '../../../platform/camera/index.ts';
-import { BackControl, Button, readFailureText, ReadError } from '../../../ui-kit/index.ts';
+import { afterDialogClosed, BackControl, Button, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import { ScanFallbackSheet, type ScanFallbackReason } from './ScanFallbackSheet.tsx';
 import { LogAmount, personalLogSource } from './LogAmount.tsx';
 import { BASIS_KEY, energyText, type FoodContext } from './shared.ts';
@@ -35,6 +35,8 @@ type State =
   | { kind: 'looking' }
   | { kind: 'own'; food: PersonalFood }
   | { kind: 'fallback'; reason: ScanFallbackReason }
+  /** The sheet is closing before the screen is left: it takes its history entry back first. */
+  | { kind: 'leaving' }
   | { kind: 'error'; message: string };
 
 export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
@@ -115,6 +117,11 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
     setAttempt((n) => n + 1);
   };
 
+  const leave = (path: string) => {
+    setState({ kind: 'leaving' });
+    afterDialogClosed(() => nav.go(path));
+  };
+
   return (
     <div className="screen food">
       <BackControl label={t('action.back')} onPress={() => nav.back(nav.day(date))} />
@@ -165,8 +172,8 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
       <ScanFallbackSheet
         open={state.kind === 'fallback'}
         reason={state.kind === 'fallback' ? state.reason : 'not_found'}
-        onEnterLabel={() => nav.go(labelPath)}
-        onSearchName={() => nav.go(searchPath)}
+        onEnterLabel={() => leave(labelPath)}
+        onSearchName={() => leave(searchPath)}
         onCancel={again}
         accountId={props.accountId}
       />

@@ -144,3 +144,15 @@ describe.each(WIDTHS)('SCR-071 scan at %i px', (width) => {
     });
   });
 });
+
+describe('SCR-071 leaving from the fallback sheet', () => {
+  test('one system Back returns to the scan screen: the sheet leaves no history entry behind', async () => {
+    vi.spyOn(catalogReads, 'lookupGtin').mockImplementation(async () => err({ kind: 'not_found' }));
+    read(CODE);
+    const { user } = renderApp({ route: '/mancare/scaneaza', width: 390, account: CLIENT, data: { food: fakeFood() } });
+    const before = window.history.length;
+    await user.click(await screen.findByRole('button', { name: t('food.scan.fallback.enterLabel') }));
+    await waitFor(() => expect(window.location.pathname).toContain('/mancare/adauga'));
+    expect(window.history.length).toBe(before + 1);
+  });
+});

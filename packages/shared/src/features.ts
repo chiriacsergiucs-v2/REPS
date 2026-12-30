@@ -96,6 +96,8 @@ export const ELIGIBLE_FEATURES = [
   'F-012',
   // Friends and support groups (Epic 177, Tasks 403-406): owner added to scope 2026-12-26.
   'F-139',
+  // Menstrual cycle tracking (Tasks 361-365, ADR-057): owner added to scope 2026-12-30.
+  'F-140',
 ] as const;
 
 /**

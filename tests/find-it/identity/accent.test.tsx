@@ -4,7 +4,7 @@
 import { act, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
-import { applyAccent } from '../../../apps/web/src/platform/appearance/index.ts';
+import { applyAccent, applyAppearance } from '../../../apps/web/src/platform/appearance/index.ts';
 import type { Instant } from '@reps/shared/time';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
@@ -14,6 +14,7 @@ const root = document.documentElement;
 
 afterEach(() => {
   delete root.dataset.accent;
+  delete root.dataset.theme;
 });
 
 describe.each(WIDTHS)('accent colour on SCR-002 at %i px', (width) => {
@@ -43,6 +44,23 @@ describe.each(WIDTHS)('accent colour on SCR-002 at %i px', (width) => {
     expect(JSON.stringify({ ...window.localStorage })).toBe(before);
     await user.click(screen.getByRole('radio', { name: 'Verde' }));
     expect(root.dataset.accent).toBeUndefined();
+  });
+
+  test('under a catalogue theme the accents are numbered, not named by the Reps colours', async () => {
+    open();
+    await group();
+    act(() => {
+      applyAppearance(root, { mode: null, surface: null, design: 'quiet-luxury' });
+    });
+    const names = () =>
+      within(screen.getByRole('radiogroup', { name: t('account.theme.accent') }))
+        .getAllByRole('radio')
+        .map((r) => r.getAttribute('aria-label'));
+    expect(names()).toEqual(['Accent 1', 'Accent 2', 'Accent 3']);
+    act(() => {
+      applyAppearance(root, { mode: null, surface: null, design: 'reps' });
+    });
+    expect(names()).toEqual(['Verde', 'Roșu', 'Turcoaz']);
   });
 
   test('the section shows the accent already applied to the page', async () => {

@@ -72,7 +72,7 @@ export const roFoodRecipe = {
   'food.filter.count': 'Rețete afișate: {n}',
   // The add-meal form of the plan lists foods as well as recipes.
   'food.filter.optionsShown': 'Opțiuni afișate: {n}',
-  'food.library.capped': 'Primele {n} rețete. Restrânge căutarea.',
+  'food.library.capped': 'Primele {n} de rețete. Restrânge căutarea.',
 } as const satisfies Record<string, string>;
 
 export type FoodRecipeKey = keyof typeof roFoodRecipe;

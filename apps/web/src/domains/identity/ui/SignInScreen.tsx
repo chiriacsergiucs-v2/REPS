@@ -2,9 +2,10 @@
 // container owns the local state; the session itself is held by the backend SDK (never in component state). The
 // typed address is kept in tab session storage so a reload on the code step keeps it (SCR-001 Partial).
 import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
+import { signInMessage } from '@reps/app-core/sign-in';
 import { t, type MessageKey } from '@reps/i18n';
 import type { IdentityData } from '@reps/domain-identity/data';
-import { type Session, type SignInError, validateCode, validateEmail } from '@reps/domain-identity/model';
+import { type Session, validateCode, validateEmail } from '@reps/domain-identity/model';
 import { SignInForm } from './SignInForm.tsx';
 import './identity.css';
 
@@ -35,19 +36,6 @@ function keepEmail(email: string | null): void {
     else globalThis.sessionStorage?.setItem(EMAIL_KEY, email);
   } catch {
     // Storage unavailable: the address is simply not kept across a reload.
-  }
-}
-
-function messageFor(error: SignInError): MessageKey {
-  switch (error.kind) {
-    case 'code_invalid_or_expired':
-      return 'auth.failed';
-    case 'rate_limited':
-      return 'auth.tooMany';
-    case 'offline':
-      return 'error.offlineAction';
-    case 'unconfirmed':
-      return 'error.generic';
   }
 }
 
@@ -85,7 +73,7 @@ export function SignInScreen(props: SignInScreenProps): ReactElement {
     inFlight.current = false;
     setBusy(false);
     if (!sent.ok) {
-      setErrorKey(messageFor(sent.error));
+      setErrorKey(signInMessage(sent.error));
       return;
     }
     keepEmail(checked.value);
@@ -109,7 +97,7 @@ export function SignInScreen(props: SignInScreenProps): ReactElement {
     inFlight.current = false;
     setBusy(false);
     if (!verified.ok) {
-      setErrorKey(messageFor(verified.error));
+      setErrorKey(signInMessage(verified.error));
       return;
     }
     keepEmail(null);

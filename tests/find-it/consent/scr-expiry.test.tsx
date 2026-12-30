@@ -59,7 +59,7 @@ describe.each(WIDTHS)('invitation expiry at %i px', (width) => {
     expect(next?.expiresAt).toBe(afterSevenDays(NOW));
   });
 
-  test('T-163 UIAC-SCR041-02 each pending item is labelled valid or expired, beside "În așteptare"', async () => {
+  test('T-163 UIAC-SCR041-02 each pending item is labelled valid beside "În așteptare", or expired alone', async () => {
     const consent = fakeConsent({
       me: TRAINER.id,
       invitations: [
@@ -74,7 +74,8 @@ describe.each(WIDTHS)('invitation expiry at %i px', (width) => {
     expect(ana?.textContent).not.toContain(t('pending.expired'));
     expect(bogdan?.textContent).toContain(t('pending.expired'));
     expect(bogdan?.textContent).not.toContain(t('pending.valid'));
-    expect(bogdan?.textContent).toContain(t('pending.status'));
+    expect(bogdan?.textContent).not.toContain(t('pending.status'));
+    expect(ana?.textContent).toContain(t('pending.status'));
     // An expired row can still be reissued or cancelled.
     expect(screen.getByRole('button', { name: t('pending.cancelFor', { label: 'Bogdan' }) })).toBeTruthy();
     expect(document.body.textContent ?? '').not.toMatch(/trimisă|livrată|văzută|deschisă/i);

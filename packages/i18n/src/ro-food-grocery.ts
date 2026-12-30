@@ -15,6 +15,7 @@ export const roFoodGrocery = {
   'food.grocery.bought': 'Deja cumpărate',
   'food.grocery.add': 'Adaugă un articol',
   'food.grocery.clear': 'Golește lista',
+  'food.grocery.clearConfirm': 'Se șterg toate articolele din listă, inclusiv cele cumpărate.',
   // "bucăți" is drawn; its one and other forms are the plural rule's. "kg" and "l" are unit symbols.
   'food.grocery.pieces': 'bucăți',
   'food.grocery.pieceCount': '{n} bucată | {n} bucăți | {n} de bucăți',

@@ -5,7 +5,7 @@ import { tWidgets } from '@reps/i18n/widgets';
 import type { Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
 import { addDays, mondayOf, type CivilDate } from '@reps/shared/time';
-import { exerciseIds, newestFirst, PERIODS, progressPoints, readRecentRecords } from './training-progress.ts';
+import { exerciseIds, newestFirst, PERIODS, progressPoints } from './training-progress.ts';
 
 export const exerciseName = (exercises: readonly Exercise[], id: Uuid): string =>
   exercises.find((e) => e.id === id)?.name ?? '';
@@ -37,10 +37,8 @@ export async function readSessionsWithExercises(
 const RECORD_ROWS = 3;
 
 /** F-096: the heaviest load of the three most recently trained exercises, with the exercises. */
-export async function readRecordRows(
-  data: Pick<StrengthData, 'listSessions' | 'listExerciseSessions' | 'listExercises'>,
-) {
-  const [records, exercises] = await Promise.all([readRecentRecords(data, RECORD_ROWS), data.listExercises()]);
+export async function readRecordRows(data: Pick<StrengthData, 'listRecentRecords' | 'listExercises'>) {
+  const [records, exercises] = await Promise.all([data.listRecentRecords(RECORD_ROWS), data.listExercises()]);
   if (!records.ok) return err(records.error);
   if (!exercises.ok) return err(exercises.error);
   return ok({ rows: records.value, exercises: exercises.value });

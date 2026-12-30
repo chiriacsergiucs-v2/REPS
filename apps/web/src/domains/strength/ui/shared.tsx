@@ -47,7 +47,7 @@ export interface SupersetParts {
   menuItems(input: {
     draft: WorkoutDraft;
     exerciseId: Uuid;
-    persist: (next: WorkoutDraft) => Promise<boolean>;
+    persist: (change: (latest: WorkoutDraft) => WorkoutDraft) => Promise<boolean>;
   }): ReadonlyArray<{ label: string; onSelect: () => void }>;
   /** The group a new set of the exercise joins (its saved sets' group), if any. */
   groupOf(draft: WorkoutDraft, exerciseId: Uuid): Uuid | undefined;

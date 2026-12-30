@@ -171,7 +171,7 @@ describe('TargetProgress', () => {
     mockFood.getDayNutrients = jest.fn(async () => ok({ journalDate: DAY, lines: [] }));
     mockFood.getWaterDay = jest.fn(async () => ok({ entries: [], totalMl: 0 }));
     await renderInSession(<TargetProgress {...baseProps} />, identity());
-    expect(await screen.findByText(/Fibre: nu este introdus · țintă 30/)).toBeTruthy();
+    expect(await screen.findByText(/Fibre: fără valoare · țintă 30/)).toBeTruthy();
   });
   it('renders nothing when no target applies to the day', async () => {
     mockFood.getNutrientTargets = jest.fn(async () =>

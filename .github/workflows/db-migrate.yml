@@ -16,6 +16,10 @@ on:
         type: string
 permissions:
   contents: read
+env:
+  # The Supabase CLI sends usage data unless told not to (QG-08).
+  SUPABASE_TELEMETRY_DISABLED: '1'
+
 jobs:
   migrate:
     name: Migrations (${{ inputs.environment }})

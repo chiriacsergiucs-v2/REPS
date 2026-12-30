@@ -169,3 +169,27 @@ describe('writes', () => {
     expect(sent()[1]).toEqual({ p_exercise_id: ID, p_base_revision: 1, p_tags: [] });
   });
 });
+
+describe('listRecentRecords (C-ST-53)', () => {
+  const row = {
+    exerciseId: ID,
+    sessionId: 's',
+    sessionDate: '2026-12-08',
+    setId: 'x',
+    loadValue: '50.00',
+    loadUnit: 'kg',
+  };
+
+  test('asks for the count and maps each row, the load in its canonical form', async () => {
+    door.callFunction.mockResolvedValue(answer([row]));
+    const done = await backendServer.listRecentRecords(3);
+    expect(door.callFunction).toHaveBeenLastCalledWith('strength_recent_records', { p_count: 3 });
+    const { exerciseId, ...best } = row;
+    expect(done).toEqual(ok([{ id: exerciseId, best: { ...best, loadValue: '50' } }]));
+  });
+
+  test('a refused read is an error, never an empty list', async () => {
+    door.callFunction.mockResolvedValue(answer({ ok: false }));
+    expect((await backendServer.listRecentRecords(-1)).ok).toBe(false);
+  });
+});

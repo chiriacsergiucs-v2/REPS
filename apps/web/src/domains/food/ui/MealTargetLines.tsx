@@ -3,9 +3,8 @@
 // (D-302). Passed to the day view as a slot when F-106 is enabled.
 import { useEffect, useState, type ReactElement } from 'react';
 import { tMealTargets } from '@reps/i18n/w6food';
+import { mealTargetText } from '@reps/app-core/meal-targets';
 import {
-  formatEnergy,
-  mealTargetProgress,
   resolveMealTarget,
   type FoodEntry,
   type FoodMealTargets,
@@ -16,26 +15,6 @@ import type { CivilDate } from '@reps/shared/time';
 import { readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import type { FoodContext } from './shared.ts';
 import './food.css';
-
-/** The slot's line on a date: the total against the target, the target alone without a kcal entry, else no target. */
-export function mealTargetText(input: {
-  targets: ReadonlyArray<MealTarget>;
-  slot: MealSlot;
-  date: CivilDate;
-  entries: ReadonlyArray<FoodEntry>;
-}): string {
-  const { targets, slot, date, entries } = input;
-  const target = resolveMealTarget({ targets, mealSlotId: slot.id, date });
-  if (!target) return tMealTargets('food.mealTargets.none', { meal: slot.label });
-  const progress = mealTargetProgress({ targets, mealSlotId: slot.id, date, entries });
-  const values = { meal: slot.label, target: formatEnergy(target.energyKcal) };
-  const total = progress?.total ?? null;
-  const line =
-    total === null
-      ? tMealTargets('food.mealTargets.target', values)
-      : tMealTargets('food.mealTargets.progress', { ...values, logged: formatEnergy(total) });
-  return progress?.hasKj ? `${line} · ${tMealTargets('food.mealTargets.kj')}` : line;
-}
 
 export interface MealTargetLinesProps extends FoodContext {
   mealTargets: FoodMealTargets;

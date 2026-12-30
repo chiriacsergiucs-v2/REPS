@@ -1,6 +1,7 @@
 // In-memory strength `data/` fake (ui-tests.md §2 rule 1): the server part is a map per table with the same answers
 // as the SQL functions (revision checks, D-426 already_confirmed, D-347 delete_session_instead); the device draft
 // part is an in-memory draft port, and the real `createStrengthData` logic runs on top (finish, retry, prefill).
+import { exerciseRecords } from '@reps/domain-strength';
 import {
   createStrengthData,
   findSameName,
@@ -157,6 +158,21 @@ export function fakeStrength(accountId: AccountId = '0b6a1e1c-6d1f-4b8e-9a51-3f3
         .map(plain)
         .map((s) => ({ ...s, sets: s.sets.filter((x) => x.exerciseId === exerciseId) }));
       return ok(limit === undefined ? found : found.slice(0, limit));
+    },
+    async listRecentRecords(count) {
+      // As strength_recent_records: the most recently trained exercises that have a heaviest load.
+      const all = live()
+        .sort((a, b) => b.sessionDate.localeCompare(a.sessionDate))
+        .map(plain);
+      const ids = [...new Set(all.flatMap((s) => s.sets.map((x) => x.exerciseId)))];
+      return ok(
+        ids
+          .flatMap((id) => {
+            const best = exerciseRecords({ exerciseId: id, sessions: all }).heaviest;
+            return best ? [{ id, best }] : [];
+          })
+          .slice(0, count),
+      );
     },
     async getSession(sessionId) {
       const found = sessions.get(sessionId);

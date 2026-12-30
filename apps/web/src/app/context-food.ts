@@ -2,10 +2,11 @@
 // screens-food.tsx so the journal, in the start chunk, does not load the food route chunk (G-092).
 import { useMemo } from 'react';
 import type { FoodContext, FoodNav } from '../domains/food/index.ts';
-import { civilDateAt, deviceZone } from '@reps/shared/time';
+import { deviceZone } from '@reps/shared/time';
 import { FOOD_PATHS } from './routes-food.ts';
 import { href, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
+import { useToday } from './use-today.ts';
 
 function withDayAndMeal(path: string, params: { date?: string; meal?: string }): string {
   const query = new URLSearchParams();
@@ -22,8 +23,8 @@ export function useFoodContext(): FoodContext | null {
   const online = useOnlineStatus();
   // The device's zone (D-306, D-307: only the default date depends on it; a stored date never does).
   const zone = useMemo(() => deviceZone(), []);
-  // The date when the screen opened (D-306), fixed for the screen's life.
-  const today = useMemo(() => civilDateAt(now(), zone), [now, zone]);
+  // The default date (D-306); read again when the app comes back to the front.
+  const today = useToday(now, zone);
   const nav = useMemo<FoodNav>(
     () => ({
       day: (date) => `${FOOD_PATHS.food}/${date}`,

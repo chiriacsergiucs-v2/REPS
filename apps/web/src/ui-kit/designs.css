@@ -48,3 +48,9 @@
     --ambient-fresh: transparent;
   }
 }
+
+/* Light catalogue themes: a chosen accent is darker than the brand, so the text on it is white (WCAG 1.4.3). */
+:root[data-mode='light'][data-accent]:is([data-theme='quiet-luxury'], [data-theme='liquid-glass'])
+  :is(.btn--primary, .skip-link) {
+  color: white;
+}

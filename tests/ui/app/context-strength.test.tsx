@@ -32,15 +32,13 @@ describe('strength context coaching reads', () => {
     expect(await ctx.unreadNotes?.()).toEqual(new Map());
   });
 
-  test('sessionNoteCounts counts every session, six reads at a time, and ends at the first failed batch', async () => {
+  test('sessionNoteCounts asks once for all sessions; a failed read gives none', async () => {
     const sessions = Array.from({ length: 8 }, (_, i) => id(i));
-    const read = vi.fn(async () => ok([{}, {}]));
-    const ctx = context({ listSessionNotes: read as never });
-    expect(await ctx.sessionNoteCounts?.(sessions)).toEqual(new Map(sessions.map((s) => [s, 2])));
-    expect(read).toHaveBeenCalledTimes(8);
-    const failing = vi.fn(async () => err({ kind: 'offline' }));
-    const other = context({ listSessionNotes: failing as never });
-    expect(await other.sessionNoteCounts?.(sessions)).toBeNull();
-    expect(failing).toHaveBeenCalledTimes(6);
+    const count = vi.fn().mockResolvedValueOnce(ok(new Map([[id(1), 2]])));
+    count.mockResolvedValue(err({ kind: 'offline' }));
+    const ctx = context({ countSessionNotes: count });
+    expect(await ctx.sessionNoteCounts?.(sessions)).toEqual(new Map([[id(1), 2]]));
+    expect(await ctx.sessionNoteCounts?.(sessions)).toBeNull();
+    expect(count.mock.calls).toEqual([[{ sessionIds: sessions }], [{ sessionIds: sessions }]]);
   });
 });

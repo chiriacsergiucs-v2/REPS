@@ -73,7 +73,7 @@ function CurrentMonth(): null {
   return null;
 }
 
-export function strengthScreen(routeId: string, params: Record<string, string>): ReactElement | null {
+function strengthScreen(routeId: string, params: Record<string, string>): ReactElement | null {
   if (__FEATURE_F_018__) {
     switch (routeId) {
       case 'RT-12':

@@ -316,7 +316,7 @@ function trainerScreen(routeId: string, params: Record<string, string>): ReactEl
   }
 }
 
-export function coachingScreen(routeId: string, params: Record<string, string>): ReactElement | null {
+function coachingScreen(routeId: string, params: Record<string, string>): ReactElement | null {
   // Every consent route sits under F-020; a build without it drops this module's screens and paths (T-201).
   if (!__FEATURE_F_020__) return null;
   if (__CARE_CIRCLE__ && routeId === 'RT-90') {

@@ -1743,7 +1743,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ CMP-167 InviteLinkPanel (after creation) │
 │  Link de invitație  [Copiază linkul] [Trimite…] │
 │  Cod  K7Q-4MZ       [Copiază codul] │
-│  Trimite linkul sau codul clientului pe ce canal vrei. │
+│  Trimite-i clientului linkul sau codul pe orice canal vrei. │
 └──────────────────────────────┘
 ```
 
@@ -1764,7 +1764,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   vede clientul" (Your name, as the client sees it) [P]; `k:invite.label` "Etichetă privată pentru client" (Private label
   for the client) [P]; `k:invite.labelHint` "Doar tu vezi eticheta." (Only you see the label.) [P]; `k:invite.create`
   "Creează invitația" (Create the invitation) [P]; `k:invite.link` "Link de invitație" (Invitation link) [P];
-  `k:invite.code` "Cod" (Code) [P]; `k:invite.sendHint` "Trimite linkul sau codul clientului pe ce canal vrei." (Send the
+  `k:invite.code` "Cod" (Code) [P]; `k:invite.sendHint` "Trimite-i clientului linkul sau codul pe orice canal vrei." (Send the
   link or the code to the client through any channel you like.) [P].
 - **States:** Loading — button spinner; Empty — form; Error — validation; server error retry; Partial — create timed
   out → `k:state.unconfirmed` + retry with the same operation id (one invitation); Offline — `k:error.offlineWrite`.
@@ -3760,7 +3760,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `invite.labelRequired` | Scrie o etichetă. | Write a label. | proposed copy |
 | `invite.link` | Link de invitație | Invitation link | proposed copy |
 | `invite.nameRequired` | Scrie numele tău. | Write your name. | proposed copy |
-| `invite.sendHint` | Trimite linkul sau codul clientului pe ce canal vrei. | Send the link or the code to the client through any channel you like. | proposed copy |
+| `invite.sendHint` | Trimite-i clientului linkul sau codul pe orice canal vrei. | Send the link or the code to the client through any channel you like. | proposed copy |
 | `invite.share` | Trimite… | Share… | proposed copy |
 | `invite.title` | Invită un client | Invite a client | proposed copy |
 | `journal.addFood` | Adaugă mâncare | Add food | proposed copy |

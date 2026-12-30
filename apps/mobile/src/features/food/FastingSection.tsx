@@ -20,6 +20,7 @@ import { useLoad } from '../useLoad.ts';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { fastMessage } from '@reps/app-core/food';
 import { durationText, fromLocalInput, toLocalInput, whenText } from '@reps/app-core/food-fasting';
+import { useSingleFlight } from '../use-single-flight.ts';
 
 const HISTORY = 5;
 
@@ -134,6 +135,8 @@ export function FastingSection({
   const open = fasts?.find((f) => f.endedAt === null) ?? null;
   const finished = (fasts ?? []).filter((f) => f.endedAt !== null).slice(0, HISTORY);
 
+  const [busy, single] = useSingleFlight();
+
   const guard = (): boolean => {
     setMessage(null);
     if (online) return true;
@@ -205,7 +208,12 @@ export function FastingSection({
         <>
           <AppText>{t('food.fasting.open', { time: whenText(open.startedAt, zone) })}</AppText>
           <AppText>{durationText(open, now) ?? ''}</AppText>
-          <Button variant="secondary" label={t('food.fasting.end')} onPress={() => void end(open)} />
+          <Button
+            variant="secondary"
+            label={t('food.fasting.end')}
+            disabled={busy}
+            onPress={() => single(() => end(open))}
+          />
           <Button
             ref={openerRef(open.id)}
             variant="secondary"
@@ -215,7 +223,7 @@ export function FastingSection({
         </>
       ) : null}
       {fasts && !open ? (
-        <Button variant="secondary" label={t('food.fasting.start')} onPress={() => void start()} />
+        <Button variant="secondary" label={t('food.fasting.start')} disabled={busy} onPress={() => single(start)} />
       ) : null}
       {editing ? (
         <EditForm
@@ -224,7 +232,7 @@ export function FastingSection({
           zone={zone}
           message={message}
           headingRef={headingRef}
-          onSave={(s, e) => void revise(editing, s, e)}
+          onSave={(s, e) => single(() => revise(editing, s, e))}
           onCancel={() => {
             setEditing(null);
             setMessage(null);

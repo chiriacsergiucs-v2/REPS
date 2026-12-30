@@ -31,7 +31,7 @@ export function operationIdFor(key: string, payload: unknown): OperationId {
 }
 
 /** Keeps the id after a result that is not definitive; forgets it after any other result. */
-export function settlePending(key: string, payload: unknown, operationId: OperationId, kind: string | null): void {
+function settlePending(key: string, payload: unknown, operationId: OperationId, kind: string | null): void {
   if (kind === 'unconfirmed' || kind === 'unauthenticated') {
     held.set(key, { operationId, fingerprint: fingerprintOf(payload) });
   } else if (kind !== 'offline' && kind !== 'storage_unavailable') held.delete(key); // neither sent anything: the held id stays valid

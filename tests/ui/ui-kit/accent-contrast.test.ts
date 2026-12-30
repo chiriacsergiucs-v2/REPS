@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { ACCENTS } from '@reps/shared/appearance';
 import { THEME_IDS, themes } from '../../../packages/tokens/src/native.ts';
+import { applyDesign } from '../../../packages/tokens/src/themes.ts';
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 
@@ -55,4 +56,24 @@ test('the overrides point at tokens only and the dots keep the pointer target', 
   const rules = styles.slice(styles.indexOf('.account__accent'));
   expect(rules).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
   expect(rules).toMatch(/width: 44px;\s*height: 44px;/);
+});
+
+describe.each(['quiet-luxury', 'liquid-glass'] as const)('chosen accent in light %s', (design) => {
+  const light = THEME_IDS.filter((id) => id.startsWith('light-'));
+
+  test.each(light)('white keeps 4.5:1 on both accent fills over %s', (id) => {
+    const { colors } = applyDesign(themes[id], design);
+    for (const accent of ['accent', 'fresh'] as const) {
+      expect(contrast(rgba('#ffffff'), rgba(colors[accent]))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test('the web writes that white text on the primary button and the skip link', () => {
+    const css = read('apps/web/src/ui-kit/designs.css');
+    expect(css).toMatch(
+      new RegExp(
+        `:root\\[data-mode='light'\\]\\[data-accent\\]:is\\(\\[data-theme='quiet-luxury'\\], \\[data-theme='liquid-glass'\\]\\)\\s*:is\\(\\.btn--primary, \\.skip-link\\)\\s*\\{\\s*color: white;`,
+      ),
+    );
+  });
 });

@@ -19,6 +19,8 @@ type Answer<T> = Promise<Result<T, CommandError<CoachingError>>>;
 export interface CoachingData {
   /** C-CH-03: oldest first; empty when nothing is readable. */
   listSessionNotes(input: { sessionId: Uuid }): Promise<Result<SessionNote[], ReadError>>;
+  /** C-CH-24: how many notes are readable on each session, never their text; a session with none has no entry. */
+  countSessionNotes(input: { sessionIds: ReadonlyArray<Uuid> }): Promise<Result<ReadonlyMap<Uuid, number>, ReadError>>;
   /** C-CH-01: a retry passes the same operation id (AC-F022-05). */
   publishSessionNote(
     input: { sessionId: Uuid; reviewedRevision: number; body: string },
@@ -109,6 +111,14 @@ export const coachingData: CoachingData = {
         .map(toNote)
         .sort(byTime((n) => n.firstPublishedAt)),
     );
+  },
+  async countSessionNotes({ sessionIds }) {
+    const outcome = await callFunction('coaching_session_note_counts', { p_session_ids: sessionIds });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
+    const rows = outcome.body as { sessionId: Uuid; noteCount: number }[] | null;
+    return Array.isArray(rows)
+      ? ok(new Map(rows.map((r) => [r.sessionId, r.noteCount] as const)))
+      : err({ kind: 'unconfirmed' });
   },
   publishSessionNote({ sessionId, reviewedRevision, body }, opts) {
     return runCommand<SessionNote, CoachingError>(

@@ -1,7 +1,7 @@
 // SCR-023 Calendar (F-045; screens.md): a Monday-first month grid that marks the dates with at least one confirmed, live
 // session of the owner (BR-042), and the sessions of a chosen date. Drafts are never marked (AC-F045-04); the counts
 // come from the owner-only view `strength_calendar_days` (D-409). Each marked day is a button with its count as text.
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement, useRef } from 'react';
 import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import type { CivilDate, CivilMonth } from '@reps/shared/time';
 import { civilDateAt } from '@reps/shared/time';
@@ -59,6 +59,14 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
   const [dayAttempt, setDayAttempt] = useState(0);
   const today = civilDateAt(now(), zone);
 
+  const openSeq = useRef(0);
+  useEffect(
+    () => () => {
+      openSeq.current += 1;
+    },
+    [month],
+  );
+
   useEffect(() => {
     let live = true;
     void data.calendarDays(month).then((r) => {
@@ -85,8 +93,11 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
   const inMonth = Array.isArray(days) && days.some((d) => d.date >= `${month}-01` && d.date <= lastDayOf(month));
   // UI-D10: a date with exactly one session opens it; otherwise the date's sessions are listed (UIAC-SCR023-05).
   const open = async (date: CivilDate, count: number) => {
+    const seq = ++openSeq.current;
     if (count === 1) {
       const found = await data.listSessions(date, date);
+      // A later tap, another month or leaving the screen: this answer opens nothing.
+      if (openSeq.current !== seq) return;
       const only = found.ok && found.value.length === 1 ? found.value[0] : undefined;
       if (only) return nav.go(nav.session(only.id));
     }

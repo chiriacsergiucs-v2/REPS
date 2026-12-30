@@ -102,7 +102,7 @@ export function saveDefaults(defaults: AppDefaults, store: Store | null = device
   }
 }
 
-export function readEnvironment(win: Pick<Window, 'matchMedia'> = window): Environment {
+function readEnvironment(win: Pick<Window, 'matchMedia'> = window): Environment {
   const asks = (query: string) => win.matchMedia?.(query).matches ?? false;
   return {
     systemDark: asks('(prefers-color-scheme: dark)'),
@@ -132,6 +132,8 @@ export function applyAppearance(
   if (resolved.design) root.dataset.theme = resolved.design;
   else delete root.dataset.theme;
   paintBrowserBar(root);
+  // The accent names depend on the theme shown.
+  for (const listener of accentListeners) listener();
   return resolved;
 }
 

@@ -42,7 +42,7 @@ export interface PersonalFoodsScreenProps extends FoodContext {
 }
 
 /** Foods drawn at first and added by each "show more". */
-export const PERSONAL_FOODS_PAGE = 30;
+const PERSONAL_FOODS_PAGE = 30;
 
 type Foods =
   { kind: 'loading' } | { kind: 'ready'; foods: PersonalFood[] } | { kind: 'error'; error: { readonly kind: string } };

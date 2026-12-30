@@ -104,7 +104,7 @@ export function useRestEndHaptic(endedAt: number | null, nowMs: number): void {
 
 /** One identifier and one channel: a new rest replaces the scheduled alert, so at most one is ever pending. */
 export const REST_END_NOTIFICATION_ID = 'reps-rest-end';
-export const REST_END_CHANNEL_ID = 'reps-rest-timer';
+const REST_END_CHANNEL_ID = 'reps-rest-timer';
 
 // Schedule and cancel run one at a time, in call order, so a cancel is never overtaken by an earlier schedule.
 let notificationQueue: Promise<unknown> = Promise.resolve();

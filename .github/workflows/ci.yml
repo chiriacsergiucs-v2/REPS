@@ -18,6 +18,10 @@ concurrency:
   # A newer run cancels older ones on a pull request; runs on main get one group per commit.
   group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  # The Supabase CLI sends usage data unless told not to (QG-08).
+  SUPABASE_TELEMETRY_DISABLED: '1'
+
 jobs:
   changes:
     name: S0 changes (impact matcher)

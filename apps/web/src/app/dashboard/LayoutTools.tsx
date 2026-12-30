@@ -120,7 +120,9 @@ export function LayoutTools({ ctx }: { ctx: EditContext }): ReactElement {
   const importFile = async (picked: File) => {
     setProblem(null);
     if (picked.size > MAX_IMPORT_BYTES) return setProblem(importErrorText({ kind: 'too_large' }));
-    const read = importLayout(await picked.text(), surface, registry, (type, singleton) =>
+    const text = await picked.text().catch(() => null);
+    if (text === null) return setProblem(importErrorText({ kind: 'not_a_layout' }));
+    const read = importLayout(text, surface, registry, (type, singleton) =>
       singleton ? type : `${type}-${crypto.randomUUID().slice(0, 8)}`,
     );
     if (!read.ok) return setProblem(importErrorText(read.error));

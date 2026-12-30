@@ -50,3 +50,20 @@ describe('coachingData reads', () => {
     });
   });
 });
+
+describe('coachingData.countSessionNotes', () => {
+  test('maps each row to its session and sends the asked ids; a session with none has no entry', async () => {
+    door.callFunction.mockResolvedValue({ kind: 'answer', body: [{ sessionId: SESSION, noteCount: 2 }] });
+    const done = await coachingData.countSessionNotes({ sessionIds: [SESSION] });
+    expect(done).toEqual({ ok: true, value: new Map([[SESSION, 2]]) });
+    expect(door.callFunction).toHaveBeenLastCalledWith('coaching_session_note_counts', { p_session_ids: [SESSION] });
+  });
+
+  test.each([
+    ['a refused read', { kind: 'error', error: { kind: 'offline' } }],
+    ['an answer that is not a list', { kind: 'answer', body: { ok: false } }],
+  ])('%s is an error, never a zero count', async (_name, outcome) => {
+    door.callFunction.mockResolvedValue(outcome);
+    expect((await coachingData.countSessionNotes({ sessionIds: [SESSION] })).ok).toBe(false);
+  });
+});

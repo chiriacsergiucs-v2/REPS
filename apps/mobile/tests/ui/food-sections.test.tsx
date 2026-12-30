@@ -2,7 +2,7 @@
 // "offline" unless a test supplies them; the sections below the day (macros, targets, water, fasting) then stay quiet.
 import { t } from '@reps/i18n';
 import { instantsAt, type CivilDate } from '@reps/shared/time';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { deviceZone } from '../../src/features/journal-context.ts';
 import { pickDate } from './date-picker.ts';
@@ -162,6 +162,25 @@ describe('WaterSection', () => {
 });
 
 describe('FastingSection', () => {
+  it('a double press on start or end sends one fast command', async () => {
+    let answer: (value: unknown) => void = () => undefined;
+    const held = () => jest.fn(() => new Promise((resolve) => (answer = resolve)));
+    const twice = async (name: string) => {
+      await fireEvent.press(await screen.findByRole('button', { name }));
+      await fireEvent.press(screen.getByRole('button', { name }));
+    };
+    mockFood.startFast = held();
+    await openFasting();
+    await twice(t('food.fasting.start'));
+    expect(mockFood.startFast).toHaveBeenCalledTimes(1);
+    mockFood.getFasts = jest.fn(async () => ok([fast()]));
+    await act(async () => answer(ok(fast())));
+    mockFood.endFast = held();
+    await twice(t('food.fasting.end'));
+    expect(mockFood.endFast).toHaveBeenCalledTimes(1);
+    await act(async () => answer(ok(fast())));
+  });
+
   it('offers to start a fast when none is open, and starts one', async () => {
     mockFood.startFast = jest.fn(async () => ok(fast()));
     await openFasting();

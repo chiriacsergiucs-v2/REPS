@@ -20,6 +20,7 @@ import type {
   CalendarDay,
   Equipment,
   Exercise,
+  ExerciseRecords,
   LoadUnit,
   PerformedSet,
   PlatePair,
@@ -40,6 +41,8 @@ export type ReassignAnswer = {
   changedSetCount: number;
   sessionsWithNotes: { sessionId: Uuid; sessionDate: CivilDate; revision: number; noteCount: number }[];
 };
+/** C-ST-53: an exercise and where its heaviest load was reached. */
+export type RecentRecord = { id: Uuid; best: NonNullable<ExerciseRecords['heaviest']> };
 export type RevisedSet = {
   id: Uuid;
   exerciseId: Uuid;
@@ -95,6 +98,11 @@ export interface StrengthServer {
    * such session is read. For the exercise history, its records and estimate, and the reassign list.
    */
   listExerciseSessions(exerciseId: Uuid, limit?: number): Promise<Result<WorkoutSession[], ReadError>>;
+  /**
+   * C-ST-53 (`strength_recent_records`): the heaviest load (C-ST-28) of the `count` most recently trained exercises that
+   * have one, most recent first.
+   */
+  listRecentRecords(count: number): Promise<Result<RecentRecord[], ReadError>>;
   /** C-ST-13. */
   getSession(id: Uuid): Promise<Result<WorkoutSession, NotFound | ReadError>>;
   /** C-ST-09: the full ordered set list. */
@@ -252,6 +260,19 @@ export const backendServer: StrengthServer = {
       p_limit: limit ?? null,
     });
     return found.ok ? ok(found.value.map(toSession)) : found;
+  },
+  async listRecentRecords(count) {
+    const found = await read<({ exerciseId: Uuid } & RecentRecord['best'])[]>('strength_recent_records', {
+      p_count: count,
+    });
+    return found.ok
+      ? ok(
+          found.value.map(({ exerciseId, ...best }) => ({
+            id: exerciseId,
+            best: { ...best, loadValue: canonical(best.loadValue) },
+          })),
+        )
+      : found;
   },
   async getSession(id) {
     const found = await read<RawSession | null>('strength_get_session', { p_session_id: id });

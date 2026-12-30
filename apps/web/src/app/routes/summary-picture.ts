@@ -24,7 +24,7 @@ export interface SummaryPictureContent {
 export type SavePictureResult = { ok: true; how: SharedHow } | { ok: false; reason: 'unavailable' };
 
 /** Draws the picture on a new canvas; `null` when the browser gives no 2D context. */
-export function drawSummaryPicture(content: SummaryPictureContent): HTMLCanvasElement | null {
+function drawSummaryPicture(content: SummaryPictureContent): HTMLCanvasElement | null {
   const canvas = document.createElement('canvas');
   const measure = canvas.getContext('2d');
   if (measure === null) return null;

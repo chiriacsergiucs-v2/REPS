@@ -200,7 +200,15 @@ export type CommandName =
   | 'discovery_send_inquiry'
   | 'discovery_decline_inquiry'
   | 'discovery_accept_inquiry'
-  | 'discovery_accept_invitation';
+  | 'discovery_accept_invitation'
+  // community recipe posts (Tasks 463, 464)
+  | 'discovery_publish_post'
+  | 'discovery_hide_post'
+  | 'discovery_delete_post'
+  | 'discovery_comment_post'
+  | 'discovery_save_post'
+  | 'discovery_follow_author'
+  | 'discovery_report_post';
 
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
 export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;

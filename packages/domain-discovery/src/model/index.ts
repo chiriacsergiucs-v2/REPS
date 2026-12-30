@@ -96,3 +96,5 @@ export type Inquiry = {
   /** Null for the trainer and until the inquiry is accepted. */
   invitation: InquiryInvitation | null;
 };
+
+export * from './community.ts';

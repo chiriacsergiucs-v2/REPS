@@ -12,7 +12,7 @@ alter table public.discovery_inquiries
   add constraint discovery_inquiries_status_check check (status in ('sent', 'declined', 'accepted'));
 create index discovery_inquiries_invitation on public.discovery_inquiries (invitation_id);
 
--- acceptInquiry: the trainer the inquiry was sent to; anyone else is answered `not_found`. `p_label` is the trainer's
+-- acceptInquiry: the trainer the inquiry was sent to; anyone else, and a blocked pair, is answered `not_found`. `p_label` is the trainer's
 -- label for the invitation, checked by the consent command. An accepted inquiry answers its invitation again and creates
 -- nothing; a declined one is `invalid`. The receipt keeps no token or code.
 create function public.discovery_accept_inquiry(p_operation_id uuid, p_inquiry_id uuid, p_label text)
@@ -27,6 +27,12 @@ begin
   if v_prior is not null then return v_prior; end if;
   select * into q from public.discovery_inquiries where id = p_inquiry_id and trainer_id = auth.uid() for update;
   if not found then return private.op_finish(p_operation_id, private.err('not_found')); end if;
+  -- A block in either direction, made after sending too, answers as discovery_send_inquiry does.
+  if exists (select 1 from public.social_blocks k
+              join public.social_blocks o on o.block_id = k.block_id and o.account_id <> k.account_id
+              where k.account_id = auth.uid() and o.account_id = q.account_id) then
+    return private.op_finish(p_operation_id, private.err('not_found'));
+  end if;
   if q.status = 'declined' then
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"status","code":"not_sent"}'));
   end if;

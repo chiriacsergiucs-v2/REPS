@@ -21,6 +21,9 @@ export const roLegal = {
     'Jurnalul: mesele, apa, posturile, obiectivele și antrenamentele pe care le înregistrezi. Le păstrăm ca să îți poți ține jurnalul.',
   'legal.data.sharing':
     'Partajarea cu un antrenor: doar dacă accepți invitația lui și doar categoriile pe care le alegi. Poți opri partajarea oricând, din Conexiuni.',
+  // PROPOSED, not approved by the owner (LEG-04): the cycle tracking line (F-140, ADR-058).
+  'legal.data.cycle':
+    'Ciclul menstrual: doar dacă îți dai separat acordul explicit, păstrăm începutul și sfârșitul menstruației, fluxul, simptomele și nota ta și calculăm din ele o estimare a următoarei menstruații, ca să îți poți urmări ciclul. Un antrenor vede doar părțile pe care alegi să i le arăți și le poate doar citi. Poți retrage separat acest acord: datele se ascund, partajarea se oprește, iar tu le poți șterge definitiv. Datele intră în exportul jurnalului și se șterg odată cu contul.',
   'legal.data.pilot':
     'Măsurarea pilotului: înregistrăm ce acțiune a avut loc și când, cu identificatori, fără conținutul jurnalului.',
   'legal.data.email': 'E-mailuri: îți trimitem codurile de intrare în cont.',
@@ -73,6 +76,7 @@ export const PRIVACY_DATA_KEYS = [
   'legal.data.account',
   'legal.data.journal',
   'legal.data.sharing',
+  'legal.data.cycle',
   'legal.data.pilot',
   'legal.data.email',
 ] as const satisfies ReadonlyArray<keyof typeof roLegal>;

@@ -3174,7 +3174,7 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - **Features:** F-140. **Route:** RT-98 (signed in); phone app `/cycle`.
 - **States:** no consent or withdrawn (consent text only, plus delete all when withdrawn); given (estimate, entry, history, sharing, withdraw, delete all). The estimate shows from 3 logged period starts and is labelled as not medical advice.
 - **Trainer view:** a section on SCR-042, read only, with the shared parts only; absent when nothing is shared or the device is offline.
-- **Copy:** `packages/i18n/src/ro-health.ts`, all proposed; the consent text waits for the owner's approval.
+- **Copy:** `packages/i18n/src/ro-health.ts`, proposed, except the consent text `ro-2026-12-30`, approved by the owner on 2026-12-30.
 
 ## Copy register
 

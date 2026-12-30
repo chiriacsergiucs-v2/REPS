@@ -103,6 +103,9 @@ export type CommandName =
   | 'food_start_fast'
   | 'food_end_fast'
   | 'food_revise_fast'
+  // body measurements (Task 356, C-BO-01, C-BO-02)
+  | 'body_save_measurement'
+  | 'body_set_measurement_deleted'
   // food goals and targets (WP-096, WP-098)
   | 'food_save_goal'
   | 'food_set_trainer_goal'

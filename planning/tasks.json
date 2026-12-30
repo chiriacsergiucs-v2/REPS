@@ -23787,7 +23787,7 @@
       "title": "Add the measurement model and data adapter",
       "epic": 134,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -23804,7 +23804,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: packages/domain-body model and data (bodyData), command names, packages/i18n ro-body. Checks and tests not run; not merged",
       "history": [],
       "was": [
         "PT-713"

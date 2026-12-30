@@ -48899,7 +48899,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "apps/mobile/tests/ui/dashboard-grid-width.test.tsx failed before and passes after; mobile jest 155 suites pass. Not run on a device or emulator. Pull request #577, not merged yet.",
+      "evidence": "apps/mobile/tests/ui/dashboard-grid-width.test.tsx failed before and passes after; mobile jest 155 suites pass. The owner screenshot (Samsung S24) shows the content-width cards the fix addresses. Not run on a device or emulator. Pull request #577, not merged yet.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48915,7 +48915,7 @@
       "title": "Android app closes when adding a food through the name search",
       "epic": 5,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -48923,11 +48923,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "tests/domains/food/energy-hermes.test.ts failed before and passes after. Pull request #577, not merged yet. Not run on a device or emulator.",
       "history": [
         {
           "date": "2026-12-30",
           "note": "Owner report 2026-12-30. Not reproduced: no emulator in the cloud session, no crash log, and mobile jest runs on Node, not Hermes. Needs adb logcat output, the device model and the Android version."
+        },
+        {
+          "date": "2026-12-30",
+          "note": "Cause: formatEnergy passed a BigInt to Intl.NumberFormat.format; Hermes converts the argument with ToNumber, which throws on a BigInt. Owner's phone: Samsung S24; the server answered the search, then the app restarted."
         }
       ],
       "was": [],

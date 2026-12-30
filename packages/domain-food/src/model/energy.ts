@@ -46,7 +46,8 @@ const integerFormat = new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0 
 
 /** C-FO-11: an energy value as displayed, rounded once (BR-006), in ro-RO notation; the unit is added by the screen. */
 export function formatEnergy(value: Decimal): string {
-  return integerFormat.format(roundHalfAwayFromZero(value));
+  // A string, not the BigInt: the Android engine (Hermes) formats no BigInt and throws.
+  return integerFormat.format(String(roundHalfAwayFromZero(value)) as Intl.StringNumericLiteral);
 }
 
 export const UNIT_ORDER: Record<EnergyUnit, number> = { kcal: 0, kJ: 1 };

@@ -100,10 +100,14 @@ const checkCommand = (command) => {
 
     const prefix = /^(\w+=.*|sudo|command|env|time|do|then|else|exec|!|\{)$/;
     while (words.length > 0 && prefix.test(words[0])) words = words.slice(1);
-    // xargs adds targets this hook cannot see.
-    const hidden = words[0] === 'xargs' && words.includes('rm');
-    if (hidden) words = words.slice(words.indexOf('rm'));
-    const [name, ...args] = words;
+    // xargs runs the command behind its options, with targets this hook cannot see.
+    const isXargs = words[0] === 'xargs';
+    if (isXargs) {
+      const at = words.findIndex((word) => /(^|\/)(rm|git|tee|sed)$/.test(word));
+      words = at > 0 ? words.slice(at) : [];
+    }
+    const [program = '', ...args] = words;
+    const name = path.basename(program.replace(/^\\/, ''));
     if (name === 'cd' && args[0]) dir = path.resolve(dir, args[0]);
     if (name === 'tee' || (name === 'sed' && args.some((arg) => /^(-\w*i|--in-place)/.test(arg)))) {
       args.filter((arg) => !arg.startsWith('-')).forEach(write);
@@ -116,7 +120,7 @@ const checkCommand = (command) => {
       const targets = args.filter((arg) => !flags.includes(arg) && arg !== '--');
       if (has('[rR]', '--recursive') && has('f', '--force')) {
         const kept = targets.filter((target) => !isDisposable(target, dir));
-        if (hidden || kept.length > 0 || targets.length === 0) {
+        if (isXargs || kept.length > 0 || targets.length === 0) {
           refuse(
             `rm -rf ${targets.join(' ')}: only git-ignored output and /tmp may be deleted this way. ` +
               'Use git rm, or ask the user.',
@@ -133,7 +137,7 @@ const checkCommand = (command) => {
       const refs = rest.filter((arg) => !arg.startsWith('-')).slice(1);
       const has = (...flags) => rest.some((arg) => flags.includes(arg.split('=')[0]));
       if (
-        rest.some((arg) => /^--(force|mi\w*|pru\w*)$/.test(arg)) ||
+        rest.some((arg) => /^--(force|m\w*|pru\w*)$/.test(arg)) ||
         rest.some((arg) => /^-[a-zA-Z]*f/.test(arg)) ||
         refs.some((ref) => ref.startsWith('+'))
       ) {

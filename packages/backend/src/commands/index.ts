@@ -192,7 +192,12 @@ export type CommandName =
   | 'health_delete_cycle_data'
   | 'health_set_cycle_sharing'
   // discovery trainer profile (Task 498, C-DI-02)
-  | 'discovery_publish_profile';
+  | 'discovery_publish_profile'
+  // discovery inquiries (Task 504, F-078)
+  | 'discovery_send_inquiry'
+  | 'discovery_decline_inquiry'
+  | 'discovery_accept_inquiry'
+  | 'discovery_accept_invitation';
 
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
 export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;

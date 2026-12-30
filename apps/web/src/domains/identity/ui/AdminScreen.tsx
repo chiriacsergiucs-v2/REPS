@@ -24,7 +24,7 @@ export interface AdminScreenProps {
   accountId: AccountId;
 }
 
-type Status = 'saved' | 'stale' | 'denied' | 'failed' | null;
+type Status = 'saved' | 'stale' | 'denied' | 'unconfirmed' | 'failed' | null;
 
 export function AdminScreen({ identity, accountId }: AdminScreenProps): ReactElement {
   const [settings, setSettings] = useState<AppSettings | null>(null);
@@ -62,8 +62,10 @@ export function AdminScreen({ identity, accountId }: AdminScreenProps): ReactEle
     );
     if (sent.ok) setStatus('saved');
     else if (sent.error.kind === 'stale_revision') setStatus('stale');
+    else if (sent.error.kind === 'unconfirmed') setStatus('unconfirmed');
     else setStatus(sent.error.kind === 'denied' ? 'denied' : 'failed');
-    if (sent.ok || (!sent.ok && sent.error.kind === 'stale_revision')) setReads((n) => n + 1);
+    // An unconfirmed write may have been saved: the settings are read again.
+    if (sent.ok || sent.error.kind === 'stale_revision' || sent.error.kind === 'unconfirmed') setReads((n) => n + 1);
   };
 
   if (failed) {
@@ -114,7 +116,15 @@ export function AdminScreen({ identity, accountId }: AdminScreenProps): ReactEle
         ]}
         onChange={(value) => void change('glass_allowed', value)}
       />
-      <p role="status">{status === null ? '' : status === 'failed' ? t('error.generic') : t(`admin.${status}`)}</p>
+      <p role="status">
+        {status === null
+          ? ''
+          : status === 'failed'
+            ? t('error.generic')
+            : status === 'unconfirmed'
+              ? t('state.unconfirmed')
+              : t(`admin.${status}`)}
+      </p>
     </div>
   );
 }

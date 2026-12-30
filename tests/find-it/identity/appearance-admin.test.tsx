@@ -178,6 +178,18 @@ describe.each(WIDTHS)('SCR-061 Admin at %i px', (width) => {
     expect(id.calls.filter((c) => c === 'getAppSettings')).toHaveLength(1);
   });
 
+  test('a write with a lost answer says so and reads the settings again', async () => {
+    const id = identity({ admin: true });
+    id.setAppSetting = async () => err({ kind: 'unconfirmed' as const });
+    const { user } = renderApp({ route: '/admin', width, account: CLIENT, data: { identity: id } });
+    await screen.findByRole('radiogroup', { name: t('admin.defaultMode') });
+    const reads = () => id.calls.filter((c) => c === 'getAppSettings').length;
+    const before = reads();
+    await user.click(screen.getByRole('radio', { name: t('appearance.mode.light') }));
+    expect(await screen.findByText(t('state.unconfirmed'))).toBeTruthy();
+    await vi.waitFor(() => expect(reads()).toBeGreaterThan(before));
+  });
+
   test('an admin write the database refuses shows the denied message', async () => {
     const id = identity({ admin: true });
     id.setAppSetting = async () => err({ kind: 'denied' as const });

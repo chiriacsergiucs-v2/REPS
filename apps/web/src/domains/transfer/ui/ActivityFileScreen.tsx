@@ -73,7 +73,10 @@ export function ActivityFileScreen({ ctx }: { ctx: ActivityContext }): ReactElem
     const held = await ctx.data.listActivities();
     if (ticket !== current.current) return;
     // Without the held list the duplicates cannot be marked: nothing is shown as new on a guess.
-    if (!held.ok) return setPhase({ step: 'pick', problem: 'held' });
+    if (!held.ok) {
+      setInputKey((k) => k + 1); // a new input: choosing the same file again tries again
+      return setPhase({ step: 'pick', problem: 'held' });
+    }
     setPhase({ step: 'preview', rows: previewActivities(parsed.value, held.value), rejected: null });
   };
 

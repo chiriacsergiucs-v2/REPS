@@ -154,3 +154,26 @@ describe.each(WIDTHS)('SCR-063 save as picture at %i px', (width) => {
     ]);
   });
 });
+
+describe('SCR-063 failures and double presses', () => {
+  test('a failed week read offers a retry that reads it again', async () => {
+    reads.food.getWeekTotals.mockImplementationOnce(async () => ({ ok: false, error: { kind: 'offline' } }));
+    const { user } = renderApp({ route: '/saptamana', width: 390, account: CLIENT });
+    await user.click(await screen.findByRole('button', { name: t('action.retry') }));
+    expect(await screen.findByRole('button', { name: t('weekly.picture.save') })).toBeTruthy();
+  });
+
+  test('a second press while the share sheet is open saves nothing more', async () => {
+    const share = vi.fn(() => new Promise<void>(() => undefined));
+    setShare(
+      share,
+      vi.fn(() => true),
+    );
+    const { user } = renderApp({ route: '/saptamana', width: 390, account: CLIENT });
+    const save = await screen.findByRole('button', { name: t('weekly.picture.save') });
+    await user.click(save);
+    await user.click(save);
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    expect(downloads).toHaveLength(0);
+  });
+});

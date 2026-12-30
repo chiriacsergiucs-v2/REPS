@@ -69,6 +69,7 @@ export const roCoaching = {
   'invite.share': 'Trimite…',
   'invite.shareLink': 'Trimite linkul',
   'invite.copied': 'Copiat',
+  'invite.copyFailed': 'Nu s-a putut copia. Selectează textul și copiază-l.',
   'invite.labelRequired': 'Scrie o etichetă.',
   'invite.nameRequired': 'Scrie numele tău.',
   // Proposed here (C-CO-01 replay): a create answered from its receipt carries no secret, so a new link is offered.

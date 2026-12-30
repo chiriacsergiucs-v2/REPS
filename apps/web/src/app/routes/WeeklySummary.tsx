@@ -5,7 +5,7 @@
 // It shows only what the two views provide: the energy total and entry count per unit, and the session, set and rep
 // counts. Averages and macros against the target, adherence days, the weight trend and a training volume need data
 // the views do not give; they are recorded on the task, not drawn here.
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { addDays, civilDateAt, type CivilDate, deviceZone, mondayOf, parseCivilDate } from '@reps/shared/time';
 import { foodWeekReads, type FoodWeekReads, type WeekTotals } from '../../domains/food/index.ts';
@@ -37,6 +37,9 @@ export function WeeklySummary({
   const [foodState, setFoodState] = useState<Load<WeekTotals>>({ status: 'loading' });
   const [strengthState, setStrengthState] = useState<Load<WeekSummary | null>>({ status: 'loading' });
   const [pictureNote, setPictureNote] = useState<string | null>(null);
+  // One save at a time: a second press would be refused by the share sheet and download a file instead.
+  const saving = useRef(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
@@ -49,7 +52,7 @@ export function WeeklySummary({
     return () => {
       live = false;
     };
-  }, [food, strength, weekStart]);
+  }, [food, strength, weekStart, attempt]);
 
   const goTo = (week: CivilDate): void => {
     setFoodState({ status: 'loading' });
@@ -73,6 +76,8 @@ export function WeeklySummary({
     return lines;
   };
   const savePicture = (): void => {
+    if (saving.current) return;
+    saving.current = true;
     setPictureNote(null);
     void saveSummaryPicture({
       title: t('weekly.title'),
@@ -80,6 +85,7 @@ export function WeeklySummary({
       lines: pictureLines(),
       fileName: t('weekly.picture.file'),
     }).then((r) => {
+      saving.current = false;
       setPictureNote(
         !r.ok
           ? t('weekly.picture.failed')
@@ -113,8 +119,20 @@ export function WeeklySummary({
       {noData ? <EmptyState text={t('weekly.empty')} /> : null}
       {noData ? null : (
         <>
-          <FoodPart state={foodState} />
-          <StrengthPart state={strengthState} />
+          <FoodPart
+            state={foodState}
+            onRetry={() => {
+              setFoodState({ status: 'loading' });
+              setAttempt((n) => n + 1);
+            }}
+          />
+          <StrengthPart
+            state={strengthState}
+            onRetry={() => {
+              setStrengthState({ status: 'loading' });
+              setAttempt((n) => n + 1);
+            }}
+          />
           {foodState.status === 'ready' && strengthState.status === 'ready' ? (
             <Button variant="secondary" onPress={savePicture}>
               {t('weekly.picture.save')}

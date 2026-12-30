@@ -107,7 +107,14 @@ export const transferData: TransferData = {
   },
   // Its own chunk: only the export screen reads food, so the start bundle stays within its budget (QG-18, D-481).
   async exportFood(from, to) {
-    return (await import('./export-food.ts')).readFoodExport(from, to);
+    let chunk;
+    try {
+      chunk = await import('./export-food.ts');
+    } catch {
+      // The chunk did not load (offline, or a newer deploy removed it): a failed read, not an endless wait.
+      return err({ kind: 'unconfirmed' });
+    }
+    return chunk.readFoodExport(from, to);
   },
   async exportJournal() {
     const outcome = await callFunction('transfer_export_journal', {});

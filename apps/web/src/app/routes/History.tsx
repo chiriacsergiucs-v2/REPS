@@ -48,14 +48,20 @@ const chartRange = (from: CivilDate, to: CivilDate) => ({
   toLabel: formatCivilDate(to, 'dayMonth'),
 });
 
-function FoodPart({ state, from, to }: { state: Load<SeriesDay[]>; from: CivilDate; to: CivilDate }): ReactElement {
+function FoodPart(props: {
+  state: Load<SeriesDay[]>;
+  from: CivilDate;
+  to: CivilDate;
+  onRetry: () => void;
+}): ReactElement {
+  const { state, from, to, onRetry } = props;
   const heading = t('charts.food.heading');
   if (state.status === 'loading') return <LoadingState rows={1} />;
   if (state.status === 'error') {
     return (
       <section aria-label={heading}>
         <h2>{heading}</h2>
-        <ReadError text={t('charts.loadFailed')} />
+        <ReadError text={t('charts.loadFailed')} onRetry={onRetry} />
       </section>
     );
   }
@@ -100,15 +106,20 @@ function FoodPart({ state, from, to }: { state: Load<SeriesDay[]>; from: CivilDa
   );
 }
 
-function StrengthPart(props: { state: Load<StrengthDay[]>; from: CivilDate; to: CivilDate }): ReactElement {
-  const { state, from, to } = props;
+function StrengthPart(props: {
+  state: Load<StrengthDay[]>;
+  from: CivilDate;
+  to: CivilDate;
+  onRetry: () => void;
+}): ReactElement {
+  const { state, from, to, onRetry } = props;
   const heading = t('charts.strength.heading');
   if (state.status === 'loading') return <LoadingState rows={1} />;
   if (state.status === 'error') {
     return (
       <section aria-label={heading}>
         <h2>{heading}</h2>
-        <ReadError text={t('charts.loadFailed')} />
+        <ReadError text={t('charts.loadFailed')} onRetry={onRetry} />
       </section>
     );
   }
@@ -149,6 +160,8 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
   const [foodState, setFoodState] = useState<Load<SeriesDay[]>>({ status: 'loading' });
   const [strengthState, setStrengthState] = useState<Load<StrengthDay[]>>({ status: 'loading' });
   const from = addDays(today, -(range - 1));
+  // Raised by a retry: both series are read again, the failed part shows loading meanwhile.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
@@ -161,7 +174,7 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
     return () => {
       live = false;
     };
-  }, [food, strength, from, today]);
+  }, [food, strength, from, today, attempt]);
 
   const choose = (next: HistoryRange): void => {
     // The shown range again reads nothing, so it must not go back to loading.
@@ -184,8 +197,24 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
       <p aria-live="polite">
         {t('charts.period', { from: formatCivilDate(from, 'short'), to: formatCivilDate(today, 'short') })}
       </p>
-      <FoodPart state={foodState} from={from} to={today} />
-      <StrengthPart state={strengthState} from={from} to={today} />
+      <FoodPart
+        state={foodState}
+        from={from}
+        to={today}
+        onRetry={() => {
+          setFoodState({ status: 'loading' });
+          setAttempt((n) => n + 1);
+        }}
+      />
+      <StrengthPart
+        state={strengthState}
+        from={from}
+        to={today}
+        onRetry={() => {
+          setStrengthState({ status: 'loading' });
+          setAttempt((n) => n + 1);
+        }}
+      />
     </section>
   );
 }

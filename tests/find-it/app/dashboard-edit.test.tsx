@@ -294,3 +294,15 @@ describe('T-323 AC-F098-05 a stored widget this build cannot show', () => {
     expect(screen.queryByText(/not_a_widget/)).toBeNull();
   });
 });
+
+describe('T-323 SCR-010 leaving edit mode', () => {
+  test('a changed layout not saved is not dropped by navigation without asking', async () => {
+    const { user } = home(390, fakeIdentity());
+    await openEdit(user);
+    const food = await screen.findByRole('group', { name: FOOD() });
+    await user.click(within(food).getByRole('button', { name: action(tWidgets('dashboard.moveDown'), FOOD()) }));
+    await user.click(screen.getByRole('link', { name: t('nav.workouts') }));
+    expect(await screen.findByRole('alertdialog')).toBeTruthy();
+    expect(window.location.pathname).toContain('/jurnal');
+  });
+});

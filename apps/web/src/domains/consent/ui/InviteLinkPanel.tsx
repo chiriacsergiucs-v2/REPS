@@ -30,9 +30,12 @@ export function InviteLinkPanel({ token, code, appRoot, invitationPath }: Invite
   const shown = formatCode(code);
   const [copied, setCopied] = useState('');
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const [copyFailed, setCopyFailed] = useState(false);
   const onCopy = async (text: string) => {
     setCopied('');
+    setCopyFailed(false);
     if (await copy(text)) setCopied(t('invite.copied'));
+    else setCopyFailed(true);
   };
   return (
     <div className="consent__panel">
@@ -51,6 +54,11 @@ export function InviteLinkPanel({ token, code, appRoot, invitationPath }: Invite
       <Button variant="secondary" onPress={() => void onCopy(shown)}>
         {t('invite.copyCode')}
       </Button>
+      {copyFailed ? (
+        <p className="field__error" role="alert">
+          {t('invite.copyFailed')}
+        </p>
+      ) : null}
       <p className="consent__hint">{t('invite.sendHint')}</p>
       <p className="visually-hidden" aria-live="polite">
         {copied}

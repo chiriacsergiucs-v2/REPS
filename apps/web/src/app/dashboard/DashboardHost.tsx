@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, type ReactElement, type ReactNode } from 'r
 import { t } from '@reps/i18n';
 import type { Surface, WidgetRegistry } from '@reps/shared/dashboard';
 import type { AccountId } from '@reps/shared/ids';
-import { Button, lazySection } from '../../ui-kit/index.ts';
+import { Button, lazySection, useDiscardGuard } from '../../ui-kit/index.ts';
 import { useOnlineStatus, useServices } from '../services.tsx';
 import { DashboardGrid, type WidgetViews } from './DashboardGrid.tsx';
 import { QuietWidgets } from './quiet-widgets.ts';
@@ -67,6 +67,8 @@ export function DashboardHost({
     ...(connections ? { connections } : {}),
     ...(defaults ? { defaults } : {}),
   });
+  // Leaving with a changed layout not saved asks first.
+  const discard = useDiscardGuard(dashboard.editing && dashboard.canUndo);
   const ctx: EditContext = useMemo(
     () => ({ dashboard, registry, titleOf, views, accountId, enabled, connections }),
     [dashboard, registry, titleOf, views, accountId, enabled, connections],
@@ -108,6 +110,7 @@ export function DashboardHost({
         />
       </QuietWidgets>
       {dashboard.editing ? <EditControls ctx={ctx} /> : null}
+      {discard}
     </>
   );
 }

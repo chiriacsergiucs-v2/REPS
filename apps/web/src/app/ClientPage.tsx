@@ -179,6 +179,7 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
   // One "load more" at a time: a second press before the answer would count a page that was never read.
   const loadingMore = useRef(false);
   const [busy, setBusy] = useState(false);
+  const [moreError, setMoreError] = useState<{ readonly kind: string } | null>(null);
   const clientId: AccountId = connection.clientId;
 
   useEffect(() => {
@@ -193,6 +194,7 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
   }, [clientId, shared, online, attempt, connection, data]);
 
   const retry = () => {
+    setMoreError(null);
     setRows({ status: 'loading' });
     setAttempt((n) => n + 1);
   };
@@ -201,11 +203,14 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
     if (loadingMore.current) return;
     loadingMore.current = true;
     setBusy(true);
-    readSize.current = shown + PAGE + 1;
-    const found = await data.strengthTrainer.listClientSessions(clientId, { limit: readSize.current });
-    setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
-    firstAdded.current = shown;
-    setShown((n) => n + PAGE);
+    setMoreError(null);
+    const found = await data.strengthTrainer.listClientSessions(clientId, { limit: shown + PAGE + 1 });
+    if (found.ok) {
+      readSize.current = shown + PAGE + 1;
+      setRows({ status: 'ready', value: found.value });
+      firstAdded.current = shown;
+      setShown((n) => n + PAGE);
+    } else setMoreError(found.error); // the rows already read stay
     loadingMore.current = false;
     setBusy(false);
   };
@@ -238,6 +243,11 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
               </li>
             ))}
           </ul>
+          {moreError ? (
+            <p className="field__error" role="alert">
+              {readFailureText(moreError)}
+            </p>
+          ) : null}
           {rows.value.length > shown ? (
             <Button variant="secondary" busy={busy} onPress={() => void showMore()}>
               {t('workouts.loadMore')}

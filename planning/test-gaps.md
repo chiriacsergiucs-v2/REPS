@@ -5,6 +5,9 @@ Every item that no unit, UI (jsdom), end-to-end or SQL test covers. New tests ar
 needed one gets a row here in the same pull request. The catch-up, run when the owner asks, works through this file
 and removes each row together with the pull request that adds its test.
 
+Exception (owner decision 2026-12-30): web flow stabilization work is delivered with its tests
+(`docs/ui-inventory/web-flows.md`).
+
 ## Deferred by D-729
 
 One row per uncovered change. Level: unit, ui, e2e or sql.

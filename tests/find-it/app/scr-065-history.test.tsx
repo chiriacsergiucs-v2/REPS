@@ -179,3 +179,13 @@ describe.each(WIDTHS)('SCR-065 at %i px', (width) => {
     expect(within(strength).getByRole('alert').textContent).toBe(t('charts.loadFailed'));
   });
 });
+
+describe('SCR-065 a failed read', () => {
+  test('offers a retry that reads the series again', async () => {
+    reads.food.getDailySeries.mockImplementationOnce(async () => err({ kind: 'offline' as const }));
+    const { user } = open(390);
+    const food = await part(t('charts.food.heading'));
+    await user.click(await within(food).findByRole('button', { name: t('action.retry') }));
+    expect(await within(await part(t('charts.food.heading'))).findByRole('table', { hidden: true })).toBeTruthy();
+  });
+});

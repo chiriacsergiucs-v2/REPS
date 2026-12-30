@@ -41,13 +41,13 @@ function Section({ heading, children }: { heading: string; children: ReactNode }
   );
 }
 
-export function FoodPart({ state }: { state: Load<WeekTotals> }): ReactElement {
+export function FoodPart({ state, onRetry }: { state: Load<WeekTotals>; onRetry?: () => void }): ReactElement {
   const heading = t('weekly.food.heading');
   if (state.status === 'loading') return <LoadingState rows={1} />;
   if (state.status === 'error') {
     return (
       <Section heading={heading}>
-        <ReadError text={readFailureText(state.error, t('weekly.loadFailed'))} />
+        <ReadError text={readFailureText(state.error, t('weekly.loadFailed'))} {...(onRetry ? { onRetry } : {})} />
       </Section>
     );
   }
@@ -67,13 +67,19 @@ export function FoodPart({ state }: { state: Load<WeekTotals> }): ReactElement {
   );
 }
 
-export function StrengthPart({ state }: { state: Load<WeekSummary | null> }): ReactElement {
+export function StrengthPart({
+  state,
+  onRetry,
+}: {
+  state: Load<WeekSummary | null>;
+  onRetry?: () => void;
+}): ReactElement {
   const heading = t('weekly.strength.heading');
   if (state.status === 'loading') return <LoadingState rows={1} />;
   if (state.status === 'error') {
     return (
       <Section heading={heading}>
-        <ReadError text={readFailureText(state.error, t('weekly.loadFailed'))} />
+        <ReadError text={readFailureText(state.error, t('weekly.loadFailed'))} {...(onRetry ? { onRetry } : {})} />
       </Section>
     );
   }

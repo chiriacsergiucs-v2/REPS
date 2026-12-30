@@ -77,6 +77,8 @@ export {
   FoodEntryScreen,
   LabelEntryScreen,
   WaterSection,
+  TrainerTemplatesScreen,
+  ReceivedTemplatesScreen,
   type FoodContext,
   type FoodNav,
   type GoalsScreenProps,

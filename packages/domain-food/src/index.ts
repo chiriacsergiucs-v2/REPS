@@ -487,3 +487,11 @@ export {
   type PlanDayNewItem,
   type PlanDayStateChange,
 } from './model/index.ts';
+export {
+  foodTemplates,
+  type FoodTemplate,
+  type FoodTemplateError,
+  type FoodTemplateInput,
+  type FoodTemplates,
+  type FoodTemplateSend,
+} from './data/templates.ts';

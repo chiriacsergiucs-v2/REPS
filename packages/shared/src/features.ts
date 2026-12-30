@@ -101,6 +101,9 @@ export const ELIGIBLE_FEATURES = [
   // Menstrual cycle tracking (Tasks 361-365, ADR-058): owner added to scope 2026-12-30.
   'F-140',
   'F-141',
+  // Stories sharing experiment and the per-recipient sharing overview (Tasks 1025, 1040): owner C5 of 2026-12-30.
+  'F-026',
+  'F-064',
 ] as const;
 
 /**

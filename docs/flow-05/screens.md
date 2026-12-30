@@ -177,7 +177,7 @@
 | SCR-125 | Body measurement entry | `/cont/masuratori/adauga`, `/cont/masuratori/intrare/:masuratoareId` | body | F-141 | page |
 | SCR-126 | Trainer-authored plans and assignments | not designed | coaching | F-011 | planned |
 | SCR-127 | Weekly check-in summary | not designed | coaching | F-025 | planned |
-| SCR-128 | Stories sharing experiment (O01) | not designed | discovery | F-026 | planned |
+| SCR-128 | Stories sharing experiment (O01) | `/legatura/:token` | discovery | F-026 | page |
 | SCR-129 | Meal photo for qualitative review | not designed | food | F-034 | planned |
 | SCR-130 | Date-limited printable nutrition report | not designed | food | F-037 | planned |
 | SCR-131 | Log a personal recipe by cooked batch weight | not designed | food | F-042 | planned |
@@ -3211,8 +3211,13 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 
 ## SCR-128 Stories sharing experiment (O01)
 
-- **Features:** F-026. **Route:** not designed yet.
-- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+- **Features:** F-026. **Route:** RT-150 `/legatura/:token` (open signed in and signed out); the link is made on SCR-114.
+  Designed from the existing components (owner decision 2026-12-30).
+- **Layout:** on SCR-114, under the field checkboxes: h2, what the link carries, "Creează link"; after it the link field,
+  "Copiază linkul" and "Trimite linkul" where the browser shares. The landing page: h1, one sentence, then "Autentifică-te
+  ca să continui" (signed out) or "Continuă spre jurnalul meu" (signed in); an unknown token shows one empty state.
+- **Data dependencies:** `discovery_create_share_link`, `discovery_continue_from_share`. Opening the page reads and
+  writes nothing; a visitor counts only after "continue" (Question 870). Copy: `ro-screens-s5.ts` `share.*` [P].
 
 ## SCR-129 Meal photo for qualitative review
 

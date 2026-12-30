@@ -8,6 +8,8 @@ import { NO_TIME_COST, timeCostLimits, type TimeCostChoice } from '@reps/app-cor
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
 import { tPrep } from '@reps/i18n/food-prep';
+import { ShareLinkPanel, shareLinkData } from '../domains/discovery/index.ts';
+import { DISCOVERY_PATHS } from './routes-discovery.ts';
 import { tRecipe } from '@reps/i18n/food-recipe';
 import { backendScheduleServer } from '../domains/strength/index.ts';
 import { readTrainingWeek } from './training-aware-plan.ts';
@@ -869,6 +871,17 @@ function IdeasRoute(): ReactElement | null {
   );
 }
 
+/** The share link part of SCR-114 (F-026, Task 1025): discovery's panel, composed here (EN-3). */
+const ShareLinkSlot: ComponentType<{ excluded: ReadonlyArray<string> }> | undefined = __FEATURE_F_026__
+  ? ({ excluded }) => (
+      <ShareLinkPanel
+        data={shareLinkData}
+        excluded={excluded}
+        linkOf={(token) => `${window.location.origin}${href(DISCOVERY_PATHS.share.replace(':token', token))}`}
+      />
+    )
+  : undefined;
+
 /** RT-73 SCR-114 (Task 473): the picture of the day opened on `?data=`; only the chosen field names are saved. */
 function StoryRoute(): ReactElement | null {
   const ctx = useFoodContext();
@@ -877,7 +890,13 @@ function StoryRoute(): ReactElement | null {
   const date = dateParam(new URLSearchParams(search).get('data')) ?? ctx.today;
   return (
     <WithBack parent={ctx.nav.day(date)}>
-      <StoryScreen key={date} {...ctx} storySettings={foodStorySettings} date={date} />
+      <StoryScreen
+        key={date}
+        {...ctx}
+        storySettings={foodStorySettings}
+        date={date}
+        {...(ShareLinkSlot ? { LinkSlot: ShareLinkSlot } : {})}
+      />
     </WithBack>
   );
 }

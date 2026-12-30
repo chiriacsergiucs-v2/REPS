@@ -78,7 +78,7 @@ const SocialRoute = __FEATURE_F_139__
 const HealthRoute = __FEATURE_F_140__
   ? lazyRoute(() => import('./screens-health.tsx').then((m) => m.HealthRoute))
   : null;
-const DiscoveryRoute = __FEATURE_F_076__
+const DiscoveryRoute = __FEATURE_F_076__ || __FEATURE_F_026__
   ? lazyRoute(() => import('./screens-discovery.tsx').then((m) => m.DiscoveryRoute))
   : null;
 const BodyRoute = __FEATURE_F_141__ ? lazyRoute(() => import('./screens-body.tsx').then((m) => m.BodyRoute)) : null;

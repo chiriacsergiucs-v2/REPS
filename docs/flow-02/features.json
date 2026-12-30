@@ -12246,5 +12246,79 @@
       "Legal items 30 and 38; friend-request rate limit; the domain is proposed"
     ],
     "confidence": "low"
+  },
+  {
+    "id": "F-140",
+    "name": "Body measurements",
+    "domain": "body",
+    "sources": [
+      "OWNER:2026-12-30"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "A person cannot record body measurements and see how they change (Epic 134).",
+    "outcome": "A person adds, edits and deletes waist, hips, chest, upper arm, thigh, neck and body fat measurements (Epic 134).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [],
+    "flowOutline": [],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 2,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Kinds and units per Question 122 (cm, body fat %). Owner-only. Saves need current health consent (ADR-028, ADR-057)."
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-001",
+      "F-003",
+      "F-013"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-30 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-30 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-30 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner asked to implement it on 2026-12-30 (C5), acknowledging the open legal items 30 and 36.",
+    "openDecisions": [
+      "Legal items 30 and 36"
+    ],
+    "confidence": "low"
   }
 ]

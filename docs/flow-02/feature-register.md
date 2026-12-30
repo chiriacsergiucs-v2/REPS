@@ -147,6 +147,7 @@ the owner selects V1 scope later (APF line 14).
 | F-137 | Share a day or meal as an image | composition | v1-standalone | — | 0 | F-001, F-017 | low |
 | F-138 | Cross-platform Premium entitlement | composition | v1-standalone | — | 0 | F-001, F-003, F-013 | low |
 | F-139 | Friends and support groups | social | v1-standalone | — | 0 | F-001, F-003, F-013 | low |
+| F-140 | Body measurements | body | v1-standalone | — | 0 | F-001, F-003, F-013 | low |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
 
@@ -157,7 +158,7 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 9 |
-| v1-standalone | 64 |
+| v1-standalone | 65 |
 | v1-prereq | 17 |
 | conditional | 29 |
 | deferred | 15 |
@@ -543,3 +544,5 @@ which depend on decisions still open:
 > Revision 2026-12-15 (owner instruction, change class C5): added the owner-added features F-093, *Personal calorie and macro goals*, F-094, *Nutrient values on food entries*, and F-095, *Nutrient and water targets* (v1-standalone, score 73.5 each, coverage 1; PF-026, PF-020, PF-028 and PT-609 of `docs/research/reps-feature-proposals.md` and the implementation plan). The owner approved all three for the scope in the session of 2026-12-15. New edges: F-017 and F-003 to F-093, F-014 and F-017 to F-094, and F-093, F-094 and F-091 to F-095; the cycle check over `features.json` reports 0 cycles.
 
 > Revision 2026-12-26 (owner decision, change class C5, coaching, social): moved F-073, *Schedule a recurring client questionnaire*, from conditional to v1-standalone (score unchanged; B:855 stays noted), and added the owner-added feature F-139, *Friends and support groups* (social; v1-standalone; not rated, coverage 0; Epic 177). The owner acknowledged the open legal items 30 and 38 and the missing rate limit and trainer read rule. The top-10 table and the domain totals are not recomputed.
+
+> Revision 2026-12-30 (owner decision, change class C5, body): added the owner-added feature F-140, *Body measurements* (body; v1-standalone; not rated, coverage 0; Epic 134, ADR-057). The owner acknowledged the open legal items 30 and 36. The top-10 table and the domain totals are not recomputed.

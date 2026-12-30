@@ -23543,7 +23543,7 @@
       "title": "Create the body domain folder and its boundary rows",
       "epic": 124,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49,
@@ -23559,7 +23559,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki (goal body-measurements-2026-12-30): ADR-057, packages/domain-body, apps/web/src/domains/body, matrix and domains.md rows, F-140. Checks and boundary tests not run; not merged",
       "history": [],
       "was": [
         "PT-707"

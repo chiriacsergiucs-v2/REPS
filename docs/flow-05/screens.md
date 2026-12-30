@@ -175,13 +175,13 @@
 | SCR-123 | Menstrual cycle | `/cont/ciclu` | health | F-140 | page |
 | SCR-124 | Body measurements | `/cont/masuratori` | body | F-141 | page |
 | SCR-125 | Body measurement entry | `/cont/masuratori/adauga`, `/cont/masuratori/intrare/:masuratoareId` | body | F-141 | page |
-| SCR-126 | Trainer-authored plans and assignments | not designed | coaching | F-011 | planned |
+| SCR-126 | Trainer-authored plans and assignments | `/conexiuni/planuri`, `/conexiuni/planuri/:planId/atribuie`, `/conexiuni/antrenamente-primite` | coaching | F-011 | page |
 | SCR-127 | Weekly check-in summary | not designed | coaching | F-025 | planned |
 | SCR-128 | Stories sharing experiment (O01) | not designed | discovery | F-026 | planned |
 | SCR-129 | Meal photo for qualitative review | not designed | food | F-034 | planned |
 | SCR-130 | Date-limited printable nutrition report | not designed | food | F-037 | planned |
 | SCR-131 | Log a personal recipe by cooked batch weight | not designed | food | F-042 | planned |
-| SCR-132 | Trainer-shared food templates | not designed | food | F-044 | planned |
+| SCR-132 | Trainer-shared food templates | `/mancare/sabloane`, `/mancare/sabloane/trimise` | food | F-044 | page |
 | SCR-133 | Paired-watch set logging | not designed | strength | F-047 | planned |
 | SCR-134 | Import cardio session summaries from Android | not designed | import | F-061 | planned |
 | SCR-135 | Preferred activity source | not designed | import | F-062 | planned |
@@ -3224,8 +3224,12 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 
 ## SCR-126 Trainer-authored plans and assignments
 
-- **Features:** F-011. **Route:** not designed yet.
-- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+- **Features:** F-011. **Route:** RT-126, RT-127, RT-128 (signed in). No drawing; designed from the design system.
+- Plans (RT-126): the trainer's plans, each with "Atribuie", edit and delete; the builder holds a name, exercises (name,
+  sets, reps, optional kg) and an optional note. Editing saves a new version; assignments keep theirs.
+- Assign (RT-127): one client, one day; the plan's assignments below, each removable after a confirmation.
+- Assigned workouts (RT-128, client): read only, grouped by the originally assigned week (Question 867).
+- States: loading, empty, read error with retry, command errors under the control; delete and removal confirm first.
 
 ## SCR-127 Weekly check-in summary
 
@@ -3254,8 +3258,10 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 
 ## SCR-132 Trainer-shared food templates
 
-- **Features:** F-044. **Route:** not designed yet.
-- Planned by the owner scope decision of 2026-12-30 (C5); the screen is designed by its planning task.
+- **Features:** F-044. **Route:** RT-129, RT-130 (signed in). No drawing; designed from the design system.
+- Trainer (RT-130): own templates with the clients each is sent to (checkboxes), a form for one food per 100 g or
+  100 mL with an optional portion, delete after a confirmation.
+- Client (RT-129): received foods, a preview of every value (missing says so), save as a personal food.
 
 ## SCR-133 Paired-watch set logging
 

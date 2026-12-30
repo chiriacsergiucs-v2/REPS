@@ -7,3 +7,6 @@ export {
 } from './SessionCoachingPanel.tsx';
 export { ClientsList, type ClientsListProps } from './ClientsList.tsx';
 export { QuestionnairePanel, type QuestionnairePanelProps } from './QuestionnairePanel.tsx';
+export { PlansScreen, type PlansScreenProps } from './PlansScreen.tsx';
+export { AssignPlanScreen, type AssignPlanScreenProps } from './AssignPlanScreen.tsx';
+export { AssignedWorkoutsScreen } from './AssignedWorkoutsScreen.tsx';

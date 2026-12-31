@@ -1,6 +1,6 @@
 // Task 365 (cycle screen and the trainer's read) through the real app, with the health adapter replaced by an in-memory
 // fake. Role and Romanian text queries only, at phone and desktop width.
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { tHealth } from '@reps/i18n/health';
 import type { HealthData } from '@reps/domain-health/data';
@@ -75,5 +75,43 @@ describe.each(WIDTHS)('Task 365 at %i px', (width) => {
       },
       baseRevision: 0,
     });
+  });
+});
+
+describe('the entry date is applied on blur', () => {
+  const entry = {
+    id: 'ee000000-0000-4000-8000-000000000001' as never,
+    journalDate: '2026-12-01' as never,
+    periodStart: true,
+    periodEnd: false,
+    flow: null,
+    symptoms: [],
+    note: null,
+    revision: 3,
+  };
+
+  async function typeDate() {
+    const data = fake(given);
+    data.listEntries = vi.fn(async () => ok([entry]));
+    const { user } = renderApp({ route: '/cont/ciclu', account: CLIENT });
+    const date = (await screen.findByLabelText(tHealth('health.entry.date'))) as HTMLInputElement;
+    const started = screen.getByRole('checkbox', { name: tHealth('health.entry.periodStart') }) as HTMLInputElement;
+    fireEvent.change(date, { target: { value: '2026-12-01' } });
+    return { data, user, date, started };
+  }
+
+  test('a date still being typed loads nothing; leaving the field shows that day', async () => {
+    const { date, started } = await typeDate();
+    expect(date.value).toBe('2026-12-01');
+    expect(started.checked).toBe(false);
+    fireEvent.blur(date);
+    expect(started.checked).toBe(true);
+  });
+
+  test('Enter in the field shows that day first and saves nothing', async () => {
+    const { data, date, started } = await typeDate();
+    fireEvent.submit(date.closest('form') as HTMLFormElement);
+    expect(started.checked).toBe(true);
+    expect(data.saveEntry).not.toHaveBeenCalled();
   });
 });

@@ -45,6 +45,9 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
   // The template being edited; 'new' for a create; null while the form is closed.
   const [editing, setEditing] = useState<FoodTemplate | 'new' | null>(null);
   const [removing, setRemoving] = useState<FoodTemplate | null>(null);
+  // The open form has typed changes; `switching` is the row asked for meanwhile.
+  const [dirty, setDirty] = useState(false);
+  const [switching, setSwitching] = useState<FoodTemplate | null>(null);
   const command = useTemplateCommand(accountId);
 
   const toggle = async (template: FoodTemplate, clientId: AccountId, send: boolean): Promise<void> => {
@@ -60,6 +63,15 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
       tS4(send ? 'templates.sent' : 'templates.unsent'),
     );
     if (done) reloadSends();
+  };
+
+  /** Another row's form replaces the open one: typed input is dropped only on a yes. */
+  const openAsking = (next: FoodTemplate): void => {
+    // The open row again keeps its form: a reread row must not give typed text a newer revision unseen.
+    if (editing !== null && editing !== 'new' && editing.id === next.id) return;
+    if (editing !== null && dirty) return setSwitching(next);
+    command.setMessage(null);
+    setEditing(next);
   };
 
   const remove = async (): Promise<void> => {
@@ -116,8 +128,7 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
                 variant="secondary"
                 accessibleName={tS4('templates.editAccessible', { name: template.name })}
                 onPress={() => {
-                  command.setMessage(null);
-                  setEditing(template);
+                  openAsking(template);
                 }}
               >
                 {tS4('templates.edit')}
@@ -151,6 +162,8 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
           templates={templates}
           accountId={accountId}
           onClose={() => setEditing(null)}
+          onDirty={setDirty}
+          onOutdated={reload}
           onSaved={() => {
             setEditing(null);
             command.setMessage({ tone: 'ok', text: tS4('templates.saved') });
@@ -158,6 +171,19 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
           }}
         />
       )}
+      <ConfirmDialog
+        open={switching !== null}
+        title={t('dialog.discard.title')}
+        confirmLabel={t('dialog.discard.confirm')}
+        cancelLabel={t('dialog.discard.keep')}
+        tone="danger"
+        onConfirm={() => {
+          command.setMessage(null);
+          setEditing(switching);
+          setSwitching(null);
+        }}
+        onCancel={() => setSwitching(null)}
+      />
       <ConfirmDialog
         open={removing !== null}
         title={tS4('templates.deleteTitle')}
@@ -198,9 +224,19 @@ type FormProps = {
   accountId: AccountId;
   onClose(): void;
   onSaved(): void;
+  onDirty(dirty: boolean): void;
+  onOutdated(): void;
 };
 
-function TemplateForm({ template, templates, accountId, onClose, onSaved }: FormProps): ReactElement {
+function TemplateForm({
+  template,
+  templates,
+  accountId,
+  onClose,
+  onSaved,
+  onDirty,
+  onOutdated,
+}: FormProps): ReactElement {
   const [initial] = useState(() => draftOf(template));
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState<Errors>({});
@@ -209,7 +245,9 @@ function TemplateForm({ template, templates, accountId, onClose, onSaved }: Form
   useEffect(() => focusFirstInvalid(form.current), [errors]);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
-  const discard = useDiscardGuard(JSON.stringify(draft) !== JSON.stringify(initial));
+  const changed = JSON.stringify(draft) !== JSON.stringify(initial);
+  const discard = useDiscardGuard(changed);
+  useEffect(() => onDirty(changed), [changed, onDirty]);
   const update = (next: Partial<Draft>): void => setDraft((d) => ({ ...d, ...next }));
   const error = (field: keyof Errors): { error?: string } => (errors[field] ? { error: errors[field] } : {});
 
@@ -240,6 +278,7 @@ function TemplateForm({ template, templates, accountId, onClose, onSaved }: Form
       input,
       (operationId) => templates.saveTemplate(input, { operationId, accountId }),
       tS4('templates.saved'),
+      onOutdated,
     );
     if (done) onSaved();
   };

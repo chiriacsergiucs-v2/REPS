@@ -2,7 +2,7 @@
 // the counts; a week with no data shows the empty state; previous and next week change the range; the next week is
 // blocked on the current week; a failed read shows its own message. The two week views are replaced at the domain
 // index (the screen reads them through `foodWeekReads` and `strengthWeekReads`); nothing else is faked.
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { formatCivilDate, t } from '@reps/i18n';
 import type { Decimal } from '@reps/shared/decimal';
@@ -112,4 +112,13 @@ describe.each(WIDTHS)('SCR-063 at %i px', (width) => {
     expect(within(strength).getByRole('alert').textContent).toBe(t('weekly.loadFailed'));
     expect(screen.getByRole('region', { name: t('weekly.food.heading') })).toBeTruthy();
   });
+});
+
+test('a screen left open into the next week shows that week when the app comes back to the front', async () => {
+  let now = '2026-12-08T10:00:00.000Z';
+  renderApp({ route: '/saptamana', account: CLIENT, clock: () => now });
+  expect(await screen.findByText(rangeOf(THIS_WEEK, '2026-12-13' as CivilDate))).toBeTruthy();
+  now = '2026-12-15T10:00:00.000Z';
+  act(() => void window.dispatchEvent(new Event('focus')));
+  expect(await screen.findByText(rangeOf('2026-12-14' as CivilDate, '2026-12-20' as CivilDate))).toBeTruthy();
 });

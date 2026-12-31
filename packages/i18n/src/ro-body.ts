@@ -30,10 +30,10 @@ export const roBody = {
   'body.error.date': 'Alege o dată validă.',
   'body.error.stale': 'Măsurătoarea a fost modificată între timp. Verifică și încearcă din nou.',
   'body.error.notFound': 'Măsurătoarea nu mai există.',
-  'body.error.consent': 'Pentru a salva, acordă consimțământul pentru datele de sănătate.',
+  'body.error.consent': 'Ca să salvezi, dă acordul pentru datele de sănătate din Cont.',
   'body.error.offline': 'Nu există conexiune. Încearcă din nou.',
   'body.error.unconfirmed': 'Nu știm dacă s-a salvat. Încearcă din nou.',
-  'body.error.signedOut': 'Sesiunea a expirat. Autentifică-te din nou.',
+  'body.error.signedOut': 'Sesiunea a expirat. Intră din nou în cont.',
   'body.error.generic': 'Acțiunea nu a reușit. Încearcă din nou.',
 } as const;
 

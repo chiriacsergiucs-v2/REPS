@@ -216,3 +216,23 @@ describe('activity: reapply, then Retry', () => {
     expect(calls[2]?.[1].operationId).toBe(OP_ID);
   });
 });
+
+describe('a failed next page of the history', () => {
+  it('keeps the loaded sessions and asks for the same page again', async () => {
+    const rows = Array.from({ length: 21 }, (_, i) => workout({ id: `w${i}` }));
+    strength.loadDraft = jest.fn(async () => ok(null));
+    strength.listSessions = jest
+      .fn()
+      .mockResolvedValueOnce(ok(rows))
+      .mockResolvedValueOnce(err({ kind: 'unconfirmed' }))
+      .mockResolvedValue(ok(rows));
+    await open(<WorkoutsScreen />);
+    await press(t('workouts.loadMore'));
+    expect(screen.getByText(t('error.generic'))).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /10 dec/ })).toHaveLength(20);
+    await press(t('action.retry'));
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /10 dec/ })).toHaveLength(21));
+    expect(screen.queryByText(t('error.generic'))).toBeNull();
+    expect(strength.listSessions?.mock.calls.map((call) => call[2])).toEqual([21, 41, 41]);
+  });
+});

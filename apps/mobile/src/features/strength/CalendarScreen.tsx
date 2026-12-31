@@ -77,7 +77,13 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
     openSeq.current += 1;
   }, [month]);
 
-  useAnnounce(chosen ? formatCivilDate(chosen, 'long') : null);
+  // The chosen day is spoken once its sessions answered, with "nothing logged" for an empty day (a failed read speaks
+  // through its banner).
+  useAnnounce(
+    chosen && sessions.status === 'ready'
+      ? [formatCivilDate(chosen, 'long'), ...(sessions.value.length === 0 ? [t('calendar.noLogged')] : [])].join(', ')
+      : null,
+  );
 
   if (accountId === null) return null;
   const list: CalendarDay[] | null = days.status === 'ready' ? days.value : null;
@@ -179,8 +185,10 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
       ) : null}
       {list && !inMonth ? <AppText color="muted">{t('calendar.emptyMonth')}</AppText> : null}
       {chosen ? (
-        <View style={{ gap: theme.spacing.space2 }} accessibilityLiveRegion="polite">
-          <AppText variant="body">{formatCivilDate(chosen, 'long')}</AppText>
+        <View style={{ gap: theme.spacing.space2 }}>
+          <AppText variant="body" accessibilityRole="header">
+            {formatCivilDate(chosen, 'long')}
+          </AppText>
           {sessions.status === 'loading' ? <LoadingLine /> : null}
           {sessions.status === 'error' ? <RetryBlock text={t('error.generic')} onRetry={reloadSessions} /> : null}
           {sessions.status === 'ready' && sessions.value.length === 0 ? (

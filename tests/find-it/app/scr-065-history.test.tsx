@@ -3,7 +3,7 @@
 // tables hold every value; the series are drawn as the database returned them (nothing recomputed). T-191, T-194..T-196,
 // T-199. With F-017 or F-018 off the route is absent: tests/ui/app/feature-routes-off.test.ts (T-201). The two series
 // reads are replaced at the domain indexes (the screen reads them through `foodSeriesReads` and `strengthSeriesReads`).
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { formatCivilDate, t } from '@reps/i18n';
 import type { Decimal } from '@reps/shared/decimal';
@@ -188,4 +188,18 @@ describe('SCR-065 a failed read', () => {
     await user.click(await within(food).findByRole('button', { name: t('action.retry') }));
     expect(await within(await part(t('charts.food.heading'))).findByRole('table', { hidden: true })).toBeTruthy();
   });
+});
+
+test('a screen left open past midnight moves to the new day when the app comes back to the front', async () => {
+  let now = '2026-12-08T10:00:00.000Z';
+  renderApp({ route: '/istoric', account: CLIENT, clock: () => now });
+  const period = (from: string, to: CivilDate) =>
+    t('charts.period', {
+      from: formatCivilDate(from as CivilDate, 'short'),
+      to: formatCivilDate(to, 'short'),
+    });
+  expect(await screen.findByText(period('2026-12-02', TODAY))).toBeTruthy();
+  now = '2026-12-09T10:00:00.000Z';
+  act(() => void window.dispatchEvent(new Event('focus')));
+  expect(await screen.findByText(period('2026-12-03', '2026-12-09' as CivilDate))).toBeTruthy();
 });

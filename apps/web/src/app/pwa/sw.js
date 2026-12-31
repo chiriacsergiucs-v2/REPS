@@ -15,8 +15,11 @@ const NOT_APP = [`${SCOPE}dashboard/`, `${SCOPE}dashboard-technical/`, `${SCOPE}
 
 self.addEventListener('install', (event) => {
   // No skipWaiting here: a new version waits until the person presses "Reîncarcă" (D-428).
-  // `reload` skips the HTTP cache: a stale index.html would name assets that are gone.
-  const requests = PRECACHE.map((url) => new Request(url, { cache: 'reload' }));
+  // `reload` skips the HTTP cache: a stale index.html would name assets that are gone. Files under assets/ carry a content
+  // hash in their name, so a copy in the HTTP cache is the right one and is not downloaded again.
+  const requests = PRECACHE.map(
+    (url) => new Request(url, { cache: url.startsWith(`${SCOPE}assets/`) ? 'default' : 'reload' }),
+  );
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests)));
 });
 

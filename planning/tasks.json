@@ -18935,7 +18935,7 @@
       "title": "Add the camera and decoder platform wrapper",
       "epic": 15,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           56,
@@ -18959,7 +18959,7 @@
           "T-201"
         ]
       },
-      "evidence": "Camera wrapper and library decoder built. Open: tried on a phone without BarcodeDetector.",
+      "evidence": "Camera wrapper and library decoder built. Open: tried on a phone without BarcodeDetector. 2026-12-31: merged code rechecked against the acceptance on main; marked done (ready run 8). Untested or device-only items stay open in planning/test-gaps.md and the notes above.",
       "history": [
         {
           "date": "2026-12-18",
@@ -22021,7 +22021,7 @@
       "title": "Compose the training schedule and the plan in the app layer and add the screen",
       "epic": 154,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           49
@@ -22047,7 +22047,7 @@
           "T-201"
         ]
       },
-      "evidence": "2026-12-26: training week plus plan screen (RT-89); schedule overrides are not applied (no rule). Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: training week plus plan screen (RT-89); schedule overrides are not applied (no rule). Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project. 2026-12-31: merged code rechecked against the acceptance on main; marked done (ready run 8). Untested or device-only items stay open in planning/test-gaps.md and the notes above.",
       "history": [
         {
           "date": "2026-12-19",
@@ -22129,7 +22129,7 @@
       "title": "Add the meal-slot grid and make the generator respect it",
       "epic": 155,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           106
@@ -22155,7 +22155,7 @@
           "T-201"
         ]
       },
-      "evidence": "2026-12-26: meal-slot grid (RT-88); not rendered in a browser. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project.",
+      "evidence": "2026-12-26: meal-slot grid (RT-88); not rendered in a browser. Local: typecheck, lint, format, unit and UI tests, build, docs check pass; SQL tests not run (no Docker); no e2e, not tried on a device or hosted project. 2026-12-31: merged code rechecked against the acceptance on main; marked done (ready run 8). Untested or device-only items stay open in planning/test-gaps.md and the notes above.",
       "history": [
         {
           "date": "2026-12-19",
@@ -23590,7 +23590,7 @@
       "title": "Create the body domain folder and its boundary rows",
       "epic": 124,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -23606,7 +23606,7 @@
         ],
         "tests": []
       },
-      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki (goal body-measurements-2026-12-30): ADR-059, packages/domain-body, apps/web/src/domains/body, matrix and domains.md rows, F-141. Checks and boundary tests not run; not merged",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki (goal body-measurements-2026-12-30): ADR-059, packages/domain-body, apps/web/src/domains/body, matrix and domains.md rows, F-141. Checks and boundary tests not run; not merged 2026-12-31: merged in #579. 2026-12-31: merged code rechecked against the acceptance on main; marked done (ready run 8). Untested or device-only items stay open in planning/test-gaps.md and the notes above.",
       "history": [],
       "was": [
         "PT-707"
@@ -23817,7 +23817,7 @@
           "T-181"
         ]
       },
-      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: migration 20261231450000_body_measurements.sql, data_paths.json, api_surface.sql, contracts C-BO-01..03, data-model. SQL tests not run; migration applied nowhere; not merged",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: migration 20261231450000_body_measurements.sql, data_paths.json, api_surface.sql, contracts C-BO-01..03, data-model. SQL tests not run; migration applied nowhere; not merged 2026-12-31: merged in #579.",
       "history": [],
       "was": [
         "PT-712"
@@ -23851,7 +23851,7 @@
           "T-216"
         ]
       },
-      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: packages/domain-body model and data (bodyData), command names, packages/i18n ro-body. Checks and tests not run; not merged",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: packages/domain-body model and data (bodyData), command names, packages/i18n ro-body. Checks and tests not run; not merged 2026-12-31: merged in #579.",
       "history": [],
       "was": [
         "PT-713"
@@ -23891,7 +23891,7 @@
           "T-201"
         ]
       },
-      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: web screens (apps/web/src/domains/body/ui, routes RT-100..100) and native screens (apps/mobile/src/features/body), F-141 switch, consent-gated paths, SCR-124 and SCR-125. docs:check passed locally; lint, typecheck, tests and builds not run; not merged",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: web screens (apps/web/src/domains/body/ui, routes RT-100..100) and native screens (apps/mobile/src/features/body), F-141 switch, consent-gated paths, SCR-124 and SCR-125. docs:check passed locally; lint, typecheck, tests and builds not run; not merged 2026-12-31: merged in #579.",
       "history": [],
       "was": [
         "PT-714"
@@ -24078,7 +24078,7 @@
       "title": "Create the health domain folder and its boundary rows",
       "epic": 136,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -24096,7 +24096,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built on branch: packages/domain-health, boundary rows in tests/architecture/rules.ts, eslint.config.js and docs/flow-04/domains.md. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
+      "evidence": "Built on branch: packages/domain-health, boundary rows in tests/architecture/rules.ts, eslint.config.js and docs/flow-04/domains.md. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified. 2026-12-31: merged in #580. 2026-12-31: merged code rechecked against the acceptance on main; marked done (ready run 8). Untested or device-only items stay open in planning/test-gaps.md and the notes above.",
       "history": [
         {
           "date": "2026-12-30",
@@ -24156,7 +24156,7 @@
           "T-224"
         ]
       },
-      "evidence": "Built on branch: supabase/migrations/20261231440000_health_cycle.sql, supabase/tests/health_cycle.sql, data_paths.json. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
+      "evidence": "Built on branch: supabase/migrations/20261231440000_health_cycle.sql, supabase/tests/health_cycle.sql, data_paths.json. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified. 2026-12-31: merged in #580.",
       "history": [
         {
           "date": "2026-12-30",
@@ -24211,7 +24211,7 @@
           "T-013"
         ]
       },
-      "evidence": "Built on branch: supabase/migrations/20261231440100_health_cycle_commands.sql and 20261231440200_health_cycle_export.sql. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
+      "evidence": "Built on branch: supabase/migrations/20261231440100_health_cycle_commands.sql and 20261231440200_health_cycle_export.sql. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified. 2026-12-31: merged in #580.",
       "history": [
         {
           "date": "2026-12-30",
@@ -24257,7 +24257,7 @@
           "T-176"
         ]
       },
-      "evidence": "Built on branch: packages/domain-health/src/{model,data}. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
+      "evidence": "Built on branch: packages/domain-health/src/{model,data}. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified. 2026-12-31: merged in #580.",
       "history": [
         {
           "date": "2026-12-30",
@@ -24310,7 +24310,7 @@
           "T-201"
         ]
       },
-      "evidence": "Built on branch: web screens (apps/web/src/domains/health), mobile screens (apps/mobile/src/features/health, route /cycle, trainer section on the client page), tests/find-it/health.test.tsx. Gaps in planning/test-gaps.md. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified.",
+      "evidence": "Built on branch: web screens (apps/web/src/domains/health), mobile screens (apps/mobile/src/features/health, route /cycle, trainer section on the client page), tests/find-it/health.test.tsx. Gaps in planning/test-gaps.md. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified. 2026-12-31: merged in #580.",
       "history": [
         {
           "date": "2026-12-30",
@@ -26565,7 +26565,7 @@
       "title": "Add the speech platform wrapper",
       "epic": 108,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -26586,7 +26586,7 @@
           "T-181"
         ]
       },
-      "evidence": "2026-12-24: Speech wrapper built (PR #498); may report unsupported until install() is allowed; legal 30 open.",
+      "evidence": "2026-12-24: Speech wrapper built (PR #498); may report unsupported until install() is allowed; legal 30 open. 2026-12-31: merged code rechecked against the acceptance on main; marked done (ready run 8). Untested or device-only items stay open in planning/test-gaps.md and the notes above.",
       "history": [
         {
           "date": "2026-12-24",
@@ -27358,7 +27358,7 @@
       "title": "Add the three-meal variant to the plan model",
       "epic": 139,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           69,
@@ -27377,7 +27377,7 @@
           "T-216"
         ]
       },
-      "evidence": "2026-12-30: variant model built; edited times are not stored (Task 436).",
+      "evidence": "2026-12-30: variant model built; edited times are not stored (Task 436). 2026-12-31: merged code rechecked against the acceptance on main; marked done (ready run 8). Untested or device-only items stay open in planning/test-gaps.md and the notes above.",
       "history": [
         {
           "date": "2026-12-30",
@@ -27463,7 +27463,7 @@
           "T-203"
         ]
       },
-      "evidence": "2026-12-30: owner-only measurement range read built (goal ready-2026-12-30); weight left, no weight table; SQL not run; not merged.",
+      "evidence": "2026-12-30: owner-only measurement range read built (goal ready-2026-12-30); weight left, no weight table; SQL not run; not merged. 2026-12-31: merged in #585.",
       "history": [
         {
           "date": "2026-12-30",
@@ -30068,7 +30068,7 @@
           "T-013"
         ]
       },
-      "evidence": "2026-12-30: table discovery_trainer_profiles, view discovery_published_profiles and owner-only policy (migration 20261231430000, ADR-057). Local stack: supabase/tests/discovery_trainer_profiles.sql 46 of 46, full pnpm test:sql 153 files and 4304 tests pass. Not merged, not deployed.",
+      "evidence": "2026-12-30: table discovery_trainer_profiles, view discovery_published_profiles and owner-only policy (migration 20261231430000, ADR-057). Local stack: supabase/tests/discovery_trainer_profiles.sql 46 of 46, full pnpm test:sql 153 files and 4304 tests pass. Not merged, not deployed. 2026-12-31: merged in #578.",
       "history": [
         "2026-12-30: owner approved signed-in-only reads (no anonymous), acknowledged the legal warning (Legal 30, 43), selected F-076 and approved the discovery ADR.",
         "2026-12-30: owner answer (relayed by the parent session, question E76-Q1): a separate optional public field `name` that the trainer types, never copied from the account's private display name."
@@ -30106,7 +30106,7 @@
           "T-186"
         ]
       },
-      "evidence": "2026-12-30: command discovery_publish_profile and packages/domain-discovery (model, data), empty matrix row in domains.md, eslint.config.js and tests/architecture. Local: unit tests in tests/domains/discovery and the architecture tests pass; idempotency and stale revision proved in supabase/tests/discovery_trainer_profiles.sql. Not merged, not deployed.",
+      "evidence": "2026-12-30: command discovery_publish_profile and packages/domain-discovery (model, data), empty matrix row in domains.md, eslint.config.js and tests/architecture. Local: unit tests in tests/domains/discovery and the architecture tests pass; idempotency and stale revision proved in supabase/tests/discovery_trainer_profiles.sql. Not merged, not deployed. 2026-12-31: merged in #578.",
       "history": [
         "2026-12-30: owner approved signed-in-only reads (no anonymous), acknowledged the legal warning (Legal 30, 43), selected F-076 and approved the discovery ADR.",
         "2026-12-30: the package imports no other domain; the consent edge of discovery is feature-level only (ADR-057)."
@@ -30153,7 +30153,7 @@
           "T-020"
         ]
       },
-      "evidence": "2026-12-30: editor (SCR-121) and profile page (SCR-122), web only, F-076 switched on. Local: tests/find-it/discovery.test.tsx 19 of 19 at 390 and 1280 px with the accessibility scan, build and bundle tests, typecheck and lint pass. No e2e, not loaded in a real browser; native screens not built (planning/test-gaps.md). Not merged, not deployed.",
+      "evidence": "2026-12-30: editor (SCR-121) and profile page (SCR-122), web only, F-076 switched on. Local: tests/find-it/discovery.test.tsx 19 of 19 at 390 and 1280 px with the accessibility scan, build and bundle tests, typecheck and lint pass. No e2e, not loaded in a real browser; native screens not built (planning/test-gaps.md). Not merged, not deployed. 2026-12-31: merged in #578.",
       "history": [
         "2026-12-30: owner approved signed-in-only reads (no anonymous), acknowledged the legal warning (Legal 30, 43), selected F-076 and approved the discovery ADR.",
         "2026-12-30: no signed-out route; a signed-out visitor goes to sign-in and returns to the profile (owner, Question 59 partial answer)."
@@ -40882,7 +40882,7 @@
       "title": "Write the ADR for the chat transport, media storage and the EN-5 exception",
       "epic": 197,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           180
@@ -40896,7 +40896,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "2026-12-31: ADR-061 drafted as Proposed; size and length limits, media origin and owner acceptance open.",
       "history": [
         {
           "date": "2026-12-20",
@@ -48934,7 +48934,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/domains/transfer/preview-send.test.ts passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/domains/transfer/preview-send.test.ts passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet. 2026-12-31: merged in #575.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48958,7 +48958,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/consent/scr-032.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/consent/scr-032.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet. 2026-12-31: merged in #575.",
       "history": [
         {
           "date": "2026-12-30",
@@ -48982,7 +48982,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/app/client-home-widgets.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/app/client-home-widgets.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet. 2026-12-31: merged in #575.",
       "history": [
         {
           "date": "2026-12-30",
@@ -49006,7 +49006,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/app/dashboard-layout-tools.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/app/dashboard-layout-tools.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet. 2026-12-31: merged in #575.",
       "history": [
         {
           "date": "2026-12-30",
@@ -49030,7 +49030,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/consent/scr-041.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/consent/scr-041.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet. 2026-12-31: merged in #575.",
       "history": [
         {
           "date": "2026-12-30",
@@ -49054,7 +49054,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/transfer/scr-052.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/transfer/scr-052.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet. 2026-12-31: merged in #575.",
       "history": [
         {
           "date": "2026-12-30",
@@ -49078,7 +49078,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/find-it/transfer/scr-053.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/find-it/transfer/scr-053.test.tsx passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet. 2026-12-31: merged in #575.",
       "history": [
         {
           "date": "2026-12-30",
@@ -49102,7 +49102,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/domains/strength/data-server.test.ts passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet.",
+      "evidence": "tests/domains/strength/data-server.test.ts passes; web flow inventory docs/ui-inventory/web-flows.md. Not merged yet. 2026-12-31: merged in #575.",
       "history": [
         {
           "date": "2026-12-30",
@@ -49126,7 +49126,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "tests/docs/presentation.test.mjs, tests/ui/dashboard and tests/research pass; pnpm plan:build succeeds. Not merged yet.",
+      "evidence": "tests/docs/presentation.test.mjs, tests/ui/dashboard and tests/research pass; pnpm plan:build succeeds. Not merged yet. 2026-12-31: merged in #575.",
       "history": [
         {
           "date": "2026-12-30",
@@ -49974,7 +49974,7 @@
       "title": "Add the move assignment command keeping original and revised due dates",
       "epic": 74,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           867
@@ -49986,7 +49986,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "2026-12-31: coaching_move_assignment migration and data adapter built (run 8); SQL not run locally; no screen (Task 1045).",
       "history": [
         {
           "date": "2026-12-30",

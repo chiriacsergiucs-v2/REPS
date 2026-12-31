@@ -34,7 +34,7 @@ export const roSocial = {
   'social.request.send': 'Trimite cererea',
   'social.request.sent': 'Cererea a fost trimisă.',
   'social.request.required': 'Scrie codul.',
-  'social.request.notFound': 'Codul nu a fost găsit.',
+  'social.request.notFound': 'Codul nu a fost găsit. Verifică-l cu prietenul tău.',
   'social.request.own': 'Acesta este codul tău.',
   'social.request.linked': 'Există deja o legătură sau o cerere cu această persoană.',
   'social.group.heading': 'Grupuri de sprijin',

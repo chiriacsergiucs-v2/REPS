@@ -6,7 +6,7 @@ import { useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tRunD } from '@reps/i18n/run-d';
 import { validateEffort, type DraftSet, type EffortProblem } from '@reps/domain-strength/model';
-import { Button, Dialog, NumberField } from '../../../ui-kit/index.ts';
+import { Button, Dialog, NumberField, useFocusRefusal } from '../../../ui-kit/index.ts';
 
 export interface EffortParts {
   /** The rating of a confirmed set, read-only (workout history). */
@@ -37,13 +37,18 @@ export const effortParts: EffortParts = {
     const [open, setOpen] = useState(false);
     const [text, setText] = useState('');
     const [error, setError] = useState<string | null>(null);
+    const [box, refused] = useFocusRefusal<HTMLDivElement>();
+    const refuse = (message: string) => {
+      setError(message);
+      refused();
+    };
     const state = stateText(set);
     if (frozen) return <span>{state}</span>;
     const save = async () => {
       const valid = validateEffort(text);
-      if (!valid.ok) return setError(problemText(valid.error));
+      if (!valid.ok) return refuse(problemText(valid.error));
       if (await onSave(valid.value)) setOpen(false);
-      else setError(t('active.storageFailed'));
+      else refuse(t('active.storageFailed'));
     };
     return (
       <>
@@ -69,14 +74,16 @@ export const effortParts: EffortParts = {
               </Button>
             }
           >
-            <NumberField
-              label={tRunD('strength.effort.field')}
-              value={text}
-              integer
-              hint={tRunD('strength.effort.hint')}
-              onChange={setText}
-              {...(error ? { error } : {})}
-            />
+            <div ref={box} style={{ display: 'contents' }}>
+              <NumberField
+                label={tRunD('strength.effort.field')}
+                value={text}
+                integer
+                hint={tRunD('strength.effort.hint')}
+                onChange={setText}
+                {...(error ? { error } : {})}
+              />
+            </div>
           </Dialog>
         ) : null}
       </>

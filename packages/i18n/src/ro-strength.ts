@@ -50,7 +50,7 @@ export const roStrength = {
   'active.setSavedAnnounce': 'Set {n} salvat: {summary}',
   'active.storageFailed': 'Setul nu a putut fi salvat pe acest dispozitiv. Încearcă din nou.',
   /** proposed here: the draft could not be removed. */
-  'active.discardFailed': 'La antrenament nu s-a putut renunța pe acest dispozitiv. Încearcă din nou.',
+  'active.discardFailed': 'Nu am putut renunța la antrenament pe acest dispozitiv. Încearcă din nou.',
   /** proposed here: the draft could not be read, so nothing was changed. */
   'active.readFailed': 'Antrenamentul nu a putut fi citit de pe acest dispozitiv. Încearcă din nou.',
   /** proposed here: the finish could not read or keep the draft. */

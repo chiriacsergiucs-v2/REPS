@@ -30,6 +30,8 @@ export function usePlanCommand(accountId: AccountId) {
     input: unknown,
     send: (operationId: OperationId) => Promise<Result<T, CommandError<PlanError>>>,
     okText: string,
+    /** The row on screen is no longer the stored one (changed or gone): read the list again. */
+    onOutdated?: () => void,
   ): Promise<boolean> => {
     if (inFlight.current) return false;
     inFlight.current = true;
@@ -38,6 +40,7 @@ export function usePlanCommand(accountId: AccountId) {
     const done = await runWithPending(pendingKey(accountId, name, key), input, send);
     inFlight.current = false;
     setBusy(false);
+    if (!done.ok && (done.error.kind === 'stale_revision' || done.error.kind === 'not_found')) onOutdated?.();
     setMessage(done.ok ? { tone: 'ok', text: okText } : { tone: 'error', text: planErrorText(done.error) });
     return done.ok;
   };

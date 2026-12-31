@@ -13,6 +13,7 @@ import {
   type PlanExerciseDraft,
   type PlanProblem,
 } from '@reps/domain-coaching';
+import { t } from '@reps/i18n';
 import { tS4, type ScreensS4Key } from '@reps/i18n/screens-s4';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import {
@@ -47,7 +48,19 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
   // The plan being edited; 'new' for a create; null while the form is closed.
   const [editing, setEditing] = useState<CoachingPlan | 'new' | null>(null);
   const [removing, setRemoving] = useState<CoachingPlan | null>(null);
+  // The open form has typed changes; `switching` is the row asked for meanwhile.
+  const [dirty, setDirty] = useState(false);
+  const [switching, setSwitching] = useState<CoachingPlan | null>(null);
   const command = usePlanCommand(accountId);
+
+  /** Another row's form replaces the open one: typed input is dropped only on a yes. */
+  const openAsking = (next: CoachingPlan): void => {
+    // The open row again keeps its form: a reread row must not give typed text a newer revision unseen.
+    if (editing !== null && editing !== 'new' && editing.id === next.id) return;
+    if (editing !== null && dirty) return setSwitching(next);
+    command.setMessage(null);
+    setEditing(next);
+  };
 
   const remove = async (): Promise<void> => {
     const plan = removing;
@@ -92,8 +105,7 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
                   variant="secondary"
                   accessibleName={tS4('plans.editAccessible', { plan: plan.name })}
                   onPress={() => {
-                    command.setMessage(null);
-                    setEditing(plan);
+                    openAsking(plan);
                   }}
                 >
                   {tS4('plans.edit')}
@@ -128,6 +140,8 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
           data={data}
           accountId={accountId}
           onClose={() => setEditing(null)}
+          onDirty={setDirty}
+          onOutdated={reload}
           onSaved={() => {
             setEditing(null);
             command.setMessage({ tone: 'ok', text: tS4('plans.saved') });
@@ -135,6 +149,19 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
           }}
         />
       )}
+      <ConfirmDialog
+        open={switching !== null}
+        title={t('dialog.discard.title')}
+        confirmLabel={t('dialog.discard.confirm')}
+        cancelLabel={t('dialog.discard.keep')}
+        tone="danger"
+        onConfirm={() => {
+          command.setMessage(null);
+          setEditing(switching);
+          setSwitching(null);
+        }}
+        onCancel={() => setSwitching(null)}
+      />
       <ConfirmDialog
         open={removing !== null}
         title={tS4('plans.deleteTitle')}
@@ -164,9 +191,11 @@ type FormProps = {
   accountId: AccountId;
   onClose(): void;
   onSaved(): void;
+  onDirty(dirty: boolean): void;
+  onOutdated(): void;
 };
 
-function PlanForm({ plan, data, accountId, onClose, onSaved }: FormProps): ReactElement {
+function PlanForm({ plan, data, accountId, onClose, onSaved, onDirty, onOutdated }: FormProps): ReactElement {
   const [initial] = useState<PlanDraft>(() => (plan ? planDraft(plan) : EMPTY));
   const [draft, setDraft] = useState(initial);
   const [problems, setProblems] = useState<PlanProblem[]>([]);
@@ -175,7 +204,9 @@ function PlanForm({ plan, data, accountId, onClose, onSaved }: FormProps): React
   useEffect(() => focusFirstInvalid(form.current), [problems]);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
-  const discard = useDiscardGuard(JSON.stringify(draft) !== JSON.stringify(initial));
+  const changed = JSON.stringify(draft) !== JSON.stringify(initial);
+  const discard = useDiscardGuard(changed);
+  useEffect(() => onDirty(changed), [changed, onDirty]);
 
   const error = (field: PlanProblem['field'], index?: number): { error?: string } => {
     const found = problems.find((p) => p.field === field && p.index === index);
@@ -200,6 +231,7 @@ function PlanForm({ plan, data, accountId, onClose, onSaved }: FormProps): React
       input,
       (operationId) => data.savePlan(input, { operationId, accountId }),
       tS4('plans.saved'),
+      onOutdated,
     );
     if (done) onSaved();
   };

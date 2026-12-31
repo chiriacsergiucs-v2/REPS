@@ -14,6 +14,7 @@ import { useOnline } from '../../platform/network.ts';
 import { nowInstant } from '../journal-context.ts';
 import { FEATURE_EXITS, IMPORT_STEPS } from '../routes.ts';
 import { useAccountGuard } from '../ui.tsx';
+import { DraftFailedNotice } from './draft-failed.tsx';
 
 /** In-app paths of the wizard (src/features/routes.ts). */
 export interface TransferNav {
@@ -118,6 +119,7 @@ export function WizardPage<T>({
         {t('import.title')}
       </AppText>
       <StepIndicator step={step} />
+      <DraftFailedNotice />
       {heading ? (
         <AppText accessibilityRole="header" variant="body" color="muted">
           {heading}

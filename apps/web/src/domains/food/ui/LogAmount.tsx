@@ -7,7 +7,7 @@ import { validateFoodEntryInput, type LabelEntryDraft } from '@reps/domain-food/
 import type { Decimal } from '@reps/shared/decimal';
 import type { PersonalFood } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
-import { Button, NumberField, useToast } from '../../../ui-kit/index.ts';
+import { Button, NumberField, useFocusRefusal, useToast } from '../../../ui-kit/index.ts';
 import { commandMessage, type FoodContext } from './shared.ts';
 
 /** The values of the food or recipe the entry is made from, and which one it is. */
@@ -30,9 +30,16 @@ export const personalLogSource = (food: PersonalFood): LogSource => ({
 });
 
 /** The one way an entry is made from a source and an amount of it, with the command held across a retry. */
-function useLogPortion(source: LogSource, sourceId: Uuid, ctx: FoodContext, onLogged?: () => void) {
+function useLogPortion(
+  source: LogSource,
+  sourceId: Uuid,
+  ctx: FoodContext,
+  onLogged?: () => void,
+  onRefused?: () => void,
+) {
   const { data, accountId, today, zone, online } = ctx;
-  const [error, setError] = useState<string | null>(null);
+  /** `field` marks a refusal of the typed amount; any other failure is not the field's. */
+  const [error, setError] = useState<{ text: string; field?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const toast = useToast();
@@ -52,9 +59,11 @@ function useLogPortion(source: LogSource, sourceId: Uuid, ctx: FoodContext, onLo
     });
     if (!checked.ok) {
       const portion = checked.error.some((problem) => problem.field === 'portionQuantity');
-      return setError(t(portion ? 'food.personal.portionQuantity.positive' : 'error.generic'));
+      if (!portion) return setError({ text: t('error.generic') });
+      setError({ text: t('food.personal.portionQuantity.positive'), field: true });
+      return onRefused?.();
     }
-    if (!online) return setError(t('error.offlineWrite'));
+    if (!online) return setError({ text: t('error.offlineWrite') });
     inFlight.current = true;
     setBusy(true);
     setError(null);
@@ -64,7 +73,7 @@ function useLogPortion(source: LogSource, sourceId: Uuid, ctx: FoodContext, onLo
     );
     inFlight.current = false;
     setBusy(false);
-    if (!done.ok) return setError(t(commandMessage(done.error)));
+    if (!done.ok) return setError({ text: t(commandMessage(done.error)) });
     toast.show({ tone: 'ok', text: t('food.saved') });
     onLogged?.();
   };
@@ -84,14 +93,22 @@ export function LogAmount({
   onLogged?: () => void;
 }): ReactElement {
   const [amount, setAmount] = useState('');
-  const { log, busy, error, setError } = useLogPortion(source, sourceId, ctx, () => {
-    setAmount('');
-    onLogged?.();
-  });
+  const [box, refused] = useFocusRefusal<HTMLFormElement>();
+  const { log, busy, error, setError } = useLogPortion(
+    source,
+    sourceId,
+    ctx,
+    () => {
+      setAmount('');
+      onLogged?.();
+    },
+    refused,
+  );
   const fieldId = `log-${sourceId}`;
 
   return (
     <form
+      ref={box}
       noValidate
       className="food__row"
       aria-label={source.foodName}
@@ -109,7 +126,7 @@ export function LogAmount({
           setAmount(next);
           setError(null);
         }}
-        {...(error ? { error } : {})}
+        {...(error?.field ? { error: error.text } : {})}
       />
       <Button
         variant="secondary"
@@ -119,6 +136,9 @@ export function LogAmount({
       >
         {t('food.form.save')}
       </Button>
+      <p {...(error && !error.field ? { role: 'alert' } : {})} aria-live="assertive" className="field__error">
+        {error && !error.field ? error.text : null}
+      </p>
     </form>
   );
 }
@@ -149,7 +169,7 @@ export function LogServing({
       </Button>
       {error ? (
         <p role="alert" className="field__error">
-          {error}
+          {error.text}
         </p>
       ) : null}
     </>

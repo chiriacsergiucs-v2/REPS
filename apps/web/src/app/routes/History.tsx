@@ -6,9 +6,9 @@
 // food logged on at least 5 of the last 7 days of the range, else it says there is not enough data (Question 111).
 // Not built: the weight trend (an exponential moving average, Question 111): there is no body-weight source in the
 // repository and the task excludes a body series.
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
-import { addDays, civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
+import { addDays, type CivilDate } from '@reps/shared/time';
 import {
   enoughFoodData,
   foodSeriesReads,
@@ -31,6 +31,7 @@ import {
 import { BackButton } from '../BackButton.tsx';
 import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
+import { useToday } from '../use-today.ts';
 
 const RANGE_PARAM = 'zile';
 
@@ -153,7 +154,7 @@ export interface HistoryProps {
 
 export function History({ food = foodSeriesReads, strength = strengthSeriesReads }: HistoryProps): ReactElement {
   const { now, data } = useServices();
-  const today = useMemo(() => civilDateAt(now(), data.zone ?? deviceZone()), [now, data]);
+  const today = useToday(now, data.zone);
   const { path, search, navigate } = useRouter();
   const asked = new URLSearchParams(search).get(RANGE_PARAM);
   const range: HistoryRange = HISTORY_RANGES.find((days) => String(days) === asked) ?? 7;

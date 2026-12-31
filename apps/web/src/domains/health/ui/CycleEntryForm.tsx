@@ -1,32 +1,10 @@
 // The form of one day (Task 365). The day already logged is loaded into it; the save is based on that entry's revision.
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { tHealth } from '@reps/i18n/health';
+import { fieldsOf, sameFields, type Fields } from '@reps/app-core/health';
 import { FLOWS, NOTE_MAX, SYMPTOMS, type CycleEntry, type CycleEntryInput, type Flow } from '@reps/domain-health/model';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { Button, Checkbox, ChoiceGroup, TextField, useDiscardGuard } from '../../../ui-kit/index.ts';
-
-type Fields = Omit<CycleEntryInput, 'journalDate' | 'note' | 'flow'> & { note: string; flow: Flow | 'none' };
-
-const EMPTY: Fields = { periodStart: false, periodEnd: false, flow: 'none', symptoms: [], note: '' };
-
-const fieldsOf = (entry: CycleEntry | undefined): Fields =>
-  entry
-    ? {
-        periodStart: entry.periodStart,
-        periodEnd: entry.periodEnd,
-        flow: entry.flow ?? 'none',
-        symptoms: entry.symptoms,
-        note: entry.note ?? '',
-      }
-    : EMPTY;
-
-const sameFields = (a: Fields, b: Fields): boolean =>
-  a.periodStart === b.periodStart &&
-  a.periodEnd === b.periodEnd &&
-  a.flow === b.flow &&
-  a.note === b.note &&
-  a.symptoms.length === b.symptoms.length &&
-  a.symptoms.every((s) => b.symptoms.includes(s));
 
 export interface CycleEntryFormProps {
   entries: ReadonlyArray<CycleEntry>;

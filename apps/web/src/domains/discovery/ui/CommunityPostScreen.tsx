@@ -25,6 +25,7 @@ import {
   readFailureText,
   ScreenTitle,
   TextField,
+  useDiscardGuard,
   useLoad,
   useToast,
 } from '../../../ui-kit/index.ts';
@@ -104,6 +105,7 @@ function Post({
   const { run, running, failure } = useCommunityCommand(accountId);
   const [comment, setComment] = useState('');
   const [commentError, setCommentError] = useState<string | null>(null);
+  const discard = useDiscardGuard(comment.trim() !== '');
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState<string | null>(null);
@@ -277,6 +279,7 @@ function Post({
           {...(reasonError ? { error: reasonError } : {})}
         />
       </Dialog>
+      {discard}
     </>
   );
 }

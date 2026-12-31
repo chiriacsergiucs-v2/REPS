@@ -1,8 +1,7 @@
 // Pieces the cycle screens share: one command at a time with its pending operation id (G-027: an unconfirmed command is
 // retried under the same id). The native counterpart of apps/web/src/domains/health/ui/shared.ts.
+import { failureText } from '@reps/app-core/health';
 import type { HealthCommandError, HealthCommandOpts } from '@reps/domain-health';
-import { t } from '@reps/i18n';
-import { tHealth } from '@reps/i18n/health';
 import type { AccountId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { useRef, useState } from 'react';
@@ -16,13 +15,6 @@ export type Run = (
   input: unknown,
   command: (opts: HealthCommandOpts) => Promise<Result<unknown, HealthCommandError>>,
 ) => Promise<boolean>;
-
-const failureText = (error: HealthCommandError): string => {
-  if (error.kind === 'offline') return t('error.offlineWrite');
-  if (error.kind === 'unconfirmed') return t('state.unconfirmed');
-  if (error.kind === 'unauthenticated') return t('auth.expired');
-  return tHealth(error.kind === 'stale_revision' ? 'health.stale' : 'health.failed');
-};
 
 /**
  * `failure` is the text of the last refusal; a press while a command runs is ignored. `onRefused` reloads: the data may

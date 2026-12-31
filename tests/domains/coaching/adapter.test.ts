@@ -110,3 +110,28 @@ describe('coaching plan reads and the date move (Task 1044)', () => {
     );
   });
 });
+
+describe('the client’s assigned workouts', () => {
+  const CLIENT_ID = 'cc000000-0000-4000-8000-000000000002' as never;
+
+  test('reads only the plans and versions the assignments name', async () => {
+    const row = (id: string, planId: string) => ({
+      id,
+      planId,
+      clientId: CLIENT_ID,
+      version: 1,
+      dueDate: '2026-12-10',
+      assignedAt: '2026-12-01T10:00:00Z',
+    });
+    door.query.mockImplementation(async (table: string) => {
+      if (table === 'coaching_plan_assignments') return { ok: true, value: [row('a1', 'p1'), row('a2', 'p1')] };
+      if (table === 'coaching_plans') return { ok: true, value: [{ id: 'p1', name: 'Picioare' }] };
+      return { ok: true, value: [{ planId: 'p1', version: 1, content: { exercises: [] } }] };
+    });
+    const done = await coachingPlans.listAssignedWorkouts({ clientId: CLIENT_ID });
+    expect(done.ok && done.value.map((w) => w.name)).toEqual(['Picioare', 'Picioare']);
+    const filterOf = (table: string) => door.query.mock.calls.find((call) => call[0] === table)?.[2];
+    expect(filterOf('coaching_plans')).toEqual({ id: ['p1'] });
+    expect(filterOf('coaching_plan_versions')).toEqual({ plan_id: ['p1'] });
+  });
+});

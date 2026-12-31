@@ -8,8 +8,7 @@ import { baseCommandMessage } from '@reps/i18n/command-message';
 import { tS4 } from '@reps/i18n/screens-s4';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
-
-export type Message = { tone: 'ok' | 'error'; text: string };
+import type { Message } from '../../../ui-kit/index.ts';
 
 export function planErrorText(error: CommandError<PlanError>): string {
   const base = baseCommandMessage(error, 'state.unconfirmed');

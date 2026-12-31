@@ -3,27 +3,18 @@
 // device. The base format is the comma variant of docs/flow-10/owner-decisions.md, decided
 // 2026-12-14 (OPEN-312, D-476; model/export-csv.ts, EXPORT_FORMAT). Online only. Moved from src/domains/strength (G-038); unchanged
 // behaviour (the root class is now `export`, with the same rules in transfer.css).
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
+import { exportHeaders } from '@reps/app-core/transfer';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
-import { Button, lazySection, useDocumentTitle } from '../../../ui-kit/index.ts';
-import { formatExportCsv, type ExportHeaders } from '@reps/domain-transfer/model';
+import { Button, lazySection, useDocumentTitle, useFocusWhenLost } from '../../../ui-kit/index.ts';
+import { formatExportCsv } from '@reps/domain-transfer/model';
 import type { SaveFile, TransferContext } from './shared.tsx';
 import './transfer.css';
 
 // Task 98: the food section is its own chunk (start bundle budget, QG-18, D-481).
 const FoodExportSection = lazySection(() => import('./FoodExportSection.tsx').then((m) => m.default));
 const JournalExportSection = lazySection(() => import('./JournalExportSection.tsx').then((m) => m.default));
-
-const exportHeaders = (): ExportHeaders => ({
-  sessionId: t('export.col.sessionId'),
-  workoutDate: t('export.col.workoutDate'),
-  exercise: t('export.col.exercise'),
-  setOrder: t('export.col.setOrder'),
-  load: t('export.col.load'),
-  unit: t('export.col.unit'),
-  reps: t('export.col.reps'),
-});
 
 export type { SaveFile };
 
@@ -41,6 +32,9 @@ const browserSave: SaveFile = ({ fileName, text }) => {
 export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext; save?: SaveFile }): ReactElement {
   const [state, setState] = useState<'idle' | 'preparing' | 'none' | 'failed' | 'done'>('idle');
   useDocumentTitle(t('export.title'));
+  // "none" removes the pressed button: its message takes the focus.
+  const status = useRef<HTMLDivElement>(null);
+  useFocusWhenLost(state, () => status.current);
 
   // UIAC-SCR055-02: the export itself answers "none". No journal read comes first: without consent it would answer empty
   // and hide the export, which stays open (ADR-044).
@@ -70,9 +64,10 @@ export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext
           {t('export.download')}
         </Button>
       )}
-      <div role="status">
+      <div ref={status} role="status" tabIndex={-1}>
         {state === 'preparing' ? <p>{t('export.preparing')}</p> : null}
         {state === 'none' ? <p>{t('export.none')}</p> : null}
+        {state === 'done' ? <p>{t('export.downloaded')}</p> : null}
       </div>
       {state === 'failed' ? (
         <p className="field__error" role="alert">

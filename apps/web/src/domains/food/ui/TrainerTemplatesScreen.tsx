@@ -11,6 +11,7 @@ import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import type { AccountId } from '@reps/shared/ids';
 import {
   Button,
+  CommandMessage,
   Checkbox,
   ChoiceGroup,
   ConfirmDialog,
@@ -25,7 +26,6 @@ import {
   useDiscardGuard,
   useLoad,
 } from '../../../ui-kit/index.ts';
-import { TemplateMessage } from './TemplateMessage.tsx';
 import { useTemplateCommand } from './template-run.ts';
 import { BASIS_KEY, energyText, UNIT_KEY, UNITS } from './shared.ts';
 import './food.css';
@@ -61,6 +61,7 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
           ? templates.sendTemplate(input, { operationId, accountId })
           : templates.unsendTemplate(input, { operationId, accountId }),
       tS4(send ? 'templates.sent' : 'templates.unsent'),
+      reloadSends,
     );
     if (done) reloadSends();
   };
@@ -85,8 +86,12 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
       input,
       (operationId) => templates.deleteTemplate(input, { operationId, accountId }),
       tS4('templates.deleted'),
+      reload,
     );
-    if (done) reload();
+    if (!done) return;
+    // The form of the deleted template closes with it: saving it could only answer "gone".
+    setEditing((open) => (open !== null && open !== 'new' && open.id === template.id ? null : open));
+    reload();
   };
 
   return (
@@ -144,7 +149,7 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
           ))}
         </ul>
       ) : null}
-      <TemplateMessage message={command.message} />
+      <CommandMessage message={command.message} />
       {editing === null ? (
         <Button
           variant="primary"
@@ -346,7 +351,7 @@ function TemplateForm({
           onChange={(portion) => update({ portion })}
           {...error('portion')}
         />
-        <TemplateMessage message={command.message} />
+        <CommandMessage message={command.message} />
         <Button variant="primary" type="submit" busy={command.busy}>
           {tS4('templates.save')}
         </Button>

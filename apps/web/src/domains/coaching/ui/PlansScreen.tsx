@@ -18,6 +18,7 @@ import { tS4, type ScreensS4Key } from '@reps/i18n/screens-s4';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import {
   Button,
+  CommandMessage,
   ConfirmDialog,
   EmptyState,
   focusFirstInvalid,
@@ -30,7 +31,6 @@ import {
   useDiscardGuard,
   useLoad,
 } from '../../../ui-kit/index.ts';
-import { PlanMessage } from './PlanMessage.tsx';
 import { usePlanCommand } from './plan-run.ts';
 import './coaching.css';
 
@@ -72,8 +72,12 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
       { planId: plan.id },
       (operationId) => data.deletePlan({ planId: plan.id }, { operationId, accountId }),
       tS4('plans.deleted'),
+      reload,
     );
-    if (done) reload();
+    if (!done) return;
+    // The form of the deleted plan closes with it: saving it could only answer "gone".
+    setEditing((open) => (open !== null && open !== 'new' && open.id === plan.id ? null : open));
+    reload();
   };
 
   return (
@@ -122,7 +126,7 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
           ))}
         </ul>
       ) : null}
-      <PlanMessage message={command.message} />
+      <CommandMessage message={command.message} />
       {editing === null ? (
         <Button
           variant="primary"
@@ -319,7 +323,7 @@ function PlanForm({ plan, data, accountId, onClose, onSaved, onDirty, onOutdated
           onChange={(note) => setDraft((d) => ({ ...d, note }))}
           {...error('note')}
         />
-        <PlanMessage message={command.message} />
+        <CommandMessage message={command.message} />
         <Button variant="primary" type="submit" busy={command.busy}>
           {tS4('plans.save')}
         </Button>

@@ -4,6 +4,7 @@
 // notes and the client's comments arrive with WP-059 through the `coaching` slot: 390 px below the sets, 1280 px in a
 // right pane (G-057).
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { toRevised } from '@reps/app-core/strength';
 import { formatCivilDate, t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
@@ -44,14 +45,6 @@ import type { EffortParts } from './effort.tsx';
 import './strength.css';
 
 type Edit = { sets: RevisedSet[]; sessionDate: CivilDate };
-const toRevised = (s: PerformedSet): RevisedSet => ({
-  id: s.id,
-  exerciseId: s.exerciseId,
-  position: s.position,
-  loadValue: s.loadValue,
-  loadUnit: s.loadUnit,
-  reps: s.reps,
-});
 
 export function SessionScreen({
   ctx,

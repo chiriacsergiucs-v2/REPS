@@ -40,6 +40,7 @@ describe.each(WIDTHS)('SCR-055 at %i px', (width) => {
     expectHeadingOutline();
     await user.click(screen.getByRole('button', { name: t('export.download') }));
     await waitFor(() => expect(files).toHaveLength(1));
+    expect(await screen.findByText(t('export.downloaded'))).toBeTruthy();
     expect(files[0]?.fileName).toBe('reps-antrenamente-2026-12-08.csv');
     const lines = files[0]?.text.split('\r\n').filter(Boolean) ?? [];
     expect(lines).toHaveLength(3);
@@ -55,6 +56,8 @@ describe.each(WIDTHS)('SCR-055 at %i px', (width) => {
     await user.click(await screen.findByRole('button', { name: t('export.download') }));
     expect(await screen.findByText(t('export.none'))).toBeTruthy();
     expect(screen.queryByRole('button', { name: t('export.download') })).toBeNull();
+    // The pressed button is gone: the message that replaced it holds the focus.
+    expect(document.activeElement?.textContent).toBe(t('export.none'));
     expect(transfer.exportCalls).toBe(1);
   });
 

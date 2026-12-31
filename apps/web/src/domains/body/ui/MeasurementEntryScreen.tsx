@@ -53,6 +53,11 @@ export function MeasurementEntryScreen(props: MeasurementEntryScreenProps): Reac
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const guard = useDiscardGuard(dirty);
+  // Leaves in an effect after the guard's own, so a saved form is never asked about.
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (done) onSaved();
+  }, [done, onSaved]);
   // No refetch on focus: a silent new revision would overwrite another device's change.
   const [load, reload] = useLoad(
     useCallback(() => data.listMeasurements({ accountId }), [data, accountId]),
@@ -100,8 +105,7 @@ export function MeasurementEntryScreen(props: MeasurementEntryScreenProps): Reac
     setBusy(false);
     if (saved.ok) {
       setDirty(false);
-      // After the guard has let go, so leaving does not ask.
-      return setTimeout(onSaved, 0);
+      return setDone(true);
     }
     if (saved.error.kind === 'stale_revision') {
       setCurrent(saved.error.current);

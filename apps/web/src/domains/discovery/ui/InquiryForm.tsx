@@ -13,6 +13,7 @@ import {
   ReadError,
   readFailureText,
   TextField,
+  useDiscardGuard,
   useFocusRefusal,
   useFocusWhenLost,
   useLoad,
@@ -70,6 +71,7 @@ function Send({
   const [box, refused] = useFocusRefusal<HTMLFormElement>();
   // The form leaves once sent: the status line takes the focus its button held.
   useFocusWhenLost(sent, () => status.current);
+  const discard = useDiscardGuard(!sent && !waiting && message.trim() !== '');
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -135,6 +137,7 @@ function Send({
       <a className="link link--standalone" href={inquiriesHref}>
         {tS3('discovery.inquiry.link')}
       </a>
+      {discard}
     </section>
   );
 }

@@ -20,6 +20,7 @@ import {
   useDocumentTitle,
   useFocusAfterRemoval,
   useFocusRefusal,
+  useFocusWhenLost,
   useToast,
 } from '../../../ui-kit/index.ts';
 import { readChosenPlace, saveChosenPlace } from './places.tsx';
@@ -102,6 +103,10 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
   });
   const equipmentHeading = useRef<HTMLHeadingElement>(null);
   const watchRemoval = useFocusAfterRemoval();
+  // A successful retry removes its button: the screen's title takes the focus.
+  useFocusWhenLost(places === 'loading' ? null : places === 'failed', () =>
+    document.querySelector<HTMLElement>('main h1'),
+  );
 
   const load = useCallback(async () => {
     const found = await server.locations();

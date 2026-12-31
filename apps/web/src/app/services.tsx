@@ -16,6 +16,7 @@ import {
   type ReactNode,
 } from 'react';
 import { flushSync } from 'react-dom';
+import { forgetSearches } from '../ui-kit/index.ts';
 import {
   coachingData,
   coachingQuestionnaire,
@@ -186,6 +187,7 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
     if (account === null) {
       readCache.clear();
       clearImportSession();
+      forgetSearches();
     }
   }, [account]);
   useEffect(() => () => readCache.clear(), []); // the copies never outlive the app that loaded them

@@ -170,6 +170,7 @@ export const roStrength = {
   'export.needsOnline': 'Exportul are nevoie de conexiune.',
   'export.none': 'Niciun antrenament de exportat',
   'export.preparing': 'Se pregătește fișierul…',
+  'export.downloaded': 'Fișierul a fost descărcat.',
   'export.scope':
     'Fișierul conține doar antrenamentele tale de forță încheiate: identificatorul antrenamentului, data, exercițiul, ordinea setului, greutatea, unitatea și repetările. Nu conține notițe, comentarii sau jurnalul de mâncare.',
   /** proposed here: CSV column headers (C-TR-07 field order; the file format is provisional, OPEN-312). */

@@ -1,5 +1,7 @@
 # Goal: Menstrual cycle tracking (PF-043) and Task 136
 
+Closed: merged in #580; the table below is the plan as written, not the current status (see `planning/tasks.json`).
+
 ## Description
 Athletes log their menstrual cycle in Reps (web and mobile), see history and an estimated next period.
 Data lives in a new `health` domain behind its own explicit consent. A trainer reads only the parts the athlete shares.

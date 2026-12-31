@@ -30,6 +30,8 @@ const MARKERS: Partial<Record<FeatureId, string>> = {
   'F-030': 'food-serving-title',
   'F-125': 'food-trends',
   'F-052': 'strength__places',
+  'F-140': '/cont/ciclu',
+  'F-141': '/cont/masuratori',
 };
 
 describe('T-201 disabled features are absent from the bundle', () => {
@@ -55,6 +57,13 @@ describe('T-201 disabled features are absent from the bundle', () => {
     for (const marker of ['food-goals-title', 'tfood-goal-title', 'food__nutrients', 'food-targets-title'])
       expect(js).not.toContain(marker);
     expect(js).toContain('food-water-title');
+    expect(js).toContain('/mancare');
+  });
+
+  test('T-201 a build with F-140 and F-141 disabled carries no cycle or measurement route or command', async () => {
+    const js = scripts(await buildApp({ disable: ['F-140', 'F-141'] }));
+    for (const marker of ['/cont/ciclu', 'health_save_cycle_entry', '/cont/masuratori', 'body_save_measurement'])
+      expect(js, marker).not.toContain(marker);
     expect(js).toContain('/mancare');
   });
 
@@ -156,6 +165,8 @@ describe('T-201 disabled features are absent from the bundle', () => {
           'F-117',
           'F-118',
           'F-125',
+          'F-140',
+          'F-141',
         ],
       }),
     );

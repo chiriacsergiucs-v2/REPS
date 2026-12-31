@@ -3,10 +3,11 @@
 // transfer/ui/shared.tsx). Every visible string goes through t() (QG-07). "Anulează importul" and "Înapoi" are not rendered
 // while the import is sending or unconfirmed, because the import may already be committed (RV3-006).
 import { resetWizard, transferData, wizardState, type TransferData, type WizardState } from '@reps/domain-transfer';
+import { columnName } from '@reps/app-core/transfer';
 import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
-import { AppText, BackControl, Button, Screen, useScreenPadding, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, StatusBarStrip, useScreenPadding, useTheme } from '@reps/ui-native';
 import { useFocusEffect, useNavigation, usePreventRemove, useRouter, type Href } from 'expo-router';
 import { useCallback, useMemo, type ReactElement, type ReactNode } from 'react';
 import { Alert, FlatList, ScrollView, View } from 'react-native';
@@ -15,6 +16,8 @@ import { nowInstant } from '../journal-context.ts';
 import { FEATURE_EXITS, IMPORT_STEPS } from '../routes.ts';
 import { useAccountGuard } from '../ui.tsx';
 import { DraftFailedNotice } from './draft-failed.tsx';
+
+export { columnName };
 
 /** In-app paths of the wizard (src/features/routes.ts). */
 export interface TransferNav {
@@ -131,17 +134,20 @@ export function WizardPage<T>({
   if (!list) return <Screen scroll>{top}</Screen>;
   const gap = theme.spacing.space4;
   return (
-    <FlatList
-      style={{ flex: 1, backgroundColor: theme.colors.surface100 }}
-      contentContainerStyle={{ ...padding, gap }}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-      data={list.data}
-      keyExtractor={list.keyExtractor}
-      renderItem={({ item }) => list.renderItem(item)}
-      ListHeaderComponent={<View style={{ gap }}>{top}</View>}
-      ListFooterComponent={<View style={{ gap }}>{list.footer}</View>}
-    />
+    <View style={{ flex: 1, backgroundColor: theme.colors.surface100 }}>
+      <FlatList
+        style={{ flex: 1 }}
+        contentContainerStyle={{ ...padding, gap }}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        data={list.data}
+        keyExtractor={list.keyExtractor}
+        renderItem={({ item }) => list.renderItem(item)}
+        ListHeaderComponent={<View style={{ gap }}>{top}</View>}
+        ListFooterComponent={<View style={{ gap }}>{list.footer}</View>}
+      />
+      <StatusBarStrip />
+    </View>
   );
 }
 
@@ -212,13 +218,6 @@ export function WizardActions({
     </View>
   );
 }
-
-const columnLabel = (index: number): string => t('import.columnN', { n: String(index + 1) });
-/** A column as the mapping shows it: with the header's name when row 1 is a header (G-074), else its number. */
-export const columnName = (index: number, header: ReadonlyArray<string> | null): string => {
-  const name = header?.[index]?.trim();
-  return name ? t('import.columnNamed', { n: String(index + 1), name }) : columnLabel(index);
-};
 
 /** One record as a screen reader should say it: "column: value" for each cell. */
 export const rowSpoken = (cells: ReadonlyArray<string>, header: ReadonlyArray<string> | null): string =>

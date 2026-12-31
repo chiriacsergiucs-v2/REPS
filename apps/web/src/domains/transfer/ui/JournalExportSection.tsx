@@ -36,6 +36,7 @@ export default function JournalExportSection({ ctx, save }: { ctx: TransferConte
       <div role="status">
         {state === 'preparing' ? <p>{t('export.preparing')}</p> : null}
         {state === 'none' ? <p>{tJournal('exportJournal.none')}</p> : null}
+        {state === 'done' ? <p>{t('export.downloaded')}</p> : null}
       </div>
       {state === 'failed' ? (
         <p className="field__error" role="alert">

@@ -1,9 +1,9 @@
 // The wording of a strength or activity command's error, once for the web and the Expo app (ADR-041).
 import type { CommandError } from '@reps/backend';
-import type { LoadUnit, PlateResult, SetProblem, StrengthError } from '@reps/domain-strength';
+import type { LoadUnit, PerformedSet, PlateResult, RevisedSet, SetProblem, StrengthError } from '@reps/domain-strength';
 import { formatDecimal, pluralText, t, type MessageKey } from '@reps/i18n';
 import { baseCommandMessage as sharedCommandMessage } from '@reps/i18n/command-message';
-import type { Decimal } from '@reps/shared/decimal';
+import { inputText, type Decimal } from '@reps/shared/decimal';
 
 /**
  * The strength message of the command errors every write shares (offline, unconfirmed, unauthenticated, consent
@@ -69,3 +69,21 @@ export function plateResultLines(r: PlateResult, unit: LoadUnit | null): string[
       ].filter(Boolean);
   }
 }
+
+/** A stored set as the revise command sends it. */
+export const toRevised = (s: PerformedSet): RevisedSet => ({
+  id: s.id,
+  exerciseId: s.exerciseId,
+  position: s.position,
+  loadValue: s.loadValue,
+  loadUnit: s.loadUnit,
+  reps: s.reps,
+});
+
+/** The set form's typed values; `toForm` fills it from a set. */
+export type FormValues = { load: string; unit: LoadUnit | null; reps: string };
+export const toForm = (s: { loadValue: Decimal; loadUnit: LoadUnit; reps: number }): FormValues => ({
+  load: inputText(s.loadValue),
+  unit: s.loadUnit,
+  reps: String(s.reps),
+});

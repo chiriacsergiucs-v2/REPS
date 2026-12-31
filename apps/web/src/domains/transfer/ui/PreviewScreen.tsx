@@ -232,7 +232,22 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
     () => (rows && loaded && loaded !== 'failed' ? buildImportPreview(rows, loaded, state.links) : null),
     [rows, loaded, state.links],
   );
+  // Confirming a row can remove its button, or the row itself under a filter: once the rows are drawn again, the row
+  // (else the rows) takes the focus that was lost.
+  const acted = useRef<number | null>(null);
+  useEffect(() => {
+    if (acted.current === null || !preview) return;
+    const row = acted.current;
+    acted.current = null;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    (rowsRef.current?.querySelector<HTMLElement>(`[data-row="${row}"]`) ?? rowsRef.current)?.focus();
+  });
   if (!ready || !rows) return null;
+
+  const fix = (row: number, change: RowFix) => {
+    acted.current = row;
+    fixImportRow(row, change);
+  };
 
   const counts = preview ? countStatuses(preview) : null;
   const n = counts?.ready ?? 0;
@@ -268,7 +283,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
         ) : row.status === 'possible_duplicate' ? (
           <Button
             variant="text"
-            onPress={() => fixImportRow(row.rowNumber, { importAnyway: true })}
+            onPress={() => fix(row.rowNumber, { importAnyway: true })}
             accessibleName={named(t('import.importAnyway'))}
           >
             {t('import.importAnyway')}
@@ -276,7 +291,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
         ) : row.duplicateConfirmed ? (
           <Button
             variant="text"
-            onPress={() => fixImportRow(row.rowNumber, { importAnyway: false })}
+            onPress={() => fix(row.rowNumber, { importAnyway: false })}
             accessibleName={named(t('import.leave'))}
           >
             {t('import.leave')}
@@ -322,6 +337,9 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
               setLimit(PREVIEW_PAGE);
             }}
           />
+          <p role="status" className="visually-hidden">
+            {t('import.matching', { n: String(matching.length) })}
+          </p>
           {wide ? (
             <div
               ref={setRows}
@@ -341,7 +359,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
                 </thead>
                 <tbody>
                   {shown.map((row) => (
-                    <tr key={row.rowNumber}>
+                    <tr key={row.rowNumber} data-row={row.rowNumber} tabIndex={-1}>
                       <th scope="row">{row.rowNumber}</th>
                       <td>
                         <OriginalCells row={row} />
@@ -358,7 +376,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
           ) : (
             <ul ref={setRows} className="import__cards" aria-label={t('import.previewTitle')} tabIndex={-1}>
               {shown.map((row) => (
-                <li key={row.rowNumber} className="import__card">
+                <li key={row.rowNumber} className="import__card" data-row={row.rowNumber} tabIndex={-1}>
                   <dl>
                     <dt>{t('import.rowHeader')}</dt>
                     <dd>{row.rowNumber}</dd>
@@ -414,7 +432,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
           row={dialogRow}
           onClose={() => setOpen(null)}
           onConfirm={(change) => {
-            fixImportRow(dialogRow.rowNumber, change);
+            fix(dialogRow.rowNumber, change);
             setOpen(null);
           }}
         />

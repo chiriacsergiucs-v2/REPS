@@ -3,6 +3,7 @@
 // through t() (QG-07, ADR-014). "Anulează importul" and "Înapoi" are not rendered while the import is sending or
 // unconfirmed, because the import may already be committed (RV3-006).
 import { useState, type ReactElement, type ReactNode } from 'react';
+import { columnName } from '@reps/app-core/transfer';
 import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import type { IanaZone, Instant } from '@reps/shared/time';
@@ -10,6 +11,8 @@ import { Button, ConfirmDialog, useDocumentTitle } from '../../../ui-kit/index.t
 import type { TransferData } from '@reps/domain-transfer/data';
 import { resetWizard, type WizardState } from '@reps/domain-transfer';
 import './transfer.css';
+
+export { columnName };
 
 /** In-app paths, built by src/app from its route constants (UI-D02). */
 export interface TransferNav {
@@ -87,7 +90,7 @@ export function WizardPage({
         {t('import.title')}
       </h1>
       <StepIndicator step={step} />
-      {heading ? <h2>{heading}</h2> : null}
+      {heading ? <h2 tabIndex={-1}>{heading}</h2> : null}
       {children}
     </section>
   );
@@ -172,10 +175,3 @@ export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new Uint8Array(bytes));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
-
-export const columnLabel = (index: number): string => t('import.columnN', { n: String(index + 1) });
-/** A column as the mapping shows it: with the header's name when row 1 is a header (G-074), else its number. */
-export const columnName = (index: number, header: ReadonlyArray<string> | null): string => {
-  const name = header?.[index]?.trim();
-  return name ? t('import.columnNamed', { n: String(index + 1), name }) : columnLabel(index);
-};

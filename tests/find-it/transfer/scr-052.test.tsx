@@ -63,8 +63,16 @@ describe.each(WIDTHS)('SCR-052 at %i px', (width) => {
     ).toBe(true);
     // A label with no exact match offers "Alege un exercițiu" instead (C-TR-09: exact names only).
     const other = screen.getByRole('group', { name: 'Fandări' });
-    expect(within(other).getByRole('radio', { name: t('import.exChoose') })).toBeTruthy();
-    await user.click(within(other).getByRole('radio', { name: t('import.exChoose') }));
+    const choose = () =>
+      within(other).getByRole('button', {
+        name: t('a11y.itemAction', { action: t('import.exChoose'), item: 'Fandări' }),
+      });
+    expect(within(other).queryByRole('radio', { name: t('import.exChoose') })).toBeNull();
+    // Arrow keys move and select the radios; none of them opens the exercise dialog.
+    await user.click(within(other).getByRole('radio', { name: t('import.exLeave') }));
+    await user.keyboard('{ArrowUp}{ArrowDown}{ArrowDown}{ArrowUp}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await user.click(choose());
     const dialog = await screen.findByRole('dialog', { name: t('import.exChoose') });
     await user.click(within(dialog).getByRole('button', { name: 'Ramat cu haltera' }));
     expect(
@@ -79,7 +87,11 @@ describe.each(WIDTHS)('SCR-052 at %i px', (width) => {
     const { user } = renderTransfer({ width, transfer });
     await toExercises(user);
     const group = await screen.findByRole('group', { name: 'Fandări' });
-    await user.click(within(group).getByRole('radio', { name: t('import.exChoose') }));
+    await user.click(
+      within(group).getByRole('button', {
+        name: t('a11y.itemAction', { action: t('import.exChoose'), item: 'Fandări' }),
+      }),
+    );
     await user.click(screen.getByRole('button', { name: 'Presa' }));
     await user.click(
       within(group).getByRole('button', {

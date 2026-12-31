@@ -11,6 +11,8 @@ import {
   LoadingState,
   ReadError,
   readFailureText,
+  recallSearch,
+  rememberSearch,
   ScreenTitle,
   TextField,
   useLoad,
@@ -23,13 +25,16 @@ export interface TrainerSearchScreenProps {
 }
 
 export function TrainerSearchScreen({ data, profileHref }: TrainerSearchScreenProps): ReactElement {
-  const [format, setFormat] = useState('');
-  const [area, setArea] = useState('');
+  const [kept] = useState(() => recallSearch<SearchTerms>('trainers') ?? { format: '', area: '' });
+  const [format, setFormat] = useState(kept.format);
+  const [area, setArea] = useState(kept.area);
   // Each search remounts the results, so the previous filters' list is never shown under the new ones.
-  const [search, setSearch] = useState<SearchTerms & { run: number }>({ format: '', area: '', run: 0 });
+  const [search, setSearch] = useState<SearchTerms & { run: number }>({ ...kept, run: 0 });
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setSearch((before) => ({ format: format.trim(), area: area.trim(), run: before.run + 1 }));
+    const terms = { format: format.trim(), area: area.trim() };
+    rememberSearch<SearchTerms>('trainers', terms);
+    setSearch((before) => ({ ...terms, run: before.run + 1 }));
   };
   return (
     <div className="screen discovery">

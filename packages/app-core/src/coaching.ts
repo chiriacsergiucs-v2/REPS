@@ -1,6 +1,6 @@
 // The wording of a failed coaching command, once for the web and the Expo app (ADR-041).
 import type { CommandError } from '@reps/backend';
-import { TEXT_MAX_LENGTH, type CoachingError } from '@reps/domain-coaching';
+import { checkText, TEXT_MAX_LENGTH, type CoachingError } from '@reps/domain-coaching';
 import { LOCALE, t } from '@reps/i18n';
 import { baseCommandMessage } from '@reps/i18n/command-message';
 
@@ -22,4 +22,15 @@ export function commandText(error: CommandError<CoachingError>): string {
 export function commentAudienceText(audience: string[] | null): string {
   if (audience === null) return '';
   return audience.length > 0 ? t('comment.visibleTo', { trainers: audience.join(', ') }) : t('comment.onlyYou');
+}
+
+/**
+ * Why the save action of a bounded text stays aria-disabled, or undefined when it can be sent (T-107): empty after
+ * trimming, or over `max` code points (OPEN-401). Without `max` only the empty rule applies.
+ */
+export function blockedTextReason(raw: string, max?: number): string | undefined {
+  const check = checkText(raw, max);
+  if (check.kind === 'empty') return t('coach.textRequired');
+  if (check.kind === 'too_long') return tooLongText(check.max);
+  return undefined;
 }

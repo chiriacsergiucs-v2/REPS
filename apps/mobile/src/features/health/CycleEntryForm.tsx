@@ -2,6 +2,7 @@
 // already logged is loaded into it; the save is based on that entry's revision.
 import { FLOWS, NOTE_MAX, SYMPTOMS, type CycleEntry, type CycleEntryInput, type Flow } from '@reps/domain-health';
 import { tHealth } from '@reps/i18n/health';
+import { fieldsOf, sameFields, type Fields } from '@reps/app-core/health';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
@@ -9,29 +10,6 @@ import { View } from 'react-native';
 import { DateField } from '../DateField.tsx';
 import { NoteField } from '../ui.tsx';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
-
-type Fields = Omit<CycleEntryInput, 'journalDate' | 'note' | 'flow'> & { note: string; flow: Flow | 'none' };
-
-const EMPTY: Fields = { periodStart: false, periodEnd: false, flow: 'none', symptoms: [], note: '' };
-
-const fieldsOf = (entry: CycleEntry | undefined): Fields =>
-  entry
-    ? {
-        periodStart: entry.periodStart,
-        periodEnd: entry.periodEnd,
-        flow: entry.flow ?? 'none',
-        symptoms: entry.symptoms,
-        note: entry.note ?? '',
-      }
-    : EMPTY;
-
-const sameFields = (a: Fields, b: Fields): boolean =>
-  a.periodStart === b.periodStart &&
-  a.periodEnd === b.periodEnd &&
-  a.flow === b.flow &&
-  a.note === b.note &&
-  a.symptoms.length === b.symptoms.length &&
-  a.symptoms.every((s) => b.symptoms.includes(s));
 
 export interface CycleEntryFormProps {
   entries: ReadonlyArray<CycleEntry>;

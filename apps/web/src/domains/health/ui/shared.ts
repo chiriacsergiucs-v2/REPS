@@ -2,8 +2,7 @@
 // retried under the same id).
 import { useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { t } from '@reps/i18n';
-import { tHealth } from '@reps/i18n/health';
+import { failureText } from '@reps/app-core/health';
 import type { HealthCommandError, HealthCommandOpts } from '@reps/domain-health/data';
 import type { AccountId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
@@ -17,13 +16,6 @@ export type Run = (
   input: unknown,
   command: (opts: HealthCommandOpts) => Promise<Result<unknown, HealthCommandError>>,
 ) => Promise<boolean>;
-
-const failureText = (error: HealthCommandError): string => {
-  if (error.kind === 'offline') return t('error.offlineWrite');
-  if (error.kind === 'unconfirmed') return t('state.unconfirmed');
-  if (error.kind === 'unauthenticated') return t('auth.expired');
-  return tHealth(error.kind === 'stale_revision' ? 'health.stale' : 'health.failed');
-};
 
 /**
  * `failure` is the text of the last refusal; a press while a command runs is ignored. `onRefused` reloads: the data may

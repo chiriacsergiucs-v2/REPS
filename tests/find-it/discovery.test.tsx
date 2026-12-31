@@ -8,6 +8,7 @@ import type { DiscoveryData } from '@reps/domain-discovery/data';
 import type { TrainerProfile } from '@reps/domain-discovery/model';
 import { err, ok } from '@reps/shared/result';
 import { ENABLED_FEATURES } from '../../apps/web/src/app/features.ts';
+import { recallSearch, rememberSearch } from '../../apps/web/src/ui-kit/index.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from './setup.tsx';
 
 const P = 'bb000000-0000-4000-8000-000000000002';
@@ -257,4 +258,11 @@ describe('signed out', () => {
     expect(discovery.data.getOwnProfile).not.toHaveBeenCalled();
     expect(discovery.data.getPublishedProfile).not.toHaveBeenCalled();
   });
+});
+
+test('signing out forgets the remembered search terms', async () => {
+  rememberSearch('trainers', { format: '', area: 'Cluj' });
+  const { user } = renderApp({ route: '/cont', account: CLIENT });
+  await user.click(await screen.findByRole('button', { name: t('account.signOut') }));
+  await waitFor(() => expect(recallSearch('trainers')).toBeUndefined());
 });

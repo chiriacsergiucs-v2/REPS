@@ -23,6 +23,8 @@ import {
   focusFirstInvalid,
   LoadingState,
   readFailureText,
+  recallSearch,
+  rememberSearch,
   TextField,
   useLoad,
   ReadError,
@@ -41,7 +43,11 @@ export interface CatalogSearchProps {
   reads: Pick<CatalogReads, 'searchCatalog'>;
   onPick(product: CatalogProduct): void;
   marks?: CatalogFavourites | undefined;
+  /** Keeps the last search in memory under this key, and shows it again on return. */
+  memoryKey?: string;
 }
+
+type Kept = { query: string; verifiedOnly: boolean };
 
 type Load =
   | { kind: 'idle' }
@@ -63,14 +69,15 @@ export function NutriScoreBadge({ product }: { product: CatalogProduct }): React
   );
 }
 
-export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): ReactElement {
-  const [query, setQuery] = useState('');
+export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearchProps): ReactElement {
+  const [kept] = useState(() => (memoryKey ? recallSearch<Kept>(memoryKey) : undefined));
+  const [query, setQuery] = useState(kept?.query ?? '');
   // A new object on every refusal, so the same problem twice moves the focus again.
   const [refused, setRefused] = useState<{ problem: ReturnType<typeof catalogQueryProblem> }>({ problem: null });
   const { problem } = refused;
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => focusFirstInvalid(form.current), [refused]);
-  const [load, setLoad] = useState<Load>({ kind: 'idle' });
+  const [load, setLoad] = useState<Load>(kept ? { kind: 'loading' } : { kind: 'idle' });
   // Only the answer of the newest search is shown.
   const newest = useRef(0);
   const filterRef = useRef<HTMLDivElement>(null);
@@ -85,21 +92,33 @@ export function CatalogSearch({ reads, onPick, marks }: CatalogSearchProps): Rea
   );
   const [marked, reloadMarks] = useLoad(readMarks);
 
-  const [onlyVerified, setOnlyVerified] = useState(false);
+  const [onlyVerified, setOnlyVerified] = useState(kept?.verifiedOnly ?? false);
+
+  const ask = useCallback(
+    (terms: Kept) => {
+      const request = ++newest.current;
+      void reads.searchCatalog(terms.query, terms.verifiedOnly).then((found) => {
+        if (request !== newest.current) return;
+        setLoad(found.ok ? { kind: 'ready', products: found.value } : { kind: 'error', error: found.error });
+      });
+    },
+    [reads],
+  );
+  useEffect(() => {
+    if (kept) ask(kept);
+  }, [kept, ask]);
 
   const search = (verifiedOnly = onlyVerified) => {
-    const request = ++newest.current;
     const bad = catalogQueryProblem(query);
     setRefused({ problem: bad });
     if (bad) {
+      newest.current += 1;
       setLoad({ kind: 'idle' });
       return;
     }
     setLoad({ kind: 'loading' });
-    void reads.searchCatalog(query, verifiedOnly).then((found) => {
-      if (request !== newest.current) return;
-      setLoad(found.ok ? { kind: 'ready', products: found.value } : { kind: 'error', error: found.error });
-    });
+    if (memoryKey) rememberSearch<Kept>(memoryKey, { query, verifiedOnly });
+    ask({ query, verifiedOnly });
   };
 
   const favouriteProducts =

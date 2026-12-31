@@ -344,6 +344,7 @@ async function deliver<T, E>(
     case 'unconfirmed':
     case 'unauthenticated':
       // Not definitive: the pending record stays and is resent with the same id (Retry, next launch, re-sign-in).
+      // Exception: `runCommand` drops the record of a first send answered `offline` (nothing was sent).
       return err(outcome);
     case 'sql_error':
       if (isTransientSqlState(outcome.sqlstate)) return err({ kind: 'unconfirmed' }); // the pending record stays

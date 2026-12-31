@@ -137,6 +137,7 @@ button.stat {
 }
 button.chip {
   cursor: pointer;
+  touch-action: manipulation;
 }
 button.chip:active:not([aria-disabled='true']) {
   transform: scale(0.97);

@@ -10,6 +10,7 @@ import type { AccountId } from '@reps/shared/ids';
 import type { IanaZone } from '@reps/shared/time';
 import {
   Button,
+  CommandMessage,
   EmptyState,
   LoadingState,
   ReadError,
@@ -17,7 +18,6 @@ import {
   ScreenTitle,
   useLoad,
 } from '../../../ui-kit/index.ts';
-import { TemplateMessage } from './TemplateMessage.tsx';
 import { useTemplateCommand } from './template-run.ts';
 import { BASIS_KEY, energyText } from './shared.ts';
 import './food.css';
@@ -95,7 +95,7 @@ export function ReceivedTemplatesScreen(props: ReceivedTemplatesScreenProps): Re
                     <dd>{amount(template.defaultPortion)}</dd>
                   </dl>
                   <p>{tS4('received.check')}</p>
-                  <TemplateMessage message={command.message} />
+                  <CommandMessage message={command.message} />
                   <Button variant="primary" busy={command.busy} onPress={() => void save(template)}>
                     {tS4('received.save')}
                   </Button>

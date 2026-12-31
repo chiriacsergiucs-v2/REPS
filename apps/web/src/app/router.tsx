@@ -51,24 +51,31 @@ const USER_SCROLL = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
  * person's own input cancels it. Returns the cancel.
  */
 function restoreScroll(top: number): () => void {
-  const deadline = performance.now() + RESTORE_MS;
   let frame = 0;
+  let timer = 0;
+  let observer: ResizeObserver | null = null;
   const cancel = () => {
     cancelAnimationFrame(frame);
+    window.clearTimeout(timer);
+    observer?.disconnect();
     for (const name of USER_SCROLL) window.removeEventListener(name, cancel);
   };
-  // In a frame, so it runs after the shell has moved the focus to the heading.
-  const step = () => {
-    const room = document.documentElement.scrollHeight - window.innerHeight;
-    if (room < top && performance.now() < deadline) {
-      frame = requestAnimationFrame(step);
-      return;
-    }
+  const finish = () => {
     cancel();
     window.scrollTo(0, top);
   };
+  const fits = () => document.documentElement.scrollHeight - window.innerHeight >= top;
   for (const name of USER_SCROLL) window.addEventListener(name, cancel, { passive: true });
-  frame = requestAnimationFrame(step);
+  // In a frame, so it runs after the shell has moved the focus to the heading; then only when the page changes size.
+  frame = requestAnimationFrame(() => {
+    if (fits()) return finish();
+    timer = window.setTimeout(finish, RESTORE_MS);
+    if (typeof ResizeObserver === 'undefined') return;
+    observer = new ResizeObserver(() => {
+      if (fits()) finish();
+    });
+    observer.observe(document.body);
+  });
   return cancel;
 }
 

@@ -185,8 +185,8 @@ A feature id in a reply is followed by its name, for example "F-017 Food journal
 - `release` — release candidate, rehearsals and the owner-approved deploy
 - `caveman` — terse reply voice, on by default through the SessionStart and UserPromptSubmit hooks, 70% cut; load the skill before the first reply and use it in every reply, status updates included; code, commits and docs stay plain
   (D-719)
-- Owner skills beside the seven: `ledger-check`, `maker`, `goal-builder`, `goal-runner`, `cleanup-sweep`, `apl`,
-  `feedback-optimizer`. Vendored third-party skills and agents rank below code and tests in Precedence (D-717).
+- Owner skills beside the seven: `ledger-check`, `maker`, `maker-counter`, `goal-builder`, `goal-runner`, `cleanup-sweep`,
+  `apl`, `feedback-optimizer`. Vendored third-party skills and agents rank below code and tests in Precedence (D-717).
 - Before you pick an owner or vendored skill, a subagent, a model or an effort level, or use the issue tracker or an
   external peer, read `docs/wiki/skills-and-agents.md`.
 

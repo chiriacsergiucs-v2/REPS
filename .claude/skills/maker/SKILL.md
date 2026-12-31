@@ -20,7 +20,7 @@ awk '
   FNR == 1 { header = ($0 ~ /^---[[:space:]]*$/); print FILENAME; next }
   header && /^---[[:space:]]*$/ { header = 0 }
   header { print }
-' .claude/agents/*.md
+' /dev/null $(find .claude/agents -name '*.md')
 ```
 
 Keep name, description, tools, model and source in session for the caller and all tasks. Inspect missing or ambiguous metadata directly. Read full instructions only for shortlisted agents. Recheck availability, pins and scope before reusing a pick. Use shell tools to expand paths and detect overlap, including new files. Do not start scouts per task, source or flow.
@@ -30,7 +30,13 @@ Keep name, description, tools, model and source in session for the caller and al
 1. Read the title, files, flow, mechanical tag, example and checks. Flag shared files and unknown scope for sequential work. Reuse a suitable existing pick unless the task or agent changed.
 2. Route the task first: work the Haiku rule below covers takes an unpinned worker on Haiku, not a specialist pinned to a larger model. For the rest, match by description, tools and role. Keep the default implementer unless another fits better. Use only actual agents, with `general-purpose` where available or the main session as fallback. Reserve a separate non-writer with the required risk expertise for review. Check independence against all participating writers, including the parent and any replacement worker. Flag unmet coverage for Runner. Never assign a specialist based solely on model tier. The implementer may fix its own failures.
 3. Apply project requirements first. Respect concrete model pins, except for Haiku work (see Routing). If a pin conflicts with the role or required capability, choose another eligible agent. For `inherit` or missing model, use the routing below when an explicit choice is supported. Otherwise record the actual fallback. A model listed here is a requested assignment, never proof of usage.
-4. Record `<agent> (<model>) — <reason> — <source>` and up to two relevant skill paths in the goal's agent fields only. Return one line per task with its pick and overlap flags. For a single description return the pick directly. Stop.
+4. Record `<agent> (<model>) — <reason> — <source>` and up to two relevant skill paths in the goal's agent fields only. Return one line per task with its pick and overlap flags. For a single description return the pick directly and stop.
+5. **Check the picks.** When this run picked or changed an agent other than the main session for three or more tasks, run the `maker-counter` skill once on the goal's open tasks. Not installed, or no agent files: say so in one line and stop. Act on its table:
+   - `BLOCKED`, or a `FAILED` line without a table: pick again.
+   - `SUGGEST`: read its reason, two quotes or a fact such as a missing tool. Take the suggested agent when the reason is true and no project rule or pin says otherwise. Record it as `<agent> (<model>) — <the need>, was <old agent> — <source>`. Otherwise keep your pick and say why.
+   - `NO GOOD FIT`: keep the pick and name the missing specialist in the reply.
+
+   Add one line to the reply: picks checked, picks changed. If the counter stopped early, say which part ran. Commit its log, when there is one, with the goal file. Stop.
 
 ## Routing
 

@@ -75,6 +75,8 @@ async function restEndAfter(press: boolean): Promise<void> {
   let now = START;
   renderStrength({ route: '/antrenamente/activ', strength: resting(), clock: () => new Date(now).toISOString() });
   await screen.findByRole('timer');
+  // The press listeners come with a passive effect, which may not have run yet when the timer is first seen.
+  await act(async () => {});
   if (press) fireEvent.keyDown(document.body, { key: 'Shift' });
   now = START + 30_000;
   await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 1100))));

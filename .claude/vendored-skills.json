@@ -94,6 +94,20 @@
       "licence": "MIT (LICENSE in folder)",
       "omitted": "agents/, references/webgpu-three.md (3D graphics, not selected scope); the references that name it point at a file not vendored",
       "repository rules win": "design source and packages/tokens rule colours and styling over its system colour palette; no `npx --yes …@latest` or eas-cli run (exact pins, ADR-004); no agent-cli feedback report without the owner's consent (QG-08); the expo-router, expo-ui, expo-animation and expo-data-fetching skills it names are not vendored"
+    },
+    "enhance-prompt": {
+      "source": "https://github.com/google-labs-code/stitch-skills",
+      "path": "plugins/stitch-utilities/skills/enhance-prompt",
+      "sha": "5f0a59a",
+      "licence": "Apache-2.0 (LICENSE in folder)",
+      "repository rules win": "the design-system artifact rules Reps app screens (CLAUDE.md Design source); its output is a proposal until the owner adopts it; no private data in Stitch prompts"
+    },
+    "taste-design": {
+      "source": "https://github.com/google-labs-code/stitch-skills",
+      "path": "plugins/stitch-utilities/skills/taste-design",
+      "sha": "5f0a59a",
+      "licence": "Apache-2.0 (LICENSE in folder)",
+      "repository rules win": "the design-system artifact and QG-16 rule Reps app screens; its DESIGN.md is a proposal until the owner adopts it; its font, hero and motion rules do not override either"
     }
   }
 }

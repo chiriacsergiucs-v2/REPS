@@ -329,3 +329,37 @@ describe('a widget with config (Task 759)', () => {
     await waitFor(() => expect(mockIdentity.setDashboardLayout).toHaveBeenCalled());
   });
 });
+
+describe('a widget that fails to draw', () => {
+  it('shows an error with retry in its place and leaves the other widgets', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    let broken = true;
+    const views: NativeViews = {
+      ...VIEWS,
+      food_today: {
+        title: () => FOOD,
+        render: () => {
+          if (broken) throw new Error('render');
+          return <Text>mâncare</Text>;
+        },
+      },
+    };
+    await renderInSession(
+      <DashboardHost
+        surface="client_home"
+        accountId={ACCOUNT_ID as AccountId}
+        registry={REGISTRY}
+        views={views}
+        enabled={ENABLED}
+        titleOf={titleOf}
+      />,
+      fakeIdentity({ restoreSession: async () => ok(session) }),
+    );
+    expect(await screen.findByText(t('error.generic'))).toBeTruthy();
+    expect(screen.getByText('antrenament')).toBeTruthy();
+    broken = false;
+    await fireEvent.press(screen.getByRole('button', { name: action(t('action.retry'), FOOD) }));
+    expect(screen.getByText('mâncare')).toBeTruthy();
+    error.mockRestore();
+  });
+});

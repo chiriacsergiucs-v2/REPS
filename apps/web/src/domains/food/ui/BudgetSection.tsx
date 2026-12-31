@@ -18,7 +18,7 @@ import {
   type BudgetRemaining,
   type FoodBudgetData,
 } from '@reps/domain-food';
-import { Button, EmptyState, NumberField, useDiscardGuard } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, NumberField, useDiscardGuard, useFocusRefusal } from '../../../ui-kit/index.ts';
 import type { FoodContext } from './shared.ts';
 import './food.css';
 
@@ -39,7 +39,10 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
   const [raw, setRaw] = useState('');
   const [storedRaw, setStoredRaw] = useState('');
   const discard = useDiscardGuard(raw !== '' && raw !== storedRaw);
+  const [invalid, setInvalid] = useState(false);
+  /** An offline or server failure; the typed value is not at fault. */
   const [message, setMessage] = useState<string | null>(null);
+  const [box, refused] = useFocusRefusal<HTMLFormElement>();
   const [saved, setSaved] = useState(false);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -60,9 +63,14 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
 
   const save = async (): Promise<void> => {
     setSaved(false);
+    setInvalid(false);
+    setMessage(null);
     if (!online) return setMessage(t('error.offlineWrite'));
     const parsed = parseDecimalRo(raw);
-    if (!parsed.ok || parsed.value.startsWith('-')) return setMessage(t('food.budget.invalid'));
+    if (!parsed.ok || parsed.value.startsWith('-')) {
+      setInvalid(true);
+      return refused();
+    }
     const input = { weekStart, energyKcal: parsed.value };
     const done = await runWithPending(
       pendingKey(accountId, 'food_set_weekly_budget', weekStart),
@@ -73,7 +81,6 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
       setMessage(t(budgetMessage(done.error)));
       return;
     }
-    setMessage(null);
     setSaved(true);
     setStoredRaw(raw);
     reload();
@@ -124,6 +131,7 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
         </div>
       ) : null}
       <form
+        ref={box}
         className="food"
         noValidate
         onSubmit={(event) => {
@@ -137,14 +145,18 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
           value={raw}
           onChange={(value) => {
             setSaved(false);
+            setInvalid(false);
             setMessage(null);
             setRaw(value);
           }}
-          {...(message ? { error: message } : {})}
+          {...(invalid ? { error: t('food.budget.invalid') } : {})}
         />
         <Button variant="secondary" type="submit">
           {t('food.budget.save')}
         </Button>
+        <p {...(message ? { role: 'alert' } : {})} aria-live="assertive" className="field__error">
+          {message}
+        </p>
         <p role="status">{saved ? t('food.budget.saved') : null}</p>
       </form>
       {discard}

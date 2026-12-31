@@ -250,18 +250,24 @@ function InvitationRoute(): ReactElement | null {
 function InviteRoute(): ReactElement | null {
   const { account, data } = useServices();
   const [askName, setAskName] = useState<boolean | null>(null);
+  // A failed read keeps `askName` unknown, so nothing is sent before it is known whether a name is needed.
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     void data.identity.getMyProfile().then((profile) => {
-      if (live) setAskName(profile.ok ? profile.value.displayName === null : false);
+      if (!live) return;
+      if (profile.ok) setAskName(profile.value.displayName === null);
+      setFailed(!profile.ok);
     });
     return () => {
       live = false;
     };
-  }, [data.identity]);
+  }, [data.identity, attempt]);
   if (!account) return null;
   return (
     <WithBack parent="/conexiuni">
+      {failed ? <ReadError text={t('error.generic')} onRetry={() => setAttempt((n) => n + 1)} /> : null}
       <InviteScreen
         data={data.consent}
         accountId={account.id}

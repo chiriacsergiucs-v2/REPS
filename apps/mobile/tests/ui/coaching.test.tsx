@@ -285,3 +285,29 @@ describe('PreparationNote', () => {
     );
   });
 });
+
+describe('ClientScreen next page', () => {
+  const rows = Array.from({ length: 21 }, (_, i) => ({
+    id: `w${i}`,
+    sessionDate: '2026-12-10',
+    sets: [{ exerciseName: 'Genuflexiuni', loadValue: '100', loadUnit: 'kg', reps: 5 }],
+  }));
+
+  it('a failed next page keeps the rows, says why, and can be asked again', async () => {
+    mockReads.listClientSessions = jest
+      .fn()
+      .mockResolvedValueOnce(ok(rows))
+      .mockResolvedValueOnce(err({ kind: 'offline' }))
+      .mockResolvedValue(ok(rows));
+    await open(<ClientScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: t('workouts.loadMore') }));
+    expect(screen.getAllByRole('button', { name: /10 dec/ })).toHaveLength(20);
+    await fireEvent.press(screen.getByRole('button', { name: t('workouts.loadMore') }));
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /10 dec/ })).toHaveLength(21));
+    expect(mockReads.listClientSessions.mock.calls.map((call) => call[1])).toEqual([
+      { limit: 21 },
+      { limit: 41 },
+      { limit: 41 },
+    ]);
+  });
+});

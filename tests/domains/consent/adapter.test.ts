@@ -102,3 +102,22 @@ describe('circleData.roster refusals', () => {
     expect(await circleData.roster({ circleId: REL })).toEqual({ ok: false, error: { kind: expected } });
   });
 });
+
+describe('consentData.getConnection', () => {
+  const other = 'aa000000-0000-4000-8000-000000000002' as Uuid;
+
+  test('calls of one render share one read; a later call reads again', async () => {
+    door.query.mockResolvedValue({ ok: true, value: [] });
+    door.callFunction.mockResolvedValue({ kind: 'answer', body: [] });
+    const reads = () => door.query.mock.calls.length + door.callFunction.mock.calls.length;
+    await consentData.listMyConnections();
+    const one = reads();
+    await Promise.all([
+      consentData.getConnection({ relationshipId: REL }),
+      consentData.getConnection({ relationshipId: other }),
+    ]);
+    expect(reads()).toBe(2 * one);
+    await consentData.getConnection({ relationshipId: REL });
+    expect(reads()).toBe(3 * one);
+  });
+});

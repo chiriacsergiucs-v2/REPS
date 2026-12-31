@@ -7,7 +7,7 @@ export const roScreensS2 = {
   'community.audience': 'Rețetele publicate pot fi citite de oricine, și fără cont. Jurnalul tău rămâne privat.',
   'community.unverified': 'Textul este scris de autor. Reps nu îl verifică.',
   'community.write': 'Scrie o rețetă',
-  'community.signIn': 'Autentifică-te ca să comentezi, să salvezi sau să publici',
+  'community.signIn': 'Intră în cont ca să comentezi, să salvezi sau să publici',
   'community.filter.label': 'Arată',
   'community.filter.all': 'Toate',
   'community.filter.saved': 'Salvate',
@@ -53,6 +53,8 @@ export const roScreensS2 = {
   'community.composer.saveChanges': 'Salvează modificările',
   'community.composer.hide': 'Ascunde',
   'community.composer.delete': 'Șterge',
+  'community.composer.hideTitle': 'Ascunzi rețeta?',
+  'community.composer.hideBody': 'Modificările nesalvate se pierd.',
   'community.composer.deleteTitle': 'Ștergi rețeta?',
   'community.composer.deleteBody': 'Se șterg și comentariile. Nu poate fi recuperată.',
   'community.done.published': 'Rețeta a fost publicată.',
@@ -63,10 +65,11 @@ export const roScreensS2 = {
   'community.error.tooLong': 'Textul este prea lung: cel mult {max} de caractere.',
   'community.error.offline': 'Nu ești conectat la internet. Nimic nu s-a trimis.',
   'community.error.unconfirmed': 'Nu am primit confirmarea. Încearcă din nou.',
-  'community.error.signedOut': 'Sesiunea a expirat. Autentifică-te din nou.',
+  'community.error.signedOut': 'Sesiunea a expirat. Intră din nou în cont.',
   'community.error.gone': 'Rețeta nu mai este disponibilă.',
-  'community.error.changed': 'Rețeta a fost modificată în altă parte.',
-  'community.error.invalid': 'Datele trimise nu au fost acceptate.',
+  'community.error.changed':
+    'Rețeta a fost modificată în altă parte. Deschide din nou rețeta ca să vezi versiunea nouă.',
+  'community.error.invalid': 'Datele nu au fost acceptate. Verifică textul și încearcă din nou.',
   'community.error.failed': 'Acțiunea nu a reușit. Încearcă din nou.',
 } as const;
 

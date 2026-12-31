@@ -17,7 +17,7 @@ import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import type { AssignedWorkout, CoachingPlan, PlanAssignment, PlanContent, PlanField } from '../model/plan.ts';
 
-export type PlanError = Invalid<PlanField | 'dueDate'> | NotFound | StaleRevision<CoachingPlan>;
+export type PlanError = Invalid<PlanField | 'dueDate' | 'assignmentId'> | NotFound | StaleRevision<CoachingPlan>;
 type Opts = Pick<RunOptions, 'operationId' | 'accountId'>;
 type Answer<T> = Promise<Result<T, CommandError<PlanError>>>;
 
@@ -31,12 +31,14 @@ export interface CoachingPlans {
   ): Answer<CoachingPlan>;
   /** Removes the plan with its assignments. */
   deletePlan(input: { planId: Uuid }, opts: Opts): Answer<{ planId: Uuid }>;
-  /** The assignments the trainer made, soonest first. */
-  listAssignments(input: { trainerId: AccountId }): Promise<Result<PlanAssignment[], ReadError>>;
+  /** The assignments the trainer made of one plan, soonest first; the latest-dated `ASSIGNMENTS_READ` at most. */
+  listAssignments(input: { trainerId: AccountId; planId: Uuid }): Promise<Result<PlanAssignment[], ReadError>>;
   /** The latest version, to one accepted client, for one day. */
   assignPlan(input: { planId: Uuid; clientId: AccountId; dueDate: CivilDate }, opts: Opts): Answer<PlanAssignment>;
   unassignPlan(input: { assignmentId: Uuid }, opts: Opts): Answer<{ assignmentId: Uuid }>;
-  /** The workouts assigned to the signed-in client, soonest first. */
+  /** The signed-in client moves their own upcoming assignment; the original date and counted week stay. */
+  moveAssignment(input: { assignmentId: Uuid; dueDate: CivilDate }, opts: Opts): Answer<PlanAssignment>;
+  /** The workouts assigned to the signed-in client, soonest first; the latest-dated `ASSIGNMENTS_READ` at most. */
   listAssignedWorkouts(input: { clientId: AccountId }): Promise<Result<AssignedWorkout[], ReadError>>;
 }
 
@@ -48,6 +50,18 @@ const ASSIGNMENT_COLUMNS =
   'id, planId:plan_id, version, relationshipId:relationship_id, clientId:client_id, ' +
   'originalDueDate:original_due_date, dueDate:due_date, countedWeek:counted_week, assignedAt:assigned_at';
 
+/** One newest-first page, so years of past assignments never make the read `truncated`. */
+const ASSIGNMENTS_READ = 500;
+const readAssignments = (equals: Record<string, string>) =>
+  query<PlanAssignment>(
+    'coaching_plan_assignments',
+    ASSIGNMENT_COLUMNS,
+    equals,
+    undefined,
+    { column: 'due_date', ascending: false },
+    { from: 0, size: ASSIGNMENTS_READ },
+  );
+
 const byDueDate = (a: PlanAssignment, b: PlanAssignment): number =>
   a.dueDate.localeCompare(b.dueDate) || a.assignedAt.localeCompare(b.assignedAt);
 
@@ -55,14 +69,11 @@ export const coachingPlans: CoachingPlans = {
   async listPlans({ trainerId }) {
     const [plans, versions] = await Promise.all([
       query<PlanRow>('coaching_plans', PLAN_COLUMNS, { trainer_id: trainerId }),
-      query<VersionRow>('coaching_plan_versions', VERSION_COLUMNS, { trainer_id: trainerId }),
+      query<VersionRow>('coaching_plan_latest_versions', VERSION_COLUMNS, { trainer_id: trainerId }),
     ]);
     if (!plans.ok) return err(readError(plans.error));
     if (!versions.ok) return err(readError(versions.error));
-    const latest = new Map<Uuid, VersionRow>();
-    for (const row of versions.value) {
-      if (row.version > (latest.get(row.planId)?.version ?? 0)) latest.set(row.planId, row);
-    }
+    const latest = new Map(versions.value.map((row) => [row.planId, row]));
     return ok(
       plans.value
         .flatMap((plan) => {
@@ -81,10 +92,8 @@ export const coachingPlans: CoachingPlans = {
     ),
   deletePlan: ({ planId }, opts) =>
     runCommand<{ planId: Uuid }, PlanError>('coaching_delete_plan', { p_plan_id: planId }, opts),
-  async listAssignments({ trainerId }) {
-    const rows = await query<PlanAssignment>('coaching_plan_assignments', ASSIGNMENT_COLUMNS, {
-      trainer_id: trainerId,
-    });
+  async listAssignments({ trainerId, planId }) {
+    const rows = await readAssignments({ trainer_id: trainerId, plan_id: planId });
     return rows.ok ? ok([...rows.value].sort(byDueDate)) : err(readError(rows.error));
   },
   assignPlan: ({ planId, clientId, dueDate }, opts) =>
@@ -95,10 +104,14 @@ export const coachingPlans: CoachingPlans = {
     ),
   unassignPlan: ({ assignmentId }, opts) =>
     runCommand<{ assignmentId: Uuid }, PlanError>('coaching_unassign_plan', { p_assignment_id: assignmentId }, opts),
+  moveAssignment: ({ assignmentId, dueDate }, opts) =>
+    runCommand<PlanAssignment, PlanError>(
+      'coaching_move_assignment',
+      { p_assignment_id: assignmentId, p_due_date: dueDate },
+      { ...opts, overwrites: overwrites('planAssignment', assignmentId) },
+    ),
   async listAssignedWorkouts({ clientId }) {
-    const assignments = await query<PlanAssignment>('coaching_plan_assignments', ASSIGNMENT_COLUMNS, {
-      client_id: clientId,
-    });
+    const assignments = await readAssignments({ client_id: clientId });
     if (!assignments.ok) return err(readError(assignments.error));
     if (assignments.value.length === 0) return ok([]);
     // Row-level security leaves only the plans and versions assigned to this client, and the account's own as trainer.

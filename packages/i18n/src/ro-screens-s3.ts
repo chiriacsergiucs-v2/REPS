@@ -10,7 +10,7 @@ export const roScreensS3 = {
   'discovery.search.submit': 'Caută',
   'discovery.search.results': 'Rezultate',
   'discovery.search.count': 'Profiluri afișate: {count}',
-  'discovery.search.limited': 'Sunt afișate doar primele {count} profiluri. Completează un filtru.',
+  'discovery.search.limited': 'Sunt afișate doar primele {count} de profiluri. Completează un filtru.',
   'discovery.search.empty': 'Niciun antrenor găsit.',
   'discovery.search.unnamed': 'Antrenor fără nume afișat',
   'discovery.terms.title': 'Cum te găsesc în căutare',

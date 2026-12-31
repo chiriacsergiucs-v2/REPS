@@ -24,6 +24,7 @@ import { setsText, shortDate } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
 import { PullToRefresh } from '../PullToRefresh.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
+import { useSingleFlight } from '../use-single-flight.ts';
 
 type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
 const PAGE = 20;
@@ -34,6 +35,8 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   const [draft, setDraft] = useState<DraftState>('loading');
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
   const [shown, setShown] = useState(PAGE);
+  const [moreFailed, setMoreFailed] = useState(false);
+  const [loadingMore, once] = useSingleFlight();
   // Task 782: the read asks for the shown page and one more session, which tells whether "more" shows.
   const readSize = useRef(PAGE + 1);
   const starting = useRef(false);
@@ -135,11 +138,20 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
       { text: t('active.discard'), style: 'destructive', onPress: () => void discardOther(other) },
     ]);
 
+  // Task 880 (as the web): a failed next page keeps the loaded history; "Încearcă din nou" asks for the same page again.
   const showMore = async () => {
-    readSize.current = shown + PAGE + 1;
-    const found = await strengthData.listSessions(null, null, readSize.current);
-    setSessions(found.ok ? found.value : 'failed');
-    setShown((n) => n + PAGE);
+    setMoreFailed(false);
+    const size = shown + PAGE + 1;
+    // Set before the await so a reread started meanwhile asks for the longer list too.
+    const before = readSize.current;
+    readSize.current = size;
+    const found = await strengthData.listSessions(null, null, size);
+    if (!found.ok) {
+      readSize.current = before;
+      return setMoreFailed(true);
+    }
+    setSessions(found.value);
+    setShown(size - 1);
   };
 
   const readSessions = async () => {
@@ -249,8 +261,14 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
               ))
           : null}
       </List>
+      {moreFailed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
       {Array.isArray(sessions) && sessions.length > shown ? (
-        <Button variant="secondary" label={t('workouts.loadMore')} onPress={() => void showMore()} />
+        <Button
+          variant="secondary"
+          label={moreFailed ? t('action.retry') : t('workouts.loadMore')}
+          disabled={loadingMore}
+          onPress={() => once(showMore)}
+        />
       ) : null}
       {summary}
     </Screen>

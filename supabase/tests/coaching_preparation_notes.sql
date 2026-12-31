@@ -4,7 +4,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(21);
+select plan(23);
 
 create function tap.save_cue(p_sub uuid, p_op uuid, p_rel uuid, p_base int, p_body text) returns jsonb language sql as $$
   select tap.call(p_sub, format('select public.coaching_save_prep_note(%L::uuid, %L::uuid, %L::int, %L)',
@@ -27,9 +27,18 @@ create function tap.my_events() returns bigint language sql as $$
     '7e000000-0000-4000-8000-0000000000c2') $$;
 create temp table events_before as select tap.my_events() as n;
 
+-- Audit 2026-12-31 (20261231950100): the first write takes the row key's advisory lock before it reads. One session
+-- cannot race itself, so the lock is what is checked; it lasts until the transaction ends.
+create function tap.cue_locks(p_rel uuid) returns bigint language sql as $$
+  select count(*) from pg_locks, hashtextextended('coaching_prep_note:' || p_rel::text, 0) k
+   where locktype = 'advisory' and pid = pg_backend_pid() and granted and objsubid = 1
+     and classid::bigint = (k >> 32) & 4294967295 and objid::bigint = k & 4294967295 $$;
+select is(tap.cue_locks(:r2), 0::bigint, 'precondition: no lock on the cue key');
+
 -- AC-F068-01: the trainer pins a cue; it is read back at the top of the client page.
 select is(tap.save_cue(:t, '7e0f0000-0000-4000-8000-0000000000f1', :r2, 0, ' Genunchiul stâng: fără sărituri ')
           #>> '{value,body}', 'Genunchiul stâng: fără sărituri', 'C-CH-09 the trainer pins a cue (trimmed)');
+select is(tap.cue_locks(:r2), 1::bigint, 'the first write holds the advisory lock of its pair');
 select is(tap.cue(:t, :r2), '[{"body": "Genunchiul stâng: fără sărituri", "revision": 1}]',
   'AC-F068-01 C-CH-11 the trainer reads the pinned cue');
 select is(tap.save_cue(:t, '7e0f0000-0000-4000-8000-0000000000f1', :r2, 0, ' Genunchiul stâng: fără sărituri ')

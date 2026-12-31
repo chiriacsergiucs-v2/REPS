@@ -358,6 +358,9 @@ insert into tap.exposed_function values
   ('public.coaching_delete_plan(uuid,uuid)'),
   ('public.coaching_assign_plan(uuid,uuid,uuid,date)'),
   ('public.coaching_unassign_plan(uuid,uuid)');
+-- Task 1044: move assignment command.
+insert into tap.exposed_function values
+  ('public.coaching_move_assignment(uuid,uuid,date)');
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,

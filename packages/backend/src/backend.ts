@@ -745,15 +745,15 @@ export type Truncated = { kind: 'truncated' };
 
 /**
  * A read of rows the database lets this session see (row-level security decides, ADR-009). `equals` narrows the
- * request to rows whose column equals the value (`column=eq.value`, G-026); it only asks for less, never for more
- * than row-level security admits. `between` narrows a column to an inclusive range (`column=gte.from&column=lte.to`),
+ * request to rows whose column equals the value (`column=eq.value`, G-026), or is one of a list (`column=in.(…)`); it
+ * only asks for less, never for more than row-level security admits. `between` narrows a column to an inclusive range (`column=gte.from&column=lte.to`),
  * for a read over a span of civil dates; it too only asks for less. `order` sorts on the server. The read runs under
  * the D-451 timeout (`Unconfirmed` when no answer comes), and a read that reaches `MAX_ROWS` answers `Truncated`.
  */
 export async function query<Row>(
   table: string,
   columns: string,
-  equals: Readonly<Record<string, string>> = {},
+  equals: Readonly<Record<string, string | readonly string[]>> = {},
   between?: Readonly<{ column: string; from: string; to: string }>,
   order?: Readonly<{ column: string; ascending: boolean }>,
   page?: Readonly<{ from: number; size: number }>,
@@ -763,7 +763,9 @@ export async function query<Row>(
   if (!api) return err<Offline>({ kind: 'offline' });
   try {
     let request = api.from(table).select(columns);
-    for (const [column, value] of Object.entries(equals)) request = request.eq(column, value);
+    for (const [column, value] of Object.entries(equals)) {
+      request = typeof value === 'string' ? request.eq(column, value) : request.in(column, value);
+    }
     if (between) request = request.gte(between.column, between.from).lte(between.column, between.to);
     const ordered = order ? request.order(order.column, { ascending: order.ascending }) : request;
     const sorted = page ? ordered.range(page.from, page.from + page.size - 1) : ordered;

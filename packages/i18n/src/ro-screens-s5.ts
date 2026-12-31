@@ -17,7 +17,7 @@ export const roScreensS5 = {
   'share.landing.title': 'Ai primit un link Reps',
   'share.landing.text':
     'Reps este un jurnal de mâncare și antrenamente. Deschiderea acestei pagini nu trimite și nu înregistrează nimic.',
-  'share.landing.signIn': 'Autentifică-te ca să continui',
+  'share.landing.signIn': 'Intră în cont ca să continui',
   'share.landing.continue': 'Continuă spre jurnalul meu',
   'share.landing.notFound': 'Linkul nu mai este valabil.',
   'share.landing.failed': 'Nu am putut continua. Încearcă din nou.',
@@ -26,12 +26,12 @@ export const roScreensS5 = {
   'overview.intro': 'Starea confirmată de server, pentru fiecare antrenor.',
   'overview.empty': 'Nu ai niciun antrenor conectat.',
   'overview.changedAt': 'Ultima modificare: {datetime}',
-  'overview.wholeHistory': 'Tot istoricul, până când revoci.',
+  'overview.wholeHistory': 'Tot istoricul, până când retragi accesul.',
   'overview.entriesFrom': 'Intrări din {datetime}',
   'overview.entriesUntil': 'Intrări până la {datetime}',
   'overview.accessFrom': 'Acces din {datetime}',
   'overview.accessUntil': 'Acces până la {datetime}',
-  'overview.change': 'Modifică sau revocă pentru {trainer}',
+  'overview.change': 'Modifică sau retrage accesul pentru {trainer}',
   'overview.unnamed': 'Antrenor fără nume afișat',
 } as const;
 

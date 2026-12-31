@@ -33,7 +33,10 @@ export interface AssignPlanScreenProps {
 
 export function AssignPlanScreen({ data, accountId, planId, clients }: AssignPlanScreenProps): ReactElement {
   const readPlans = useCallback(() => data.listPlans({ trainerId: accountId }), [data, accountId]);
-  const readGiven = useCallback(() => data.listAssignments({ trainerId: accountId }), [data, accountId]);
+  const readGiven = useCallback(
+    () => data.listAssignments({ trainerId: accountId, planId }),
+    [data, accountId, planId],
+  );
   const [plans, reloadPlans] = useLoad(readPlans);
   const [given, reloadGiven] = useLoad(readGiven);
   const [clientId, setClientId] = useState<AccountId | null>(null);
@@ -80,7 +83,7 @@ export function AssignPlanScreen({ data, accountId, planId, clients }: AssignPla
     if (done) reloadGiven();
   };
 
-  const mine = given.status === 'ready' ? given.value.filter((a) => a.planId === planId) : [];
+  const mine = given.status === 'ready' ? given.value : [];
 
   return (
     <div className="screen coaching">

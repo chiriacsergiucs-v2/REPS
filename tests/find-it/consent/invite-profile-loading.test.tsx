@@ -65,4 +65,21 @@ describe.each(WIDTHS)('SCR-040 at %i px', (width) => {
     expect(sent).toHaveLength(2);
     expect(sent[1]).toBe(sent[0]);
   });
+
+  test('a failed profile read says so, keeps the form closed to a send, and retry reads it again', async () => {
+    const consent = fakeConsent();
+    const identity = fakeIdentity();
+    let fail = true;
+    identity.getMyProfile = async () => (fail ? err({ kind: 'unconfirmed' }) : ok(PROFILE));
+    const { user } = renderApp({ route: '/conexiuni/invita', width, account: CLIENT, data: { consent, identity } });
+    const retry = await screen.findByRole('button', { name: t('action.retry') });
+    const create = screen.getByRole('button', { name: t('invite.create') });
+    expect(create.getAttribute('aria-disabled')).toBe('true');
+
+    fail = false;
+    await user.click(retry);
+    expect(await screen.findByLabelText(t('invite.displayName'))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t('action.retry') })).toBeNull();
+    expect(consent.calls).toEqual([]);
+  });
 });

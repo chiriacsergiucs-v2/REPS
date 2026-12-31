@@ -3,6 +3,8 @@
 // command of another kind leaves it alone.
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { setupPlatform, webEnvironment, webSessionStore } from '../../apps/web/src/platform/setup.ts';
+import { configureBackend } from '@reps/backend';
 import { resendAndKeep } from '../../apps/web/src/app/services.tsx';
 import { transferData, type ImportDraft } from '../../apps/web/src/domains/transfer/index.ts';
 import { clearImportSession } from '../../apps/web/src/domains/transfer/index.ts';
@@ -10,6 +12,29 @@ import { importDraftStore, pendingCommands } from '@reps/device';
 import { closeDeviceStore } from '../../apps/web/src/platform/device-store/index.ts';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
+
+// A configured backend whose requests are lost on the way (status 0): the command answers `unconfirmed`.
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: () => ({
+    auth: { stopAutoRefresh: async () => undefined },
+    rpc: () => ({ abortSignal: async () => ({ data: null, error: { message: 'lost' }, status: 0 }) }),
+  }),
+  isAuthApiError: () => false,
+}));
+
+/** For the one test that needs a send: elsewhere the build stays unconfigured, so resends need no session. */
+const configureLostBackend = () =>
+  configureBackend({
+    settings: {
+      url: 'https://backend.example.test',
+      publishableKey: 'sb_publishable_test',
+      basePath: '/REPS/',
+      production: false,
+      clientBuild: 0,
+    },
+    sessionStore: webSessionStore,
+    environment: webEnvironment,
+  });
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const draft: ImportDraft = {
@@ -36,6 +61,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   clearImportSession();
+  setupPlatform();
   await closeDeviceStore();
 });
 
@@ -53,9 +79,10 @@ describe('G-075 import draft in the data layer', () => {
   });
 
   test('sending the import (command recorded, answer unconfirmed) removes the draft', async () => {
+    configureLostBackend();
     await transferData.saveImportDraft(draft);
     const sent = await transferData.importWorkouts({} as never, { operationId: 'op-1' as OperationId, accountId: A });
-    expect(sent.ok).toBe(false); // no backend in this build: nothing is answered
+    expect(sent.ok).toBe(false); // the request is lost: nothing is answered
     expect(await transferData.readImportDraft(A)).toEqual({ ok: true, value: null });
     const pending = await pendingCommands.list(A);
     expect(pending.ok && pending.value.map((c) => c.name)).toEqual(['transfer_import_batch']);

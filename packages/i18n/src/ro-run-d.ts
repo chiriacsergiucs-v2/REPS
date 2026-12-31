@@ -7,7 +7,7 @@ export const roRunD = {
   'strength.effort.rated': 'Efort (RPE): {value} din 10',
   'strength.effort.title': 'Efort perceput',
   'strength.effort.field': 'Efort (RPE), de la 1 la 10',
-  'strength.effort.hint': 'Lasă câmpul gol ca seria să rămână neevaluată.',
+  'strength.effort.hint': 'Lasă câmpul gol ca setul să rămână neevaluat.',
   'strength.effort.notInteger': 'Efortul este un număr întreg, fără zecimale.',
   'strength.effort.outOfRange': 'Efortul este un număr de la 1 la 10.',
 } as const satisfies Record<string, string>;

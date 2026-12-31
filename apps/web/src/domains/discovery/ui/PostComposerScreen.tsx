@@ -66,6 +66,8 @@ export function PostComposerScreen(props: PostComposerScreenProps): ReactElement
   );
 }
 
+type Action = 'publish' | 'draft' | 'hide' | 'delete';
+
 const textOf = (post: PostText): PostText => ({ authorName: post.authorName, title: post.title, body: post.body });
 const sameText = (a: PostText, b: PostText): boolean =>
   a.authorName.trim() === b.authorName.trim() && a.title.trim() === b.title.trim() && a.body.trim() === b.body.trim();
@@ -88,8 +90,9 @@ function Composer({
   const [text, setText] = useState<PostText>(initial ? textOf(initial) : EMPTY_POST_TEXT);
   const [problems, setProblems] = useState<PostProblem[]>([]);
   const [confirming, setConfirming] = useState(false);
-  /** The publish choice of a save that met a newer version. */
-  const [conflict, setConflict] = useState<{ publish: boolean; current: OwnPost } | null>(null);
+  /** The action that met a newer version, so "apply again" repeats that action and no other. */
+  const [conflict, setConflict] = useState<{ action: Action; current: OwnPost } | null>(null);
+  const [hiding, setHiding] = useState(false);
   const [done, setDone] = useState(false);
   const [box, refused] = useFocusRefusal<HTMLDivElement>();
   const discard = useDiscardGuard(!done && !sameText(text, saved ? textOf(saved) : EMPTY_POST_TEXT));
@@ -98,18 +101,20 @@ function Composer({
     if (done) onDone();
   }, [done, onDone]);
   const published = saved?.status === 'published';
+  // Hiding sends no text and leaves the screen: unsaved edits are asked about first.
+  const dirty = saved !== null && !sameText(text, textOf(saved));
 
   const finish = (message: 'published' | 'saved' | 'hidden' | 'deleted') => {
     toast.show({ text: tCommunity(`community.done.${message}`), tone: 'ok' });
     setDone(true);
   };
   /** A newer version: read it, so the person can choose between it and the typed text. */
-  const meet = async (publish: boolean) => {
+  const meet = async (action: Action) => {
     const own = await data.listOwnPosts({ accountId });
     const current = own.ok ? own.value.find((p) => p.postId === saved?.postId) : undefined;
     if (!current) return;
     setSaved(current);
-    setConflict({ publish, current });
+    setConflict({ action, current });
   };
 
   const save = async (publish: boolean, base: OwnPost | null) => {
@@ -126,27 +131,27 @@ function Composer({
       data.savePost(input, { operationId }),
     );
     if (result?.ok) finish(publish ? 'published' : 'saved');
-    else if (result && result.error.kind === 'stale_revision') await meet(publish);
+    else if (result && result.error.kind === 'stale_revision') await meet(publish ? 'publish' : 'draft');
   };
 
-  const hide = async () => {
-    if (!saved) return;
-    const input = { postId: saved.postId, baseRevision: saved.revision };
+  const hide = async (base: OwnPost | null) => {
+    if (!base) return;
+    const input = { postId: base.postId, baseRevision: base.revision };
     const result = await run('hide', 'discovery_hide_post', input, (operationId) =>
       data.hidePost(input, { operationId }),
     );
     if (result?.ok) finish('hidden');
-    else if (result && result.error.kind === 'stale_revision') await meet(true);
+    else if (result && result.error.kind === 'stale_revision') await meet('hide');
   };
 
-  const remove = async () => {
-    if (!saved) return;
-    const input = { postId: saved.postId, baseRevision: saved.revision };
+  const remove = async (base: OwnPost | null) => {
+    if (!base) return;
+    const input = { postId: base.postId, baseRevision: base.revision };
     const result = await run('delete', 'discovery_delete_post', input, (operationId) =>
       data.deletePost(input, { operationId }),
     );
     if (result?.ok) finish('deleted');
-    else if (result && result.error.kind === 'stale_revision') await meet(true);
+    else if (result && result.error.kind === 'stale_revision') await meet('delete');
   };
 
   const errorOf = (field: PostField): { error?: string } => {
@@ -194,9 +199,11 @@ function Composer({
           current={<Pane text={conflict.current} />}
           mine={<Pane text={text} />}
           onReapply={() => {
-            const { publish, current } = conflict;
+            const { action, current } = conflict;
             setConflict(null);
-            void save(publish, current);
+            if (action === 'hide') void hide(current);
+            else if (action === 'delete') void remove(current);
+            else void save(action === 'publish', current);
           }}
           onDrop={() => {
             setText(textOf(conflict.current));
@@ -210,7 +217,12 @@ function Composer({
             {tCommunity(published ? 'community.composer.saveChanges' : 'community.composer.publish')}
           </Button>
           {published ? (
-            <Button variant="secondary" onPress={() => void hide()} busy={running === 'hide'} locked={locked}>
+            <Button
+              variant="secondary"
+              onPress={() => (dirty ? setHiding(true) : void hide(saved))}
+              busy={running === 'hide'}
+              locked={locked}
+            >
               {tCommunity('community.composer.hide')}
             </Button>
           ) : (
@@ -239,9 +251,22 @@ function Composer({
         tone="danger"
         onConfirm={() => {
           setConfirming(false);
-          void remove();
+          void remove(saved);
         }}
         onCancel={() => setConfirming(false)}
+      />
+      <ConfirmDialog
+        open={hiding}
+        title={tCommunity('community.composer.hideTitle')}
+        body={tCommunity('community.composer.hideBody')}
+        confirmLabel={tCommunity('community.composer.hide')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => {
+          setHiding(false);
+          void hide(saved);
+        }}
+        onCancel={() => setHiding(false)}
       />
       {discard}
     </>

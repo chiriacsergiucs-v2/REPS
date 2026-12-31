@@ -5,7 +5,7 @@ export const roOnboarding = {
   'onboarding.food.title': 'Jurnalul de mâncare',
   'onboarding.food.text': 'Notează ce mănânci și urmărește totalurile zilei.',
   'onboarding.strength.title': 'Antrenamentele',
-  'onboarding.strength.text': 'Înregistrează seriile și vezi cum evoluezi.',
+  'onboarding.strength.text': 'Înregistrează seturile și vezi cum evoluezi.',
   'onboarding.share.title': 'Tu decizi ce vede antrenorul',
   'onboarding.share.text': 'Un antrenor îți citește jurnalul doar cu acordul tău. Poți retrage acordul oricând.',
   'onboarding.next': 'Continuă',

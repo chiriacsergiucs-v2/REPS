@@ -14,18 +14,36 @@ import {
 } from '@reps/domain-transfer';
 import { t } from '@reps/i18n';
 import { AppText, Button, Card, ConfirmDialog, StatusBanner } from '@reps/ui-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { Row } from '../ui.tsx';
+import { setRetrySave } from './draft-failed.tsx';
 import type { TransferContext } from './shared.tsx';
 import { useRefusedImport, useSentImport, useWizard } from './wizard-hooks.ts';
 
 export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
   const state = useWizard(ctx.accountId);
   const { data } = ctx;
+  const newest = useRef<ImportDraft | null>(null);
   useEffect(() => {
     const draft = draftOf(state);
-    if (draft) void data.saveImportDraft(draft);
+    newest.current = draft;
+    // A draft that was since sent or cancelled has nothing left to save.
+    if (!draft) return setRetrySave(null);
+    const save = () =>
+      void data.saveImportDraft(draft).then((result) => {
+        // A newer draft, or none, has taken this one's place: its answer says nothing about what is shown now.
+        if (newest.current === draft) setRetrySave(result.ok ? null : save);
+      });
+    save();
   }, [state, data]);
+  useEffect(
+    () => () => {
+      newest.current = null;
+      setRetrySave(null);
+    },
+    [],
+  );
   return null;
 }
 
@@ -34,19 +52,25 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }) {
   const state = useWizard(ctx.accountId);
   const [draft, setDraft] = useState<ImportDraft | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [failed, setFailed] = useState<'read' | 'discard' | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const { data, accountId } = ctx;
   const empty = state.file === null;
   useEffect(() => {
     if (!empty) return;
     let live = true;
     void data.readImportDraft(accountId).then((read) => {
-      if (live && read.ok) setDraft(read.value);
+      if (!live) return;
+      if (read.ok) setDraft(read.value);
+      setFailed(read.ok ? null : 'read');
     });
     return () => {
       live = false;
     };
-  }, [empty, data, accountId]);
-  if (!empty || !draft) return null;
+  }, [empty, data, accountId, attempt]);
+  if (!empty) return null;
+  if (failed === 'read') return <RetryBlock text={t('error.generic')} onRetry={() => setAttempt((n) => n + 1)} />;
+  if (!draft) return null;
 
   const resume = () => {
     restoreWizard(draft);
@@ -55,9 +79,12 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }) {
     else if (stepReady(restored, 2)) ctx.nav.go(ctx.nav.columns);
   };
   const discard = () => {
-    void data.discardImportDraft(accountId);
-    setDraft(null);
     setConfirming(false);
+    setFailed(null); // a second failure is announced again
+    void data.discardImportDraft(accountId).then((done) => {
+      if (done.ok) setDraft(null);
+      else setFailed('discard');
+    });
   };
   return (
     <Card>
@@ -69,6 +96,7 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }) {
         <Button variant="secondary" label={t('import.resume.continue')} onPress={resume} />
         <Button label={t('import.resume.discard')} variant="danger" onPress={() => setConfirming(true)} />
       </Row>
+      {failed === 'discard' ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
       <ConfirmDialog
         open={confirming}
         title={t('import.resume.discard.title')}

@@ -40,6 +40,8 @@ export interface CycleEntryFormProps {
 export function CycleEntryForm({ entries, today, initialDate, busy, onSave }: CycleEntryFormProps): ReactElement {
   const entryOn = (day: string) => entries.find((e) => e.journalDate === day);
   const [date, setDate] = useState<string>(initialDate);
+  // The date as typed: a date field reports every step (a day typed digit by digit), so it is applied on blur.
+  const [dateDraft, setDateDraft] = useState<string | null>(null);
   const [fields, setFields] = useState<Fields>(() => fieldsOf(entryOn(initialDate)));
   const [touched, setTouched] = useState(false);
   const [dateError, setDateError] = useState<string>();
@@ -73,8 +75,16 @@ export function CycleEntryForm({ entries, today, initialDate, busy, onSave }: Cy
     setDateError(undefined);
   };
 
+  const commitDate = () => {
+    if (dateDraft === null) return;
+    setDateDraft(null);
+    if (dateDraft !== date) pick(dateDraft);
+  };
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    // Enter in the date field: show that day first; the next press saves what is then on screen.
+    if (dateDraft !== null && dateDraft !== date) return commitDate();
     const parsed = parseCivilDate(date);
     if (!parsed.ok || parsed.value > today) {
       setDateError(tHealth('health.entry.dateInvalid'));
@@ -102,8 +112,12 @@ export function CycleEntryForm({ entries, today, initialDate, busy, onSave }: Cy
       <TextField
         type="date"
         label={tHealth('health.entry.date')}
-        value={date}
-        onChange={pick}
+        value={dateDraft ?? date}
+        onChange={(day) => {
+          setDateDraft(day);
+          setDateError(undefined);
+        }}
+        onBlur={commitDate}
         {...(dateError ? { error: dateError } : {})}
       />
       <Checkbox

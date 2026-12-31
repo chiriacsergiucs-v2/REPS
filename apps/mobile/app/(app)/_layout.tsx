@@ -7,6 +7,8 @@ import { RefusedSaves } from '../../src/features/RefusedSaves.tsx';
 import { HealthConsentProvider } from '../../src/session/health-consent.tsx';
 import { useSession } from '../../src/session/session.tsx';
 
+export { ErrorBoundary } from '../../src/features/ErrorBoundary.tsx';
+
 export default function AppLayout() {
   const theme = useTheme();
   const reduceMotion = useReduceMotion();

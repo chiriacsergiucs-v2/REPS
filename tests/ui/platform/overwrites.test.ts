@@ -52,3 +52,35 @@ describe('P1-11 overwrites', () => {
     expect(await sent()).toEqual(['new-1', 'new-2']);
   });
 });
+
+describe('a send that answers offline', () => {
+  const offline: Send = async () => ({ kind: 'offline' });
+  const attempt = (id: string, send: Send, target?: string) =>
+    runCommand(
+      'food_save_entry',
+      { p_id: id },
+      {
+        operationId: id as OperationId,
+        accountId: A,
+        send,
+        ...(target === undefined ? {} : { overwrites: target }),
+      },
+    );
+  const kept = async () => {
+    const listed = await pendingCommands.list(A);
+    return listed.ok ? listed.value.map((c) => c.operationId).sort() : [];
+  };
+
+  test('a first send keeps no record and restores what it superseded', async () => {
+    await run('goal-1', overwrites('goal'));
+    const result = await attempt('goal-2', offline, overwrites('goal'));
+    expect(result).toMatchObject({ ok: false, error: { kind: 'offline' } });
+    expect(await kept()).toEqual(['goal-1']);
+  });
+
+  test('a retry of an id that may have reached the server keeps its record', async () => {
+    await run('new-1');
+    await attempt('new-1', offline);
+    expect(await kept()).toEqual(['new-1']);
+  });
+});

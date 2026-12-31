@@ -1,7 +1,7 @@
 // D-729 catch-up, food parts of Audit L-5, L-24, L-60: a failed Undo keeps its control and can be repeated; after a
 // revision conflict the fasting and routine forms close and the next save carries the new revision.
 import { t } from '@reps/i18n';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 import { DAY, ENTRY_ID, foodDay, foodEntry, ports, resetFakes } from './catchup-food-mocks.ts';
@@ -171,5 +171,18 @@ describe('after a conflict the next save uses the new revision (Audit L-24, L-60
     await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
     expect(inputs(save)).toMatchObject([{ baseRevision: 1 }, { baseRevision: 5 }]);
     expect(ids(save)[1]).not.toBe(ids(save)[0]);
+  });
+});
+
+describe('one Undo at a time on the entry screen', () => {
+  it('a second press while the first is in flight sends nothing', async () => {
+    let answer!: (value: unknown) => void;
+    food.getFoodEntry = jest.fn(async () => ok(foodEntry({ deletedAt: '2026-12-11T08:00:00.000Z', revision: 3 })));
+    food.undoDeleteFoodEntry = jest.fn(() => new Promise((resolve) => (answer = resolve)));
+    await open(<FoodEntryDetailScreen entryId={ENTRY_ID as never} />);
+    await press(t('action.undoDelete'));
+    await press(t('action.undoDelete'));
+    expect(food.undoDeleteFoodEntry).toHaveBeenCalledTimes(1);
+    await act(async () => answer(ok(foodEntry({ revision: 4 }))));
   });
 });

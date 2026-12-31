@@ -186,7 +186,7 @@ export const consentData: ConsentData = {
     return rows.ok ? ok(rows.value.map(toConnection)) : err(readError(rows.error));
   },
   async getConnection({ relationshipId }) {
-    const listed = await consentData.listMyConnections();
+    const listed = await listOnce();
     if (!listed.ok) return listed;
     const found = listed.value.find((c) => c.relationshipId === relationshipId);
     return found ? ok(found) : err({ kind: 'not_found' });
@@ -235,6 +235,21 @@ export const consentData: ConsentData = {
     );
   },
 };
+
+/**
+ * The pinned widgets of one render each ask for their connection at once: those calls share one read. It is dropped in
+ * the next microtask, so a later call (after a grant change, or for another account) always reads again.
+ */
+let shared: ReturnType<ConsentData['listMyConnections']> | null = null;
+function listOnce() {
+  if (!shared) {
+    shared = consentData.listMyConnections();
+    queueMicrotask(() => {
+      shared = null;
+    });
+  }
+  return shared;
+}
 
 /** One operation id per intended action (BR-019); re-exported so screens do not reach into the platform twice. */
 export const newConsentOperationId = (): OperationId => newOperationId();

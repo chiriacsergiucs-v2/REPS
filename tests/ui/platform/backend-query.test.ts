@@ -4,7 +4,12 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { webEnvironment, webSessionStore } from '../../../apps/web/src/platform/setup.ts';
 
-const calls: { from: string[]; select: string[]; eq: [string, string][] } = { from: [], select: [], eq: [] };
+const calls: { from: string[]; select: string[]; eq: [string, string][]; in: [string, string[]][] } = {
+  from: [],
+  select: [],
+  eq: [],
+  in: [],
+};
 
 /** A thenable query builder, as the SDK's: `select`, `eq` and `abortSignal` chain, awaiting it answers. */
 function builder() {
@@ -15,6 +20,10 @@ function builder() {
     },
     eq(column: string, value: string) {
       calls.eq.push([column, value]);
+      return b;
+    },
+    in(column: string, values: string[]) {
+      calls.in.push([column, values]);
       return b;
     },
     abortSignal() {
@@ -53,6 +62,7 @@ beforeEach(() => {
   calls.from = [];
   calls.select = [];
   calls.eq = [];
+  calls.in = [];
   backend.resetBackendForTests();
 });
 
@@ -67,6 +77,13 @@ describe('G-026 backend door query filters', () => {
 
   test('without filters the read is unchanged', async () => {
     await backend.query('food_entries', 'id');
+    expect(calls.eq).toEqual([]);
+  });
+
+  test('a list value narrows the read to one of the values, in one request', async () => {
+    await backend.query('food_catalog_products', 'id', { id: ['a', 'b'] });
+    expect(calls.from).toEqual(['food_catalog_products']);
+    expect(calls.in).toEqual([['id', ['a', 'b']]]);
     expect(calls.eq).toEqual([]);
   });
 });

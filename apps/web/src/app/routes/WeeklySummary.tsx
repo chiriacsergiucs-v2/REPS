@@ -5,15 +5,16 @@
 // It shows only what the two views provide: the energy total and entry count per unit, and the session, set and rep
 // counts. Averages and macros against the target, adherence days, the weight trend and a training volume need data
 // the views do not give; they are recorded on the task, not drawn here.
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { addDays, civilDateAt, type CivilDate, deviceZone, mondayOf, parseCivilDate } from '@reps/shared/time';
+import { addDays, type CivilDate, mondayOf, parseCivilDate } from '@reps/shared/time';
 import { foodWeekReads, type FoodWeekReads, type WeekTotals } from '../../domains/food/index.ts';
 import { strengthWeekReads, type StrengthWeekReads, type WeekSummary } from '../../domains/strength/index.ts';
 import { Button, EmptyState, type Load, ScreenTitle } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
+import { useToday } from '../use-today.ts';
 import { saveSummaryPicture } from './summary-picture.ts';
 import { FoodPart, foodLineText, StrengthPart, strengthLineTexts, weekLines, weekRangeText } from './week-parts.tsx';
 
@@ -29,7 +30,7 @@ export function WeeklySummary({
   strength = strengthWeekReads,
 }: WeeklySummaryProps): ReactElement {
   const { now, data } = useServices();
-  const thisWeek = useMemo(() => mondayOf(civilDateAt(now(), data.zone ?? deviceZone())), [now, data]);
+  const thisWeek = mondayOf(useToday(now, data.zone));
   const { path, search, navigate } = useRouter();
   const asked = parseCivilDate(new URLSearchParams(search).get(WEEK_PARAM) ?? '');
   // Any day names its week; a missing, unreadable or future one shows this week.

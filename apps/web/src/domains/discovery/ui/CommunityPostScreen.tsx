@@ -1,7 +1,7 @@
 // SCR-149 Community post (Task 465, PF-059): a published recipe. A signed-out visitor reads the post only; a signed-in
 // account reads and writes comments, saves, follows the author and reports. A post that is hidden, deleted or blocked
 // looks like one that never existed.
-import { useCallback, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { formatDateTime, t } from '@reps/i18n';
 import { formatCount, tCommunity } from '@reps/i18n/screens-s2';
 import type { CommunityData } from '@reps/domain-discovery/data';
@@ -110,6 +110,13 @@ function Post({
   const saved = viewer?.savedPostIds.includes(postId) ?? false;
   const followed = viewer?.followedHandles.includes(authorHandle) ?? false;
   const reported = viewer?.reportedPostIds.includes(postId) ?? false;
+  // A report removes the button that holds focus, so the confirmation takes it (not on a post reported earlier).
+  const confirmation = useRef<HTMLParagraphElement>(null);
+  const wasReported = useRef(reported);
+  useEffect(() => {
+    if (reported && !wasReported.current) confirmation.current?.focus();
+    wasReported.current = reported;
+  }, [reported]);
 
   const toggleSaved = async () => {
     const input = { postId, saved: !saved };
@@ -198,7 +205,9 @@ function Post({
               </>
             )}
           </div>
-          {reported ? <p role="status">{tCommunity('community.post.reported')}</p> : null}
+          <p ref={confirmation} role="status" tabIndex={-1}>
+            {reported ? tCommunity('community.post.reported') : null}
+          </p>
           {own ? (
             <a className="link link--standalone" href={editHref(postId)}>
               {tCommunity('community.post.edit')}

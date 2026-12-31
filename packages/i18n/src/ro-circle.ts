@@ -49,7 +49,7 @@ export const roCircle = {
   'circle.error.occurredAt': 'Ora trebuie să fie din ultimul an sau cel mult 24 de ore în viitor. Verifică ceasul.',
   'circle.error.invitationsFull': 'Ai atins limita de 20 de invitații în așteptare. Anulează una.',
   'circle.error.doubleEntry': 'Există deja o înregistrare foarte apropiată de aceasta.',
-  'circle.error.invitationInvalid': 'Codul nu este valabil.',
+  'circle.error.invitationInvalid': 'Codul nu este valabil. Verifică-l sau cere altul.',
   'circle.error.invitationExpired': 'Codul a expirat. Cere altul.',
   'circle.error.alreadyMember': 'Faci deja parte din acest cerc.',
   'circle.error.role': 'Scrie un rol de cel mult 64 de caractere.',

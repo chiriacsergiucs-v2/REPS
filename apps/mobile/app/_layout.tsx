@@ -24,6 +24,8 @@ import { AppearanceProvider, useAccountAccent, useAppDefaultsSync } from '../src
 import { setupPlatform } from '../src/platform/setup.ts';
 import { SessionProvider, useSession } from '../src/session/session.tsx';
 
+export { ErrorBoundary } from '../src/features/ErrorBoundary.tsx';
+
 void SplashScreen.preventAutoHideAsync();
 
 /** The glass surfaces' blur (Task 713): expo-blur's view, handed to the kit, which imports no native module. */

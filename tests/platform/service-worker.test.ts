@@ -60,12 +60,12 @@ describe('service worker lifecycle', () => {
     w = worker({}, ['reps-shell-v1', 'reps-shell-v2', 'other-cache']);
   });
 
-  test('install precaches the shell past the HTTP cache and does not skip waiting', async () => {
+  test('install precaches the shell past the HTTP cache, hashed assets from it, and does not skip waiting', async () => {
     await w.extendable('install');
     expect(w.open).toHaveBeenCalledWith('reps-shell-v2');
     expect(w.addAll.mock.calls[0]?.[0].map((r) => [r.url, r.cache])).toEqual([
       ['/REPS/index.html', 'reload'],
-      ['/REPS/assets/app.js', 'reload'],
+      ['/REPS/assets/app.js', 'default'],
     ]);
     expect(w.skipWaiting).not.toHaveBeenCalled();
   });

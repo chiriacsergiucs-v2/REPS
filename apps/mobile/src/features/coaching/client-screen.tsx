@@ -30,6 +30,7 @@ import { PreparationNote } from './prep-note.tsx';
 import { useTrainerConnection } from './use-trainer-connection.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useSingleFlight } from '../use-single-flight.ts';
+import { readFailureText } from '../read-failure.ts';
 import { endsAccess } from '../use-foreground.ts';
 
 type Rows =
@@ -128,6 +129,7 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
   // A "load more" answer is dropped when the list was read anew, revoked or left while it was in flight.
   const generation = useRef(0);
   const [loadingMore, once] = useSingleFlight();
+  const [moreError, setMoreError] = useState<{ readonly kind: string } | null>(null);
 
   useEffect(() => {
     if (!shared || !online) return;
@@ -147,11 +149,18 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
 
   const showMore = async () => {
     const asked = generation.current;
-    readSize.current = shown + PAGE + 1;
-    const found = await strengthTrainerReads.listClientSessions(clientId, { limit: readSize.current });
+    setMoreError(null);
+    const size = shown + PAGE + 1;
+    const found = await strengthTrainerReads.listClientSessions(clientId, { limit: size });
     if (generation.current !== asked) return;
-    setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
-    setShown((n) => n + PAGE);
+    if (!found.ok) {
+      // The rows already read stay, unless the answer ends the access.
+      if (endsAccess(found.error)) return setRows({ status: 'error', error: found.error });
+      return setMoreError(found.error);
+    }
+    readSize.current = size;
+    setRows({ status: 'ready', value: found.value });
+    setShown(size - 1);
   };
 
   return (
@@ -168,6 +177,7 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
         <RetryBlock
           error={rows.error}
           onRetry={() => {
+            setMoreError(null);
             setRows({ status: 'loading' });
             setAttempt((n) => n + 1);
           }}
@@ -186,6 +196,7 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
               />
             ))}
           </List>
+          {moreError ? <StatusBanner tone="error" message={readFailureText(moreError)} /> : null}
           {rows.value.length > shown ? (
             <Button
               variant="secondary"

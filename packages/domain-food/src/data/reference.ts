@@ -39,20 +39,15 @@ export const foodReferenceReads: FoodReferenceReads = {
   readReferenceRows: () => queryAll<ReferenceRow>('food_reference_values', ROW_COLUMNS, 'position'),
   async readMicronutrients(productIds) {
     const ids = [...new Set(productIds)];
-    const found = await Promise.all(
-      ids.map((id) =>
-        query<{ id: string; micronutrients: CatalogExtras['micronutrients'] }>(
-          'food_catalog_products',
-          'id,micronutrients',
-          { id },
-        ),
-      ),
-    );
     const products = new Map<string, CatalogExtras['micronutrients']>();
-    for (const read of found) {
-      if (!read.ok) return read;
-      for (const row of read.value) products.set(row.id, row.micronutrients);
-    }
+    if (ids.length === 0) return ok(products);
+    const read = await query<{ id: string; micronutrients: CatalogExtras['micronutrients'] }>(
+      'food_catalog_products',
+      'id,micronutrients',
+      { id: ids },
+    );
+    if (!read.ok) return read;
+    for (const row of read.value) products.set(row.id, row.micronutrients);
     return ok(products);
   },
   async readProfile(accountId) {

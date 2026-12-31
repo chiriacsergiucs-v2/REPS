@@ -40,6 +40,7 @@ import {
   useTheme,
 } from '@reps/ui-native';
 import { confirmDiscard } from '../confirm-discard.ts';
+import { WidgetBoundary } from '../ErrorBoundary.tsx';
 import { WidgetContext } from '../widget-context.ts';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, useWindowDimensions, View } from 'react-native';
@@ -101,6 +102,11 @@ export type HostProps = {
 
 const newWidgetId = (type: string, singleton: boolean) =>
   singleton ? type : `${type}-${String(newOperationId()).slice(0, 8)}`;
+
+/** The view's render runs as a component, so a fault in it too is caught by the widget's boundary. */
+function WidgetBody({ render, placement }: { render: NativeViews[string]['render']; placement: WidgetPlacement }) {
+  return render(placement);
+}
 
 export function DashboardHost({
   surface,
@@ -235,7 +241,9 @@ export function DashboardHost({
             ) : null}
           </View>
           <WidgetContext.Provider value={{ name: title, editing: dashboard.editing }}>
-            {view.render(placement)}
+            <WidgetBoundary>
+              <WidgetBody render={view.render} placement={placement} />
+            </WidgetBoundary>
           </WidgetContext.Provider>
           {dashboard.editing ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}>

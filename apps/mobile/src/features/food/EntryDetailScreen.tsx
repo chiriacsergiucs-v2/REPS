@@ -4,6 +4,7 @@
 // undo holds one operation id until a definitive answer (platform/journal). Offline: writes are refused before any request
 // (D-345). Native counterpart of apps/web/src/domains/food/ui/FoodEntryScreen.tsx (behaviour only; nothing imported).
 import { RetryBlock } from '../RetryBlock.tsx';
+import { useSingleFlight } from '../use-single-flight.ts';
 import { t, type MessageKey } from '@reps/i18n';
 import { foodData, type FoodEntry } from '@reps/domain-food';
 import type { Decimal } from '@reps/shared/decimal';
@@ -89,6 +90,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   const [copiedFrom, setCopiedFrom] = useState<{ key: string; entry: FoodEntry } | null>(null);
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [busy, once] = useSingleFlight();
   const viewKey = `${accountId ?? ''}:${entryId}`;
   const load: Load = stored.key === viewKey ? stored.load : { kind: 'loading' };
 
@@ -147,7 +149,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
     if (!online) return setMessage('error.offlineWrite');
     Alert.alert(t('food.delete.title'), undefined, [
       { text: t('action.cancel'), style: 'cancel' },
-      { text: t('action.delete'), style: 'destructive', onPress: () => void write(entryNow, true) },
+      { text: t('action.delete'), style: 'destructive', onPress: () => once(() => write(entryNow, true)) },
     ]);
   };
 
@@ -211,7 +213,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
       {deleted ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <StatusBanner message={t('food.detail.deleted')} />
-          <TextButton label={t('action.undoDelete')} onPress={() => void write(entry, false)} />
+          <TextButton label={t('action.undoDelete')} disabled={busy} onPress={() => once(() => write(entry, false))} />
           <Button
             variant="secondary"
             label={t('food.detail.goToDay', { date: shortDate(entry.journalDate, today) })}

@@ -174,6 +174,8 @@ export type CommandName =
   | 'coaching_delete_plan'
   | 'coaching_assign_plan'
   | 'coaching_unassign_plan'
+  // date move by the client (F-074, Task 1044)
+  | 'coaching_move_assignment'
   | 'food_save_trainer_template'
   | 'food_delete_trainer_template'
   | 'food_send_trainer_template'
@@ -295,6 +297,9 @@ export async function runCommand<T, E>(
   const send = opts.send ?? callFunction;
   if (!deviceOnline()) return err({ kind: 'offline' });
   const now = opts.now ?? (() => new Date().toISOString() as Instant);
+  // A record already there under this id belongs to an earlier send that may have reached the server.
+  const before = await pendingCommands.list(opts.accountId);
+  const sentBefore = !before.ok || before.value.some((c) => c.operationId === opts.operationId);
   const stored = await pendingCommands.put({
     accountId: opts.accountId,
     operationId: opts.operationId,
@@ -304,19 +309,24 @@ export async function runCommand<T, E>(
     ...(opts.overwrites === undefined ? {} : { overwrites: opts.overwrites }),
   });
   if (!stored.ok) return err(stored.error);
-  if (opts.overwrites !== undefined) await supersede(opts.accountId, opts.operationId, opts.overwrites);
-  return deliver<T, E>(name, input, opts.operationId, send);
+  const superseded =
+    opts.overwrites === undefined ? [] : await supersede(opts.accountId, opts.operationId, opts.overwrites);
+  const result = await deliver<T, E>(name, input, opts.operationId, send);
+  // Offline on a first send: nothing left the device, so nothing is kept to resend and the older records come back.
+  if (!result.ok && (result.error as { kind?: unknown }).kind === 'offline' && !sentBefore) {
+    await pendingCommands.remove(opts.operationId);
+    for (const older of superseded) await pendingCommands.put(older);
+  }
+  return result;
 }
 
-/** Drops the account's older pending commands of the same target (P1-11). */
-async function supersede(accountId: AccountId, operationId: OperationId, target: string): Promise<void> {
+/** Drops the account's older pending commands of the same target (P1-11) and returns them. */
+async function supersede(accountId: AccountId, operationId: OperationId, target: string) {
   const listed = await pendingCommands.list(accountId);
-  if (!listed.ok) return; // the newer command still goes out; the older record stays
-  for (const older of listed.value) {
-    if (older.operationId !== operationId && older.overwrites === target) {
-      await pendingCommands.remove(older.operationId);
-    }
-  }
+  if (!listed.ok) return []; // the newer command still goes out; the older record stays
+  const dropped = listed.value.filter((c) => c.operationId !== operationId && c.overwrites === target);
+  for (const older of dropped) await pendingCommands.remove(older.operationId);
+  return dropped;
 }
 
 async function deliver<T, E>(

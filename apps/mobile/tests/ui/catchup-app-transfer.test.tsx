@@ -288,3 +288,38 @@ describe('Back at the top of the transfer screens', () => {
     expect(mockPush.mock.calls.length + mockReplace.mock.calls.length).toBe(1);
   });
 });
+
+describe('a draft the device store refuses', () => {
+  const failed = async () => ({ ok: false, error: { kind: 'device_store' } });
+
+  it('a failed save is said on a later step and saved again on retry', async () => {
+    mockTransfer.saveImportDraft = jest.fn().mockImplementationOnce(failed).mockResolvedValue(ok(undefined));
+    seed(1, READY);
+    await open(<FileScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: t('action.retry') }));
+    await waitFor(() => expect(screen.queryByText(t('import.draftFailed'))).toBeNull());
+    expect(mockTransfer.saveImportDraft).toHaveBeenCalledTimes(2);
+  });
+
+  it('a failed read offers a retry', async () => {
+    mockTransfer.readImportDraft = jest.fn().mockImplementationOnce(failed).mockResolvedValue(ok(null));
+    await open(<FileScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: t('action.retry') }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: t('action.retry') })).toBeNull());
+    expect(mockTransfer.readImportDraft).toHaveBeenCalledTimes(2);
+  });
+
+  it('a failed discard keeps the draft on offer and says so', async () => {
+    const file = { name: 'x.csv', text: csv(1), fingerprint: 'f'.repeat(64) };
+    mockTransfer.readImportDraft = jest.fn(async () =>
+      ok({ accountId: ACCOUNT_ID, file, format: FORMAT, links: {}, fixes: {}, ...READY }),
+    );
+    mockTransfer.discardImportDraft = jest.fn(failed);
+    await open(<FileScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: t('import.resume.discard') }));
+    const confirm = await screen.findAllByRole('button', { name: t('import.resume.discard') });
+    await fireEvent.press(confirm[confirm.length - 1] as never);
+    expect(await screen.findByText(t('error.generic'))).toBeTruthy();
+    expect(screen.getByRole('button', { name: t('import.resume.continue') })).toBeTruthy();
+  });
+});

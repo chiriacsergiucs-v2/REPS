@@ -2,14 +2,16 @@
 // comments, the session filter kept on the device, and the typed answers of the two function reads.
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const door = vi.hoisted(() => ({ query: vi.fn(), callFunction: vi.fn() }));
+const door = vi.hoisted(() => ({ query: vi.fn(), callFunction: vi.fn(), runCommand: vi.fn() }));
 vi.mock('@reps/backend', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@reps/backend')>()),
   query: door.query,
   callFunction: door.callFunction,
+  runCommand: door.runCommand,
 }));
 
-const { coachingData } = await import('@reps/domain-coaching');
+const { overwrites } = await import('@reps/backend');
+const { coachingData, coachingPlans } = await import('@reps/domain-coaching');
 
 const SESSION = 'bb000000-0000-4000-8000-000000000001' as never;
 
@@ -65,5 +67,46 @@ describe('coachingData.countSessionNotes', () => {
   ])('%s is an error, never a zero count', async (_name, outcome) => {
     door.callFunction.mockResolvedValue(outcome);
     expect((await coachingData.countSessionNotes({ sessionIds: [SESSION] })).ok).toBe(false);
+  });
+});
+
+describe('coaching plan reads and the date move (Task 1044)', () => {
+  const TRAINER = 'cc000000-0000-4000-8000-000000000001' as never;
+  const PLAN = 'dd000000-0000-4000-8000-000000000001' as never;
+
+  test('one plan’s assignments: one newest-first page, shown soonest first', async () => {
+    door.query.mockResolvedValue({
+      ok: true,
+      value: [
+        { id: 'b', dueDate: '2026-12-20', assignedAt: '2026-12-01T00:00:00.000Z' },
+        { id: 'a', dueDate: '2026-12-10', assignedAt: '2026-12-01T00:00:00.000Z' },
+      ],
+    });
+    const done = await coachingPlans.listAssignments({ trainerId: TRAINER, planId: PLAN });
+    expect(done.ok && done.value.map((a) => a.id)).toEqual(['a', 'b']);
+    const [table, , equals, between, order, page] = door.query.mock.calls[0] ?? [];
+    expect([table, equals, between, order, page]).toEqual([
+      'coaching_plan_assignments',
+      { trainer_id: TRAINER, plan_id: PLAN },
+      undefined,
+      { column: 'due_date', ascending: false },
+      { from: 0, size: 500 },
+    ]);
+  });
+
+  test('plans are joined to the latest-version view', async () => {
+    door.query.mockResolvedValue({ ok: true, value: [] });
+    await coachingPlans.listPlans({ trainerId: TRAINER });
+    expect(door.query.mock.calls.map(([table]) => table)).toEqual(['coaching_plans', 'coaching_plan_latest_versions']);
+  });
+
+  test('a date move is one command that supersedes an older move of the same assignment', async () => {
+    const opts = { operationId: 'op' as never, accountId: TRAINER };
+    await coachingPlans.moveAssignment({ assignmentId: PLAN, dueDate: '2026-12-12' as never }, opts);
+    expect(door.runCommand).toHaveBeenCalledWith(
+      'coaching_move_assignment',
+      { p_assignment_id: PLAN, p_due_date: '2026-12-12' },
+      { ...opts, overwrites: overwrites('planAssignment', PLAN) },
+    );
   });
 });

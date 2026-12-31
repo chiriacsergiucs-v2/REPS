@@ -16,6 +16,7 @@ export const roBody = {
   'body.measure.deleteName': 'Șterge: {kind}, {value}, {date}',
   'body.measure.editAction': 'Modifică',
   'body.measure.delete': 'Șterge',
+  'body.measure.more': 'Arată mai multe',
   'body.measure.deleted': 'Măsurătoare ștearsă',
   'body.measure.undo': 'Anulează ștergerea',
   'body.kind.waist': 'Talie',

@@ -26,6 +26,7 @@ describe.each(WIDTHS)('SCR-050 refused import at %i px', (width) => {
     expect(notice.textContent).toContain(t(key));
     await user.click(screen.getByRole('button', { name: t('action.close') }));
     expect(screen.queryByRole('alert')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
     await waitFor(() => expect(transfer.sentImports.has(CLIENT.id)).toBe(false));
   });
 });

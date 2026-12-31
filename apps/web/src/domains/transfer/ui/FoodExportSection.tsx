@@ -56,6 +56,7 @@ export default function FoodExportSection({ ctx, save }: { ctx: TransferContext;
       <div role="status">
         {state === 'preparing' ? <p>{t('export.preparing')}</p> : null}
         {state === 'none' ? <p>{tFood('exportFood.none')}</p> : null}
+        {state === 'done' ? <p>{t('export.downloaded')}</p> : null}
       </div>
       {state === 'failed' ? (
         <p className="field__error" role="alert">

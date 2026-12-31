@@ -134,6 +134,7 @@ describe('G-075 import draft', () => {
     await second.user.click(within(dialog).getByRole('button', { name: t('import.resume.discard') }));
     expect(screen.queryByText(t('import.resume.title'))).toBeNull();
     expect(transfer.drafts.size).toBe(0);
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 })));
   });
 
   test('"Anulează importul" removes the draft', async () => {

@@ -33,7 +33,7 @@ import { LoadingLine, Row, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { CycleEntryForm } from './CycleEntryForm.tsx';
 import { CycleSharing, type CycleTrainer } from './CycleSharing.tsx';
-import { daySummary } from './day.ts';
+import { daySummary } from '@reps/app-core/health';
 import { useHealthCommand } from './shared.ts';
 
 export interface CycleScreenProps {

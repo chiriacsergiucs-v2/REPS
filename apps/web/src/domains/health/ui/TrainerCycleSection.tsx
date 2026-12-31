@@ -7,7 +7,7 @@ import type { HealthData } from '@reps/domain-health/data';
 import type { AccountId } from '@reps/shared/ids';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { ReadError, readFailureText, useLoad } from '../../../ui-kit/index.ts';
-import { daySummary } from './day.ts';
+import { daySummary } from '@reps/app-core/health';
 import './health.css';
 
 export interface TrainerCycleSectionProps {

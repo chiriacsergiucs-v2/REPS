@@ -9,6 +9,7 @@ import type { AccountId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate } from '@reps/shared/time';
 import {
   Button,
+  CommandMessage,
   ChoiceGroup,
   ConfirmDialog,
   EmptyState,
@@ -19,7 +20,6 @@ import {
   TextField,
   useLoad,
 } from '../../../ui-kit/index.ts';
-import { PlanMessage } from './PlanMessage.tsx';
 import { usePlanCommand } from './plan-run.ts';
 import './coaching.css';
 
@@ -79,6 +79,7 @@ export function AssignPlanScreen({ data, accountId, planId, clients }: AssignPla
       input,
       (operationId) => data.unassignPlan(input, { operationId, accountId }),
       tS4('assign.removed'),
+      reloadGiven,
     );
     if (done) reloadGiven();
   };
@@ -117,7 +118,7 @@ export function AssignPlanScreen({ data, accountId, planId, clients }: AssignPla
               </Button>
             </form>
           )}
-          <PlanMessage message={command.message} />
+          <CommandMessage message={command.message} />
           <section className="coaching__section" aria-labelledby="assigned-list">
             <h2 id="assigned-list">{tS4('assign.listTitle')}</h2>
             {given.status === 'loading' ? <LoadingState rows={2} /> : null}

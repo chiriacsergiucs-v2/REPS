@@ -4,7 +4,7 @@
 // are mapped; pressing it then announces which are missing (UIAC-SCR051-01).
 import { useEffect, useId, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
-import { ChoiceGroup, TextField } from '../../../ui-kit/index.ts';
+import { ChoiceGroup, TextField, useFocusRefusal } from '../../../ui-kit/index.ts';
 import type { LoadUnit } from '@reps/domain-transfer/model';
 import { columnName, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import {
@@ -28,6 +28,8 @@ function ColumnSelect({
   columns,
   sample,
   header,
+  invalid,
+  required,
   onChange,
 }: {
   label: string;
@@ -35,6 +37,8 @@ function ColumnSelect({
   columns: number;
   sample: (column: number) => string;
   header: ReadonlyArray<string> | null;
+  invalid: boolean;
+  required: boolean;
   onChange: (column: number | null) => void;
 }): ReactElement {
   const id = useId();
@@ -47,7 +51,9 @@ function ColumnSelect({
       </label>
       <select
         id={id}
-        className="field__input"
+        className={invalid ? 'field__input field__input--error' : 'field__input'}
+        aria-required={required || undefined}
+        aria-invalid={invalid || undefined}
         value={value === null ? '' : String(value)}
         aria-describedby={example ? sampleId : undefined}
         onChange={(event) => onChange(event.target.value === '' ? null : Number(event.target.value))}
@@ -72,6 +78,9 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
   const state = useWizard(ctx.accountId);
   useHeldImport(ctx, state);
   const [announce, setAnnounce] = useState(false);
+  // Counts blocked presses of "Continuă": each one marks, focuses and announces again.
+  const [presses, setPresses] = useState(0);
+  const [box, refused] = useFocusRefusal<HTMLDivElement>();
   const ready = stepReady(state, 2);
   useEffect(() => {
     if (!ready) ctx.nav.go(ctx.nav.file, { replace: true });
@@ -86,8 +95,10 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
     setAnnounce(false);
     updateWizard((s) => ({ mapping: { ...s.mapping, ...change }, fixes: {} }));
   };
-  const select = (field: ColumnField, key: MessageKey) => (
+  const select = (field: ColumnField, key: MessageKey, required = false) => (
     <ColumnSelect
+      required={required}
+      invalid={required && presses > 0 && m[field] === null}
       label={t(key)}
       value={m[field]}
       columns={columns}
@@ -113,10 +124,10 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
 
   return (
     <WizardPage step={2} heading={t('import.mapTitle')}>
-      <div className="import__fields">
-        {select('date', 'import.field.date')}
-        {select('exercise', 'import.field.exercise')}
-        {select('load', 'import.field.load')}
+      <div ref={box} className="import__fields">
+        {select('date', 'import.field.date', true)}
+        {select('exercise', 'import.field.exercise', true)}
+        {select('load', 'import.field.load', true)}
         <div className="field">
           <ChoiceGroup<'column' | 'fixed'>
             legend={t('import.field.unit')}
@@ -128,7 +139,7 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
             ]}
             onChange={(unitSource) => set({ unitSource })}
           />
-          {m.unitSource === 'column' ? select('unitColumn', 'import.field.unit') : null}
+          {m.unitSource === 'column' ? select('unitColumn', 'import.field.unit', true) : null}
           {m.unitSource === 'fixed' ? (
             <ChoiceGroup<LoadUnit>
               legend={t('import.unitFixed')}
@@ -172,12 +183,12 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
             </>
           ) : null}
         </div>
-        {select('reps', 'import.field.reps')}
+        {select('reps', 'import.field.reps', true)}
         {select('setOrder', 'import.field.order')}
         {select('session', 'import.field.session')}
       </div>
       {announce && message ? (
-        <p role="alert" className="visually-hidden">
+        <p key={presses} role="alert" className="visually-hidden">
           {message}
         </p>
       ) : null}
@@ -187,7 +198,11 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
         back={ctx.nav.file}
         onContinue={() => ctx.nav.go(ctx.nav.exercises)}
         blockedReason={message}
-        onBlockedPress={() => setAnnounce(true)}
+        onBlockedPress={() => {
+          setAnnounce(true);
+          setPresses((n) => n + 1);
+          refused();
+        }}
       />
     </WizardPage>
   );

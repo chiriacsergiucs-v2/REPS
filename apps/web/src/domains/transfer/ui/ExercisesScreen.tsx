@@ -13,7 +13,7 @@ import { rowsOf, stepReady, updateWizard } from '@reps/domain-transfer';
 import { useHeldImport, useWizard } from './wizard-hooks.ts';
 import './transfer.css';
 
-type Choice = 'suggested' | 'choose' | 'new' | 'leave';
+type Choice = 'suggested' | 'linked' | 'new' | 'leave';
 
 export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const state = useWizard(ctx.accountId);
@@ -52,7 +52,7 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
     if (!current) return null;
     if (current.kind === 'new') return 'new';
     if (current.kind === 'unlinked') return 'leave';
-    return current.exerciseId === suggestions[label] ? 'suggested' : 'choose';
+    return current.exerciseId === suggestions[label] ? 'suggested' : 'linked';
   };
 
   const onChoice = (label: string, choice: Choice) => {
@@ -60,7 +60,6 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
     if (choice === 'suggested' && suggested) link(label, { kind: 'existing', exerciseId: suggested });
     else if (choice === 'new') link(label, { kind: 'new' });
     else if (choice === 'leave') link(label, { kind: 'unlinked' });
-    else setPicking(label);
   };
 
   // Without the exercise list no label can be linked: every label would go on unlinked (A4-14).
@@ -87,14 +86,17 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
             const current = state.links[label];
             const chosenOther = current?.kind === 'existing' && current.exerciseId !== suggested ? current : null;
             const options: { value: Choice; label: string }[] = [
-              suggested
-                ? { value: 'suggested', label: t('import.exSuggested', { name: nameOf(suggested) }) }
-                : {
-                    value: 'choose',
-                    label: chosenOther
-                      ? t('import.exLinked', { name: nameOf(chosenOther.exerciseId) })
-                      : t('import.exChoose'),
-                  },
+              ...(suggested
+                ? [{ value: 'suggested' as const, label: t('import.exSuggested', { name: nameOf(suggested) }) }]
+                : []),
+              ...(chosenOther
+                ? [
+                    {
+                      value: 'linked' as const,
+                      label: t('import.exLinked', { name: nameOf(chosenOther.exerciseId) }),
+                    },
+                  ]
+                : []),
               { value: 'new', label: t('import.exCreate', { label }) },
               { value: 'leave', label: t('import.exLeave') },
             ];
@@ -112,13 +114,17 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
                     options={options}
                     onChange={(choice) => onChoice(label, choice)}
                   />
-                  {chosenOther && !suggested ? (
+                  {/* A button, not a radio: arrow keys select radios, and selecting must not open a dialog. */}
+                  {!suggested ? (
                     <Button
                       variant="text"
-                      accessibleName={t('a11y.itemAction', { action: t('import.exChange'), item: label })}
+                      accessibleName={t('a11y.itemAction', {
+                        action: t(chosenOther ? 'import.exChange' : 'import.exChoose'),
+                        item: label,
+                      })}
                       onPress={() => setPicking(label)}
                     >
-                      {t('import.exChange')}
+                      {t(chosenOther ? 'import.exChange' : 'import.exChoose')}
                     </Button>
                   ) : null}
                   {unlinked ? <p className="field__hint">{t('import.exUnlinkedNote')}</p> : null}

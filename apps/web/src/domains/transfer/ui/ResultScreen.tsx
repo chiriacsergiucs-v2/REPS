@@ -1,6 +1,7 @@
 // SCR-054 Import 5/5 — result (F-023 A1, A2; SM-5 Imported; screens.md). What was imported and what was not, with
 // label-then-number copy so no plural agreement is needed (RV3-012, UIAC-SCR054-01). Reached only after the server
-// confirmed (here or for an import resent at launch); a direct visit without a result goes back to SCR-050. Focus moves to the h1 on arrival.
+// confirmed (here or for an import resent at launch); a direct visit without a result goes back to SCR-050.
+// Focus moves to the result's h2 on arrival.
 import { useEffect, useRef, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { WizardPage, type TransferContext } from './shared.tsx';
@@ -32,8 +33,20 @@ export function ResultScreen({ ctx, undo }: { ctx: TransferContext; undo?: Trans
   );
   useEffect(() => {
     if (!ready) ctx.nav.go(ctx.nav.file, { replace: true });
-    else document.querySelector<HTMLElement>('main h1')?.focus();
   }, [ready, ctx.nav]);
+  // Once on arrival only: a later render (`ctx.nav` is a new object each time) must not take the focus back.
+  useEffect(() => {
+    if (!ready) return;
+    // In a microtask, so it runs after the shell has focused the h1 in this commit and before the person can act: the
+    // result's heading says the import is done.
+    let live = true;
+    queueMicrotask(() => {
+      if (live) document.querySelector<HTMLElement>('main h2')?.focus();
+    });
+    return () => {
+      live = false;
+    };
+  }, [ready]);
   if (!ready || !result) return null;
 
   return (

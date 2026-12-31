@@ -26,6 +26,7 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  touch-action: manipulation;
   transition: transform 140ms ease-out;
 }
 .btn:active:not([aria-disabled='true']) {

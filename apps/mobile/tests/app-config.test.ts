@@ -5,18 +5,19 @@ import appConfig, { assertControllerSettings } from '../app.config.ts';
 import eas from '../eas.json';
 import tokens from '@reps/tokens/tokens.json';
 
-const darkPage = (): string => {
+const pageColour = (theme: string): string => {
   const token = tokens.color.tokens.find((entry) => entry.name === 'surface-100');
   const value = token?.value as string | Record<string, string> | undefined;
-  const colour = typeof value === 'string' ? value : value?.['dark-glass'];
+  const colour = typeof value === 'string' ? value : value?.[theme];
   if (!colour) throw new Error('no surface-100');
   return colour;
 };
+const darkPage = (): string => pageColour('dark-glass');
 const evaluate = (config: Partial<ExpoConfig>): ExpoConfig => appConfig({ config, projectRoot: '.' } as never);
 const base = (): Partial<ExpoConfig> => appJson.expo as Partial<ExpoConfig>;
 
 describe('app.config.ts', () => {
-  it('adds the dark page colour to the adaptive icon and to the splash plugin', () => {
+  it('adds the dark page colour to the adaptive icon and the outline page colours to the splash plugin', () => {
     const config = evaluate({ ...base(), android: { adaptiveIcon: { foregroundImage: './assets/a.png' } } });
     expect(darkPage()).toMatch(/^#[0-9a-f]{6}/);
     expect(config.android?.adaptiveIcon).toEqual({
@@ -24,7 +25,14 @@ describe('app.config.ts', () => {
       backgroundColor: darkPage(),
     });
     const splash = config.plugins?.find((plugin) => Array.isArray(plugin) && plugin[0] === 'expo-splash-screen');
-    expect(splash).toEqual(['expo-splash-screen', expect.objectContaining({ backgroundColor: darkPage() })]);
+    expect(splash).toEqual([
+      'expo-splash-screen',
+      expect.objectContaining({
+        backgroundColor: pageColour('light-outline'),
+        dark: expect.objectContaining({ backgroundColor: pageColour('dark-outline') }),
+      }),
+    ]);
+    expect(pageColour('light-outline')).not.toBe(pageColour('dark-outline'));
   });
 
   it('keeps the plugins app.json already has, before its own', () => {

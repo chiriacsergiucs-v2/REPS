@@ -3,12 +3,14 @@
 import {
   AppText,
   Button,
+  ChromeInsets,
   ConfirmDialog,
   ListRow,
   Loading,
   OfflineBanner,
   Screen,
   StatusBanner,
+  StatusBarStrip,
   TextField,
   ThemeProvider,
   ToggleRow,
@@ -154,6 +156,40 @@ describe('ToggleRow', () => {
     expect(screen.getByText('Antrenorul vede jurnalul')).toBeTruthy();
     await fireEvent(screen.getByLabelText('Partajare'), 'valueChange', true);
     expect(onValueChange).toHaveBeenCalledWith(true);
+  });
+
+  it('toggles from a touch anywhere on the row, and not while disabled', async () => {
+    const onValueChange = jest.fn();
+    await themed(<ToggleRow label="Partajare" value onValueChange={onValueChange} />);
+    await fireEvent.press(screen.getByText('Partajare'));
+    expect(onValueChange).toHaveBeenCalledWith(false);
+    onValueChange.mockClear();
+    await themed(<ToggleRow label="Oprit" value={false} disabled onValueChange={onValueChange} />);
+    await fireEvent.press(screen.getByText('Oprit'));
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('StatusBarStrip', () => {
+  const strip = () => (screen.toJSON() ? JSON.stringify(screen.toJSON()) : '');
+  const at = (top: number) =>
+    themed(
+      <SafeAreaProvider initialMetrics={inset}>
+        <ChromeInsets.Provider value={{ top, bottom: 0 }}>
+          <StatusBarStrip />
+        </ChromeInsets.Provider>
+      </SafeAreaProvider>,
+    );
+
+  it('covers the status bar inset on a screen without a top bar', async () => {
+    await at(0);
+    expect(strip()).toContain('"height":20');
+    expect(strip()).toContain('"position":"absolute"');
+  });
+
+  it('draws nothing under a top bar', async () => {
+    await at(56);
+    expect(strip()).not.toContain('"height":20');
   });
 });
 

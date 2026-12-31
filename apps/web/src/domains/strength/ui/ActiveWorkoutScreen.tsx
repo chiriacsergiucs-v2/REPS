@@ -6,11 +6,11 @@
 // built: the draft stays (D-317).
 import { useCallback, useEffect, useRef, useState, type ReactElement, type ComponentType } from 'react';
 import { t } from '@reps/i18n';
+import { toForm, type FormValues } from '@reps/app-core/strength';
 import { tAuditW3 } from '@reps/i18n/audit-w3';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
 import { ok } from '@reps/shared/result';
 import type { Uuid } from '@reps/shared/ids';
-import type { Decimal } from '@reps/shared/decimal';
 import {
   afterDialogClosed,
   Button,
@@ -42,7 +42,6 @@ import {
   type DraftSet,
   type Equipment,
   type Exercise,
-  type LoadUnit,
   type Reminder,
   type RestTimer,
   type SetProblem,
@@ -57,7 +56,6 @@ import type { CatalogProps } from './catalog.tsx';
 import type { PlaceParts } from './places.tsx';
 import type { PreviousSetParts } from './previous-set.tsx';
 import {
-  inputText,
   newId,
   Problem,
   shortDate,
@@ -69,7 +67,6 @@ import {
 } from './shared.tsx';
 import './strength.css';
 
-type FormValues = { load: string; unit: LoadUnit | null; reps: string };
 const EMPTY: FormValues = { load: '', unit: null, reps: '' };
 const unitOptions = LOAD_UNITS.map((u) => ({ value: u, label: u }));
 
@@ -137,12 +134,6 @@ export function SetFields(props: {
     </div>
   );
 }
-
-const toForm = (s: { loadValue: Decimal; loadUnit: LoadUnit; reps: number }): FormValues => ({
-  load: inputText(s.loadValue),
-  unit: s.loadUnit,
-  reps: String(s.reps),
-});
 
 export function ActiveWorkoutScreen({
   ctx,

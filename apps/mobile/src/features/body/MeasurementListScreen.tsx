@@ -27,6 +27,9 @@ import { useLoad } from '../useLoad.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
 import { nameParts } from '@reps/app-core/body';
 
+/** Rows of one kind shown at a time: a daily log grows without end (as on the web). */
+const PAGE = 30;
+
 export function MeasurementListScreen() {
   const theme = useTheme();
   const accountId = useAccount().id;
@@ -34,6 +37,7 @@ export function MeasurementListScreen() {
   const [message, setMessage] = useState<BodyKey | null>(null);
   const [undo, setUndo] = useState<{ id: Measurement['id']; revision: number } | null>(null);
   const [busy, once] = useSingleFlight();
+  const [limits, setLimits] = useState<Record<string, number>>({});
   const entries = load.status === 'ready' ? load.value : null;
 
   const setDeleted = async (entryId: Measurement['id'], baseRevision: number, deleted: boolean) => {
@@ -80,28 +84,42 @@ export function MeasurementListScreen() {
       {load.status === 'loading' ? <LoadingLine /> : null}
       {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
       {entries && entries.length === 0 ? <AppText color="muted">{tBody('body.measure.empty')}</AppText> : null}
-      {groupByKind(entries ?? []).map((group) => (
-        <Section key={group.kind} title={tBody(kindKey(group.kind))}>
-          {group.entries.map((m) => (
-            <View key={m.id} style={{ gap: theme.spacing.space1 }}>
-              <AppText>{tBody('body.measure.row', nameParts(m))}</AppText>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space4 }}>
-                <TextButton
-                  label={tBody('body.measure.editAction')}
-                  accessibilityLabel={tBody('body.measure.editName', nameParts(m))}
-                  onPress={() => router.push(measurementHref(m.id))}
-                />
-                <TextButton
-                  label={tBody('body.measure.delete')}
-                  accessibilityLabel={tBody('body.measure.deleteName', nameParts(m))}
-                  disabled={busy}
-                  onPress={() => confirmDelete(m)}
-                />
+      {groupByKind(entries ?? []).map((group) => {
+        const limit = limits[group.kind] ?? PAGE;
+        return (
+          <Section key={group.kind} title={tBody(kindKey(group.kind))}>
+            {group.entries.slice(0, limit).map((m) => (
+              <View key={m.id} style={{ gap: theme.spacing.space1 }}>
+                <AppText>{tBody('body.measure.row', nameParts(m))}</AppText>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space4 }}>
+                  <TextButton
+                    label={tBody('body.measure.editAction')}
+                    accessibilityLabel={tBody('body.measure.editName', nameParts(m))}
+                    onPress={() => router.push(measurementHref(m.id))}
+                  />
+                  <TextButton
+                    label={tBody('body.measure.delete')}
+                    accessibilityLabel={tBody('body.measure.deleteName', nameParts(m))}
+                    disabled={busy}
+                    onPress={() => confirmDelete(m)}
+                  />
+                </View>
               </View>
-            </View>
-          ))}
-        </Section>
-      ))}
+            ))}
+            {group.entries.length > limit ? (
+              <Button
+                variant="secondary"
+                label={tBody('body.measure.more')}
+                accessibilityLabel={t('a11y.itemAction', {
+                  action: tBody('body.measure.more'),
+                  item: tBody(kindKey(group.kind)),
+                })}
+                onPress={() => setLimits((all) => ({ ...all, [group.kind]: limit + PAGE }))}
+              />
+            ) : null}
+          </Section>
+        );
+      })}
     </Screen>
   );
 }

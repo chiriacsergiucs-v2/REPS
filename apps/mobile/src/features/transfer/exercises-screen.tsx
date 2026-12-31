@@ -11,6 +11,7 @@ import {
   ChoiceGroup,
   Card,
   useReduceMotion,
+  StatusBarStrip,
   useScreenPadding,
   useTheme,
   useModalFocus,
@@ -189,6 +190,7 @@ function ExercisePicker({
           }
           renderItem={({ item }) => <Button label={item.name} variant="secondary" onPress={() => onPick(item.id)} />}
         />
+        <StatusBarStrip />
       </View>
     </Modal>
   );

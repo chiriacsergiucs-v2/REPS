@@ -28,6 +28,26 @@ export function useScreenPadding() {
   };
 }
 
+/** Covers the status bar on a screen without a top bar, so scrolled content does not run under the clock or the notch. */
+export function StatusBarStrip() {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  if (useChromeInsets().top > 0) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        height: insets.top,
+        backgroundColor: theme.colors.surface100,
+      }}
+    />
+  );
+}
+
 /** A screen's container: the theme's page colour, the device's safe area and the side padding of the scale. */
 export function Screen({ children, scroll = false, refreshControl }: ScreenProps) {
   const theme = useTheme();
@@ -47,6 +67,7 @@ export function Screen({ children, scroll = false, refreshControl }: ScreenProps
         >
           {children}
         </ScrollView>
+        <StatusBarStrip />
       </View>
     );
   }

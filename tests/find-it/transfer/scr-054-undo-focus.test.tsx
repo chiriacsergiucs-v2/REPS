@@ -48,6 +48,18 @@ beforeEach(() => {
 afterEach(resetTransfer);
 
 describe.each(WIDTHS)('SCR-054 undo focus at %i px', (width) => {
+  test('arriving focuses the result heading, and a later render does not take the focus back', async () => {
+    keepSentImport(CLIENT.id, SUMMARY);
+    const { user } = renderTransfer({ route: '/cont/import/rezultat', width, transfer: fakeTransfer() });
+    const heading = await screen.findByRole('heading', { level: 2, name: t('import.doneTitle') });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    await user.click(screen.getByRole('button', { name: t('import.undo.action') }));
+    const title = await screen.findByRole('heading', { level: 2, name: t('import.undo.title') });
+    await waitFor(() => expect(document.activeElement).toBe(title));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(document.activeElement).toBe(title);
+  });
+
   test('preview, cancel and confirm each leave focus on what replaced the button', async () => {
     keepSentImport(CLIENT.id, SUMMARY);
     const { user } = renderTransfer({ route: '/cont/import/rezultat', width, transfer: fakeTransfer() });

@@ -16,7 +16,7 @@ import {
   type FitError,
 } from '@reps/domain-transfer/model';
 import type { OperationId } from '@reps/shared/ids';
-import { Button, LoadingState, useDocumentTitle } from '../../../ui-kit/index.ts';
+import { Button, LoadingState, useDocumentTitle, useFocusWhenLost } from '../../../ui-kit/index.ts';
 import type { ActivityContext } from './activity-context.ts';
 import { ActivityPreviewTable } from './ActivityPreviewScreen.tsx';
 import { readFileBytes } from './shared.tsx';
@@ -53,6 +53,13 @@ export function ActivityFileScreen({ ctx }: { ctx: ActivityContext }): ReactElem
   const [inputKey, setInputKey] = useState(0);
   useDocumentTitle(t('activitySource.import.title'));
   const current = useRef(0);
+  // A step can remove the pressed button: the result heading, the file input or the status line takes the focus.
+  const input = useRef<HTMLInputElement>(null);
+  const result = useRef<HTMLHeadingElement>(null);
+  const status = useRef<HTMLDivElement>(null);
+  useFocusWhenLost(phase.step, () =>
+    phase.step === 'done' ? result.current : phase.step === 'pick' ? input.current : status.current,
+  );
 
   const choose = async (event: ChangeEvent<HTMLInputElement>) => {
     const chosen = event.target.files?.[0];
@@ -126,7 +133,9 @@ export function ActivityFileScreen({ ctx }: { ctx: ActivityContext }): ReactElem
       </h1>
       {phase.step === 'done' ? (
         <>
-          <h2>{t('activitySource.result.title')}</h2>
+          <h2 ref={result} tabIndex={-1}>
+            {t('activitySource.result.title')}
+          </h2>
           <p role="status">{t('activitySource.result.imported', { n: String(phase.summary.importedCount) })}</p>
           <ul className="import__summary">
             <li>{t('activitySource.result.duplicates', { n: String(phase.summary.duplicateCount) })}</li>
@@ -148,6 +157,7 @@ export function ActivityFileScreen({ ctx }: { ctx: ActivityContext }): ReactElem
             </label>
             <input
               key={inputKey}
+              ref={input}
               id={inputId}
               className="import__file-input"
               type="file"
@@ -181,7 +191,15 @@ export function ActivityFileScreen({ ctx }: { ctx: ActivityContext }): ReactElem
               </div>
             </>
           ) : null}
-          <div role="status">
+          <div ref={status} role="status" tabIndex={-1}>
+            {phase.step === 'preview' ? (
+              <p className="visually-hidden">
+                {[
+                  t('activitySource.preview.newCount', { n: String(fresh.length) }),
+                  t('activitySource.preview.duplicateCount', { n: String(phase.rows.length - fresh.length) }),
+                ].join('. ')}
+              </p>
+            ) : null}
             {phase.step === 'sending' ? <p>{t('activitySource.import.sending')}</p> : null}
             {phase.step === 'unconfirmed' ? <p>{t('activitySource.import.unconfirmed')}</p> : null}
           </div>

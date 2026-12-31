@@ -1,11 +1,11 @@
 // What the athlete shows each trainer (Task 365): opt-in, part by part. Opting in preselects the period dates only and
 // sends nothing until saved.
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { tHealth } from '@reps/i18n/health';
 import { DEFAULT_SHARE, NOTHING_SHARED, SHARE_PARTS, sharesSomething } from '@reps/domain-health/model';
 import type { CycleShare, ShareParts } from '@reps/domain-health/model';
 import type { Uuid } from '@reps/shared/ids';
-import { Button, Checkbox } from '../../../ui-kit/index.ts';
+import { Button, Checkbox, useFocusWhenLost } from '../../../ui-kit/index.ts';
 
 /** A connected trainer, passed in by the shell (health does not read the consent domain). */
 export type CycleTrainer = { relationshipId: Uuid; name: string };
@@ -35,9 +35,13 @@ export function CycleSharing({ trainer, share, busy, onSave }: CycleSharingProps
   };
   const save = (next: ShareParts) => void onSave(next, revision).then((ok) => ok && close());
 
+  // Opening and collapsing the form remove the pressed button: the first control of the other view takes the focus.
+  const box = useRef<HTMLDivElement>(null);
+  useFocusWhenLost(shared || opening, () => box.current?.querySelector<HTMLElement>('input, button'));
+
   if (!shared && !opening) {
     return (
-      <div className="health__item">
+      <div ref={box} className="health__item">
         <p>{tHealth('health.share.off', name)}</p>
         <Button variant="secondary" onPress={() => setOpening(true)}>
           {tHealth('health.share.start', name)}
@@ -46,7 +50,7 @@ export function CycleSharing({ trainer, share, busy, onSave }: CycleSharingProps
     );
   }
   return (
-    <div className="health__item">
+    <div ref={box} className="health__item">
       <fieldset className="health__set">
         <legend className="field__label">{tHealth('health.share.parts', name)}</legend>
         {SHARE_PARTS.map((part) => (

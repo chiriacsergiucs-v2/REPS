@@ -5,7 +5,7 @@
 // "Anulează importul" and at sign-out, and it is never logged (QG-05).
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { Button, ConfirmDialog, ReadError } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog, ReadError, useFocusWhenLost } from '../../../ui-kit/index.ts';
 import type { ImportDraft } from '@reps/domain-transfer/model';
 import type { TransferContext } from './shared.tsx';
 import {
@@ -86,6 +86,8 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | n
   const [attempt, setAttempt] = useState(0);
   const { data, accountId } = ctx;
   const empty = state.file === null;
+  // A discarded draft takes the section, and the focused button, with it.
+  useFocusWhenLost(draft !== null, () => document.querySelector<HTMLElement>('main h1'));
   useEffect(() => {
     if (!empty) return;
     let live = true;
@@ -144,6 +146,8 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | n
 export function SentImportNotice({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const sent = useSentImport(ctx.accountId);
   const refused = useRefusedImport(ctx.accountId);
+  // "Închide" removes its own notice.
+  useFocusWhenLost(Boolean(refused), () => document.querySelector<HTMLElement>('main h1'));
   const close = () => {
     dropRefusedImport();
     // One record per account: it is removed only when it does not now hold an unseen result.

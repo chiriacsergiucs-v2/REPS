@@ -10,7 +10,8 @@
 ## Problem
 
 A trainer and a client of one accepted connection exchange text, photos and video in realtime. The app has one network
-door (EN-5), its backend connection is request and response only, and it stores no media files of users.
+door (EN-5) and its backend connection is request and response only. The only user media it stores are the
+catalog-issue photos in the private bucket `food-catalog-issue-photos`, the pattern point 3 follows.
 
 ## Constraints
 
@@ -38,7 +39,8 @@ Option A.
 
 1. **Transport.** Messages are written by an idempotent command and read under row-level security (ADR-006). Supabase
    Realtime only delivers new messages of a conversation the reader may read; a reconnect reads again, so a missed signal
-   loses nothing.
+   loses nothing. A deleted message is
+   signalled the same way, so an open screen reads again and drops it.
 2. **Network door.** The WebSocket is opened only by `packages/backend`, which EN-5 already names as the one door. The
    EN-5 and ADR-016 amendment records this second kind of connection, and the CSP `connect-src` names the backend's
    WebSocket origin and no other.

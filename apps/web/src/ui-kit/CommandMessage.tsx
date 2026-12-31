@@ -1,8 +1,9 @@
 // The outcome of the last command: a success is announced politely, a failure at once.
 import type { ReactElement } from 'react';
-import type { Message } from './plan-run.ts';
 
-export function PlanMessage({ message }: { message: Message | null }): ReactElement {
+export type Message = { tone: 'ok' | 'error'; text: string };
+
+export function CommandMessage({ message }: { message: Message | null }): ReactElement {
   return (
     <>
       <p role="status">{message?.tone === 'ok' ? message.text : ''}</p>

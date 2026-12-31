@@ -45,3 +45,39 @@ describe('scroll position across Back', () => {
     await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(0, 600));
   });
 });
+
+describe('scroll restore on a page that is still growing', () => {
+  test('waits for the page to change size, then scrolls once and stops observing', async () => {
+    let height = 100;
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, get: () => height });
+    let resized: () => void = () => undefined;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe = () => undefined;
+        disconnect = disconnect;
+      },
+    );
+    render(
+      <RouterProvider>
+        <Probe />
+      </RouterProvider>,
+    );
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 600 });
+    await userEvent.click(screen.getByRole('button', { name: '/mancare' }));
+    await screen.findByRole('button', { name: '/cont' });
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+    window.history.back();
+    await screen.findByRole('button', { name: '/mancare' });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(scrollTo).not.toHaveBeenCalledWith(0, 600);
+    height = 5000;
+    resized();
+    expect(scrollTo).toHaveBeenCalledWith(0, 600);
+    expect(disconnect).toHaveBeenCalled();
+  });
+});

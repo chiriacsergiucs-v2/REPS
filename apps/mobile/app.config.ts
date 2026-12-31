@@ -65,11 +65,11 @@ const withFirebaseAutoInitOff = (config: ExpoConfig): ExpoConfig =>
 
 type ThemedValue = string | Record<string, string>;
 
-/** A colour of the default theme, dark glass, from tokens.json. */
-function darkGlass(name: string): string {
+/** A colour of one theme, from tokens.json. */
+function themeColour(name: string, theme: 'dark-glass' | 'dark-outline' | 'light-outline'): string {
   const token = tokens.color.tokens.find((entry) => entry.name === name);
   const value = token?.value as ThemedValue | undefined;
-  const colour = typeof value === 'string' ? value : value?.['dark-glass'];
+  const colour = typeof value === 'string' ? value : value?.[theme];
   if (!colour) throw new Error(`tokens.json has no colour ${name}`);
   return colour;
 }
@@ -84,17 +84,23 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     android: {
       ...config.android,
       // The adaptive icon's tile colour: the dark page colour.
-      adaptiveIcon: { ...config.android?.adaptiveIcon, backgroundColor: darkGlass('surface-100') },
+      adaptiveIcon: { ...config.android?.adaptiveIcon, backgroundColor: themeColour('surface-100', 'dark-glass') },
     },
     plugins: [
       ...(config.plugins ?? []),
       // Local notifications only (Question 771): no push entitlement on iOS. Listed so the automatic plugin of the
       // package, which adds it by default, does not run.
       ['expo-notifications', { enableRemoteNotifications: false }],
-      // The launch screen in the dark page colour with the mark; the first frame matches the app's first screen.
+      // The launch screen in the page colour of the default appearance (system, outline) with the mark, so the first frame
+      // matches the app's first screen.
       [
         'expo-splash-screen',
-        { backgroundColor: darkGlass('surface-100'), image: './assets/splash-icon.png', imageWidth: 200 },
+        {
+          backgroundColor: themeColour('surface-100', 'light-outline'),
+          image: './assets/splash-icon.png',
+          imageWidth: 200,
+          dark: { backgroundColor: themeColour('surface-100', 'dark-outline'), image: './assets/splash-icon.png' },
+        },
       ],
     ],
   });

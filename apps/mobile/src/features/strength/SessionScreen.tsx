@@ -6,6 +6,7 @@
 // session never shows this one's data. The session date is changed with a day stepper and an explicit save; it was never typed,
 // so the native date picker (DateField, Question 763) did not replace it. Offline the writes are refused with the offline message (ADR-010).
 // Task 743 mounts `SessionCoaching` (mode 'client') in the `coaching` slot below the sets; the route file passes it.
+import { toRevised } from '@reps/app-core/strength';
 import { formatCivilDate, t } from '@reps/i18n';
 import {
   strengthData,
@@ -46,14 +47,6 @@ import { LoadingLine } from '../ui.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 
 type Edit = { sets: RevisedSet[]; sessionDate: CivilDate };
-const toRevised = (s: PerformedSet): RevisedSet => ({
-  id: s.id,
-  exerciseId: s.exerciseId,
-  position: s.position,
-  loadValue: s.loadValue,
-  loadUnit: s.loadUnit,
-  reps: s.reps,
-});
 const nameOf = (session: WorkoutSession, exerciseId: Uuid): string =>
   session.sets.find((s) => s.exerciseId === exerciseId)?.exerciseName ?? '';
 

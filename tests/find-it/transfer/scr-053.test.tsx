@@ -108,6 +108,8 @@ describe.each(WIDTHS)('SCR-053 at %i px', (width) => {
     expect(within(row).getByText(t('import.status.possible'))).toBeTruthy();
     expect(screen.getByRole('button', { name: importLabel(1) })).toBeTruthy();
     await user.click(within(row).getByRole('button', { name: rowName('import.importAnyway') }));
+    // The pressed button left with the old row state: the row keeps the focus.
+    await waitFor(() => expect(document.activeElement?.closest('[data-row]')).toBeTruthy());
     expect(await screen.findByRole('button', { name: importLabel(2) })).toBeTruthy();
     await user.click(await screen.findByRole('button', { name: importLabel(2) }));
     expect(await screen.findByRole('heading', { level: 2, name: t('import.doneTitle') })).toBeTruthy();

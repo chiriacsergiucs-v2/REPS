@@ -38,7 +38,7 @@ export function CatalogSearchScreen(props: CatalogSearchScreenProps): ReactEleme
       <h1 tabIndex={-1} className="screen__title">
         {t('food.catalog.search.title')}
       </h1>
-      <CatalogSearch reads={reads} onPick={onPick} marks={marks} />
+      <CatalogSearch reads={reads} onPick={onPick} marks={marks} memoryKey="catalog" />
       <ul className="food__menu-items">
         {scanPath ? (
           <li>

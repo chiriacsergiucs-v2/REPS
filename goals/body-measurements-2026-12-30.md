@@ -1,5 +1,7 @@
 # Goal: body measurements (epic 134)
 
+Closed: merged in #579; the table below is the plan as written, not the current status (see `planning/tasks.json`).
+
 ## Description
 
 A person records body measurements (waist, hips, chest, upper arm, thigh, neck in cm; body fat in %) and adds, edits

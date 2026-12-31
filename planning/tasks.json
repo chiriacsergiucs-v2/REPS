@@ -23786,7 +23786,7 @@
       "title": "Add the body measurement table and save functions",
       "epic": 134,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           50,
@@ -23817,7 +23817,7 @@
           "T-181"
         ]
       },
-      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: migration 20261231450000_body_measurements.sql, data_paths.json, api_surface.sql, contracts C-BO-01..03, data-model. SQL tests not run; migration applied nowhere; not merged 2026-12-31: merged in #579.",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: migration 20261231450000_body_measurements.sql, data_paths.json, api_surface.sql, contracts C-BO-01..03, data-model. SQL tests not run; migration applied nowhere; not merged 2026-12-31: merged in #579. 2026-12-31: supabase/tests/body_measurements.sql covers acceptance 1-4; pnpm test:sql passed locally (159 files).",
       "history": [],
       "was": [
         "PT-712"
@@ -23834,7 +23834,7 @@
       "title": "Add the measurement model and data adapter",
       "epic": 134,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -23851,7 +23851,7 @@
           "T-216"
         ]
       },
-      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: packages/domain-body model and data (bodyData), command names, packages/i18n ro-body. Checks and tests not run; not merged 2026-12-31: merged in #579.",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: packages/domain-body model and data (bodyData), command names, packages/i18n ro-body. Checks and tests not run; not merged 2026-12-31: merged in #579. 2026-12-31: tests/domains/body/measurement-model.test.ts covers acceptance 1, 2 and 4; acceptance 3 by tests/architecture; pnpm test passed locally.",
       "history": [],
       "was": [
         "PT-713"
@@ -23868,7 +23868,7 @@
       "title": "Add the measurement list and entry screens",
       "epic": 134,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -23891,7 +23891,7 @@
           "T-201"
         ]
       },
-      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: web screens (apps/web/src/domains/body/ui, routes RT-100..100) and native screens (apps/mobile/src/features/body), F-141 switch, consent-gated paths, SCR-124 and SCR-125. docs:check passed locally; lint, typecheck, tests and builds not run; not merged 2026-12-31: merged in #579.",
+      "evidence": "Code on branch wtf_is_dis/trusting-cray-yl2oki: web screens (apps/web/src/domains/body/ui, routes RT-100..100) and native screens (apps/mobile/src/features/body), F-141 switch, consent-gated paths, SCR-124 and SCR-125. docs:check passed locally; lint, typecheck, tests and builds not run; not merged 2026-12-31: merged in #579. 2026-12-31: tests/find-it/body-measurements.test.tsx (add, edit, delete, ro-RO, jsdom scan in light and dark system theme; jsdom loads no CSS) and tests/build/bundle-presence.test.ts (off) passed locally; fixed: saving could leave the person on the form. Native screens not scanned (planning/test-gaps.md).",
       "history": [],
       "was": [
         "PT-714"
@@ -24126,7 +24126,7 @@
       "title": "Add the cycle entries table with an owner-only policy",
       "epic": 136,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           58
@@ -24156,7 +24156,7 @@
           "T-224"
         ]
       },
-      "evidence": "Built on branch: supabase/migrations/20261231440000_health_cycle.sql, supabase/tests/health_cycle.sql, data_paths.json. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified. 2026-12-31: merged in #580.",
+      "evidence": "Built on branch: supabase/migrations/20261231440000_health_cycle.sql, supabase/tests/health_cycle.sql, data_paths.json. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified. 2026-12-31: merged in #580. 2026-12-31: ledger check: merged and verify green; marked done. Untested items stay in planning/test-gaps.md.",
       "history": [
         {
           "date": "2026-12-30",
@@ -24186,7 +24186,7 @@
       "title": "Add the cycle save and delete functions",
       "epic": 136,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           60
@@ -24211,7 +24211,7 @@
           "T-013"
         ]
       },
-      "evidence": "Built on branch: supabase/migrations/20261231440100_health_cycle_commands.sql and 20261231440200_health_cycle_export.sql. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified. 2026-12-31: merged in #580.",
+      "evidence": "Built on branch: supabase/migrations/20261231440100_health_cycle_commands.sql and 20261231440200_health_cycle_export.sql. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified. 2026-12-31: merged in #580. 2026-12-31: ledger check: merged and verify green; marked done. Untested items stay in planning/test-gaps.md.",
       "history": [
         {
           "date": "2026-12-30",
@@ -24241,7 +24241,7 @@
       "title": "Add the cycle model and data adapter",
       "epic": 136,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -24257,7 +24257,7 @@
           "T-176"
         ]
       },
-      "evidence": "Built on branch: packages/domain-health/src/{model,data}. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified. 2026-12-31: merged in #580.",
+      "evidence": "Built on branch: packages/domain-health/src/{model,data}. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified. 2026-12-31: merged in #580. 2026-12-31: ledger check: merged and verify green; marked done. Untested items stay in planning/test-gaps.md.",
       "history": [
         {
           "date": "2026-12-30",
@@ -24287,7 +24287,7 @@
       "title": "Add the cycle entry screen and history list",
       "epic": 136,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -24310,7 +24310,7 @@
           "T-201"
         ]
       },
-      "evidence": "Built on branch: web screens (apps/web/src/domains/health), mobile screens (apps/mobile/src/features/health, route /cycle, trainer section on the client page), tests/find-it/health.test.tsx. Gaps in planning/test-gaps.md. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified. 2026-12-31: merged in #580.",
+      "evidence": "Built on branch: web screens (apps/web/src/domains/health), mobile screens (apps/mobile/src/features/health, route /cycle, trainer section on the client page), tests/find-it/health.test.tsx. Gaps in planning/test-gaps.md. Run locally on 2026-12-30: lint, typecheck, format, docs:check, unit 2376, ui 2861, mobile jest 1624, SQL 4347 tests, build: pass. Security and database review done, findings fixed. Not live-verified. 2026-12-31: merged in #580. 2026-12-31: tests/find-it/health.test.tsx (add, edit, delete at 390 and 1280 px, jsdom scan in light and dark system theme; jsdom loads no CSS), health_cycle SQL tests (own entries only) and tests/build/bundle-presence.test.ts (off) passed locally. Native screens not scanned (planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-30",
@@ -40885,7 +40885,8 @@
       "status": "partly done",
       "needs": {
         "questions": [
-          180
+          180,
+          897
         ],
         "tasks": [
           723
@@ -49194,7 +49195,7 @@
       "title": "Delete all body measurements after a health consent withdrawal",
       "epic": 134,
       "milestone": "v2",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -49209,7 +49210,7 @@
         ],
         "tests": []
       },
-      "evidence": "Code: supabase/migrations/20261231460000_body_delete_all.sql, supabase/tests/body_delete_all.sql, apps/web/src/app/DeleteFoodData.tsx, apps/mobile/src/features/body/DeleteBodyData.tsx. UI tests not written; not run on a device.",
+      "evidence": "Code: supabase/migrations/20261231460000_body_delete_all.sql, supabase/tests/body_delete_all.sql, apps/web/src/app/DeleteFoodData.tsx, apps/mobile/src/features/body/DeleteBodyData.tsx. UI tests not written; not run on a device. 2026-12-31: ledger check: merged and verify green; marked done. Untested items stay in planning/test-gaps.md.",
       "history": [
         {
           "date": "2026-12-30",
@@ -49986,7 +49987,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "2026-12-31: coaching_move_assignment migration and data adapter built (run 8); SQL not run locally; no screen (Task 1045).",
+      "evidence": "2026-12-31: coaching_move_assignment migration and data adapter built (run 8); SQL not run locally; no screen (Task 1045). 2026-12-31: SQL tests ran and passed locally and verify was green on #596.",
       "history": [
         {
           "date": "2026-12-30",

@@ -460,9 +460,15 @@ importers:
       '@reps/domain-coaching':
         specifier: workspace:*
         version: link:../domain-coaching
+      '@reps/domain-consent':
+        specifier: workspace:*
+        version: link:../domain-consent
       '@reps/domain-food':
         specifier: workspace:*
         version: link:../domain-food
+      '@reps/domain-health':
+        specifier: workspace:*
+        version: link:../domain-health
       '@reps/domain-identity':
         specifier: workspace:*
         version: link:../domain-identity

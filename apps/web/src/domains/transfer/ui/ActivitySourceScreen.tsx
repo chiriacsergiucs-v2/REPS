@@ -101,10 +101,10 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
               legend={t('activitySource.source.legend')}
               appearance="radios"
               value={ready.preferred}
-              disabled={save === 'saving'}
               options={sources.map((s) => ({ value: s, label: formatSource(s) }))}
               onChange={(source) => {
-                if (ctx.online) void choose(source);
+                // Ignored, not disabled, while saving: a disabled group would drop the focus of its radios.
+                if (ctx.online && save !== 'saving') void choose(source);
               }}
             />
             <div role="status">

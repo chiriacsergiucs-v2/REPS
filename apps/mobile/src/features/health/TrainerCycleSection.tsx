@@ -12,7 +12,7 @@ import { View } from 'react-native';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
-import { daySummary } from './day.ts';
+import { daySummary } from '@reps/app-core/health';
 
 export interface TrainerCycleSectionProps {
   data: HealthData;

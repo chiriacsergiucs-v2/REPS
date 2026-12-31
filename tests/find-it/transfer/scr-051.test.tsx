@@ -46,6 +46,11 @@ describe.each(WIDTHS)('SCR-051 at %i px', (width) => {
     expect(continueButton().getAttribute('aria-disabled')).toBe('true');
     await user.click(continueButton());
     expect((await screen.findByRole('alert')).textContent).toBe(message);
+    // The missing column is marked and takes the focus; the chosen ones are not marked.
+    const reps = screen.getByRole('combobox', { name: t('import.field.reps') });
+    expect(reps.getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(reps);
+    expect(screen.getByRole('combobox', { name: t('import.field.date') }).getAttribute('aria-invalid')).toBeNull();
     expect(screen.getByRole('heading', { level: 2, name: t('import.mapTitle') })).toBeTruthy();
     await pick(t('import.field.reps'), 5);
     expect(continueButton().getAttribute('aria-disabled')).toBeNull();

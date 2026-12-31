@@ -4006,6 +4006,15 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 897,
+      "title": "Chat (ADR-061): what are the message length and photo and video size limits, is media served from the backend's own origin or another host, and which consent category covers chat?",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
     }
   ]
 }

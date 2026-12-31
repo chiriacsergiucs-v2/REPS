@@ -296,6 +296,8 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
                 label={t('food.personal.code')}
                 value={draft.code ?? ''}
                 onChange={(code) => update({ code })}
+                inputMode="numeric"
+                autoComplete="off"
                 {...withError(error('code'))}
               />
             ) : null}

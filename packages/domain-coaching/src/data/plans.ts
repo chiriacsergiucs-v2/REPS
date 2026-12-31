@@ -115,9 +115,10 @@ export const coachingPlans: CoachingPlans = {
     if (!assignments.ok) return err(readError(assignments.error));
     if (assignments.value.length === 0) return ok([]);
     // Row-level security leaves only the plans and versions assigned to this client, and the account's own as trainer.
+    const planIds = [...new Set(assignments.value.map((a) => a.planId))];
     const [plans, versions] = await Promise.all([
-      query<PlanRow>('coaching_plans', PLAN_COLUMNS),
-      query<VersionRow>('coaching_plan_versions', VERSION_COLUMNS),
+      query<PlanRow>('coaching_plans', PLAN_COLUMNS, { id: planIds }),
+      query<VersionRow>('coaching_plan_versions', VERSION_COLUMNS, { plan_id: planIds }),
     ]);
     if (!plans.ok) return err(readError(plans.error));
     if (!versions.ok) return err(readError(versions.error));

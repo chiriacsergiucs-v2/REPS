@@ -96,6 +96,7 @@ export const roTransfer = {
   /** proposed here: the preview's status filter. */
   'import.filter': 'Arată',
   'import.filter.all': 'Toate',
+  'import.matching': 'Rânduri în listă: {n}',
   /** proposed here: the row column header, the row dialog title and the row number cell. */
   'import.rowHeader': 'Rând',
   'import.status': 'Stare',

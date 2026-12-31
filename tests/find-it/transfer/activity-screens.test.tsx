@@ -94,8 +94,11 @@ describe('activity import', () => {
     expectHeadingOutline();
     await user.click(confirm());
     expect(await screen.findByText(t('activitySource.result.imported', { n: '2' }))).toBeTruthy();
+    // Each step that removes the pressed button moves the focus on: result heading, then the file input.
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: t('activitySource.result.title') }));
     expect(fake.imports).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: t('activitySource.import.another') }));
+    expect(document.activeElement).toBe(screen.getByLabelText(t('activitySource.import.chooseFile')));
     await pick(user);
     expect(await screen.findByText(t('activitySource.preview.duplicateCount', { n: '2' }))).toBeTruthy();
     expect(screen.getAllByText(t('activitySource.status.duplicate'))).toHaveLength(2);
@@ -246,7 +249,7 @@ describe('imported activities and the preferred source', () => {
     expect(set).toHaveBeenCalledTimes(1);
   });
 
-  test('the source choice is disabled while it is saving', async () => {
+  test('a second source choice is ignored while saving, and the radio keeps the focus', async () => {
     const fake = fakeActivities(rows());
     let finish = (): void => undefined;
     const set = vi.fn(
@@ -258,14 +261,19 @@ describe('imported activities and the preferred source', () => {
     fake.data.setPreference = set;
     const user = userEvent.setup();
     render(<ActivitySourceScreen ctx={context(fake.data)} />);
-    await user.click(await screen.findByRole('radio', { name: 'Polar' }));
+    const polar = await screen.findByRole('radio', { name: 'Polar' });
+    await user.click(polar);
+    expect(document.activeElement).toBe(polar);
     const garmin = screen.getByRole<HTMLInputElement>('radio', { name: 'Garmin' });
-    expect(garmin.matches(':disabled') || garmin.getAttribute('aria-disabled') === 'true').toBe(true);
+    expect(garmin.matches(':disabled')).toBe(false);
     await user.click(garmin);
     expect(set).toHaveBeenCalledTimes(1);
     finish();
     expect(await screen.findByText(t('activitySource.source.saved'))).toBeTruthy();
-    expect(garmin.matches(':disabled') || garmin.getAttribute('aria-disabled') === 'true').toBe(false);
+    // Ready again: the next choice is sent.
+    await user.click(screen.getByRole('radio', { name: 'Garmin' }));
+    await user.click(screen.getByRole('radio', { name: 'Polar' }));
+    expect(set.mock.calls.length).toBeGreaterThan(1);
   });
 
   test('an empty list offers the import; a failed read says so', async () => {

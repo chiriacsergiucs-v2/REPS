@@ -34,6 +34,7 @@ html {
   line-height: var(--text-title-line);
   font-weight: var(--text-title-weight);
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 :where(h2, h3, h4) {
   margin: 0;
@@ -41,6 +42,7 @@ html {
   line-height: var(--text-body-line);
   font-weight: 700;
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 :where(p, dl, dd, figure) {
   margin: 0;
@@ -78,6 +80,7 @@ html {
   border-bottom: 1px solid var(--card-border);
   text-align: start;
   vertical-align: top;
+  font-variant-numeric: tabular-nums;
 }
 :where(summary) {
   min-height: var(--target);

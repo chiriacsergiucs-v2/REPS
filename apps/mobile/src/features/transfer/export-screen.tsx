@@ -4,8 +4,9 @@
 // sheet (src/platform/files.ts: expo-file-system writes it, expo-sharing hands it over; Task 740, Question 760), not as
 // text. Online only. The food export (C-TR-10, C-TR-11) follows the workout export on the same screen
 // (food-export-section.tsx, Task 741) and leaves the same way.
-import { formatExportCsv, type ExportHeaders } from '@reps/domain-transfer';
+import { formatExportCsv } from '@reps/domain-transfer';
 import { useRouter } from 'expo-router';
+import { exportHeaders } from '@reps/app-core/transfer';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
 import { AppText, BackControl, Button, Screen } from '@reps/ui-native';
@@ -14,16 +15,6 @@ import { FoodExportSection } from './food-export-section.tsx';
 import { JournalExportSection } from './journal-export-section.tsx';
 import { useTransferContext, type TransferContext } from './shared.tsx';
 import { ExportStatus, useExport } from './use-export.tsx';
-
-const exportHeaders = (): ExportHeaders => ({
-  sessionId: t('export.col.sessionId'),
-  workoutDate: t('export.col.workoutDate'),
-  exercise: t('export.col.exercise'),
-  setOrder: t('export.col.setOrder'),
-  load: t('export.col.load'),
-  unit: t('export.col.unit'),
-  reps: t('export.col.reps'),
-});
 
 export function ExportScreen() {
   const host = useTransferContext();

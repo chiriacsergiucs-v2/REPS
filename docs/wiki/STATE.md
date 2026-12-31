@@ -10,6 +10,8 @@ or an ADR is linked, not copied.
   Supercompress, which sends session content to a paid service.
 - CI checks only what a change affects, and a merge its pull request already verified is not checked again: D-736 in
   [`operating-model.md`](../flow-07/operating-model.md).
+- `maker` has its picks checked by `maker-counter` when it assigns agents to three or more tasks of a goal (user,
+  2026-12-31). The check suggests; `maker` decides; nobody edits an agent file from its log without the user's approval.
 
 ## Failed approaches
 

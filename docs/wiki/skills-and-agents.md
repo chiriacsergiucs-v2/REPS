@@ -8,6 +8,8 @@ skill, a subagent, a model or an effort level, or use the issue tracker or an ex
 
 - `ledger-check` — compare merged pull requests with the ledger and report only discrepancies (`/ledger-check`)
 - `maker`, `goal-builder`, `goal-runner` — owner skills (D-733): pick a subagent per task; build a goal file when none matches; run a goal's tasks, goal files in `goals/<slug>.md`; `cleanup-sweep` — read the project in areas into a Must/Should/Nice ledger with a route per row, then apply the safe rows after a boundary gate (`.claude/skills/cleanup-sweep/`)
+- `maker-counter` — owner skill copied from `ai-config`: checks the agents `maker` assigned to a goal's tasks and suggests a
+  better one; `maker` runs it by itself after three or more picks
 - `apl` — owner skill copied from `ai-config`; runs only on its explicit command
 - `feedback-optimizer` (analyzes feedback and fixes through one human-merge pull request) — owner skill copied from
   `ai-config`; to evaluate or improve a named skill, use `skill-creator` (account skill, not in this repository)

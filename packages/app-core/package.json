@@ -31,6 +31,8 @@
     "./legal": "./src/legal.ts",
     "./meal-targets": "./src/meal-targets.ts",
     "./named-layouts": "./src/named-layouts.ts",
+    "./onboarding": "./src/onboarding.ts",
+    "./onboarding-presets": "./src/onboarding-presets.ts",
     "./plan": "./src/plan.ts",
     "./previous-set": "./src/previous-set.ts",
     "./recipe": "./src/recipe.ts",

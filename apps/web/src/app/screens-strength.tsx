@@ -90,6 +90,7 @@ function strengthScreen(routeId: string, params: Record<string, string>): ReactE
                   summary={<PresetDashboard preset="training" omit={['workout_start']} quiet />}
                   finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined}
                   routines={{ to: ctx.nav.href(`${BASE}/rutine`), title: tRoutines('routines.title') }}
+                  routineServer={backendRoutineServer}
                   places={
                     __FEATURE_F_052__
                       ? { to: ctx.nav.href(`${BASE}/locuri`), title: tPlaces('strength.location.title') }

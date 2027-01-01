@@ -9,6 +9,7 @@ import antrenamentInDesfasurare from '../../tokens/art/antrenament-in-desfasurar
 import antrenamentIncheiat from '../../tokens/art/antrenament-incheiat.jpg';
 import antrenamente from '../../tokens/art/antrenamente.jpg';
 import antrenamentePrimite from '../../tokens/art/antrenamente-primite.jpg';
+import calendar from '../../tokens/art/calendar.jpg';
 import cautaUnProdus from '../../tokens/art/cauta-un-produs.jpg';
 import cePartajezi from '../../tokens/art/ce-partajezi.jpg';
 import codDeInvitatie from '../../tokens/art/cod-de-invitatie.jpg';
@@ -38,6 +39,7 @@ export const ART = {
   'antrenament-incheiat': antrenamentIncheiat,
   antrenamente,
   'antrenamente-primite': antrenamentePrimite,
+  calendar,
   'cauta-un-produs': cautaUnProdus,
   'ce-partajezi': cePartajezi,
   'cod-de-invitatie': codDeInvitatie,

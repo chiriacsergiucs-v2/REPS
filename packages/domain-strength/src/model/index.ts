@@ -36,12 +36,15 @@ export {
   deleteSet,
   editSet,
   exerciseOrder,
+  exercisePlan,
   finishPayload,
   newDraft,
   parseDraft,
+  planProgress,
   restoreSet,
   setEffort,
   setWarmup,
+  type ExercisePlan,
 } from './draft.ts';
 export {
   assignGroup,

@@ -5,7 +5,15 @@ import { useEffect, useState, type ReactElement, useRef } from 'react';
 import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import type { CivilDate, CivilMonth } from '@reps/shared/time';
 import { civilDateAt } from '@reps/shared/time';
-import { DateStepper, EmptyState, ListRow, LoadingState, useDocumentTitle, ReadError } from '../../../ui-kit/index.ts';
+import {
+  DateStepper,
+  EmptyState,
+  HeroImage,
+  ListRow,
+  LoadingState,
+  useDocumentTitle,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import {
   lastDayOf,
   monthGrid,
@@ -13,6 +21,7 @@ import {
   type CalendarDay,
   type WorkoutSession,
 } from '@reps/domain-strength/model';
+import { exercisesText } from '@reps/app-core/strength';
 import { pluralText, setsText, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
@@ -40,9 +49,15 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
 
   return (
     <section className="strength">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('calendar.title')}
-      </h1>
+      <div className="screen-header strength__header-lead">
+        <HeroImage art="calendar" variant="thumb" />
+        <div className="screen-header__text">
+          <h1 tabIndex={-1} className="screen__title">
+            {t('calendar.title')}
+          </h1>
+          <p className="strength__cue">{t('calendar.subtitle')}</p>
+        </div>
+      </div>
       <DateStepper mode="month" value={month} onChange={go} />
       {/* The stepper stays mounted across months, so it keeps focus and announces; the month below starts fresh. */}
       <MonthBody key={month} ctx={ctx} month={month} />
@@ -121,7 +136,7 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
       ) : null}
       {days === 'truncated' ? <ReadError text={t('state.truncated')} /> : null}
       {Array.isArray(days) ? (
-        <table className="strength__calendar">
+        <table className="strength__calendar card">
           <thead>
             <tr>
               {WEEKDAYS.map((w) => (
@@ -174,7 +189,14 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
       <section className="strength__chosen" aria-live="polite">
         {chosen ? (
           <>
-            <h2>{formatCivilDate(chosen, 'long')}</h2>
+            <h2>
+              {Array.isArray(sessions) && sessions.length > 0
+                ? pluralText(
+                    t('calendar.dayCount', { date: formatCivilDate(chosen, 'long'), n: String(sessions.length) }),
+                    sessions.length,
+                  )
+                : formatCivilDate(chosen, 'long')}
+            </h2>
             {sessions === 'loading' ? <LoadingState rows={1} /> : null}
             {sessions === 'failed' ? (
               <ReadError
@@ -191,9 +213,16 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
                 {sessions.map((s) => (
                   <li key={s.id}>
                     <ListRow
+                      icon="dumbbell"
                       to={nav.href(nav.session(s.id))}
-                      title={sessionExerciseNames(s.sets)}
-                      meta={setsText(s.sets.length)}
+                      title={s.routineName ?? sessionExerciseNames(s.sets)}
+                      meta={[
+                        s.routineName ? sessionExerciseNames(s.sets) : null,
+                        exercisesText(s.sets),
+                        setsText(s.sets.length),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     />
                   </li>
                 ))}

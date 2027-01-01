@@ -491,3 +491,119 @@ section.strength__superset {
 .strength__step > .btn {
   min-width: var(--target);
 }
+
+/* The set table as drawn: a column header, then one row per set; planned rows are muted. */
+.strength__cols,
+.strength__set > .strength__cell,
+.strength__sets--numbered > .strength__set::before {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.strength__sets--numbered > .strength__set::before {
+  flex: 0 0 var(--space-6);
+}
+.strength__cols {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: 700;
+}
+.strength__cols > * {
+  flex: 1;
+  min-width: 0;
+}
+.strength__cols > :first-child {
+  flex: 0 0 var(--space-6);
+}
+.strength__state {
+  display: inline-flex;
+  justify-content: center;
+  width: var(--space-6);
+}
+.strength__state--current::after,
+.strength__state--planned::after {
+  content: '';
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 2px solid currentColor;
+}
+.strength__state--current::after {
+  background: currentColor;
+}
+.strength__set--planned {
+  color: var(--muted);
+}
+.strength__set.is-current {
+  color: var(--focus);
+  font-weight: 700;
+}
+.strength__badge {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* Program de antrenament: the day's type as a badge with a dot, always in words. */
+.strength li[data-daytype] .row__meta {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+}
+.strength li[data-daytype] .row__meta::before {
+  content: '';
+  display: inline-block;
+  width: var(--space-2);
+  height: var(--space-2);
+  margin-inline-end: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+}
+.strength li[data-daytype='hard'] .row__meta::before {
+  background: var(--brand);
+}
+.strength li[data-daytype='easy'] .row__meta::before {
+  background: var(--fresh);
+}
+
+.strength__week {
+  align-self: center;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+  font-weight: 700;
+}
+.strength__override {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+/* Antrenament: the place in the session sits on the painting, and the title is centred. */
+.strength__hero {
+  position: relative;
+}
+.strength__hero > .strength__position {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+.strength__head > .screen__title,
+.strength__head > .strength__elapsed {
+  flex: 1 1 100%;
+  text-align: center;
+}
+/* A painting before the title, not at the far edge. */
+.strength__header-lead {
+  justify-content: flex-start;
+}

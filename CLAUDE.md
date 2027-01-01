@@ -158,6 +158,10 @@ One short-lived branch and one pull request per package or per batch of tasks (`
 
 - Research first, ask last: check docs, repo, gh output and environment config before any question. Ask only when the answer depends on owner preference, with a recommendation.
 - When a report or analysis is requested, deliver it before other work.
+- Delegated work reports as it goes: a brief that runs several suites or areas asks for a message after each one, and the
+  user gets a line for each without asking.
+- Open the pull request once the change passes the static checks; do not hold it back for a long test pass.
+- A brief asks for no new tests unless the user asks (D-729, `docs/flow-07/operating-model.md` §7.5).
 
 ## Evidence
 

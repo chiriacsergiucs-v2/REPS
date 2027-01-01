@@ -72,7 +72,9 @@ export function PlacesScreen() {
   const send = async <T,>(
     command: string,
     input: object,
-    call: (operationId: OperationId) => Promise<{ ok: true; value: T } | { ok: false; error: CommandError<StrengthError> }>,
+    call: (
+      operationId: OperationId,
+    ) => Promise<{ ok: true; value: T } | { ok: false; error: CommandError<StrengthError> }>,
     duplicate = '',
   ): Promise<{ value: T } | null> => {
     setProblem(null);

@@ -79,7 +79,7 @@ begin
   end if;
   if p_command in ('food_delete_meal_plans', 'food_delete_grocery_list', 'body_delete_all_measurements',
                    'body_delete_all_calorie_targets', 'food_delete_trainer_template',
-                   'food_unsend_trainer_template', 'food_clear_day_review',
+                   'food_unsend_trainer_template', 'food_clear_day_review', 'body_delete_all_profile',
                    'food_delete_personal_food') then
     return null;
   end if;

@@ -204,6 +204,8 @@ describe.each(WIDTHS)('SCR-002 admin row at %i px', (width) => {
     const admin = renderApp({ route: '/cont', width, account: CLIENT, data: { identity: identity({ admin: true }) } });
     const link = await screen.findByRole('link', { name: t('account.admin') });
     expect(link.getAttribute('href')).toBe(href('/admin'));
+    // The design generator is a developer tool: its row is an admin's too.
+    expect(screen.getByRole('link', { name: t('account.design') }).getAttribute('href')).toBe(href('/design/'));
     await admin.user.click(link);
     expect(await screen.findByRole('heading', { level: 1, name: t('admin.title') })).toBeTruthy();
   });
@@ -214,5 +216,6 @@ describe.each(WIDTHS)('SCR-002 admin row at %i px', (width) => {
     await screen.findByRole('link', { name: t('account.import') });
     await vi.waitFor(() => expect(id.calls).toContain('isAdmin'));
     expect(screen.queryByRole('link', { name: t('account.admin') })).toBeNull();
+    expect(screen.queryByRole('link', { name: t('account.design') })).toBeNull();
   });
 });

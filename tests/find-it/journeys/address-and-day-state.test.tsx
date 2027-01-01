@@ -63,7 +63,7 @@ describe('state of the food screens', () => {
     let failures = 1;
     food.getGoals = async () => (failures-- > 0 ? err({ kind: 'offline' }) : read());
     const { user } = renderApp({ route: '/mancare/obiective', account: CLIENT, data: { food } });
-    const section = await screen.findByRole('region', { name: t('food.goals.title') });
+    const section = await screen.findByRole('region', { name: t('food.goals.daily') });
     await user.click(await within(section).findByRole('button', { name: t('action.retry') }));
     expect(await within(section).findByText(t('food.goals.none'))).toBeTruthy();
     expect(within(section).queryByRole('button', { name: t('action.retry') })).toBeNull();

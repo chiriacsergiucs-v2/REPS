@@ -28,7 +28,6 @@ test('Daily is ordered as the Astăzi drawing (ADR-062)', () => {
     'workout_start',
     'exercise_progress',
     'trainer_note',
-    'goals_summary',
     'water_today',
   ]);
 });

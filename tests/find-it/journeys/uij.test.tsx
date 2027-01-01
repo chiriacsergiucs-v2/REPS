@@ -407,7 +407,7 @@ describe.each(WIDTHS)('journeys at %i px', (width) => {
     importIntoHistory(transfer, strength);
     const { user } = renderStrength({ route: '/', width, strength, data: { transfer } });
     await user.click(await screen.findByRole('link', { name: t('nav.workouts') }));
-    await user.click(await screen.findByRole('link', { name: t('workouts.importOffer') }));
+    await user.click(await screen.findByRole('link', { name: t('workouts.import') }));
     expect(await screen.findByRole('heading', { level: 1, name: t('import.title') })).toBeTruthy();
     // A day-first, decimal-comma file (the SCR-050 choices in toPreview): 3 Apr 62,5 kg × 5 and 5 Apr 20 kg × 10.
     await toPreview(user, '03/04/2026;Genuflexiuni;62,5;kg;5\n05/04/2026;Fandări;20;kg;10\n', {

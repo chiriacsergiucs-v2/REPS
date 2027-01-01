@@ -159,6 +159,7 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
   const onBlocked = () => {
     setShowAll(true);
     if (!first) return;
+    setNotice(problems[first] ?? null);
     focusField(fieldRefs.current[first]);
   };
 
@@ -273,8 +274,9 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
           />
         ) : null}
         <SaveStatus state={cycle.state} />
+        {/* A blocked press announces the problem; the field shows it, so this copy is not drawn twice. */}
         {notice ? (
-          <p role="alert" className="field__error">
+          <p role="alert" className={first && notice === problems[first] ? 'visually-hidden' : 'field__error'}>
             {t(notice)}
           </p>
         ) : null}

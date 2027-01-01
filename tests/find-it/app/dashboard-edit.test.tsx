@@ -41,18 +41,9 @@ const DAILY = () => [
   WORKOUT(),
   tWidgets('widgets.progress.title'),
   tWidgets('widgets.note.title'),
-  GOALS(),
   tWidgets('widgets.water.title'),
 ];
-const DAILY_TYPES = [
-  'food_today',
-  'add_food',
-  'workout_start',
-  'exercise_progress',
-  'trainer_note',
-  'goals_summary',
-  'water_today',
-];
+const DAILY_TYPES = ['food_today', 'add_food', 'workout_start', 'exercise_progress', 'trainer_note', 'water_today'];
 /** `list` with its first two items swapped: the first widget moved down once. */
 const swapped = <T,>([a, b, ...rest]: T[]) => [b, a, ...rest] as T[];
 const action = (name: string, widget: string) => tWidgets('dashboard.action', { action: name, widget });
@@ -111,7 +102,7 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
     await user.click(within(food).getByRole('button', { name: action(tWidgets('dashboard.moveDown'), FOOD()) }));
     expect(order()).toEqual(swapped(DAILY()));
     expect(
-      await screen.findByText(tWidgets('dashboard.moved', { widget: FOOD(), position: '2', total: '7' })),
+      await screen.findByText(tWidgets('dashboard.moved', { widget: FOOD(), position: '2', total: '6' })),
     ).toBeTruthy();
     await waitFor(() =>
       expect(document.activeElement?.closest('[role="group"]')?.getAttribute('aria-label')).toBe(FOOD()),
@@ -150,6 +141,8 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
 
     await user.click(screen.getByRole('button', { name: tWidgets('dashboard.add') }));
     const sheet = await screen.findByRole('dialog', { name: tWidgets('dashboard.add') });
+    // A widget a default layout leaves out is still offered.
+    expect(within(sheet).getByRole('button', { name: GOALS() })).toBeTruthy();
     await user.click(within(sheet).getByRole('button', { name: FOOD() }));
     expect(order()).toEqual([...DAILY().slice(1), FOOD()]);
     expect(await screen.findByText(tWidgets('dashboard.added', { widget: FOOD() }))).toBeTruthy();

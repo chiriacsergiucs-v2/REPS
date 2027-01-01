@@ -10,8 +10,9 @@ import { AppText, BackControl, Screen, Card, HeroImage, IconListRow } from '@rep
 import { tS1 } from '@reps/i18n/screens-s1';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
-import { FEATURE_F_017, FEATURE_F_018, FEATURE_F_109 } from '../feature-constants.ts';
+import { FEATURE_F_017, FEATURE_F_018, FEATURE_F_073, FEATURE_F_109 } from '../feature-constants.ts';
 import { HISTORY_HREF, TODAY_HREF, WEEKLY_HREF } from '../routes.ts';
+import { QuestionnairePrompt } from './QuestionnairePrompt.tsx';
 import { TrainerAccess } from './TrainerAccess.tsx';
 import { useAccountGuard } from '../ui.tsx';
 import { DashboardHost } from './Host.tsx';
@@ -39,6 +40,7 @@ export function JournalScreen() {
         // Daily Command Center (ADR-053).
         defaults={HOME_DEFAULT}
       />
+      {FEATURE_F_073 ? <QuestionnairePrompt accountId={guard.accountId} /> : null}
       <TrainerAccess />
       {FEATURE_F_109 ? (
         <Card>

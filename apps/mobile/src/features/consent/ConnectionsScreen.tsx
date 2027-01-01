@@ -11,7 +11,17 @@ import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
-import { CLIENTS_HREF, clientHref, TRAINER_HOME_HREF } from '../routes.ts';
+import {
+  ASSIGNED_HREF,
+  CLIENTS_HREF,
+  clientHref,
+  PLANS_HREF,
+  SHARING_OVERVIEW_HREF,
+  TRAINER_HOME_HREF,
+} from '../routes.ts';
+import { FEATURE_F_011, FEATURE_F_021, FEATURE_F_064 } from '../feature-constants.ts';
+import { tS4 } from '@reps/i18n/screens-s4';
+import { tS5 } from '@reps/i18n/screens-s5';
 import { PullToRefresh } from '../PullToRefresh.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
@@ -88,6 +98,16 @@ export function ConnectionsScreen() {
           />
         ))}
       </Card>
+      {FEATURE_F_021 && FEATURE_F_064 && trainers.length > 0 ? (
+        <Card>
+          <IconListRow icon="shield" label={tS5('overview.title')} onClick={() => router.push(SHARING_OVERVIEW_HREF)} />
+        </Card>
+      ) : null}
+      {FEATURE_F_011 && trainers.length > 0 ? (
+        <Card>
+          <IconListRow icon="dumbbell" label={tS4('assigned.link')} onClick={() => router.push(ASSIGNED_HREF)} />
+        </Card>
+      ) : null}
       <Button label={t('conn.haveCode')} variant="secondary" onPress={() => router.push('/invitation-code')} />
       {showClients ? (
         <>
@@ -99,6 +119,11 @@ export function ConnectionsScreen() {
               onClick={() => router.push(TRAINER_HOME_HREF)}
             />
           </Card>
+          {FEATURE_F_011 ? (
+            <Card>
+              <IconListRow icon="notebook" label={tS4('plans.link')} onClick={() => router.push(PLANS_HREF)} />
+            </Card>
+          ) : null}
           {clients.length === 0 ? <AppText color="muted">{t('conn.noClients')}</AppText> : null}
           {clients.length > 0 ? (
             <Card>

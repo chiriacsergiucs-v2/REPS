@@ -118,7 +118,7 @@ function emptyDraft(date: CivilDate, zone: string): LabelEntryDraft {
     route: 'manual',
     foodName: '',
     labelEnergyValue: '',
-    energyUnit: null,
+    energyUnit: 'kcal',
     basis: null,
     preparationState: 'not_stated',
     weighedPrepared: false,
@@ -372,7 +372,6 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   const onBlocked = () => {
     setShowAll(true);
     if (!firstProblem) return;
-    setBlockedNotice(problems[firstProblem] ?? null);
     focusField(fieldRefs.current[firstProblem]);
   };
 
@@ -395,6 +394,23 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   const blockedReason = firstProblem ? t(problems[firstProblem] ?? 'error.generic') : undefined;
   // No form without its source: saving an empty one would not be the edit, copy or replace that was asked.
   const sourceMissing = source.kind === 'missing' || source.kind === 'error';
+  const detailsSlot =
+    props.DetailsSlot && !sourceMissing ? (
+      <props.DetailsSlot
+        accountId={accountId}
+        online={online}
+        value={details}
+        onChange={(next) => {
+          if (locked) return;
+          setDirty(true);
+          setTimeError(undefined);
+          setDetails(next);
+        }}
+        readOnly={locked}
+        timeError={timeError}
+        onMealLabel={setMealLabel}
+      />
+    ) : null;
 
   if (mode.kind === 'edit' && source.kind === 'ready' && source.entry.route === 'energy_only') {
     // An energy-only entry is edited in its own form (F-033; the label form has no whole-portion route).
@@ -410,22 +426,8 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       {mode.kind === 'replace' && source.kind === 'ready' ? (
         <p className="food__notice">{t('food.form.replaces', { date: shortDate(source.entry.journalDate, today) })}</p>
       ) : null}
-      {props.DetailsSlot && !sourceMissing ? (
-        <props.DetailsSlot
-          accountId={accountId}
-          online={online}
-          value={details}
-          onChange={(next) => {
-            if (locked) return;
-            setDirty(true);
-            setTimeError(undefined);
-            setDetails(next);
-          }}
-          readOnly={locked}
-          timeError={timeError}
-          onMealLabel={setMealLabel}
-        />
-      ) : null}
+      {/* The meal follows the food in the form; the other tabs keep it here, since they use the chosen meal. */}
+      {tab === 'manual' ? null : detailsSlot}
       {tabs.length > 0 ? (
         <ChoiceGroup
           legend={tFoodMarks('food.add.legend')}
@@ -595,7 +597,6 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
           >
             <ChoiceGroup
               legend={t('food.form.basis')}
-              appearance="radios"
               value={draft.basis}
               options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
               onChange={(basis) => {
@@ -622,7 +623,6 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
           >
             <ChoiceGroup
               legend={t('food.form.prep')}
-              appearance="radios"
               value={draft.preparationState}
               options={PREPS.map((p) => ({ value: p, label: t(PREP_KEY[p]) }))}
               onChange={(preparationState) =>
@@ -674,6 +674,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
               {preview ?? t('food.form.previewEmpty')}
             </output>
           </div>
+          {detailsSlot}
           {props.NutrientsSlot ? (
             <props.NutrientsSlot
               value={draft.nutrients ?? {}}
@@ -693,6 +694,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
               value={draft.journalDate}
               readOnly={locked}
               onChange={(journalDate) => update({ journalDate })}
+              {...(shown('journalDate') ? { error: shown('journalDate') as string } : {})}
             />
           </div>
           <SaveStatus state={cycle.state} />
@@ -701,23 +703,26 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
               {t(blockedNotice)}
             </p>
           ) : null}
-          <Button
-            variant={cycle.conflict ? 'secondary' : 'primary'}
-            busy={cycle.state.kind === 'saving'}
-            onPress={onSave}
-            onBlockedPress={onBlocked}
-            {...(blockedReason !== undefined
-              ? { blockedReason }
-              : cycle.locked
-                ? { blockedReason: t('state.unconfirmed') }
-                : {})}
-          >
-            {mode.kind === 'edit'
-              ? t('action.saveChanges')
-              : mealLabel
-                ? t('food.form.saveTo', { meal: mealLabel })
-                : t('food.form.save')}
-          </Button>
+          {/* With the field errors on show, the reason under the button would repeat one of them. */}
+          <div className={showAll && firstProblem ? 'food__submit food__submit--errors' : 'food__submit'}>
+            <Button
+              variant={cycle.conflict ? 'secondary' : 'primary'}
+              busy={cycle.state.kind === 'saving'}
+              onPress={onSave}
+              onBlockedPress={onBlocked}
+              {...(blockedReason !== undefined
+                ? { blockedReason }
+                : cycle.locked
+                  ? { blockedReason: t('state.unconfirmed') }
+                  : {})}
+            >
+              {mode.kind === 'edit'
+                ? t('action.saveChanges')
+                : mealLabel
+                  ? t('food.form.saveTo', { meal: mealLabel })
+                  : t('food.form.save')}
+            </Button>
+          </div>
         </form>
       ) : null}
       {dialogs}

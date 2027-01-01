@@ -108,7 +108,7 @@ import {
 } from '../domains/food/index.ts';
 import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
-import { LoadingState, ReadError, readFailureText } from '../ui-kit/index.ts';
+import { ListRow, LoadingState, ReadError, readFailureText } from '../ui-kit/index.ts';
 import { FOOD_PATHS } from './routes-food.ts';
 import { TAB_PARAM } from './routes.ts';
 
@@ -760,6 +760,18 @@ function PlanBuilderRoute({ variant }: { variant: PlanBuilderScreenProps['varian
       mealSlots={foodMealSlots}
       planPath={FOOD_PATHS.plan}
       {...(variant === 'training' && trainingWeek ? { readTrainingWeek: trainingWeek } : {})}
+      {...(__FEATURE_F_099__
+        ? {
+            recipeLinks: (
+              <div className="list">
+                <ListRow to={href(`${FOOD_PATHS.personalFoods}?reteta=noua`)} title={tRecipe('food.recipe.new')} />
+                {__FEATURE_F_128__ ? (
+                  <ListRow to={href(FOOD_PATHS.library)} title={tRecipe('food.library.link')} />
+                ) : null}
+              </div>
+            ),
+          }
+        : {})}
     />
   );
 }
@@ -903,7 +915,14 @@ function IdeasRoute(): ReactElement | null {
   const date = dateParam(new URLSearchParams(search).get('data')) ?? ctx.today;
   return (
     <WithBack parent={ctx.nav.day(date)}>
-      <MealIdeasScreen {...ctx} mealIdeas={mealIdeasReads} date={date} />
+      <MealIdeasScreen
+        {...ctx}
+        mealIdeas={mealIdeasReads}
+        date={date}
+        {...(__FEATURE_F_128__ && __FEATURE_F_099__
+          ? { recipeHref: (id: Uuid) => href(`${FOOD_PATHS.library}?reteta=${id}`) }
+          : {})}
+      />
     </WithBack>
   );
 }

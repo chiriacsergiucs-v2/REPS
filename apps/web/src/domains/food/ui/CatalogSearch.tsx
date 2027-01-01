@@ -171,6 +171,33 @@ export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearch
     products.length > 0 ? <p className="food__meta">{t('food.catalog.attribution')}</p> : null;
   return (
     <>
+      {/* The field comes first; the filters narrow it. */}
+      {onlyFavourites ? null : (
+        <form
+          ref={form}
+          className="food"
+          role="search"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            search();
+          }}
+        >
+          <TextField
+            label={t('food.catalog.search.label')}
+            value={query}
+            onChange={setQuery}
+            maxLength={CATALOG_QUERY_MAX_LENGTH}
+            search
+            {...(problem
+              ? { error: t(problem === 'too_short' ? 'food.catalog.search.short' : 'food.catalog.search.manyWords') }
+              : {})}
+          />
+          <Button variant="primary" type="submit" busy={load.kind === 'loading'}>
+            {t('food.catalog.search.submit')}
+          </Button>
+        </form>
+      )}
       {marks ? (
         <div ref={filterRef}>
           <Checkbox
@@ -209,30 +236,6 @@ export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearch
         </>
       ) : (
         <>
-          <form
-            ref={form}
-            className="food"
-            role="search"
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault();
-              search();
-            }}
-          >
-            <TextField
-              label={t('food.catalog.search.label')}
-              value={query}
-              onChange={setQuery}
-              maxLength={CATALOG_QUERY_MAX_LENGTH}
-              search
-              {...(problem
-                ? { error: t(problem === 'too_short' ? 'food.catalog.search.short' : 'food.catalog.search.manyWords') }
-                : {})}
-            />
-            <Button variant="primary" type="submit" busy={load.kind === 'loading'}>
-              {t('food.catalog.search.submit')}
-            </Button>
-          </form>
           {/* The list's arrival is announced; "none found" and "more" announce themselves. */}
           <p role="status" className="visually-hidden">
             {load.kind === 'ready' && load.products.length > 0 ? t('food.catalog.search.results') : ''}

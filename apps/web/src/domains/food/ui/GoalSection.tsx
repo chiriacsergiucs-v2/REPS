@@ -46,9 +46,8 @@ export function GoalSection(props: FoodContext): ReactElement {
   const trainer = goals ? resolveGoal({ goals, date: today, setBy: 'trainer' }) : null;
   return (
     <section className="food__section" aria-labelledby="food-goals-title">
-      {/* The screen title reads the same, so the section's name is not shown a second time (screens.md SCR-056). */}
-      <h2 id="food-goals-title" className="visually-hidden">
-        {t('food.goals.title')}
+      <h2 id="food-goals-title" className="food__section-title">
+        {t('food.goals.daily')}
       </h2>
       {goals === null && !failed ? <LoadingState rows={2} /> : null}
       {failed ? (
@@ -71,13 +70,16 @@ export function GoalSection(props: FoodContext): ReactElement {
           {t('food.goals.trainer', { energy: energyText(trainer.energy.value, trainer.energy.unit) })}
         </p>
       ) : null}
-      <GoalForm
-        defaultFrom={today}
-        submitLabel={t('food.goals.save')}
-        savedText={t('food.goals.saved')}
-        online={online}
-        onSave={save}
-      />
+      <details className="food__disclosure">
+        <summary>{t('food.goals.open')}</summary>
+        <GoalForm
+          defaultFrom={today}
+          submitLabel={t('food.goals.save')}
+          savedText={t('food.goals.saved')}
+          online={online}
+          onSave={save}
+        />
+      </details>
     </section>
   );
 }

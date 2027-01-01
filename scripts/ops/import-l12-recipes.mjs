@@ -43,6 +43,12 @@ const WEIGHT_COLUMN = 60;
 const HEADINGS =
   /^(Proces tehnologic|Opera[tț]ii preg[aă]titoare|Tehnica prepar[aă]rii|Prezentarea [sș]i servirea)\s*:?$/iu;
 
+/** The source prints titles in capitals; they are shown in sentence case. `sourceCode` keeps the printed title. */
+export const sentenceCase = (title) => {
+  const [first = '', ...rest] = title.toLocaleLowerCase('ro-RO');
+  return first.toLocaleUpperCase('ro-RO') + rest.join('');
+};
+
 /** The blocks of annex 9, one per numbered title that is followed by an ingredient table. */
 function blocks(text) {
   const lines = text.replaceAll('\f', '').split('\n');
@@ -213,7 +219,13 @@ export function parse(text) {
     const reason = skip ?? ((dish ? dishes.has(dish.title) : recipes.has(recipe.title)) ? 'duplicateTitle' : null);
     if (reason) skipped[reason] = (skipped[reason] ?? 0) + 1;
     else if (dish) dishes.set(dish.title, dish);
-    else recipes.set(recipe.title, { source: 'ro_army_l12', sourceCode: recipe.title, ...recipe });
+    else
+      recipes.set(recipe.title, {
+        source: 'ro_army_l12',
+        sourceCode: recipe.title,
+        ...recipe,
+        title: sentenceCase(recipe.title),
+      });
   }
   return { found: found.length, recipes: [...recipes.values()], dishes: [...dishes.values()], skipped };
 }
@@ -225,7 +237,8 @@ export function parse(text) {
 export function catalogRows(recipes, dishes, table, fetchedAt) {
   const rows = new Map();
   for (const dish of [...recipes, ...dishes]) {
-    const title = dish.title;
+    // A recipe carries the printed title as its code; a dish still holds it as its title.
+    const title = dish.sourceCode ?? dish.title;
     const values =
       computed(dish, table) ??
       (dish.energyKcalPer100g === undefined
@@ -241,7 +254,7 @@ export function catalogRows(recipes, dishes, table, fetchedAt) {
     rows.set(sourceCode, {
       source: 'curated',
       sourceCode,
-      name: title,
+      name: sentenceCase(title),
       gtin: null,
       ...values,
       nutriscoreGrade: null,

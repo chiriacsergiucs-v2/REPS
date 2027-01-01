@@ -130,35 +130,38 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
           {r.kjEntryCount > 0 ? <p>{t('food.budget.kj', { count: String(r.kjEntryCount) })}</p> : null}
         </div>
       ) : null}
-      <form
-        ref={box}
-        className="food"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          void save();
-        }}
-      >
-        <NumberField
-          id="budget-energy"
-          label={t('food.budget.input')}
-          value={raw}
-          onChange={(value) => {
-            setSaved(false);
-            setInvalid(false);
-            setMessage(null);
-            setRaw(value);
+      <details className="food__disclosure">
+        <summary>{t('food.budget.open')}</summary>
+        <form
+          ref={box}
+          className="food"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save();
           }}
-          {...(invalid ? { error: t('food.budget.invalid') } : {})}
-        />
-        <Button variant="secondary" type="submit">
-          {t('food.budget.save')}
-        </Button>
-        <p {...(message ? { role: 'alert' } : {})} aria-live="assertive" className="field__error">
-          {message}
-        </p>
-        <p role="status">{saved ? t('food.budget.saved') : null}</p>
-      </form>
+        >
+          <NumberField
+            id="budget-energy"
+            label={t('food.budget.input')}
+            value={raw}
+            onChange={(value) => {
+              setSaved(false);
+              setInvalid(false);
+              setMessage(null);
+              setRaw(value);
+            }}
+            {...(invalid ? { error: t('food.budget.invalid') } : {})}
+          />
+          <Button variant="secondary" type="submit">
+            {t('food.budget.save')}
+          </Button>
+          <p {...(message ? { role: 'alert' } : {})} aria-live="assertive" className="field__error">
+            {message}
+          </p>
+          <p role="status">{saved ? t('food.budget.saved') : null}</p>
+        </form>
+      </details>
       {discard}
     </section>
   );

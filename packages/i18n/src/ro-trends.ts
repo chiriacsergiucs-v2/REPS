@@ -15,7 +15,7 @@ export const roTrends = {
   'food.trends.averageOf': 'Media mobilă ({unit})',
   'food.trends.totalOf': 'Total ({unit})',
   'food.trends.table': '{title}, {unit}, pe zile',
-  'food.trends.legend': 'Linia groasă: media mobilă. Linia subțire: totalul zilei.',
+  'food.trends.legend': 'Gros: media mobilă. Subțire: totalul zilei.',
   'food.trends.values':
     'Prima zi ({firstDay}): {first}. Ultima zi ({lastDay}): {last}. Minim: {min}. Maxim: {max}. Unitate: {unit}.',
   'food.trends.chart':

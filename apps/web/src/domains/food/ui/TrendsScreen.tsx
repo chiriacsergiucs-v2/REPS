@@ -47,10 +47,15 @@ function TrendCard(props: {
   const first = points[0];
   const last = points[points.length - 1] ?? first;
   const table = tTrends('food.trends.table', { title, unit });
-  const totals = points.map((p) => p.value).sort((a, b) => Number(a) - Number(b));
+  // The drawing is scaled to the totals and their average together.
+  const totals = points.flatMap((p) => [p.value, p.average]).sort((a, b) => Number(a) - Number(b));
   return (
     <Card title={title}>
       <Sparkline
+        axis={{
+          min: `${format(totals[0] ?? first.value)} ${unit}`,
+          max: `${format(totals[totals.length - 1] ?? first.value)} ${unit}`,
+        }}
         points={points.map((p) => ({ date: p.date, value: Number(p.value), average: Number(p.average) }))}
         label={tTrends('food.trends.chart', {
           title,

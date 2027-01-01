@@ -1,6 +1,6 @@
 // SCR-072 Personal foods (Task 141, PT-202; PF-004, F-099; UI-148): the list of the client's own foods and the form that
 // creates one (name, the basis 100 g or 100 mL, the energy and its unit, optional protein, fat and carbohydrate). The
-// basis and the unit are never preselected (D-301, D-302) and Save stays blocked until the basis is chosen. A refused
+// basis is never preselected (D-301); the unit starts on kcal (UI audit 2027-01-01) and Save stays blocked until the basis is chosen. A refused
 // value shows the field error of the model's typed key (QG-15); nothing is clamped. The save holds one operation id: a
 // double press does nothing and a retry after an unconfirmed answer resends the same id and payload, so the food is
 // written once (ADR-010). Recipes are the drawing's second tab (RecipeListScreen). Out: editing a food, deleting. A chosen amount of a food
@@ -41,6 +41,9 @@ export interface PersonalFoodsScreenProps extends FoodContext {
   tabs?: ReactNode;
 }
 
+/** The empty form: only the energy unit starts on kcal (UI audit 2027-01-01). */
+const EMPTY_FORM: PersonalFoodDraft = { ...EMPTY_PERSONAL_FOOD, energyUnit: 'kcal' };
+
 /** Foods drawn at first and added by each "show more". */
 const PERSONAL_FOODS_PAGE = 30;
 
@@ -56,7 +59,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
   const [foods, setFoods] = useState<Foods>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [limit, setLimit] = useState(PERSONAL_FOODS_PAGE);
-  const [draft, setDraft] = useState<PersonalFoodDraft>(EMPTY_PERSONAL_FOOD);
+  const [draft, setDraft] = useState<PersonalFoodDraft>(EMPTY_FORM);
   const [errors, setErrors] = useState<Partial<Record<PersonalFoodField, MessageKey>>>({});
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -67,9 +70,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
   useEffect(() => focusFirstInvalid(formRef.current), [errors]);
   const held = useRef<PersonalFoodInput | null>(null);
   const discard = useDiscardGuard(
-    (Object.keys(EMPTY_PERSONAL_FOOD) as Array<keyof PersonalFoodDraft>).some(
-      (key) => draft[key] !== EMPTY_PERSONAL_FOOD[key],
-    ),
+    (Object.keys(EMPTY_FORM) as Array<keyof PersonalFoodDraft>).some((key) => draft[key] !== EMPTY_FORM[key]),
   );
 
   useEffect(() => {
@@ -129,7 +130,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
     }
     held.current = null;
     setUnconfirmed(false);
-    setDraft(EMPTY_PERSONAL_FOOD);
+    setDraft(EMPTY_FORM);
     setErrors({});
     setMessage({ tone: 'ok', text: t('food.personal.saved') });
     setAttempt((n) => n + 1);

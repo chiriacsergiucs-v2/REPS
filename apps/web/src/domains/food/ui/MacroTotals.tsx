@@ -54,6 +54,10 @@ export function MacroTotals(
   const breakdown = totals ? macroBreakdown(day, totals) : null;
   const shares = breakdown?.shares.kind === 'shares' ? breakdown.shares.values : [];
   const note = breakdown ? breakdownNote(breakdown) : null;
+  // The same gap on several macros is said once, under the lines.
+  const gaps = lines.filter((line) => line.total !== null && line.entriesWithout > 0);
+  const shared =
+    gaps.length > 1 && gaps.every((line) => line.entriesWithout === gaps[0]?.entriesWithout) ? gaps[0] : null;
   return (
     <>
       <ul className="food__list food__macros" aria-label={t('food.day.macros.section')}>
@@ -67,7 +71,7 @@ export function MacroTotals(
                   {t('food.day.breakdown.share', { percent: formatPercent(share.percent) })}
                 </span>
               ) : null}
-              {line.total !== null && line.entriesWithout > 0 ? (
+              {!shared && line.total !== null && line.entriesWithout > 0 ? (
                 <span className="food__meta">
                   {t('food.day.macros.incomplete', { without: withoutText(line.entriesWithout) })}
                 </span>
@@ -76,6 +80,9 @@ export function MacroTotals(
           );
         })}
       </ul>
+      {shared ? (
+        <p className="food__meta">{t('food.day.macros.incomplete', { without: withoutText(shared.entriesWithout) })}</p>
+      ) : null}
       {note ? <p className="food__meta">{t(note)}</p> : null}
     </>
   );

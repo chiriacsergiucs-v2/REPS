@@ -17,12 +17,14 @@ import {
   Button,
   Card,
   EmptyState,
+  ListRow,
   LoadingState,
   readFailureText,
   TextField,
   useDocumentTitle,
   useFocusRefusal,
   useLoad,
+  useShowMore,
   useToast,
   ReadError,
 } from '../../../ui-kit/index.ts';
@@ -164,6 +166,7 @@ function Results({
   }, [library, query, maxCookMinutes, maxCostLevel, attempt]);
   const [load, reload] = useLoad<LibraryRecipe[] | null, { readonly kind: string }>(read);
   const found = load.status === 'ready' ? load.value : null;
+  const { shown, more } = useShowMore(found ?? []);
   const count = (shown: number): string =>
     tRecipe(shown >= SEARCH_CAP ? 'food.library.capped' : 'food.filter.count', { n: String(shown) });
 
@@ -171,19 +174,20 @@ function Results({
     <>
       {load.status === 'loading' ? <LoadingState rows={3} /> : null}
       {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
+      {query === '' ? <p>{tRecipe('food.library.prompt')}</p> : null}
       <p role="status">{found ? count(found.length) : ''}</p>
       {found && found.length === 0 ? <EmptyState text={tRecipe('food.library.empty')} /> : null}
       {found && found.length > 0 ? (
-        <ul className="food__list">
-          {found.map((recipe) => (
-            <li key={recipe.id} className="food__entry">
-              <a className="link link--standalone food__entry-text" href={recipeHref(recipe.id)}>
-                {recipe.title}
-              </a>
-              <span className="food__meta">{meta(recipe)}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="list">
+            {shown.map((recipe) => (
+              <li key={recipe.id}>
+                <ListRow to={recipeHref(recipe.id)} title={recipe.title} meta={meta(recipe)} />
+              </li>
+            ))}
+          </ul>
+          {more}
+        </>
       ) : null}
     </>
   );

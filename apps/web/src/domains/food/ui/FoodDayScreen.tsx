@@ -136,7 +136,7 @@ export function AddFoodMenu(
   const listId = useId();
   const { nav, date, items } = props;
   return (
-    <div>
+    <div className="food__add">
       <button
         type="button"
         className={props.variant === 'secondary' ? 'btn btn--secondary' : 'btn btn--primary'}
@@ -147,33 +147,25 @@ export function AddFoodMenu(
         <span className="btn__label">{t('journal.addFood')}</span>
       </button>
       {open ? (
-        <ul id={listId} className="food__menu-items">
+        <ul id={listId} className="list">
           {items.includes('search') ? (
             <li>
-              <a className="link" href={nav.href(nav.search({ date }))}>
-                {t('food.catalog.search.open')}
-              </a>
+              <ListRow to={nav.href(nav.search({ date }))} title={t('food.catalog.search.open')} />
             </li>
           ) : null}
           {items.includes('scan') ? (
             <li>
-              <a className="link" href={nav.href(nav.scan({ date }))}>
-                {t('food.scan.open')}
-              </a>
+              <ListRow to={nav.href(nav.scan({ date }))} title={t('food.scan.open')} />
             </li>
           ) : null}
           {items.includes('label') ? (
             <li>
-              <a className="link" href={nav.href(nav.add({ date }))}>
-                {t('food.add.label')}
-              </a>
+              <ListRow to={nav.href(nav.add({ date }))} title={t('food.add.label')} />
             </li>
           ) : null}
           {items.includes('energyOnly') ? (
             <li>
-              <a className="link" href={nav.href(nav.energy(date))}>
-                {t('food.add.energyOnly')}
-              </a>
+              <ListRow to={nav.href(nav.energy(date))} title={t('food.add.energyOnly')} />
             </li>
           ) : null}
         </ul>
@@ -187,18 +179,15 @@ function EntryRow(props: {
   entry: FoodEntry;
   ctx: FoodContext;
   canCopy: boolean;
-  slotLabel: string | undefined;
   onDelete(entry: FoodEntry): void;
   onMove: (() => void) | undefined;
   children?: ReactElement | null;
 }): ReactElement {
-  const { entry, ctx, canCopy, slotLabel, onDelete, onMove } = props;
+  const { entry, ctx, canCopy, onDelete, onMove } = props;
   const longPress = useLongPress(onMove);
   const name = entryName(entry);
   const portion = portionText(entry);
-  const meta = [entryTime(entry), slotLabel, portion, energyText(entry.energyValue, entry.energyUnit)]
-    .filter(Boolean)
-    .join(' · ');
+  const meta = [entryTime(entry), portion, energyText(entry.energyValue, entry.energyUnit)].filter(Boolean).join(' · ');
   const items = [
     { label: t('action.edit'), onSelect: () => ctx.nav.go(ctx.nav.edit(entry.id)) },
     ...(canCopy ? [{ label: t('food.entry.copy'), onSelect: () => ctx.nav.go(ctx.nav.add({ copy: entry.id })) }] : []),
@@ -338,62 +327,66 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
     reload();
   };
 
+  const entries = load.kind === 'ready' ? load.day.entries : [];
+  const row = (entry: FoodEntry) => (
+    <EntryRow
+      key={entry.id}
+      entry={entry}
+      ctx={props}
+      canCopy={props.canCopy}
+      onDelete={(e) => {
+        setWriteError(null);
+        // Offline: refused before any request (D-345, UIAC-SCR011-05).
+        if (!online) setWriteError(t('error.offlineWrite'));
+        else setConfirm(e);
+      }}
+      onMove={props.MoveSlot && slots.length > 0 ? () => setMoving(entry.id) : undefined}
+    >
+      {props.MoveSlot && moving === entry.id ? (
+        <props.MoveSlot
+          {...props}
+          entry={entry}
+          slots={slots}
+          onStale={reload}
+          onClose={(moved) => {
+            setMoving(null);
+            if (!moved) return;
+            toast.show({ tone: 'ok', text: tSlot('food.meals.slotSaved') });
+            reload();
+          }}
+        />
+      ) : null}
+    </EntryRow>
+  );
+  // Entries with no meal, or with one that is gone, come last.
+  const unassigned = entries.filter((entry) => !slots.some((slot) => slot.id === entry.mealSlotId));
+  // A meal is drawn when it has an entry, or when it offers its own ways to add (F-038).
+  const meals = slots
+    .map((slot) => ({ slot, logged: entries.filter((entry) => entry.mealSlotId === slot.id) }))
+    .filter((meal) => props.addToMeal === true || meal.logged.length > 0);
+
   return (
     <>
-      {/* With goals on, the goal block writes the totals, so the logged energy is shown once. */}
-      {props.GoalSlot ? (
-        <props.GoalSlot {...props} totals={load.kind === 'ready' ? load.day.totals : null} reloadKey={attempt} />
-      ) : load.kind === 'ready' ? (
-        <DayTotalsLines totals={load.day.totals} />
-      ) : null}
-      {load.kind === 'ready' && load.day.entries.length > 0 ? <MacroTotals {...props} reloadKey={attempt} /> : null}
-      {props.NetCarbsSlot && load.kind === 'ready' ? (
-        <props.NetCarbsSlot {...props} entries={load.day.entries} />
-      ) : null}
-      {props.SuggestionsSlot ? <props.SuggestionsSlot {...props} reloadKey={attempt} onChanged={reload} /> : null}
-      {props.NutrientSlot && load.kind === 'ready' ? <props.NutrientSlot {...props} reloadKey={attempt} /> : null}
-      {props.ReferenceSlot && load.kind === 'ready' ? (
-        <props.ReferenceSlot {...props} entries={load.day.entries} reloadKey={attempt} />
-      ) : null}
-      {props.TargetSlot && load.kind === 'ready' ? <props.TargetSlot {...props} reloadKey={attempt} /> : null}
-      {props.MealTargetSlot && load.kind === 'ready' && slots.length > 0 ? (
-        <props.MealTargetSlot {...props} slots={slots} entries={load.day.entries} reloadKey={attempt} />
-      ) : null}
+      <div className="food__section">
+        {/* With goals on, the goal block writes the totals, so the logged energy is shown once. */}
+        {props.GoalSlot ? (
+          <props.GoalSlot {...props} totals={load.kind === 'ready' ? load.day.totals : null} reloadKey={attempt} />
+        ) : load.kind === 'ready' ? (
+          <DayTotalsLines totals={load.day.totals} />
+        ) : null}
+        {entries.length > 0 ? <MacroTotals {...props} reloadKey={attempt} /> : null}
+        {props.NetCarbsSlot && load.kind === 'ready' ? <props.NetCarbsSlot {...props} entries={entries} /> : null}
+        {props.NutrientSlot && load.kind === 'ready' ? <props.NutrientSlot {...props} reloadKey={attempt} /> : null}
+        {props.TargetSlot && load.kind === 'ready' ? <props.TargetSlot {...props} reloadKey={attempt} /> : null}
+        {props.MealTargetSlot && load.kind === 'ready' && slots.length > 0 ? (
+          <props.MealTargetSlot {...props} slots={slots} entries={entries} reloadKey={attempt} />
+        ) : null}
+        {props.ReferenceSlot && load.kind === 'ready' ? (
+          <props.ReferenceSlot {...props} entries={entries} reloadKey={attempt} />
+        ) : null}
+      </div>
       <AddFoodMenu {...props} items={props.addItems} />
-      {props.addToMeal && slots.length > 0 ? (
-        <ul className="list">
-          {slots.map((slot) => (
-            <li key={slot.id} className="food__meal">
-              <span className="food__meal-name">{slot.label}</span>
-              {props.addItems.includes('search') ? (
-                <a
-                  className="btn btn--text btn--icon"
-                  aria-label={t('food.catalog.search.forMeal', { slot: slot.label })}
-                  href={nav.href(nav.search({ date, meal: slot.id }))}
-                >
-                  <Icon name="search" />
-                </a>
-              ) : null}
-              {props.addItems.includes('scan') ? (
-                <a
-                  className="btn btn--text btn--icon"
-                  aria-label={t('food.scan.forMeal', { slot: slot.label })}
-                  href={nav.href(nav.scan({ date, meal: slot.id }))}
-                >
-                  <Icon name="barcode" />
-                </a>
-              ) : null}
-              <a
-                className="btn btn--text btn--icon"
-                aria-label={tSlot('food.entry.slot.add', { slot: slot.label })}
-                href={nav.href(nav.add({ date, meal: slot.id }))}
-              >
-                <Icon name="plus" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {props.SuggestionsSlot ? <props.SuggestionsSlot {...props} reloadKey={attempt} onChanged={reload} /> : null}
       {writeError ? (
         <p role="alert" className="field__error">
           {writeError}
@@ -402,45 +395,62 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
       {load.kind === 'loading' ? <LoadingState rows={3} /> : null}
       {load.kind === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {load.kind === 'offline' ? <EmptyState text={t('food.day.offlineNotLoaded')} /> : null}
-      {load.kind === 'ready' && load.day.entries.length === 0 ? <EmptyState text={t('food.day.empty')} /> : null}
-      {load.kind === 'ready' && load.day.entries.length > 0 ? (
-        <ul className="food__list">
-          {load.day.entries.map((entry) => (
-            <EntryRow
-              key={entry.id}
-              entry={entry}
-              ctx={props}
-              canCopy={props.canCopy}
-              slotLabel={slots.find((slot) => slot.id === entry.mealSlotId)?.label}
-              onDelete={(e) => {
-                setWriteError(null);
-                // Offline: refused before any request (D-345, UIAC-SCR011-05).
-                if (!online) setWriteError(t('error.offlineWrite'));
-                else setConfirm(e);
-              }}
-              onMove={props.MoveSlot && slots.length > 0 ? () => setMoving(entry.id) : undefined}
-            >
-              {props.MoveSlot && moving === entry.id ? (
-                <props.MoveSlot
-                  {...props}
-                  entry={entry}
-                  slots={slots}
-                  onStale={reload}
-                  onClose={(moved) => {
-                    setMoving(null);
-                    if (!moved) return;
-                    toast.show({ tone: 'ok', text: tSlot('food.meals.slotSaved') });
-                    reload();
-                  }}
-                />
-              ) : null}
-            </EntryRow>
+      {load.kind === 'ready' && entries.length === 0 ? <EmptyState text={t('food.day.empty')} /> : null}
+      {/* One card for the day's meals, a group each. */}
+      {meals.length > 0 || unassigned.length > 0 ? (
+        <div className="food__section">
+          {meals.map(({ slot, logged }) => (
+            <section key={slot.id} className="food__group" aria-label={slot.label}>
+              <div className="food__meal">
+                <h2 className="food__meal-name">{slot.label}</h2>
+                {props.addToMeal ? (
+                  <>
+                    {props.addItems.includes('search') ? (
+                      <a
+                        className="btn btn--text btn--icon"
+                        aria-label={t('food.catalog.search.forMeal', { slot: slot.label })}
+                        href={nav.href(nav.search({ date, meal: slot.id }))}
+                      >
+                        <Icon name="search" />
+                      </a>
+                    ) : null}
+                    {props.addItems.includes('scan') ? (
+                      <a
+                        className="btn btn--text btn--icon"
+                        aria-label={t('food.scan.forMeal', { slot: slot.label })}
+                        href={nav.href(nav.scan({ date, meal: slot.id }))}
+                      >
+                        <Icon name="barcode" />
+                      </a>
+                    ) : null}
+                    <a
+                      className="btn btn--text btn--icon"
+                      aria-label={tSlot('food.entry.slot.add', { slot: slot.label })}
+                      href={nav.href(nav.add({ date, meal: slot.id }))}
+                    >
+                      <Icon name="plus" />
+                    </a>
+                  </>
+                ) : null}
+              </div>
+              {logged.length > 0 ? <ul className="food__list">{logged.map(row)}</ul> : null}
+            </section>
           ))}
-        </ul>
+          {unassigned.length > 0 ? (
+            <section className="food__group" aria-label={slots.length > 0 ? tSlot('food.meals.slotNone') : undefined}>
+              {slots.length > 0 ? <h2 className="food__section-title">{tSlot('food.meals.slotNone')}</h2> : null}
+              <ul className="food__list">{unassigned.map(row)}</ul>
+            </section>
+          ) : null}
+        </div>
       ) : null}
       {props.ReviewSlot && load.kind === 'ready' ? (
         <props.ReviewSlot accountId={accountId} date={date} online={online} reloadKey={attempt} />
       ) : null}
+      {props.WaterSlot ? <props.WaterSlot {...props} /> : null}
+      {props.FastingSlot ? <props.FastingSlot {...props} /> : null}
+      {props.MealsSlot ? <props.MealsSlot {...props} onSlots={setSlots} /> : null}
+      {/* Ways to other screens close the day. */}
       <div className="list food__more">
         {props.SaveMealSlot && load.kind === 'ready' ? <props.SaveMealSlot {...props} /> : null}
         {props.IdeasSlot ? <props.IdeasSlot {...props} /> : null}
@@ -449,13 +459,8 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
         {props.OwnFoodsSlot ? <props.OwnFoodsSlot /> : null}
         {props.ReportSlot ? <props.ReportSlot /> : null}
         {props.AnalysisSlot ? <props.AnalysisSlot /> : null}
-        {props.ShareSlot && load.kind === 'ready' && load.day.entries.length > 0 ? (
-          <props.ShareSlot date={date} />
-        ) : null}
+        {props.ShareSlot && entries.length > 0 ? <props.ShareSlot date={date} /> : null}
       </div>
-      {props.MealsSlot ? <props.MealsSlot {...props} onSlots={setSlots} /> : null}
-      {props.WaterSlot ? <props.WaterSlot {...props} /> : null}
-      {props.FastingSlot ? <props.FastingSlot {...props} /> : null}
       <ConfirmDialog
         open={confirm !== null}
         title={t('food.delete.title')}

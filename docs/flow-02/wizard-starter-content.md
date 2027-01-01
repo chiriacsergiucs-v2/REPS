@@ -91,7 +91,7 @@ Draft text (through `t()` when built):
 
 - Yes: manual entry stays open; show a short advice to talk to a doctor, midwife or specialist. Do not say exercise is
   forbidden: activity is encouraged in pregnancy without contraindications (S36, S37).
-- No answer counts as yes **[U]**. Ask again after 12 months and let the user change the answer (S38 limits its own
+- No answer counts as yes (owner decision 2027-01-01). Ask again after 12 months and let the user change the answer (S38 limits its own
   clearance to 12 months; **Single**).
 - The stored yes/no may still be health data: the legal item proposed for health data covers it.
 

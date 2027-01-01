@@ -217,15 +217,15 @@ describe.each(WIDTHS)('T-322 SCR-010 default layout at %i px', (width) => {
     const sections = screen.getAllByRole('region');
     expect(sections.map((section) => within(section).getByRole('heading', { level: 2 }).textContent)).toEqual([
       t('journal.food.heading'),
-      tWidgets('widgets.goals.title'),
       tWidgets('widgets.addFood.title'),
-      tWidgets('widgets.water.title'),
       t('journal.workout.heading'),
       tWidgets('widgets.progress.title'),
       tWidgets('widgets.note.title'),
+      tWidgets('widgets.goals.title'),
+      tWidgets('widgets.water.title'),
     ]);
     const food = sections[0] as HTMLElement;
-    const workout = sections[4] as HTMLElement;
+    const workout = sections[2] as HTMLElement;
     expect(within(food).getByRole('button', { name: t('journal.addFood') })).toBeTruthy();
     expect(workout.contains(start)).toBe(true);
   });

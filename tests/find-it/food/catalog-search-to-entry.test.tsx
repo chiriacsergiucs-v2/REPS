@@ -48,9 +48,9 @@ describe.each(WIDTHS)('SCR-116 to the label form at %i px', (width) => {
   };
   const valueOf = (name: string) => (screen.getByRole('textbox', { name }) as HTMLInputElement).value;
   const isChecked = (name: string) => (screen.getByRole('radio', { name }) as HTMLInputElement).checked;
-  const fillAndSave = async (user: User) => {
+  const fillAndSave = async (user: User, save = t('food.form.save')) => {
     await user.type(screen.getByRole('textbox', { name: t('food.form.portion') }), '150');
-    await user.click(screen.getByRole('button', { name: t('food.form.save') }));
+    await user.click(screen.getByRole('button', { name: save }));
   };
   const saved = async (food: FakeFood) => {
     await waitFor(() => expect(food.entries.size).toBe(1));
@@ -102,7 +102,7 @@ describe.each(WIDTHS)('SCR-116 to the label form at %i px', (width) => {
     }
     await pick(user);
     expect(((await screen.findByRole('radio', { name: 'Prânz' })) as HTMLInputElement).checked).toBe(true);
-    await fillAndSave(user);
+    await fillAndSave(user, t('food.form.saveTo', { meal: 'Prânz' }));
     expect(await saved(food)).toMatchObject({ journalDate: '2026-12-05', mealSlotId: SLOT });
   });
 

@@ -14,9 +14,21 @@ import {
   type Surface,
 } from '../../../platform/appearance/index.ts';
 import { t } from '@reps/i18n';
+import { themes } from '@reps/tokens';
 import { DESIGN_IDS, DESIGNS, type DesignId } from '@reps/tokens/themes';
 import { ChoiceGroup } from '../../../ui-kit/index.ts';
 import './identity.css';
+
+// Bărbat is the token theme itself, so its swatches come from the solid token themes.
+const previews = [
+  {
+    id: 'barbat' as const,
+    radius: themes['light-solid'].radius,
+    light: themes['light-solid'],
+    dark: themes['dark-solid'],
+  },
+  ...Object.values(DESIGNS),
+];
 
 export function AppearanceSection(): ReactElement {
   const [choice, setChoice] = useState<AppearanceChoice>(() => readChoice());
@@ -33,12 +45,12 @@ export function AppearanceSection(): ReactElement {
       </h2>
       <ChoiceGroup<DesignId>
         legend={t('appearance.design')}
-        value={choice.design ?? 'reps'}
+        value={choice.design ?? 'barbat'}
         options={DESIGN_IDS.map((value) => ({ value, label: t(`appearance.design.${value}`) }))}
         onChange={(design) => update({ ...choice, design })}
       />
       <ul className="design-previews" aria-hidden="true">
-        {Object.values(DESIGNS).map((design) => (
+        {previews.map((design) => (
           <li key={design.id}>
             <span>{t(`appearance.design.${design.id}`)}</span>
             {(['light', 'dark'] as const).map((mode) => (

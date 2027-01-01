@@ -19,8 +19,7 @@ const Brand = () => {
   const { choice, setChoice } = useAppearance();
   return (
     <>
-      <Text testID="design" onPress={() => setChoice({ ...choice, design: 'quiet-luxury' })} />
-      <Text testID="design-glass" onPress={() => setChoice({ ...choice, design: 'liquid-glass' })} />
+      <Text testID="design" onPress={() => setChoice({ ...choice, design: 'femeie' })} />
       <Text testID="brand">{colors.brand}</Text>
       <Text testID="ink">{colors.brandInk}</Text>
     </>
@@ -45,25 +44,22 @@ describe('accent section', () => {
     const set = jest.spyOn(AsyncStorage, 'setItem');
     await open();
     expect(screen.getByText('Culoare de accent')).toBeTruthy();
-    expect(radio('Verde').props.accessibilityState.selected).toBe(true);
-    for (const name of ['Verde', 'Roșu', 'Turcoaz']) {
+    expect(radio('Albastru').props.accessibilityState.selected).toBe(true);
+    for (const name of ['Albastru', 'Indigo', 'Turcoaz']) {
       expect(StyleSheet.flatten(radio(name).props.style)).toMatchObject({ width: 44, height: 44 });
     }
     expect(brand()).toBe(colors.brand);
-    await fireEvent.press(radio('Roșu'));
-    expect(radio('Roșu').props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(radio('Indigo'));
+    expect(radio('Indigo').props.accessibilityState.selected).toBe(true);
     expect(brand()).toBe(colors.accent);
     await fireEvent.press(radio('Turcoaz'));
     expect(brand()).toBe(colors.fresh);
-    await fireEvent.press(radio('Verde'));
+    await fireEvent.press(radio('Albastru'));
     expect(brand()).toBe(colors.brand);
     expect(set).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['quiet-luxury', 'design'],
-    ['liquid-glass', 'design-glass'],
-  ] as const)('light %s: the accents are numbered and a chosen one carries white text', async (_design, pick) => {
+  it('light Femeie: the accents take her colour names and keep the same text colour', async () => {
     await render(
       <SafeAreaProvider initialMetrics={inset}>
         <AppearanceProvider defaults={{ ...FALLBACK_DEFAULTS, mode: 'light' }}>
@@ -72,13 +68,13 @@ describe('accent section', () => {
         </AppearanceProvider>
       </SafeAreaProvider>,
     );
-    await fireEvent.press(screen.getByTestId(pick));
+    await fireEvent.press(screen.getByTestId('design'));
     const ink = () => screen.getByTestId('ink').props.children as string;
     const own = ink();
-    expect(screen.queryByRole('radio', { name: 'Verde' })).toBeNull();
-    await fireEvent.press(radio('Accent 2'));
-    expect(ink()).toBe('#ffffff');
-    await fireEvent.press(radio('Accent 1'));
+    expect(screen.queryByRole('radio', { name: 'Albastru' })).toBeNull();
+    await fireEvent.press(radio('Violet'));
+    expect(ink()).toBe(own);
+    await fireEvent.press(radio('Verde'));
     expect(ink()).toBe(own);
   });
 });

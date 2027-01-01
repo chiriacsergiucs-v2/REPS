@@ -53,7 +53,10 @@ jest.mock('@reps/domain-strength', () => ({
 }));
 jest.mock('@reps/domain-food', () => ({
   ...jest.requireActual('@reps/domain-food'),
-  foodData: { getFoodDay: jest.fn(async () => ({ ok: false, error: { kind: 'offline' } })) },
+  foodData: {
+    getFoodDay: jest.fn(async () => ({ ok: false, error: { kind: 'offline' } })),
+    getGoals: jest.fn(async () => ({ ok: true, value: [] })),
+  },
 }));
 jest.mock('@reps/domain-identity', () => ({
   ...jest.requireActual('@reps/domain-identity'),

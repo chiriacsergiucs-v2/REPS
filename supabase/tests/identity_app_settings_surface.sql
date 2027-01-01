@@ -2,7 +2,7 @@
 -- migration 20261231126300). Synthetic accounts only (FX-01).
 begin;
 \ir _helpers.psql
-select plan(7);
+select plan(8);
 
 select tap.new_account('e9150000-0000-4000-8000-0000000000a1', 'surface-admin@example.test');
 insert into private.admins (account_id) values ('e9150000-0000-4000-8000-0000000000a1');
@@ -11,7 +11,9 @@ create function tap.setv(p_value text) returns jsonb language sql as $$
     'select public.admin_set_app_setting(gen_random_uuid(), ''default_surface'', %L, %L::int)', p_value,
     (select revision from public.identity_app_settings where key = 'default_surface'))) -> 'value' $$;
 
-select is(tap.setv('solid') #>> '{value,value}', 'solid', 'control: the admin changes the surface');
+select is((select value from public.identity_app_settings where key = 'default_surface'), 'solid',
+  'the untouched default is solid (ADR-062, migration 20270101000100)');
+select is(tap.setv('glass') #>> '{value,value}', 'glass', 'control: the admin changes the surface');
 select is(tap.setv('outline') #>> '{value,value}', 'outline', 'admin_set_app_setting accepts outline');
 select is(tap.setv('neon') #>> '{error,code}', 'not_allowed', 'and still refuses another value');
 select ok(not has_column_privilege('authenticated', 'public.identity_app_settings', 'updated_by', 'SELECT'),

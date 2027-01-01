@@ -2,7 +2,7 @@ import type { DesignId } from '@reps/tokens/themes';
 import { memo, useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { useDesign, useSurfaceKind, useTheme } from './theme.tsx';
+import { useDesign, useTheme } from './theme.tsx';
 
 // The places of the web's page background (`ui-kit/base.css`).
 const GLOWS = [
@@ -12,35 +12,27 @@ const GLOWS = [
 ] as const;
 
 type Tone = (typeof GLOWS)[number]['tone'];
-/** `color` when the glow is not the theme's own tone. */
-type Strength = { dark: number; light: number; color?: string };
+type Strength = { dark: number; light: number };
 
-// The strengths of the web (`tokens.css` --ambient-*, `designs.css`): held low, so text on a card over the glow keeps 4.5:1.
-const OWN: Record<Tone, Strength> = {
-  accent: { dark: 0.2, light: 0.09 },
-  brand: { dark: 0.14, light: 0.24 },
-  fresh: { dark: 0.14, light: 0.18 },
+// The strengths of the web (`designs.css` --wash-*): held low, so text over the glow keeps 4.5:1.
+// The three washes of each design, from the Stitch drawings (ADR-062); the tones name the glow's place.
+const WASHES: Record<DesignId, Record<Tone, string>> = {
+  barbat: { accent: '#2563eb', brand: '#0d9488', fresh: '#4f46e5' },
+  femeie: { accent: '#e11d48', brand: '#9333ea', fresh: '#10b981' },
 };
-const STRENGTHS: Record<DesignId, Record<Tone, Strength> | null> = {
-  reps: OWN,
-  'quiet-luxury': null,
-  'liquid-glass': {
-    accent: { dark: 0.34, light: 0.16, color: '#4380d6' },
-    brand: { dark: 0.3, light: 0.2, color: '#77c9db' },
-    fresh: { dark: 0.18, light: 0.08, color: '#4380d6' },
-  },
-  'dark-titanium': OWN,
+const OPACITY: Record<Tone, Strength> = {
+  accent: { dark: 0.11, light: 0.22 },
+  brand: { dark: 0.11, light: 0.22 },
+  fresh: { dark: 0.09, light: 0.18 },
 };
 
 const fillOf = (gradient: string): string => `url(#${gradient})`;
 
-/** The colour behind the glass and outline surfaces; the solid one draws none. Decorative. */
+/** The watercolor washes behind every surface. Decorative. */
 export const Ambient = memo(function Ambient() {
   const theme = useTheme();
-  const surface = useSurfaceKind();
-  const strengths = STRENGTHS[useDesign()];
+  const washes = WASHES[useDesign()];
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  if (surface === 'solid' || !strengths) return null;
   return (
     <View
       pointerEvents="none"
@@ -51,10 +43,10 @@ export const Ambient = memo(function Ambient() {
       <Svg width="100%" height="100%">
         <Defs>
           {GLOWS.map(({ tone, cx, cy, rx, ry }) => {
-            const color = strengths[tone].color ?? theme.colors[tone];
+            const color = washes[tone];
             return (
               <RadialGradient key={tone} id={id + tone} cx={cx} cy={cy} rx={rx} ry={ry} fx={cx} fy={cy}>
-                <Stop offset="0" stopColor={color} stopOpacity={strengths[tone][theme.scheme]} />
+                <Stop offset="0" stopColor={color} stopOpacity={OPACITY[tone][theme.scheme]} />
                 <Stop offset="1" stopColor={color} stopOpacity={0} />
               </RadialGradient>
             );

@@ -1,5 +1,5 @@
 // The theme the components read (ADR-032, Task 705): one of the six token themes, dark glass by default. Components take
-// every colour, size and radius from it and never branch on the theme id; the bars and the page glow ask `useSurfaceKind`.
+// every colour, size and radius from it and never branch on the theme id; the card asks `useSurfaceKind`.
 import { DEFAULT_THEME_ID, themes, type NativeTheme, type ThemeId } from '@reps/tokens';
 import { applyDesign, type DesignId } from '@reps/tokens/themes';
 import { createContext, useContext, useMemo, type ComponentType, type ReactNode } from 'react';
@@ -27,7 +27,7 @@ export function useSurfaceKind(): 'glass' | 'solid' | 'outline' {
   return id.endsWith('outline') ? 'outline' : 'solid';
 }
 
-const DesignContext = createContext<DesignId>('reps');
+const DesignContext = createContext<DesignId>('barbat');
 
 /** The catalogue theme over the token theme (ADR-053): the page glow is the design's own. */
 export function useDesign(): DesignId {
@@ -43,23 +43,20 @@ export function ThemeProvider({
   themeId = DEFAULT_THEME_ID,
   blur = null,
   accent = 'brand',
-  design = 'reps',
+  design = 'barbat',
   children,
 }: {
   themeId?: ThemeId;
   blur?: BlurComponent | null;
   accent?: BarTone;
-  /** The catalogue theme over the token theme (ADR-053); `reps` is the token theme unchanged. */
+  /** The design over the token theme (ADR-062); `barbat` is the token theme unchanged. */
   design?: DesignId;
   children: ReactNode;
 }) {
   const theme = useMemo<NativeTheme>(() => {
     const base = applyDesign(themes[themeId], design);
     if (accent === 'brand') return base;
-    // Light catalogue themes: a chosen accent is darker than the brand, so the text on it is white (WCAG 1.4.3).
-    const whiteInk = base.scheme === 'light' && (design === 'quiet-luxury' || design === 'liquid-glass');
-    const brandInk = whiteInk ? '#ffffff' : base.colors.brandInk;
-    return { ...base, colors: { ...base.colors, brand: base.colors[accent], brandInk } };
+    return { ...base, colors: { ...base.colors, brand: base.colors[accent] } };
   }, [themeId, accent, design]);
   return (
     <ThemeContext.Provider value={theme}>

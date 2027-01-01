@@ -12,11 +12,13 @@ export function RestTimerCountdown({
   now,
   busy,
   onStop,
+  onAdjust,
 }: {
   run: WorkoutDraft['restTimerRun'];
   now: () => Parameters<typeof restCountdown>[0]['now'];
   busy: boolean;
   onStop: () => void;
+  onAdjust: (seconds: number) => void;
 }): ReactElement {
   const [tick, setTick] = useState(() => now());
   useEffect(() => {
@@ -45,9 +47,21 @@ export function RestTimerCountdown({
               : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
           </p>
           {busy ? null : (
-            <Button variant="secondary" onPress={onStop}>
-              {t('timer.stop')}
-            </Button>
+            <>
+              {countdown.done ? null : (
+                <>
+                  <Button variant="secondary" onPress={() => onAdjust(-15)}>
+                    {t('timer.less')}
+                  </Button>
+                  <Button variant="secondary" onPress={() => onAdjust(15)}>
+                    {t('timer.more')}
+                  </Button>
+                </>
+              )}
+              <Button variant="secondary" onPress={onStop}>
+                {t('timer.stop')}
+              </Button>
+            </>
           )}
         </div>
       ) : null}

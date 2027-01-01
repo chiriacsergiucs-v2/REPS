@@ -352,3 +352,58 @@ section.strength__superset {
 .strength__licence {
   white-space: pre-wrap;
 }
+
+/* Antrenament as drawn (ADR-062): header, exercise card, numbered set rows, logger. */
+.strength__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.strength__elapsed {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.strength__position {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.strength__sets--numbered {
+  counter-reset: set;
+}
+
+.strength__sets--numbered > .strength__set::before {
+  counter-increment: set;
+  content: counter(set);
+  min-width: var(--space-6);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.strength__others > summary {
+  font-weight: 700;
+}
+
+.strength__others > * + * {
+  margin-top: var(--space-4);
+}
+
+.strength__row > .strength__step {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.strength__step > .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.strength__step > .btn {
+  min-width: var(--target);
+}

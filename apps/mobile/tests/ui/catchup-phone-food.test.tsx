@@ -266,7 +266,7 @@ describe('meal and date through the search link (Task 904)', () => {
     await searchFor('iaurt');
     await press(/^Iaurt grecesc/);
     await type(t('food.form.portion'), '150');
-    await press(t('food.form.save'));
+    await press(t('food.form.saveTo', { meal: breakfast.label }));
     await waitFor(() => expect(food.saveFoodEntry).toHaveBeenCalledTimes(1));
     expect(sentTo(food.saveFoodEntry)).toMatchObject({ journalDate: DAY, mealSlotId: breakfast.id });
   });

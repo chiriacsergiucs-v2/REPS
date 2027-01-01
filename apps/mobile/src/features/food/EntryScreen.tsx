@@ -7,6 +7,7 @@
 // Task 745 adds the other modes of the same form, as the web's SCR-012 has them: edit (C-FO-02, an energy-only entry is
 // edited in the energy form), copy (C-FO-12, D-340: today's date, the source's inputs, `copiedFrom`), replace an
 // energy-only entry (C-FO-05, BR-013) and the optional nutrient fields (F-094). A stale revision shows the conflict choice.
+import { portionMacros } from '@reps/app-core/food-picked';
 import { t, type MessageKey } from '@reps/i18n';
 import { tSlot } from '@reps/i18n/w4food';
 import {
@@ -59,6 +60,7 @@ import { tFoodMarks } from '@reps/i18n/food-marks';
 import { CatalogSearch } from './CatalogSearch.tsx';
 import { RecentEntries } from './RecentEntries.tsx';
 import { EntryDetailsFields } from './EntryDetailsFields.tsx';
+import { PickedFood } from './PickedFood.tsx';
 import { emptyLabel, energyDraftOf, problemMessages } from './entry-form.ts';
 import { useEntrySource } from './use-entry-source.ts';
 import { foodRoutes } from '../routes.ts';
@@ -140,6 +142,7 @@ export function FoodEntryScreen({
     journalDate,
     entryZone: zone,
   });
+  const [mealLabel, setMealLabel] = useState<string | null>(null);
   const [details, setDetails] = useState<EntryDetailsDraft>({
     mealSlotId: FEATURE_F_038 ? mealSlotId : null,
     time: '',
@@ -321,6 +324,21 @@ export function FoodEntryScreen({
       {sourceKind === 'replace' && loaded.kind === 'ready' ? (
         <AppText color="muted">{t('food.form.replaces', { date: shortDate(loaded.entry.journalDate, today) })}</AppText>
       ) : null}
+      {FEATURE_F_103 ? (
+        <EntryDetailsFields
+          accountId={accountId}
+          online={online}
+          value={details}
+          onChange={(next) => {
+            setDirty(true);
+            setTimeError(undefined);
+            setDetails(next);
+          }}
+          disabled={locked}
+          timeError={timeError}
+          onMealLabel={setMealLabel}
+        />
+      ) : null}
       {tabs.length > 0 ? (
         <ChoiceGroup
           legend={tFoodMarks('food.add.legend')}
@@ -376,6 +394,15 @@ export function FoodEntryScreen({
             ].join(': ')}
           </AppText>
         </ConflictPanel>
+      ) : null}
+      {tab === 'manual' && isLabel && (product || portionMacros(label).length > 0) ? (
+        <PickedFood
+          draft={label}
+          measure={measure}
+          energy={preview}
+          locked={locked}
+          onPortion={(portionQuantity) => update({ portionQuantity })}
+        />
       ) : null}
       {tab === 'manual' ? (
         <>
@@ -503,20 +530,6 @@ export function FoodEntryScreen({
             onChange={(next) => update({ journalDate: next })}
             {...(dateProblem && showAll ? { errorText: dateProblem } : {})}
           />
-          {FEATURE_F_103 ? (
-            <EntryDetailsFields
-              accountId={accountId}
-              online={online}
-              value={details}
-              onChange={(next) => {
-                setDirty(true);
-                setTimeError(undefined);
-                setDetails(next);
-              }}
-              disabled={locked}
-              timeError={timeError}
-            />
-          ) : null}
           {blocked ? <StatusBanner tone="error" message={t(blocked)} /> : null}
           {cycle.state.kind === 'error' ? <StatusBanner tone="error" message={t(cycle.state.messageKey)} /> : null}
           {cycle.state.kind === 'saving' ? <StatusBanner message={t('state.saving')} /> : null}
@@ -527,7 +540,13 @@ export function FoodEntryScreen({
             </>
           ) : (
             <Button
-              label={t(sourceKind === 'edit' ? 'action.saveChanges' : 'food.form.save')}
+              label={
+                sourceKind === 'edit'
+                  ? t('action.saveChanges')
+                  : mealLabel
+                    ? t('food.form.saveTo', { meal: mealLabel })
+                    : t('food.form.save')
+              }
               disabled={cycle.state.kind === 'saving' || locked}
               onPress={onSave}
             />

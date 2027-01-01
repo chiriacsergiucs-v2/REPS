@@ -20,3 +20,15 @@ describe.each(PRESET_IDS)('%s', (id) => {
     expect(validateLayout(editablePreset(id, registry), registry).ok).toBe(true);
   });
 });
+
+test('Daily is ordered as the Astăzi drawing (ADR-062)', () => {
+  expect(PRESETS.daily.map(([type]) => type)).toEqual([
+    'food_today',
+    'add_food',
+    'workout_start',
+    'exercise_progress',
+    'trainer_note',
+    'goals_summary',
+    'water_today',
+  ]);
+});

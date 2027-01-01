@@ -20,8 +20,10 @@ export function EntryDetailsFields(props: {
   onChange: (value: EntryDetailsDraft) => void;
   disabled: boolean;
   timeError: string | undefined;
+  /** The chosen meal's name, for the add button; null with none chosen. */
+  onMealLabel?: (label: string | null) => void;
 }) {
-  const { accountId, online, value, onChange, disabled, timeError } = props;
+  const { accountId, online, value, onChange, disabled, timeError, onMealLabel } = props;
   const [slots, setSlots] = useState<MealSlot[] | null>(null);
   const [failed, setFailed] = useState<{ kind: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -37,6 +39,9 @@ export function EntryDetailsFields(props: {
       live = false;
     };
   }, [accountId, attempt, online]);
+
+  const mealLabel = slots?.find((slot) => slot.id === value.mealSlotId)?.label ?? null;
+  useEffect(() => onMealLabel?.(mealLabel), [mealLabel, onMealLabel]);
 
   const gone = slots !== null && value.mealSlotId !== null && !slots.some((slot) => slot.id === value.mealSlotId);
   return (

@@ -115,7 +115,9 @@ export function readTokens(json) {
   const font = json.type.families?.sans;
   if (typeof font !== 'string' || font === '') fail('type.families.sans is missing');
   const glassEdge = Object.fromEntries(THEME_IDS.map((id) => [id, parseEdge(shadows['glass-edge'][id], id)]));
-  return { colors, text, spacing, radius, glassBlur, shadows, font, glassEdge };
+  const displayFont = json.type.families?.display;
+  if (typeof displayFont !== 'string' || displayFont === '') fail('type.families.display is missing');
+  return { colors, text, spacing, radius, glassBlur, shadows, font, displayFont, glassEdge };
 }
 
 /** The source of src/native.ts, before formatting. */
@@ -246,15 +248,17 @@ export function renderThemesCss(designs) {
 
 /** The source of src/web.css, before formatting: dark glass is the default on :root, the other themes override it. */
 export function renderWeb(values) {
-  const { colors, text, spacing, radius, glassBlur, shadows, font } = values;
+  const { colors, text, spacing, radius, glassBlur, shadows, font, displayFont } = values;
   const names = Object.keys(colors);
   const same = names.filter((name) => THEME_IDS.every((id) => colors[name][id] === colors[name]['dark-glass']));
   const rule = (id) => {
     const isDefault = id === 'dark-glass';
     const lines = names
-      .filter((name) => !same.includes(name))
+      .filter((name) => !same.includes(name) && name !== 'brand')
       .filter((name) => isDefault || colors[name][id] !== colors[name]['dark-glass'])
       .map((name) => `  --${toKebab(name)}: ${colors[name][id]};`);
+    // The brand's own value under a second name: a chosen accent replaces --brand, and its swatch still needs it.
+    if (isDefault || colors.brand[id] !== colors.brand['dark-glass']) lines.push(`  --brand-own: ${colors.brand[id]};`);
     lines.push(`  --glass-edge: ${cssShadow(shadows['glass-edge'][id])};`);
     if (!id.endsWith('glass')) lines.push('  --glass-blur: none;');
     if (isDefault) lines.push(`  --glass-blur: blur(${glassBlur}px) saturate(180%);`);
@@ -263,11 +267,10 @@ export function renderWeb(values) {
   };
   const fixed = [
     '  /* The same in every theme */',
-    ...same.map((name) => `  --${toKebab(name)}: ${colors[name]['dark-glass']};`),
-    // The brand's own value under a second name: a chosen accent replaces --brand, and its swatch still needs it (Task 228).
-    `  --brand-own: ${colors.brand['dark-glass']};`,
+    ...same.filter((name) => name !== 'brand').map((name) => `  --${toKebab(name)}: ${colors[name]['dark-glass']};`),
     '',
     `  --font-sans: ${font.replace(/"/g, "'")};`,
+    `  --font-display: ${displayFont.replace(/"/g, "'")};`,
     ...Object.entries(text).flatMap(([name, style]) => [
       `  --text-${name}-size: ${cssTextLength(style.fontSize)};`,
       `  --text-${name}-line: ${cssTextLength(style.lineHeight)};`,
@@ -279,6 +282,10 @@ export function renderWeb(values) {
     ...Object.entries(radius).map(([name, v]) => `  --radius-${toKebab(name)}: ${cssLength(v)};`),
   ];
   const block = (id, lines) => `${THEME_RULES[id]} {\n${lines.join('\n')}\n}`;
+  // --brand sits apart so a chosen accent (data-accent) still replaces it.
+  const brandRules = THEME_IDS.filter(
+    (id) => id === 'dark-glass' || colors.brand[id] !== colors.brand['dark-glass'],
+  ).map((id) => `${THEME_RULES[id]}:not([data-accent]) {\n  --brand: ${colors.brand[id]};\n}`);
   return `/* Generated from packages/tokens/tokens.json by \`pnpm --filter @reps/tokens run generate\`. Do not edit.
    The Reps design-system tokens as CSS custom properties: six themes by the root attributes \`data-mode\` (light | dark)
    and \`data-surface\` (glass | solid | outline). With no attributes the page shows dark glass, the default (ADR-031, Task 714). */
@@ -288,6 +295,8 @@ ${block('dark-glass', [...rule('dark-glass'), '', ...fixed])}
 ${THEME_IDS.slice(1)
   .map((id) => block(id, rule(id)))
   .join('\n\n')}
+
+${brandRules.join('\n\n')}
 `;
 }
 

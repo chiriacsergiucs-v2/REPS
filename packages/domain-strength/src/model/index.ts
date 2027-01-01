@@ -60,7 +60,7 @@ export { EPLEY_MODEL, estimateForSet, estimateOneRepMax } from './estimate.ts';
 export { exerciseRecords } from './records.ts';
 export { exerciseProgress } from './progress.ts';
 export { convertLoad, convertLoadForDisplay, volumeLoad } from './load.ts';
-export { formatCountdown, restCountdown, validateDuration } from './rest-countdown.ts';
+export { formatCountdown, formatElapsed, restCountdown, validateDuration } from './rest-countdown.ts';
 export { calculatePlates, plateFormOf, type PlateForm, type PlatePairDraft } from './plate-form.ts';
 export { computePlateBreakdown, parsePairCount, reachableSums, type PlateInput } from './plates.ts';
 export { lastDayOf, monthGrid, monthOf } from './calendar.ts';

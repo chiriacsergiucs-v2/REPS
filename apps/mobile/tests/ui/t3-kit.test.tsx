@@ -114,7 +114,7 @@ describe('headings and errors (P5-97)', () => {
         <SectionCard title="Al doilea">{null}</SectionCard>
       </>,
       'light-outline',
-      'reps',
+      'barbat',
     );
     expect(screen.getByRole('header', { name: 'Primul' })).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Al doilea' })).toBeTruthy();
@@ -122,7 +122,7 @@ describe('headings and errors (P5-97)', () => {
 
   it('the kit error state is an alert, announced once', async () => {
     const state = { kind: 'error' as const, text: 'Nu s-a putut citi', retryLabel: 'Reîncearcă', onRetry: jest.fn() };
-    const view = await draw(<KitStateView state={state} />, 'light-outline', 'reps');
+    const view = await draw(<KitStateView state={state} />, 'light-outline', 'barbat');
     await view.rerender(
       <ThemeProvider themeId="light-outline">
         <KitStateView state={state} />
@@ -136,10 +136,10 @@ describe('headings and errors (P5-97)', () => {
     await draw(
       <DateField label="Data" initial="2026-12-01" value="" onChange={jest.fn()} errorText="Alege data." />,
       'light-outline',
-      'reps',
+      'barbat',
     );
     const field = screen.getByRole('button', { name: 'Data' });
-    expect(flat(field).borderColor).toBe(colours('light-outline', 'reps').error);
+    expect(flat(field).borderColor).toBe(colours('light-outline', 'barbat').error);
     expect(field.props.accessibilityHint).toBe('Alege data.');
   });
 });

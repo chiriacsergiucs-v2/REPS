@@ -51,16 +51,16 @@ describe.each(WIDTHS)('SCR-010 with a failed dashboard-sync chunk at %i px', (wi
     await new Promise((resolve) => setTimeout(resolve, 50));
     process.off('unhandledRejection', unhandled);
     expect(unhandled).not.toHaveBeenCalled();
-    // The default is the Daily Command Center (ADR-053): food first and the workout fifth, not the stored order.
+    // The default is the Daily Command Center (ADR-053): food first and the workout third, not the stored order.
     await screen.findByRole('region', { name: tWidgets('widgets.note.title') });
     expect(screen.getAllByRole('region').map((s) => within(s).getByRole('heading', { level: 2 }).textContent)).toEqual([
       t('journal.food.heading'),
-      tWidgets('widgets.goals.title'),
       tWidgets('widgets.addFood.title'),
-      tWidgets('widgets.water.title'),
       t('journal.workout.heading'),
       tWidgets('widgets.progress.title'),
       tWidgets('widgets.note.title'),
+      tWidgets('widgets.goals.title'),
+      tWidgets('widgets.water.title'),
     ]);
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryAllByRole('status').filter((status) => status.textContent)).toEqual([]);

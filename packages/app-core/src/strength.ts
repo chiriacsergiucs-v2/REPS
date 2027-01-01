@@ -87,3 +87,11 @@ export const toForm = (s: { loadValue: Decimal; loadUnit: LoadUnit; reps: number
   unit: s.loadUnit,
   reps: String(s.reps),
 });
+
+/** The typed number one step up or down (the logger's ± buttons, ADR-062); it never goes under zero. */
+export function stepTyped(raw: string, step: number, direction: 1 | -1): string {
+  const now = Number(raw.trim().replace(',', '.'));
+  if (raw.trim() === '' || !Number.isFinite(now)) return direction > 0 ? String(step).replace('.', ',') : raw;
+  const next = Math.round((now + direction * step) * 1000) / 1000;
+  return next < 0 ? raw : String(next).replace('.', ',');
+}

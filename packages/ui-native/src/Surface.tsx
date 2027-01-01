@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Platform, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useBlur, useTheme } from './theme.tsx';
+import { useBlur, useSurfaceKind, useTheme } from './theme.tsx';
 
 export type SurfaceProps = {
   children: ReactNode;
@@ -18,7 +18,7 @@ const withAlpha = (hex: string, opacity: number): string =>
     .padStart(2, '0')}`;
 
 /**
- * A card surface (Task 713). Solid themes: the fill and the border. Glass themes: the same translucent fill over a blur
+ * A card surface (Task 713). Solid themes: the fill, the border and a soft halo. Glass themes: the same translucent fill over a blur
  * (when the app gave the theme a blur component) with the glass edge from the tokens, a 1px inset highlight at the top
  * and the outer drop shadow. Text colours are the theme's, so ink and muted keep their token contrast over the blur.
  */
@@ -27,6 +27,8 @@ export function Surface({ children, style, radius = 'lg', borderColor }: Surface
   const Blur = useBlur();
   const edge = theme.glassEdge;
   const radiusValue = theme.radius[radius];
+  // A solid card has the soft halo of the drawings, in the design's own brand colour (ADR-062).
+  const halo = useSurfaceKind() === 'solid';
   // Android's blur view draws a flat tint, which would hide the colour behind the card: the translucent fill is the glass there.
   const drawBlur = theme.glass && Blur !== null && Platform.OS === 'ios';
   return (
@@ -49,6 +51,11 @@ export function Surface({ children, style, radius = 'lg', borderColor }: Surface
                   color: withAlpha(edge.shadow.color, edge.shadow.opacity),
                 },
               ],
+            }
+          : null,
+        halo
+          ? {
+              boxShadow: [{ offsetX: 0, offsetY: 12, blurRadius: 28, color: withAlpha(theme.colors.brand, 0.16) }],
             }
           : null,
         edge?.shadow

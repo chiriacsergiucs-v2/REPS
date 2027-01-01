@@ -10,12 +10,12 @@ type Slot = readonly [type: string, size: WidgetSize];
 export const PRESETS: Readonly<Record<PresetId, readonly Slot[]>> = {
   daily: [
     ['food_today', 'M'],
-    ['goals_summary', 'M'],
     ['add_food', 'S'],
-    ['water_today', 'S'],
     ['workout_start', 'M'],
     ['exercise_progress', 'L'],
     ['trainer_note', 'S'],
+    ['goals_summary', 'M'],
+    ['water_today', 'S'],
   ],
   training: [
     ['workout_start', 'M'],

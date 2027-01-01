@@ -11,6 +11,7 @@ export function TopBar({ signedIn }: { signedIn: boolean }): ReactElement {
   return (
     <header className="topbar">
       <a className="topbar__wordmark" href={href(PATHS.journal)} aria-label={t('shell.homeLink')}>
+        <Icon name="dumbbell" size={24} />
         {t('shell.wordmark')}
       </a>
       {signedIn ? (

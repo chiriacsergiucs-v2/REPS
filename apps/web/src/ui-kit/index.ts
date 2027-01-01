@@ -22,6 +22,8 @@ export { useDiscardGuard } from './DiscardGuard.tsx';
 export { LeaveGuardContext, useLeaveGuard, type LeaveGuard, type LeaveGuardRegistry } from './LeaveGuard.tsx';
 export { LineChart, type ChartPoint, type LineChartProps } from './LineChart.tsx';
 export { ListRow, type ListRowProps } from './ListRow.tsx';
+export { IconListRow, type IconListRowProps } from './IconListRow.tsx';
+export { HeroImage, type ArtName, type HeroImageProps } from './HeroImage.tsx';
 export { drawnFraction, MacroBar, type BarTone, type MacroBarProps } from './MacroBar.tsx';
 export { MenuButton, type MenuButtonProps } from './MenuButton.tsx';
 export { NumberField, type NumberFieldProps } from './NumberField.tsx';

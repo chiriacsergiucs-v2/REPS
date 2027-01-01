@@ -33,6 +33,20 @@ const PATHS = {
   barcode: 'M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14',
   pencil: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
+  utensils: 'M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M18 3c-2 1-3 4-3 7v3h3zM18 13v8',
+  star: 'M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z',
+  camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  flame: 'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 1 1 2 1 3 1-1 2-4 2-8z',
+  ticket: 'M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v10',
+  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  shield: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5',
+  file: 'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6',
+  history: 'M4 5v5h5M4.5 10a8 8 0 1 1 0 4M12 8v4l3 2',
+  target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
+  bookmark: 'M6 4h12v17l-6-4-6 4z',
+  lightbulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11z',
+  list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  scale: 'M12 4v16M8 20h8M4 7h16M4 7l-2 6a3 3 0 0 0 6 0zM20 7l-2 6a3 3 0 0 0 6 0z',
 } as const;
 
 export type IconName = keyof typeof PATHS;

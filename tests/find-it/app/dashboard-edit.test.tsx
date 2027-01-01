@@ -37,8 +37,8 @@ const GOALS = () => tWidgets('widgets.goals.title');
 /** The titles of the default home layout, the Daily Command Center (ADR-053), and its types. */
 const DAILY = () => [
   FOOD(),
-  tWidgets('widgets.addFood.title'),
   WORKOUT(),
+  tWidgets('widgets.addFood.title'),
   tWidgets('widgets.progress.title'),
   tWidgets('widgets.note.title'),
   tWidgets('widgets.water.title'),

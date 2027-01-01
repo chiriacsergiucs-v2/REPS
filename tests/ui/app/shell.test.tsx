@@ -55,7 +55,11 @@ describe('CMP-001 AppShell', () => {
   test('signed in, the shell shows the navigation and the account link', () => {
     at('/x');
     withApp(<AppShell>{null}</AppShell>, ACCOUNT);
-    expect(within(screen.getByRole('navigation')).getAllByRole('link')).toHaveLength(5);
+    // Four tabs; Conexiuni is opened from the account screen, not from the bar.
+    const tabs = within(screen.getByRole('navigation')).getAllByRole('link');
+    expect(tabs.map((link) => link.textContent)).toEqual(
+      (['nav.journal', 'nav.food', 'nav.workouts', 'nav.progress'] as const).map((key) => t(key)),
+    );
     expect(screen.getByRole('link', { name: t('nav.account') })).toBeTruthy();
   });
 

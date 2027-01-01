@@ -26,7 +26,9 @@ describe.each(WIDTHS)('SCR-060 at %i px', (width) => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Împins la piept' })).toBeTruthy();
     expectHeadingOutline();
     const item = (await screen.findByText('100 kg × 5')).closest('li') as HTMLElement;
-    expect(within(item).getByText(LABEL)).toBeTruthy();
+    expect(within(item).getByText(t('exerciseHistory.estimateShort'))).toBeTruthy();
+    // The model and its version are named once, below the sets of the same card.
+    expect(within(item.closest('.card') as HTMLElement).getByText(LABEL)).toBeTruthy();
     expect(within(item).getByText('116,67 kg')).toBeTruthy();
     // The raw set is stored unchanged: the estimate is computed on read and never written (D-497).
     expect(strength.sessions.size).toBe(1);
@@ -52,10 +54,12 @@ describe.each(WIDTHS)('SCR-060 at %i px', (width) => {
     renderStrength({ route: `/antrenamente/exercitiu/${bench.id}`, width, strength });
     await screen.findByText('100 kg × 12');
     // Only the 12-rep set carries an estimate: 100 × (1 + 12 / 30) = 140 kg.
-    // The records section repeats the label for the best estimate; the sets list carries it once, on the 12-rep set.
+    // The records section repeats the label for the best estimate; the sets list marks the 12-rep set alone and names
+    // the model once below it.
     const list = screen.getByRole('heading', { level: 2, name: t('exerciseHistory.sets') })
       .nextElementSibling as HTMLElement;
-    expect(within(list).getAllByText(LABEL)).toHaveLength(1);
+    expect(within(list).getAllByText(t('exerciseHistory.estimateShort'))).toHaveLength(1);
+    expect(within(list.closest('.card') as HTMLElement).getAllByText(LABEL)).toHaveLength(1);
     const item = screen.getByText('100 kg × 12').closest('li') as HTMLElement;
     expect(within(item).getByText('140 kg')).toBeTruthy();
     for (const raw of ['0 kg × 5', '100 kg × 0', '100 kg × 13', '80 kg × 6'])

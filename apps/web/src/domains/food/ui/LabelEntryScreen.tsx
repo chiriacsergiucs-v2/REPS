@@ -98,10 +98,15 @@ export interface LabelEntryScreenProps extends FoodContext {
   /** The search and recent tabs of a new entry (Task 263, F-102); passed only when enabled (ADR-015). */
   SearchTab?: ComponentType<{ onPick(product: CatalogProduct): void }> | undefined;
   /** `date` and `meal` are those of this screen, so the copy keeps them. */
-  RecentTab?: ComponentType<{ date: CivilDate | null; meal: Uuid | null }> | undefined;
+  RecentTab?: ComponentType<{ date: CivilDate | null; meal: Uuid | null; quick?: boolean }> | undefined;
+  /** The favourite and own-food tabs of a new entry (F-008, F-099); passed only when enabled. */
+  FavoriteTab?: ComponentType<MyTabProps> | undefined;
+  OwnTab?: ComponentType<MyTabProps> | undefined;
 }
 
-type AddTab = 'search' | 'recent' | 'manual';
+export type MyTabProps = { date: CivilDate | null; meal: Uuid | null; onPick(product: CatalogProduct): void };
+
+type AddTab = 'search' | 'recent' | 'favorite' | 'own' | 'manual';
 
 const PREPS: ReadonlyArray<PreparationState> = ['not_stated', 'as_sold', 'prepared'];
 const MEASURES: ReadonlyArray<PortionMeasure> = ['g', 'mL', 'serving'];
@@ -196,8 +201,14 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   const [rejecting, setRejecting] = useState(false);
   const [ownTab, setOwnTab] = useState<string>('manual');
   const tabs: ReadonlyArray<AddTab> =
-    mode.kind === 'new' && !props.product && (props.SearchTab || props.RecentTab)
-      ? [...(props.SearchTab ? (['search'] as const) : []), ...(props.RecentTab ? (['recent'] as const) : []), 'manual']
+    mode.kind === 'new' && !props.product && (props.SearchTab || props.RecentTab || props.FavoriteTab || props.OwnTab)
+      ? [
+          ...(props.SearchTab ? (['search'] as const) : []),
+          ...(props.RecentTab ? (['recent'] as const) : []),
+          ...(props.FavoriteTab ? (['favorite'] as const) : []),
+          ...(props.OwnTab ? (['own'] as const) : []),
+          'manual',
+        ]
       : [];
   const tab: AddTab = tabs.find((value) => value === (props.tab ?? ownTab)) ?? 'manual';
   const setTab = (next: AddTab) => {
@@ -327,6 +338,20 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
 
   const locked = cycle.locked || source.kind === 'loading';
 
+  // A catalog product chosen in a tab fills the form, which the person then checks and saves.
+  const pick = (picked: CatalogProduct) => {
+    setProduct(picked);
+    setDraft((d) => ({ ...shownNutrients(catalogDraft(picked, initialDate, zone)), journalDate: d.journalDate }));
+    setTouched(new Set());
+    setShowAll(false);
+    setBlockedNotice(null);
+    setDirty(true);
+    setTab('manual');
+    // The picked result is gone: the heading takes the focus.
+    headingRef.current?.focus();
+  };
+  const chosenDay = ((d) => (d.ok ? d.value : null))(parseCivilDate(draft.journalDate));
+
   const onSave = () => {
     if (!online) {
       // D-345: nothing is sent or stored; the values stay (AC-F017-08).
@@ -423,6 +448,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       <h1 ref={headingRef} tabIndex={-1} className="screen__title">
         {t(TITLE[mode.kind])}
       </h1>
+      {mode.kind === 'new' && mealLabel ? <span className="badge">{mealLabel}</span> : null}
       {mode.kind === 'replace' && source.kind === 'ready' ? (
         <p className="food__notice">{t('food.form.replaces', { date: shortDate(source.entry.journalDate, today) })}</p>
       ) : null}
@@ -437,29 +463,21 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
         />
       ) : null}
       {tab === 'search' && props.SearchTab ? (
-        <props.SearchTab
-          onPick={(picked) => {
-            setProduct(picked);
-            setDraft((d) => ({
-              ...shownNutrients(catalogDraft(picked, initialDate, zone)),
-              journalDate: d.journalDate,
-            }));
-            setTouched(new Set());
-            setShowAll(false);
-            setBlockedNotice(null);
-            setDirty(true);
-            setTab('manual');
-            // The picked result is gone: the heading takes the focus.
-            headingRef.current?.focus();
-          }}
-        />
+        <>
+          <props.SearchTab onPick={pick} />
+          {props.RecentTab ? (
+            <section className="card" aria-labelledby="add-quick">
+              <h2 id="add-quick">{tFoodMarks('food.add.quick')}</h2>
+              <props.RecentTab date={chosenDay} meal={details.mealSlotId} quick />
+            </section>
+          ) : null}
+        </>
       ) : null}
-      {tab === 'recent' && props.RecentTab ? (
-        <props.RecentTab
-          date={((d) => (d.ok ? d.value : null))(parseCivilDate(draft.journalDate))}
-          meal={details.mealSlotId}
-        />
+      {tab === 'recent' && props.RecentTab ? <props.RecentTab date={chosenDay} meal={details.mealSlotId} /> : null}
+      {tab === 'favorite' && props.FavoriteTab ? (
+        <props.FavoriteTab date={chosenDay} meal={details.mealSlotId} onPick={pick} />
       ) : null}
+      {tab === 'own' && props.OwnTab ? <props.OwnTab date={chosenDay} meal={details.mealSlotId} onPick={pick} /> : null}
       {product && tab === 'manual' ? (
         <p className="food__notice">{[t('food.catalog.check'), t('food.catalog.attribution')].join(' ')}</p>
       ) : null}
@@ -698,8 +716,12 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
             />
           </div>
           <SaveStatus state={cycle.state} />
+          {/* A blocked press announces the problem (AC-F014-02); the field shows it, so this copy is not drawn twice. */}
           {blockedNotice ? (
-            <p role="alert" className="field__error">
+            <p
+              role="alert"
+              className={firstProblem && blockedNotice === problems[firstProblem] ? 'visually-hidden' : 'field__error'}
+            >
               {t(blockedNotice)}
             </p>
           ) : null}

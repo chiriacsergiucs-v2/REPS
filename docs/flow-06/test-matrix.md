@@ -50,8 +50,9 @@
 
 ## CI stages
 
-`.github/workflows/ci.yml` has two jobs: `changes` classifies the diff, then `verify` runs S0-S5 as sequential steps
-with one install, each only when the diff affects it (owner request 2026-12-28, D-726). A weekly scheduled run and a
+`.github/workflows/ci.yml`: `changes` classifies the diff; `verify` runs S0-S5 as sequential steps, each only when the
+diff affects it (owner request 2026-12-28, D-726), except S2, which the `ui` job runs in three shards that `verify`
+requires (D-737). A weekly scheduled run and a
 manual run check everything; S5 stays paused on the scheduled run (G-124). A merge with exactly the files its pull request's
 green run tested is not checked again (D-736). Since 2026-12-30 (owner decision) the docs,
 agent-file, id, quarantine, Maestro, native-theme and dashboard checks and the size comparison are not in `verify`: they

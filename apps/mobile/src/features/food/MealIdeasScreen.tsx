@@ -19,6 +19,7 @@ import {
   BackControl,
   Button,
   ChoiceGroup,
+  HeroImage,
   List,
   ListRow,
   Screen,
@@ -90,6 +91,7 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
       <AppText variant="title" accessibilityRole="header">
         {t('food.ideas.title')}
       </AppText>
+      <HeroImage art="idei-de-mese" variant="banner" />
       <AppText>{t('food.ideas.intro')}</AppText>
       {ideas?.kind === 'noGoal' ? null : (
         <>
@@ -148,13 +150,21 @@ function Found({ result, filtered }: { result: MealIdeasResult; filtered: boolea
               <ListRow
                 key={idea.id}
                 title={idea.title}
-                subtitle={pluralText(
-                  t('food.ideas.portions', {
-                    energy: energyText(idea.energyPerPortion, idea.energyUnit),
-                    n: String(idea.portions),
-                  }),
-                  idea.portions,
-                )}
+                subtitle={[
+                  pluralText(
+                    t('food.ideas.portions', {
+                      energy: energyText(idea.energyPerPortion, idea.energyUnit),
+                      n: String(idea.portions),
+                    }),
+                    idea.portions,
+                  ),
+                  idea.cookMinutes === null ? null : t('food.ideas.minutes', { n: String(idea.cookMinutes) }),
+                  idea.costLevel === null
+                    ? null
+                    : t('food.ideas.costBadge', { cost: t(`food.ideas.cost.${idea.costLevel}`).toLowerCase() }),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               />
             ))}
           </List>

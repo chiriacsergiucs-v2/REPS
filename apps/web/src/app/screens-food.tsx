@@ -29,6 +29,8 @@ import {
   foodRecent,
   RatingControl,
   RecentEntries,
+  EntryServings,
+  MyFoodsTab,
   type CatalogFavourites,
   type FoodContext,
   type FoodReference,
@@ -104,6 +106,7 @@ import {
   WaterSection,
   type CatalogProduct,
   type LabelEntryMode,
+  type MyTabProps,
   type ReportRows,
 } from '../domains/food/index.ts';
 import { parseUuid, type Uuid } from '@reps/shared/ids';
@@ -247,13 +250,14 @@ const SearchTab: ComponentType<{ onPick(product: CatalogProduct): void }> | unde
       }
     : undefined;
 /** The recent tab: a choice opens the copy form, so also behind F-032. */
-const RecentTab: ComponentType<{ date: CivilDate | null; meal: Uuid | null }> | undefined =
+const RecentTab: ComponentType<{ date: CivilDate | null; meal: Uuid | null; quick?: boolean }> | undefined =
   __FEATURE_F_102__ && __FEATURE_F_032__
-    ? function AddRecentTab({ date, meal }) {
+    ? function AddRecentTab({ date, meal, quick }) {
         const ctx = useFoodContext();
         if (!ctx) return null;
         return (
           <RecentEntries
+            {...(quick ? { quick } : {})}
             recent={foodRecent}
             today={ctx.today}
             onPick={(entry) =>
@@ -262,6 +266,31 @@ const RecentTab: ComponentType<{ date: CivilDate | null; meal: Uuid | null }> | 
           />
         );
       }
+    : undefined;
+
+/** The favourite and own-food tabs of the add screen (Watercolor design). */
+const myTab = (kind: 'favorite' | 'own'): ComponentType<MyTabProps> =>
+  function AddMyTab({ date, meal, onPick }) {
+    const ctx = useFoodContext();
+    if (!ctx) return null;
+    return (
+      <MyFoodsTab
+        {...ctx}
+        today={date ?? ctx.today}
+        kind={kind}
+        meal={meal}
+        onPick={onPick}
+        {...(__FEATURE_F_099__ ? { personalFoods: foodPersonalFoods } : {})}
+        {...(__FEATURE_F_008__ ? { favourites: foodFavourites } : {})}
+      />
+    );
+  };
+const FavoriteTab = __FEATURE_F_102__ && __FEATURE_F_008__ ? myTab('favorite') : undefined;
+const OwnTab = __FEATURE_F_102__ && __FEATURE_F_099__ ? myTab('own') : undefined;
+
+const EntryServingsSlot: ComponentType<FoodContext & { foodId: Uuid }> | undefined =
+  __FEATURE_F_030__ && __FEATURE_F_099__
+    ? (props) => <EntryServings {...props} personalFoods={foodPersonalFoods} servings={foodServings} />
     : undefined;
 
 function DayRoute({ date }: { date: string }): ReactElement | null {
@@ -334,6 +363,8 @@ function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
       {...ctx}
       SearchTab={SearchTab}
       RecentTab={RecentTab}
+      FavoriteTab={FavoriteTab}
+      OwnTab={OwnTab}
       mode={mode}
       tab={new URLSearchParams(search).get(TAB_PARAM)}
       onTab={(tab) => {
@@ -972,6 +1003,7 @@ function EntryRoute({ id }: { id: string }): ReactElement | null {
       MealSlot={EntryMealSlot}
       FavouriteSlot={FavouriteSlot}
       RatingSlot={RatingSlot}
+      ServingsSlot={EntryServingsSlot}
     />
   );
 }

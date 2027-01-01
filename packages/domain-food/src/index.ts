@@ -84,6 +84,7 @@ export { foodData, type FoodData, type FoodDay, type RepeatError } from './data/
 export {
   analyseNutrients,
   composeNutritionReport,
+  dailyMacroAverages,
   type NutrientTotal,
   type NutritionReport,
   type NutritionReportResult,

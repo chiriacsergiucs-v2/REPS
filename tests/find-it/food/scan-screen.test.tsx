@@ -7,7 +7,7 @@ import { t } from '@reps/i18n';
 import type { CatalogProduct, MealSlot } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
-import { catalogReads, foodMealSlots } from '../../../apps/web/src/domains/food/index.ts';
+import { catalogReads, foodMealSlots, foodPersonalFoods } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood, type FakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 
@@ -48,6 +48,8 @@ beforeEach(() => {
   // jsdom plays nothing: the video reports a ready frame so the scan reads it.
   vi.spyOn(HTMLMediaElement.prototype, 'readyState', 'get').mockReturnValue(4);
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+  // F-028 asks the own foods before the catalog.
+  vi.spyOn(foodPersonalFoods, 'listPersonalFoods').mockImplementation(async () => ok([]));
   vi.spyOn(foodMealSlots, 'listMealSlots').mockImplementation(async () => ok(SLOTS));
 });
 

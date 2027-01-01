@@ -42,10 +42,17 @@ describe('LineChart', () => {
       <LineChart title="Energie pe zi" xLabel="Ziua" yLabel="Energie" points={points} fractionDigits={1} />,
     );
     const axis = [...container.querySelectorAll('svg text')].map((node) => node.textContent);
-    // niceMax(2500.5) = 5000: ticks 0, 1666.7, 3333.3, 5000 in ro-RO
-    expect(axis).toEqual(expect.arrayContaining(['0', '1.666,7', '3.333,3', '5.000']));
+    // Round steps around the data: 0, 1000, 2000, 3000 in ro-RO.
+    expect(axis).toEqual(expect.arrayContaining(['0', '1.000', '2.000', '3.000']));
     expect(axis).toEqual(expect.arrayContaining(['1 dec.', '3 dec.']));
     expect(axis.some((text) => /\d\.\d{1,2}$/.test(text ?? ''))).toBe(false);
+    cleanup();
+    // A step of 2,5 shows the decimal comma.
+    const small = render(
+      <LineChart title="a" xLabel="x" yLabel="y" points={[{ label: 'l', value: 9 }]} fractionDigits={1} />,
+    );
+    const ticks = [...small.container.querySelectorAll('svg text')].map((node) => node.textContent);
+    expect(ticks).toEqual(expect.arrayContaining(['0', '2,5', '5', '7,5', '10']));
   });
 
   test('QG-16 the table holds every value with its label, formatted in ro-RO', () => {

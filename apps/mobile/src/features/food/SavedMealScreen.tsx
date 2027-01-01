@@ -27,6 +27,7 @@ import { type Note } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { energyText, entriesText, entryName, portionText } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
+import { ScreenHeader } from './ScreenHeader.tsx';
 
 type Common = { accountId: AccountId; online: boolean; zone: IanaZone; today: CivilDate; date: CivilDate };
 
@@ -77,9 +78,7 @@ function SavedMeals(props: Common) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title" accessibilityRole="header">
-        {t('food.savedMeal.title')}
-      </AppText>
+      <ScreenHeader title={t('food.savedMeal.title')} art="mese-salvate" />
       <DateField
         label={t('food.savedMeal.logTo')}
         value={logDate}

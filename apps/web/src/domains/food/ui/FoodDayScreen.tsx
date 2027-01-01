@@ -269,6 +269,16 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   const watchRemoval = useFocusAfterRemoval();
+  // A moved entry is drawn again under its new meal, which drops the focus: it returns to the row's menu.
+  const movedEntry = useRef<FoodEntry['id'] | null>(null);
+  useEffect(() => {
+    const id = movedEntry.current;
+    if (id === null || load.kind !== 'ready') return;
+    movedEntry.current = null;
+    if (document.activeElement === document.body) {
+      document.querySelector<HTMLElement>(`[data-entry="${id}"] button`)?.focus();
+    }
+  }, [load]);
   useEffect(() => {
     let live = true;
     void data.getFoodDay({ date, accountId }).then((day) => {
@@ -351,6 +361,7 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
           onClose={(moved) => {
             setMoving(null);
             if (!moved) return;
+            movedEntry.current = entry.id;
             toast.show({ tone: 'ok', text: tSlot('food.meals.slotSaved') });
             reload();
           }}

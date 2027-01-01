@@ -5,13 +5,14 @@ import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, Button, Screen } from '@reps/ui-native';
+import { BackControl, Button, Screen } from '@reps/ui-native';
 import { useState } from 'react';
-import { FEATURE_F_008, FEATURE_F_101 } from '../feature-constants.ts';
+import { FEATURE_F_008, FEATURE_F_015, FEATURE_F_101 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
 import { CatalogSearch } from './CatalogSearch.tsx';
 import { FoodEntryScreen } from './EntryScreen.tsx';
+import { ScreenHeader } from './ScreenHeader.tsx';
 
 export function CatalogSearchScreen({ date, mealSlotId }: { date: CivilDate | null; mealSlotId: Uuid | null }) {
   const { accountId, online, today } = useJournalContext();
@@ -22,11 +23,18 @@ export function CatalogSearchScreen({ date, mealSlotId }: { date: CivilDate | nu
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title">{t('food.catalog.search.title')}</AppText>
+      <ScreenHeader title={t('food.catalog.search.title')} art="cauta-un-produs" />
       <CatalogSearch
         onPick={setProduct}
         marks={FEATURE_F_008 && accountId !== null ? { accountId, online } : undefined}
       />
+      {FEATURE_F_015 ? (
+        <Button
+          variant="secondary"
+          label={t('food.scan.open')}
+          onPress={() => foodRoutes.scan(date ?? today, mealSlotId ?? undefined)}
+        />
+      ) : null}
       {FEATURE_F_101 ? (
         <Button variant="secondary" label={tFoodMarks('food.compare.title')} onPress={foodRoutes.compare} />
       ) : null}

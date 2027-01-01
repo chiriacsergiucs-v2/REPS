@@ -55,8 +55,8 @@ export const NAV_ITEMS: ReadonlyArray<NavItem> = [
 const TAB_OF: Readonly<Record<string, string>> = {
   [PATHS.weekly]: PATHS.journal,
   [PATHS.history]: PATHS.journal,
-  [PATHS.invitation]: '/conexiuni',
-  '/partajare': '/mancare',
+  ...(__FEATURE_F_020__ ? { [PATHS.invitation]: '/conexiuni' } : {}),
+  ...(__FEATURE_F_017__ ? { '/partajare': '/mancare' } : {}),
 };
 
 /** `aria-current` matching by path prefix (`/mancare/2026-12-07` keeps "Mâncare" current), child routes by `TAB_OF`. */

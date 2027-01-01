@@ -9,7 +9,7 @@
       "Bash(pnpm check:refs)",
       "Bash(pnpm check:coverage)",
       "Bash(pnpm check:ids)",
-      "Bash(pnpm exec vitest related:*)",
+      "Bash(pnpm test:changed:*)",
       "Bash(pnpm test:unit)",
       "Bash(pnpm test:ui)",
       "Bash(pnpm test)",

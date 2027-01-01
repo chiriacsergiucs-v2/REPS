@@ -267,7 +267,8 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       </div>
       <DateStepper mode="day" value={date} today={today} onChange={setDate} />
       <div className="btn-group btn-group--stack">
-        <Button variant="primary" onPress={() => openAsking(null)} buttonRef={addButton}>
+        {/* The sheet's save button is the one solid button while the form is open. */}
+        <Button variant={form ? 'secondary' : 'primary'} onPress={() => openAsking(null)} buttonRef={addButton}>
           {tActivity('activity.add')}
         </Button>
       </div>

@@ -10,14 +10,26 @@ import { foodData, type FoodEntry } from '@reps/domain-food';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { formatCivilDate } from '@reps/i18n';
-import { AppText, BackControl, Button, Screen, StatusBanner, TextButton, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Button,
+  HeroImage,
+  Screen,
+  StatusBanner,
+  Surface,
+  TextButton,
+  useTheme,
+} from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
+import { tFoodMarks } from '@reps/i18n/food-marks';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
-import { FEATURE_F_008, FEATURE_F_103, FEATURE_F_104 } from '../feature-constants.ts';
+import { FEATURE_F_008, FEATURE_F_030, FEATURE_F_103, FEATURE_F_104 } from '../feature-constants.ts';
 import { MealSlotPicker } from './MealSlotPicker.tsx';
+import { EntryServings } from './EntryServings.tsx';
 import { EntryFavourite } from './FavouriteStar.tsx';
 import { RatingControl } from './RatingControl.tsx';
 import {
@@ -84,7 +96,7 @@ type Load =
 
 export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   const theme = useTheme();
-  const { accountId, online, today } = useJournalContext();
+  const { accountId, online, today, zone } = useJournalContext();
   // The result is stored with the entry and account it belongs to; another key reads as loading.
   const [stored, setStored] = useState<{ key: string; load: Load }>({ key: '', load: { kind: 'loading' } });
   const [copiedFrom, setCopiedFrom] = useState<{ key: string; entry: FoodEntry } | null>(null);
@@ -147,7 +159,8 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   const confirmDelete = (entryNow: FoodEntry) => {
     setMessage(null);
     if (!online) return setMessage('error.offlineWrite');
-    Alert.alert(t('food.delete.title'), undefined, [
+    const named = `${entryName(entryNow)} · ${energyText(entryNow.energyValue, entryNow.energyUnit)}`;
+    Alert.alert(t('food.delete.title'), named, [
       { text: t('action.cancel'), style: 'cancel' },
       { text: t('action.delete'), style: 'destructive', onPress: () => once(() => write(entryNow, true)) },
     ]);
@@ -190,14 +203,20 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => foodRoutes.day(entry.journalDate)} />
+      <HeroImage art="detalii-intrare" variant="thumb" />
+      <AppText variant="caption" color="muted">
+        {tFoodMarks('food.detail.overline')}
+      </AppText>
       <AppText accessibilityRole="header" variant="title">
         {entryName(entry)}
       </AppText>
-      <AppText>
-        {entry.route === 'energy_only'
-          ? `${energyText(entry.energyValue, entry.energyUnit)} · ${t('food.entry.energyOnly')}`
-          : energyText(entry.energyValue, entry.energyUnit)}
-      </AppText>
+      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+        <AppText variant="display">
+          {entry.route === 'energy_only'
+            ? `${energyText(entry.energyValue, entry.energyUnit)} · ${t('food.entry.energyOnly')}`
+            : energyText(entry.energyValue, entry.energyUnit)}
+        </AppText>
+      </Surface>
       {FEATURE_F_008 && entry.catalogProductId && !deleted ? (
         <EntryFavourite
           key={entry.id}
@@ -253,6 +272,16 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
         />
       ) : null}
       <NutrientList protein={entry.proteinPerBasis} fat={entry.fatPerBasis} carbs={entry.carbohydratePerBasis} />
+      {FEATURE_F_030 && entry.personalFoodId && !deleted ? (
+        <EntryServings
+          key={entry.id}
+          foodId={entry.personalFoodId}
+          accountId={accountId}
+          online={online}
+          today={today}
+          zone={zone}
+        />
+      ) : null}
       {message ? <StatusBanner tone="error" message={t(message)} /> : null}
       {deleted ? null : (
         <View style={{ gap: theme.spacing.space2 }}>

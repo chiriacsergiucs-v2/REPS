@@ -23,11 +23,18 @@ export const roFoodCatalog = {
     'Date din Open Food Facts (licența ODbL), USDA FoodData Central și instrucțiunea alimentară L-12.',
   'food.catalog.check': 'Verifică valorile cu eticheta produsului înainte de a salva.',
   'food.scan.title': 'Scanează codul de bare',
+  'food.scan.active': 'Activ',
   'food.scan.open': 'Scanează codul de bare',
   'food.scan.forMeal': 'Scanează un produs pentru {slot}',
   'food.scan.hint': 'Ține codul de bare în fața camerei.',
   'food.scan.video': 'Imaginea camerei',
   'food.scan.looking': 'Se caută produsul…',
+  'food.scan.cameraDenied':
+    'Aplicația nu are acces la cameră. Permite camera din setările telefonului sau introdu datele de pe etichetă.',
+  // The system's permission questions on the phone (app.config.ts).
+  'food.scan.permission.camera':
+    'Reps folosește camera ca să citească codul de bare al unui produs și să facă fotografii pentru un raport despre el.',
+  'food.scan.permission.photos': 'Reps citește fotografiile pe care le alegi pentru un raport despre un produs.',
   'food.scan.again': 'Scanează din nou',
   'food.facts.per100': 'La 100 g',
   'food.facts.fiber': 'Fibre {value} g',

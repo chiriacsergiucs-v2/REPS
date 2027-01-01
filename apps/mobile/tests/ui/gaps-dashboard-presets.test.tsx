@@ -61,15 +61,7 @@ jest.mock('../../src/features/strength/WorkoutsScreen.tsx', () => ({
   WorkoutsScreen: ({ summary }: { summary: unknown }) => summary,
 }));
 
-const DAILY = [
-  'food_today',
-  'add_food',
-  'workout_start',
-  'exercise_progress',
-  'trainer_note',
-  'goals_summary',
-  'water_today',
-];
+const DAILY = ['food_today', 'add_food', 'workout_start', 'exercise_progress', 'trainer_note', 'water_today'];
 const headers = () => screen.getAllByRole('header').map((h) => String(h.props.children));
 const open = (ui: React.ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
 
@@ -83,42 +75,16 @@ describe('dashboard presets on the phone', () => {
     await open(<JournalScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: t('dashboard.edit') }));
     await fireEvent.press(screen.getByRole('button', { name: tWidgets('dashboard.preset.training') }));
-    expect(headers().slice(1)).toEqual([
-      'workout_start',
-      'trainer_note',
-      'workout_calendar',
-      'exercise_progress',
-      'food_today',
-      'goals_summary',
-      'water_today',
-    ]);
+    expect(headers().slice(1)).toEqual(['workout_start', 'exercise_progress', 'trainer_note']);
     await fireEvent.press(screen.getByRole('button', { name: tWidgets('dashboard.preset.progress') }));
-    expect(headers().slice(1)).toEqual([
-      'workout_calendar',
-      'exercise_progress',
-      'water_today',
-      'food_today',
-      'goals_summary',
-      'workout_start',
-      'trainer_note',
-    ]);
+    expect(headers().slice(1)).toEqual(['workout_calendar', 'exercise_progress', 'workout_start']);
     await fireEvent.press(screen.getByRole('button', { name: tWidgets('dashboard.preset.daily') }));
     expect(headers().slice(1)).toEqual(DAILY);
   });
 
   it('Training First sits under the workouts, without the start card', async () => {
     await open(<WorkoutsRoute />);
-    await waitFor(() =>
-      expect(headers()).toEqual([
-        'estimated_1rm',
-        'trainer_note',
-        'workout_calendar',
-        'exercise_progress',
-        'food_today',
-        'goals_summary',
-        'water_today',
-      ]),
-    );
+    await waitFor(() => expect(headers()).toEqual(['exercise_progress', 'trainer_note']));
   });
 
   it('the Progres tab shows Progress Hub, with the latest 1RM in place of a choice', async () => {
@@ -129,11 +95,7 @@ describe('dashboard presets on the phone', () => {
         'workout_calendar',
         'exercise_progress',
         'estimated_1rm',
-        'water_today',
-        'food_today',
-        'goals_summary',
         'workout_start',
-        'trainer_note',
       ]),
     );
     expect(await screen.findByText(tWidgets('widgets.oneRm.unset'))).toBeTruthy();

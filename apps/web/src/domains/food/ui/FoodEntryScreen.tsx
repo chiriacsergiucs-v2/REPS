@@ -13,7 +13,9 @@ import {
   readFailureText,
   StatusTag,
   useFocusWhenLost,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
+import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import type { FoodEntry } from '@reps/domain-food/model';
@@ -47,6 +49,8 @@ export interface FoodEntryScreenProps extends FoodContext {
   /** The favourite star (Task 259, F-008) and the rating (Task 268, F-104) of a logged catalog food. */
   FavouriteSlot?: ComponentType<FoodContext & { reference: FoodReference; name: string }> | undefined;
   RatingSlot?: ComponentType<FoodContext & { reference: FoodReference }> | undefined;
+  /** The measured servings of the own food the entry was made from (F-030); absent while it is off. */
+  ServingsSlot?: ComponentType<FoodContext & { foodId: Uuid }> | undefined;
 }
 
 /** CMP-107 NutrientList: null is "necunoscut" (BR-008). Values are grams per label basis as the client entered them. */
@@ -239,10 +243,16 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
   return (
     <div ref={screen} className="screen food">
       {backButton}
-      <h1 tabIndex={-1} className="screen__title">
-        {title}
-      </h1>
-      <p className="food__row">
+      <div className="screen-header">
+        <HeroImage art="detalii-intrare" variant="thumb" />
+        <div className="screen-header__text">
+          <span className="badge">{tFoodMarks('food.detail.overline')}</span>
+          <h1 tabIndex={-1} className="screen__title">
+            {title}
+          </h1>
+        </div>
+      </div>
+      <p className="card food__summary-head">
         <span className="food__energy">{energyText(entry.energyValue, entry.energyUnit)}</span>
         {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
       </p>
@@ -277,6 +287,9 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
         <props.MealSlot {...props} entry={entry} onEntry={(next) => setLoad({ kind: 'ready', entry: next })} />
       ) : null}
       <NutrientList protein={entry.proteinPerBasis} fat={entry.fatPerBasis} carbs={entry.carbohydratePerBasis} />
+      {props.ServingsSlot && entry.personalFoodId && !deleted ? (
+        <props.ServingsSlot {...props} foodId={entry.personalFoodId} />
+      ) : null}
       {message ? (
         <p role="alert" className="field__error">
           {t(message)}
@@ -335,6 +348,7 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
       <ConfirmDialog
         open={confirm}
         title={t('food.delete.title')}
+        body={`${title} · ${energyText(entry.energyValue, entry.energyUnit)}`}
         confirmLabel={t('action.delete')}
         cancelLabel={t('action.cancel')}
         tone="danger"

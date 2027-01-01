@@ -399,7 +399,12 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
         ) : null}
       </BottomSheet>
       <div className="card">
-        <h2 className="card__title">{tActivity('activity.listTitle')}</h2>
+        <div className="strength__block-head">
+          <h2 className="card__title">{tActivity('activity.listTitle')}</h2>
+          {Array.isArray(entries) && entries.length > 0 ? (
+            <span className="strength__badge">{String(entries.length)}</span>
+          ) : null}
+        </div>
         {entries === 'loading' ? <LoadingState rows={2} /> : null}
         {entries === 'failed' ? (
           <ReadError text={tActivity('activity.loadFailed')} onRetry={() => void load(date)} />

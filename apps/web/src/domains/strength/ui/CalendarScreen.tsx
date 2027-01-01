@@ -175,7 +175,14 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
       <section className="strength__chosen" aria-live="polite">
         {chosen ? (
           <>
-            <h2>{formatCivilDate(chosen, 'long')}</h2>
+            <h2>
+              {Array.isArray(sessions) && sessions.length > 0
+                ? pluralText(
+                    t('calendar.dayCount', { date: formatCivilDate(chosen, 'long'), n: String(sessions.length) }),
+                    sessions.length,
+                  )
+                : formatCivilDate(chosen, 'long')}
+            </h2>
             {sessions === 'loading' ? <LoadingState rows={1} /> : null}
             {sessions === 'failed' ? (
               <ReadError

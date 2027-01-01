@@ -36,4 +36,4 @@ export { MIN_TARGET } from './target.ts';
 export { TextField, type TextFieldProps } from './TextField.tsx';
 export { ToggleRow, type ToggleRowProps } from './ToggleRow.tsx';
 export { WeekStrip, type WeekDay, type WeekStripProps } from './WeekStrip.tsx';
-export { statusBarStyle, ThemeProvider, useBlur, useTheme, type BlurComponent } from './theme.tsx';
+export { statusBarStyle, ThemeProvider, useBlur, useDesign, useTheme, type BlurComponent } from './theme.tsx';

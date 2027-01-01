@@ -1,7 +1,7 @@
 // SCR-020 Workouts (F-018, F-019; screens.md): start or continue the one workout draft, the unconfirmed-draft card, and
 // the history of confirmed sessions, newest first. A second start while a draft exists opens SCR-029 (D-315).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { t, type MessageKey } from '@reps/i18n';
+import { t, type MessageKey, formatTime } from '@reps/i18n';
 import { draftRoutineOf, durationText, exercisesText, routineOfDay } from '@reps/app-core/strength';
 import type { RoutineServer } from '@reps/domain-strength';
 import { tActivity } from '@reps/i18n/activity';
@@ -254,6 +254,7 @@ export function WorkoutsScreen({
                   title={s.routineName ?? dayTitle(s.sessionDate, today)}
                   meta={[
                     s.routineName ? dayTitle(s.sessionDate, today) : null,
+                    s.durationSeconds ? formatTime(s.confirmedAt, ctx.zone) : null,
                     sessionExerciseNames(s.sets),
                     exercisesText(s.sets),
                     setsText(s.sets.length),

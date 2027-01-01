@@ -53,6 +53,7 @@ import {
   TextField,
   useTheme,
   HeroImage,
+  useDesign,
 } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
@@ -240,6 +241,7 @@ type Panel =
   | null;
 
 export function ActiveWorkoutScreen() {
+  const design = useDesign();
   const theme = useTheme();
   const { accountId, online, now, zone } = useJournalContext();
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
@@ -750,7 +752,9 @@ export function ActiveWorkoutScreen() {
           })}
         </AppText>
       )}
-      {chosen === null ? null : <HeroImage art="original-b-work" variant="banner" />}
+      {chosen === null ? null : (
+        <HeroImage art={design === 'femeie' ? 'original-f-work' : 'original-b-work'} variant="banner" />
+      )}
       {shownFirst.map(block)}
 
       {undo && !readOnly ? (

@@ -314,13 +314,13 @@ export function SessionScreen({
   return (
     <section className="strength">
       <div className="screen-header screen-header--stacked">
+        <HeroImage art="antrenament-incheiat" variant="thumb" />
         <div className="screen-header__text">
           <h1 ref={heading} tabIndex={-1} className="screen__title">
             {t('session.title', { date: formatCivilDate(current.sessionDate) })}
           </h1>
           {about ? <p className="strength__cue">{about}</p> : null}
         </div>
-        <HeroImage art="antrenament-incheiat" variant="thumb" />
       </div>
       <TextField
         label={t('active.date')}

@@ -188,7 +188,12 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
       {chosen ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <AppText variant="body" accessibilityRole="header">
-            {formatCivilDate(chosen, 'long')}
+            {sessions.status === 'ready' && sessions.value.length > 0
+              ? pluralText(
+                  t('calendar.dayCount', { date: formatCivilDate(chosen, 'long'), n: String(sessions.value.length) }),
+                  sessions.value.length,
+                )
+              : formatCivilDate(chosen, 'long')}
           </AppText>
           {sessions.status === 'loading' ? <LoadingLine /> : null}
           {sessions.status === 'error' ? <RetryBlock text={t('error.generic')} onRetry={reloadSessions} /> : null}

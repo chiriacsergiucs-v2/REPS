@@ -4,7 +4,7 @@
 // the app (ADR-010). An unconfirmed finish is retried once at launch with its stored operation id (D-426, BR-019). A second
 // start while a draft exists asks to continue or discard it (D-315).
 import { tPlaces } from '@reps/i18n/places';
-import { t } from '@reps/i18n';
+import { t, formatTime } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { tRoutines } from '@reps/i18n/routines';
 import { draftRoutineOf, durationText, exercisesText, routineOfDay } from '@reps/app-core/strength';
@@ -271,6 +271,7 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
                   onPress={() => strengthRoutes.session(s.id)}
                   subtitle={[
                     s.routineName ? shortDate(s.sessionDate, today) : null,
+                    s.durationSeconds ? formatTime(s.confirmedAt) : null,
                     sessionExerciseNames(s.sets),
                     exercisesText(s.sets),
                     setsText(s.sets.length),

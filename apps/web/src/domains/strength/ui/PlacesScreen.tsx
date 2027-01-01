@@ -30,7 +30,9 @@ import { readChosenPlace, saveChosenPlace } from './places.tsx';
 import { commandText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
-export type PlacesServer = Pick<EquipmentTagServer, 'locations' | 'createLocation' | 'setLocationEquipment' | 'renameLocation' | 'deleteLocation'
+export type PlacesServer = Pick<
+  EquipmentTagServer,
+  'locations' | 'createLocation' | 'setLocationEquipment' | 'renameLocation' | 'deleteLocation'
 >;
 
 /** One text typed in a dialog; `onSave` answers the message of a refusal, or null when it is saved. */

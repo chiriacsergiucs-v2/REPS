@@ -13,7 +13,7 @@ import {
   type PlanExerciseDraft,
   type PlanProblem,
 } from '@reps/domain-coaching';
-import { t } from '@reps/i18n';
+import { formatDateTime, t } from '@reps/i18n';
 import { tS4, type ScreensS4Key } from '@reps/i18n/screens-s4';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import {
@@ -103,6 +103,9 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
           {plans.value.map((plan) => (
             <li key={plan.id} data-row={plan.id} className="card coaching__composer">
               <h2 className="clients__name">{plan.name}</h2>
+              {plan.updatedAt ? (
+                <p className="coaching__meta">{tS4('plans.updated', { datetime: formatDateTime(plan.updatedAt) })}</p>
+              ) : null}
               <p className="coaching__meta">
                 {tS4('plans.summary', {
                   count: String(plan.content.exercises.length),

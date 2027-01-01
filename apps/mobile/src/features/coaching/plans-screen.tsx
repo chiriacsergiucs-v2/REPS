@@ -12,7 +12,7 @@ import {
   type PlanExerciseDraft,
   type PlanProblem,
 } from '@reps/domain-coaching';
-import { t } from '@reps/i18n';
+import { formatDateTime, t } from '@reps/i18n';
 import { tS4, type ScreensS4Key } from '@reps/i18n/screens-s4';
 import type { AccountId } from '@reps/shared/ids';
 import {
@@ -104,6 +104,11 @@ function Plans({ accountId }: { accountId: AccountId }) {
         ? plans.value.map((plan) => (
             <Card key={plan.id}>
               <AppText accessibilityRole="header">{plan.name}</AppText>
+              {plan.updatedAt ? (
+                <AppText variant="caption" color="muted">
+                  {tS4('plans.updated', { datetime: formatDateTime(plan.updatedAt) })}
+                </AppText>
+              ) : null}
               <AppText variant="caption" color="muted">
                 {tS4('plans.summary', {
                   count: String(plan.content.exercises.length),

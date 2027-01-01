@@ -4,6 +4,8 @@ import { fill, type Params } from './index.ts';
 
 export const roScreensS1 = {
   'plan.today.title': 'Lista de azi',
+  'today.weight': 'Greutate corporală',
+  'today.weight.unit': 'kg',
   'plan.today.empty': 'Nu ai nimic în lista de azi.',
   'plan.today.list': 'Mese și antrenamente de azi',
   'plan.today.progress': '{done} din {total} făcute',

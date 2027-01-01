@@ -97,6 +97,9 @@ Before a pull request only the fast Local set runs; the rest runs in CI (D-723).
 
 Run these before saying work is done: `node scripts/ci/static-checks.mjs` (every static check at once) and
 `pnpm test:changed` (never a full suite or `vitest related` locally, D-737); add `pnpm test:ci-matchers` when `.github/` or `scripts/ci/` changed.
+Local runs (owner decision 2027-01-01): run only the affected test files, once, on the final code; after a failure
+re-run only the failing file; no timing or baseline runs unless the owner asks; run the static checks once, before the
+push; never `sleep` or poll for a result. This also holds for subagents: say it in their brief.
 Healthy output: every command exits 0. Done also
 means the planning task in planning/tasks.json carries status and evidence (D-728), uncovered items are rows in
 planning/test-gaps.md (D-729), and the reply states pushed, merged, deployed and live-verified separately (QG-19).

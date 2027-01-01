@@ -5,6 +5,7 @@
 // start while a draft exists asks to continue or discard it (D-315).
 import { t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
+import { tRoutines } from '@reps/i18n/routines';
 import { sessionExerciseNames, strengthData, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, List, ListRow, Screen, StatusBanner } from '@reps/ui-native';
@@ -12,7 +13,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert } from 'react-native';
 import { FEATURE_F_018, FEATURE_F_108 } from '../feature-constants.ts';
-import { SCHEDULE_HREF } from '../routes.ts';
+import { ROUTINES_HREF, SCHEDULE_HREF } from '../routes.ts';
 import { cancelRestEndNotification } from '../../platform/rest-alerts.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { endsAccess } from '../use-foreground.ts';
@@ -247,6 +248,9 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
       <List>
         <ListRow title={t('workouts.calendar')} onPress={() => strengthRoutes.calendar()} />
         <ListRow title={tActivity('activity.link')} onPress={strengthRoutes.activity} />
+        {FEATURE_F_018 ? (
+          <ListRow title={tRoutines('routines.title')} onPress={() => router.push(ROUTINES_HREF)} />
+        ) : null}
         {FEATURE_F_018 && FEATURE_F_108 ? (
           <ListRow title={t('schedule.title')} onPress={() => router.push(SCHEDULE_HREF)} />
         ) : null}

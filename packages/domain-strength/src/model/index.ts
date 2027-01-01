@@ -88,3 +88,17 @@ export {
   scheduleProblemKey,
 } from './schedule.ts';
 export { exerciseRows, type ExerciseRow } from './exercise-rows.ts';
+export type * from './routine.ts';
+export {
+  needsAgeNote,
+  starterProgram,
+  STYLE_REST_SECONDS,
+  type ProgramExercise,
+  type ProgramLevel,
+  type ProgramPlace,
+  type ProgramSession,
+  type ProgramStyle,
+  type ProgramTemplate,
+  type StarterProgram,
+  type StarterProgramInput,
+} from './starter-programs.ts';

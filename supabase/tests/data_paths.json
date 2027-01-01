@@ -15,6 +15,9 @@
     "strength_sets": "authorization_four_states.sql"
   },
   "other": [
+    "body_profiles",
+    "strength_routines",
+    "strength_routine_lines",
     "food_plan_days",
     "food_plan_day_items",
     "discovery_recipe_posts",

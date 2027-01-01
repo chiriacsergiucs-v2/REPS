@@ -60,10 +60,10 @@ describe.each(WIDTHS)('Cont at %i px', (width) => {
     const { user } = open();
     const dots = await screen.findByRole('radiogroup', { name: t('account.theme.accent') });
     const section = dots.closest('section') as HTMLElement;
-    const written = () => section.querySelector('.account__note')?.textContent;
-    expect(written()).toBe(t('account.theme.accent.brand'));
+    const written = (accent: string) => within(section).queryByText(accent, { selector: '.account__note' });
+    expect(written(t('account.theme.accent.brand'))).toBeTruthy();
     await user.click(within(dots).getByRole('radio', { name: t('account.theme.accent.fresh') }));
-    expect(written()).toBe(t('account.theme.accent.fresh'));
+    expect(written(t('account.theme.accent.fresh'))).toBeTruthy();
     delete document.documentElement.dataset.accent;
   });
 });

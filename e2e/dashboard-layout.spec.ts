@@ -1,7 +1,8 @@
 // Tasks 757 and 758 (D-729 gap rows): the real built stylesheet of the dashboard in a real browser. CMP-213 DashboardGrid
-// is 2 columns in list order (S one column, M both, L both and two rows, nothing reordered to fill a gap) and one 720 px
-// column at 1280 px (Question 768); the CMP-214 edit toolbar wraps on a phone without covering the widget content, and
-// its buttons are at least 44 × 44 px.
+// is 2 columns in list order (S one column, M both, L both and two rows, nothing reordered to fill a gap) inside the
+// screen's one 720 px content column at 1280 px (Question 768). Since #609 (docs/design-system/watercolor-rules.md) an S
+// with no S neighbour takes the whole row, and the CMP-214 edit toolbar shows icon-only buttons, at least 44 × 44 px,
+// that do not cover the widget content.
 // The page is the sign-in screen of the production build, which loads the same stylesheets as every screen; the widget
 // markup is the one DashboardGrid, WidgetFrame and EditMode render (same class names and kit buttons), so the spec
 // needs neither the local stack nor an account. The signed-in screens at these widths are in e2e/layout.spec.ts.
@@ -40,7 +41,12 @@ async function mountGrid(page: Page, sizes: readonly string[], toolbar: boolean)
         const wrap = make('span', 'btn-wrap');
         const btn = make('button', `btn btn--${variant}`);
         btn.setAttribute('type', 'button');
-        btn.append(make('span', 'btn__label', label));
+        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        icon.setAttribute('width', '20');
+        icon.setAttribute('height', '20');
+        const text = make('span', 'btn__label');
+        text.append(make('span', 'visually-hidden', label));
+        btn.append(icon, text);
         wrap.append(btn);
         return wrap;
       };
@@ -65,7 +71,7 @@ async function mountGrid(page: Page, sizes: readonly string[], toolbar: boolean)
         section.append(content);
         grid.append(section);
       });
-      const main = make('main');
+      const main = make('main', 'main');
       main.append(grid);
       document.body.replaceChildren(main);
     },
@@ -98,9 +104,7 @@ test('757 at 390 px a small widget with a sentence takes the whole row', async (
   expect(first?.width).toBeCloseTo((await gridBox(page)).width, 0);
 });
 
-test('757 at 390 px two consecutive S widgets share a row; an S before an M leaves the other half empty', async ({
-  page,
-}) => {
+test('757 at 390 px two consecutive S widgets share a row; an S before an M takes the whole row', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mountGrid(page, SIZES, false);
   const b = await boxes(page);
@@ -115,7 +119,6 @@ test('757 at 390 px two consecutive S widgets share a row; an S before an M leav
     Box,
     Box,
   ];
-  const half = (grid.width - 16) / 2;
 
   // Widgets 0 and 1 (S, S): one row, side by side, the same width.
   expect(w1.top).toBeCloseTo(w0.top, 0);
@@ -125,12 +128,11 @@ test('757 at 390 px two consecutive S widgets share a row; an S before an M leav
   // Widget 2 (M): below them, both columns.
   expect(w2.top).toBeGreaterThan(w0.top + w0.height - 1);
   expect(w2.width).toBeCloseTo(grid.width, 0);
-  // Widget 3 (S) then widget 4 (M): the S sits alone, the M starts a new row, the right half of the S row stays empty.
-  expect(w3.width).toBeCloseTo(w0.width, 0);
+  // Widget 3 (S) then widget 4 (M): the S has no S neighbour, so it takes the whole row and leaves no half empty.
+  expect(w3.width).toBeCloseTo(grid.width, 0);
   expect(w3.left).toBeCloseTo(grid.left, 0);
   expect(w4.top).toBeGreaterThan(w3.top + w3.height - 1);
   expect(w4.width).toBeCloseTo(grid.width, 0);
-  expect(w3.width).toBeLessThan(half + 1);
   // Nothing is reordered to fill the gap: the document order is the visual order.
   for (let i = 1; i < b.length; i += 1) {
     expect(at(b, i).top).toBeGreaterThanOrEqual(at(b, i - 1).top - 0.5);
@@ -149,11 +151,13 @@ test('757 at 390 px two consecutive S widgets share a row; an S before an M leav
   expect(await noSidewaysScroll(page)).toBe(true);
 });
 
-test('757 at 1280 px the grid is one 720 px column of two widget columns', async ({ page }) => {
+test('757 at 1280 px the grid is two widget columns in the one 720 px content column', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await mountGrid(page, SIZES, false);
   const grid = await gridBox(page);
-  expect(grid.width).toBe(720);
+  // The 720 px content column less its two 20 px gutters, centred.
+  expect(grid.width).toBe(680);
+  expect(grid.left).toBeCloseTo((1280 - 680) / 2, 0);
   const columns = await page
     .locator('#grid')
     .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
@@ -163,7 +167,7 @@ test('757 at 1280 px the grid is one 720 px column of two widget columns', async
   expect(at(b, 0).width).toBeLessThan(grid.width / 2);
 });
 
-test('758 at 390 px the edit toolbar wraps and does not cover the widget content', async ({ browser }) => {
+test('758 at 390 px the icon edit toolbar does not cover the widget content', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   await mountGrid(page, ['M', 'S'], true);
@@ -176,7 +180,8 @@ test('758 at 390 px the edit toolbar wraps and does not cover the widget content
     return { flexWrap: getComputedStyle(toolbar).flexWrap, rows: tops.size };
   });
   expect(wrapped.flexWrap).toBe('wrap');
-  expect(wrapped.rows).toBeGreaterThan(1);
+  // Five icon buttons of 44 px fit one row of a phone; the toolbar may still wrap for larger text.
+  expect(wrapped.rows).toBe(1);
 
   // No toolbar button sticks out sideways or below its toolbar, and the widget content starts below the toolbar.
   const problems = await page.evaluate(() => {

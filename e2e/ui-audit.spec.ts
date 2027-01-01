@@ -35,10 +35,8 @@ test('the save and finish bar stays on screen while scrolling, and the chart is 
   await startWithExercise(page, 'e2e-audit-bar');
   for (let i = 1; i <= 6; i += 1) {
     await saveSet(page);
-    await expect(page.getByText('40 kg × 8')).toHaveCount(i);
-    if (i < 6) await page.getByRole('button', { name: 'Adaugă set' }).click();
+    await expect(page.getByText('40 kg × 8', { exact: true })).toHaveCount(i);
   }
-  await page.getByRole('button', { name: 'Adaugă set' }).click();
   expect(await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight)).toBe(true);
   const save = page.getByRole('button', { name: 'Salvează setul' });
   const finish = page.getByRole('button', { name: 'Încheie antrenamentul' });

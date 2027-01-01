@@ -200,7 +200,11 @@ describe.each(WIDTHS)('history of workouts at %i px', (width) => {
     const details = summary.closest('details') as HTMLDetailsElement;
     expect(details.open).toBe(false);
     const graph = details.closest('section') as HTMLElement;
-    expect([...graph.querySelectorAll('svg text')].map((n) => n.textContent)).toEqual(['85', '80']);
+    expect(
+      within(graph)
+        .getAllByText(/^\d+$/, { selector: 'text' })
+        .map((n) => n.textContent),
+    ).toEqual(['85', '80']);
     await user.click(summary);
     expect(details.open).toBe(true);
   });

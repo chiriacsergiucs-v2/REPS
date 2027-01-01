@@ -140,7 +140,7 @@ describe.each(WIDTHS)('forms behind a disclosure at %i px', (width) => {
     expect(checked(t('food.unit.kcal'))).toBe(true);
     await user.click(save);
     expect((await screen.findByRole('alert')).className).toContain('visually-hidden');
-    expect(document.querySelector('[aria-invalid="true"]')).not.toBeNull();
+    expect(screen.getAllByRole('textbox').some((field) => field.getAttribute('aria-invalid') === 'true')).toBe(true);
   });
 
   test('an untouched personal food form leaves without a question', async () => {

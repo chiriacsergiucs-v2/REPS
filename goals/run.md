@@ -72,7 +72,8 @@ Work is tracked in `planning/` (`planning/README.md`, D-728); this file only say
 5. **Report in the chat before starting**: one line per plan with its estimate, the plan of this run (batches of at
    most five, run in parallel) and its cost against Sequential. Then start at once.
    **Local checks beyond the fast set.** When a batch changes `planning/`, `docs/flow-02/features.json`, `docs/flow-04/` or
-   `docs/flow-10/`, also run `pnpm test:unit` before the push: the planning.json size bound, the scope closure and the
+   `docs/flow-10/`, also run, once before the push, only the test files that read the changed paths (`tests/architecture`,
+   `tests/research`), not the whole unit suite: the planning.json size bound, the scope closure and the
    domain-edge tests fail only there (three red CI runs in the run of 2026-12-21). The host keeps task evidence and
    history notes short for the same reason (`tests/research/plan-dashboard-data.test.ts` bound, 2 MB).
 6. **Run maker for each task** using one agent inventory. Run independent batches in parallel, one agent per

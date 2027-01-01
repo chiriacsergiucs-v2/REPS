@@ -1,0 +1,79 @@
+name: Store catalog import
+
+# Manual import of one chain's public product pages into the food catalog (docs/superpowers/specs/2027-01-01-store-catalog-import-design.md).
+# Run by hand only, from main, in the `staging` GitHub environment (secret REPS_DB_URL); no production target exists.
+# Logs hold counts only (QG-05, QG-12). A dry run downloads and counts and does not receive the database URL.
+on:
+  workflow_dispatch:
+    inputs:
+      chain:
+        description: Chain to import
+        required: true
+        type: choice
+        options:
+          - mega_image
+        default: mega_image
+      dry_run:
+        description: Count only, write nothing
+        required: true
+        type: boolean
+        default: true
+      remove:
+        description: Remove this chain's rows instead of importing
+        required: true
+        type: boolean
+        default: false
+      offset:
+        description: First product of the sitemap to read (resume point)
+        required: true
+        type: string
+        default: '0'
+      limit:
+        description: Products to read in this run (at most 5000)
+        required: true
+        type: string
+        default: '1500'
+permissions:
+  contents: read
+concurrency:
+  group: store-catalog-import
+  cancel-in-progress: false
+jobs:
+  import:
+    name: Import (staging)
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: staging
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install the Postgres client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Import or remove (dry run counts only)
+        if: ${{ inputs.dry_run }}
+        env:
+          CHAIN: ${{ inputs.chain }}
+          OFFSET: ${{ inputs.offset }}
+          LIMIT: ${{ inputs.limit }}
+          REMOVE: ${{ inputs.remove }}
+        run: |
+          args=(--chain "$CHAIN" --offset "$OFFSET" --limit "$LIMIT" --dry-run)
+          if [ "$REMOVE" = "true" ]; then args+=(--remove); fi
+          node scripts/ops/import-store-catalog.mjs "${args[@]}"
+      - name: Import or remove
+        if: ${{ !inputs.dry_run }}
+        env:
+          REPS_DB_URL: ${{ secrets.REPS_DB_URL }}
+          CHAIN: ${{ inputs.chain }}
+          OFFSET: ${{ inputs.offset }}
+          LIMIT: ${{ inputs.limit }}
+          REMOVE: ${{ inputs.remove }}
+        run: |
+          args=(--chain "$CHAIN" --offset "$OFFSET" --limit "$LIMIT")
+          if [ "$REMOVE" = "true" ]; then args+=(--remove); fi
+          node scripts/ops/import-store-catalog.mjs "${args[@]}"

@@ -739,6 +739,20 @@
       "sources": [],
       "added": "2027-01-01",
       "note": "Added by the owner on acknowledging the legal warning for the setup wizard. Related: Legal 48. A warning only; it blocks no work."
+    },
+    {
+      "number": 62,
+      "title": "Mega Image's terms ask for written consent before any reuse of its content: copying its product pages (name, nutrition values) into the Reps food catalog without that consent is not confirmed to be lawful",
+      "status": "open",
+      "was": [],
+      "sources": [
+        {
+          "file": "docs/data-sources.md",
+          "text": "forbid reproduction without written consent"
+        }
+      ],
+      "added": "2027-01-01",
+      "note": "Owner accepted the risk in writing 2027-01-01 (docs/superpowers/specs/2027-01-01-store-catalog-import-design.md). A warning only; it blocks the import until the owner decides."
     }
   ]
 }

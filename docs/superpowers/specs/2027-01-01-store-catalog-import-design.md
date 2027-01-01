@@ -25,7 +25,7 @@ to `planning/legal.json`.
 | ---------- | ------------------------------------- | ------------------------------ |
 | Carrefour  | clause not found                      | barcode and nutrition          |
 | Auchan     | written consent needed                | barcode and a kcal field       |
-| Mega Image | written consent needed                | nutrition, no barcode found    |
+| Mega Image | written consent needed                | 50 sampled: 0 barcode, 36 nutrition |
 | Penny      | written permission needed             | not checked                    |
 | Kaufland   | site terms not found                  | not checked                    |
 | Lidl       | site terms not found                  | not checked                    |
@@ -81,11 +81,17 @@ to `planning/legal.json`.
   run reports bucket size.
 - Web and phone show the chain as the source (typed Romanian text keys).
 
+## Mega Image (owner decision 2027-01-01)
+
+- Name-only rows: no barcode exists on its pages, so rows carry no gtin. Only pages stating energy are imported; the
+  others are skipped. Found by name search only. Chain credit and licence text as for every store row.
+- Owner accepted the written-consent clause in session.
+
 ## Order
 
 1. Carrefour, with the migration, the removal command and the screens.
 2. Auchan.
-3. Mega Image, Kaufland, Lidl, Penny: one sampled page each first. A chain with no nutrition on its pages is reported and
+3. Mega Image (name-only, as above), Kaufland, Lidl, Penny: one sampled page each first. A chain with no nutrition on its pages is reported and
    skipped.
 4. Profi: only if it stops refusing or gives permission.
 

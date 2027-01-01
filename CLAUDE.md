@@ -107,7 +107,7 @@ planning/test-gaps.md (D-729), and the reply states pushed, merged, deployed and
 Failures CI has caught more than once:
 
 - The shell needs Node 24 (`export PATH=/opt/node24/bin:$PATH`) and, for docs:check, full history (`git fetch --unshallow`).
-- A change to imports or package dependencies runs `pnpm test:unit` (boundary tests are not "related" tests).
+- A change to imports or package dependencies runs `pnpm exec vitest run tests/architecture` (boundary tests are not "related" tests).
 
 ## Grounding
 

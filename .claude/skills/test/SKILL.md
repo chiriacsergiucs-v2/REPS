@@ -34,7 +34,7 @@ harness of the level: Vitest node and jsdom (`vitest.config.ts`), find-it (`docs
 1. For each T id, write one test at the level the matrix names; its name contains the T id.
 2. Run it and see it fail for the right reason where the code does not exist yet.
 3. Make it pass through the implementation (`build` or `feature`), never by loosening the assertion.
-4. Run the related tests locally; SQL tests run in CI (D-714, D-723).
+4. Run only the affected test files locally, once; SQL tests run in CI (D-714, D-723).
 5. Update the matrix status column (WP-014).
 
 ## Checks

@@ -15,6 +15,8 @@ export type CheckboxProps = {
   onChange: (checked: boolean) => void;
   /** Already translated error text; shown under the box when set. */
   errorText?: string;
+  /** Already translated help; shown under the box and read with it. */
+  hint?: string;
   disabled?: boolean;
   /** The box itself, for moving screen-reader focus to it. */
   ref?: ComponentProps<typeof Pressable>['ref'];
@@ -27,6 +29,7 @@ export function Checkbox({
   checked,
   onChange,
   errorText,
+  hint,
   disabled = false,
   ref,
 }: CheckboxProps) {
@@ -37,7 +40,7 @@ export function Checkbox({
         {...(ref ? { ref } : {})}
         accessibilityRole="checkbox"
         accessibilityLabel={accessibilityLabel}
-        accessibilityHint={errorText}
+        accessibilityHint={[errorText, hint].filter(Boolean).join(' ') || undefined}
         accessibilityState={{ checked, disabled }}
         disabled={disabled}
         onPress={() => onChange(!checked)}
@@ -67,6 +70,7 @@ export function Checkbox({
           <AppText>{label}</AppText>
         </View>
       </Pressable>
+      {hint ? <AppText color="muted">{hint}</AppText> : null}
       {errorText ? <ErrorCaption text={errorText} /> : null}
     </View>
   );

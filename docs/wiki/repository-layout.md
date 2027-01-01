@@ -11,7 +11,7 @@ is `docs/flow-04/domains.md` › Proposed repository tree (ADR-022).
   `packages/backend` (`@reps/backend`: the one network door and the commands, configured by `configureBackend`) and
   `packages/domain-<d>` (`@reps/domain-<d>`: the platform-neutral `src/{model,data,index.ts}` of each domain; its
   dependencies are the domain matrix, Task 704b), `packages/tokens` (`@reps/tokens`: the design-system artifact's
-  `tokens.json` and the generated typed native theme), `packages/app-core` (`@reps/app-core`: wording and host helpers both apps need, ADR-041) and `packages/ui-native` (`@reps/ui-native`: the React Native kit,
+  `tokens.json` and the generated typed native theme), `packages/app-core` (`@reps/app-core`: wording and host helpers both apps need, ADR-041, and the setup wizard's rules and preset writes) and `packages/ui-native` (`@reps/ui-native`: the React Native kit,
   text through props), all source-only, no build step; `apps/mobile` (`@reps/mobile`: Expo and Expo Router, `app/` routes,
   `src/platform` the only place that imports `@reps/backend` and `@reps/device`; runbook `docs/runbooks/mobile-build.md`,
   Task 705)

@@ -33,3 +33,4 @@ export {
 export { strengthSeriesReads, type StrengthDay, type StrengthSeriesReads } from './data/series.ts';
 export { strengthWeekReads, type StrengthWeekReads, type WeekSummary } from './data/week.ts';
 export { backendScheduleServer, type ScheduleReadError, type ScheduleServer } from './data/schedule.ts';
+export { backendRoutineServer, deleteAllRoutines, type RoutineServer } from './data/routines.ts';

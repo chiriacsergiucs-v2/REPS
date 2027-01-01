@@ -9,6 +9,7 @@ export { catalogParts } from './catalog.tsx';
 export { CatalogAbout } from './catalog-detail.tsx';
 export { ScheduleScreen } from './ScheduleScreen.tsx';
 export { ReassignScreen } from './ReassignScreen.tsx';
+export { RoutinesScreen } from './RoutinesScreen.tsx';
 export { ProgressGraph } from './ProgressGraph.tsx';
 export { RecordsSection } from './RecordsSection.tsx';
 export { PlatesDialog } from './dialogs.tsx';

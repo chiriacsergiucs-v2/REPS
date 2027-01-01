@@ -161,6 +161,8 @@ const SET_TIMER: CommandName = 'strength_set_rest_timer';
 const SAVE_EQUIPMENT: CommandName = 'strength_save_equipment';
 const CREATE_LOCATION: CommandName = 'strength_create_location';
 const SET_LOCATION_EQUIPMENT: CommandName = 'strength_set_location_equipment';
+const RENAME_LOCATION: CommandName = 'strength_rename_location';
+const DELETE_LOCATION: CommandName = 'strength_delete_location';
 const SET_EXERCISE_EQUIPMENT: CommandName = 'strength_set_exercise_equipment';
 const SAVE_REMINDER: CommandName = 'strength_save_reminder';
 const SET_REMINDER_DELETED: CommandName = 'strength_set_reminder_deleted';
@@ -374,6 +376,15 @@ export type EquipmentTagServer = {
     input: { locationId: Uuid; baseRevision: number; tags: string[] },
     opts: CommandOptions,
   ): StrengthCommandResult<StrengthLocation>;
+  renameLocation(
+    input: { locationId: Uuid; baseRevision: number; name: string },
+    opts: CommandOptions,
+  ): StrengthCommandResult<StrengthLocation>;
+  /** Also removes the equipment profile saved for the place. */
+  deleteLocation(
+    input: { locationId: Uuid; baseRevision: number },
+    opts: CommandOptions,
+  ): StrengthCommandResult<{ id: Uuid }>;
   setExerciseEquipment(
     input: { exerciseId: Uuid; baseRevision: number; tags: string[] },
     opts: CommandOptions,
@@ -391,6 +402,16 @@ export const backendEquipmentTags: EquipmentTagServer = {
       { p_location_id: locationId, p_base_revision: baseRevision, p_tags: tags },
       opts,
     );
+  },
+  async renameLocation({ locationId, baseRevision, name }, opts) {
+    return runCommand(
+      RENAME_LOCATION,
+      { p_location_id: locationId, p_base_revision: baseRevision, p_name: name },
+      opts,
+    );
+  },
+  async deleteLocation({ locationId, baseRevision }, opts) {
+    return runCommand(DELETE_LOCATION, { p_location_id: locationId, p_base_revision: baseRevision }, opts);
   },
   async setExerciseEquipment({ exerciseId, baseRevision, tags }, opts) {
     return runCommand(

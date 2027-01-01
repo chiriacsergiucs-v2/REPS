@@ -7,6 +7,8 @@
 // right after a relaunch too (`restCountdown`, the web's function).
 import { formatDecimal } from '@reps/i18n';
 import { repsRange } from '@reps/app-core/strength';
+import { pluralText } from '@reps/i18n';
+import { tPlaces } from '@reps/i18n/places';
 import { t } from '@reps/i18n';
 import { tAuditW3 } from '@reps/i18n/audit-w3';
 import { tRunD } from '@reps/i18n/run-d';
@@ -31,6 +33,8 @@ import {
   type SetProblem,
   type WorkoutDraft,
   type PreviousSetValues,
+  backendEquipmentTags,
+  filterByEquipment,
 } from '@reps/domain-strength';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
@@ -54,11 +58,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
 import { cancelRestEndNotification, useRestEndNotification } from '../../platform/rest-alerts.ts';
-import { FEATURE_F_007, FEATURE_F_050, FEATURE_F_057 } from '../feature-constants.ts';
+import { FEATURE_F_007, FEATURE_F_050, FEATURE_F_052, FEATURE_F_057 } from '../feature-constants.ts';
 import { confirmDiscard as askDiscard } from '../confirm-discard.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
+import { readChosenPlace } from '../../platform/places.ts';
 import { strengthRoutes } from '../routes.ts';
 import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './ExercisePanels.tsx';
 import { ExerciseCatalog } from './ExerciseCatalog.tsx';
@@ -86,7 +91,24 @@ function ExercisePicker(props: {
   const [message, setMessage] = useState<string | null>(null);
   const [creating, once] = useSingleFlight();
   const typed = query.trim();
-  const matches = searchExerciseList(typed, exercises);
+  // F-052: the chosen place hides the exercises that need other equipment, as the web picker does.
+  const [placeTags, setPlaceTags] = useState<ReadonlyArray<string> | null>(null);
+  useEffect(() => {
+    if (!FEATURE_F_052 || accountId === null) return;
+    let live = true;
+    void readChosenPlace(accountId).then(async (id) => {
+      if (id === null) return;
+      const found = await backendEquipmentTags.locations();
+      const place = found.ok ? found.value.find((p) => p.id === id) : undefined;
+      if (live && place) setPlaceTags(place.equipmentTags);
+    });
+    return () => {
+      live = false;
+    };
+  }, [accountId]);
+  const found = searchExerciseList(typed, exercises);
+  const matches = placeTags === null ? found : filterByEquipment(found, placeTags);
+  const hidden = found.length - matches.length;
   const exact = findSameName(typed, exercises);
 
   const create = async () => {
@@ -103,7 +125,12 @@ function ExercisePicker(props: {
     <View style={{ gap: theme.spacing.space2 }}>
       <TextField label={t('picker.search')} value={query} autoCapitalize="none" onChangeText={setQuery} />
       {exercises.length === 0 && typed === '' ? <AppText color="muted">{t('picker.empty')}</AppText> : null}
-      {typed !== '' && matches.length === 0 ? <AppText color="muted">{t('picker.noMatch')}</AppText> : null}
+      {typed !== '' && found.length === 0 ? <AppText color="muted">{t('picker.noMatch')}</AppText> : null}
+      {hidden > 0 ? (
+        <AppText variant="caption" color="muted">
+          {pluralText(tPlaces('strength.location.hidden', { n: String(hidden) }), hidden)}
+        </AppText>
+      ) : null}
       <List>
         {matches.map((exercise) => (
           <ListRow key={exercise.id} title={exercise.name} onPress={() => onPick(exercise)} />

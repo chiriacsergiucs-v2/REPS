@@ -3,6 +3,7 @@
 // sessions, newest first. The draft is read back from the native device store at every launch, so a workout survives closing
 // the app (ADR-010). An unconfirmed finish is retried once at launch with its stored operation id (D-426, BR-019). A second
 // start while a draft exists asks to continue or discard it (D-315).
+import { tPlaces } from '@reps/i18n/places';
 import { t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { tRoutines } from '@reps/i18n/routines';
@@ -19,8 +20,8 @@ import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, List, ListRow, Screen, StatusBanner, HeroImage, IconListRow } from '@reps/ui-native';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { FEATURE_F_018, FEATURE_F_108 } from '../feature-constants.ts';
-import { ROUTINES_HREF, SCHEDULE_HREF } from '../routes.ts';
+import { FEATURE_F_018, FEATURE_F_052, FEATURE_F_108 } from '../feature-constants.ts';
+import { PLACES_HREF, ROUTINES_HREF, SCHEDULE_HREF } from '../routes.ts';
 import { cancelRestEndNotification } from '../../platform/rest-alerts.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { endsAccess } from '../use-foreground.ts';
@@ -238,6 +239,13 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
         <IconListRow icon="chart" label={tActivity('activity.link')} onClick={strengthRoutes.activity} />
         {FEATURE_F_018 ? (
           <IconListRow icon="list" label={tRoutines('routines.title')} onClick={() => router.push(ROUTINES_HREF)} />
+        ) : null}
+        {FEATURE_F_018 && FEATURE_F_052 ? (
+          <IconListRow
+            icon="dumbbell"
+            label={tPlaces('strength.location.title')}
+            onClick={() => router.push(PLACES_HREF)}
+          />
         ) : null}
         {FEATURE_F_018 && FEATURE_F_108 ? (
           <IconListRow icon="notebook" label={t('schedule.title')} onClick={() => router.push(SCHEDULE_HREF)} />

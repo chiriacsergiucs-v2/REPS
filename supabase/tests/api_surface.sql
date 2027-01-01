@@ -46,6 +46,8 @@ insert into tap.exposed_function values
   ('public.strength_reassign_sets(uuid[],uuid,uuid)'),              -- C-ST-34 (Task 244)
   ('public.strength_create_location(uuid,text)'),                   -- C-ST-35 (Task 292)
   ('public.strength_set_location_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-46 (Task 768)
+  ('public.strength_rename_location(uuid,uuid,integer,text)'),      -- ADR-062 Locuri
+  ('public.strength_delete_location(uuid,uuid,integer)'),
   ('public.strength_set_exercise_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-47 (Task 768)
   ('public.transfer_export_workouts()');                            -- C-TR-07 (WP-061)
 

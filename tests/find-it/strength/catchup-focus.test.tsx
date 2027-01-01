@@ -15,6 +15,7 @@ import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT } from '../setup.tsx';
 import { renderStrength, resetStrength } from './strength-render.tsx';
 import { rowName } from '../../row-name.ts';
+import '../modules/strength.ts';
 
 afterEach(async () => {
   await resetStrength();

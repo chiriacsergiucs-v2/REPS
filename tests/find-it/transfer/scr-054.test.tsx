@@ -9,6 +9,7 @@ import { t } from '@reps/i18n';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { importLabel, renderTransfer, resetTransfer, toPreview } from './transfer-render.tsx';
+import '../modules/transfer.ts';
 
 afterEach(async () => {
   await resetTransfer();

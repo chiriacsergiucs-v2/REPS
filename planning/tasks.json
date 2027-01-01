@@ -50471,7 +50471,7 @@
       "title": "Per-domain find-it harness, so a change selects only its domain's tests",
       "epic": 192,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -50481,7 +50481,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built: App and ServicesProvider take screens, home widgets and session hooks from outside (parts.tsx, production.tsx, production-services.ts); tests import one module per domain from tests/find-it/modules. No test or assertion removed. UI test files that import one screen, of 305, before and after (import graph): identity 220/60, consent 230/59, food 229/129, strength 222/89, coaching 224/58, transfer 223/51, social 220/30, discovery 220/29, health 220/29, body 220/29. Acceptance not fully met: app/ tests on all.ts, journeys, shell security tests and the dashboard still cross domains, and food and strength screens are imported by other domains' pages. Each moved test file passed its last run; typecheck, lint, build and bundle tests passed.",
       "history": [
         {
           "date": "2027-01-01",

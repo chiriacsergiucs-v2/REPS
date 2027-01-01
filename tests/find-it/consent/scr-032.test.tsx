@@ -9,6 +9,9 @@ import { t } from '@reps/i18n';
 import { ALEX, connection, fakeConsent, invitation, TOKEN } from '../fakes/consent.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 import { appPath, signIn } from './helpers.ts';
+import '../modules/consent.ts';
+import '../modules/home.ts';
+import '../modules/identity.ts';
 
 const withInvitation = () => fakeConsent({ invitations: [invitation()] });
 

@@ -8,6 +8,7 @@ import { tActivity } from '../../../packages/i18n/src/ro-activity.ts';
 import { ok } from '@reps/shared/result';
 import { fakeStrength } from '../../find-it/fakes/strength.ts';
 import { renderStrength, resetStrength } from '../../find-it/strength/strength-render.tsx';
+import '../../find-it/modules/strength.ts';
 
 const chunk = vi.hoisted(() => ({ loads: 0 }));
 vi.mock('../../../packages/domain-strength/src/data/activity.ts', () => {

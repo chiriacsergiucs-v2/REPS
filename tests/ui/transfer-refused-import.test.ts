@@ -2,13 +2,8 @@
 // at launch keeps the draft too and records the refusal for SCR-050.
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { resendAndKeep } from '../../apps/web/src/app/services.tsx';
-import {
-  clearImportSession,
-  refusedImportFor,
-  transferData,
-  type ImportDraft,
-} from '../../apps/web/src/domains/transfer/index.ts';
+import { resendAndKeep } from '../../apps/web/src/app/production-services.ts';
+import { clearImportSession, refusedImportFor, transferData, type ImportDraft } from '@reps/domain-transfer';
 import { pendingCommands } from '@reps/device';
 import { closeDeviceStore } from '../../apps/web/src/platform/device-store/index.ts';
 import type { AccountId, OperationId } from '@reps/shared/ids';

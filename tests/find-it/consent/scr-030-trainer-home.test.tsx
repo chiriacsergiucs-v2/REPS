@@ -10,6 +10,8 @@ import { href } from '../../../apps/web/src/app/router.tsx';
 import { ALEX, connection, fakeConsent, invitation } from '../fakes/consent.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 import { appPath } from './helpers.ts';
+import '../modules/consent.ts';
+import '../modules/coaching.ts';
 
 const TRAINER = { id: ALEX.id, email: ALEX.email };
 const LINK = () => tWidgets('conn.trainerHome');

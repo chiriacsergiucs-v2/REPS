@@ -11,7 +11,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { DashboardGrid } from '../../../apps/web/src/app/dashboard/DashboardGrid.tsx';
 import { href } from '../../../apps/web/src/app/router.tsx';
-import { addSet, newDraft, type WorkoutDraft } from '../../../apps/web/src/domains/strength/index.ts';
+import { addSet, newDraft, type WorkoutDraft } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import { tWidgets } from '../../../packages/i18n/src/ro-widgets.ts';
 import { defaultLayout } from '@reps/shared/dashboard';
@@ -23,6 +23,11 @@ import { fakeFood } from '../fakes/food.ts';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { appPath, renderStrength, resetStrength, setOnline } from '../strength/strength-render.tsx';
+import '../modules/home.ts';
+import '../modules/identity.ts';
+import '../modules/strength.ts';
+import '../modules/food.ts';
+import '../modules/strength.ts';
 
 afterEach(async () => {
   setOnline(true);

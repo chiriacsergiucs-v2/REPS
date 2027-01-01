@@ -10,6 +10,7 @@ import { err, ok } from '@reps/shared/result';
 import { catalogReads, foodMealSlots } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood, type FakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const CODE = '4006381333931';
 const BAD_CHECK_DIGIT = '4006381333932';

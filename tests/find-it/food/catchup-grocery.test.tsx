@@ -8,6 +8,7 @@ import { t } from '@reps/i18n';
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { err, ok } from '@reps/shared/result';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const hold = vi.hoisted(() => ({
   list: null as unknown,

@@ -7,6 +7,7 @@ import { t } from '@reps/i18n';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { BOTH_WIDTHS } from '../setup.tsx';
 import { importLabel, renderTransfer, resetTransfer, setOnline, toPreview } from './transfer-render.tsx';
+import '../modules/transfer.ts';
 
 afterEach(async () => {
   setOnline(true);

@@ -12,6 +12,7 @@ import {
   trainerWorld,
   type Trainer,
 } from './coaching-render.tsx';
+import '../modules/coaching.ts';
 
 const setOnline = (online: boolean): void => {
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => online });

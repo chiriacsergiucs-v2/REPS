@@ -9,6 +9,8 @@ import { err, ok } from '@reps/shared/result';
 import type { Instant } from '@reps/shared/time';
 import { fakeIdentity, GOOD_CODE } from '../fakes/identity.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/identity.ts';
+import '../modules/home.ts';
 
 const stored = { accountId: CLIENT.id, email: CLIENT.email, expiresAt: '2027-01-07T10:00:00.000Z' as Instant };
 

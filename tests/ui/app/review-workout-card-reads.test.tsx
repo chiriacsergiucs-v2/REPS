@@ -7,6 +7,8 @@ import { fakeCoaching, note } from '../../find-it/fakes/coaching.ts';
 import { fakeStrength } from '../../find-it/fakes/strength.ts';
 import { CLIENT } from '../../find-it/setup.tsx';
 import { renderStrength, resetStrength } from '../../find-it/strength/strength-render.tsx';
+import '../../find-it/modules/all.ts';
+import '../../find-it/modules/strength.ts';
 
 afterEach(async () => {
   await resetStrength();

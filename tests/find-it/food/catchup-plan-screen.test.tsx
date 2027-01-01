@@ -7,6 +7,7 @@ import { tPlan } from '@reps/i18n/food-plan';
 import type { CivilDate } from '@reps/shared/time';
 import { err, ok } from '@reps/shared/result';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const SLOT = 'bbbbbbbb-1111-4000-8000-000000000001';
 const hold = vi.hoisted(() => ({ plans: [] as unknown[], lockItem: vi.fn(), savePlan: vi.fn() }));

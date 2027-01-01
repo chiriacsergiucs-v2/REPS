@@ -2,3 +2,5 @@
 // Model and data come from @reps/domain-consent. A screen never goes here.
 export { clearHeldInvitation, dismissAccepted } from './ui/held.ts';
 export { MyClientsWidget } from './ui/MyClientsWidget.tsx';
+export { SharingSummary } from './ui/SharingSummary.tsx';
+export { ConnectionBanner } from './ui/ConnectionBanner.tsx';

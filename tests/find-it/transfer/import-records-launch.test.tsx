@@ -10,6 +10,8 @@ import type { Instant } from '@reps/shared/time';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/transfer.ts';
+import '../modules/identity.ts';
 
 const stored = { accountId: CLIENT.id, email: CLIENT.email, expiresAt: '2027-01-07T10:00:00.000Z' as Instant };
 const OTHER = 'aaaaaaaa-0000-4000-8000-0000000000aa' as AccountId;

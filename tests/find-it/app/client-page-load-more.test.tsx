@@ -8,6 +8,8 @@ import type { CivilDate } from '@reps/shared/time';
 import { clientRoute, renderTrainer, resetCoaching, trainerWorld } from '../coaching/coaching-render.tsx';
 import { session } from '../fakes/coaching.ts';
 import { WIDTHS } from '../setup.tsx';
+import '../modules/coaching.ts';
+import '../modules/coaching.ts';
 
 afterEach(resetCoaching);
 

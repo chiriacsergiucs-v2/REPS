@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => ({
   ...(await original<Record<string, unknown>>()),

@@ -27,6 +27,8 @@ import {
   resetTransfer,
   toPreview,
 } from './transfer-render.tsx';
+import '../modules/transfer.ts';
+import '../modules/identity.ts';
 
 afterEach(async () => {
   await resetTransfer();

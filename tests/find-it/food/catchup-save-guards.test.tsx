@@ -6,6 +6,7 @@ import { t } from '@reps/i18n';
 import { err } from '@reps/shared/result';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 afterEach(() => {
   vi.restoreAllMocks();

@@ -10,6 +10,8 @@ import { tWidgets } from '../../../packages/i18n/src/ro-widgets.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
+import '../modules/home.ts';
+import '../modules/strength.ts';
 
 beforeEach(() => {
   Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: new IDBFactory() });

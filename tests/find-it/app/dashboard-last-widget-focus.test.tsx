@@ -11,6 +11,8 @@ import { fakeFood } from '../fakes/food.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { WIDTHS } from '../setup.tsx';
 import { renderTrainer, resetCoaching, trainerWorld } from '../coaching/coaching-render.tsx';
+import '../modules/coaching.ts';
+import '../modules/coaching.ts';
 
 afterEach(async () => {
   await resetCoaching();

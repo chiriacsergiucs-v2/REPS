@@ -9,6 +9,7 @@ import { wallClock, type IanaZone, type Instant } from '@reps/shared/time';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 import { rowName } from '../../row-name.ts';
+import '../modules/food.ts';
 
 const ROUTE = '/mancare/2026-12-08';
 const NOW = '2026-12-08T10:00:00.000Z';

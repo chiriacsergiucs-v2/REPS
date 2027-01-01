@@ -8,7 +8,7 @@
 import { BackButton } from './BackButton.tsx';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { selectComparisonSets, SessionCoachingPanel, type ComparisonSets } from '../domains/coaching/index.ts';
-import type { WorkoutSession } from '../domains/strength/index.ts';
+import type { WorkoutSession } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, deviceZone } from '@reps/shared/time';

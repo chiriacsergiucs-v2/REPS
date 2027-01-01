@@ -8,6 +8,7 @@ import { ok } from '@reps/shared/result';
 import { catalogReads, foodMealSlots } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/food.ts';
 
 const CODE = '4006381333931';
 const PRODUCT = {

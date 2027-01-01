@@ -5,6 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 describe.each(WIDTHS)('SCR-011 date steps at %i px', (width) => {
   const open = () => renderApp({ route: '/mancare/2026-12-01', width, account: CLIENT, data: { food: fakeFood() } });

@@ -8,6 +8,7 @@ import type { Instant } from '@reps/shared/time';
 import { applyAppearance, readChoice, readDefaults } from '../../../apps/web/src/platform/appearance/index.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/identity.ts';
 
 const stored = { accountId: CLIENT.id, email: CLIENT.email, expiresAt: '2027-01-07T10:00:00.000Z' as Instant };
 const root = document.documentElement;

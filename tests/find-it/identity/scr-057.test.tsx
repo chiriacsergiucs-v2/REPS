@@ -7,6 +7,11 @@ import { describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/identity.ts';
+import '../modules/coaching.ts';
+import '../modules/consent.ts';
+import '../modules/food.ts';
+import '../modules/home.ts';
 
 const appPath = () => `${window.location.pathname}${window.location.search}`;
 

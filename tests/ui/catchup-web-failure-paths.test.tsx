@@ -15,7 +15,7 @@ import { SessionCoachingPanel } from '../../apps/web/src/domains/coaching/ui/Ses
 import { ExportScreen } from '../../apps/web/src/domains/transfer/ui/ExportScreen.tsx';
 import { FileScreen } from '../../apps/web/src/domains/transfer/ui/FileScreen.tsx';
 import type { TransferContext } from '../../apps/web/src/domains/transfer/ui/shared.tsx';
-import { resetWizard } from '../../apps/web/src/domains/transfer/index.ts';
+import { resetWizard } from '@reps/domain-transfer';
 import { ToastProvider, ToastRegion } from '../../apps/web/src/ui-kit/index.ts';
 import { fakeCoaching, type FakeCoaching } from '../find-it/fakes/coaching.ts';
 import { fakeStrength } from '../find-it/fakes/strength.ts';

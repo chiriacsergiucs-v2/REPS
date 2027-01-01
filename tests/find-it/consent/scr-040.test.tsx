@@ -10,6 +10,7 @@ import type { Instant } from '@reps/shared/time';
 import { fakeConsent } from '../fakes/consent.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/consent.ts';
 
 function identityWithName(displayName: string | null) {
   const identity = fakeIdentity();

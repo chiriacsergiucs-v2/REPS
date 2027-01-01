@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import { fakeIdentity } from '../../find-it/fakes/identity.ts';
 import { CLIENT, renderApp } from '../../find-it/setup.tsx';
+import '../../find-it/modules/all.ts';
 
 test('a journal route shows loading while consent is unanswered', async () => {
   const identity = fakeIdentity();

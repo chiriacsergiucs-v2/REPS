@@ -23,6 +23,7 @@ import {
 } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const hold = vi.hoisted(() => ({ plans: [] as unknown[], recipes: [] as unknown[] }));
 vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {

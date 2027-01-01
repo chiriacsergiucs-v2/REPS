@@ -15,6 +15,7 @@ import { rowName } from '../../row-name.ts';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { axeViolations, CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 import { resetStrength } from '../strength/strength-render.tsx';
+import '../modules/food.ts';
 
 afterEach(async () => {
   vi.restoreAllMocks();

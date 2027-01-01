@@ -7,6 +7,7 @@ import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const appPath = () => `${window.location.pathname}${window.location.search}`;
 const total = (kcal: string, entries: string) => t('food.day.total', { kcal, entries });

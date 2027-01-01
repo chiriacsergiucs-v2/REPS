@@ -9,6 +9,7 @@ import { t } from '@reps/i18n';
 import { fakeFood, type FakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 import { resetStrength } from '../strength/strength-render.tsx';
+import '../modules/food.ts';
 
 // A closing dialog's history step lands before the next test starts (as in the strength tests).
 afterEach(resetStrength);

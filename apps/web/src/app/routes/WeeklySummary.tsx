@@ -8,8 +8,8 @@
 import { useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { addDays, type CivilDate, mondayOf, parseCivilDate } from '@reps/shared/time';
-import { foodWeekReads, type FoodWeekReads } from '../../domains/food/index.ts';
-import { strengthWeekReads, type StrengthWeekReads } from '../../domains/strength/index.ts';
+import { foodWeekReads, type FoodWeekReads } from '@reps/domain-food';
+import { strengthWeekReads, type StrengthWeekReads } from '@reps/domain-strength';
 import { Button, EmptyState, ScreenTitle } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { useRouter } from '../router.tsx';

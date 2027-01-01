@@ -18,6 +18,9 @@ import { fakeCoaching, note } from '../fakes/coaching.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, setOnline } from './strength-render.tsx';
+import '../modules/strength.ts';
+import '../modules/strength-slots.ts';
+import '../modules/home.ts';
 
 afterEach(async () => {
   setOnline(true);

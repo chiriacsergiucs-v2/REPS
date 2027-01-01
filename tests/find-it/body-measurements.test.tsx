@@ -9,6 +9,7 @@ import type { BodyData } from '@reps/domain-body/data';
 import type { Measurement } from '@reps/domain-body/model';
 import { ok } from '@reps/shared/result';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from './setup.tsx';
+import './modules/body.ts';
 
 const body = vi.hoisted(() => ({ data: {} as Record<string, ReturnType<typeof vi.fn>> }));
 vi.mock('../../apps/web/src/domains/body/index.ts', async (importOriginal) => ({

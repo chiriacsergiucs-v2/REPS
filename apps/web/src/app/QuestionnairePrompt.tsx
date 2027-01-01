@@ -13,7 +13,7 @@ import {
   latestDueDate,
   type CoachingQuestionnaire,
   type Questionnaire,
-} from '../domains/coaching/index.ts';
+} from '@reps/domain-coaching';
 import { Button, Dialog, readFailureText, ReadError, TextField, useFocusWhenLost, useToast } from '../ui-kit/index.ts';
 import { useServices } from './services.tsx';
 

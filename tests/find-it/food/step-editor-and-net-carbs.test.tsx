@@ -13,6 +13,7 @@ import type { CivilDate } from '@reps/shared/time';
 import { foodPrep, foodRecipes } from '../../../apps/web/src/domains/food/index.ts';
 import { NetCarbsSection } from '../../../apps/web/src/domains/food/ui/NetCarbsSection.tsx';
 import { axeViolations, CLIENT, renderApp } from '../setup.tsx';
+import '../modules/food.ts';
 
 afterEach(() => vi.restoreAllMocks());
 

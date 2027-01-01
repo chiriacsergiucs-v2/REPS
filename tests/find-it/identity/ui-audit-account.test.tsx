@@ -7,12 +7,17 @@ import { t } from '@reps/i18n';
 import { tS4 } from '@reps/i18n/screens-s4';
 import type { Instant } from '@reps/shared/time';
 import { ok } from '@reps/shared/result';
-import { coachingPlans } from '../../../apps/web/src/domains/coaching/index.ts';
+import { coachingPlans } from '@reps/domain-coaching';
 import { ALEX, connection, fakeConsent, invitation } from '../fakes/consent.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
+import '../modules/identity.ts';
+import '../modules/strength.ts';
+import '../modules/coaching.ts';
+import '../modules/consent.ts';
+import '../modules/transfer.ts';
 
 const stored = { accountId: CLIENT.id, email: CLIENT.email, expiresAt: '2027-01-07T10:00:00.000Z' as Instant };
 

@@ -9,6 +9,7 @@ import type { Decimal } from '@reps/shared/decimal';
 import { err, ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const week = vi.hoisted(() => ({
   state: { budget: null as string | null, kcal: '0', kcalEntries: 0, kj: 0 },

@@ -10,6 +10,7 @@ import { tRecipe } from '@reps/i18n/food-recipe';
 import { foodPersonalFoods, foodRecipes, foodServings } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/food.ts';
 
 afterEach(() => vi.restoreAllMocks());
 

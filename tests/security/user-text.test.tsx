@@ -7,7 +7,7 @@
 // element it names exists, and nothing it would run has run. The lint half is tests/security/raw-html-lint.test.ts.
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { addSet, newDraft } from '../../apps/web/src/domains/strength/index.ts';
+import { addSet, newDraft } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
@@ -36,6 +36,10 @@ import {
   renderTransfer,
   resetTransfer,
 } from '../find-it/transfer/transfer-render.tsx';
+import '../find-it/modules/all.ts';
+import '../find-it/modules/strength.ts';
+import '../find-it/modules/transfer.ts';
+import '../find-it/modules/coaching.ts';
 
 // No quote, comma or semicolon, so the same payload is also one CSV cell.
 const PAYLOAD = '<img src=x onerror=alert(1)><script>alert(2)</script>';

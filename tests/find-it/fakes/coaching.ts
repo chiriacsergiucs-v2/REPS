@@ -3,18 +3,9 @@
 // `nutritionReadable()` for nutrition: when false, reads answer like a missing row (D-424) and writes answer `denied`.
 // Every call is recorded with its name, arguments and operation id; `answer` overrides one command's next answer and
 // `gate` holds a publish unanswered (a slow publish).
-import type {
-  CoachingData,
-  PreparationNote,
-  SessionComment,
-  SessionNote,
-} from '../../../apps/web/src/domains/coaching/index.ts';
-import type { FoodEntry, FoodGoal, FoodTrainerReads } from '../../../apps/web/src/domains/food/index.ts';
-import type {
-  PerformedSet,
-  StrengthTrainerReads,
-  WorkoutSession,
-} from '../../../apps/web/src/domains/strength/index.ts';
+import type { CoachingData, PreparationNote, SessionComment, SessionNote } from '@reps/domain-coaching';
+import type { FoodEntry, FoodGoal, FoodTrainerReads } from '@reps/domain-food';
+import type { PerformedSet, StrengthTrainerReads, WorkoutSession } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';

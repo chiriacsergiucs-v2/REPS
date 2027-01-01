@@ -3,18 +3,9 @@
 // fails the app is signed out and says so. With no account on the device (ADR-050) there is nothing to sign out. Offline nothing is changed: the dialog says it needs a connection.
 import { useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { clearHeldInvitation } from '../domains/consent/index.ts';
-import type { SignInLinkData } from '../domains/identity/index.ts';
 import { afterDialogClosed, ConfirmDialog, useToast } from '../ui-kit/index.ts';
+import type { LinkAccountDialogProps } from './parts.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
-
-export interface LinkAccountDialogProps {
-  /** The link's account. */
-  email: string;
-  /** The account in use on this device; null when there is none. */
-  current: string | null;
-  link: SignInLinkData;
-}
 
 export function LinkAccountDialog({ email, current, link }: LinkAccountDialogProps): ReactElement {
   const { signOut, signedIn } = useServices();
@@ -25,9 +16,7 @@ export function LinkAccountDialog({ email, current, link }: LinkAccountDialogPro
   const signedOut = current === null;
   const switchAccount = async () => {
     if (!signedOut) {
-      await signOut(() => {
-        if (__FEATURE_F_020__) clearHeldInvitation();
-      });
+      await signOut();
     }
     const adopted = await link.accept();
     if (adopted.ok) signedIn(adopted.value);

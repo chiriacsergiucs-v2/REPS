@@ -33,6 +33,9 @@ import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
 import { importLabel, toPreview } from '../transfer/transfer-render.tsx';
 import { rowName } from '../../row-name.ts';
+import '../modules/all.ts';
+import '../modules/strength.ts';
+import '../modules/coaching.ts';
 
 const appPath = (): string => `${window.location.pathname}${window.location.search}`;
 

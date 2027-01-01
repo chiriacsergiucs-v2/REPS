@@ -10,6 +10,7 @@ import type { CivilDate } from '@reps/shared/time';
 import { LeaveGuardContext, type LeaveGuard } from '../../../apps/web/src/ui-kit/LeaveGuard.tsx';
 import { RoutineScreen } from '../../../apps/web/src/domains/food/ui/RoutineScreen.tsx';
 import { CLIENT } from '../setup.tsx';
+import '../modules/food.ts';
 
 const reloadAsked = () => !fireEvent(window, new Event('beforeunload', { cancelable: true }));
 

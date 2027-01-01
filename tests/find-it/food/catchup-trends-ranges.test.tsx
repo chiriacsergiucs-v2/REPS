@@ -9,6 +9,7 @@ import type { Decimal } from '@reps/shared/decimal';
 import { ok } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const reads = vi.hoisted(() => ({ getDailySeries: vi.fn(), getNutrientSeries: vi.fn() }));
 vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => ({

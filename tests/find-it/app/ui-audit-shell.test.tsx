@@ -14,6 +14,14 @@ import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, renderApp, WIDTHS, type Width } from '../setup.tsx';
 import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
+import '../modules/home.ts';
+import '../modules/identity.ts';
+import '../modules/strength.ts';
+import '../modules/coaching.ts';
+import '../modules/food.ts';
+import '../modules/history.ts';
+import '../modules/weekly.ts';
+import '../modules/consent.ts';
 
 beforeEach(() => {
   Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: new IDBFactory() });

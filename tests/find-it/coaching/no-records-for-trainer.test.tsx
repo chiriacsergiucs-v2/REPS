@@ -8,6 +8,8 @@ import { fakeStrength } from '../fakes/strength.ts';
 import { WIDTHS } from '../setup.tsx';
 import { ZONE } from '../strength/strength-render.tsx';
 import { clientRoute, renderTrainer, resetCoaching, sessionOn, trainerWorld } from './coaching-render.tsx';
+import '../modules/coaching.ts';
+import '../modules/strength.ts';
 
 afterEach(resetCoaching);
 

@@ -12,6 +12,7 @@ import type { IanaZone, Instant } from '@reps/shared/time';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS, type Width } from '../setup.tsx';
 import { renderStrength, resetStrength } from './strength-render.tsx';
+import '../modules/strength.ts';
 
 const read = vi.hoisted(() => vi.fn());
 vi.mock('@reps/domain-strength/data', async (original) => ({

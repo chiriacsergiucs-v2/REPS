@@ -14,7 +14,8 @@ import { RouteErrorBoundary } from '../../../apps/web/src/app/RouteErrorBoundary
 import { RouteGuard } from '../../../apps/web/src/app/RouteGuard.tsx';
 import { NAV_ITEMS, parentOf, safeNext } from '../../../apps/web/src/app/routes.ts';
 import { href, RouterProvider, useRouter } from '../../../apps/web/src/app/router.tsx';
-import { defaultServices, ServicesProvider, type Account } from '../../../apps/web/src/app/services.tsx';
+import { defaultServices } from '../../../apps/web/src/app/production-services.ts';
+import { ServicesProvider, type Account } from '../../../apps/web/src/app/services.tsx';
 import { StatusBanner } from '../../../apps/web/src/app/StatusBanner.tsx';
 import { TopBar } from '../../../apps/web/src/app/TopBar.tsx';
 import { t } from '@reps/i18n';

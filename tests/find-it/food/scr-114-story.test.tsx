@@ -10,6 +10,8 @@ import { foodStorySettings, type StorySettings } from '@reps/domain-food';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS, type Width } from '../setup.tsx';
+import '../modules/food.ts';
+import '../modules/identity.ts';
 
 const ROUTE = '/partajare?data=2026-12-08';
 const NAME = 'Iaurt cu miere';

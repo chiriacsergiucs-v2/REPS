@@ -11,6 +11,7 @@ import { err } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { fakeFood, OWNER, type FakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS, type Width } from '../setup.tsx';
+import '../modules/food.ts';
 
 const offline = async () => err({ kind: 'offline' as const });
 

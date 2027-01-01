@@ -10,6 +10,7 @@ vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   foodBudget: { getWeekProgress, setWeeklyBudget: vi.fn() },
 }));
+await import('../modules/food.ts');
 const { CLIENT, renderApp } = await import('../setup.tsx');
 
 describe('SCR-056 with F-107 off', () => {

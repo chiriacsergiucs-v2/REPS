@@ -8,9 +8,11 @@ import type { HealthData } from '@reps/domain-health/data';
 import type { CycleConsent } from '@reps/domain-health/model';
 import { ok } from '@reps/shared/result';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from './setup.tsx';
+import './modules/health.ts';
+import './modules/consent.ts';
 
 const health = vi.hoisted(() => ({ data: {} as Record<string, ReturnType<typeof vi.fn>> }));
-vi.mock('../../apps/web/src/domains/health/index.ts', async (importOriginal) => ({
+vi.mock('@reps/domain-health', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   healthData: new Proxy({}, { get: (_t, name: string) => health.data[name] }),
 }));

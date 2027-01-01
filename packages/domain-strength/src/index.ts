@@ -8,6 +8,8 @@ export {
   deviceDrafts,
   loadActivityServer,
   readPreviousSet,
+  readPreviousSets,
+  type PreviousSetValues,
   strengthData,
   strengthTrainerReads,
   type ActivityServer,

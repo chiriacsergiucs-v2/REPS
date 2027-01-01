@@ -22,6 +22,8 @@ export type CoachingPlan = {
   /** The latest version; an assignment keeps the version it was made with. */
   version: number;
   content: PlanContent;
+  /** When it was last saved, created or edited; absent from a command's answer. */
+  updatedAt?: Instant;
 };
 
 export type PlanAssignment = {

@@ -36,7 +36,7 @@ const ready = async () => {
 describe.each(WIDTHS)('at most one solid button at %i px', (width) => {
   test.each([
     ['/mancare', ['Adaugă mâncare']],
-    ['/mancare/adauga', ['Adaugă în jurnal']],
+    ['/mancare/adauga?fila=manual', ['Adaugă în jurnal']],
     ['/mancare/mese', ['Salvează']],
     ['/mancare/cauta', ['Caută']],
     ['/mancare/retete', ['Caută']],

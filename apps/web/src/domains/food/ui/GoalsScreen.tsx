@@ -1,6 +1,7 @@
 // SCR-056 Goals and targets (F-093, F-095; screens.md; D-482..D-485): the person's daily energy and macro goal and
 // nutrient and water targets. The two sections arrive as slots, each passed only when its feature is enabled, so a
 // disabled build carries no code for it (ADR-015, T-201).
+import { HeroImage } from '../../../ui-kit/index.ts';
 import { useEffect, type ComponentType, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { FoodContext } from './shared.ts';
@@ -21,9 +22,12 @@ export function GoalsScreen(props: GoalsScreenProps): ReactElement {
   }, []);
   return (
     <div className="screen food">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('food.goals.title')}
-      </h1>
+      <div className="screen-header">
+        <h1 tabIndex={-1} className="screen__title">
+          {t('food.goals.title')}
+        </h1>
+        <HeroImage art="obiective" variant="thumb" />
+      </div>
       {props.GoalSlot ? <props.GoalSlot {...props} /> : null}
       {props.MealTargetsSlot ? <props.MealTargetsSlot {...props} /> : null}
       {props.TargetsSlot ? <props.TargetsSlot {...props} /> : null}

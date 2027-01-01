@@ -31,7 +31,12 @@ afterEach(() => {
 describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
   test('UIAC-SCR012-01 T-045 TV-001 the portion energy updates on every input, before Save', async () => {
     const food = fakeFood();
-    const { user } = renderApp({ route: '/mancare/adauga?data=2026-12-08', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({
+      route: '/mancare/adauga?data=2026-12-08&fila=manual',
+      width,
+      account: CLIENT,
+      data: { food },
+    });
     expect(await screen.findByRole('heading', { level: 1, name: t('food.form.title.new') })).toBeTruthy();
     await fill(user, { value: '60', basis: t('food.basis.per100g'), portion: '150' });
     expect(preview().textContent).toBe('90 kcal');
@@ -44,7 +49,7 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
 
   test('UIAC-SCR012-02 T-046 no basis is checked; the blocked Save names and focuses the basis group (D-301)', async () => {
     const food = fakeFood();
-    const { user } = renderApp({ route: '/mancare/adauga', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({ route: '/mancare/adauga?fila=manual', width, account: CLIENT, data: { food } });
     const basis = await screen.findByRole('radiogroup', { name: t('food.form.basis') });
     for (const radio of within(basis).getAllByRole('radio'))
       expect(radio.getAttribute('aria-checked')).not.toBe('true');
@@ -62,7 +67,12 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
 
   test('UIAC-SCR012-03 TV-010 the preview shows "12 kcal" and the payload carries the inputs that give 11.55', async () => {
     const food = fakeFood();
-    const { user } = renderApp({ route: '/mancare/adauga?data=2026-12-08', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({
+      route: '/mancare/adauga?data=2026-12-08&fila=manual',
+      width,
+      account: CLIENT,
+      data: { food },
+    });
     await fill(user, { value: '33', basis: t('food.basis.per100g'), portion: '35' });
     expect(preview().textContent).toBe('12 kcal');
     await user.click(saveButton());
@@ -74,7 +84,7 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
 
   test('UIAC-SCR012-04 "la 100 g" with the measure "ml": the grams message shows and nothing is sent', async () => {
     const food = fakeFood();
-    const { user } = renderApp({ route: '/mancare/adauga', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({ route: '/mancare/adauga?fila=manual', width, account: CLIENT, data: { food } });
     await fill(user, { value: '60', basis: t('food.basis.per100g'), portion: '30', measure: t('food.measure.ml') });
     await user.click(saveButton());
     expect((await screen.findByRole('alert')).textContent).toBe(t('food.form.needGrams'));
@@ -126,7 +136,12 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
   test('UIAC-SCR012-06 T-221 a lost answer: "Încearcă din nou" twice sends the same operation id, the values stay', async () => {
     const food = fakeFood();
     food.dropAcks = 3;
-    const { user } = renderApp({ route: '/mancare/adauga?data=2026-12-08', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({
+      route: '/mancare/adauga?data=2026-12-08&fila=manual',
+      width,
+      account: CLIENT,
+      data: { food },
+    });
     await fill(user, { value: '60', basis: t('food.basis.per100g'), portion: '150' });
     await user.click(saveButton());
     await user.click(await screen.findByRole('button', { name: t('action.retry') }));
@@ -142,7 +157,12 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
   test('G-027 an unconfirmed save survives leaving the form: the new form resends the same operation id', async () => {
     const food = fakeFood();
     food.dropAcks = 1;
-    const { user } = renderApp({ route: '/mancare/adauga?data=2026-12-08', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({
+      route: '/mancare/adauga?data=2026-12-08&fila=manual',
+      width,
+      account: CLIENT,
+      data: { food },
+    });
     await fill(user, { value: '60', basis: t('food.basis.per100g'), portion: '150' });
     await user.click(saveButton());
     await screen.findByRole('button', { name: t('action.retry') });
@@ -152,7 +172,7 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
     );
     await waitFor(() => expect(appPath()).not.toContain('/adauga'));
     // A fresh mount of the form: the component state is gone, the tab's pending store is not.
-    window.history.pushState(null, '', '/mancare/adauga?data=2026-12-08');
+    window.history.pushState(null, '', '/mancare/adauga?data=2026-12-08&fila=manual');
     window.dispatchEvent(new PopStateEvent('popstate'));
     await fill(user, { value: '60', basis: t('food.basis.per100g'), portion: '150' });
     await user.click(saveButton());
@@ -165,7 +185,12 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
 
   test('UIAC-SCR012-07 T-052 a first save carries elapsedMs measured on the device; the toast says "Intrare salvată"', async () => {
     const food = fakeFood();
-    const { user } = renderApp({ route: '/mancare/adauga?data=2026-12-08', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({
+      route: '/mancare/adauga?data=2026-12-08&fila=manual',
+      width,
+      account: CLIENT,
+      data: { food },
+    });
     await fill(user, { value: '60', basis: t('food.basis.per100g'), portion: '150' });
     await user.click(saveButton());
     await waitFor(() => expect(appPath()).toBe('/mancare/2026-12-08'));
@@ -179,7 +204,7 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
 
   test('UIAC-SCR012-08 "37,5" typed with a comma is read as 37.5', async () => {
     const food = fakeFood();
-    const { user } = renderApp({ route: '/mancare/adauga', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({ route: '/mancare/adauga?fila=manual', width, account: CLIENT, data: { food } });
     await fill(user, { value: '37,5', basis: t('food.basis.perServing'), portion: '2' });
     expect(preview().textContent).toBe('75 kcal');
   });
@@ -187,7 +212,12 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
   test('UIAC-SCR012-09 T-221 Back while unconfirmed warns instead of "Renunți…"; the retry after "Rămâi aici" keeps the id', async () => {
     const food = fakeFood();
     food.dropAcks = 1;
-    const { user } = renderApp({ route: '/mancare/adauga?data=2026-12-08', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({
+      route: '/mancare/adauga?data=2026-12-08&fila=manual',
+      width,
+      account: CLIENT,
+      data: { food },
+    });
     await fill(user, { value: '60', basis: t('food.basis.per100g'), portion: '150' });
     await user.click(saveButton());
     await screen.findByRole('button', { name: t('action.retry') });
@@ -206,7 +236,7 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
 
   test('T-229 AC-F017-08 offline Save stores nothing, says so and keeps the values (D-345)', async () => {
     const food = fakeFood();
-    const { user } = renderApp({ route: '/mancare/adauga', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({ route: '/mancare/adauga?fila=manual', width, account: CLIENT, data: { food } });
     await fill(user, { value: '60', basis: t('food.basis.per100g'), portion: '150' });
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     food.offline = true;
@@ -220,7 +250,7 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
 
   test('AC-F014-06 as sold and weighed prepared: the prepared-value message blocks Save (BR-010)', async () => {
     const food = fakeFood();
-    const { user } = renderApp({ route: '/mancare/adauga', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({ route: '/mancare/adauga?fila=manual', width, account: CLIENT, data: { food } });
     await fill(user, { value: '350', basis: t('food.basis.per100g'), portion: '80' });
     await user.click(screen.getByRole('radio', { name: t('food.prep.asSold') }));
     await user.click(screen.getByRole('checkbox', { name: t('food.form.weighedPrepared') }));
@@ -231,7 +261,7 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
 
   test('a dirty form: Back asks "Renunți la această intrare?"; "Renunță" returns to the day', async () => {
     const { user } = renderApp({
-      route: '/mancare/adauga?data=2026-12-07',
+      route: '/mancare/adauga?data=2026-12-07&fila=manual',
       width,
       account: CLIENT,
       data: { food: fakeFood() },
@@ -277,7 +307,12 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
 describe.each(WIDTHS)('SCR-012 nutrient fields at %i px', (width) => {
   test('UIAC-SCR012-10 T-267 only "Fibre" = "2,5" is sent as 2.5 and the other five are absent; "-1" in "Sare" blocks Save', async () => {
     const food = fakeFood();
-    const { user } = renderApp({ route: '/mancare/adauga?data=2026-12-08', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({
+      route: '/mancare/adauga?data=2026-12-08&fila=manual',
+      width,
+      account: CLIENT,
+      data: { food },
+    });
     await fill(user, { value: '60', basis: t('food.basis.per100g'), portion: '150' });
     expect(screen.getByText(t('food.nutrient.section'))).toBeTruthy();
     await user.type(screen.getByRole('textbox', { name: /^Fibre/ }), '2,5');

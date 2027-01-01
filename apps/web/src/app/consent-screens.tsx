@@ -18,7 +18,7 @@ import { pendingKey, runWithPending } from '@reps/backend';
 import { t } from '@reps/i18n';
 import { tCircle } from '@reps/i18n/circle';
 import { tS4 } from '@reps/i18n/screens-s4';
-import { ReadError, useToast } from '../ui-kit/index.ts';
+import { ReadError, useToast, type IconName } from '../ui-kit/index.ts';
 import { BackButton, WithBack } from './BackButton.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { PATHS } from './routes.ts';
@@ -33,8 +33,8 @@ const appRoot = (): string => `${window.location.origin}${href('/').replace(/\/$
 
 function ConnectionsRoute(): ReactElement {
   const { data } = useServices();
-  const rowsOf = (links: ReadonlyArray<{ to: string; label: string }>) =>
-    links.map((link) => ({ to: href(link.to), label: link.label }));
+  const rowsOf = (links: ReadonlyArray<{ to: string; label: string; icon: IconName }>) =>
+    links.map((link) => ({ ...link, to: href(link.to) }));
   return (
     <ConnectionsScreen
       data={data.consent}
@@ -49,13 +49,19 @@ function ConnectionsRoute(): ReactElement {
       }}
       {...(__FEATURE_F_090__ ? { ClientsSlot: TaggedClients } : {})}
       trainerLinks={rowsOf([
-        ...(__FEATURE_F_011__ ? [{ to: PLANS_PATH, label: tS4('plans.link') }] : []),
-        ...(__FEATURE_F_044__ && __FEATURE_F_099__ ? [{ to: TEMPLATES_SENT_PATH, label: tS4('templates.link') }] : []),
+        ...(__FEATURE_F_011__ ? [{ to: PLANS_PATH, label: tS4('plans.link'), icon: 'notebook' as const }] : []),
+        ...(__FEATURE_F_044__ && __FEATURE_F_099__
+          ? [{ to: TEMPLATES_SENT_PATH, label: tS4('templates.link'), icon: 'share' as const }]
+          : []),
       ])}
       receivedLinks={rowsOf([
-        ...(__FEATURE_F_011__ ? [{ to: ASSIGNED_PATH, label: tS4('assigned.link') }] : []),
-        ...(__FEATURE_F_044__ && __FEATURE_F_099__ ? [{ to: TEMPLATES_PATH, label: tS4('received.link') }] : []),
-        ...(__CARE_CIRCLE__ ? [{ to: '/conexiuni/cerc', label: tCircle('circle.title') }] : []),
+        ...(__FEATURE_F_011__ ? [{ to: ASSIGNED_PATH, label: tS4('assigned.link'), icon: 'dumbbell' as const }] : []),
+        ...(__FEATURE_F_044__ && __FEATURE_F_099__
+          ? [{ to: TEMPLATES_PATH, label: tS4('received.link'), icon: 'utensils' as const }]
+          : []),
+        ...(__CARE_CIRCLE__
+          ? [{ to: '/conexiuni/cerc', label: tCircle('circle.title'), icon: 'people' as const }]
+          : []),
       ])}
     />
   );

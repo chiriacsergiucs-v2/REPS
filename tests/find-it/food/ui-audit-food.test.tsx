@@ -120,14 +120,19 @@ describe.each(WIDTHS)('forms behind a disclosure at %i px', (width) => {
   });
 
   test('the optional nutrients of a label are closed, and the energy unit is kcal', async () => {
-    renderApp({ route: '/mancare/adauga', width, account: CLIENT, data: { food: fakeFood() } });
+    renderApp({ route: '/mancare/adauga?fila=manual', width, account: CLIENT, data: { food: fakeFood() } });
     await screen.findByText(t('food.nutrient.optional'));
     expect(disclosure(t('food.nutrient.optional')).open).toBe(false);
     expect(checked(t('food.unit.kcal'))).toBe(true);
   });
 
   test('a blocked label save announces its problem once, without a second visible copy', async () => {
-    const { user } = renderApp({ route: '/mancare/adauga', width, account: CLIENT, data: { food: fakeFood() } });
+    const { user } = renderApp({
+      route: '/mancare/adauga?fila=manual',
+      width,
+      account: CLIENT,
+      data: { food: fakeFood() },
+    });
     await user.click(await screen.findByRole('button', { name: t('food.form.save') }));
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBeTruthy();

@@ -27,6 +27,7 @@ import {
   useFocusAfterRemoval,
   useFocusWhenLost,
   useLoad,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import { useTemplateCommand } from './template-run.ts';
 import { BASIS_KEY, energyText, UNIT_KEY, UNITS } from './shared.ts';
@@ -106,7 +107,10 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
 
   return (
     <div className="screen food">
-      <ScreenTitle>{tS4('templates.title')}</ScreenTitle>
+      <div className="screen-header screen-header--stacked">
+        <HeroImage art="sabloane-trimise" variant="banner" />
+        <ScreenTitle>{tS4('templates.title')}</ScreenTitle>
+      </div>
       {own.status === 'loading' ? <LoadingState rows={3} /> : null}
       {own.status === 'error' ? <ReadError text={readFailureText(own.error)} onRetry={reload} /> : null}
       {sends.status === 'error' ? <ReadError text={readFailureText(sends.error)} onRetry={reloadSends} /> : null}

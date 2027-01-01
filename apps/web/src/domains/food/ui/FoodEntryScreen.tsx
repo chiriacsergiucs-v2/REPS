@@ -2,7 +2,7 @@
 // its nutrients — "necunoscut" when not entered, never 0 (BR-008) — and the edit, copy, repeat, replace and delete
 // actions. Repeat (Task 80, BR-049) opens the repeat dialog; the screen says how many entries it added.
 // Delete keeps the screen in a deleted state with Undo until the client leaves (UI-D26, RV3-004, D-342).
-import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
 import {
@@ -13,7 +13,9 @@ import {
   readFailureText,
   StatusTag,
   useFocusWhenLost,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
+import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import type { FoodEntry } from '@reps/domain-food/model';
@@ -47,6 +49,8 @@ export interface FoodEntryScreenProps extends FoodContext {
   /** The favourite star (Task 259, F-008) and the rating (Task 268, F-104) of a logged catalog food. */
   FavouriteSlot?: ComponentType<FoodContext & { reference: FoodReference; name: string }> | undefined;
   RatingSlot?: ComponentType<FoodContext & { reference: FoodReference }> | undefined;
+  /** The measured servings of the own food the entry was made from (F-030); absent while it is off. */
+  ServingsSlot?: ComponentType<FoodContext & { foodId: Uuid }> | undefined;
 }
 
 /** CMP-107 NutrientList: null is "necunoscut" (BR-008). Values are grams per label basis as the client entered them. */
@@ -57,12 +61,12 @@ export function NutrientList(props: { protein: Decimal | null; fat: Decimal | nu
     ['nutrient.carbs', props.carbs],
   ];
   return (
-    <dl className="food__details">
+    <dl className="food__macros">
       {rows.map(([key, value]) => (
-        <Fragment key={key}>
+        <div key={key} className="card">
           <dt>{t(key)}</dt>
           <dd>{value === null ? t('nutrient.unknown') : `${decimalText(value)} ${t('food.measure.g')}`}</dd>
-        </Fragment>
+        </div>
       ))}
     </dl>
   );
@@ -236,13 +240,20 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
   }
 
   const deleted = entry.deletedAt !== null;
+  const named = `${title} · ${energyText(entry.energyValue, entry.energyUnit)}`;
   return (
     <div ref={screen} className="screen food">
       {backButton}
-      <h1 tabIndex={-1} className="screen__title">
-        {title}
-      </h1>
-      <p className="food__row">
+      <div className="screen-header">
+        <HeroImage art="detalii-intrare" variant="thumb" />
+        <div className="screen-header__text">
+          <span className="badge">{tFoodMarks('food.detail.overline')}</span>
+          <h1 tabIndex={-1} className="screen__title">
+            {title}
+          </h1>
+        </div>
+      </div>
+      <p className="card food__summary-head">
         <span className="food__energy">{energyText(entry.energyValue, entry.energyUnit)}</span>
         {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
       </p>
@@ -277,13 +288,16 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
         <props.MealSlot {...props} entry={entry} onEntry={(next) => setLoad({ kind: 'ready', entry: next })} />
       ) : null}
       <NutrientList protein={entry.proteinPerBasis} fat={entry.fatPerBasis} carbs={entry.carbohydratePerBasis} />
+      {props.ServingsSlot && entry.personalFoodId && !deleted ? (
+        <props.ServingsSlot {...props} foodId={entry.personalFoodId} />
+      ) : null}
       {message ? (
         <p role="alert" className="field__error">
           {t(message)}
         </p>
       ) : null}
       {deleted ? null : (
-        <div className="food__actions">
+        <div className="food__actions food__actions--grid">
           <a className="btn btn--secondary" href={nav.href(nav.edit(entry.id))}>
             <span className="btn__label">{t('action.edit')}</span>
           </a>
@@ -335,6 +349,7 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
       <ConfirmDialog
         open={confirm}
         title={t('food.delete.title')}
+        body={named}
         confirmLabel={t('action.delete')}
         cancelLabel={t('action.cancel')}
         tone="danger"

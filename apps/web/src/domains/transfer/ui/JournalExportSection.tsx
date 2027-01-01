@@ -5,7 +5,7 @@ import { useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tJournal } from '@reps/i18n/export-journal';
 import { civilDateAt } from '@reps/shared/time';
-import { Button } from '../../../ui-kit/index.ts';
+import { Button, Icon } from '../../../ui-kit/index.ts';
 import { formatJournalExport, journalIsEmpty } from '@reps/domain-transfer/model';
 import type { SaveFile, TransferContext } from './shared.tsx';
 
@@ -23,7 +23,10 @@ export default function JournalExportSection({ ctx, save }: { ctx: TransferConte
 
   return (
     <section className="card export__food" aria-labelledby="export-journal-title">
-      <h2 id="export-journal-title">{tJournal('exportJournal.title')}</h2>
+      <h2 id="export-journal-title" className="export__title">
+        <Icon name="notebook" />
+        {tJournal('exportJournal.title')}
+      </h2>
       <p>{tJournal('exportJournal.scope')}</p>
       <Button
         variant="secondary"

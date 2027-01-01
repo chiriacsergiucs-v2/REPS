@@ -4,7 +4,6 @@ import { screen, waitFor } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
-import { tPlaces } from '@reps/i18n/places';
 import { ok } from '@reps/shared/result';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
@@ -49,8 +48,6 @@ const sheet = async (user: UserEvent, item: 'exercise.reminder' | 'exercise.rest
   await user.click(await screen.findByRole('button', { name: t('exercise.menu', { exercise: NAME }) }));
   await user.click(screen.getByRole('menuitem', { name: t(item) }));
 };
-const places = async (user: UserEvent) =>
-  user.click(await screen.findByRole('button', { name: tPlaces('strength.location.add') }));
 
 const DIALOGS = [
   {
@@ -64,12 +61,6 @@ const DIALOGS = [
     render: workout,
     open: (user: UserEvent) => sheet(user, 'exercise.reminder'),
     title: () => t('reminder.title', { exercise: NAME }),
-  },
-  {
-    name: 'new place',
-    render: () => renderStrength({ route: '/antrenamente/locuri', strength: fakeStrength() }),
-    open: places,
-    title: () => tPlaces('strength.location.add'),
   },
 ];
 

@@ -12,7 +12,18 @@ import { useLoad } from '../useLoad.ts';
 import { energyText, entryName, portionText, shortDate } from './shared.ts';
 
 /** `date` and `meal` are those of the add screen, so the copy keeps them. */
-export function RecentEntries({ today, date, meal }: { today: CivilDate; date: CivilDate; meal: Uuid | null }) {
+export function RecentEntries({
+  today,
+  date,
+  meal,
+  quick = false,
+}: {
+  today: CivilDate;
+  date: CivilDate;
+  meal: Uuid | null;
+  /** The "Sugestii rapide" card: a plus beside each. */
+  quick?: boolean;
+}) {
   const read = useCallback(() => foodRecent.getRecentEntries(), []);
   const [load, reload] = useLoad(read);
   if (load.status === 'loading') return <LoadingLine />;
@@ -24,6 +35,7 @@ export function RecentEntries({ today, date, meal }: { today: CivilDate; date: C
         <Button
           key={entry.id}
           variant="secondary"
+          {...(quick ? { icon: 'plus' as const } : {})}
           label={[
             entryName(entry),
             portionText(entry),

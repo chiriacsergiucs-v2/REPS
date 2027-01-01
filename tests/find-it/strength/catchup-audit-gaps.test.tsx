@@ -19,6 +19,8 @@ const server = vi.hoisted(() => ({
   locations: vi.fn(),
   createLocation: vi.fn(),
   setLocationEquipment: vi.fn(),
+  renameLocation: vi.fn(),
+  deleteLocation: vi.fn(),
   setExerciseEquipment: vi.fn(),
 }));
 vi.mock('@reps/domain-strength', async (original) => ({

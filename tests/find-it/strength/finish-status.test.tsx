@@ -1,6 +1,6 @@
 // Row 98 (Task 247, F-059; T-191, T-194): the finish state on SCR-020 and SCR-021 is announced as pending, then as
-// confirmed. F-059 is not selected, so each case turns its constant on and the last one leaves it off. The build-level
-// absence is tests/build/strength-not-selected.test.ts.
+// confirmed. F-059 is selected (owner, 2027-01-01); each case sets its constant, the last one to off. The build-level
+// presence is tests/build/strength-selected.test.ts.
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { addSet, newDraft } from '../../../apps/web/src/domains/strength/index.ts';
@@ -83,6 +83,7 @@ describe.each(WIDTHS)('finish state at %i px', (width) => {
   });
 
   test('with F-059 off a lost answer shows neither text', async () => {
+    vi.stubGlobal('__FEATURE_F_059__', false);
     const strength = fakeStrength();
     startDraft(strength);
     strength.finishFault = 'unconfirmed';

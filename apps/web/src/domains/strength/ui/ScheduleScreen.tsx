@@ -199,11 +199,13 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
       </h1>
       <p>{t('schedule.intro')}</p>
       <DateStepper mode="week" value={weekStart} onChange={setWeekStart} />
-      {weekStart !== weekStartOfDate(today) ? (
+      {weekStart === weekStartOfDate(today) ? (
+        <p className="strength__week">{t('schedule.weekThis')}</p>
+      ) : (
         <Button variant="text" onPress={() => setWeekStart(weekStartOfDate(today))}>
           {t('schedule.weekNow')}
         </Button>
-      ) : null}
+      )}
       {sheet ? null : <Problem text={problem} />}
       {sheet ? null : saveStatus}
       {schedule === 'loading' ? <LoadingState rows={3} /> : null}
@@ -211,7 +213,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
       {view ? (
         <ul className="list">
           {view.map((entry) => (
-            <li key={entry.date}>
+            <li key={entry.date} data-daytype={entry.day?.dayType ?? 'unset'}>
               <ListRow
                 title={[t(weekdayKey(entry.weekday)), formatCivilDate(entry.date, 'dayMonth')].join(' ')}
                 meta={[
@@ -219,7 +221,31 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
                   ...entry.overrides.map((o) => t(`schedule.status.${o.action}`)),
                 ].join(' · ')}
                 onPress={() => openSheet(entry.date)}
+                trailing={
+                  <Button
+                    variant="secondary"
+                    accessibleName={t('schedule.changeShortNamed', { day: t(weekdayKey(entry.weekday)) })}
+                    onPress={() => openSheet(entry.date)}
+                  >
+                    {t('schedule.changeShort')}
+                  </Button>
+                }
               />
+              {entry.overrides.map((o) => (
+                <div key={o.action} className="strength__override">
+                  <span className="strength__badge">{t('schedule.override.thisWeek')}</span>
+                  <Button
+                    variant="text"
+                    accessibleName={t('schedule.override.dropNamed', {
+                      status: t(`schedule.status.${o.action}`),
+                      day: t(weekdayKey(entry.weekday)),
+                    })}
+                    onPress={() => void removeOverride(o)}
+                  >
+                    {t('schedule.override.drop')}
+                  </Button>
+                </div>
+              ))}
             </li>
           ))}
         </ul>

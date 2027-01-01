@@ -429,7 +429,7 @@ describe('UI audit T13, B6: compare', () => {
 
 describe('UI audit T13: hints, headings and one solid button', () => {
   it('the label form shows the portion help as text, not as a placeholder', async () => {
-    await open(<FoodEntryScreen mode="label" date={'2026-12-10' as never} />);
+    await open(<FoodEntryScreen mode="label" date={'2026-12-10' as never} manual />);
     expect(await screen.findByText(t('food.form.sameState'))).toBeTruthy();
     expect(screen.getByLabelText(t('food.form.portion')).props.placeholder).toBeUndefined();
   });

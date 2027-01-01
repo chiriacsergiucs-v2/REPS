@@ -20,5 +20,6 @@ export const roHistory = {
   'charts.strength.title': 'Seturi pe zi',
   'charts.strength.y': 'Seturi',
   'charts.strength.empty': 'Niciun antrenament în această perioadă.',
+  'charts.total': 'total {count}',
   'charts.loadFailed': 'Istoricul nu s-a putut încărca.',
 } as const satisfies Record<string, string>;

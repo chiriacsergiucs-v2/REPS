@@ -36,12 +36,15 @@ export {
   deleteSet,
   editSet,
   exerciseOrder,
+  exercisePlan,
   finishPayload,
   newDraft,
   parseDraft,
+  planProgress,
   restoreSet,
   setEffort,
   setWarmup,
+  type ExercisePlan,
 } from './draft.ts';
 export {
   assignGroup,
@@ -58,6 +61,7 @@ export { selectResumeSet } from './prefill.ts';
 export { previousSetLabel, type PreviousSet } from './previous-set.ts';
 export { EPLEY_MODEL, estimateForSet, estimateOneRepMax } from './estimate.ts';
 export { exerciseRecords } from './records.ts';
+export { weekVolumes } from './week-volume.ts';
 export { exerciseProgress } from './progress.ts';
 export { convertLoad, convertLoadForDisplay, volumeLoad } from './load.ts';
 export { formatCountdown, formatElapsed, restCountdown, validateDuration } from './rest-countdown.ts';

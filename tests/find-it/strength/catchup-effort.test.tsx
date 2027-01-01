@@ -95,6 +95,7 @@ describe.each(WIDTHS)('Task 243 F-050 effort at %i px', (width) => {
   });
 
   test('T-201 with F-050 off no effort control or text is on the set row', async () => {
+    vi.stubGlobal('__FEATURE_F_050__', false);
     const strength = fakeStrength();
     startDraft(strength);
     renderStrength({ route: '/antrenamente/activ', width, strength });
@@ -124,6 +125,7 @@ describe('Task 243 F-050 effort in workout history', () => {
   });
 
   test.each([0, 1])('T-201 with F-050 off history screen %i shows no rating', async (screenIndex) => {
+    vi.stubGlobal('__FEATURE_F_050__', false);
     const { strength, routes } = seed();
     renderStrength({ route: routes[screenIndex] as string, strength });
     expect((await screen.findAllByText(/80 kg × 5/)).length).toBeGreaterThan(0);

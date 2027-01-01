@@ -39,6 +39,7 @@ import {
   useToast,
   uniqueNames,
   ReadError,
+  Chip,
 } from '../../../ui-kit/index.ts';
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
@@ -149,6 +150,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   };
 
   const heading = useRef<HTMLHeadingElement>(null);
+  const [shownDay, setShownDay] = useState<Weekday | null>(null);
   // Removing a meal takes its row menu with it.
   useFocusWhenLost(data ? items.length : null, () => heading.current);
   const activate = async (draft: MealPlan): Promise<void> => {
@@ -190,8 +192,25 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
       {data ? (
         <>
           {items.length === 0 ? <EmptyState text={tPlan('food.plan.weekEmpty')} /> : null}
+          {items.length > 0 ? (
+            <div role="group" aria-label={tPlan('food.plan.days')} className="food__day-chips">
+              <Chip
+                text={tPlan('food.plan.wholeWeek')}
+                selected={shownDay === null}
+                onPress={() => setShownDay(null)}
+              />
+              {PLAN_WEEKDAYS.map((weekday) => (
+                <Chip
+                  key={weekday}
+                  text={t(WEEKDAY_KEY[weekday])}
+                  selected={shownDay === weekday}
+                  onPress={() => setShownDay(weekday)}
+                />
+              ))}
+            </div>
+          ) : null}
           <ul className="food__list food__plan" hidden={items.length === 0}>
-            {(items.length === 0 ? [] : PLAN_WEEKDAYS).map((weekday) => {
+            {(items.length === 0 ? [] : shownDay === null ? PLAN_WEEKDAYS : [shownDay]).map((weekday) => {
               const day = t(WEEKDAY_KEY[weekday]);
               const meals = dayItems(items, data.slots, weekday);
               // The same meal twice in a day gets an ordinal, so no two row menus share a name.
@@ -262,6 +281,12 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
             ) : null}
           </div>
           {/* Ways to other screens: rows with a chevron, after the actions. */}
+          {props.builderLinks && added.length === 0 ? (
+            <section className="card" aria-labelledby="plan-new">
+              <h2 id="plan-new">{tPlan('food.plan.new')}</h2>
+              <div className="list food__more">{props.builderLinks}</div>
+            </section>
+          ) : null}
           <div className="list food__more">
             {props.reviewPath !== undefined && plan && added.length === 0 ? (
               <a className="link link--standalone" href={nav.href(props.reviewPath)}>
@@ -269,7 +294,6 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
               </a>
             ) : null}
             {plan && added.length === 0 ? props.groceryLink : null}
-            {added.length === 0 ? props.builderLinks : null}
           </div>
           {adding ? (
             <AddMealDialog

@@ -27,6 +27,12 @@ export const roPlaces = {
     'Între timp, locul a fost modificat. Am încărcat varianta actuală; modificarea ta nu a fost salvată.',
   'strength.location.loadFailed': 'Locurile nu au putut fi încărcate.',
   'strength.location.legend': 'Locul',
+  'strength.location.rename': 'Redenumește locul',
+  'strength.location.renameNamed': 'Redenumește: {name}',
+  'strength.location.delete': 'Șterge locul',
+  'strength.location.deleteNamed': 'Șterge: {name}',
+  'strength.location.deleteConfirm': 'Se șterge „{name}”, cu etichetele și greutățile salvate pentru el.',
+  'strength.location.deleted': 'Locul a fost șters.',
   'strength.location.all': 'Toate exercițiile',
   'strength.location.hidden':
     '{n} exercițiu ascuns: are nevoie de alt echipament. | {n} exerciții ascunse: au nevoie de alt echipament. | {n} de exerciții ascunse: au nevoie de alt echipament.',

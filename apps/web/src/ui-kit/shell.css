@@ -243,6 +243,21 @@ main.screen {
   line-height: var(--text-heading-line);
   font-weight: 600;
 }
+.topbar__back:empty {
+  display: none;
+}
+.topbar .back {
+  margin: 0;
+}
+/* In the bar the arrow stands alone; its name stays for screen readers. */
+.topbar .back .btn__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .back {
   align-self: flex-start;
   width: fit-content;
@@ -318,4 +333,107 @@ main.screen {
   .shell--nav .main {
     padding-bottom: calc(var(--space-6) + var(--safe-bottom));
   }
+}
+
+/* The Watercolor header: a mark before the wordmark and a round account button; the rail keeps the "Cont" word. */
+.topbar__wordmark .icon {
+  color: var(--brand);
+}
+@media (max-width: 1023px) {
+  .topbar__account {
+    justify-content: center;
+    width: var(--target);
+    height: var(--target);
+    border-radius: var(--radius-pill);
+    background: var(--brand-tint);
+  }
+  .topbar__account span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .topbar__account[aria-current='page'] {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+}
+
+/* Paintings (HeroImage). They are painted on white paper: the zoom crops the paper's border, dark mode dims them. */
+.hero {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+}
+.hero__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.2);
+}
+.hero--banner {
+  width: 100%;
+  aspect-ratio: 5 / 2;
+}
+.hero--thumb {
+  width: 88px;
+  aspect-ratio: 1;
+}
+:root[data-mode='dark'] .hero__image {
+  filter: brightness(0.85);
+}
+@media print {
+  .hero {
+    display: none;
+  }
+}
+/* A title with its painting beside it. */
+.screen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.screen-header__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+/* A painting above a centred title. */
+.screen-header--stacked {
+  flex-direction: column;
+  text-align: center;
+}
+.screen-header--stacked .screen-header__text {
+  align-items: center;
+}
+.row__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+
+/* A small count or state pill. */
+.badge {
+  align-self: flex-start;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+  color: var(--ink);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
 }

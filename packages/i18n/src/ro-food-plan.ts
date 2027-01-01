@@ -5,6 +5,8 @@
 import { fill, type Params } from './index.ts';
 
 export const roFoodPlan = {
+  'food.plan.wholeWeek': 'Toată săptămâna',
+  'food.plan.new': 'Plan nou',
   'food.plan.title': 'Plan săptămânal',
   'food.plan.draft': 'Ciornă',
   // Drawn on SCR-086 (UI-162).

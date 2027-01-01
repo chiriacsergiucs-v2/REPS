@@ -118,7 +118,12 @@ describe.each(WIDTHS)('T-193 at %i px', (width) => {
   test('T-193 a food save with no answer announces "Neconfirmat încă" politely', async () => {
     const food = fakeFood();
     food.dropAcks = 1;
-    const { user } = renderApp({ route: '/mancare/adauga?data=2026-12-08', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({
+      route: '/mancare/adauga?data=2026-12-08&fila=manual',
+      width,
+      account: CLIENT,
+      data: { food },
+    });
     await user.type(await screen.findByRole('textbox', { name: t('food.form.value') }), '60');
     await user.click(screen.getByRole('radio', { name: t('food.unit.kcal') }));
     await user.click(screen.getByRole('radio', { name: t('food.basis.per100g') }));
@@ -146,7 +151,12 @@ describe.each(WIDTHS)('T-193 at %i px', (width) => {
   });
 
   test('T-193 AC-F014-02 the blocked Save names the missing basis in an alert', async () => {
-    const { user } = renderApp({ route: '/mancare/adauga', width, account: CLIENT, data: { food: fakeFood() } });
+    const { user } = renderApp({
+      route: '/mancare/adauga?fila=manual',
+      width,
+      account: CLIENT,
+      data: { food: fakeFood() },
+    });
     await user.type(await screen.findByRole('textbox', { name: t('food.form.value') }), '60');
     await user.click(screen.getByRole('button', { name: t('food.form.save') }));
     await expectAnnounced(t('food.form.basisRequired'), 'assertive');
@@ -154,7 +164,12 @@ describe.each(WIDTHS)('T-193 at %i px', (width) => {
 
   test('T-193 an offline save says so in an alert (D-345)', async () => {
     const food = fakeFood();
-    const { user } = renderApp({ route: '/mancare/adauga?data=2026-12-08', width, account: CLIENT, data: { food } });
+    const { user } = renderApp({
+      route: '/mancare/adauga?data=2026-12-08&fila=manual',
+      width,
+      account: CLIENT,
+      data: { food },
+    });
     await user.type(await screen.findByRole('textbox', { name: t('food.form.value') }), '60');
     await user.click(screen.getByRole('radio', { name: t('food.unit.kcal') }));
     await user.click(screen.getByRole('radio', { name: t('food.basis.per100g') }));

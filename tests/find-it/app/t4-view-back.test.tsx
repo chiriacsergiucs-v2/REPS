@@ -53,7 +53,7 @@ describe('scroll position', () => {
 });
 
 describe('the add screen tab in the address', () => {
-  const recent = () => screen.findByRole<HTMLInputElement>('radio', { name: tFoodMarks('food.add.recent') });
+  const recent = () => screen.findByRole<HTMLInputElement>('radio', { name: tFoodMarks('food.add.manual') });
 
   test('a pick writes the tab without a history entry, and a reload keeps it', async () => {
     const food = fakeFood();

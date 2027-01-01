@@ -110,7 +110,9 @@ describe.each(WIDTHS)('SCR-064 at %i px', (width) => {
       t('food.report.col.fat'),
     ]);
     const rows = within(table).getAllByRole('row').slice(1);
-    expect(rows).toHaveLength(2);
+    // Two days and the daily macro averages.
+    expect(rows).toHaveLength(3);
+    expect(within(rows[2] as HTMLElement).getByRole('rowheader').textContent).toBe(t('food.report.average'));
     const first = within(rows[0] as HTMLElement);
     expect(first.getByRole('rowheader').textContent).toBe(formatCivilDate(D1, 'dayMonth'));
     const cells = first.getAllByRole('cell');

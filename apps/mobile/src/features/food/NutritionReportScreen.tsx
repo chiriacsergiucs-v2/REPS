@@ -4,6 +4,7 @@
 import { formatCivilDate, t } from '@reps/i18n';
 import {
   composeNutritionReport,
+  dailyMacroAverages,
   foodSeriesReads,
   formatEnergy,
   type DayMacros,
@@ -15,7 +16,7 @@ import { err, ok } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { useState } from 'react';
 import { printHtml } from '../../platform/print.ts';
-import { MACRO_COL, MACRO_ORDER, macroText, nutrientText, reportHtml } from './report-html.ts';
+import { averageText, MACRO_COL, MACRO_ORDER, macroText, nutrientText, reportHtml } from './report-html.ts';
 import { AppText, BackControl, Button, Screen, Surface, useAnnounce, useTheme } from '@reps/ui-native';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
@@ -81,6 +82,7 @@ function Report({ today }: { today: CivilDate }) {
 
 function Preview({ report }: { report: NutritionReport }) {
   const theme = useTheme();
+  const averages = dailyMacroAverages(report.days);
   const card = { gap: theme.spacing.space1, padding: theme.spacing.space4 };
   return (
     <>
@@ -105,6 +107,12 @@ function Preview({ report }: { report: NutritionReport }) {
           ))}
         </Surface>
       ))}
+      <Surface style={card}>
+        <AppText accessibilityRole="header">{t('food.report.average')}</AppText>
+        <AppText>
+          {MACRO_ORDER.map((macro) => [t(MACRO_COL[macro]), averageText(averages, macro)].join(': ')).join(' · ')}
+        </AppText>
+      </Surface>
       {report.nutrients.length > 0 ? (
         <>
           <AppText accessibilityRole="header">{t('food.report.nutrientsHeading')}</AppText>

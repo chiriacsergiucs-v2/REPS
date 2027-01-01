@@ -50451,7 +50451,7 @@
         ],
         "tests": []
       },
-      "evidence": "PENDING",
+      "evidence": "PR #614; checks: static checks and test:ci-matchers pass",
       "history": [
         {
           "date": "2027-01-01",

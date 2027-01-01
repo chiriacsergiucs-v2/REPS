@@ -369,7 +369,7 @@ function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
       tab={new URLSearchParams(search).get(TAB_PARAM)}
       onTab={(tab) => {
         const next = new URLSearchParams(search);
-        if (tab === 'manual') next.delete(TAB_PARAM);
+        if (tab === 'recent') next.delete(TAB_PARAM);
         else next.set(TAB_PARAM, tab);
         const text = next.toString();
         navigate(text ? `${path}?${text}` : path, { replace: true, view: true });
@@ -412,6 +412,9 @@ function CatalogRoute({ scan }: { scan: boolean }): ReactElement | null {
     );
   }
   const params = { date, ...(meal ? { meal } : {}) };
+  // "Scrie eticheta" after a search or a scan opens the add screen on its Manual tab.
+  const add = ctx.nav.add(params);
+  const labelPath = `${add}${add.includes('?') ? '&' : '?'}${TAB_PARAM}=manual`;
   if (__FEATURE_F_015__ && scan) {
     return (
       <BarcodeScanScreen
@@ -419,7 +422,7 @@ function CatalogRoute({ scan }: { scan: boolean }): ReactElement | null {
         reads={catalogReads}
         date={date}
         searchPath={ctx.nav.search(params)}
-        labelPath={ctx.nav.add(params)}
+        labelPath={labelPath}
         onPick={setProduct}
         {...(__FEATURE_F_028__ ? { personalFoods: foodPersonalFoods } : {})}
       />
@@ -430,7 +433,7 @@ function CatalogRoute({ scan }: { scan: boolean }): ReactElement | null {
       {...ctx}
       reads={catalogReads}
       date={date}
-      labelPath={ctx.nav.add(params)}
+      labelPath={labelPath}
       scanPath={__FEATURE_F_015__ ? ctx.nav.scan(params) : null}
       comparePath={__FEATURE_F_101__ && __FEATURE_F_017__ ? FOOD_PATHS.compare : null}
       marks={favouritesOf(ctx)}

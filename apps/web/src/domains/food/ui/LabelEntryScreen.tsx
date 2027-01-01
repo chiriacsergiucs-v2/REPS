@@ -199,7 +199,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   const [product, setProduct] = useState(props.product);
   const [mealLabel, setMealLabel] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState(false);
-  const [ownTab, setOwnTab] = useState<string>('manual');
+  const [ownTab, setOwnTab] = useState<string>('recent');
   const tabs: ReadonlyArray<AddTab> =
     mode.kind === 'new' && !props.product && (props.SearchTab || props.RecentTab || props.FavoriteTab || props.OwnTab)
       ? [

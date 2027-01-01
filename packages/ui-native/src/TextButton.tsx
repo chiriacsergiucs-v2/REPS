@@ -61,8 +61,3 @@ export function TextButton({
     </Pressable>
   );
 }
-
-/** The one in-app "Înapoi" control (UI-D22): a chevron and the label at the top of a pushed screen. */
-export function BackControl({ label, onPress }: { label: string; onPress: () => void }) {
-  return <TextButton label={label} icon="chevron-left" tone="ink" onPress={onPress} />;
-}

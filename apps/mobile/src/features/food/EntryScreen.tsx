@@ -128,7 +128,10 @@ export function FoodEntryScreen({
   mealSlotId = null,
   product: given,
   scanned = false,
+  manual = false,
 }: {
+  /** Opens on the Manual tab: the person asked to write the label. */
+  manual?: boolean;
   /** A catalog product a new label entry starts from (Task 251): checked and saved by the person. */
   product?: CatalogProduct;
   /** The product came from a barcode scan, so the person may reject it (F-015). */
@@ -146,7 +149,9 @@ export function FoodEntryScreen({
   const [openedAt] = useState(() => Date.now());
   // The catalog product the form is filled from: given by the search screen, or picked in the search tab (Task 263).
   const [product, setProduct] = useState(given);
-  const [tab, setTab] = useState<'search' | 'recent' | 'favorite' | 'own' | 'manual'>('manual');
+  const [chosenTab, setTab] = useState<'search' | 'recent' | 'favorite' | 'own' | 'manual'>(
+    manual ? 'manual' : 'recent',
+  );
   const [rejecting, setRejecting] = useState(false);
   const [label, setLabel] = useState<LabelEntryDraft>(() =>
     product ? catalogDraft(product, journalDate, zone) : emptyLabel(journalDate, zone),
@@ -363,6 +368,8 @@ export function FoodEntryScreen({
           'manual' as const,
         ]
       : [];
+  // "Recente" is the drawn first tab; a form with no tabs (edit, copy, a given product) is the manual one.
+  const tab = tabs.find((value) => value === chosenTab) ?? 'manual';
   const pickProduct = (picked: CatalogProduct) => {
     setProduct(picked);
     setLabel((d) => ({ ...catalogDraft(picked, journalDate, zone), journalDate: d.journalDate }));

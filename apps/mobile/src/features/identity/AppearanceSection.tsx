@@ -15,7 +15,7 @@ export function AppearanceSection() {
     <Section title={t('account.appearance.title')}>
       <ChoiceGroup<DesignId>
         legend={t('appearance.design')}
-        value={choice.design ?? 'reps'}
+        value={choice.design ?? 'barbat'}
         options={DESIGN_IDS.map((value) => ({ value, label: t(`appearance.design.${value}`) }))}
         onChange={(design) => setChoice({ ...choice, design })}
       />

@@ -201,15 +201,8 @@ describe('Ambient', () => {
     expect(hidden().length).toBeGreaterThan(0);
     expect(screen.queryByRole('button')).toBeNull();
   });
-  it('draws nothing on a solid surface or under Quiet Luxury', async () => {
-    const { unmount } = await themed(<Ambient />, 'dark-solid');
-    expect(screen.container.children).toHaveLength(0);
-    await unmount();
-    await render(
-      <ThemeProvider themeId="dark-glass" design="quiet-luxury">
-        <Ambient />
-      </ThemeProvider>,
-    );
+  it('draws nothing on a solid surface', async () => {
+    await themed(<Ambient />, 'dark-solid');
     expect(screen.container.children).toHaveLength(0);
   });
 });

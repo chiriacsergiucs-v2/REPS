@@ -1,8 +1,7 @@
-import type { DesignId } from '@reps/tokens/themes';
 import { memo, useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { useDesign, useSurfaceKind, useTheme } from './theme.tsx';
+import { useSurfaceKind, useTheme } from './theme.tsx';
 
 // The places of the web's page background (`ui-kit/base.css`).
 const GLOWS = [
@@ -12,24 +11,13 @@ const GLOWS = [
 ] as const;
 
 type Tone = (typeof GLOWS)[number]['tone'];
-/** `color` when the glow is not the theme's own tone. */
-type Strength = { dark: number; light: number; color?: string };
+type Strength = { dark: number; light: number };
 
-// The strengths of the web (`tokens.css` --ambient-*, `designs.css`): held low, so text on a card over the glow keeps 4.5:1.
+// The strengths of the web (`tokens.css` --ambient-*): held low, so text on a card over the glow keeps 4.5:1.
 const OWN: Record<Tone, Strength> = {
   accent: { dark: 0.2, light: 0.09 },
   brand: { dark: 0.14, light: 0.24 },
   fresh: { dark: 0.14, light: 0.18 },
-};
-const STRENGTHS: Record<DesignId, Record<Tone, Strength> | null> = {
-  reps: OWN,
-  'quiet-luxury': null,
-  'liquid-glass': {
-    accent: { dark: 0.34, light: 0.16, color: '#4380d6' },
-    brand: { dark: 0.3, light: 0.2, color: '#77c9db' },
-    fresh: { dark: 0.18, light: 0.08, color: '#4380d6' },
-  },
-  'dark-titanium': OWN,
 };
 
 const fillOf = (gradient: string): string => `url(#${gradient})`;
@@ -38,9 +26,8 @@ const fillOf = (gradient: string): string => `url(#${gradient})`;
 export const Ambient = memo(function Ambient() {
   const theme = useTheme();
   const surface = useSurfaceKind();
-  const strengths = STRENGTHS[useDesign()];
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  if (surface === 'solid' || !strengths) return null;
+  if (surface === 'solid') return null;
   return (
     <View
       pointerEvents="none"
@@ -51,10 +38,10 @@ export const Ambient = memo(function Ambient() {
       <Svg width="100%" height="100%">
         <Defs>
           {GLOWS.map(({ tone, cx, cy, rx, ry }) => {
-            const color = strengths[tone].color ?? theme.colors[tone];
+            const color = theme.colors[tone];
             return (
               <RadialGradient key={tone} id={id + tone} cx={cx} cy={cy} rx={rx} ry={ry} fx={cx} fy={cy}>
-                <Stop offset="0" stopColor={color} stopOpacity={strengths[tone][theme.scheme]} />
+                <Stop offset="0" stopColor={color} stopOpacity={OWN[tone][theme.scheme]} />
                 <Stop offset="1" stopColor={color} stopOpacity={0} />
               </RadialGradient>
             );

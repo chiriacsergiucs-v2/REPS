@@ -107,7 +107,7 @@ describe('Surface', () => {
     expect(screen.queryByText(/^blur:/)).toBeNull();
     const style = Object.assign({}, ...[screen.getByText('inside').parent?.props.style].flat(Infinity).filter(Boolean));
     expect(style.shadowColor).toBeUndefined();
-    expect(style.backgroundColor).toBe('#1c1c1e');
+    expect(style.backgroundColor).toBe('#1a2036');
   });
   it('keeps the translucent fill and the edge when the app gave no blur component', async () => {
     await themed(

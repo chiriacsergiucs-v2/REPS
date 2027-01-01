@@ -1,13 +1,12 @@
-// The three catalogue themes (owner request 2026-12-25, ADR-053), beside the design-system artifact's own look (`reps`,
-// the four themes of web.css and native.ts). One source for both apps: `scripts/generate-native.mjs` writes
-// `themes.css` for the web from this file, and the Expo app lays the same values over its native theme. Hex primaries,
-// backgrounds and radii are the catalogue's; a colour that failed contrast as text or as a control was derived here and
-// the catalogue value stays as decoration (`accent`, `fresh`). `tests/shared/theme-contrast.test.ts` checks all six.
+// The two Watercolor designs (ADR-062). `barbat`, the default, is the token theme itself (web.css and native.ts, from
+// tokens.json); `femeie` is the only design laid over it. One source for both apps: `scripts/generate-native.mjs` writes
+// `themes.css` for the web from this file, and the Expo app lays the same values over its native theme.
+// `tests/shared/theme-contrast.test.ts` checks every pair.
 import type { ColorName, NativeTheme } from './native.ts';
 
-export const DESIGN_IDS = ['reps', 'quiet-luxury', 'liquid-glass', 'dark-titanium'] as const;
+export const DESIGN_IDS = ['barbat', 'femeie'] as const;
 export type DesignId = (typeof DESIGN_IDS)[number];
-export type CatalogueDesignId = Exclude<DesignId, 'reps'>;
+export type CatalogueDesignId = Exclude<DesignId, 'barbat'>;
 
 export type DesignMode = {
   readonly colors: Readonly<Record<ColorName, string>>;
@@ -17,8 +16,6 @@ export type DesignMode = {
 
 export type Design = {
   readonly id: CatalogueDesignId;
-  /** The visual catalogue's identifier, accepted when a configuration is imported. */
-  readonly catalogueId: string;
   readonly radius: { readonly md: number; readonly lg: number };
   readonly light: DesignMode;
   readonly dark: DesignMode;
@@ -28,120 +25,41 @@ const LIGHT_STATUS = { ok: '#2f6b00', warn: '#7a4f00', error: '#b3002b' } as con
 const DARK_STATUS = { ok: '#92e82a', warn: '#ffb340', error: '#ff8ca3' } as const;
 
 export const DESIGNS: Readonly<Record<CatalogueDesignId, Design>> = {
-  'quiet-luxury': {
-    id: 'quiet-luxury',
-    catalogueId: 'original-14-0',
-    radius: { md: 9, lg: 9 },
+  femeie: {
+    id: 'femeie',
+    radius: { md: 20, lg: 28 },
     light: {
-      surfaceSolid: '#fcf9f5',
+      surfaceSolid: '#ffffff',
       colors: {
         ...LIGHT_STATUS,
-        surface100: '#f5eee4',
-        surface200: '#ffffffad',
-        cardBorder: '#a4816959',
-        controlBorder: '#7d6a5c',
-        ink: '#17202b',
-        muted: '#565f69',
-        brand: '#a48169',
-        brandInk: '#000000',
-        accent: '#8a6851',
-        fresh: '#5c706b',
-        focus: '#6f5140',
-      },
-    },
-    dark: {
-      surfaceSolid: '#312d29',
-      colors: {
-        ...DARK_STATUS,
-        surface100: '#27231f',
-        surface200: '#ffffff0b',
-        cardBorder: '#a4816959',
-        controlBorder: '#9a8a7d',
-        ink: '#f4f4f5',
-        muted: '#b0b7bc',
-        brand: '#a48169',
-        brandInk: '#000000',
-        accent: '#c3a188',
-        fresh: '#9db0ab',
-        focus: '#d0b097',
-      },
-    },
-  },
-  'liquid-glass': {
-    id: 'liquid-glass',
-    catalogueId: 'original-20-0',
-    radius: { md: 16, lg: 24 },
-    light: {
-      surfaceSolid: '#f7fbfd',
-      colors: {
-        ...LIGHT_STATUS,
-        surface100: '#ebf3fa',
-        surface200: '#ffffff6b',
-        cardBorder: '#00000018',
-        controlBorder: '#5f7186',
-        ink: '#17202b',
-        muted: '#4d5763',
-        brand: '#4380d6',
-        brandInk: '#000000',
-        accent: '#2a63b4',
-        fresh: '#1f7486',
-        focus: '#1d4f94',
-      },
-    },
-    dark: {
-      surfaceSolid: '#213a5c',
-      colors: {
-        ...DARK_STATUS,
-        surface100: '#162c4a',
-        surface200: '#ffffff12',
-        cardBorder: '#ffffff24',
-        controlBorder: '#8ea3bd',
-        ink: '#f4f4f5',
-        muted: '#c3cdd8',
-        brand: '#6b9ee4',
-        brandInk: '#000000',
-        accent: '#8cc4ff',
-        fresh: '#77c9db',
-        focus: '#a8d3ff',
-      },
-    },
-  },
-  'dark-titanium': {
-    id: 'dark-titanium',
-    catalogueId: 'new-67',
-    radius: { md: 8, lg: 10 },
-    light: {
-      surfaceSolid: '#f8f9fb',
-      colors: {
-        ...LIGHT_STATUS,
-        surface100: '#edf0f3',
-        surface200: '#f8f9fbcc',
-        cardBorder: '#818b9766',
-        controlBorder: '#626b77',
-        ink: '#17202b',
-        muted: '#525c68',
-        brand: '#2f353d',
+        surface100: '#fdf9fb',
+        surface200: '#ffffffb8',
+        cardBorder: '#be123c1f',
+        controlBorder: '#6b7280',
+        ink: '#1e1b2e',
+        muted: '#474156',
+        brand: '#be123c',
         brandInk: '#ffffff',
-        accent: '#4a5360',
-        fresh: '#626b77',
-        focus: '#2f353d',
+        accent: '#7e22ce',
+        fresh: '#047857',
+        focus: '#9f1239',
       },
     },
     dark: {
-      surfaceSolid: '#1f2329',
+      surfaceSolid: '#2a1a24',
       colors: {
         ...DARK_STATUS,
-        surface100: '#14171c',
-        surface200: '#ffffff0b',
-        cardBorder: '#ffffff24',
-        controlBorder: '#818b97',
-        ink: '#f4f4f5',
-        muted: '#b0b7bc',
-        brand: '#c1c7cc',
+        surface100: '#1c1018',
+        surface200: '#ffffff12',
+        cardBorder: '#fb71852e',
+        controlBorder: '#9b8292',
+        ink: '#f8f2f6',
+        muted: '#cdbbc6',
+        brand: '#fb7185',
         brandInk: '#000000',
-        accent: '#c1c7cc',
-        fresh: '#818b97',
-        focus: '#e3e7ea',
+        accent: '#d8b4fe',
+        fresh: '#6ee7b7',
+        focus: '#fecdd3',
       },
     },
   },
@@ -149,15 +67,14 @@ export const DESIGNS: Readonly<Record<CatalogueDesignId, Design>> = {
 
 const isDesignId = (value: unknown): value is DesignId => (DESIGN_IDS as readonly unknown[]).includes(value);
 
-/** A design id from stored or imported text, the catalogue's own ids included; `null` for anything else. */
+/** A design id from stored or imported text; `null` for anything else, the removed designs included. */
 export function parseDesignId(value: unknown): DesignId | null {
-  if (isDesignId(value)) return value;
-  return Object.values(DESIGNS).find((design) => design.catalogueId === value)?.id ?? null;
+  return isDesignId(value) ? value : null;
 }
 
-/** The native theme with a design's colours and radii over it; `reps` is the theme unchanged. */
+/** The native theme with a design's colours and radii over it; `barbat` is the theme unchanged. */
 export function applyDesign(base: NativeTheme, id: DesignId): NativeTheme {
-  if (id === 'reps') return base;
+  if (id === 'barbat') return base;
   const design = DESIGNS[id];
   const mode = design[base.scheme];
   return {

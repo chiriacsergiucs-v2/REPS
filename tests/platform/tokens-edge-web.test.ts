@@ -63,9 +63,11 @@ describe('renderWeb', () => {
   });
   test('P: the colours that no theme changes sit once on :root, and a theme lists only what it changes', () => {
     const css = readFileSync(webFile, 'utf8');
-    expect(css.match(/--brand: /g)).toHaveLength(1);
+    // --brand sits only in the rules a chosen accent switches off, one for dark and one per light theme.
+    expect(css.match(/--brand: /g)).toHaveLength(4);
+    expect(css.match(/:not\(\[data-accent\]\) \{\s*--brand: /g)).toHaveLength(4);
     const darkSolid = /:root\[data-mode='dark'\]\[data-surface='solid'\] \{([^}]*)\}/.exec(css)?.[1] ?? '';
-    expect(darkSolid).toContain('--surface-100: #000000');
+    expect(darkSolid).toContain('--surface-200: #1a2036');
     expect(darkSolid).not.toContain('--brand');
     expect(darkSolid).toContain('--glass-blur: none');
   });

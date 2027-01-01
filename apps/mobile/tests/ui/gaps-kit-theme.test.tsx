@@ -38,18 +38,18 @@ const draw = (themeId: ThemeId, design: DesignId) =>
 
 describe('outline radii', () => {
   it.each(OUTLINE.flatMap((themeId) => DESIGN_IDS.map((design) => [themeId, design] as const)))(
-    '%s under %s draws cards 16, buttons 8 and inputs 10',
+    '%s under %s draws cards 28, pill buttons and inputs 20',
     async (themeId, design) => {
       await draw(themeId, design);
-      expect(radiusOf(screen.getByText('card'))).toBe(16);
-      expect(radiusOf(screen.getByRole('button', { name: 'buton' }))).toBe(8);
-      expect(radiusOf(screen.getByLabelText('camp'))).toBe(10);
+      expect(radiusOf(screen.getByText('card'))).toBe(28);
+      expect(radiusOf(screen.getByRole('button', { name: 'buton' }))).toBe(999);
+      expect(radiusOf(screen.getByLabelText('camp'))).toBe(20);
     },
   );
 
   it('a solid theme keeps the pill buttons and takes the design card radius', async () => {
-    await draw('dark-solid', 'quiet-luxury');
-    expect(radiusOf(screen.getByText('card'))).toBe(9);
+    await draw('dark-solid', 'femeie');
+    expect(radiusOf(screen.getByText('card'))).toBe(28);
     expect(radiusOf(screen.getByRole('button', { name: 'buton' }))).toBe(themes['dark-solid'].radius.pill);
   });
 });
@@ -78,14 +78,14 @@ describe('theme picker', () => {
     await loadAppearanceChoice();
   });
 
-  it('starts on Reps and offers the four themes', async () => {
+  it('starts on Bărbat and offers both designs', async () => {
     await open();
     for (const design of DESIGN_IDS) expect(radio(design)).toBeTruthy();
-    expect(radio('reps').props.accessibilityState.selected).toBe(true);
+    expect(radio('barbat').props.accessibilityState.selected).toBe(true);
   });
 
-  it.each(DESIGN_IDS.filter((design) => design !== 'reps'))(
-    '%s applies at once and is back after a relaunch; Reps takes it away',
+  it.each(DESIGN_IDS.filter((design) => design !== 'barbat'))(
+    '%s applies at once and is back after a relaunch; Bărbat takes it away',
     async (design) => {
       const first = await open();
       await fireEvent.press(radio(design));
@@ -100,7 +100,7 @@ describe('theme picker', () => {
       await loadAppearanceChoice();
       await open();
       expect(radio(design).props.accessibilityState.selected).toBe(true);
-      await fireEvent.press(radio('reps'));
+      await fireEvent.press(radio('barbat'));
       expect(shown.colors.brand).toBe(themes[shown.id].colors.brand);
       expect((await loadAppearanceChoice()).design).toBeUndefined();
     },

@@ -47,7 +47,7 @@ export function parseChoice(raw: string | null): AppearanceChoice {
     return {
       mode: isMode(record.mode) ? record.mode : null,
       surface: isSurface(record.surface) ? record.surface : null,
-      ...(design && design !== 'reps' ? { design } : {}),
+      ...(design && design !== 'barbat' ? { design } : {}),
     };
   } catch {
     return NO_CHOICE;
@@ -237,7 +237,7 @@ export function AppearanceProvider({
     <AppearanceContext.Provider value={value}>
       <ThemeProvider
         themeId={resolveThemeId(choice, effective, systemDark, reduced)}
-        design={choice.design ?? 'reps'}
+        design={choice.design ?? 'barbat'}
         blur={blur}
         accent={accent}
       >

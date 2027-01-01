@@ -52,6 +52,17 @@ describe('ThemeProvider and useTheme', () => {
 });
 
 describe('AppText', () => {
+  it('draws headings in Plus Jakarta Sans and text in Inter', async () => {
+    await themed(
+      <>
+        <AppText variant="title">Titlu</AppText>
+        <AppText>Text</AppText>
+      </>,
+    );
+    expect(screen.getByText('Titlu').props.style).toMatchObject({ fontFamily: 'Plus Jakarta Sans' });
+    expect(screen.getByText('Text').props.style).toMatchObject({ fontFamily: 'Inter' });
+  });
+
   it('draws the type scale style and the token colour of the theme', async () => {
     await themed(
       <AppText variant="title" color="muted">

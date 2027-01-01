@@ -13,6 +13,24 @@ import tokens from '@reps/tokens/tokens.json';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { AndroidConfig, withAndroidManifest } from 'expo/config-plugins';
 
+const FACES = [400, 500, 600, 700, 800] as const;
+const NAMES = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold' } as const;
+const family = (fontFamily: string, pkg: string, file: string) => ({
+  fontFamily,
+  fontDefinitions: FACES.map((weight) => ({
+    path: `./node_modules/@expo-google-fonts/${pkg}/${weight}${NAMES[weight]}/${file}_${weight}${NAMES[weight]}.ttf`,
+    weight,
+  })),
+});
+const families = [
+  family('Inter', 'inter', 'Inter'),
+  family('Plus Jakarta Sans', 'plus-jakarta-sans', 'PlusJakartaSans'),
+];
+const watercolorFonts = {
+  android: { fonts: families },
+  ios: { fonts: families.flatMap((f) => f.fontDefinitions.map((d) => d.path)) },
+};
+
 const CONTROLLER_SETTING = {
   name: 'EXPO_PUBLIC_CONTROLLER_NAME',
   cui: 'EXPO_PUBLIC_CONTROLLER_CUI',
@@ -91,6 +109,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // Local notifications only (Question 771): no push entitlement on iOS. Listed so the automatic plugin of the
       // package, which adds it by default, does not run.
       ['expo-notifications', { enableRemoteNotifications: false }],
+      // The Watercolor fonts (ADR-062), embedded in the app: fontWeight picks the face within each family.
+      ['expo-font', watercolorFonts],
       // The launch screen in the page colour of the default appearance (system, outline) with the mark, so the first frame
       // matches the app's first screen.
       [

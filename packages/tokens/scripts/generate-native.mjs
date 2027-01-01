@@ -115,7 +115,9 @@ export function readTokens(json) {
   const font = json.type.families?.sans;
   if (typeof font !== 'string' || font === '') fail('type.families.sans is missing');
   const glassEdge = Object.fromEntries(THEME_IDS.map((id) => [id, parseEdge(shadows['glass-edge'][id], id)]));
-  return { colors, text, spacing, radius, glassBlur, shadows, font, glassEdge };
+  const displayFont = json.type.families?.display;
+  if (typeof displayFont !== 'string' || displayFont === '') fail('type.families.display is missing');
+  return { colors, text, spacing, radius, glassBlur, shadows, font, displayFont, glassEdge };
 }
 
 /** The source of src/native.ts, before formatting. */
@@ -246,7 +248,7 @@ export function renderThemesCss(designs) {
 
 /** The source of src/web.css, before formatting: dark glass is the default on :root, the other themes override it. */
 export function renderWeb(values) {
-  const { colors, text, spacing, radius, glassBlur, shadows, font } = values;
+  const { colors, text, spacing, radius, glassBlur, shadows, font, displayFont } = values;
   const names = Object.keys(colors);
   const same = names.filter((name) => THEME_IDS.every((id) => colors[name][id] === colors[name]['dark-glass']));
   const rule = (id) => {
@@ -268,6 +270,7 @@ export function renderWeb(values) {
     ...same.filter((name) => name !== 'brand').map((name) => `  --${toKebab(name)}: ${colors[name]['dark-glass']};`),
     '',
     `  --font-sans: ${font.replace(/"/g, "'")};`,
+    `  --font-display: ${displayFont.replace(/"/g, "'")};`,
     ...Object.entries(text).flatMap(([name, style]) => [
       `  --text-${name}-size: ${cssTextLength(style.fontSize)};`,
       `  --text-${name}-line: ${cssTextLength(style.lineHeight)};`,

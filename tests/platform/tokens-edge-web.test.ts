@@ -78,6 +78,8 @@ describe('renderWeb', () => {
       '--space-4: 16px',
       '--radius-pill: 999px',
       '--card-border: #ffffff2e',
+      "--font-sans: 'Inter Variable'",
+      "--font-display: 'Plus Jakarta Sans Variable'",
     ])
       expect(css).toContain(name);
   });

@@ -24,6 +24,7 @@
   /* The same in every theme */
 
   --font-sans: 'Inter Variable', -apple-system, system-ui, 'Segoe UI', sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', -apple-system, system-ui, 'Segoe UI', sans-serif;
   --text-display-size: 2.125rem;
   --text-display-line: 2.25rem;
   --text-display-weight: 800;

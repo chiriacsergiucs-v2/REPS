@@ -4,6 +4,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@reps/tokens/web.css';
 import '@reps/tokens/themes.css';
+import './ui-kit/fonts.css';
 import './ui-kit/tokens.css';
 import './ui-kit/base.css';
 import './ui-kit/controls.css';

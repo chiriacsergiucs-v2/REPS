@@ -6,8 +6,10 @@
 import { useCallback, useEffect, useState, type ReactElement, useRef } from 'react';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
+import { exercisesText } from '@reps/app-core/strength';
 import { Button, LoadingState, StatusTag, ReadError, useRetryName } from '../../../ui-kit/index.ts';
-import type { WorkoutDraft, WorkoutSession } from '@reps/domain-strength/model';
+import { planProgress, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength/model';
+import { Elapsed } from './Elapsed.tsx';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
 import './strength.css';
@@ -140,6 +142,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   };
 
   const current = typeof draft === 'object' ? draft : null;
+  const progress = current ? planProgress(current) : null;
   const last = newest ?? null;
   const withNote = noted && unread.has(noted.id) ? noted : null;
   return (
@@ -161,7 +164,20 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
         </>
       ) : current ? (
         <>
-          <p>{setsText(current.sets.length)}</p>
+          <StatusTag tone="info" text={t('workouts.inProgress')} />
+          {current.routine ? <p>{current.routine.name}</p> : null}
+          <p>
+            {[
+              current.sets.length > 0 ? exercisesText(current.sets) : null,
+              setsText(current.sets.length),
+              progress
+                ? t('active.planProgress', { done: String(progress.done), total: String(progress.total) })
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          <Elapsed startedAt={current.startedAt} now={now} />
           <a className="btn btn--secondary" href={nav.href(nav.active)}>
             <span className="btn__label">{t('journal.resumeWorkout')}</span>
           </a>

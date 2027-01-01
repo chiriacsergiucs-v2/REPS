@@ -22,6 +22,7 @@ import {
   useFocusRefusal,
   useFocusWhenLost,
   useToast,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import { readChosenPlace, saveChosenPlace } from './places.tsx';
 import { commandText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
@@ -195,6 +196,7 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
 
   return (
     <section className="strength strength__places">
+      <HeroImage art="locuri-de-antrenament" variant="banner" />
       <h1 tabIndex={-1} className="screen__title">
         {tPlaces('strength.location.title')}
       </h1>

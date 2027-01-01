@@ -2,12 +2,16 @@
 // the history of confirmed sessions, newest first. A second start while a draft exists opens SCR-029 (D-315).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
+import { draftRoutineOf, durationText, exercisesText, routineOfDay } from '@reps/app-core/strength';
+import type { RoutineServer } from '@reps/domain-strength';
 import { tActivity } from '@reps/i18n/activity';
 import { compareDecimals } from '@reps/shared/decimal';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import {
   Button,
   EmptyState,
+  HeroImage,
+  IconListRow,
   ListRow,
   LoadingState,
   StatusTag,
@@ -18,12 +22,14 @@ import {
   convertLoad,
   sessionExerciseNames,
   weekdayOfDate,
+  type Routine,
   type WorkoutDraft,
   type WorkoutSession,
 } from '@reps/domain-strength/model';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import type { FinishStatusParts } from './finish-status.tsx';
 import { inputText, Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
+import { useStartWorkout } from './useStartWorkout.ts';
 import './strength.css';
 
 const PAGE = 10;
@@ -71,6 +77,7 @@ export function WorkoutsScreen({
   finishStatus,
   summary,
   routines,
+  routineServer,
   places,
   schedule,
 }: {
@@ -81,6 +88,8 @@ export function WorkoutsScreen({
   summary?: ReactElement | undefined;
   /** The row of the personal routines (F-010). */
   routines?: WorkoutsLink | undefined;
+  /** Reads the routines, to offer today's (F-010). */
+  routineServer?: Pick<RoutineServer, 'listRoutines'> | undefined;
   /** The row of the training places (F-052, Task 294), passed only by a build that enables it (T-201). */
   places?: WorkoutsLink | undefined;
   /** The row of the training schedule (SCR-081, F-108), passed only by a build that enables it (T-201). */
@@ -93,8 +102,6 @@ export function WorkoutsScreen({
   const [moreFailed, setMoreFailed] = useState(false);
   // Task 782: the read asks for the shown page and one more session, which tells whether "more" shows.
   const readSize = useRef(PAGE + 1);
-  const starting = useRef(false);
-  const [conflict, setConflict] = useState<WorkoutDraft | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   // Task 247: set once the launch retry below is acknowledged by the server.
   const [confirmed, setConfirmed] = useState(false);
@@ -103,6 +110,17 @@ export function WorkoutsScreen({
   const historyRef = useRef<HTMLHeadingElement>(null);
   const today = civilDateAt(now(), zone);
   const unread = useUnreadNotes(ctx);
+  const starter = useStartWorkout(ctx, setMessage, () => setDraft(null));
+  const [todays, setTodays] = useState<Routine | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    // No answer or no routine for today: the free workout alone is offered.
+    void routineServer?.listRoutines().then((r) => active && setTodays((r.ok && routineOfDay(r.value, today)) || null));
+    return () => {
+      active = false;
+    };
+  }, [routineServer, today]);
 
   useEffect(() => {
     let live = true;
@@ -158,38 +176,31 @@ export function WorkoutsScreen({
     setSessions(found.ok ? found.value : 'failed');
   };
 
-  const start = async () => {
-    // A second press while the draft is being made starts nothing.
-    if (starting.current) return;
-    starting.current = true;
-    const started = await data.startDraft({ accountId, now: now(), zone });
-    starting.current = false;
-    if (started.ok) return nav.go(nav.active);
-    if (started.error.kind === 'session_active') return setConflict(started.error.draft);
-    setMessage(
-      started.error.kind === 'unreadable'
-        ? t('workouts.draftUnreadable')
-        : started.error.kind === 'id_unavailable'
-          ? t('error.generic')
-          : t('active.storageUnavailable'),
-    );
-  };
-
-  const discardOther = async () => {
-    if (!conflict) return;
-    const done = await data.discardDraft(conflict);
-    setConflict(null);
-    if (!done.ok)
-      return setMessage(t(done.error.kind === 'unconfirmed' ? 'active.unconfirmedNoDiscard' : 'active.discardFailed'));
-    setDraft(null);
-  };
-
   const live = typeof draft === 'object' ? draft : null;
   return (
     <section className="strength">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('workouts.title')}
-      </h1>
+      <div className="card">
+        <HeroImage art="antrenamente" variant="thumb" />
+        <h1 tabIndex={-1} className="screen__title">
+          {t('workouts.title')}
+        </h1>
+        {live && live.status !== 'unconfirmed' ? (
+          <a className="btn btn--primary" href={nav.href(nav.active)}>
+            <span className="btn__label">{t('journal.resumeWorkout')}</span>
+          </a>
+        ) : draft === null ? (
+          <>
+            <Button variant="primary" onPress={() => void starter.start()}>
+              {t('journal.startWorkout')}
+            </Button>
+            {todays ? (
+              <Button variant="secondary" onPress={() => void starter.start(draftRoutineOf(todays))}>
+                {t('workouts.startRoutine', { name: todays.name })}
+              </Button>
+            ) : null}
+          </>
+        ) : null}
+      </div>
       {finishStatus ? (
         <finishStatus.Status state={live?.status === 'unconfirmed' ? 'pending' : confirmed ? 'confirmed' : null} />
       ) : null}
@@ -203,29 +214,25 @@ export function WorkoutsScreen({
             <span className="btn__label">{t('journal.resumeWorkout')}</span>
           </a>
         </div>
-      ) : live ? (
-        <a className="btn btn--primary" href={nav.href(nav.active)}>
-          <span className="btn__label">{t('journal.resumeWorkout')}</span>
-        </a>
-      ) : draft === null ? (
-        <Button variant="primary" onPress={() => void start()}>
-          {t('journal.startWorkout')}
-        </Button>
       ) : null}
       <Problem text={message} />
       <nav aria-label={t('workouts.links')}>
         <ul className="list">
           {[
-            nav.calendar ? { to: nav.href(nav.calendar()), title: t('workouts.calendar') } : null,
-            routines,
-            places,
-            schedule,
-            nav.exportPath ? { to: nav.href(nav.exportPath), title: t('workouts.export') } : null,
-            { to: nav.href(`${nav.workouts}/activitate`), title: tActivity('activity.link') },
+            nav.calendar
+              ? { to: nav.href(nav.calendar()), title: t('workouts.calendar'), icon: 'calendar' as const }
+              : null,
+            routines ? { ...routines, icon: 'list' as const } : null,
+            places ? { ...places, icon: 'dumbbell' as const } : null,
+            schedule ? { ...schedule, icon: 'notebook' as const } : null,
+            nav.exportPath
+              ? { to: nav.href(nav.exportPath), title: t('workouts.export'), icon: 'download' as const }
+              : null,
+            { to: nav.href(`${nav.workouts}/activitate`), title: tActivity('activity.link'), icon: 'chart' as const },
           ].map((link) =>
             link ? (
               <li key={link.to}>
-                <ListRow to={link.to} title={link.title} />
+                <IconListRow icon={link.icon} label={link.title} to={link.to} />
               </li>
             ) : null,
           )}
@@ -244,8 +251,17 @@ export function WorkoutsScreen({
               <li key={s.id}>
                 <ListRow
                   to={nav.href(nav.session(s.id))}
-                  title={dayTitle(s.sessionDate, today)}
-                  meta={[sessionExerciseNames(s.sets), setsText(s.sets.length), topLoad(s)].filter(Boolean).join(' · ')}
+                  title={s.routineName ?? dayTitle(s.sessionDate, today)}
+                  meta={[
+                    s.routineName ? dayTitle(s.sessionDate, today) : null,
+                    sessionExerciseNames(s.sets),
+                    exercisesText(s.sets),
+                    setsText(s.sets.length),
+                    durationText(s.durationSeconds),
+                    topLoad(s),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                   trailing={unread.has(s.id) ? <StatusTag tone="info" text={t('note.new')} /> : undefined}
                 />
               </li>
@@ -283,11 +299,11 @@ export function WorkoutsScreen({
       ) : null}
       {summary}
       <ResumeOrDiscardDialog
-        open={conflict !== null}
-        unconfirmed={conflict?.status === 'unconfirmed'}
+        open={starter.conflict !== null}
+        unconfirmed={starter.conflict?.status === 'unconfirmed'}
         onContinue={() => nav.go(nav.active)}
-        onDiscard={() => void discardOther()}
-        onClose={() => setConflict(null)}
+        onDiscard={() => void starter.discardOther()}
+        onClose={starter.dismiss}
       />
     </section>
   );

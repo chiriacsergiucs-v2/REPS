@@ -5,8 +5,8 @@
 // `unauthenticated` freezes the draft the same way and opens sign-in (SM-3 row 18, D-486). Offline finishing is not
 // built: the draft stays (D-317).
 import { useCallback, useEffect, useRef, useState, type ReactElement, type ComponentType } from 'react';
-import { t } from '@reps/i18n';
-import { toForm, type FormValues } from '@reps/app-core/strength';
+import { formatDecimal, t } from '@reps/i18n';
+import { repsRange, toForm, type FormValues } from '@reps/app-core/strength';
 import { tAuditW3 } from '@reps/i18n/audit-w3';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
 import { ok } from '@reps/shared/result';
@@ -28,12 +28,13 @@ import {
   focusFirstInvalid,
   useFocusAfterRemoval,
   Icon,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import {
   addSet,
   deleteSet,
   editSet,
-  exerciseOrder,
+  exercisePlan,
   formatCountdown,
   LOAD_UNITS,
   assignGroup,
@@ -49,6 +50,7 @@ import {
   type SetProblem,
   type WorkoutDraft,
 } from '@reps/domain-strength/model';
+import type { PreviousSetValues } from '@reps/domain-strength';
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
 import { Elapsed } from './Elapsed.tsx';
 import { RestTimerCountdown } from './RestTimerCountdown.tsx';
@@ -217,7 +219,8 @@ export function ActiveWorkoutScreen({
   >(null);
   const [settingsFailed, setSettingsFailed] = useState(false);
   const [settingsAttempt, setSettingsAttempt] = useState(0);
-  useDocumentTitle(t('active.title'));
+  const routineName = typeof draft === 'object' && draft !== null ? draft.routine?.name : undefined;
+  useDocumentTitle(routineName ?? t('active.title'));
   const watchRemoval = useFocusAfterRemoval();
   const heading = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLElement>(null);
@@ -300,7 +303,7 @@ export function ActiveWorkoutScreen({
     [data, accountId, nav, shownSession],
   );
 
-  const choose = async (exercise: Exercise, active: WorkoutDraft) => {
+  const choose = async (exercise: Exercise, active: WorkoutDraft, takeFocus = true) => {
     setDialog(null);
     setCurrent({ id: exercise.id, name: exercise.name });
     setProblems([]);
@@ -309,7 +312,7 @@ export function ActiveWorkoutScreen({
     setForm({ ...EMPTY, unit: equipment?.unit ?? null });
     setPrefillHint(null);
     formTouched.current = false;
-    setFormOpened((n) => n + 1);
+    if (takeFocus) setFormOpened((n) => n + 1);
     const seq = ++chooseSeq.current;
     const prefill = await data.resumePrefill(exercise.id, active);
     if (chooseSeq.current !== seq || formTouched.current || !prefill) return;
@@ -320,6 +323,21 @@ export function ActiveWorkoutScreen({
         : null,
     );
   };
+
+  // A workout that follows a routine opens on its first exercise with sets left, once per screen.
+  const planOpened = useRef(false);
+  useEffect(() => {
+    if (planOpened.current || typeof draft !== 'object' || draft === null) return;
+    planOpened.current = true;
+    if (!draft.routine || draft.status === 'unconfirmed' || draft.finishOperationId !== null) return;
+    const next = exercisePlan(draft).find((e) => e.planned !== null && e.saved < e.planned.sets);
+    if (!next) return;
+    void Promise.resolve().then(() =>
+      choose({ id: next.exerciseId, name: next.exerciseName, revision: 1 }, draft, false),
+    );
+    // `choose` changes identity on every render; the ref keeps this to the first loaded draft.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft]);
 
   if (draft === 'loading') return <LoadingState rows={3} label={t('active.title')} />;
   if (draft === 'unreadable') {
@@ -477,17 +495,17 @@ export function ActiveWorkoutScreen({
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
 
   // ADR-062: the exercise being logged comes first; the others wait in an open disclosure below the logger.
-  const order = exerciseOrder(active);
+  const order = exercisePlan(active);
   const chosen = !readOnly && current ? current.id : null;
   const position = order.findIndex((e) => e.exerciseId === chosen) + 1;
   // The chosen exercise has its card before its first set too.
   const shownFirst =
     chosen === null || !current
       ? order
-      : [order[position - 1] ?? { exerciseId: current.id, exerciseName: current.name }];
+      : [order[position - 1] ?? { exerciseId: current.id, exerciseName: current.name, planned: null, saved: 0 }];
   const others = chosen === null ? [] : order.filter((e) => e.exerciseId !== chosen);
 
-  const block = ({ exerciseId, exerciseName }: { exerciseId: Uuid; exerciseName: string }) => {
+  const block = ({ exerciseId, exerciseName, planned, saved }: (typeof order)[number]) => {
     const exercise = exerciseOf(exerciseId, exerciseName);
     const reminder = reminders.find((r) => r.exerciseId === exerciseId && r.deletedAt === null);
     const timer = timers.find((x) => x.exerciseId === exerciseId);
@@ -505,9 +523,7 @@ export function ActiveWorkoutScreen({
       ...(features.rename
         ? [{ label: t('exercise.rename'), onSelect: () => setDialog({ kind: 'rename', exercise }) }]
         : []),
-      ...(superset && order.some((e) => e.exerciseId === exerciseId)
-        ? superset.menuItems({ draft: active, exerciseId, persist })
-        : []),
+      ...(superset && saved > 0 ? superset.menuItems({ draft: active, exerciseId, persist }) : []),
     ];
     const headId = 'ex-' + exerciseId;
     const named = (action: string, set: DraftSet, index: number) =>
@@ -517,6 +533,12 @@ export function ActiveWorkoutScreen({
       });
     return (
       <section key={exerciseId} className="strength__block" aria-labelledby={headId}>
+        {chosen === exerciseId ? (
+          <HeroImage
+            art={document.documentElement.dataset.theme === 'femeie' ? 'original-f-work' : 'original-b-work'}
+            variant="banner"
+          />
+        ) : null}
         {chosen === exerciseId ? (
           <p className="strength__position">
             {t('active.position', {
@@ -543,42 +565,115 @@ export function ActiveWorkoutScreen({
         {superset ? <superset.Cue draft={active} exerciseId={exerciseId} /> : null}
         {reminder ? <p className="strength__cue">{t('reminder.cue', { text: reminder.body })}</p> : null}
         {reminder ? <p className="strength__cue">{t('reminder.private')}</p> : null}
-        <ol className="strength__sets strength__sets--numbered">
-          {active.sets
-            .filter((s) => s.exerciseId === exerciseId)
-            .map((s, index) => (
-              <li key={s.id} data-set={s.id} className="strength__set">
-                <span>{setSummary(s)}</span>
-                {effort ? (
-                  <effort.Control
-                    set={s}
-                    item={t('a11y.setItem', {
-                      n: String(index + 1),
-                      summary: setSummary(s),
-                      exercise: exercise.name,
-                    })}
-                    frozen={readOnly}
-                    onSave={(value) => persist((latest) => setEffort(latest, s.id, value))}
-                  />
-                ) : null}
-                {warmup && readOnly ? <warmup.Marker set={s} /> : null}
-                {warmup && !readOnly ? (
-                  <warmup.Toggle
-                    set={s}
-                    onChange={(isWarmup) => void persist((latest) => setWarmup(latest, s.id, isWarmup))}
-                  />
-                ) : null}
-                {readOnly ? null : (
-                  <SetActions
-                    editName={named(t('active.editSet'), s, index)}
-                    deleteName={named(t('active.deleteSet'), s, index)}
-                    onEdit={() => setDialog({ kind: 'edit', set: s, values: toForm(s), problems: [] })}
-                    onDelete={() => void removeSet(s)}
-                  />
-                )}
-              </li>
-            ))}
-        </ol>
+        {(() => {
+          const sets = active.sets.filter((s) => s.exerciseId === exerciseId);
+          const total = Math.max(sets.length, planned?.sets ?? 0);
+          if (total === 0) return null;
+          const rows = (previous: PreviousSetValues[] | null) => {
+            const before = (index: number) => {
+              if (previous === null) return null;
+              const p = previous[index];
+              const value = p
+                ? t('active.table.loadReps', { load: formatDecimal(p.loadValue), reps: String(p.reps) })
+                : t('active.table.none');
+              return (
+                <span className="strength__cell">
+                  <span aria-hidden="true">{value}</span>
+                  <span className="visually-hidden">{t('active.table.previousValue', { value })}</span>
+                </span>
+              );
+            };
+            const state = (kind: 'saved' | 'current' | 'planned') => (
+              <span className={'strength__state strength__state--' + kind}>
+                {kind === 'saved' ? <Icon name="check" /> : null}
+                <span className="visually-hidden">{t(`active.state.${kind}`)}</span>
+              </span>
+            );
+            return (
+              <>
+                <div className="strength__cols" aria-hidden="true">
+                  <span>{t('active.table.set')}</span>
+                  {previous === null ? null : <span>{t('active.table.previous')}</span>}
+                  <span>{t('active.table.load')}</span>
+                  <span>{t('active.table.reps')}</span>
+                  <span>{t('active.table.state')}</span>
+                </div>
+                <ol className="strength__sets strength__sets--numbered">
+                  {sets.map((s, index) => (
+                    <li key={s.id} data-set={s.id} className="strength__set">
+                      {before(index)}
+                      <span className="strength__cell" aria-hidden="true">
+                        {t('active.table.loadValue', { load: formatDecimal(s.loadValue), unit: s.loadUnit })}
+                      </span>
+                      <span className="strength__cell" aria-hidden="true">
+                        {s.reps}
+                      </span>
+                      <span className="visually-hidden">{setSummary(s)}</span>
+                      {state('saved')}
+                      {effort ? (
+                        <effort.Control
+                          set={s}
+                          item={t('a11y.setItem', {
+                            n: String(index + 1),
+                            summary: setSummary(s),
+                            exercise: exercise.name,
+                          })}
+                          frozen={readOnly}
+                          onSave={(value) => persist((latest) => setEffort(latest, s.id, value))}
+                        />
+                      ) : null}
+                      {warmup && readOnly ? <warmup.Marker set={s} /> : null}
+                      {warmup && !readOnly ? (
+                        <warmup.Toggle
+                          set={s}
+                          onChange={(isWarmup) => void persist((latest) => setWarmup(latest, s.id, isWarmup))}
+                        />
+                      ) : null}
+                      {readOnly ? null : (
+                        <SetActions
+                          editName={named(t('active.editSet'), s, index)}
+                          deleteName={named(t('active.deleteSet'), s, index)}
+                          onEdit={() => setDialog({ kind: 'edit', set: s, values: toForm(s), problems: [] })}
+                          onDelete={() => void removeSet(s)}
+                        />
+                      )}
+                    </li>
+                  ))}
+                  {Array.from({ length: total - sets.length }, (_, i) => {
+                    const index = sets.length + i;
+                    const reps = planned ? repsRange(planned) : '';
+                    const next = chosen === exerciseId && i === 0;
+                    return (
+                      <li key={index} className={'strength__set strength__set--planned' + (next ? ' is-current' : '')}>
+                        {before(index)}
+                        <span className="strength__cell" aria-hidden="true">
+                          {t('active.table.none')}
+                        </span>
+                        <span className="strength__cell" aria-hidden="true">
+                          {planned?.hold ? t('active.table.holdValue', { reps }) : reps}
+                        </span>
+                        <span className="visually-hidden">
+                          {t(planned?.hold ? 'active.plannedHold' : 'active.plannedSet', {
+                            n: String(index + 1),
+                            reps,
+                          })}
+                        </span>
+                        {state(next ? 'current' : 'planned')}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </>
+            );
+          };
+          return previousSet ? (
+            <previousSet.Sets exerciseId={exerciseId} routineId={active.routine?.id ?? null}>
+              {rows}
+            </previousSet.Sets>
+          ) : (
+            rows(null)
+          );
+        })()}
         {readOnly ? null : current?.id === exerciseId ? (
           <section
             ref={formRef}
@@ -586,7 +681,13 @@ export function ActiveWorkoutScreen({
             className="strength__form"
             aria-label={t('active.setForm', { exercise: current.name })}
           >
-            {previousSet ? <previousSet.Label exerciseId={current.id} today={civilDateAt(now(), ctx.zone)} /> : null}
+            {previousSet ? (
+              <previousSet.Label
+                exerciseId={current.id}
+                routine={active.routine}
+                today={civilDateAt(now(), ctx.zone)}
+              />
+            ) : null}
             <SetFields
               values={form}
               steppers
@@ -635,7 +736,7 @@ export function ActiveWorkoutScreen({
     <section className="strength">
       <div className="strength__head">
         <h1 ref={heading} tabIndex={-1} className="screen__title">
-          {t('active.title')}
+          {active.routine?.name ?? t('active.title')}
         </h1>
         {frozen ? null : <Elapsed startedAt={active.startedAt} now={now} />}
       </div>

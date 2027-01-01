@@ -211,7 +211,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
       {view ? (
         <ul className="list">
           {view.map((entry) => (
-            <li key={entry.date}>
+            <li key={entry.date} data-daytype={entry.day?.dayType ?? 'unset'}>
               <ListRow
                 title={[t(weekdayKey(entry.weekday)), formatCivilDate(entry.date, 'dayMonth')].join(' ')}
                 meta={[

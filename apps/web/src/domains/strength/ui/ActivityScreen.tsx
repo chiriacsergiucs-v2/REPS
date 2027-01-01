@@ -29,6 +29,7 @@ import {
   uniqueNames,
   useFocusAfterRemoval,
   ReadError,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import type { ActivityServer } from '@reps/domain-strength/data';
 import {
@@ -253,10 +254,17 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
 
   return (
     <section className="strength">
-      <h1 tabIndex={-1} className="screen__title">
-        {tActivity('activity.title')}
-      </h1>
-      <p>{tActivity('activity.intro')}</p>
+      <div className="card">
+        <div className="screen-header">
+          <div className="screen-header__text">
+            <h1 tabIndex={-1} className="screen__title">
+              {tActivity('activity.title')}
+            </h1>
+            <p>{tActivity('activity.intro')}</p>
+          </div>
+          <HeroImage art="activitate" variant="thumb" />
+        </div>
+      </div>
       <DateStepper mode="day" value={date} today={today} onChange={setDate} />
       <div className="btn-group btn-group--stack">
         <Button variant="primary" onPress={() => openAsking(null)} buttonRef={addButton}>

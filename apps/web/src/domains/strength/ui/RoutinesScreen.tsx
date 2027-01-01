@@ -2,6 +2,7 @@
 // rest, and their deletion. Routines are made by the setup wizard; there is no editor here.
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
+import { draftRoutineOf } from '@reps/app-core/strength';
 import { tRoutines } from '@reps/i18n/routines';
 import type { RoutineServer } from '@reps/domain-strength';
 import type { Routine, RoutineLine } from '@reps/domain-strength/model';
@@ -16,7 +17,9 @@ import {
   useFocusAfterRemoval,
   useToast,
 } from '../../../ui-kit/index.ts';
+import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import { baseCommandMessage, Problem, sendOnce, type StrengthContext } from './shared.tsx';
+import { useStartWorkout } from './useStartWorkout.ts';
 import './strength.css';
 
 const lineText = ({ targetSets, repsLow, repsHigh, restSeconds, hold }: RoutineLine): string =>
@@ -40,6 +43,7 @@ export function RoutinesScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const [confirm, setConfirm] = useState<Routine | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const watchRemoval = useFocusAfterRemoval();
+  const starter = useStartWorkout(ctx, setProblem);
 
   const load = useCallback(async () => {
     const found = await server.listRoutines();
@@ -104,6 +108,13 @@ export function RoutinesScreen({ ctx, server }: { ctx: StrengthContext; server: 
                 ))}
               </ul>
               <Button
+                variant="secondary"
+                accessibleName={tRoutines('routines.startNamed', { name: routine.name })}
+                onPress={() => void starter.start(draftRoutineOf(routine))}
+              >
+                {tRoutines('routines.start')}
+              </Button>
+              <Button
                 variant="text"
                 accessibleName={tRoutines('routines.deleteNamed', { name: routine.name })}
                 onPress={() => setConfirm(routine)}
@@ -113,6 +124,13 @@ export function RoutinesScreen({ ctx, server }: { ctx: StrengthContext; server: 
             </section>
           ))
         : null}
+      <ResumeOrDiscardDialog
+        open={starter.conflict !== null}
+        unconfirmed={starter.conflict?.status === 'unconfirmed'}
+        onContinue={() => ctx.nav.go(ctx.nav.active)}
+        onDiscard={() => void starter.discardOther()}
+        onClose={starter.dismiss}
+      />
       <ConfirmDialog
         open={confirm !== null}
         title={tRoutines('routines.deleteTitle')}

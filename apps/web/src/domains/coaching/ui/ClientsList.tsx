@@ -9,7 +9,7 @@ import { pendingKey, runWithPending } from '@reps/backend';
 import type { CoachingWeekTags, WeekTag } from '@reps/domain-coaching';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { connectionLabel, type Connection } from '../../consent/index.ts';
+import { connectionLabel, type Connection } from '@reps/domain-consent';
 import {
   Button,
   EmptyState,

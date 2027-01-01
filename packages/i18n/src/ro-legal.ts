@@ -23,6 +23,8 @@ export const roLegal = {
   'legal.data.sharing':
     'Partajarea cu un antrenor: doar dacă accepți invitația lui și doar categoriile pe care le alegi. Poți opri partajarea oricând, din Conexiuni.',
   // Approved by the owner on 2026-12-30: the cycle tracking line (LEG-04, F-140, ADR-058). The rest of LEG-04 stays open.
+  'legal.data.body':
+    'Profilul corporal din asistentul de configurare: sex, vârstă, înălțime, greutate, activitate și dacă ai răspuns „Da” la întrebarea de sănătate (fără motiv).',
   'legal.data.cycle':
     'Ciclul menstrual: doar dacă îți dai separat acordul explicit, păstrăm începutul și sfârșitul menstruației, fluxul, simptomele și nota ta și calculăm din ele o estimare a următoarei menstruații, ca să îți poți urmări ciclul. Un antrenor vede doar părțile pe care alegi să i le arăți și le poate doar citi. Poți retrage separat acest acord: datele se ascund, partajarea se oprește, iar tu le poți șterge definitiv. Datele intră în exportul jurnalului și se șterg odată cu contul.',
   'legal.data.pilot':
@@ -77,6 +79,7 @@ export const PRIVACY_DATA_KEYS = [
   'legal.data.account',
   'legal.data.journal',
   'legal.data.sharing',
+  'legal.data.body',
   'legal.data.cycle',
   'legal.data.pilot',
   'legal.data.email',

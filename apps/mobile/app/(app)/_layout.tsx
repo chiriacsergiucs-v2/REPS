@@ -3,6 +3,7 @@
 import { useReduceMotion, useTheme } from '@reps/ui-native';
 import { Stack } from 'expo-router';
 import { ConsentGate, consentScreenLayout } from '../../src/features/identity/ConsentGate.tsx';
+import { OnboardingGate } from '../../src/features/onboarding/OnboardingGate.tsx';
 import { RefusedSaves } from '../../src/features/RefusedSaves.tsx';
 import { HealthConsentProvider } from '../../src/session/health-consent.tsx';
 import { useSession } from '../../src/session/session.tsx';
@@ -25,6 +26,7 @@ export default function AppLayout() {
               contentStyle: { backgroundColor: theme.colors.surface100 },
             }}
           />
+          <OnboardingGate />
         </RefusedSaves>
       </ConsentGate>
     </HealthConsentProvider>

@@ -10,6 +10,8 @@ export const STRENGTH_ROUTES: ReadonlyArray<RouteDef> = [
         { id: 'RT-14', pattern: '/antrenamente/sesiune/:id', auth: 'signedIn' },
         // SCR-062 Activity (Task 88, ADR-030): behind the strength feature, which owns the activity table.
         { id: 'RT-38', pattern: '/antrenamente/activitate', auth: 'signedIn' },
+        // Personal routines (F-010, Task 767).
+        { id: 'RT-131', pattern: '/antrenamente/rutine', auth: 'signedIn' },
       ] as const)
     : []),
   ...(__FEATURE_F_018__ && __FEATURE_F_055__

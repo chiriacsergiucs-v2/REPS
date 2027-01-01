@@ -50531,7 +50531,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #619; 73 affected test files (641 tests) and the boundary tests pass locally; web app files loaded by client home 248 -> 89",
+      "evidence": "PR #619; 73 affected test files (641 tests) and the boundary tests pass locally; web app files loaded by client home 248 -> 89, trainer home 261 -> 75 (the consent barrel left in ClientsList removed in PR 620)",
       "history": [
         {
           "date": "2027-01-01",

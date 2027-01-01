@@ -63,12 +63,12 @@ jest.mock('../../src/features/strength/WorkoutsScreen.tsx', () => ({
 
 const DAILY = [
   'food_today',
-  'goals_summary',
   'add_food',
-  'water_today',
   'workout_start',
   'exercise_progress',
   'trainer_note',
+  'goals_summary',
+  'water_today',
 ];
 const headers = () => screen.getAllByRole('header').map((h) => String(h.props.children));
 const open = (ui: React.ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));

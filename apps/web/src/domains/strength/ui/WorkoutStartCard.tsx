@@ -160,9 +160,12 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
           </Button>
         </>
       ) : current ? (
-        <a className="btn btn--secondary" href={nav.href(nav.active)}>
-          <span className="btn__label">{t('journal.resumeWorkout')}</span>
-        </a>
+        <>
+          <p>{setsText(current.sets.length)}</p>
+          <a className="btn btn--secondary" href={nav.href(nav.active)}>
+            <span className="btn__label">{t('journal.resumeWorkout')}</span>
+          </a>
+        </>
       ) : draft === null ? (
         <Button variant="secondary" onPress={() => void start()}>
           {t('journal.startWorkout')}

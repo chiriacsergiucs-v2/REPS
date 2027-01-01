@@ -100,7 +100,7 @@ describe('food day order (Audit L-45)', () => {
 
 describe('dashboard actions (Audit L-48)', () => {
   const view = (type: string) => CLIENT_HOME_VIEWS[type]?.render({} as never) as React.ReactElement;
-  const draft = (over: Record<string, unknown> = {}) => ({ status: 'active', finishOperationId: null, ...over });
+  const draft = (over: Record<string, unknown> = {}) => ({ status: 'active', finishOperationId: null, sets: [], ...over });
 
   it('offers to add food for today and to open the day', async () => {
     await renderInSession(view('food_today'), identity());

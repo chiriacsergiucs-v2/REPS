@@ -1,18 +1,20 @@
 // The native widget views of the client home and the trainer home (F-098, Task 759): the default types here, the others in
 // `views-more.tsx` and `views-trainer.tsx`. Each loads, empties and fails on its own (AC-F098-06). Texts are the web's keys.
+import { energyLeft } from '@reps/app-core/food-energy-left';
 import { consentData } from '@reps/domain-consent';
 import { foodData } from '@reps/domain-food';
 import { strengthData } from '@reps/domain-strength';
-import { t, type MessageKey } from '@reps/i18n';
+import { formatPercent, t, type MessageKey } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import { FOOD_TODAY, WORKOUT_START } from '@reps/shared/dashboard-specs';
 import { MY_CLIENTS, PENDING_INVITATIONS } from '@reps/shared/dashboard-specs-trainer';
-import { AppText, Button, List, ListRow, StatusBanner, TextButton, useTheme } from '@reps/ui-native';
+import { AppText, Button, List, ListRow, ProgressRing, StatusBanner, TextButton, useTheme } from '@reps/ui-native';
 import type { AccountId } from '@reps/shared/ids';
 import { useRouter } from 'expo-router';
 import { useCallback, useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { DayTotalsLines } from '../food/DayScreen.tsx';
+import { MacroTotals } from '../food/DaySections.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { clientHref, foodRoutes, strengthRoutes } from '../routes.ts';
 import { clientLabel, sharedText } from '../coaching/format.ts';
@@ -25,6 +27,7 @@ import { CATALOGUE_HOME_VIEWS } from './views-catalogue.tsx';
 import { MORE_HOME_VIEWS } from './views-more.tsx';
 import { TRAINER_MORE_VIEWS } from './views-trainer.tsx';
 import { isFrozen } from '../strength/finish-effect.ts';
+import { setsText } from '../strength/shared.ts';
 
 function FoodToday() {
   const theme = useTheme();
@@ -38,12 +41,38 @@ function FoodToday() {
     [accountId, today],
   );
   const [day, reload] = useLoad(read);
+  const readGoals = useCallback(() => foodData.getGoals(), []);
+  const [goals, reloadGoals] = useLoad(readGoals);
+  const left =
+    day.status === 'ready' && goals.status === 'ready'
+      ? energyLeft({ goals: goals.value, date: today, totals: day.value.totals })
+      : null;
   return (
     <View style={{ gap: theme.spacing.space2 }}>
       {day.status === 'loading' ? <LoadingLine quiet /> : null}
       {day.status === 'error' ? <RetryBlock onRetry={reload} error={day.error} /> : null}
       {day.status === 'ready' && day.value.entries.length === 0 ? <AppText>{t('journal.food.empty')}</AppText> : null}
+      {goals.status === 'error' ? <RetryBlock onRetry={reloadGoals} error={goals.error} /> : null}
+      {left ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space4 }}>
+          <View style={{ flex: 1, minWidth: 140 }}>
+            <AppText variant="display">{left.amount}</AppText>
+            <AppText>
+              {t(left.over ? 'food.hero.over' : 'food.hero.left', { unit: t(`food.unit.${left.unit}`) })}
+            </AppText>
+          </View>
+          <View style={{ alignItems: 'center', gap: theme.spacing.space1 }}>
+            <ProgressRing size={96} fraction={left.fraction} tone="brand" />
+            <AppText variant="caption" color="muted">
+              {t('food.hero.used', { percent: formatPercent(Math.round(left.fraction * 100)) })}
+            </AppText>
+          </View>
+        </View>
+      ) : null}
       {day.status === 'ready' ? <DayTotalsLines totals={day.value.totals} /> : null}
+      {day.status === 'ready' && day.value.entries.length > 0 && accountId ? (
+        <MacroTotals date={today} accountId={accountId} reloadKey={0} totals={day.value.totals} />
+      ) : null}
       <Button
         icon="plus"
         variant={editing ? 'secondary' : 'primary'}
@@ -68,7 +97,10 @@ function WorkoutStart() {
     return isFrozen(draft.value) ? (
       <Button variant="secondary" label={t('nav.workouts')} onPress={() => strengthRoutes.workouts()} />
     ) : (
-      <Button variant="secondary" label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
+      <View style={{ gap: theme.spacing.space2 }}>
+        <AppText>{setsText(draft.value.sets.length)}</AppText>
+        <Button variant="secondary" label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
+      </View>
     );
   }
   const start = async () => {

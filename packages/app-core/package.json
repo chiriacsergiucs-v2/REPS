@@ -17,6 +17,7 @@
     "./day-review": "./src/day-review.ts",
     "./food": "./src/food.ts",
     "./food-compare": "./src/food-compare.ts",
+    "./food-energy-left": "./src/food-energy-left.ts",
     "./food-fasting": "./src/food-fasting.ts",
     "./food-forms": "./src/food-forms.ts",
     "./food-micronutrients": "./src/food-micronutrients.ts",

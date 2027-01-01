@@ -201,8 +201,8 @@ describe('Ambient', () => {
     expect(hidden().length).toBeGreaterThan(0);
     expect(screen.queryByRole('button')).toBeNull();
   });
-  it('draws nothing on a solid surface', async () => {
-    await themed(<Ambient />, 'dark-solid');
-    expect(screen.container.children).toHaveLength(0);
+  it.each(['dark-solid', 'light-solid'] as const)('draws the watercolor washes on %s too', async (themeId) => {
+    await themed(<Ambient />, themeId);
+    expect(hidden().length).toBeGreaterThan(0);
   });
 });

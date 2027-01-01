@@ -1,5 +1,5 @@
 // The theme the components read (ADR-032, Task 705): one of the six token themes, dark glass by default. Components take
-// every colour, size and radius from it and never branch on the theme id; the bars and the page glow ask `useSurfaceKind`.
+// every colour, size and radius from it and never branch on the theme id; the card asks `useSurfaceKind`.
 import { DEFAULT_THEME_ID, themes, type NativeTheme, type ThemeId } from '@reps/tokens';
 import { applyDesign, type DesignId } from '@reps/tokens/themes';
 import { createContext, useContext, useMemo, type ComponentType, type ReactNode } from 'react';

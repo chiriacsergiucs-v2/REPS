@@ -1,1 +1,46 @@
-/* Watercolor material recipes (ADR-062): what colours alone do not carry; the colours come from @reps/tokens. */
+/* Watercolor material recipes (ADR-062): what colours alone do not carry; the colours come from @reps/tokens. The wash
+   colours and the card shapes are the Stitch drawings'. */
+
+/* Bărbat, the default: cobalt, teal, indigo. */
+:root {
+  --wash-1: rgb(37 99 235 / 22%);
+  --wash-2: rgb(13 148 136 / 22%);
+  --wash-3: rgb(79 70 229 / 18%);
+}
+
+:root[data-mode='dark'] {
+  --wash-1: rgb(37 99 235 / 11%);
+  --wash-2: rgb(13 148 136 / 11%);
+  --wash-3: rgb(79 70 229 / 9%);
+}
+
+/* Femeie: rose, plum, sage. */
+:root[data-theme='femeie'] {
+  --wash-1: rgb(225 29 72 / 20%);
+  --wash-2: rgb(147 51 234 / 20%);
+  --wash-3: rgb(16 185 129 / 16%);
+}
+
+:root[data-theme='femeie'][data-mode='dark'] {
+  --wash-1: rgb(225 29 72 / 10%);
+  --wash-2: rgb(147 51 234 / 10%);
+  --wash-3: rgb(16 185 129 / 8%);
+}
+
+/* Solid: the soft wash inside the card and the halo around it, as drawn. */
+:root[data-surface='solid'] :is(.widget, .card) {
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    var(--surface-200) 46%,
+    color-mix(in srgb, var(--wash-1) 25%, var(--surface-200))
+  );
+  box-shadow:
+    0 16px 38px -14px var(--wash-1),
+    0 8px 24px -10px var(--wash-2);
+}
+
+/* Contur: a quiet 1px line, no wash inside and no shadow. */
+:root[data-surface='outline'] :is(.widget, .card) {
+  border-color: color-mix(in srgb, var(--control-border) 40%, transparent);
+  box-shadow: none;
+}

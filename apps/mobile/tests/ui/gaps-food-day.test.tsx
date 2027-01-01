@@ -140,7 +140,7 @@ describe('the favourite star (P5-99)', () => {
 });
 
 describe('the meal blocks of the food day (P5-99)', () => {
-  it('each meal block holds its own two buttons', async () => {
+  it('each meal block holds its own buttons', async () => {
     await open(<FoodDayScreen date={null} onDate={jest.fn()} />);
     for (const slot of SLOTS) {
       let block = await screen.findByRole('header', { name: slot.label });
@@ -150,6 +150,7 @@ describe('the meal blocks of the food day (P5-99)', () => {
         .map((b) => b.props.accessibilityLabel);
       expect(names).toEqual([
         t('food.catalog.search.forMeal', { slot: slot.label }),
+        t('food.scan.forMeal', { slot: slot.label }),
         tSlot('food.entry.slot.add', { slot: slot.label }),
       ]);
     }

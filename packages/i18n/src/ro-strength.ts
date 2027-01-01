@@ -27,6 +27,8 @@ export const roStrength = {
   'active.others': 'Celelalte exerciții ({n})',
   /** proposed here: the routine, plan and set-table texts of the Watercolor strength screens. */
   'workouts.startRoutine': 'Începe „{name}”',
+  'workouts.todaySession': 'Antrenamentul de azi',
+  'workouts.sessionProgress': 'Progres sesiune',
   'workouts.inProgress': 'În desfășurare',
   'workouts.minutes': '{n} min',
   'workouts.exercises': '{n} exercițiu | {n} exerciții | {n} de exerciții',

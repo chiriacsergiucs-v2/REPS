@@ -7,7 +7,15 @@ import { useCallback, useEffect, useState, type ReactElement, useRef } from 'rea
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
 import { exercisesText } from '@reps/app-core/strength';
-import { Button, LoadingState, StatusTag, ReadError, useRetryName } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  LoadingState,
+  StatusTag,
+  ReadError,
+  useRetryName,
+  HeroImage,
+  MacroBar,
+} from '../../../ui-kit/index.ts';
 import { planProgress, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength/model';
 import { Elapsed } from './Elapsed.tsx';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
@@ -147,6 +155,10 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   const withNote = noted && unread.has(noted.id) ? noted : null;
   return (
     <div className="strength__card">
+      <HeroImage
+        art={document.documentElement.dataset.theme === 'femeie' ? 'original-f-work' : 'original-b-work'}
+        variant="banner"
+      />
       {draft === 'loading' ? <LoadingState rows={1} /> : null}
       {draft === 'unreadable' ? <ReadError text={t('workouts.draftUnreadable')} /> : null}
       {current && current.status === 'unconfirmed' ? (
@@ -165,20 +177,23 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
       ) : current ? (
         <>
           <StatusTag tone="info" text={t('workouts.inProgress')} />
-          {current.routine ? <p>{current.routine.name}</p> : null}
+          <p className="strength__cue">{t('workouts.todaySession')}</p>
+          {current.routine ? <h3 className="card__title">{current.routine.name}</h3> : null}
           <p>
-            {[
-              current.sets.length > 0 ? exercisesText(current.sets) : null,
-              setsText(current.sets.length),
-              progress
-                ? t('active.planProgress', { done: String(progress.done), total: String(progress.total) })
-                : null,
-            ]
+            {[current.sets.length > 0 ? exercisesText(current.sets) : null, setsText(current.sets.length)]
               .filter(Boolean)
               .join(' · ')}
           </p>
           <Elapsed startedAt={current.startedAt} now={now} />
-          <a className="btn btn--secondary" href={nav.href(nav.active)}>
+          {progress ? (
+            <MacroBar
+              label={t('workouts.sessionProgress')}
+              valueText={t('active.planProgress', { done: String(progress.done), total: String(progress.total) })}
+              fraction={progress.total > 0 ? progress.done / progress.total : 0}
+              tone="fresh"
+            />
+          ) : null}
+          <a className="btn btn--primary" href={nav.href(nav.active)}>
             <span className="btn__label">{t('journal.resumeWorkout')}</span>
           </a>
         </>

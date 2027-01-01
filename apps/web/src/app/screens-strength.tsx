@@ -23,6 +23,8 @@ import {
   ProgressGraph,
   ReassignScreen,
   RecordsSection,
+  RoutinesScreen,
+  backendRoutineServer,
   ScheduleScreen,
   backendScheduleServer,
   SessionScreen,
@@ -34,6 +36,7 @@ import {
 } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
 import { tPlaces } from '@reps/i18n/places';
+import { tRoutines } from '@reps/i18n/routines';
 import { parseUuid } from '@reps/shared/ids';
 import { civilDateAt, parseCivilMonth, deviceZone } from '@reps/shared/time';
 import { STRENGTH_BASE as BASE, useStrengthContext } from './context-strength.ts';
@@ -86,6 +89,7 @@ function strengthScreen(routeId: string, params: Record<string, string>): ReactE
                   ctx={ctx}
                   summary={<PresetDashboard preset="training" omit={['workout_start']} quiet />}
                   finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined}
+                  routines={{ to: ctx.nav.href(`${BASE}/rutine`), title: tRoutines('routines.title') }}
                   places={
                     __FEATURE_F_052__
                       ? { to: ctx.nav.href(`${BASE}/locuri`), title: tPlaces('strength.location.title') }
@@ -129,6 +133,14 @@ function strengthScreen(routeId: string, params: Record<string, string>): ReactE
           <RouteGuard auth="signedIn" features={['F-018']}>
             <WithBack parent={BASE}>
               <ActivityRoute />
+            </WithBack>
+          </RouteGuard>
+        );
+      case 'RT-131':
+        return (
+          <RouteGuard auth="signedIn" features={['F-018']}>
+            <WithBack parent={BASE}>
+              <Screen render={(ctx) => <RoutinesScreen ctx={ctx} server={backendRoutineServer} />} />
             </WithBack>
           </RouteGuard>
         );

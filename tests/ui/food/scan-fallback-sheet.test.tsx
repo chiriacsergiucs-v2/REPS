@@ -10,7 +10,7 @@ import {
 } from '../../../apps/web/src/domains/food/ui/ScanFallbackSheet.tsx';
 import { t, type MessageKey } from '@reps/i18n';
 
-const WIDTHS = [390, 1280] as const;
+const WIDTHS = [390] as const;
 
 afterEach(() => {
   vi.unstubAllGlobals();

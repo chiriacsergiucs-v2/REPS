@@ -89,6 +89,7 @@ Signed in (any account)
 ├── /antrenamente ......................... SCR-020 Workouts (start/continue, history)
 │   ├── /antrenamente/activ ............... SCR-021 Active workout
 │   ├── /antrenamente/activitate .......... SCR-062 Activity (Task 88, ADR-030)
+│   ├── /antrenamente/rutine ............. SCR-152 Personal routines (Task 767, ADR-042)
 │   ├── /antrenamente/exercitiu/:id ....... SCR-060 Exercise history
 │   │     dialogs: SCR-024 exercise picker, SCR-025 plates, SCR-026 rest timer, SCR-027 reminder, SCR-028 rename
 │   ├── /antrenamente/sesiune/:id ......... SCR-022 Session (client)
@@ -224,6 +225,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-128 | `/conexiuni/antrenamente-primite` | SCR-126 | S | client | F-020, F-011 | coaching | — |
 | RT-129 | `/mancare/sabloane` | SCR-132 | S | client | F-044, F-020, F-099 | food | — |
 | RT-130 | `/mancare/sabloane/trimise` | SCR-132 | S | trainer | F-044, F-020, F-099 | food | — |
+| RT-131 | `/antrenamente/rutine` | SCR-152 | S | client | F-010 | strength | — |
 | RT-150 | `/legatura/:token` | SCR-128 | S | any | F-026 | discovery | `:token` |
 | RT-151 | `/conexiuni/partajare` | SCR-137 | S | client | F-064, F-020, F-021 | consent | — |
 
@@ -329,7 +331,9 @@ child route is its path prefix in section 2.
 | Toast | `CMP-015 ToastRegion` | Not moved (polite live region); an Undo toast stays until the screen is left or another change happens (D-342), no timer | "Anulează ștergerea" or navigation | No |
 | Status banner | `CMP-004 StatusBanner` | Not moved | Disappears when the condition ends | No |
 
-No overlay opens on app start. There is no onboarding carousel, questionnaire or tour (APF line 15, J-01).
+One overlay can open after sign-in: the setup wizard sheet, once per account (existing accounts included), on the web and
+the phone app; it can be skipped or closed at every
+step (J-01, Task 1057; revision 2027-01-01, owner decision). There is no onboarding carousel or tour.
 
 ## 8. Deep links
 

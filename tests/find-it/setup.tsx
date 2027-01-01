@@ -21,8 +21,11 @@ import { fakeStrength } from './fakes/strength.ts';
 import { fakeTransfer } from './fakes/transfer.ts';
 import { AXE_EXTRA_RULES, AXE_TAGS, describeViolations } from './axe-rules.ts';
 
-export const WIDTHS = [390, 1280] as const;
-export type Width = (typeof WIDTHS)[number];
+export type Width = 390 | 1280;
+/** One run at the phone width: jsdom draws no layout, so a second width repeats the same DOM (D-737). */
+export const WIDTHS: readonly Width[] = [390];
+/** Only for a screen whose code branches on the width (SCR-053, `PreviewScreen` BP_SM). */
+export const BOTH_WIDTHS: readonly Width[] = [390, 1280];
 
 export const CLIENT: Account = { id: '0b6a1e1c-6d1f-4b8e-9a51-3f3c1a2b4c5d' as AccountId, email: 'ana@example.test' };
 
@@ -130,6 +133,7 @@ export function renderApp(options: RenderAppOptions = {}): RenderResult & { user
     ...defaultTrainerReads(options.data),
     ...(options.data?.signInLink ? { signInLink: options.data.signInLink } : {}),
     ...(options.data?.activity ? { activity: options.data.activity } : {}),
+    ...(options.data?.setup ? { setup: options.data.setup } : {}),
     ...(options.data?.zone ? { zone: options.data.zone } : {}),
     ...(options.data?.saveFile ? { saveFile: options.data.saveFile } : {}),
     ...(options.data?.checkClientVersion ? { checkClientVersion: options.data.checkClientVersion } : {}),

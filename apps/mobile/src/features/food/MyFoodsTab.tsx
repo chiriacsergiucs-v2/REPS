@@ -12,7 +12,7 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { FEATURE_F_008, FEATURE_F_099 } from '../feature-constants.ts';
-import { LogOwnFood } from './LogServing.tsx';
+import { LogAmount } from './LogServing.tsx';
 import { BASIS_KEY, energyText } from './shared.ts';
 
 export function MyFoodsTab(props: {
@@ -60,7 +60,7 @@ export function MyFoodsTab(props: {
               basis: t(BASIS_KEY[food.basis]),
             })}
           </AppText>
-          <LogOwnFood {...props} food={food} />
+          <LogAmount {...props} food={food} />
         </Surface>
       ))}
     </>

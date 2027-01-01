@@ -92,7 +92,7 @@ describe.each(WIDTHS)('SCR-065 at %i px', (width) => {
     const { user } = open(width);
     await part(t('charts.food.heading'));
     await within(await part(t('charts.food.heading'))).findByRole('table', { hidden: true });
-    await user.click(screen.getByRole('button', { name: t('charts.range.30') }));
+    await user.click(screen.getByRole('radio', { name: t('charts.range.30') }));
     await waitFor(() => expect(reads.food.getDailySeries).toHaveBeenLastCalledWith('2026-11-09', TODAY));
     expect(reads.strength.getDailySeries).toHaveBeenLastCalledWith('2026-11-09', TODAY);
     expect(
@@ -103,10 +103,10 @@ describe.each(WIDTHS)('SCR-065 at %i px', (width) => {
         }),
       ),
     ).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: t('charts.range.90') }));
+    await user.click(screen.getByRole('radio', { name: t('charts.range.90') }));
     await waitFor(() => expect(reads.food.getDailySeries).toHaveBeenLastCalledWith('2026-09-10', TODAY));
     expect(reads.strength.getDailySeries).toHaveBeenLastCalledWith('2026-09-10', TODAY);
-    await user.click(screen.getByRole('button', { name: t('charts.range.7') }));
+    await user.click(screen.getByRole('radio', { name: t('charts.range.7') }));
     await waitFor(() => expect(reads.food.getDailySeries).toHaveBeenLastCalledWith('2026-12-02', TODAY));
     expect(reads.food.getDailySeries).toHaveBeenCalledTimes(4);
     expect(reads.strength.getDailySeries).toHaveBeenCalledTimes(4);

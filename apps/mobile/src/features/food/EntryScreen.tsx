@@ -61,6 +61,7 @@ import { DateField } from '../DateField.tsx';
 import {
   FEATURE_F_005,
   FEATURE_F_008,
+  FEATURE_F_015,
   FEATURE_F_038,
   FEATURE_F_099,
   FEATURE_F_102,
@@ -93,6 +94,7 @@ import { ConflictPanel } from '../ConflictPanel.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
 import { ProductFacts } from './ProductFacts.tsx';
+import { ScanFallbackSheet } from './ScanFallbackSheet.tsx';
 
 /** What a refused draft says, in form order: the banner's key, every message and the field that takes focus. */
 function refusal(problems: Partial<Record<FoodField, MessageKey>>) {
@@ -125,9 +127,12 @@ export function FoodEntryScreen({
   source,
   mealSlotId = null,
   product: given,
+  scanned = false,
 }: {
   /** A catalog product a new label entry starts from (Task 251): checked and saved by the person. */
   product?: CatalogProduct;
+  /** The product came from a barcode scan, so the person may reject it (F-015). */
+  scanned?: boolean;
   /** The meal a new entry was started from (F-038). */
   mealSlotId?: Uuid | null;
   mode: 'label' | 'energy';
@@ -142,6 +147,7 @@ export function FoodEntryScreen({
   // The catalog product the form is filled from: given by the search screen, or picked in the search tab (Task 263).
   const [product, setProduct] = useState(given);
   const [tab, setTab] = useState<'search' | 'recent' | 'favorite' | 'own' | 'manual'>('manual');
+  const [rejecting, setRejecting] = useState(false);
   const [label, setLabel] = useState<LabelEntryDraft>(() =>
     product ? catalogDraft(product, journalDate, zone) : emptyLabel(journalDate, zone),
   );
@@ -235,6 +241,36 @@ export function FoodEntryScreen({
   const errorProp = (field: FoodField): { errorText: string } | Record<string, never> => {
     const text = shown(field);
     return text ? { errorText: text } : {};
+  };
+
+  // The scanned product is the wrong one: the values it filled and the person left alone go; what the person typed, the
+  // portion, the date, the meal and the time stay.
+  const dropProduct = () => {
+    const filled = product ? catalogDraft(product, journalDate, zone) : null;
+    setRejecting(false);
+    setProduct(undefined);
+    setLabel((d) => {
+      const empty = emptyLabel(journalDate, zone);
+      const own = <K extends keyof LabelEntryDraft>(key: K) => (filled && d[key] === filled[key] ? empty[key] : d[key]);
+      const nutrients = Object.entries(d.nutrients ?? {}).filter(
+        ([key, value]) => value !== filled?.nutrients?.[key as NutrientKey],
+      );
+      return {
+        ...empty,
+        foodName: own('foodName'),
+        labelEnergyValue: own('labelEnergyValue'),
+        energyUnit: own('energyUnit'),
+        basis: own('basis'),
+        preparationState: own('preparationState'),
+        weighedPrepared: own('weighedPrepared'),
+        journalDate: d.journalDate,
+        portionQuantity: d.portionQuantity,
+        portionMeasure: d.portionMeasure,
+        ...(nutrients.length ? { nutrients: Object.fromEntries(nutrients) } : {}),
+      };
+    });
+    setShowAll(false);
+    setBlocked(null);
   };
 
   const portion = computePortionEnergy({
@@ -406,6 +442,28 @@ export function FoodEntryScreen({
       ) : null}
       {product && tab === 'manual' ? (
         <AppText color="muted">{[t('food.catalog.check'), t('food.catalog.attribution')].join(' ')}</AppText>
+      ) : null}
+      {FEATURE_F_015 && scanned && product && tab === 'manual' ? (
+        <>
+          <Button
+            variant="secondary"
+            label={t('food.scan.fallback.reject')}
+            disabled={locked}
+            onPress={() => setRejecting(true)}
+          />
+          <ScanFallbackSheet
+            open={rejecting}
+            reason="wrong_choice"
+            onEnterLabel={dropProduct}
+            onSearchName={() => {
+              // The form stays underneath with what was typed, without the rejected product.
+              dropProduct();
+              foodRoutes.search(dateOr(label.journalDate, today), details.mealSlotId ?? undefined);
+            }}
+            onCancel={() => setRejecting(false)}
+            accountId={accountId}
+          />
+        </>
       ) : null}
       {product && tab === 'manual' ? (
         <ProductFacts

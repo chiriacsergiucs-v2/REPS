@@ -1,7 +1,7 @@
 name: CI
 # Stages S0-S5 (docs/flow-06/test-matrix.md › CI stages; operating-model.md §5): `changes` classifies the diff, then the
-# one job `verify`, the single required check (QG-01, D-608), runs the stages one after another and only what the diff
-# affects (owner request 2026-12-28). A merge whose files are exactly those its pull request's green run tested checks
+# job `verify`, the single required check (QG-01, D-608), runs the stages one after another (S2 in the `ui` shards, D-737)
+# and only what the diff affects (owner request 2026-12-28). A merge whose files are exactly those its pull request's green run tested checks
 # nothing again (D-736). The weekly run and a manual run check everything. Least privilege, SHA-pinned actions, no
 # pull_request_target, no secrets (QG-08, QG-14).
 on:
@@ -107,9 +107,51 @@ jobs:
           echo "e2e=$e2e"
           echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
 
+  # S2, split in three (D-737). `verify` stays the one required check and fails unless every shard passed.
+  ui:
+    name: S2 ui ${{ matrix.shard }}/3
+    needs: [changes]
+    if: needs.changes.outputs.verified != 'true' && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: setup
+        uses: ./.github/actions/setup
+      - name: S2 ui
+        id: ui
+        env:
+          ALL_TESTS: ${{ needs.changes.outputs.all_tests }}
+          BASE: ${{ needs.changes.outputs.base }}
+          IMPACT: ${{ needs.changes.outputs.impact }}
+          SHARD: ${{ matrix.shard }}
+        run: node scripts/ci/run-tests.mjs ui --shard="$SHARD/3" --passWithNoTests --reporter=default --reporter=json --outputFile.json=reports/ui.json
+      - name: Upload the test report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-report-ui-${{ matrix.shard }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Failure report (QG-27)
+        if: always()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: node scripts/ci/report-failures.mjs reports
+
   verify:
     name: verify
-    needs: [changes]
+    needs: [changes, ui]
     # always(): a skipped required check would count as passed, so this job runs and fails when `changes` did not succeed.
     if: always()
     runs-on: ubuntu-latest
@@ -149,14 +191,13 @@ jobs:
           BASE: ${{ needs.changes.outputs.base }}
           IMPACT: ${{ needs.changes.outputs.impact }}
         run: node scripts/ci/run-tests.mjs unit --reporter=default --reporter=json --outputFile.json=reports/unit.json
-      - name: S2 ui
+      # S2 runs in the `ui` job, three shards beside this one (D-737).
+      - name: S2 ui (result of the ui shards)
         id: ui
         if: steps.setup.outcome == 'success' && !cancelled() && needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
         env:
-          ALL_TESTS: ${{ needs.changes.outputs.all_tests }}
-          BASE: ${{ needs.changes.outputs.base }}
-          IMPACT: ${{ needs.changes.outputs.impact }}
-        run: node scripts/ci/run-tests.mjs ui --reporter=default --reporter=json --outputFile.json=reports/ui.json
+          UI: ${{ needs.ui.result }}
+        run: test "$UI" = success
       # S3 sql. The first run pulls the local stack's images (several hundred MB).
       - name: Migrations already on the base are byte-identical (T-203)
         id: immutable

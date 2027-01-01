@@ -96,7 +96,8 @@ export type RestTimer = { exerciseId: Uuid; enabled: boolean; durationSeconds: n
 export type PlatePair = { mass: Decimal; pairs: number };
 export type Equipment = {
   unit: LoadUnit;
-  barMass: Decimal;
+  /** Null: only the unit is set, with no plate pairs. */
+  barMass: Decimal | null;
   collarsCounted: boolean;
   collarMass: Decimal | null;
   platePairs: PlatePair[];

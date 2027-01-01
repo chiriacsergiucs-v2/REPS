@@ -1,6 +1,7 @@
 // Logs one named serving of a personal food (web: food/ui/LogAmount.tsx `LogServing`; Task 194): an ordinary entry of
 // today that names the food, with the serving's grams as its portion, so its energy equals typing those grams. One held
-// operation id per log; an unconfirmed answer resends it (ADR-010).
+// operation id per log; an unconfirmed answer resends it (ADR-010). `LogAmount` logs a typed amount of the food, for the
+// scan of an own code (F-028; web: food/ui/LogAmount.tsx `LogAmount`).
 import { t, type MessageKey } from '@reps/i18n';
 import {
   foodData,
@@ -34,17 +35,28 @@ const ownSource = (food: PersonalFood) => ({
   },
 });
 
-type Ctx = { accountId: AccountId; online: boolean; today: CivilDate; zone: IanaZone };
+type LogProps = {
+  food: PersonalFood;
+  accountId: AccountId;
+  online: boolean;
+  today: CivilDate;
+  zone: IanaZone;
+  /** The meal the entry is logged to, when one was chosen. */
+  meal?: Uuid | null;
+};
 
-/** The one way an entry of today is made from an own food and an amount of it, with the command held across a retry. */
-function useLogOwn(food: PersonalFood, sourceId: string, ctx: Ctx, meal: Uuid | null, onLogged: () => void) {
-  const { accountId, online, today, zone } = ctx;
+/** The one way an entry is made from an own food and an amount of it; `sourceId` keys the held command. */
+function useLogPortion(
+  { food, accountId, online, today, zone, meal }: LogProps,
+  sourceId: string,
+  onSaved: () => void,
+) {
   const held = useHeldCommand<FoodEntryInput, FoodError>({
     key: pendingKey(accountId, 'food_save_entry', sourceId, today),
     send: (input, operationId) => foodData.saveFoodEntry(input, { operationId, accountId }),
     failMessage,
     savedKey: 'food.saved',
-    onSaved: onLogged,
+    onSaved,
   });
   const checkedInput = (amount: string): FoodEntryInput | null => {
     const checked = validateFoodEntryInput({
@@ -75,42 +87,9 @@ function useLogOwn(food: PersonalFood, sourceId: string, ctx: Ctx, meal: Uuid | 
   return { ...held, checkedInput };
 }
 
-/** Logs a typed amount of an own food: web's `LogAmount`. */
-export function LogOwnFood(props: Ctx & { food: PersonalFood; meal: Uuid | null }) {
-  const { food, meal } = props;
-  const [amount, setAmount] = useState('');
-  const { message, setMessage, busy, unconfirmed, submit, checkedInput } = useLogOwn(food, food.id, props, meal, () =>
-    setAmount(''),
-  );
-  const label = unconfirmed ? t('action.retry') : t('food.form.save');
-  return (
-    <>
-      <TextField
-        label={t('food.detail.portion')}
-        hint={t(food.basis === 'per_100_ml' ? 'food.measure.ml' : 'food.measure.g')}
-        keyboardType="decimal-pad"
-        value={amount}
-        editable={!unconfirmed}
-        onChangeText={(next) => {
-          setAmount(next);
-          setMessage(null);
-        }}
-      />
-      <NoteLine note={message} />
-      <Button
-        variant="secondary"
-        label={label}
-        accessibilityLabel={t('a11y.itemAction', { action: label, item: food.name })}
-        disabled={busy}
-        onPress={() => submit(() => checkedInput(amount))}
-      />
-    </>
-  );
-}
-
-export function LogServing(props: Ctx & { food: PersonalFood; serving: Serving }) {
+export function LogServing(props: LogProps & { serving: Serving }) {
   const { food, serving } = props;
-  const { message, busy, unconfirmed, submit, checkedInput } = useLogOwn(food, serving.id, props, null, () => {});
+  const { message, busy, unconfirmed, submit, checkedInput } = useLogPortion(props, serving.id, () => {});
   const label = unconfirmed ? t('action.retry') : t('food.form.save');
   return (
     <>
@@ -121,6 +100,38 @@ export function LogServing(props: Ctx & { food: PersonalFood; serving: Serving }
         accessibilityLabel={t('a11y.itemAction', { action: label, item: `${food.name}, ${serving.name}` })}
         disabled={busy}
         onPress={() => submit(() => checkedInput(serving.grams))}
+      />
+    </>
+  );
+}
+
+export function LogAmount(props: LogProps) {
+  const { food } = props;
+  const [amount, setAmount] = useState('');
+  const { message, setMessage, busy, unconfirmed, submit, checkedInput } = useLogPortion(props, food.id, () =>
+    setAmount(''),
+  );
+  const label = unconfirmed ? t('action.retry') : t('food.form.save');
+  return (
+    <>
+      <TextField
+        label={[t('food.detail.portion'), t(food.basis === 'per_100_ml' ? 'food.measure.ml' : 'food.measure.g')].join(
+          ', ',
+        )}
+        value={amount}
+        keyboardType="decimal-pad"
+        editable={!busy && !unconfirmed}
+        onChangeText={(next) => {
+          setAmount(next);
+          setMessage(null);
+        }}
+      />
+      <NoteLine note={message} />
+      <Button
+        label={label}
+        accessibilityLabel={t('a11y.itemAction', { action: label, item: food.name })}
+        disabled={busy}
+        onPress={() => submit(() => checkedInput(amount))}
       />
     </>
   );

@@ -221,7 +221,6 @@ describe.each(WIDTHS)('T-322 SCR-010 default layout at %i px', (width) => {
       t('journal.workout.heading'),
       tWidgets('widgets.progress.title'),
       tWidgets('widgets.note.title'),
-      tWidgets('widgets.goals.title'),
       tWidgets('widgets.water.title'),
     ]);
     const food = sections[0] as HTMLElement;

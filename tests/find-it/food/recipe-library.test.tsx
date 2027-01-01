@@ -38,7 +38,7 @@ describe.each(WIDTHS)('SCR-101 recipe library at %i px', (width) => {
     const { user } = renderApp({ route: '/mancare/retete', width, account: CLIENT });
     await user.type(await screen.findByRole('textbox', { name: tRecipe('food.library.search') }), 'linte');
     await user.click(screen.getByRole('button', { name: tRecipe('food.library.searchAction') }));
-    expect(await screen.findByRole('link', { name: RECIPE.title })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: new RegExp(RECIPE.title) })).toBeTruthy();
     expect(screen.getByText(tRecipe('food.filter.count', { n: '1' }))).toBeTruthy();
     await user.click(screen.getByRole('radio', { name: tRecipe('food.filter.under15') }));
     await waitFor(() => expect(search).toHaveBeenLastCalledWith({ query: 'linte', maxCookMinutes: 15 }));
@@ -74,13 +74,13 @@ describe.each(WIDTHS)('SCR-101 recipe library at %i px', (width) => {
     const box = await screen.findByRole('textbox', { name: tRecipe('food.library.search') });
     await user.type(box, 'linte');
     await user.click(screen.getByRole('button', { name: tRecipe('food.library.searchAction') }));
-    await screen.findByRole('link', { name: RECIPE.title });
+    await screen.findByRole('link', { name: new RegExp(RECIPE.title) });
     search.mockImplementation(async () => err({ kind: 'unconfirmed' }));
     await user.clear(box);
     await user.type(box, 'orez');
     await user.click(screen.getByRole('button', { name: tRecipe('food.library.searchAction') }));
     await screen.findByRole('button', { name: t('action.retry') });
-    expect(screen.queryByRole('link', { name: RECIPE.title })).toBeNull();
+    expect(screen.queryByRole('link', { name: new RegExp(RECIPE.title) })).toBeNull();
     expect(screen.queryByText(tRecipe('food.filter.count', { n: '1' }))).toBeNull();
   });
 

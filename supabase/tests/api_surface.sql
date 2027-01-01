@@ -362,6 +362,13 @@ insert into tap.exposed_function values
 -- Task 1044: move assignment command.
 insert into tap.exposed_function values
   ('public.coaching_move_assignment(uuid,uuid,date)');
+insert into tap.exposed_function values
+  ('public.body_save_profile(uuid,jsonb)'),
+  ('public.body_delete_all_profile(uuid)'),
+  ('public.strength_save_routine(uuid,uuid,integer,jsonb)'),
+  ('public.strength_delete_routine(uuid,uuid,integer)'),
+  ('public.strength_delete_all_routines(uuid)'),
+  ('public.strength_list_routines()');
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,

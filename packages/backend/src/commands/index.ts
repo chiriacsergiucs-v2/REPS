@@ -112,6 +112,12 @@ export type CommandName =
   | 'body_set_measurement_deleted'
   | 'body_delete_all_measurements'
   | 'body_delete_all_calorie_targets'
+  | 'food_apply_plan_template'
+  | 'body_save_profile'
+  | 'strength_save_routine'
+  | 'strength_delete_routine'
+  | 'strength_delete_all_routines'
+  | 'body_delete_all_profile'
   // food goals and targets (WP-096, WP-098)
   | 'food_save_goal'
   | 'food_set_trainer_goal'
@@ -392,6 +398,8 @@ const NEVER_RESENT: ReadonlySet<string> = new Set([
   'food_delete_grocery_list',
   'body_delete_all_measurements',
   'body_delete_all_calorie_targets',
+  'body_delete_all_profile',
+  'strength_delete_all_routines',
 ]);
 
 /** True while the device's session is still the account's: the server takes the owner from the session. */

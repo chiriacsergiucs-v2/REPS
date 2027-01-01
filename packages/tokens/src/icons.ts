@@ -45,6 +45,7 @@ export const ICON_PATHS = {
   lightbulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11z',
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
   scale: 'M12 4v16M8 20h8M4 7h16M4 7l-2 6a3 3 0 0 0 6 0zM20 7l-2 6a3 3 0 0 0 6 0z',
+  barcode: 'M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14',
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

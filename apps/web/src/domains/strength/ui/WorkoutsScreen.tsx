@@ -70,6 +70,7 @@ export function WorkoutsScreen({
   ctx,
   finishStatus,
   summary,
+  routines,
   places,
   schedule,
 }: {
@@ -78,6 +79,8 @@ export function WorkoutsScreen({
   finishStatus?: FinishStatusParts | undefined;
   /** Training First (ADR-053): the dashboard below the history, composed by the app (UI-D02). */
   summary?: ReactElement | undefined;
+  /** The row of the personal routines (F-010). */
+  routines?: WorkoutsLink | undefined;
   /** The row of the training places (F-052, Task 294), passed only by a build that enables it (T-201). */
   places?: WorkoutsLink | undefined;
   /** The row of the training schedule (SCR-081, F-108), passed only by a build that enables it (T-201). */
@@ -214,6 +217,7 @@ export function WorkoutsScreen({
         <ul className="list">
           {[
             nav.calendar ? { to: nav.href(nav.calendar()), title: t('workouts.calendar') } : null,
+            routines,
             places,
             schedule,
             nav.exportPath ? { to: nav.href(nav.exportPath), title: t('workouts.export') } : null,

@@ -313,7 +313,10 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
       }
     }
     if (to.kind === 'domain' && (from.kind !== 'domain' || from.domain !== to.domain) && !isIndex(target)) {
-      out.push({ rule: 'EN-3', detail: `${describe(i)}: another area reaches ${to.domain} only through its index.ts or widgets.ts` });
+      out.push({
+        rule: 'EN-3',
+        detail: `${describe(i)}: another area reaches ${to.domain} only through its index.ts or widgets.ts`,
+      });
     }
   }
   return out;

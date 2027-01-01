@@ -50398,6 +50398,10 @@
         {
           "date": "2027-01-01",
           "note": "Owner answer: include the report in the scanner goal."
+        },
+        {
+          "date": "2027-01-01",
+          "note": "The legacy Android storage permissions of expo-image-picker stay: it asks for them on Android 9 and older to take a photo. An open fallback sheet now stays when something else navigates."
         }
       ],
       "was": [],
@@ -50409,7 +50413,7 @@
       "title": "Declare the Android ML Kit data in the privacy notice and the Play Data safety form",
       "epic": 15,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           901
@@ -50421,7 +50425,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Privacy notice line legal.recipients.scanner (draft, owner approves the text); docs/runbooks/mobile-build.md lists what to declare. Left: the owner fills the Play Data safety form.",
       "history": [
         {
           "date": "2027-01-01",

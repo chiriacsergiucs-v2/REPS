@@ -21,6 +21,8 @@ export const roFoodIdeas = {
   'food.ideas.filter.anyCost': 'Oricare',
   'food.ideas.filter.apply': 'Filtrează',
   'food.ideas.cost.cheap': 'Redus',
+  'food.ideas.minutes': '{n} min',
+  'food.ideas.costBadge': 'Cost {cost}',
   'food.ideas.cost.medium': 'Mediu',
   'food.ideas.cost.expensive': 'Ridicat',
   'food.ideas.emptyFiltered': 'Nicio idee de masă nu se potrivește filtrelor și energiei rămase.',

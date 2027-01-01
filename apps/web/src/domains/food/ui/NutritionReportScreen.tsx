@@ -15,6 +15,7 @@ import {
   type DayTotals,
   type MacroKey,
   type NutritionReport,
+  dailyMacroAverages,
 } from '@reps/domain-food/model';
 import type { Result } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
@@ -96,6 +97,7 @@ export function NutritionReportScreen({ today, load, print }: NutritionReportScr
 }
 
 function ReportPreview({ report, print }: { report: NutritionReport; print: (() => void) | undefined }): ReactElement {
+  const averages = dailyMacroAverages(report.days);
   return (
     <article aria-label={t('food.report.title')}>
       <h2 className="report__print-only">{t('food.report.title')}</h2>
@@ -136,6 +138,16 @@ function ReportPreview({ report, print }: { report: NutritionReport; print: (() 
             </tr>
           ))}
         </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">{t('food.report.average')}</th>
+            <td />
+            {MACRO_ORDER.map((macro) => {
+              const value = averages[macro];
+              return <td key={macro}>{value === null ? t('food.report.unknown') : formatAmount(value)}</td>;
+            })}
+          </tr>
+        </tfoot>
       </table>
       {report.nutrients.length > 0 ? (
         <section aria-label={t('food.report.nutrientsHeading')}>

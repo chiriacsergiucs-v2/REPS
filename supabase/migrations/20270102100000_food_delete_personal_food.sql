@@ -4,7 +4,8 @@
 -- refused (`invalid`, code `in_use`), so no recipe total loses a line. Forward-only and additive (QG-10); authorization is
 -- here (ADR-009), idempotent by operation id (ADR-010), errors are values (ADR-012).
 --
--- p_input = { foodId, baseRevision }. The value is the deleted food.
+-- p_input = { foodId, baseRevision }. The value is the deleted food; without a health consent the answer carries no
+-- health data, only { id, deletedAt, revision } (and a stale base only its revision), as food_set_entry_deleted.
 create function public.food_delete_personal_food(p_operation_id uuid, p_input jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -25,8 +26,9 @@ begin
    where id = (p_input->>'foodId')::uuid and client_id = auth.uid() and deleted_at is null for update;
   if not found then return private.op_finish(p_operation_id, private.err('not_found')); end if;
   if cur.revision <> (p_input->>'baseRevision')::integer then
-    return private.op_finish(p_operation_id, private.err('stale_revision', jsonb_build_object(
-      'currentRevision', cur.revision, 'current', private.personal_food_json(cur))));
+    return private.op_finish(p_operation_id, private.err('stale_revision',
+      jsonb_build_object('currentRevision', cur.revision) || case when private.has_health_consent(auth.uid())
+        then jsonb_build_object('current', private.personal_food_json(cur)) else '{}'::jsonb end));
   end if;
   if exists (select 1 from public.food_recipe_ingredients where food_id = cur.id)
      or exists (select 1 from public.food_meal_plan_items where food_id = cur.id) then
@@ -35,7 +37,9 @@ begin
 
   update public.food_personal_foods set deleted_at = now(), updated_at = now(), revision = cur.revision + 1
    where id = cur.id returning * into cur;
-  return private.op_finish(p_operation_id, private.ok(private.personal_food_json(cur)));
+  return private.op_finish(p_operation_id, private.ok(case when private.has_health_consent(auth.uid())
+    then private.personal_food_json(cur)
+    else jsonb_build_object('id', cur.id, 'deletedAt', cur.deleted_at, 'revision', cur.revision) end));
 end $$;
 revoke execute on function public.food_delete_personal_food(uuid, jsonb) from public, anon;
 grant execute on function public.food_delete_personal_food(uuid, jsonb) to authenticated;

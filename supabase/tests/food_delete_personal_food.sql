@@ -4,7 +4,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(11);
+select plan(13);
 
 create function tap.save_food(p_sub uuid, p_op uuid) returns jsonb language sql as $$
   select tap.call(p_sub, format('select public.food_save_personal_food(%L::uuid, %L::jsonb)', p_op,
@@ -49,8 +49,14 @@ select is(tap.drop_food(:c3, gen_random_uuid(), tap.live_food(:c3), 1) #>> '{err
 
 select tap.save_food(:c4, gen_random_uuid());
 select tap.call(:c4, 'select public.identity_withdraw_health_consent(gen_random_uuid())');
-select is(tap.drop_food(:c4, gen_random_uuid(), tap.live_food(:c4), 1) #>> '{value,id}' is not null, true,
+create temporary table food4 as select id from public.food_personal_foods where client_id = :c4 and deleted_at is null;
+select is(tap.drop_food(:c4, gen_random_uuid(), (select id from food4), 2) #>> '{error,current}', null,
+  'a stale answer without a consent carries no food');
+create temporary table gone as select tap.drop_food(:c4, gen_random_uuid(), (select id from food4), 1) as r;
+select is((select r #>> '{value,id}' from gone), (select id::text from food4),
   'the owner deletes after withdrawing the health consent');
+select is((select r -> 'value' ?| array['name', 'energyValue', 'basis'] from gone), false,
+  'the answer carries no health data');
 
 select * from finish();
 rollback;

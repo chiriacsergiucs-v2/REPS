@@ -15,6 +15,7 @@ export const roFoodReport = {
   'food.report.empty': 'Nu ai intrări de mâncare în această perioadă.',
   'food.report.daysHeading': 'Zile',
   'food.report.col.date': 'Data',
+  'food.report.average': 'Medie pe zi',
   'food.report.col.energy': 'Energie',
   'food.report.col.carbohydrate': 'Carbohidrați (g)',
   'food.report.col.protein': 'Proteine (g)',

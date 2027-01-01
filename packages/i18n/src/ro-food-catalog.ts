@@ -23,6 +23,7 @@ export const roFoodCatalog = {
     'Date din Open Food Facts (licența ODbL), USDA FoodData Central și instrucțiunea alimentară L-12.',
   'food.catalog.check': 'Verifică valorile cu eticheta produsului înainte de a salva.',
   'food.scan.title': 'Scanează codul de bare',
+  'food.scan.active': 'Activ',
   'food.scan.open': 'Scanează codul de bare',
   'food.scan.forMeal': 'Scanează un produs pentru {slot}',
   'food.scan.hint': 'Ține codul de bare în fața camerei.',

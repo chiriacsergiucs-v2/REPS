@@ -228,6 +228,18 @@ function Ideas({
                     idea.portions,
                   )}
                 />
+                {idea.cookMinutes !== null || idea.costLevel !== null ? (
+                  <p className="food__pills">
+                    {idea.cookMinutes !== null ? (
+                      <span className="badge">{t('food.ideas.minutes', { n: String(idea.cookMinutes) })}</span>
+                    ) : null}
+                    {idea.costLevel !== null ? (
+                      <span className="badge">
+                        {t('food.ideas.costBadge', { cost: t(`food.ideas.cost.${idea.costLevel}`).toLowerCase() })}
+                      </span>
+                    ) : null}
+                  </p>
+                ) : null}
               </li>
             ))}
           </ul>

@@ -448,6 +448,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       <h1 ref={headingRef} tabIndex={-1} className="screen__title">
         {t(TITLE[mode.kind])}
       </h1>
+      {mode.kind === 'new' && mealLabel ? <span className="badge">{mealLabel}</span> : null}
       {mode.kind === 'replace' && source.kind === 'ready' ? (
         <p className="food__notice">{t('food.form.replaces', { date: shortDate(source.entry.journalDate, today) })}</p>
       ) : null}

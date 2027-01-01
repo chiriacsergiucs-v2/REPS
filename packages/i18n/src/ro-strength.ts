@@ -174,6 +174,7 @@ export const roStrength = {
   'exercise.menu': 'Opțiuni pentru {exercise}',
 
   'export.title': 'Exportă datele',
+  'export.workouts.title': 'Antrenamente',
   'export.download': 'Descarcă fișierul',
   'export.leaves': 'După descărcare, fișierul nu mai este protejat de controalele de acces din Reps.',
   'export.needsOnline': 'Exportul are nevoie de conexiune.',

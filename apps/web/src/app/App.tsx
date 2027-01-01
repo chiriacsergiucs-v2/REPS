@@ -4,10 +4,16 @@
 // shell, sign-in, the account screen and the journal.
 import { Fragment, Suspense, useEffect, type ReactElement } from 'react';
 import { clearHeldInvitation, ConnectionBanner } from '../domains/consent/index.ts';
-import { AccentSection, AccountScreen, ConsentScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
+import {
+  AccentSection,
+  AccountScreen,
+  ConsentScreen,
+  SignInScreen,
+  type AccountLink,
+  type Session,
+} from '../domains/identity/index.ts';
 import { applyAppearance, restoreAccent, saveDefaults, watchEnvironment } from '../platform/appearance/index.ts';
 import { config } from '../platform/config.ts';
-import type { MessageKey } from '@reps/i18n';
 import { lazySection, LoadingState } from '../ui-kit/index.ts';
 import { AppShell } from './AppShell.tsx';
 import { WithBack } from './BackButton.tsx';
@@ -172,27 +178,39 @@ function SignInRoute(): ReactElement {
  * SCR-002 rows: the import (F-023) and export (F-060) entries of the enabled features (ADR-015), then the privacy
  * notice (SCR-058, LEG-04) and About (SCR-059, ADR-027).
  */
-const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
-  ...(__FEATURE_F_023__ ? [{ to: href('/cont/import'), labelKey: 'account.import' } as const] : []),
-  ...(__FEATURE_F_060__ ? [{ to: href('/cont/export'), labelKey: 'account.export' } as const] : []),
-  ...(__FEATURE_F_009__
-    ? [{ to: href(SETTINGS_PATHS.notifications), labelKey: 'account.notifications' } as const]
+const ACCOUNT_LINKS: ReadonlyArray<AccountLink> = [
+  ...(__FEATURE_F_023__ ? [{ to: href('/cont/import'), labelKey: 'account.import', group: 'data' } as const] : []),
+  ...(__FEATURE_F_060__ ? [{ to: href('/cont/export'), labelKey: 'account.export', group: 'data' } as const] : []),
+  ...(__FEATURE_F_126__
+    ? [{ to: href('/cont/activitati'), labelKey: 'activitySource.accountLink', group: 'data' } as const]
     : []),
-  ...(__FEATURE_F_126__ ? [{ to: href('/cont/activitati'), labelKey: 'activitySource.accountLink' } as const] : []),
-  ...(__FEATURE_F_139__ ? [{ to: href(SOCIAL_PATHS.friends), labelKey: 'account.social' } as const] : []),
-  ...(__FEATURE_F_076__ ? [{ to: href(DISCOVERY_PATHS.editor), labelKey: 'account.trainerProfile' } as const] : []),
-  ...(__COMMUNITY__ ? [{ to: href(COMMUNITY_PATHS.feed), labelKey: 'account.community' } as const] : []),
+  ...(__FEATURE_F_139__
+    ? [{ to: href(SOCIAL_PATHS.friends), labelKey: 'account.social', group: 'social' } as const]
+    : []),
+  ...(__FEATURE_F_076__
+    ? [{ to: href(DISCOVERY_PATHS.editor), labelKey: 'account.trainerProfile', group: 'social' } as const]
+    : []),
+  ...(__COMMUNITY__
+    ? [{ to: href(COMMUNITY_PATHS.feed), labelKey: 'account.community', group: 'social' } as const]
+    : []),
   ...(__FEATURE_F_076__ && __FEATURE_F_077__
-    ? [{ to: href(DISCOVERY_PATHS.search), labelKey: 'account.trainerSearch' } as const]
+    ? [{ to: href(DISCOVERY_PATHS.search), labelKey: 'account.trainerSearch', group: 'social' } as const]
     : []),
   ...(__FEATURE_F_076__ && __FEATURE_F_078__
-    ? [{ to: href(DISCOVERY_PATHS.inquiries), labelKey: 'account.inquiries' } as const]
+    ? [{ to: href(DISCOVERY_PATHS.inquiries), labelKey: 'account.inquiries', group: 'social' } as const]
     : []),
-  ...(__FEATURE_F_140__ ? [{ to: href(HEALTH_PATHS.cycle), labelKey: 'account.cycle' } as const] : []),
-  ...(__FEATURE_F_141__ ? [{ to: href(BODY_PATHS.measurements), labelKey: 'account.body' } as const] : []),
-  { to: href('/design/'), labelKey: 'account.design' },
-  { to: href(PATHS.privacy), labelKey: 'legal.privacyLink' },
-  { to: href(PATHS.about), labelKey: 'legal.aboutLink' },
+  ...(__FEATURE_F_141__
+    ? [{ to: href(BODY_PATHS.measurements), labelKey: 'account.body', group: 'health' } as const]
+    : []),
+  ...(__FEATURE_F_140__ ? [{ to: href(HEALTH_PATHS.cycle), labelKey: 'account.cycle', group: 'health' } as const] : []),
+  ...(__FEATURE_F_009__
+    ? [{ to: href(SETTINGS_PATHS.notifications), labelKey: 'account.notifications', group: 'settings' } as const]
+    : []),
+  ...(__FEATURE_F_009__ && __FEATURE_F_040__
+    ? [{ to: href(SETTINGS_PATHS.reminders), labelKey: 'account.reminders', group: 'settings' } as const]
+    : []),
+  { to: href(PATHS.privacy), labelKey: 'legal.privacyLink', group: 'about' },
+  { to: href(PATHS.about), labelKey: 'legal.aboutLink', group: 'about' },
 ];
 
 /** RT-34 SCR-058 and RT-35 SCR-059: open signed in and signed out; "Înapoi" leads to Cont or to sign-in. */
@@ -231,6 +249,7 @@ function AccountRoute(): ReactElement {
       sessionEmail={account?.email ?? ''}
       links={ACCOUNT_LINKS}
       adminHref={href(PATHS.admin)}
+      designHref={href('/design/')}
       draftOnDevice={draftOnDevice}
       {...(__FEATURE_F_124__
         ? { accentSection: <AccentSection {...(account ? { accountId: account.id } : {})} /> }

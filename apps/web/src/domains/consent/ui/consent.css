@@ -16,6 +16,7 @@
   }
 }
 .consent__panes,
+.consent__pane,
 .consent__section,
 .consent__form,
 .consent__panel,
@@ -26,8 +27,9 @@
   gap: var(--space-4);
   min-width: 0;
 }
-.consent__panes {
-  gap: var(--space-6);
+.consent__panes,
+.consent__pane {
+  gap: var(--section-gap);
 }
 .consent__actions {
   display: flex;

@@ -52,28 +52,31 @@ export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext
       <h1 tabIndex={-1} className="screen__title">
         {t('export.title')}
       </h1>
-      <p>{t('export.scope')}</p>
-      <p>{t('export.leaves')}</p>
-      {state === 'none' ? null : (
-        <Button
-          variant="primary"
-          busy={state === 'preparing'}
-          onPress={() => void download()}
-          {...(ctx.online ? {} : { blockedReason: t('export.needsOnline') })}
-        >
-          {t('export.download')}
-        </Button>
-      )}
-      <div ref={status} role="status" tabIndex={-1}>
-        {state === 'preparing' ? <p>{t('export.preparing')}</p> : null}
-        {state === 'none' ? <p>{t('export.none')}</p> : null}
-        {state === 'done' ? <p>{t('export.downloaded')}</p> : null}
-      </div>
-      {state === 'failed' ? (
-        <p className="field__error" role="alert">
-          {t('export.failed')}
-        </p>
-      ) : null}
+      <section className="card" aria-labelledby="export-workouts-title">
+        <h2 id="export-workouts-title">{t('export.workouts.title')}</h2>
+        <p>{t('export.scope')}</p>
+        <p>{t('export.leaves')}</p>
+        {state === 'none' ? null : (
+          <Button
+            variant="primary"
+            busy={state === 'preparing'}
+            onPress={() => void download()}
+            {...(ctx.online ? {} : { blockedReason: t('export.needsOnline') })}
+          >
+            {t('export.download')}
+          </Button>
+        )}
+        <div ref={status} role="status" tabIndex={-1}>
+          {state === 'preparing' ? <p>{t('export.preparing')}</p> : null}
+          {state === 'none' ? <p>{t('export.none')}</p> : null}
+          {state === 'done' ? <p>{t('export.downloaded')}</p> : null}
+        </div>
+        {state === 'failed' ? (
+          <p className="field__error" role="alert">
+            {t('export.failed')}
+          </p>
+        ) : null}
+      </section>
       <FoodExportSection ctx={ctx} save={save} />
       <JournalExportSection ctx={ctx} save={save} />
     </section>

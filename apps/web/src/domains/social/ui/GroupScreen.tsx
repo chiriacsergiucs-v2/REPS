@@ -75,39 +75,41 @@ export function GroupScreen(props: GroupScreenProps): ReactElement {
         </p>
       ) : null}
       <p role="status">{invited ? tSocial('social.group.invitedDone') : ''}</p>
-      <h2 ref={membersHeading} tabIndex={-1}>
-        {tSocial('social.group.members')}
-      </h2>
-      <ul ref={list} className="social__list">
-        {members.map((member, index) => (
-          <li key={member.memberId ?? index} className="social__item" data-row={member.memberId}>
-            {[
-              member.isMe ? tSocial('social.group.me') : (member.name ?? tSocial('social.friends.unnamed')),
-              tSocial(
-                member.state === 'invited'
-                  ? 'social.group.pending'
-                  : member.role === 'owner'
-                    ? 'social.group.owner'
-                    : 'social.group.member',
-              ),
-            ].join(' · ')}
-            {member.memberId && !member.isMe ? (
-              <Button
-                variant="text"
-                busy={running('social_remove_group_member', { groupId, memberId: member.memberId })}
-                locked={busy}
-                onPress={() =>
-                  member.memberId && setRemoving({ memberId: member.memberId, invited: member.state === 'invited' })
-                }
-              >
-                {tSocial(member.state === 'invited' ? 'social.group.cancelInvite' : 'social.group.remove', {
-                  name: member.name ?? tSocial('social.friends.unnamed'),
-                })}
-              </Button>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+      <section className="card" aria-labelledby="social-members">
+        <h2 id="social-members" ref={membersHeading} tabIndex={-1}>
+          {tSocial('social.group.members')}
+        </h2>
+        <ul ref={list} className="social__list">
+          {members.map((member, index) => (
+            <li key={member.memberId ?? index} className="social__item" data-row={member.memberId}>
+              {[
+                member.isMe ? tSocial('social.group.me') : (member.name ?? tSocial('social.friends.unnamed')),
+                tSocial(
+                  member.state === 'invited'
+                    ? 'social.group.pending'
+                    : member.role === 'owner'
+                      ? 'social.group.owner'
+                      : 'social.group.member',
+                ),
+              ].join(' · ')}
+              {member.memberId && !member.isMe ? (
+                <Button
+                  variant="text"
+                  busy={running('social_remove_group_member', { groupId, memberId: member.memberId })}
+                  locked={busy}
+                  onPress={() =>
+                    member.memberId && setRemoving({ memberId: member.memberId, invited: member.state === 'invited' })
+                  }
+                >
+                  {tSocial(member.state === 'invited' ? 'social.group.cancelInvite' : 'social.group.remove', {
+                    name: member.name ?? tSocial('social.friends.unnamed'),
+                  })}
+                </Button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </section>
       {owner && friends.status === 'loading' ? <LoadingState rows={1} /> : null}
       {owner && friends.status === 'error' ? (
         <ReadError text={readFailureText(friends.error)} onRetry={reloadFriends} />
@@ -121,7 +123,7 @@ export function GroupScreen(props: GroupScreenProps): ReactElement {
         </>
       ) : null}
       {owner && accepted.length > 0 ? (
-        <div className="social__actions">
+        <div className="btn-group">
           {accepted.map((friend) => (
             <Button
               key={friend.friendshipId}

@@ -133,7 +133,9 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
             <ClientCycle clientId={c.clientId} today={today} online={online} />
           ) : null}
           {/* CMP-170: what the client shares now, from the server-confirmed grants (C-CO-12, D-322). */}
-          <SharingSummary perspective="trainer" shared={sharedCategories(c.grants)} />
+          <div className="card">
+            <SharingSummary perspective="trainer" shared={sharedCategories(c.grants)} />
+          </div>
         </div>
         <div className="client__pane">
           <Workouts connection={c} online={online} today={today} />

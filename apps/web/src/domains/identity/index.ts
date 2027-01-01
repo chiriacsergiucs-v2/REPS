@@ -9,4 +9,5 @@ export {
   NotificationSettingsScreen,
   ReminderSettingsScreen,
   SignInScreen,
+  type AccountLink,
 } from './ui/index.ts';

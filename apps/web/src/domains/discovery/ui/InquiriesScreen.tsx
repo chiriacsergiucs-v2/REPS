@@ -32,6 +32,8 @@ export interface InquiriesScreenProps {
   accountId: AccountId;
   profileHref: (profileId: string) => string;
   connectionsHref: string;
+  /** The trainer search, the next step when nothing was sent; absent when the build has no search. */
+  searchHref?: string | null;
   /** SCR-041, where the trainer finds the invitation; null when the build has no such screen. */
   pendingHref: string | null;
 }
@@ -48,10 +50,23 @@ export function InquiriesScreen(props: InquiriesScreenProps): ReactElement {
         ? ([false, true] as const).map((sent) => {
             const rows = list.value.filter((q) => q.sent === sent);
             return (
-              <section key={String(sent)} className="discovery__section">
+              <section
+                key={String(sent)}
+                // Each inquiry is a card of its own: the section is one only while it has none.
+                className={rows.length === 0 ? 'card discovery__section' : 'discovery__section'}
+              >
                 <h2>{tS3(sent ? 'discovery.inquiry.sent' : 'discovery.inquiry.received')}</h2>
                 {rows.length === 0 ? (
-                  <EmptyState text={tS3(sent ? 'discovery.inquiry.sentEmpty' : 'discovery.inquiry.receivedEmpty')} />
+                  <EmptyState
+                    text={tS3(sent ? 'discovery.inquiry.sentEmpty' : 'discovery.inquiry.receivedEmpty')}
+                    action={
+                      sent && props.searchHref ? (
+                        <a className="link" href={props.searchHref}>
+                          {t('account.trainerSearch')}
+                        </a>
+                      ) : null
+                    }
+                  />
                 ) : (
                   <ul className="discovery__list discovery__section">
                     {rows.map((inquiry) => (

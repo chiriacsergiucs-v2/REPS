@@ -23,9 +23,12 @@ const exerciseText = (e: PlanExercise): string => {
 export function AssignedWorkoutsScreen({
   data,
   accountId,
+  workoutsHref,
 }: {
   data: CoachingPlans;
   accountId: AccountId;
+  /** The workouts screen, the next step when nothing is assigned; absent when the build has none. */
+  workoutsHref?: string;
 }): ReactElement {
   const read = useCallback(() => data.listAssignedWorkouts({ clientId: accountId }), [data, accountId]);
   const [loaded, reload] = useLoad(read);
@@ -40,7 +43,18 @@ export function AssignedWorkoutsScreen({
       <ScreenTitle>{tS4('assigned.title')}</ScreenTitle>
       {loaded.status === 'loading' ? <LoadingState rows={3} /> : null}
       {loaded.status === 'error' ? <ReadError text={readFailureText(loaded.error)} onRetry={reload} /> : null}
-      {loaded.status === 'ready' && loaded.value.length === 0 ? <EmptyState text={tS4('assigned.empty')} /> : null}
+      {loaded.status === 'ready' && loaded.value.length === 0 ? (
+        <EmptyState
+          text={tS4('assigned.empty')}
+          action={
+            workoutsHref ? (
+              <a className="link" href={workoutsHref}>
+                {tS4('assigned.emptyAction')}
+              </a>
+            ) : null
+          }
+        />
+      ) : null}
       {[...weeks].map(([week, workouts]) => (
         <section key={week} className="coaching__composer" aria-labelledby={'week-' + week}>
           <h2 id={'week-' + week}>{tS4('assigned.week', { date: formatCivilDate(week, 'long') })}</h2>

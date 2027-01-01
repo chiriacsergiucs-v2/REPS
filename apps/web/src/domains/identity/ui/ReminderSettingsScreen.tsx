@@ -191,6 +191,7 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
         }))}
       />
       <form
+        className="card"
         id="reminders-form"
         onSubmit={(event) => {
           event.preventDefault();
@@ -214,14 +215,16 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
           {...(weekdaysError ? { 'aria-invalid': true, 'aria-describedby': 'reminders-weekdays-error' } : {})}
         >
           <legend className="field__label">{tReminders('reminders.field.weekdays')}</legend>
-          {WEEKDAYS.map((day) => (
-            <Checkbox
-              key={day}
-              label={weekdayName(day)}
-              checked={days.includes(day)}
-              onChange={(on) => toggle(day, on)}
-            />
-          ))}
+          <div className="reminders__days">
+            {WEEKDAYS.map((day) => (
+              <Checkbox
+                key={day}
+                label={weekdayName(day)}
+                checked={days.includes(day)}
+                onChange={(on) => toggle(day, on)}
+              />
+            ))}
+          </div>
           {weekdaysError ? <FieldError id="reminders-weekdays-error" message={weekdaysError} /> : null}
         </fieldset>
         <ChoiceGroup<NotificationChannel>

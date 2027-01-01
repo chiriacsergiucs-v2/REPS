@@ -6,3 +6,4 @@ export { SignInScreen, type SignInScreenProps } from './SignInScreen.tsx';
 export { NotificationSettingsScreen, type NotificationSettingsScreenProps } from './NotificationSettingsScreen.tsx';
 export { ReminderSettingsScreen, type ReminderSettingsScreenProps } from './ReminderSettingsScreen.tsx';
 export { AccentSection } from './AccentSection.tsx';
+export type { AccountLink } from './AccountPanel.tsx';

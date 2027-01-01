@@ -54,6 +54,7 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
           data={inquiryData}
           accountId={account.id}
           profileHref={profileHref}
+          searchHref={__FEATURE_F_077__ ? href(DISCOVERY_PATHS.search) : null}
           connectionsHref={__FEATURE_F_020__ ? href('/conexiuni') : ''}
           pendingHref={__FEATURE_F_020__ && __FEATURE_F_067__ ? href('/conexiuni/invitatii') : null}
         />

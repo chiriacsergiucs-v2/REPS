@@ -7,6 +7,7 @@ import {
   foodPersonalFoods,
   foodServings,
   validatePersonalFood,
+  type PersonalFood,
   type PersonalFoodDraft,
   type PersonalFoodError,
   type PersonalFoodField,
@@ -14,10 +15,21 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate, IanaZone } from '@reps/shared/time';
-import { AppText, BackControl, Button, ChoiceGroup, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Button,
+  ChoiceGroup,
+  ConfirmDialog,
+  HeroImage,
+  Screen,
+  Surface,
+  TextField,
+  useTheme,
+} from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { FlatList, View } from 'react-native';
-import { pendingKey } from '../../platform/journal.ts';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -64,20 +76,26 @@ function PersonalFoods({
   const servingRows = servingLoad.status === 'ready' ? servingLoad.value : null;
   const [draft, setDraft] = useState<PersonalFoodDraft>(EMPTY_PERSONAL_FOOD);
   const [errors, setErrors] = useState<Partial<Record<PersonalFoodField, MessageKey>>>({});
+  // The food the form replaces; null while it creates one.
+  const [editing, setEditing] = useState<PersonalFood | null>(null);
+  const [removing, setRemoving] = useState<PersonalFood | null>(null);
+  const [listMessage, setListMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const { message, setMessage, busy, unconfirmed, submit } = useHeldCommand<PersonalFoodInput, PersonalFoodError>({
-    key: pendingKey(accountId, 'food_save_personal_food', 'new'),
+    key: pendingKey(accountId, 'food_save_personal_food', editing?.id ?? 'new'),
     send: (input, operationId) => foodPersonalFoods.savePersonalFood(input, { operationId, accountId }),
     failMessage: personalFoodMessage,
     savedKey: 'food.personal.saved',
     onSaved: () => {
       setDraft(EMPTY_PERSONAL_FOOD);
+      setEditing(null);
       setErrors({});
       reload();
     },
   });
 
+  const clean = editing ? draftOf(editing) : EMPTY_PERSONAL_FOOD;
   useConfirmLeave(
-    (Object.keys(EMPTY_PERSONAL_FOOD) as (keyof PersonalFoodDraft)[]).some((k) => draft[k] !== EMPTY_PERSONAL_FOOD[k]),
+    (Object.keys({ ...clean, ...draft }) as (keyof PersonalFoodDraft)[]).some((k) => draft[k] !== clean[k]),
   );
 
   const update = (next: Partial<PersonalFoodDraft>): void => {
@@ -98,7 +116,39 @@ function PersonalFoods({
       setMessage({ tone: 'error', text: t('error.offlineWrite') });
       return null;
     }
-    return { ...checked.value, entryZone: zone };
+    return editing
+      ? { ...checked.value, foodId: editing.id, baseRevision: editing.revision }
+      : { ...checked.value, entryZone: zone };
+  };
+
+  const startEdit = (food: PersonalFood | null): void => {
+    if (unconfirmed) return;
+    setEditing(food);
+    setDraft(food ? draftOf(food) : EMPTY_PERSONAL_FOOD);
+    setErrors({});
+    setMessage(null);
+  };
+
+  const remove = async (food: PersonalFood): Promise<void> => {
+    setRemoving(null);
+    setListMessage(null);
+    if (!online) return setListMessage({ tone: 'error', text: t('error.offlineWrite') });
+    const input = { foodId: food.id, baseRevision: food.revision };
+    const done = await runWithPending(
+      pendingKey(accountId, 'food_delete_personal_food', food.id),
+      input,
+      (operationId) => foodPersonalFoods.deletePersonalFood(input, { operationId, accountId }),
+    );
+    if (!done.ok) {
+      if (done.error.kind === 'unconfirmed') {
+        return setListMessage({ tone: 'error', text: t('food.form.unconfirmed') });
+      }
+      setListMessage({ tone: 'error', text: t(personalFoodMessage(done.error)) });
+    } else {
+      if (editing?.id === food.id) startEdit(null);
+      setListMessage({ tone: 'ok', text: t('food.personal.deleted') });
+    }
+    reload();
   };
 
   const error = (field: PersonalFoodField): { errorText?: string } => {
@@ -121,10 +171,21 @@ function PersonalFoods({
         ListHeaderComponent={
           <View style={{ gap: theme.spacing.space4 }}>
             <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-            <AppText variant="title" accessibilityRole="header">
-              {t('food.personal.title')}
-            </AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+              <AppText variant="title" accessibilityRole="header" shrink>
+                {t('food.personal.title')}
+              </AppText>
+              <View style={{ marginLeft: 'auto' }}>
+                <HeroImage art="alimente-proprii" variant="thumb" />
+              </View>
+            </View>
             <RecipeTabs current="foods" />
+            {foods.status === 'ready' && foods.value.length > 0 ? (
+              <AppText variant="caption" color="muted">
+                {t('food.personal.count', { count: String(foods.value.length) })}
+              </AppText>
+            ) : null}
+            <NoteLine note={listMessage} />
             {foods.status === 'loading' ? <LoadingLine /> : null}
             {foods.status === 'error' ? <RetryBlock error={foods.error} onRetry={reload} /> : null}
             {foods.status === 'ready' && foods.value.length === 0 ? (
@@ -142,6 +203,22 @@ function PersonalFoods({
                 basis: t(BASIS_KEY[food.basis]),
               })}
             </AppText>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+              <Button
+                label={t('food.personal.edit')}
+                accessibilityLabel={t('food.personal.editName', { name: food.name })}
+                variant="secondary"
+                icon="pencil"
+                onPress={() => startEdit(food)}
+              />
+              <Button
+                label={t('food.personal.delete')}
+                accessibilityLabel={t('food.personal.deleteName', { name: food.name })}
+                variant="danger"
+                icon="trash"
+                onPress={() => setRemoving(food)}
+              />
+            </View>
             {FEATURE_F_030 ? (
               <ServingControls
                 food={food}
@@ -165,7 +242,9 @@ function PersonalFoods({
         )}
         ListFooterComponent={
           <View style={{ gap: theme.spacing.space4 }}>
-            <AppText accessibilityRole="header">{t('food.personal.formTitle')}</AppText>
+            <AppText accessibilityRole="header">
+              {editing ? t('food.personal.editTitle') : t('food.personal.formTitle')}
+            </AppText>
             <TextField
               label={t('food.personal.name')}
               value={draft.name}
@@ -225,9 +304,39 @@ function PersonalFoods({
               disabled={busy || draft.basis === null}
               onPress={() => submit(checkedInput)}
             />
+            {editing && !unconfirmed ? (
+              <Button label={t('food.personal.cancelEdit')} variant="secondary" onPress={() => startEdit(null)} />
+            ) : null}
           </View>
         }
       />
+      <ConfirmDialog
+        open={removing !== null}
+        title={t('food.personal.deleteTitle')}
+        body={t('food.personal.deleteBody', { name: removing?.name ?? '' })}
+        confirmLabel={t('food.personal.delete')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => {
+          if (removing) void remove(removing);
+        }}
+        onCancel={() => setRemoving(null)}
+      />
     </Screen>
   );
+}
+
+/** A stored food as typed values; the product code stays in the payload even while F-028 hides its field. */
+function draftOf(food: PersonalFood): PersonalFoodDraft {
+  const typed = (value: string | undefined): string => value?.replace('.', ',') ?? '';
+  return {
+    name: food.name,
+    basis: food.basis,
+    energyUnit: food.energyUnit,
+    energyValue: typed(food.energyValue),
+    proteinPerBasis: typed(food.proteinPerBasis),
+    fatPerBasis: typed(food.fatPerBasis),
+    carbohydratePerBasis: typed(food.carbohydratePerBasis),
+    ...(food.code ? { code: food.code } : {}),
+  };
 }

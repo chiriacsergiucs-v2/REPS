@@ -17,6 +17,8 @@ export const roRoutines = {
   'routines.line': 'Serii: {sets} · Repetări: {reps}',
   'routines.holdLine': 'Serii: {sets} · Secunde: {reps}',
   'routines.rest': 'Pauză: {seconds} s',
+  'routines.start': 'Începe antrenamentul',
+  'routines.startNamed': 'Începe antrenamentul „{name}”',
   'routines.delete': 'Șterge rutina',
   'routines.deleteNamed': 'Șterge rutina „{name}”',
   'routines.deleteTitle': 'Ștergi rutina?',

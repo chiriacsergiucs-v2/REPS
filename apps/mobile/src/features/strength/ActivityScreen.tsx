@@ -39,6 +39,7 @@ import {
   useAnnounce,
   useFormFocus,
   useTheme,
+  HeroImage,
 } from '@reps/ui-native';
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -239,6 +240,7 @@ export function ActivityScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
+      <HeroImage art="activitate" variant="thumb" />
       <AppText variant="title">{tActivity('activity.title')}</AppText>
       <AppText>{tActivity('activity.intro')}</AppText>
       <Stepper

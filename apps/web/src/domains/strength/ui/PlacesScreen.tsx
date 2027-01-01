@@ -1,7 +1,8 @@
 // SCR-110 Training places and equipment (Task 294, F-052; drawing UI-186; C-ST-35, C-ST-46): the person's places, the one
 // chosen on this device, and its equipment tags. Pressing the chosen place again clears the choice. Tags are free text and
 // none is offered (Question 18). A stale answer reloads the places and says so (BR-020). Owner-only, no trainer path.
-// Not here: the equipment an exercise needs (C-ST-47) has no drawing, and a place cannot be renamed or deleted (no command).
+// A place can be renamed, and deleted after a confirmation (its saved weights go with it).
+// Not here: the equipment an exercise needs (C-ST-47) has no drawing.
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import type { CommandError } from '@reps/backend';
 import { pluralText, t } from '@reps/i18n';
@@ -10,6 +11,7 @@ import type { EquipmentTagServer } from '@reps/domain-strength/data';
 import type { StrengthError, StrengthLocation } from '@reps/domain-strength/model';
 import {
   Button,
+  ConfirmDialog,
   Dialog,
   EmptyState,
   Icon,
@@ -22,22 +24,25 @@ import {
   useFocusRefusal,
   useFocusWhenLost,
   useToast,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import { readChosenPlace, saveChosenPlace } from './places.tsx';
 import { commandText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
-export type PlacesServer = Pick<EquipmentTagServer, 'locations' | 'createLocation' | 'setLocationEquipment'>;
+export type PlacesServer = Pick<EquipmentTagServer, 'locations' | 'createLocation' | 'setLocationEquipment' | 'renameLocation' | 'deleteLocation'
+>;
 
 /** One text typed in a dialog; `onSave` answers the message of a refusal, or null when it is saved. */
 function TextDialog(props: {
   title: string;
   label: string;
+  initial?: string;
   onSave: (text: string) => Promise<string | null>;
   onClose: () => void;
 }): ReactElement {
-  const { title, label, onSave, onClose } = props;
-  const [text, setText] = useState('');
+  const { title, label, initial = '', onSave, onClose } = props;
+  const [text, setText] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [box, refused] = useFocusRefusal<HTMLFormElement>();
@@ -58,7 +63,7 @@ function TextDialog(props: {
     <Dialog
       title={title}
       open
-      dirty={text.trim() !== ''}
+      dirty={text.trim() !== initial}
       onClose={onClose}
       footer={
         <Button variant="primary" busy={busy} type="submit" form={formId}>
@@ -95,6 +100,8 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
   const [chosenId, setChosenId] = useState(() => readChosenPlace(accountId));
   const [dialog, setDialog] = useState<'place' | 'tag' | null>(null);
   const [busy, setBusy] = useState(false);
+  const [renaming, setRenaming] = useState<StrengthLocation | null>(null);
+  const [removing, setRemoving] = useState<StrengthLocation | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   // The places as last drawn, for the undo of a removed tag (its toast outlives the render that showed it).
   const latest = useRef(places);
@@ -147,6 +154,30 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
     return null;
   };
 
+  const rename = async (place: StrengthLocation, name: string): Promise<string | null> => {
+    const input = { locationId: place.id, baseRevision: place.revision, name };
+    const done = await sendOnce(accountId, 'renameLocation', input, (o) => server.renameLocation(input, o));
+    if (!done.ok) {
+      // The database refuses a name another place of the person already has.
+      if (done.error.kind === 'invalid' && String(done.error.code) === 'duplicate')
+        return tPlaces('strength.location.exists', { name });
+      return refusal(done.error);
+    }
+    await load();
+    return null;
+  };
+
+  const remove = async (place: StrengthLocation) => {
+    setRemoving(null);
+    const input = { locationId: place.id, baseRevision: place.revision };
+    const done = await sendOnce(accountId, 'deleteLocation', input, (o) => server.deleteLocation(input, o));
+    if (!done.ok) return setProblem(await refusal(done.error));
+    setProblem(null);
+    if (chosenId === place.id) choose(null);
+    await load();
+    toast.show({ text: tPlaces('strength.location.deleted'), tone: 'ok' });
+  };
+
   /** Saves the tags; `saved` shows the success toast. Answers the message of a refusal, or null. */
   const saveTags = async (
     place: StrengthLocation,
@@ -195,6 +226,7 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
 
   return (
     <section className="strength strength__places">
+      <HeroImage art="locuri-de-antrenament" variant="banner" />
       <h1 tabIndex={-1} className="screen__title">
         {tPlaces('strength.location.title')}
       </h1>
@@ -221,7 +253,27 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
                   meta={pluralText(tPlaces('strength.location.tags', { n: String(count) }), count)}
                   pressed={on}
                   onPress={() => choose(on ? null : place.id)}
-                  trailing={on ? <StatusTag tone="ok" text={tPlaces('strength.location.chosen')} /> : undefined}
+                  trailing={
+                    <>
+                      {on ? <StatusTag tone="ok" text={tPlaces('strength.location.chosen')} /> : null}
+                      <button
+                        type="button"
+                        className="btn btn--text btn--icon"
+                        aria-label={tPlaces('strength.location.renameNamed', { name: place.name })}
+                        onClick={() => setRenaming(place)}
+                      >
+                        <Icon name="pencil" />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn--danger btn--icon"
+                        aria-label={tPlaces('strength.location.deleteNamed', { name: place.name })}
+                        onClick={() => setRemoving(place)}
+                      >
+                        <Icon name="trash" />
+                      </button>
+                    </>
+                  }
                 />
               </li>
             );
@@ -254,9 +306,9 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
             <p>{tPlaces('strength.location.noTags')}</p>
           )}
           <p>{tPlaces('strength.location.note')}</p>
-          <Problem text={problem} />
         </section>
       ) : null}
+      <Problem text={problem} />
       {Array.isArray(places) ? (
         <div className="btn-group btn-group--stack">
           <Button variant="primary" onPress={() => setDialog('place')}>
@@ -277,6 +329,25 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
           onClose={() => setDialog(null)}
         />
       ) : null}
+      {renaming ? (
+        <TextDialog
+          title={tPlaces('strength.location.rename')}
+          label={tPlaces('strength.location.name')}
+          initial={renaming.name}
+          onSave={(name) => rename(renaming, name)}
+          onClose={() => setRenaming(null)}
+        />
+      ) : null}
+      <ConfirmDialog
+        open={removing !== null}
+        title={tPlaces('strength.location.delete')}
+        body={removing ? tPlaces('strength.location.deleteConfirm', { name: removing.name }) : ''}
+        confirmLabel={t('action.delete')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => removing && void remove(removing)}
+        onCancel={() => setRemoving(null)}
+      />
       {dialog === 'tag' && chosen ? (
         <TextDialog
           title={tPlaces('strength.location.addTag')}

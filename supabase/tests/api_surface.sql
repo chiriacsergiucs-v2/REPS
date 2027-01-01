@@ -31,6 +31,7 @@ insert into tap.exposed_function values
   ('public.strength_daily_series(date,date)'),                      -- PF-051 (ledger P6-21)
   ('public.strength_list_exercise_sessions(uuid,integer)'),         -- C-ST-12 one exercise (Task 782)
   ('public.strength_previous_set(uuid,uuid)'),                      -- C-ST-48 (Task 200)
+  ('public.strength_previous_sets(uuid,uuid)'),                     -- 20270102200000, previous column of the set table
   ('public.strength_get_session(uuid)'),                            -- C-ST-13 (WP-042)
   ('public.strength_revise_session(uuid,uuid,integer,jsonb)'),      -- C-ST-09 (WP-042)
   ('public.strength_set_session_deleted(uuid,uuid,integer,boolean)'), -- C-ST-10 (WP-042)
@@ -45,6 +46,8 @@ insert into tap.exposed_function values
   ('public.strength_reassign_sets(uuid[],uuid,uuid)'),              -- C-ST-34 (Task 244)
   ('public.strength_create_location(uuid,text)'),                   -- C-ST-35 (Task 292)
   ('public.strength_set_location_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-46 (Task 768)
+  ('public.strength_rename_location(uuid,uuid,integer,text)'),      -- ADR-062 Locuri
+  ('public.strength_delete_location(uuid,uuid,integer)'),
   ('public.strength_set_exercise_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-47 (Task 768)
   ('public.transfer_export_workouts()');                            -- C-TR-07 (WP-061)
 
@@ -150,6 +153,7 @@ insert into tap.exposed_function values
 -- personal foods, library recipes and meal ideas (Tasks 139, 290, 281, 313); one statement of its own.
 insert into tap.exposed_function values
   ('public.food_save_personal_food(uuid,jsonb)'),                  -- C-FO-60 (Tasks 139, 290)
+  ('public.food_delete_personal_food(uuid,jsonb)'),                -- F-099 soft delete (Watercolor screens)
   ('public.food_search_library(text,integer,text)'),               -- C-FO-62 (Tasks 281, 324)
   ('public.food_meal_ideas(date,numeric,text,integer,text)');      -- C-FO-63 (Tasks 313, 326)
 -- questionnaires and the onboarding mark (Tasks 459, 479); one statement of its own.

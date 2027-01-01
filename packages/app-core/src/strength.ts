@@ -1,6 +1,17 @@
 // The wording of a strength or activity command's error, once for the web and the Expo app (ADR-041).
 import type { CommandError } from '@reps/backend';
-import type { LoadUnit, PerformedSet, PlateResult, RevisedSet, SetProblem, StrengthError } from '@reps/domain-strength';
+import {
+  weekdayOfDate,
+  type DraftRoutine,
+  type LoadUnit,
+  type PerformedSet,
+  type PlateResult,
+  type RevisedSet,
+  type Routine,
+  type SetProblem,
+  type StrengthError,
+} from '@reps/domain-strength';
+import type { CivilDate } from '@reps/shared/time';
 import { formatDecimal, pluralText, t, type MessageKey } from '@reps/i18n';
 import { baseCommandMessage as sharedCommandMessage } from '@reps/i18n/command-message';
 import { inputText, type Decimal } from '@reps/shared/decimal';
@@ -95,3 +106,33 @@ export function stepTyped(raw: string, step: number, direction: 1 | -1): string 
   const next = Math.round((now + direction * step) * 1000) / 1000;
   return next < 0 ? raw : String(next).replace('.', ',');
 }
+
+/** What a workout keeps of the routine it follows (F-010): a copy, so a later change of the routine leaves it as it is. */
+export const draftRoutineOf = ({ id, name, lines }: Routine): DraftRoutine => ({
+  id,
+  name,
+  lines: lines.map(({ exerciseId, exerciseName, targetSets, repsLow, repsHigh, hold }) => ({
+    exerciseId,
+    exerciseName,
+    targetSets,
+    repsLow,
+    repsHigh,
+    ...(hold ? { hold } : {}),
+  })),
+});
+
+/** The routine set for the date's weekday; undefined when none is. */
+export const routineOfDay = (routines: Routine[], date: CivilDate): Routine | undefined =>
+  routines.find((r) => r.weekday === weekdayOfDate(date));
+
+export const repsRange = ({ repsLow, repsHigh }: { repsLow: number; repsHigh: number }): string =>
+  repsLow === repsHigh ? String(repsLow) : `${repsLow}–${repsHigh}`;
+
+/** "52 min"; null when the duration is unknown. A started minute counts. */
+export const durationText = (seconds: number | null | undefined): string | null =>
+  seconds == null ? null : t('workouts.minutes', { n: String(Math.ceil(seconds / 60)) });
+
+export const exercisesText = (sets: { exerciseId: string }[]): string => {
+  const count = new Set(sets.map((s) => s.exerciseId)).size;
+  return pluralText(t('workouts.exercises', { n: String(count) }), count);
+};

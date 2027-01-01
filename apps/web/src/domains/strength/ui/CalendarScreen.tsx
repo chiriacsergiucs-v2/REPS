@@ -13,6 +13,7 @@ import {
   type CalendarDay,
   type WorkoutSession,
 } from '@reps/domain-strength/model';
+import { exercisesText } from '@reps/app-core/strength';
 import { pluralText, setsText, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
@@ -121,7 +122,7 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
       ) : null}
       {days === 'truncated' ? <ReadError text={t('state.truncated')} /> : null}
       {Array.isArray(days) ? (
-        <table className="strength__calendar">
+        <table className="strength__calendar card">
           <thead>
             <tr>
               {WEEKDAYS.map((w) => (
@@ -192,8 +193,14 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
                   <li key={s.id}>
                     <ListRow
                       to={nav.href(nav.session(s.id))}
-                      title={sessionExerciseNames(s.sets)}
-                      meta={setsText(s.sets.length)}
+                      title={s.routineName ?? sessionExerciseNames(s.sets)}
+                      meta={[
+                        s.routineName ? sessionExerciseNames(s.sets) : null,
+                        exercisesText(s.sets),
+                        setsText(s.sets.length),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     />
                   </li>
                 ))}

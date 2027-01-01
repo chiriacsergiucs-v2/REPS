@@ -43,6 +43,10 @@ export type WorkoutSession = {
   revision: number;
   deletedAt: Instant | null;
   sets: PerformedSet[];
+  /** Null or absent: unknown (imports, and sessions finished before they were recorded). */
+  durationSeconds?: number | null;
+  routineId?: Uuid | null;
+  routineName?: string | null;
 };
 /**
  * Optional per-set labels kept in the draft (Tasks 236, 239; ADR-010 revision 2026-12-17): `groupId` joins sets of a
@@ -50,6 +54,17 @@ export type WorkoutSession = {
  */
 export type SetExtras = { groupId?: Uuid; isWarmup?: boolean };
 export type DraftSet = SetInput & SetExtras & { exerciseName: string; savedAt: Instant };
+/** One planned exercise of the routine a workout follows (F-010): a copy taken at the start, kept on the device. */
+export type PlannedLine = {
+  exerciseId: Uuid;
+  exerciseName: string;
+  targetSets: number;
+  repsLow: number;
+  repsHigh: number;
+  /** A hold: the range is seconds, not repetitions. */
+  hold?: boolean;
+};
+export type DraftRoutine = { id: Uuid; name: string; lines: PlannedLine[] };
 export type RestTimerRun = { exerciseId: Uuid; startedAt: Instant; durationSeconds: number };
 export type WorkoutDraft = {
   accountId: AccountId;
@@ -62,6 +77,10 @@ export type WorkoutDraft = {
   finishOperationId: OperationId | null;
   sets: DraftSet[];
   restTimerRun: RestTimerRun | null;
+  /** The routine the workout follows; absent for a free workout. */
+  routine?: DraftRoutine;
+  /** When the finish was first sent: a retry records the same duration. */
+  finishedAt?: Instant;
 };
 export type SetField = 'loadValue' | 'loadUnit' | 'reps' | 'effort' | 'exerciseId' | 'sets' | 'sessionDate' | 'name';
 /** D-426: the session id is confirmed under another operation id. */

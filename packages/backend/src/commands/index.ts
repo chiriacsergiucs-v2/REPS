@@ -67,6 +67,7 @@ export type CommandName =
   | 'food_set_meal_target'
   // food personal foods (Task 141, C-FO-60)
   | 'food_save_personal_food'
+  | 'food_delete_personal_food'
   | 'food_save_serving'
   // food catalog issue report (Task 333, C-FO-48)
   | 'food_report_catalog_issue'
@@ -152,6 +153,8 @@ export type CommandName =
   // strength equipment tags (Task 768, C-ST-46, C-ST-47)
   | 'strength_create_location'
   | 'strength_set_location_equipment'
+  | 'strength_rename_location'
+  | 'strength_delete_location'
   | 'strength_set_exercise_equipment'
   // strength activity entries (Task 84, ADR-030)
   | 'strength_log_activity'

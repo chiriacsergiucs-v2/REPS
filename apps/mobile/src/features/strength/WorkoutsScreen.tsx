@@ -3,17 +3,25 @@
 // sessions, newest first. The draft is read back from the native device store at every launch, so a workout survives closing
 // the app (ADR-010). An unconfirmed finish is retried once at launch with its stored operation id (D-426, BR-019). A second
 // start while a draft exists asks to continue or discard it (D-315).
+import { tPlaces } from '@reps/i18n/places';
 import { t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { tRoutines } from '@reps/i18n/routines';
-import { sessionExerciseNames, strengthData, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength';
+import { draftRoutineOf, durationText, exercisesText, routineOfDay } from '@reps/app-core/strength';
+import {
+  backendRoutineServer,
+  sessionExerciseNames,
+  strengthData,
+  type Routine,
+  type WorkoutDraft,
+  type WorkoutSession,
+} from '@reps/domain-strength';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, List, ListRow, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, Button, List, ListRow, Screen, StatusBanner, HeroImage, IconListRow } from '@reps/ui-native';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Alert } from 'react-native';
-import { FEATURE_F_018, FEATURE_F_108 } from '../feature-constants.ts';
-import { ROUTINES_HREF, SCHEDULE_HREF } from '../routes.ts';
+import { FEATURE_F_018, FEATURE_F_052, FEATURE_F_108 } from '../feature-constants.ts';
+import { PLACES_HREF, ROUTINES_HREF, SCHEDULE_HREF } from '../routes.ts';
 import { cancelRestEndNotification } from '../../platform/rest-alerts.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { endsAccess } from '../use-foreground.ts';
@@ -21,8 +29,9 @@ import { readFailureText } from '../read-failure.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { strengthRoutes } from '../routes.ts';
 import { queueDraftWrite } from './draft-writes.ts';
-import { finishEffect, isFrozen } from './finish-effect.ts';
+import { finishEffect } from './finish-effect.ts';
 import { setsText, shortDate } from './shared.ts';
+import { useStartWorkout } from './useStartWorkout.ts';
 import { LoadingLine } from '../ui.tsx';
 import { PullToRefresh } from '../PullToRefresh.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -33,7 +42,7 @@ const PAGE = 20;
 
 /** `summary`: what the route shows below the workouts (Training First, ADR-053); it composes other domains. */
 export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
-  const { accountId, online, now, zone, today } = useJournalContext();
+  const { accountId, online, now, today } = useJournalContext();
   const [draft, setDraft] = useState<DraftState>('loading');
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
   const [shown, setShown] = useState(PAGE);
@@ -42,9 +51,22 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   const [loadingMore, once] = useSingleFlight();
   // Task 782: the read asks for the shown page and one more session, which tells whether "more" shows.
   const readSize = useRef(PAGE + 1);
-  const starting = useRef(false);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [refocus, setRefocus] = useState(0);
+  const start = useStartWorkout(setMessage, () => setDraft(null));
+  const [todays, setTodays] = useState<Routine | null>(null);
+  useEffect(() => {
+    let live = true;
+    // No answer or no routine for today: the free workout alone is offered.
+    if (FEATURE_F_018 && accountId !== null)
+      void backendRoutineServer
+        .listRoutines()
+        .then((r) => live && setTodays((r.ok && routineOfDay(r.value, today)) || null));
+    return () => {
+      live = false;
+    };
+  }, [accountId, today, refocus]);
 
   // One finish at a time, on the draft as stored now; null when that workout is no longer the stored one.
   const finishStored = (copy: WorkoutDraft) =>
@@ -102,7 +124,6 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
 
   // The tab stays mounted under the active workout: back from it (finished, discarded or started), read the draft and
   // the sessions again, without the launch retry above (Task 778).
-  const [refocus, setRefocus] = useState(0);
   const quiet = useRef(false);
   useRefocus((background) => {
     quiet.current = background;
@@ -129,20 +150,6 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   }, [refocus, accountId]);
 
   if (accountId === null) return null;
-
-  const discardOther = async (other: WorkoutDraft) => {
-    const done = await strengthData.discardDraft(other);
-    if (!done.ok)
-      return setMessage(t(done.error.kind === 'unconfirmed' ? 'active.unconfirmedNoDiscard' : 'active.discardFailed'));
-    void cancelRestEndNotification();
-    setDraft(null);
-  };
-
-  const confirmDiscardOther = (other: WorkoutDraft) =>
-    Alert.alert(t('active.discard'), t('active.discardConfirm'), [
-      { text: t('action.cancel'), style: 'cancel' },
-      { text: t('active.discard'), style: 'destructive', onPress: () => void discardOther(other) },
-    ]);
 
   // Task 880 (as the web): a failed next page keeps the loaded history; "Încearcă din nou" asks for the same page again.
   const showMore = async () => {
@@ -180,34 +187,6 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
     setSessions((prev) => (Array.isArray(prev) && !endsAccess(list.error) ? prev : 'failed'));
   };
 
-  const start = async () => {
-    // A second press while the draft is being made starts nothing.
-    if (starting.current) return;
-    starting.current = true;
-    setMessage(null);
-    const started = await strengthData.startDraft({ accountId, now: now(), zone });
-    starting.current = false;
-    if (started.ok) return strengthRoutes.active();
-    if (started.error.kind === 'session_active') {
-      const other = started.error.draft;
-      Alert.alert(t('resume.title'), t('resume.body'), [
-        ...(isFrozen(other)
-          ? []
-          : [{ text: t('active.discard'), style: 'destructive' as const, onPress: () => confirmDiscardOther(other) }]),
-        { text: t('action.cancel'), style: 'cancel' as const },
-        { text: t('journal.resumeWorkout'), onPress: () => strengthRoutes.active() },
-      ]);
-      return;
-    }
-    setMessage(
-      started.error.kind === 'unreadable'
-        ? t('workouts.draftUnreadable')
-        : started.error.kind === 'id_unavailable'
-          ? t('error.generic')
-          : t('active.storageUnavailable'),
-    );
-  };
-
   const retry = async (frozen: WorkoutDraft) => {
     setMessage(null);
     setBusy(true);
@@ -230,6 +209,7 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   const current = typeof draft === 'object' ? draft : null;
   return (
     <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
+      <HeroImage art="antrenamente" variant="thumb" />
       <AppText variant="title">{t('workouts.title')}</AppText>
       {draft === 'loading' ? <LoadingLine /> : null}
       {draft === 'unreadable' ? <StatusBanner tone="error" message={t('workouts.draftUnreadable')} /> : null}
@@ -242,17 +222,33 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
       ) : current ? (
         <Button label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
       ) : draft === null ? (
-        <Button icon="dumbbell" label={t('journal.startWorkout')} onPress={() => void start()} />
+        <>
+          <Button icon="dumbbell" label={t('journal.startWorkout')} onPress={() => void start()} />
+          {todays ? (
+            <Button
+              variant="secondary"
+              label={t('workouts.startRoutine', { name: todays.name })}
+              onPress={() => void start(draftRoutineOf(todays))}
+            />
+          ) : null}
+        </>
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
       <List>
-        <ListRow title={t('workouts.calendar')} onPress={() => strengthRoutes.calendar()} />
-        <ListRow title={tActivity('activity.link')} onPress={strengthRoutes.activity} />
+        <IconListRow icon="calendar" label={t('workouts.calendar')} onClick={() => strengthRoutes.calendar()} />
+        <IconListRow icon="chart" label={tActivity('activity.link')} onClick={strengthRoutes.activity} />
         {FEATURE_F_018 ? (
-          <ListRow title={tRoutines('routines.title')} onPress={() => router.push(ROUTINES_HREF)} />
+          <IconListRow icon="list" label={tRoutines('routines.title')} onClick={() => router.push(ROUTINES_HREF)} />
+        ) : null}
+        {FEATURE_F_018 && FEATURE_F_052 ? (
+          <IconListRow
+            icon="dumbbell"
+            label={tPlaces('strength.location.title')}
+            onClick={() => router.push(PLACES_HREF)}
+          />
         ) : null}
         {FEATURE_F_018 && FEATURE_F_108 ? (
-          <ListRow title={t('schedule.title')} onPress={() => router.push(SCHEDULE_HREF)} />
+          <IconListRow icon="notebook" label={t('schedule.title')} onClick={() => router.push(SCHEDULE_HREF)} />
         ) : null}
       </List>
       <AppText variant="body" accessibilityRole="header">
@@ -271,9 +267,17 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
               .map((s) => (
                 <ListRow
                   key={s.id}
-                  title={shortDate(s.sessionDate, today)}
+                  title={s.routineName ?? shortDate(s.sessionDate, today)}
                   onPress={() => strengthRoutes.session(s.id)}
-                  subtitle={[sessionExerciseNames(s.sets), setsText(s.sets.length)].join(' · ')}
+                  subtitle={[
+                    s.routineName ? shortDate(s.sessionDate, today) : null,
+                    sessionExerciseNames(s.sets),
+                    exercisesText(s.sets),
+                    setsText(s.sets.length),
+                    durationText(s.durationSeconds),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 />
               ))
           : null}

@@ -201,6 +201,7 @@
 | SCR-149 | Community post | `/comunitate/postare/:postareId` | discovery | PF-059 | page, switched off |
 | SCR-150 | Recipe composer | `/comunitate/scrie`, `/comunitate/scrie/:postareId` | discovery | PF-059 | page, switched off |
 | SCR-151 | Trainer search | `/antrenori` | discovery | F-076 | page, switched off |
+| SCR-152 | Personal routines | `/antrenamente/rutine` | strength | F-010 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -290,8 +291,9 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR001-02: Given step code, When a wrong code is submitted, Then "Codul nu este corect sau a expirat. Verifică-l sau cere alt cod." is announced and the
     text does not mention whether the email exists.
   - UIAC-SCR001-03: Given `next=https://evil.example/`, When sign-in succeeds, Then the app opens `/jurnal`.
-  - UIAC-SCR001-04: Given a new account, When sign-in succeeds, Then no questionnaire, profile or goal step appears
-    before SCR-010 (J-01).
+  - UIAC-SCR001-04: Given a new account, When sign-in succeeds, Then the setup wizard opens as a sheet; When it is
+    skipped or closed, Then it is recorded as seen and no preset or profile is written (J-01, Task 1048; revision
+    2027-01-01, owner decision).
   - UIAC-SCR001-05: Given a signed-out visitor at 390 and 1280 px, When SCR-001 shows, Then the link "Am un cod de
     invitație" is found; When it is followed and sign-in succeeds, Then the heading "Cod de invitație" (SCR-031) is
     shown (RV3-013).
@@ -4453,3 +4455,10 @@ Total: 826 keys; 745 proposed copy, 71 approved by the owner, 10 observed in the
 - **Features:** PF-059. **Route:** RT-104, RT-105 (signed in).
 - **Data dependencies:** `listOwnPosts`, `savePost`, `hidePost`, `deletePost`.
 - **States:** new, draft, published, hidden, field errors, newer version (CMP-024), delete confirm, discard guard.
+
+## SCR-152 Personal routines
+
+- **Features:** F-010. **Route:** RT-131 (signed in). **Entry point:** a link on SCR-020. No drawing; designed from the
+  design system (Task 767, ADR-042).
+- The athlete's routines by weekday, each with its exercises (sets, repetitions, rest) and a delete after a
+  confirmation. Routines are made by the setup wizard; no routine editor is built.

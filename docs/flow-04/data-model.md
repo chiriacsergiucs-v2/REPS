@@ -1,6 +1,8 @@
 # FLOW 04 — Data model (second pass)
 
 - **Revision 2026-12-30 (Task 497; change class C4, cites ADR-057):** adds TrainerProfile (`discovery_trainer_profiles`) and the view `discovery_published_profiles` (`20261231430000`).
+- **Revision 2027-01-01 (Tasks 767 and 1048; change class C4, ADR-042, ADR-062):** adds `body_profiles`,
+  `strength_routines` and `strength_routine_lines`; `food_plan_templates` gets its first 9 rows.
 - **Revision 2026-12-28 (stored catalog data shown; change class C4, cites ADR-025):** `strength_exercises.catalog_exercise_id uuid null` references `strength_exercise_catalog(id)` on delete set null, with a partial index; backfilled by exact unambiguous name, set when an exercise is picked and cleared by a rename (`20261231380000`, `20261231390000`). The image tables `food_images` and `strength_exercise_images` (`20261231340000`, `20261231350000`: `source`, `source_code`, `position`, `licence`, `attribution`, `source_url`, `bytes`) are shared read-only: every signed-in user reads, no client write.
 - Revision 2026-12-24: `Profile` gains `onboarding_seen_at timestamptz null` (Task 479); the device store gains `settings`, one record per account for the accent (Task 229, ADR-010).
 - **Revision 2026-12-28 (audit; change class C2, ADR-025):** catalog columns added by `20261231240000` to `20261231270000`: food `facts`, `category`, `micronutrients`; exercise `muscles`, `secondary_muscles`, `difficulty`, `mechanic`, `force`. `20261231300000` adds finite-date checks on five date columns; `20261231310000` stores only `category` and `canWrite` in circle invitation permissions, drops a circle's expired invitations on a new invite and indexes `platform_operations (actor_id)`.
@@ -535,6 +537,20 @@ Invariants: ambiguous rows stay out of history and prefill (BR-038..BR-040); a f
 is never imported again (unique index; BR-041, AC-F023-07); possible duplicates are imported only when the client
 confirmed them (AC-F023-08); the whole batch is one operation (F-023 Failure recovery). Lineage lives in transfer
 (rows point to sets) so that strength never references transfer (domain direction, D-417).
+
+### Entity: BodyProfile (`body_profiles`) — owner: body (ADR-062, Task 1048)
+
+One row per account (`account_id`, cascade with the account): `sex`, `age_years`, `height_cm`, `weight_kg`,
+`activity_factor` (1.2, 1.375, 1.55, 1.725 or 1.9), each nullable; `health_flag` (true when the screening was answered
+yes or skipped; the reason is not asked per item or stored); `revision`, `updated_at`. No birth date. Owner-only read with
+a current health consent; written only by `body_save_profile` and removed by `body_delete_all_profile`; no trainer path.
+
+### Entity: Routine (`strength_routines`, `strength_routine_lines`) — owner: strength (F-010; ADR-042, Task 767)
+
+Routine: `id`, `owner_id`, `author_id`, `client_id` (generated, equals the owner), `source_routine_id`, `name`,
+`weekday` (1 to 7 or null), `revision`, times, `deleted_at`. Line: `routine_id`, `position`, `exercise_id` (the owner's),
+`target_sets`, `reps_low`, `reps_high`, `rest_seconds` (null when none). Owner-only read with a current health consent;
+written only by `strength_save_routine` and `strength_delete_routine`. No trainer read or write is built.
 
 ## 4. Physical model (Postgres, ADR-005 Option A)
 
@@ -1366,7 +1382,7 @@ the commands of `contracts.md` §2.4; an owner's read needs a current health con
 | `food_recipes` (`copied_lines`: the text of a copied library recipe, at most 100; `batch_weight_grams` null on an unweighed copy), `food_recipe_ingredients` | `20261231092700`, `20261231096100`, `20261231096700`, `20261231096710`, `20261231097350`, `20261231200000`, `20261231220000` | Through the nutrition grant |
 | `food_recipe_steps` (owner read only, health consent) | `20261231104900`, `20261231150000` | None |
 | `food_library_recipes` (`search_words`, generated from the title, GIN index `food_library_recipes_search`), `food_library_recipe_steps`, `food_library_recipe_ingredients`: shared read-only | `20261231030300`, `20261231163100`, `20261231210200` | No client write; every signed-in user reads |
-| `food_plan_templates` (name, goal, `body` items; no row loaded, Question 865): shared read-only | `20261231400000` | No client write; every signed-in user reads |
+| `food_plan_templates` (name, goal, `body` items; 9 rows, USDA SR Legacy values, portions not reviewed by a dietitian): shared read-only | `20261231400000`, `20270101120000` | No client write; every signed-in user reads |
 | `food_catalog_products` (`brand`, at most 200; `aliases`, other words that find a product, at most 2000): shared read-only | `20261231094400`, `20261231180000`, `20261231190000` | No client write; every signed-in user reads |
 | `food_meal_plans`, `food_meal_plan_items` | `20261231097300`, `20261231097700`, `20261231097800` | None |
 | `food_grocery_lists`, `food_grocery_items` | `20261231098000` | None |

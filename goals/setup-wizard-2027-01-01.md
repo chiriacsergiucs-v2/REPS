@@ -10,7 +10,7 @@ meal plan or workouts. Covers A1-A9.
 ## Context
 Request: 2027-01-01, "Goal runner code first Implement it".
 Decided (owner, picker, 2027-01-01): draft calorie rule; under 18 no presets; longer screening list; beginners capped
-at 3 days; build routines; fill and apply meal-plan templates; skipped screening = yes; legal item added (Legal 60).
+at 3 days; build routines; fill and apply meal-plan templates; skipped screening = yes; legal item added (Legal 61).
 Rulings: activity factors 1.2-1.9 — code's "owner's five factors" — cost: content draft bands differ. Sex unanswered =
 manual calories — draft recommendation — cost: fewer presets. Presets are editable copies — recommendation — low. Content
 review = the multi-source pass — owner answer — cost: no professional check. Femeie look follows the app theme, no new

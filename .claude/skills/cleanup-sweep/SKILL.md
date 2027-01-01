@@ -37,7 +37,7 @@ Input: a scope (`full-project`, a folder list, or `since <ref>`: the files chang
 
 1. **Order.** Take rows by route. `auto` rows run first, in one batch per area, each its own small edit.
 2. **Apply `auto` rows.** Edit; delete a test only when it covers only deleted code (grep shows no other import). No new behaviour, no new text.
-3. **Verify once per batch**, from the project's Commands table: format check, lint, typecheck, then `vitest related` on the changed files. Red: fix the cause once; if it is not obvious, revert that row and route it `build`. Never weaken a check to pass.
+3. **Verify once per batch**, from the project's Commands table: format check, lint, typecheck, then `pnpm test:changed` (or the project's own changed-files test command). Red: fix the cause once; if it is not obvious, revert that row and route it `build`. Never weaken a check to pass.
 4. **Route the rest.** `build` rows become planning tasks, with acceptance from the row. Check the margin first with `pnpm exec vitest run tests/research/plan-dashboard-data.test.ts` (the `planning.json` cap), and write compact rows: every key of an existing task (`sources: []`; `history` may be empty), acceptance of at most 300 characters, one-line evidence. Over the cap: shorten text of done tasks; never raise the cap. `owner` rows become questions with a recommendation. `arch` rows are listed for the developer, not built.
 5. **SQL rows** are new forward-only migrations; take the stamp from the project's migration allocator when it has one (`scripts/batch/claim.mjs next-migration`), and use the typed-answer pattern of the latest migration of that function.
 6. **Report** counts: applied, routed, dropped. Pushed, merged and verified are stated separately.

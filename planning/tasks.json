@@ -50435,6 +50435,58 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1061,
+      "title": "Faster tests: changed areas locally, three UI shards in CI, one width",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "A local run covers only the changed areas; S2 runs in three shards that verify requires; find-it tests run at 390 px except where code branches on width."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #614; checks: static checks and test:ci-matchers pass",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner decision D-737: fixes A, C and E for the slow test runs."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1062,
+      "title": "Per-domain find-it harness, so a change selects only its domain's tests",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "A change in one domain selects no UI test of another domain."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner picked it (fix D). App.tsx without the route screens still imports 631 files from every domain (food 162, strength 64), through the home dashboard, so the dashboard must take its widgets from outside before a per-domain harness helps."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

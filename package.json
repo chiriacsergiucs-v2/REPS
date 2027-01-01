@@ -31,6 +31,7 @@
     "format:check": "prettier . --check",
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm --filter @reps/ui-native --filter @reps/mobile run typecheck",
     "test": "vitest run",
+    "test:changed": "node scripts/test-changed.mjs",
     "test:unit": "vitest run --project unit",
     "test:ui": "vitest run --project ui",
     "test:build": "vitest run --project build",

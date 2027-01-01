@@ -5,7 +5,7 @@
 // A macro or nutrient no entry carries is `unknown`, never 0 (AC-F094-02, BR-012); kcal and kJ stay separate (BR-003).
 // Out: no workouts, weight or measurements, no PDF library, no server function, no table, no trainer access. What the
 // file may contain is the owner's export-rights decision (legal item 31, OPEN-314). Pure: imports only the kernel (EN-4).
-import { addDecimals, type Decimal } from '@reps/shared/decimal';
+import { addDecimals, divideRounded, type Decimal } from '@reps/shared/decimal';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { analyseNutrients, type NutrientTotal } from './analysis.ts';
@@ -79,4 +79,14 @@ export function composeNutritionReport(input: ReportInput): Result<NutritionRepo
 
   const nutrients = analyseNutrients(input.nutrients, from, to);
   return ok({ kind: 'report', from, to, days, nutrients: nutrients.ok ? nutrients.value : [] });
+}
+
+/** The mean of each macro over the days that have a value for it (1 decimal); null where no day has one. */
+export function dailyMacroAverages(days: readonly ReportDay[]): Record<MacroKey, Decimal | null> {
+  const out = {} as Record<MacroKey, Decimal | null>;
+  for (const macro of MACRO_KEYS) {
+    const values = days.flatMap((day) => day.macros.find((m) => m.macro === macro)?.total ?? []);
+    out[macro] = values.length ? divideRounded(values.reduce(addDecimals), String(values.length) as Decimal, 1) : null;
+  }
+  return out;
 }

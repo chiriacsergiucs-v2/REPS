@@ -16,6 +16,7 @@ import { foodRoutes } from '../routes.ts';
 import { rangeText, RangeControls, useRangeLoad } from './range.tsx';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
+import { ScreenHeader } from './ScreenHeader.tsx';
 
 const loadAnalysis = (from: CivilDate, to: CivilDate) => foodSeriesReads.getNutrientSeries(from, to);
 
@@ -42,9 +43,7 @@ function Analysis({ today }: { today: CivilDate }) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title" accessibilityRole="header">
-        {t('food.analysis.title')}
-      </AppText>
+      <ScreenHeader title={t('food.analysis.title')} art="analiza-nutrientilor" />
       <RangeControls range={range} today={today} showLabel={t('food.analysis.show')} />
       {view.phase === 'loading' ? <LoadingLine /> : null}
       {view.phase === 'empty' ? (

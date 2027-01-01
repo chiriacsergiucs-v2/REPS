@@ -366,7 +366,10 @@ export function ActivityScreen() {
           />
         </View>
       ) : null}
-      <AppText accessibilityRole="header">{tActivity('activity.listTitle')}</AppText>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.space2 }}>
+        <AppText accessibilityRole="header">{tActivity('activity.listTitle')}</AppText>
+        {list && list.length > 0 ? <AppText color="muted">{String(list.length)}</AppText> : null}
+      </View>
       {entries.status === 'loading' ? <LoadingLine /> : null}
       {entries.status === 'error' ? <RetryBlock text={tActivity('activity.loadFailed')} onRetry={reload} /> : null}
       {list && list.length === 0 ? <AppText color="muted">{tActivity('activity.empty')}</AppText> : null}

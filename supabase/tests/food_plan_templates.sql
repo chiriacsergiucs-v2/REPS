@@ -2,7 +2,7 @@
 -- accounts and template only (FX-01): the food values are placeholders, not diet content.
 begin;
 \ir _helpers.psql
-select plan(14);
+select plan(20);
 
 select tap.new_account('45100000-0000-4000-8000-0000000000a1', 'tpl-a@example.test');
 select tap.new_account('45100000-0000-4000-8000-0000000000a2', 'tpl-noslot@example.test');
@@ -47,6 +47,23 @@ update public.food_meal_plans set status = 'active' where client_id = :a::uuid;
 select is(tap.apply(:a, gen_random_uuid(), '2026-12-07') #>> '{error,kind}', 'stale_revision',
   'an accepted plan is not replaced either');
 select is((select status from public.food_meal_plans where client_id = :a::uuid), 'active', 'and stays accepted');
+
+create function tap.replace_plan(p_sub uuid, p_revision integer) returns jsonb language sql as $$
+  select tap.as_role('authenticated', p_sub, format('select public.food_apply_plan_template(%L, %L)', gen_random_uuid(),
+    jsonb_build_object('templateId', '45100000-0000-4000-8000-000000000001', 'weekStart', '2026-12-07',
+      'entryZone', 'Europe/Bucharest', 'replaceRevision', p_revision))) -> 'value';
+$$;
+select is(tap.replace_plan(:a, 7) #>> '{error,kind}', 'stale_revision', 'another revision replaces nothing');
+update public.food_meal_plans set source = 'trainer' where client_id = :a::uuid;
+select is(tap.replace_plan(:a, 1) #>> '{error,kind}', 'stale_revision', 'a trainer plan is never replaced');
+update public.food_meal_plans set source = 'self' where client_id = :a::uuid;
+select is(tap.replace_plan(:a, 1) ->> 'ok', 'true', 'the plan seen is replaced');
+select is((select status || ':' || revision from public.food_meal_plans where client_id = :a::uuid), 'draft:2',
+  'it is a draft again at the next revision');
+select is((select count(*) from public.food_meal_plan_items where client_id = :a::uuid), 1::bigint,
+  'with the template items only');
+select is((select count(*) from public.food_meal_slots where client_id = :a::uuid and label = 'Masa sintetica'),
+  1::bigint, 'and the meal slot is untouched');
 
 select tap.new_account_without_consent('45100000-0000-4000-8000-0000000000a3', 'tpl-noconsent@example.test');
 select is(tap.apply('45100000-0000-4000-8000-0000000000a3', gen_random_uuid(), '2026-12-07') #>> '{error,kind}',

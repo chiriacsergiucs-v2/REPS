@@ -1,9 +1,11 @@
+import { Elapsed } from '../strength/Elapsed.tsx';
+import { exercisesText } from '@reps/app-core/strength';
 // The native widget views of the client home and the trainer home (F-098, Task 759): the default types here, the others in
 // `views-more.tsx` and `views-trainer.tsx`. Each loads, empties and fails on its own (AC-F098-06). Texts are the web's keys.
 import { energyLeft } from '@reps/app-core/food-energy-left';
 import { consentData } from '@reps/domain-consent';
 import { foodData } from '@reps/domain-food';
-import { strengthData, planProgress, type WorkoutDraft } from '@reps/domain-strength';
+import { strengthData, planProgress } from '@reps/domain-strength';
 import { formatPercent, t, type MessageKey } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import { FOOD_TODAY, WORKOUT_START } from '@reps/shared/dashboard-specs';
@@ -18,6 +20,7 @@ import {
   TextButton,
   useTheme,
   HeroImage,
+  useDesign,
   MacroBar,
 } from '@reps/ui-native';
 import type { AccountId } from '@reps/shared/ids';
@@ -95,21 +98,10 @@ function FoodToday() {
   );
 }
 
-function DraftProgress({ draft }: { draft: WorkoutDraft }) {
-  const progress = planProgress(draft);
-  if (!progress || progress.total === 0) return null;
-  return (
-    <MacroBar
-      label={t('active.progress')}
-      valueText={t('active.planProgress', { done: String(progress.done), total: String(progress.total) })}
-      fraction={progress.done / progress.total}
-    />
-  );
-}
-
 /** CMP-134: start or resume. An unconfirmed or unreadable draft is handled on the Workouts tab. */
 function WorkoutStart() {
   const theme = useTheme();
+  const design = useDesign();
   const { accountId, now, zone } = useJournalContext();
   const [draft, reload] = useLoad(() => strengthData.loadDraft(accountId as AccountId), { key: accountId });
   const [message, setMessage] = useState<MessageKey | null>(null);
@@ -117,15 +109,32 @@ function WorkoutStart() {
   if (draft.status === 'loading') return <LoadingLine quiet />;
   if (draft.status === 'error') return <RetryBlock onRetry={reload} error={draft.error} />;
   if (draft.value) {
+    const progress = planProgress(draft.value);
     return isFrozen(draft.value) ? (
       <Button variant="secondary" label={t('nav.workouts')} onPress={() => strengthRoutes.workouts()} />
     ) : (
       <View style={{ gap: theme.spacing.space2 }}>
-        <HeroImage art="antrenament-in-desfasurare" variant="banner" />
-        {draft.value.routine ? <AppText>{draft.value.routine.name}</AppText> : null}
-        <AppText>{setsText(draft.value.sets.length)}</AppText>
-        <DraftProgress draft={draft.value} />
-        <Button variant="secondary" label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
+        <HeroImage art={design === 'femeie' ? 'original-f-work' : 'original-b-work'} variant="banner" />
+        <AppText color="brand">{t('workouts.inProgress')}</AppText>
+        <AppText variant="caption" color="muted">
+          {t('workouts.todaySession')}
+        </AppText>
+        {draft.value.routine ? <AppText weight="700">{draft.value.routine.name}</AppText> : null}
+        <AppText>
+          {[draft.value.sets.length > 0 ? exercisesText(draft.value.sets) : null, setsText(draft.value.sets.length)]
+            .filter(Boolean)
+            .join(' · ')}
+        </AppText>
+        <Elapsed startedAt={draft.value.startedAt} now={now} />
+        {progress ? (
+          <MacroBar
+            label={t('workouts.sessionProgress')}
+            valueText={t('active.planProgress', { done: String(progress.done), total: String(progress.total) })}
+            fraction={progress.total > 0 ? progress.done / progress.total : 0}
+            tone="fresh"
+          />
+        ) : null}
+        <Button label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
       </View>
     );
   }

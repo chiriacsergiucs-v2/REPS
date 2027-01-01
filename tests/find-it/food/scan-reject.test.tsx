@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
 import type { CatalogProduct } from '@reps/domain-food';
 import { ok } from '@reps/shared/result';
-import { catalogReads, foodMealSlots } from '../../../apps/web/src/domains/food/index.ts';
+import { catalogReads, foodMealSlots, foodPersonalFoods } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp } from '../setup.tsx';
 
@@ -39,6 +39,8 @@ beforeEach(() => {
   });
   vi.spyOn(HTMLMediaElement.prototype, 'readyState', 'get').mockReturnValue(4);
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+  // F-028 asks the own foods before the catalog.
+  vi.spyOn(foodPersonalFoods, 'listPersonalFoods').mockImplementation(async () => ok([]));
   vi.spyOn(foodMealSlots, 'listMealSlots').mockImplementation(async () => ok([]));
   vi.spyOn(catalogReads, 'lookupGtin').mockImplementation(async () => ok(PRODUCT));
 });

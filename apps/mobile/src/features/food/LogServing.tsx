@@ -11,7 +11,7 @@ import {
   type PersonalFood,
   type Serving,
 } from '@reps/domain-food';
-import type { AccountId } from '@reps/shared/ids';
+import type { AccountId, Uuid } from '@reps/shared/ids';
 import type { CivilDate, IanaZone } from '@reps/shared/time';
 import { Button, TextField } from '@reps/ui-native';
 import { useState } from 'react';
@@ -22,10 +22,35 @@ import { useHeldCommand } from './use-held-command.ts';
 
 const failMessage = (error: CommandError<FoodError>): MessageKey => baseCommandMessage(error) ?? 'error.generic';
 
-type LogProps = { food: PersonalFood; accountId: AccountId; online: boolean; today: CivilDate; zone: IanaZone };
+const ownSource = (food: PersonalFood) => ({
+  personalFoodId: food.id,
+  foodName: food.name,
+  basis: food.basis,
+  energyUnit: food.energyUnit,
+  labelEnergyValue: food.energyValue,
+  macros: {
+    ...(food.proteinPerBasis ? { proteinPerBasis: food.proteinPerBasis } : {}),
+    ...(food.fatPerBasis ? { fatPerBasis: food.fatPerBasis } : {}),
+    ...(food.carbohydratePerBasis ? { carbohydratePerBasis: food.carbohydratePerBasis } : {}),
+  },
+});
+
+type LogProps = {
+  food: PersonalFood;
+  accountId: AccountId;
+  online: boolean;
+  today: CivilDate;
+  zone: IanaZone;
+  /** The meal the entry is logged to, when one was chosen. */
+  meal?: Uuid | null;
+};
 
 /** The one way an entry is made from an own food and an amount of it; `sourceId` keys the held command. */
-function useLogPortion({ food, accountId, online, today, zone }: LogProps, sourceId: string, onSaved: () => void) {
+function useLogPortion(
+  { food, accountId, online, today, zone, meal }: LogProps,
+  sourceId: string,
+  onSaved: () => void,
+) {
   const held = useHeldCommand<FoodEntryInput, FoodError>({
     key: pendingKey(accountId, 'food_save_entry', sourceId, today),
     send: (input, operationId) => foodData.saveFoodEntry(input, { operationId, accountId }),
@@ -33,19 +58,9 @@ function useLogPortion({ food, accountId, online, today, zone }: LogProps, sourc
     savedKey: 'food.saved',
     onSaved,
   });
-
   const checkedInput = (amount: string): FoodEntryInput | null => {
     const checked = validateFoodEntryInput({
-      personalFoodId: food.id,
-      foodName: food.name,
-      basis: food.basis,
-      energyUnit: food.energyUnit,
-      labelEnergyValue: food.energyValue,
-      macros: {
-        ...(food.proteinPerBasis ? { proteinPerBasis: food.proteinPerBasis } : {}),
-        ...(food.fatPerBasis ? { fatPerBasis: food.fatPerBasis } : {}),
-        ...(food.carbohydratePerBasis ? { carbohydratePerBasis: food.carbohydratePerBasis } : {}),
-      },
+      ...ownSource(food),
       route: 'manual',
       preparationState: 'not_stated',
       weighedPrepared: false,
@@ -67,9 +82,8 @@ function useLogPortion({ food, accountId, online, today, zone }: LogProps, sourc
       held.setMessage({ tone: 'error', text: t('error.offlineWrite') });
       return null;
     }
-    return checked.value;
+    return { ...checked.value, ...(meal ? { mealSlotId: meal } : {}) };
   };
-
   return { ...held, checkedInput };
 }
 

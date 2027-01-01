@@ -52,11 +52,14 @@ export interface FoodPersonalFoods {
     input: PersonalFoodInput,
     opts: CommandOptions,
   ): Promise<Result<PersonalFood, CommandError<PersonalFoodError>>>;
-  /** Soft delete; a food a recipe or a meal plan names is `invalid` with code `in_use`. */
+  /**
+   * Soft delete; a food a recipe or a meal plan names is `invalid` with code `in_use`. Only the id is answered: without
+   * a health consent the server sends no food values.
+   */
   deletePersonalFood(
     input: { foodId: Uuid; baseRevision: number },
     opts: CommandOptions,
-  ): Promise<Result<PersonalFood, CommandError<PersonalFoodError>>>;
+  ): Promise<Result<{ id: Uuid }, CommandError<PersonalFoodError>>>;
 }
 
 type Stored = {
@@ -113,8 +116,7 @@ export const foodPersonalFoods: FoodPersonalFoods = {
     const done = await runCommand<PersonalFood, PersonalFoodError>(SAVE, { p_food: input }, opts);
     return done.ok ? ok(toPersonalFood(done.value as unknown as Omit<Stored, 'deletedAt'>)) : done;
   },
-  async deletePersonalFood(input, opts) {
-    const done = await runCommand<PersonalFood, PersonalFoodError>(DELETE, { p_input: input }, opts);
-    return done.ok ? ok(toPersonalFood(done.value as unknown as Omit<Stored, 'deletedAt'>)) : done;
+  deletePersonalFood(input, opts) {
+    return runCommand<{ id: Uuid }, PersonalFoodError>(DELETE, { p_input: input }, opts);
   },
 };

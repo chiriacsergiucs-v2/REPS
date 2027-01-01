@@ -19,6 +19,7 @@ import {
   Stepper,
   useAnnounce,
   useTheme,
+  HeroImage,
 } from '@reps/ui-native';
 import { readFailureText } from '../read-failure.ts';
 import { useEffect, useRef, useState } from 'react';
@@ -108,7 +109,13 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
-      <AppText variant="title">{t('calendar.title')}</AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+        <HeroImage art="calendar" variant="thumb" />
+        <View style={{ flex: 1 }}>
+          <AppText variant="title">{t('calendar.title')}</AppText>
+          <AppText color="muted">{t('calendar.subtitle')}</AppText>
+        </View>
+      </View>
       <Stepper
         value={formatMonth(month)}
         previousLabel={t('date.prevMonth')}
@@ -188,7 +195,12 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
       {chosen ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <AppText variant="body" accessibilityRole="header">
-            {formatCivilDate(chosen, 'long')}
+            {sessions.status === 'ready' && sessions.value.length > 0
+              ? pluralText(
+                  t('calendar.dayCount', { date: formatCivilDate(chosen, 'long'), n: String(sessions.value.length) }),
+                  sessions.value.length,
+                )
+              : formatCivilDate(chosen, 'long')}
           </AppText>
           {sessions.status === 'loading' ? <LoadingLine /> : null}
           {sessions.status === 'error' ? <RetryBlock text={t('error.generic')} onRetry={reloadSessions} /> : null}
@@ -199,6 +211,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
             {sessions.status === 'ready'
               ? sessions.value.map((s) => (
                   <ListRow
+                    icon="dumbbell"
                     key={s.id}
                     title={s.routineName ?? sessionExerciseNames(s.sets)}
                     subtitle={[

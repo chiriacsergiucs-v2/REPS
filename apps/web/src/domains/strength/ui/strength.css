@@ -548,7 +548,13 @@ section.strength__superset {
   font-weight: 700;
   white-space: nowrap;
 }
-/* Program de antrenament: a dot before the day's type, always beside its words. */
+/* Program de antrenament: the day's type as a badge with a dot, always in words. */
+.strength li[data-daytype] .row__meta {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+}
 .strength li[data-daytype] .row__meta::before {
   content: '';
   display: inline-block;
@@ -563,4 +569,42 @@ section.strength__superset {
 }
 .strength li[data-daytype='easy'] .row__meta::before {
   background: var(--fresh);
+}
+
+.strength__week {
+  align-self: center;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+  font-weight: 700;
+}
+.strength__override {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+/* Antrenament: the place in the session sits on the painting, and the title is centred. */
+.strength__hero {
+  position: relative;
+}
+.strength__hero > .strength__position {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+.strength__head > .screen__title,
+.strength__head > .strength__elapsed {
+  flex: 1 1 100%;
+  text-align: center;
+}
+/* A painting before the title, not at the far edge. */
+.strength__header-lead {
+  justify-content: flex-start;
 }

@@ -189,10 +189,16 @@ export interface FoodPlanTemplates {
   listPlanTemplates(): Promise<Result<PlanTemplate[], ReadError>>;
   /**
    * `food_apply_plan_template`: a new draft plan of the week (a Monday). A week that already has a plan answers
-   * `stale_revision` with it and changes nothing (ADR-048); `targetKcal` scales the portions to that daily energy; a missing meal slot answers `invalid` (`mealSlots`).
+   * `stale_revision` with it and changes nothing (ADR-048); `targetKcal` scales the portions to that daily energy; `replaceRevision` replaces the week's own plan at that revision; a missing meal slot answers `invalid` (`mealSlots`).
    */
   applyPlanTemplate(
-    input: { templateId: Uuid; weekStart: string; entryZone: IanaZone; targetKcal?: Decimal },
+    input: {
+      templateId: Uuid;
+      weekStart: string;
+      entryZone: IanaZone;
+      targetKcal?: Decimal;
+      replaceRevision?: number;
+    },
     opts: CommandOptions,
   ): Promise<Result<MealPlan, CommandError<MealPlanError>>>;
 }

@@ -243,6 +243,21 @@ main.screen {
   line-height: var(--text-heading-line);
   font-weight: 600;
 }
+.topbar__back:empty {
+  display: none;
+}
+.topbar .back {
+  margin: 0;
+}
+/* In the bar the arrow stands alone; its name stays for screen readers. */
+.topbar .back .btn__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .back {
   align-self: flex-start;
   width: fit-content;

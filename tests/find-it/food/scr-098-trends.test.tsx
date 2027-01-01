@@ -123,3 +123,14 @@ describe.each(WIDTHS)('SCR-098 at %i px', (width) => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });
+
+describe('the axis of a trend drawing (UI audit 2027-01-01)', () => {
+  test('the highest and lowest of the totals and their average are written beside it', async () => {
+    open(390);
+    const drawing = await screen.findByRole('img', { name: new RegExp(tTrends('food.trends.energy')) });
+    const box = drawing.parentElement as HTMLElement;
+    // The highest is written above the drawing, the lowest below it.
+    const written = within(box).getAllByText(/kcal$/, { selector: 'p' });
+    expect(written.slice(0, 2).map((p) => p.textContent)).toEqual(['2.100 kcal', '1.800 kcal']);
+  });
+});

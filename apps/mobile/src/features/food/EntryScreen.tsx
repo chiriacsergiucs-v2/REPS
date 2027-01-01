@@ -43,15 +43,18 @@ import {
   Button,
   Checkbox,
   ChoiceGroup,
+  HeroImage,
   Screen,
   StatusBanner,
+  Surface,
   type SubmitAttempt,
   TextField,
   useSubmitErrors,
+  useTheme,
 } from '@reps/ui-native';
 import { useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, View } from 'react-native';
 import { pendingKey } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { DateField } from '../DateField.tsx';
@@ -60,11 +63,13 @@ import {
   FEATURE_F_008,
   FEATURE_F_015,
   FEATURE_F_038,
+  FEATURE_F_099,
   FEATURE_F_102,
   FEATURE_F_103,
 } from '../feature-constants.ts';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { CatalogSearch } from './CatalogSearch.tsx';
+import { MyFoodsTab } from './MyFoodsTab.tsx';
 import { RecentEntries } from './RecentEntries.tsx';
 import { EntryDetailsFields } from './EntryDetailsFields.tsx';
 import { PickedFood } from './PickedFood.tsx';
@@ -123,7 +128,10 @@ export function FoodEntryScreen({
   mealSlotId = null,
   product: given,
   scanned = false,
+  manual = false,
 }: {
+  /** Opens on the Manual tab: the person asked to write the label. */
+  manual?: boolean;
   /** A catalog product a new label entry starts from (Task 251): checked and saved by the person. */
   product?: CatalogProduct;
   /** The product came from a barcode scan, so the person may reject it (F-015). */
@@ -135,12 +143,15 @@ export function FoodEntryScreen({
   source?: EntrySource | undefined;
 }) {
   const { accountId, online, today, zone } = useJournalContext();
+  const theme = useTheme();
   const journalDate = date ?? today;
   const navigation = useNavigation();
   const [openedAt] = useState(() => Date.now());
   // The catalog product the form is filled from: given by the search screen, or picked in the search tab (Task 263).
   const [product, setProduct] = useState(given);
-  const [tab, setTab] = useState<'search' | 'recent' | 'manual'>('manual');
+  const [chosenTab, setTab] = useState<'search' | 'recent' | 'favorite' | 'own' | 'manual'>(
+    manual ? 'manual' : 'recent',
+  );
   const [rejecting, setRejecting] = useState(false);
   const [label, setLabel] = useState<LabelEntryDraft>(() =>
     product ? catalogDraft(product, journalDate, zone) : emptyLabel(journalDate, zone),
@@ -349,8 +360,16 @@ export function FoodEntryScreen({
   // The three ways to add a new label entry (Task 263, F-102).
   const tabs =
     FEATURE_F_102 && mode === 'label' && !source && !given
-      ? [...(FEATURE_F_005 ? (['search'] as const) : []), 'recent' as const, 'manual' as const]
+      ? [
+          ...(FEATURE_F_005 ? (['search'] as const) : []),
+          'recent' as const,
+          ...(FEATURE_F_008 ? (['favorite'] as const) : []),
+          ...(FEATURE_F_099 ? (['own'] as const) : []),
+          'manual' as const,
+        ]
       : [];
+  // "Recente" is the drawn first tab; a form with no tabs (edit, copy, a given product) is the manual one.
+  const tab = tabs.find((value) => value === chosenTab) ?? 'manual';
   const pickProduct = (picked: CatalogProduct) => {
     setProduct(picked);
     setLabel((d) => ({ ...catalogDraft(picked, journalDate, zone), journalDate: d.journalDate }));
@@ -362,7 +381,21 @@ export function FoodEntryScreen({
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={guarded ? () => askToLeave() : foodRoutes.back} />
-      <AppText variant="title">{t(title)}</AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+        <View style={{ flexShrink: 1, gap: theme.spacing.space1 }}>
+          <AppText variant="title">{t(title)}</AppText>
+          {mealLabel ? (
+            <AppText variant="caption" color="muted">
+              {mealLabel}
+            </AppText>
+          ) : null}
+        </View>
+        {isLabel ? null : (
+          <View style={{ marginLeft: 'auto' }}>
+            <HeroImage art="doar-energie" variant="thumb" />
+          </View>
+        )}
+      </View>
       {sourceKind === 'replace' && loaded.kind === 'ready' ? (
         <AppText color="muted">{t('food.form.replaces', { date: shortDate(loaded.entry.journalDate, today) })}</AppText>
       ) : null}
@@ -391,7 +424,25 @@ export function FoodEntryScreen({
         />
       ) : null}
       {tab === 'search' ? (
-        <CatalogSearch onPick={pickProduct} marks={FEATURE_F_008 ? { accountId, online } : undefined} />
+        <>
+          <CatalogSearch onPick={pickProduct} marks={FEATURE_F_008 ? { accountId, online } : undefined} />
+          <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+            <AppText accessibilityRole="header">{tFoodMarks('food.add.quick')}</AppText>
+            <RecentEntries today={today} date={dateOr(label.journalDate, today)} meal={details.mealSlotId} quick />
+          </Surface>
+        </>
+      ) : null}
+      {tab === 'favorite' || tab === 'own' ? (
+        <MyFoodsTab
+          key={tab}
+          kind={tab}
+          accountId={accountId}
+          online={online}
+          today={today}
+          zone={zone}
+          meal={details.mealSlotId}
+          onPick={pickProduct}
+        />
       ) : null}
       {tab === 'recent' ? (
         <RecentEntries today={today} date={dateOr(label.journalDate, today)} meal={details.mealSlotId} />

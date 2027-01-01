@@ -8,6 +8,7 @@ import { AppText, Button, List, ListRow, OfflineBanner, Screen } from '@reps/ui-
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'expo-router';
 import { useOnline } from '../../platform/network.ts';
+import { useHealthConsent } from '../../session/health-consent.tsx';
 import { useAccount, useSession } from '../../session/session.tsx';
 import { FEATURE_F_009, FEATURE_F_124, FEATURE_F_126, FEATURE_F_140, FEATURE_F_141 } from '../feature-constants.ts';
 import { CYCLE_HREF, NOTIFICATIONS_HREF } from '../routes.ts';
@@ -28,7 +29,16 @@ import { RestAlertSetting } from './RestAlertSetting.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
 
-export function AccountScreen({ afterWithdrawal }: { afterWithdrawal?: ReactNode } = {}) {
+export function AccountScreen({
+  afterWithdrawal,
+  setupWizard,
+}: {
+  afterWithdrawal?: ReactNode;
+  /** The setup wizard, shown again from its row (with the health consent); the route passes it in. */
+  setupWizard?: (onDone: () => void) => ReactNode;
+} = {}) {
+  const consent = useHealthConsent();
+  const [wizard, setWizard] = useState(false);
   const { identity, signOut } = useSession();
   const account = useAccount();
   const online = useOnline();
@@ -75,6 +85,9 @@ export function AccountScreen({ afterWithdrawal }: { afterWithdrawal?: ReactNode
       {FEATURE_F_124 ? <AccentSection /> : null}
       <RestAlertSetting />
       <List>
+        {setupWizard && consent.view.status === 'given' ? (
+          <ListRow title={t('onboarding.again')} onPress={() => setWizard(true)} />
+        ) : null}
         {FEATURE_F_140 ? <ListRow title={t('account.cycle')} onPress={() => router.push(CYCLE_HREF)} /> : null}
         <ListRow title={t('account.import')} onPress={() => router.push(IMPORT_HREF)} />
         <ListRow title={t('account.export')} onPress={() => router.push(EXPORT_HREF)} />
@@ -90,6 +103,7 @@ export function AccountScreen({ afterWithdrawal }: { afterWithdrawal?: ReactNode
         <ListRow title={t('legal.aboutLink')} onPress={() => router.push(ABOUT_HREF)} />
       </List>
       <Button label={t('account.signOut')} variant="secondary" disabled={leaving} onPress={() => void leave()} />
+      {wizard ? setupWizard?.(() => setWizard(false)) : null}
     </Screen>
   );
 }

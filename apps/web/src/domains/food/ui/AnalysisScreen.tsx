@@ -15,7 +15,7 @@ import {
 } from '@reps/domain-food/model';
 import type { Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { Button, EmptyState, LoadingState, TextField, useDocumentTitle } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, LoadingState, TextField, useDocumentTitle, HeroImage } from '../../../ui-kit/index.ts';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL } from './shared.ts';
 import { rangeText, useRangeLoad } from './use-range-load.ts';
 import './food.css';
@@ -46,9 +46,12 @@ export function AnalysisScreen({ today, load }: AnalysisScreenProps): ReactEleme
 
   return (
     <section ref={box} className="screen food">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('food.analysis.title')}
-      </h1>
+      <div className="screen-header">
+        <h1 tabIndex={-1} className="screen__title">
+          {t('food.analysis.title')}
+        </h1>
+        <HeroImage art="analiza-nutrientilor" variant="thumb" />
+      </div>
       <TextField
         type="date"
         label={t('food.report.from')}

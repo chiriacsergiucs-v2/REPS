@@ -599,11 +599,6 @@ export default defineConfig(
     files: ['apps/mobile/metro.config.js', 'apps/mobile/fingerprint.config.js'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
-  {
-    // Metro bundles an asset only from a literal `require`: the painting map, exactly this file.
-    files: ['packages/ui-native/src/art.ts'],
-    rules: { '@typescript-eslint/no-require-imports': 'off' },
-  },
   { files: LOGGER_FILES, rules: { 'no-console': 'off' } },
   {
     files: ['tests/**/*.{ts,tsx,mjs}', 'e2e/**/*.ts'],

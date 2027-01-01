@@ -2,7 +2,7 @@
 // with their day and each exercise's sets, repetitions or seconds and rest, and their deletion. Routines are made by the
 // setup wizard; there is no editor here. A delete keeps its operation id across an unconfirmed answer (BR-019).
 import { draftRoutineOf } from '@reps/app-core/strength';
-import { useStartWorkout } from './useStartWorkout.ts';
+import { useStartWorkout } from './useStartWorkout.tsx';
 import { backendRoutineServer, type Routine, type RoutineError, type RoutineLine } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import { tRoutines } from '@reps/i18n/routines';
@@ -44,7 +44,7 @@ export function RoutinesScreen() {
   const theme = useTheme();
   const { accountId } = useJournalContext();
   const [startProblem, setStartProblem] = useState<string | null>(null);
-  const start = useStartWorkout(setStartProblem);
+  const [start, resumeDialog] = useStartWorkout(setStartProblem);
   const [routines, reload] = useLoad(() => backendRoutineServer.listRoutines(), {
     key: accountId === null ? null : `${accountId}|routines`,
     onUnauthenticated: strengthRoutes.signIn,
@@ -132,6 +132,7 @@ export function RoutinesScreen() {
         }}
         onCancel={() => setAsked(null)}
       />
+      {resumeDialog}
     </Screen>
   );
 }

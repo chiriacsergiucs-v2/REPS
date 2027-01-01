@@ -50342,6 +50342,10 @@
         {
           "date": "2027-01-01",
           "note": "Built on the web and the phone app (shared rules in packages/app-core), with the kg or lb choice, cycle question, water and workout reminder kinds and phone routines screen and deletion; every existing account gets the wizard once (owner 2027-01-01). Not merged; not run on a device. Not built: reminder delivery for any kind, profile editing after the wizard, routine editor. No professional review of the calorie rule, meal plan portions or programs. Playwright spec changed but not run."
+        },
+        {
+          "date": "2027-01-01",
+          "note": "Owner request: Account entry to show the wizard again (kept in production) and a side by side pick of existing vs suggested calories, water, week meal plan and workouts; keep existing by default, a trainer goal is shown only. Built on web and phone; replacing a meal plan also removes its locked items. Not checked at 390 px or on a device."
         }
       ],
       "was": [],
@@ -50482,6 +50486,30 @@
         {
           "date": "2027-01-01",
           "note": "Owner picked it (fix D). App.tsx without the route screens still imports 631 files from every domain (food 162, strength 64), through the home dashboard, so the dashboard must take its widgets from outside before a per-domain harness helps."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1063,
+      "title": "UI audit 2027-01-01: layout and usability fixes after the Watercolor rules",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "Fixes merged (pull requests 609 and 612). Tests added for the audit; e2e run by hand (CI e2e is paused, G-124). Not built in full: S-10 shows the three macro columns only, S-18 chart axis partly. Since 609 a small dashboard widget with no small neighbour takes the whole row (Question 768 gives S one column).",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Fixes merged (pull requests 609 and 612). Tests added for the audit; e2e run by hand (CI e2e is paused, G-124). Not built in full: S-10 shows the three macro columns only, S-18 chart axis partly. Since 609 a small dashboard widget with no small neighbour takes the whole row (Question 768 gives S one column)."
         }
       ],
       "was": [],

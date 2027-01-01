@@ -65,12 +65,13 @@ const equipment = (name: string) =>
   screen.findByRole('region', { name: tPlaces('strength.location.equipment', { name }) });
 const removeName = (tag: string) => tPlaces('strength.location.removeTag', { tag });
 type User = ReturnType<typeof open>['user'];
-async function typeInDialog(user: User, title: string, label: string, text: string) {
-  await user.click(screen.getByRole('button', { name: title }));
-  const dialog = await screen.findByRole('dialog', { name: title });
-  if (text) await user.type(within(dialog).getByRole('textbox', { name: label }), text);
-  await user.click(within(dialog).getByRole('button', { name: t('action.save') }));
-  return dialog;
+/** The inline form of a field: its label finds it, its button sends it. */
+async function typeInForm(user: User, button: string, label: string, text: string) {
+  const field = await screen.findByRole('textbox', { name: label });
+  const form = field.closest('form') as HTMLFormElement;
+  if (text) await user.type(field, text);
+  await user.click(within(form).getByRole('button', { name: button }));
+  return form;
 }
 
 describe.each(WIDTHS)('SCR-110 at %i px', (width) => {
@@ -100,12 +101,11 @@ describe.each(WIDTHS)('SCR-110 at %i px', (width) => {
     const { user } = open(width);
     expect(await screen.findByText(tPlaces('strength.location.empty'))).toBeTruthy();
     const title = tPlaces('strength.location.add');
-    const dialog = await typeInDialog(user, title, tPlaces('strength.location.name'), '');
-    expect(await within(dialog).findByText(tPlaces('strength.location.required'))).toBeTruthy();
+    const form = await typeInForm(user, title, tPlaces('strength.location.name'), '');
+    expect(await within(form).findByText(tPlaces('strength.location.required'))).toBeTruthy();
     expect(server.createLocation).not.toHaveBeenCalled();
     // Enter in the field saves, as the button does (Task 990).
-    await user.type(within(dialog).getByRole('textbox'), 'Parc{Enter}');
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await user.type(within(form).getByRole('textbox'), 'Parc{Enter}');
     expect(within(await equipment('Parc')).getByText(tPlaces('strength.location.noTags'))).toBeTruthy();
     expect((await row('Parc')).getAttribute('aria-pressed')).toBe('true');
   });
@@ -113,7 +113,7 @@ describe.each(WIDTHS)('SCR-110 at %i px', (width) => {
   test('a tag is added and removed on the revision of the place; focus stays in the list', async () => {
     const { user } = open(width);
     await user.click(await row('Sala mare'));
-    await typeInDialog(user, tPlaces('strength.location.addTag'), tPlaces('strength.location.tag'), 'Bancă');
+    await typeInForm(user, tPlaces('strength.location.addTag'), tPlaces('strength.location.tag'), 'Bancă');
     const region = await equipment('Sala mare');
     expect(await within(region).findByRole('button', { name: removeName('bancă') })).toBeTruthy();
     await user.click(within(region).getByRole('button', { name: removeName('bară') }));
@@ -192,5 +192,33 @@ describe.each(WIDTHS)('SCR-024 place choice at %i px', (width) => {
     const failed = await openPicker();
     expect(await within(failed.dialog).findByText(tPlaces('strength.location.loadFailed'))).toBeTruthy();
     expect(listed(failed.dialog)).toHaveLength(3);
+  });
+});
+
+describe('SCR-110 rename and delete', () => {
+  test('a place is renamed, and deleted only after the confirmation', async () => {
+    server.renameLocation.mockImplementation(async ({ locationId, name }) => {
+      places = places.map((p) => (p.id === locationId ? { ...p, name, revision: p.revision + 1 } : p));
+      return ok(places[0] as StrengthLocation);
+    });
+    server.deleteLocation.mockImplementation(async ({ locationId }) => {
+      places = places.filter((p) => p.id !== locationId);
+      return ok({ id: locationId });
+    });
+    const { user } = open(390);
+    await user.click(
+      await screen.findByRole('button', { name: tPlaces('strength.location.renameNamed', { name: 'Acasă' }) }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: tPlaces('strength.location.rename') });
+    const field = within(dialog).getByRole('textbox');
+    await user.clear(field);
+    await user.type(field, 'Garaj{Enter}');
+    await user.click(
+      await screen.findByRole('button', { name: tPlaces('strength.location.deleteNamed', { name: 'Garaj' }) }),
+    );
+    expect(server.deleteLocation).not.toHaveBeenCalled();
+    const ask = await screen.findByRole('alertdialog', { name: tPlaces('strength.location.delete') });
+    await user.click(within(ask).getByRole('button', { name: t('action.delete') }));
+    await waitFor(() => expect(screen.queryByText('Garaj')).toBeNull());
   });
 });

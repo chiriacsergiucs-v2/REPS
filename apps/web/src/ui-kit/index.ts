@@ -49,3 +49,4 @@ export { uniqueNames } from '@reps/i18n';
 export { lazySection } from './lazySection.tsx';
 export { useFocusAfterRemoval } from './useFocusAfterRemoval.ts';
 export { repeatedNames } from './repeatedNames.ts';
+export { BackSlotContext } from './BackSlot.ts';

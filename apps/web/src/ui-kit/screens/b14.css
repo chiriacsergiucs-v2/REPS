@@ -1,0 +1,176 @@
+/* Screen styles of batch B14 (goals/screens-match-drawings-2027-01-01.md). */
+
+/* Lista de azi. */
+.today-checklist {
+  overflow-wrap: anywhere;
+}
+.today-checklist__head {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.today-checklist__head > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.today-checklist__date,
+.today-checklist__pill {
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+  color: var(--focus);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.today-checklist__subtitle,
+.today-checklist__count {
+  margin: 0;
+  color: var(--muted);
+}
+.today-checklist__section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.today-checklist__section > h2 {
+  margin: 0;
+}
+.today-checklist__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.today-checklist__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--card-border);
+}
+.today-checklist__list > li:last-child {
+  border-bottom: 0;
+}
+.today-checklist__check {
+  display: flex;
+  flex: 1 1 10rem;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--target);
+  cursor: pointer;
+}
+.today-checklist__check > input {
+  appearance: none;
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.today-checklist__check > input:checked {
+  border-color: var(--brand);
+  background: var(--brand);
+}
+.today-checklist__check > input:checked::after {
+  content: '';
+  width: 6px;
+  height: 12px;
+  margin-block-end: 2px;
+  border: solid var(--brand-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.today-checklist__item[data-state='done'] .today-checklist__label {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.today-checklist__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+.today-checklist__skip .btn[aria-pressed='true'] {
+  background: var(--brand-tint);
+}
+.today-checklist__delete .btn {
+  color: var(--error);
+}
+.today-checklist__edit,
+.today-checklist__add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.today-checklist__edit {
+  flex-basis: 100%;
+}
+.today-checklist__add .btn {
+  width: 100%;
+}
+
+/* Chestionar săptămânal: the sheet with its handle, round painting, centred title and info box. */
+.questionnaire__media {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+.questionnaire__media::before {
+  content: '';
+  width: 48px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--card-border);
+}
+.questionnaire__media > .hero {
+  width: 96px;
+  border-radius: 50%;
+}
+.dialog:has(.questionnaire__media) .dialog__head {
+  justify-content: center;
+}
+.dialog:has(.questionnaire__media) .dialog__title {
+  padding: 0;
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-line);
+  text-align: center;
+}
+.questionnaire__due {
+  margin: 0;
+  text-align: center;
+}
+.questionnaire__info {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--muted) 10%, transparent);
+  color: var(--muted);
+}
+.questionnaire__info > svg {
+  flex: none;
+  color: var(--focus);
+}
+.dialog:has(.questionnaire__media) .dialog__footer {
+  flex-direction: column;
+}
+.dialog:has(.questionnaire__media) .dialog__footer > * {
+  flex: none;
+}
+.dialog:has(.questionnaire__media) .dialog__footer .btn {
+  width: 100%;
+}

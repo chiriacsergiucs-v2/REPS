@@ -46,7 +46,7 @@ test('T-030 T-077 log a set, reload, finish and find the session at 390 px', asy
   await expect(page.getByRole('heading', { level: 1, name: 'Antrenament în desfășurare' })).toBeVisible();
   await expect(page.getByText('37,5 kg × 8')).toHaveCount(1);
 
-  await page.getByRole('button', { name: 'Încheie antrenamentul' }).click();
+  await page.getByRole('button', { name: 'Finalizează' }).click();
   await expect(page).toHaveURL(/\/REPS\/antrenamente\/sesiune\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { level: 1, name: /^Antrenament din / })).toBeVisible();
   await expect(page.getByText('37,5 kg × 8')).toBeVisible();

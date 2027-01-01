@@ -150,21 +150,21 @@ describe.each(WIDTHS)('long lists at %i px', (width) => {
 });
 
 describe.each(WIDTHS)('workout actions at %i px', (width) => {
-  test('saving a set and finishing sit in one bar, and the exercise shows its pause', async () => {
+  test('a set is saved in the logger, finishing is in the header, and the exercise shows its pause', async () => {
     const { strength } = runningWorkout();
     const { user } = renderStrength({ route: '/antrenamente/activ', width, strength });
     await user.click(await screen.findByRole('button', { name: t('active.addExercise') }));
     await user.click(await screen.findByRole('button', { name: /Genuflexiuni/ }));
     const save = await screen.findByRole('button', { name: t('active.saveSet') });
-    const bar = save.closest('.strength__bar') as HTMLElement;
-    expect(bar).not.toBeNull();
-    // Without a set there is nothing to finish in the bar.
-    expect(within(bar).queryByRole('button', { name: t('active.finish') })).toBeNull();
+    expect(save.closest('.strength__form')).not.toBeNull();
+    const head = screen.getByRole('heading', { level: 1 }).closest('.strength__head') as HTMLElement;
+    // Without a set there is nothing to finish in the header.
+    expect(within(head).queryByRole('button', { name: t('active.finish') })).toBeNull();
     await user.type(screen.getByRole('textbox', { name: t('set.load') }), '60');
     await user.type(screen.getByRole('textbox', { name: t('set.reps') }), '5');
     await user.click(screen.getByRole('radio', { name: 'kg' }));
     await user.click(save);
-    await waitFor(() => expect(within(bar).getByRole('button', { name: t('active.finish') })).toBeTruthy());
+    await waitFor(() => expect(within(head).getByRole('button', { name: t('active.finish') })).toBeTruthy());
     await user.click(
       screen.getByRole('button', {
         name: t('a11y.itemAction', { action: t('exercise.pause'), item: 'Genuflexiuni' }),
@@ -173,10 +173,10 @@ describe.each(WIDTHS)('workout actions at %i px', (width) => {
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 
-  test('the activity form opens in a sheet and saves from its footer', async () => {
+  test('the activity form opens inline and saves from its own button', async () => {
     const { user } = renderStrength({ route: '/antrenamente/activitate', width, strength: fakeStrength() });
     await user.click(await screen.findByRole('button', { name: tActivity('activity.add') }));
-    const sheet = await screen.findByRole('dialog', { name: tActivity('activity.form.newTitle') });
+    const sheet = await screen.findByRole('form', { name: tActivity('activity.form.newTitle') });
     expect(within(sheet).getByLabelText(tActivity('activity.field.kind'))).toBeTruthy();
     expect(within(sheet).getByRole('button', { name: t('action.save') })).toBeTruthy();
   });

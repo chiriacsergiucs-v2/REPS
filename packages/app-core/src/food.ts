@@ -104,6 +104,11 @@ export function macroText(line: MacroSummaryLine): string {
     : t(MACRO_LINE_KEY[line.macro], { amount: formatAmount(line.total) });
 }
 
+/** The energy drawn at the end of a food line; empty for the other items. */
+export function storyFoodEnergy(item: StoryItem): string {
+  return item.field === 'food_names' && item.energy ? energyText(item.energy.value, item.energy.unit) : '';
+}
+
 /** The text of one story item; a macro total some entries lack says so. */
 export function storyLine(item: StoryItem): string {
   switch (item.field) {
@@ -114,7 +119,7 @@ export function storyLine(item: StoryItem): string {
     case 'entry_count':
       return entriesText(item.count);
     case 'food_names':
-      return item.name ?? t('food.entry.unnamed');
+      return [item.slot, item.name ?? t('food.entry.unnamed')].filter(Boolean).join(' • ');
     case 'portion':
       return tStory('food.story.portion', {
         portion: measuredAmount(decimalText(item.quantity), Number(item.quantity), item.measure),

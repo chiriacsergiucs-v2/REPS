@@ -1,0 +1,162 @@
+/* Screen styles of batch B12 (goals/screens-match-drawings-2027-01-01.md). */
+
+/* Program de antrenament: the week card, one card per day, and the day sheet's type rows. */
+.schedule__week {
+  align-items: center;
+  padding: var(--space-3);
+}
+.schedule__week .stepper {
+  align-self: stretch;
+  justify-content: space-between;
+}
+.schedule__pill,
+.schedule .strength__badge,
+.assigned__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+  color: var(--focus);
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+}
+.schedule ul.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.schedule ul.list > li {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--card-fill, var(--surface-200));
+  box-shadow: var(--card-shadow);
+}
+.schedule ul.list > li > .row {
+  border: 0;
+}
+.schedule .row__main {
+  padding-inline: 0;
+}
+.schedule .row__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.schedule .row__meta {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--muted) 14%, transparent);
+  color: var(--muted);
+  font-weight: 600;
+}
+.schedule .row__meta::before {
+  content: '• ' / '';
+}
+.schedule [data-daytype='hard'] .row__meta {
+  background: var(--brand-tint);
+  color: var(--focus);
+}
+.schedule [data-daytype='easy'] .row__meta {
+  background: color-mix(in srgb, var(--fresh) 18%, transparent);
+  color: var(--ink);
+}
+.schedule .strength__override {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--card-border);
+}
+.schedule .strength__override .btn {
+  color: var(--error);
+}
+.schedule__dot {
+  order: -1;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+}
+.schedule__dot[data-daytype='hard'] {
+  background: var(--brand);
+}
+.schedule__dot[data-daytype='easy'] {
+  background: var(--fresh);
+}
+.choice__preview:has(> .schedule__dot) {
+  display: inline-flex;
+  order: -1;
+}
+
+/* Planuri de antrenament. */
+.plans-head {
+  justify-content: flex-start;
+}
+.plan-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.plan-card__assign {
+  border-color: transparent;
+  background: var(--brand-tint);
+}
+.plan-form fieldset {
+  position: relative;
+  margin: 0;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+}
+.plan-form fieldset > legend {
+  float: left;
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  color: var(--focus);
+  font-weight: 700;
+}
+.plan-form fieldset > .btn-wrap:last-child {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+}
+.plan-form__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+/* Antrenamente primite: week headings, chips and checked exercise rows. */
+.assigned__week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.assigned__chip {
+  align-self: flex-start;
+}
+.assigned__chip--fresh {
+  background: color-mix(in srgb, var(--fresh) 18%, transparent);
+  color: var(--ink);
+}
+.assigned .coaching__exercises .icon {
+  flex: none;
+  color: var(--brand);
+}

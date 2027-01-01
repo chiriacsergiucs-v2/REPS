@@ -17,6 +17,7 @@ import {
 import {
   Button,
   Dialog,
+  Icon,
   readFailureText,
   ReadError,
   TextField,
@@ -212,19 +213,31 @@ function DueCard({
           title={t('coaching.questionnaire.heading')}
           open
           onClose={() => setOpen(false)}
+          hideClose
+          media={
+            <div className="questionnaire__media">
+              <HeroImage art="chestionar-saptamanal" variant="thumb" />
+            </div>
+          }
           footer={
             <>
               <Button variant="primary" onPress={send} busy={sending}>
                 {t('coaching.questionnaire.send')}
               </Button>
-              <Button variant="text" onPress={() => setOpen(false)}>
+              <Button variant="secondary" onPress={() => setOpen(false)}>
                 {t('action.cancel')}
+              </Button>
+              <Button variant="text" onPress={skip} locked={sending}>
+                {t('coaching.questionnaire.skip')}
               </Button>
             </>
           }
         >
-          <HeroImage art="chestionar-saptamanal" variant="banner" />
-          <p>{t('coaching.questionnaire.blankHint')}</p>
+          <p className="questionnaire__due">{t('coaching.questionnaire.due', { trainer })}</p>
+          <p className="questionnaire__info">
+            <Icon name="info" />
+            <span>{t('coaching.questionnaire.blankHint')}</span>
+          </p>
           {questionnaire.questions.map((question, i) => (
             <TextField
               key={i}
@@ -237,6 +250,7 @@ function DueCard({
               }}
               multiline
               readOnly={sending}
+              placeholder={t('coaching.questionnaire.placeholder')}
             />
           ))}
           {error}

@@ -42,9 +42,19 @@ export function RestTimerCountdown({
         <div className="strength__timer" role="timer" aria-live="off">
           {/* The end is read once by the status region below (T-193, A-09); the ticking text is never announced. */}
           <p aria-hidden={countdown.done || undefined}>
-            {countdown.done
-              ? t('timer.done')
-              : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
+            {countdown.done ? (
+              t('timer.done')
+            ) : (
+              <>
+                <span className="visually-hidden">
+                  {t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
+                </span>
+                <span className="b10-rest" aria-hidden="true">
+                  <span className="b10-rest__label">{t('exercise.pause')}</span>
+                  <span className="b10-rest__time">{formatCountdown(countdown.remainingSeconds)}</span>
+                </span>
+              </>
+            )}
           </p>
           {busy ? null : (
             <>
@@ -58,7 +68,7 @@ export function RestTimerCountdown({
                   </Button>
                 </>
               )}
-              <Button variant="secondary" onPress={onStop}>
+              <Button variant="text" onPress={onStop}>
                 {t('timer.stop')}
               </Button>
             </>

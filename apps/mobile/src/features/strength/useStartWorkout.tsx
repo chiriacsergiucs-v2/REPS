@@ -68,7 +68,7 @@ export function useStartWorkout(
             }}
           />
           {other && !isFrozen(other) ? (
-            <Button variant="danger" label={t('active.discard')} onPress={() => confirmDiscardOther(other)} />
+            <Button variant="dangerSoft" label={t('active.discard')} onPress={() => confirmDiscardOther(other)} />
           ) : null}
           <Button variant="secondary" label={t('action.cancel')} onPress={() => setOther(null)} />
         </View>

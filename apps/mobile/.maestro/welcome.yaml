@@ -5,6 +5,6 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
-- assertVisible: 'reps.'
+- assertVisible: 'Reps'
 - assertVisible: 'Intră în cont sau creează unul'
 - assertVisible: 'Intră în cont'

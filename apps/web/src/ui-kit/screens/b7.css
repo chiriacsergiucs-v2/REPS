@@ -1,0 +1,148 @@
+/* Screen styles of batch B7 (goals/screens-match-drawings-2027-01-01.md). */
+
+/* Analiza nutrienților, Tendințe. */
+.b7-eyebrow {
+  margin: 0;
+  color: var(--focus);
+  font-size: var(--text-caption-size);
+  font-weight: 700;
+}
+.b7-head .hero {
+  border-radius: var(--radius-pill);
+}
+.b7-note,
+.b7-range {
+  margin: 0;
+  color: var(--muted);
+}
+.b7-range {
+  font-size: var(--text-caption-size);
+}
+.b7-form {
+  gap: var(--space-4);
+}
+.b7-dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+.b7-form .btn-wrap,
+.b7-form .btn {
+  width: 100%;
+}
+/* The icon follows the label, as drawn. */
+.b7-form .btn {
+  flex-direction: row-reverse;
+  justify-content: center;
+}
+.b7-table.report__table {
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+}
+.b7-table.report__table :is(th, td) {
+  padding-block: var(--space-4);
+  vertical-align: middle;
+}
+.b7-table.report__table :is(th, td):not(:first-child) {
+  text-align: end;
+}
+.b7-table thead th {
+  font-size: var(--text-caption-size);
+}
+.b7-table tbody th {
+  font-weight: 500;
+}
+.b7-table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.b7-table td:last-child {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+}
+.b7-total {
+  color: var(--focus);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.b7-unknown {
+  color: var(--muted);
+  font-style: italic;
+}
+.b7-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+.b7-period p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  font-weight: 400;
+}
+.b7-logged {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.b7-count {
+  margin: 0 0 var(--space-2);
+  color: var(--focus);
+  font-family: var(--font-display);
+  font-size: var(--text-heading-size);
+  font-weight: 700;
+}
+.b7-ring {
+  display: grid;
+  flex: none;
+  place-items: center;
+  font-weight: 700;
+}
+.b7-ring > * {
+  grid-area: 1 / 1;
+}
+.b7-icon {
+  display: inline-flex;
+  color: var(--focus);
+}
+.b7-grid {
+  stroke: var(--card-border);
+  stroke-width: 1;
+}
+.b7-average .stat {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--space-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--card-border);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.b7-average .stat__label {
+  font-size: var(--text-body-size);
+}
+.b7-average .stat__number {
+  font-size: var(--text-heading-size);
+}
+.b7-details summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  color: var(--focus);
+  font-weight: 700;
+  cursor: pointer;
+}
+.b7-details summary::after {
+  content: '›';
+  margin-inline-start: var(--space-2);
+}
+.b7-details[open] summary::after {
+  content: '⌄';
+}

@@ -17,7 +17,7 @@ import { PERIODS } from '@reps/app-core/training-progress';
 import { coachingData } from '@reps/domain-coaching';
 import { foodData } from '@reps/domain-food';
 import { strengthData, type Exercise, type WorkoutSession } from '@reps/domain-strength';
-import { formatCivilDate, formatDecimal, pluralText } from '@reps/i18n';
+import { formatCivilDate, formatDecimal, LOCALE, pluralText } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import {
   ADD_FOOD,
@@ -121,14 +121,47 @@ function WorkoutCalendar({ large }: { large: boolean }) {
     <Loaded id={readId(accountId, from)} read={() => strengthData.listSessions(from, to)}>
       {(sessions) => {
         const trained = [...new Set(sessions.map((s) => s.sessionDate))].sort();
+        const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
         return (
           <View style={{ gap: theme.spacing.space2 }}>
             <AppText>{weekText(sessions.filter((s) => s.sessionDate >= monday).length)}</AppText>
-            {trained.map((day) => (
-              <AppText key={day}>
-                {tWidgets('widgets.calendar.done', { day: formatCivilDate(day, 'dayMonth') })}
-              </AppText>
-            ))}
+            {large ? (
+              trained.map((day) => (
+                <AppText key={day}>
+                  {tWidgets('widgets.calendar.done', { day: formatCivilDate(day, 'dayMonth') })}
+                </AppText>
+              ))
+            ) : (
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                {week.map((day) => {
+                  const done = trained.includes(day);
+                  return (
+                    <View
+                      key={day}
+                      accessible
+                      accessibilityLabel={tWidgets(
+                        done
+                          ? 'widgets.calendar.done'
+                          : day > today
+                            ? 'widgets.calendar.future'
+                            : 'widgets.calendar.none',
+                        { day: formatCivilDate(day, 'dayMonth') },
+                      )}
+                      style={{ alignItems: 'center', gap: theme.spacing.space1 }}
+                    >
+                      <AppText variant="caption" color="muted">
+                        {new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'narrow' }).format(
+                          new Date(`${day}T00:00:00Z`),
+                        )}
+                      </AppText>
+                      <AppText variant="caption" color={done || day === today ? 'brand' : 'muted'} weight="700">
+                        {done ? '✓' : day === today ? tWidgets('widgets.calendar.today') : '·'}
+                      </AppText>
+                    </View>
+                  );
+                })}
+              </View>
+            )}
             <Button
               variant="secondary"
               label={tWidgets('widgets.calendar.open')}

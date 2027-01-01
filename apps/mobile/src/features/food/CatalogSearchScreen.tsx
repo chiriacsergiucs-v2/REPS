@@ -26,20 +26,28 @@ export function CatalogSearchScreen({ date, mealSlotId }: { date: CivilDate | nu
       <ScreenHeader title={t('food.catalog.search.title')} art="cauta-un-produs" />
       <CatalogSearch
         onPick={setProduct}
+        showFavourites
         marks={FEATURE_F_008 && accountId !== null ? { accountId, online } : undefined}
       />
       {FEATURE_F_015 ? (
         <Button
           variant="secondary"
+          icon="barcode"
           label={t('food.scan.open')}
           onPress={() => foodRoutes.scan(date ?? today, mealSlotId ?? undefined)}
         />
       ) : null}
       {FEATURE_F_101 ? (
-        <Button variant="secondary" label={tFoodMarks('food.compare.title')} onPress={foodRoutes.compare} />
+        <Button
+          variant="secondary"
+          icon="scale"
+          label={tFoodMarks('food.compare.title')}
+          onPress={foodRoutes.compare}
+        />
       ) : null}
       <Button
         variant="secondary"
+        icon="pencil"
         label={t('food.scan.fallback.enterLabel')}
         onPress={() => foodRoutes.enterLabel(date ?? today, mealSlotId ?? undefined)}
       />

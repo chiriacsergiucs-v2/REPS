@@ -12,9 +12,9 @@ import { tPlan } from '@reps/i18n/food-plan';
 import { tRecipe } from '@reps/i18n/food-recipe';
 import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
-import type { MealPlan, MealPlanInput, MealPlanItemInput } from '@reps/domain-food';
+import type { MealPlan, MealPlanInput, MealPlanItem, MealPlanItemInput } from '@reps/domain-food';
 import { weekStartOf, type Weekday } from '@reps/domain-food/model';
-import { addedItems, PLAN_WEEKDAYS, planSaveInput, type AddMealErrors } from '@reps/app-core/plan';
+import { addedItems, planItemMeta, PLAN_WEEKDAYS, planSaveInput, type AddMealErrors } from '@reps/app-core/plan';
 import type { Uuid } from '@reps/shared/ids';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import {
@@ -28,6 +28,7 @@ import {
   EmptyState,
   FieldError,
   focusFirstInvalid,
+  Icon,
   LoadingState,
   MenuButton,
   NumberField,
@@ -44,6 +45,7 @@ import {
 import { dayItems, itemName, usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
 import { baseCommandMessage, MEASURE_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import { DiscardDialog } from './DiscardDialog.tsx';
+import { PlanBuilderForm, type PlanBuilderScreenProps } from './PlanBuilderScreen.tsx';
 import { mealOptions, NO_TIME_COST, type TimeCostChoice } from '@reps/app-core/time-cost';
 import type { TimeCostFiltersProps } from './TimeCostFilters.tsx';
 import './food.css';
@@ -55,6 +57,8 @@ export interface PlanScreenProps extends FoodContext, PlanAdapters {
   groceryLink?: ReactNode;
   /** The ways to the generator screens (Tasks 318, 320, 322), each only while its feature is enabled. */
   builderLinks?: ReactNode;
+  /** The generator form drawn inside "Plan nou"; absent while no entry that needs no schedule is enabled. */
+  generator?: { variant: 'goal' | 'slots'; recipes: PlanBuilderScreenProps['recipes']; recipeLinks?: ReactNode };
   /** The cook time and cost filters of the add dialog; absent while F-116 is off. */
   Filters?: ComponentType<TimeCostFiltersProps>;
 }
@@ -62,6 +66,8 @@ export interface PlanScreenProps extends FoodContext, PlanAdapters {
 /** A save as sent; `removal` marks one that carries no added meal. */
 type Pending = { input: MealPlanInput; key: string; removal: boolean };
 type PlanItem = MealPlan['items'][number] | MealPlanItemInput;
+
+const MEAL_TONES = ['brand', 'fresh', 'accent'] as const;
 
 export function PlanScreen(props: PlanScreenProps): ReactElement {
   const { accountId, today, online, nav, plans } = props;
@@ -181,10 +187,15 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
   return (
     <div className="screen food">
       <BackControl label={t('action.back')} onPress={() => nav.back(nav.day(today))} />
-      <h1 ref={heading} tabIndex={-1} className="screen__title">
-        {tPlan('food.plan.title')}
-      </h1>
-      {plan?.status === 'draft' ? <StatusTag tone="warn" text={tPlan('food.plan.draft')} /> : null}
+      <div className="card food__plan-hero">
+        <span className="food__plan-hero-icon">
+          <Icon name="calendar" size={24} />
+        </span>
+        {plan?.status === 'draft' ? <StatusTag tone="warn" text={tPlan('food.plan.draft')} /> : null}
+        <h1 ref={heading} tabIndex={-1} className="screen__title">
+          {tPlan('food.plan.title')}
+        </h1>
+      </div>
       {weeks.load.status === 'loading' ? <LoadingState rows={7} /> : null}
       {weeks.load.status === 'error' ? (
         <ReadError text={readFailureText(weeks.load.error)} onRetry={weeks.reload} />
@@ -192,6 +203,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
       {data ? (
         <>
           {items.length === 0 ? <EmptyState text={tPlan('food.plan.weekEmpty')} /> : null}
+          {items.length > 0 ? <h2 className="food__plan-heading">{tPlan('food.plan.days')}</h2> : null}
           {items.length > 0 ? (
             <div role="group" aria-label={tPlan('food.plan.days')} className="food__day-chips">
               <Chip
@@ -209,7 +221,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
               ))}
             </div>
           ) : null}
-          <ul className="food__list food__plan" hidden={items.length === 0}>
+          <ul className="food__plan-week" hidden={items.length === 0}>
             {(items.length === 0 ? [] : shownDay === null ? PLAN_WEEKDAYS : [shownDay]).map((weekday) => {
               const day = t(WEEKDAY_KEY[weekday]);
               const meals = dayItems(items, data.slots, weekday);
@@ -222,16 +234,34 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
                   <span className="food__plan-day">
                     {[day, formatCivilDate(addDays(weekStart, weekday - 1), 'dayMonth')].join(', ')}
                   </span>
-                  {meals.length === 0 ? <span className="food__meta">{tPlan('food.plan.dayEmpty')}</span> : null}
+                  {meals.length === 0 ? (
+                    <div className="food__plan-none">
+                      <span className="row__icon">
+                        <Icon name="calendar" />
+                      </span>
+                      <span className="food__meta">{tPlan('food.plan.dayEmpty')}</span>
+                    </div>
+                  ) : null}
                   {meals.length > 0 ? (
-                    <ul className="food__plan-meals">
+                    <ul className="food__meals">
                       {meals.map((item, index) => {
                         const name = itemName(data, { recipeId: item.recipeId ?? null, foodId: item.foodId ?? null });
                         const named = `${mealNames[index] ?? name}, ${day}`;
                         const remove = removal(item, named);
+                        const at = data.slots.findIndex((s) => s.id === item.mealSlotId);
+                        const tone = MEAL_TONES[Math.max(at, 0) % MEAL_TONES.length] ?? 'brand';
                         return (
-                          <li key={index}>
-                            <span className="food__meta">{name}</span>
+                          <li key={index} className={['food__meal', `food__meal--${tone}`].join(' ')}>
+                            <span className={tone === 'brand' ? 'row__icon' : `row__icon row__icon--${tone}`}>
+                              <Icon name="utensils" />
+                            </span>
+                            <span className="food__meal-text">
+                              <span className="food__meal-slot">
+                                {data.slots[at]?.label ?? tSlot('food.meals.slotNone')}
+                              </span>
+                              <span className="food__meal-name">{name}</span>
+                            </span>
+                            <span className="badge">{planItemMeta(data, item as MealPlanItem, undefined)}</span>
                             {remove ? (
                               <MenuButton
                                 label={t('food.entry.menu', { name: named })}
@@ -256,6 +286,29 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           {blocked && !sent && props.reviewPath !== undefined ? <p>{tPlan('food.plan.deletedSlot')}</p> : null}
           <div className="btn-group btn-group--stack">
             <Button
+              variant="secondary"
+              icon="plus"
+              locked={sent !== null || blocked || busy}
+              onPress={() => {
+                setAdding(true);
+              }}
+            >
+              {tPlan('food.plan.add')}
+            </Button>
+            <div className="btn-group food__plan-pair">
+              {props.reviewPath !== undefined && plan && added.length === 0 ? (
+                <a className="btn btn--secondary" href={nav.href(props.reviewPath)}>
+                  {tPlan('food.plan.review')}
+                </a>
+              ) : null}
+              {/* A draft is activated as saved, so not while meals wait for a save. */}
+              {plan?.status === 'draft' && added.length === 0 && sent === null ? (
+                <Button variant="secondary" locked={busy} onPress={() => void activate(plan)}>
+                  {tPlan('food.plan.activate')}
+                </Button>
+              ) : null}
+            </div>
+            <Button
               variant="primary"
               busy={busy}
               locked={!sent && blocked}
@@ -264,37 +317,34 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
             >
               {tPlan('food.plan.save')}
             </Button>
-            <Button
-              variant="secondary"
-              locked={sent !== null || blocked || busy}
-              onPress={() => {
-                setAdding(true);
-              }}
-            >
-              {tPlan('food.plan.add')}
-            </Button>
-            {/* A draft is activated as saved, so not while meals wait for a save. */}
-            {plan?.status === 'draft' && added.length === 0 && sent === null ? (
-              <Button variant="secondary" locked={busy} onPress={() => void activate(plan)}>
-                {tPlan('food.plan.activate')}
-              </Button>
-            ) : null}
           </div>
-          {/* Ways to other screens: rows with a chevron, after the actions. */}
-          {props.builderLinks && added.length === 0 ? (
-            <section className="card" aria-labelledby="plan-new">
-              <h2 id="plan-new">{tPlan('food.plan.new')}</h2>
-              <div className="list food__more">{props.builderLinks}</div>
+          {plan && added.length === 0 && props.groceryLink ? (
+            <div className="list food__more">{props.groceryLink}</div>
+          ) : null}
+          {props.builderLinks || props.generator ? (
+            // Hidden, not removed, while meals wait for a save: what was typed in the form stays.
+            <section className="card" aria-labelledby="plan-new" hidden={added.length > 0}>
+              <div className="card__header">
+                <h2 id="plan-new" className="card__title">
+                  {tPlan('food.plan.new')}
+                </h2>
+                <span className="food__plan-hero-spark">
+                  <Icon name="star" size={24} />
+                </span>
+              </div>
+              {props.generator ? (
+                <PlanBuilderForm
+                  {...props}
+                  {...props.generator}
+                  grid={false}
+                  planPath={nav.day(today)}
+                  weeks={weeks}
+                  inline
+                />
+              ) : null}
+              {props.builderLinks ? <div className="list food__more">{props.builderLinks}</div> : null}
             </section>
           ) : null}
-          <div className="list food__more">
-            {props.reviewPath !== undefined && plan && added.length === 0 ? (
-              <a className="link link--standalone" href={nav.href(props.reviewPath)}>
-                {tPlan('food.plan.review')}
-              </a>
-            ) : null}
-            {plan && added.length === 0 ? props.groceryLink : null}
-          </div>
           {adding ? (
             <AddMealDialog
               data={data}

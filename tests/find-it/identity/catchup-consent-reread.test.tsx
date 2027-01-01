@@ -17,7 +17,8 @@ describe.each(WIDTHS)('health consent on journal routes at %i px', (width) => {
     const identity = fakeIdentity();
     const { user } = renderApp({ route: '/mancare', width, account: CLIENT, data: { identity } });
     await dayHeading();
-    await user.click(nav().getByRole('link', { name: t('nav.connections') }));
+    await user.click(screen.getByRole('link', { name: t('nav.account') }));
+    await user.click(await screen.findByRole('link', { name: t('nav.connections') }));
     await screen.findByRole('heading', { level: 1, name: t('conn.title') });
     const [consent] = identity.consents;
     if (consent) consent.withdrawnAt = '2026-12-08T09:59:00.000Z' as Instant;

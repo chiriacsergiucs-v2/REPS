@@ -25,6 +25,7 @@ function Shares({ data }: { data: ReturnType<typeof useServices>['data']['consen
           <li key={c.relationshipId}>
             <IconListRow
               icon="shield"
+              iconTone="accent"
               to={href(`/conexiuni/antrenor/${encodeURIComponent(c.relationshipId)}`)}
               label={tS5('overview.access', { trainer: c.trainerName ?? c.trainerEmail })}
               detail={tS5('overview.manage')}

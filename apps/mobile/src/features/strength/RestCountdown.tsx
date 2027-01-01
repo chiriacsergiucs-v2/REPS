@@ -5,7 +5,7 @@ import { t } from '@reps/i18n';
 import type { Instant } from '@reps/shared/time';
 import { AppText, Surface, TextButton, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { useRestEndHaptic, useScreenAwake } from '../../platform/rest-alerts.ts';
 
 export function RestCountdown(props: {
@@ -42,9 +42,20 @@ export function RestCountdown(props: {
         paddingHorizontal: theme.spacing.space4,
       }}
     >
-      <AppText weight="700" shrink>
-        {countdown.done ? t('timer.done') : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
-      </AppText>
+      {countdown.done ? (
+        <AppText weight="700" shrink>
+          {t('timer.done')}
+        </AppText>
+      ) : (
+        <View accessible style={{ flexShrink: 1 }}>
+          <AppText variant="caption" color="muted" weight="700">
+            {t('exercise.pause')}
+          </AppText>
+          <AppText size={22} weight="800">
+            {formatCountdown(countdown.remainingSeconds)}
+          </AppText>
+        </View>
+      )}
       {onAdjust && !countdown.done ? (
         <>
           <TextButton label={t('timer.less')} onPress={() => onAdjust(-15)} />

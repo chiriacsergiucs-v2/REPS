@@ -30,6 +30,7 @@ import {
   Screen,
   StatusBanner,
   Stepper,
+  Surface,
   TextButton,
   useFormFocus,
   useTheme,
@@ -176,9 +177,11 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
   };
 
   // A set is named by its number within the exercise, so a screen reader or voice control picks the right one.
+  const setNumber = (set: PerformedSet): number =>
+    current.sets.filter((s) => s.exerciseId === set.exerciseId).findIndex((s) => s.id === set.id) + 1;
   const setName = (set: PerformedSet): string =>
     t('a11y.setItem', {
-      n: String(current.sets.filter((s) => s.exerciseId === set.exerciseId).findIndex((s) => s.id === set.id) + 1),
+      n: String(setNumber(set)),
       summary: setSummary(set),
       exercise: nameOf(current, set.exerciseId),
     });
@@ -228,15 +231,17 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
-      <HeroImage art="antrenament-incheiat" variant="thumb" />
-      <AppText variant="title">{t('session.title', { date: formatCivilDate(current.sessionDate) })}</AppText>
-      {current.routineName || current.durationSeconds ? (
-        <AppText color="muted">
-          {[current.routineName, durationText(current.durationSeconds)].filter(Boolean).join(' · ')}
-        </AppText>
-      ) : null}
+      <View style={{ alignItems: 'center', gap: theme.spacing.space2 }}>
+        <HeroImage art="antrenament-incheiat" variant="thumb" />
+        <AppText variant="title">{t('session.title', { date: formatCivilDate(current.sessionDate) })}</AppText>
+        {current.routineName || current.durationSeconds ? (
+          <AppText color="muted">
+            {[current.routineName, durationText(current.durationSeconds)].filter(Boolean).join(' · ')}
+          </AppText>
+        ) : null}
+      </View>
 
-      <View style={{ gap: theme.spacing.space2 }}>
+      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
         <AppText variant="caption" color="muted">
           {t('active.date')}
         </AppText>
@@ -257,7 +262,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
             onPress={() => void revise({ sets: current.sets.map(toRevised), sessionDate: dateDraft }, current)}
           />
         ) : null}
-      </View>
+      </Surface>
 
       {conflict ? (
         <ConflictPanel
@@ -299,7 +304,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
             .map((s) => (
               <ListRow
                 key={s.id}
-                title={setSummary(s)}
+                title={[t('session.setNumber', { n: String(setNumber(s)) }), setSummary(s)].join(' · ')}
                 {...(FEATURE_F_050 ? { subtitle: effortText(s) } : {})}
                 trailing={
                   <View style={{ flexDirection: 'row' }}>
@@ -353,7 +358,13 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
       {/* Task 743 mount point: SessionCoaching in client mode, passed by the route file (notes and the client's comments). */}
       <LeaveScope value={slot.hold}>{coaching}</LeaveScope>
 
-      <Button variant="danger" label={t('session.delete')} disabled={busy} onPress={() => setConfirmDelete(true)} />
+      <Button
+        variant="dangerSoft"
+        icon="trash"
+        label={t('session.delete')}
+        disabled={busy}
+        onPress={() => setConfirmDelete(true)}
+      />
       <ConfirmDialog
         open={confirmDelete}
         title={t('session.delete')}

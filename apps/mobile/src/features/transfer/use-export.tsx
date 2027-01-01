@@ -1,7 +1,9 @@
 // The one export cycle of SCR-055: idle, preparing, then nothing to export, failed or handed over, and the status line of
 // each. The three exports supply how their file is built.
 import { t } from '@reps/i18n';
-import { AppText, StatusBanner } from '@reps/ui-native';
+import { AppText, StatusBanner, useTheme, type IconName } from '@reps/ui-native';
+import { View } from 'react-native';
+import { IconBadge } from './shared.tsx';
 import { useCallback, useRef, useState } from 'react';
 
 export type ExportFile = { fileName: string; text: string };
@@ -25,6 +27,21 @@ export function useExport(share: (file: ExportFile) => Promise<boolean>) {
     setState('idle');
   }, []);
   return { state, send, reset };
+}
+
+/** An export card's drawn head: its glyph in a circle beside the title. */
+export function ExportHeading({ icon, tone, title }: { icon: IconName; tone: 'fresh' | 'accent'; title: string }) {
+  const theme = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
+      <IconBadge name={icon} tone={tone} />
+      <View style={{ flex: 1 }}>
+        <AppText accessibilityRole="header" size={18}>
+          {title}
+        </AppText>
+      </View>
+    </View>
+  );
 }
 
 export function ExportStatus({ state, none }: { state: ExportState; none: string }) {

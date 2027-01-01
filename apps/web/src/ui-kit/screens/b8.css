@@ -1,0 +1,148 @@
+/* Screen styles of batch B8 (goals/screens-match-drawings-2027-01-01.md). */
+
+/* SCR-082 plan and SCR-090 meal ideas. */
+.food__plan-hero {
+  position: relative;
+  align-items: flex-start;
+}
+.food__plan-hero .screen__title {
+  margin: 0;
+}
+.food__plan-hero-icon {
+  position: absolute;
+  top: var(--card-padding);
+  right: var(--card-padding);
+  color: var(--focus);
+}
+.food__plan-hero-spark {
+  color: var(--focus);
+}
+.food__plan-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-size);
+  font-weight: 600;
+}
+.food .food__day-chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-block: var(--space-1);
+}
+.food__day-chips > * {
+  flex: none;
+}
+.food .food__day-chips .chip--selected {
+  background: var(--focus);
+  color: var(--brand-ink);
+}
+.food__plan-week,
+.food__meals,
+.food__ideas-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.food__plan-week {
+  gap: var(--space-4);
+}
+.food__plan-week[hidden] {
+  display: none;
+}
+.food__plan-week > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.food__meal,
+.food__plan-none {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.food__meal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.food__plan-none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.food__meal-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.food__meal-slot {
+  color: var(--focus);
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+}
+.food__meal--fresh .food__meal-slot {
+  color: var(--fresh);
+}
+.food__meal--accent .food__meal-slot {
+  color: var(--accent);
+}
+.food__meal-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.food__plan-pair:empty {
+  display: none;
+}
+a.btn.btn--secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
+.food__targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.food__targets > :first-child {
+  grid-column: 1 / -1;
+}
+.food__ideas-hero {
+  text-align: center;
+}
+.food__ideas-hero :is(h1, p) {
+  margin: 0;
+}
+.food__ideas-remaining {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.food__ideas-remaining p {
+  margin: 0;
+  color: var(--focus);
+}
+.food__ideas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.food__ideas-list .food__pills {
+  justify-content: flex-start;
+}
+.food__ideas-list .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.food__ideas-list .food__badge--cost {
+  background: color-mix(in srgb, var(--fresh) 18%, transparent);
+}

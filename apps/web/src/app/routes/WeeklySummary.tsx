@@ -15,7 +15,7 @@ import {
   type StrengthSeriesReads,
   type StrengthWeekReads,
 } from '../../domains/strength/index.ts';
-import { Button, EmptyState, ScreenTitle, HeroImage } from '../../ui-kit/index.ts';
+import { Button, EmptyState, ScreenTitle, HeroImage, Icon } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
@@ -101,23 +101,43 @@ export function WeeklySummary({
   return (
     <section className="weekly">
       <BackButton />
-      <div className="card">
-        <HeroImage art="saptamana" variant="banner" />
-        <ScreenTitle>{t('weekly.title')}</ScreenTitle>
-        <p>{t('weekly.intro')}</p>
+      <div className="card weekly__head">
+        <div className="weekly__top">
+          <div>
+            <p className="weekly__badge">
+              <Icon name="calendar" />
+              {t('weekly.badge')}
+            </p>
+            <ScreenTitle>{t('weekly.title')}</ScreenTitle>
+            <p aria-live="polite" className="weekly__range">
+              {range}
+            </p>
+          </div>
+          <HeroImage art="saptamana" variant="thumb" />
+        </div>
+        <p className="weekly__privacy">
+          <Icon name="lock" />
+          {t('weekly.intro')}
+        </p>
       </div>
       <div role="group" aria-label={t('weekly.title')} className="weekly__nav">
         <Button variant="secondary" icon="chevron-left" onPress={() => goTo(addDays(weekStart, -7))}>
           {t('weekly.previous')}
         </Button>
+        <Button
+          variant="secondary"
+          pressed={weekStart === thisWeek}
+          onPress={() => {
+            // The shown week again reads nothing, so it must not go back to loading.
+            if (weekStart !== thisWeek) goTo(thisWeek);
+          }}
+        >
+          {t('weekly.thisWeek')}
+        </Button>
         <Button variant="secondary" onPress={() => goTo(addDays(weekStart, 7))} locked={weekStart >= thisWeek}>
           {t('weekly.next')}
         </Button>
       </div>
-      <p aria-live="polite" className="weekly__range">
-        {range}
-        {weekStart >= thisWeek ? <span className="weekly__current">{t('weekly.thisWeek')}</span> : null}
-      </p>
       {noData ? <EmptyState text={t('weekly.empty')} /> : null}
       {noData ? null : (
         <>
@@ -144,7 +164,7 @@ export function WeeklySummary({
             }}
           />
           {foodState.status === 'ready' && strengthState.status === 'ready' ? (
-            <Button variant="secondary" onPress={savePicture}>
+            <Button variant="primary" icon="download" onPress={savePicture}>
               {t('weekly.picture.save')}
             </Button>
           ) : null}

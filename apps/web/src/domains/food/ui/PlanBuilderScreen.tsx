@@ -34,7 +34,7 @@ import {
   useDocumentTitle,
   useLoad,
 } from '../../../ui-kit/index.ts';
-import { usePlanWeeks, type PlanAdapters, type PlanData } from './plan-week.ts';
+import { usePlanWeeks, type PlanAdapters, type PlanData, type PlanWeeks } from './plan-week.ts';
 import { baseCommandMessage, decimalText, energyText, shortDate, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 import './food.css';
 
@@ -57,14 +57,9 @@ export interface PlanBuilderScreenProps extends FoodContext, PlanAdapters {
 const DAY_TYPES: ReadonlyArray<DayType> = ['hard', 'easy', 'rest'];
 
 export function PlanBuilderScreen(props: PlanBuilderScreenProps): ReactElement {
-  const { accountId, today, nav, data, planPath, variant } = props;
-  const weeks = usePlanWeeks(props, accountId);
-  const readGoals = useCallback(() => data.getGoals(), [data]);
-  const [goals, reloadGoals] = useLoad<FoodGoal[], { readonly kind: string }>(readGoals);
-  const readSummaries = useCallback(() => props.recipes.listSummaries({ accountId }), [props.recipes, accountId]);
-  const [summaries, reloadSummaries] = useLoad<RecipeSummary[], { readonly kind: string }>(readSummaries);
+  const { nav, planPath, variant } = props;
+  const weeks = usePlanWeeks(props, props.accountId);
   const title = tPlan(PLAN_TITLE_KEY[variant]);
-  const loaded = weeks.load.status === 'ready' ? weeks.load.value : null;
   useDocumentTitle(title);
 
   return (
@@ -75,8 +70,24 @@ export function PlanBuilderScreen(props: PlanBuilderScreenProps): ReactElement {
       </h1>
       {variant === 'slots' ? <p>{tPlan('food.plan.slots.intro')}</p> : null}
       {variant === 'training' ? <p>{tPlan('food.plan.training.intro')}</p> : null}
+      <PlanBuilderForm {...props} weeks={weeks} />
+    </div>
+  );
+}
+
+/** The generator form with its reads. SCR-082 draws it inside "Plan nou" (`inline`) over the weeks it already read. */
+export function PlanBuilderForm(props: PlanBuilderScreenProps & { weeks: PlanWeeks; inline?: boolean }): ReactElement {
+  const { accountId, today, data, weeks } = props;
+  const readGoals = useCallback(() => data.getGoals(), [data]);
+  const [goals, reloadGoals] = useLoad<FoodGoal[], { readonly kind: string }>(readGoals);
+  const readSummaries = useCallback(() => props.recipes.listSummaries({ accountId }), [props.recipes, accountId]);
+  const [summaries, reloadSummaries] = useLoad<RecipeSummary[], { readonly kind: string }>(readSummaries);
+  const loaded = weeks.load.status === 'ready' ? weeks.load.value : null;
+
+  return (
+    <>
       {weeks.load.status === 'loading' || goals.status === 'loading' || summaries.status === 'loading' ? (
-        <LoadingState rows={7} />
+        <LoadingState rows={props.inline ? 3 : 7} />
       ) : null}
       {weeks.load.status === 'error' ? (
         <ReadError text={readFailureText(weeks.load.error)} onRetry={weeks.reload} />
@@ -105,7 +116,7 @@ export function PlanBuilderScreen(props: PlanBuilderScreenProps): ReactElement {
           }
         />
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -113,6 +124,7 @@ type Preview = { draft: DraftPlan; input: MealPlanInput };
 
 function Builder(
   props: PlanBuilderScreenProps & {
+    inline?: boolean;
     loaded: PlanData;
     summaries: ReadonlyMap<RecipeSummary['recipeId'], RecipeSummary>;
     goal: FoodGoal | null;
@@ -242,53 +254,57 @@ function Builder(
     <div className="food__edit">
       {/* While a save is in flight or unconfirmed the inputs are disabled, so they do not look editable. */}
       <fieldset className="choice food__edit" disabled={held}>
-        <ChoiceGroup
-          legend={tPlan('food.plan.generate.week')}
-          value={week}
-          options={[
-            { value: 'this', label: tPlan('food.plan.generate.thisWeek') },
-            { value: 'next', label: tPlan('food.plan.generate.nextWeek') },
-          ]}
-          onChange={(value) =>
-            edit(() => {
-              setWeek(value);
-              // Day types read from the schedule belong to the week they were read for.
-              if (readTrainingWeek && value !== week) {
-                setDayTypes({});
-                setSchedule('loading');
-              }
-            })
-          }
-        />
+        <div className={props.inline ? 'food__edit' : 'card'}>
+          <ChoiceGroup
+            legend={tPlan('food.plan.generate.week')}
+            value={week}
+            options={[
+              { value: 'this', label: tPlan('food.plan.generate.thisWeek') },
+              { value: 'next', label: tPlan('food.plan.generate.nextWeek') },
+            ]}
+            onChange={(value) =>
+              edit(() => {
+                setWeek(value);
+                // Day types read from the schedule belong to the week they were read for.
+                if (readTrainingWeek && value !== week) {
+                  setDayTypes({});
+                  setSchedule('loading');
+                }
+              })
+            }
+          />
 
-        <h2>{tPlan('food.plan.generate.targets')}</h2>
-        {variant === 'goal' ? (
-          goal ? (
-            <p>
-              {tPlan('food.plan.generate.fromGoal', {
-                energy: energyText(goal.energy.value, goal.energy.unit),
-                protein: goal.proteinG === null ? '—' : decimalText(goal.proteinG),
-                carbs: goal.carbohydrateG === null ? '—' : decimalText(goal.carbohydrateG),
-              })}
-            </p>
+          {props.inline && variant !== 'goal' ? null : <h2>{tPlan('food.plan.generate.targets')}</h2>}
+          {variant === 'goal' ? (
+            goal ? (
+              <p>
+                {tPlan('food.plan.generate.fromGoal', {
+                  energy: energyText(goal.energy.value, goal.energy.unit),
+                  protein: goal.proteinG === null ? '—' : decimalText(goal.proteinG),
+                  carbs: goal.carbohydrateG === null ? '—' : decimalText(goal.carbohydrateG),
+                })}
+              </p>
+            ) : (
+              <p>
+                {tPlan('food.plan.generate.noGoal')}{' '}
+                <a className="link" href={nav.href(nav.goals())}>
+                  {tPlan('food.plan.generate.goals')}
+                </a>
+              </p>
+            )
           ) : (
-            <p>
-              {tPlan('food.plan.generate.noGoal')}{' '}
-              <a className="link" href={nav.href(nav.goals())}>
-                {tPlan('food.plan.generate.goals')}
-              </a>
-            </p>
-          )
-        ) : (
-          (['energy', 'protein', 'carbs'] as const).map((field) => (
-            <NumberField
-              key={field}
-              label={tPlan(`food.plan.generate.${field}`)}
-              value={targets[field]}
-              onChange={(raw) => edit(() => setTargets((prev) => ({ ...prev, [field]: raw })))}
-            />
-          ))
-        )}
+            <div className="food__targets">
+              {(['energy', 'protein', 'carbs'] as const).map((field) => (
+                <NumberField
+                  key={field}
+                  label={tPlan(`food.plan.generate.${field}`)}
+                  value={targets[field]}
+                  onChange={(raw) => edit(() => setTargets((prev) => ({ ...prev, [field]: raw })))}
+                />
+              ))}
+            </div>
+          )}
+        </div>
 
         <h2>{tPlan('food.plan.generate.dayTypes')}</h2>
         {schedule === 'loading' ? <LoadingState rows={3} /> : null}
@@ -387,8 +403,12 @@ function Builder(
       <p>{tB3('food.plan.generate.scaled')}</p>
 
       <p role="alert" className="field__error">
-        {error ?? (exists && !saveError ? tPlan('food.plan.generate.exists') : '')}
+        {error ?? (exists && !saveError && !props.inline ? tPlan('food.plan.generate.exists') : '')}
       </p>
+      {/* On the plan screen a stored plan is the usual case, so it is told without an alert. */}
+      {props.inline && exists && !error && !saveError ? (
+        <p className="food__meta">{tPlan('food.plan.generate.exists')}</p>
+      ) : null}
       <Button
         variant={preview ? 'secondary' : 'primary'}
         locked={exists || state === 'saving' || state === 'unconfirmed'}
@@ -450,7 +470,7 @@ function Builder(
         </section>
       ) : null}
       <p role="status">{state === 'saved' ? tPlan('food.plan.generate.saved') : ''}</p>
-      {state === 'saved' ? (
+      {state === 'saved' && !props.inline ? (
         <a className="link link--standalone" href={nav.href(planPath)}>
           {tPlan('food.plan.generate.open')}
         </a>

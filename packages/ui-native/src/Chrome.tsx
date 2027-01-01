@@ -44,7 +44,7 @@ function Raised({
       <View pointerEvents="none" style={{ ...fill, borderRadius: radius, overflow: 'hidden' }}>
         {blurred ? <Blur intensity={Math.min(100, theme.glassBlur * 3)} tint={theme.scheme} style={fill} /> : null}
         <View style={{ ...fill, backgroundColor: theme.colors.surface100, opacity: blurred ? 0.6 : 1 }} />
-        <View style={{ ...fill, backgroundColor: theme.colors.surface200 }} />
+        <View style={{ ...fill, backgroundColor: theme.scheme === 'light' ? '#ffffff' : theme.colors.surface200 }} />
       </View>
       {children}
     </View>
@@ -78,7 +78,7 @@ export function TopBar({ wordmark, accountLabel, onAccount, accountCurrent = fal
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
         <Icon name="dumbbell" size={24} color={theme.colors.brand} />
-        <AppText size={22} weight="800" maxFontSizeMultiplier={1.3}>
+        <AppText size={22} weight="800" color="brand" maxFontSizeMultiplier={1.3}>
           {wordmark}
         </AppText>
       </View>
@@ -93,13 +93,13 @@ export function TopBar({ wordmark, accountLabel, onAccount, accountCurrent = fal
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: MIN_TARGET / 2,
-          borderWidth: accountCurrent ? 2 : 1,
-          borderColor: accountCurrent ? theme.colors.focus : theme.colors.cardBorder,
-          backgroundColor: theme.colors.surface200,
+          borderWidth: 2,
+          borderColor: accountCurrent ? theme.colors.focus : 'transparent',
+          backgroundColor: `${theme.colors.brand}24`,
           opacity: pressed ? 0.6 : 1,
         })}
       >
-        <Icon name="person" size={24} color={accountCurrent ? theme.colors.focus : theme.colors.ink} />
+        <Icon name="person" size={24} color={theme.colors.focus} />
       </Pressable>
     </Raised>
   );
@@ -148,7 +148,7 @@ export function NavBar({ items }: { items: ReadonlyArray<NavItem> }) {
             accessibilityState={{ selected: item.current }}
             onPress={item.onPress}
             style={({ pressed }) => ({
-              // The longest label gets the width the short ones leave, as on the web (five items, ADR-053).
+              // The longest label gets the width the short ones leave, as on the web.
               flexGrow: 1,
               flexShrink: 1,
               paddingHorizontal: 6,
@@ -157,8 +157,6 @@ export function NavBar({ items }: { items: ReadonlyArray<NavItem> }) {
               justifyContent: 'center',
               gap: 2,
               borderRadius: NAV_HEIGHT / 2,
-              borderWidth: 1,
-              borderColor: item.current ? theme.colors.focus : 'transparent',
               overflow: 'hidden',
               opacity: pressed ? 0.7 : 1,
             })}
@@ -173,14 +171,14 @@ export function NavBar({ items }: { items: ReadonlyArray<NavItem> }) {
                   bottom: 0,
                   left: 0,
                   backgroundColor: theme.colors.brand,
-                  opacity: 0.18,
+                  opacity: 0.16,
                 }}
               />
             ) : null}
-            <Icon name={item.icon} size={24} color={item.current ? theme.colors.ink : theme.colors.muted} />
+            <Icon name={item.icon} size={24} color={item.current ? theme.colors.focus : theme.colors.muted} />
             <AppText
               variant="caption"
-              color={item.current ? 'ink' : 'muted'}
+              color={item.current ? 'focus' : 'muted'}
               weight={item.current ? '700' : '500'}
               numberOfLines={1}
               adjustsFontSizeToFit

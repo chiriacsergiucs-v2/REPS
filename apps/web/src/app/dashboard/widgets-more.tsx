@@ -3,11 +3,12 @@
 // Composed in `src/app`, the only place that joins domains (UI-D02). Loaded as one chunk with `client-home-more.tsx`,
 // so the start bundle does not carry it (D-481). Texts: `ro-widgets.ts`.
 import { energySeries } from '@reps/app-core/dashboard-food';
+import { energyLeft } from '@reps/app-core/food-energy-left';
 import {
-  latestExerciseId,
   readExerciseEstimate,
   readRecentNotes,
   readReminderRows,
+  trainedExercises,
 } from '@reps/app-core/dashboard-strength';
 import { useState, type ReactElement } from 'react';
 import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
@@ -21,6 +22,7 @@ import { PlatesDialog } from '../../domains/strength/widgets.ts';
 import {
   Button,
   EmptyState,
+  IconListRow,
   LineChart,
   ListRow,
   readFailureText,
@@ -159,15 +161,68 @@ export function QuickEnergy(): ReactElement | null {
   return linkRow(ctx.nav.href(ctx.nav.energy(ctx.today)), tWidgets('widgets.energy.action'));
 }
 
-/** For a fixed layout (ADR-053), which has no choice of its own: the most recently trained exercise. */
+/** Progress Hub's food row: today's energy against the own goal, and the way to the day. */
+export function FoodRow(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <Loaded
+      key={ctx.today}
+      read={async () => {
+        const [day, goals] = await Promise.all([
+          ctx.data.getFoodDay({ date: ctx.today, accountId: ctx.accountId }),
+          ctx.data.getGoals(),
+        ]);
+        if (!day.ok) return day;
+        if (!goals.ok) return goals;
+        return {
+          ok: true as const,
+          value: energyLeft({ goals: goals.value, date: ctx.today, totals: day.value.totals }),
+        };
+      }}
+    >
+      {(left) => (
+        <ul className="list">
+          <li>
+            <IconListRow
+              icon="utensils"
+              iconTone="fresh"
+              to={ctx.nav.href(ctx.nav.day(ctx.today))}
+              label={t('journal.seeDay')}
+              {...(left
+                ? {
+                    detail: t('food.hero.of', {
+                      logged: left.logged,
+                      goal: left.goal,
+                      unit: t(`food.unit.${left.unit}`),
+                    }),
+                  }
+                : {})}
+            />
+          </li>
+        </ul>
+      )}
+    </Loaded>
+  );
+}
+
+/** For a fixed layout (ADR-053), which has no choice of its own: the two first exercises of the newest session. */
 export function LatestOneRM(): ReactElement | null {
   const ctx = useStrengthContext();
   if (!ctx) return null;
   return (
     <Loaded read={() => ctx.data.listSessions(null, null, 1)}>
       {(sessions) => {
-        const latest = latestExerciseId(sessions);
-        return latest ? <Estimated1RM exerciseId={latest} /> : <EmptyState text={tWidgets('widgets.oneRm.unset')} />;
+        const latest = trainedExercises(sessions).slice(0, 2);
+        return latest.length > 0 ? (
+          <div className="today__tiles progres__records">
+            {latest.map((id) => (
+              <Estimated1RM key={id} exerciseId={id} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState text={tWidgets('widgets.oneRm.unset')} />
+        );
       }}
     </Loaded>
   );

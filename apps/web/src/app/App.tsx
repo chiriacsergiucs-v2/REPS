@@ -179,6 +179,7 @@ function SignInRoute(): ReactElement {
  * notice (SCR-058, LEG-04) and About (SCR-059, ADR-027).
  */
 const ACCOUNT_LINKS: ReadonlyArray<AccountLink> = [
+  ...(__FEATURE_F_020__ ? [{ to: href('/conexiuni'), labelKey: 'nav.connections', group: 'social' } as const] : []),
   ...(__FEATURE_F_023__ ? [{ to: href('/cont/import'), labelKey: 'account.import', group: 'data' } as const] : []),
   ...(__FEATURE_F_060__ ? [{ to: href('/cont/export'), labelKey: 'account.export', group: 'data' } as const] : []),
   ...(__FEATURE_F_126__

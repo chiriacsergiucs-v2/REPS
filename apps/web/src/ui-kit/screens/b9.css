@@ -1,0 +1,199 @@
+/* Screen styles of batch B9 (goals/screens-match-drawings-2027-01-01.md). */
+
+/* SCR-114: the day card, the field rows with their box at the end, the branded preview. */
+.story__energy {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.story__fields .field + .field {
+  border-top: 1px solid var(--card-border);
+}
+.story__fields .checkbox {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+.story__preview-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.story__preview-head > * {
+  margin: 0;
+  font-size: var(--text-caption-size);
+  color: var(--muted);
+}
+.food .food__story {
+  width: 100%;
+  max-width: 24rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+}
+
+/* SCR-063: the head card with its painting, the week pills, the day and workout rows. */
+.weekly__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.weekly__top > div {
+  min-width: 0;
+}
+.weekly__badge,
+.weekly__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+  font-size: var(--text-caption-size);
+}
+.weekly__head .weekly__range {
+  color: var(--focus);
+  font-size: 1.25rem;
+}
+.weekly__privacy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--card-border);
+  color: var(--muted);
+}
+.weekly__nav {
+  display: flex;
+  overflow-x: auto;
+  padding-block: var(--space-1);
+}
+.weekly__nav > .btn-wrap {
+  flex: none;
+}
+.weekly__nav .btn[aria-pressed='true'] {
+  background: var(--brand-tint);
+  color: var(--focus);
+}
+.weekly__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.weekly__header h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.weekly__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+  color: var(--focus);
+}
+.weekly__section--utensils :is(.weekly__icon, .weekly__pill) {
+  background: color-mix(in srgb, var(--fresh) 22%, transparent);
+}
+.weekly__totals--inline {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+}
+.weekly__section .weekly__totals--inline li {
+  border: 0;
+}
+.weekly__totals--inline li + li::before {
+  content: '· ' / '';
+}
+.weekly__days li {
+  align-items: center;
+  min-height: 3rem;
+}
+.weekly__section .weekly__days {
+  border-top: 1px solid var(--card-border);
+}
+.weekly__days .weekly__day::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-end: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--fresh);
+}
+.weekly__session {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.weekly__sessions .icon {
+  color: var(--focus);
+}
+.weekly__meta {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+}
+
+/* SCR-065: the painting head, section headings outside their chart cards, the unit or total pill at the card's corner. */
+.history__head .hero--banner {
+  width: 100%;
+}
+.history__period {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+}
+.history > section.history__part {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.history__chart {
+  position: relative;
+}
+.history__chart .history__total {
+  position: absolute;
+  top: var(--card-padding);
+  inset-inline-end: var(--card-padding);
+  background: var(--brand-tint);
+  font-size: var(--text-caption-size);
+}
+.history__chart .history__total--fresh {
+  background: color-mix(in srgb, var(--fresh) 22%, transparent);
+}
+.history__chart .chart__title {
+  padding-inline-end: 6rem;
+}
+.history__chart .chart__svg circle {
+  fill: var(--surface-200) !important;
+  stroke: var(--brand);
+  stroke-width: 2.5;
+}
+/* The drawing shows the values under each line: the table is open, with no toggle. A browser that cannot force it open
+   keeps the toggle. */
+@supports selector(::details-content) {
+  .history__chart .chart__table summary {
+    display: none;
+  }
+  .history__chart .chart__table::details-content {
+    content-visibility: visible;
+    block-size: auto;
+  }
+}
+.history__chart .chart__table :is(th, td) {
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--card-border);
+  text-align: start;
+}
+.history__chart .chart__table :is(th, td):last-child {
+  text-align: end;
+}

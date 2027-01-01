@@ -37,13 +37,13 @@
   overflow-wrap: break-word;
 }
 .btn--primary {
-  background: linear-gradient(135deg, var(--brand), var(--accent)) border-box;
+  background: var(--gradient-primary) border-box;
+  box-shadow: 0 10px 20px -10px var(--brand);
   color: var(--brand-ink);
-  font-weight: 700;
 }
 .btn--secondary {
-  border-color: var(--focus);
-  background: var(--surface-200);
+  border-color: color-mix(in srgb, var(--brand) 30%, transparent);
+  background: var(--card-fill, var(--surface-200));
   color: var(--focus);
 }
 .btn--text {
@@ -51,7 +51,7 @@
   color: var(--focus);
 }
 .btn--danger {
-  border-color: var(--error);
+  background: color-mix(in srgb, var(--error) 12%, var(--surface-100));
   color: var(--error);
 }
 .btn--icon {
@@ -67,6 +67,7 @@
 .btn[aria-disabled='true']:not([aria-busy='true']) {
   border: 1px dashed var(--control-border);
   background: color-mix(in srgb, var(--muted) 12%, var(--surface-100));
+  box-shadow: none;
   color: var(--muted);
 }
 .btn--text[aria-disabled='true']:not([aria-busy='true']) {
@@ -126,9 +127,10 @@
 }
 .field__label {
   padding: 0;
-  color: var(--ink);
-  font-size: var(--text-body-size);
-  line-height: var(--text-body-line);
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
 }
 .field__row {
   display: flex;
@@ -142,11 +144,12 @@
   min-width: 0;
   min-height: calc(var(--target) + var(--space-1));
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-md);
-  background: var(--surface-200);
+  border: 1px solid var(--field-border);
+  border-radius: 12px;
+  background: var(--card-fill, var(--surface-200));
   color: var(--ink);
   font: inherit;
+  font-size: 1rem;
 }
 /* The picker button inside a date field takes the focus without the field itself matching :focus-visible (A-07). */
 .field__input:focus-within {
@@ -244,20 +247,62 @@ textarea.field__input {
   background: var(--brand-tint);
   font-weight: 600;
 }
-.choice--segmented .choice__option {
+.choice--segmented .choice__option,
+.choice--chips .choice__option {
   position: relative;
   justify-content: center;
   border-radius: var(--radius-pill);
 }
-/* The whole pill is the target: the hidden radio lets the press reach its label. The check and the border show the
-   choice. */
-.choice--segmented input {
+/* The whole pill is the target: the hidden radio lets the press reach its label. */
+:is(.choice--segmented, .choice--chips) input {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   opacity: 0;
   pointer-events: none;
+}
+/* Segmented: one pale track, the chosen option a tinted pill. The fill and the weight show the choice; the check stays
+   in the markup and is not drawn. */
+.choice--segmented .choice__options {
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--card-border);
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--muted) 8%, var(--surface-100));
+}
+.choice--segmented .choice__option {
+  flex: 1 1 auto;
+  min-height: calc(var(--target) - var(--space-1));
+  padding-inline: var(--space-2);
+  border-color: transparent;
+  background: transparent;
+  font-weight: 600;
+}
+.choice--segmented .choice__option--on {
+  background: var(--brand-tint);
+  color: var(--focus);
+  font-weight: 700;
+}
+.choice--segmented .choice__option > .icon {
+  display: none;
+}
+/* Chips: separate pills, the chosen one solid (the day chips of the weekly plan). */
+.choice--chips .choice__option {
+  border-color: var(--card-border);
+  background: var(--card-fill, var(--surface-200));
+  font-weight: 600;
+}
+.choice--chips .choice__option--on {
+  border-color: transparent;
+  background: var(--focus);
+  color: var(--surface-100);
+}
+@media (forced-colors: active) {
+  :is(.choice--segmented, .choice--chips) .choice__option--on {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
 }
 .choice--radios .choice__options {
   flex-direction: column;

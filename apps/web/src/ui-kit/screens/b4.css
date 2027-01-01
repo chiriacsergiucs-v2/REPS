@@ -1,0 +1,214 @@
+/* Screen styles of batch B4 (goals/screens-match-drawings-2027-01-01.md). */
+
+.b4-subtitle {
+  margin: 0;
+  color: var(--muted);
+}
+.b4-head-start {
+  justify-content: flex-start;
+}
+.b4-head-start .hero {
+  border-radius: var(--radius-pill);
+}
+.b4-form form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.b4-form fieldset:not(.choice) {
+  display: flex !important;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.b4-form .btn-wrap:has(> .btn--primary),
+.b4-meal .btn-wrap,
+.b4-template > .btn-wrap,
+section[aria-labelledby='personal-food-list'] > .btn-wrap {
+  align-self: stretch;
+}
+.b4-energy {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--space-2);
+}
+
+/* A food row: name and values, then Editează and Șterge; the summary opens the logging controls under it. */
+.food__list > li.b4-food {
+  position: relative;
+  display: block;
+}
+.b4-food__summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  min-height: var(--target);
+  /* The room of the two actions, which lie over the row's end. */
+  padding-inline-end: 11rem;
+  list-style: none;
+  cursor: pointer;
+}
+.b4-food__summary::-webkit-details-marker {
+  display: none;
+}
+.b4-food__summary > :not(.icon) {
+  grid-column: 1;
+}
+.b4-food__summary > .icon {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--muted);
+}
+.b4-food__details[open] > .b4-food__summary > .icon {
+  transform: rotate(180deg);
+}
+.b4-food__name {
+  font-weight: 700;
+}
+.b4-food__more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+.b4-food__actions {
+  position: absolute;
+  top: var(--space-2);
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+}
+.b4-food__actions .btn {
+  padding-inline: var(--space-2);
+  color: var(--focus);
+}
+.b4-food__actions .b4-food__delete .btn {
+  color: var(--error);
+}
+
+.b4-more {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--target);
+  font-weight: 700;
+}
+.screen > .link.b4-more {
+  align-self: center;
+}
+
+/* Saved meals: the date field on the page, one card per meal. */
+.screen.food > section.b4-plain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.b4-meals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.b4-meal {
+  position: relative;
+}
+.b4-meal > .row__icon {
+  position: absolute;
+  top: var(--card-padding);
+  inset-inline-end: var(--card-padding);
+}
+.b4-meal > .card__title,
+.b4-meal__lines {
+  margin: 0;
+  padding-inline-end: 48px;
+  overflow-wrap: anywhere;
+}
+.b4-meal__lines strong {
+  color: var(--focus);
+}
+.b4-pick__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.b4-pick__energy {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The trainer's foods. */
+.b4-received-head {
+  align-items: center;
+}
+.b4-received-head .hero--banner {
+  width: 192px;
+  aspect-ratio: 5 / 4;
+}
+.b4-chip {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--focus);
+}
+.b4-template__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.b4-template__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.b4-template__text .card__title {
+  margin: 0;
+}
+.b4-values {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--brand-tint);
+}
+.b4-values > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+.b4-values > div + div {
+  border-top: 1px solid var(--card-border);
+}
+.b4-values dt {
+  color: var(--muted);
+}
+.b4-values dd {
+  margin: 0;
+  font-weight: 700;
+}
+.b4-values dd.b4-values__missing {
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 400;
+}
+.b4-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--brand-tint);
+  color: var(--focus);
+}

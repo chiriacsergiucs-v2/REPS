@@ -154,11 +154,14 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   const last = newest ?? null;
   const withNote = noted && unread.has(noted.id) ? noted : null;
   return (
-    <div className="strength__card">
-      <HeroImage
-        art={document.documentElement.dataset.theme === 'femeie' ? 'original-f-work' : 'original-b-work'}
-        variant="banner"
-      />
+    <div className="strength__card strength__start">
+      <div className="strength__start-art">
+        <HeroImage
+          art={document.documentElement.dataset.theme === 'femeie' ? 'original-f-work' : 'original-b-work'}
+          variant="banner"
+        />
+        {current && current.status !== 'unconfirmed' ? <StatusTag tone="info" text={t('workouts.inProgress')} /> : null}
+      </div>
       {draft === 'loading' ? <LoadingState rows={1} /> : null}
       {draft === 'unreadable' ? <ReadError text={t('workouts.draftUnreadable')} /> : null}
       {current && current.status === 'unconfirmed' ? (
@@ -176,15 +179,16 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
         </>
       ) : current ? (
         <>
-          <StatusTag tone="info" text={t('workouts.inProgress')} />
           <p className="strength__cue">{t('workouts.todaySession')}</p>
-          {current.routine ? <h3 className="card__title">{current.routine.name}</h3> : null}
-          <p>
-            {[current.sets.length > 0 ? exercisesText(current.sets) : null, setsText(current.sets.length)]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
-          <Elapsed startedAt={current.startedAt} now={now} />
+          <div className="strength__start-name">
+            {current.routine ? <h3 className="card__title">{current.routine.name}</h3> : null}
+            <p>
+              {[current.sets.length > 0 ? exercisesText(current.sets) : null, setsText(current.sets.length)]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+            <Elapsed startedAt={current.startedAt} now={now} />
+          </div>
           {progress ? (
             <MacroBar
               label={t('workouts.sessionProgress')}
@@ -193,7 +197,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
               tone="fresh"
             />
           ) : null}
-          <a className="btn btn--primary" href={nav.href(nav.active)}>
+          <a className="btn btn--primary strength__resume" href={nav.href(nav.active)}>
             <span className="btn__label">{t('journal.resumeWorkout')}</span>
           </a>
         </>

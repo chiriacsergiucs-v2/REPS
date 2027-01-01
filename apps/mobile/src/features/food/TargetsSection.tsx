@@ -95,6 +95,7 @@ export function TargetsSection({
         </AppText>
       ))}
       <ChoiceGroup
+        layout="chips"
         legend={t('food.targets.nutrient')}
         value={draft.nutrient}
         options={TARGET_NUTRIENTS.map((n) => ({ value: n, label: t(NUTRIENT_LABEL[n]) }))}
@@ -109,6 +110,7 @@ export function TargetsSection({
         {...refused('amount', tAuditW4('form.positive'))}
       />
       <ChoiceGroup
+        layout="chips"
         legend={t('food.targets.weekday')}
         value={draft.weekday}
         options={WEEKDAYS.map((w) => ({
@@ -126,7 +128,7 @@ export function TargetsSection({
       />
       {message ? <StatusBanner tone="error" message={t(message)} /> : null}
       {saved ? <StatusBanner message={t('food.targets.saved')} /> : null}
-      <Button variant="secondary" label={t('food.targets.add')} disabled={busy} onPress={() => once(submit)} />
+      <Button label={t('food.targets.add')} disabled={busy} onPress={() => once(submit)} />
     </View>
   );
 }

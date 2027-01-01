@@ -14,15 +14,24 @@ import {
   updateWizard,
 } from '@reps/domain-transfer';
 import { t } from '@reps/i18n';
-import { AppText, Button, ChoiceGroup, StatusBanner, Checkbox, Card, HeroImage } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, StatusBanner, Checkbox, Card, Icon, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { NoteField } from '../ui.tsx';
 import { ResumePanel, SentImportNotice, WizardDraftKeeper } from './draft.tsx';
 import { pickCsvFile } from '../../platform/files.ts';
 import { applyCsvBytes, markUnreadable } from './csv-file.ts';
 import { utf8Bytes } from './hash.ts';
-import { RawRowsTable, useTransferContext, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
+import { ImportHistorySection } from './import-history.tsx';
+import {
+  IconBadge,
+  RawRowsTable,
+  useTransferContext,
+  WizardActions,
+  WizardPage,
+  type TransferContext,
+} from './shared.tsx';
 import { useWizard } from './wizard-hooks.ts';
 
 const PREVIEW_ROWS = 10; // display only
@@ -36,6 +45,7 @@ export function FileScreen() {
 function FileStep({ ctx }: { ctx: TransferContext }) {
   const state = useWizard(ctx.accountId);
   const router = useRouter();
+  const theme = useTheme();
   const [pasted, setPasted] = useState('');
   const [reading, setReading] = useState(false);
   const { file, format } = state;
@@ -70,32 +80,65 @@ function FileStep({ ctx }: { ctx: TransferContext }) {
       <WizardDraftKeeper ctx={ctx} />
       <ResumePanel ctx={ctx} />
       <SentImportNotice ctx={ctx} />
-      <HeroImage art="import-csv" variant="banner" />
-      <Button
-        variant={file ? 'secondary' : 'primary'}
-        label={t('import.chooseFile')}
-        onPress={() => void choose()}
-        disabled={reading}
-      />
-      <NoteField
-        label={t('import.paste.label')}
-        hint={t('import.paste.hint')}
-        value={pasted}
-        onChangeText={setPasted}
-        minLines={6}
-      />
-      <Button label={t('import.paste.use')} variant="secondary" onPress={applyText} disabled={pasted.trim() === ''} />
-      <AppText variant="caption" color="muted">
-        {t('import.localNote')}
-      </AppText>
-      <AppText variant="caption" color="muted">
-        {t('import.draftNote')}
-      </AppText>
+      <Card>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('import.chooseFile')}
+          accessibilityHint={t('import.pickHint')}
+          accessibilityState={{ disabled: reading }}
+          disabled={reading}
+          onPress={() => void choose()}
+          style={({ pressed }) => ({
+            alignItems: 'center',
+            gap: theme.spacing.space2,
+            paddingVertical: theme.spacing.space6,
+            paddingHorizontal: theme.spacing.space4,
+            borderWidth: 2,
+            borderStyle: 'dashed',
+            borderColor: `${theme.colors.focus}66`,
+            borderRadius: theme.radius.lg,
+            opacity: reading ? 0.4 : pressed ? 0.8 : 1,
+          })}
+        >
+          <IconBadge name="upload" />
+          <AppText size={18} color="focus" weight="600" align="center">
+            {t('import.chooseFile')}
+          </AppText>
+          <AppText variant="caption" color="muted" align="center">
+            {t('import.pickHint')}
+          </AppText>
+        </Pressable>
+        {file ? <AppText weight="600">{file.name}</AppText> : null}
+        {(
+          [
+            ['lock', 'focus', t('import.localNote')],
+            ['file', 'fresh', t('import.draftNote')],
+          ] as const
+        ).map(([icon, tone, note]) => (
+          <View key={icon} style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
+            <Icon name={icon} color={theme.colors[tone]} />
+            <View style={{ flex: 1 }}>
+              <AppText variant="caption" color="muted">
+                {note}
+              </AppText>
+            </View>
+          </View>
+        ))}
+      </Card>
+      <Card>
+        <NoteField
+          label={t('import.paste.label')}
+          hint={t('import.paste.hint')}
+          value={pasted}
+          onChangeText={setPasted}
+          minLines={6}
+        />
+        <Button label={t('import.paste.use')} variant="secondary" onPress={applyText} disabled={pasted.trim() === ''} />
+      </Card>
       {unreadable ? <StatusBanner tone="error" message={t('import.unreadable')} /> : null}
       {file ? (
         <>
           <Card>
-            <AppText>{file.name}</AppText>
             <ChoiceGroup<Delimiter>
               legend={t('import.delimiter')}
               value={format.delimiter}
@@ -132,7 +175,9 @@ function FileStep({ ctx }: { ctx: TransferContext }) {
             />
           </Card>
           {rows.length > 0 || header ? (
-            <RawRowsTable rows={rows} caption={t('import.rawRows')} header={header} />
+            <Card>
+              <RawRowsTable rows={rows} caption={t('import.rawRows')} header={header} />
+            </Card>
           ) : null}
           <WizardActions
             ctx={ctx}
@@ -142,6 +187,7 @@ function FileStep({ ctx }: { ctx: TransferContext }) {
           />
         </>
       ) : null}
+      <ImportHistorySection ctx={ctx} />
     </WizardPage>
   );
 }

@@ -55,8 +55,10 @@ export function ThemeProvider({
 }) {
   const theme = useMemo<NativeTheme>(() => {
     const base = applyDesign(themes[themeId], design);
-    if (accent === 'brand') return base;
-    return { ...base, colors: { ...base.colors, brand: base.colors[accent] } };
+    // The drawings' type is smaller than the token scale (the web does the same in tokens.css).
+    const drawn = { ...base, text: { ...base.text, body: { ...base.text.body, fontSize: 15, lineHeight: 22 } } };
+    if (accent === 'brand') return drawn;
+    return { ...drawn, colors: { ...drawn.colors, brand: drawn.colors[accent] } };
   }, [themeId, accent, design]);
   return (
     <ThemeContext.Provider value={theme}>

@@ -56,7 +56,6 @@ describe.each(WIDTHS)('SCR-030 trainer client list at %i px', (width) => {
       within(bogdan).getByText(t('conn.sharedWithYou', { categories: t('category.food') }), { exact: false }),
     ).toBeTruthy();
     expect(screen.queryByText('Cristi')).toBeNull();
-    const asTrainer = sectionOf(screen.getByRole('heading', { level: 2, name: t('conn.asTrainer') }));
-    expect(within(asTrainer).getByRole('link', { name: t('conn.pending', { n: '1' }) })).toBeTruthy();
+    expect(within(section).getByRole('link', { name: t('conn.pending', { n: '1' }) })).toBeTruthy();
   });
 });

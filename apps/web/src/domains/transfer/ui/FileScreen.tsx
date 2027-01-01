@@ -2,9 +2,9 @@
 // and decoded on this device (C-TR-01); delimiter, date order and decimal mark are three separate choices with none
 // preselected; "Continuă" stays aria-disabled until all three are chosen (UIAC-SCR050-01). Cells are rendered as text
 // only, never as markup or formulas (T-117). The raw table scrolls inside its own labelled region (UIAC-SCR050-03).
-import { useId, useMemo, useState, type ChangeEvent, type ReactElement } from 'react';
+import { useMemo, useState, type ChangeEvent, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { Checkbox, ChoiceGroup, Icon, LoadingState, HeroImage } from '../../../ui-kit/index.ts';
+import { Checkbox, ChoiceGroup, Icon, LoadingState } from '../../../ui-kit/index.ts';
 import {
   decodeCsvText,
   parseCsvText,
@@ -14,8 +14,17 @@ import {
   type Delimiter,
 } from '@reps/domain-transfer/model';
 import { ResumePanel, SentImportNotice } from './DraftKeeper.tsx';
-import { columnName, readFileBytes, sha256Hex, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { EMPTY_MAPPING, updateWizard } from '@reps/domain-transfer';
+import { ImportHistorySection } from './ImportHistory.tsx';
+import {
+  columnName,
+  FilePicker,
+  readFileBytes,
+  sha256Hex,
+  WizardActions,
+  WizardPage,
+  type TransferContext,
+} from './shared.tsx';
+import { EMPTY_MAPPING, updateWizard, type ImportHistory } from '@reps/domain-transfer';
 import { useHeldImport, useWizard } from './wizard-hooks.ts';
 import './transfer.css';
 
@@ -60,10 +69,10 @@ export function RawRowsTable({
   );
 }
 
-export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
+/** `history`: the past imports with their undo; the app passes it, so without it the section is absent. */
+export function FileScreen({ ctx, history }: { ctx: TransferContext; history?: ImportHistory }): ReactElement {
   const state = useWizard(ctx.accountId);
   useHeldImport(ctx, state);
-  const inputId = useId();
   const [reading, setReading] = useState(false);
   const { file, format } = state;
 
@@ -117,32 +126,28 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
     <WizardPage step={1}>
       <ResumePanel ctx={ctx} />
       <SentImportNotice ctx={ctx} />
-      <HeroImage art="import-csv" variant="banner" />
       <div className="card import__file">
-        <label htmlFor={inputId} className="field__label">
-          {t('import.chooseFile')}
-        </label>
-        <input
-          id={inputId}
-          className="import__file-input"
-          type="file"
+        <FilePicker
+          title={t('import.chooseFile')}
+          hint={t('import.pickHint')}
           accept=".csv,text/csv"
           onChange={(event) => void choose(event)}
         />
-        {file ? <p>{file.name}</p> : null}
+        {file ? <p className="import__file-name">{file.name}</p> : null}
+        <p className="import__note">
+          <Icon name="lock" /> <span>{t('import.localNote')}</span>
+        </p>
+        <p className="import__note import__note--draft">
+          <Icon name="file" /> <span>{t('import.draftNote')}</span>
+        </p>
       </div>
-      <p className="import__note">
-        <Icon name="lock" /> {t('import.localNote')}
-      </p>
-      <p className="import__note">
-        <Icon name="notebook" /> {t('import.draftNote')}
-      </p>
       {reading ? <LoadingState rows={1} /> : null}
       {unreadable ? <p role="alert">{t('import.unreadable')}</p> : null}
       {file ? (
         <>
           <div className="card import__fields">
             <ChoiceGroup<Delimiter>
+              appearance="chips"
               legend={t('import.delimiter')}
               value={format.delimiter}
               options={[
@@ -153,6 +158,7 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
               onChange={(delimiter) => updateWizard((s) => ({ format: { ...s.format, delimiter }, fixes: {} }))}
             />
             <ChoiceGroup<DateOrder>
+              appearance="chips"
               legend={t('import.dateOrder')}
               value={format.dateOrder}
               options={[
@@ -163,6 +169,7 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
               onChange={(dateOrder) => updateWizard((s) => ({ format: { ...s.format, dateOrder }, fixes: {} }))}
             />
             <ChoiceGroup<DecimalMark>
+              appearance="chips"
               legend={t('import.decimal')}
               value={format.decimalMark}
               options={[
@@ -191,6 +198,7 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
           />
         </>
       ) : null}
+      {history ? <ImportHistorySection ctx={ctx} history={history} /> : null}
     </WizardPage>
   );
 }

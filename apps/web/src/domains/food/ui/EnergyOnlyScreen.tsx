@@ -203,37 +203,37 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
           }}
         />
       ) : null}
-      <form className="food" noValidate onSubmit={(event) => event.preventDefault()}>
-        <div className="food__row">
-          <div
-            ref={(el) => {
-              fieldRefs.current.labelEnergyValue = el;
-            }}
-          >
-            <NumberField
-              label={t('food.energy.value')}
-              value={draft.labelEnergyValue}
-              onChange={(labelEnergyValue) => !locked && update({ labelEnergyValue })}
-              onBlur={() => setTouchedValue(true)}
-              {...(valueError ? { error: valueError } : {})}
-            />
-          </div>
-          <div
-            ref={(el) => {
-              fieldRefs.current.energyUnit = el;
-            }}
-          >
-            <ChoiceGroup
-              legend={t('food.form.unit')}
-              value={draft.energyUnit}
-              options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
-              onChange={(energyUnit) => !locked && update({ energyUnit })}
-              {...(showAll && problems.energyUnit ? { error: t(problems.energyUnit) } : {})}
-            />
-          </div>
+      <form className="card food b5-energy" noValidate onSubmit={(event) => event.preventDefault()}>
+        <div
+          ref={(el) => {
+            fieldRefs.current.labelEnergyValue = el;
+          }}
+        >
+          <NumberField
+            label={t('food.energy.value')}
+            value={draft.labelEnergyValue}
+            onChange={(labelEnergyValue) => !locked && update({ labelEnergyValue })}
+            onBlur={() => setTouchedValue(true)}
+            {...(draft.energyUnit ? { unitSuffix: t(UNIT_KEY[draft.energyUnit]) } : {})}
+            {...(valueError ? { error: valueError } : {})}
+          />
+        </div>
+        <div
+          ref={(el) => {
+            fieldRefs.current.energyUnit = el;
+          }}
+        >
+          <ChoiceGroup
+            legend={t('food.form.unit')}
+            value={draft.energyUnit}
+            options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
+            onChange={(energyUnit) => !locked && update({ energyUnit })}
+            {...(showAll && problems.energyUnit ? { error: t(problems.energyUnit) } : {})}
+          />
         </div>
         <TextField
           label={t('food.energy.description')}
+          placeholder={t('food.energy.description.placeholder')}
           value={draft.foodName}
           readOnly={locked}
           onChange={(foodName) => update({ foodName })}
@@ -254,29 +254,31 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
               : {})}
           />
         </div>
-        <TextField
-          label={t('food.form.date')}
-          type="date"
-          value={draft.journalDate}
-          readOnly={locked}
-          onChange={(journalDate) => update({ journalDate })}
-          {...(showAll && problems.journalDate ? { error: t(problems.journalDate) } : {})}
-        />
-        {props.DetailsSlot ? (
-          <props.DetailsSlot
-            accountId={accountId}
-            online={online}
-            value={details}
-            onChange={(next) => {
-              if (locked) return;
-              setDirty(true);
-              setTimeError(undefined);
-              setDetails(next);
-            }}
+        <div className="b5-energy__when">
+          {props.DetailsSlot ? (
+            <props.DetailsSlot
+              accountId={accountId}
+              online={online}
+              value={details}
+              onChange={(next) => {
+                if (locked) return;
+                setDirty(true);
+                setTimeError(undefined);
+                setDetails(next);
+              }}
+              readOnly={locked}
+              timeError={timeError}
+            />
+          ) : null}
+          <TextField
+            label={t('food.form.date')}
+            type="date"
+            value={draft.journalDate}
             readOnly={locked}
-            timeError={timeError}
+            onChange={(journalDate) => update({ journalDate })}
+            {...(showAll && problems.journalDate ? { error: t(problems.journalDate) } : {})}
           />
-        ) : null}
+        </div>
         <SaveStatus state={cycle.state} />
         {/* A blocked press announces the problem; the field shows it, so this copy is not drawn twice. */}
         {notice ? (
@@ -298,7 +300,7 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
         </div>
         {entry ? null : (
           <a
-            className="link link--standalone"
+            className="link link--standalone b5-link"
             href={nav.href(`${nav.add({ date: dateOr(draft.journalDate, today) })}&fila=manual`)}
           >
             {t('food.add.label')}

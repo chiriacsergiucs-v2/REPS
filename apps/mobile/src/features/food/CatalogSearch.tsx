@@ -15,9 +15,9 @@ import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tFoodExtras } from '@reps/i18n/food-extras';
 import { tRunC } from '@reps/i18n/run-c';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, Checkbox, TextField } from '@reps/ui-native';
+import { AppText, Button, Checkbox, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { FEATURE_F_100, FEATURE_F_105 } from '../feature-constants.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine } from '../ui.tsx';
@@ -38,10 +38,14 @@ const NO_MARKS = async () => ({ ok: true as const, value: [] });
 export function CatalogSearch({
   onPick,
   marks,
+  showFavourites = false,
 }: {
   onPick: (product: CatalogProduct) => void;
   marks?: CatalogMarks | undefined;
+  /** Lists the favourite products under the card until a search is asked (the search screen). */
+  showFavourites?: boolean;
 }) {
+  const theme = useTheme();
   const [query, setQuery] = useState('');
   const [problem, setProblem] = useState<ReturnType<typeof catalogQueryProblem>>(null);
   const [load, setLoad] = useState<Load>({ kind: 'idle' });
@@ -114,44 +118,28 @@ export function CatalogSearch({
       </AppText>
     ) : null;
 
+  const heading = (text: string) => (
+    <AppText accessibilityRole="header" weight="700">
+      {text}
+    </AppText>
+  );
+  const favouriteSection =
+    shownFavourites.length > 0 ? (
+      <>
+        {heading(tFoodMarks('food.favourite.list'))}
+        {results(shownFavourites)}
+        {attribution(shownFavourites)}
+      </>
+    ) : null;
+
   return (
     <>
-      {marks ? (
-        <Checkbox
-          label={tFoodMarks('food.favourite.only')}
-          checked={onlyFavourites}
-          onChange={(next) => {
-            setOnlyFavourites(next);
-            // Reads again, so a star added from a search result is listed; this screen's own saves still win.
-            if (next) reloadMarks();
-          }}
-        />
-      ) : null}
-      {FEATURE_F_105 ? (
-        <Checkbox
-          label={t('food.catalog.verifiedOnly')}
-          checked={onlyVerified}
-          onChange={(next) => {
-            setOnlyVerified(next);
-            // A shown or pending answer is asked again with the new filter.
-            if (load.kind !== 'idle') search(next);
-          }}
-        />
-      ) : null}
-      {marks && marked.status === 'error' ? <RetryBlock error={marked.error} onRetry={reloadMarks} /> : null}
-      {onlyFavourites ? (
-        <>
-          {marked.status === 'loading' ? <LoadingLine /> : null}
-          {marked.status === 'ready' && shownFavourites.length === 0 ? (
-            <AppText color="muted">{tFoodMarks('food.favourite.none')}</AppText>
-          ) : null}
-          {results(shownFavourites)}
-          {attribution(shownFavourites)}
-        </>
-      ) : (
-        <>
+      {/* One card: the field comes first, the filters narrow it. */}
+      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+        {onlyFavourites ? null : (
           <TextField
             label={t('food.catalog.search.label')}
+            placeholder={t('food.catalog.search.placeholder')}
             value={query}
             onChangeText={setQuery}
             maxLength={CATALOG_QUERY_MAX_LENGTH}
@@ -163,14 +151,53 @@ export function CatalogSearch({
               ? {
                   errorText: t(problem === 'too_short' ? 'food.catalog.search.short' : 'food.catalog.search.manyWords'),
                 }
-              : {})}
+              : { hint: t('food.catalog.search.short') })}
           />
+        )}
+        {marks ? (
+          <Checkbox
+            label={tFoodMarks('food.favourite.only')}
+            checked={onlyFavourites}
+            onChange={(next) => {
+              setOnlyFavourites(next);
+              // Reads again, so a star added from a search result is listed; this screen's own saves still win.
+              if (next) reloadMarks();
+            }}
+          />
+        ) : null}
+        {FEATURE_F_105 ? (
+          <Checkbox
+            label={t('food.catalog.verifiedOnly')}
+            checked={onlyVerified}
+            onChange={(next) => {
+              setOnlyVerified(next);
+              // A shown or pending answer is asked again with the new filter.
+              if (load.kind !== 'idle') search(next);
+            }}
+          />
+        ) : null}
+        {onlyFavourites ? null : (
           <Button label={t('food.catalog.search.submit')} disabled={load.kind === 'loading'} onPress={() => search()} />
+        )}
+      </Surface>
+      {marks && marked.status === 'error' ? <RetryBlock error={marked.error} onRetry={reloadMarks} /> : null}
+      {onlyFavourites ? (
+        <>
+          {marked.status === 'loading' ? <LoadingLine /> : null}
+          {marked.status === 'ready' && shownFavourites.length === 0 ? (
+            <AppText color="muted">{tFoodMarks('food.favourite.none')}</AppText>
+          ) : null}
+          {favouriteSection}
+        </>
+      ) : (
+        <>
+          {showFavourites && load.kind === 'idle' ? favouriteSection : null}
           {load.kind === 'loading' ? <LoadingLine /> : null}
           {load.kind === 'error' ? <RetryBlock error={load.error} onRetry={() => search()} /> : null}
           {load.kind === 'ready' && load.products.length === 0 ? (
             <AppText color="muted">{t('food.catalog.search.none')}</AppText>
           ) : null}
+          {load.kind === 'ready' && load.products.length > 0 ? heading(t('food.catalog.search.results')) : null}
           {load.kind === 'ready' ? results(load.products) : null}
           {load.kind === 'ready' && load.products.length === CATALOG_PAGE ? (
             <AppText color="muted">{t('food.catalog.search.more', { count: String(CATALOG_PAGE) })}</AppText>
@@ -193,30 +220,32 @@ function Result({
 }) {
   const score = nutriScore(product.nutriscoreGrade);
   return (
-    <>
-      <Button
-        variant="secondary"
-        label={[
-          product.name,
-          ...(product.brand ? [product.brand] : []),
-          ...(product.category ? [tFoodExtras(`food.category.${product.category}`)] : []),
-          product.energyKcalPer100g === null
-            ? t('food.catalog.search.noEnergy')
-            : t('food.catalog.search.perHundred', { energy: energyText(product.energyKcalPer100g, 'kcal') }),
-          t(`food.catalog.source.${product.source}`),
-          ...(FEATURE_F_105 && product.verification === 'verified' ? [t('food.catalog.verified')] : []),
-          // A missing grade says "unavailable", never zero (BR-008).
-          ...(FEATURE_F_100
-            ? [
-                score.kind === 'grade'
-                  ? tRunC('food.nutriscore.grade', { grade: score.letter })
-                  : tRunC('food.nutriscore.unavailable'),
-              ]
-            : []),
-        ].join(' · ')}
-        onPress={() => onPick(product)}
-      />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View style={{ flex: 1 }}>
+        <Button
+          variant="secondary"
+          label={[
+            product.name,
+            ...(product.brand ? [product.brand] : []),
+            ...(product.category ? [tFoodExtras(`food.category.${product.category}`)] : []),
+            product.energyKcalPer100g === null
+              ? t('food.catalog.search.noEnergy')
+              : t('food.catalog.search.perHundred', { energy: energyText(product.energyKcalPer100g, 'kcal') }),
+            t(`food.catalog.source.${product.source}`),
+            ...(FEATURE_F_105 && product.verification === 'verified' ? [t('food.catalog.verified')] : []),
+            // A missing grade says "unavailable", never zero (BR-008).
+            ...(FEATURE_F_100
+              ? [
+                  score.kind === 'grade'
+                    ? tRunC('food.nutriscore.grade', { grade: score.letter })
+                    : tRunC('food.nutriscore.unavailable'),
+                ]
+              : []),
+          ].join(' · ')}
+          onPress={() => onPick(product)}
+        />
+      </View>
       {star}
-    </>
+    </View>
   );
 }

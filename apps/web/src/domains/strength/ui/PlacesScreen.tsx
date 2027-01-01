@@ -15,9 +15,7 @@ import {
   Dialog,
   EmptyState,
   Icon,
-  ListRow,
   LoadingState,
-  StatusTag,
   TextField,
   useDocumentTitle,
   useFocusAfterRemoval,
@@ -98,8 +96,14 @@ function TextDialog(props: {
 }
 
 /** The drawn inline form: one field and its button, in its own card. */
-function AddForm(props: { label: string; button: string; onSave: (text: string) => Promise<string | null> }) {
-  const { label, button, onSave } = props;
+function AddForm(props: {
+  label: string;
+  button: string;
+  /** Without its own card, inside a section that is one. */
+  bare?: boolean;
+  onSave: (text: string) => Promise<string | null>;
+}) {
+  const { label, button, bare = false, onSave } = props;
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -124,7 +128,7 @@ function AddForm(props: { label: string; button: string; onSave: (text: string) 
   return (
     <form
       ref={box}
-      className="strength__card"
+      className={bare ? 'strength__pane' : 'strength__card'}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
@@ -306,20 +310,31 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
       ) : null}
       {Array.isArray(places) && places.length === 0 ? <EmptyState text={tPlaces('strength.location.empty')} /> : null}
       {Array.isArray(places) && places.length > 0 ? (
-        <ul className="list">
-          {places.map((place) => {
-            const count = place.equipmentTags.length;
-            const on = place.id === chosen?.id;
-            return (
-              <li key={place.id}>
-                <ListRow
-                  title={place.name}
-                  meta={pluralText(tPlaces('strength.location.tags', { n: String(count) }), count)}
-                  pressed={on}
-                  onPress={() => choose(on ? null : place.id)}
-                  trailing={
-                    <>
-                      {on ? <StatusTag tone="ok" text={tPlaces('strength.location.chosen')} /> : null}
+        <div className="card">
+          <ul className="list">
+            {places.map((place) => {
+              const count = place.equipmentTags.length;
+              const on = place.id === chosen?.id;
+              return (
+                <li key={place.id}>
+                  <div className="row">
+                    <button
+                      type="button"
+                      className="row__main"
+                      aria-pressed={on}
+                      onClick={() => choose(on ? null : place.id)}
+                    >
+                      <span className="row__text">
+                        <span className="b13-places__name">
+                          <span className="row__title">{place.name}</span>
+                          {on ? <span className="badge">{tPlaces('strength.location.chosen')}</span> : null}
+                        </span>{' '}
+                        <span className="row__meta">
+                          {pluralText(tPlaces('strength.location.tags', { n: String(count) }), count)}
+                        </span>
+                      </span>
+                    </button>
+                    <div className="row__trailing">
                       <button
                         type="button"
                         className="btn btn--text btn--icon"
@@ -336,13 +351,17 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
                       >
                         <Icon name="trash" />
                       </button>
-                    </>
-                  }
-                />
-              </li>
-            );
-          })}
-        </ul>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+      <Problem text={problem} />
+      {Array.isArray(places) ? (
+        <AddForm label={tPlaces('strength.location.name')} button={tPlaces('strength.location.add')} onSave={create} />
       ) : null}
       {chosen ? (
         <section className="strength__card" aria-labelledby="place-equipment">
@@ -369,20 +388,15 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
           ) : (
             <p>{tPlaces('strength.location.noTags')}</p>
           )}
-          <p>{tPlaces('strength.location.note')}</p>
+          <p className="strength__cue">{tPlaces('strength.location.note')}</p>
+          <AddForm
+            key={chosen.id}
+            bare
+            label={tPlaces('strength.location.tag')}
+            button={tPlaces('strength.location.addTag')}
+            onSave={(tag) => saveTags(chosen, [...chosen.equipmentTags, tag])}
+          />
         </section>
-      ) : null}
-      <Problem text={problem} />
-      {Array.isArray(places) ? (
-        <AddForm label={tPlaces('strength.location.name')} button={tPlaces('strength.location.add')} onSave={create} />
-      ) : null}
-      {chosen ? (
-        <AddForm
-          key={chosen.id}
-          label={tPlaces('strength.location.tag')}
-          button={tPlaces('strength.location.addTag')}
-          onSave={(tag) => saveTags(chosen, [...chosen.equipmentTags, tag])}
-        />
       ) : null}
       {renaming ? (
         <TextDialog

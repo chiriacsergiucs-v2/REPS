@@ -50,7 +50,9 @@ describe('G-092 focus after a route change to a chunk that is still loading', ()
     render(<App services={{ account: ACCOUNT, now: () => '2026-12-08T10:00:00.000Z' as Instant, data: data() }} />);
     expect(screen.getByRole('heading', { level: 1, name: t('notFound.title') })).toBeTruthy();
     // Awaited act: React retries the suspended render inside the act scope that started it.
-    await act(async () => screen.getByRole('link', { name: t('nav.connections') }).click());
+    await act(async () => screen.getByRole('link', { name: t('nav.account') }).click());
+    const connections = await screen.findByRole('link', { name: t('nav.connections') });
+    await act(async () => connections.click());
     // While the chunk is held, the previous screen is gone (Suspense keyed by path), not kept hidden in place.
     expect(document.querySelector('main h1')).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('main'));

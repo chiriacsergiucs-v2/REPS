@@ -40,6 +40,8 @@ import {
   useFormFocus,
   useTheme,
   HeroImage,
+  Icon,
+  Surface,
 } from '@reps/ui-native';
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -237,20 +239,30 @@ export function ActivityScreen() {
   const list = entries.status === 'ready' ? entries.value : null;
   const names = uniqueNames((list ?? []).map((entry) => entry.kind));
 
+  const card = { padding: theme.spacing.space4 };
+  const half = { flex: 1 };
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
-      <HeroImage art="activitate" variant="thumb" />
-      <AppText variant="title">{tActivity('activity.title')}</AppText>
-      <AppText>{tActivity('activity.intro')}</AppText>
-      <Stepper
-        value={formatCivilDate(date, date === today ? 'dayMonth' : 'long')}
-        previousLabel={t('date.prevDay')}
-        nextLabel={t('date.nextDay')}
-        onPrevious={() => setDate(addDays(date, -1))}
-        onNext={() => setDate(addDays(date, 1))}
-      />
-      {!form ? <Button ref={openerRef('new')} label={tActivity('activity.add')} onPress={() => open(null)} /> : null}
+      <Surface style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4, ...card }}>
+        <HeroImage art="activitate" variant="thumb" />
+        <View style={{ flex: 1 }}>
+          <AppText variant="title">{tActivity('activity.title')}</AppText>
+          <AppText color="muted">{tActivity('activity.intro')}</AppText>
+        </View>
+      </Surface>
+      <Surface style={{ padding: theme.spacing.space2 }}>
+        <Stepper
+          value={formatCivilDate(date, date === today ? 'dayMonth' : 'long')}
+          previousLabel={t('date.prevDay')}
+          nextLabel={t('date.nextDay')}
+          onPrevious={() => setDate(addDays(date, -1))}
+          onNext={() => setDate(addDays(date, 1))}
+        />
+      </Surface>
+      {!form ? (
+        <Button ref={openerRef('new')} icon="plus" label={tActivity('activity.add')} onPress={() => open(null)} />
+      ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {undo ? (
         <ListRow
@@ -259,10 +271,13 @@ export function ActivityScreen() {
         />
       ) : null}
       {form ? (
-        <View style={{ gap: theme.spacing.space2 }}>
-          <AppText ref={headingRef} accessibilityRole="header">
-            {tActivity(form.editing ? 'activity.form.editTitle' : 'activity.form.newTitle')}
-          </AppText>
+        <Surface style={{ gap: theme.spacing.space2, ...card }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.space2 }}>
+            <AppText ref={headingRef} accessibilityRole="header" size={18}>
+              {tActivity(form.editing ? 'activity.form.editTitle' : 'activity.form.newTitle')}
+            </AppText>
+            <Icon name="clock" color={theme.colors.brand} />
+          </View>
           <AppText variant="caption" color="muted">
             {tActivity('activity.field.date')}
           </AppText>
@@ -282,40 +297,55 @@ export function ActivityScreen() {
             onChangeText={(kind) => set({ kind })}
             {...problemOf('kind')}
           />
-          <AppText variant="caption" color="muted">
-            {tActivity('activity.measuresHint')}
-          </AppText>
-          <TextField
-            label={tActivity('activity.field.minutes')}
-            value={form.values.minutes}
-            keyboardType="number-pad"
-            editable={!locked}
-            onChangeText={(minutes) => set({ minutes })}
-            {...problemOf('durationSeconds')}
-          />
-          <TextField
-            label={tActivity('activity.field.seconds')}
-            value={form.values.seconds}
-            keyboardType="number-pad"
-            editable={!locked}
-            onChangeText={(seconds) => set({ seconds })}
-          />
-          <TextField
-            label={tActivity('activity.field.distance')}
-            value={form.values.distance}
-            keyboardType="decimal-pad"
-            editable={!locked}
-            onChangeText={(distance) => set({ distance })}
-            {...problemOf('distanceM')}
-          />
-          <TextField
-            label={tActivity('activity.field.steps')}
-            value={form.values.steps}
-            keyboardType="number-pad"
-            editable={!locked}
-            onChangeText={(steps) => set({ steps })}
-            {...problemOf('steps')}
-          />
+          <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
+            <View style={half}>
+              <TextField
+                label={tActivity('activity.field.minutes')}
+                value={form.values.minutes}
+                keyboardType="number-pad"
+                editable={!locked}
+                onChangeText={(minutes) => set({ minutes })}
+                {...problemOf('durationSeconds')}
+              />
+            </View>
+            <View style={half}>
+              <TextField
+                label={tActivity('activity.field.seconds')}
+                value={form.values.seconds}
+                keyboardType="number-pad"
+                editable={!locked}
+                onChangeText={(seconds) => set({ seconds })}
+              />
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
+            <View style={half}>
+              <TextField
+                label={tActivity('activity.field.distance')}
+                value={form.values.distance}
+                keyboardType="decimal-pad"
+                editable={!locked}
+                onChangeText={(distance) => set({ distance })}
+                {...problemOf('distanceM')}
+              />
+            </View>
+            <View style={half}>
+              <TextField
+                label={tActivity('activity.field.steps')}
+                value={form.values.steps}
+                keyboardType="number-pad"
+                editable={!locked}
+                onChangeText={(steps) => set({ steps })}
+                {...problemOf('steps')}
+              />
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
+            <Icon name="info" color={theme.colors.brand} />
+            <AppText variant="caption" color="muted">
+              {tActivity('activity.measuresHint')}
+            </AppText>
+          </View>
           {measuresProblem ? <StatusBanner tone="error" message={activityProblemText(measuresProblem)} /> : null}
           <NoteField
             label={tAuditW4('activity.noteOptional')}
@@ -351,23 +381,35 @@ export function ActivityScreen() {
           {saveState.kind === 'saving' ? <AppText color="muted">{t('state.saving')}</AppText> : null}
           {saveState.kind === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
           {saveState.kind === 'error' ? <StatusBanner tone="error" message={saveState.message} /> : null}
-          <Button
-            label={t(
-              saveState.kind === 'unconfirmed' ? 'action.retry' : form.editing ? 'action.saveChanges' : 'action.save',
-            )}
-            disabled={saveState.kind === 'saving'}
-            onPress={() => void submit(form)}
-          />
-          <Button
-            variant="secondary"
-            label={t('action.cancel')}
-            disabled={saveState.kind === 'saving'}
-            onPress={close}
-          />
-        </View>
+          <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
+            <View style={half}>
+              <Button
+                label={t(
+                  saveState.kind === 'unconfirmed'
+                    ? 'action.retry'
+                    : form.editing
+                      ? 'action.saveChanges'
+                      : 'action.save',
+                )}
+                disabled={saveState.kind === 'saving'}
+                onPress={() => void submit(form)}
+              />
+            </View>
+            <View style={half}>
+              <Button
+                variant="secondary"
+                label={t('action.cancel')}
+                disabled={saveState.kind === 'saving'}
+                onPress={close}
+              />
+            </View>
+          </View>
+        </Surface>
       ) : null}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.space2 }}>
-        <AppText accessibilityRole="header">{tActivity('activity.listTitle')}</AppText>
+        <AppText accessibilityRole="header" size={18}>
+          {tActivity('activity.listTitle')}
+        </AppText>
         {list && list.length > 0 ? <AppText color="muted">{String(list.length)}</AppText> : null}
       </View>
       {entries.status === 'loading' ? <LoadingLine /> : null}
@@ -378,8 +420,9 @@ export function ActivityScreen() {
           ? list.map((entry, index) => (
               <ListRow
                 key={entry.id}
-                title={entry.kind}
-                subtitle={[measuresText(entry), entry.note ?? ''].filter(Boolean).join(' · ')}
+                icon="clock"
+                title={[entry.kind, measuresText(entry)].filter(Boolean).join(' · ')}
+                {...(entry.note ? { subtitle: entry.note } : {})}
                 trailing={
                   <View style={{ flexDirection: 'row' }}>
                     <IconButton

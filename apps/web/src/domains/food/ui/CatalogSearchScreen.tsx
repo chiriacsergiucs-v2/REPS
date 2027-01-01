@@ -1,7 +1,7 @@
 // SCR-116 Catalog search (Task 251, PT-503; F-005): a name, the products of the local catalog copy that match it, and a
 // choice that opens the label form with the product's values (nothing is saved here). The search is a database read; no
 // catalog provider is called from the device (EN-5, QG-08). Open Food Facts rows carry the ODbL attribution.
-import { BackControl, HeroImage } from '../../../ui-kit/index.ts';
+import { BackControl, HeroImage, Icon } from '../../../ui-kit/index.ts';
 import { useEffect, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
@@ -35,17 +35,18 @@ export function CatalogSearchScreen(props: CatalogSearchScreenProps): ReactEleme
   return (
     <div className="screen food">
       <BackControl label={t('action.back')} onPress={() => nav.back(nav.day(date))} />
-      <div className="screen-header">
+      <div className="food__search-head">
+        <HeroImage art="cauta-un-produs" variant="thumb" />
         <h1 tabIndex={-1} className="screen__title">
           {t('food.catalog.search.title')}
         </h1>
-        <HeroImage art="cauta-un-produs" variant="thumb" />
       </div>
-      <CatalogSearch reads={reads} onPick={onPick} marks={marks} memoryKey="catalog" />
-      <ul className="food__menu-items">
+      <CatalogSearch reads={reads} onPick={onPick} marks={marks} memoryKey="catalog" showFavourites />
+      <ul className="food__search-links">
         {scanPath ? (
           <li>
             <a className="link" href={nav.href(scanPath)}>
+              <Icon name="barcode" />
               {t('food.scan.open')}
             </a>
           </li>
@@ -53,12 +54,14 @@ export function CatalogSearchScreen(props: CatalogSearchScreenProps): ReactEleme
         {comparePath ? (
           <li>
             <a className="link" href={nav.href(comparePath)}>
+              <Icon name="scale" />
               {tFoodMarks('food.compare.title')}
             </a>
           </li>
         ) : null}
         <li>
           <a className="link" href={nav.href(labelPath)}>
+            <Icon name="pencil" />
             {t('food.scan.fallback.enterLabel')}
           </a>
         </li>

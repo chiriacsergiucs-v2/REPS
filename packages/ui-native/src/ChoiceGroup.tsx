@@ -17,8 +17,11 @@ export type ChoiceGroupProps<V extends string> = {
   /** Already translated error text; shown under the options when set. */
   errorText?: string;
   disabled?: boolean;
-  /** `pills` (default) wrap in a row; `stack` draws one full-width row per option, for long labels. */
-  layout?: 'pills' | 'stack';
+  /**
+   * `pills` (default) wrap in a row; `segmented` is the drawn pale track with a tinted chosen pill, for two or three
+   * short options; `chips` are separate pills with a solid chosen one; `stack` draws one full-width row per option.
+   */
+  layout?: 'pills' | 'segmented' | 'chips' | 'stack';
   /** The first option, for moving screen-reader focus to the group. */
   ref?: ComponentProps<typeof Pressable>['ref'];
 };
@@ -35,15 +38,23 @@ export function ChoiceGroup<V extends string>({
   ref,
 }: ChoiceGroupProps<V>) {
   const stack = layout === 'stack';
+  const segmented = layout === 'segmented';
+  const chips = layout === 'chips';
   const theme = useTheme();
+  const row = { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 } as const;
+  const track = {
+    ...row,
+    gap: theme.spacing.space1,
+    padding: theme.spacing.space1,
+    borderRadius: 26,
+    borderWidth: 1,
+    borderColor: theme.colors.cardBorder,
+    backgroundColor: `${theme.colors.muted}14`,
+  } as const;
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={legend} style={{ gap: theme.spacing.space1 }}>
       <AppText>{legend}</AppText>
-      <View
-        style={
-          stack ? { gap: theme.spacing.space1 } : { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }
-        }
-      >
+      <View style={stack ? { gap: theme.spacing.space1 } : segmented ? track : row}>
         {options.map((option, index) => {
           const selected = option.value === value;
           return (
@@ -67,14 +78,24 @@ export function ChoiceGroup<V extends string>({
                 paddingHorizontal: theme.spacing.space4,
                 borderRadius: stack ? theme.radius.md : theme.radius.pill,
                 borderWidth: 1,
-                borderColor: selected ? theme.colors.focus : theme.colors.controlBorder,
-                backgroundColor: theme.colors.surface200,
+                ...(segmented ? { flexGrow: 1 } : {}),
+                borderColor: segmented
+                  ? 'transparent'
+                  : chips
+                    ? selected
+                      ? theme.colors.focus
+                      : theme.colors.cardBorder
+                    : selected
+                      ? theme.colors.focus
+                      : theme.colors.controlBorder,
+                backgroundColor:
+                  chips && selected ? theme.colors.focus : segmented ? 'transparent' : theme.colors.surface200,
                 overflow: 'hidden',
                 opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
               })}
             >
               {/* The web's brand tint (18% of the brand); the solid brand pill is the primary button's. */}
-              {selected ? (
+              {selected && !chips ? (
                 <View
                   pointerEvents="none"
                   style={{
@@ -89,8 +110,12 @@ export function ChoiceGroup<V extends string>({
                 />
               ) : null}
               {/* The mark tells the chosen option apart without colour. */}
-              {selected ? <Icon name="check" color={theme.colors.focus} /> : null}
-              <AppText {...(selected ? { weight: '600' as const } : {})} shrink>
+              {selected && !segmented && !chips ? <Icon name="check" color={theme.colors.focus} /> : null}
+              <AppText
+                {...(selected ? { weight: '700' as const } : {})}
+                color={selected && chips ? 'surface100' : selected && segmented ? 'focus' : 'ink'}
+                shrink
+              >
                 {option.label}
               </AppText>
             </Pressable>

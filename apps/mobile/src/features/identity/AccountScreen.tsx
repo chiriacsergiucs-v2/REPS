@@ -85,6 +85,7 @@ export function AccountScreen({
       {FEATURE_F_124 ? <AccentSection /> : null}
       <RestAlertSetting />
       <List>
+        <ListRow title={t('nav.connections')} onPress={() => router.navigate('/connections')} />
         {setupWizard && consent.view.status === 'given' ? (
           <ListRow title={t('onboarding.again')} onPress={() => setWizard(true)} />
         ) : null}

@@ -10,8 +10,9 @@ import {
   type GoalField,
   type GoalInput,
 } from '@reps/domain-food';
-import { AppText, BackControl, Button, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, HeroImage, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
@@ -25,10 +26,10 @@ import { TargetsSection } from './TargetsSection.tsx';
 import { energyText } from './shared.ts';
 import { emptyGoalDraft, GoalFields, type GoalDraft } from './GoalFields.tsx';
 import { goalMessage } from '@reps/app-core/food';
-import { ScreenHeader } from './ScreenHeader.tsx';
 
 export function GoalsScreen() {
   const { accountId, online, today } = useJournalContext();
+  const theme = useTheme();
   const [goals, setGoals] = useState<FoodGoal[] | null>(null);
   const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -99,25 +100,45 @@ export function GoalsScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <ScreenHeader title={t('food.goals.title')} art="obiective" />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+        <HeroImage art="obiective" variant="thumb" />
+        <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+          <AppText variant="title" accessibilityRole="header">
+            {t('food.goals.title')}
+          </AppText>
+          <AppText variant="caption" color="muted">
+            {t('food.goals.intro')}
+          </AppText>
+        </View>
+      </View>
       {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
-      {goals && !own && !trainer ? <AppText color="muted">{t('food.goals.none')}</AppText> : null}
-      {own ? (
-        <AppText>{t('food.goals.current', { energy: energyText(own.energy.value, own.energy.unit) })}</AppText>
+      <Card>
+        {own ? (
+          <AppText accessibilityRole="header" size={18}>
+            {t('food.goals.current', { energy: energyText(own.energy.value, own.energy.unit) })}
+          </AppText>
+        ) : null}
+        {goals && !own && !trainer ? <AppText color="muted">{t('food.goals.none')}</AppText> : null}
+        {trainer ? (
+          <AppText>
+            {t('food.goals.trainer', { energy: energyText(trainer.energy.value, trainer.energy.unit) })}
+          </AppText>
+        ) : null}
+        <GoalFields draft={draft} today={today} problems={problems} onChange={update} onSubmit={() => once(submit)} />
+        {message ? <StatusBanner tone="error" message={message} /> : null}
+        {saved ? <StatusBanner message={t('food.goals.saved')} /> : null}
+        <Button label={t('food.goals.save')} disabled={busy} onPress={() => once(submit)} />
+      </Card>
+      <Card>
+        <TargetsSection accountId={accountId} onDirty={(on) => mark('target', on)} />
+      </Card>
+      {FEATURE_F_107 ? (
+        <Card>
+          <BudgetSection key={budgetKey} accountId={accountId} onDirty={(on) => mark('budget', on)} />
+        </Card>
       ) : null}
-      {trainer ? (
-        <AppText>{t('food.goals.trainer', { energy: energyText(trainer.energy.value, trainer.energy.unit) })}</AppText>
-      ) : null}
-      <GoalFields draft={draft} today={today} problems={problems} onChange={update} onSubmit={() => once(submit)} />
-      {message ? <StatusBanner tone="error" message={message} /> : null}
-      {saved ? <StatusBanner message={t('food.goals.saved')} /> : null}
-      <Button label={t('food.goals.save')} disabled={busy} onPress={() => once(submit)} />
       {FEATURE_F_106 ? (
         <MealTargetsSection key={accountId} accountId={accountId} onDirty={(on) => mark('meal', on)} />
-      ) : null}
-      <TargetsSection accountId={accountId} onDirty={(on) => mark('target', on)} />
-      {FEATURE_F_107 ? (
-        <BudgetSection key={budgetKey} accountId={accountId} onDirty={(on) => mark('budget', on)} />
       ) : null}
     </Screen>
   );

@@ -1,6 +1,14 @@
 // The from/to range of the food analysis and the nutrition report: its views, its problems and how a read becomes a view,
 // once for the web and the Expo app (ADR-041).
-import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
+import {
+  dailyEnergyAverages,
+  dailyMacroAverages,
+  formatAmount,
+  formatEnergy,
+  macroPeriodTotals,
+  type NutritionReport,
+} from '@reps/domain-food';
+import { formatCivilDate, plural, t, type MessageKey } from '@reps/i18n';
 import type { Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 
@@ -39,4 +47,39 @@ export async function readRange<Rows, Out>(
   const composed = options.compose(rows.value, from, to);
   if (composed.kind === 'invalid') return { phase: 'idle', problem: 'invalid' };
   return composed.kind === 'empty' ? { phase: 'empty', from, to } : { phase: 'ready', from, to, value: composed.value };
+}
+
+export const dayCountText = (n: number): string =>
+  plural(n, {
+    one: t('food.report.dayCount.one'),
+    few: t('food.report.dayCount.few', { n: String(n) }),
+    other: t('food.report.dayCount.other', { n: String(n) }),
+  });
+
+const PERIOD_MACRO = {
+  protein: 'food.report.period.protein',
+  fat: 'food.report.period.fat',
+  carbohydrate: 'food.report.period.carbohydrate',
+} as const satisfies Record<string, MessageKey>;
+
+/** The energy mean and macro totals of a report's period; a macro with no value at all has no line (the table says it). */
+export function periodLines(report: NutritionReport): { label: string; value: string }[] {
+  const energy = dailyEnergyAverages(report.days)
+    .map((line) =>
+      t('food.report.period.perDay', {
+        value: formatEnergy(line.average),
+        unit: t(line.unit === 'kcal' ? 'food.unit.kcal' : 'food.unit.kJ'),
+      }),
+    )
+    .join(' · ');
+  const totals = macroPeriodTotals(report.days);
+  const averages = dailyMacroAverages(report.days);
+  const macros = (['protein', 'fat', 'carbohydrate'] as const).flatMap((macro) => {
+    const sum = totals[macro];
+    const mean = averages[macro];
+    if (!sum || mean === null) return [];
+    const value = t('food.report.period.macro', { total: formatAmount(sum.total), average: formatAmount(mean) });
+    return [{ label: t(PERIOD_MACRO[macro]), value: sum.incomplete ? t('food.report.incomplete', { value }) : value }];
+  });
+  return [...(energy ? [{ label: t('food.report.period.energy'), value: energy }] : []), ...macros];
 }

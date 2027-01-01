@@ -9,6 +9,7 @@
 import { EMPTY_PERSONAL_FOOD, PERSONAL_FOOD_BASES, personalFoodMessage } from '@reps/app-core/food-forms';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
+import { tS4 } from '@reps/i18n/screens-s4';
 import { pendingKey, runWithPending } from '@reps/backend';
 import {
   validatePersonalFood,
@@ -24,6 +25,7 @@ import {
   EmptyState,
   focusFirstInvalid,
   HeroImage,
+  Icon,
   LoadingState,
   NumberField,
   readFailureText,
@@ -42,6 +44,8 @@ export interface PersonalFoodsScreenProps extends FoodContext {
   servings?: FoodServings;
   /** The foods and recipes tabs under the heading (UI-192). */
   tabs?: ReactNode;
+  /** The trainer's foods (SCR-132); absent while F-044 is off. */
+  receivedHref?: string;
 }
 
 /** The empty form: only the energy unit starts on kcal (UI audit 2027-01-01). */
@@ -203,16 +207,23 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
   return (
     <div className="screen food">
       <div className="screen-header">
-        <h1 tabIndex={-1} className="screen__title">
-          {t('food.personal.title')}
-        </h1>
+        <div className="screen-header__text">
+          <h1 tabIndex={-1} className="screen__title">
+            {t('food.personal.title')}
+          </h1>
+          <p className="b4-subtitle">{t('food.personal.subtitle')}</p>
+        </div>
         <HeroImage art="alimente-proprii" variant="thumb" />
       </div>
-      {props.tabs}
-      <section className="card" aria-label={t('food.personal.listLabel')}>
-        {foods.kind === 'ready' && foods.foods.length > 0 ? (
-          <span className="badge">{t('food.personal.count', { count: String(foods.foods.length) })}</span>
-        ) : null}
+      <section className="card" aria-labelledby="personal-food-list">
+        <div className="card__header">
+          <h2 id="personal-food-list" className="card__title">
+            {t('food.personal.listLabel')}
+          </h2>
+          {foods.kind === 'ready' && foods.foods.length > 0 ? (
+            <span className="badge">{t('food.personal.count', { count: String(foods.foods.length) })}</span>
+          ) : null}
+        </div>
         <p role="status">{listMessage?.tone === 'ok' ? listMessage.text : ''}</p>
         {listMessage?.tone === 'error' ? (
           <p role="alert" className="field__error">
@@ -252,47 +263,55 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
         {foods.kind === 'ready' && foods.foods.length > 0 ? (
           <ul className="food__list">
             {foods.foods.slice(0, limit).map((food, index) => (
-              <li key={food.id} className="food__entry">
-                <span className="food__entry-text">{food.name}</span>
-                <span className="food__meta">
-                  {t('food.personal.rowMeta', {
-                    energy: energyText(food.energyValue, food.energyUnit),
-                    basis: t(BASIS_KEY[food.basis]),
-                  })}
-                </span>
-                <div className="food__row">
+              <li key={food.id} className="b4-food">
+                {/* The drawn row is the summary; logging an amount and the servings open under it. */}
+                <details className="b4-food__details">
+                  <summary className="b4-food__summary">
+                    <span className="b4-food__name">{food.name}</span>
+                    <span className="food__meta">
+                      {t('food.personal.rowMeta', {
+                        energy: energyText(food.energyValue, food.energyUnit),
+                        basis: t(BASIS_KEY[food.basis]),
+                      })}
+                    </span>
+                    <Icon name="chevron-down" />
+                  </summary>
+                  <div className="b4-food__more">
+                    <LogAmount sourceId={food.id} ctx={props} source={personalLogSource(food)} />
+                    {__FEATURE_F_030__ && servings ? (
+                      <ServingControls
+                        food={food}
+                        name={foodNames[index] ?? food.name}
+                        servings={servings}
+                        list={servingRows?.filter((row) => row.foodId === food.id) ?? null}
+                        accountId={accountId}
+                        online={online}
+                        onSaved={() => setServingAttempt((n) => n + 1)}
+                        renderLog={(serving) => (
+                          <LogServing source={personalLogSource(food)} serving={serving} ctx={props} />
+                        )}
+                      />
+                    ) : null}
+                  </div>
+                </details>
+                <div className="b4-food__actions">
                   <Button
                     variant="text"
-                    icon="pencil"
                     accessibleName={t('food.personal.editName', { name: foodNames[index] ?? food.name })}
                     onPress={() => startEdit(food)}
                   >
                     {t('food.personal.edit')}
                   </Button>
-                  <Button
-                    variant="text"
-                    icon="trash"
-                    accessibleName={t('food.personal.deleteName', { name: foodNames[index] ?? food.name })}
-                    onPress={() => setRemoving(food)}
-                  >
-                    {t('food.personal.delete')}
-                  </Button>
+                  <span className="b4-food__delete">
+                    <Button
+                      variant="text"
+                      accessibleName={t('food.personal.deleteName', { name: foodNames[index] ?? food.name })}
+                      onPress={() => setRemoving(food)}
+                    >
+                      {t('food.personal.delete')}
+                    </Button>
+                  </span>
                 </div>
-                <LogAmount sourceId={food.id} ctx={props} source={personalLogSource(food)} />
-                {__FEATURE_F_030__ && servings ? (
-                  <ServingControls
-                    food={food}
-                    name={foodNames[index] ?? food.name}
-                    servings={servings}
-                    list={servingRows?.filter((row) => row.foodId === food.id) ?? null}
-                    accountId={accountId}
-                    online={online}
-                    onSaved={() => setServingAttempt((n) => n + 1)}
-                    renderLog={(serving) => (
-                      <LogServing source={personalLogSource(food)} serving={serving} ctx={props} />
-                    )}
-                  />
-                ) : null}
               </li>
             ))}
           </ul>
@@ -303,8 +322,10 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
           </Button>
         ) : null}
       </section>
-      <section className="card" aria-labelledby="personal-food-new">
-        <h2 id="personal-food-new">{editing ? t('food.personal.editTitle') : t('food.personal.formTitle')}</h2>
+      <section className="card b4-form" aria-labelledby="personal-food-new">
+        <h2 id="personal-food-new" className="card__title">
+          {editing ? t('food.personal.editTitle') : t('food.personal.formTitle')}
+        </h2>
         <form
           ref={formRef}
           noValidate
@@ -328,7 +349,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
               onChange={(basis) => update({ basis })}
               {...withError(error('basis'))}
             />
-            <div className="food__row">
+            <div className="b4-energy">
               <NumberField
                 id="personal-food-energy"
                 label={t('food.personal.energyValue')}
@@ -398,6 +419,13 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
           ) : null}
         </form>
       </section>
+      {props.tabs}
+      {props.receivedHref ? (
+        <a className="link b4-more" href={props.receivedHref}>
+          {tS4('received.link')}
+          <Icon name="chevron-right" />
+        </a>
+      ) : null}
       <ConfirmDialog
         open={removing !== null}
         title={t('food.personal.deleteTitle')}

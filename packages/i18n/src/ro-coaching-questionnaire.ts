@@ -15,6 +15,7 @@ export const roCoachingQuestionnaire = {
   'coaching.questionnaire.open': 'Răspunde',
   'coaching.questionnaire.skip': 'Sari peste săptămâna aceasta',
   'coaching.questionnaire.send': 'Trimite răspunsurile',
+  'coaching.questionnaire.placeholder': 'Scrie răspunsul tău aici…',
   'coaching.questionnaire.blankHint': 'Poți lăsa un răspuns gol. Antrenorul nu vede răspunsurile deocamdată.',
   'coaching.questionnaire.saved': 'Răspunsurile au fost salvate.',
   'coaching.questionnaire.blankAll': 'Scrie cel puțin un răspuns sau sari peste.',

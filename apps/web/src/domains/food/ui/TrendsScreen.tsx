@@ -5,7 +5,7 @@
 // Not shown, because no rule or read defines them: the drawing's change against the previous period and its weekly
 // protein averages (the protein follows the same daily moving average). Owner-only, no trainer view.
 import { useEffect, useState, type ReactElement } from 'react';
-import { formatCivilDate, pluralText, t } from '@reps/i18n';
+import { formatCivilDate, formatPercent, pluralText, t } from '@reps/i18n';
 import { tTrends } from '@reps/i18n/trends';
 import { trendRangeText } from '@reps/app-core/food-trends';
 import {
@@ -25,6 +25,7 @@ import {
   Card,
   Chip,
   EmptyState,
+  Icon,
   LoadingState,
   ProgressRing,
   readFailureText,
@@ -40,8 +41,10 @@ function TrendCard(props: {
   unit: string;
   points: TrendSummaryPoints;
   format: (value: Decimal) => string;
+  icon: 'flame' | 'utensils';
+  tone: 'brand' | 'fresh';
 }): ReactElement {
-  const { title, unit, points, format } = props;
+  const { title, unit, points, format, icon, tone } = props;
   // The rows (up to a year of them) are drawn only while the table is shown.
   const [tableOpen, setTableOpen] = useState(false);
   const first = points[0];
@@ -50,8 +53,16 @@ function TrendCard(props: {
   // The drawing is scaled to the totals and their average together.
   const totals = points.flatMap((p) => [p.value, p.average]).sort((a, b) => Number(a) - Number(b));
   return (
-    <Card title={title}>
+    <Card
+      title={title}
+      action={
+        <span className={['b7-icon', `b7-icon--${tone}`].join(' ')}>
+          <Icon name={icon} size={24} />
+        </span>
+      }
+    >
       <Sparkline
+        tone={tone}
         axis={{
           min: `${format(totals[0] ?? first.value)} ${unit}`,
           max: `${format(totals[totals.length - 1] ?? first.value)} ${unit}`,
@@ -80,8 +91,10 @@ function TrendCard(props: {
         })}
       </p>
       <p className="chart__axes">{tTrends('food.trends.legend')}</p>
-      <StatTile label={tTrends('food.trends.average')} value={format(last.average)} unit={unit} />
-      <details className="chart__table" onToggle={(event) => setTableOpen(event.currentTarget.open)}>
+      <div className="b7-average">
+        <StatTile label={tTrends('food.trends.average')} value={format(last.average)} unit={unit} />
+      </div>
+      <details className="chart__table b7-details" onToggle={(event) => setTableOpen(event.currentTarget.open)}>
         <summary>{t('chart.showTable')}</summary>
         <table>
           <caption className="visually-hidden">{table}</caption>
@@ -114,6 +127,20 @@ function Trends({ loaded, range }: { loaded: TrendSummary; range: TrendRange }):
   const bothUnits = loaded.kcal.kind === 'trend' && loaded.kJ.kind === 'trend';
   return (
     <>
+      <Card title={tTrends('food.trends.logged')}>
+        <div className="b7-logged">
+          <div>
+            <p className="b7-count">
+              {pluralText(tTrends('food.trends.loggedOf', { n: String(loaded.loggedDays), total }), range)}
+            </p>
+            <p className="b7-note">{tTrends('food.trends.loggedNote')}</p>
+          </div>
+          <div className="b7-ring">
+            <ProgressRing fraction={loaded.loggedDays / range} tone="exercise" size={96} />
+            <span aria-hidden="true">{formatPercent(Math.round((loaded.loggedDays / range) * 100))}</span>
+          </div>
+        </div>
+      </Card>
       {loaded.enough ? (
         <>
           {(['kcal', 'kJ'] as const).map((unit) => {
@@ -129,6 +156,8 @@ function Trends({ loaded, range }: { loaded: TrendSummary; range: TrendRange }):
                 unit={t(`food.unit.${unit}`)}
                 points={trend.points}
                 format={formatEnergy}
+                icon="flame"
+                tone="brand"
               />
             ) : null;
           })}
@@ -138,21 +167,14 @@ function Trends({ loaded, range }: { loaded: TrendSummary; range: TrendRange }):
               unit={t('food.measure.g')}
               points={loaded.protein.points}
               format={formatAmount}
+              icon="utensils"
+              tone="fresh"
             />
           ) : null}
         </>
       ) : (
         <p>{t('charts.food.notEnough')}</p>
       )}
-      <Card title={tTrends('food.trends.logged')}>
-        <div className="food__row">
-          <ProgressRing fraction={loaded.loggedDays / range} tone="exercise" />
-          <div>
-            <p>{pluralText(tTrends('food.trends.loggedOf', { n: String(loaded.loggedDays), total }), range)}</p>
-            <p>{tTrends('food.trends.loggedNote')}</p>
-          </div>
-        </div>
-      </Card>
     </>
   );
 }
@@ -190,21 +212,26 @@ export function TrendsScreen({ today, reads, range: named, onRange }: TrendsScre
 
   return (
     <section className="screen food" id="food-trends">
-      <h1 tabIndex={-1} className="screen__title">
-        {tTrends('food.trends.title')}
-      </h1>
-      <p>{tTrends('food.trends.intro')}</p>
+      <div className="screen-header__text">
+        <h1 tabIndex={-1} className="screen__title">
+          {tTrends('food.trends.title')}
+        </h1>
+        <p className="b7-note">{tTrends('food.trends.intro')}</p>
+      </div>
+      <div className="b7-period">
+        <span aria-hidden="true">{t('charts.range')}</span>
+        <p aria-live="polite">
+          {t('charts.period', {
+            from: formatCivilDate(addDays(today, 1 - range), 'short'),
+            to: formatCivilDate(today, 'short'),
+          })}
+        </p>
+      </div>
       <div role="group" aria-label={t('charts.range')} className="history__range">
         {TREND_RANGES.map((days) => (
           <Chip key={days} text={trendRangeText(days)} selected={days === range} onPress={() => setRange(days)} />
         ))}
       </div>
-      <p aria-live="polite">
-        {t('charts.period', {
-          from: formatCivilDate(addDays(today, 1 - range), 'short'),
-          to: formatCivilDate(today, 'short'),
-        })}
-      </p>
       {result === null ? <LoadingState rows={3} /> : null}
       {result?.ok ? <Trends loaded={result.value} range={range} /> : null}
       {result && !result.ok ? (

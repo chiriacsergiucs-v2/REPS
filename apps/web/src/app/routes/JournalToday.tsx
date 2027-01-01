@@ -50,7 +50,7 @@ export function JournalToday({ banner = null }: { banner?: ReactNode }): ReactEl
   }, []);
   if (checking) return null;
   return (
-    <div className="screen">
+    <div className="screen today">
       <div className="journal__head">
         <h1 tabIndex={-1} className="screen__title">
           {t('journal.title')}
@@ -58,8 +58,10 @@ export function JournalToday({ banner = null }: { banner?: ReactNode }): ReactEl
         <p>{dayLine(today)}</p>
       </div>
       <ClientHome banner={banner} />
-      {__FEATURE_F_018__ ? <VolumeTile /> : null}
-      {__FEATURE_F_141__ ? <WeightTile /> : null}
+      <div className="today__tiles">
+        {__FEATURE_F_141__ ? <WeightTile /> : null}
+        {__FEATURE_F_018__ ? <VolumeTile /> : null}
+      </div>
       {__FEATURE_F_020__ && __FEATURE_F_021__ ? <TrainerAccess /> : null}
       {__FEATURE_F_109__ || (__FEATURE_F_017__ && __FEATURE_F_018__) ? (
         <div className="card">

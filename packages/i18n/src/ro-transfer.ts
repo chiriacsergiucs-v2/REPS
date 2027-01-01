@@ -23,6 +23,8 @@ export const roTransfer = {
   'import.cancel.keep': 'Continuă importul',
 
   'import.chooseFile': 'Alege fișierul CSV',
+  'import.pickHint': 'Atinge pentru a răsfoi fișierele de pe dispozitiv',
+  'import.past.title': 'Importuri anterioare',
   'import.localNote': 'Fișierul este citit pe acest dispozitiv. Nimic nu se salvează până nu apeși „Importă”.',
   /** proposed here (G-075, D-453): resume the same-device import draft and the result of a resent import. */
   'import.draftNote': 'Ce ai ales rămâne ca ciornă pe acest dispozitiv, ca să poți continua mai târziu.',

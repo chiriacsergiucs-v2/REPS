@@ -9,11 +9,12 @@ import { useRouter } from 'expo-router';
 import { exportHeaders } from '@reps/app-core/transfer';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
-import { AppText, BackControl, Button, Screen, Card, HeroImage } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, Card, HeroImage, useTheme } from '@reps/ui-native';
+import { View } from 'react-native';
 import { shareCsvFile } from '../../platform/files.ts';
 import { FoodExportSection } from './food-export-section.tsx';
 import { JournalExportSection } from './journal-export-section.tsx';
-import { useTransferContext, type TransferContext } from './shared.tsx';
+import { IconBadge, useTransferContext, type TransferContext } from './shared.tsx';
 import { ExportStatus, useExport } from './use-export.tsx';
 
 export function ExportScreen() {
@@ -24,6 +25,7 @@ export function ExportScreen() {
 
 function ExportStep({ ctx }: { ctx: TransferContext }) {
   const router = useRouter();
+  const theme = useTheme();
   const { state, send } = useExport(shareCsvFile);
 
   // UIAC-SCR055-02: the export itself answers "none". No journal read comes first: without consent it would answer empty
@@ -38,17 +40,27 @@ function ExportStep({ ctx }: { ctx: TransferContext }) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
-      <HeroImage art="export-csv" variant="banner" />
-      <AppText accessibilityRole="header" variant="title">
-        {t('export.title')}
-      </AppText>
+      <View style={{ alignItems: 'center', gap: theme.spacing.space2 }}>
+        <HeroImage art="export-csv" variant="thumb" />
+        <AppText accessibilityRole="header" variant="title" align="center">
+          {t('export.title')}
+        </AppText>
+      </View>
       <Card>
-        <AppText>{t('export.scope')}</AppText>
-        <AppText>{t('export.leaves')}</AppText>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.space2 }}>
+          <IconBadge name="dumbbell" />
+          <View style={{ flex: 1, gap: theme.spacing.space2 }}>
+            <AppText>{t('export.scope')}</AppText>
+            <AppText variant="caption" color="muted">
+              {t('export.leaves')}
+            </AppText>
+          </View>
+        </View>
         {state === 'none' ? null : (
           <>
             {ctx.online ? null : <AppText color="muted">{t('export.needsOnline')}</AppText>}
             <Button
+              icon="download"
               label={t('export.send')}
               onPress={() => void send(build)}
               disabled={!ctx.online || state === 'preparing'}

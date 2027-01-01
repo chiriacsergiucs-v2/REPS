@@ -42,14 +42,19 @@ export default function FoodExportSection({ ctx, save }: { ctx: TransferContext;
   return (
     <section className="card export__food" aria-labelledby="export-food-title">
       <h2 id="export-food-title" className="export__title">
-        <Icon name="utensils" />
+        <span className="import__badge import__badge--fresh">
+          <Icon name="utensils" />
+        </span>
         {tFood('exportFood.title')}
       </h2>
       <p>{tFood('exportFood.scope')}</p>
-      <TextField label={tFood('exportFood.from')} type="date" value={from} onChange={setFrom} />
-      <TextField label={tFood('exportFood.to')} type="date" value={to} onChange={setTo} />
+      <div className="export__range">
+        <TextField label={tFood('exportFood.from')} type="date" value={from} onChange={setFrom} />
+        <TextField label={tFood('exportFood.to')} type="date" value={to} onChange={setTo} />
+      </div>
       <Button
-        variant="secondary"
+        variant="primary"
+        icon="download"
         busy={state === 'preparing'}
         onPress={() => void download()}
         {...(reason ? { blockedReason: reason } : {})}

@@ -73,8 +73,11 @@ describe('ScheduleScreen', () => {
     action: t('schedule.action.skip'),
     day: dayName.toLowerCase(),
   });
-  const easy = async () =>
-    fireEvent.press((await screen.findAllByRole('radio', { name: t('schedule.dayType.easy') }))[0] as never);
+  // The day types are radios in the day's sheet.
+  const easy = async () => {
+    await press(changeDay);
+    await fireEvent.press(await screen.findByRole('radio', { name: t('schedule.dayType.easy') }));
+  };
 
   beforeEach(() => mockSchedule.readWeekSchedule.mockImplementation(async () => ok(week())));
 

@@ -98,9 +98,14 @@ describe('Task 897: the weekly picture', () => {
     // The hidden card is left out of the queries, so these are the screen's own texts.
     const shown = screen.getAllByText(/.+/).map((node) => String(node.props.children));
     const start = shown.indexOf(t('weekly.food.heading'));
-    const week = shown[start - 1];
-    expect(week).toContain(formatCivilDate(weekStartOfDate(today), 'dayMonth'));
-    const notLines = [t('weekly.food.heading'), t('weekly.strength.heading'), t('weekly.picture.save')];
+    const week = shown.find((text) => text.includes(formatCivilDate(weekStartOfDate(today), 'dayMonth')));
+    const notLines = [
+      t('weekly.food.heading'),
+      t('weekly.strength.heading'),
+      t('weekly.picture.save'),
+      t('weekly.food.days'),
+      t('weekly.strength.done'),
+    ];
     const lines = shown.slice(start).filter((text) => !notLines.includes(text));
     // Two food units and the three strength counts.
     expect(lines).toHaveLength(5);

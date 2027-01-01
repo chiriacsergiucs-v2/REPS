@@ -19,23 +19,27 @@ import {
   AppText,
   BackControl,
   Button,
+  Card,
   ChoiceGroup,
   ConfirmDialog,
   HeroImage,
   Screen,
   Surface,
+  TextButton,
   TextField,
+  MIN_TARGET,
   useTheme,
 } from '@reps/ui-native';
+import { tS4 } from '@reps/i18n/screens-s4';
 import { useCallback, useState, useRef, type ComponentRef } from 'react';
-import { FlatList, View, TextInput } from 'react-native';
+import { FlatList, Pressable, View, TextInput } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
-import { FEATURE_F_028, FEATURE_F_030 } from '../feature-constants.ts';
+import { FEATURE_F_020, FEATURE_F_028, FEATURE_F_030, FEATURE_F_044 } from '../feature-constants.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { LogServing } from './LogServing.tsx';
 import { RecipeTabs } from './RecipeTabs.tsx';
@@ -81,6 +85,8 @@ function PersonalFoods({
   // The food the form replaces; null while it creates one.
   const [editing, setEditing] = useState<PersonalFood | null>(null);
   const [removing, setRemoving] = useState<PersonalFood | null>(null);
+  // The rows whose servings are open.
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   const [listMessage, setListMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const { message, setMessage, busy, unconfirmed, submit } = useHeldCommand<PersonalFoodInput, PersonalFoodError>({
     key: pendingKey(accountId, 'food_save_personal_food', editing?.id ?? 'new'),
@@ -171,7 +177,7 @@ function PersonalFoods({
         data={foods.status === 'ready' ? foods.value : []}
         keyExtractor={(food) => food.id}
         // The rows also draw the servings, which are read apart from the foods.
-        extraData={[servingRows, online]}
+        extraData={[servingRows, online, opened]}
         contentContainerStyle={{ gap: theme.spacing.space4 }}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
@@ -179,19 +185,24 @@ function PersonalFoods({
           <View style={{ gap: theme.spacing.space4 }}>
             <BackControl label={t('action.back')} onPress={foodRoutes.back} />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
-              <AppText variant="title" accessibilityRole="header" shrink>
-                {t('food.personal.title')}
-              </AppText>
-              <View style={{ marginLeft: 'auto' }}>
-                <HeroImage art="alimente-proprii" variant="thumb" />
+              <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+                <AppText variant="title" accessibilityRole="header">
+                  {t('food.personal.title')}
+                </AppText>
+                <AppText color="muted">{t('food.personal.subtitle')}</AppText>
               </View>
+              <HeroImage art="alimente-proprii" variant="thumb" />
             </View>
-            <RecipeTabs current="foods" />
-            {foods.status === 'ready' && foods.value.length > 0 ? (
-              <AppText variant="caption" color="muted">
-                {t('food.personal.count', { count: String(foods.value.length) })}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}>
+              <AppText accessibilityRole="header" size={18}>
+                {t('food.personal.listLabel')}
               </AppText>
-            ) : null}
+              {foods.status === 'ready' && foods.value.length > 0 ? (
+                <AppText variant="caption" color="muted">
+                  {t('food.personal.count', { count: String(foods.value.length) })}
+                </AppText>
+              ) : null}
+            </View>
             <NoteLine note={listMessage} />
             {foods.status === 'loading' ? <LoadingLine /> : null}
             {foods.status === 'error' ? <RetryBlock error={foods.error} onRetry={reload} /> : null}
@@ -201,119 +212,151 @@ function PersonalFoods({
             {servingLoad.status === 'error' ? <RetryBlock error={servingLoad.error} onRetry={reloadServings} /> : null}
           </View>
         }
-        renderItem={({ item: food }) => (
-          <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
-            <AppText>{food.name}</AppText>
-            <AppText variant="caption" color="muted">
-              {t('food.personal.rowMeta', {
-                energy: energyText(food.energyValue, food.energyUnit),
-                basis: t(BASIS_KEY[food.basis]),
-              })}
-            </AppText>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
-              <Button
-                label={t('food.personal.edit')}
-                accessibilityLabel={t('food.personal.editName', { name: food.name })}
-                variant="secondary"
-                icon="pencil"
-                onPress={() => startEdit(food)}
-              />
-              <Button
-                label={t('food.personal.delete')}
-                accessibilityLabel={t('food.personal.deleteName', { name: food.name })}
-                variant="danger"
-                icon="trash"
-                onPress={() => setRemoving(food)}
-              />
-            </View>
-            {FEATURE_F_030 ? (
-              <ServingControls
-                food={food}
-                list={servingRows?.filter((row) => row.foodId === food.id) ?? null}
-                accountId={accountId}
-                online={online}
-                onSaved={reloadServings}
-                renderLog={(serving) => (
-                  <LogServing
+        renderItem={({ item: food }) => {
+          const open = opened.has(food.id);
+          const meta = t('food.personal.rowMeta', {
+            energy: energyText(food.energyValue, food.energyUnit),
+            basis: t(BASIS_KEY[food.basis]),
+          });
+          return (
+            <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}>
+                {/* The drawn row; a press opens the servings under it. */}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={[food.name, meta].join(', ')}
+                  accessibilityState={{ expanded: open }}
+                  disabled={!FEATURE_F_030}
+                  onPress={() =>
+                    setOpened((prev) => {
+                      const next = new Set(prev);
+                      if (!next.delete(food.id)) next.add(food.id);
+                      return next;
+                    })
+                  }
+                  style={{
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: 120,
+                    minHeight: MIN_TARGET,
+                    justifyContent: 'center',
+                  }}
+                >
+                  <AppText weight="700">{food.name}</AppText>
+                  <AppText variant="caption" color="muted">
+                    {meta}
+                  </AppText>
+                </Pressable>
+                <Button
+                  label={t('food.personal.edit')}
+                  accessibilityLabel={t('food.personal.editName', { name: food.name })}
+                  variant="secondary"
+                  onPress={() => startEdit(food)}
+                />
+                <Button
+                  label={t('food.personal.delete')}
+                  accessibilityLabel={t('food.personal.deleteName', { name: food.name })}
+                  variant="dangerSoft"
+                  onPress={() => setRemoving(food)}
+                />
+              </View>
+              {/* Hidden, not unmounted: a typed serving survives a close. */}
+              <View style={{ gap: theme.spacing.space2, display: open ? 'flex' : 'none' }}>
+                {FEATURE_F_030 ? (
+                  <ServingControls
                     food={food}
-                    serving={serving}
+                    list={servingRows?.filter((row) => row.foodId === food.id) ?? null}
                     accountId={accountId}
                     online={online}
-                    today={today}
-                    zone={zone}
+                    onSaved={reloadServings}
+                    renderLog={(serving) => (
+                      <LogServing
+                        food={food}
+                        serving={serving}
+                        accountId={accountId}
+                        online={online}
+                        today={today}
+                        zone={zone}
+                      />
+                    )}
                   />
-                )}
-              />
-            ) : null}
-          </Surface>
-        )}
+                ) : null}
+              </View>
+            </Surface>
+          );
+        }}
         ListFooterComponent={
           <View style={{ gap: theme.spacing.space4 }}>
-            <AppText accessibilityRole="header">
-              {editing ? t('food.personal.editTitle') : t('food.personal.formTitle')}
-            </AppText>
-            <TextField
-              ref={nameRef}
-              label={t('food.personal.name')}
-              value={draft.name}
-              editable={!unconfirmed}
-              onChangeText={(name) => update({ name })}
-              {...error('name')}
-            />
-            <ChoiceGroup
-              legend={t('food.personal.basis')}
-              value={draft.basis}
-              options={PERSONAL_FOOD_BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
-              disabled={unconfirmed}
-              onChange={(basis) => update({ basis })}
-              {...error('basis')}
-            />
-            <TextField
-              label={t('food.personal.energyValue')}
-              value={draft.energyValue}
-              keyboardType="decimal-pad"
-              editable={!unconfirmed}
-              onChangeText={(energyValue) => update({ energyValue })}
-              {...error('energyValue')}
-            />
-            <ChoiceGroup
-              legend={t('food.personal.energyUnit')}
-              value={draft.energyUnit}
-              options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
-              disabled={unconfirmed}
-              onChange={(energyUnit) => update({ energyUnit })}
-              {...error('energyUnit')}
-            />
-            {MACROS.map(([field, label]) => (
+            <Card title={editing ? t('food.personal.editTitle') : t('food.personal.formTitle')}>
               <TextField
-                key={field}
-                label={t(label)}
-                value={draft[field]}
+                ref={nameRef}
+                label={t('food.personal.name')}
+                value={draft.name}
+                editable={!unconfirmed}
+                onChangeText={(name) => update({ name })}
+                {...error('name')}
+              />
+              <ChoiceGroup
+                legend={t('food.personal.basis')}
+                value={draft.basis}
+                layout="segmented"
+                options={PERSONAL_FOOD_BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
+                disabled={unconfirmed}
+                onChange={(basis) => update({ basis })}
+                {...error('basis')}
+              />
+              <TextField
+                label={t('food.personal.energyValue')}
+                value={draft.energyValue}
                 keyboardType="decimal-pad"
                 editable={!unconfirmed}
-                onChangeText={(value) => update({ [field]: value })}
-                {...error(field)}
+                onChangeText={(energyValue) => update({ energyValue })}
+                {...error('energyValue')}
               />
-            ))}
-            {FEATURE_F_028 ? (
-              <TextField
-                label={t('food.personal.code')}
-                value={draft.code ?? ''}
-                keyboardType="number-pad"
-                editable={!unconfirmed}
-                onChangeText={(code) => update({ code })}
-                {...error('code')}
+              <ChoiceGroup
+                legend={t('food.personal.energyUnit')}
+                value={draft.energyUnit}
+                layout="segmented"
+                options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
+                disabled={unconfirmed}
+                onChange={(energyUnit) => update({ energyUnit })}
+                {...error('energyUnit')}
               />
-            ) : null}
-            <NoteLine note={message} />
-            {draft.basis === null ? <AppText color="muted">{t('food.personal.basisNeeded')}</AppText> : null}
-            <Button
-              label={unconfirmed ? t('action.retry') : t('food.personal.save')}
-              disabled={busy || draft.basis === null}
-              onPress={() => submit(checkedInput)}
-            />
-            {editing && !unconfirmed ? (
-              <Button label={t('food.personal.cancelEdit')} variant="secondary" onPress={() => startEdit(null)} />
+              {MACROS.map(([field, label]) => (
+                <TextField
+                  key={field}
+                  label={t(label)}
+                  value={draft[field]}
+                  keyboardType="decimal-pad"
+                  editable={!unconfirmed}
+                  onChangeText={(value) => update({ [field]: value })}
+                  {...error(field)}
+                />
+              ))}
+              {FEATURE_F_028 ? (
+                <TextField
+                  label={t('food.personal.code')}
+                  value={draft.code ?? ''}
+                  keyboardType="number-pad"
+                  editable={!unconfirmed}
+                  onChangeText={(code) => update({ code })}
+                  {...error('code')}
+                />
+              ) : null}
+              <NoteLine note={message} />
+              {draft.basis === null ? <AppText color="muted">{t('food.personal.basisNeeded')}</AppText> : null}
+              <Button
+                label={unconfirmed ? t('action.retry') : t('food.personal.save')}
+                disabled={busy || draft.basis === null}
+                onPress={() => submit(checkedInput)}
+              />
+              {editing && !unconfirmed ? (
+                <Button label={t('food.personal.cancelEdit')} variant="secondary" onPress={() => startEdit(null)} />
+              ) : null}
+            </Card>
+            <RecipeTabs current="foods" />
+            {FEATURE_F_020 && FEATURE_F_044 ? (
+              <TextButton label={tS4('received.link')} onPress={foodRoutes.received} />
             ) : null}
           </View>
         }

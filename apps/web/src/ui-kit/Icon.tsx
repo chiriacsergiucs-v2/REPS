@@ -3,6 +3,7 @@
 import type { ReactElement } from 'react';
 
 const PATHS = {
+  home: 'M4 10.5L12 4l8 6.5V20h-5v-6H9v6H4z',
   notebook: 'M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M9 7h6M9 11h6M4 7h2M4 12h2M4 17h2',
   bowl: 'M3 11h18a9 9 0 0 1-18 0zM8 20h8M9 7c0-1.5 1-2 1-3M13 7c0-1.5 1-2 1-3',
   dumbbell: 'M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12',

@@ -30,6 +30,8 @@ export const ROUTE_PATHS = {
   foodMeals: '/food/meals',
   foodAnalysis: '/food/analysis',
   foodPersonalFoods: '/food/personal-foods',
+  /** Web RT-129 (SCR-132, F-044): the trainer's foods sent to the client. */
+  foodReceived: '/food/received-templates',
   foodIdeas: '/food/ideas',
   foodRoutines: '/food/routines',
   /** Task 909: the picture of a day or a meal (web RT-73, SCR-114). */
@@ -57,6 +59,8 @@ export const ROUTE_PATHS = {
   foodRecipeBuilder: '/food/recipe-builder',
   foodRecipeLink: '/food/recipe-link',
   foodGrocery: '/food/grocery',
+  /** F-044 the trainer's food templates (web RT-130). */
+  foodTemplatesSent: '/food/templates-sent',
   workouts: '/strength',
   activeWorkout: '/strength/active',
   // Task 746: the rest of the strength screens, pushed over the Workouts tab.
@@ -109,6 +113,7 @@ export const foodRoutes = {
   meals: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodMeals, params: { date } }),
   analysis: () => router.push(ROUTE_PATHS.foodAnalysis),
   personalFoods: () => router.push(ROUTE_PATHS.foodPersonalFoods),
+  received: () => router.push(ROUTE_PATHS.foodReceived),
   ideas: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodIdeas, params: { date } }),
   routines: () => router.push(ROUTE_PATHS.foodRoutines),
   plan: () => router.navigate(ROUTE_PATHS.foodPlan),
@@ -132,6 +137,7 @@ export const foodRoutes = {
   recipeBuilder: (id?: string) => router.push({ pathname: ROUTE_PATHS.foodRecipeBuilder, params: id ? { id } : {} }),
   recipeLink: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRecipeLink, params: { id } }),
   grocery: () => router.push(ROUTE_PATHS.foodGrocery),
+  templatesSent: () => router.push(ROUTE_PATHS.foodTemplatesSent),
   back: () => (router.canGoBack() ? router.back() : router.replace(ROUTE_PATHS.foodDay)),
 };
 

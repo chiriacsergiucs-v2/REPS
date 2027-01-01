@@ -29,6 +29,7 @@ import {
   Button,
   ChoiceGroup,
   DateStepper,
+  Icon,
   ListRow,
   LoadingState,
   useDocumentTitle,
@@ -36,6 +37,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, Problem, type StrengthContext } from './shared.tsx';
 import './strength.css';
+import '../../../ui-kit/screens/b12.css';
 
 type Sheet = { date: CivilDate; action: OverrideAction | null };
 
@@ -193,19 +195,24 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
   );
 
   return (
-    <section className="strength">
+    <section className="strength schedule">
       <h1 tabIndex={-1} className="screen__title">
         {t('schedule.title')}
       </h1>
       <p>{t('schedule.intro')}</p>
-      <DateStepper mode="week" value={weekStart} onChange={setWeekStart} />
-      {weekStart === weekStartOfDate(today) ? (
-        <p className="strength__week">{t('schedule.weekThis')}</p>
-      ) : (
-        <Button variant="text" onPress={() => setWeekStart(weekStartOfDate(today))}>
-          {t('schedule.weekNow')}
-        </Button>
-      )}
+      <div className="card schedule__week">
+        <DateStepper mode="week" value={weekStart} onChange={setWeekStart} />
+        {weekStart === weekStartOfDate(today) ? (
+          <p className="strength__week schedule__pill">
+            <Icon name="calendar" />
+            {t('schedule.weekThis')}
+          </p>
+        ) : (
+          <Button variant="text" icon="calendar" onPress={() => setWeekStart(weekStartOfDate(today))}>
+            {t('schedule.weekNow')}
+          </Button>
+        )}
+      </div>
       {sheet ? null : <Problem text={problem} />}
       {sheet ? null : saveStatus}
       {schedule === 'loading' ? <LoadingState rows={3} /> : null}
@@ -233,9 +240,13 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
               />
               {entry.overrides.map((o) => (
                 <div key={o.action} className="strength__override">
-                  <span className="strength__badge">{t('schedule.override.thisWeek')}</span>
+                  <span className="strength__badge">
+                    <Icon name="info" />
+                    {t('schedule.override.thisWeek')}
+                  </span>
                   <Button
                     variant="text"
+                    icon="close"
                     accessibleName={t('schedule.override.dropNamed', {
                       status: t(`schedule.status.${o.action}`),
                       day: t(weekdayKey(entry.weekday)),
@@ -280,8 +291,13 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
             </h3>
             <ChoiceGroup<DayType>
               legend={t('schedule.dayType.legend', { day: inSentence(t(weekdayKey(sheetDay.weekday))) })}
+              appearance="radios"
               value={sheetDay.day?.dayType ?? null}
-              options={DAY_TYPES.map((type) => ({ value: type, label: t(`schedule.dayType.${type}`) }))}
+              options={DAY_TYPES.map((type) => ({
+                value: type,
+                label: t(`schedule.dayType.${type}`),
+                preview: <span className="schedule__dot" data-daytype={type} />,
+              }))}
               onChange={(type) => void saveDay(sheetDay, type)}
             />
             {sheetDay.overrides.map((o) => (

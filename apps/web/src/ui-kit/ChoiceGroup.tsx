@@ -1,4 +1,5 @@
-// CMP-016 ChoiceGroup: a radiogroup with a visible legend; segmented for short options, stacked radios otherwise.
+// CMP-016 ChoiceGroup: a radiogroup with a visible legend; a segmented track or chips for short options, stacked radios
+// otherwise.
 // `value: null` selects nothing (D-301, BR-038). Arrow keys move and select (WAI-ARIA radio group pattern).
 import { useId, useRef, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import { FieldError } from './FieldError.tsx';
@@ -15,7 +16,7 @@ export interface ChoiceGroupProps<V extends string> {
   error?: string;
   /** The target of an error summary link. */
   id?: string;
-  appearance?: 'segmented' | 'radios';
+  appearance?: 'segmented' | 'chips' | 'radios';
 }
 
 export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>): ReactElement {

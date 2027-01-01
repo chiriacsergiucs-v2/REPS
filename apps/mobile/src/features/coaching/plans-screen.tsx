@@ -22,12 +22,15 @@ import {
   Card,
   ConfirmDialog,
   HeroImage,
+  Icon,
   Screen,
   StatusBanner,
   TextField,
+  useTheme,
 } from '@reps/ui-native';
 import { router, usePreventRemove } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { View } from 'react-native';
 import { confirmDiscard } from '../confirm-discard.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { planAssignHref } from '../routes.ts';
@@ -51,6 +54,7 @@ function Plans({ accountId }: { accountId: AccountId }) {
   const [removing, setRemoving] = useState<CoachingPlan | null>(null);
   const [dirty, setDirty] = useState(false);
   const command = usePlanCommand(accountId);
+  const theme = useTheme();
 
   /** Typed input is dropped only on a yes. */
   const leaving = (next: () => void): void => {
@@ -93,48 +97,70 @@ function Plans({ accountId }: { accountId: AccountId }) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
-      <HeroImage art="planuri-de-antrenament" variant="banner" />
-      <AppText accessibilityRole="header" variant="title">
-        {tS4('plans.title')}
-      </AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+        <HeroImage art="planuri-de-antrenament" variant="thumb" />
+        <View style={{ flex: 1 }}>
+          <AppText accessibilityRole="header" variant="title">
+            {tS4('plans.title')}
+          </AppText>
+        </View>
+      </View>
       {plans.status === 'loading' ? <LoadingLine /> : null}
       {plans.status === 'error' ? <RetryBlock error={plans.error} onRetry={reload} /> : null}
       {plans.status === 'ready' && plans.value.length === 0 ? <AppText>{tS4('plans.empty')}</AppText> : null}
       {plans.status === 'ready'
         ? plans.value.map((plan) => (
             <Card key={plan.id}>
-              <AppText accessibilityRole="header">{plan.name}</AppText>
-              {plan.updatedAt ? (
-                <AppText variant="caption" color="muted">
-                  {tS4('plans.updated', { datetime: formatDateTime(plan.updatedAt) })}
-                </AppText>
-              ) : null}
-              <AppText variant="caption" color="muted">
-                {tS4('plans.summary', {
-                  count: String(plan.content.exercises.length),
-                  version: String(plan.version),
-                })}
-              </AppText>
-              <Button
-                variant="secondary"
-                label={tS4('plans.assign')}
-                accessibilityLabel={tS4('plans.assignAccessible', { plan: plan.name })}
-                onPress={() => router.push(planAssignHref(plan.id))}
-              />
-              <Button
-                variant="secondary"
-                icon="pencil"
-                label={tS4('plans.edit')}
-                accessibilityLabel={tS4('plans.editAccessible', { plan: plan.name })}
-                onPress={() => open(plan)}
-              />
-              <Button
-                variant="danger"
-                icon="trash"
-                label={tS4('plans.delete')}
-                accessibilityLabel={tS4('plans.deleteAccessible', { plan: plan.name })}
-                onPress={() => setRemoving(plan)}
-              />
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.space2 }}>
+                <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+                  {plan.updatedAt ? (
+                    <AppText variant="caption" color="muted">
+                      {tS4('plans.updated', { datetime: formatDateTime(plan.updatedAt) })}
+                    </AppText>
+                  ) : null}
+                  <AppText accessibilityRole="header" size={18}>
+                    {plan.name}
+                  </AppText>
+                  <AppText variant="caption" color="muted">
+                    {tS4('plans.summary', {
+                      count: String(plan.content.exercises.length),
+                      version: String(plan.version),
+                    })}
+                  </AppText>
+                </View>
+                <View
+                  style={{
+                    borderRadius: theme.radius.pill,
+                    padding: theme.spacing.space2 + theme.spacing.space1,
+                    backgroundColor: `${theme.colors.brand}1a`,
+                  }}
+                >
+                  <Icon name="list" color={theme.colors.brand} />
+                </View>
+              </View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+                <Button
+                  variant="secondary"
+                  icon="person"
+                  label={tS4('plans.assign')}
+                  accessibilityLabel={tS4('plans.assignAccessible', { plan: plan.name })}
+                  onPress={() => router.push(planAssignHref(plan.id))}
+                />
+                <Button
+                  variant="secondary"
+                  icon="pencil"
+                  label={tS4('plans.edit')}
+                  accessibilityLabel={tS4('plans.editAccessible', { plan: plan.name })}
+                  onPress={() => open(plan)}
+                />
+                <Button
+                  variant="dangerSoft"
+                  icon="trash"
+                  label={tS4('plans.delete')}
+                  accessibilityLabel={tS4('plans.deleteAccessible', { plan: plan.name })}
+                  onPress={() => setRemoving(plan)}
+                />
+              </View>
             </Card>
           ))
         : null}
@@ -199,6 +225,7 @@ function PlanForm({ plan, accountId, onClose, onSaved, onDirty, onOutdated }: Fo
   const [draft, setDraft] = useState(initial);
   const [problems, setProblems] = useState<PlanProblem[]>([]);
   const command = usePlanCommand(accountId);
+  const theme = useTheme();
 
   /** Every change goes through here, so the screen knows there is something to lose. */
   const change = (next: PlanDraft): void => {
@@ -253,28 +280,65 @@ function PlanForm({ plan, accountId, onClose, onSaved, onDirty, onOutdated }: Fo
         const n = String(index + 1);
         return (
           // Rows have no id of their own; they are added at the end and removed by position.
-          <Card key={index}>
-            <AppText accessibilityRole="header">{tS4('plans.exercise', { n })}</AppText>
+          <View
+            key={index}
+            style={{
+              gap: theme.spacing.space2,
+              padding: theme.spacing.space4,
+              borderRadius: theme.radius.lg,
+              backgroundColor: `${theme.colors.muted}14`,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: theme.spacing.space2,
+              }}
+            >
+              <AppText accessibilityRole="header" color="focus">
+                {tS4('plans.exercise', { n })}
+              </AppText>
+              {draft.exercises.length > 1 ? (
+                <Button
+                  variant="dangerSoft"
+                  icon="close"
+                  label={tS4('plans.removeExercise', { n })}
+                  onPress={() => {
+                    setProblems([]);
+                    change({ ...draft, exercises: draft.exercises.filter((_, i) => i !== index) });
+                  }}
+                />
+              ) : null}
+            </View>
             <TextField
               label={tS4('plans.exerciseName')}
               value={exercise.name}
               onChangeText={(name) => row(index, { name })}
               {...error('exercises', index)}
             />
-            <TextField
-              label={tS4('plans.sets')}
-              keyboardType="number-pad"
-              value={exercise.sets}
-              onChangeText={(sets) => row(index, { sets })}
-              {...error('sets', index)}
-            />
-            <TextField
-              label={tS4('plans.reps')}
-              keyboardType="number-pad"
-              value={exercise.reps}
-              onChangeText={(reps) => row(index, { reps })}
-              {...error('reps', index)}
-            />
+            <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
+              <View style={{ flex: 1 }}>
+                <TextField
+                  label={tS4('plans.sets')}
+                  keyboardType="number-pad"
+                  value={exercise.sets}
+                  onChangeText={(sets) => row(index, { sets })}
+                  {...error('sets', index)}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <TextField
+                  label={tS4('plans.reps')}
+                  keyboardType="number-pad"
+                  value={exercise.reps}
+                  onChangeText={(reps) => row(index, { reps })}
+                  {...error('reps', index)}
+                />
+              </View>
+            </View>
             <TextField
               label={tS4('plans.load')}
               keyboardType="decimal-pad"
@@ -282,22 +346,13 @@ function PlanForm({ plan, accountId, onClose, onSaved, onDirty, onOutdated }: Fo
               onChangeText={(loadKg) => row(index, { loadKg })}
               {...error('loadKg', index)}
             />
-            {draft.exercises.length > 1 ? (
-              <Button
-                variant="danger"
-                label={tS4('plans.removeExercise', { n })}
-                onPress={() => {
-                  setProblems([]);
-                  change({ ...draft, exercises: draft.exercises.filter((_, i) => i !== index) });
-                }}
-              />
-            ) : null}
-          </Card>
+          </View>
         );
       })}
       {draft.exercises.length < PLAN_EXERCISES_MAX ? (
         <Button
           variant="secondary"
+          icon="plus"
           label={tS4('plans.addExercise')}
           onPress={() => change({ ...draft, exercises: [...draft.exercises, EMPTY_PLAN_EXERCISE] })}
         />
@@ -310,7 +365,7 @@ function PlanForm({ plan, accountId, onClose, onSaved, onDirty, onOutdated }: Fo
         {...error('note')}
       />
       {command.message ? <StatusBanner tone={command.message.tone} message={command.message.text} /> : null}
-      <Button label={tS4('plans.save')} disabled={command.busy} onPress={() => void submit()} />
+      <Button icon="check" label={tS4('plans.save')} disabled={command.busy} onPress={() => void submit()} />
       <Button variant="secondary" label={tS4('plans.cancel')} onPress={onClose} />
     </Card>
   );

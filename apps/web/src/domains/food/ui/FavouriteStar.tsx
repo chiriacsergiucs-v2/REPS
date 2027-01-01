@@ -7,7 +7,7 @@ import type { FoodError, FoodFavourites, FoodReference } from '@reps/domain-food
 import { t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { AccountId } from '@reps/shared/ids';
-import { readFailureText, useLoad, ReadError } from '../../../ui-kit/index.ts';
+import { Icon, readFailureText, useLoad, ReadError } from '../../../ui-kit/index.ts';
 import { commandMessage } from './shared.ts';
 
 export interface FavouriteStarProps {
@@ -44,7 +44,7 @@ export function FavouriteStar(props: FavouriteStarProps): ReactElement {
     <>
       <button
         type="button"
-        className="btn btn--text"
+        className={on ? 'btn btn--text food__star food__star--on' : 'btn btn--text food__star'}
         aria-label={label}
         aria-busy={busy || undefined}
         aria-disabled={busy || undefined}
@@ -52,7 +52,7 @@ export function FavouriteStar(props: FavouriteStarProps): ReactElement {
           if (!busy) void toggle();
         }}
       >
-        <span aria-hidden="true">{on ? '★' : '☆'}</span>
+        <Icon name="star" />
       </button>
       {message ? (
         <p role="alert" className="field__error">

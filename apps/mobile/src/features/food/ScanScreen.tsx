@@ -13,7 +13,19 @@ import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, Button, Screen, useAnnounce, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Button,
+  Card,
+  Chip,
+  ListRow,
+  Loading,
+  Screen,
+  TextButton,
+  useAnnounce,
+  useTheme,
+} from '@reps/ui-native';
 import { CameraView, useCameraPermissions, type BarcodeType } from 'expo-camera';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -123,44 +135,53 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
       <AppText variant="title">{t('food.scan.title')}</AppText>
       {state.kind === 'scanning' && permission?.granted ? (
         <>
-          <AppText>{t('food.scan.hint')}</AppText>
+          <AppText color="muted">{t('food.scan.hint')}</AppText>
           {/* The camera runs only while this screen is the one in front. */}
           {focused ? (
-            <View
-              accessible
-              accessibilityLabel={t('food.scan.video')}
-              style={{ aspectRatio: 3 / 4, borderRadius: theme.radius.lg, overflow: 'hidden' }}
-            >
-              <CameraView
-                style={{ flex: 1 }}
-                facing="back"
-                barcodeScannerSettings={{ barcodeTypes: FORMATS }}
-                onBarcodeScanned={({ data }) => void lookUp(data)}
-                onMountError={() => setState({ kind: 'error', message: t('camera.unavailable') })}
-              />
-            </View>
+            <Card title={t('food.scan.video')} action={<Chip text={t('food.scan.active')} />}>
+              <View
+                accessible
+                accessibilityLabel={t('food.scan.video')}
+                style={{ aspectRatio: 3 / 4, borderRadius: theme.radius.lg, overflow: 'hidden' }}
+              >
+                <CameraView
+                  style={{ flex: 1 }}
+                  facing="back"
+                  barcodeScannerSettings={{ barcodeTypes: FORMATS }}
+                  onBarcodeScanned={({ data }) => void lookUp(data)}
+                  onMountError={() => setState({ kind: 'error', message: t('camera.unavailable') })}
+                />
+              </View>
+            </Card>
           ) : null}
         </>
       ) : null}
       {state.kind === 'scanning' && refused ? <RetryBlock text={t('food.scan.cameraDenied')} onRetry={again} /> : null}
-      {state.kind === 'looking' ? <AppText>{t('food.scan.looking')}</AppText> : null}
+      {state.kind === 'looking' ? <Loading label={t('food.scan.looking')} announce={false} /> : null}
       {FEATURE_F_028 && state.kind === 'own' ? (
         <>
-          <AppText accessibilityRole="header">{t('food.scan.own')}</AppText>
-          <AppText>{state.food.name}</AppText>
-          <AppText color="muted">
-            {t('food.personal.rowMeta', {
-              energy: energyText(state.food.energyValue, state.food.energyUnit),
-              basis: t(BASIS_KEY[state.food.basis]),
-            })}
-          </AppText>
+          <Card title={t('food.scan.own')}>
+            <ListRow
+              icon="utensils"
+              iconTone="fresh"
+              title={state.food.name}
+              subtitle={t('food.personal.rowMeta', {
+                energy: energyText(state.food.energyValue, state.food.energyUnit),
+                basis: t(BASIS_KEY[state.food.basis]),
+              })}
+            />
+          </Card>
           <LogAmount food={state.food} accountId={accountId} online={online} today={today} zone={zone} />
-          <Button variant="secondary" label={t('food.scan.again')} onPress={again} />
+          <Button variant="secondary" icon="barcode" label={t('food.scan.again')} onPress={again} />
         </>
       ) : null}
       {state.kind === 'error' ? <RetryBlock text={state.message} onRetry={again} /> : null}
-      <Button variant="secondary" label={t('food.scan.fallback.searchName')} onPress={search} />
-      <Button variant="secondary" label={t('food.scan.fallback.enterLabel')} onPress={label} />
+      <View style={{ alignSelf: 'center' }}>
+        <TextButton label={t('food.scan.fallback.searchName')} onPress={search} />
+      </View>
+      <View style={{ alignSelf: 'center' }}>
+        <TextButton label={t('food.scan.fallback.enterLabel')} onPress={label} />
+      </View>
       <ScanFallbackSheet
         open={state.kind === 'fallback'}
         reason={state.kind === 'fallback' ? state.reason : 'not_found'}

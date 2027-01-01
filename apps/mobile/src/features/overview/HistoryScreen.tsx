@@ -6,7 +6,7 @@ import { enoughFoodData, foodSeriesReads, HISTORY_RANGES, type HistoryRange, typ
 import { strengthSeriesReads, type StrengthDay } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, ChoiceGroup, Screen, useTheme, HeroImage } from '@reps/ui-native';
+import { AppText, BackControl, Card, ChoiceGroup, Screen, useTheme, HeroImage } from '@reps/ui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
@@ -15,7 +15,6 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad, type Load } from '../useLoad.ts';
 import { LineChart, type ChartPoint } from './LineChart.tsx';
-import { Part } from './Part.tsx';
 import { LoadingLine } from '../ui.tsx';
 
 const RANGE_KEY = {
@@ -32,22 +31,67 @@ export function Series({
   xLabel = t('charts.x'),
   yLabel,
   points,
+  range,
+  table,
 }: {
   title: string;
   xLabel?: string;
   yLabel: string;
   points: ReadonlyArray<Point>;
+  range?: { from: CivilDate; to: CivilDate };
+  /** The history's card: a pill beside the title and a header row over the values. */
+  table?: { pill: string; tone: 'brand' | 'fresh'; column: string };
 }) {
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space1 }}>
-      <AppText>{title}</AppText>
+      {table ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
+          <View style={{ flex: 1 }}>
+            <AppText weight="700">{title}</AppText>
+          </View>
+          <View
+            style={{
+              paddingHorizontal: theme.spacing.space2 + theme.spacing.space1,
+              paddingVertical: theme.spacing.space1,
+              borderRadius: theme.radius.pill,
+              backgroundColor: `${theme.colors[table.tone]}24`,
+            }}
+          >
+            <AppText variant="caption" weight="600">
+              {table.pill}
+            </AppText>
+          </View>
+        </View>
+      ) : (
+        <AppText>{title}</AppText>
+      )}
       <AppText variant="caption" color="muted">
         {t('chart.axes', { y: yLabel, x: xLabel })}
       </AppText>
-      <LineChart points={points} />
+      <LineChart points={points} {...(range ? { range } : {})} />
+      {table ? (
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: theme.spacing.space2 }}>
+          <AppText variant="caption" color="muted" weight="600">
+            {xLabel}
+          </AppText>
+          <AppText variant="caption" color="muted" weight="600">
+            {table.column}
+          </AppText>
+        </View>
+      ) : null}
       {points.map((p, i) => (
-        <View key={i} accessible style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View
+          key={i}
+          accessible
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            paddingVertical: theme.spacing.space2,
+            borderTopWidth: 1,
+            borderTopColor: theme.colors.cardBorder,
+          }}
+        >
           <AppText>{p.label}</AppText>
           <AppText>{p.text}</AppText>
         </View>
@@ -62,7 +106,17 @@ const failed = (error: unknown, onRetry: () => void) => {
   return <RetryBlock text={readFailureText(read, t('charts.loadFailed'), { hasPeriod: true })} onRetry={onRetry} />;
 };
 
-function FoodPart({ state, to, onRetry }: { state: Load<SeriesDay[], unknown>; to: CivilDate; onRetry: () => void }) {
+function FoodPart({
+  state,
+  from,
+  to,
+  onRetry,
+}: {
+  state: Load<SeriesDay[], unknown>;
+  from: CivilDate;
+  to: CivilDate;
+  onRetry: () => void;
+}) {
   if (state.status === 'loading') return loading();
   if (state.status === 'error') return failed(state.error, onRetry);
   const days = state.value;
@@ -76,12 +130,19 @@ function FoodPart({ state, to, onRetry }: { state: Load<SeriesDay[], unknown>; t
       key={unit}
       title={t('charts.food.title')}
       yLabel={t('charts.food.y', { unit: t(`food.unit.${unit}`) })}
+      range={{ from, to }}
+      table={{
+        pill: t(`food.unit.${unit}`),
+        tone: 'brand',
+        column: t('charts.food.y', { unit: t(`food.unit.${unit}`) }),
+      }}
       points={days.flatMap((d) => {
         const line = d.totals.lines.find((l) => l.unit === unit);
         return line
           ? [
               {
                 label: formatCivilDate(d.totals.journalDate, 'dayMonth'),
+                date: d.totals.journalDate,
                 value: Number(line.totalUnrounded),
                 text: formatDecimal(line.totalUnrounded, 0),
               },
@@ -92,7 +153,17 @@ function FoodPart({ state, to, onRetry }: { state: Load<SeriesDay[], unknown>; t
   ));
 }
 
-function StrengthPart({ state, onRetry }: { state: Load<StrengthDay[], unknown>; onRetry: () => void }) {
+function StrengthPart({
+  state,
+  from,
+  to,
+  onRetry,
+}: {
+  state: Load<StrengthDay[], unknown>;
+  from: CivilDate;
+  to: CivilDate;
+  onRetry: () => void;
+}) {
   if (state.status === 'loading') return loading();
   if (state.status === 'error') return failed(state.error, onRetry);
   if (state.value.length === 0) return <AppText color="muted">{t('charts.strength.empty')}</AppText>;
@@ -100,8 +171,15 @@ function StrengthPart({ state, onRetry }: { state: Load<StrengthDay[], unknown>;
     <Series
       title={t('charts.strength.title')}
       yLabel={t('charts.strength.y')}
+      range={{ from, to }}
+      table={{
+        pill: t('charts.total', { count: String(state.value.reduce((sum, d) => sum + d.setCount, 0)) }),
+        tone: 'fresh',
+        column: t('charts.strength.y'),
+      }}
       points={state.value.map((d) => ({
         label: formatCivilDate(d.sessionDate, 'dayMonth'),
+        date: d.sessionDate,
         value: d.setCount,
         text: formatDecimal(String(d.setCount) as Decimal, 0),
       }))}
@@ -121,35 +199,35 @@ export function HistoryScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
-      <HeroImage art="istoric" variant="banner" />
-      <AppText variant="title" accessibilityRole="header">
-        {t('charts.title')}
-      </AppText>
-      <AppText>{t('charts.intro')}</AppText>
+      <Card>
+        <HeroImage art="istoric" variant="banner" />
+        <AppText variant="title" accessibilityRole="header">
+          {t('charts.title')}
+        </AppText>
+        <AppText>{t('charts.intro')}</AppText>
+      </Card>
       <ChoiceGroup
+        layout="chips"
         legend={t('charts.range')}
         value={String(range)}
         options={HISTORY_RANGES.map((days) => ({ value: String(days), label: t(RANGE_KEY[days]) }))}
         onChange={(value) => setRange(HISTORY_RANGES.find((days) => String(days) === value) ?? range)}
       />
-      <AppText accessibilityLiveRegion="polite">
+      <AppText variant="caption" color="muted" accessibilityLiveRegion="polite">
         {t('charts.period', { from: formatCivilDate(from, 'short'), to: formatCivilDate(today, 'short') })}
       </AppText>
-      <Part heading={t('charts.food.heading')}>
-        <FoodPart state={food} to={today} onRetry={reloadFood} />
-      </Part>
-      <Part
-        heading={t('charts.strength.heading')}
-        action={
-          strength.status === 'ready' && strength.value.length > 0 ? (
-            <AppText variant="caption" color="muted">
-              {t('charts.total', { count: String(strength.value.reduce((sum, d) => sum + d.setCount, 0)) })}
-            </AppText>
-          ) : null
-        }
-      >
-        <StrengthPart state={strength} onRetry={reloadStrength} />
-      </Part>
+      <AppText size={18} weight="700" accessibilityRole="header">
+        {t('charts.food.heading')}
+      </AppText>
+      <Card>
+        <FoodPart state={food} from={from} to={today} onRetry={reloadFood} />
+      </Card>
+      <AppText size={18} weight="700" accessibilityRole="header">
+        {t('charts.strength.heading')}
+      </AppText>
+      <Card>
+        <StrengthPart state={strength} from={from} to={today} onRetry={reloadStrength} />
+      </Card>
     </Screen>
   );
 }

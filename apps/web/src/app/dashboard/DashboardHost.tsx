@@ -81,18 +81,21 @@ export function DashboardHost({
       editButton.current?.focus();
     wasEditing.current = dashboard.editing;
   }, [dashboard.editing]);
+  // The client home starts with its cards (the Astăzi drawing); the trainer home keeps the button on top.
+  const customize =
+    dashboard.editing || !ready ? null : (
+      <Button
+        buttonRef={editButton}
+        variant="text"
+        onPress={dashboard.edit}
+        {...(online ? {} : { blockedReason: t('dashboard.offline') })}
+      >
+        {t('dashboard.edit')}
+      </Button>
+    );
   return (
     <>
-      {dashboard.editing || !ready ? null : (
-        <Button
-          buttonRef={editButton}
-          variant="text"
-          onPress={dashboard.edit}
-          {...(online ? {} : { blockedReason: t('dashboard.offline') })}
-        >
-          {t('dashboard.edit')}
-        </Button>
-      )}
+      {surface === 'client_home' ? null : customize}
       {banner}
       <p role="status" className="dashboard__message">
         {dashboard.message}
@@ -110,6 +113,7 @@ export function DashboardHost({
         />
       </QuietWidgets>
       {dashboard.editing ? <EditControls ctx={ctx} /> : null}
+      {surface === 'client_home' ? customize : null}
       {discard}
     </>
   );

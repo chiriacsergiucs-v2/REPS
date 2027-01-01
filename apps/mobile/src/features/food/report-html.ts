@@ -10,6 +10,7 @@ import {
   type MacroKey,
   type NutritionReport,
 } from '@reps/domain-food';
+import { dayCountText, periodLines } from '@reps/app-core/food-range';
 import { rangeText } from './range.tsx';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, UNIT_KEY } from './shared.ts';
 
@@ -60,11 +61,13 @@ export function reportHtml(report: NutritionReport): string {
   });
   const averages = dailyMacroAverages(report.days);
   const foot = MACRO_ORDER.map((macro) => tag('td', averageText(averages, macro))).join('');
+  const items = [
+    ...periodLines(report).map((line) => [line.label, line.value].join(': ')),
+    ...report.nutrients.map(nutrientText),
+  ];
   const nutrients =
-    report.nutrients.length > 0
-      ? `${tag('h2', t('food.report.nutrientsHeading'))}<ul>${report.nutrients
-          .map((n) => tag('li', nutrientText(n)))
-          .join('')}</ul>`
+    items.length > 0
+      ? `${tag('h2', t('food.report.nutrientsHeading'))}<ul>${items.map((item) => tag('li', item)).join('')}</ul>`
       : '';
   return [
     '<!doctype html><html lang="ro"><head><meta charset="utf-8">',
@@ -72,6 +75,7 @@ export function reportHtml(report: NutritionReport): string {
     'th,td{border:1px solid #888;padding:4px;text-align:left}tr{break-inside:avoid}</style></head><body>',
     tag('h1', t('food.report.title')),
     tag('p', rangeText(report.from, report.to)),
+    tag('p', dayCountText(report.days.length)),
     `<table>${tag('caption', t('food.report.daysHeading'))}<thead><tr>${head.map((h) => tag('th', h)).join('')}</tr>`,
     `</thead><tbody>${rows.join('')}</tbody><tfoot><tr>${tag('th', t('food.report.average'))}<td></td>${foot}</tr></tfoot></table>`,
     nutrients,

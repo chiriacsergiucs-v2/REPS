@@ -43,7 +43,7 @@ const DAILY = () => [
   tWidgets('widgets.note.title'),
   tWidgets('widgets.water.title'),
 ];
-const DAILY_TYPES = ['food_today', 'add_food', 'workout_start', 'exercise_progress', 'trainer_note', 'water_today'];
+const DAILY_TYPES = ['food_today', 'workout_start', 'add_food', 'exercise_progress', 'trainer_note', 'water_today'];
 /** `list` with its first two items swapped: the first widget moved down once. */
 const swapped = <T,>([a, b, ...rest]: T[]) => [b, a, ...rest] as T[];
 const action = (name: string, widget: string) => tWidgets('dashboard.action', { action: name, widget });

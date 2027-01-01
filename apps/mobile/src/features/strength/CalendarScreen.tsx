@@ -9,7 +9,6 @@ import { addMonths, type CivilDate, type CivilMonth } from '@reps/shared/time';
 import {
   AppText,
   BackControl,
-  CHECK_MARK,
   DOT_MARK,
   List,
   ListRow,
@@ -20,6 +19,7 @@ import {
   useAnnounce,
   useTheme,
   HeroImage,
+  Surface,
 } from '@reps/ui-native';
 import { readFailureText } from '../read-failure.ts';
 import { useEffect, useRef, useState } from 'react';
@@ -116,13 +116,15 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
           <AppText color="muted">{t('calendar.subtitle')}</AppText>
         </View>
       </View>
-      <Stepper
-        value={formatMonth(month)}
-        previousLabel={t('date.prevMonth')}
-        nextLabel={t('date.nextMonth')}
-        onPrevious={() => strengthRoutes.setMonth(addMonths(month, -1))}
-        onNext={() => strengthRoutes.setMonth(addMonths(month, 1))}
-      />
+      <Surface style={{ padding: theme.spacing.space2 }}>
+        <Stepper
+          value={formatMonth(month)}
+          previousLabel={t('date.prevMonth')}
+          nextLabel={t('date.nextMonth')}
+          onPrevious={() => strengthRoutes.setMonth(addMonths(month, -1))}
+          onNext={() => strengthRoutes.setMonth(addMonths(month, 1))}
+        />
+      </Surface>
       {days.status === 'loading' ? <LoadingLine /> : null}
       {days.status === 'error' ? (
         <RetryBlock
@@ -135,66 +137,65 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {list ? (
-        <View accessibilityRole="grid" style={{ gap: theme.spacing.space1 }}>
-          <View style={{ flexDirection: 'row' }}>
-            {WEEKDAYS.map((w) => (
-              <View key={w.long} accessible accessibilityLabel={w.long} style={{ flex: 1, alignItems: 'center' }}>
-                <AppText variant="caption" color="muted">
-                  {w.short}
-                </AppText>
+        <Surface style={{ padding: theme.spacing.space2 }}>
+          <View accessibilityRole="grid" style={{ gap: theme.spacing.space1 }}>
+            <View style={{ flexDirection: 'row' }}>
+              {WEEKDAYS.map((w) => (
+                <View key={w.long} accessible accessibilityLabel={w.long} style={{ flex: 1, alignItems: 'center' }}>
+                  <AppText variant="caption" color="muted">
+                    {w.short}
+                  </AppText>
+                </View>
+              ))}
+            </View>
+            {monthGrid(month).map((week, i) => (
+              <View key={i} style={{ flexDirection: 'row', gap: theme.spacing.space1 }}>
+                {week.map((date, j) => {
+                  if (!date) return <View key={j} style={{ flex: 1 }} />;
+                  const n = counts.get(date) ?? 0;
+                  const day =
+                    n > 0
+                      ? pluralText(t('calendar.dayCount', { date: dayName(date), n: String(n) }), n)
+                      : dayName(date);
+                  const label = date === today ? [day, t('date.today')].join(', ') : day;
+                  return (
+                    <Pressable
+                      key={j}
+                      accessibilityRole="button"
+                      accessibilityLabel={label}
+                      accessibilityState={{ selected: chosen === date }}
+                      onPress={() => void open(date, n)}
+                      style={({ pressed }) => ({
+                        flex: 1,
+                        minHeight: MIN_TARGET,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: theme.radius.pill,
+                        borderWidth: date === today && chosen !== date ? 2 : 0,
+                        borderColor: theme.colors.focus,
+                        backgroundColor: chosen === date ? theme.colors.brand : 'transparent',
+                        opacity: pressed ? 0.8 : 1,
+                      })}
+                    >
+                      <AppText color={chosen === date ? 'brandInk' : 'ink'}>{String(Number(date.slice(8)))}</AppText>
+                      {/* The dot marks a day with a workout without colour; the count is in the name. */}
+                      {n > 0 ? (
+                        <AppText variant="caption" color={chosen === date ? 'brandInk' : 'focus'}>
+                          {DOT_MARK}
+                        </AppText>
+                      ) : null}
+                    </Pressable>
+                  );
+                })}
               </View>
             ))}
           </View>
-          {monthGrid(month).map((week, i) => (
-            <View key={i} style={{ flexDirection: 'row', gap: theme.spacing.space1 }}>
-              {week.map((date, j) => {
-                if (!date) return <View key={j} style={{ flex: 1 }} />;
-                const n = counts.get(date) ?? 0;
-                const day =
-                  n > 0 ? pluralText(t('calendar.dayCount', { date: dayName(date), n: String(n) }), n) : dayName(date);
-                const label = date === today ? [day, t('date.today')].join(', ') : day;
-                return (
-                  <Pressable
-                    key={j}
-                    accessibilityRole="button"
-                    accessibilityLabel={label}
-                    accessibilityState={{ selected: chosen === date }}
-                    onPress={() => void open(date, n)}
-                    style={({ pressed }) => ({
-                      flex: 1,
-                      minHeight: MIN_TARGET,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderRadius: theme.radius.md,
-                      borderWidth: date === today || chosen === date ? 2 : 0,
-                      borderColor: theme.colors.focus,
-                      backgroundColor: n > 0 ? theme.colors.surface200 : 'transparent',
-                      opacity: pressed ? 0.8 : 1,
-                    })}
-                  >
-                    <AppText color={n > 0 ? 'focus' : 'ink'}>{String(Number(date.slice(8)))}</AppText>
-                    {/* The dot marks a day with a workout without colour; the count is in the name. */}
-                    {n > 0 ? (
-                      <AppText variant="caption" color="focus">
-                        {DOT_MARK}
-                      </AppText>
-                    ) : null}
-                    {chosen === date ? (
-                      <AppText variant="caption" color="focus">
-                        {CHECK_MARK}
-                      </AppText>
-                    ) : null}
-                  </Pressable>
-                );
-              })}
-            </View>
-          ))}
-        </View>
+        </Surface>
       ) : null}
       {list && !inMonth ? <AppText color="muted">{t('calendar.emptyMonth')}</AppText> : null}
       {chosen ? (
         <View style={{ gap: theme.spacing.space2 }}>
-          <AppText variant="body" accessibilityRole="header">
+          <AppText accessibilityRole="header" size={18}>
             {sessions.status === 'ready' && sessions.value.length > 0
               ? pluralText(
                   t('calendar.dayCount', { date: formatCivilDate(chosen, 'long'), n: String(sessions.value.length) }),

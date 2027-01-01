@@ -294,7 +294,7 @@ test.describe('ui-tests.md browser checks signed in (local stack)', () => {
     await client.getByRole('button', { name: 'Salvează setul' }).click();
     await expect(client.getByText('37,5 kg × 8').first()).toBeVisible();
     await capture(client, 'SCR-021');
-    await client.getByRole('button', { name: 'Încheie antrenamentul' }).click();
+    await client.getByRole('button', { name: 'Finalizează' }).click();
     await expect(client.getByRole('heading', { level: 1, name: /^Antrenament din / })).toBeVisible();
 
     // Client: SCR-010 and SCR-033.

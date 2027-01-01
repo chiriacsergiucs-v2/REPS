@@ -47,7 +47,9 @@ export function GoalSection(props: FoodContext): ReactElement {
   return (
     <section className="food__section" aria-labelledby="food-goals-title">
       <h2 id="food-goals-title" className="food__section-title">
-        {t('food.goals.daily')}
+        {own
+          ? t('food.goals.current', { energy: energyText(own.energy.value, own.energy.unit) })
+          : t('food.goals.daily')}
       </h2>
       {goals === null && !failed ? <LoadingState rows={2} /> : null}
       {failed ? (
@@ -60,26 +62,18 @@ export function GoalSection(props: FoodContext): ReactElement {
         />
       ) : null}
       {goals && !own && !trainer ? <EmptyState text={t('food.goals.none')} /> : null}
-      {own ? (
-        <p className="food__totals">
-          {t('food.goals.current', { energy: energyText(own.energy.value, own.energy.unit) })}
-        </p>
-      ) : null}
       {trainer ? (
         <p className="food__totals">
           {t('food.goals.trainer', { energy: energyText(trainer.energy.value, trainer.energy.unit) })}
         </p>
       ) : null}
-      <details className="food__disclosure">
-        <summary>{t('food.goals.open')}</summary>
-        <GoalForm
-          defaultFrom={today}
-          submitLabel={t('food.goals.save')}
-          savedText={t('food.goals.saved')}
-          online={online}
-          onSave={save}
-        />
-      </details>
+      <GoalForm
+        defaultFrom={today}
+        submitLabel={t('food.goals.save')}
+        savedText={t('food.goals.saved')}
+        online={online}
+        onSave={save}
+      />
     </section>
   );
 }

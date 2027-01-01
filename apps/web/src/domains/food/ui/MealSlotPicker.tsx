@@ -22,6 +22,8 @@ export interface MealSlotPickerProps extends FoodContext {
   entry: FoodEntry;
   /** The entry as the server holds it after a save, or the current one after a stale revision. */
   onEntry(entry: FoodEntry): void;
+  /** The saved meal's name, for the entry's summary line. */
+  onMealLabel?(label: string | null): void;
 }
 
 const NONE = 'none';
@@ -29,7 +31,7 @@ const NONE = 'none';
 type Load = { kind: 'loading' } | { kind: 'ready'; slots: MealSlot[] } | { kind: 'error'; error: { kind: string } };
 
 export function MealSlotPicker(props: MealSlotPickerProps): ReactElement | null {
-  const { data, mealSlots, accountId, online, entry, onEntry } = props;
+  const { data, mealSlots, accountId, online, entry, onEntry, onMealLabel } = props;
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -55,6 +57,10 @@ export function MealSlotPicker(props: MealSlotPickerProps): ReactElement | null 
       live = false;
     };
   }, [mealSlots, accountId, attempt]);
+
+  const mealLabel =
+    load.kind === 'ready' ? (load.slots.find((slot) => slot.id === entry.mealSlotId)?.label ?? null) : null;
+  useEffect(() => onMealLabel?.(mealLabel), [mealLabel, onMealLabel]);
 
   if (load.kind === 'loading') return null;
   if (load.kind === 'error') {

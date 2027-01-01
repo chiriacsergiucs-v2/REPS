@@ -25,8 +25,10 @@ export function MealSlotPicker(props: {
   online: boolean;
   entry: FoodEntry;
   onEntry: (entry: FoodEntry) => void;
+  /** The saved meal's name, for the entry's summary line. */
+  onMealLabel?: (label: string | null) => void;
 }) {
-  const { accountId, online, entry, onEntry } = props;
+  const { accountId, online, entry, onEntry, onMealLabel } = props;
   const [slots, setSlots] = useState<MealSlot[] | null>(null);
   const [failed, setFailed] = useState<{ kind: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -46,6 +48,9 @@ export function MealSlotPicker(props: {
       live = false;
     };
   }, [accountId, attempt]);
+
+  const mealLabel = slots?.find((slot) => slot.id === entry.mealSlotId)?.label ?? null;
+  useEffect(() => onMealLabel?.(mealLabel), [mealLabel, onMealLabel]);
 
   if (failed) {
     return <RetryBlock error={failed} onRetry={() => setAttempt((n) => n + 1)} />;

@@ -7,6 +7,8 @@ export interface ListRowProps {
   to?: string;
   /** A glyph in a tinted circle before the text. */
   icon?: IconName;
+  /** The colour of the icon and its circle; `brand` (blue) when absent. */
+  iconTone?: 'brand' | 'fresh' | 'accent';
   onPress?: () => void;
   /** A row that is a toggle (aria-pressed); only with `onPress`. */
   pressed?: boolean;
@@ -17,11 +19,21 @@ export interface ListRowProps {
   linkProps?: HTMLAttributes<HTMLAnchorElement>;
 }
 
-export function ListRow({ to, icon, onPress, pressed, title, meta, trailing, linkProps }: ListRowProps): ReactElement {
+export function ListRow({
+  to,
+  icon,
+  iconTone = 'brand',
+  onPress,
+  pressed,
+  title,
+  meta,
+  trailing,
+  linkProps,
+}: ListRowProps): ReactElement {
   const body = (
     <>
       {icon ? (
-        <span className="row__icon">
+        <span className={iconTone === 'brand' ? 'row__icon' : `row__icon row__icon--${iconTone}`}>
           <Icon name={icon} />
         </span>
       ) : null}

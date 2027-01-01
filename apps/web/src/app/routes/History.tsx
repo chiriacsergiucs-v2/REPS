@@ -61,7 +61,7 @@ function FoodPart(props: {
   if (state.status === 'loading') return <LoadingState rows={1} />;
   if (state.status === 'error') {
     return (
-      <section className="card" aria-label={heading}>
+      <section className="history__part" aria-label={heading}>
         <h2>{heading}</h2>
         <ReadError text={t('charts.loadFailed')} onRetry={onRetry} />
       </section>
@@ -72,7 +72,7 @@ function FoodPart(props: {
     days.some((d) => d.totals.lines.some((l) => l.unit === unit)),
   );
   return (
-    <section className="card" aria-label={heading}>
+    <section className="history__part" aria-label={heading}>
       <h2>{heading}</h2>
       {units.length === 0 ? (
         <EmptyState text={t('charts.food.empty')} />
@@ -93,14 +93,18 @@ function FoodPart(props: {
               : [];
           });
           return (
-            <LineChart
-              key={unit}
-              title={t('charts.food.title')}
-              xLabel={t('charts.x')}
-              yLabel={t('charts.food.y', { unit: t(`food.unit.${unit}`) })}
-              points={points}
-              range={chartRange(from, to)}
-            />
+            <div key={unit} className="card history__chart">
+              <span className="history__total">{t(`food.unit.${unit}`)}</span>
+              <LineChart
+                title={t('charts.food.title')}
+                xLabel={t('charts.x')}
+                yLabel={t('charts.food.y', { unit: t(`food.unit.${unit}`) })}
+                points={points}
+                range={chartRange(from, to)}
+                area
+                weekdayTicks
+              />
+            </div>
           );
         })
       )}
@@ -119,7 +123,7 @@ function StrengthPart(props: {
   if (state.status === 'loading') return <LoadingState rows={1} />;
   if (state.status === 'error') {
     return (
-      <section className="card" aria-label={heading}>
+      <section className="history__part" aria-label={heading}>
         <h2>{heading}</h2>
         <ReadError text={t('charts.loadFailed')} onRetry={onRetry} />
       </section>
@@ -131,25 +135,25 @@ function StrengthPart(props: {
     value: d.setCount,
   }));
   return (
-    <section className="card" aria-label={heading}>
-      <div className="card__header">
-        <h2>{heading}</h2>
-        {points.length > 0 ? (
-          <span className="history__total">
-            {t('charts.total', { count: String(points.reduce((sum, p) => sum + p.value, 0)) })}
-          </span>
-        ) : null}
-      </div>
+    <section className="history__part" aria-label={heading}>
+      <h2>{heading}</h2>
       {points.length === 0 ? (
         <EmptyState text={t('charts.strength.empty')} />
       ) : (
-        <LineChart
-          title={t('charts.strength.title')}
-          xLabel={t('charts.x')}
-          yLabel={t('charts.strength.y')}
-          points={points}
-          range={chartRange(from, to)}
-        />
+        <div className="card history__chart">
+          <span className="history__total history__total--fresh">
+            {t('charts.total', { count: String(points.reduce((sum, p) => sum + p.value, 0)) })}
+          </span>
+          <LineChart
+            title={t('charts.strength.title')}
+            xLabel={t('charts.x')}
+            yLabel={t('charts.strength.y')}
+            points={points}
+            range={chartRange(from, to)}
+            area
+            weekdayTicks
+          />
+        </div>
       )}
     </section>
   );
@@ -196,18 +200,19 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
   return (
     <section className="history">
       <BackButton />
-      <div className="card">
+      <div className="card history__head">
         <HeroImage art="istoric" variant="banner" />
         <ScreenTitle>{t('charts.title')}</ScreenTitle>
         <p>{t('charts.intro')}</p>
       </div>
       <ChoiceGroup
+        appearance="chips"
         legend={t('charts.range')}
         value={String(range)}
         options={HISTORY_RANGES.map((days) => ({ value: String(days), label: t(RANGE_KEY[days]) }))}
         onChange={(days) => choose(Number(days) as HistoryRange)}
       />
-      <p aria-live="polite">
+      <p aria-live="polite" className="history__period">
         {t('charts.period', { from: formatCivilDate(from, 'short'), to: formatCivilDate(today, 'short') })}
       </p>
       <FoodPart

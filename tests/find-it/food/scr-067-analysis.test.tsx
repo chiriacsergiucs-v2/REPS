@@ -78,12 +78,12 @@ describe.each(WIDTHS)('SCR-067 at %i px', (width) => {
       ]),
     );
     expect(Object.keys(byName)).toEqual(NUTRIENT_KEYS.map((key) => t(NUTRIENT_LABEL[key])));
-    expect(byName[t(NUTRIENT_LABEL.fibre)]).toEqual([`12,3 ${t('food.measure.g')}`, '1']);
-    expect(byName[t(NUTRIENT_LABEL.sodium)]).toEqual([`1500 ${t('food.unit.mg')}`, '0']);
+    expect(byName[t(NUTRIENT_LABEL.fibre)]).toEqual([`12,3 ${t('food.measure.g')}`, '1 intrare']);
+    expect(byName[t(NUTRIENT_LABEL.sodium)]).toEqual([`1500 ${t('food.unit.mg')}`, '0 intrări']);
     // Salt has two entries without a value and none with one: unknown, never 0.
-    expect(byName[t(NUTRIENT_LABEL.salt)]).toEqual(['necunoscut', '2']);
-    expect(byName[t(NUTRIENT_LABEL.sugars)]).toEqual(['necunoscut', '0']);
-    expect(byName[t(NUTRIENT_LABEL.cholesterol)]).toEqual(['necunoscut', '0']);
+    expect(byName[t(NUTRIENT_LABEL.salt)]).toEqual(['necunoscut', '2 intrări']);
+    expect(byName[t(NUTRIENT_LABEL.sugars)]).toEqual(['necunoscut', '0 intrări']);
+    expect(byName[t(NUTRIENT_LABEL.cholesterol)]).toEqual(['necunoscut', '0 intrări']);
   });
 
   test('no comparison appears: no reference column, no percentage, no recommended value', async () => {

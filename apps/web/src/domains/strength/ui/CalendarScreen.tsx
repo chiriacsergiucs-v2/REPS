@@ -48,7 +48,7 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
   const go = (m: CivilMonth) => nav.calendar && nav.go(nav.calendar(m), { replace: true });
 
   return (
-    <section className="strength">
+    <section className="strength b13-calendar">
       <div className="screen-header strength__header-lead">
         <HeroImage art="calendar" variant="thumb" />
         <div className="screen-header__text">

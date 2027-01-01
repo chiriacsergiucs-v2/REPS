@@ -50,18 +50,33 @@ export function ConfirmDialog({
         <View
           accessibilityViewIsModal
           onAccessibilityEscape={onCancel}
-          style={{ maxHeight: '100%', backgroundColor: theme.colors.surface100, borderRadius: theme.radius.lg }}
+          style={{
+            width: '100%',
+            maxWidth: 360,
+            maxHeight: '100%',
+            alignSelf: 'center',
+            backgroundColor: theme.colors.surface100,
+            borderRadius: theme.radius.lg,
+          }}
         >
           <Surface style={{ flexShrink: 1 }}>
             <ScrollView
               style={{ flexGrow: 0 }}
               contentContainerStyle={{ gap: theme.spacing.space4, padding: theme.spacing.space6 }}
             >
-              <AppText ref={titleRef} accessibilityRole="header" variant="body">
+              <AppText ref={titleRef} accessibilityRole="header" variant="body" size={20} align="center">
                 {title}
               </AppText>
-              {body ? <AppText color="muted">{body}</AppText> : null}
-              <Button label={confirmLabel} variant={tone === 'danger' ? 'danger' : 'primary'} onPress={onConfirm} />
+              {body ? (
+                <AppText color="muted" align="center">
+                  {body}
+                </AppText>
+              ) : null}
+              <Button
+                label={confirmLabel}
+                variant={tone === 'danger' ? 'destructive' : 'primary'}
+                onPress={onConfirm}
+              />
               <Button label={cancelLabel} variant="secondary" onPress={onCancel} />
             </ScrollView>
           </Surface>

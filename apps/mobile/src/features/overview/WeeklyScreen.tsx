@@ -6,8 +6,8 @@ import { LOCALE, formatCivilDate, pluralText, t } from '@reps/i18n';
 import { foodSeriesReads, foodWeekReads, formatDayTotals } from '@reps/domain-food';
 import { strengthSeriesReads, strengthWeekReads, weekStartOfDate } from '@reps/domain-strength';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, Button, Screen, Stepper, useTheme, HeroImage } from '@reps/ui-native';
-import { useRef, useState, type ComponentRef } from 'react';
+import { AppText, BackControl, Button, Card, HeroImage, Icon, Screen, useTheme, type IconName } from '@reps/ui-native';
+import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { sharePicture } from '../../platform/picture.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -15,7 +15,6 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { readFailureText } from '../read-failure.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
-import { Part } from './Part.tsx';
 import { FoodDays, StrengthDays, StrengthSessions } from './week-days.tsx';
 import { LoadingLine } from '../ui.tsx';
 
@@ -28,6 +27,7 @@ const failed = (error: unknown, onRetry: () => void) => {
 };
 
 export function WeeklyScreen() {
+  const theme = useTheme();
   const { accountId, today } = useJournalContext();
   const thisWeek = weekStartOfDate(today);
   const [weekStart, setWeekStart] = useState<CivilDate>(thisWeek);
@@ -68,31 +68,53 @@ export function WeeklyScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
-      <HeroImage art="saptamana" variant="banner" />
-      <AppText variant="title" accessibilityRole="header">
-        {t('weekly.title')}
-      </AppText>
-      <AppText>{t('weekly.intro')}</AppText>
-      <View>
-        {atThisWeek ? (
-          <AppText variant="caption" color="muted" align="center">
-            {t('weekly.thisWeek')}
+      <Card>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.space2 }}>
+          <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+            <AppText variant="caption" color="focus">
+              {t('weekly.badge')}
+            </AppText>
+            <AppText variant="title" accessibilityRole="header">
+              {t('weekly.title')}
+            </AppText>
+            <AppText size={18} weight="700" color="focus" accessibilityLiveRegion="polite">
+              {range}
+            </AppText>
+          </View>
+          <HeroImage art="saptamana" variant="thumb" />
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
+          <Icon name="lock" color={theme.colors.muted} />
+          <AppText color="muted" shrink>
+            {t('weekly.intro')}
           </AppText>
-        ) : null}
-        <Stepper
-          value={range}
-          previousLabel={t('weekly.previous')}
-          nextLabel={t('weekly.next')}
-          nextDisabled={atThisWeek}
-          onPrevious={() => setWeekStart(addDays(weekStart, -7))}
-          onNext={() => setWeekStart(addDays(weekStart, 7))}
+        </View>
+      </Card>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+        <Button
+          variant="secondary"
+          icon="chevron-left"
+          label={t('weekly.previous')}
+          onPress={() => setWeekStart(addDays(weekStart, -7))}
+        />
+        <Button
+          variant="secondary"
+          label={t('weekly.thisWeek')}
+          selected={atThisWeek}
+          onPress={() => setWeekStart(thisWeek)}
+        />
+        <Button
+          variant="secondary"
+          label={t('weekly.next')}
+          disabled={atThisWeek}
+          onPress={() => setWeekStart(addDays(weekStart, 7))}
         />
       </View>
       {noData ? (
         <AppText color="muted">{t('weekly.empty')}</AppText>
       ) : (
         <>
-          <Part heading={t('weekly.food.heading')}>
+          <WeekCard heading={t('weekly.food.heading')} icon="utensils" badge={t('weekly.food.days')}>
             {food.status === 'loading' ? loading() : null}
             {food.status === 'error' ? failed(food.error, reloadFood) : null}
             {food.status === 'ready' && lines.length === 0 ? (
@@ -102,8 +124,8 @@ export function WeeklyScreen() {
               <AppText key={line.key}>{line.text}</AppText>
             ))}
             <FoodDays reads={foodSeriesReads} weekStart={weekStart} accountId={accountId} />
-          </Part>
-          <Part heading={t('weekly.strength.heading')}>
+          </WeekCard>
+          <WeekCard heading={t('weekly.strength.heading')} icon="dumbbell" badge={t('weekly.strength.done')}>
             {strength.status === 'loading' ? loading() : null}
             {strength.status === 'error' ? failed(strength.error, reloadStrength) : null}
             {strength.status === 'ready' && (week === null || week.sessionCount === 0) ? (
@@ -117,13 +139,60 @@ export function WeeklyScreen() {
               accountId={accountId}
               fallback={<StrengthDays reads={strengthSeriesReads} weekStart={weekStart} accountId={accountId} />}
             />
-          </Part>
+          </WeekCard>
           {food.status === 'ready' && strength.status === 'ready' ? (
             <SavePicture key={weekStart} range={range} lines={[...foodLines.map((l) => l.text), ...strengthLines]} />
           ) : null}
         </>
       )}
     </Screen>
+  );
+}
+
+/** A week card: the icon in its circle, the heading and the pill, then the rows. */
+function WeekCard({
+  heading,
+  icon,
+  badge,
+  children,
+}: {
+  heading: string;
+  icon: IconName;
+  badge: string;
+  children: ReactNode;
+}) {
+  const theme = useTheme();
+  const tint = `${icon === 'utensils' ? theme.colors.fresh : theme.colors.brand}2e`;
+  return (
+    <Card>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}>
+        <View
+          style={{
+            padding: theme.spacing.space2 + theme.spacing.space1,
+            borderRadius: theme.radius.pill,
+            backgroundColor: tint,
+          }}
+        >
+          <Icon name={icon} color={theme.colors.focus} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <AppText size={18} weight="700" accessibilityRole="header">
+            {heading}
+          </AppText>
+        </View>
+        <View
+          style={{
+            paddingVertical: theme.spacing.space1,
+            paddingHorizontal: theme.spacing.space2,
+            borderRadius: theme.radius.pill,
+            backgroundColor: tint,
+          }}
+        >
+          <AppText variant="caption">{badge}</AppText>
+        </View>
+      </View>
+      {children}
+    </Card>
   );
 }
 
@@ -141,7 +210,7 @@ function SavePicture({ range, lines }: { range: string; lines: ReadonlyArray<str
   };
   return (
     <>
-      <Button variant="secondary" label={t('weekly.picture.save')} disabled={busy} onPress={() => void save()} />
+      <Button icon="download" label={t('weekly.picture.save')} disabled={busy} onPress={() => void save()} />
       {failed ? (
         <AppText color="muted" accessibilityRole="alert">
           {t('weekly.picture.failed')}

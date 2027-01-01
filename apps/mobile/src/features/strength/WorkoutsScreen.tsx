@@ -17,9 +17,20 @@ import {
   type WorkoutSession,
 } from '@reps/domain-strength';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, List, ListRow, Screen, StatusBanner, HeroImage, IconListRow } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  List,
+  Screen,
+  StatusBanner,
+  HeroImage,
+  IconListRow,
+  Surface,
+  useTheme,
+} from '@reps/ui-native';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { View } from 'react-native';
 import { FEATURE_F_018, FEATURE_F_052, FEATURE_F_108 } from '../feature-constants.ts';
 import { PLACES_HREF, ROUTINES_HREF, SCHEDULE_HREF } from '../routes.ts';
 import { cancelRestEndNotification } from '../../platform/rest-alerts.ts';
@@ -32,6 +43,7 @@ import { queueDraftWrite } from './draft-writes.ts';
 import { finishEffect } from './finish-effect.ts';
 import { setsText, shortDate } from './shared.ts';
 import { useStartWorkout } from './useStartWorkout.tsx';
+import { SessionCard } from './SessionCard.tsx';
 import { LoadingLine } from '../ui.tsx';
 import { PullToRefresh } from '../PullToRefresh.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -42,6 +54,7 @@ const PAGE = 20;
 
 /** `summary`: what the route shows below the workouts (Training First, ADR-053); it composes other domains. */
 export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
+  const theme = useTheme();
   const { accountId, online, now, today } = useJournalContext();
   const [draft, setDraft] = useState<DraftState>('loading');
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
@@ -209,8 +222,26 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   const current = typeof draft === 'object' ? draft : null;
   return (
     <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
-      <HeroImage art="antrenamente" variant="thumb" />
-      <AppText variant="title">{t('workouts.title')}</AppText>
+      <Surface style={{ alignItems: 'center', gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+        <HeroImage art="antrenamente" variant="thumb" />
+        <AppText variant="title">{t('workouts.title')}</AppText>
+        <View style={{ alignSelf: 'stretch', gap: theme.spacing.space2 }}>
+          {current && current.status !== 'unconfirmed' ? (
+            <Button label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
+          ) : draft === null ? (
+            <>
+              <Button icon="dumbbell" label={t('journal.startWorkout')} onPress={() => void start()} />
+              {todays ? (
+                <Button
+                  variant="secondary"
+                  label={t('workouts.startRoutine', { name: todays.name })}
+                  onPress={() => void start(draftRoutineOf(todays))}
+                />
+              ) : null}
+            </>
+          ) : null}
+        </View>
+      </Surface>
       {draft === 'loading' ? <LoadingLine /> : null}
       {draft === 'unreadable' ? <StatusBanner tone="error" message={t('workouts.draftUnreadable')} /> : null}
       {current && current.status === 'unconfirmed' ? (
@@ -219,37 +250,27 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
           <AppText>{t('workouts.unconfirmedStartBlocked')}</AppText>
           <Button label={t('action.retry')} disabled={busy} onPress={() => void retry(current)} />
         </>
-      ) : current ? (
-        <Button label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
-      ) : draft === null ? (
-        <>
-          <Button icon="dumbbell" label={t('journal.startWorkout')} onPress={() => void start()} />
-          {todays ? (
-            <Button
-              variant="secondary"
-              label={t('workouts.startRoutine', { name: todays.name })}
-              onPress={() => void start(draftRoutineOf(todays))}
-            />
-          ) : null}
-        </>
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
       <List>
         <IconListRow icon="calendar" label={t('workouts.calendar')} onClick={() => strengthRoutes.calendar()} />
-        <IconListRow icon="chart" label={tActivity('activity.link')} onClick={strengthRoutes.activity} />
-        {FEATURE_F_018 ? (
-          <IconListRow icon="list" label={tRoutines('routines.title')} onClick={() => router.push(ROUTINES_HREF)} />
-        ) : null}
         {FEATURE_F_018 && FEATURE_F_052 ? (
           <IconListRow
             icon="dumbbell"
+            iconTone="fresh"
             label={tPlaces('strength.location.title')}
             onClick={() => router.push(PLACES_HREF)}
           />
         ) : null}
         {FEATURE_F_018 && FEATURE_F_108 ? (
-          <IconListRow icon="notebook" label={t('schedule.title')} onClick={() => router.push(SCHEDULE_HREF)} />
+          <IconListRow
+            icon="notebook"
+            iconTone="accent"
+            label={t('schedule.title')}
+            onClick={() => router.push(SCHEDULE_HREF)}
+          />
         ) : null}
+        <IconListRow icon="chart" label={tActivity('activity.link')} onClick={strengthRoutes.activity} />
       </List>
       <AppText variant="body" accessibilityRole="header">
         {t('workouts.history')}
@@ -260,29 +281,28 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
       {refreshError && Array.isArray(sessions) ? (
         <StatusBanner tone="error" message={readFailureText(refreshError)} />
       ) : null}
-      <List>
-        {Array.isArray(sessions)
-          ? sessions
-              .slice(0, shown)
-              .map((s) => (
-                <ListRow
-                  key={s.id}
-                  title={s.routineName ?? shortDate(s.sessionDate, today)}
-                  onPress={() => strengthRoutes.session(s.id)}
-                  subtitle={[
-                    s.routineName ? shortDate(s.sessionDate, today) : null,
-                    s.durationSeconds ? formatTime(s.confirmedAt) : null,
-                    sessionExerciseNames(s.sets),
-                    exercisesText(s.sets),
-                    setsText(s.sets.length),
-                    durationText(s.durationSeconds),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                />
-              ))
-          : null}
-      </List>
+      {Array.isArray(sessions)
+        ? sessions
+            .slice(0, shown)
+            .map((s, index) => (
+              <SessionCard
+                key={s.id}
+                index={index}
+                title={s.routineName ?? shortDate(s.sessionDate, today)}
+                when={[
+                  s.routineName ? shortDate(s.sessionDate, today) : null,
+                  s.durationSeconds ? formatTime(s.confirmedAt) : null,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+                duration={durationText(s.durationSeconds)}
+                exercises={exercisesText(s.sets)}
+                sets={setsText(s.sets.length)}
+                detail={sessionExerciseNames(s.sets)}
+                onPress={() => strengthRoutes.session(s.id)}
+              />
+            ))
+        : null}
       {moreFailed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
       {Array.isArray(sessions) && sessions.length > shown ? (
         <Button
@@ -291,6 +311,11 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
           disabled={loadingMore}
           onPress={() => once(showMore)}
         />
+      ) : null}
+      {FEATURE_F_018 ? (
+        <List>
+          <IconListRow icon="list" label={tRoutines('routines.title')} onClick={() => router.push(ROUTINES_HREF)} />
+        </List>
       ) : null}
       {summary}
       {resumeDialog}

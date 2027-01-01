@@ -21,6 +21,7 @@ import {
   Button,
   Card,
   EmptyState,
+  Icon,
   ListRow,
   LoadingState,
   NumberField,
@@ -126,15 +127,16 @@ export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <div className="screen-header screen-header--stacked">
+      <div className="card food__ideas-hero">
         <HeroImage art="idei-de-mese" variant="banner" />
         <h1 tabIndex={-1} className="screen__title">
           {t('food.ideas.title')}
         </h1>
+        <p>{t('food.ideas.intro')}</p>
       </div>
-      <p>{t('food.ideas.intro')}</p>
       {load.kind !== 'noGoal' ? (
         <form
+          className="card"
           ref={form}
           noValidate
           onSubmit={(event) => {
@@ -161,7 +163,7 @@ export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
               ))}
             </select>
           </label>
-          <Button variant="secondary" type="submit">
+          <Button variant="primary" type="submit">
             {t('food.ideas.filter.apply')}
           </Button>
         </form>
@@ -183,7 +185,12 @@ export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
         />
       ) : null}
       {load.kind === 'ready' ? (
-        <Ideas result={load.result} filtered={Object.keys(filters).length > 0} recipeHref={props.recipeHref} />
+        <Ideas
+          result={load.result}
+          filtered={Object.keys(filters).length > 0}
+          recipeHref={props.recipeHref}
+          goalsHref={props.nav.href(props.nav.goals())}
+        />
       ) : null}
     </div>
   );
@@ -196,28 +203,44 @@ function Ideas({
   result,
   filtered,
   recipeHref,
+  goalsHref,
 }: {
   result: MealIdeasResult;
   filtered: boolean;
   recipeHref: MealIdeasScreenProps['recipeHref'];
+  goalsHref: string;
 }): ReactElement {
   const { shown, more } = useShowMore(result.kind === 'ideas' ? result.ideas : []);
   return (
     <>
       <Card title={t('food.ideas.remainingTitle')}>
-        <p className="food__totals food__metric">
-          {t('food.ideas.remaining', { energy: energyText(result.remaining, result.energyUnit) })}
-        </p>
+        <div className="food__ideas-remaining">
+          <div>
+            <p className="food__totals food__metric">
+              {t('food.ideas.remaining', { energy: energyText(result.remaining, result.energyUnit) })}
+            </p>
+            <a className="link link--standalone" href={goalsHref}>
+              {t('food.goals.link')}
+            </a>
+          </div>
+          <span className="row__icon">
+            <Icon name="flame" size={24} />
+          </span>
+        </div>
       </Card>
       {result.kind === 'none' ? (
         <EmptyState text={t(filtered ? 'food.ideas.emptyFiltered' : MEAL_IDEAS_EMPTY_KEY)} />
       ) : null}
       {result.kind === 'ideas' ? (
-        <Card title={t('food.ideas.listLabel')}>
-          <ul className="list">
+        <section className="food__ideas" aria-labelledby="meal-ideas-list">
+          <h2 id="meal-ideas-list" className="food__plan-heading">
+            {t('food.ideas.listLabel')}
+          </h2>
+          <ul className="food__ideas-list">
             {shown.map((idea) => (
-              <li key={idea.id}>
+              <li key={idea.id} className="card card--compact">
                 <ListRow
+                  icon="utensils"
                   {...(recipeHref ? { to: recipeHref(idea.id) } : {})}
                   title={idea.title}
                   meta={pluralText(
@@ -231,10 +254,13 @@ function Ideas({
                 {idea.cookMinutes !== null || idea.costLevel !== null ? (
                   <p className="food__pills">
                     {idea.cookMinutes !== null ? (
-                      <span className="badge">{t('food.ideas.minutes', { n: String(idea.cookMinutes) })}</span>
+                      <span className="badge">
+                        <Icon name="clock" />
+                        {t('food.ideas.minutes', { n: String(idea.cookMinutes) })}
+                      </span>
                     ) : null}
                     {idea.costLevel !== null ? (
-                      <span className="badge">
+                      <span className="badge food__badge--cost">
                         {t('food.ideas.costBadge', { cost: t(`food.ideas.cost.${idea.costLevel}`).toLowerCase() })}
                       </span>
                     ) : null}
@@ -247,7 +273,7 @@ function Ideas({
           {result.ideas.length >= IDEAS_CAP ? (
             <p className="food__meta">{t('food.ideas.capped', { n: String(IDEAS_CAP) })}</p>
           ) : null}
-        </Card>
+        </section>
       ) : null}
       {result.otherUnitRecipes > 0 ? (
         <p className="food__meta">{t('food.ideas.otherUnit', { n: String(result.otherUnitRecipes) })}</p>

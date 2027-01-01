@@ -1,0 +1,35 @@
+/* Screen styles of batch B16 (goals/screens-match-drawings-2027-01-01.md). */
+
+/* SCR-040: the painting as a ringed medallion over a centred title. */
+.invite .screen__title,
+.invite-code .screen__title {
+  text-align: center;
+}
+.invite > .hero {
+  align-self: center;
+  width: 7.25rem;
+  border: var(--space-2) solid var(--card-fill, var(--surface-200));
+  border-radius: 50%;
+}
+.invite .field__label {
+  color: var(--ink);
+}
+.invite .field__input,
+.consent__panel .field__input {
+  border-radius: 20px;
+}
+/* The link and the code: tinted, one line until the link wraps. */
+.consent__panel .field__input {
+  background: var(--surface-100);
+}
+.consent__panel textarea.field__input {
+  min-height: calc(var(--target) + var(--space-1));
+}
+/* SCR-031: title, then the painting, then the card. */
+.invite-code .hero--banner {
+  width: 14.5rem;
+  max-width: 100%;
+  aspect-ratio: 23 / 13;
+  border-radius: 0;
+  margin-block: var(--space-4);
+}

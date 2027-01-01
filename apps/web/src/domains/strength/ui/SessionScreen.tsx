@@ -46,6 +46,8 @@ import {
 import type { EffortParts } from './effort.tsx';
 import './strength.css';
 
+const SEPARATOR = ' · ';
+
 type Edit = { sets: RevisedSet[]; sessionDate: CivilDate };
 
 export function SessionScreen({
@@ -285,14 +287,19 @@ export function SessionScreen({
 
   // Without the F-046 parts a group is not shown: every exercise keeps its own block, as before.
   const blocks = sessionBlocks(current.sets, { groups: superset !== undefined });
+  const setNumber = (set: PerformedSet): number =>
+    current.sets.filter((s) => s.exerciseId === set.exerciseId).findIndex((s) => s.id === set.id) + 1;
   const named = (action: string, set: PerformedSet): string => {
-    const n = current.sets.filter((s) => s.exerciseId === set.exerciseId).findIndex((s) => s.id === set.id) + 1;
-    const item = t('a11y.setItem', { n: String(n), summary: setSummary(set), exercise: set.exerciseName });
+    const item = t('a11y.setItem', { n: String(setNumber(set)), summary: setSummary(set), exercise: set.exerciseName });
     return t('a11y.itemAction', { action, item });
   };
   const renderSet = (s: PerformedSet, text: string): ReactElement => (
     <li key={s.id} data-set={s.id} className="strength__set">
-      <span>{text}</span>
+      <span>
+        <span>{t('session.setNumber', { n: String(setNumber(s)) })}</span>
+        {SEPARATOR}
+        <span>{text}</span>
+      </span>
       {warmup ? <warmup.Marker set={s} /> : null}
       {effortView ? <effortView.Marker set={s} /> : null}
       <SetActions
@@ -312,7 +319,7 @@ export function SessionScreen({
   );
   const about = [current.routineName, durationText(current.durationSeconds)].filter(Boolean).join(' · ');
   return (
-    <section className="strength">
+    <section className="strength session">
       <div className="screen-header screen-header--stacked">
         <HeroImage art="antrenament-incheiat" variant="thumb" />
         <div className="screen-header__text">
@@ -322,13 +329,15 @@ export function SessionScreen({
           {about ? <p className="strength__cue">{about}</p> : null}
         </div>
       </div>
-      <TextField
-        label={t('active.date')}
-        type="date"
-        value={dateDraft ?? current.sessionDate}
-        onChange={setDateDraft}
-        onBlur={() => void commitDate()}
-      />
+      <div className="card">
+        <TextField
+          label={t('active.date')}
+          type="date"
+          value={dateDraft ?? current.sessionDate}
+          onChange={setDateDraft}
+          onBlur={() => void commitDate()}
+        />
+      </div>
       {conflict ? (
         <ConflictPanel
           current={<SetList sets={conflict.current.sets} />}
@@ -381,7 +390,7 @@ export function SessionScreen({
         </div>
         {coaching ? <div className="strength__pane">{coaching}</div> : null}
       </div>
-      <Button variant="danger" onPress={() => setConfirmDelete(true)}>
+      <Button variant="danger" icon="trash" onPress={() => setConfirmDelete(true)}>
         {t('session.delete')}
       </Button>
       {editing ? (

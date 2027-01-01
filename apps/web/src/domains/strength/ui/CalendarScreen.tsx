@@ -136,53 +136,55 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
       ) : null}
       {days === 'truncated' ? <ReadError text={t('state.truncated')} /> : null}
       {Array.isArray(days) ? (
-        <table className="strength__calendar card">
-          <thead>
-            <tr>
-              {WEEKDAYS.map((w) => (
-                <th key={w.long} scope="col" aria-label={w.long}>
-                  {w.short}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {monthGrid(month).map((week, i) => (
-              <tr key={i}>
-                {week.map((date, j) => {
-                  if (!date) return <td key={j} />;
-                  const n = counts.get(date) ?? 0;
-                  const label =
-                    n > 0
-                      ? pluralText(t('calendar.dayCount', { date: dayName(date), n: String(n) }), n)
-                      : dayName(date);
-                  const className = [
-                    'strength__day',
-                    n > 0 ? 'strength__day--marked' : '',
-                    date === today ? 'strength__day--today' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ');
-                  return (
-                    <td key={j}>
-                      <button
-                        type="button"
-                        className={className}
-                        aria-label={label}
-                        aria-pressed={chosen === date}
-                        aria-current={date === today ? 'date' : undefined}
-                        onClick={() => void open(date, n)}
-                      >
-                        {Number(date.slice(8))}
-                        {n > 0 ? <span aria-hidden="true" className="strength__dot" /> : null}
-                      </button>
-                    </td>
-                  );
-                })}
+        <div className="card">
+          <table className="strength__calendar">
+            <thead>
+              <tr>
+                {WEEKDAYS.map((w) => (
+                  <th key={w.long} scope="col" aria-label={w.long}>
+                    {w.short}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {monthGrid(month).map((week, i) => (
+                <tr key={i}>
+                  {week.map((date, j) => {
+                    if (!date) return <td key={j} />;
+                    const n = counts.get(date) ?? 0;
+                    const label =
+                      n > 0
+                        ? pluralText(t('calendar.dayCount', { date: dayName(date), n: String(n) }), n)
+                        : dayName(date);
+                    const className = [
+                      'strength__day',
+                      n > 0 ? 'strength__day--marked' : '',
+                      date === today ? 'strength__day--today' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ');
+                    return (
+                      <td key={j}>
+                        <button
+                          type="button"
+                          className={className}
+                          aria-label={label}
+                          aria-pressed={chosen === date}
+                          aria-current={date === today ? 'date' : undefined}
+                          onClick={() => void open(date, n)}
+                        >
+                          {Number(date.slice(8))}
+                          {n > 0 ? <span aria-hidden="true" className="strength__dot" /> : null}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : null}
       {Array.isArray(days) && !inMonth ? <EmptyState text={t('calendar.emptyMonth')} /> : null}
       {/* Mounted before a day is chosen, so the first choice is announced too. */}

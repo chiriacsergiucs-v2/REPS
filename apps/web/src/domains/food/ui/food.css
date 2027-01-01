@@ -659,6 +659,12 @@ p > .food__energy {
 }
 .food__macros dt {
   color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+/* Three tiles fit a phone: the card's own padding would break "Carbohidrați" inside the word. */
+.food__macros > .card {
+  padding: var(--space-2) var(--space-1);
 }
 .food__macros dd {
   margin: 0;

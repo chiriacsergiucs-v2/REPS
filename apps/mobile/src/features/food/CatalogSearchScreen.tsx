@@ -41,7 +41,7 @@ export function CatalogSearchScreen({ date, mealSlotId }: { date: CivilDate | nu
       <Button
         variant="secondary"
         label={t('food.scan.fallback.enterLabel')}
-        onPress={() => foodRoutes.addLabel(date ?? today, mealSlotId ?? undefined)}
+        onPress={() => foodRoutes.enterLabel(date ?? today, mealSlotId ?? undefined)}
       />
     </Screen>
   );

@@ -72,12 +72,12 @@ describe('Enter submits', () => {
 describe('the view stays in the address', () => {
   test('the add-food tab survives a reload', async () => {
     const { user } = open('/mancare/adauga');
-    await user.click(await screen.findByRole('radio', { name: tFoodMarks('food.add.recent') }));
+    await user.click(await screen.findByRole('radio', { name: tFoodMarks('food.add.manual') }));
     await waitFor(() => expect(window.location.search).not.toBe(''));
     const address = `/mancare/adauga${window.location.search}`;
     cleanup();
     open(address);
-    const tab = await screen.findByRole<HTMLInputElement>('radio', { name: tFoodMarks('food.add.recent') });
+    const tab = await screen.findByRole<HTMLInputElement>('radio', { name: tFoodMarks('food.add.manual') });
     expect(tab.checked).toBe(true);
   });
 

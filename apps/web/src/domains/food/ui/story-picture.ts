@@ -9,9 +9,11 @@ import { storyLine } from '@reps/app-core/food';
 import { tStory } from '@reps/i18n/w2food';
 import type { StoryContent } from '@reps/domain-food/model';
 
-// Story format: a portrait picture, 9 by 16; it grows downwards when the lines need more room, nothing is cut.
+// The drawn format: a portrait picture, 4 by 5, in HD. Many lines are written smaller; past the smallest size it grows
+// downwards, nothing is cut.
 const WIDTH = 1080;
-const MIN_HEIGHT = 1920;
+export const STORY_HEIGHT = 1350;
+const MIN_BODY_PX = 40;
 const PAD = 72;
 const TITLE_PX = 96;
 const BODY_PX = 64;
@@ -31,9 +33,15 @@ export function drawStoryPicture(content: StoryContent): HTMLCanvasElement | nul
   if (measure === null) return null;
   const font = cssToken('--font-sans', 'sans-serif');
   const maxWidth = WIDTH - PAD * 2;
-  measure.font = `${BODY_PX}px ${font}`;
-  const rows = content.items.flatMap((item) => wrapCanvasText(measure, storyLine(item), maxWidth));
-  const height = Math.max(MIN_HEIGHT, Math.round(PAD * 2 + TITLE_PX * 1.4 + rows.length * BODY_PX * LINE_GAP));
+  const layout = (size: number) => {
+    measure.font = `${size}px ${font}`;
+    const rows = content.items.flatMap((item) => wrapCanvasText(measure, storyLine(item), maxWidth));
+    return { size, rows, needed: Math.round(PAD * 2 + TITLE_PX * 1.4 + rows.length * size * LINE_GAP) };
+  };
+  let body = layout(BODY_PX);
+  while (body.needed > STORY_HEIGHT && body.size > MIN_BODY_PX) body = layout(body.size - 4);
+  const { rows } = body;
+  const height = Math.max(STORY_HEIGHT, body.needed);
   canvas.width = WIDTH;
   canvas.height = height;
   // Setting the size resets the context state, so it is read again.
@@ -46,10 +54,10 @@ export function drawStoryPicture(content: StoryContent): HTMLCanvasElement | nul
   ctx.font = `800 ${TITLE_PX}px ${font}`;
   ctx.fillText(storyTitle(content), PAD, PAD, maxWidth);
   let y = PAD + TITLE_PX * 1.4;
-  ctx.font = `${BODY_PX}px ${font}`;
+  ctx.font = `${body.size}px ${font}`;
   for (const row of rows) {
     ctx.fillText(row, PAD, y, maxWidth); // a single word wider than the picture is narrowed, never cut
-    y += BODY_PX * LINE_GAP;
+    y += body.size * LINE_GAP;
   }
   return canvas;
 }

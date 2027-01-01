@@ -242,3 +242,21 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     expect(container).toBeAccessible();
   });
 });
+
+describe('a long list of clients (UI audit 2027-01-01)', () => {
+  test('ten rows, each with a closed tag editor, then the rest on "Arată mai multe"', async () => {
+    const many = Array.from({ length: 12 }, (_, i) =>
+      connection(`0a0a0a0a-0000-4000-8000-0000000001${String(i).padStart(2, '0')}` as AccountId, {
+        myPosition: 'trainer',
+        trainerId: TRAINER,
+        clientLabel: `Client ${i + 1}`,
+      }),
+    );
+    render(<ClientsList clients={many} tags={fakeTags().tags} accountId={TRAINER} thisWeek={WEEK} />);
+    const rows = () => screen.queryAllByRole('listitem');
+    await waitFor(() => expect(rows()).toHaveLength(10));
+    expect(screen.queryByRole('textbox')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: t('action.showMore') }));
+    expect(rows()).toHaveLength(12);
+  });
+});

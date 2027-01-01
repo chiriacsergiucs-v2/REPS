@@ -10,6 +10,7 @@ import { tS3 } from '@reps/i18n/screens-s3';
 import type { CommunityData, DiscoveryData, InquiryData, SearchData } from '@reps/domain-discovery/data';
 import { ok } from '@reps/shared/result';
 import { CommunityPostScreen } from '../../../apps/web/src/domains/discovery/ui/CommunityPostScreen.tsx';
+import { InquiriesScreen } from '../../../apps/web/src/domains/discovery/ui/InquiriesScreen.tsx';
 import { InquiryForm } from '../../../apps/web/src/domains/discovery/ui/InquiryForm.tsx';
 import { TrainerSearchScreen } from '../../../apps/web/src/domains/discovery/ui/TrainerSearchScreen.tsx';
 import { CatalogSearch } from '../../../apps/web/src/domains/food/ui/CatalogSearch.tsx';
@@ -131,5 +132,34 @@ describe('search terms across Back', () => {
     forgetSearches();
     render(screenOf('catalog'));
     expect(field().value).toBe('');
+  });
+});
+
+describe('empty sent inquiries (UI audit 2027-01-01)', () => {
+  const data = { listInquiries: async () => ok([]) } as unknown as InquiryData;
+  const screenWith = (searchHref: string | null) => (
+    <ToastProvider routeKey="x">
+      <InquiriesScreen
+        data={data}
+        accountId={ME}
+        profileHref={(id) => `/profil/${id}`}
+        connectionsHref="/conexiuni"
+        pendingHref={null}
+        searchHref={searchHref}
+      />
+    </ToastProvider>
+  );
+
+  test('leads to the trainer search once, under the sent list, when the build has one', async () => {
+    render(screenWith('/cautare'));
+    const link = await screen.findByRole('link', { name: t('account.trainerSearch') });
+    expect(link.getAttribute('href')).toBe('/cautare');
+    expect(link.closest('section')?.textContent).toContain(tS3('discovery.inquiry.sent'));
+  });
+
+  test('offers no link without a search', async () => {
+    render(screenWith(null));
+    await screen.findByText(tS3('discovery.inquiry.sentEmpty'));
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });

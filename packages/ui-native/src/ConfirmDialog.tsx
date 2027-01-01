@@ -1,4 +1,6 @@
+import { useContext } from 'react';
 import { Modal, ScrollView, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { AppText } from './AppText.tsx';
 import { Button } from './Button.tsx';
 import { useModalFocus } from './modal-focus.ts';
@@ -30,6 +32,7 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const theme = useTheme();
+  const insets = useContext(SafeAreaInsetsContext);
   const { titleRef, focusTitle } = useModalFocus(open);
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onCancel} onShow={focusTitle}>
@@ -37,7 +40,10 @@ export function ConfirmDialog({
         style={{
           flex: 1,
           justifyContent: 'center',
-          padding: theme.spacing.space6,
+          paddingVertical: theme.spacing.space6,
+          // The status bar of an iPhone Duo can stand on one side, so each side has its own inset.
+          paddingLeft: theme.spacing.space6 + (insets?.left ?? 0),
+          paddingRight: theme.spacing.space6 + (insets?.right ?? 0),
           backgroundColor: SCRIM,
         }}
       >

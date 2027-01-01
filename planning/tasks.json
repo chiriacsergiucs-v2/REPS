@@ -50268,6 +50268,33 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1056,
+      "title": "Make the phone app follow the window size of an iPhone Duo, folded and unfolded",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the app is open on an iPhone Duo, when the phone is folded or unfolded, then the page glow fills the whole window.",
+          "Given a status bar on one side of the window, when a sheet or a question is open, then its text and buttons stay clear of it."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request 607. Checked in the iPhone Duo simulator (iOS 27.1) folded, unfolded, rotated and while folding, and on an iPhone 17 simulator; apps/mobile/tests/ui/side-insets.test.tsx. Left: a look at a real iPhone Duo on a new TestFlight build, and the signed-in screens with real data.",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner report with a photo of TestFlight build 0.1.0 (1) on an iPhone Duo: the glow of the welcome screen kept the size of the outer display."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

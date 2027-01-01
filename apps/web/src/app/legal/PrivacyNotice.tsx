@@ -1,7 +1,7 @@
 // SCR-058 Privacy notice (screens.md; LEG-04, WP-083): reachable signed out from SCR-001 (before an account exists) and
 // signed in from SCR-002. The text is a draft the owner approves before release (OA-13); it states only decided facts
 // (D-487, D-488). The controller's identity comes from release configuration (ADR-027).
-import { ScreenTitle } from '../../ui-kit/index.ts';
+import { ListRow, ScreenTitle } from '../../ui-kit/index.ts';
 import type { ReactElement } from 'react';
 import type { ControllerResult } from '../../platform/controller.ts';
 import { PRIVACY_DATA_KEYS, PRIVACY_RECIPIENT_KEYS, t, type MessageKey } from '@reps/i18n';
@@ -14,10 +14,29 @@ export interface PrivacyNoticeProps {
   parent: string;
 }
 
-function Section({ title, children }: { title: MessageKey; children: ReactElement | ReactElement[] }): ReactElement {
+const SECTIONS = [
+  'legal.controller.title',
+  'legal.data.title',
+  'legal.basis.title',
+  'legal.recipients.title',
+  'legal.retention.title',
+  'legal.rights.title',
+] as const;
+type SectionTitle = (typeof SECTIONS)[number];
+
+/** Scrolls to a section and moves focus to its heading, without a history entry that "Înapoi" would have to cross. */
+function jump(id: string): void {
+  const heading = document.getElementById(id);
+  heading?.scrollIntoView?.();
+  heading?.focus({ preventScroll: true });
+}
+
+function Section({ title, children }: { title: SectionTitle; children: ReactElement | ReactElement[] }): ReactElement {
   return (
-    <section className="legal__section">
-      <h2>{t(title)}</h2>
+    <section className="card legal__section">
+      <h2 id={title} tabIndex={-1}>
+        {t(title)}
+      </h2>
       {children}
     </section>
   );
@@ -37,6 +56,15 @@ export function PrivacyNotice({ controller, parent }: PrivacyNoticeProps): React
       <BackButton parent={parent} />
       <ScreenTitle>{t('legal.privacy.title')}</ScreenTitle>
       <p>{t('legal.privacy.intro')}</p>
+      <nav className="card" aria-label={t('legal.contents')}>
+        <ul className="list">
+          {SECTIONS.map((title) => (
+            <li key={title}>
+              <ListRow onPress={() => jump(title)} title={t(title)} />
+            </li>
+          ))}
+        </ul>
+      </nav>
       <Section title="legal.controller.title">
         <p>{t('legal.controller.body')}</p>
         <ControllerDetails controller={controller} withContact />

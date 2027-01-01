@@ -74,8 +74,6 @@ describe.each(WIDTHS)('invitation expiry at %i px', (width) => {
     expect(ana?.textContent).not.toContain(t('pending.expired'));
     expect(bogdan?.textContent).toContain(t('pending.expired'));
     expect(bogdan?.textContent).not.toContain(t('pending.valid'));
-    expect(bogdan?.textContent).not.toContain(t('pending.status'));
-    expect(ana?.textContent).toContain(t('pending.status'));
     // An expired row can still be reissued or cancelled.
     expect(screen.getByRole('button', { name: t('pending.cancelFor', { label: 'Bogdan' }) })).toBeTruthy();
     expect(document.body.textContent ?? '').not.toMatch(/trimisă|livrată|văzută|deschisă/i);

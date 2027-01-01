@@ -9,6 +9,7 @@ import {
   parse,
   parseRecipe,
   portionGrams,
+  sentenceCase,
 } from '../../scripts/ops/import-l12-recipes.mjs';
 
 /** A line of the table's right column (finished weight). */
@@ -187,5 +188,13 @@ describe('Task 941 computed dish values', () => {
       ['curated', 'ro_army_l12:ZZ', 230, 5.6],
       ['curated', 'ro_army_l12:ZZ PAINE', 250, null],
     ]);
+  });
+});
+
+describe('sentence-case titles', () => {
+  test('a title printed in capitals is shown in sentence case, Romanian letters included', () => {
+    expect(sentenceCase('ZZ SUPĂ DE ȘTEVIE')).toBe('Zz supă de ștevie');
+    expect(sentenceCase('ȘNIȚEL ZZ')).toBe('Șnițel zz');
+    expect(sentenceCase('')).toBe('');
   });
 });

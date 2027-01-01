@@ -20,8 +20,10 @@ export function AccentSection({ accountId }: { accountId?: AccountId }): ReactEl
     applyAccent(next);
     if (accountId) saveAccent(accountId, next);
   };
+  const nameOf = (value: Accent) =>
+    femeie ? t(`account.theme.accent.femeie.${value}`) : t(`account.theme.accent.${value}`);
   return (
-    <section className="account__appearance" aria-labelledby="accent-title">
+    <section className="card account__appearance" aria-labelledby="accent-title">
       <h2 id="accent-title" className="screen__subtitle">
         {t('account.theme.accent')}
       </h2>
@@ -39,12 +41,16 @@ export function AccentSection({ accountId }: { accountId?: AccountId }): ReactEl
                   ? 'account__accent-dot account__accent-dot--accent'
                   : 'account__accent-dot account__accent-dot--fresh'
             }
-            aria-label={femeie ? t(`account.theme.accent.femeie.${value}`) : t(`account.theme.accent.${value}`)}
+            aria-label={nameOf(value)}
             checked={accent === value}
             onChange={() => choose(value)}
           />
         ))}
       </div>
+      {/* Decorative for a screen reader: each dot already carries its name. */}
+      <p className="account__note" aria-hidden="true">
+        {nameOf(accent)}
+      </p>
     </section>
   );
 }

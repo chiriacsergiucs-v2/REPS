@@ -117,3 +117,15 @@ test('a failed friends read in a group of mine is said with a retry that brings 
   expect(await find(tSocial('social.group.invite', { name: 'Bogdan' }))).toBeTruthy();
   expect(screen.queryByRole('alert')).toBeNull();
 });
+
+describe('one way back from a group (UI audit 2027-01-01)', () => {
+  test('the group screen has the back control and no second link to the friends list', async () => {
+    social.data.getGroup = vi.fn(async () =>
+      ok({ groupId: G as never, name: 'Alergare', role: 'member' as const, members: [] } satisfies GroupDetail),
+    );
+    open(`/cont/prieteni/grup/${G}`);
+    await screen.findByRole('heading', { name: tSocial('social.group.members') });
+    expect(screen.getAllByRole('button', { name: t('action.back') })).toHaveLength(1);
+    expect(within(screen.getByRole('main')).queryByRole('link')).toBeNull();
+  });
+});

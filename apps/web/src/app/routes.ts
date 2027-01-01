@@ -51,9 +51,18 @@ export const NAV_ITEMS: ReadonlyArray<NavItem> = [
   ...(__FEATURE_F_020__ ? [{ to: '/conexiuni', labelKey: 'nav.connections', icon: 'people' } as const] : []),
 ];
 
-/** `aria-current` matching by path prefix (`/mancare/2026-12-07` keeps "Mâncare" current). */
+/** Screens reached from a tab whose path does not sit under it: the tab they keep current. */
+const TAB_OF: Readonly<Record<string, string>> = {
+  [PATHS.weekly]: PATHS.journal,
+  [PATHS.history]: PATHS.journal,
+  ...(__FEATURE_F_020__ ? { [PATHS.invitation]: '/conexiuni' } : {}),
+  ...(__FEATURE_F_017__ ? { '/partajare': '/mancare' } : {}),
+};
+
+/** `aria-current` matching by path prefix (`/mancare/2026-12-07` keeps "Mâncare" current), child routes by `TAB_OF`. */
 export function isCurrent(itemPath: string, path: string): boolean {
-  return path === itemPath || path.startsWith(`${itemPath}/`);
+  const at = TAB_OF[path] ?? path;
+  return at === itemPath || at.startsWith(`${itemPath}/`);
 }
 
 /** The in-app parent of a route: its path prefix (navigation.md §6, UI-D22). */

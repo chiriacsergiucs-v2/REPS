@@ -2,7 +2,7 @@
 // keys (Task 217). Kept in its own table so domain work does not collide; merged into `ro`. All texts are proposed
 // here, for the copy review.
 export const roHistory = {
-  'charts.title': 'Istoric',
+  'charts.title': 'Grafice',
   'charts.intro': 'Mâncarea și antrenamentele tale pe ultimele zile. Le vezi doar tu.',
   'charts.range': 'Perioada',
   'charts.range.7': 'Ultimele 7 zile',

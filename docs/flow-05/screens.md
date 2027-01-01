@@ -201,6 +201,7 @@
 | SCR-149 | Community post | `/comunitate/postare/:postareId` | discovery | PF-059 | page, switched off |
 | SCR-150 | Recipe composer | `/comunitate/scrie`, `/comunitate/scrie/:postareId` | discovery | PF-059 | page, switched off |
 | SCR-151 | Trainer search | `/antrenori` | discovery | F-076 | page, switched off |
+| SCR-152 | Personal routines | `/antrenamente/rutine` | strength | F-010 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -290,8 +291,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR001-02: Given step code, When a wrong code is submitted, Then "Codul nu este corect sau a expirat. Verifică-l sau cere alt cod." is announced and the
     text does not mention whether the email exists.
   - UIAC-SCR001-03: Given `next=https://evil.example/`, When sign-in succeeds, Then the app opens `/jurnal`.
-  - UIAC-SCR001-04: Given a new account, When sign-in succeeds, Then no questionnaire, profile or goal step appears
-    before SCR-010 (J-01).
+  - UIAC-SCR001-04: Given an account that has not seen the setup wizard (every account, once), When sign-in
+    succeeds, Then the wizard opens as a sheet; When it is
+    skipped or closed, Then it is recorded as seen and no preset or profile is written (J-01, Task 1057; revision
+    2027-01-01, owner decision).
   - UIAC-SCR001-05: Given a signed-out visitor at 390 and 1280 px, When SCR-001 shows, Then the link "Am un cod de
     invitație" is found; When it is followed and sign-in succeeds, Then the heading "Cod de invitație" (SCR-031) is
     shown (RV3-013).
@@ -1675,7 +1678,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ┌──────────────────────────────┐
 │ h1 Partajare cu Alex         │
 │ Alex · alex@exemplu.ro       │
-│ Starea confirmată            │
+│ Ce vede antrenorul acum      │
 │ CMP-164 Antrenamente         │
 │   Partajat    [ Retrage accesul ] │ [B:875]
 │ CMP-164 Jurnal de mâncare    │
@@ -1700,8 +1703,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   confirms → refetch → confirmed value shown and history row added.
 - **Validation:** only the owning client reaches this route (server-enforced; others get SCR-003-like not found).
 - **Outcomes:** new grant version; next trainer request evaluated against it (BR-024).
-- **Copy:** `k:sharing.title` "Partajare cu {trainer}" (Sharing with {trainer}) [P]; `k:sharing.confirmedLabel` "Starea
-  confirmată" (State confirmed) [P]; `k:sharing.workouts` "Antrenamente" (Workouts) [P];
+- **Copy:** `k:sharing.title` "Partajare cu {trainer}" (Sharing with {trainer}) [P]; `k:sharing.confirmedLabel` "Ce vede antrenorul
+  acum" (What the trainer sees now) [P]; `k:sharing.workouts` "Antrenamente" (Workouts) [P];
   `k:sharing.food` "Jurnal de mâncare" (Food journal) [P]; `k:sharing.shared` "Partajat" (Shared) [P];
   `k:sharing.notShared` "Nepartajat" (Not shared) [P]; `k:sharing.failed` "Modificarea nu a fost aplicată — încearcă din
   nou." (Change not applied — try again) [P]; `k:sharing.endHint` "Pentru a opri complet partajarea, retrage accesul la
@@ -1822,7 +1825,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ CMP-168 PendingInvitationList│
 │  Ana – luni/joi              │
 │  Creată pe 6 dec. · 1 link nou │
-│  În așteptare · Valabilă     │ CMP-029 twice (Valabilă or Expirată, D-462)
+│  Valabilă                    │ CMP-029 once (Valabilă or Expirată, D-462)
 │  [Creează un link nou] [Anulează invitația] │
 │ CMP-167 InviteLinkPanel      │ after "Creează un link nou"
 │ [Invită un client]           │ → SCR-040 (Task 123)
@@ -1844,10 +1847,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Copy:** `k:pending.title` "Invitații în așteptare" (Pending invitations) [P]; `k:pending.meta` "Creată pe {date}"
   (Created on {date}) [P], followed by ` · ` and `k:pending.reissues` "{n} link nou | {n} linkuri noi | {n} de linkuri
   noi" (n new links, plural forms one, few, other) [P] only when the reissue count is above 0; `k:pending.status` "În așteptare" (Pending)
-  [P]; `k:pending.valid` "Valabilă" (Valid) [P] and `k:pending.expired` "Expirată" (Expired) [P] — one of them beside
-  `k:pending.status` on every row (D-462; an expired row keeps both actions); `k:pending.empty` "Nicio invitație în așteptare" (No pending invitations) [P].
+  [P], not shown since the 2027-01-01 UI audit (N8: one tag per row, the screen title already says pending); `k:pending.valid` "Valabilă" (Valid) [P] and `k:pending.expired` "Expirată" (Expired) [P] — one of them on every
+  row (D-462; an expired row keeps both actions); `k:pending.empty` "Nicio invitație în așteptare" (No pending invitations) [P].
 - **Wording rule:** no text says "trimisă", "livrată", "văzută" or "deschisă" (sent, delivered, seen, opened)
-  (AC-F067-04); "În așteptare" means "not yet accepted" only.
+  (AC-F067-04); "În așteptare" (the screen title) means "not yet accepted" only.
 - **States:** Loading — list skeleton; Empty — `k:pending.empty` (F-067 E1); Error — retry; a reissue or cancel that
   returns not found or a status error (accepted or cancelled elsewhere) removes the row and shows the toast
   `k:pending.gone` "Invitația nu mai este în așteptare." (The invitation is no longer pending.) [P]; a stale revision
@@ -2661,7 +2664,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Copy:** `k:legal.about.title` "Despre Reps" (About Reps) [P]; `k:legal.about.app` "Aplicația" (The app) [P];
   `k:legal.about.appName` "Reps" (Reps, the product name) [P]; `k:legal.about.build` "Versiunea" (Version) [P];
   `k:legal.about.buildValue` "{build} ({sha})" (build number and commit) [P]; `k:food.facts.per100` "La 100 g" (Per 100 g) [P]; `k:food.facts.fiber` "Fibre {value} g" (Fibre) [P]; `k:food.facts.sugar` "Zaharuri {value} g" (Sugars) [P]; `k:food.facts.saturatedFat` "Grăsimi saturate {value} g" (Saturated fat) [P]; `k:food.facts.salt` "Sare {value} g" (Salt) [P]; `k:food.facts.allergens` "Alergeni declarați: {list}. Lista poate fi incompletă." (Declared allergens; the list may be incomplete) [P]; `k:food.facts.ingredients` "Ingrediente: {list}" (Ingredients) [P]; `k:food.facts.portions` "Porții" (Portions) [P]; `k:food.facts.portionGrams` "{grams} g" (One portion button without a name) [P]; `k:food.facts.portion` "{label} · {grams} g" (One portion button) [P]; `k:food.allergen.gluten` "gluten" (gluten) [P]; `k:food.allergen.milk` "lapte" (milk) [P]; `k:food.allergen.eggs` "ouă" (eggs) [P]; `k:food.allergen.nuts` "fructe cu coajă" (tree nuts) [P]; `k:food.allergen.peanuts` "arahide" (peanuts) [P]; `k:food.allergen.soy` "soia" (soy) [P]; `k:food.allergen.fish` "pește" (fish) [P]; `k:food.allergen.crustaceans` "crustacee" (crustaceans) [P]; `k:food.allergen.molluscs` "moluște" (molluscs) [P]; `k:food.allergen.celery` "țelină" (celery) [P]; `k:food.allergen.mustard` "muștar" (mustard) [P]; `k:food.allergen.sesame` "susan" (sesame) [P]; `k:food.allergen.sulphites` "sulfiți" (sulphites) [P]; `k:food.allergen.lupin` "lupin" (lupin) [P];
-  `k:legal.about.sources` "Surse de date" (Data sources) [P]; `k:legal.about.sourcesFood` "Alimente: Open Food Facts (licența ODbL), USDA FoodData Central și instrucțiunea alimentară L-12." (food data credits) [P];
+  `k:legal.about.sources` "Surse de date" (Data sources) [P]; `k:legal.about.sourcesFood` "Alimente: Open Food Facts (licența ODbL), USDA FoodData Central și valori calculate de Reps." (food data credits) [P];
   `k:legal.about.sourcesExercises` "Exerciții: Open Exercise Atlas, free-exercise-db și „Exercise data by MoveKit (movekit.com), CC BY 4.0”." (exercise data credits) [P]; `k:legal.about.controller` "Operatorul
   datelor" (The data controller) [P]; the identity labels and the notice link as SCR-058.
 - **Validation:** none.
@@ -3966,7 +3969,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `legal.about.controller` | Operatorul datelor | The data controller | proposed copy |
 | `legal.about.sources` | Surse de date | Data sources | proposed copy |
 | `legal.about.sourcesExercises` | Exerciții: Open Exercise Atlas, free-exercise-db și „Exercise data by MoveKit (movekit.com), CC BY 4.0”. | exercise data credits | proposed copy |
-| `legal.about.sourcesFood` | Alimente: Open Food Facts (licența ODbL), USDA FoodData Central și instrucțiunea alimentară L-12. | food data credits | proposed copy |
+| `legal.about.sourcesFood` | Alimente: Open Food Facts (licența ODbL), USDA FoodData Central și valori calculate de Reps. | food data credits | proposed copy |
 | `legal.about.title` | Despre Reps | About Reps | proposed copy |
 | `legal.aboutLink` | Despre Reps | About Reps | proposed copy |
 | `legal.basis.body` | Datele din jurnal le prelucrăm pe baza consimțământului tău explicit, conform art. 9 alin. (2) lit. a) din Regulamentul (UE) 2016/679 (RGPD), pe care îl dai înainte de prima înregistrare. Îți poți retrage consimțământul oricând, din Cont. După retragere nu mai poți adăuga înregistrări noi, iar datele existente rămân până la ștergerea contului. | We process the journal data on your explicit consent under GDPR Art. 9 2 a, which you give before the first entry. You can withdraw it at any time, from Account. After withdrawal you cannot add new entries, and the existing data stays until the account is deleted. | proposed copy |
@@ -4109,7 +4112,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `set.reps` | Repetări | Repetitions | proposed copy |
 | `set.summary` | {load} {unit} × {reps} | load unit × reps, e.g. 30 kg × 10 | B:873 |
 | `set.unit` | Unitate | Unit | proposed copy |
-| `sharing.confirmedLabel` | Starea confirmată | State confirmed | proposed copy |
+| `sharing.confirmedLabel` | Ce vede antrenorul acum | What the trainer sees now | proposed copy |
 | `sharing.confirmRevokeFood` | {trainer} nu va mai vedea jurnalul tău de mâncare. | {trainer} will no longer see your food journal. | proposed copy |
 | `sharing.confirmRevokeWorkouts` | {trainer} nu va mai vedea antrenamentele tale. | {trainer} will no longer see your workouts. | proposed copy |
 | `sharing.confirmShareFood` | {trainer} va vedea jurnalul tău de mâncare. | {trainer} will see your food journal. | proposed copy |
@@ -4453,3 +4456,11 @@ Total: 826 keys; 745 proposed copy, 71 approved by the owner, 10 observed in the
 - **Features:** PF-059. **Route:** RT-104, RT-105 (signed in).
 - **Data dependencies:** `listOwnPosts`, `savePost`, `hidePost`, `deletePost`.
 - **States:** new, draft, published, hidden, field errors, newer version (CMP-024), delete confirm, discard guard.
+
+## SCR-152 Personal routines
+
+- **Features:** F-010. **Route:** RT-131 on the web (signed in); the phone app has its own routines screen.
+  **Entry point:** a link on SCR-020. No drawing; designed from the
+  design system (Task 767, ADR-042).
+- The athlete's routines by weekday, each with its exercises (sets, repetitions, rest) and a delete after a
+  confirmation. Routines are made by the setup wizard; no routine editor is built.

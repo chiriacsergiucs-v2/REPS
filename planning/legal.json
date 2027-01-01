@@ -733,6 +733,15 @@
     },
     {
       "number": 61,
+      "title": "Setup wizard stores sex, age, height and weight and derives calorie targets (health data): purpose, notice wording, consent scope, health screening answers and the missing age check are not confirmed",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2027-01-01",
+      "note": "Added by the owner on acknowledging the legal warning for the setup wizard. Related: Legal 48. A warning only; it blocks no work."
+    },
+    {
+      "number": 62,
       "title": "Mega Image's terms ask for written consent before any reuse of its content: copying its product pages (name, nutrition values) into the Reps food catalog without that consent is not confirmed to be lawful",
       "status": "open",
       "was": [],

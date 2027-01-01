@@ -43,6 +43,8 @@ export function Dialog(props: DialogProps): ReactElement | null {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const latest = useRef(props);
+  // Set while the step back over this dialog's entry is scheduled but not taken (see the effect's cleanup).
+  const backDue = useRef(false);
   // The built-in discard question of a dirty dialog whose caller brings none.
   const [asking, setAsking] = useState(false);
   useEffect(() => {
@@ -71,8 +73,11 @@ export function Dialog(props: DialogProps): ReactElement | null {
     const target = latest.current.initialFocus?.current ?? dialog.querySelector<HTMLElement>(FOCUSABLE) ?? dialog;
     target.focus();
 
-    const depth = markedDepth() + 1;
-    pushMark(depth);
+    // An effect run again at once (React StrictMode) finds its entry still there and keeps it.
+    const reused = backDue.current && markedDepth() > 0;
+    backDue.current = false;
+    const depth = reused ? markedDepth() : markedDepth() + 1;
+    if (!reused) pushMark(depth);
     let poppedByBack = false;
     const onPop = () => {
       // Landing on this dialog's own entry or a higher one means a dialog opened above this one has just closed (a
@@ -87,8 +92,14 @@ export function Dialog(props: DialogProps): ReactElement | null {
     window.addEventListener('popstate', onPop);
     return () => {
       window.removeEventListener('popstate', onPop);
+      // In a microtask: a step back taken now would land after a re-run effect pushed again, and close it.
       if (!poppedByBack && markedDepth() >= depth) {
-        window.history.back();
+        backDue.current = true;
+        queueMicrotask(() => {
+          if (!backDue.current) return;
+          backDue.current = false;
+          if (markedDepth() >= depth) window.history.back();
+        });
       }
       if (typeof dialog.close === 'function' && dialog.open) dialog.close();
       dialog.removeAttribute('open');

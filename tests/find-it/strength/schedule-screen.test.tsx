@@ -61,7 +61,9 @@ const radioOf = (day: string, type: 'hard' | 'easy' | 'rest') =>
   within(
     screen.getByRole('radiogroup', { name: t('schedule.dayType.legend', { day: day.toLowerCase() }) }),
   ).getByRole<HTMLInputElement>('radio', { name: t(`schedule.dayType.${type}`) });
-const changeMonday = () => screen.getByRole('button', { name: new RegExp(`^Schimbă ${IN_SENTENCE} `) });
+/** A day is one row; its type and its overrides are changed in the sheet the row opens. */
+const dayRow = (day: string) => screen.getByRole('button', { name: new RegExp(`^${day} `) });
+const findDayRow = (day: string) => screen.findByRole('button', { name: new RegExp(`^${day} `) });
 const setMonday = (action: 'skip' | 'move') => {
   days = [{ weekday: 1, dayType: 'hard', plannedRoutineId: null, revision: 1 }];
   overrides = [{ date: '2026-12-07' as ScheduleOverride['date'], action, detail: null, revision: 1 }];
@@ -73,8 +75,9 @@ describe.each(WIDTHS)('SCR-081 at %i px', (width) => {
   test('hard, easy and rest are saved on their revision and are still set after a reload', async () => {
     const first = open(width);
     await screen.findByRole('heading', { level: 1, name: t('schedule.title') });
-    await screen.findByRole('radiogroup', { name: t('schedule.dayType.legend', { day: IN_SENTENCE }) });
+    await findDayRow(MONDAY);
     expectHeadingOutline();
+    await first.user.click(dayRow(MONDAY));
     for (const type of ['hard', 'easy', 'rest'] as const) {
       await first.user.click(radioOf(MONDAY, type));
       await saved(t('schedule.saved'));
@@ -82,16 +85,18 @@ describe.each(WIDTHS)('SCR-081 at %i px', (width) => {
     }
     expect(server.saveScheduleDay.mock.calls.map((c) => c[0].baseRevision)).toEqual([0, 1, 2]);
     cleanup();
-    open(width);
+    const second = open(width);
+    await second.user.click(await findDayRow(MONDAY));
     await waitFor(() => expect(radioOf(MONDAY, 'rest').checked).toBe(true));
-    expect(radioOf('Marți', 'rest').checked).toBe(false);
+    await second.user.click(screen.getByRole('button', { name: t('action.close') }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(dayRow('Marți').textContent).not.toContain(t('schedule.dayType.rest'));
   });
 
   test('an override set from the sheet by keyboard is listed on its day', async () => {
     days = [{ weekday: 1, dayType: 'hard', plannedRoutineId: null, revision: 1 }];
     const { user } = open(width);
-    await screen.findByRole('radiogroup', { name: t('schedule.dayType.legend', { day: IN_SENTENCE }) });
-    changeMonday().focus();
+    (await findDayRow(MONDAY)).focus();
     await user.keyboard('{Enter}');
     const dialog = await screen.findByRole('dialog');
     within(dialog)
@@ -107,6 +112,8 @@ describe.each(WIDTHS)('SCR-081 at %i px', (width) => {
       override: expect.objectContaining({ date: '2026-12-07', action: 'skip' }),
       baseRevision: 0,
     });
+    await waitFor(() => expect(dayRow(MONDAY).textContent).toContain(t('schedule.status.skip')));
+    await user.click(dayRow(MONDAY));
     const line = t('schedule.override.on', { day: MONDAY, status: t('schedule.status.skip').toLowerCase() });
     expect(await screen.findByText(line)).toBeTruthy();
   });
@@ -115,6 +122,7 @@ describe.each(WIDTHS)('SCR-081 at %i px', (width) => {
     setMonday('skip');
     const { user } = open(width);
     const name = tScheduleRemove('schedule.override.remove', { action: t('schedule.action.skip'), day: IN_SENTENCE });
+    await user.click(await findDayRow(MONDAY));
     await user.click(await screen.findByRole('button', { name }));
     await saved(tScheduleRemove('schedule.override.removed'));
     expect(screen.queryByRole('button', { name })).toBeNull();
@@ -130,6 +138,7 @@ describe.each(WIDTHS)('SCR-081 at %i px', (width) => {
     });
     const { user } = open(width);
     const name = tScheduleRemove('schedule.override.remove', { action: t('schedule.action.move'), day: IN_SENTENCE });
+    await user.click(await findDayRow(MONDAY));
     await user.click(await screen.findByRole('button', { name }));
     expect((await screen.findByRole('alert')).textContent).toBe(tScheduleRemove('schedule.error.gone'));
     expect(screen.queryByRole('button', { name })).toBeNull();
@@ -150,7 +159,7 @@ describe.each(WIDTHS)('SCR-081 at %i px', (width) => {
   ])('a refused day save %o shows its typed message and saves nothing', async (error, message) => {
     server.saveScheduleDay.mockImplementation(async () => err(error));
     const { user } = open(width);
-    await screen.findByRole('radiogroup', { name: t('schedule.dayType.legend', { day: IN_SENTENCE }) });
+    await user.click(await findDayRow(MONDAY));
     await user.click(radioOf(MONDAY, 'hard'));
     expect((await screen.findByRole('alert')).textContent).toBe(message);
     expect(radioOf(MONDAY, 'hard').checked).toBe(false);
@@ -165,16 +174,18 @@ describe.each(WIDTHS)('SCR-081 at %i px', (width) => {
         }),
     );
     const { user } = open(width);
-    await screen.findByRole('radiogroup', { name: t('schedule.dayType.legend', { day: IN_SENTENCE }) });
+    await user.click(await findDayRow(MONDAY));
     await user.click(radioOf(MONDAY, 'hard'));
+    await user.click(screen.getByRole('button', { name: t('action.close') }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await user.click(screen.getByRole('button', { name: t('schedule.weekNext') }));
-    await screen.findByRole('radiogroup', { name: t('schedule.dayType.legend', { day: IN_SENTENCE }) });
+    await findDayRow(MONDAY);
     const nextWeek = server.readWeekSchedule.mock.lastCall?.[0];
     const reads = server.readWeekSchedule.mock.calls.length;
     finish();
     await saved(t('schedule.saved'));
     expect(server.readWeekSchedule.mock.calls.slice(reads).map((c) => c[0])).toEqual([nextWeek]);
-    expect(screen.getByRole('radiogroup', { name: t('schedule.dayType.legend', { day: IN_SENTENCE }) })).toBeTruthy();
+    expect(dayRow(MONDAY)).toBeTruthy();
   });
 
   test('a failed week read offers a retry that loads the week', async () => {
@@ -182,9 +193,7 @@ describe.each(WIDTHS)('SCR-081 at %i px', (width) => {
     const { user } = open(width);
     expect(await screen.findByText(t('schedule.loadFailed'), { exact: false })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: t('action.retry') }));
-    expect(
-      await screen.findByRole('radiogroup', { name: t('schedule.dayType.legend', { day: IN_SENTENCE }) }),
-    ).toBeTruthy();
+    expect(await findDayRow(MONDAY)).toBeTruthy();
   });
 });
 

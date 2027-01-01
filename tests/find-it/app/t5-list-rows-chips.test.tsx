@@ -1,5 +1,4 @@
-// UI audit B3 (#512): the journal and workouts links are list rows, and a range choice is a chip with the same selected
-// look as a choice. The colours themselves are not visible in jsdom, so the stylesheet rule is read.
+// UI audit B3 (#512): the journal and workouts links are list rows, and the history range is a segmented choice like the others. The colours themselves are not visible in jsdom, so the stylesheet rule is read.
 import { screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -18,7 +17,7 @@ function expectRow(link: HTMLElement): void {
   expect(within(item as HTMLElement).getAllByRole('link')).toEqual([link]);
 }
 
-describe.each(WIDTHS)('list rows and range chips at %i px', (width) => {
+describe.each(WIDTHS)('list rows and the range choice at %i px', (width) => {
   test('the journal links to the week and the history as list rows', async () => {
     renderApp({ route: '/jurnal', width, account: CLIENT });
     for (const name of [t('weekly.title'), t('charts.title')]) {
@@ -34,19 +33,18 @@ describe.each(WIDTHS)('list rows and range chips at %i px', (width) => {
     for (const link of links) expectRow(link);
   });
 
-  test('a history range is a chip: the chosen one is pressed and marked, and choosing moves both', async () => {
+  test('the history range is a segmented choice: the chosen one is checked and marked, and choosing moves both', async () => {
     const { user } = renderApp({ route: '/istoric', width, account: CLIENT });
-    const group = await screen.findByRole('group', { name: t('charts.range') });
-    const chips = () => within(group).getAllByRole('button');
-    const chosen = () => chips().filter((chip) => chip.getAttribute('aria-pressed') === 'true');
+    const group = await screen.findByRole('radiogroup', { name: t('charts.range') });
+    const options = () => within(group).getAllByRole<HTMLInputElement>('radio');
+    const chosen = () => options().filter((option) => option.checked);
     expect(chosen()).toHaveLength(1);
-    const next = chips().find((chip) => chip !== chosen()[0]) as HTMLElement;
+    const next = options().find((option) => option !== chosen()[0]) as HTMLInputElement;
     await user.click(next);
     expect(chosen()).toEqual([next]);
-    for (const chip of chips()) {
-      expect(chip.classList.contains('chip')).toBe(true);
-      expect(chip.classList.contains('chip--selected')).toBe(chip === next);
-      expect(chip.classList.contains('btn--primary')).toBe(false);
+    for (const option of options()) {
+      const label = option.closest('label') as HTMLElement;
+      expect(label.classList.contains('choice__option--on')).toBe(option === next);
     }
   });
 });

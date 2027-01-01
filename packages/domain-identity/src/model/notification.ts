@@ -7,8 +7,12 @@
 import { err, ok, type Result } from '@reps/shared/result';
 import type { Invalid } from '@reps/shared/errors';
 
-/** The kinds a person can set: the meal reminder (F-040) and the trainer's coaching digest (F-072, owner decision G3). */
-export const NOTIFICATION_KINDS = ['meal_reminder', 'coaching_digest'] as const;
+/** The kinds a person sets for their own journal: meals (F-040), water and workouts (setup wizard). */
+export const REMINDER_KINDS = ['meal_reminder', 'water_reminder', 'workout_reminder'] as const;
+export type ReminderKind = (typeof REMINDER_KINDS)[number];
+
+/** Every kind: the reminders and the trainer's coaching digest (F-072, owner decision G3). */
+export const NOTIFICATION_KINDS = [...REMINDER_KINDS, 'coaching_digest'] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 /** Email and the in-app prompt; no web push (Question 57). The coaching digest is email only. */

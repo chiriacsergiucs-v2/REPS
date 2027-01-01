@@ -1,0 +1,28 @@
+/* Setup wizard: chip rows wrap, and the step's fields stack. */
+.onboarding,
+.onboarding__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+}
+.onboarding__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.onboarding__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 8px);
+}
+/* Existing next to suggested, two columns down to a 390 px phone. */
+.onboarding__compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3, 12px);
+}
+.onboarding__compare ul {
+  margin: 0;
+  padding-left: 1em;
+  overflow-wrap: anywhere;
+}

@@ -3,8 +3,8 @@
 // technology and carries no meaning of its own (WCAG 1.4.1): the table beside it holds every value (QG-16). Axis numbers
 // are formatted in ro-RO (QG-07); axis and category text arrive already translated. Colours are token variables, so
 // light and dark follow the theme. A series with no point shows the empty text instead of an axis.
-import { niceMax } from '@reps/shared/chart';
-import type { ReactElement } from 'react';
+import { axisTicks } from '@reps/shared/chart';
+import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { LOCALE, t } from '@reps/i18n';
 
 export type ChartPoint = {
@@ -29,14 +29,32 @@ export interface LineChartProps {
   fractionDigits?: number;
 }
 
-const WIDTH = 320;
-const HEIGHT = 160;
-const PAD = { left: 44, right: 12, top: 12, bottom: 28 };
-const TICKS = 3;
-const VIEW_BOX = `0 0 ${WIDTH} ${HEIGHT}`;
+/** The width drawn before the box is measured. */
+const FALLBACK_WIDTH = 320;
+const HEIGHT = 180;
+const PAD = { left: 52, right: 12, top: 12, bottom: 28 };
+const FONT = 13;
+
+/** The figure's width in CSS px: the drawing is made at that size, so its text is not scaled with the screen. */
+function useWidth(ref: RefObject<HTMLElement | null>, drawn: boolean): number {
+  const [width, setWidth] = useState(FALLBACK_WIDTH);
+  useEffect(() => {
+    const box = ref.current;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry?.contentRect.width ?? 0);
+      if (next > 0) setWidth(next);
+    });
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [ref, drawn]);
+  return width;
+}
 
 export function LineChart({ title, xLabel, yLabel, points, range, fractionDigits = 0 }: LineChartProps): ReactElement {
   const finite = points.filter((p) => Number.isFinite(p.value));
+  const box = useRef<HTMLElement>(null);
+  const WIDTH = useWidth(box, finite.length > 0);
   if (finite.length === 0) {
     return (
       <figure className="chart chart--empty">
@@ -46,8 +64,10 @@ export function LineChart({ title, xLabel, yLabel, points, range, fractionDigits
     );
   }
   const format = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: fractionDigits });
-  const min = Math.min(0, ...finite.map((p) => p.value));
-  const max = Math.max(min + 1e-9, niceMax(Math.max(...finite.map((p) => p.value))));
+  const values = finite.map((p) => p.value);
+  const ticks = axisTicks(Math.min(...values), Math.max(...values), 10 ** -fractionDigits);
+  const min = ticks[0] ?? 0;
+  const max = ticks[ticks.length - 1] ?? 1;
   const innerW = WIDTH - PAD.left - PAD.right;
   const innerH = HEIGHT - PAD.top - PAD.bottom;
   const start = range ? Date.parse(range.from) : 0;
@@ -59,23 +79,16 @@ export function LineChart({ title, xLabel, yLabel, points, range, fractionDigits
   };
   const y = (v: number): number => PAD.top + innerH - ((v - min) / (max - min)) * innerH;
   const path = finite.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`).join(' ');
-  const ticks = Array.from({ length: TICKS + 1 }, (_, i) => min + ((max - min) * i) / TICKS);
   // The axis ends: the chosen period's, else the first and the last point's.
+  const viewBox = `0 0 ${WIDTH} ${HEIGHT}`;
   const single = !range && finite.length === 1;
   const first = range?.fromLabel ?? finite[0]?.label;
   const last = range?.toLabel ?? (finite.length > 1 ? finite[finite.length - 1]?.label : undefined);
 
   return (
-    <figure className="chart">
+    <figure ref={box} className="chart">
       <figcaption className="chart__title">{title}</figcaption>
-      <svg
-        className="chart__svg"
-        viewBox={VIEW_BOX}
-        width="100%"
-        aria-hidden="true"
-        focusable="false"
-        style={{ maxWidth: WIDTH * 2 }}
-      >
+      <svg className="chart__svg" viewBox={viewBox} width="100%" aria-hidden="true" focusable="false">
         {ticks.map((tick) => (
           <g key={tick}>
             <line
@@ -90,7 +103,7 @@ export function LineChart({ title, xLabel, yLabel, points, range, fractionDigits
               y={y(tick)}
               textAnchor="end"
               dominantBaseline="middle"
-              fontSize="10"
+              fontSize={FONT}
               style={{ fill: 'var(--muted)' }}
             >
               {format.format(tick)}
@@ -106,14 +119,14 @@ export function LineChart({ title, xLabel, yLabel, points, range, fractionDigits
             x={single ? x(0) : PAD.left}
             y={HEIGHT - 8}
             textAnchor={single ? 'middle' : 'start'}
-            fontSize="10"
+            fontSize={FONT}
             style={{ fill: 'var(--muted)' }}
           >
             {first}
           </text>
         ) : null}
         {last ? (
-          <text x={WIDTH - PAD.right} y={HEIGHT - 8} textAnchor="end" fontSize="10" style={{ fill: 'var(--muted)' }}>
+          <text x={WIDTH - PAD.right} y={HEIGHT - 8} textAnchor="end" fontSize={FONT} style={{ fill: 'var(--muted)' }}>
             {last}
           </text>
         ) : null}

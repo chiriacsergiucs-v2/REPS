@@ -75,7 +75,9 @@ function TaggedClients({
 
 function ConnectionsRoute(): ReactElement {
   const { data } = useServices();
-  const list = (
+  const rowsOf = (links: ReadonlyArray<{ to: string; label: string }>) =>
+    links.map((link) => ({ to: href(link.to), label: link.label }));
+  return (
     <ConnectionsScreen
       data={data.consent}
       hrefs={{
@@ -88,35 +90,16 @@ function ConnectionsRoute(): ReactElement {
         client: __FEATURE_F_090__ ? (id) => href(clientPath(id)) : null, // SCR-042 (WP-059)
       }}
       {...(__FEATURE_F_090__ ? { ClientsSlot: TaggedClients } : {})}
+      trainerLinks={rowsOf([
+        ...(__FEATURE_F_011__ ? [{ to: PLANS_PATH, label: tS4('plans.link') }] : []),
+        ...(__FEATURE_F_044__ && __FEATURE_F_099__ ? [{ to: TEMPLATES_SENT_PATH, label: tS4('templates.link') }] : []),
+      ])}
+      receivedLinks={rowsOf([
+        ...(__FEATURE_F_011__ ? [{ to: ASSIGNED_PATH, label: tS4('assigned.link') }] : []),
+        ...(__FEATURE_F_044__ && __FEATURE_F_099__ ? [{ to: TEMPLATES_PATH, label: tS4('received.link') }] : []),
+        ...(__CARE_CIRCLE__ ? [{ to: '/conexiuni/cerc', label: tCircle('circle.title') }] : []),
+      ])}
     />
-  );
-  const links = [
-    ...(__FEATURE_F_011__
-      ? [
-          { to: PLANS_PATH, label: tS4('plans.link') },
-          { to: ASSIGNED_PATH, label: tS4('assigned.link') },
-        ]
-      : []),
-    ...(__FEATURE_F_044__ && __FEATURE_F_099__
-      ? [
-          { to: TEMPLATES_SENT_PATH, label: tS4('templates.link') },
-          { to: TEMPLATES_PATH, label: tS4('received.link') },
-        ]
-      : []),
-    ...(__CARE_CIRCLE__ ? [{ to: '/conexiuni/cerc', label: tCircle('circle.title') }] : []),
-  ];
-  if (links.length === 0) return list;
-  return (
-    <>
-      {list}
-      <div className="screen consent">
-        {links.map((link) => (
-          <a key={link.to} className="btn btn--secondary consent__link-button" href={href(link.to)}>
-            <span className="btn__label">{link.label}</span>
-          </a>
-        ))}
-      </div>
-    </>
   );
 }
 
@@ -155,7 +138,11 @@ function AssignedRoute(): ReactElement | null {
   if (!account) return null;
   return (
     <WithBack parent="/conexiuni">
-      <AssignedWorkoutsScreen data={coachingPlans} accountId={account.id} />
+      <AssignedWorkoutsScreen
+        data={coachingPlans}
+        accountId={account.id}
+        {...(__FEATURE_F_018__ ? { workoutsHref: href('/antrenamente') } : {})}
+      />
     </WithBack>
   );
 }

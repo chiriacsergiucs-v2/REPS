@@ -15,7 +15,7 @@
   gap: var(--space-2);
   min-width: var(--target);
   max-width: 100%;
-  min-height: var(--target);
+  min-height: var(--button-height);
   padding: var(--space-2) var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
@@ -37,16 +37,18 @@
   overflow-wrap: break-word;
 }
 .btn--primary {
-  min-height: calc(var(--target) + var(--space-2));
-  background: var(--brand);
+  background: linear-gradient(135deg, var(--brand), var(--accent)) border-box;
   color: var(--brand-ink);
   font-weight: 700;
 }
 .btn--secondary {
-  border-color: var(--control-border);
+  border-color: var(--focus);
+  background: var(--surface-200);
+  color: var(--focus);
 }
 .btn--text {
-  color: var(--ink);
+  min-height: var(--target);
+  color: var(--focus);
 }
 .btn--danger {
   border-color: var(--error);
@@ -55,13 +57,37 @@
 .btn--icon {
   flex: none;
   width: var(--target);
+  min-height: var(--target);
   padding: 0;
 }
 .btn[aria-disabled='true'] {
   cursor: default;
 }
+/* Disabled stays readable: a flat muted fill and a dashed edge instead of fading the text. */
 .btn[aria-disabled='true']:not([aria-busy='true']) {
-  opacity: 0.55;
+  border: 1px dashed var(--control-border);
+  background: color-mix(in srgb, var(--muted) 12%, var(--surface-100));
+  color: var(--muted);
+}
+.btn--text[aria-disabled='true']:not([aria-busy='true']) {
+  border-color: transparent;
+  background: transparent;
+}
+/* Buttons that belong together: equal width and height, 8px apart. `--stack` keeps one per row. */
+.btn-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-2);
+}
+.btn-group--stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+.btn-group > *,
+.btn-group > .btn-wrap > .btn {
+  width: 100%;
+}
+.btn-group > .btn-wrap > .btn {
+  flex: 1;
 }
 .btn__reason {
   color: var(--muted);
@@ -69,7 +95,9 @@
   line-height: var(--text-caption-line);
 }
 @media (hover: hover) and (pointer: fine) {
-  .btn:is(.btn--secondary, .btn--text):hover:not([aria-disabled='true']),
+  .btn:is(.btn--secondary, .btn--text):hover:not([aria-disabled='true']) {
+    background: var(--brand-tint);
+  }
   .menu__item:hover {
     background: var(--surface-200);
   }

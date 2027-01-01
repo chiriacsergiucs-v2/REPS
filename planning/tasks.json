@@ -28056,8 +28056,13 @@
           "T-204"
         ]
       },
-      "evidence": "Acceptance 1 to 3 built (migration 20261231400000, supabase/tests/food_plan_templates.sql, passes locally). Not built: the content import (acceptance 4), no template row may be written before Question 865 is answered.",
-      "history": [],
+      "evidence": "Acceptance 1 to 3 built (migration 20261231400000, supabase/tests/food_plan_templates.sql, passes locally). Not built: the content import (acceptance 4), no template row may be written before Question 865 is answered. PR 606: 9 starter templates added (migration 20270101120000).",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Content rows added after the owner answered Question 865; not merged (PR 606)."
+        }
+      ],
       "was": [
         "PT-840"
       ],
@@ -42071,7 +42076,7 @@
       "title": "Decide the routine entity in strength: authorship, trainer plans and personal copies (ADR draft)",
       "epic": 58,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -42088,7 +42093,7 @@
         ],
         "tests": []
       },
-      "evidence": "PARTIAL: 3 of 4 acceptance items, blocked by the owner accepting the ADR (acceptance 4). Written: docs/adr/ADR-042-strength-routine-entity.md (Proposed): one strength routine with ownerId, authorId and sourceRoutineId; a trainer plan is a routine whose author is not its owner; coaching reaches it through strength's index.ts with no coaching plan table and no new domain edge (coaching to strength is already allowed in domains.md and tests/architecture/rules.ts:22); an athlete's edit of a trainer's routine creates a personal copy and leaves the trainer's routine unchanged. ADR index rows added. Three open questions on the ADR (scope of F-058, F-024 and F-010; a plan when the pair ends; a revoked grant).",
+      "evidence": "ADR-042 accepted by the owner 2027-01-01 (PR 606). Written: docs/adr/ADR-042-strength-routine-entity.md (Accepted): one strength routine with ownerId, authorId and sourceRoutineId; a trainer plan is a routine whose author is not its owner; coaching reaches it through strength's index.ts with no coaching plan table and no new domain edge (coaching to strength is already allowed in domains.md and tests/architecture/rules.ts:22); an athlete's edit of a trainer's routine creates a personal copy and leaves the trainer's routine unchanged. ADR index rows added. Three open questions on the ADR (scope of F-058, F-024 and F-010; a plan when the pair ends; a revoked grant).",
       "history": [
         {
           "date": "2026-12-20",
@@ -42097,6 +42102,10 @@
         {
           "date": "2026-12-21",
           "note": "ADR-042 written as Proposed in goal run ready-2026-12-21, wave 2 (hand edit). Task 767 starts only after the owner accepts it."
+        },
+        {
+          "date": "2027-01-01",
+          "note": "Owner accepted ADR-042 option A (2027-01-01)."
         }
       ],
       "was": [],
@@ -42107,7 +42116,7 @@
       "title": "Add the routine table and the save function in strength",
       "epic": 58,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49,
@@ -42126,11 +42135,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PR 606",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created by owner decision 2026-12-20 (G12): the routine entity table of Task 766's ADR. Needs the accepted ADR first; the shape (columns, the trainer read) is fixed by that ADR, not here (hand-created task, not a plan:apply export)."
+        },
+        {
+          "date": "2027-01-01",
+          "note": "Built: table, save, delete, list, personal copy, list screen (migration 20270101110000, supabase/tests/strength_routines.sql). PR 606 not merged; SQL tests not run locally. Also built: delete-all routines, and on the phone the routines screen and routine deletion (not run on a device). Not built: trainer write and read paths, routine editor."
         }
       ],
       "was": [],
@@ -50298,6 +50311,213 @@
     },
     {
       "number": 1057,
+      "title": "Add the skippable new-account setup wizard with presets",
+      "epic": 180,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [
+          865
+        ],
+        "tasks": [
+          767
+        ],
+        "legal": [
+          60
+        ],
+        "acceptance": [
+          "Given an account that has not seen the wizard, when it skips or closes the wizard, then it is marked seen and nothing else is written.",
+          "Given a screening answered yes or skipped, when the last step shows, then calories, meal plan and workouts are not offered.",
+          "Given an age under 18, when the last step shows, then no preset is offered.",
+          "Given ticked presets, when confirmed, then the profile and only those presets are written and nothing existing is overwritten."
+        ],
+        "tests": []
+      },
+      "evidence": "PR 606",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner decisions: skippable wizard; screening yes or no, skipped counts as yes; under 18 no presets; beginners at most 3 days; draft calorie rule; body profile stored (ADR-063); routines built (ADR-042)."
+        },
+        {
+          "date": "2027-01-01",
+          "note": "Built on the web and the phone app (shared rules in packages/app-core), with the kg or lb choice, cycle question, water and workout reminder kinds and phone routines screen and deletion; every existing account gets the wizard once (owner 2027-01-01). Not merged; not run on a device. Not built: reminder delivery for any kind, profile editing after the wizard, routine editor. No professional review of the calorie rule, meal plan portions or programs. Playwright spec changed but not run."
+        },
+        {
+          "date": "2027-01-01",
+          "note": "Owner request: Account entry to show the wizard again (kept in production) and a side by side pick of existing vs suggested calories, water, week meal plan and workouts; keep existing by default, a trainer goal is shown only. Built on web and phone; replacing a meal plan also removes its locked items. Not checked at 390 px or on a device."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1058,
+      "title": "Scan barcodes in the phone food journal (F-015)",
+      "epic": 15,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [
+          901
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the phone app, when a code is scanned, then the found, own food, not found, unreadable, refused camera and error states behave as on the web."
+        ],
+        "tests": []
+      },
+      "evidence": "Branch ops_i_did_it_again/exciting-shannon-06wbzm (goals/native-scanner-2027-01-01.md); static checks, unit and mobile jest suites pass locally. Left: camera, permissions and photo upload on a real Android phone and iPhone.",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner request: scanner in the native apps, parity with the web scan flow."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1059,
+      "title": "Report a missing or wrong product from the phone scan (F-135)",
+      "epic": 190,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          1058
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the scan fallback, when a report with photos fails, then the input stays and a retry sends the same operation id."
+        ],
+        "tests": []
+      },
+      "evidence": "Branch ops_i_did_it_again/exciting-shannon-06wbzm (goals/native-scanner-2027-01-01.md); static checks, unit and mobile jest suites pass locally. Left: camera, permissions and photo upload on a real Android phone and iPhone.",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner answer: include the report in the scanner goal."
+        },
+        {
+          "date": "2027-01-01",
+          "note": "The legacy Android storage permissions of expo-image-picker stay: it asks for them on Android 9 and older to take a photo. An open fallback sheet now stays when something else navigates."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1060,
+      "title": "Declare the Android ML Kit data in the privacy notice and the Play Data safety form",
+      "epic": 15,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [
+          901
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The privacy notice and the Play Data safety form name the data Google's disclosure page lists."
+        ],
+        "tests": []
+      },
+      "evidence": "Privacy notice line legal.recipients.scanner (draft, owner approves the text); docs/runbooks/mobile-build.md lists what to declare. Left: the owner fills the Play Data safety form.",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner accepted the ML Kit diagnostics (Question 901); they have to be declared before a store release."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1061,
+      "title": "Faster tests: changed areas locally, three UI shards in CI, one width",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "A local run covers only the changed areas; S2 runs in three shards that verify requires; find-it tests run at 390 px except where code branches on width."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #614; checks: static checks and test:ci-matchers pass",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner decision D-737: fixes A, C and E for the slow test runs."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1062,
+      "title": "Per-domain find-it harness, so a change selects only its domain's tests",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "A change in one domain selects no UI test of another domain."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner picked it (fix D). App.tsx without the route screens still imports 631 files from every domain (food 162, strength 64), through the home dashboard, so the dashboard must take its widgets from outside before a per-domain harness helps."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1063,
+      "title": "UI audit 2027-01-01: layout and usability fixes after the Watercolor rules",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "Fixes merged (pull requests 609 and 612). Tests added for the audit; e2e run by hand (CI e2e is paused, G-124). Not built in full: S-10 shows the three macro columns only, S-18 chart axis partly. Since 609 a small dashboard widget with no small neighbour takes the whole row (Question 768 gives S one column).",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Fixes merged (pull requests 609 and 612). Tests added for the audit; e2e run by hand (CI e2e is paused, G-124). Not built in full: S-10 shows the three macro columns only, S-18 chart axis partly. Since 609 a small dashboard widget with no small neighbour takes the whole row (Question 768 gives S one column)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1064,
       "title": "Add Mega Image products to the food catalog by name: name-only rows from the chain's public pages, with a removal command",
       "epic": 5,
       "milestone": "v1",
@@ -50306,7 +50526,7 @@
         "questions": [],
         "tasks": [],
         "legal": [
-          61
+          62
         ],
         "acceptance": [
           "Given a Mega Image product page that states energy, when the import runs, then a name-only row with source mega_image is stored.",

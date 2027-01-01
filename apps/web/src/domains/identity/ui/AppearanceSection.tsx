@@ -30,6 +30,26 @@ const previews = [
   ...Object.values(DESIGNS),
 ];
 
+function DesignSwatches({ id }: { id: DesignId }): ReactElement | null {
+  const design = previews.find((p) => p.id === id);
+  if (!design) return null;
+  return (
+    <>
+      {(['light', 'dark'] as const).map((mode) => (
+        <span
+          key={mode}
+          className="design-preview"
+          style={{ background: design[mode].colors.surface100, borderRadius: design.radius.lg }}
+        >
+          <i style={{ background: design[mode].colors.brand }} />
+          <i style={{ background: design[mode].colors.fresh }} />
+          <i style={{ background: design[mode].colors.ink }} />
+        </span>
+      ))}
+    </>
+  );
+}
+
 export function AppearanceSection(): ReactElement {
   const [choice, setChoice] = useState<AppearanceChoice>(() => readChoice());
   const defaults = readDefaults();
@@ -39,34 +59,22 @@ export function AppearanceSection(): ReactElement {
     applyAppearance();
   };
   return (
-    <section className="account__appearance" aria-labelledby="appearance-title">
+    <section className="card account__appearance" aria-labelledby="appearance-title">
       <h2 id="appearance-title" className="screen__subtitle">
         {t('account.appearance.title')}
       </h2>
-      <ChoiceGroup<DesignId>
-        legend={t('appearance.design')}
-        value={choice.design ?? 'barbat'}
-        options={DESIGN_IDS.map((value) => ({ value, label: t(`appearance.design.${value}`) }))}
-        onChange={(design) => update({ ...choice, design })}
-      />
-      <ul className="design-previews" aria-hidden="true">
-        {previews.map((design) => (
-          <li key={design.id}>
-            <span>{t(`appearance.design.${design.id}`)}</span>
-            {(['light', 'dark'] as const).map((mode) => (
-              <span
-                key={mode}
-                className="design-preview"
-                style={{ background: design[mode].colors.surface100, borderRadius: design.radius.lg }}
-              >
-                <i style={{ background: design[mode].colors.brand }} />
-                <i style={{ background: design[mode].colors.fresh }} />
-                <i style={{ background: design[mode].colors.ink }} />
-              </span>
-            ))}
-          </li>
-        ))}
-      </ul>
+      <div className="design-previews">
+        <ChoiceGroup<DesignId>
+          legend={t('appearance.design')}
+          value={choice.design ?? 'barbat'}
+          options={DESIGN_IDS.map((value) => ({
+            value,
+            label: t(`appearance.design.${value}`),
+            preview: <DesignSwatches id={value} />,
+          }))}
+          onChange={(design) => update({ ...choice, design })}
+        />
+      </div>
       <ChoiceGroup<Mode>
         legend={t('appearance.mode')}
         value={choice.mode ?? defaults.mode}

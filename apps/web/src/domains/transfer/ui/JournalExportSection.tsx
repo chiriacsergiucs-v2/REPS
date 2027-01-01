@@ -22,7 +22,7 @@ export default function JournalExportSection({ ctx, save }: { ctx: TransferConte
   };
 
   return (
-    <section className="export__food" aria-labelledby="export-journal-title">
+    <section className="card export__food" aria-labelledby="export-journal-title">
       <h2 id="export-journal-title">{tJournal('exportJournal.title')}</h2>
       <p>{tJournal('exportJournal.scope')}</p>
       <Button

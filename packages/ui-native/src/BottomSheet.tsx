@@ -20,6 +20,8 @@ export type BottomSheetProps = {
   closeOnBackdrop?: boolean;
   /** iOS only: called once the sheet is gone, when another modal or an alert may be presented. */
   onDismiss?: () => void;
+  /** For a sheet that replaces its content in place (steps): a new value starts the content at the top. */
+  contentKey?: string | number;
 };
 
 /**
@@ -36,6 +38,7 @@ export function BottomSheet({
   disabled = false,
   closeOnBackdrop = true,
   onDismiss,
+  contentKey,
 }: BottomSheetProps) {
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
@@ -76,6 +79,7 @@ export function BottomSheet({
         >
           <Surface style={{ flexShrink: 1 }}>
             <ScrollView
+              key={contentKey}
               style={{ flexGrow: 0 }}
               contentContainerStyle={{
                 gap: theme.spacing.space4,

@@ -32,7 +32,7 @@ beforeEach(() => {
 
 const open = (route: string) => renderApp({ route, account: CLIENT });
 const appPath = () => `${window.location.pathname}${window.location.search}`;
-const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
+const pressed = (name: string) => String(screen.getByRole<HTMLInputElement>('radio', { name }).checked);
 
 describe('SCR-065 range in the URL', () => {
   test('the URL names the range on load', async () => {
@@ -42,11 +42,11 @@ describe('SCR-065 range in the URL', () => {
     await waitFor(() => expect(reads.foodSeries.getDailySeries).toHaveBeenLastCalledWith('2026-11-09', '2026-12-08'));
   });
 
-  test('a choice writes the URL without a new history entry and keeps the focus on the chip', async () => {
+  test('a choice writes the URL without a new history entry and keeps the focus on the choice', async () => {
     const { user } = open('/istoric');
     await screen.findByRole('heading', { level: 1, name: t('charts.title') });
     const entries = window.history.length;
-    const chip = screen.getByRole('button', { name: t('charts.range.90') });
+    const chip = screen.getByRole('radio', { name: t('charts.range.90') });
     await user.click(chip);
     await waitFor(() => expect(appPath()).toBe('/istoric?zile=90'));
     expect(window.history.length).toBe(entries);
@@ -57,7 +57,7 @@ describe('SCR-065 range in the URL', () => {
   test('leaving and going back keeps the chosen range', async () => {
     const { user } = open('/istoric');
     await screen.findByRole('heading', { level: 1, name: t('charts.title') });
-    await user.click(screen.getByRole('button', { name: t('charts.range.30') }));
+    await user.click(screen.getByRole('radio', { name: t('charts.range.30') }));
     await waitFor(() => expect(appPath()).toBe('/istoric?zile=30'));
     await user.click(screen.getByRole('link', { name: t('nav.account') }));
     await screen.findByRole('heading', { level: 1, name: t('account.title') });

@@ -34,7 +34,9 @@ if (isMain(import.meta.url)) {
       .split('\n')
       .filter(Boolean);
   const env = { allTests: process.env.ALL_TESTS, base: process.env.BASE, impact: process.env.IMPACT };
-  const args = [...vitestArgs(project, env, diff, alwaysRunTests), ...options];
+  const base = vitestArgs(project, env, diff, alwaysRunTests);
+  // Vitest refuses a flag given twice: the workflow and the related run both pass --passWithNoTests.
+  const args = [...base, ...options.filter((option) => !(option === '--passWithNoTests' && base.includes(option)))];
   console.log(`vitest ${args.join(' ')}`);
   const result = spawnSync('pnpm', ['exec', 'vitest', ...args], { stdio: 'inherit' });
   process.exit(result.status ?? 1);

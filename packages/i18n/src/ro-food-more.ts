@@ -41,6 +41,7 @@ export const roFoodMore = {
     'De luni până duminică. Ce rămâne nefolosit rămâne în aceeași săptămână; luni începe de la zero.',
   'food.budget.week': 'Săptămâna de la {date}',
   'food.budget.input': 'Buget pe săptămână (kcal)',
+  'food.budget.open': 'Schimbă bugetul',
   'food.budget.save': 'Salvează bugetul',
   'food.budget.saved': 'Bugetul este salvat.',
   'food.budget.invalid': 'Introdu un număr, zero sau mai mare.',

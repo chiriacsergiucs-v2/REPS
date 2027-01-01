@@ -105,5 +105,5 @@ and vitamin K (K1) are shown with a note.
   Rows are name-only (`gtin` null) and found by name search. Source value `mega_image`; source address is the product
   page. Pages that state no energy are skipped, never stored as zero.
 - Terms: the site's "Termeni și condiții" reserve content and forbid reproduction without written consent. Owner accepted
-  the legal risk in writing on 2027-01-01 (legal item 61). Photos are not imported in this step.
+  the legal risk in writing on 2027-01-01 (legal item 62). Photos are not imported in this step.
 - Removal: `node scripts/ops/import-store-catalog.mjs --chain mega_image --remove` (dry run first).

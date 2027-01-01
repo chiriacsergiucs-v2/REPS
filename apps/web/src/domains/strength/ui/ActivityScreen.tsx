@@ -10,6 +10,7 @@ import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import {
+  BottomSheet,
   Button,
   afterDialogClosed,
   ConfirmDialog,
@@ -112,7 +113,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [server, date]);
 
-  // Opening the form focuses its first field; closing it returns focus to the button that opened it.
+  // Opening the form focuses the activity type, its first field; closing it returns focus to the button that opened it.
   const addButton = useRef<HTMLButtonElement>(null);
   const watchRemoval = useFocusAfterRemoval();
   const formFor = form ? (form.editing?.id ?? 'new') : null;
@@ -257,164 +258,177 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       </h1>
       <p>{tActivity('activity.intro')}</p>
       <DateStepper mode="day" value={date} today={today} onChange={setDate} />
-      {!form ? (
-        <Button variant="primary" onPress={() => openAsking(null)} buttonRef={addButton}>
+      <div className="btn-group btn-group--stack">
+        {/* The sheet's save button is the one solid button while the form is open. */}
+        <Button variant={form ? 'secondary' : 'primary'} onPress={() => openAsking(null)} buttonRef={addButton}>
           {tActivity('activity.add')}
         </Button>
-      ) : null}
+      </div>
       {message ? (
         <p className="field__error" role="alert">
           {message}
         </p>
       ) : null}
-      {form ? (
-        <form
-          ref={formRef}
-          className="strength__card"
-          aria-labelledby="activity-form-title"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!locked) void submit(form);
-          }}
-        >
-          <h2 id="activity-form-title">
-            {tActivity(form.editing ? 'activity.form.editTitle' : 'activity.form.newTitle')}
-          </h2>
-          <TextField
-            label={tActivity('activity.field.date')}
-            type="date"
-            value={form.values.date}
-            onChange={(v) => set({ date: v })}
-            readOnly={locked}
-            {...(problemOf('activityDate') ? { error: problemOf('activityDate') as string } : {})}
-          />
-          <TextField
-            label={tActivity('activity.field.kind')}
-            value={form.values.kind}
-            onChange={(v) => set({ kind: v })}
-            readOnly={locked}
-            {...(problemOf('kind') ? { error: problemOf('kind') as string } : {})}
-          />
-          <TextField
-            label={tActivity('activity.field.minutes')}
-            {...measures}
-            inputMode="numeric"
-            value={form.values.minutes}
-            onChange={(v) => set({ minutes: v })}
-            readOnly={locked}
-            hint={tActivity('activity.measuresHint')}
-            {...(problemOf('durationSeconds') ? { error: problemOf('durationSeconds') as string } : {})}
-          />
-          <TextField
-            label={tActivity('activity.field.seconds')}
-            {...measures}
-            inputMode="numeric"
-            value={form.values.seconds}
-            onChange={(v) => set({ seconds: v })}
-            readOnly={locked}
-          />
-          <TextField
-            label={tActivity('activity.field.distance')}
-            {...measures}
-            inputMode="decimal"
-            value={form.values.distance}
-            onChange={(v) => set({ distance: v })}
-            readOnly={locked}
-            {...(problemOf('distanceM') ? { error: problemOf('distanceM') as string } : {})}
-          />
-          <TextField
-            label={tActivity('activity.field.steps')}
-            {...measures}
-            inputMode="numeric"
-            value={form.values.steps}
-            onChange={(v) => set({ steps: v })}
-            readOnly={locked}
-            {...(problemOf('steps') ? { error: problemOf('steps') as string } : {})}
-          />
-          {measuresProblem ? <FieldError id="activity-measures-error" message={measuresProblem} /> : null}
-          <TextField
-            label={tActivity('activity.field.note')}
-            multiline
-            value={form.values.note}
-            onChange={(v) => set({ note: v })}
-            readOnly={locked}
-            {...(problemOf('note') ? { error: problemOf('note') as string } : {})}
-          />
-          {conflict ? (
-            <ConflictPanel
-              current={<p>{[conflict.current.kind, measuresText(conflict.current)].filter(Boolean).join(' · ')}</p>}
-              mine={<p>{typedText(conflict.mine)}</p>}
-              onReapply={() => {
-                setConflict(null);
-                setSaveState({ kind: 'idle' });
-                void submit(form, conflict.current.revision);
-              }}
-              onDrop={() => {
-                setConflict(null);
-                open(conflict.current);
-                void load(date);
-              }}
-            />
-          ) : null}
-          <div className="save-status" role="status">
-            {saveState.kind === 'saving' ? <span aria-busy="true">{t('state.saving')}</span> : null}
-            {saveState.kind === 'unconfirmed' ? (
-              <>
-                <span>{t('state.unconfirmed')}</span>
-                <Button variant="secondary" onPress={saveState.retry}>
-                  {t('action.retry')}
-                </Button>
-              </>
-            ) : null}
-            {saveState.kind === 'error' ? <span>{t(saveState.messageKey)}</span> : null}
-          </div>
-          <div className="strength__links">
-            <Button variant={conflict ? 'secondary' : 'primary'} type="submit" busy={saveState.kind === 'saving'}>
+      <BottomSheet
+        open={form !== null}
+        title={tActivity(form?.editing ? 'activity.form.editTitle' : 'activity.form.newTitle')}
+        onClose={close}
+        dirty={dirty}
+        footer={
+          form ? (
+            <Button
+              variant={conflict ? 'secondary' : 'primary'}
+              type="submit"
+              form="activity-form"
+              busy={saveState.kind === 'saving'}
+            >
               {t(form.editing ? 'action.saveChanges' : 'action.save')}
             </Button>
-            <Button variant="secondary" onPress={close}>
-              {t('action.cancel')}
-            </Button>
-          </div>
-        </form>
-      ) : null}
-      <h2>{tActivity('activity.listTitle')}</h2>
-      {entries === 'loading' ? <LoadingState rows={2} /> : null}
-      {entries === 'failed' ? (
-        <ReadError text={tActivity('activity.loadFailed')} onRetry={() => void load(date)} />
-      ) : null}
-      {Array.isArray(entries) && entries.length === 0 ? <EmptyState text={tActivity('activity.empty')} /> : null}
-      {Array.isArray(entries) && entries.length > 0 ? (
-        <ul className="strength__list">
-          {entries.map((entry, index) => (
-            <li key={entry.id} data-activity={entry.id}>
-              <ListRow
-                title={entry.kind}
-                meta={[measuresText(entry), entry.note ?? ''].filter(Boolean).join(' · ')}
-                trailing={
-                  <>
-                    <Button
-                      variant="text"
-                      onPress={() => openAsking(entry)}
-                      accessibleName={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
-                    >
-                      {t('action.edit')}
-                    </Button>
-                    <Button
-                      variant="text"
-                      onPress={() => setConfirm(entry)}
-                      accessibleName={t('a11y.itemAction', { action: t('action.delete'), item: names[index] ?? '' })}
-                    >
-                      {t('action.delete')}
-                    </Button>
-                  </>
-                }
+          ) : null
+        }
+      >
+        {form ? (
+          <form
+            id="activity-form"
+            ref={formRef}
+            className="strength__pane"
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!locked) void submit(form);
+            }}
+          >
+            <TextField
+              label={tActivity('activity.field.kind')}
+              value={form.values.kind}
+              onChange={(v) => set({ kind: v })}
+              readOnly={locked}
+              {...(problemOf('kind') ? { error: problemOf('kind') as string } : {})}
+            />
+            <div className="strength__row">
+              <TextField
+                label={tActivity('activity.field.minutes')}
+                {...measures}
+                inputMode="numeric"
+                value={form.values.minutes}
+                onChange={(v) => set({ minutes: v })}
+                readOnly={locked}
+                {...(problemOf('durationSeconds') ? { error: problemOf('durationSeconds') as string } : {})}
               />
-            </li>
-          ))}
-        </ul>
-      ) : null}
+              <TextField
+                label={tActivity('activity.field.seconds')}
+                {...measures}
+                inputMode="numeric"
+                value={form.values.seconds}
+                onChange={(v) => set({ seconds: v })}
+                readOnly={locked}
+              />
+            </div>
+            <p className="field__hint">{tActivity('activity.measuresHint')}</p>
+            <TextField
+              label={tActivity('activity.field.distance')}
+              {...measures}
+              inputMode="decimal"
+              value={form.values.distance}
+              onChange={(v) => set({ distance: v })}
+              readOnly={locked}
+              {...(problemOf('distanceM') ? { error: problemOf('distanceM') as string } : {})}
+            />
+            <TextField
+              label={tActivity('activity.field.steps')}
+              {...measures}
+              inputMode="numeric"
+              value={form.values.steps}
+              onChange={(v) => set({ steps: v })}
+              readOnly={locked}
+              {...(problemOf('steps') ? { error: problemOf('steps') as string } : {})}
+            />
+            {measuresProblem ? <FieldError id="activity-measures-error" message={measuresProblem} /> : null}
+            <TextField
+              label={tActivity('activity.field.note')}
+              multiline
+              value={form.values.note}
+              onChange={(v) => set({ note: v })}
+              readOnly={locked}
+              {...(problemOf('note') ? { error: problemOf('note') as string } : {})}
+            />
+            <TextField
+              label={tActivity('activity.field.date')}
+              type="date"
+              value={form.values.date}
+              onChange={(v) => set({ date: v })}
+              readOnly={locked}
+              {...(problemOf('activityDate') ? { error: problemOf('activityDate') as string } : {})}
+            />
+            {conflict ? (
+              <ConflictPanel
+                current={<p>{[conflict.current.kind, measuresText(conflict.current)].filter(Boolean).join(' · ')}</p>}
+                mine={<p>{typedText(conflict.mine)}</p>}
+                onReapply={() => {
+                  setConflict(null);
+                  setSaveState({ kind: 'idle' });
+                  void submit(form, conflict.current.revision);
+                }}
+                onDrop={() => {
+                  setConflict(null);
+                  open(conflict.current);
+                  void load(date);
+                }}
+              />
+            ) : null}
+            <div className="save-status" role="status">
+              {saveState.kind === 'saving' ? <span aria-busy="true">{t('state.saving')}</span> : null}
+              {saveState.kind === 'unconfirmed' ? (
+                <>
+                  <span>{t('state.unconfirmed')}</span>
+                  <Button variant="secondary" onPress={saveState.retry}>
+                    {t('action.retry')}
+                  </Button>
+                </>
+              ) : null}
+              {saveState.kind === 'error' ? <span>{t(saveState.messageKey)}</span> : null}
+            </div>
+          </form>
+        ) : null}
+      </BottomSheet>
+      <div className="card">
+        <h2 className="card__title">{tActivity('activity.listTitle')}</h2>
+        {entries === 'loading' ? <LoadingState rows={2} /> : null}
+        {entries === 'failed' ? (
+          <ReadError text={tActivity('activity.loadFailed')} onRetry={() => void load(date)} />
+        ) : null}
+        {Array.isArray(entries) && entries.length === 0 ? <EmptyState text={tActivity('activity.empty')} /> : null}
+        {Array.isArray(entries) && entries.length > 0 ? (
+          <ul className="list">
+            {entries.map((entry, index) => (
+              <li key={entry.id} data-activity={entry.id}>
+                <ListRow
+                  title={entry.kind}
+                  meta={[measuresText(entry), entry.note ?? ''].filter(Boolean).join(' · ')}
+                  trailing={
+                    <>
+                      <Button
+                        variant="text"
+                        onPress={() => openAsking(entry)}
+                        accessibleName={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
+                      >
+                        {t('action.edit')}
+                      </Button>
+                      <Button
+                        variant="text"
+                        onPress={() => setConfirm(entry)}
+                        accessibleName={t('a11y.itemAction', { action: t('action.delete'), item: names[index] ?? '' })}
+                      >
+                        {t('action.delete')}
+                      </Button>
+                    </>
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
       <DiscardConfirm
         open={leaving !== null}
         onKeep={() => setLeaving(null)}

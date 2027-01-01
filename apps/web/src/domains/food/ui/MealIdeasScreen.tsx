@@ -6,6 +6,7 @@
 // an idea to the diary. All text through t() (QG-07).
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
 import { pluralText, t } from '@reps/i18n';
+import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { resolveGoal, type FoodGoal } from '@reps/domain-food/model';
 import {
@@ -18,12 +19,15 @@ import {
 } from '@reps/domain-food';
 import {
   Button,
+  Card,
   EmptyState,
+  ListRow,
   LoadingState,
   NumberField,
   readFailureText,
   ReadError,
   useFocusRefusal,
+  useShowMore,
 } from '../../../ui-kit/index.ts';
 import { energyText, type FoodContext } from './shared.ts';
 import './food.css';
@@ -32,6 +36,8 @@ export interface MealIdeasScreenProps extends FoodContext {
   mealIdeas: MealIdeasReads;
   /** The day the ideas are for (the day view's link passes its own date). */
   date: CivilDate;
+  /** The library recipe of an idea; absent while the library is off. */
+  recipeHref?: ((id: Uuid) => string) | undefined;
 }
 
 /** The "Meal ideas" entry of the day view (passed to FoodDayScreen only when F-117 is enabled, ADR-015). */
@@ -172,43 +178,60 @@ export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
           onRetry={load.error.kind === 'unit_mismatch' ? undefined : retry}
         />
       ) : null}
-      {load.kind === 'ready' ? <Ideas result={load.result} filtered={Object.keys(filters).length > 0} /> : null}
+      {load.kind === 'ready' ? (
+        <Ideas result={load.result} filtered={Object.keys(filters).length > 0} recipeHref={props.recipeHref} />
+      ) : null}
     </div>
   );
 }
 
-function Ideas({ result, filtered }: { result: MealIdeasResult; filtered: boolean }): ReactElement {
+/** The database answers at most this many (C-FO-63). */
+const IDEAS_CAP = 50;
+
+function Ideas({
+  result,
+  filtered,
+  recipeHref,
+}: {
+  result: MealIdeasResult;
+  filtered: boolean;
+  recipeHref: MealIdeasScreenProps['recipeHref'];
+}): ReactElement {
+  const { shown, more } = useShowMore(result.kind === 'ideas' ? result.ideas : []);
   return (
     <>
-      <section aria-labelledby="meal-ideas-remaining">
-        <h2 id="meal-ideas-remaining">{t('food.ideas.remainingTitle')}</h2>
-        <p className="food__totals">
+      <Card title={t('food.ideas.remainingTitle')}>
+        <p className="food__totals food__metric">
           {t('food.ideas.remaining', { energy: energyText(result.remaining, result.energyUnit) })}
         </p>
-      </section>
+      </Card>
       {result.kind === 'none' ? (
         <EmptyState text={t(filtered ? 'food.ideas.emptyFiltered' : MEAL_IDEAS_EMPTY_KEY)} />
       ) : null}
       {result.kind === 'ideas' ? (
-        <section aria-labelledby="meal-ideas-list">
-          <h2 id="meal-ideas-list">{t('food.ideas.listLabel')}</h2>
-          <ul className="food__list">
-            {result.ideas.map((idea) => (
-              <li key={idea.id} className="food__entry">
-                <span className="food__entry-text">{idea.title}</span>
-                <span className="food__meta">
-                  {pluralText(
+        <Card title={t('food.ideas.listLabel')}>
+          <ul className="list">
+            {shown.map((idea) => (
+              <li key={idea.id}>
+                <ListRow
+                  {...(recipeHref ? { to: recipeHref(idea.id) } : {})}
+                  title={idea.title}
+                  meta={pluralText(
                     t('food.ideas.portions', {
                       energy: energyText(idea.energyPerPortion, idea.energyUnit),
                       n: String(idea.portions),
                     }),
                     idea.portions,
                   )}
-                </span>
+                />
               </li>
             ))}
           </ul>
-        </section>
+          {more}
+          {result.ideas.length >= IDEAS_CAP ? (
+            <p className="food__meta">{t('food.ideas.capped', { n: String(IDEAS_CAP) })}</p>
+          ) : null}
+        </Card>
       ) : null}
       {result.otherUnitRecipes > 0 ? (
         <p className="food__meta">{t('food.ideas.otherUnit', { n: String(result.otherUnitRecipes) })}</p>

@@ -15,6 +15,8 @@ or an ADR is linked, not copied.
 
 - The look is the Watercolor designs Bărbat and Femeie (ADR-062); what the drawings have and Reps does not is in Tasks
   1049-1055 of [`planning/tasks.json`](../../planning/tasks.json).
+- Every account, existing ones included, gets the setup wizard once, on web and phone; skipping counts (owner,
+  2027-01-01; [ADR-063](../adr-done/ADR-063-stored-body-profile.md)).
 
 ## Failed approaches
 

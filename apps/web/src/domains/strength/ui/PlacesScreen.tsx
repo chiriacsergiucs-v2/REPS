@@ -210,7 +210,7 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
       ) : null}
       {Array.isArray(places) && places.length === 0 ? <EmptyState text={tPlaces('strength.location.empty')} /> : null}
       {Array.isArray(places) && places.length > 0 ? (
-        <ul className="strength__list">
+        <ul className="list">
           {places.map((place) => {
             const count = place.equipmentTags.length;
             const on = place.id === chosen?.id;
@@ -258,12 +258,12 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
         </section>
       ) : null}
       {Array.isArray(places) ? (
-        <div className="strength__actions">
+        <div className="btn-group btn-group--stack">
           <Button variant="primary" onPress={() => setDialog('place')}>
             {tPlaces('strength.location.add')}
           </Button>
           {chosen ? (
-            <Button variant="text" onPress={() => setDialog('tag')}>
+            <Button variant="secondary" onPress={() => setDialog('tag')}>
               {tPlaces('strength.location.addTag')}
             </Button>
           ) : null}

@@ -21,8 +21,8 @@ export const plateFormOf = (
   initialTarget: { value: string; unit: LoadUnit | null },
 ): PlateForm => ({
   unit: equipment?.unit ?? initialTarget.unit,
-  bar: equipment ? inputText(equipment.barMass) : '',
-  collars: equipment ? (equipment.collarsCounted ? 'yes' : 'no') : null,
+  bar: equipment?.barMass ? inputText(equipment.barMass) : '',
+  collars: equipment?.barMass ? (equipment.collarsCounted ? 'yes' : 'no') : null,
   collarMass: equipment?.collarMass ? inputText(equipment.collarMass) : '',
   pairs: equipment?.platePairs.map((p) => ({ mass: inputText(p.mass), pairs: String(p.pairs) })) ?? [],
   target: initialTarget.value,

@@ -34,8 +34,10 @@ export const ROUTE_PATHS = {
   foodRoutines: '/food/routines',
   /** Task 909: the picture of a day or a meal (web RT-73, SCR-114). */
   foodShare: '/food/share',
-  /** Task 251: the catalog search (web RT-74, SCR-116). The scan screen needs a camera library and is web only. */
+  /** Task 251: the catalog search (web RT-74, SCR-116). */
   foodSearch: '/food/search',
+  /** F-015: the barcode scan (web RT-75, SCR-071). */
+  foodScan: '/food/scan',
   /** Task 261: the comparison of two foods (web RT-76, SCR-074). */
   foodCompare: '/food/compare',
   /** Web RT-77 (SCR-098), RT-85 (SCR-087), RT-86 (SCR-100) and the step editor of SCR-088. */
@@ -91,6 +93,8 @@ export const foodRoutes = {
     router.push({ pathname: ROUTE_PATHS.foodLabel, params: { date, ...(meal ? { meal } : {}) } }),
   search: (date: CivilDate, meal?: string) =>
     router.push({ pathname: ROUTE_PATHS.foodSearch, params: { date, ...(meal ? { meal } : {}) } }),
+  scan: (date: CivilDate, meal?: string) =>
+    router.push({ pathname: ROUTE_PATHS.foodScan, params: { date, ...(meal ? { meal } : {}) } }),
   compare: () => router.push(ROUTE_PATHS.foodCompare),
   trends: () => router.push(ROUTE_PATHS.foodTrends),
   prep: () => router.push(ROUTE_PATHS.foodPrep),
@@ -175,6 +179,7 @@ export const HISTORY_HREF = '/history' as const satisfies Href;
 export const NOTIFICATIONS_HREF = '/settings/notifications' as const satisfies Href;
 export const REMINDERS_HREF = '/settings/reminders' as const satisfies Href;
 /** Task 899: the training schedule (web RT-72) and the reassign screen of one exercise (web RT-46). */
+export const ROUTINES_HREF = '/strength/routines' as const satisfies Href;
 export const SCHEDULE_HREF = '/strength/schedule' as const satisfies Href;
 export const reassignHref = (exerciseId: string): Href => ({
   pathname: '/strength/reassign/[exerciseId]',

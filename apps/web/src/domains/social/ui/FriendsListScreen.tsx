@@ -166,7 +166,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
       {overview.status === 'error' ? <ReadError text={readFailureText(overview.error)} onRetry={reload} /> : null}
       {overview.status === 'ready' ? (
         <>
-          <section aria-labelledby="social-friends">
+          <section className="card" aria-labelledby="social-friends">
             <h2 id="social-friends" tabIndex={-1}>
               {tSocial('social.friends.heading')}
             </h2>
@@ -209,7 +209,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                         }}
                       />
                     ) : null}
-                    <div className="social__actions">
+                    <div className="btn-group">
                       {incoming ? (
                         <Button
                           variant="secondary"
@@ -257,7 +257,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
               <span className="btn__label">{tSocial('social.request.title')}</span>
             </a>
           </section>
-          <section aria-labelledby="social-code">
+          <section className="card" aria-labelledby="social-code">
             <h2 id="social-code">{tSocial('social.code.title')}</h2>
             <p>{tSocial('social.code.hint')}</p>
             {overview.value.code ? (
@@ -291,7 +291,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
             {refusalAt('code')}
           </section>
           {overview.value.blocked.length > 0 ? (
-            <section aria-labelledby="social-blocked">
+            <section className="card" aria-labelledby="social-blocked">
               <h2 id="social-blocked" tabIndex={-1}>
                 {tSocial('social.blocked.heading')}
               </h2>
@@ -322,7 +322,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
               </ul>
             </section>
           ) : null}
-          <section aria-labelledby="social-groups">
+          <section className="card" aria-labelledby="social-groups">
             <h2 id="social-groups" tabIndex={-1}>
               {tSocial('social.group.heading')}
             </h2>
@@ -342,7 +342,7 @@ export function FriendsListScreen({ data, accountId, requestHref, groupHref }: F
                   {group.state === 'invited' ? (
                     <>
                       <p>{tSocial('social.group.invited')}</p>
-                      <div className="social__actions">
+                      <div className="btn-group">
                         <Button
                           variant="secondary"
                           busy={running('social_join_group', { groupId: group.groupId })}

@@ -153,7 +153,7 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
             </table>
           ) : null}
           {fromCatalog ? <p className="food__notice">{t('food.catalog.attribution')}</p> : null}
-          <div ref={actionsRef} className="food__actions">
+          <div ref={actionsRef} className="btn-group">
             <Button variant="secondary" onPress={() => setPicking(0)}>
               {tFoodMarks(chosen[0] ? 'food.compare.changeFirst' : 'food.compare.chooseFirst')}
             </Button>

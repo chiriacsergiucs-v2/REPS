@@ -67,7 +67,6 @@ export const roSocial = {
   'social.group.deleteConfirm': 'Ștergi grupul pentru toți membrii?',
   'social.group.notFound': 'Grupul nu a fost găsit.',
   'social.failed': 'Acțiunea nu a reușit. Încearcă din nou.',
-  'social.back': 'Înapoi la prieteni',
 } as const;
 
 export type SocialKey = keyof typeof roSocial;

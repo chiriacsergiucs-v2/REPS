@@ -52,6 +52,7 @@ export const roFoodRecipe = {
   'food.library.search': 'Caută o rețetă',
   'food.library.searchAction': 'Caută',
   'food.library.queryRequired': 'Scrie ce rețetă cauți.',
+  'food.library.prompt': 'Scrie un nume de rețetă ca să cauți. Filtrele se aplică la căutare.',
   'food.library.empty': 'Nu am găsit nicio rețetă.',
   'food.library.attribution': 'Rețete din instrucțiunea alimentară L-12.',
   'food.library.perPortion': '{energy} pe porție',

@@ -16,11 +16,22 @@ export type DateStepperProps =
       /** A control kept on the same line, after "next day". */
       after?: ReactNode;
     }
-  | { mode: 'month'; value: CivilMonth; onChange: (m: CivilMonth) => void };
+  | { mode: 'month'; value: CivilMonth; onChange: (m: CivilMonth) => void }
+  /** `value` is the Monday of the week. */
+  | { mode: 'week'; value: CivilDate; onChange: (monday: CivilDate) => void };
 
 export function DateStepper(props: DateStepperProps): ReactElement {
-  const day = props.mode === 'day';
-  const label = day ? formatCivilDate(props.value, 'long') : formatMonth(props.value);
+  const label =
+    props.mode === 'day'
+      ? formatCivilDate(props.value, 'long')
+      : props.mode === 'month'
+        ? formatMonth(props.value)
+        : t('schedule.week', {
+            start: formatCivilDate(props.value, 'dayMonth'),
+            end: formatCivilDate(addDays(props.value, 6), 'dayMonth'),
+          });
+  const previous = { day: 'date.prevDay', month: 'date.prevMonth', week: 'schedule.weekPrev' } as const;
+  const next = { day: 'date.nextDay', month: 'date.nextMonth', week: 'schedule.weekNext' } as const;
   // A date typed on the keyboard is held until Enter or leaving the field: each segment change is a whole date, and
   // acting on it would interrupt the typing (WCAG 3.2.2). The browser's picker (pointer) acts at once.
   const [draft, setDraft] = useState<string | null>(null);
@@ -32,14 +43,15 @@ export function DateStepper(props: DateStepperProps): ReactElement {
   };
   const step = (n: number) => {
     if (props.mode === 'day') props.onChange(addDays(props.value, n));
-    else props.onChange(addMonths(props.value, n));
+    else if (props.mode === 'month') props.onChange(addMonths(props.value, n));
+    else props.onChange(addDays(props.value, 7 * n));
   };
   return (
     <div className="stepper">
       <button
         type="button"
         className="btn btn--secondary btn--icon"
-        aria-label={t(day ? 'date.prevDay' : 'date.prevMonth')}
+        aria-label={t(previous[props.mode])}
         onClick={() => step(-1)}
       >
         <Icon name="chevron-left" />
@@ -85,7 +97,7 @@ export function DateStepper(props: DateStepperProps): ReactElement {
       <button
         type="button"
         className="btn btn--secondary btn--icon"
-        aria-label={t(day ? 'date.nextDay' : 'date.nextMonth')}
+        aria-label={t(next[props.mode])}
         onClick={() => step(1)}
       >
         <Icon name="chevron-right" />

@@ -5,6 +5,8 @@
 export const roCoaching = {
   'conn.title': 'Conexiuni',
   'conn.myTrainers': 'Antrenorii mei',
+  'conn.asTrainer': 'Ca antrenor',
+  'conn.fromTrainer': 'Primite de la antrenor',
   'conn.myClients': 'Clienții mei',
   'conn.invite': 'Invită un client',
   'conn.pending': 'Invitații în așteptare ({n})',
@@ -38,7 +40,7 @@ export const roCoaching = {
   'category.workouts': 'antrenamente',
   'category.food': 'jurnalul de mâncare',
   'sharing.title': 'Partajare cu {trainer}',
-  'sharing.confirmedLabel': 'Starea confirmată',
+  'sharing.confirmedLabel': 'Ce vede antrenorul acum',
   'sharing.workouts': 'Antrenamente',
   'sharing.food': 'Jurnal de mâncare',
   'sharing.shared': 'Partajat',

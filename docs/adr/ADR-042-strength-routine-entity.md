@@ -1,10 +1,20 @@
 # ADR-042: One routine entity in strength: authorship, trainer plans and personal copies
 
-- Status: Proposed (written by Task 766 from the owner decision of 2026-12-20, G12, for the owner to accept; nothing is built)
+- Status: Accepted (owner, 2027-01-01; written by Task 766 from the owner decision of 2026-12-20, G12). Option A;
+  built for athlete-owned routines only (Task 767, PR 606). The trainer write and read paths are not built.
 - Date: 2026-12-21 · Stage: decision record; change class C4 (a new table and type)
 - Evidence: `planning/tasks.json` Task 766 and Tasks 767, 339, 337; `planning/questions.json` Questions 49, 53, 128 and
   129; ADR-009, ADR-025, ADR-034, ADR-035; `docs/flow-04/domains.md` (strength owns "later Routine", coaching owns "later
   Plan, Assignment"); `tests/architecture/rules.ts:22`.
+
+## Revision 2027-01-01 (owner acceptance)
+
+- The owner accepted option A. Built (migration `20270101110000`): `strength_routines` and `strength_routine_lines`,
+  save, delete and list, owner-only; a save of a routine the owner did not write makes a personal copy; the list and
+  delete screen (SCR-152). Routines are made by the setup wizard.
+- Not built: the trainer's write and read of a routine, the change from a session (Task 339), the plan-versus-session
+  read (Task 337), a routine editor.
+- Open question 1 below: F-010 and F-058 are listed in `docs/flow-10/selection.json`. Open questions 2 and 3 stay open.
 
 ## Problem
 

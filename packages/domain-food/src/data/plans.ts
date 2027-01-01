@@ -1,6 +1,6 @@
 // Meal plans adapter (Task 171, PT-232; F-109; C-FO-81 `food_save_plan`, C-FO-82 `food_activate_plan`, C-FO-84 read;
 // Task 175, F-113: C-FO-86 `food_swap_plan_item`, C-FO-87 `food_lock_plan_item`, C-FO-88 `food_plan_swap_candidates`;
-// Question 859: C-FO-89 `food_unlock_plan_item`):
+// Question 859: C-FO-89 `food_unlock_plan_item`; starter plan templates: `food_apply_plan_template`, Task 451):
 // one command each through `runCommand` (C-PL-01) and the owner's plans with their items under row-level security. The
 // caller holds the operation id and passes the same one on a retry, so the server answers the first result and writes
 // once (ADR-010). Imports only the backend door and the kernel, no other domain (EN-3).
@@ -35,6 +35,7 @@ const ACTIVATE: CommandName = 'food_activate_plan';
 const SWAP: CommandName = 'food_swap_plan_item';
 const LOCK: CommandName = 'food_lock_plan_item';
 const UNLOCK: CommandName = 'food_unlock_plan_item';
+const APPLY: CommandName = 'food_apply_plan_template';
 
 /** One of the owner's recipes that can replace an item's recipe. */
 export type SwapCandidate = { id: Uuid; name: string };
@@ -179,3 +180,40 @@ export async function saveGeneratedDraft(
   const input = draftToPlanInput(draft, choices);
   return input.ok ? foodPlans.savePlan(input.value, opts) : input;
 }
+
+/** A starter meal plan: shared, read-only reference data. `meals` is how many meal slots applying it needs. */
+export type PlanTemplate = { id: Uuid; name: string; goal: string; meals: number };
+
+export interface FoodPlanTemplates {
+  /** The starter plans, by goal and then by meal count. */
+  listPlanTemplates(): Promise<Result<PlanTemplate[], ReadError>>;
+  /**
+   * `food_apply_plan_template`: a new draft plan of the week (a Monday). A week that already has a plan answers
+   * `stale_revision` with it and changes nothing (ADR-048); `targetKcal` scales the portions to that daily energy; `replaceRevision` replaces the week's own plan at that revision; a missing meal slot answers `invalid` (`mealSlots`).
+   */
+  applyPlanTemplate(
+    input: {
+      templateId: Uuid;
+      weekStart: string;
+      entryZone: IanaZone;
+      targetKcal?: Decimal;
+      replaceRevision?: number;
+    },
+    opts: CommandOptions,
+  ): Promise<Result<MealPlan, CommandError<MealPlanError>>>;
+}
+
+/** Kept apart from `FoodPlans`, so the plan fakes stay as they are. */
+export const foodPlanTemplates: FoodPlanTemplates = {
+  async listPlanTemplates() {
+    type Row = Omit<PlanTemplate, 'meals'> & { body: { items: { meal: number }[] } };
+    const rows = await query<Row>('food_plan_templates', 'id,name,goal,body');
+    if (!rows.ok) return err(readError(rows.error));
+    return ok(
+      rows.value
+        .map(({ id, name, goal, body }) => ({ id, name, goal, meals: Math.max(...body.items.map((i) => i.meal)) }))
+        .sort((a, b) => a.goal.localeCompare(b.goal) || a.meals - b.meals),
+    );
+  },
+  applyPlanTemplate: (input, opts) => command(APPLY, { p_input: input }, opts),
+};

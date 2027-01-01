@@ -33,7 +33,7 @@ describe('Task 706 ci.yml mobile output and steps', () => {
   });
 
   test('P: each step is skipped only by a `false` verdict, after `changes`', () => {
-    expect(verify).toContain('needs: [changes]');
+    expect(verify).toContain('needs: [changes, ui]');
     const conditions = mobile.match(/^ {8}if: .+$/gm) ?? [];
     expect(conditions).toHaveLength(4);
     for (const condition of conditions) expect(condition).toContain("needs.changes.outputs.mobile != 'false'");

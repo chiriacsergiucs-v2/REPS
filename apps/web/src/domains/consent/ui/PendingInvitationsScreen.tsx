@@ -134,7 +134,6 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
                   ? `${t('pending.meta', { date: formatDay(row.issuedAt) })} · ${reissueText(row.reissueCount)}`
                   : t('pending.meta', { date: formatDay(row.issuedAt) })}
               </p>
-              {row.validity === 'expired' ? null : <StatusTag tone="neutral" text={t('pending.status')} />}
               <StatusTag
                 tone={row.validity === 'expired' ? 'warn' : 'ok'}
                 text={row.validity === 'expired' ? t('pending.expired') : t('pending.valid')}

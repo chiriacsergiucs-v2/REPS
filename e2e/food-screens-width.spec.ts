@@ -37,6 +37,7 @@ test('315 SCR-090 without and with a day goal: no horizontal scroll, no axe viol
   await expect(page.getByText('Stabilește un obiectiv de energie', { exact: false })).toBeVisible();
   const problems = await screenProblems(page, 'no goal', WIDTHS);
   await page.goto('mancare/obiective');
+  await page.getByText('Schimbă obiectivul').click();
   await page.locator('#goal-energy').fill('2000');
   await choose(page, 'Unitate', 'kcal');
   await page.getByRole('button', { name: 'Salvează obiectivul' }).click();
@@ -67,7 +68,7 @@ test('204 meal and time on the entry form, the meal groups and the move panel: n
   // The first radio is "Fără masă"; the second is the first seeded meal.
   await meals.locator('label').nth(1).click();
   await page.getByLabel('Ora (opțional)').fill('08:30');
-  await page.getByRole('button', { name: 'Adaugă în jurnal' }).click();
+  await page.getByRole('button', { name: 'Adaugă la Mic dejun' }).click();
   await expect(page).toHaveURL(/\/REPS\/mancare\/\d{4}-\d{2}-\d{2}$/);
   await expect(page.getByRole('link', { name: /Iaurt natural/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /^Adaugă la / }).first()).toBeVisible();
@@ -78,6 +79,8 @@ test('204 meal and time on the entry form, the meal groups and the move panel: n
     .click();
   await page.getByRole('menuitem', { name: 'Mută la altă masă' }).click();
   await expect(page.getByRole('group', { name: 'Mută Iaurt natural la altă masă' })).toBeVisible();
+  // Opening the panel scrolls the page: measured from the top, so no control sits half under the sticky top bar.
+  await page.evaluate(() => window.scrollTo(0, 0));
   problems.push(...(await screenProblems(page, 'move panel', WIDTHS)));
   expect(problems).toEqual([]);
 });

@@ -3714,8 +3714,8 @@
       "number": 865,
       "title": "Reviewed diet plan content source (Task 450, PF-075, under OD-5): which source supplies the plan content, who reviews it, and under which licence? None is named in the repo, so no diet plan content is written before the owner supplies all three. Question 69 (generated meal plans are a rules-based function with no stored content) does not name a source for reviewed content.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner, 2027-01-01 (setup wizard): the content review is the multi-source research pass, with no professional check. Nutrient values: USDA FoodData Central SR Legacy (CC0 1.0); portions are a drafting choice, not reviewed by a dietitian.",
       "was": [],
       "sources": []
     },
@@ -4040,6 +4040,15 @@
       "kind": "decision",
       "status": "open",
       "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 901,
+      "title": "The Android barcode reader of expo-camera (Google ML Kit) sends diagnostics and usage data to Google with no documented opt-out. Keep it, strip the uploader, or use another library?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Accept telemetry (owner, 2027-01-01): keep expo-camera as it is. The exception covers the ML Kit diagnostics only (https://developers.google.com/ml-kit/android-data-disclosure).",
       "was": [],
       "sources": []
     }

@@ -19,10 +19,11 @@
 .strength__records,
 .strength__progress {
   gap: var(--space-2);
-  padding: var(--space-4);
+  padding: var(--card-padding);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   background: var(--surface-200);
+  box-shadow: var(--card-shadow);
   overflow-wrap: anywhere;
 }
 /* A dashboard widget is already the card. */
@@ -30,9 +31,26 @@
   padding: 0;
   border: 0;
   background: none;
+  box-shadow: none;
 }
+/* The logger lies inside its exercise's card. */
 .strength__form {
   gap: var(--space-4);
+  padding: var(--space-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--card-border);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.strength__form:focus:not(:focus-visible) {
+  outline: none;
+}
+/* 32px between two sections (the stack's gap plus this). */
+.strength
+  > :is(section, .card, .list, nav, [class*='strength__card'])
+  + :is(section, .card, .list, nav, [class*='strength__card']) {
+  margin-top: calc(var(--section-gap) - var(--space-4));
 }
 .strength__reassign ul {
   overflow-wrap: anywhere;
@@ -53,18 +71,6 @@
   align-items: flex-end;
   gap: var(--space-2);
   min-width: 0;
-}
-/* The three week buttons (UI-157): a button that does not fit moves to the next line whole, so no word breaks. */
-.strength__weeknav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.strength__weeknav > .btn-wrap {
-  flex: 1 1 auto;
-}
-.strength__weeknav .btn {
-  padding-inline: var(--space-2);
 }
 .strength__row > * {
   flex: 1 1 calc(var(--target) * 2);
@@ -92,13 +98,6 @@
 .strength__list {
   gap: var(--space-2);
 }
-.strength__list:has(.row) {
-  gap: 0;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-200);
-}
 .strength__list .row__title,
 .strength__list .row__meta {
   overflow-wrap: anywhere;
@@ -106,11 +105,15 @@
 
 .strength__block-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
 }
+/* A long name moves the pause control and the menu to the next line; it breaks inside a word only when alone. */
 .strength__block-head > h2 {
+  flex: 1 0 auto;
+  max-width: 100%;
   min-width: 0;
 }
 .strength__block h2 .link {
@@ -124,28 +127,26 @@
   align-items: center;
   gap: var(--space-2);
   min-height: var(--target);
+  padding-block: var(--space-1);
   font-variant-numeric: tabular-nums;
 }
 .strength__set + .strength__set {
   border-top: 1px solid var(--card-border);
 }
 .strength__set--history {
-  padding-block: var(--space-1);
   column-gap: var(--space-4);
 }
-.strength__set--history > .link {
+.strength__set-date {
   display: inline-flex;
+  flex-basis: 100%;
   align-items: center;
-  min-width: var(--target);
   min-height: var(--target);
+  font-weight: 700;
 }
 .strength__set-actions {
   display: flex;
-  gap: var(--space-4);
+  gap: var(--space-2);
   margin-inline-start: auto;
-}
-.strength__set-actions .btn {
-  min-width: var(--target);
 }
 .strength__warmup {
   display: inline-flex;
@@ -162,24 +163,107 @@ section.strength__superset {
   color: var(--ok);
 }
 .strength__estimate {
-  flex-basis: 100%;
+  margin-inline-start: auto;
   color: var(--muted);
+}
+.strength__footnote {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+.strength__records dt {
+  color: var(--muted);
+}
+.strength__records dd {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .strength__result {
   font-variant-numeric: tabular-nums;
 }
+.strength__result--main {
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
+  font-weight: 700;
+}
+.strength__plates {
+  display: contents;
+}
+/* A plate pair is one compact line: mass, count, remove. */
+.strength__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.strength__pair input {
+  min-width: 0;
+}
 .strength__timer {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--focus);
   border-radius: var(--radius-md);
   background: var(--brand-tint);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+.strength__timer > p {
+  flex: 1;
+  min-width: 0;
+}
+.strength__timer .btn {
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
+
+/* The workout's actions stay above the bottom navigation; without any, the bar takes no room. */
+.strength__bar {
+  position: sticky;
+  bottom: calc(var(--nav-height) + var(--nav-gap) + var(--safe-bottom) + var(--space-2));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.strength__bar:has(.strength__timer, .btn-group, .field__error) {
+  padding: var(--space-2);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  box-shadow: var(--card-shadow);
+}
+.strength__bar:not(:has(.strength__timer, .btn-group, .field__error)) {
+  margin-top: calc(var(--space-4) * -1);
+}
+/* Two buttons side by side keep their words whole on a 360px screen. */
+.strength__bar .btn-group .btn {
+  padding-inline: var(--space-2);
+}
+/* Focus scrolls a control clear of the bar (WCAG 2.4.11). */
+:root:has(.strength__bar .btn-group) {
+  scroll-padding-bottom: calc(var(--nav-height) + var(--nav-gap) + var(--target) * 3 + var(--safe-bottom));
+}
+@media (min-width: 1024px) {
+  .strength__bar {
+    bottom: var(--space-4);
+  }
+}
+@media (max-width: 1023px) and (max-height: 420px) {
+  .strength__bar {
+    position: static;
+  }
+}
+.strength__date > summary,
+.strength__progress summary {
+  min-height: var(--target);
+  align-content: center;
+  color: var(--muted);
 }
 
 .strength__calendar {
@@ -262,6 +346,10 @@ section.strength__superset {
   width: 100%;
   height: auto;
 }
+.strength__progress-value {
+  fill: var(--muted);
+  font-size: var(--text-caption-size);
+}
 .strength__progress-grid {
   stroke: var(--control-border);
   stroke-width: 1px;
@@ -286,10 +374,6 @@ section.strength__superset {
 .strength__progress-table {
   width: 100%;
   font-variant-numeric: tabular-nums;
-}
-/* The exercise picker: one full-width choice per exercise. */
-.strength__list > li > .btn {
-  width: 100%;
 }
 /* A catalog match: the name takes the width its detail button leaves. */
 .strength__catalog-row {

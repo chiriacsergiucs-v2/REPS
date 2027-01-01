@@ -23,7 +23,7 @@ export const roScreensS5 = {
   'share.landing.failed': 'Nu am putut continua. Încearcă din nou.',
   'overview.title': 'Ce partajezi',
   'overview.open': 'Vezi tot ce partajezi',
-  'overview.intro': 'Starea confirmată de server, pentru fiecare antrenor.',
+  'overview.intro': 'Ce vede fiecare antrenor acum.',
   'overview.empty': 'Nu ai niciun antrenor conectat.',
   'overview.changedAt': 'Ultima modificare: {datetime}',
   'overview.wholeHistory': 'Tot istoricul, până când retragi accesul.',

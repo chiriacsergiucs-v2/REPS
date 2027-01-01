@@ -40,7 +40,7 @@ export default function FoodExportSection({ ctx, save }: { ctx: TransferContext;
 
   const reason = !ctx.online ? t('export.needsOnline') : blocked;
   return (
-    <section className="export__food" aria-labelledby="export-food-title">
+    <section className="card export__food" aria-labelledby="export-food-title">
       <h2 id="export-food-title">{tFood('exportFood.title')}</h2>
       <p>{tFood('exportFood.scope')}</p>
       <TextField label={tFood('exportFood.from')} type="date" value={from} onChange={setFrom} />

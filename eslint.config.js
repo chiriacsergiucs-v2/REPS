@@ -195,7 +195,7 @@ const DOMAIN_BLOCKS = SRC_DOMAINS.map((domain) => {
             ),
             {
               regex: `^\\.{1,2}/(?:\\.\\./)*(?:${alt(allowed.length ? allowed : ['$^'])})/(?!(?:index\\.tsx?|widgets\\.ts)$)`,
-              message: 'EN-3: another domain is reached only through its index.ts.',
+              message: 'EN-3: another domain is reached only through its index.ts or widgets.ts.',
             },
             {
               regex: '^\\.{1,2}/(?:\\.\\./)*app(?:/|$)',

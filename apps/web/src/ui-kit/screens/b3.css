@@ -1,8 +1,15 @@
 /* Screen styles of batch B3 (goals/screens-match-drawings-2027-01-01.md). */
 
 /* Detalii intrare */
+.food--entry .screen-header {
+  justify-content: flex-start;
+}
 .food--entry .screen-header p {
   margin: 0;
+}
+.food--entry .screen-header .hero {
+  width: 4rem;
+  border-radius: 50%;
 }
 .food--entry .food__entry-card {
   display: flex;
@@ -30,6 +37,7 @@
 .food__entry-kcal {
   flex: none;
   width: min-content;
+  overflow-wrap: normal;
   color: var(--focus);
   font-size: 2rem;
   line-height: 2.25rem;
@@ -128,13 +136,33 @@
   flex-direction: column;
   gap: var(--space-4);
 }
-.food--edit .food__row {
-  flex-wrap: nowrap;
-  align-items: flex-end;
+/* The form is no card of its own here: its groups are. */
+.food--edit > form {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
-.food--edit .food__row > :first-child {
-  flex: 1;
+/* The label spans the card; the input and its unit segment share the row under it. */
+.food--edit .food__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.food--edit .food__row > :first-child,
+.food--edit .food__row > :first-child > .field {
+  display: contents;
+}
+.food--edit .food__row :is(.field__label, .field__hint, .field__error) {
+  grid-column: 1 / -1;
+}
+.food--edit .food__row .field__row {
+  grid-column: 1;
   min-width: 0;
+}
+.food--edit .food__row > :last-child {
+  grid-column: 2;
+  grid-row: 2;
 }
 .food--edit .food__row .choice > legend {
   position: absolute;

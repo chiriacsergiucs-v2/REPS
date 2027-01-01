@@ -160,3 +160,16 @@
   flex: none;
   color: var(--brand);
 }
+
+/* Activitate, Calendar, Program: the stepper is one white pill with bare chevrons. */
+.strength > .stepper {
+  padding: var(--space-1);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.strength .stepper > .btn--icon {
+  border-color: transparent;
+  background: none;
+}

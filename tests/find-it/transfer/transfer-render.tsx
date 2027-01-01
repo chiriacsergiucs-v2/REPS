@@ -2,14 +2,18 @@
 // Europe/Bucharest (D-334 vectors).
 import { cleanup, screen, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
-import { pluralText, resetWizard } from '../../../apps/web/src/domains/transfer/index.ts';
+import { vi } from 'vitest';
+import { importHistory, pluralText, resetWizard } from '../../../apps/web/src/domains/transfer/index.ts';
 import { t } from '@reps/i18n';
+import { ok } from '@reps/shared/result';
 import type { IanaZone } from '@reps/shared/time';
 import type { FakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, expectAccessible, renderApp, type RenderAppOptions } from '../setup.tsx';
 
 export function renderTransfer(options: RenderAppOptions & { transfer: FakeTransfer }) {
   const { transfer, ...rest } = options;
+  // "Importuri anterioare" reads the backend, not `data.transfer`: no past import here, so the section stays away.
+  vi.spyOn(importHistory, 'listImports').mockResolvedValue(ok([]));
   return renderApp({
     account: CLIENT,
     route: '/cont/import',

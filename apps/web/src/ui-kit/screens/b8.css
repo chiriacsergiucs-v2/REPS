@@ -48,7 +48,8 @@
 .food__plan-week {
   gap: var(--space-4);
 }
-.food__plan-week[hidden] {
+.food__plan-week[hidden],
+.food > .card[hidden] {
   display: none;
 }
 .food__plan-week > li {

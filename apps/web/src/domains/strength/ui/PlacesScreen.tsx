@@ -326,7 +326,7 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
                     >
                       <span className="row__text">
                         <span className="b13-places__name">
-                          <span className="row__title">{place.name}</span>
+                          <span className="row__title">{place.name}</span>{' '}
                           {on ? <span className="badge">{tPlaces('strength.location.chosen')}</span> : null}
                         </span>{' '}
                         <span className="row__meta">

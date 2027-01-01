@@ -194,7 +194,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
           </p>
         ) : null}
         <p role="status">{saved ? t('food.targets.saved') : null}</p>
-        <Button variant="primary" type="submit" busy={busy}>
+        <Button variant="secondary" type="submit" busy={busy}>
           {t('food.targets.add')}
         </Button>
       </form>

@@ -146,3 +146,11 @@
 .b7-details[open] summary::after {
   content: '⌄';
 }
+
+/* Analiza nutrienților: a small painting, so the title stays on one line. */
+.screen-header:has(.b7-eyebrow) .hero--thumb {
+  width: 3rem;
+}
+.screen-header:has(.b7-eyebrow) .screen__title {
+  font-size: 1.5rem;
+}

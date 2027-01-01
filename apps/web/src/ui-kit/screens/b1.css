@@ -98,6 +98,7 @@
 .progres__records strong {
   font-family: var(--font-display);
   font-size: var(--text-title-size);
+  line-height: var(--text-title-line);
   font-variant-numeric: tabular-nums;
 }
 .progres__records span {
@@ -108,7 +109,7 @@
 /* Goals: the ring beside the macro bars. */
 .progres .widget[data-widget='goals_summary'] {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: 6.5rem minmax(0, 1fr);
   column-gap: var(--space-4);
   align-items: center;
 }
@@ -117,6 +118,11 @@
 }
 .progres .widget[data-widget='goals_summary'] > .macro {
   grid-column: 2;
+}
+.progres .widget[data-widget='goals_summary'] .macro__row {
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+  font-size: var(--text-caption-size);
 }
 .progres .widget[data-widget='goals_summary'] > .food__energy-goal {
   grid-column: 1;

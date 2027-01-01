@@ -121,7 +121,7 @@ export function ConnectionsScreen(props: ConnectionsScreenProps): ReactElement {
                 ))}
               </ul>
             ) : null}
-            <a className="btn btn--primary consent__link-button" href={hrefs.haveCode}>
+            <a className="btn btn--secondary consent__link-button" href={hrefs.haveCode}>
               <Icon name="ticket" />
               <span className="btn__label">{t('conn.haveCode')}</span>
             </a>

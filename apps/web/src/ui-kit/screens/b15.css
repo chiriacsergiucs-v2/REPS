@@ -124,3 +124,12 @@
 .b15-tiles .row {
   border-top: 0;
 }
+
+/* Conexiuni: the painting stays beside the text. */
+.card.screen-header:has(.b15-badge) {
+  flex-direction: row;
+}
+
+.b15-sharing .screen__title {
+  font-size: 1.375rem;
+}

@@ -221,7 +221,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
               ))}
             </div>
           ) : null}
-          <ul className="food__plan-week" hidden={items.length === 0}>
+          <ul className="food__plan-week" aria-label={tPlan('food.plan.days')} hidden={items.length === 0}>
             {(items.length === 0 ? [] : shownDay === null ? PLAN_WEEKDAYS : [shownDay]).map((weekday) => {
               const day = t(WEEKDAY_KEY[weekday]);
               const meals = dayItems(items, data.slots, weekday);

@@ -109,3 +109,30 @@
 .session .coaching__section > .btn-wrap > .btn--secondary {
   width: 100%;
 }
+
+/* One white card per exercise, each set on one line with its edit and delete beside it. */
+.session .strength__block:not(.strength__superset) {
+  gap: var(--space-2);
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.session .strength__set {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
+  row-gap: 0;
+}
+.session .strength__set > * {
+  grid-column: 1;
+}
+.session .strength__set > .strength__set-actions {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+.session .strength__set > span:not(:first-child, .strength__set-actions) {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+}

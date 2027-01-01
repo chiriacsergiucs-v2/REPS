@@ -31,8 +31,9 @@ test('a refused draft save shows the alert; retry saves and the alert goes', asy
   const { user } = renderTransfer({ width: 390, transfer });
   await chooseFile(user, csvFile('03/04/2026;Genuflexiuni;60;kg;5\n'));
   await chooseFormat(user, FORMAT());
-  const alert = await screen.findByRole('alert');
-  expect(alert.textContent).toContain(t('import.draftFailed'));
+  // By its text: the past-imports section of the same step has its own read alert (no backend in this test).
+  const alert = await screen.findByText(t('import.draftFailed'));
+  expect(alert.getAttribute('role')).toBe('alert');
   expect(transfer.drafts.get(CLIENT.id)).toBeUndefined();
   transfer.saveImportDraft = save;
   await user.click(within(alert).getByRole('button', { name: t('action.retry') }));

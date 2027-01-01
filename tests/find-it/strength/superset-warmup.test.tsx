@@ -170,10 +170,10 @@ describe.each(WIDTHS)('Task 237 F-046 supersets at %i px', (width) => {
     });
     const lines = within(block).getAllByRole('listitem');
     const expected = [
-      t('strength.superset.set', { exercise: 'Genuflexiuni', summary: '80 kg × 5' }),
-      t('strength.superset.set', { exercise: 'Ramat cu bara', summary: '30 kg × 8' }),
-      t('strength.superset.set', { exercise: 'Genuflexiuni', summary: '82,5 kg × 4' }),
-      t('strength.superset.set', { exercise: 'Ramat cu bara', summary: '32 kg × 7' }),
+      `${t('session.setNumber', { n: '1' })} · ${t('strength.superset.set', { exercise: 'Genuflexiuni', summary: '80 kg × 5' })}`,
+      `${t('session.setNumber', { n: '1' })} · ${t('strength.superset.set', { exercise: 'Ramat cu bara', summary: '30 kg × 8' })}`,
+      `${t('session.setNumber', { n: '2' })} · ${t('strength.superset.set', { exercise: 'Genuflexiuni', summary: '82,5 kg × 4' })}`,
+      `${t('session.setNumber', { n: '2' })} · ${t('strength.superset.set', { exercise: 'Ramat cu bara', summary: '32 kg × 7' })}`,
     ];
     expect(lines).toHaveLength(expected.length);
     lines.forEach((li, i) => expect(li.textContent?.startsWith(expected[i] as string)).toBe(true));

@@ -68,8 +68,15 @@
 }
 .weekly__nav {
   display: flex;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
   padding-block: var(--space-1);
+}
+.weekly__nav .btn {
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+  font-size: var(--text-caption-size);
 }
 .weekly__nav > .btn-wrap {
   flex: none;

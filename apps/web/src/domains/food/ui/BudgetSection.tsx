@@ -153,7 +153,7 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
           }}
           {...(invalid ? { error: t('food.budget.invalid') } : {})}
         />
-        <Button variant="primary" type="submit">
+        <Button variant="secondary" type="submit">
           {t('food.budget.save')}
         </Button>
         <p {...(message ? { role: 'alert' } : {})} aria-live="assertive" className="field__error">

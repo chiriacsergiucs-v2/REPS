@@ -90,3 +90,10 @@
   display: flex;
   flex-direction: column;
 }
+
+.b5-head .hero--thumb {
+  width: 3.5rem;
+}
+.b5-head .screen__title {
+  font-size: 1.375rem;
+}

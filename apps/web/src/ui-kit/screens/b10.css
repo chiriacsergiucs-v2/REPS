@@ -117,13 +117,14 @@
 .strength__bar:empty {
   display: none;
 }
-.strength__bar:has(.strength__timer) {
+:root .strength__bar:has(.strength__timer) {
   padding: 0;
   border: 0;
   background: none;
   box-shadow: none;
 }
-.strength__timer {
+/* Over the domain sheet's own outline. */
+:root .strength__timer {
   padding: var(--space-4);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
@@ -191,4 +192,9 @@
 }
 .dialog:has(.b10-resume) .dialog__footer > * {
   flex: none;
+}
+
+/* The running title stays on two short lines beside the finish pill. */
+.strength__head .screen__title {
+  font-size: var(--text-body-size, 1rem);
 }

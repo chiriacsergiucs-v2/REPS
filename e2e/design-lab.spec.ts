@@ -64,11 +64,10 @@ test('920 with the service worker in control, design/ is still the lab and not t
   await expect(page.locator('[data-demo]').first()).toBeVisible();
 });
 
-test('920 signed in: the account screen link loads the design lab', async ({ page }) => {
+test('920 signed in, not an admin: the account screen has no design lab link', async ({ page }) => {
   test.skip(!MAILPIT, NEEDS_STACK);
   await signIn(page, freshEmail('e2e-design'));
   await page.goto('cont');
-  await page.locator('a[href$="/design/"]').click();
-  await expect(page).toHaveURL(/\/REPS\/design\/$/);
-  await expect(page).toHaveTitle(title);
+  await expect(page.locator('a[href$="/cont/export"]')).toBeVisible();
+  await expect(page.locator('a[href$="/design/"]')).toHaveCount(0);
 });

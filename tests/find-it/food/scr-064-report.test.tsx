@@ -111,7 +111,7 @@ describe.each(WIDTHS)('SCR-064 at %i px', (width) => {
     const rows = within(table).getAllByRole('row').slice(1);
     expect(rows).toHaveLength(2);
     const first = within(rows[0] as HTMLElement);
-    expect(first.getByRole('rowheader').textContent).toBe(formatCivilDate(D1, 'short'));
+    expect(first.getByRole('rowheader').textContent).toBe(formatCivilDate(D1, 'dayMonth'));
     const cells = first.getAllByRole('cell');
     // kcal and kJ are separate lines of one cell, never added; 1850.4 rounds once to 1.850.
     expect(within(cells[0] as HTMLElement).getByText('1.850 kcal')).toBeTruthy();
@@ -121,7 +121,7 @@ describe.each(WIDTHS)('SCR-064 at %i px', (width) => {
     // No entry carries fat: unknown, never 0.
     expect(cells[3]?.textContent).toBe('necunoscut');
     const second = within(rows[1] as HTMLElement);
-    expect(second.getByRole('rowheader').textContent).toBe(formatCivilDate(D2, 'short'));
+    expect(second.getByRole('rowheader').textContent).toBe(formatCivilDate(D2, 'dayMonth'));
     expect(second.getByText('2.400 kcal')).toBeTruthy();
     // A day with no macro rows has no known macro: three unknowns, never 0.
     expect(

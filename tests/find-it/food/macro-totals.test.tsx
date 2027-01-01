@@ -117,9 +117,10 @@ describe.each(WIDTHS)('macro breakdown in the SCR-010 summary at %i px', (width)
     food.seed({ journalDate: DAY, energyValue: '60', ...grams(null, null, null) });
     open(food, '/jurnal', width);
     await screen.findByRole('list', { name: t('food.day.macros.section') });
+    // The same gap on all three macros is said once, under the lines.
     expect(
-      screen.getAllByText(t('food.day.macros.incomplete', { without: t('food.nutrient.withoutOne') })),
-    ).toHaveLength(3);
+      screen.getByText(t('food.day.macros.incomplete', { without: t('food.nutrient.withoutOne') })).closest('li'),
+    ).toBeNull();
     expect(screen.getByText(t('food.day.breakdown.partial'))).toBeTruthy();
     // 40 + 40 + 90 = 170 kcal: 24 %, 24 %, 53 % (not forced to 100).
     // The percent text holds a no-break space, which the default matcher would normalise away.

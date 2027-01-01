@@ -50347,6 +50347,146 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1058,
+      "title": "Scan barcodes in the phone food journal (F-015)",
+      "epic": 15,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [
+          901
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the phone app, when a code is scanned, then the found, own food, not found, unreadable, refused camera and error states behave as on the web."
+        ],
+        "tests": []
+      },
+      "evidence": "Branch ops_i_did_it_again/exciting-shannon-06wbzm (goals/native-scanner-2027-01-01.md); static checks, unit and mobile jest suites pass locally. Left: camera, permissions and photo upload on a real Android phone and iPhone.",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner request: scanner in the native apps, parity with the web scan flow."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1059,
+      "title": "Report a missing or wrong product from the phone scan (F-135)",
+      "epic": 190,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          1058
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the scan fallback, when a report with photos fails, then the input stays and a retry sends the same operation id."
+        ],
+        "tests": []
+      },
+      "evidence": "Branch ops_i_did_it_again/exciting-shannon-06wbzm (goals/native-scanner-2027-01-01.md); static checks, unit and mobile jest suites pass locally. Left: camera, permissions and photo upload on a real Android phone and iPhone.",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner answer: include the report in the scanner goal."
+        },
+        {
+          "date": "2027-01-01",
+          "note": "The legacy Android storage permissions of expo-image-picker stay: it asks for them on Android 9 and older to take a photo. An open fallback sheet now stays when something else navigates."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1060,
+      "title": "Declare the Android ML Kit data in the privacy notice and the Play Data safety form",
+      "epic": 15,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [
+          901
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The privacy notice and the Play Data safety form name the data Google's disclosure page lists."
+        ],
+        "tests": []
+      },
+      "evidence": "Privacy notice line legal.recipients.scanner (draft, owner approves the text); docs/runbooks/mobile-build.md lists what to declare. Left: the owner fills the Play Data safety form.",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner accepted the ML Kit diagnostics (Question 901); they have to be declared before a store release."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1061,
+      "title": "Faster tests: changed areas locally, three UI shards in CI, one width",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "A local run covers only the changed areas; S2 runs in three shards that verify requires; find-it tests run at 390 px except where code branches on width."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #614; checks: static checks and test:ci-matchers pass",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner decision D-737: fixes A, C and E for the slow test runs."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1062,
+      "title": "Per-domain find-it harness, so a change selects only its domain's tests",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "A change in one domain selects no UI test of another domain."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner picked it (fix D). App.tsx without the route screens still imports 631 files from every domain (food 162, strength 64), through the home dashboard, so the dashboard must take its widgets from outside before a per-domain harness helps."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

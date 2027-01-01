@@ -739,6 +739,15 @@
       "sources": [],
       "added": "2027-01-01",
       "note": "Added by the owner on acknowledging the legal warning for the setup wizard. Related: Legal 48. A warning only; it blocks no work."
+    },
+    {
+      "number": 62,
+      "title": "Watercolor screen paintings generated with Google Stitch ship in the web and phone apps: usage rights and any required attribution are not confirmed",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2027-01-01",
+      "note": "Added by the owner on accepting the risk for the paintings in packages/tokens/art. A warning only; it blocks no work."
     }
   ]
 }

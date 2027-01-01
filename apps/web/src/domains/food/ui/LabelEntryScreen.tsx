@@ -397,6 +397,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   const onBlocked = () => {
     setShowAll(true);
     if (!firstProblem) return;
+    setBlockedNotice(problems[firstProblem] ?? null);
     focusField(fieldRefs.current[firstProblem]);
   };
 

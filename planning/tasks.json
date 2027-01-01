@@ -50491,6 +50491,30 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1063,
+      "title": "UI audit 2027-01-01: layout and usability fixes after the Watercolor rules",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "Fixes merged (pull requests 609 and 612). Tests added for the audit; e2e run by hand (CI e2e is paused, G-124). Not built in full: S-10 shows the three macro columns only, S-18 chart axis partly. Since 609 a small dashboard widget with no small neighbour takes the whole row (Question 768 gives S one column).",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Fixes merged (pull requests 609 and 612). Tests added for the audit; e2e run by hand (CI e2e is paused, G-124). Not built in full: S-10 shows the three macro columns only, S-18 chart axis partly. Since 609 a small dashboard widget with no small neighbour takes the whole row (Question 768 gives S one column)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

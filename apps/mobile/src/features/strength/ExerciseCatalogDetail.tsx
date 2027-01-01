@@ -34,7 +34,8 @@ function Illustration({ image, alt }: { image: CatalogExerciseImage; alt: string
         accessibilityLabel={alt}
         source={{ uri: catalogImageUri(image) }}
         resizeMode="contain"
-        style={{ width: '100%', aspectRatio: 1 }}
+        // As wide as a phone at most, so it fits the height of an unfolded iPhone Duo (Task 1048).
+        style={{ width: '100%', maxWidth: 440, alignSelf: 'center', aspectRatio: 1 }}
       />
       <AppText variant="caption" color="muted">
         {catalogCreditText(image.attribution, image.licence)}

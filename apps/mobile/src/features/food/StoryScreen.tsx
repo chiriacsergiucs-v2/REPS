@@ -192,6 +192,10 @@ function Picture({ content }: { content: StoryContent }) {
             backgroundColor: theme.colors.surface100,
             padding: theme.spacing.space6,
             gap: theme.spacing.space4,
+            // As wide as a phone at most: the picture keeps its size on an unfolded iPhone Duo (Task 1048).
+            width: '100%',
+            maxWidth: 440,
+            alignSelf: 'center',
           }}
         >
           <AppText variant="title">{title}</AppText>

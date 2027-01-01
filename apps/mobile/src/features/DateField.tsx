@@ -13,7 +13,7 @@ import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import { parseCivilDate } from '@reps/shared/time';
 import { AppText, Button, ErrorCaption, Surface, useTheme, MIN_TARGET } from '@reps/ui-native';
 import { useContext, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 export type DateFieldMode = 'date' | 'datetime' | 'time';
@@ -85,6 +85,11 @@ export function dateFieldText(value: string, mode: DateFieldMode): string | null
   );
 }
 
+/** The width the iOS inline calendar needs; a narrower one loses its last column. */
+const CALENDAR_WIDTH = 320;
+/** Wider than the card on any iPhone that does not unfold; on a wider window the card stays centred. */
+const CARD_MAX_WIDTH = 400;
+
 export function DateField({
   label,
   value,
@@ -96,6 +101,11 @@ export function DateField({
 }: DateFieldProps) {
   const theme = useTheme();
   const insets = useContext(SafeAreaInsetsContext);
+  const { width } = useWindowDimensions();
+  // The side padding gives way where the calendar would be cut, as on the outer display of an iPhone Duo (Task 1048).
+  const cardRoom = width - (insets?.left ?? 0) - (insets?.right ?? 0);
+  const calendarCard = CALENDAR_WIDTH + 2 * (theme.spacing.space4 + 1);
+  const side = Math.min(theme.spacing.space6, Math.max(0, (cardRoom - calendarCard) / 2));
   // The date shown in the iOS sheet while the person scrolls; null while the sheet is closed.
   const [draft, setDraft] = useState<Date | null>(null);
   const shown = dateFieldText(value, mode);
@@ -175,12 +185,16 @@ export function DateField({
               justifyContent: 'center',
               paddingTop: theme.spacing.space6 + (insets?.top ?? 0),
               paddingBottom: theme.spacing.space6 + (insets?.bottom ?? 0),
-              paddingLeft: theme.spacing.space6 + (insets?.left ?? 0),
-              paddingRight: theme.spacing.space6 + (insets?.right ?? 0),
+              paddingLeft: side + (insets?.left ?? 0),
+              paddingRight: side + (insets?.right ?? 0),
               backgroundColor: theme.colors.surface100,
             }}
           >
-            <View accessibilityViewIsModal onAccessibilityEscape={() => setDraft(null)} style={{ maxHeight: '100%' }}>
+            <View
+              accessibilityViewIsModal
+              onAccessibilityEscape={() => setDraft(null)}
+              style={{ maxHeight: '100%', width: '100%', maxWidth: CARD_MAX_WIDTH, alignSelf: 'center' }}
+            >
               <Surface style={{ flexShrink: 1 }}>
                 <ScrollView
                   style={{ flexGrow: 0 }}

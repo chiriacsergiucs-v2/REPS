@@ -56,6 +56,12 @@ Reversible: tokens and CSS. The default-surface migration is forward-only; a lat
 The Stitch design system "Reps" overrides the older design-system artifact for layout and look; the rules are in
 `docs/design-system/watercolor-rules.md`, and accessibility wins where a drawn value fails WCAG 2.1 AA.
 
+## Amendment (owner, 2027-01-01): every drawn screen
+
+Decision 4 widens: every screen drawn in the Stitch project "Reps Watercolor – all screens" takes the drawn layout and
+its painting, on web and phone, and what is drawn but missing is built. Paintings are bundled from
+`packages/tokens/art`.
+
 ## Verification
 
 Contrast tests for every design and mode; find-it tests for the three screens; screenshots against the drawings.

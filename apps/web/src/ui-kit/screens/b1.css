@@ -125,6 +125,9 @@
 }
 
 /* The session card of Progres is its button alone. */
-.progres .strength__start-art {
+.progres .strength__start-art > .hero {
   display: none;
+}
+.progres .strength__start-art > :not(.hero) {
+  position: static;
 }

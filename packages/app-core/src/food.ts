@@ -4,6 +4,7 @@ import {
   formatAmount,
   formatDayTotals,
   formatEnergy,
+  PER_BASIS_FIELDS,
   type Basis,
   type DayTotals,
   type EnergyUnit,
@@ -104,6 +105,43 @@ export function macroText(line: MacroSummaryLine): string {
     : t(MACRO_LINE_KEY[line.macro], { amount: formatAmount(line.total) });
 }
 
+/**
+ * The suggestions of the recent tab, newest first. The same food logged again is one row: same name, portion, energy,
+ * macros and meal. Rows that differ but would read the same also carry their date.
+ */
+export function recentRows(entries: ReadonlyArray<FoodEntry>): { entry: FoodEntry; meta: string }[] {
+  const kept = new Map<string, { entry: FoodEntry; meta: string; text: string }>();
+  for (const entry of entries) {
+    const meta = [portionText(entry), energyText(entry.energyValue, entry.energyUnit)].filter(Boolean).join(' · ');
+    const text = [entryName(entry), meta].join(' · ');
+    const macros = PER_BASIS_FIELDS.map((field) => entry[field]);
+    const key = JSON.stringify([text, entry.basis, macros, entry.mealSlotId]);
+    if (!kept.has(key)) kept.set(key, { entry, meta, text });
+  }
+  const rows = [...kept.values()];
+  return rows.map(({ entry, meta, text }) => ({
+    entry,
+    meta:
+      rows.filter((row) => row.text === text).length > 1
+        ? [meta, formatCivilDate(entry.journalDate, 'short')].join(' · ')
+        : meta,
+  }));
+}
+
+/** A slot name the app itself gave; a name the person typed is not put on a shared picture. */
+const isBuiltInSlot = (label: string): boolean =>
+  (
+    [
+      'onboarding.meal.breakfast',
+      'onboarding.meal.lunch',
+      'onboarding.meal.dinner',
+      'onboarding.meal.snack',
+      'onboarding.meal.snack1',
+      'onboarding.meal.snack2',
+      'food.mealSlot.snacks',
+    ] as const
+  ).some((key) => t(key) === label);
+
 /** The energy drawn at the end of a food line; empty for the other items. */
 export function storyFoodEnergy(item: StoryItem): string {
   return item.field === 'food_names' && item.energy ? energyText(item.energy.value, item.energy.unit) : '';
@@ -119,7 +157,9 @@ export function storyLine(item: StoryItem): string {
     case 'entry_count':
       return entriesText(item.count);
     case 'food_names':
-      return [item.slot, item.name ?? t('food.entry.unnamed')].filter(Boolean).join(' • ');
+      return [item.slot && isBuiltInSlot(item.slot) ? item.slot : null, item.name ?? t('food.entry.unnamed')]
+        .filter(Boolean)
+        .join(' • ');
     case 'portion':
       return tStory('food.story.portion', {
         portion: measuredAmount(decimalText(item.quantity), Number(item.quantity), item.measure),

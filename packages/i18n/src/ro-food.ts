@@ -129,6 +129,7 @@ export const roFood = {
   'food.route.copy': 'copie',
   'food.route.catalog': 'din catalog',
   'food.detail.copiedFrom': 'Copiat din',
+  'food.mealSlot.snacks': 'Gustări',
   'food.detail.replace': 'Înlocuiește cu valorile de pe etichetă',
   'food.detail.deleted': 'Intrarea a fost ștearsă.',
   'food.detail.goToDay': 'Mergi la ziua {date}',

@@ -231,7 +231,8 @@ export function DashboardHost({
             style={
               // The calorie card heads itself; the widget title stays for a screen reader.
               placement.type === FOOD_TODAY.type && !dashboard.editing
-                ? { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 }
+                ? // Not opacity 0: VoiceOver skips a fully transparent view.
+                  { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0.02 }
                 : { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }
             }
           >

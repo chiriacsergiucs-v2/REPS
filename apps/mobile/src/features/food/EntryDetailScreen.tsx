@@ -284,17 +284,10 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
         <Detail label={t('food.detail.savedAt')} value={instantText(entry.recordedAt, entry.entryZone)} />
         <Detail label={t('food.detail.route')} value={t(ROUTE_KEY[entry.route])} />
         {source ? (
-          <>
-            <Detail label={t('food.detail.copiedFrom')} value={shortDate(source.journalDate, today)} />
-            <TextButton
-              label={shortDate(source.journalDate, today)}
-              accessibilityLabel={t('a11y.itemAction', {
-                action: t('food.detail.copiedFrom'),
-                item: shortDate(source.journalDate, today),
-              })}
-              onPress={() => foodRoutes.entry(source.id)}
-            />
-          </>
+          <TextButton
+            label={[t('food.detail.copiedFrom'), shortDate(source.journalDate, today)].join(': ')}
+            onPress={() => foodRoutes.entry(source.id)}
+          />
         ) : null}
       </Surface>
       {message ? <StatusBanner tone="error" message={t(message)} /> : null}

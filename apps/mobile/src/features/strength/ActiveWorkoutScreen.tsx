@@ -274,7 +274,7 @@ export function ActiveWorkoutScreen() {
   const [settingsFailed, setSettingsFailed] = useState(false);
   const [settingsAttempt, setSettingsAttempt] = useState(0);
   const [resumed, setResumed] = useState(false);
-  const [othersOpen, setOthersOpen] = useState(false);
+  const [othersOpen, setOthersOpen] = useState(true);
 
   useEffect(() => {
     if (accountId === null) return;

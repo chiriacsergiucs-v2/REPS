@@ -39,7 +39,7 @@ import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
-import { FEATURE_F_020, FEATURE_F_028, FEATURE_F_030, FEATURE_F_044 } from '../feature-constants.ts';
+import { FEATURE_F_020, FEATURE_F_028, FEATURE_F_030, FEATURE_F_044, FEATURE_F_099 } from '../feature-constants.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { LogServing } from './LogServing.tsx';
 import { RecipeTabs } from './RecipeTabs.tsx';
@@ -355,7 +355,7 @@ function PersonalFoods({
               ) : null}
             </Card>
             <RecipeTabs current="foods" />
-            {FEATURE_F_020 && FEATURE_F_044 ? (
+            {FEATURE_F_020 && FEATURE_F_044 && FEATURE_F_099 ? (
               <TextButton label={tS4('received.link')} onPress={foodRoutes.received} />
             ) : null}
           </View>

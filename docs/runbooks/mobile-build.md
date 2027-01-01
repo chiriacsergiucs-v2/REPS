@@ -7,7 +7,7 @@ Question 173).
 ## What exists
 
 - Expo SDK 58 with Expo Router, the versions reserv pins (exact here, no `~`). React and React Native are pinned to
-  19.3.0 and 0.88.0 because React Native's renderer needs the exact React version; the web app keeps React 19.3.1.
+  19.3.0 and 0.88.1 because React Native's renderer needs the exact React version; the web app keeps React 19.3.1.
 - `app/_layout.tsx` calls `setupPlatform()` (`src/platform/setup.ts`) first and holds the splash until it resolves;
   `app/index.tsx` is the signed-out welcome screen and `app/sign-in.tsx` the e-mail code sign-in (Task 707). Signed
   out, only those two routes exist; signed in, the `app/(app)` routes (the tabs Jurnal, Mâncare, Antrenamente, Conexiuni and Cont, and the consent,
@@ -165,8 +165,7 @@ workflow file). Download the `reps-test-apk` artifact, unzip it on the phone and
 - The APK is signed with the debug key of the Expo template, which is public. It is for testing only, never for a store.
 - It uses the backend settings of the `preview` profile in `apps/mobile/eas.json`.
 - Audit 2026-12-25: `expo-system-ui` added so `userInterfaceStyle` applies on Android; `SYSTEM_ALERT_WINDOW` (only for
-  the development overlay) is blocked in `app.json`. `npx expo-doctor` still reports the `[IOS_BUNDLE_ID]` placeholder
-  (Question 170) and version drift from the newest SDK 58 patches it looks up online; neither was changed.
+  the development overlay) is blocked in `app.json`. `npx expo-doctor` still reports version drift from the newest SDK 58 patches it looks up online; neither was changed.
 - Anyone signed in to GitHub can download the artifact while the repository is public.
 - Install only an APK from a run you started or from a branch of this repository, never from a fork's pull request:
   anyone can sign an APK with the public debug key, and it would install over the test app and take its data.
@@ -188,17 +187,25 @@ personal data. The app uses the real backend: use your own account and entries.
 | PH-8 | The rest timer alert fires with the screen locked (late is a pass; note the delay) | not run |
 | PH-9 | A workout export opens the share sheet with a `.csv` file | not run |
 
+## iOS build check from GitHub
+
+`.github/workflows/ios-check.yml` ("iOS build check") compiles the iPhone app with Xcode on a GitHub runner, opens it in a
+simulator, fails if it does not stay open and keeps the first screen, the app log and the build log as the `ios-check`
+artifact. Start it from Actions, Run workflow (it also runs on a pull request that changes the workflow file). It needs no
+Apple or Expo account and no secret, and signs nothing. It proves nothing about a real iPhone (Task 747).
+
 ## Placeholders the owner replaces (Task 711, Question 170)
 
 | Where | Placeholder |
 | --- | --- |
 | `apps/mobile/app.json` `android.package` | `[ANDROID_APPLICATION_ID]` |
-| `apps/mobile/app.json` `ios.bundleIdentifier` | `[IOS_BUNDLE_ID]` |
 | `apps/mobile/app.config.ts` (comment) | EAS `owner` `[EXPO_OWNER]` and `extra.eas.projectId` `[EAS_PROJECT_ID]`: left out so the export works; add them when the Expo account exists |
 | `apps/mobile/eas.json` `submit.*.ios.ascAppId` | `[ASC_APP_ID]` |
 | `apps/mobile/assets/*.png` | Placeholder icon, adaptive icon, monochrome icon and splash mark generated from the token colours (a brand-green disc on the dark page colour); no artwork exists yet |
 
-Also owner decisions that are not made here: the iOS export-compliance declaration (`usesNonExemptEncryption`), the minimum supported OS versions (Question 171) and the native build number
+The iOS export-compliance declaration is set (`usesNonExemptEncryption: false`, owner 2027-01-01: standard encryption only).
+
+Also owner decisions that are not made here: the minimum supported OS versions (Question 171) and the native build number
 against the server's minimum-version check (C-PL-05, D-450: the app sends the native build number, 0 when it is not a
 whole number).
 

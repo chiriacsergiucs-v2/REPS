@@ -12,8 +12,8 @@
   session), RV1-001.
 - Cognitive-load and friction notes count the decisions and fields per step; they are this stage's estimates.
 
-- **Revision 2027-01-01 (owner decision; change class C5; Task 1056, ADR-063):** a new account sees a skippable setup wizard
-  after sign-in. It replaces the statements that onboarding asks nothing.
+- **Revision 2027-01-01 (owner decision; change class C5; Task 1056, ADR-063):** every account sees a skippable setup wizard
+  once after sign-in, existing accounts included (owner, 2027-01-01), on the web and the phone app. It replaces the statements that onboarding asks nothing.
 
 ## J-01 First launch
 
@@ -144,7 +144,7 @@ flowchart TD
 
 V1 preferences, all optional and with defaults that need no input: load unit per set (default from prefill, else kg,
 D-310); rest timer per exercise (off, D-328); calendar week start Monday (D-334); plate inventory (remembered after first
-use). The setup wizard of a new account (Task 1056) asks optional questions and can be skipped. Display preferences never rewrite stored values (BR-015).
+use). The one-time setup wizard (Task 1056) asks optional questions and can be skipped. Display preferences never rewrite stored values (BR-015).
 
 ## J-10 Discontinuation
 

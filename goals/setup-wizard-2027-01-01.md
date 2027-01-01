@@ -1,10 +1,10 @@
 # Goal: New-account setup wizard
 
 ## Description
-Deliver the skippable six-step setup wizard of docs/flow-02/wizard-build-prompt.md in the web app, with ticked presets
+Deliver the skippable six-step setup wizard of docs/flow-02/wizard-build-prompt.md in the web app and the phone app, with ticked presets
 applied: calories and macros, meal plan, workout routines, water target, reminders, home screen, units, design.
-In: routines (ADR-042 accepted), plan templates with content, body profile and screening, spec changes. Out: the Expo
-app, coaching use of routines, end-to-end runs. Done: CI `verify` green; screening yes or skipped gives no calories,
+In: routines (ADR-042 accepted), plan templates with content, body profile and screening, spec changes. The phone app
+was added on 2027-01-01 (owner: "Both in this PR"). Out: coaching use of routines, end-to-end runs, reminder delivery. Done: CI `verify` green; screening yes or skipped gives no calories,
 meal plan or workouts. Covers A1-A9.
 
 ## Context
@@ -37,6 +37,7 @@ with RLS, export and delete. A9 specs, ADRs, planning records and legal records 
 | W3 | Meal plan templates: content and apply client | supabase, packages/domain-food | - | worker | todo |
 | W4 | Preset rules: calories, macros, program matrix (pure) | packages/domain-body, domain-strength model | - | worker | todo |
 | W5 | Wizard UI, gate, apply presets, i18n | apps/web/src/app, packages/i18n | W1-W4 | worker | todo |
+| W8 | Phone app wizard, rules shared in packages/app-core; phone routines screen and routine deletion | apps/mobile, packages/app-core | W5 | worker | built, not run on a device |
 | W6 | Specs, ADRs, planning, contracts, legal | docs, planning | W1-W5 | parent | todo |
 
 ## Checks

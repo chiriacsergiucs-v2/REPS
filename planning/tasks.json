@@ -42143,7 +42143,7 @@
         },
         {
           "date": "2027-01-01",
-          "note": "Built: table, save, delete, list, personal copy, list screen (migration 20270101110000, supabase/tests/strength_routines.sql). PR 606 not merged; SQL tests not run locally. Not built: trainer write and read paths, routine editor."
+          "note": "Built: table, save, delete, list, personal copy, list screen (migration 20270101110000, supabase/tests/strength_routines.sql). PR 606 not merged; SQL tests not run locally. Also built: delete-all routines, and on the phone the routines screen and routine deletion (not run on a device). Not built: trainer write and read paths, routine editor."
         }
       ],
       "was": [],
@@ -50299,7 +50299,7 @@
           60
         ],
         "acceptance": [
-          "Given a new account, when it skips or closes the wizard, then it is marked seen and nothing else is written.",
+          "Given an account that has not seen the wizard, when it skips or closes the wizard, then it is marked seen and nothing else is written.",
           "Given a screening answered yes or skipped, when the last step shows, then calories, meal plan and workouts are not offered.",
           "Given an age under 18, when the last step shows, then no preset is offered.",
           "Given ticked presets, when confirmed, then the profile and only those presets are written and nothing existing is overwritten."
@@ -50314,7 +50314,7 @@
         },
         {
           "date": "2027-01-01",
-          "note": "Built in the web app, not merged. Not built: kg or lb choice, water reminder, cycle tracking offer, profile editing after the wizard, routine editor, the wizard in the Expo app. No professional review of the calorie rule, meal plan portions or programs. Playwright spec changed but not run."
+          "note": "Built on the web and the phone app (shared rules in packages/app-core), with the kg or lb choice, cycle question, water and workout reminder kinds and phone routines screen and deletion; every existing account gets the wizard once (owner 2027-01-01). Not merged; not run on a device. Not built: reminder delivery for any kind, profile editing after the wizard, routine editor. No professional review of the calorie rule, meal plan portions or programs. Playwright spec changed but not run."
         }
       ],
       "was": [],

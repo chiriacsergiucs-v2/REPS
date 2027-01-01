@@ -2,7 +2,9 @@
 
 - **Revision 2026-12-30 (Task 497; change class C4, cites ADR-057):** adds TrainerProfile (`discovery_trainer_profiles`) and the view `discovery_published_profiles` (`20261231430000`).
 - **Revision 2027-01-01 (Tasks 767 and 1056; change class C4, ADR-042, ADR-063):** adds `body_profiles`,
-  `strength_routines` and `strength_routine_lines`; `food_plan_templates` gets its first 9 rows.
+  `strength_routines` and `strength_routine_lines`; `food_plan_templates` gets its first 9 rows. Notification kinds gain `water_reminder` and `workout_reminder`,
+  equipment may hold the unit alone, and every `onboarding_seen_at` is cleared once (`20270101140000`, `20270101150000`,
+  `20270101170000`).
 - **Revision 2026-12-28 (stored catalog data shown; change class C4, cites ADR-025):** `strength_exercises.catalog_exercise_id uuid null` references `strength_exercise_catalog(id)` on delete set null, with a partial index; backfilled by exact unambiguous name, set when an exercise is picked and cleared by a rename (`20261231380000`, `20261231390000`). The image tables `food_images` and `strength_exercise_images` (`20261231340000`, `20261231350000`: `source`, `source_code`, `position`, `licence`, `attribution`, `source_url`, `bytes`) are shared read-only: every signed-in user reads, no client write.
 - Revision 2026-12-24: `Profile` gains `onboarding_seen_at timestamptz null` (Task 479); the device store gains `settings`, one record per account for the accent (Task 229, ADR-010).
 - **Revision 2026-12-28 (audit; change class C2, ADR-025):** catalog columns added by `20261231240000` to `20261231270000`: food `facts`, `category`, `micronutrients`; exercise `muscles`, `secondary_muscles`, `difficulty`, `mechanic`, `force`. `20261231300000` adds finite-date checks on five date columns; `20261231310000` stores only `category` and `canWrite` in circle invitation permissions, drops a circle's expired invitations on a new invite and indexes `platform_operations (actor_id)`.
@@ -210,10 +212,10 @@ access request includes the rows (`account_id`, §6.5).
 
 ### Entity: NotificationPreference (`identity_notification_preferences`) — owner: identity (F-009, F-040, F-072; Tasks 108, 109, ADR-040)
 
-Fields: `account_id uuid`, `kind` (`meal_reminder` or `coaching_digest`) (PK pair), `local_time` (HH:MM), `time_zone`
+Fields: `account_id uuid`, `kind` (`meal_reminder`, `water_reminder`, `workout_reminder` or `coaching_digest`) (PK pair), `local_time` (HH:MM), `time_zone`
 (IANA name, ADR-013), `weekdays smallint[]` (1 Monday to 7 Sunday), `channel` (`email` or `in_app`), `enabled boolean`,
 `revision`, `updated_at`. Invariants: the digest goes by email only (Question 57); a stored opt-in is not proof of
-eligibility, a sender re-checks it; owner-only read, writes only through `identity_save_notification_preference`.
+eligibility, a sender re-checks it (no sender is built for any kind); owner-only read, writes only through `identity_save_notification_preference`.
 
 ### Entity: ClientSeen (`coaching_client_seen`) — owner: coaching (F-072; Task 300)
 
@@ -435,7 +437,7 @@ setting, never observed rest (BR-033); owner-only (AC-F048-03).
 ### Entity: EquipmentProfile (`strength_equipment`) — owner: strength (F-051)
 
 Fields: `id uuid` (PK, Task 292; before it the PK was `client_id`), `client_id uuid`, `location_id uuid?` (Task 292,
-`strength_locations`; null = the profile with no place; one profile per client and place), `unit text` ∈ {kg, lb}, `bar_mass decimal` (> 0), `collars_counted boolean`,
+`strength_locations`; null = the profile with no place; one profile per client and place), `unit text` ∈ {kg, lb}, `bar_mass decimal?` (> 0; null holds the unit alone, with no collars and no plate pairs), `collars_counted boolean`,
 `collar_mass decimal?` (≥ 0, required when counted), `plate_pairs jsonb` (array of `{mass: Decimal > 0, pairs: int ≥ 1}`),
 `revision`, `updated_at`. Invariants: one unit for bar, collars and plates (BR-034, TV-031); no default bar mass (D-331);
 prefilled for confirmation only (AC-F051-05); owner-only.
@@ -540,17 +542,19 @@ confirmed them (AC-F023-08); the whole batch is one operation (F-023 Failure rec
 
 ### Entity: BodyProfile (`body_profiles`) — owner: body (ADR-063, Task 1056)
 
-One row per account (`account_id`, cascade with the account): `sex`, `age_years`, `height_cm`, `weight_kg`,
-`activity_factor` (1.2, 1.375, 1.55, 1.725 or 1.9), each nullable; `health_flag` (true when the screening was answered
+One row per account (`client_id`, cascade with the account): `sex`, `age_years`, `height_cm`, `weight_kg`,
+`activity_factor` (1.2, 1.375, 1.55, 1.725 or 1.9), each nullable (the save accepts height 50 to 250 cm, weight 20 to
+400 kg, age 1 to 120); `health_flag` (true when the screening was answered
 yes or skipped; the reason is not asked per item or stored); `revision`, `updated_at`. No birth date. Owner-only read with
 a current health consent; written only by `body_save_profile` and removed by `body_delete_all_profile`; no trainer path.
 
 ### Entity: Routine (`strength_routines`, `strength_routine_lines`) — owner: strength (F-010; ADR-042, Task 767)
 
-Routine: `id`, `owner_id`, `author_id`, `client_id` (generated, equals the owner), `source_routine_id`, `name`,
+Routine: `id`, `client_id` (whose routine it is), `set_by` (who wrote it; null once that account is deleted),
+`source_routine_id`, `name`,
 `weekday` (1 to 7 or null), `revision`, times, `deleted_at`. Line: `routine_id`, `position`, `exercise_id` (the owner's),
-`target_sets`, `reps_low`, `reps_high`, `rest_seconds` (null when none). Owner-only read with a current health consent;
-written only by `strength_save_routine` and `strength_delete_routine`. No trainer read or write is built.
+`target_sets`, `reps_low`, `reps_high`, `hold` (the range is seconds), `rest_seconds` (null when none). Owner-only read with a current health consent;
+written only by `strength_save_routine`, `strength_delete_routine` and `strength_delete_all_routines`. No trainer read or write is built.
 
 ## 4. Physical model (Postgres, ADR-005 Option A)
 

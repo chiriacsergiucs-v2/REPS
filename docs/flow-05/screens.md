@@ -291,7 +291,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR001-02: Given step code, When a wrong code is submitted, Then "Codul nu este corect sau a expirat. Verifică-l sau cere alt cod." is announced and the
     text does not mention whether the email exists.
   - UIAC-SCR001-03: Given `next=https://evil.example/`, When sign-in succeeds, Then the app opens `/jurnal`.
-  - UIAC-SCR001-04: Given a new account, When sign-in succeeds, Then the setup wizard opens as a sheet; When it is
+  - UIAC-SCR001-04: Given an account that has not seen the setup wizard (every account, once), When sign-in
+    succeeds, Then the wizard opens as a sheet; When it is
     skipped or closed, Then it is recorded as seen and no preset or profile is written (J-01, Task 1056; revision
     2027-01-01, owner decision).
   - UIAC-SCR001-05: Given a signed-out visitor at 390 and 1280 px, When SCR-001 shows, Then the link "Am un cod de
@@ -4458,7 +4459,8 @@ Total: 826 keys; 745 proposed copy, 71 approved by the owner, 10 observed in the
 
 ## SCR-152 Personal routines
 
-- **Features:** F-010. **Route:** RT-131 (signed in). **Entry point:** a link on SCR-020. No drawing; designed from the
+- **Features:** F-010. **Route:** RT-131 on the web (signed in); the phone app has its own routines screen.
+  **Entry point:** a link on SCR-020. No drawing; designed from the
   design system (Task 767, ADR-042).
 - The athlete's routines by weekday, each with its exercises (sets, repetitions, rest) and a delete after a
   confirmation. Routines are made by the setup wizard; no routine editor is built.

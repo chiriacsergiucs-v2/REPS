@@ -331,7 +331,8 @@ entry, so "Înapoi" followed by the system Back never reopens the child (SCR-014
 | Toast | `CMP-015 ToastRegion` | Not moved (polite live region); an Undo toast stays until the screen is left or another change happens (D-342), no timer | "Anulează ștergerea" or navigation | No |
 | Status banner | `CMP-004 StatusBanner` | Not moved | Disappears when the condition ends | No |
 
-One overlay can open after sign-in: the setup wizard sheet, on a new account only; it can be skipped or closed at every
+One overlay can open after sign-in: the setup wizard sheet, once per account (existing accounts included), on the web and
+the phone app; it can be skipped or closed at every
 step (J-01, Task 1056; revision 2027-01-01, owner decision). There is no onboarding carousel or tour.
 
 ## 8. Deep links

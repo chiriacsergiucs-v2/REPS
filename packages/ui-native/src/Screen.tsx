@@ -1,5 +1,5 @@
 import { createContext, useContext, type ComponentRef, type ReactNode, type RefObject } from 'react';
-import { ScrollView, View, type ScrollViewProps } from 'react-native';
+import { ScrollView, useWindowDimensions, View, type ScrollViewProps } from 'react-native';
 import { Ambient } from './Ambient.tsx';
 import { useChromeInsets } from './Chrome.tsx';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,10 +28,14 @@ export function useScreenPadding() {
   };
 }
 
-/** Covers the status bar on a screen without a top bar, so scrolled content does not run under the clock or the notch. */
-export function StatusBarStrip() {
+/**
+ * Covers the status bar on a screen without a top bar, so scrolled content does not run under the clock or the notch.
+ * With `glow` it shows the part of the page's glow that lies there, so the strip has no edge (Task 1048).
+ */
+export function StatusBarStrip({ glow = false }: { glow?: boolean }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   if (useChromeInsets().top > 0) return null;
   return (
     <View
@@ -42,9 +46,16 @@ export function StatusBarStrip() {
         left: 0,
         right: 0,
         height: insets.top,
+        overflow: 'hidden',
         backgroundColor: theme.colors.surface100,
       }}
-    />
+    >
+      {glow ? (
+        <View style={{ height }}>
+          <Ambient />
+        </View>
+      ) : null}
+    </View>
   );
 }
 
@@ -67,7 +78,7 @@ export function Screen({ children, scroll = false, refreshControl }: ScreenProps
         >
           {children}
         </ScrollView>
-        <StatusBarStrip />
+        <StatusBarStrip glow />
       </View>
     );
   }

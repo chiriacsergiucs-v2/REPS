@@ -81,3 +81,19 @@ it('the sparkline grows with a phone and only gets wider on an unfolded window',
   expect(370 / (await ratioAt(370))).toBeCloseTo(118.4);
   expect(835 / (await ratioAt(835))).toBeCloseTo(144);
 });
+
+it('the strip behind the clock shows the page glow at the window height, so it has no edge', async () => {
+  const { height } = Dimensions.get('window');
+  await render(
+    <SafeAreaProvider initialMetrics={{ ...folded, insets: { ...folded.insets, top: 82 } }}>
+      <ThemeProvider>
+        <Screen scroll>{null}</Screen>
+      </ThemeProvider>
+    </SafeAreaProvider>,
+  );
+  const nodes = screen.container.queryAll(() => true) as unknown as Found[];
+  const styles = nodes.map(({ props }) => (StyleSheet.flatten(props.style as ViewStyle) ?? {}) as ViewStyle);
+  expect(nodes.filter(({ props }) => props.vbWidth === 100 && props.align === 'none')).toHaveLength(2);
+  expect(styles.filter((s) => s.height === 82 && s.overflow === 'hidden')).toHaveLength(1);
+  expect(styles.filter((s) => s.height === height)).toHaveLength(1);
+});

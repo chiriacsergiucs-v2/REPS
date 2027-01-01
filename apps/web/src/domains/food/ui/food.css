@@ -647,3 +647,26 @@ p > .food__energy {
     linear-gradient(var(--brand), var(--brand)) 0 50% / 100% 2px;
   background-repeat: no-repeat;
 }
+
+/* Entry detail (Watercolor design): the three macros as tiles and the actions two by two. */
+.food__macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.food__macros dt {
+  color: var(--muted);
+}
+.food__macros dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.food__actions--grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}

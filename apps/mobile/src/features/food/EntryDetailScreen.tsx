@@ -70,21 +70,23 @@ function Detail({ label, value }: { label: string; value: string }) {
 
 /** CMP-107 NutrientList: null is "necunoscut" (BR-008). Values are grams per label basis as entered. */
 function NutrientList(props: { protein: Decimal | null; fat: Decimal | null; carbs: Decimal | null }) {
+  const theme = useTheme();
   const rows: ReadonlyArray<[MessageKey, Decimal | null]> = [
     ['nutrient.protein', props.protein],
     ['nutrient.fat', props.fat],
     ['nutrient.carbs', props.carbs],
   ];
   return (
-    <>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
       {rows.map(([key, value]) => (
-        <Detail
-          key={key}
-          label={t(key)}
-          value={value === null ? t('nutrient.unknown') : `${decimalText(value)} ${t('food.measure.g')}`}
-        />
+        <Surface key={key} style={{ flexGrow: 1, flexBasis: 96, padding: theme.spacing.space4 }}>
+          <Detail
+            label={t(key)}
+            value={value === null ? t('nutrient.unknown') : `${decimalText(value)} ${t('food.measure.g')}`}
+          />
+        </Surface>
       ))}
-    </>
+    </View>
   );
 }
 
@@ -199,6 +201,8 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
       ? `${decimalText(entry.labelEnergyValue)} ${t(UNIT_KEY[entry.energyUnit])}`
       : `${decimalText(entry.labelEnergyValue)} ${t(UNIT_KEY[entry.energyUnit])} ${t(BASIS_KEY[entry.basis])}`;
   const portion = portionText(entry);
+  // Two actions a row.
+  const half = { flexGrow: 1, flexBasis: '45%' } as const;
   const source = copiedFrom?.key === viewKey ? copiedFrom.entry : null;
   return (
     <Screen scroll>
@@ -284,18 +288,28 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
       ) : null}
       {message ? <StatusBanner tone="error" message={t(message)} /> : null}
       {deleted ? null : (
-        <View style={{ gap: theme.spacing.space2 }}>
-          <Button variant="secondary" label={t('action.edit')} onPress={() => foodRoutes.edit(entry.id)} />
-          <Button variant="secondary" label={t('food.entry.copy')} onPress={() => foodRoutes.copy(entry.id)} />
-          <Button variant="secondary" label={t('food.repeat.action')} onPress={() => foodRoutes.repeat(entry.id)} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+          <View style={half}>
+            <Button variant="secondary" label={t('action.edit')} onPress={() => foodRoutes.edit(entry.id)} />
+          </View>
+          <View style={half}>
+            <Button variant="secondary" label={t('food.entry.copy')} onPress={() => foodRoutes.copy(entry.id)} />
+          </View>
+          <View style={half}>
+            <Button variant="secondary" label={t('food.repeat.action')} onPress={() => foodRoutes.repeat(entry.id)} />
+          </View>
           {entry.route === 'energy_only' ? (
-            <Button
-              variant="secondary"
-              label={t('food.detail.replace')}
-              onPress={() => foodRoutes.replace(entry.id, entry.journalDate)}
-            />
+            <View style={half}>
+              <Button
+                variant="secondary"
+                label={t('food.detail.replace')}
+                onPress={() => foodRoutes.replace(entry.id, entry.journalDate)}
+              />
+            </View>
           ) : null}
-          <Button variant="danger" label={t('action.delete')} onPress={() => confirmDelete(entry)} />
+          <View style={half}>
+            <Button variant="danger" label={t('action.delete')} onPress={() => confirmDelete(entry)} />
+          </View>
         </View>
       )}
     </Screen>

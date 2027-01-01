@@ -39,6 +39,8 @@
 - Revision 2026-12-30 (owner instruction, keep the root file short): reference text and area rules moved out of
   `CLAUDE.md` to `docs/wiki/` and `.claude/rules/`; §1.1 lists both, and §1.2 rows 4 and 11 name the page that holds the
   detail. No rule changed.
+- Revision 2027-01-01 (owner instruction, "Feel free to remove the other ones"): vendored agents outside the
+  `ai-config` skeleton and called by no skill are removed; the list keeps them under "omitted".
 
 ## 1. Root agent instruction file
 

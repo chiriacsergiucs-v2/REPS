@@ -260,3 +260,11 @@ Owner actions (not done, not claimed done):
 
 Unverified: that the OS hands the link over once the association exists, `Linking` events on a device, and
 `router.replace('/invitation')` from the root layout on a cold start (Task 747).
+
+## Google Play "Data safety": ML Kit (Task 1060, owner action)
+
+The Android barcode reader is Google ML Kit (through `expo-camera`). Declare in the Play Console form what Google lists
+at https://developers.google.com/ml-kit/android-data-disclosure: device information, app package name and version,
+per-installation identifiers, performance metrics and other usage data, error codes. The data is sent encrypted, for
+diagnostics and usage analytics. Read that page again when filling the form; it is the source. The privacy notice line is
+`legal.recipients.scanner`.

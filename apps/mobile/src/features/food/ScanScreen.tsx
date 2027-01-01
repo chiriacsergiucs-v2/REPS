@@ -54,7 +54,8 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
     return () => {
       round.current += 1;
       read.current = false;
-      setState((now) => (now.kind === 'looking' || now.kind === 'fallback' ? { kind: 'scanning' } : now));
+      // An open fallback sheet stays, so that an unsent report is not lost when something else navigates.
+      setState((now) => (now.kind === 'looking' ? { kind: 'scanning' } : now));
     };
   }, [focused]);
   // Android still allows asking after one refusal, so the answer itself marks the camera as refused.
@@ -161,7 +162,7 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
       <Button variant="secondary" label={t('food.scan.fallback.searchName')} onPress={search} />
       <Button variant="secondary" label={t('food.scan.fallback.enterLabel')} onPress={label} />
       <ScanFallbackSheet
-        open={focused && state.kind === 'fallback'}
+        open={state.kind === 'fallback'}
         reason={state.kind === 'fallback' ? state.reason : 'not_found'}
         onSearchName={() => leave(search)}
         onEnterLabel={() => leave(label)}

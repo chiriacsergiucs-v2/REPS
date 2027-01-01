@@ -135,3 +135,10 @@ it('with reduced motion on, the drag neither animates, scales nor fades', async 
     }),
   );
 });
+
+it('gives the grid each card as its own draggable child', async () => {
+  await edit();
+  const React = jest.requireActual('react');
+  // The library makes one item per direct child: a wrapper would turn all cards into one.
+  expect(React.Children.count(mockList.children)).toBe(TYPES.length);
+});

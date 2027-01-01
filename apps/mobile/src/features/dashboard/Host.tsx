@@ -326,21 +326,24 @@ export function DashboardHost({
       ) : null}
       {visible.length === 0 && empty ? <AppText>{empty}</AppText> : null}
       <View testID="dashboard-grid" onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
-        <Sortable.Flex
-          customHandle
-          sortEnabled={dashboard.editing && !dashboard.saving}
-          flexDirection="row"
-          flexWrap="wrap"
-          gap={theme.spacing.space2}
-          width="fill"
-          onDragEnd={({ fromIndex, toIndex }) => {
-            const dragged = visible[fromIndex];
-            if (dragged) moveTo(dragged, toIndex);
-          }}
-          {...(reduceMotion ? STILL : {})}
-        >
-          <LeaveScope value={widgets.hold}>{cards}</LeaveScope>
-        </Sortable.Flex>
+        {/* Outside the grid: it takes each direct child as one draggable card. */}
+        <LeaveScope value={widgets.hold}>
+          <Sortable.Flex
+            customHandle
+            sortEnabled={dashboard.editing && !dashboard.saving}
+            flexDirection="row"
+            flexWrap="wrap"
+            gap={theme.spacing.space2}
+            width="fill"
+            onDragEnd={({ fromIndex, toIndex }) => {
+              const dragged = visible[fromIndex];
+              if (dragged) moveTo(dragged, toIndex);
+            }}
+            {...(reduceMotion ? STILL : {})}
+          >
+            {cards}
+          </Sortable.Flex>
+        </LeaveScope>
       </View>
       {dashboard.editing ? (
         <View style={{ gap: theme.spacing.space2 }}>

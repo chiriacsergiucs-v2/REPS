@@ -93,12 +93,14 @@ describe('LineChart', () => {
     expect([...used].sort()).toEqual(['--brand', '--card-border', '--muted']);
     const css = readFileSync('packages/tokens/src/web.css', 'utf8');
     // Six themes: the bare :root is dark glass (the default); the five others are selected by mode and surface.
-    const themes = css.split(/(?=^:root)/m).filter((block) => block.startsWith(':root'));
+    const themes = css
+      .split(/(?=^:root)/m)
+      .filter((block) => block.startsWith(':root') && !/^[^{]*:not\(\[data-accent\]\)/.test(block));
     expect(themes).toHaveLength(6);
     // A dark theme inherits a value equal to the default's from the bare :root; a light theme must set its own.
     for (const block of themes.filter((css, i) => i === 0 || css.includes("data-mode='light'")))
       for (const token of ['--card-border', '--muted']) expect(block).toContain(`${token}:`);
-    // --brand is the same in every theme: defined once, in the default block.
-    expect(themes[0]).toContain('--brand:');
+    // --brand sits apart, in the rules a chosen accent switches off.
+    expect(css).toMatch(/^:root:not\(\[data-accent\]\) \{\s*--brand:/m);
   });
 });

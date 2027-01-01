@@ -182,7 +182,7 @@ function Picture({ content }: { content: StoryContent }) {
 
   return (
     <>
-      {/* As wide as a phone at most, so the picture keeps its size on an unfolded iPhone Duo (Task 1048). The limit is on
+      {/* As wide as a phone at most, so the picture keeps its size on an unfolded iPhone Duo (Task 1056). The limit is on
           the parent: on the picture itself the height would follow the width before the limit. */}
       <View
         accessible

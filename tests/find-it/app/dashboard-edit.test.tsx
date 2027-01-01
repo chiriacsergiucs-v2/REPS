@@ -37,21 +37,21 @@ const GOALS = () => tWidgets('widgets.goals.title');
 /** The titles of the default home layout, the Daily Command Center (ADR-053), and its types. */
 const DAILY = () => [
   FOOD(),
-  GOALS(),
   tWidgets('widgets.addFood.title'),
-  tWidgets('widgets.water.title'),
   WORKOUT(),
   tWidgets('widgets.progress.title'),
   tWidgets('widgets.note.title'),
+  GOALS(),
+  tWidgets('widgets.water.title'),
 ];
 const DAILY_TYPES = [
   'food_today',
-  'goals_summary',
   'add_food',
-  'water_today',
   'workout_start',
   'exercise_progress',
   'trainer_note',
+  'goals_summary',
+  'water_today',
 ];
 /** `list` with its first two items swapped: the first widget moved down once. */
 const swapped = <T,>([a, b, ...rest]: T[]) => [b, a, ...rest] as T[];
@@ -145,7 +145,7 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
     expect(await screen.findByText(tWidgets('dashboard.removed', { widget: FOOD() }))).toBeTruthy();
     // Focus goes to the neighbour's toolbar, never lost to the page.
     await waitFor(() =>
-      expect(document.activeElement?.closest('[role="group"]')?.getAttribute('aria-label')).toBe(GOALS()),
+      expect(document.activeElement?.closest('[role="group"]')?.getAttribute('aria-label')).toBe(DAILY()[1]),
     );
 
     await user.click(screen.getByRole('button', { name: tWidgets('dashboard.add') }));

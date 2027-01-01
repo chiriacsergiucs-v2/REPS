@@ -29,7 +29,7 @@ function Illustration({ image, alt }: { image: CatalogExerciseImage; alt: string
   const [licence, setLicence] = useState(false);
   return (
     <View>
-      {/* As wide as a phone at most, so it fits the height of an unfolded iPhone Duo (Task 1048). The limit is on the
+      {/* As wide as a phone at most, so it fits the height of an unfolded iPhone Duo (Task 1056). The limit is on the
           parent: on the image itself the height would follow the width before the limit. */}
       <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}>
         <Image

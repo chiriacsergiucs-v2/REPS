@@ -30,7 +30,7 @@ export function useScreenPadding() {
 
 /**
  * Covers the status bar on a screen without a top bar, so scrolled content does not run under the clock or the notch.
- * With `glow` it shows the part of the page's glow that lies there, so the strip has no edge (Task 1048).
+ * With `glow` it shows the part of the page's glow that lies there, so the strip has no edge (Task 1056).
  */
 export function StatusBarStrip({ glow = false }: { glow?: boolean }) {
   const theme = useTheme();

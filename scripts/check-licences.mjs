@@ -26,6 +26,8 @@ export const ALLOWED = new Set([
   // Owner decision 2026-12-25 ("Allow it"): public-domain dedication; mdn-data, which react-native-svg brings through
   // css-tree.
   'CC0-1.0',
+  // Owner decision 2027-01-01 (ADR-062): the SIL Open Font License of the bundled Plus Jakarta Sans and Inter fonts.
+  'OFL-1.1',
 ]);
 
 // Dev and build-time exceptions: package name pattern → licence and reason. Never valid for a runtime dependency.

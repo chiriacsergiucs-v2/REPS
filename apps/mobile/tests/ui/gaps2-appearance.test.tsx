@@ -49,7 +49,7 @@ beforeEach(() => {
 describe('the accent of an account', () => {
   it('survives a restart, and another account or nobody gets the brand colour', async () => {
     const first = await render(tree(ANA));
-    await choose('Roșu');
+    await choose('Indigo');
     expect(brand()).toBe(colors.accent);
     await first.unmount();
 
@@ -75,7 +75,7 @@ describe('the accent of an account', () => {
 
   it('a choice while signed out is stored for nobody', async () => {
     await render(tree(null));
-    await choose('Roșu');
+    await choose('Indigo');
     expect(mockStored.size).toBe(0);
   });
 });

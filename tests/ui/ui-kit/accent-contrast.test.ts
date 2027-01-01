@@ -58,22 +58,11 @@ test('the overrides point at tokens only and the dots keep the pointer target', 
   expect(rules).toMatch(/width: 44px;\s*height: 44px;/);
 });
 
-describe.each(['quiet-luxury', 'liquid-glass'] as const)('chosen accent in light %s', (design) => {
-  const light = THEME_IDS.filter((id) => id.startsWith('light-'));
-
-  test.each(light)('white keeps 4.5:1 on both accent fills over %s', (id) => {
-    const { colors } = applyDesign(themes[id], design);
-    for (const accent of ['accent', 'fresh'] as const) {
-      expect(contrast(rgba('#ffffff'), rgba(colors[accent]))).toBeGreaterThanOrEqual(4.5);
+describe.each(['dark', 'light'] as const)('chosen accent under Femeie, %s', (scheme) => {
+  test.each(THEME_IDS.filter((id) => id.startsWith(scheme)))('the text on every accent keeps 4.5:1 over %s', (id) => {
+    const { colors } = applyDesign(themes[id], 'femeie');
+    for (const accent of ACCENTS) {
+      expect(contrast(rgba(colors.brandInk), rgba(colors[accent]))).toBeGreaterThanOrEqual(4.5);
     }
-  });
-
-  test('the web writes that white text on the primary button and the skip link', () => {
-    const css = read('apps/web/src/ui-kit/designs.css');
-    expect(css).toMatch(
-      new RegExp(
-        `:root\\[data-mode='light'\\]\\[data-accent\\]:is\\(\\[data-theme='quiet-luxury'\\], \\[data-theme='liquid-glass'\\]\\)\\s*:is\\(\\.btn--primary, \\.skip-link\\)\\s*\\{\\s*color: white;`,
-      ),
-    );
   });
 });

@@ -31,12 +31,12 @@ describe('readTokens', () => {
     const values = readTokens(committed) as unknown as Values;
     expect(Object.keys(values.colors).length).toBeGreaterThan(0);
     expect(values.colors.surface100).toEqual({
-      'dark-glass': '#050507',
-      'dark-solid': '#000000',
-      'light-glass': '#eef0f5',
-      'light-solid': '#f2f2f7',
-      'dark-outline': '#050507',
-      'light-outline': '#f7f7f9',
+      'dark-glass': '#0f1424',
+      'dark-solid': '#0f1424',
+      'light-glass': '#f6f9fc',
+      'light-solid': '#f6f9fc',
+      'dark-outline': '#0f1424',
+      'light-outline': '#f6f9fc',
     });
     expect(values.text.display).toEqual({ fontSize: 34, lineHeight: 36, fontWeight: '800' });
     expect(values.glassBlur).toBe(22);
@@ -54,8 +54,8 @@ describe('readTokens', () => {
   });
 
   test('P: 8 hex digits (a colour with alpha) are accepted', () => {
-    const json = mutated((j) => (colourToken(j, 'surface-100').value['dark-glass'] = '#05050780'));
-    expect((readTokens(json) as unknown as Values).colors.surface100?.['dark-glass']).toBe('#05050780');
+    const json = mutated((j) => (colourToken(j, 'surface-100').value['dark-glass'] = '#0f142480'));
+    expect((readTokens(json) as unknown as Values).colors.surface100?.['dark-glass']).toBe('#0f142480');
   });
 
   test('N: a length that is not px is refused, naming the token', () => {

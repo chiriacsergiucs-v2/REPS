@@ -51,6 +51,8 @@ export function AppText({
       accessibilityLiveRegion={live}
       style={{
         color: theme.colors[color],
+        // The Watercolor fonts (ADR-062): headings and big numbers in Plus Jakarta Sans, the rest in Inter.
+        fontFamily: variant === 'title' || variant === 'display' || role === 'header' ? 'Plus Jakarta Sans' : 'Inter',
         fontSize: size ?? fontSize,
         lineHeight: size ? size * 1.25 : lineHeight,
         fontWeight: drawnWeight,

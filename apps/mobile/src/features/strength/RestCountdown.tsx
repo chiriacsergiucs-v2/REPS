@@ -13,9 +13,11 @@ export function RestCountdown(props: {
   now: () => Instant;
   /** Absent while the draft is read-only. */
   onStop?: (() => void) | undefined;
+  /** Absent while the draft is read-only. */
+  onAdjust?: ((seconds: number) => void) | undefined;
 }) {
   const theme = useTheme();
-  const { run, now, onStop } = props;
+  const { run, now, onStop, onAdjust } = props;
   const [tick, setTick] = useState(() => now());
   useEffect(() => {
     const id = setInterval(() => setTick(now()), 1000);
@@ -32,6 +34,7 @@ export function RestCountdown(props: {
     <Surface
       style={{
         flexDirection: 'row',
+        flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: theme.spacing.space2,
@@ -42,6 +45,12 @@ export function RestCountdown(props: {
       <AppText weight="700" shrink>
         {countdown.done ? t('timer.done') : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
       </AppText>
+      {onAdjust && !countdown.done ? (
+        <>
+          <TextButton label={t('timer.less')} onPress={() => onAdjust(-15)} />
+          <TextButton label={t('timer.more')} onPress={() => onAdjust(15)} />
+        </>
+      ) : null}
       {onStop ? <TextButton label={t('timer.stop')} onPress={onStop} /> : null}
     </Surface>
   );

@@ -43,7 +43,7 @@ export function resolveAppearance(choice: AppearanceChoice, defaults: AppDefault
   return {
     mode: mode === 'system' ? (env.systemDark ? 'dark' : 'light') : mode,
     surface: shownSurface(wanted, !defaults.glassAllowed || env.reducedTransparency),
-    ...(choice.design && choice.design !== 'reps' ? { design: choice.design } : {}),
+    ...(choice.design && choice.design !== 'barbat' ? { design: choice.design } : {}),
   };
 }
 
@@ -73,7 +73,7 @@ export function readChoice(store: Store | null = device()): AppearanceChoice {
   return {
     mode: isMode(raw?.mode) ? raw.mode : null,
     surface: isSurface(raw?.surface) ? raw.surface : null,
-    ...(design && design !== 'reps' ? { design } : {}),
+    ...(design && design !== 'barbat' ? { design } : {}),
   };
 }
 

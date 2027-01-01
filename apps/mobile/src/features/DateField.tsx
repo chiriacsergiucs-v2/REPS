@@ -102,7 +102,7 @@ export function DateField({
   const theme = useTheme();
   const insets = useContext(SafeAreaInsetsContext);
   const { width } = useWindowDimensions();
-  // The side padding gives way where the calendar would be cut, as on the outer display of an iPhone Duo (Task 1048).
+  // The side padding gives way where the calendar would be cut, as on the outer display of an iPhone Duo (Task 1056).
   const cardRoom = width - (insets?.left ?? 0) - (insets?.right ?? 0);
   const calendarCard = CALENDAR_WIDTH + 2 * (theme.spacing.space4 + 1);
   const side = Math.min(theme.spacing.space6, Math.max(0, (cardRoom - calendarCard) / 2));

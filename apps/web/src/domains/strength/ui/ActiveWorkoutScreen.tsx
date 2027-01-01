@@ -27,6 +27,8 @@ import {
   useDocumentTitle,
   focusFirstInvalid,
   useFocusAfterRemoval,
+  BackControl,
+  Icon,
 } from '../../../ui-kit/index.ts';
 import {
   addSet,
@@ -48,6 +50,7 @@ import {
   type WorkoutDraft,
 } from '@reps/domain-strength/model';
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
+import { Elapsed } from './Elapsed.tsx';
 import { RestTimerCountdown } from './RestTimerCountdown.tsx';
 import { prepareRestEndSound } from './useRestEndSignal.ts';
 import type { EffortParts } from './effort.tsx';
@@ -65,6 +68,7 @@ import {
   type SupersetParts,
   type WarmupParts,
 } from './shared.tsx';
+import { stepTyped } from '@reps/app-core/strength';
 import './strength.css';
 
 const EMPTY: FormValues = { load: '', unit: null, reps: '' };
@@ -100,8 +104,20 @@ export function SetFields(props: {
   problems: SetProblem[];
   onChange: (values: FormValues) => void;
   hint?: string;
+  /** The logger's ± buttons (ADR-062); the edit dialog has none. */
+  steppers?: boolean;
 }): ReactElement {
-  const { values, problems, onChange, hint } = props;
+  const { values, problems, onChange, hint, steppers = false } = props;
+  const step = (field: 'load' | 'reps', amount: number, direction: 1 | -1, label: 'less' | 'more') =>
+    steppers ? (
+      <Button
+        variant="secondary"
+        accessibleName={t(`set.${field}.${label}`)}
+        onPress={() => onChange({ ...values, [field]: stepTyped(values[field], amount, direction) })}
+      >
+        <Icon name={direction > 0 ? 'plus' : 'minus'} />
+      </Button>
+    ) : null;
   const box = useRef<HTMLDivElement>(null);
   // A refused save brings a new list of problems: the first invalid field takes focus.
   useEffect(() => {
@@ -109,13 +125,17 @@ export function SetFields(props: {
   }, [problems]);
   return (
     <div ref={box} className="strength__row">
-      <NumberField
-        label={t('set.load')}
-        value={values.load}
-        onChange={(load) => onChange({ ...values, load })}
-        {...(hint ? { hint } : {})}
-        {...problemFor(problems, 'loadValue')}
-      />
+      <div className={steppers ? 'strength__step' : undefined}>
+        {step('load', 2.5, -1, 'less')}
+        <NumberField
+          label={t('set.load')}
+          value={values.load}
+          onChange={(load) => onChange({ ...values, load })}
+          {...(hint ? { hint } : {})}
+          {...problemFor(problems, 'loadValue')}
+        />
+        {step('load', 2.5, 1, 'more')}
+      </div>
       <ChoiceGroup
         legend={t('set.unit')}
         value={values.unit}
@@ -124,13 +144,17 @@ export function SetFields(props: {
         appearance="segmented"
         {...problemFor(problems, 'loadUnit')}
       />
-      <NumberField
-        label={t('set.reps')}
-        value={values.reps}
-        integer
-        onChange={(reps) => onChange({ ...values, reps })}
-        {...problemFor(problems, 'reps')}
-      />
+      <div className={steppers ? 'strength__step' : undefined}>
+        {step('reps', 1, -1, 'less')}
+        <NumberField
+          label={t('set.reps')}
+          value={values.reps}
+          integer
+          onChange={(reps) => onChange({ ...values, reps })}
+          {...problemFor(problems, 'reps')}
+        />
+        {step('reps', 1, 1, 'more')}
+      </div>
     </div>
   );
 }
@@ -177,6 +201,8 @@ export function ActiveWorkoutScreen({
   const formTouched = useRef(false);
   const [problems, setProblems] = useState<SetProblem[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  // What a finish answered: shown under the header, next to the button that was pressed.
+  const [finishProblem, setFinishProblem] = useState<string | null>(null);
   // Task 246: the last finish answer that leaves the draft on the device, shown as its own tag (D-317, ADR-010, ADR-024).
   const [finishState, setFinishState] = useState<'offline' | 'draft_kept' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -334,6 +360,7 @@ export function ActiveWorkoutScreen({
     savingSet.current = false;
     if (!stored) return;
     setMessage(null);
+    setFinishProblem(null);
     setPrefillHint(null);
     toast.show({
       text: t('active.setSavedAnnounce', { n: String(count), summary: setSummary(valid.value) }),
@@ -356,14 +383,15 @@ export function ActiveWorkoutScreen({
   };
 
   const finish = async () => {
-    if (active.sets.length === 0) return setMessage(t('active.finishNeedsSet'));
+    if (active.sets.length === 0) return setFinishProblem(t('active.finishNeedsSet'));
     setBusy(true);
     setFinishState(null);
+    setFinishProblem(null);
     // Behind the writes already started, and with what is stored: another tab may have saved sets.
     const found = await withDraftLock(accountId, () => data.loadDraft(accountId));
     if (!found.ok || found.value === null) {
       setBusy(false);
-      if (!found.ok) return setMessage(t('active.finishFailed'));
+      if (!found.ok) return setFinishProblem(t('active.finishFailed'));
       return nav.go(nav.workouts, { replace: true });
     }
     const outcome = await data.finishDraft(found.value, { now: now(), online: ctx.online });
@@ -382,19 +410,19 @@ export function ActiveWorkoutScreen({
         return nav.go(nav.workouts, { replace: true });
       case 'offline':
         setFinishState('offline');
-        return setMessage(t('active.offlineFinish'));
+        return setFinishProblem(t('active.offlineFinish'));
       case 'unconfirmed':
         setDraft(outcome.draft);
-        return setMessage(t('active.unconfirmed'));
+        return setFinishProblem(t('active.unconfirmed'));
       case 'unauthenticated':
         setDraft(outcome.draft);
         return ctx.sessionEnded();
       case 'rejected':
         setDraft(outcome.draft);
         setFinishState('draft_kept');
-        return setMessage(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
+        return setFinishProblem(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
       case 'storage_unavailable':
-        return setMessage(t('active.finishFailed'));
+        return setFinishProblem(t('active.finishFailed'));
     }
   };
 
@@ -442,11 +470,122 @@ export function ActiveWorkoutScreen({
   const exerciseOf = (id: Uuid, name: string): Exercise =>
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
 
+  // ADR-062: the exercise being logged comes first; the others wait in an open disclosure below the logger.
+  const order = exerciseOrder(active);
+  const chosen = !readOnly && current ? current.id : null;
+  const shownFirst = order.filter((e) => chosen === null || e.exerciseId === chosen);
+  const others = chosen === null ? [] : order.filter((e) => e.exerciseId !== chosen);
+  const position = order.findIndex((e) => e.exerciseId === chosen) + 1;
+
+  const block = ({ exerciseId, exerciseName }: { exerciseId: Uuid; exerciseName: string }) => {
+    const exercise = exerciseOf(exerciseId, exerciseName);
+    const reminder = reminders.find((r) => r.exerciseId === exerciseId && r.deletedAt === null);
+    const items = [
+      ...(features.restTimer
+        ? [{ label: t('exercise.restTimer'), onSelect: () => setDialog({ kind: 'timer', exercise }) }]
+        : []),
+      ...(features.reminder
+        ? [{ label: t('exercise.reminder'), onSelect: () => setDialog({ kind: 'reminder', exercise }) }]
+        : []),
+      ...(features.rename
+        ? [{ label: t('exercise.rename'), onSelect: () => setDialog({ kind: 'rename', exercise }) }]
+        : []),
+      ...(superset ? superset.menuItems({ draft: active, exerciseId, persist }) : []),
+    ];
+    const headId = 'ex-' + exerciseId;
+    const named = (action: string, set: DraftSet, index: number) =>
+      t('a11y.itemAction', {
+        action,
+        item: t('a11y.setItem', { n: String(index + 1), summary: setSummary(set), exercise: exercise.name }),
+      });
+    return (
+      <section key={exerciseId} className="strength__block" aria-labelledby={headId}>
+        <div className="strength__block-head">
+          <h2 id={headId}>{exercise.name}</h2>
+          {items.length > 0 && !readOnly ? (
+            <MenuButton label={t('exercise.menu', { exercise: exercise.name })} items={items} />
+          ) : null}
+        </div>
+        {superset ? <superset.Cue draft={active} exerciseId={exerciseId} /> : null}
+        {reminder ? <p className="strength__cue">{t('reminder.cue', { text: reminder.body })}</p> : null}
+        {reminder ? <p className="strength__cue">{t('reminder.private')}</p> : null}
+        <ol className="strength__sets strength__sets--numbered">
+          {active.sets
+            .filter((s) => s.exerciseId === exerciseId)
+            .map((s, index) => (
+              <li key={s.id} data-set={s.id} className="strength__set">
+                <span>{setSummary(s)}</span>
+                {effort ? (
+                  <effort.Control
+                    set={s}
+                    item={t('a11y.setItem', {
+                      n: String(index + 1),
+                      summary: setSummary(s),
+                      exercise: exercise.name,
+                    })}
+                    frozen={readOnly}
+                    onSave={(value) => persist((latest) => setEffort(latest, s.id, value))}
+                  />
+                ) : null}
+                {warmup && readOnly ? <warmup.Marker set={s} /> : null}
+                {warmup && !readOnly ? (
+                  <warmup.Toggle
+                    set={s}
+                    onChange={(isWarmup) => void persist((latest) => setWarmup(latest, s.id, isWarmup))}
+                  />
+                ) : null}
+                {readOnly ? null : (
+                  <span className="strength__set-actions">
+                    <Button
+                      variant="text"
+                      onPress={() => setDialog({ kind: 'edit', set: s, values: toForm(s), problems: [] })}
+                      accessibleName={named(t('active.editSet'), s, index)}
+                    >
+                      {t('active.editSet')}
+                    </Button>
+                    <Button
+                      variant="text"
+                      onPress={() => void removeSet(s)}
+                      accessibleName={named(t('active.deleteSet'), s, index)}
+                    >
+                      {t('active.deleteSet')}
+                    </Button>
+                  </span>
+                )}
+              </li>
+            ))}
+        </ol>
+        {!readOnly && current?.id !== exerciseId ? (
+          <Button
+            variant="secondary"
+            onPress={() => void choose(exercise, active)}
+            accessibleName={t('a11y.itemAction', { action: t('active.addSet'), item: exercise.name })}
+          >
+            {t('active.addSet')}
+          </Button>
+        ) : null}
+      </section>
+    );
+  };
+
   return (
     <section className="strength">
-      <h1 ref={heading} tabIndex={-1} className="screen__title">
-        {t('active.title')}
-      </h1>
+      <BackControl label={t('action.back')} onPress={() => nav.go(nav.workouts)} />
+      <div className="strength__head">
+        <h1 ref={heading} tabIndex={-1} className="screen__title">
+          {t('active.title')}
+        </h1>
+        {frozen ? null : <Elapsed startedAt={active.startedAt} now={now} />}
+        <Button
+          variant={!readOnly && current ? 'secondary' : 'primary'}
+          busy={busy}
+          onPress={() => void finish()}
+          {...(active.sets.length === 0 ? { blockedReason: t('active.finishNeedsSet') } : {})}
+        >
+          {frozen ? t('action.retry') : t('active.finish')}
+        </Button>
+      </div>
+      <Problem text={finishProblem} />
       {frozen ? <StatusTag tone="warn" text={t('workouts.unconfirmedCard')} /> : null}
       {finishState === 'offline' ? <StatusTag tone="info" text={t('active.stateOffline')} /> : null}
       {finishState === 'draft_kept' ? <StatusTag tone="error" text={t('active.stateDraftKept')} /> : null}
@@ -465,103 +604,15 @@ export function ActiveWorkoutScreen({
         onChange={(v) => void changeDate(v)}
       />
 
-      <RestTimerCountdown
-        run={active.restTimerRun}
-        now={now}
-        busy={busy}
-        onStop={() => void persist((latest) => ({ ...latest, restTimerRun: null }))}
-      />
-
-      {exerciseOrder(active).map(({ exerciseId, exerciseName }) => {
-        const exercise = exerciseOf(exerciseId, exerciseName);
-        const reminder = reminders.find((r) => r.exerciseId === exerciseId && r.deletedAt === null);
-        const items = [
-          ...(features.restTimer
-            ? [{ label: t('exercise.restTimer'), onSelect: () => setDialog({ kind: 'timer', exercise }) }]
-            : []),
-          ...(features.reminder
-            ? [{ label: t('exercise.reminder'), onSelect: () => setDialog({ kind: 'reminder', exercise }) }]
-            : []),
-          ...(features.rename
-            ? [{ label: t('exercise.rename'), onSelect: () => setDialog({ kind: 'rename', exercise }) }]
-            : []),
-          ...(superset ? superset.menuItems({ draft: active, exerciseId, persist }) : []),
-        ];
-        const headId = 'ex-' + exerciseId;
-        const named = (action: string, set: DraftSet, index: number) =>
-          t('a11y.itemAction', {
-            action,
-            item: t('a11y.setItem', { n: String(index + 1), summary: setSummary(set), exercise: exercise.name }),
-          });
-        return (
-          <section key={exerciseId} className="strength__block" aria-labelledby={headId}>
-            <div className="strength__block-head">
-              <h2 id={headId}>{exercise.name}</h2>
-              {items.length > 0 && !readOnly ? (
-                <MenuButton label={t('exercise.menu', { exercise: exercise.name })} items={items} />
-              ) : null}
-            </div>
-            {superset ? <superset.Cue draft={active} exerciseId={exerciseId} /> : null}
-            {reminder ? <p className="strength__cue">{t('reminder.cue', { text: reminder.body })}</p> : null}
-            {reminder ? <p className="strength__cue">{t('reminder.private')}</p> : null}
-            <ol className="strength__sets">
-              {active.sets
-                .filter((s) => s.exerciseId === exerciseId)
-                .map((s, index) => (
-                  <li key={s.id} data-set={s.id} className="strength__set">
-                    <span>{setSummary(s)}</span>
-                    {effort ? (
-                      <effort.Control
-                        set={s}
-                        item={t('a11y.setItem', {
-                          n: String(index + 1),
-                          summary: setSummary(s),
-                          exercise: exercise.name,
-                        })}
-                        frozen={readOnly}
-                        onSave={(value) => persist((latest) => setEffort(latest, s.id, value))}
-                      />
-                    ) : null}
-                    {warmup && readOnly ? <warmup.Marker set={s} /> : null}
-                    {warmup && !readOnly ? (
-                      <warmup.Toggle
-                        set={s}
-                        onChange={(isWarmup) => void persist((latest) => setWarmup(latest, s.id, isWarmup))}
-                      />
-                    ) : null}
-                    {readOnly ? null : (
-                      <span className="strength__set-actions">
-                        <Button
-                          variant="text"
-                          onPress={() => setDialog({ kind: 'edit', set: s, values: toForm(s), problems: [] })}
-                          accessibleName={named(t('active.editSet'), s, index)}
-                        >
-                          {t('active.editSet')}
-                        </Button>
-                        <Button
-                          variant="text"
-                          onPress={() => void removeSet(s)}
-                          accessibleName={named(t('active.deleteSet'), s, index)}
-                        >
-                          {t('active.deleteSet')}
-                        </Button>
-                      </span>
-                    )}
-                  </li>
-                ))}
-            </ol>
-            {!readOnly && current?.id !== exerciseId ? (
-              <Button
-                variant="secondary"
-                onPress={() => void choose(exercise, active)}
-                accessibleName={t('a11y.itemAction', { action: t('active.addSet'), item: exercise.name })}
-              >
-                {t('active.addSet')}
-              </Button>
-            ) : null}
-          </section>
-        );
-      })}
+      {chosen === null ? null : (
+        <p className="strength__position">
+          {t('active.position', {
+            n: String(position || order.length + 1),
+            total: String(position ? order.length : order.length + 1),
+          })}
+        </p>
+      )}
+      {shownFirst.map(block)}
 
       {!readOnly && current ? (
         <section ref={formRef} className="strength__form" aria-label={t('active.setForm', { exercise: current.name })}>
@@ -569,6 +620,7 @@ export function ActiveWorkoutScreen({
           {previousSet ? <previousSet.Label exerciseId={current.id} today={civilDateAt(now(), ctx.zone)} /> : null}
           <SetFields
             values={form}
+            steppers
             problems={problems}
             onChange={(values) => {
               formTouched.current = true;
@@ -589,6 +641,33 @@ export function ActiveWorkoutScreen({
         </section>
       ) : null}
 
+      <RestTimerCountdown
+        run={active.restTimerRun}
+        now={now}
+        busy={busy}
+        onStop={() => void persist((latest) => ({ ...latest, restTimerRun: null }))}
+        onAdjust={(seconds) =>
+          void persist((latest) =>
+            latest.restTimerRun
+              ? {
+                  ...latest,
+                  restTimerRun: {
+                    ...latest.restTimerRun,
+                    durationSeconds: Math.max(15, latest.restTimerRun.durationSeconds + seconds),
+                  },
+                }
+              : latest,
+          )
+        }
+      />
+
+      {others.length > 0 ? (
+        <details className="strength__others" open>
+          <summary>{t('active.others', { n: String(others.length) })}</summary>
+          {others.map(block)}
+        </details>
+      ) : null}
+
       {!readOnly ? (
         <Button variant="secondary" icon="plus" onPress={() => setDialog({ kind: 'picker' })}>
           {t('active.addExercise')}
@@ -599,14 +678,6 @@ export function ActiveWorkoutScreen({
       <Problem text={dialog?.kind === 'edit' && dialog.failed ? null : message} />
 
       <div className="strength__actions">
-        <Button
-          variant={!readOnly && current ? 'secondary' : 'primary'}
-          busy={busy}
-          onPress={() => void finish()}
-          {...(active.sets.length === 0 ? { blockedReason: t('active.finishNeedsSet') } : {})}
-        >
-          {frozen ? t('action.retry') : t('active.finish')}
-        </Button>
         {readOnly ? null : (
           <Button variant="danger" onPress={() => setDialog({ kind: 'discard' })}>
             {t('active.discard')}

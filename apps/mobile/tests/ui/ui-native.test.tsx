@@ -52,6 +52,17 @@ describe('ThemeProvider and useTheme', () => {
 });
 
 describe('AppText', () => {
+  it('draws headings in Plus Jakarta Sans and text in Inter', async () => {
+    await themed(
+      <>
+        <AppText variant="title">Titlu</AppText>
+        <AppText>Text</AppText>
+      </>,
+    );
+    expect(screen.getByText('Titlu').props.style).toMatchObject({ fontFamily: 'Plus Jakarta Sans' });
+    expect(screen.getByText('Text').props.style).toMatchObject({ fontFamily: 'Inter' });
+  });
+
   it('draws the type scale style and the token colour of the theme', async () => {
     await themed(
       <AppText variant="title" color="muted">
@@ -60,7 +71,7 @@ describe('AppText', () => {
       'dark-solid',
     );
     const style = screen.getByText('Titlu').props.style;
-    expect(style).toMatchObject({ color: '#8e8e93', fontSize: 30, lineHeight: 34 });
+    expect(style).toMatchObject({ color: '#b9bdd0', fontSize: 30, lineHeight: 34 });
   });
 });
 
@@ -80,7 +91,7 @@ describe('Button', () => {
   });
   it('the danger button uses the ink text (the accent stays on its hairline, Task 818)', async () => {
     await themed(<Button label="Șterge" onPress={() => {}} variant="danger" />);
-    expect(screen.getByText('Șterge').props.style).toMatchObject({ color: '#ffffff' });
+    expect(screen.getByText('Șterge').props.style).toMatchObject({ color: '#f4f4f8' });
   });
   it('the primary button uses the brand ink text', async () => {
     await themed(<Button label="Continuă" onPress={() => {}} />);
@@ -234,7 +245,7 @@ describe('Screen', () => {
     expect(screen.getByText('Conținut')).toBeTruthy();
     const container = ancestor(screen.getByText('Conținut'), (p) => 'backgroundColor' in flat(p.style));
     expect(flat(container.props.style)).toMatchObject({
-      backgroundColor: '#000000',
+      backgroundColor: '#0f1424',
       paddingTop: 36,
       paddingBottom: 26,
     });

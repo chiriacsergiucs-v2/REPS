@@ -1,4 +1,4 @@
-// Task 1048: on an iPhone Duo the window changes size while the app is open, and the status bar can stand on one side.
+// Task 1056: on an iPhone Duo the window changes size while the app is open, and the status bar can stand on one side.
 import { BottomSheet, ConfirmDialog, Screen, ThemeProvider } from '@reps/ui-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';

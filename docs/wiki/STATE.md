@@ -13,6 +13,9 @@ or an ADR is linked, not copied.
 - `maker` has its picks checked by `maker-counter` when it assigns agents to three or more tasks of a goal (user,
   2026-12-31). The check suggests; `maker` decides; nobody edits an agent file from its log without the user's approval.
 
+- The look is the Watercolor designs Bărbat and Femeie (ADR-062); what the drawings have and Reps does not is in Tasks
+  1049-1055 of [`planning/tasks.json`](../../planning/tasks.json).
+
 ## Failed approaches
 
 - RTK rewrites `pnpm lint` and `npm run lint` to its own ESLint call, which is not the repository's check.

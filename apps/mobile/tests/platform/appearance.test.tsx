@@ -36,13 +36,13 @@ describe('parseChoice', () => {
 });
 
 describe('resolveThemeId', () => {
-  it('follows the system by default, with outline', () => {
-    expect(resolveThemeId(none, FALLBACK_DEFAULTS, true)).toBe('dark-outline');
-    expect(resolveThemeId(none, FALLBACK_DEFAULTS, false)).toBe('light-outline');
+  it('follows the system by default, with solid', () => {
+    expect(resolveThemeId(none, FALLBACK_DEFAULTS, true)).toBe('dark-solid');
+    expect(resolveThemeId(none, FALLBACK_DEFAULTS, false)).toBe('light-solid');
   });
   it('lets the device choice win over the system and the defaults', () => {
     expect(resolveThemeId({ mode: 'light', surface: 'solid' }, FALLBACK_DEFAULTS, true)).toBe('light-solid');
-    expect(resolveThemeId({ mode: 'dark', surface: null }, FALLBACK_DEFAULTS, false)).toBe('dark-outline');
+    expect(resolveThemeId({ mode: 'dark', surface: null }, FALLBACK_DEFAULTS, false)).toBe('dark-solid');
   });
   it('gives solid whenever glass is not allowed', () => {
     expect(
@@ -71,7 +71,7 @@ describe('AppearanceProvider', () => {
         <Probe />
       </AppearanceProvider>,
     );
-    expect(screen.getByText(/^light-outline\|null\|null$/)).toBeTruthy();
+    expect(screen.getByText(/^light-solid\|null\|null$/)).toBeTruthy();
     await act(async () => screen.getByText('choose').props.onPress());
     expect(screen.getByText('dark-solid|dark|solid')).toBeTruthy();
     expect(await AsyncStorage.getItem(APPEARANCE_KEY)).toBe('{"mode":"dark","surface":"solid"}');
@@ -130,7 +130,7 @@ describe('admin defaults cache', () => {
     expect(await screen.findByText('dark-solid|dark|false')).toBeTruthy();
     expect(await AsyncStorage.getItem(DEFAULTS_KEY)).toBe(JSON.stringify(admin));
   });
-  it('keeps the fallback (system, outline) when the read fails, is refused or throws', async () => {
+  it('keeps the fallback (system, solid) when the read fails, is refused or throws', async () => {
     await loadAppearanceChoice();
     for (const read of [
       async () => ({ ok: false }) as const,
@@ -143,7 +143,7 @@ describe('admin defaults cache', () => {
           <Sync signedIn read={read} />
         </AppearanceProvider>,
       );
-      expect(screen.getByText('light-outline|system|true')).toBeTruthy();
+      expect(screen.getByText('light-solid|system|true')).toBeTruthy();
       await view.unmount();
     }
     expect(await AsyncStorage.getItem(DEFAULTS_KEY)).toBeNull();

@@ -1,7 +1,7 @@
-// The catalogue themes (ADR-053): every text and control colour pair of each design, light and dark, meets WCAG 2.2 AA
+// The designs laid over the token theme (ADR-062): every text and control colour pair of each design, light and dark, meets WCAG 2.2 AA
 // (4.5:1 for text, 3:1 for brand fills, control borders and the focus ring), and an import accepts only a known identifier.
 import { describe, expect, test } from 'vitest';
-import { DESIGNS, parseDesignId } from '../../packages/tokens/src/themes.ts';
+import { DESIGN_IDS, DESIGNS, parseDesignId } from '../../packages/tokens/src/themes.ts';
 
 const channel = (hex: string, at: number) => {
   const value = parseInt(hex.slice(at, at + 2), 16) / 255;
@@ -35,8 +35,10 @@ describe.each(cases)('%s %s', (_id, _mode, theme) => {
   });
 });
 
-test('an identifier is one of the known designs, also by its catalogue id', () => {
-  expect(parseDesignId('liquid-glass')).toBe('liquid-glass');
-  expect(parseDesignId('new-67')).toBe('dark-titanium');
-  expect(parseDesignId('<script>')).toBeNull();
+test.each(['reps', 'quiet-luxury', 'liquid-glass', 'dark-titanium', 'new-67'])('%s is no longer a design', (id) => {
+  expect(parseDesignId(id)).toBeNull();
+});
+
+test('the two designs', () => {
+  expect(DESIGN_IDS).toEqual(['barbat', 'femeie']);
 });

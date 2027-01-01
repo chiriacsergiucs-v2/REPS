@@ -8,7 +8,7 @@ import Svg, { Polyline } from 'react-native-svg';
 
 const WIDTH = 300;
 const HEIGHT = 96;
-/** The drawn height stops here, so on an unfolded iPhone Duo the chart gets wider, not taller (Task 1048). */
+/** The drawn height stops here, so on an unfolded iPhone Duo the chart gets wider, not taller (Task 1056). */
 const MAX_DRAWN_HEIGHT = 144;
 const PAD = 4;
 

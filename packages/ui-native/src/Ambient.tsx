@@ -11,6 +11,11 @@ const GLOWS = [
   { tone: 'fresh', cx: '25%', cy: '100%', rx: '60%', ry: '45%' },
 ] as const;
 
+// The glows are drawn in a fixed box that the view stretches to its own size. react-native-svg keeps the first path of a
+// shape sized in percentages, so with "100%" the glow stayed at the old size when an iPhone Duo opened (Task 1048).
+const BOX = 100;
+const VIEW_BOX = [0, 0, BOX, BOX].join(' ');
+
 type Tone = (typeof GLOWS)[number]['tone'];
 /** `color` when the glow is not the theme's own tone. */
 type Strength = { dark: number; light: number; color?: string };
@@ -48,7 +53,7 @@ export const Ambient = memo(function Ambient() {
       importantForAccessibility="no-hide-descendants"
       style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
     >
-      <Svg width="100%" height="100%">
+      <Svg width="100%" height="100%" viewBox={VIEW_BOX} preserveAspectRatio="none">
         <Defs>
           {GLOWS.map(({ tone, cx, cy, rx, ry }) => {
             const color = strengths[tone].color ?? theme.colors[tone];
@@ -61,7 +66,7 @@ export const Ambient = memo(function Ambient() {
           })}
         </Defs>
         {GLOWS.map(({ tone }) => (
-          <Rect key={tone} x="0" y="0" width="100%" height="100%" fill={fillOf(id + tone)} />
+          <Rect key={tone} x={0} y={0} width={BOX} height={BOX} fill={fillOf(id + tone)} />
         ))}
       </Svg>
     </View>

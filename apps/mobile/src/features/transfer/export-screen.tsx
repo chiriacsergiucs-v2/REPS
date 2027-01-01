@@ -9,7 +9,7 @@ import { useRouter } from 'expo-router';
 import { exportHeaders } from '@reps/app-core/transfer';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
-import { AppText, BackControl, Button, Screen } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, Card } from '@reps/ui-native';
 import { shareCsvFile } from '../../platform/files.ts';
 import { FoodExportSection } from './food-export-section.tsx';
 import { JournalExportSection } from './journal-export-section.tsx';
@@ -41,19 +41,21 @@ function ExportStep({ ctx }: { ctx: TransferContext }) {
       <AppText accessibilityRole="header" variant="title">
         {t('export.title')}
       </AppText>
-      <AppText>{t('export.scope')}</AppText>
-      <AppText>{t('export.leaves')}</AppText>
-      {state === 'none' ? null : (
-        <>
-          {ctx.online ? null : <AppText color="muted">{t('export.needsOnline')}</AppText>}
-          <Button
-            label={t('export.send')}
-            onPress={() => void send(build)}
-            disabled={!ctx.online || state === 'preparing'}
-          />
-        </>
-      )}
-      <ExportStatus state={state} none={t('export.none')} />
+      <Card>
+        <AppText>{t('export.scope')}</AppText>
+        <AppText>{t('export.leaves')}</AppText>
+        {state === 'none' ? null : (
+          <>
+            {ctx.online ? null : <AppText color="muted">{t('export.needsOnline')}</AppText>}
+            <Button
+              label={t('export.send')}
+              onPress={() => void send(build)}
+              disabled={!ctx.online || state === 'preparing'}
+            />
+          </>
+        )}
+        <ExportStatus state={state} none={t('export.none')} />
+      </Card>
       <FoodExportSection ctx={ctx} share={shareCsvFile} />
       <JournalExportSection ctx={ctx} share={shareCsvFile} />
     </Screen>

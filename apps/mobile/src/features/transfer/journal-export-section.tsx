@@ -4,7 +4,7 @@
 import { formatJournalExport, journalIsEmpty } from '@reps/domain-transfer';
 import { t, tJournal } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
-import { AppText, Button } from '@reps/ui-native';
+import { AppText, Button, Card } from '@reps/ui-native';
 import type { TransferContext } from './shared.tsx';
 import { ExportStatus, useExport } from './use-export.tsx';
 
@@ -21,8 +21,7 @@ export function JournalExportSection({ ctx, share }: { ctx: TransferContext; sha
   };
 
   return (
-    <>
-      <AppText accessibilityRole="header">{tJournal('exportJournal.title')}</AppText>
+    <Card title={tJournal('exportJournal.title')}>
       <AppText>{tJournal('exportJournal.scope')}</AppText>
       {ctx.online ? null : <AppText color="muted">{t('export.needsOnline')}</AppText>}
       <Button
@@ -32,6 +31,6 @@ export function JournalExportSection({ ctx, share }: { ctx: TransferContext; sha
         disabled={!ctx.online || state === 'preparing'}
       />
       <ExportStatus state={state} none={tJournal('exportJournal.none')} />
-    </>
+    </Card>
   );
 }

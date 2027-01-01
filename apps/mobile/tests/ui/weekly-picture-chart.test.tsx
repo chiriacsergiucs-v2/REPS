@@ -69,6 +69,9 @@ beforeEach(() => {
   });
   sharing.isAvailableAsync.mockResolvedValue(true);
   sharing.shareAsync.mockResolvedValue(undefined);
+  // The screen also reads the single days of the week; this test has none.
+  ports.foodSeriesReads.getDailySeries = jest.fn(async () => ok([]));
+  mockStrength.getDailySeries = jest.fn(async () => ok([]));
   ports.foodWeekReads.getWeekTotals = jest.fn(async () =>
     ok({
       weekStart: today,

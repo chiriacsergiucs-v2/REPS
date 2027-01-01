@@ -2,7 +2,7 @@
 // (UI-D25) and read only from this field (TH-048). A link carrying a token arrives with Task 712 and is not handled here.
 import { consentData, readInvitationSecret } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
-import { AppText, BackControl, Button, Screen, TextField } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, TextField, Card, HeroImage } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
@@ -68,19 +68,26 @@ export function InvitationCodeScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
+      <HeroImage art="cod-de-invitatie" variant="thumb" />
       <AppText variant="title">{t('code.title')}</AppText>
-      <TextField
-        label={t('code.label')}
-        value={code}
-        onChangeText={(v) => {
-          setCode(v);
-          setError(null);
-        }}
-        autoComplete="off"
-        autoCapitalize="characters"
-        {...(error ? { errorText: error } : {})}
-      />
-      <Button label={busy ? t('state.loading') : t('action.continue')} disabled={busy} onPress={() => void submit()} />
+      <Card>
+        <TextField
+          label={t('code.label')}
+          value={code}
+          onChangeText={(v) => {
+            setCode(v);
+            setError(null);
+          }}
+          autoComplete="off"
+          autoCapitalize="characters"
+          {...(error ? { errorText: error } : {})}
+        />
+        <Button
+          label={busy ? t('state.loading') : t('action.continue')}
+          disabled={busy}
+          onPress={() => void submit()}
+        />
+      </Card>
     </Screen>
   );
 }

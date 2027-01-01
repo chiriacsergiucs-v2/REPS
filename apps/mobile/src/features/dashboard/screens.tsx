@@ -6,11 +6,12 @@ import { consentData } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import { presetLayout } from '@reps/shared/dashboard-presets';
 import { tWidgets } from '@reps/i18n/widgets';
-import { AppText, BackControl, List, ListRow, Screen } from '@reps/ui-native';
+import { AppText, BackControl, Screen, Card, HeroImage, IconListRow } from '@reps/ui-native';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
 import { FEATURE_F_017, FEATURE_F_018 } from '../feature-constants.ts';
 import { HISTORY_HREF, WEEKLY_HREF } from '../routes.ts';
+import { TrainerAccess } from './TrainerAccess.tsx';
 import { useAccountGuard } from '../ui.tsx';
 import { DashboardHost } from './Host.tsx';
 import { PresetList } from './PresetList.tsx';
@@ -37,11 +38,12 @@ export function JournalScreen() {
         // Daily Command Center (ADR-053).
         defaults={HOME_DEFAULT}
       />
+      <TrainerAccess />
       {FEATURE_F_017 && FEATURE_F_018 ? (
-        <List>
-          <ListRow title={t('weekly.title')} onPress={() => router.push(WEEKLY_HREF)} />
-          <ListRow title={t('charts.title')} onPress={() => router.push(HISTORY_HREF)} />
-        </List>
+        <Card>
+          <IconListRow icon="calendar" label={t('weekly.title')} onClick={() => router.push(WEEKLY_HREF)} />
+          <IconListRow icon="chart" label={t('charts.title')} onClick={() => router.push(HISTORY_HREF)} />
+        </Card>
       ) : null}
     </Screen>
   );
@@ -52,6 +54,7 @@ export function ProgressScreen() {
   if ('redirect' in guard) return guard.redirect;
   return (
     <Screen scroll>
+      <HeroImage art="progres" variant="banner" />
       <AppText accessibilityRole="header" variant="title">
         {t('progressHub.title')}
       </AppText>

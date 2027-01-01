@@ -3,8 +3,8 @@
 // app has no per-feature switch. Save as picture captures a card
 // with the same lines (not shown on screen) and hands it to the share sheet (platform/picture.ts).
 import { LOCALE, formatCivilDate, pluralText, t } from '@reps/i18n';
-import { foodWeekReads, formatDayTotals } from '@reps/domain-food';
-import { strengthWeekReads, weekStartOfDate } from '@reps/domain-strength';
+import { foodSeriesReads, foodWeekReads, formatDayTotals } from '@reps/domain-food';
+import { strengthSeriesReads, strengthWeekReads, weekStartOfDate } from '@reps/domain-strength';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { AppText, BackControl, Button, Screen, Stepper, useTheme } from '@reps/ui-native';
 import { useRef, useState, type ComponentRef } from 'react';
@@ -16,6 +16,7 @@ import { readFailureText } from '../read-failure.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { Part } from './Part.tsx';
+import { FoodDays, StrengthDays } from './week-days.tsx';
 import { LoadingLine } from '../ui.tsx';
 
 const count = (n: number): string => new Intl.NumberFormat(LOCALE).format(n);
@@ -99,6 +100,7 @@ export function WeeklyScreen() {
             {foodLines.map((line) => (
               <AppText key={line.key}>{line.text}</AppText>
             ))}
+            <FoodDays reads={foodSeriesReads} weekStart={weekStart} accountId={accountId} />
           </Part>
           <Part heading={t('weekly.strength.heading')}>
             {strength.status === 'loading' ? loading() : null}
@@ -109,6 +111,7 @@ export function WeeklyScreen() {
             {strengthLines.map((line) => (
               <AppText key={line}>{line}</AppText>
             ))}
+            <StrengthDays reads={strengthSeriesReads} weekStart={weekStart} accountId={accountId} />
           </Part>
           {food.status === 'ready' && strength.status === 'ready' ? (
             <SavePicture key={weekStart} range={range} lines={[...foodLines.map((l) => l.text), ...strengthLines]} />

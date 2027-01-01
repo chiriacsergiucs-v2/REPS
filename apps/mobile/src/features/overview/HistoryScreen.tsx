@@ -6,7 +6,7 @@ import { enoughFoodData, foodSeriesReads, HISTORY_RANGES, type HistoryRange, typ
 import { strengthSeriesReads, type StrengthDay } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, ChoiceGroup, Screen, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, ChoiceGroup, Screen, useTheme, HeroImage } from '@reps/ui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
@@ -121,6 +121,7 @@ export function HistoryScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
+      <HeroImage art="istoric" variant="banner" />
       <AppText variant="title" accessibilityRole="header">
         {t('charts.title')}
       </AppText>
@@ -137,7 +138,16 @@ export function HistoryScreen() {
       <Part heading={t('charts.food.heading')}>
         <FoodPart state={food} to={today} onRetry={reloadFood} />
       </Part>
-      <Part heading={t('charts.strength.heading')}>
+      <Part
+        heading={t('charts.strength.heading')}
+        action={
+          strength.status === 'ready' && strength.value.length > 0 ? (
+            <AppText variant="caption" color="muted">
+              {t('charts.total', { count: String(strength.value.reduce((sum, d) => sum + d.setCount, 0)) })}
+            </AppText>
+          ) : null
+        }
+      >
         <StrengthPart state={strength} onRetry={reloadStrength} />
       </Part>
     </Screen>

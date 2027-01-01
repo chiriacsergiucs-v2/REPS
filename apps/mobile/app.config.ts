@@ -7,6 +7,7 @@
 //  - App Store Connect id `[ASC_APP_ID]` in eas.json.
 // Not set, by Reps rule: no `updates` url and no `runtimeVersion` (EAS Update is a new origin, EN-5, QG-08), no
 // error-reporting plugin (no telemetry), no signing material (QG-12).
+import { t } from '@reps/i18n';
 import { parseControllerIdentity } from '@reps/shared/controller';
 import { parseWebRoot } from '@reps/shared/web-origin';
 import tokens from '@reps/tokens/tokens.json';
@@ -109,6 +110,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // Local notifications only (Question 771): no push entitlement on iOS. Listed so the automatic plugin of the
       // package, which adds it by default, does not run.
       ['expo-notifications', { enableRemoteNotifications: false }],
+      // F-015: the scan reads codes only, so no microphone (no recording, RECORD_AUDIO blocked).
+      [
+        'expo-camera',
+        { cameraPermission: t('camera.permission.app'), microphonePermission: false, recordAudioAndroid: false },
+      ],
       // The Watercolor fonts (ADR-062), embedded in the app: fontWeight picks the face within each family.
       ['expo-font', watercolorFonts],
       // The launch screen in the page colour of the default appearance (system, solid) with the mark, so the first frame

@@ -46,6 +46,7 @@ import { foodRoutes } from '../routes.ts';
 import {
   FEATURE_F_005,
   FEATURE_F_014,
+  FEATURE_F_015,
   FEATURE_F_038,
   FEATURE_F_039,
   FEATURE_F_094,
@@ -254,10 +255,11 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
 
   const day = load.kind === 'ready' ? load.day : null;
   const addWays = [
-    { label: t('food.add.label'), open: () => foodRoutes.addLabel(shown) },
     ...(FEATURE_F_005 && FEATURE_F_014
       ? [{ label: t('food.catalog.search.open'), open: () => foodRoutes.search(shown) }]
       : []),
+    ...(FEATURE_F_015 && FEATURE_F_014 ? [{ label: t('food.scan.open'), open: () => foodRoutes.scan(shown) }] : []),
+    { label: t('food.add.label'), open: () => foodRoutes.addLabel(shown) },
     { label: t('food.add.energyOnly'), open: () => foodRoutes.addEnergy(shown) },
   ];
   const names = uniqueNames((day?.entries ?? []).map(entryName));
@@ -310,6 +312,14 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
                   variant="plain"
                   label={t('food.catalog.search.forMeal', { slot: slot.label })}
                   onPress={() => foodRoutes.search(shown, slot.id)}
+                />
+              ) : null}
+              {FEATURE_F_015 && FEATURE_F_014 ? (
+                <IconButton
+                  icon="barcode"
+                  variant="plain"
+                  label={t('food.scan.forMeal', { slot: slot.label })}
+                  onPress={() => foodRoutes.scan(shown, slot.id)}
                 />
               ) : null}
               <IconButton

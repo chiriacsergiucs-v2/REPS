@@ -4,6 +4,10 @@
 export const roCamera = {
   'camera.denied':
     'Aplicația nu are acces la cameră. Permite camera din setările browserului sau introdu datele de pe etichetă.',
+  'camera.denied.app':
+    'Aplicația nu are acces la cameră. Permite camera din setările telefonului sau introdu datele de pe etichetă.',
+  // The system's permission question on the phone (app.config.ts).
+  'camera.permission.app': 'Reps folosește camera pentru a citi codul de bare al unui produs.',
   'camera.unavailable':
     'Camera nu poate fi pornită acum. Închide alte aplicații care o folosesc sau introdu datele de pe etichetă.',
   'camera.unsupported':

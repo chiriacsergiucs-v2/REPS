@@ -91,6 +91,9 @@ export const foodRoutes = {
   setDay: (date: CivilDate) => router.setParams({ date }),
   addLabel: (date: CivilDate, meal?: string) =>
     router.push({ pathname: ROUTE_PATHS.foodLabel, params: { date, ...(meal ? { meal } : {}) } }),
+  /** "Scrie eticheta" after a search or a scan: the add screen on its Manual tab. */
+  enterLabel: (date: CivilDate, meal?: string) =>
+    router.push({ pathname: ROUTE_PATHS.foodLabel, params: { date, tab: 'manual', ...(meal ? { meal } : {}) } }),
   search: (date: CivilDate, meal?: string) =>
     router.push({ pathname: ROUTE_PATHS.foodSearch, params: { date, ...(meal ? { meal } : {}) } }),
   scan: (date: CivilDate, meal?: string) =>

@@ -5,7 +5,12 @@ export { FoodDayScreen, type FoodDayScreenProps } from './FoodDayScreen.tsx';
 export { EnergyGoal } from './EnergyGoal.tsx';
 export { FoodDaySummary, type FoodDaySummaryProps } from './FoodDaySummary.tsx';
 export { FoodEntryScreen, type FoodEntryScreenProps } from './FoodEntryScreen.tsx';
-export { LabelEntryScreen, type LabelEntryMode, type LabelEntryScreenProps } from './LabelEntryScreen.tsx';
+export {
+  LabelEntryScreen,
+  type LabelEntryMode,
+  type LabelEntryScreenProps,
+  type MyTabProps,
+} from './LabelEntryScreen.tsx';
 export { RepeatEntryDialog, type RepeatEntryDialogProps } from './RepeatEntryDialog.tsx';
 export { WaterSection } from './WaterSection.tsx';
 export type { FoodContext, FoodNav } from './shared.ts';
@@ -61,3 +66,5 @@ export { KitchenModeScreen, type KitchenModeScreenProps } from './KitchenModeScr
 export { DayReviewToggle, type DayReviewToggleProps } from './DayReview.tsx';
 export { TrainerTemplatesScreen, type TrainerTemplatesScreenProps } from './TrainerTemplatesScreen.tsx';
 export { ReceivedTemplatesScreen, type ReceivedTemplatesScreenProps } from './ReceivedTemplatesScreen.tsx';
+export { EntryServings } from './EntryServings.tsx';
+export { MyFoodsTab } from './MyFoodsTab.tsx';

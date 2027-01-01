@@ -1,10 +1,12 @@
 // CMP-021 ListRow: a full-width link or button (min 56 px) with a title and meta; trailing content (a menu) is a
 // separate hit area. `to` is a ready href built from the route constants (navigation.md UI-D02).
 import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
-import { Icon } from './Icon.tsx';
+import { Icon, type IconName } from './Icon.tsx';
 
 export interface ListRowProps {
   to?: string;
+  /** A glyph in a tinted circle before the text. */
+  icon?: IconName;
   onPress?: () => void;
   /** A row that is a toggle (aria-pressed); only with `onPress`. */
   pressed?: boolean;
@@ -15,9 +17,14 @@ export interface ListRowProps {
   linkProps?: HTMLAttributes<HTMLAnchorElement>;
 }
 
-export function ListRow({ to, onPress, pressed, title, meta, trailing, linkProps }: ListRowProps): ReactElement {
+export function ListRow({ to, icon, onPress, pressed, title, meta, trailing, linkProps }: ListRowProps): ReactElement {
   const body = (
     <>
+      {icon ? (
+        <span className="row__icon">
+          <Icon name={icon} />
+        </span>
+      ) : null}
       <span className="row__text">
         <span className="row__title">{title}</span>
         {meta ? (

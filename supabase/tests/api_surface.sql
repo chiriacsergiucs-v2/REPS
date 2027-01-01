@@ -150,6 +150,7 @@ insert into tap.exposed_function values
 -- personal foods, library recipes and meal ideas (Tasks 139, 290, 281, 313); one statement of its own.
 insert into tap.exposed_function values
   ('public.food_save_personal_food(uuid,jsonb)'),                  -- C-FO-60 (Tasks 139, 290)
+  ('public.food_delete_personal_food(uuid,jsonb)'),                -- F-099 soft delete (Watercolor screens)
   ('public.food_search_library(text,integer,text)'),               -- C-FO-62 (Tasks 281, 324)
   ('public.food_meal_ideas(date,numeric,text,integer,text)');      -- C-FO-63 (Tasks 313, 326)
 -- questionnaires and the onboarding mark (Tasks 459, 479); one statement of its own.

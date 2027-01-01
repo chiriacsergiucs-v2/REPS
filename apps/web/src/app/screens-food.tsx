@@ -29,6 +29,8 @@ import {
   foodRecent,
   RatingControl,
   RecentEntries,
+  EntryServings,
+  MyFoodsTab,
   type CatalogFavourites,
   type FoodContext,
   type FoodReference,
@@ -104,6 +106,7 @@ import {
   WaterSection,
   type CatalogProduct,
   type LabelEntryMode,
+  type MyTabProps,
   type ReportRows,
 } from '../domains/food/index.ts';
 import { parseUuid, type Uuid } from '@reps/shared/ids';
@@ -247,13 +250,14 @@ const SearchTab: ComponentType<{ onPick(product: CatalogProduct): void }> | unde
       }
     : undefined;
 /** The recent tab: a choice opens the copy form, so also behind F-032. */
-const RecentTab: ComponentType<{ date: CivilDate | null; meal: Uuid | null }> | undefined =
+const RecentTab: ComponentType<{ date: CivilDate | null; meal: Uuid | null; quick?: boolean }> | undefined =
   __FEATURE_F_102__ && __FEATURE_F_032__
-    ? function AddRecentTab({ date, meal }) {
+    ? function AddRecentTab({ date, meal, quick }) {
         const ctx = useFoodContext();
         if (!ctx) return null;
         return (
           <RecentEntries
+            {...(quick ? { quick } : {})}
             recent={foodRecent}
             today={ctx.today}
             onPick={(entry) =>
@@ -262,6 +266,31 @@ const RecentTab: ComponentType<{ date: CivilDate | null; meal: Uuid | null }> | 
           />
         );
       }
+    : undefined;
+
+/** The favourite and own-food tabs of the add screen (Watercolor design). */
+const myTab = (kind: 'favorite' | 'own'): ComponentType<MyTabProps> =>
+  function AddMyTab({ date, meal, onPick }) {
+    const ctx = useFoodContext();
+    if (!ctx) return null;
+    return (
+      <MyFoodsTab
+        {...ctx}
+        today={date ?? ctx.today}
+        kind={kind}
+        meal={meal}
+        onPick={onPick}
+        {...(__FEATURE_F_099__ ? { personalFoods: foodPersonalFoods } : {})}
+        {...(__FEATURE_F_008__ ? { favourites: foodFavourites } : {})}
+      />
+    );
+  };
+const FavoriteTab = __FEATURE_F_102__ && __FEATURE_F_008__ ? myTab('favorite') : undefined;
+const OwnTab = __FEATURE_F_102__ && __FEATURE_F_099__ ? myTab('own') : undefined;
+
+const EntryServingsSlot: ComponentType<FoodContext & { foodId: Uuid }> | undefined =
+  __FEATURE_F_030__ && __FEATURE_F_099__
+    ? (props) => <EntryServings {...props} personalFoods={foodPersonalFoods} servings={foodServings} />
     : undefined;
 
 function DayRoute({ date }: { date: string }): ReactElement | null {
@@ -334,11 +363,13 @@ function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
       {...ctx}
       SearchTab={SearchTab}
       RecentTab={RecentTab}
+      FavoriteTab={FavoriteTab}
+      OwnTab={OwnTab}
       mode={mode}
       tab={new URLSearchParams(search).get(TAB_PARAM)}
       onTab={(tab) => {
         const next = new URLSearchParams(search);
-        if (tab === 'manual') next.delete(TAB_PARAM);
+        if (tab === 'recent') next.delete(TAB_PARAM);
         else next.set(TAB_PARAM, tab);
         const text = next.toString();
         navigate(text ? `${path}?${text}` : path, { replace: true, view: true });
@@ -381,6 +412,9 @@ function CatalogRoute({ scan }: { scan: boolean }): ReactElement | null {
     );
   }
   const params = { date, ...(meal ? { meal } : {}) };
+  // "Scrie eticheta" after a search or a scan opens the add screen on its Manual tab.
+  const add = ctx.nav.add(params);
+  const labelPath = `${add}${add.includes('?') ? '&' : '?'}${TAB_PARAM}=manual`;
   if (__FEATURE_F_015__ && scan) {
     return (
       <BarcodeScanScreen
@@ -388,7 +422,7 @@ function CatalogRoute({ scan }: { scan: boolean }): ReactElement | null {
         reads={catalogReads}
         date={date}
         searchPath={ctx.nav.search(params)}
-        labelPath={ctx.nav.add(params)}
+        labelPath={labelPath}
         onPick={setProduct}
         {...(__FEATURE_F_028__ ? { personalFoods: foodPersonalFoods } : {})}
       />
@@ -399,7 +433,7 @@ function CatalogRoute({ scan }: { scan: boolean }): ReactElement | null {
       {...ctx}
       reads={catalogReads}
       date={date}
-      labelPath={ctx.nav.add(params)}
+      labelPath={labelPath}
       scanPath={__FEATURE_F_015__ ? ctx.nav.scan(params) : null}
       comparePath={__FEATURE_F_101__ && __FEATURE_F_017__ ? FOOD_PATHS.compare : null}
       marks={favouritesOf(ctx)}
@@ -972,6 +1006,7 @@ function EntryRoute({ id }: { id: string }): ReactElement | null {
       MealSlot={EntryMealSlot}
       FavouriteSlot={FavouriteSlot}
       RatingSlot={RatingSlot}
+      ServingsSlot={EntryServingsSlot}
     />
   );
 }

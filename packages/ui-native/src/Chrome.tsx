@@ -76,26 +76,30 @@ export function TopBar({ wordmark, accountLabel, onAccount, accountCurrent = fal
         borderBottomWidth: 1,
       }}
     >
-      <AppText size={22} weight="800" maxFontSizeMultiplier={1.3}>
-        {wordmark}
-      </AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
+        <Icon name="dumbbell" size={24} color={theme.colors.brand} />
+        <AppText size={22} weight="800" maxFontSizeMultiplier={1.3}>
+          {wordmark}
+        </AppText>
+      </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accountLabel}
         accessibilityState={{ selected: accountCurrent }}
         onPress={onAccount}
         style={({ pressed }) => ({
-          flexDirection: 'row',
+          width: MIN_TARGET,
+          height: MIN_TARGET,
           alignItems: 'center',
-          gap: theme.spacing.space2,
-          minHeight: MIN_TARGET,
+          justifyContent: 'center',
+          borderRadius: MIN_TARGET / 2,
+          borderWidth: accountCurrent ? 2 : 1,
+          borderColor: accountCurrent ? theme.colors.focus : theme.colors.cardBorder,
+          backgroundColor: theme.colors.surface200,
           opacity: pressed ? 0.6 : 1,
         })}
       >
         <Icon name="person" size={24} color={accountCurrent ? theme.colors.focus : theme.colors.ink} />
-        <AppText weight="600" color={accountCurrent ? 'focus' : 'ink'} maxFontSizeMultiplier={1.3}>
-          {accountLabel}
-        </AppText>
       </Pressable>
     </Raised>
   );

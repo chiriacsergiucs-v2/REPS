@@ -14,6 +14,7 @@ export default function FoodLabelRoute() {
     copy?: string;
     replace?: string;
     meal?: string;
+    tab?: string;
   }>();
   const parsed = typeof params.date === 'string' ? parseCivilDate(params.date) : null;
   const date = parsed?.ok ? parsed.value : null;
@@ -21,7 +22,8 @@ export default function FoodLabelRoute() {
   const kind = kinds[0];
   const meal = parseUuid(params.meal ?? '');
   if (kind === undefined) {
-    return <FoodEntryScreen mode="label" date={date} mealSlotId={meal.ok ? meal.value : null} />;
+    const mealId = meal.ok ? meal.value : null;
+    return <FoodEntryScreen mode="label" date={date} mealSlotId={mealId} manual={params.tab === 'manual'} />;
   }
   const id = parseUuid(params[kind] ?? '');
   if (!id.ok) return <MissingEntry />;

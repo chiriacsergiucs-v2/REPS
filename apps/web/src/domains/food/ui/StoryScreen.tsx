@@ -32,7 +32,7 @@ import {
   useLoad,
   ReadError,
 } from '../../../ui-kit/index.ts';
-import { drawStoryPicture, storyText, storyTitle } from './story-picture.ts';
+import { drawStoryPicture, storyText, storyTitle, STORY_HEIGHT } from './story-picture.ts';
 import { baseCommandMessage, energyText, entryName, type FoodContext } from './shared.ts';
 import './food.css';
 
@@ -164,7 +164,7 @@ function Picture({ content }: { content: StoryContent }): ReactElement {
   const text = storyText(content);
   const [shown, setShown] = useState({ text, content });
   if (shown.text !== text) setShown({ text, content });
-  const [drawn, setDrawn] = useState<{ text: string; file: File | null } | null>(null);
+  const [drawn, setDrawn] = useState<{ text: string; file: File | null; hd: boolean } | null>(null);
   // The last action's answer belongs to the picture it was made from.
   const [answer, setAnswer] = useState<{ text: string; message: string } | null>(null);
   const sharing = useRef(false);
@@ -178,7 +178,7 @@ function Picture({ content }: { content: StoryContent }): ReactElement {
       holder.current?.replaceChildren(canvas);
     }
     void (canvas ? pictureFile(canvas, 'reps') : Promise.resolve(null)).then((file) => {
-      if (live) setDrawn({ text: shown.text, file });
+      if (live) setDrawn({ text: shown.text, file, hd: canvas?.height === STORY_HEIGHT });
     });
     return () => {
       live = false;
@@ -205,6 +205,7 @@ function Picture({ content }: { content: StoryContent }): ReactElement {
 
   return (
     <>
+      {drawn?.text === text && drawn.hd ? <p className="food__meta">{tStory('food.story.format')}</p> : null}
       <div ref={holder} role="img" aria-label={tStory('food.story.preview', { content: text })} />
       {failed ? <p role="alert">{tStory('food.story.unavailable')}</p> : null}
       {file && canShareFile(file) ? (

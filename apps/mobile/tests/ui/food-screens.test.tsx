@@ -306,7 +306,7 @@ describe('FoodEntryScreen', () => {
   const savedEntry = { ...entry(), journalDate: day };
   it('refuses to save an empty label form, shows the field problems and sends nothing', async () => {
     mockFood.saveFoodEntry = jest.fn(async () => ok(savedEntry));
-    await open(<FoodEntryScreen mode="label" date={day} />);
+    await open(<FoodEntryScreen mode="label" date={day} manual />);
     await fireEvent.press(await screen.findByRole('button', { name: t('food.form.save') }));
     expect(await screen.findByText(t('food.form.unitRequired'))).toBeTruthy();
     expect(mockFood.saveFoodEntry).not.toHaveBeenCalled();
@@ -356,7 +356,7 @@ describe('FoodEntryScreen', () => {
     expect(mockFood.saveFoodEntry).not.toHaveBeenCalled();
   });
   it('shows the energy of the portion from the label before saving', async () => {
-    await open(<FoodEntryScreen mode="label" date={day} />);
+    await open(<FoodEntryScreen mode="label" date={day} manual />);
     await fireEvent.changeText(await screen.findByLabelText(t('food.form.value')), '80');
     await fireEvent.press(screen.getByRole('radio', { name: t('food.unit.kcal') }));
     await fireEvent.press(screen.getByRole('radio', { name: t('food.basis.per100g') }));

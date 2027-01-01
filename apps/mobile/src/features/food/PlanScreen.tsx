@@ -37,7 +37,9 @@ import {
   Checkbox,
   ChoiceGroup,
   ConfirmDialog,
+  Chip,
   ErrorCaption,
+  Surface,
   ListRow,
   MenuButton,
   Screen,
@@ -46,8 +48,10 @@ import {
   TextField,
   useSubmitErrors,
   type SubmitAttempt,
+  useTheme,
 } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { confirmDiscard } from '../confirm-discard.ts';
 import {
@@ -77,6 +81,9 @@ type PlanItem = MealPlan['items'][number] | MealPlanItemInput;
 
 export function PlanScreen() {
   const { accountId, today, online } = useJournalContext();
+  const theme = useTheme();
+  // The day shown; null shows the whole week.
+  const [shownDay, setShownDay] = useState<(typeof PLAN_WEEKDAYS)[number] | null>(null);
   const weeks = usePlanWeeks(accountId);
   // The week the added meals belong to, kept so a save after Sunday midnight does not move them to the next week.
   const [addedWeek, setAddedWeek] = useState<CivilDate | null>(null);
@@ -199,7 +206,28 @@ export function PlanScreen() {
       ) : null}
       {data ? (
         <>
-          {PLAN_WEEKDAYS.map((weekday) => {
+          {items.length === 0 ? <AppText color="muted">{tPlan('food.plan.weekEmpty')}</AppText> : null}
+          {items.length > 0 ? (
+            <View
+              accessibilityLabel={tPlan('food.plan.days')}
+              style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}
+            >
+              <Chip
+                text={tPlan('food.plan.wholeWeek')}
+                selected={shownDay === null}
+                onPress={() => setShownDay(null)}
+              />
+              {PLAN_WEEKDAYS.map((weekday) => (
+                <Chip
+                  key={weekday}
+                  text={t(WEEKDAY_KEY[weekday])}
+                  selected={shownDay === weekday}
+                  onPress={() => setShownDay(weekday)}
+                />
+              ))}
+            </View>
+          ) : null}
+          {(items.length === 0 ? [] : shownDay === null ? PLAN_WEEKDAYS : [shownDay]).map((weekday) => {
             const day = t(WEEKDAY_KEY[weekday]);
             const meals = dayItems(items, data.slots, weekday);
             const nameOf = (item: PlanItem) =>
@@ -249,8 +277,9 @@ export function PlanScreen() {
               ) : null}
             </>
           ) : null}
-          {added.length === 0 && FEATURE_F_017 ? (
-            <>
+          {added.length === 0 && FEATURE_F_017 && (FEATURE_F_129 || FEATURE_F_112 || FEATURE_F_110) ? (
+            <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+              <AppText accessibilityRole="header">{tPlan('food.plan.new')}</AppText>
               {FEATURE_F_129 ? (
                 <TextButton label={tPlan('food.plan.generate.title')} onPress={foodRoutes.planNew} />
               ) : null}
@@ -260,7 +289,7 @@ export function PlanScreen() {
               {FEATURE_F_110 ? (
                 <TextButton label={tPlan('food.plan.training.title')} onPress={foodRoutes.planTraining} />
               ) : null}
-            </>
+            </Surface>
           ) : null}
           <Button
             label={tPlan('food.plan.save')}

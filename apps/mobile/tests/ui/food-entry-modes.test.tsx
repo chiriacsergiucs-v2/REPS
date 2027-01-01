@@ -172,12 +172,12 @@ describe('FoodEntryScreen nutrient fields', () => {
     await fireEvent.changeText(screen.getByLabelText(t('food.form.portion')), '150');
   };
   it('shows a field for each nutrient with its unit', async () => {
-    await open(<FoodEntryScreen mode="label" date={day} />);
+    await open(<FoodEntryScreen mode="label" date={day} manual />);
     await screen.findByLabelText(t('food.form.value'));
     for (const key of NUTRIENT_KEYS) expect(screen.getByLabelText(nutrientLabel(key))).toBeTruthy();
   });
   it('sends the entered nutrient value and leaves an empty one unknown', async () => {
-    await open(<FoodEntryScreen mode="label" date={day} />);
+    await open(<FoodEntryScreen mode="label" date={day} manual />);
     await fillBase();
     await fireEvent.changeText(screen.getByLabelText(nutrientLabel('fibre')), '4,5');
     await fireEvent.press(screen.getByRole('button', { name: t('food.form.save') }));
@@ -187,7 +187,7 @@ describe('FoodEntryScreen nutrient fields', () => {
     expect(JSON.stringify(sent)).not.toMatch(/"sugars[A-Za-z]*":"0"/);
   });
   it('refuses a nutrient value that is not a number and sends nothing', async () => {
-    await open(<FoodEntryScreen mode="label" date={day} />);
+    await open(<FoodEntryScreen mode="label" date={day} manual />);
     await fillBase();
     await fireEvent.changeText(screen.getByLabelText(nutrientLabel('fibre')), 'mult');
     await fireEvent.press(screen.getByRole('button', { name: t('food.form.save') }));

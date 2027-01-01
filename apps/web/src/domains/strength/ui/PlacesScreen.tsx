@@ -25,6 +25,9 @@ import {
   useFocusWhenLost,
   useToast,
   HeroImage,
+  useLeaveGuard,
+  afterDialogClosed,
+  DiscardConfirm,
 } from '../../../ui-kit/index.ts';
 import { readChosenPlace, saveChosenPlace } from './places.tsx';
 import { commandText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
@@ -101,6 +104,9 @@ function AddForm(props: { label: string; button: string; onSave: (text: string) 
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [box, refused] = useFocusRefusal<HTMLFormElement>();
+  // A typed name is not lost by leaving the screen: the person is asked first (G-051).
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  const release = useLeaveGuard(text.trim() !== '', (proceed) => setLeaving(() => proceed));
   const refuse = (message: string) => {
     setError(message);
     refused();
@@ -134,6 +140,19 @@ function AddForm(props: { label: string; button: string; onSave: (text: string) 
       <Button variant="primary" busy={busy} type="submit">
         {button}
       </Button>
+      <DiscardConfirm
+        open={leaving !== null}
+        onKeep={() => setLeaving(null)}
+        onDiscard={() => {
+          const proceed = leaving;
+          setLeaving(null);
+          if (proceed)
+            afterDialogClosed(() => {
+              release();
+              proceed();
+            });
+        }}
+      />
     </form>
   );
 }

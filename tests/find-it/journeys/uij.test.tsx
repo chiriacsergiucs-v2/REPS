@@ -11,6 +11,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
 import { resetWizard, type SaveFile } from '../../../apps/web/src/domains/transfer/index.ts';
 import { t } from '@reps/i18n';
+import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import type { CivilDate, Instant } from '@reps/shared/time';
 import {
@@ -163,6 +164,8 @@ describe.each(WIDTHS)('journeys at %i px', (width) => {
     const { user } = renderApp({ route: '/', width, account: CLIENT, data: { food } });
     await user.click(await screen.findByRole('button', { name: t('journal.addFood') }));
     await user.click(await screen.findByRole('link', { name: t('food.add.label') }));
+    // A new entry opens on Recente (drawn default); the label form is the Manual tab.
+    await user.click(await screen.findByRole('radio', { name: tFoodMarks('food.add.manual') }));
     await user.type(await screen.findByRole('textbox', { name: t('food.form.value') }), '60');
     await user.click(screen.getByRole('radio', { name: t('food.unit.kcal') }));
     await user.click(screen.getByRole('radio', { name: t('food.basis.per100g') }));

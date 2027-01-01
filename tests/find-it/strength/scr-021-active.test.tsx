@@ -8,6 +8,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
 import { addSet, newDraft, type Exercise } from '../../../apps/web/src/domains/strength/index.ts';
 import { t } from '@reps/i18n';
+import { tFinishStatus } from '@reps/i18n/w2strength';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import type { IanaZone, Instant } from '@reps/shared/time';
@@ -226,7 +227,10 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
       await screen.findByRole('heading', { level: 1, name: t('session.title', { date: '8 dec. 2026' }) }),
     ).toBeTruthy();
     // The toast is in the polite CMP-015 region (screens.md SCR-021: navigate with `replace`, then the toast).
-    expect(screen.queryByText(t('active.finished'))?.closest('[role="status"]')).toBeTruthy();
+    // F-059 is on (owner, 2027-01-01): the toast says the finish was confirmed.
+    expect(
+      screen.queryByText(tFinishStatus('strength.finish.pending.confirmed'))?.closest('[role="status"]'),
+    ).toBeTruthy();
   });
 
   test('UIAC-SCR021-10 T-021 D-426 a lost answer freezes the draft; Retry resends the same id and payload; one session', async () => {

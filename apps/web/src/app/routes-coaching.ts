@@ -11,6 +11,9 @@ import type { RouteDef } from './route-def.ts';
 /** RT-45 SCR-069 Trainer home (Task 761): reached from the link on SCR-030, never a navigation tab. */
 export const TRAINER_HOME_PATH = '/conexiuni/panou';
 
+/** SCR-042 One client's page. */
+export const clientPath = (relationshipId: string): string => `/conexiuni/client/${encodeURIComponent(relationshipId)}`;
+
 // SCR-126 trainer plans and assignments (Task 1021, F-011), under `/conexiuni` like the other trainer pages.
 export const PLANS_PATH = __FEATURE_F_020__ && __FEATURE_F_011__ ? '/conexiuni/planuri' : '';
 export const ASSIGNED_PATH = __FEATURE_F_020__ && __FEATURE_F_011__ ? '/conexiuni/antrenamente-primite' : '';

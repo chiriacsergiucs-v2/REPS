@@ -22,38 +22,39 @@ import {
   coachingQuestionnaire,
   type CoachingData,
   type CoachingQuestionnaire,
-} from '../domains/coaching/index.ts';
-import { clearHeldInvitation, consentData, dismissAccepted, type ConsentData } from '../domains/consent/index.ts';
+} from '@reps/domain-coaching';
+import { consentData, type ConsentData } from '@reps/domain-consent';
+import { clearHeldInvitation, dismissAccepted } from '../domains/consent/widgets.ts';
 import {
   foodData,
   foodReferenceReads,
   foodTrainerReads,
   type FoodData,
   type FoodTrainerReads,
-} from '../domains/food/index.ts';
+} from '@reps/domain-food';
 import {
   identityData,
   signInLinkData,
   type IdentityData,
   type Session,
   type SignInLinkData,
-} from '../domains/identity/index.ts';
+} from '@reps/domain-identity';
 import {
   strengthData,
   type ActivityServer,
   strengthTrainerReads,
   type StrengthData,
   type StrengthTrainerReads,
-} from '../domains/strength/index.ts';
+} from '@reps/domain-strength';
 import {
   clearImportSession,
   importSessionGeneration,
   keepResentImports,
   restoreSentImport,
   transferData,
-  type SaveFile,
   type TransferData,
-} from '../domains/transfer/index.ts';
+} from '@reps/domain-transfer';
+import type { SaveFile } from '../domains/transfer/index.ts';
 import { checkClientVersion, resendPendingCommands, type Send } from '@reps/backend';
 import { readCache } from '../platform/read-cache/index.ts';
 import type { AccountId } from '@reps/shared/ids';

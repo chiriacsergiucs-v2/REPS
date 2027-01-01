@@ -4,7 +4,7 @@
 // loading is a status, empty is its text, and an error shows "Încearcă din nou", which reads again. Add energy and the
 // plate calculator make no read when they mount, so they have no loading or error state of their own; the plate
 // calculator reads the saved equipment only when it is opened. The widgets render under the real services and router
-// with the in-memory fakes; the series read of the 7-day chart is replaced at the food domain index.
+// with the in-memory fakes; the series read of the 7-day chart is replaced at the food domain package.
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
@@ -35,7 +35,7 @@ import { CLIENT } from '../setup.tsx';
 import { ZONE } from '../strength/strength-render.tsx';
 
 const series = vi.hoisted(() => ({ getDailySeries: vi.fn(), getNutrientSeries: vi.fn() }));
-vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => ({
+vi.mock('@reps/domain-food', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   foodSeriesReads: series,
 }));

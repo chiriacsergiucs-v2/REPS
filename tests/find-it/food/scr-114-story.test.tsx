@@ -1,7 +1,7 @@
 // SCR-114 share a day or meal as an image (Task 473, F-137) at 390 and 1280 px: the default and the saved choice, save
 // on change, share where files can be shared and download otherwise, the consent gate and the day view's link. jsdom has
 // no canvas, so `getContext` records what is drawn and `toBlob` returns a PNG blob (as scr-063-picture.test.tsx).
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
 import { tStory } from '@reps/i18n/w2food';
@@ -162,5 +162,14 @@ describe.each(WIDTHS)('SCR-114 at %i px', (width) => {
     open(width, '/mancare');
     const link = await screen.findByRole('link', { name: tStory('food.story.open') });
     expect(link.getAttribute('href')).toMatch(/\/partajare\?data=2026-12-08$/);
+  });
+});
+
+describe('one way back (UI audit 2027-01-01)', () => {
+  test('the share screen draws no second link to the food day', async () => {
+    saved(null);
+    renderApp({ route: ROUTE, account: CLIENT, data: { food: fakeFood() } });
+    await screen.findByRole('heading', { level: 1, name: tStory('food.story.screenTitle') });
+    expect(within(screen.getByRole('main')).queryByRole('link', { name: t('food.day.title') })).toBeNull();
   });
 });

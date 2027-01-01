@@ -171,6 +171,7 @@ export function CatalogReport({
           ))
         : null}
       {status.kind === 'failed' ? <StatusBanner tone="error" message={status.message} /> : null}
+      <AppText color="muted">{tReport('food.scan.report.notice')}</AppText>
       <Button
         label={status.kind === 'failed' ? t('action.retry') : tReport('food.scan.report.send')}
         disabled={sending}

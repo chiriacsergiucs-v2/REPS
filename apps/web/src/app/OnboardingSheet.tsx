@@ -1,11 +1,13 @@
 // The new-account setup wizard: six steps and the blocked state, each skippable.
-// Nothing is written before the confirm of the last step; skipping and closing only record the wizard as seen (C-ID
+// The first run and the Account screen's re-run are the same sheet. Nothing is written before the confirm of the last step; skipping and closing only record the wizard as seen (C-ID
 // onboarding flag, Task 479). A skipped screening question counts as yes.
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import {
   aboutProblems,
   ACTIVITY_FACTORS,
   ACTIVITY_KEYS,
+  compareItem,
+  COMPARED,
   deriveWizard,
   EMPTY,
   EQUIPMENT,
@@ -18,8 +20,16 @@ import {
   TOTAL,
   WEEKDAYS,
   type Answers,
+  type Picks,
 } from '@reps/app-core/onboarding';
-import type { FailedId, PresetId, SetupOutcome, SetupPlan } from '@reps/app-core/onboarding-presets';
+import {
+  readExisting,
+  type Existing,
+  type FailedId,
+  type PresetId,
+  type SetupOutcome,
+  type SetupPlan,
+} from '@reps/app-core/onboarding-presets';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { t } from '@reps/i18n';
 import { tHealth } from '@reps/i18n/health';
@@ -39,6 +49,25 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
   const [busy, setBusy] = useState(false);
   // The result screen, and the plan it came from for a retry.
   const [result, setResult] = useState<(SetupOutcome & { plan: SetupPlan }) | null>(null);
+  // What the account already has, read on each arrival at the last step, and the picks against it.
+  const [existing, setExisting] = useState<Existing | 'failed' | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [picks, setPicks] = useState<Picks>({});
+  // The plan waiting for the warning that it replaces the week's meal plan.
+  const [confirming, setConfirming] = useState<SetupPlan | null>(null);
+  const accountId = account?.id ?? null;
+  const atPresets = index === TOTAL - 1;
+  useEffect(() => {
+    if (!accountId || !atPresets) return;
+    let live = true;
+    readExisting({ accountId, data, now: now() }).then(
+      (read) => live && setExisting(read),
+      () => live && setExisting('failed'),
+    );
+    return () => {
+      live = false;
+    };
+  }, [accountId, atPresets, attempt, data, now]);
   // "Previous" leaves with the first step, so each step change puts focus on the primary button.
   const primary = useRef<HTMLButtonElement>(null);
   const shown = useRef(index);
@@ -84,9 +113,25 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
     onDone();
   };
 
+  const read = existing === 'failed' ? null : existing;
+  // Without the read nothing could be compared, so the confirm waits for it.
+  const waiting = read === null && COMPARED.some((id) => available[id]);
   const confirm = async (): Promise<void> => {
-    if (busy) return;
-    await run(setupPlan(answers, wizard));
+    if (busy || waiting) return;
+    const plan = setupPlan(answers, wizard, read, picks);
+    if (plan.replace?.includes('meals')) return setConfirming(plan);
+    await run(plan);
+  };
+
+  const retryRead = (): void => {
+    setExisting(null);
+    setAttempt((n) => n + 1);
+  };
+  // Leaving the last step drops the read and the picks: the answers may change what is compared.
+  const back = (): void => {
+    setExisting(null);
+    setPicks({});
+    setIndex(index - 1);
   };
 
   const next = (): void => {
@@ -128,6 +173,35 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
     );
   }
 
+  if (confirming)
+    return (
+      <BottomSheet
+        open
+        title={t('onboarding.replacePlan.title')}
+        onClose={() => setConfirming(null)}
+        footer={
+          <>
+            <Button
+              variant="primary"
+              busy={busy}
+              onPress={() => {
+                if (busy) return;
+                setConfirming(null);
+                void run(confirming);
+              }}
+            >
+              {t('onboarding.replacePlan.confirm')}
+            </Button>
+            <Button variant="secondary" onPress={() => setConfirming(null)}>
+              {t('action.cancel')}
+            </Button>
+          </>
+        }
+      >
+        <Banner tone="info" text={t('onboarding.replacePlan.text')} />
+      </BottomSheet>
+    );
+
   const problems = checked ? aboutProblems(answers) : { age: false, height: false, weight: false };
   const chips = <T extends string | number>(
     legend: string,
@@ -153,11 +227,16 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
       onClose={skip}
       footer={
         <>
-          <Button variant="primary" buttonRef={primary} busy={busy} onPress={last ? () => void confirm() : next}>
+          <Button
+            variant="primary"
+            buttonRef={primary}
+            busy={busy || (last && waiting && existing !== 'failed')}
+            onPress={last ? () => void confirm() : next}
+          >
             {t(last ? 'onboarding.confirm' : index === 0 ? 'onboarding.start' : 'onboarding.next')}
           </Button>
           {index > 0 ? (
-            <Button variant="secondary" onPress={() => !busy && setIndex(index - 1)}>
+            <Button variant="secondary" onPress={() => !busy && back()}>
               {t('onboarding.previous')}
             </Button>
           ) : null}
@@ -362,9 +441,56 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
                   <Banner key={notice} tone="info" text={t(`onboarding.notice.${notice}`)} />
                 ))
               : null}
+            {waiting && existing === 'failed' ? (
+              <>
+                <Banner tone="error" alert text={t('onboarding.compare.failed')} />
+                <Button variant="secondary" onPress={retryRead}>
+                  {t('onboarding.retry')}
+                </Button>
+              </>
+            ) : waiting ? (
+              <p role="status">{t('onboarding.compare.loading')}</p>
+            ) : null}
             <div>
               {PRESETS.map((id) => {
                 const text = presetHint(id, answers, wizard);
+                const comparison = compareItem(id, answers, wizard, read);
+                if (comparison) {
+                  const item = t(`onboarding.preset.${id}`);
+                  const key = id as keyof Picks;
+                  return (
+                    <div key={id} className="onboarding__group">
+                      <h4>{item}</h4>
+                      <div className="onboarding__compare">
+                        {(['existing', 'suggested'] as const).map((side) => (
+                          <div key={side}>
+                            <p className="field__label">{t(`onboarding.compare.${side}`)}</p>
+                            <ul>
+                              {comparison[side].map((line, at) => (
+                                <li key={at}>{line}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                      {(id === 'meals' || id === 'workouts') && text ? <p>{text}</p> : null}
+                      {comparison.notes.map((note) => (
+                        <p key={note}>{note}</p>
+                      ))}
+                      {comparison.canPick ? (
+                        <ChoiceGroup
+                          legend={t('onboarding.compare.choice', { item })}
+                          value={picks[key] ?? 'keep'}
+                          options={[
+                            { value: 'keep', label: t('onboarding.compare.keep') },
+                            { value: 'suggested', label: t('onboarding.compare.take') },
+                          ]}
+                          onChange={(choice) => setPicks((current) => ({ ...current, [key]: choice }))}
+                        />
+                      ) : null}
+                    </div>
+                  );
+                }
                 return (
                   <Checkbox
                     key={id}

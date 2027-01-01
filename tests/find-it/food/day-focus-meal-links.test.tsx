@@ -63,7 +63,11 @@ describe.each(WIDTHS)('SCR-011 focus at %i px', (width) => {
   });
 
   const openMove = async (user: ReturnType<typeof open>['user']) => {
-    await waitFor(() => expect(screen.getByRole('link', { name: /Iaurt/ }).textContent).toContain('Mic dejun'));
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: /Iaurt/ }).closest('section')?.getAttribute('aria-label')).toBe(
+        'Mic dejun',
+      ),
+    );
     await user.click(screen.getByRole('button', { name: menuName('Iaurt') }));
     await user.click(screen.getByRole('menuitem', { name: tSlot('food.entry.slot.move') }));
     return within(screen.getByRole('group', { name: tSlot('food.entry.slot.moveName', { name: 'Iaurt' }) }));

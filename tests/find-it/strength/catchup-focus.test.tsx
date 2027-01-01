@@ -58,18 +58,28 @@ describe('SCR-021 focus', () => {
     await focused(() => screen.getByRole('heading', { level: 1, name: t('active.title') }));
   });
 
-  test('"Adaugă set" focuses the load field; closing the edit dialog returns to its opener', async () => {
-    const strength = fakeStrength();
-    startDraft(strength, [5]);
-    const { user } = open(strength);
-    await user.click(await screen.findByRole('button', { name: rowName('active.addSet') }));
-    await focused(() => screen.getByRole('textbox', { name: t('set.load') }));
-    const edit = screen.getByRole('button', { name: rowName('active.editSet') });
-    await user.click(edit);
-    const dialog = await screen.findByRole('dialog', { name: t('active.editSet') });
-    await user.click(within(dialog).getByRole('button', { name: t('action.close') }));
-    await focused(() => edit);
-  });
+  test.each([
+    [
+      'a touch screen',
+      390,
+      () => screen.getByRole('region', { name: t('active.setForm', { exercise: 'Genuflexiuni' }) }),
+    ],
+    ['a mouse', 1280, () => screen.getByRole('textbox', { name: t('set.load') })],
+  ] as const)(
+    '"Adaugă set" on %s focuses the form or its load field; closing the edit dialog returns to its opener',
+    async (_name, width, target) => {
+      const strength = fakeStrength();
+      startDraft(strength, [5]);
+      const { user } = renderStrength({ route: '/antrenamente/activ', width, strength });
+      await user.click(await screen.findByRole('button', { name: rowName('active.addSet') }));
+      await focused(target);
+      const edit = screen.getByRole('button', { name: rowName('active.editSet') });
+      await user.click(edit);
+      const dialog = await screen.findByRole('dialog', { name: t('active.editSet') });
+      await user.click(within(dialog).getByRole('button', { name: t('action.close') }));
+      await focused(() => edit);
+    },
+  );
 });
 
 describe('SCR-022 focus', () => {
@@ -156,15 +166,15 @@ describe('SCR-062 focus', () => {
     screen.getByRole('button', { name: t('a11y.itemAction', { action: t('action.edit'), item: kind }) });
   const add = () => screen.getByRole('button', { name: tActivity('activity.add') });
 
-  test('opening the form focuses its first field; "Anulează" returns to the button that opened it', async () => {
+  test('opening the form focuses its first field; closing the sheet returns to the button that opened it', async () => {
     const { user } = open();
     await user.click(await screen.findByRole('button', { name: tActivity('activity.add') }));
-    await focused(() => screen.getByLabelText(tActivity('activity.field.date')));
-    await user.click(screen.getByRole('button', { name: t('action.cancel') }));
+    await focused(() => screen.getByLabelText(tActivity('activity.field.kind')));
+    await user.click(screen.getByRole('button', { name: t('action.close') }));
     await focused(add);
     await user.click(edit('Înot'));
-    await focused(() => screen.getByLabelText(tActivity('activity.field.date')));
-    await user.click(screen.getByRole('button', { name: t('action.cancel') }));
+    await focused(() => screen.getByLabelText(tActivity('activity.field.kind')));
+    await user.click(screen.getByRole('button', { name: t('action.close') }));
     await focused(() => edit('Înot'));
   });
 

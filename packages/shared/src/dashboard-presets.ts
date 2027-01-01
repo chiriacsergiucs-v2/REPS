@@ -25,6 +25,8 @@ export const PRESETS: Readonly<Record<PresetId, readonly Slot[]>> = {
     ['workout_calendar', 'M'],
     ['exercise_progress', 'L'],
     ['estimated_1rm', 'S'],
+    // A fixed widget (`removable: false`): a layout without it is refused when the editor saves it.
+    ['workout_start', 'M'],
   ],
 };
 

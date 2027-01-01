@@ -7,7 +7,7 @@ import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, BackControl, Button, Screen } from '@reps/ui-native';
 import { useState } from 'react';
-import { FEATURE_F_008, FEATURE_F_101 } from '../feature-constants.ts';
+import { FEATURE_F_008, FEATURE_F_015, FEATURE_F_101 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
 import { CatalogSearch } from './CatalogSearch.tsx';
@@ -27,6 +27,13 @@ export function CatalogSearchScreen({ date, mealSlotId }: { date: CivilDate | nu
         onPick={setProduct}
         marks={FEATURE_F_008 && accountId !== null ? { accountId, online } : undefined}
       />
+      {FEATURE_F_015 ? (
+        <Button
+          variant="secondary"
+          label={t('food.scan.open')}
+          onPress={() => foodRoutes.scan(date ?? today, mealSlotId ?? undefined)}
+        />
+      ) : null}
       {FEATURE_F_101 ? (
         <Button variant="secondary" label={tFoodMarks('food.compare.title')} onPress={foodRoutes.compare} />
       ) : null}

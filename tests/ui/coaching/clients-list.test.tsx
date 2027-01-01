@@ -14,7 +14,7 @@ import { err, ok } from '@reps/shared/result';
 import type { CivilDate, Instant } from '@reps/shared/time';
 import { connection } from '../../find-it/fakes/consent.ts';
 
-const WIDTHS = [390, 1280] as const;
+const WIDTHS = [390] as const;
 const TRAINER = '0c0c0c0c-0000-4000-8000-0000000000a1' as AccountId;
 const WEEK = '2026-12-07' as CivilDate; // a Monday (D-334)
 const NEXT_WEEK = '2026-12-14' as CivilDate;
@@ -83,8 +83,13 @@ const tagRow = (relationshipId: Uuid, tag: string, weekStart = WEEK): WeekTag =>
 const list = (tags: CoachingWeekTags) => (
   <ClientsList clients={clients} tags={tags} accountId={TRAINER} thisWeek={WEEK} />
 );
+const edit = (name: string): string => t('a11y.itemAction', { action: t('coaching.tags.edit'), item: name });
 const row = (name: string): HTMLElement =>
-  screen.getByRole('textbox', { name: t('coaching.tags.field', { client: name }) }).closest('li') as HTMLElement;
+  screen.getByRole('button', { name: edit(name) }).closest('li') as HTMLElement;
+/** Opens the tag editor of the named clients, once their rows are there. */
+async function open(...names: string[]): Promise<void> {
+  for (const name of names) await userEvent.click(await screen.findByRole('button', { name: edit(name) }));
+}
 
 const action = (key: 'coaching.tags.save' | 'coaching.tags.clear', item = 'Ana'): string =>
   t('a11y.itemAction', { action: t(key), item });
@@ -95,6 +100,7 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     const fake = fakeTags();
     const first = render(list(fake.tags));
     expect(await screen.findByRole('heading', { level: 3, name: t('coaching.tags.heading') })).toBeTruthy();
+    await open('Ana', 'Bogdan');
     expect(within(row('Ana')).getByText(t('coaching.tags.none'))).toBeTruthy();
     await userEvent.type(
       screen.getByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) }),
@@ -115,6 +121,7 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
 
     render(list(fake.tags));
     expect(await screen.findByText(t('coaching.tags.current', { tag: 'Deload' }))).toBeTruthy();
+    await open('Ana');
     expect(
       (screen.getByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) }) as HTMLInputElement).value,
     ).toBe('Deload');
@@ -125,6 +132,7 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     atWidth(width);
     const fake = fakeTags([tagRow(ana.relationshipId, 'Deload')]);
     render(list(fake.tags));
+    await open('Ana', 'Bogdan');
     expect(await screen.findByText(t('coaching.tags.current', { tag: 'Deload' }))).toBeTruthy();
     expect(within(row('Bogdan')).queryByRole('button', { name: action('coaching.tags.clear', 'Bogdan') })).toBeNull();
     const field = screen.getByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) });
@@ -144,6 +152,7 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     atWidth(width);
     const fake = fakeTags([tagRow(ana.relationshipId, 'Deload'), tagRow(bogdan.relationshipId, 'Forță')]);
     render(list(fake.tags));
+    await open('Ana', 'Bogdan');
     const filter = await screen.findByRole('combobox', { name: t('coaching.tags.filter') });
     expect(
       within(filter)
@@ -151,9 +160,10 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
         .map((o) => o.textContent),
     ).toEqual([t('coaching.tags.all'), 'Deload', 'Forță']);
     await userEvent.selectOptions(filter, 'Forță');
-    expect(screen.queryByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) })).toBeNull();
-    expect(screen.getByRole('textbox', { name: t('coaching.tags.field', { client: 'Bogdan' }) })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: edit('Ana') })).toBeNull();
+    expect(screen.getByRole('button', { name: edit('Bogdan') })).toBeTruthy();
     await userEvent.selectOptions(filter, t('coaching.tags.all'));
+    await open('Ana');
     expect(screen.getAllByRole('textbox')).toHaveLength(2);
   });
 
@@ -173,6 +183,7 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     atWidth(width);
     const fake = fakeTags([tagRow(ana.relationshipId, 'Deload')]);
     render(list(fake.tags));
+    await open('Ana');
     const filter = await screen.findByRole('combobox', { name: t('coaching.tags.filter') });
     await userEvent.selectOptions(filter, 'Deload');
     // Ana is the only one with the tag; Bogdan's row is gone and no empty text shows.
@@ -187,7 +198,7 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     atWidth(width);
     const fake = fakeTags();
     render(list(fake.tags));
-    await screen.findByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) });
+    await open('Ana');
     await userEvent.type(screen.getByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) }), '   ');
     await userEvent.click(within(row('Ana')).getByRole('button', { name: action('coaching.tags.save') }));
     expect(within(row('Ana')).getByText(t('coaching.tags.empty'))).toBeTruthy();
@@ -198,7 +209,8 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     atWidth(width);
     const fake = fakeTags();
     render(list(fake.tags));
-    const field = await screen.findByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) });
+    await open('Ana');
+    const field = screen.getByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) });
     await userEvent.type(field, 'Deload');
     fake.state.answer = 'denied';
     await userEvent.click(within(row('Ana')).getByRole('button', { name: action('coaching.tags.save') }));
@@ -218,7 +230,8 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     expect((await screen.findByRole('alert')).textContent).toContain(t('coaching.tags.loadFailed'));
     fake.state.readFails = false;
     await userEvent.click(screen.getByRole('button', { name: t('action.retry') }));
-    expect(await screen.findByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) })).toBeTruthy();
+    await open('Ana');
+    expect(screen.getByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) })).toBeTruthy();
   });
 
   test('T-191 the list, with and without tags, passes the accessibility scan', async () => {

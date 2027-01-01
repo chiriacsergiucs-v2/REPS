@@ -36,9 +36,9 @@ describe.each(WIDTHS)('at most one solid button at %i px', (width) => {
     ['/mancare/tendinte', []],
     ['/istoric', []],
     ['/saptamana', []],
-    ['/progres', ['Adaugă mâncare']],
+    ['/progres', []],
     ['/cont', []],
-    ['/conexiuni', []],
+    ['/conexiuni', ['Invită un client']],
     ['/antrenamente/activitate', ['Adaugă activitate']],
     ['/antrenamente/locuri', []],
   ])('%s', async (route, expected) => {

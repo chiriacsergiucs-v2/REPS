@@ -27,10 +27,9 @@ describe.each(WIDTHS)('SCR-041 at %i px', (width) => {
   test('UIAC-SCR041-02 T-165 no pending item says sent, delivered, seen or opened', async () => {
     const consent = fakeConsent({ me: TRAINER.id, invitations: [invitation({ reissueCount: 2 })] });
     renderApp({ route: '/conexiuni/invitatii', width, account: TRAINER, data: { consent } });
-    expect(await screen.findByText(t('pending.status'))).toBeTruthy();
+    expect(await screen.findByText(t('pending.valid'))).toBeTruthy();
     expect(screen.getByText(/Creată pe 6 dec\. · 2 linkuri noi/)).toBeTruthy();
     expect(document.body.textContent ?? '').not.toMatch(/trimisă|livrată|văzută|deschisă/i);
-    expect(screen.getByText(t('pending.valid'))).toBeTruthy();
   });
 
   test('UIAC-SCR041-03 no pending invitation: "Nicio invitație în așteptare"', async () => {

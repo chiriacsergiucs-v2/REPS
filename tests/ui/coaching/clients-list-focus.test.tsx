@@ -56,6 +56,8 @@ const field = (name: string) => screen.getByRole('textbox', { name: t('coaching.
 const action = (key: 'coaching.tags.save' | 'coaching.tags.clear', item: string) =>
   screen.getByRole('button', { name: t('a11y.itemAction', { action: t(key), item }) });
 
+const edit = (item: string) => t('a11y.itemAction', { action: t('coaching.tags.edit'), item });
+
 describe('ClientsList focus', () => {
   test('clearing a tag focuses the row field', async () => {
     const user = userEvent.setup();
@@ -68,6 +70,7 @@ describe('ClientsList focus', () => {
       />,
     );
     await screen.findByText(t('coaching.tags.current', { tag: 'Deload' }));
+    await user.click(screen.getByRole('button', { name: edit('Ana') }));
     await user.click(action('coaching.tags.clear', 'Ana'));
     await waitFor(() => expect(screen.queryByText(t('coaching.tags.current', { tag: 'Deload' }))).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(field('Ana')));
@@ -84,12 +87,13 @@ describe('ClientsList focus', () => {
       />,
     );
     await user.selectOptions(await screen.findByRole('combobox', { name: t('coaching.tags.filter') }), 'Deload');
+    await user.click(screen.getByRole('button', { name: edit('Ana') }));
     await user.clear(field('Ana'));
     await user.type(field('Ana'), 'Volum');
     await user.click(action('coaching.tags.save', 'Ana'));
     await waitFor(() =>
       expect(screen.queryByRole('textbox', { name: t('coaching.tags.field', { client: 'Ana' }) })).toBeNull(),
     );
-    await waitFor(() => expect(document.activeElement).toBe(field('Bogdan')));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: edit('Bogdan') })));
   });
 });

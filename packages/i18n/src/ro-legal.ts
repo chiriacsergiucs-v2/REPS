@@ -38,6 +38,8 @@ export const roLegal = {
     'Supabase: baza de date și autentificarea. Datele sunt stocate într-o regiune din Uniunea Europeană.',
   'legal.recipients.host':
     'GitHub Pages: găzduiește fișierele aplicației și primește adresa IP a dispozitivului tău când aplicația se încarcă. Nu primește datele din jurnal.',
+  'legal.recipients.scanner':
+    'Google (ML Kit): în aplicația pentru Android, cititorul de coduri de bare îi trimite date de diagnostic și de utilizare: date despre dispozitiv și aplicație, un identificator al instalării, măsurători de performanță și coduri de eroare.',
   'legal.recipients.email': 'Furnizorul de e-mail pentru codurile de intrare în cont: în curs de alegere.',
   'legal.recipients.trainer': 'Antrenorul tău: doar categoriile pe care alegi să le partajezi.',
   'legal.retention.title': 'Cât timp păstrăm datele',
@@ -87,6 +89,7 @@ export const PRIVACY_DATA_KEYS = [
 export const PRIVACY_RECIPIENT_KEYS = [
   'legal.recipients.backend',
   'legal.recipients.host',
+  'legal.recipients.scanner',
   'legal.recipients.email',
   'legal.recipients.trainer',
 ] as const satisfies ReadonlyArray<keyof typeof roLegal>;

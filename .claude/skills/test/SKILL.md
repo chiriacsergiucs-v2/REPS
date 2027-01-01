@@ -39,7 +39,7 @@ harness of the level: Vitest node and jsdom (`vitest.config.ts`), find-it (`docs
 
 ## Checks
 
-`pnpm exec vitest related --run <changed files>`, `pnpm check:coverage`, `pnpm lint`, `pnpm typecheck`.
+`pnpm test:changed`, `pnpm check:coverage`, `pnpm lint`, `pnpm typecheck`.
 
 ## Gates enforced
 

@@ -98,3 +98,12 @@ sodium, vitamins and minerals with the EFSA value for the chosen age and sex and
 again to load them. Not compared: energy, protein, fats, carbohydrates, sugars and saturated fat; thiamin and niacin
 (per MJ); adult zinc (depends on phytate intake); iron for women aged 40 to 59 (menopause). Vitamin A (RE), folate (DFE)
 and vitamin K (K1) are shown with a note.
+
+## Store catalog: Mega Image (name-only rows; decision of 2027-01-01)
+
+- Sample of 50 product pages (one request per second, 2027-01-01): 0 carried a barcode; 36 stated energy per 100 g.
+  Rows are name-only (`gtin` null) and found by name search. Source value `mega_image`; source address is the product
+  page. Pages that state no energy are skipped, never stored as zero.
+- Terms: the site's "Termeni și condiții" reserve content and forbid reproduction without written consent. Owner accepted
+  the legal risk in writing on 2027-01-01 (legal item 61). Photos are not imported in this step.
+- Removal: `node scripts/ops/import-store-catalog.mjs --chain mega_image --remove` (dry run first).

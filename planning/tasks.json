@@ -50295,6 +50295,36 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1057,
+      "title": "Add Mega Image products to the food catalog by name: name-only rows from the chain's public pages, with a removal command",
+      "epic": 5,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [
+          61
+        ],
+        "acceptance": [
+          "Given a Mega Image product page that states energy, when the import runs, then a name-only row with source mega_image is stored.",
+          "Given a page that states no energy, when the import runs, then it is skipped and no zero is stored.",
+          "Given the site refuses a request, when the import runs, then it stops at once."
+        ],
+        "tests": []
+      },
+      "evidence": "Design: docs/superpowers/specs/2027-01-01-store-catalog-import-design.md. Plan: docs/superpowers/plans/2027-01-01-mega-image-import.md. Unit: tests/ci/import-store-catalog.test.ts 12 passing; pnpm test:unit 239 files, 2440 tests passing; static-checks all ok; docs:check 13 of 13; plan:check ok. Not run: supabase/tests/food_catalog_mega_image.sql and migration 20270101000200 (need the local stack, CI S3). Not run: the staging workflow (manual, needs REPS_DB_URL). Photos not in this task.",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner chose name-only Mega Image import after a 50-page sample: 0 barcodes, 36 with nutrition."
+        }
+      ],
+      "sources": [],
+      "was": [],
+      "alsoEpics": []
     }
   ]
 }

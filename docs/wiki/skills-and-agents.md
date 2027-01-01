@@ -25,6 +25,21 @@ skill, a subagent, a model or an effort level, or use the issue tracker or an ex
 In the Claude app, use Opus for work spanning several packages or an ADR and Sonnet for single-file fixes and reviews.
 Keep the default effort; raise it one level only for a hard task, then lower it again.
 
+## Haiku workers
+
+Owner instruction 2027-01-01. Repository-owned agents `.claude/agents/explore.md` (overrides the built-in `Explore`) and
+`builder.md` run on Haiku; `code-reviewer` (Sonnet) reviews. Try one agent, or lower effort, before delegating.
+
+- Delegate independent searches and small checkable changes. Keep one writer on coupled files.
+- A brief has: **Goal**, **Files**, **Done when** (a command), **Out of scope**.
+- The orchestrator reruns "Done when" before it accepts the work; a status line is only a claim.
+- Failure ladder: one narrower brief with the error attached, then `typescript-pro` or `debugger` (Sonnet), then ask the
+  owner.
+- `.claude/hooks/agent-gate.mjs` refuses a generic subagent without a model; `stop-check.mjs` checks the builder's changed
+  files and related unit tests before it may stop; UI tests belong in "Done when".
+- After the first runs, confirm in the transcripts that workers ran on Haiku
+  ([claude-code#100082](https://github.com/anthropics/claude-code/issues/100082)).
+
 ## Agent skills
 
 ### Issue tracker

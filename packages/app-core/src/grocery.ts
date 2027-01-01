@@ -1,5 +1,5 @@
 // Grocery list helpers the web and the Expo app share (ADR-041; F-118).
-import type { GroceryItem, GroceryUnit } from '@reps/domain-food';
+import type { GroceryItem, GrocerySave, GroceryUnit } from '@reps/domain-food';
 import { pluralText, t } from '@reps/i18n';
 import { measuredAmount } from '@reps/i18n/food-keys';
 import { tGrocery } from '@reps/i18n/food-grocery';
@@ -33,4 +33,14 @@ export function groceryQuantityText({ quantity, unit }: GroceryItem): string {
     case 'l':
       return `${amount} ${tGrocery('food.grocery.l')}`;
   }
+}
+
+// A replacement starts unchecked. Only offer it for outstanding items.
+export function groceryLineSave(
+  item: GroceryItem | null,
+  line: Pick<GroceryItem, 'quantity' | 'unit'> & { label: string },
+): GrocerySave | null {
+  if (!item) return { add: [line] };
+  if (item.checked) return null;
+  return { removeIds: [item.id], add: [item.recipeId ? { ...line, recipeId: item.recipeId } : line] };
 }

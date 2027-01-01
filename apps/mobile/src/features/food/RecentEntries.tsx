@@ -3,7 +3,7 @@ import { foodRecent } from '@reps/domain-food';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button } from '@reps/ui-native';
+import { AppText, List, ListRow } from '@reps/ui-native';
 import { useCallback } from 'react';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes } from '../routes.ts';
@@ -19,13 +19,12 @@ export function RecentEntries({ today, date, meal }: { today: CivilDate; date: C
   if (load.status === 'error') return <RetryBlock error={load.error} onRetry={reload} />;
   if (load.value.length === 0) return <AppText color="muted">{tFoodMarks('food.add.recentNone')}</AppText>;
   return (
-    <>
+    <List>
       {load.value.map((entry) => (
-        <Button
+        <ListRow
           key={entry.id}
-          variant="secondary"
-          label={[
-            entryName(entry),
+          title={entryName(entry)}
+          subtitle={[
             portionText(entry),
             energyText(entry.energyValue, entry.energyUnit),
             shortDate(entry.journalDate, today),
@@ -35,6 +34,6 @@ export function RecentEntries({ today, date, meal }: { today: CivilDate; date: C
           onPress={() => foodRoutes.copy(entry.id, { date, ...(meal ? { meal } : {}) })}
         />
       ))}
-    </>
+    </List>
   );
 }

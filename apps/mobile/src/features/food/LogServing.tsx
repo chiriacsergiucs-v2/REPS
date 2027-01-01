@@ -6,12 +6,12 @@ import { t, type MessageKey } from '@reps/i18n';
 import {
   foodData,
   validateFoodEntryInput,
-  type FoodEntryInput,
+  type FoodEntryRevision,
   type FoodError,
   type PersonalFood,
   type Serving,
 } from '@reps/domain-food';
-import type { AccountId } from '@reps/shared/ids';
+import type { AccountId, Uuid } from '@reps/shared/ids';
 import type { CivilDate, IanaZone } from '@reps/shared/time';
 import { Button, TextField } from '@reps/ui-native';
 import { useState } from 'react';
@@ -22,19 +22,30 @@ import { useHeldCommand } from './use-held-command.ts';
 
 const failMessage = (error: CommandError<FoodError>): MessageKey => baseCommandMessage(error) ?? 'error.generic';
 
-type LogProps = { food: PersonalFood; accountId: AccountId; online: boolean; today: CivilDate; zone: IanaZone };
+type LogProps = {
+  food: PersonalFood;
+  accountId: AccountId;
+  online: boolean;
+  today: CivilDate;
+  zone: IanaZone;
+  mealSlotId?: Uuid | null;
+};
 
 /** The one way an entry is made from an own food and an amount of it; `sourceId` keys the held command. */
-function useLogPortion({ food, accountId, online, today, zone }: LogProps, sourceId: string, onSaved: () => void) {
-  const held = useHeldCommand<FoodEntryInput, FoodError>({
-    key: pendingKey(accountId, 'food_save_entry', sourceId, today),
+function useLogPortion(
+  { food, accountId, online, today, zone, mealSlotId }: LogProps,
+  sourceId: string,
+  onSaved: () => void,
+) {
+  const held = useHeldCommand<FoodEntryRevision, FoodError>({
+    key: pendingKey(accountId, 'food_save_entry', sourceId, today, ...(mealSlotId ? [mealSlotId] : [])),
     send: (input, operationId) => foodData.saveFoodEntry(input, { operationId, accountId }),
     failMessage,
     savedKey: 'food.saved',
     onSaved,
   });
 
-  const checkedInput = (amount: string): FoodEntryInput | null => {
+  const checkedInput = (amount: string): FoodEntryRevision | null => {
     const checked = validateFoodEntryInput({
       personalFoodId: food.id,
       foodName: food.name,
@@ -67,7 +78,7 @@ function useLogPortion({ food, accountId, online, today, zone }: LogProps, sourc
       held.setMessage({ tone: 'error', text: t('error.offlineWrite') });
       return null;
     }
-    return checked.value;
+    return mealSlotId ? { ...checked.value, mealSlotId } : checked.value;
   };
 
   return { ...held, checkedInput };

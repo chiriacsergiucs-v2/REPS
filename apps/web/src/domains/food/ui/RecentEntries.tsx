@@ -18,9 +18,11 @@ export interface RecentEntriesProps {
   recent: FoodRecent;
   today: CivilDate;
   onPick(entry: FoodEntry): void;
+  /** The quick rows of the search tab: a "+" after each row. */
+  quick?: boolean;
 }
 
-export function RecentEntries({ recent, today, onPick }: RecentEntriesProps): ReactElement {
+export function RecentEntries({ recent, today, onPick, quick = false }: RecentEntriesProps): ReactElement {
   const read = useCallback(() => recent.getRecentEntries(), [recent]);
   const [load, reload] = useLoad(read);
   if (load.status === 'loading') return <LoadingState rows={3} />;
@@ -33,7 +35,12 @@ export function RecentEntries({ recent, today, onPick }: RecentEntriesProps): Re
     <ul className="food__list" aria-label={tFoodMarks('food.add.recentList')}>
       {load.value.map((entry, index) => (
         <li key={entry.id}>
-          <Button variant="text" onPress={() => onPick(entry)} accessibleName={names[index] ?? ''}>
+          <Button
+            variant="text"
+            onPress={() => onPick(entry)}
+            accessibleName={names[index] ?? ''}
+            {...(quick ? { icon: 'plus' as const } : {})}
+          >
             {entryName(entry)}
           </Button>
           <span className="food__meta">

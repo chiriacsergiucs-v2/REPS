@@ -4,7 +4,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(10);
+select plan(11);
 
 create function tap.save_food(p_sub uuid, p_op uuid) returns jsonb language sql as $$
   select tap.call(p_sub, format('select public.food_save_personal_food(%L::uuid, %L::jsonb)', p_op,
@@ -46,6 +46,11 @@ select tap.call(:c3, format('select public.food_save_recipe(gen_random_uuid(), %
     'ingredients', jsonb_build_array(jsonb_build_object('foodId', tap.live_food(:c3), 'grams', '100')))));
 select is(tap.drop_food(:c3, gen_random_uuid(), tap.live_food(:c3), 1) #>> '{error,code}', 'in_use',
   'a food a recipe names is kept');
+
+select tap.save_food(:c4, gen_random_uuid());
+select tap.call(:c4, 'select public.identity_withdraw_health_consent(gen_random_uuid())');
+select is(tap.drop_food(:c4, gen_random_uuid(), tap.live_food(:c4), 1) #>> '{value,id}' is not null, true,
+  'the owner deletes after withdrawing the health consent');
 
 select * from finish();
 rollback;

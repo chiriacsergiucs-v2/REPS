@@ -23,6 +23,7 @@ import {
   TextField,
   useDiscardGuard,
   useFocusRefusal,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import { DayTotalsLines } from './FoodDayScreen.tsx';
 import { energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
@@ -101,9 +102,12 @@ export function SavedMealScreen(props: SavedMealScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('food.savedMeal.title')}
-      </h1>
+      <div className="screen-header">
+        <h1 tabIndex={-1} className="screen__title">
+          {t('food.savedMeal.title')}
+        </h1>
+        <HeroImage art="mese-salvate" variant="thumb" />
+      </div>
       <section ref={logBox} aria-label={t('food.savedMeal.title')}>
         <TextField
           type="date"

@@ -83,6 +83,38 @@
   background: var(--surface-200);
   box-shadow: var(--card-shadow);
 }
+/* Watercolor: every top block of a food screen is a card (ADR-062). */
+.food > section:not(.food__group),
+.food > form,
+.report > :is(section, article) {
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.food > section:empty {
+  display: none;
+}
+.food__summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.food__preview {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--brand-tint);
+}
+@media print {
+  .report > :is(section, article) {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
 /* The day's totals card holds nothing until they are read. */
 .food__section:empty {
   display: none;

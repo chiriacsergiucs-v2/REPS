@@ -4,7 +4,7 @@
 // data stays in memory, ADR-011); the device draft is kept (F-001 E2).
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
-import { ConfirmDialog, ReadError } from '../../../ui-kit/index.ts';
+import { ConfirmDialog, ListRow, ReadError } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
 import { AccountPanel } from './AccountPanel.tsx';
 import { AppearanceSection } from './AppearanceSection.tsx';
@@ -32,11 +32,14 @@ export interface AccountScreenProps {
   restAlert?: boolean;
   /** The health consent section (WP-065, AC-F001-07); absent when the shell does not pass it. */
   consent?: Omit<ConsentSectionProps, 'identity'>;
+  /** Shows the setup wizard again; passed only with the health consent. */
+  onSetup?: (() => void) | undefined;
 }
 
 export function AccountScreen(props: AccountScreenProps): ReactElement {
   const { identity, sessionEmail, links, onSignOut, draftOnDevice, consent, adminHref, accentSection, restAlert } =
     props;
+  const { onSetup } = props;
   const [admin, setAdmin] = useState(false);
   const [warn, setWarn] = useState(false);
   const [email, setEmail] = useState<string | null>(sessionEmail || null);
@@ -105,6 +108,7 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
           })()
         }
       >
+        {onSetup ? <ListRow title={t('onboarding.again')} onPress={onSetup} /> : null}
         <AppearanceSection />
         {accentSection}
         {restAlert ? <RestAlertSetting /> : null}

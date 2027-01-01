@@ -21,6 +21,19 @@ jest.mock('../../src/platform/journal.ts', () => ({
     run('22222222-2222-4222-8222-222222222222'),
 }));
 
+jest.mock('@reps/app-core/onboarding-presets', () => ({
+  ...jest.requireActual('@reps/app-core/onboarding-presets'),
+  readExisting: jest.fn(async () => ({
+    accountId: 'a',
+    goals: [],
+    water: [{ nutrient: 'water', amount: '1500', unit: 'ml', weekday: null }],
+    plan: null,
+    slots: [],
+    routines: [],
+    days: [],
+  })),
+}));
+
 import { OnboardingSheet } from '../../src/features/onboarding/OnboardingSheet.tsx';
 
 const markOnboardingSeen = jest.fn(async () => ok({} as never));
@@ -48,4 +61,16 @@ it('shows the blocked state after a yes to the health screening', async () => {
   for (let step = 1; step < 5; step++) await press(t('onboarding.next'));
   expect(await screen.findByText(t('onboarding.blocked'))).toBeTruthy();
   expect(markOnboardingSeen).not.toHaveBeenCalled();
+});
+
+it('compares an existing water target with the suggestion, keeping it by default', async () => {
+  await open();
+  await fireEvent.press(await screen.findByRole('radio', { name: t('onboarding.no') }));
+  await press(t('onboarding.start'));
+  await fireEvent.press(await screen.findByRole('radio', { name: t('onboarding.sex.male') }));
+  await fireEvent.changeText(screen.getByLabelText(t('onboarding.age')), '30');
+  await fireEvent.changeText(screen.getByLabelText(t('onboarding.weight')), '80');
+  for (let step = 1; step < 5; step++) await press(t('onboarding.next'));
+  expect(await screen.findByText(t('onboarding.compare.water', { amount: '1500' }))).toBeTruthy();
+  expect(screen.getByRole('radio', { name: t('onboarding.compare.keep') })).toBeChecked();
 });

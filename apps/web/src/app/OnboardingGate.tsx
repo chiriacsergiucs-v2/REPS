@@ -6,7 +6,9 @@ import { DropOnError } from './DropOnError.tsx';
 import { useHealthConsent } from './HealthConsent.tsx';
 import { useServices } from './services.tsx';
 
-const OnboardingSheet = lazy(() => import('./OnboardingSheet.tsx').then((m) => ({ default: m.OnboardingSheet })));
+export const OnboardingSheet = lazy(() =>
+  import('./OnboardingSheet.tsx').then((m) => ({ default: m.OnboardingSheet })),
+);
 
 export function OnboardingGate({ children }: { children: ReactNode }): ReactElement | null {
   const { account, data } = useServices();

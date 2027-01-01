@@ -50342,6 +50342,10 @@
         {
           "date": "2027-01-01",
           "note": "Built on the web and the phone app (shared rules in packages/app-core), with the kg or lb choice, cycle question, water and workout reminder kinds and phone routines screen and deletion; every existing account gets the wizard once (owner 2027-01-01). Not merged; not run on a device. Not built: reminder delivery for any kind, profile editing after the wizard, routine editor. No professional review of the calorie rule, meal plan portions or programs. Playwright spec changed but not run."
+        },
+        {
+          "date": "2027-01-01",
+          "note": "Owner request: Account entry to show the wizard again (kept in production) and a side by side pick of existing vs suggested calories, water, week meal plan and workouts; keep existing by default, a trainer goal is shown only. Built on web and phone; replacing a meal plan also removes its locked items. Not checked at 390 px or on a device."
         }
       ],
       "was": [],

@@ -1239,3 +1239,5 @@ or layout are FLOW 05 work on top of the listed contract.
 None: all 137 ACs map to at least one contract. One is covered but cannot pass until an open item is resolved
 (AC-F060-04: OPEN-312; AC-F020-06 and AC-F067-02 were blocked by OPEN-305, answered 2026-12-14, D-462). Two are measurement tests rather than pass/fail behaviour
 (AC-F014-07, AC-F018-07), as FLOW 03 recorded.
+
+- 2027-01-01 (Task 1057): `food_apply_plan_template` takes an optional `replaceRevision`: with the current week plan's revision it replaces that plan, locked items included (migration 20270101180000).

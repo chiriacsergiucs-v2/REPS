@@ -1,5 +1,6 @@
 // What the setup wizard writes on confirm, for both apps: the body profile, the chosen preferences and the ticked presets.
-// Nothing that already exists is overwritten (a trainer's goals included) and is answered as skipped; each part runs on
+// Nothing that already exists is overwritten unless the plan names it in `replace` (the athlete's pick in the comparison;
+// never a trainer's goal, plan or routine); what is kept without a pick is answered as skipped. Each part runs on
 // its own, and one that fails is named, so that it can be run again. A separate export, loaded with the wizard only, so
 // the adapters stay out of the web start chunk (D-481). The pending-command runner and the dashboard registry are the
 // app's own, so both are passed in (ADR-041: backend types only here).
@@ -16,6 +17,9 @@ import {
   foodPlans,
   foodPlanTemplates,
   type FoodData,
+  type FoodGoal,
+  type MealSlot,
+  type NutrientTarget,
   type FoodMealSlots,
   type FoodPlans,
   type FoodPlanTemplates,
@@ -30,6 +34,9 @@ import {
   strengthData,
   STYLE_REST_SECONDS,
   type EquipmentTagServer,
+  type Routine,
+  type RoutineLine,
+  type ScheduleDay,
   type RoutineServer,
   type ScheduleServer,
   type ScheduleWeekday,
@@ -52,7 +59,7 @@ export type SetupClients = {
   routines: Pick<RoutineServer, 'listRoutines' | 'saveRoutine'>;
   schedule: Pick<ScheduleServer, 'readWeekSchedule' | 'saveScheduleDay'>;
   places: Pick<EquipmentTagServer, 'locations' | 'createLocation' | 'setLocationEquipment'>;
-  plans: Pick<FoodPlans, 'listPlans'>;
+  plans: Pick<FoodPlans, 'listPlans' | 'listItemEnergy'>;
   catalog: typeof searchExerciseCatalog;
   equipment: Pick<StrengthData, 'equipment' | 'saveEquipment'>;
   cycle?: Pick<HealthData, 'giveConsent'>;
@@ -73,6 +80,8 @@ export const backendSetupClients: SetupClients = {
 export type PresetId =
   'calories' | 'meals' | 'workouts' | 'water' | 'reminders' | 'waterReminder' | 'workoutReminder' | 'dashboard';
 export type FailedId = PresetId | 'profile' | 'units' | 'places' | 'cycle';
+/** The items the wizard compares with what the account already has. */
+export type CompareId = 'calories' | 'water' | 'meals' | 'workouts';
 export type SetupOutcome = { failed: FailedId[]; skipped: FailedId[] };
 
 export type ReminderPlan = {
@@ -86,7 +95,8 @@ export type ReminderPlan = {
 export type SetupPlan = {
   profile: BodyProfileInput;
   calories?: { targets: WizardTargets; unit: 'kcal' | 'kJ' };
-  meals?: { goal: WizardGoal; perDay: 3 | 4 | 5; targetKcal: Decimal };
+  /** `replaceRevision`: the current week's plan the athlete chose to replace, at the revision compared. */
+  meals?: { goal: WizardGoal; perDay: 3 | 4 | 5; targetKcal: Decimal; replaceRevision?: number };
   workouts?: {
     program: StarterProgram;
     style: keyof typeof STYLE_REST_SECONDS;
@@ -101,13 +111,15 @@ export type SetupPlan = {
   water?: number;
   reminders?: ReminderPlan[];
   dashboard?: 'daily' | 'training';
+  /** Existing items the athlete chose to replace with the suggestion. */
+  replace?: CompareId[];
 };
 
 /** Energy in the chosen unit, whole (1 kcal = 4.184 kJ). */
 export const energyIn = (kcal: Decimal, unit: 'kcal' | 'kJ'): Decimal =>
   unit === 'kcal' ? kcal : divideRounded(multiplyDecimals(kcal, '4.184' as Decimal), '1' as Decimal, 0);
 
-const mealLabels = (perDay: 3 | 4 | 5): string[] => {
+export const mealLabels = (perDay: 3 | 4 | 5): string[] => {
   const [breakfast, lunch, dinner] = [
     t('onboarding.meal.breakfast'),
     t('onboarding.meal.lunch'),
@@ -117,6 +129,10 @@ const mealLabels = (perDay: 3 | 4 | 5): string[] => {
   if (perDay === 4) return [breakfast, lunch, t('onboarding.meal.snack'), dinner];
   return [breakfast, t('onboarding.meal.snack1'), lunch, t('onboarding.meal.snack2'), dinner];
 };
+
+/** A plan goes into the account's slots only when they are the same meals: slots hold the journal, never renamed. */
+export const slotsFit = (slots: readonly Pick<MealSlot, 'label'>[], labels: readonly string[]): boolean =>
+  slots.length === labels.length && slots.every((slot, index) => slot.label === labels[index]);
 
 function value<T, E>(result: Result<T, E>): T {
   if (!result.ok) throw result.error;
@@ -146,6 +162,90 @@ export type SetupContext = {
   /** The client-home widget types of this build, read only when the dashboard preset runs. */
   homeRegistry(): Promise<WidgetRegistry>;
 };
+
+/** What the account already has of the four compared items. */
+export type Existing = {
+  accountId: AccountId;
+  /** The goals the account sees, its own and a trainer's, newest start first. */
+  goals: FoodGoal[];
+  /** The water targets, the one in force first for each weekday. */
+  water: NutrientTarget[];
+  /** The current week's meal plan. */
+  plan: {
+    revision: number;
+    source: string;
+    items: number;
+    days: number;
+    meals: string[];
+    /** Null when a planned item has no energy value. */
+    kcalPerDay: number | null;
+  } | null;
+  slots: MealSlot[];
+  routines: Routine[];
+  days: ScheduleDay[];
+};
+
+export async function readExisting({
+  accountId,
+  data,
+  now,
+}: Pick<SetupContext, 'accountId' | 'data' | 'now'>): Promise<Existing> {
+  const clients = data.setup ?? backendSetupClients;
+  const weekStart = mondayOf(civilDateAt(now, data.zone ?? deviceZone()));
+  const [goals, targets, plans, slots, routines, week] = await Promise.all([
+    data.food.getGoals(),
+    data.food.getNutrientTargets({ accountId }),
+    clients.plans.listPlans({ accountId, weekStart }),
+    clients.mealSlots.listMealSlots({ accountId }),
+    clients.routines.listRoutines(),
+    clients.schedule.readWeekSchedule(weekStart),
+  ]);
+  const mealSlots = value(slots);
+  const found = value(plans)[0];
+  let plan: Existing['plan'] = null;
+  if (found) {
+    const energy = value(await clients.plans.listItemEnergy({ accountId, planId: found.id }));
+    const days = new Set(found.items.map((item) => item.weekday)).size;
+    const known = energy.length > 0 && energy.every((item) => item.energyValue !== null);
+    const total = energy.reduce(
+      (sum, item) => sum + Number(item.energyValue) / (item.energyUnit === 'kJ' ? 4.184 : 1),
+      0,
+    );
+    const used = new Set(found.items.map((item) => item.mealSlotId));
+    plan = {
+      revision: found.revision,
+      source: found.source,
+      items: found.items.length,
+      days,
+      meals: mealSlots.filter((slot) => used.has(slot.id)).map((slot) => slot.label),
+      kcalPerDay: known && days > 0 ? Math.round(total / days) : null,
+    };
+  }
+  return {
+    accountId,
+    goals: value(goals),
+    water: value(targets).filter((target) => target.nutrient === 'water'),
+    plan,
+    slots: mealSlots,
+    routines: value(routines),
+    days: value(week).days,
+  };
+}
+
+/** A routine with exactly this session's lines, so that a retry does not save it twice. */
+const sameLines = (lines: readonly RoutineLine[], session: StarterProgram['sessions'][number]): boolean =>
+  lines.length === session.exercises.length &&
+  session.exercises.every((exercise, index) => {
+    const line = lines[index];
+    return (
+      line?.exerciseName === exercise.name &&
+      line.targetSets === exercise.sets &&
+      line.repsLow === exercise.min &&
+      line.repsHigh === exercise.max &&
+      line.restSeconds === exercise.restSeconds &&
+      (line.hold ?? false) === (exercise.hold ?? false)
+    );
+  });
 
 /** `only` limits a retry to the parts that failed. */
 export async function applySetup(
@@ -198,6 +298,7 @@ export async function applySetup(
   });
 
   const { calories, meals, workouts, places, water, reminders, dashboard, massUnit, cycle } = plan;
+  const replacing = (id: CompareId) => plan.replace?.includes(id) ?? false;
   if (cycle)
     await attempt('cycle', async () => {
       const consent = clients.cycle ?? cycleClient;
@@ -220,7 +321,10 @@ export async function applySetup(
 
   if (calories)
     await attempt('calories', async () => {
-      if (value(await data.food.getGoals()).length > 0) return void skipped.add('calories');
+      const goals = value(await data.food.getGoals());
+      // A trainer's goal is never replaced; the athlete's own only when picked.
+      if (goals.some((goal) => goal.setBy !== goal.clientId) || (goals.length > 0 && !replacing('calories')))
+        return void skipped.add('calories');
       const { kcal, proteinG, fatG, carbsG } = calories.targets;
       const input = {
         energy: { value: energyIn(kcal, calories.unit), unit: calories.unit },
@@ -235,16 +339,30 @@ export async function applySetup(
   if (water !== undefined)
     await attempt('water', async () => {
       const targets = value(await data.food.getNutrientTargets({ accountId }));
-      if (targets.some((target) => target.nutrient === 'water')) return void skipped.add('water');
-      const input = { nutrient: 'water', amount: String(water) as Decimal, unit: 'ml', effectiveFrom: today } as const;
-      await send(['water'], input, (o) => data.food.saveNutrientTarget(input, o));
+      const stored = targets.filter((target) => target.nutrient === 'water');
+      if (stored.length > 0 && !replacing('water')) return void skipped.add('water');
+      // A weekday's own target wins over the daily one, so a replaced weekday gets the new amount too.
+      for (const weekday of new Set([null, ...stored.map((target) => target.weekday)])) {
+        const input = {
+          nutrient: 'water',
+          amount: String(water) as Decimal,
+          unit: 'ml',
+          effectiveFrom: today,
+          ...(weekday === null ? {} : { weekday }),
+        } as const;
+        await send(['water', ...(weekday === null ? [] : [String(weekday)])], input, (o) =>
+          data.food.saveNutrientTarget(input, o),
+        );
+      }
     });
 
   if (meals)
     await attempt('meals', async () => {
-      // A week that already has a plan keeps it (ADR-048) and its meal slots.
+      // A week that already has a plan keeps it (ADR-048) unless the athlete picked the replacement.
       const weekStart = mondayOf(today);
-      if (value(await clients.plans.listPlans({ accountId, weekStart })).length > 0) return void skipped.add('meals');
+      const replace = replacing('meals');
+      if (!replace && value(await clients.plans.listPlans({ accountId, weekStart })).length > 0)
+        return void skipped.add('meals');
       const template = value(await clients.planTemplates.listPlanTemplates()).find(
         (found) => found.goal === meals.goal && found.meals === meals.perDay,
       );
@@ -253,9 +371,10 @@ export async function applySetup(
       const labels = mealLabels(meals.perDay);
       let slots = value(await clients.mealSlots.listMealSlots({ accountId }));
       // The command seeds its own names on first use. A retry may find that seed left by this run's failed rename.
-      const untouched = slots.length === 0 || (only !== undefined && slots.every((slot) => slot.revision === 1));
+      const untouched =
+        slots.length === 0 || (!replace && only !== undefined && slots.every((slot) => slot.revision === 1));
       // Slots the account already has are never changed: a plan goes into them only when they are the same meals.
-      const same = slots.length === labels.length && slots.every((slot, index) => slot.label === labels[index]);
+      const same = slotsFit(slots, labels);
       if (!untouched && !same) return void skipped.add('meals');
       if (slots.length === 0)
         slots = (await send(['slots', 'seed'], {}, (o) => clients.mealSlots.saveMealSlots({}, o))).slots;
@@ -269,7 +388,14 @@ export async function applySetup(
         };
         await send(['slots'], input, (o) => clients.mealSlots.saveMealSlots(input, o));
       }
-      const input = { templateId: template.id, weekStart, entryZone: zone, targetKcal: meals.targetKcal };
+      const { targetKcal, replaceRevision } = meals;
+      const input = {
+        templateId: template.id,
+        weekStart,
+        entryZone: zone,
+        targetKcal,
+        ...(replaceRevision === undefined ? {} : { replaceRevision }),
+      };
       const applied = await runWithPending(pendingKey(accountId, 'setup', 'plan'), input, (operationId) =>
         clients.planTemplates.applyPlanTemplate(input, { operationId, accountId }),
       );
@@ -282,18 +408,43 @@ export async function applySetup(
     await attempt('workouts', async () => {
       const names = workouts.program.sessions.map((session) => t(`onboarding.routine.${session.template}`));
       const existing = value(await clients.routines.listRoutines());
+      const replace = replacing('workouts');
       // Routines that are not this program's are the account's own. Some of its own are an earlier, unfinished run.
-      if (existing.some((routine) => !names.includes(routine.name))) return void skipped.add('workouts');
+      if (!replace && existing.some((routine) => !names.includes(routine.name))) return void skipped.add('workouts');
+
+      const reschedule = async (routine: Routine, weekday: ScheduleWeekday | null) => {
+        const lines = routine.lines.map(({ exerciseId, targetSets, repsLow, repsHigh, restSeconds, hold }) => ({
+          exerciseId,
+          targetSets,
+          repsLow,
+          repsHigh,
+          restSeconds,
+          ...(hold ? { hold } : {}),
+        }));
+        const input = {
+          routineId: routine.id,
+          baseRevision: routine.revision,
+          routine: { name: routine.name, weekday, lines },
+        };
+        await send(['weekday', routine.id], input, (o) => clients.routines.saveRoutine(input, o));
+      };
 
       const ids = new Map<string, Uuid>();
       const rests = new Map<Uuid, number>();
       const routineIds: Uuid[] = [];
       for (const [index, session] of workouts.program.sessions.entries()) {
         const name = t(`onboarding.routine.${session.template}`);
-        const found = existing.find((routine) => routine.name === name);
+        const weekday = workouts.days[index] ?? null;
+        // Replacing reuses only the account's own routine with these very lines; any other is left as it is.
+        const found = existing.find(
+          (routine) =>
+            routine.name === name &&
+            (!replace || (routine.authorId === accountId && sameLines(routine.lines, session))),
+        );
         if (found) {
           routineIds.push(found.id);
           for (const line of found.lines) if (line.restSeconds !== null) rests.set(line.exerciseId, line.restSeconds);
+          if (replace && found.weekday !== weekday) await reschedule(found, weekday);
           continue;
         }
         const lines = [];
@@ -321,11 +472,17 @@ export async function applySetup(
         const input = {
           routineId: null,
           baseRevision: null,
-          routine: { name, weekday: workouts.days[index] ?? null, lines },
+          routine: { name, weekday, lines },
         };
         const saved = await send(['routine', session.template], input, (o) => clients.routines.saveRoutine(input, o));
         routineIds.push(saved.id);
       }
+
+      // The other routines stay in the list without a weekday. A trainer's are not touched (a save would copy it).
+      if (replace)
+        for (const routine of existing)
+          if (routine.authorId === accountId && routine.weekday !== null && !routineIds.includes(routine.id))
+            await reschedule(routine, null);
 
       const timed = new Set(value(await data.strength.restTimers()).map((timer) => timer.exerciseId));
       for (const [exerciseId, durationSeconds] of rests) {
@@ -336,13 +493,23 @@ export async function applySetup(
 
       const week = value(await clients.schedule.readWeekSchedule(mondayOf(today)));
       // A week the account already scheduled is its own; a retry only completes the days this run began.
-      if (week.days.length > 0 && only === undefined) return void skipped.add('workouts');
+      if (!replace && week.days.length > 0 && only === undefined) return void skipped.add('workouts');
+      const saveDay = async (day: Omit<ScheduleDay, 'revision'>, baseRevision: number) => {
+        const input = { day, baseRevision };
+        await send(['day', String(day.weekday)], input, (o) => clients.schedule.saveScheduleDay(input, o));
+      };
       for (const [index, plannedRoutineId] of routineIds.entries()) {
         const weekday = workouts.days[index];
-        if (!weekday || week.days.some((day) => day.weekday === weekday)) continue;
-        const input = { day: { weekday, dayType: 'hard' as const, plannedRoutineId }, baseRevision: 0 };
-        await send(['day', String(weekday)], input, (o) => clients.schedule.saveScheduleDay(input, o));
+        if (!weekday) continue;
+        const stored = week.days.find((day) => day.weekday === weekday);
+        if (stored && (!replace || (stored.plannedRoutineId === plannedRoutineId && stored.dayType === 'hard')))
+          continue;
+        await saveDay({ weekday, dayType: 'hard', plannedRoutineId }, stored?.revision ?? 0);
       }
+      if (replace)
+        for (const day of week.days)
+          if (day.plannedRoutineId !== null && !workouts.days.includes(day.weekday))
+            await saveDay({ weekday: day.weekday, dayType: 'rest', plannedRoutineId: null }, day.revision);
     });
 
   if (places)

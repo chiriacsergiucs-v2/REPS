@@ -2,7 +2,7 @@
 // Screens are composed here from each domain's public index (EN-3); links between domains are built from the route
 // constants (UI-D02). Each domain's screens load on demand in their own route chunk (G-092); the start chunk holds the
 // shell, sign-in, the account screen and the journal.
-import { Fragment, Suspense, useEffect, type ReactElement } from 'react';
+import { Fragment, Suspense, useEffect, useState, type ReactElement } from 'react';
 import { clearHeldInvitation, ConnectionBanner } from '../domains/consent/index.ts';
 import {
   AccentSection,
@@ -21,7 +21,7 @@ import { ConsentRedirect, HealthConsentProvider, isJournalPath, useHealthConsent
 import { About } from './legal/About.tsx';
 import { PrivacyNotice } from './legal/PrivacyNotice.tsx';
 import { NotFound } from './NotFound.tsx';
-import { OnboardingGate } from './OnboardingGate.tsx';
+import { OnboardingGate, OnboardingSheet } from './OnboardingGate.tsx';
 import { RecallGate } from './RecallGate.tsx';
 import { RouteErrorBoundary } from './RouteErrorBoundary.tsx';
 import { lazyRoute } from './lazy-route.tsx';
@@ -238,13 +238,15 @@ function AccountRoute(): ReactElement {
   const { account, data, signOut } = useServices();
   const { navigate } = useRouter();
   const { view, set, refresh } = useHealthConsent();
+  const [wizard, setWizard] = useState(false);
   const draftOnDevice = async () => {
     if (!__FEATURE_F_018__ || !account) return false;
     const draft = await data.strength.loadDraft(account.id);
     return draft.ok && draft.value !== null;
   };
-  return (
+  const screen = (
     <AccountScreen
+      onSetup={view.status === 'given' ? () => setWizard(true) : undefined}
       identity={data.identity}
       sessionEmail={account?.email ?? ''}
       links={ACCOUNT_LINKS}
@@ -278,6 +280,16 @@ function AccountRoute(): ReactElement {
         })
       }
     />
+  );
+  return (
+    <>
+      {screen}
+      {wizard ? (
+        <Suspense fallback={null}>
+          <OnboardingSheet onDone={() => setWizard(false)} />
+        </Suspense>
+      ) : null}
+    </>
   );
 }
 

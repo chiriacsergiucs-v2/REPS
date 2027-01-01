@@ -1,10 +1,12 @@
 // The new-account setup wizard on the phone: the six steps and the blocked state of the web wizard
 // (apps/web/src/app/OnboardingSheet.tsx); the rules and the writes are shared (`@reps/app-core/onboarding*`).
-// Nothing is written before the confirm of the last step; skipping and closing only record the wizard as seen.
+// The first run and the Account screen's re-run are the same sheet. Nothing is written before the confirm of the last step; skipping and closing only record the wizard as seen.
 import {
   aboutProblems,
   ACTIVITY_FACTORS,
   ACTIVITY_KEYS,
+  compareItem,
+  COMPARED,
   deriveWizard,
   EMPTY,
   EQUIPMENT,
@@ -17,9 +19,12 @@ import {
   TOTAL,
   WEEKDAYS,
   type Answers,
+  type Picks,
 } from '@reps/app-core/onboarding';
 import {
   applySetup,
+  readExisting,
+  type Existing,
   type FailedId,
   type PresetId,
   type SetupOutcome,
@@ -45,7 +50,7 @@ import {
   useTheme,
 } from '@reps/ui-native';
 import { router, usePathname } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
@@ -65,6 +70,28 @@ export function OnboardingSheet({ onDone }: { onDone(): void }) {
   const [busy, setBusy] = useState(false);
   // The result screen, and the plan it came from for a retry.
   const [result, setResult] = useState<(SetupOutcome & { plan: SetupPlan }) | null>(null);
+  // What the account already has, read on each arrival at the last step, and the picks against it.
+  const [existing, setExisting] = useState<Existing | 'failed' | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [picks, setPicks] = useState<Picks>({});
+  // The plan waiting for the warning that it replaces the week's meal plan.
+  const [confirming, setConfirming] = useState<SetupPlan | null>(null);
+  const atPresets = index === TOTAL - 1;
+  useEffect(() => {
+    if (!atPresets) return;
+    let live = true;
+    readExisting({
+      accountId: account.id,
+      data: { food: foodData, identity, strength: strengthData },
+      now: nowInstant(),
+    }).then(
+      (read) => live && setExisting(read),
+      () => live && setExisting('failed'),
+    );
+    return () => {
+      live = false;
+    };
+  }, [account.id, atPresets, attempt, identity]);
   const progress = t('onboarding.progress', { step: String(index + 1), total: String(TOTAL) });
   const heading = t(TITLES[index] ?? 'onboarding.title');
   useAnnounce(`${progress}. ${heading}`, { everywhere: true, onMount: false });
@@ -116,6 +143,27 @@ export function OnboardingSheet({ onDone }: { onDone(): void }) {
     onDone();
   };
 
+  const read = existing === 'failed' ? null : existing;
+  // Without the read nothing could be compared, so the confirm waits for it.
+  const waiting = read === null && COMPARED.some((id) => available[id]);
+  const confirm = (): void => {
+    if (busy || waiting) return;
+    const plan = setupPlan(answers, wizard, read, picks);
+    if (plan.replace?.includes('meals')) return setConfirming(plan);
+    void run(plan);
+  };
+
+  const retryRead = (): void => {
+    setExisting(null);
+    setAttempt((n) => n + 1);
+  };
+  // Leaving the last step drops the read and the picks: the answers may change what is compared.
+  const back = (): void => {
+    setExisting(null);
+    setPicks({});
+    setIndex(index - 1);
+  };
+
   const next = (): void => {
     if (index === 1 && Object.values(aboutProblems(answers)).some(Boolean)) return setChecked(true);
     setIndex(index + 1);
@@ -157,6 +205,31 @@ export function OnboardingSheet({ onDone }: { onDone(): void }) {
     );
   }
 
+  if (confirming)
+    return (
+      <BottomSheet
+        open={open}
+        title={t('onboarding.replacePlan.title')}
+        onClose={() => setConfirming(null)}
+        closeOnBackdrop={false}
+        footer={
+          <>
+            <Button
+              label={t('onboarding.replacePlan.confirm')}
+              disabled={busy}
+              onPress={() => {
+                setConfirming(null);
+                void run(confirming);
+              }}
+            />
+            <Button label={t('action.cancel')} variant="secondary" onPress={() => setConfirming(null)} />
+          </>
+        }
+      >
+        <Banner tone="info" text={t('onboarding.replacePlan.text')} />
+      </BottomSheet>
+    );
+
   const problems = checked ? aboutProblems(answers) : { age: false, height: false, weight: false };
   const chips = <T extends string | number>(
     legend: string,
@@ -186,16 +259,11 @@ export function OnboardingSheet({ onDone }: { onDone(): void }) {
         <>
           <Button
             label={t(last ? 'onboarding.confirm' : index === 0 ? 'onboarding.start' : 'onboarding.next')}
-            disabled={busy}
-            onPress={last ? () => void run(setupPlan(answers, wizard)) : next}
+            disabled={busy || (last && waiting)}
+            onPress={last ? confirm : next}
           />
           {index > 0 ? (
-            <Button
-              label={t('onboarding.previous')}
-              variant="secondary"
-              disabled={busy}
-              onPress={() => setIndex(index - 1)}
-            />
+            <Button label={t('onboarding.previous')} variant="secondary" disabled={busy} onPress={back} />
           ) : null}
           <TextButton label={t('onboarding.skip')} tone="ink" disabled={busy} onPress={skip} />
         </>
@@ -400,9 +468,57 @@ export function OnboardingSheet({ onDone }: { onDone(): void }) {
                   <Banner key={notice} tone="info" text={t(`onboarding.notice.${notice}`)} />
                 ))
               : null}
+            {waiting && existing === 'failed' ? (
+              <>
+                <Banner tone="error" text={t('onboarding.compare.failed')} />
+                <Button label={t('onboarding.retry')} variant="secondary" onPress={retryRead} />
+              </>
+            ) : waiting ? (
+              <AppText color="muted">{t('onboarding.compare.loading')}</AppText>
+            ) : null}
             <View>
               {PRESETS.map((id) => {
                 const hint = presetHint(id, answers, wizard);
+                const comparison = compareItem(id, answers, wizard, read);
+                if (comparison) {
+                  const item = t(`onboarding.preset.${id}`);
+                  const key = id as keyof Picks;
+                  return (
+                    <View key={id} style={{ gap: theme.spacing.space2, marginBottom: theme.spacing.space4 }}>
+                      <AppText weight="600" accessibilityRole="header">
+                        {item}
+                      </AppText>
+                      <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
+                        {(['existing', 'suggested'] as const).map((side) => (
+                          <View key={side} style={{ flex: 1, gap: theme.spacing.space1 }}>
+                            <AppText variant="caption" color="muted">
+                              {t(`onboarding.compare.${side}`)}
+                            </AppText>
+                            {comparison[side].map((line, at) => (
+                              <AppText key={at}>{line}</AppText>
+                            ))}
+                          </View>
+                        ))}
+                      </View>
+                      {(id === 'meals' || id === 'workouts') && hint ? <AppText>{hint}</AppText> : null}
+                      {comparison.notes.map((note) => (
+                        <AppText key={note}>{note}</AppText>
+                      ))}
+                      {comparison.canPick ? (
+                        <ChoiceGroup<'keep' | 'suggested'>
+                          legend={t('onboarding.compare.choice', { item })}
+                          layout="stack"
+                          value={picks[key] ?? 'keep'}
+                          options={[
+                            { value: 'keep', label: t('onboarding.compare.keep') },
+                            { value: 'suggested', label: t('onboarding.compare.take') },
+                          ]}
+                          onChange={(choice) => setPicks((current) => ({ ...current, [key]: choice }))}
+                        />
+                      ) : null}
+                    </View>
+                  );
+                }
                 return (
                   <Checkbox
                     key={id}

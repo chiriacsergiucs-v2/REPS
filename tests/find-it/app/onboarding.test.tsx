@@ -53,7 +53,7 @@ function setup(writes: string[]): SetupClients {
       createLocation: done('createLocation', { location: { id: 'l', revision: 1 }, created: true }),
       setLocationEquipment: done('setLocationEquipment', {}),
     },
-    plans: { listPlans: async () => ok([]) },
+    plans: { listPlans: async () => ok([]), listItemEnergy: async () => ok([]) },
     catalog: async () => ok([]),
     equipment: { equipment: async () => ok(null), saveEquipment: done('saveEquipment', {}) },
     cycle: { giveConsent: done('giveConsent', {}) },
@@ -197,5 +197,46 @@ describe('Task 480 other endings', () => {
     expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
     expect(sheet()).toBeNull();
     expect(fake.calls).not.toContain('getOnboardingSeen');
+  });
+});
+
+describe('setup wizard shown again from the account', () => {
+  test('existing water and routines stay unless the suggestion is picked; closing returns to the account', async () => {
+    const writes: string[] = [];
+    const clients = setup(writes);
+    clients.routines.listRoutines = async () =>
+      ok([{ id: 'x', authorId: CLIENT.id, name: 'Rutina mea', weekday: 2, revision: 1, lines: [] }]) as never;
+    const food = fakeFood();
+    food.getNutrientTargets = async () =>
+      ok([{ nutrient: 'water', amount: '1500', unit: 'ml', weekday: null, effectiveFrom: '2026-12-01' }]) as never;
+    const { user } = renderApp({
+      account: CLIENT,
+      route: '/cont',
+      data: { identity: identity(true), food, setup: clients },
+    });
+    await user.click(await screen.findByRole('button', { name: t('onboarding.again') }));
+    const dialog = await findSheet();
+    const inDialog = within(dialog);
+    await user.click(inDialog.getByRole('radio', { name: t('onboarding.no') }));
+    await user.click(press(dialog, 'onboarding.start'));
+    await user.click(inDialog.getByRole('radio', { name: t('onboarding.sex.male') }));
+    await user.type(inDialog.getByRole('textbox', { name: t('onboarding.age') }), '30');
+    await user.type(inDialog.getByRole('textbox', { name: t('onboarding.height') }), '180');
+    await user.type(inDialog.getByRole('textbox', { name: t('onboarding.weight') }), '80');
+    await user.click(inDialog.getByRole('radio', { name: t('onboarding.activityLevel.moderate') }));
+    for (let step = 2; step <= 5; step += 1) await user.click(press(dialog, 'onboarding.next'));
+
+    expect(await inDialog.findByText(t('onboarding.compare.water', { amount: '1500' }))).toBeTruthy();
+    expect(inDialog.getByText(/Rutina mea/)).toBeTruthy();
+    const water = within(
+      inDialog.getByRole('radiogroup', {
+        name: t('onboarding.compare.choice', { item: t('onboarding.preset.water') }),
+      }),
+    );
+    expect((water.getByRole('radio', { name: t('onboarding.compare.keep') }) as HTMLInputElement).checked).toBe(true);
+    await user.click(press(dialog, 'onboarding.skip'));
+    await waitFor(() => expect(sheet()).toBeNull());
+    expect(writes).toEqual([]);
+    expect(screen.getByRole('button', { name: t('onboarding.again') })).toBeTruthy();
   });
 });

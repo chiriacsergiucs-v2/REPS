@@ -1,7 +1,7 @@
 // app.json plus what comes from the design tokens (ADR-032, Task 705; follows reserv's apps/mobile/app.config.ts).
 //
 // PLACEHOLDERS for the owner (Question 170; never invented), all marked so a build cannot be mistaken for a real one:
-//  - `ios.bundleIdentifier` `[IOS_BUNDLE_ID]` and `android.package` `[ANDROID_APPLICATION_ID]` in app.json;
+//  - `android.package` `[ANDROID_APPLICATION_ID]` in app.json (`ios.bundleIdentifier` is the owner's, 2027-01-01);
 //  - EAS `owner` `[EXPO_OWNER]` and `extra.eas.projectId` `[EAS_PROJECT_ID]`: the keys are left out here on purpose, so
 //    `expo export` works without an Expo account; the owner adds them when the account exists (Task 711);
 //  - App Store Connect id `[ASC_APP_ID]` in eas.json.

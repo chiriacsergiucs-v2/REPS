@@ -81,7 +81,7 @@
 }
 
 .strength__list,
-.strength__sets--numbered {
+.strength__sets {
   display: flex;
   flex-direction: column;
   margin: 0;

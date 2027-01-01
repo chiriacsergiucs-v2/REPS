@@ -721,6 +721,15 @@
       "sources": [],
       "added": "2026-12-27",
       "note": "Found in the data source research of 2026-12-27 (docs/data-sources.md). No photo is imported."
+    },
+    {
+      "number": 60,
+      "title": "Setup wizard stores sex, age, height and weight and derives calorie targets (health data): purpose, notice wording, consent scope, health screening answers and the missing age check are not confirmed",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2027-01-01",
+      "note": "Added by the owner on acknowledging the legal warning for the setup wizard. Related: Legal 48. A warning only; it blocks no work."
     }
   ]
 }

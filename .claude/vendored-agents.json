@@ -26,7 +26,7 @@
         "all others": "language- and domain-specific agents that do not fit this stack; the practice register keeps the agent set small and curated (operating-model §8, row I)"
       },
       "repository rules win": {
-        "a11y-architect": "kept beside accessibility-tester on owner instruction 2026-12-14; QG-16 wins where it differs (pointer targets 24 x 24 CSS px, SC 2.5.8, not 44 x 44; SC 2.4.11 is Focus Not Obscured, not focus appearance); it has Write and Edit, so it changes UI only inside a build or feature package"
+        "a11y-architect": "the one accessibility agent (accessibility-tester removed as duplicate, owner 2027-01-01); QG-16 wins where it differs (pointer targets 24 x 24 CSS px, SC 2.5.8, not 44 x 44; SC 2.4.11 is Focus Not Obscured, not focus appearance); it has Write and Edit, so it changes UI only inside a build or feature package"
       }
     },
     {
@@ -34,14 +34,7 @@
       "path": "categories/04-quality-security",
       "sha": "d58092e",
       "licence": "MIT (LICENSE-voltagent in .claude/agents/)",
-      "agents": [
-        "accessibility-tester",
-        "architect-reviewer",
-        "debugger",
-        "gdpr-ccpa-compliance",
-        "performance-engineer",
-        "qa-expert"
-      ],
+      "agents": ["architect-reviewer", "debugger", "gdpr-ccpa-compliance", "performance-engineer"],
       "omitted": {
         "security-auditor": "overlaps security-reviewer",
         "code-reviewer": "overlaps the vendored code-reviewer",

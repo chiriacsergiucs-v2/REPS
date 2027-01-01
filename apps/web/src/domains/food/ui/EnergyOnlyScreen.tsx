@@ -160,6 +160,7 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
   const onBlocked = () => {
     setShowAll(true);
     if (!first) return;
+    setNotice(problems[first] ?? null);
     focusField(fieldRefs.current[first]);
   };
 

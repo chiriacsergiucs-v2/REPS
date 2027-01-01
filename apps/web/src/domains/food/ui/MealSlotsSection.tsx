@@ -117,7 +117,7 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
   };
 
   return (
-    <section aria-labelledby={titleId}>
+    <section className="food__section" aria-labelledby={titleId}>
       <h2 id={titleId}>{tMeals('food.meals.renameHeading')}</h2>
       <p>{slots.map((slot) => slot.label).join(' · ')}</p>
       {draft ? (
@@ -136,7 +136,7 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
               {...(fieldError?.index === i ? { error: fieldError.text } : {})}
             />
           ))}
-          <div className="food__row">
+          <div className="btn-group">
             <Button variant="secondary" type="submit" busy={busy}>
               {tMeals('food.meals.renameSave')}
             </Button>

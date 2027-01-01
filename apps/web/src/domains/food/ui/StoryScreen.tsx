@@ -74,9 +74,6 @@ export function StoryScreen(props: StoryScreenProps): ReactElement {
       <h1 tabIndex={-1} className="screen__title">
         {tStory('food.story.screenTitle')}
       </h1>
-      <a className="link link--standalone" href={props.nav.href(props.nav.day(date))}>
-        {t('food.day.title')}
-      </a>
       {load.status === 'loading' ? <LoadingState rows={3} /> : null}
       {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {load.status === 'ready' && load.value.day.entries.length === 0 ? (

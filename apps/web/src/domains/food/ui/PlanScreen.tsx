@@ -6,7 +6,7 @@
 // Each unlocked meal has a row menu that removes it (audit S32): a stored one is a save of the other unlocked ones, after
 // a question; an added one only leaves the pending list. A locked meal has no remove control (the server keeps it).
 import { useEffect, useId, useRef, useState, type ComponentType, type ReactElement, type ReactNode } from 'react';
-import { t, type MessageKey } from '@reps/i18n';
+import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tPlan } from '@reps/i18n/food-plan';
 import { tRecipe } from '@reps/i18n/food-recipe';
@@ -16,7 +16,7 @@ import type { MealPlan, MealPlanInput, MealPlanItemInput } from '@reps/domain-fo
 import { weekStartOf, type Weekday } from '@reps/domain-food/model';
 import { addedItems, PLAN_WEEKDAYS, planSaveInput, type AddMealErrors } from '@reps/app-core/plan';
 import type { Uuid } from '@reps/shared/ids';
-import type { CivilDate } from '@reps/shared/time';
+import { addDays, type CivilDate } from '@reps/shared/time';
 import {
   BackControl,
   Button,
@@ -25,6 +25,7 @@ import {
   afterDialogClosed,
   ConfirmDialog,
   Dialog,
+  EmptyState,
   FieldError,
   focusFirstInvalid,
   LoadingState,
@@ -188,8 +189,9 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
       ) : null}
       {data ? (
         <>
-          <ul className="food__list food__plan">
-            {PLAN_WEEKDAYS.map((weekday) => {
+          {items.length === 0 ? <EmptyState text={tPlan('food.plan.weekEmpty')} /> : null}
+          <ul className="food__list food__plan" hidden={items.length === 0}>
+            {(items.length === 0 ? [] : PLAN_WEEKDAYS).map((weekday) => {
               const day = t(WEEKDAY_KEY[weekday]);
               const meals = dayItems(items, data.slots, weekday);
               // The same meal twice in a day gets an ordinal, so no two row menus share a name.
@@ -198,7 +200,9 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
               );
               return (
                 <li key={weekday}>
-                  <span className="food__plan-day">{day}</span>
+                  <span className="food__plan-day">
+                    {[day, formatCivilDate(addDays(weekStart, weekday - 1), 'dayMonth')].join(', ')}
+                  </span>
                   {meals.length === 0 ? <span className="food__meta">{tPlan('food.plan.dayEmpty')}</span> : null}
                   {meals.length > 0 ? (
                     <ul className="food__plan-meals">
@@ -231,36 +235,42 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           <p role="status">{added.length > 0 && !adding && !sent ? tPlan('food.plan.addedUnsaved') : ''}</p>
           {/* Why Save and Add are off. Shown only where the review, which can lock the meal, exists. */}
           {blocked && !sent && props.reviewPath !== undefined ? <p>{tPlan('food.plan.deletedSlot')}</p> : null}
-          {props.reviewPath !== undefined && plan && added.length === 0 ? (
-            <a className="link link--standalone" href={nav.href(props.reviewPath)}>
-              {tPlan('food.plan.review')}
-            </a>
-          ) : null}
-          {plan && added.length === 0 ? props.groceryLink : null}
-          {added.length === 0 ? props.builderLinks : null}
-          <Button
-            variant="primary"
-            busy={busy}
-            locked={!sent && (blocked || added.length === 0)}
-            onPress={() => void save()}
-          >
-            {tPlan('food.plan.save')}
-          </Button>
-          <Button
-            variant="secondary"
-            locked={sent !== null || blocked || busy}
-            onPress={() => {
-              setAdding(true);
-            }}
-          >
-            {tPlan('food.plan.add')}
-          </Button>
-          {/* A draft is activated as saved, so not while meals wait for a save. */}
-          {plan?.status === 'draft' && added.length === 0 && sent === null ? (
-            <Button variant="secondary" locked={busy} onPress={() => void activate(plan)}>
-              {tPlan('food.plan.activate')}
+          <div className="btn-group btn-group--stack">
+            <Button
+              variant="primary"
+              busy={busy}
+              locked={!sent && blocked}
+              {...(!sent && !blocked && added.length === 0 ? { blockedReason: tPlan('food.plan.nothingToSave') } : {})}
+              onPress={() => void save()}
+            >
+              {tPlan('food.plan.save')}
             </Button>
-          ) : null}
+            <Button
+              variant="secondary"
+              locked={sent !== null || blocked || busy}
+              onPress={() => {
+                setAdding(true);
+              }}
+            >
+              {tPlan('food.plan.add')}
+            </Button>
+            {/* A draft is activated as saved, so not while meals wait for a save. */}
+            {plan?.status === 'draft' && added.length === 0 && sent === null ? (
+              <Button variant="secondary" locked={busy} onPress={() => void activate(plan)}>
+                {tPlan('food.plan.activate')}
+              </Button>
+            ) : null}
+          </div>
+          {/* Ways to other screens: rows with a chevron, after the actions. */}
+          <div className="list food__more">
+            {props.reviewPath !== undefined && plan && added.length === 0 ? (
+              <a className="link link--standalone" href={nav.href(props.reviewPath)}>
+                {tPlan('food.plan.review')}
+              </a>
+            ) : null}
+            {plan && added.length === 0 ? props.groceryLink : null}
+            {added.length === 0 ? props.builderLinks : null}
+          </div>
           {adding ? (
             <AddMealDialog
               data={data}
@@ -384,7 +394,6 @@ function AddMealDialog(props: {
           />
           <ChoiceGroup
             legend={tSlot('food.meals.slot')}
-            appearance="radios"
             value={slot}
             options={data.slots.map((s) => ({ value: s.id, label: s.label }))}
             onChange={setSlot}

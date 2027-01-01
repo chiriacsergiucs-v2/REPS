@@ -8,6 +8,7 @@ import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, us
 import { rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { tWidgets } from '@reps/i18n/widgets';
+import { Icon } from '../../ui-kit/index.ts';
 import type { WidgetPlacement } from '@reps/shared/dashboard';
 
 // The place each toolbar offers for its handle, by widget id.
@@ -78,13 +79,13 @@ function Handle({
     <button
       ref={setActivatorNodeRef}
       type="button"
-      className="btn btn--text"
+      className="btn btn--secondary btn--icon"
       style={{ touchAction: 'none', cursor: 'grab' }}
       {...attributes}
       {...listeners}
       aria-label={tWidgets('dashboard.action', { action: tWidgets('dashboard.drag'), widget: title })}
     >
-      <span className="btn__label">{tWidgets('dashboard.drag')}</span>
+      <Icon name="grip" />
     </button>
   );
 }

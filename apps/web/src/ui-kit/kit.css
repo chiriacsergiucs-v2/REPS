@@ -2,15 +2,35 @@
    (components/Card … components/Banner there; the artifact wins on any difference). Every value is a token from
    `@reps/tokens/web.css` or `tokens.css`; layout and motion are the same in all four themes. */
 
-.card {
+/* The section card (watercolor-rules, Surfaces): the one surface of every titled block. New blocks use `.card` (or the
+   Card component); `.card--compact` is the 16px tile. */
+.card,
+.weekly__section,
+.history > section,
+.client__section {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-4);
+  min-width: 0;
+  padding: var(--card-padding);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   background: var(--surface-200);
+  box-shadow: var(--card-shadow);
   color: var(--ink);
+}
+.card--compact {
+  padding: var(--space-4);
+}
+/* A list inside a card lies on the card's own surface: dividers only. */
+:is(.card, .widget, .weekly__section, .history > section, .client__section) .list {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .card__header {
   display: flex;
@@ -20,9 +40,10 @@
 }
 .card__title {
   margin: 0;
-  font-size: var(--text-body-size);
-  line-height: var(--text-body-line);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
+  font-weight: 600;
 }
 .card--disabled .card__body,
 .stat--disabled,
@@ -54,6 +75,7 @@
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   background: var(--surface-200);
+  box-shadow: var(--card-shadow);
   color: var(--ink);
   font: inherit;
   text-align: start;
@@ -66,8 +88,6 @@ button.stat {
   font-size: var(--text-caption-size);
   line-height: var(--text-caption-line);
   font-weight: var(--text-caption-weight);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .stat__number {
   font-size: var(--text-display-size);
@@ -102,7 +122,7 @@ button.stat {
   display: block;
   height: 10px;
   border-radius: var(--radius-pill);
-  background: var(--card-border);
+  background: color-mix(in srgb, var(--control-border) 40%, var(--surface-200));
   overflow: hidden;
 }
 .macro__fill {

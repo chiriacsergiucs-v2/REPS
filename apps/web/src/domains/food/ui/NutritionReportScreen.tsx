@@ -116,7 +116,7 @@ function ReportPreview({ report, print }: { report: NutritionReport; print: (() 
         <tbody>
           {report.days.map((day) => (
             <tr key={day.journalDate}>
-              <th scope="row">{formatCivilDate(day.journalDate, 'short')}</th>
+              <th scope="row">{formatCivilDate(day.journalDate, 'dayMonth')}</th>
               <td>
                 {day.energy.map((line) => (
                   <div key={line.unit}>

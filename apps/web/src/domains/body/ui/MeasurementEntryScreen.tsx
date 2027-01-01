@@ -153,7 +153,6 @@ export function MeasurementEntryScreen(props: MeasurementEntryScreenProps): Reac
         >
           <ChoiceGroup
             legend={tBody('body.measure.kind')}
-            appearance="radios"
             value={kind}
             options={MEASUREMENT_KINDS.map((k) => ({ value: k, label: tBody(kindKey(k)) }))}
             onChange={edited(setKind)}

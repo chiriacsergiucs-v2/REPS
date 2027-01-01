@@ -1,13 +1,14 @@
 // CMP-016 ChoiceGroup: a radiogroup with a visible legend; segmented for short options, stacked radios otherwise.
 // `value: null` selects nothing (D-301, BR-038). Arrow keys move and select (WAI-ARIA radio group pattern).
-import { useId, useRef, type KeyboardEvent, type ReactElement } from 'react';
+import { useId, useRef, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import { FieldError } from './FieldError.tsx';
 import { Icon } from './Icon.tsx';
 
 export interface ChoiceGroupProps<V extends string> {
   legend: string;
   value: V | null;
-  options: ReadonlyArray<{ value: V; label: string }>;
+  /** `preview`: a decorative picture of the option, inside its target (hidden from assistive technology). */
+  options: ReadonlyArray<{ value: V; label: string; preview?: ReactNode }>;
   onChange: (v: V) => void;
   /** Every option is inert, e.g. while the choice is being saved. */
   disabled?: boolean;
@@ -67,6 +68,11 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>): React
               />
               {checked && appearance === 'segmented' ? <Icon name="check" /> : null}
               <span>{option.label}</span>
+              {option.preview ? (
+                <span className="choice__preview" aria-hidden="true">
+                  {option.preview}
+                </span>
+              ) : null}
             </label>
           );
         })}

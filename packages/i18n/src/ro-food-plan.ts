@@ -16,6 +16,8 @@ export const roFoodPlan = {
   // Not drawn: the unlock control beside "Blocat" (Question 859).
   'food.plan.unlock': 'Deblochează',
   'food.plan.dayEmpty': 'Nu e planificat nimic încă',
+  'food.plan.weekEmpty': 'Nu e planificat nimic săptămâna aceasta.',
+  'food.plan.nothingToSave': 'Adaugă o masă ca să poți salva planul.',
   'food.plan.save': 'Salvează planul',
   'food.plan.add': 'Adaugă o masă în plan',
   // The text of `form.choiceNeeded`, not imported: its table carries activity texts, which would reach a build

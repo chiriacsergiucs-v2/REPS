@@ -183,72 +183,74 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
               );
             })}
           </ul>
-          <form
-            ref={formBox}
-            className="food"
-            aria-labelledby="food-meal-targets-title"
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault();
-              void submit();
-            }}
-          >
-            <fieldset disabled={busy} style={{ display: 'contents' }}>
-              <ChoiceGroup
-                legend={tSlot('food.meals.slot')}
-                appearance="radios"
-                value={draft.mealSlotId}
-                options={loaded.slots.map((slot) => ({ value: slot.id, label: slot.label }))}
-                onChange={(mealSlotId) => update({ mealSlotId })}
-                {...errorOf('mealSlotId')}
-              />
-              <NumberField
-                id="meal-target-energy"
-                label={tMealTargets('food.mealTargets.energy')}
-                value={draft.energy}
-                onChange={(energy) => update({ energy })}
-                {...errorOf('energy')}
-              />
-              <NumberField
-                id="meal-target-protein"
-                label={t('food.goals.protein')}
-                value={draft.proteinG}
-                onChange={(proteinG) => update({ proteinG })}
-                {...errorOf('proteinG')}
-              />
-              <NumberField
-                id="meal-target-carbs"
-                label={t('food.goals.carbs')}
-                value={draft.carbohydrateG}
-                onChange={(carbohydrateG) => update({ carbohydrateG })}
-                {...errorOf('carbohydrateG')}
-              />
-              <NumberField
-                id="meal-target-fat"
-                label={t('food.goals.fat')}
-                value={draft.fatG}
-                onChange={(fatG) => update({ fatG })}
-                {...errorOf('fatG')}
-              />
-              <TextField
-                label={t('food.goals.from')}
-                type="date"
-                value={draft.effectiveFrom}
-                onChange={(effectiveFrom) => update({ effectiveFrom })}
-                {...errorOf('effectiveFrom')}
-              />
-            </fieldset>
-            {message ? (
-              <p role="alert" className="field__error">
-                {message}
-              </p>
-            ) : null}
-            {/* Stays mounted so the message is announced. */}
-            <p role="status">{saved ? tMealTargets('food.mealTargets.saved') : ''}</p>
-            <Button variant="secondary" type="submit" busy={busy}>
-              {tMealTargets('food.mealTargets.save')}
-            </Button>
-          </form>
+          <details className="food__disclosure">
+            <summary>{tMealTargets('food.mealTargets.open')}</summary>
+            <form
+              ref={formBox}
+              className="food"
+              aria-labelledby="food-meal-targets-title"
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submit();
+              }}
+            >
+              <fieldset disabled={busy} style={{ display: 'contents' }}>
+                <ChoiceGroup
+                  legend={tSlot('food.meals.slot')}
+                  value={draft.mealSlotId}
+                  options={loaded.slots.map((slot) => ({ value: slot.id, label: slot.label }))}
+                  onChange={(mealSlotId) => update({ mealSlotId })}
+                  {...errorOf('mealSlotId')}
+                />
+                <NumberField
+                  id="meal-target-energy"
+                  label={tMealTargets('food.mealTargets.energy')}
+                  value={draft.energy}
+                  onChange={(energy) => update({ energy })}
+                  {...errorOf('energy')}
+                />
+                <NumberField
+                  id="meal-target-protein"
+                  label={t('food.goals.protein')}
+                  value={draft.proteinG}
+                  onChange={(proteinG) => update({ proteinG })}
+                  {...errorOf('proteinG')}
+                />
+                <NumberField
+                  id="meal-target-carbs"
+                  label={t('food.goals.carbs')}
+                  value={draft.carbohydrateG}
+                  onChange={(carbohydrateG) => update({ carbohydrateG })}
+                  {...errorOf('carbohydrateG')}
+                />
+                <NumberField
+                  id="meal-target-fat"
+                  label={t('food.goals.fat')}
+                  value={draft.fatG}
+                  onChange={(fatG) => update({ fatG })}
+                  {...errorOf('fatG')}
+                />
+                <TextField
+                  label={t('food.goals.from')}
+                  type="date"
+                  value={draft.effectiveFrom}
+                  onChange={(effectiveFrom) => update({ effectiveFrom })}
+                  {...errorOf('effectiveFrom')}
+                />
+              </fieldset>
+              {message ? (
+                <p role="alert" className="field__error">
+                  {message}
+                </p>
+              ) : null}
+              {/* Stays mounted so the message is announced. */}
+              <p role="status">{saved ? tMealTargets('food.mealTargets.saved') : ''}</p>
+              <Button variant="secondary" type="submit" busy={busy}>
+                {tMealTargets('food.mealTargets.save')}
+              </Button>
+            </form>
+          </details>
           {discard}
         </>
       ) : null}

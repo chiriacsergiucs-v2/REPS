@@ -55,7 +55,6 @@ export function EntryDetailsFields(
       {slots ? (
         <ChoiceGroup
           legend={tSlot('food.meals.slot')}
-          appearance="radios"
           value={value.mealSlotId ?? NONE}
           disabled={readOnly}
           options={[

@@ -62,6 +62,7 @@ export const roScreensS4 = {
   'assigned.title': 'Antrenamente primite',
   'assigned.link': 'Antrenamente primite',
   'assigned.empty': 'Nu ai niciun antrenament atribuit.',
+  'assigned.emptyAction': 'Vezi antrenamentele tale',
   'assigned.week': 'Săptămâna din {date}',
   'assigned.due': 'Pentru {date}',
   'assigned.moved': 'Mutat de pe {date}',

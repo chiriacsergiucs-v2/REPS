@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { tScheduleRemove } from '@reps/i18n/w2strength';
-import { civilDateAt, addDays, type CivilDate } from '@reps/shared/time';
+import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import type { ScheduleServer } from '@reps/domain-strength';
 import {
   DAY_TYPES,
@@ -24,7 +24,16 @@ import {
   type WeekSchedule,
   type WeekViewDay,
 } from '@reps/domain-strength/model';
-import { BottomSheet, Button, ChoiceGroup, LoadingState, useDocumentTitle, ReadError } from '../../../ui-kit/index.ts';
+import {
+  BottomSheet,
+  Button,
+  ChoiceGroup,
+  DateStepper,
+  ListRow,
+  LoadingState,
+  useDocumentTitle,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import { baseCommandMessage, Problem, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
@@ -50,7 +59,6 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [sheetProblem, setSheetProblem] = useState<string | null>(null);
   const [status, setStatus] = useState<string>('');
   useDocumentTitle(t('schedule.title'));
 
@@ -143,10 +151,10 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
 
   const saveOverride = async (current: Sheet, week: WeekSchedule) => {
     if (saving) return;
-    setSheetProblem(null);
+    setProblem(null);
     const checked = validateScheduleOverride({ date: current.date, action: current.action }, week.days);
     if (!checked.ok) {
-      setSheetProblem(t(scheduleErrorKey(checked.error)));
+      setProblem(t(scheduleErrorKey(checked.error)));
       return;
     }
     const override = checked.value;
@@ -160,7 +168,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
     );
     setSaving(false);
     if (!done.ok) {
-      setSheetProblem(await failed(done.error));
+      setProblem(await failed(done.error));
       return;
     }
     setSheet(null);
@@ -169,13 +177,20 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
   };
 
   const openSheet = (date: CivilDate) => {
-    setSheetProblem(null);
+    setProblem(null);
+    setStatus('');
     setSheet({ date, action: null });
   };
 
   const view = schedule !== 'loading' && schedule !== 'failed' ? weekView(schedule) : null;
   const sheetDay = sheet && view ? view.find((d) => d.date === sheet.date) : undefined;
-  const weekEnd = addDays(weekStart, 6);
+
+  // Shown where the person is: in the day's sheet while it is open, on the page otherwise.
+  const saveStatus = (
+    <div className="save-status" role="status" aria-live="polite">
+      {saving ? <span aria-busy="true">{t('state.saving')}</span> : status}
+    </div>
+  );
 
   return (
     <section className="strength">
@@ -183,71 +198,34 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
         {t('schedule.title')}
       </h1>
       <p>{t('schedule.intro')}</p>
-      <div className="strength__weeknav">
-        <Button variant="secondary" onPress={() => setWeekStart(addDays(weekStart, -7))}>
-          {t('schedule.weekPrev')}
-        </Button>
-        <Button variant="secondary" onPress={() => setWeekStart(weekStartOfDate(today))}>
+      <DateStepper mode="week" value={weekStart} onChange={setWeekStart} />
+      {weekStart !== weekStartOfDate(today) ? (
+        <Button variant="text" onPress={() => setWeekStart(weekStartOfDate(today))}>
           {t('schedule.weekNow')}
         </Button>
-        <Button variant="secondary" onPress={() => setWeekStart(addDays(weekStart, 7))}>
-          {t('schedule.weekNext')}
-        </Button>
-      </div>
-      <h2>
-        {t('schedule.week', {
-          start: formatCivilDate(weekStart, 'dayMonth'),
-          end: formatCivilDate(weekEnd, 'dayMonth'),
-        })}
-      </h2>
-      <Problem text={problem} />
-      <div className="save-status" role="status" aria-live="polite">
-        {saving ? <span aria-busy="true">{t('state.saving')}</span> : status}
-      </div>
+      ) : null}
+      {sheet ? null : <Problem text={problem} />}
+      {sheet ? null : saveStatus}
       {schedule === 'loading' ? <LoadingState rows={3} /> : null}
       {schedule === 'failed' ? <ReadError text={t('schedule.loadFailed')} onRetry={() => void load()} /> : null}
       {view ? (
-        <ul className="strength__list">
-          {view.map((entry) => {
-            const dayName = t(weekdayKey(entry.weekday));
-            const dateText = formatCivilDate(entry.date, 'dayMonth');
-            return (
-              <li key={entry.date} className="strength__card">
-                <h3 id={dayHeadingId(entry.date)} tabIndex={-1}>
-                  {dayName} <span className="row__meta">{dateText}</span>
-                </h3>
-                <ChoiceGroup<DayType>
-                  legend={t('schedule.dayType.legend', { day: inSentence(dayName) })}
-                  value={entry.day?.dayType ?? null}
-                  options={DAY_TYPES.map((type) => ({ value: type, label: t(`schedule.dayType.${type}`) }))}
-                  onChange={(type) => void saveDay(entry, type)}
-                />
-                {entry.overrides.map((o) => (
-                  <div key={o.action}>
-                    <p>
-                      {t('schedule.override.on', {
-                        day: dayName,
-                        status: inSentence(t(`schedule.status.${o.action}`)),
-                      })}
-                    </p>
-                    <Button variant="text" onPress={() => void removeOverride(o)}>
-                      {tScheduleRemove('schedule.override.remove', {
-                        action: t(`schedule.action.${o.action}`),
-                        day: inSentence(dayName),
-                      })}
-                    </Button>
-                  </div>
-                ))}
-                <Button variant="text" onPress={() => openSheet(entry.date)}>
-                  {t('schedule.changeDay', { day: inSentence(dayName), date: dateText })}
-                </Button>
-              </li>
-            );
-          })}
+        <ul className="list">
+          {view.map((entry) => (
+            <li key={entry.date}>
+              <ListRow
+                title={[t(weekdayKey(entry.weekday)), formatCivilDate(entry.date, 'dayMonth')].join(' ')}
+                meta={[
+                  t(`schedule.dayType.${entry.day?.dayType ?? 'unset'}`),
+                  ...entry.overrides.map((o) => t(`schedule.status.${o.action}`)),
+                ].join(' · ')}
+                onPress={() => openSheet(entry.date)}
+              />
+            </li>
+          ))}
         </ul>
       ) : null}
       <BottomSheet
-        open={sheet !== null && sheetDay !== undefined}
+        open={sheet !== null}
         title={
           sheetDay
             ? t('schedule.sheet.title', {
@@ -257,43 +235,57 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
             : t('schedule.title')
         }
         onClose={() => setSheet(null)}
-        disabled={saving}
         footer={
-          <>
-            <Button
-              variant="primary"
-              busy={saving}
-              onPress={() =>
-                schedule !== 'loading' && schedule !== 'failed' && sheet && void saveOverride(sheet, schedule)
-              }
-            >
-              {t('schedule.sheet.save')}
-            </Button>
-            <Button variant="secondary" onPress={() => setSheet(null)}>
-              {t('action.cancel')}
-            </Button>
-          </>
+          <Button
+            variant="primary"
+            busy={saving}
+            onPress={() =>
+              schedule !== 'loading' && schedule !== 'failed' && sheet && void saveOverride(sheet, schedule)
+            }
+          >
+            {t('schedule.sheet.save')}
+          </Button>
         }
       >
-        <p>{t('schedule.sheet.note')}</p>
-        {sheetDay && sheetDay.overrides.length > 0 ? (
+        {sheetDay ? (
           <>
-            <h3>{t('schedule.sheet.current')}</h3>
-            <ul>
-              {sheetDay.overrides.map((o) => (
-                <li key={o.action}>{t(`schedule.status.${o.action}`)}</li>
-              ))}
-            </ul>
+            <h3 id={dayHeadingId(sheetDay.date)} tabIndex={-1} className="visually-hidden">
+              {t(weekdayKey(sheetDay.weekday))}
+            </h3>
+            <ChoiceGroup<DayType>
+              legend={t('schedule.dayType.legend', { day: inSentence(t(weekdayKey(sheetDay.weekday))) })}
+              value={sheetDay.day?.dayType ?? null}
+              options={DAY_TYPES.map((type) => ({ value: type, label: t(`schedule.dayType.${type}`) }))}
+              onChange={(type) => void saveDay(sheetDay, type)}
+            />
+            {sheetDay.overrides.map((o) => (
+              <div key={o.action}>
+                <p>
+                  {t('schedule.override.on', {
+                    day: t(weekdayKey(sheetDay.weekday)),
+                    status: inSentence(t(`schedule.status.${o.action}`)),
+                  })}
+                </p>
+                <Button variant="text" onPress={() => void removeOverride(o)}>
+                  {tScheduleRemove('schedule.override.remove', {
+                    action: t(`schedule.action.${o.action}`),
+                    day: inSentence(t(weekdayKey(sheetDay.weekday))),
+                  })}
+                </Button>
+              </div>
+            ))}
           </>
         ) : null}
+        <p>{t('schedule.sheet.note')}</p>
         <ChoiceGroup<OverrideAction>
           legend={t('schedule.sheet.legend')}
-          appearance="radios"
+          appearance="segmented"
           value={sheet?.action ?? null}
           options={OVERRIDE_ACTIONS.map((action) => ({ value: action, label: t(`schedule.action.${action}`) }))}
           onChange={(action) => sheet && setSheet({ ...sheet, action })}
         />
-        <Problem text={sheetProblem} />
+        <Problem text={problem} />
+        {saveStatus}
       </BottomSheet>
     </section>
   );

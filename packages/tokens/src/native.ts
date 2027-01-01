@@ -62,7 +62,7 @@ const text: Record<TextStyleName, TextStyle> = {
   display: { fontSize: 34, lineHeight: 36, fontWeight: '800' },
   title: { fontSize: 30, lineHeight: 34, fontWeight: '800' },
   body: { fontSize: 16, lineHeight: 24, fontWeight: '400' },
-  caption: { fontSize: 11, lineHeight: 14, fontWeight: '500' },
+  caption: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
 };
 const spacing: Record<SpacingName, number> = { space1: 4, space2: 8, space4: 16, space6: 24 };
 const radius: Record<RadiusName, number> = {
@@ -109,7 +109,7 @@ const raw = {
     colors: {
       surface100: '#0f1424',
       surface200: '#1a2036',
-      cardBorder: '#7aa2ff2e',
+      cardBorder: '#7aa2ff4d',
       controlBorder: '#7b83a3',
       ink: '#f4f4f8',
       muted: '#b9bdd0',
@@ -134,7 +134,7 @@ const raw = {
     colors: {
       surface100: '#f6f9fc',
       surface200: '#ffffffb8',
-      cardBorder: '#ffffffd9',
+      cardBorder: '#2563eb40',
       controlBorder: '#6b7280',
       ink: '#1e1b2e',
       muted: '#474156',
@@ -156,7 +156,7 @@ const raw = {
     colors: {
       surface100: '#f6f9fc',
       surface200: '#ffffff',
-      cardBorder: '#2563eb1f',
+      cardBorder: '#2563eb4d',
       controlBorder: '#6b7280',
       ink: '#1e1b2e',
       muted: '#474156',

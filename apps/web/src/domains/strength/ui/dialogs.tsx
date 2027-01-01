@@ -9,8 +9,12 @@ import {
   Checkbox,
   ChoiceGroup,
   Dialog,
+  Icon,
   NumberField,
   TextField,
+  ListRow,
+  StatusTag,
+  useShowMore,
   useToast,
   useFocusAfterRemoval,
   useFocusRefusal,
@@ -19,6 +23,7 @@ import {
   calculatePlates,
   plateFormOf,
   findSameName,
+  parsePairCount,
   LOAD_UNITS,
   searchExerciseList,
   validateDuration,
@@ -32,6 +37,7 @@ import {
 } from '@reps/domain-strength/model';
 import type { CatalogProps } from './catalog.tsx';
 import type { PlaceParts } from './places.tsx';
+import { parseDecimalRo } from '@reps/shared/decimal';
 import { commandText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
@@ -50,10 +56,13 @@ export function ExercisePicker(props: {
   loadError?: ReactElement | null;
   onPick: (exercise: Exercise) => void;
   onCreated: (exercise: Exercise) => void;
+  /** The exercises already in the workout, marked in the list. */
+  used?: ReadonlySet<string>;
   onClose: () => void;
 }): ReactElement | null {
-  const { ctx, open, exercises, places, Catalog, loadError, onPick, onCreated, onClose } = props;
+  const { ctx, open, exercises, places, Catalog, loadError, used, onPick, onCreated, onClose } = props;
   const [text, setText] = useState('');
+  const search = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The equipment of the chosen place; null shows every exercise.
@@ -61,6 +70,7 @@ export function ExercisePicker(props: {
   const available = places && placeTags ? places.filter(exercises, placeTags) : exercises;
   const hidden = exercises.length - available.length;
   const matches = searchExerciseList(text, available);
+  const { shown, more } = useShowMore(matches);
   const same = findSameName(text, exercises);
   const typed = validateExerciseName(text);
 
@@ -76,24 +86,36 @@ export function ExercisePicker(props: {
   };
 
   return (
-    <Dialog title={t('picker.title')} open={open} onClose={onClose}>
+    <Dialog title={t('picker.title')} open={open} onClose={onClose} initialFocus={search}>
       {/* No screen tags exercises yet: with none tagged the choice would change nothing, so it is not offered. */}
       {places && exercises.some((e) => e.equipmentNeeded?.length) ? (
         <places.Choice accountId={ctx.accountId} onTags={setPlaceTags} />
       ) : null}
-      <TextField label={t('picker.search')} value={text} onChange={(v) => (setText(v), setError(null))} />
+      <TextField
+        inputRef={search}
+        label={t('picker.search')}
+        value={text}
+        onChange={(v) => (setText(v), setError(null))}
+      />
       {loadError}
       {exercises.length === 0 && text.trim() === '' && !loadError ? <p>{t('picker.empty')}</p> : null}
       {matches.length > 0 ? (
-        <ul className="strength__list">
-          {matches.map((exercise) => (
-            <li key={exercise.id}>
-              <button type="button" className="btn btn--secondary" onClick={() => onPick(exercise)}>
-                <span className="btn__label">{exercise.name}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="list">
+            {shown.map((exercise) => (
+              <li key={exercise.id}>
+                <ListRow
+                  title={exercise.name}
+                  onPress={() => onPick(exercise)}
+                  trailing={
+                    used?.has(exercise.id) ? <StatusTag tone="neutral" text={t('exercise.inWorkout')} /> : undefined
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+          {more}
+        </>
       ) : text.trim() !== '' ? (
         <p>{t('picker.noMatch')}</p>
       ) : null}
@@ -374,6 +396,9 @@ export function PlatesDialog(props: {
   const [target, setTarget] = useState(initial.target);
   const [result, setResult] = useState<PlateResult | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // The field the refusal is about; it shows the message.
+  const [at, setAt] = useState<string | null>(null);
+  const [form, refused] = useFocusRefusal<HTMLDivElement>();
   const [notSaved, setNotSaved] = useState(false);
   // The inputs as opened or last saved: anything else is unsaved input.
   const inputs = JSON.stringify([unit, bar, collars, collarMass, pairs, target]);
@@ -386,9 +411,14 @@ export function PlatesDialog(props: {
     setResult(null);
     setNotSaved(false);
     const computed = calculatePlates({ unit, bar, collars, collarMass, pairs, target });
-    if (!computed.ok) return setMessage(t(computed.error));
+    if (!computed.ok) {
+      setMessage(t(computed.error));
+      setAt(plateProblemAt(computed.error));
+      return refused();
+    }
     const typed = computed.value.equipment;
     setMessage(null);
+    setAt(null);
     setResult(computed.value.result);
     const saved = await sendOnce(ctx.accountId, 'saveEquipment', { rev: equipment?.revision ?? 0, typed }, (o) =>
       ctx.data.saveEquipment({ baseRevision: equipment?.revision ?? 0, equipment: typed }, o),
@@ -398,6 +428,17 @@ export function PlatesDialog(props: {
       onSaved(saved.value);
     } else setNotSaved(true);
   };
+
+  const plateProblemAt = (key: string): string => {
+    if (key === 'plates.barRequired') return unit ? 'bar' : 'unit';
+    if (key === 'plates.collarsRequired') return 'collars';
+    if (key === 'plates.noPairs') return 'pairs';
+    if (key !== 'form.number') return 'other';
+    if (collars === 'yes' && !parseDecimalRo(collarMass).ok) return 'collarMass';
+    const bad = pairs.findIndex((p) => !parseDecimalRo(p.mass).ok || parsePairCount(p.pairs) === null);
+    return bad >= 0 ? `pair-${bad}` : 'target';
+  };
+  const errorAt = (field: string): { error?: string } => (at === field && message ? { error: message } : {});
 
   // Several pairs share their labels and button text: each gets its ordinal.
   const pairName = (label: string, index: number): { accessibleName?: string } =>
@@ -415,69 +456,90 @@ export function PlatesDialog(props: {
         </Button>
       }
     >
-      <ChoiceGroup
-        legend={t('set.unit')}
-        value={unit}
-        options={unitOptions}
-        onChange={setUnit}
-        appearance="segmented"
-      />
-      <NumberField label={t('plates.bar')} value={bar} onChange={setBar} {...suffix} />
-      <ChoiceGroup
-        legend={t('plates.collars')}
-        value={collars}
-        options={[
-          { value: 'yes', label: t('plates.collarsYes') },
-          { value: 'no', label: t('plates.collarsNo') },
-        ]}
-        onChange={setCollars}
-        appearance="segmented"
-      />
-      {collars === 'yes' ? (
-        <NumberField label={t('plates.collarMass')} value={collarMass} onChange={setCollarMass} {...suffix} />
-      ) : null}
-      <fieldset ref={pairList}>
-        <legend>{t('plates.pairs')}</legend>
-        {pairs.map((pair, index) => (
-          <div className="strength__row" key={index}>
-            <NumberField
-              label={t('plates.pairMass')}
-              {...pairName(t('plates.pairMass'), index)}
-              value={pair.mass}
-              onChange={(v) => setPairs((all) => all.map((p, i) => (i === index ? { ...p, mass: v } : p)))}
-              {...suffix}
-            />
-            <NumberField
-              label={t('plates.pairCount')}
-              {...pairName(t('plates.pairCount'), index)}
-              value={pair.pairs}
-              integer
-              onChange={(v) => setPairs((all) => all.map((p, i) => (i === index ? { ...p, pairs: v } : p)))}
-            />
-            <Button
-              variant="text"
-              onPress={() => {
-                // The rows are keyed by position: the last one leaves the page whichever pair is removed.
-                const rows = pairList.current?.querySelectorAll('.strength__row') ?? [];
-                watchRemoval(rows[rows.length - 1] ?? null, () => pairList.current?.querySelector('button') ?? null);
-                setPairs((all) => all.filter((_, i) => i !== index));
-              }}
-              {...pairName(t('plates.removePair'), index)}
-            >
-              {t('plates.removePair')}
+      <div ref={form} className="strength__plates">
+        <ChoiceGroup
+          legend={t('set.unit')}
+          value={unit}
+          options={unitOptions}
+          onChange={setUnit}
+          appearance="segmented"
+          {...errorAt('unit')}
+        />
+        <NumberField label={t('plates.bar')} value={bar} onChange={setBar} {...suffix} {...errorAt('bar')} />
+        <ChoiceGroup
+          legend={t('plates.collars')}
+          value={collars}
+          options={[
+            { value: 'yes', label: t('plates.collarsYes') },
+            { value: 'no', label: t('plates.collarsNo') },
+          ]}
+          onChange={setCollars}
+          appearance="segmented"
+          {...errorAt('collars')}
+        />
+        {collars === 'yes' ? (
+          <NumberField
+            label={t('plates.collarMass')}
+            value={collarMass}
+            onChange={setCollarMass}
+            {...suffix}
+            {...errorAt('collarMass')}
+          />
+        ) : null}
+        <fieldset ref={pairList}>
+          <legend>{t('plates.pairs')}</legend>
+          {pairs.map((pair, index) => (
+            <div className="strength__pair" key={index}>
+              <NumberField
+                label={t('plates.pairMass')}
+                {...pairName(t('plates.pairMass'), index)}
+                value={pair.mass}
+                onChange={(v) => setPairs((all) => all.map((p, i) => (i === index ? { ...p, mass: v } : p)))}
+                {...suffix}
+                {...errorAt(`pair-${index}`)}
+              />
+              <NumberField
+                label={t('plates.pairCount')}
+                {...pairName(t('plates.pairCount'), index)}
+                value={pair.pairs}
+                integer
+                onChange={(v) => setPairs((all) => all.map((p, i) => (i === index ? { ...p, pairs: v } : p)))}
+              />
+              <button
+                type="button"
+                className="btn btn--danger btn--icon"
+                aria-label={pairName(t('plates.removePair'), index).accessibleName ?? t('plates.removePair')}
+                onClick={() => {
+                  // The rows are keyed by position: the last one leaves the page whichever pair is removed.
+                  const rows = pairList.current?.querySelectorAll('.strength__pair') ?? [];
+                  watchRemoval(rows[rows.length - 1] ?? null, () => pairList.current?.querySelector('button') ?? null);
+                  setPairs((all) => all.filter((_, i) => i !== index));
+                }}
+              >
+                <Icon name="trash" />
+              </button>
+            </div>
+          ))}
+          {at === 'pairs' ? <Problem text={message} /> : null}
+          <div className="btn-group btn-group--stack">
+            <Button variant="secondary" onPress={() => setPairs((all) => [...all, { mass: '', pairs: '' }])}>
+              {t('plates.addPair')}
             </Button>
           </div>
-        ))}
-        <Button variant="secondary" onPress={() => setPairs((all) => [...all, { mass: '', pairs: '' }])}>
-          {t('plates.addPair')}
-        </Button>
-      </fieldset>
-      <NumberField label={t('plates.target')} value={target} onChange={setTarget} {...suffix} />
-      <Problem text={message} />
+        </fieldset>
+        <NumberField
+          label={t('plates.target')}
+          value={target}
+          onChange={setTarget}
+          {...suffix}
+          {...errorAt('target')}
+        />
+      </div>
+      {at === 'other' ? <Problem text={message} /> : null}
       <div role="status">
         {result
           ? plateResultLines(result, unit).map((line) => (
-              <p key={line} className="strength__result">
+              <p key={line} className="strength__result strength__result--main">
                 {line}
               </p>
             ))

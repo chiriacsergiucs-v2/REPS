@@ -34,8 +34,8 @@
   --text-body-size: 1rem;
   --text-body-line: 1.5rem;
   --text-body-weight: 400;
-  --text-caption-size: 0.6875rem;
-  --text-caption-line: 0.875rem;
+  --text-caption-size: 0.8125rem;
+  --text-caption-line: 1.125rem;
   --text-caption-weight: 500;
 
   --space-1: 4px;
@@ -53,7 +53,7 @@
 
 :root[data-mode='dark'][data-surface='solid'] {
   --surface-200: #1a2036;
-  --card-border: #7aa2ff2e;
+  --card-border: #7aa2ff4d;
   --glass-edge: none;
   --glass-blur: none;
   color-scheme: dark;
@@ -62,7 +62,7 @@
 :root[data-mode='light'][data-surface='glass'] {
   --surface-100: #f6f9fc;
   --surface-200: #ffffffb8;
-  --card-border: #ffffffd9;
+  --card-border: #2563eb40;
   --control-border: #6b7280;
   --ink: #1e1b2e;
   --muted: #474156;
@@ -81,7 +81,7 @@
 :root[data-mode='light'][data-surface='solid'] {
   --surface-100: #f6f9fc;
   --surface-200: #ffffff;
-  --card-border: #2563eb1f;
+  --card-border: #2563eb4d;
   --control-border: #6b7280;
   --ink: #1e1b2e;
   --muted: #474156;

@@ -1,4 +1,4 @@
-// The shared "Înapoi" control bound to the router (UI-D22): back when the previous entry is the parent, otherwise replace
+// The shared "Înapoi" control bound to the router (UI-D22): back to the previous in-app entry, on a direct load replace
 // with the parent. `WithBack` puts it above a screen that does not draw its own.
 import type { ReactElement, ReactNode } from 'react';
 import { t } from '@reps/i18n';

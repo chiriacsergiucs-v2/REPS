@@ -97,16 +97,13 @@ export function WeeklySummary({
         <Button variant="secondary" icon="chevron-left" onPress={() => goTo(addDays(weekStart, -7))}>
           {t('weekly.previous')}
         </Button>
-        <Button
-          variant="secondary"
-          onPress={() => goTo(addDays(weekStart, 7))}
-          {...(weekStart >= thisWeek ? { blockedReason: t('weekly.thisWeek') } : {})}
-        >
+        <Button variant="secondary" onPress={() => goTo(addDays(weekStart, 7))} locked={weekStart >= thisWeek}>
           {t('weekly.next')}
         </Button>
       </div>
       <p aria-live="polite" className="weekly__range">
         {range}
+        {weekStart >= thisWeek ? <span className="weekly__current">{t('weekly.thisWeek')}</span> : null}
       </p>
       {noData ? <EmptyState text={t('weekly.empty')} /> : null}
       {noData ? null : (

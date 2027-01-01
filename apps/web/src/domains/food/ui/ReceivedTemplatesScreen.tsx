@@ -58,7 +58,16 @@ export function ReceivedTemplatesScreen(props: ReceivedTemplatesScreenProps): Re
       <ScreenTitle>{tS4('received.title')}</ScreenTitle>
       {loaded.status === 'loading' ? <LoadingState rows={3} /> : null}
       {loaded.status === 'error' ? <ReadError text={readFailureText(loaded.error)} onRetry={reload} /> : null}
-      {loaded.status === 'ready' && loaded.value.length === 0 ? <EmptyState text={tS4('received.empty')} /> : null}
+      {loaded.status === 'ready' && loaded.value.length === 0 ? (
+        <EmptyState
+          text={tS4('received.empty')}
+          action={
+            <a className="link" href={foodsHref}>
+              {tS4('received.toFoods')}
+            </a>
+          }
+        />
+      ) : null}
       {loaded.status === 'ready' && loaded.value.length > 0 ? (
         <ul className="food__list">
           {loaded.value.map((template) => (

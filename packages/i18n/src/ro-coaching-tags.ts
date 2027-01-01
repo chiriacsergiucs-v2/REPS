@@ -7,6 +7,7 @@ export const roCoachingTags = {
   'coaching.tags.next': 'Săptămâna următoare',
   'coaching.tags.filter': 'Filtrează după etichetă',
   'coaching.tags.all': 'Toți clienții',
+  'coaching.tags.edit': 'Etichetă',
   'coaching.tags.field': 'Etichetă pentru {client}',
   'coaching.tags.save': 'Salvează eticheta',
   'coaching.tags.clear': 'Șterge eticheta',

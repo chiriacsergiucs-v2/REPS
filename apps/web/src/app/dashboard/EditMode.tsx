@@ -88,13 +88,13 @@ export function WidgetToolbar({
   return (
     <div ref={ref} role="group" aria-label={title} tabIndex={-1} className="widget__toolbar">
       {index > 0 ? (
-        <Button variant="secondary" locked={saving} onPress={() => move(index - 1)}>
-          {name(tWidgets('dashboard.moveUp'))}
+        <Button variant="secondary" icon="chevron-up" locked={saving} onPress={() => move(index - 1)}>
+          <span className="visually-hidden">{name(tWidgets('dashboard.moveUp'))}</span>
         </Button>
       ) : null}
       {index < total - 1 ? (
-        <Button variant="secondary" locked={saving} onPress={() => move(index + 1)}>
-          {name(tWidgets('dashboard.moveDown'))}
+        <Button variant="secondary" icon="chevron-down" locked={saving} onPress={() => move(index + 1)}>
+          <span className="visually-hidden">{name(tWidgets('dashboard.moveDown'))}</span>
         </Button>
       ) : null}
       {spec && spec.sizes.length > 1 ? (
@@ -116,13 +116,14 @@ export function WidgetToolbar({
         />
       ) : null}
       {spec?.configKeys?.length && ctx.views[placement.type]?.configure ? (
-        <Button variant="secondary" locked={saving} onPress={() => setConfiguring(true)}>
-          {name(tWidgets('dashboard.configure'))}
+        <Button variant="secondary" icon="pencil" locked={saving} onPress={() => setConfiguring(true)}>
+          <span className="visually-hidden">{name(tWidgets('dashboard.configure'))}</span>
         </Button>
       ) : null}
       {spec?.removable ? (
         <Button
-          variant="text"
+          variant="secondary"
+          icon="close"
           locked={saving}
           onPress={() => {
             const neighbour = layout.widgets[index + 1] ?? layout.widgets[index - 1];
@@ -136,7 +137,7 @@ export function WidgetToolbar({
             );
           }}
         >
-          {name(tWidgets('dashboard.remove'))}
+          <span className="visually-hidden">{name(tWidgets('dashboard.remove'))}</span>
         </Button>
       ) : null}
       {total > 1 ? <DragSlot widgetId={placement.id} /> : null}
@@ -170,6 +171,7 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
   const toast = useToast();
   const [adding, setAdding] = useState(false);
   const [choosing, setChoosing] = useState<string | null>(null);
+  const [presets, setPresets] = useState(false);
   const { dashboard, registry } = ctx;
   const present = new Set(dashboard.layout.widgets.map((w) => w.type));
   const available = registry.filter((spec) => !spec.singleton || !present.has(spec.type));
@@ -199,85 +201,98 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
   };
 
   return (
-    <div ref={box} className="dashboard__controls">
-      <DragReorder
-        widgets={dashboard.layout.widgets}
-        titleOf={ctx.titleOf}
-        disabled={dashboard.saving}
-        onMove={(placement, to) => {
-          const announce = tWidgets('dashboard.moved', {
-            widget: ctx.titleOf(placement.type),
-            position: String(to + 1),
-            total: String(dashboard.layout.widgets.length),
-          });
-          const outcome = apply(ctx, moveWidget(dashboard.layout, placement.id, to), announce, placement.id);
-          if (typeof outcome === 'string') toast.show({ text: outcome, tone: 'info' });
-        }}
-      />
-      <Button variant="secondary" locked={dashboard.saving || !dashboard.canUndo} onPress={dashboard.undo}>
-        {tWidgets('dashboard.undo')}
-      </Button>
-      <Button variant="secondary" locked={dashboard.saving || !dashboard.canRedo} onPress={dashboard.redo}>
-        {tWidgets('dashboard.redo')}
-      </Button>
-      <LayoutTools ctx={ctx} />
-      <Button variant="secondary" locked={dashboard.saving} onPress={() => setAdding(true)}>
-        {tWidgets('dashboard.add')}
-      </Button>
-      <Button variant="text" locked={dashboard.saving} onPress={dashboard.reset}>
-        {tWidgets('dashboard.reset')}
-      </Button>
-      <Button variant="primary" busy={dashboard.saving} onPress={() => void dashboard.done()}>
-        {tWidgets('dashboard.done')}
-      </Button>
-      <Button variant="text" locked={dashboard.saving} onPress={dashboard.cancel}>
-        {tWidgets('dashboard.cancel')}
-      </Button>
-      {dashboard.layout.surface === 'client_home'
-        ? PRESET_IDS.map((preset) => (
-            <Button
-              key={preset}
-              variant="text"
-              locked={dashboard.saving}
-              onPress={() => {
-                dashboard.change(editablePreset(preset, registry), null);
-                toast.show({ text: tWidgets(`dashboard.preset.${preset}`), tone: 'info' });
-              }}
-            >
-              {tWidgets(`dashboard.preset.${preset}`)}
-            </Button>
-          ))
-        : null}
-      <BottomSheet open={adding} title={tWidgets('dashboard.add')} onClose={() => setAdding(false)}>
-        {full ? (
-          <p role="status">{tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) })}</p>
-        ) : (
-          <ul className="dashboard__available">
-            {available.map((spec) => (
-              <li key={spec.type}>
-                <Button
-                  variant="secondary"
-                  onPress={() => {
-                    if (!spec.configKeys?.length) return add(spec.type);
-                    // The chooser pushes its own history entry: open it only once this sheet has taken back its own.
-                    afterDialogClosed(() => setChoosing(spec.type));
-                    setAdding(false);
-                  }}
-                >
-                  {ctx.titleOf(spec.type)}
-                </Button>
-              </li>
+    <>
+      <div ref={box} className="dashboard__controls">
+        <DragReorder
+          widgets={dashboard.layout.widgets}
+          titleOf={ctx.titleOf}
+          disabled={dashboard.saving}
+          onMove={(placement, to) => {
+            const announce = tWidgets('dashboard.moved', {
+              widget: ctx.titleOf(placement.type),
+              position: String(to + 1),
+              total: String(dashboard.layout.widgets.length),
+            });
+            const outcome = apply(ctx, moveWidget(dashboard.layout, placement.id, to), announce, placement.id);
+            if (typeof outcome === 'string') toast.show({ text: outcome, tone: 'info' });
+          }}
+        />
+        <Button variant="secondary" locked={dashboard.saving || !dashboard.canUndo} onPress={dashboard.undo}>
+          {tWidgets('dashboard.undo')}
+        </Button>
+        <Button variant="secondary" locked={dashboard.saving || !dashboard.canRedo} onPress={dashboard.redo}>
+          {tWidgets('dashboard.redo')}
+        </Button>
+        <LayoutTools ctx={ctx} />
+        <Button variant="secondary" locked={dashboard.saving} onPress={() => setAdding(true)}>
+          {tWidgets('dashboard.add')}
+        </Button>
+        {dashboard.layout.surface === 'client_home' ? (
+          <Button variant="secondary" locked={dashboard.saving} onPress={() => setPresets(true)}>
+            {tWidgets('dashboard.presets')}
+          </Button>
+        ) : null}
+        <Button variant="text" locked={dashboard.saving} onPress={dashboard.reset}>
+          {tWidgets('dashboard.reset')}
+        </Button>
+        <BottomSheet open={presets} title={tWidgets('dashboard.presets')} onClose={() => setPresets(false)}>
+          <div className="btn-group btn-group--stack">
+            {PRESET_IDS.map((preset) => (
+              <Button
+                key={preset}
+                variant="secondary"
+                locked={dashboard.saving}
+                onPress={() => {
+                  setPresets(false);
+                  dashboard.change(editablePreset(preset, registry), null);
+                  toast.show({ text: tWidgets(`dashboard.preset.${preset}`), tone: 'info' });
+                }}
+              >
+                {tWidgets(`dashboard.preset.${preset}`)}
+              </Button>
             ))}
-          </ul>
-        )}
-      </BottomSheet>
-      <BottomSheet
-        open={choosing !== null}
-        title={choosing ? ctx.titleOf(choosing) : ''}
-        onClose={() => setChoosing(null)}
-      >
-        {choosing ? ctx.views[choosing]?.configure?.((config) => add(choosing, config)) : null}
-      </BottomSheet>
-    </div>
+          </div>
+        </BottomSheet>
+        <BottomSheet open={adding} title={tWidgets('dashboard.add')} onClose={() => setAdding(false)}>
+          {full ? (
+            <p role="status">{tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) })}</p>
+          ) : (
+            <ul className="dashboard__available">
+              {available.map((spec) => (
+                <li key={spec.type}>
+                  <Button
+                    variant="secondary"
+                    onPress={() => {
+                      if (!spec.configKeys?.length) return add(spec.type);
+                      // The chooser pushes its own history entry: open it only once this sheet has taken back its own.
+                      afterDialogClosed(() => setChoosing(spec.type));
+                      setAdding(false);
+                    }}
+                  >
+                    {ctx.titleOf(spec.type)}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </BottomSheet>
+        <BottomSheet
+          open={choosing !== null}
+          title={choosing ? ctx.titleOf(choosing) : ''}
+          onClose={() => setChoosing(null)}
+        >
+          {choosing ? ctx.views[choosing]?.configure?.((config) => add(choosing, config)) : null}
+        </BottomSheet>
+      </div>
+      {/* Gata and Anulează stay on screen while the list scrolls: a sibling of the list, so it sticks along all of it. */}
+      <div className="dashboard__save btn-group">
+        <Button variant="primary" busy={dashboard.saving} onPress={() => void dashboard.done()}>
+          {tWidgets('dashboard.done')}
+        </Button>
+        <Button variant="secondary" locked={dashboard.saving} onPress={dashboard.cancel}>
+          {tWidgets('dashboard.cancel')}
+        </Button>
+      </div>
+    </>
   );
 }

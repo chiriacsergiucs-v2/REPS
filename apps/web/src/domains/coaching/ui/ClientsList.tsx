@@ -13,6 +13,7 @@ import { connectionLabel, type Connection } from '../../consent/index.ts';
 import {
   Button,
   EmptyState,
+  Icon,
   LoadingState,
   readFailureText,
   TextField,
@@ -20,6 +21,7 @@ import {
   useFocusAfterRemoval,
   useFocusRefusal,
   useFocusWhenLost,
+  useShowMore,
   ReadError,
 } from '../../../ui-kit/index.ts';
 import './coaching.css';
@@ -71,6 +73,8 @@ function ClientRow({
     setDraft(current?.tag ?? '');
   }
   const [busy, setBusy] = useState(false);
+  // The tag editor stays closed until asked for, so a long list of clients stays short.
+  const [editing, setEditing] = useState(false);
   const [problem, setProblem] = useState<'empty' | 'denied' | 'failed' | null>(null);
   const id: Uuid = client.relationshipId;
   const [row, refused] = useFocusRefusal<HTMLLIElement>();
@@ -106,33 +110,49 @@ function ClientRow({
           <strong>{label(client)}</strong>
         </p>
       )}
-      <p>{current ? t('coaching.tags.current', { tag: current.tag }) : t('coaching.tags.none')}</p>
-      <TextField
-        label={t('coaching.tags.field', { client: name })}
-        value={draft}
-        onChange={setDraft}
-        {...(problem === 'empty' ? { error: t('coaching.tags.empty') } : {})}
-      />
-      {problem === 'denied' || problem === 'failed' ? (
-        <p role="alert">{t(problem === 'denied' ? 'coaching.tags.denied' : 'coaching.tags.failed')}</p>
-      ) : null}
-      <Button
-        variant="secondary"
-        busy={busy}
-        onPress={() => void run(false)}
-        accessibleName={t('a11y.itemAction', { action: t('coaching.tags.save'), item: name })}
-      >
-        {t('coaching.tags.save')}
-      </Button>
-      {current ? (
+      <div className="clients__tag">
+        <p>{current ? t('coaching.tags.current', { tag: current.tag }) : t('coaching.tags.none')}</p>
         <Button
           variant="text"
-          busy={busy}
-          onPress={() => void run(true)}
-          accessibleName={t('a11y.itemAction', { action: t('coaching.tags.clear'), item: name })}
+          pressed={editing}
+          onPress={() => setEditing(!editing)}
+          accessibleName={t('a11y.itemAction', { action: t('coaching.tags.edit'), item: name })}
         >
-          {t('coaching.tags.clear')}
+          {t('coaching.tags.edit')}
         </Button>
+      </div>
+      {editing ? (
+        <>
+          <TextField
+            label={t('coaching.tags.field', { client: name })}
+            value={draft}
+            onChange={setDraft}
+            {...(problem === 'empty' ? { error: t('coaching.tags.empty') } : {})}
+          />
+          {problem === 'denied' || problem === 'failed' ? (
+            <p role="alert">{t(problem === 'denied' ? 'coaching.tags.denied' : 'coaching.tags.failed')}</p>
+          ) : null}
+          <div className="btn-group">
+            <Button
+              variant="secondary"
+              busy={busy}
+              onPress={() => void run(false)}
+              accessibleName={t('a11y.itemAction', { action: t('coaching.tags.save'), item: name })}
+            >
+              {t('coaching.tags.save')}
+            </Button>
+            {current ? (
+              <Button
+                variant="text"
+                busy={busy}
+                onPress={() => void run(true)}
+                accessibleName={t('a11y.itemAction', { action: t('coaching.tags.clear'), item: name })}
+              >
+                {t('coaching.tags.clear')}
+              </Button>
+            ) : null}
+          </div>
+        </>
       ) : null}
     </li>
   );
@@ -171,24 +191,35 @@ export function ClientsList({ clients, tags, accountId, thisWeek, renderClient }
   const nameOf = new Map(clients.map((c, i) => [c.relationshipId, names[i] ?? label(c)]));
   const shown =
     activeFilter === '' ? clients : clients.filter((c) => byClient.get(c.relationshipId)?.tag === activeFilter);
+  const page = useShowMore(shown);
 
   return (
     <section className="clients" aria-labelledby="clients-tags">
       <h3 id="clients-tags">{t('coaching.tags.heading')}</h3>
-      <nav aria-label={t('coaching.tags.heading')} className="clients__nav">
-        <Button variant="secondary" icon="chevron-left" onPress={() => goTo(addDays(weekStart, -7))}>
-          {t('coaching.tags.previous')}
-        </Button>
-        <Button variant="secondary" onPress={() => goTo(addDays(weekStart, 7))}>
-          {t('coaching.tags.next')}
-        </Button>
+      <nav aria-label={t('coaching.tags.heading')} className="stepper">
+        <button
+          type="button"
+          className="btn btn--secondary btn--icon"
+          aria-label={t('coaching.tags.previous')}
+          onClick={() => goTo(addDays(weekStart, -7))}
+        >
+          <Icon name="chevron-left" />
+        </button>
+        <span className="stepper__value" aria-live="polite">
+          {t('coaching.tags.week', {
+            from: formatCivilDate(weekStart, 'dayMonth'),
+            to: formatCivilDate(addDays(weekStart, 6), 'short'),
+          })}
+        </span>
+        <button
+          type="button"
+          className="btn btn--secondary btn--icon"
+          aria-label={t('coaching.tags.next')}
+          onClick={() => goTo(addDays(weekStart, 7))}
+        >
+          <Icon name="chevron-right" />
+        </button>
       </nav>
-      <p aria-live="polite">
-        {t('coaching.tags.week', {
-          from: formatCivilDate(weekStart, 'dayMonth'),
-          to: formatCivilDate(addDays(weekStart, 6), 'short'),
-        })}
-      </p>
       {load.status === 'loading' ? <LoadingState rows={2} /> : null}
       {load.status === 'failed' ? (
         <ReadError text={readFailureText(load.error, t('coaching.tags.loadFailed'))} onRetry={reload} />
@@ -217,7 +248,7 @@ export function ClientsList({ clients, tags, accountId, thisWeek, renderClient }
           </label>
           {shown.length === 0 ? <EmptyState text={t('coaching.tags.emptyFilter')} /> : null}
           <ul className="clients__list">
-            {shown.map((c) => (
+            {page.shown.map((c) => (
               <ClientRow
                 key={[c.relationshipId, weekStart].join('|')}
                 client={c}
@@ -234,6 +265,7 @@ export function ClientsList({ clients, tags, accountId, thisWeek, renderClient }
               />
             ))}
           </ul>
+          {page.more}
         </>
       ) : null}
     </section>

@@ -143,58 +143,59 @@ export function TargetsSection(props: FoodContext): ReactElement {
           ))}
         </ul>
       ) : null}
-      <form
-        ref={formBox}
-        className="food"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit();
-        }}
-      >
-        <ChoiceGroup
-          legend={t('food.targets.nutrient')}
-          appearance="radios"
-          value={draft.nutrient}
-          options={TARGET_NUTRIENTS.map((n) => ({ value: n, label: t(NUTRIENT_LABEL[n]) }))}
-          onChange={(nutrient) => update({ nutrient })}
-          {...errorOf('nutrient')}
-        />
-        <NumberField
-          id="target-amount"
-          label={t('food.targets.amount')}
-          value={draft.amount}
-          onChange={(amount) => update({ amount })}
-          {...errorOf('amount')}
-        />
-        <ChoiceGroup
-          legend={t('food.targets.weekday')}
-          appearance="radios"
-          value={draft.weekday}
-          options={WEEKDAYS.map((w) => ({
-            value: w,
-            label: w === '' ? t('food.targets.everyDay') : t(WEEKDAY_KEY[Number(w) as 1]),
-          }))}
-          onChange={(weekday) => update({ weekday })}
-          {...errorOf('weekday')}
-        />
-        <TextField
-          label={t('food.goals.from')}
-          type="date"
-          value={draft.effectiveFrom}
-          onChange={(effectiveFrom) => update({ effectiveFrom })}
-          {...errorOf('effectiveFrom')}
-        />
-        {message ? (
-          <p role="alert" className="field__error">
-            {message}
-          </p>
-        ) : null}
-        <p role="status">{saved ? t('food.targets.saved') : null}</p>
-        <Button variant="secondary" type="submit" busy={busy}>
-          {t('food.targets.add')}
-        </Button>
-      </form>
+      <details className="food__disclosure">
+        <summary>{t('food.targets.open')}</summary>
+        <form
+          ref={formBox}
+          className="food"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit();
+          }}
+        >
+          <ChoiceGroup
+            legend={t('food.targets.nutrient')}
+            value={draft.nutrient}
+            options={TARGET_NUTRIENTS.map((n) => ({ value: n, label: t(NUTRIENT_LABEL[n]) }))}
+            onChange={(nutrient) => update({ nutrient })}
+            {...errorOf('nutrient')}
+          />
+          <NumberField
+            id="target-amount"
+            label={t('food.targets.amount')}
+            value={draft.amount}
+            onChange={(amount) => update({ amount })}
+            {...errorOf('amount')}
+          />
+          <ChoiceGroup
+            legend={t('food.targets.weekday')}
+            value={draft.weekday}
+            options={WEEKDAYS.map((w) => ({
+              value: w,
+              label: w === '' ? t('food.targets.everyDay') : t(WEEKDAY_KEY[Number(w) as 1]),
+            }))}
+            onChange={(weekday) => update({ weekday })}
+            {...errorOf('weekday')}
+          />
+          <TextField
+            label={t('food.goals.from')}
+            type="date"
+            value={draft.effectiveFrom}
+            onChange={(effectiveFrom) => update({ effectiveFrom })}
+            {...errorOf('effectiveFrom')}
+          />
+          {message ? (
+            <p role="alert" className="field__error">
+              {message}
+            </p>
+          ) : null}
+          <p role="status">{saved ? t('food.targets.saved') : null}</p>
+          <Button variant="secondary" type="submit" busy={busy}>
+            {t('food.targets.add')}
+          </Button>
+        </form>
+      </details>
       {discard}
     </section>
   );

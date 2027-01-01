@@ -10,6 +10,7 @@ export const roLegal = {
 
   // SCR-058 privacy notice.
   'legal.privacy.title': 'Informare privind confidențialitatea',
+  'legal.contents': 'Cuprins',
   'legal.privacy.intro':
     'Aici afli cine răspunde de datele tale, ce date prelucrează Reps și de ce, cine le primește, cât timp le păstrăm și ce drepturi ai.',
   'legal.controller.title': 'Cine răspunde de datele tale',
@@ -68,7 +69,7 @@ export const roLegal = {
   'legal.about.controller': 'Operatorul datelor',
   'legal.about.sources': 'Surse de date',
   'legal.about.sourcesFood':
-    'Alimente: Open Food Facts (licența ODbL), USDA FoodData Central și instrucțiunea alimentară L-12.',
+    'Alimente: Open Food Facts (licența ODbL), USDA FoodData Central și valori calculate de Reps.',
   'legal.about.sourcesExercises':
     'Exerciții: Open Exercise Atlas, free-exercise-db și „Exercise data by MoveKit (movekit.com), CC BY 4.0”.',
 } as const satisfies Record<string, string>;

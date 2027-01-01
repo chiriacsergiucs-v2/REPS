@@ -84,6 +84,10 @@ export function ExerciseHistoryScreen({
     [progress, loaded, exerciseId],
   );
   const named = rows[0]?.set.exerciseName;
+  // The model of the estimates is named once, below the sets that carry one.
+  const model = rows
+    .slice(0, shown)
+    .reduce<OneRepMaxEstimate | null>((found, r) => found ?? estimateForSet(r.set), null);
   useDocumentTitle(sessions === 'loading' ? null : (named ?? t('exerciseHistory.title')));
 
   useEffect(() => {
@@ -138,40 +142,47 @@ export function ExerciseHistoryScreen({
               }}
             />
           ) : null}
-          <h2>{t('exerciseHistory.sets')}</h2>
-          <ol className="strength__sets">
-            {rows.slice(0, shown).map(({ session, set }) => {
-              const estimate = estimateForSet(set);
-              return (
-                <li key={set.id} className="strength__set strength__set--history">
-                  <a className="link" href={nav.href(nav.session(session.id))}>
-                    {shortDate(session.sessionDate, today)}
-                  </a>
-                  <span>{setSummary(set)}</span>
-                  {effort ? <effort.Marker set={set} /> : null}
-                  {records?.newRecordSetIds.has(set.id) ? (
-                    <strong className="strength__new-record">{t('exerciseHistory.newRecord')}</strong>
-                  ) : null}
-                  {estimate ? (
-                    <span className="strength__estimate">
-                      <span>
-                        {t('exerciseHistory.estimate', {
-                          model: EPLEY_MODEL.name,
-                          version: `v${estimate.version}`,
-                        })}
-                      </span>{' '}
-                      <span>{estimateValue(estimate)}</span>
-                    </span>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ol>
-          {rows.length > shown ? (
-            <Button variant="secondary" onPress={() => setShown((n) => n + PAGE)}>
-              {t('workouts.loadMore')}
-            </Button>
-          ) : null}
+          <div className="card">
+            <h2 className="card__title">{t('exerciseHistory.sets')}</h2>
+            <ol className="strength__sets">
+              {rows.slice(0, shown).map(({ session, set }, index) => {
+                const estimate = estimateForSet(set);
+                // Newest session first: the date heads the first set of each session.
+                const first = rows[index - 1]?.session.id !== session.id;
+                return (
+                  <li key={set.id} className="strength__set strength__set--history">
+                    {first ? (
+                      <a className="link strength__set-date" href={nav.href(nav.session(session.id))}>
+                        {shortDate(session.sessionDate, today)}
+                      </a>
+                    ) : null}
+                    <span>{setSummary(set)}</span>
+                    {effort ? <effort.Marker set={set} /> : null}
+                    {records?.newRecordSetIds.has(set.id) ? (
+                      <strong className="strength__new-record">{t('exerciseHistory.newRecord')}</strong>
+                    ) : null}
+                    {estimate ? (
+                      <span className="strength__estimate">
+                        <span>{t('exerciseHistory.estimateShort')}</span> <span>{estimateValue(estimate)}</span>
+                      </span>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+            {model ? (
+              <p className="strength__footnote">
+                {t('exerciseHistory.estimate', { model: EPLEY_MODEL.name, version: `v${model.version}` })}
+              </p>
+            ) : null}
+            {rows.length > shown ? (
+              <div className="btn-group btn-group--stack">
+                <Button variant="secondary" onPress={() => setShown((n) => n + PAGE)}>
+                  {t('workouts.loadMore')}
+                </Button>
+              </div>
+            ) : null}
+          </div>
           {nav.reassign ? (
             <a className="link" href={nav.href(nav.reassign(exerciseId))}>
               {tReassign('strength.reassign.link')}

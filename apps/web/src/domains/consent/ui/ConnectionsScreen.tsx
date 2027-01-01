@@ -5,7 +5,7 @@ import { useCallback, type ReactElement, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
 import { tS5 } from '@reps/i18n/screens-s5';
 import { tWidgets } from '@reps/i18n/widgets';
-import { EmptyState, ListRow, LoadingState, useLoad, ScreenTitle } from '../../../ui-kit/index.ts';
+import { Card, EmptyState, ListRow, LoadingState, useLoad, ScreenTitle } from '../../../ui-kit/index.ts';
 import type { ConsentData } from '@reps/domain-consent/data';
 import { type Connection, sharedCategories } from '@reps/domain-consent/model';
 import { RetryBlock } from './parts.tsx';
@@ -35,7 +35,22 @@ export interface ConnectionsScreenProps {
     /** This screen's row of one client: the slot draws it above its own control, so no client is listed twice. */
     renderClient: (client: Connection) => ReactNode;
   }) => ReactElement | null;
+  /** Rows to other domains' screens, in the card of the role they belong to (hrefs and labels ready). */
+  trainerLinks?: ReadonlyArray<ConnectionLink>;
+  receivedLinks?: ReadonlyArray<ConnectionLink>;
 }
+
+export interface ConnectionLink {
+  to: string;
+  label: string;
+}
+
+const linkRows = (links: ReadonlyArray<ConnectionLink>): ReactElement[] =>
+  links.map((link) => (
+    <li key={link.to}>
+      <ListRow to={link.to} title={link.label} />
+    </li>
+  ));
 
 const nameOf = (name: string | null, email: string) => name ?? email;
 
@@ -43,7 +58,8 @@ const nameOf = (name: string | null, email: string) => name ?? email;
 const summary = (c: Connection, perspective: SharingPerspective): string =>
   sharingSummaryText(perspective, sharedCategories(c.grants));
 
-export function ConnectionsScreen({ data, hrefs, ClientsSlot }: ConnectionsScreenProps): ReactElement {
+export function ConnectionsScreen(props: ConnectionsScreenProps): ReactElement {
+  const { data, hrefs, ClientsSlot, trainerLinks = [], receivedLinks = [] } = props;
   const [connections, reloadConnections] = useLoad(useCallback(() => data.listMyConnections(), [data]));
   const [pending, reloadPending] = useLoad(useCallback(() => data.listPendingInvitations(), [data]));
 
@@ -64,13 +80,16 @@ export function ConnectionsScreen({ data, hrefs, ClientsSlot }: ConnectionsScree
     <div className="screen consent">
       <ScreenTitle>{t('conn.title')}</ScreenTitle>
       <div className="consent__panes">
-        <section className="consent__section" aria-labelledby="conn-trainers">
-          <h2 id="conn-trainers">{t('conn.myTrainers')}</h2>
-          {connections.status === 'loading' ? <LoadingState rows={2} /> : null}
-          {connections.status === 'error' ? <RetryBlock onRetry={reloadConnections} error={connections.error} /> : null}
-          {connections.status === 'ready' && trainers.length === 0 ? <EmptyState text={t('conn.noTrainers')} /> : null}
-          {trainers.length > 0 ? (
-            <ul className="consent__list">
+        <div className="consent__pane">
+          <Card title={t('conn.myTrainers')}>
+            {connections.status === 'loading' ? <LoadingState rows={2} /> : null}
+            {connections.status === 'error' ? (
+              <RetryBlock onRetry={reloadConnections} error={connections.error} />
+            ) : null}
+            {connections.status === 'ready' && trainers.length === 0 ? (
+              <EmptyState text={t('conn.noTrainers')} />
+            ) : null}
+            <ul className="list">
               {trainers.map((c) => (
                 <li key={c.relationshipId}>
                   <ListRow
@@ -80,45 +99,60 @@ export function ConnectionsScreen({ data, hrefs, ClientsSlot }: ConnectionsScree
                   />
                 </li>
               ))}
+              <li>
+                <ListRow to={hrefs.haveCode} title={t('conn.haveCode')} />
+              </li>
             </ul>
+          </Card>
+          {receivedLinks.length > 0 || (trainers.length > 0 && hrefs.overview) ? (
+            <Card title={t('conn.fromTrainer')}>
+              <ul className="list">
+                {trainers.length > 0 && hrefs.overview ? (
+                  <li>
+                    <ListRow to={hrefs.overview} title={tS5('overview.open')} />
+                  </li>
+                ) : null}
+                {linkRows(receivedLinks)}
+              </ul>
+            </Card>
           ) : null}
-          {trainers.length > 0 && hrefs.overview ? (
-            <a className="btn btn--secondary consent__link-button" href={hrefs.overview}>
-              <span className="btn__label">{tS5('overview.open')}</span>
-            </a>
-          ) : null}
-          <a className="btn btn--secondary consent__link-button" href={hrefs.haveCode}>
-            <span className="btn__label">{t('conn.haveCode')}</span>
-          </a>
-        </section>
-        <section className="consent__section" aria-labelledby={showClients ? 'conn-clients' : undefined}>
+        </div>
+        <div className="consent__pane">
           {showClients ? (
-            <>
-              <h2 id="conn-clients">{t('conn.myClients')}</h2>
-              {hrefs.trainerHome ? (
-                <a className="btn btn--secondary consent__link-button" href={hrefs.trainerHome}>
-                  <span className="btn__label">{tWidgets('conn.trainerHome')}</span>
-                </a>
-              ) : null}
+            <Card title={t('conn.myClients')}>
               {clients.length === 0 ? <EmptyState text={t('conn.noClients')} /> : null}
               {clients.length > 0 && ClientsSlot ? <ClientsSlot clients={clients} renderClient={clientRow} /> : null}
               {clients.length > 0 && !ClientsSlot ? (
-                <ul className="consent__list">
+                <ul className="list">
                   {clients.map((c) => (
                     <li key={c.relationshipId}>{clientRow(c)}</li>
                   ))}
                 </ul>
               ) : null}
-            </>
+            </Card>
           ) : null}
           {pending.status === 'error' ? <RetryBlock onRetry={reloadPending} error={pending.error} /> : null}
-          <a className="btn btn--secondary consent__link-button" href={hrefs.invite}>
+          {(showClients && hrefs.trainerHome) || pendingCount > 0 || trainerLinks.length > 0 ? (
+            <Card title={t('conn.asTrainer')}>
+              <ul className="list">
+                {showClients && hrefs.trainerHome ? (
+                  <li>
+                    <ListRow to={hrefs.trainerHome} title={tWidgets('conn.trainerHome')} />
+                  </li>
+                ) : null}
+                {pendingCount > 0 ? (
+                  <li>
+                    <ListRow to={hrefs.pending} title={t('conn.pending', { n: String(pendingCount) })} />
+                  </li>
+                ) : null}
+                {linkRows(trainerLinks)}
+              </ul>
+            </Card>
+          ) : null}
+          <a className="btn btn--primary consent__link-button" href={hrefs.invite}>
             <span className="btn__label">{t('conn.invite')}</span>
           </a>
-          {pendingCount > 0 ? (
-            <ListRow to={hrefs.pending} title={t('conn.pending', { n: String(pendingCount) })} />
-          ) : null}
-        </section>
+        </div>
       </div>
     </div>
   );

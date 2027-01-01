@@ -11,7 +11,10 @@ import { JournalToday } from './routes/JournalToday.tsx';
 import { AccountRoute, ConsentRoute, SignInRoute } from './screens-account.tsx';
 
 /** SCR-002 after a withdrawal (ADR-049), loaded on demand so the start chunk carries no food commands. */
-const DeleteFoodData = lazySection(() => import('./DeleteFoodData.tsx').then((m) => m.DeleteFoodData));
+const DeleteFoodData =
+  __FEATURE_F_109__ || __FEATURE_F_118__ || __FEATURE_F_141__
+    ? lazySection(() => import('./DeleteFoodData.tsx').then((m) => m.DeleteFoodData))
+    : undefined;
 /** The client's due questionnaire on SCR-010 (F-073, Task 461), loaded on demand. */
 const QuestionnairePrompt =
   __FEATURE_F_073__ && __FEATURE_F_020__

@@ -2,11 +2,12 @@
 // (shell, home dashboard, journeys).
 import './food-data.ts';
 import './consent.ts';
-import './strength-data.ts';
+// strength.ts is partial; imported here first so that a test importing it later cannot override production's screens.
+import './strength.ts';
 import './transfer.ts';
 import './coaching-data.ts';
 import { productionParts } from '../../../apps/web/src/app/production.tsx';
-import { foodSession } from '../../../apps/web/src/app/session-food.ts';
+import { defaultServices } from '../../../apps/web/src/app/production-services.ts';
 import { addModule } from '../registry.tsx';
 
-addModule({ parts: productionParts, hooks: [foodSession] });
+addModule({ parts: productionParts, hooks: defaultServices.hooks ?? [] });

@@ -207,7 +207,8 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
       continue;
     }
     const target = i.target ?? '';
-    if (target.endsWith('.css')) continue;
+    // Styles and images are assets, not modules: no boundary applies to them.
+    if (/\.(?:css|jpg)$/.test(target)) continue;
     // EN-4 is decided from the specifier and the target path, before the tree is asked whether the file exists, so a
     // model file's forbidden import is reported as EN-4 whether or not the target is part of the tree being checked.
     if (model) {

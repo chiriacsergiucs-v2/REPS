@@ -23,6 +23,10 @@ create table public.strength_routines (
 );
 create index strength_routines_owner_live on public.strength_routines (client_id, weekday) where deleted_at is null;
 
+create index strength_routines_client on public.strength_routines (client_id);
+create index strength_routines_set_by on public.strength_routines (set_by);
+create index strength_routines_source on public.strength_routines (source_routine_id);
+
 create table public.strength_routine_lines (
   routine_id    uuid not null,
   client_id     uuid not null,
@@ -39,6 +43,8 @@ create table public.strength_routine_lines (
   check (reps_low <= reps_high)
 );
 create index strength_routine_lines_exercise on public.strength_routine_lines (exercise_id, client_id);
+
+create index strength_routine_lines_client on public.strength_routine_lines (client_id);
 
 alter table public.strength_routines enable row level security;
 alter table public.strength_routine_lines enable row level security;

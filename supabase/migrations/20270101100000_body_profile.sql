@@ -5,7 +5,7 @@
 -- open without consent (ADR-028). The body_ prefix already puts the save behind the consent gate. Forward-only (QG-10).
 
 create table public.body_profiles (
-  account_id      uuid primary key references public.identity_profiles (id) on delete cascade,
+  client_id       uuid primary key references public.identity_profiles (id) on delete cascade,
   sex             text check (sex in ('male', 'female')),
   age_years       integer check (age_years > 0),
   height_cm       numeric check (height_cm > 0 and height_cm < 'infinity'::numeric),
@@ -18,14 +18,14 @@ create table public.body_profiles (
 alter table public.body_profiles enable row level security;
 grant select on public.body_profiles to authenticated;
 create policy body_profiles_owner on public.body_profiles
-  for select to authenticated using (account_id = (select auth.uid()) and (select exists (
+  for select to authenticated using (client_id = (select auth.uid()) and (select exists (
     select 1 from public.identity_health_consents h
     where h.account_id = (select auth.uid()) and h.withdrawn_at is null)));
 
 -- The profile on the wire (camelCase); decimals cross as text.
 create function private.body_profile_json(p public.body_profiles) returns jsonb language sql stable
 set search_path = '' as $$
-  select jsonb_build_object('accountId', p.account_id, 'sex', p.sex, 'ageYears', p.age_years,
+  select jsonb_build_object('accountId', p.client_id, 'sex', p.sex, 'ageYears', p.age_years,
     'heightCm', trim_scale(p.height_cm)::text, 'weightKg', trim_scale(p.weight_kg)::text,
     'activityFactor', trim_scale(p.activity_factor)::text, 'healthFlag', p.health_flag, 'revision', p.revision,
     'updatedAt', p.updated_at);
@@ -68,11 +68,11 @@ begin
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"activityFactor","code":"unknown"}'));
   end if;
 
-  insert into public.body_profiles as b (account_id, sex, age_years, height_cm, weight_kg, activity_factor, health_flag)
+  insert into public.body_profiles as b (client_id, sex, age_years, height_cm, weight_kg, activity_factor, health_flag)
   values (auth.uid(), p_input->>'sex', (p_input->>'ageYears')::integer, (p_input->>'heightCm')::numeric,
     (p_input->>'weightKg')::numeric, (p_input->>'activityFactor')::numeric,
     (p_input->'healthFlag') is distinct from 'false'::jsonb)
-  on conflict (account_id) do update set
+  on conflict (client_id) do update set
     sex = excluded.sex, age_years = excluded.age_years, height_cm = excluded.height_cm,
     weight_kg = excluded.weight_kg, activity_factor = excluded.activity_factor, health_flag = excluded.health_flag,
     revision = b.revision + 1, updated_at = now()
@@ -148,7 +148,7 @@ begin
   if p_operation_id is null then return private.err('invalid', '{"field":"operationId","code":"required"}'); end if;
   v_prior := private.op_begin(p_operation_id, 'body_delete_all_profile', '{}'::jsonb);
   if v_prior is not null then return v_prior; end if;
-  delete from public.body_profiles where account_id = auth.uid();
+  delete from public.body_profiles where client_id = auth.uid();
   get diagnostics v_removed = row_count;
   -- The save receipts hold the profile itself. They keep their operation id, so a late retry writes nothing and answers
   -- `not_found`.

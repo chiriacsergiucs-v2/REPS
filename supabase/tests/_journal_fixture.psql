@@ -133,6 +133,9 @@ begin
 
   insert into public.body_calorie_targets (client_id, effective_from, value, unit, source, created_operation_id)
   values (p, '2026-12-08', 2000, 'kcal', 'manual', gen_random_uuid());
+
+  insert into public.body_profiles (client_id, sex, age_years, height_cm, weight_kg, activity_factor, health_flag)
+  values (p, 'female', 30, 170, 65.5, 1.375, false);
 end $f$;
 
 -- The tables the gate and the journal export cover, from the catalog.

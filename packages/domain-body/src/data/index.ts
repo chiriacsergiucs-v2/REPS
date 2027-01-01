@@ -58,7 +58,7 @@ const DELETE_TARGETS: CommandName = 'body_delete_all_calorie_targets';
 const SAVE_PROFILE: CommandName = 'body_save_profile';
 const DELETE_PROFILE: CommandName = 'body_delete_all_profile';
 const PROFILE_COLUMNS =
-  'accountId:account_id,sex,ageYears:age_years,heightCm:height_cm::text,weightKg:weight_kg::text,' +
+  'accountId:client_id,sex,ageYears:age_years,heightCm:height_cm::text,weightKg:weight_kg::text,' +
   'activityFactor:activity_factor::text,healthFlag:health_flag,revision,updatedAt:updated_at';
 const COLUMNS =
   'id,clientId:client_id,kind,value::text,unit,journalDate:journal_date,entryZone:entry_zone,deletedAt:deleted_at,revision';
@@ -102,7 +102,7 @@ export const bodyData: BodyData = {
     );
   },
   async getProfile({ accountId }) {
-    const rows = await query<BodyProfile>('body_profiles', PROFILE_COLUMNS, { account_id: accountId });
+    const rows = await query<BodyProfile>('body_profiles', PROFILE_COLUMNS, { client_id: accountId });
     if (!rows.ok) return err(readError(rows.error));
     const row = rows.value[0];
     if (!row) return ok(null);

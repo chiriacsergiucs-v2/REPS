@@ -86,10 +86,10 @@ const ran = (scenario: Scenario, ids: string[]) => ids.filter((id) => run(scenar
 const all = [...STATIC, 'unit', 'ui', ...SQL, ...BUILD, ...MOBILE];
 
 describe('verify job', () => {
-  test('is the one job after `changes`, named verify, and runs even when `changes` did not succeed', () => {
+  test('is the job after `changes` and the `ui` shards, named verify, and runs even when `changes` did not succeed', () => {
     const jobs = [...ci.slice(ci.indexOf('\njobs:\n')).matchAll(/^ {2}([\w-]+):\n/gm)].map((m) => m[1]);
-    expect(jobs).toEqual(['changes', 'verify']);
-    expect(verify).toMatch(/\n {4}name: verify\n {4}needs: \[changes\]\n/);
+    expect(jobs).toEqual(['changes', 'ui', 'verify']);
+    expect(verify).toMatch(/\n {4}name: verify\n {4}needs: \[changes, ui\]\n/);
     expect(verify).toMatch(/\n {4}if: always\(\)\n/);
     for (const result of ['failure', 'cancelled', 'skipped']) expect(run({ classified: result }).green).toBe(false);
   });

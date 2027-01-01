@@ -201,6 +201,8 @@ export function ActiveWorkoutScreen({
   const formTouched = useRef(false);
   const [problems, setProblems] = useState<SetProblem[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  // What a finish answered: shown under the header, next to the button that was pressed.
+  const [finishProblem, setFinishProblem] = useState<string | null>(null);
   // Task 246: the last finish answer that leaves the draft on the device, shown as its own tag (D-317, ADR-010, ADR-024).
   const [finishState, setFinishState] = useState<'offline' | 'draft_kept' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -358,6 +360,7 @@ export function ActiveWorkoutScreen({
     savingSet.current = false;
     if (!stored) return;
     setMessage(null);
+    setFinishProblem(null);
     setPrefillHint(null);
     toast.show({
       text: t('active.setSavedAnnounce', { n: String(count), summary: setSummary(valid.value) }),
@@ -380,14 +383,15 @@ export function ActiveWorkoutScreen({
   };
 
   const finish = async () => {
-    if (active.sets.length === 0) return setMessage(t('active.finishNeedsSet'));
+    if (active.sets.length === 0) return setFinishProblem(t('active.finishNeedsSet'));
     setBusy(true);
     setFinishState(null);
+    setFinishProblem(null);
     // Behind the writes already started, and with what is stored: another tab may have saved sets.
     const found = await withDraftLock(accountId, () => data.loadDraft(accountId));
     if (!found.ok || found.value === null) {
       setBusy(false);
-      if (!found.ok) return setMessage(t('active.finishFailed'));
+      if (!found.ok) return setFinishProblem(t('active.finishFailed'));
       return nav.go(nav.workouts, { replace: true });
     }
     const outcome = await data.finishDraft(found.value, { now: now(), online: ctx.online });
@@ -406,19 +410,19 @@ export function ActiveWorkoutScreen({
         return nav.go(nav.workouts, { replace: true });
       case 'offline':
         setFinishState('offline');
-        return setMessage(t('active.offlineFinish'));
+        return setFinishProblem(t('active.offlineFinish'));
       case 'unconfirmed':
         setDraft(outcome.draft);
-        return setMessage(t('active.unconfirmed'));
+        return setFinishProblem(t('active.unconfirmed'));
       case 'unauthenticated':
         setDraft(outcome.draft);
         return ctx.sessionEnded();
       case 'rejected':
         setDraft(outcome.draft);
         setFinishState('draft_kept');
-        return setMessage(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
+        return setFinishProblem(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
       case 'storage_unavailable':
-        return setMessage(t('active.finishFailed'));
+        return setFinishProblem(t('active.finishFailed'));
     }
   };
 
@@ -505,7 +509,7 @@ export function ActiveWorkoutScreen({
         {superset ? <superset.Cue draft={active} exerciseId={exerciseId} /> : null}
         {reminder ? <p className="strength__cue">{t('reminder.cue', { text: reminder.body })}</p> : null}
         {reminder ? <p className="strength__cue">{t('reminder.private')}</p> : null}
-        <ol className="strength__sets">
+        <ol className="strength__sets strength__sets--numbered">
           {active.sets
             .filter((s) => s.exerciseId === exerciseId)
             .map((s, index) => (
@@ -571,7 +575,7 @@ export function ActiveWorkoutScreen({
         <h1 ref={heading} tabIndex={-1} className="screen__title">
           {t('active.title')}
         </h1>
-        <Elapsed startedAt={active.startedAt} now={now} />
+        {frozen ? null : <Elapsed startedAt={active.startedAt} now={now} />}
         <Button
           variant={!readOnly && current ? 'secondary' : 'primary'}
           busy={busy}
@@ -581,6 +585,7 @@ export function ActiveWorkoutScreen({
           {frozen ? t('action.retry') : t('active.finish')}
         </Button>
       </div>
+      <Problem text={finishProblem} />
       {frozen ? <StatusTag tone="warn" text={t('workouts.unconfirmedCard')} /> : null}
       {finishState === 'offline' ? <StatusTag tone="info" text={t('active.stateOffline')} /> : null}
       {finishState === 'draft_kept' ? <StatusTag tone="error" text={t('active.stateDraftKept')} /> : null}

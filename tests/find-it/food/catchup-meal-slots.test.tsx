@@ -246,6 +246,8 @@ describe.each(WIDTHS)('Task 204 meal and time at %i px', (width) => {
     fireEvent.change(timeField(), { target: { value: '03:30' } });
     await user.click(saveEntry());
     expect(await screen.findByText(tSlot('food.entry.time.skipped'))).toBeTruthy();
+    // The field is far above the button: it takes the focus, which also scrolls to it.
+    expect(document.activeElement).toBe(timeField());
     expect(food.calls.filter((c) => c.name === 'saveFoodEntry')).toHaveLength(0);
   });
 

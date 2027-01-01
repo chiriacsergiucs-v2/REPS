@@ -24,7 +24,7 @@ export const roStrength = {
   'active.title': 'Antrenament în desfășurare',
   'active.elapsed': 'Durată {time}',
   'active.position': 'Exercițiul {n} din {total}',
-  'active.others': 'Următoarele exerciții ({n})',
+  'active.others': 'Celelalte exerciții ({n})',
   'set.load.less': 'Greutate mai mică',
   'set.load.more': 'Greutate mai mare',
   'set.reps.less': 'Mai puține repetări',

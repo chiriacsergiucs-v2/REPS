@@ -227,6 +227,8 @@ export function ActiveWorkoutScreen() {
   const formTouched = useRef(false); // typed values are never replaced by a late prefill
   const [problems, setProblems] = useState<SetProblem[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  // What a finish answered: shown under the header, next to the button that was pressed.
+  const [finishProblem, setFinishProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const [typed, setTyped] = useState(false); // the open panel holds input that is not saved
@@ -411,6 +413,7 @@ export function ActiveWorkoutScreen() {
     saving.current = false;
     if (!saved) return;
     setMessage(null);
+    setFinishProblem(null);
     setPrefillHint(null);
     setUnsavedSet(false);
     setUndo(null);
@@ -431,9 +434,10 @@ export function ActiveWorkoutScreen() {
 
   const finish = async () => {
     if (finishing.current) return;
-    if (active.sets.length === 0) return setMessage(t('active.finishNeedsSet'));
+    if (active.sets.length === 0) return setFinishProblem(t('active.finishNeedsSet'));
     finishing.current = true;
     setBusy(true);
+    setFinishProblem(null);
     // Queued behind the writes already started, and holding back later ones until the draft has its answer.
     const outcome = await queueDraftWrite(async () => {
       const found = await strengthData.loadDraft(accountId);
@@ -446,7 +450,7 @@ export function ActiveWorkoutScreen() {
     finishing.current = false;
     setBusy(false);
     if ('draft' in effect && effect.draft) setDraft(effect.draft);
-    if ('messageKey' in effect && effect.messageKey) setMessage(t(effect.messageKey));
+    if ('messageKey' in effect && effect.messageKey) setFinishProblem(t(effect.messageKey));
     await applyRenames();
     if (effect.next === 'signIn') {
       left.current = true;
@@ -619,13 +623,15 @@ export function ActiveWorkoutScreen() {
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{t('active.title')}</AppText>
-      <Elapsed startedAt={active.startedAt} now={now} />
+      {frozen ? null : <Elapsed startedAt={active.startedAt} now={now} />}
       <Button
         variant={!readOnly && current ? 'secondary' : 'primary'}
         label={frozen ? t('action.retry') : t('active.finish')}
         disabled={busy || active.sets.length === 0}
         onPress={() => void finish()}
       />
+      {active.sets.length === 0 ? <AppText color="muted">{t('active.finishNeedsSet')}</AppText> : null}
+      {finishProblem ? <StatusBanner tone="error" message={finishProblem} /> : null}
       {frozen ? <StatusBanner message={t('workouts.unconfirmedCard')} /> : null}
       {frozen ? <AppText>{t('active.unconfirmedReadOnly')}</AppText> : null}
       {resumed ? <StatusBanner message={t('active.resumed')} /> : null}
@@ -857,7 +863,6 @@ export function ActiveWorkoutScreen() {
       ) : null}
 
       {message ? <StatusBanner tone="error" message={message} /> : null}
-      {active.sets.length === 0 ? <AppText color="muted">{t('active.finishNeedsSet')}</AppText> : null}
       {readOnly ? null : <Button variant="danger" label={t('active.discard')} onPress={confirmDiscard} />}
     </Screen>
   );

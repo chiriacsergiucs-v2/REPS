@@ -514,6 +514,6 @@ p > .food__energy {
   background: var(--brand-tint);
 }
 
-.food--form > form > .btn:last-of-type {
+.food--form > form > .btn-wrap:last-of-type {
   width: 100%;
 }

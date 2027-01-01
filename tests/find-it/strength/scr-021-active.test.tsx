@@ -709,3 +709,48 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
     expect(await within(dialog).findByText(t('plates.barRequired'))).toBeTruthy();
   });
 });
+
+// ADR-062 review fixes (Task 1048): the header holds the running time and the finish button.
+describe('SCR-021 workout header', () => {
+  const open = (strength: FakeStrength) => renderStrength({ route: '/antrenamente/activ', width: 390, strength });
+
+  test('a workout longer than an hour shows hours', async () => {
+    const strength = fakeStrength();
+    startDraft(strength, [{ exercise: strength.seedExercise('Ramat cu bara'), load: '30', reps: 8 }]);
+    open(strength);
+    expect(await screen.findByText(t('active.elapsed', { time: '2:00:00' }))).toBeTruthy();
+  });
+
+  test('an unconfirmed finish shows no running time', async () => {
+    const strength = fakeStrength();
+    startDraft(strength, [{ exercise: strength.seedExercise('Ramat cu bara'), load: '30', reps: 8 }]);
+    if (strength.draft) strength.draft = { ...strength.draft, status: 'unconfirmed' };
+    open(strength);
+    expect(await screen.findByText(t('active.unconfirmedReadOnly'))).toBeTruthy();
+    expect(screen.queryByText(/^Durată/)).toBeNull();
+  });
+
+  test('a finish that fails says so above the exercises, next to the button', async () => {
+    const strength = fakeStrength();
+    startDraft(strength, [{ exercise: strength.seedExercise('Ramat cu bara'), load: '30', reps: 8 }]);
+    setOnline(false);
+    const { user } = open(strength);
+    await user.click(await screen.findByRole('button', { name: t('active.finish') }));
+    const message = await screen.findByText(t('active.offlineFinish'));
+    const exercise = screen.getByRole('heading', { name: 'Ramat cu bara' });
+    expect(message.compareDocumentPosition(exercise) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  test('set numbers are drawn only on the active workout, not on history or session lists', async () => {
+    const strength = fakeStrength();
+    startDraft(strength, [{ exercise: strength.seedExercise('Ramat cu bara'), load: '30', reps: 8 }]);
+    open(strength);
+    await screen.findByRole('heading', { name: 'Ramat cu bara' });
+    expect(screen.getAllByRole('list').some((list) => list.classList.contains('strength__sets--numbered'))).toBe(true);
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync('apps/web/src/domains/strength/ui/strength.css', 'utf8');
+    const counting = [...css.matchAll(/([^{}]+)\{[^{}]*counter[^{}]*\}/g)].map((m) => m[1]?.trim() ?? '');
+    expect(counting.length).toBeGreaterThan(0);
+    expect(counting.filter((selector) => !selector.includes('strength__sets--numbered'))).toEqual([]);
+  });
+});

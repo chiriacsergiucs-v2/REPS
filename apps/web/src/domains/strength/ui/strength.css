@@ -81,7 +81,7 @@
 }
 
 .strength__list,
-.strength__sets {
+.strength__sets--numbered {
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -372,11 +372,11 @@ section.strength__superset {
   font-weight: 700;
 }
 
-.strength__sets {
+.strength__sets--numbered {
   counter-reset: set;
 }
 
-.strength__set::before {
+.strength__sets--numbered > .strength__set::before {
   counter-increment: set;
   content: counter(set);
   min-width: var(--space-6);

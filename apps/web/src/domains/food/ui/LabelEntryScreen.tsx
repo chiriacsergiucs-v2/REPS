@@ -372,6 +372,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   const onBlocked = () => {
     setShowAll(true);
     if (!firstProblem) return;
+    setBlockedNotice(problems[firstProblem] ?? null);
     focusField(fieldRefs.current[firstProblem]);
   };
 
@@ -698,8 +699,12 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
             />
           </div>
           <SaveStatus state={cycle.state} />
+          {/* A blocked press announces the problem (AC-F014-02); the field shows it, so this copy is not drawn twice. */}
           {blockedNotice ? (
-            <p role="alert" className="field__error">
+            <p
+              role="alert"
+              className={firstProblem && blockedNotice === problems[firstProblem] ? 'visually-hidden' : 'field__error'}
+            >
               {t(blockedNotice)}
             </p>
           ) : null}

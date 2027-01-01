@@ -81,18 +81,18 @@ describe.each(WIDTHS)('strength screens at %i px', (width) => {
       return all.ok ? { ok: true, value: all.value.slice(0, limit) } : all;
     };
     const { user } = renderStrength({ route: '/antrenamente', width, strength });
-    await waitFor(() => expect(historyRows()).toHaveLength(20));
+    await waitFor(() => expect(historyRows()).toHaveLength(10));
     // The widgets below the history (ADR-053) read first, so only the history's next page fails.
     await screen.findByRole('region', { name: tWidgets('widgets.note.title') });
     await waitFor(() => expect(screen.queryAllByText(t('state.loading'))).toEqual([]));
     failing = true;
     await user.click(screen.getByRole('button', { name: t('workouts.loadMore') }));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', t('error.generic'));
-    expect(historyRows()).toHaveLength(20);
+    expect(historyRows()).toHaveLength(10);
     failing = false;
     await user.click(screen.getByRole('button', { name: t('action.retry') }));
-    await waitFor(() => expect(historyRows()).toHaveLength(25));
-    expect(limits).toEqual([21, 41, 41]);
+    await waitFor(() => expect(historyRows()).toHaveLength(20));
+    expect(limits).toEqual([11, 21, 21]);
     expect(screen.queryByRole('alert')).toBeNull();
   });
 

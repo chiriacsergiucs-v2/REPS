@@ -5,7 +5,7 @@
 -- only (FX-01).
 begin;
 \ir _helpers.psql
-select plan(57);
+select plan(64);
 
 select tap.new_account('e2810000-0000-4000-8000-0000000000a1', 'library-reader@example.test');
 select tap.new_account('e2810000-0000-4000-8000-0000000000a2', 'library-other@example.test');
@@ -111,6 +111,21 @@ select is(tap.as_role('authenticated', :a, 'select public.food_search_library(''
 select is(tap.as_role('authenticated', :a, 'select public.food_search_library(''linte'', null, ''low'')')
   #>> '{value,error,field}', 'maxCostLevel', 'an unknown band is invalid');
 
+-- UI audit F11: with no word typed a time or cost filter alone browses the library, by title (migration 20270101000300).
+create function tap.browse(p_sub uuid, p_args text) returns jsonb language sql as $$
+  select tap.as_role('authenticated', p_sub, 'select public.food_search_library('''', ' || p_args || ')') -> 'value';
+$$;
+select is(tap.titles(tap.browse(:a, '30, null'), 'recipes'), array['Zzsalata de linte', 'Zzsupa de linte'],
+  'a cook time alone lists the recipes that match it, by title');
+select is(tap.titles(tap.browse(:a, 'null, ''cheap'''), 'recipes'), array['Zzsalata de linte'],
+  'a cost band alone lists the recipes that match it');
+select is(tap.browse(:a, 'null, null') #>> '{error,code}', 'required', 'an empty query with no filter still needs a word');
+select is(tap.browse(null, '30, null') #>> '{error,kind}', 'unauthenticated', 'a browse without an actor is refused');
+select is(tap.as_role('anon', null, 'select public.food_search_library('''', 30, null)')->>'sqlstate', '42501',
+  'T-020 anon cannot browse');
+select is(tap.as_role('authenticated', :a, 'select public.food_search_library('''', -1, null)') #>> '{value,error,field}',
+  'maxCookMinutes', 'a browse still checks its filters');
+
 -- T-199: the title search uses the full-text index, under row-level security.
 create function tap.plan_of(p_sub uuid, p_sql text) returns text language plpgsql as $$
 declare v_line text; v_plan text := '';
@@ -179,6 +194,8 @@ from (values ('NaN'), ('Infinity'), ('-Infinity')) q(v);
 insert into public.food_library_recipes (title, portions, energy_per_portion, energy_unit)
 select 'Zzmulte ' || n, 1, 1, 'kcal' from generate_series(1, 55) n;
 select is(jsonb_array_length(tap.search(:a, 'zzmulte') #> '{value,recipes}'), 50, 'a search answers at most 50 recipes');
+update public.food_library_recipes set cook_minutes = 5 where title like 'Zzmulte %';
+select is(jsonb_array_length(tap.browse(:a, '5, null') #> '{value,recipes}'), 50, 'a browse answers at most 50 recipes');
 select is(jsonb_array_length(tap.ideas(:a, '2026-12-11', '500', 'kcal') #> '{value,ideas}'), 50,
   'the ideas answer at most 50 recipes');
 

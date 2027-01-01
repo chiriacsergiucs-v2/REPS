@@ -155,6 +155,7 @@ describe.each(WIDTHS)('SCR-001 privacy notice link at %i px', (width) => {
     await user.click(link);
     expect(await screen.findByRole('heading', { level: 1, name: t('legal.privacy.title') })).toBeTruthy();
     expect(appPath()).toBe('/confidentialitate');
-    expect(screen.queryByRole('navigation')).toBeNull();
+    // Signed out there is no app navigation; the notice has its own list of contents.
+    expect(screen.queryByRole('navigation', { name: t('nav.primary') })).toBeNull();
   });
 });

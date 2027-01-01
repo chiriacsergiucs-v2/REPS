@@ -45,15 +45,17 @@ const historyRows = () =>
   screen.queryAllByRole('link').filter((a) => (a.getAttribute('href') ?? '').includes('/sesiune/'));
 
 describe.each(WIDTHS)('bounded strength reads at %i px', (width) => {
-  test('SCR-020 reads 21 and shows 20; "more" reads 41, shows the rest and then leaves', async () => {
+  test('SCR-020 reads 11 and shows 10; "more" reads 21, then 31, shows the rest and then leaves', async () => {
     const { strength } = seeded(25);
     const limits = bounded(strength);
     const { user } = renderStrength({ route: '/antrenamente', width, strength });
+    await waitFor(() => expect(historyRows()).toHaveLength(10));
+    expect(limits).toEqual([11]);
+    await user.click(screen.getByRole('button', { name: t('workouts.loadMore') }));
     await waitFor(() => expect(historyRows()).toHaveLength(20));
-    expect(limits).toEqual([21]);
     await user.click(screen.getByRole('button', { name: t('workouts.loadMore') }));
     await waitFor(() => expect(historyRows()).toHaveLength(25));
-    expect(limits).toEqual([21, 41]);
+    expect(limits).toEqual([11, 21, 31]);
     expect(screen.queryByRole('button', { name: t('workouts.loadMore') })).toBeNull();
   });
 

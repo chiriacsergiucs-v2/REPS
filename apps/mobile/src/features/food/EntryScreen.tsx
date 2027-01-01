@@ -417,6 +417,7 @@ export function FoodEntryScreen({
               foodRoutes.search(dateOr(label.journalDate, today), details.mealSlotId ?? undefined);
             }}
             onCancel={() => setRejecting(false)}
+            accountId={accountId}
           />
         </>
       ) : null}

@@ -28,6 +28,11 @@ export const roFoodCatalog = {
   'food.scan.hint': 'Ține codul de bare în fața camerei.',
   'food.scan.video': 'Imaginea camerei',
   'food.scan.looking': 'Se caută produsul…',
+  'food.scan.cameraDenied':
+    'Aplicația nu are acces la cameră. Permite camera din setările telefonului sau introdu datele de pe etichetă.',
+  // The system's permission questions on the phone (app.config.ts).
+  'food.scan.permission.camera': 'Reps folosește camera pentru a citi codul de bare al unui produs.',
+  'food.scan.permission.photos': 'Reps citește fotografiile pe care le alegi pentru un raport despre un produs.',
   'food.scan.again': 'Scanează din nou',
   'food.facts.per100': 'La 100 g',
   'food.facts.fiber': 'Fibre {value} g',

@@ -126,7 +126,7 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
           ) : null}
         </>
       ) : null}
-      {state.kind === 'scanning' && refused ? <RetryBlock text={t('camera.denied.app')} onRetry={again} /> : null}
+      {state.kind === 'scanning' && refused ? <RetryBlock text={t('food.scan.cameraDenied')} onRetry={again} /> : null}
       {state.kind === 'looking' ? <AppText>{t('food.scan.looking')}</AppText> : null}
       {FEATURE_F_028 && state.kind === 'own' ? (
         <>
@@ -151,6 +151,7 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
         onSearchName={() => leave(search)}
         onEnterLabel={() => leave(label)}
         onCancel={again}
+        accountId={accountId}
       />
     </Screen>
   );

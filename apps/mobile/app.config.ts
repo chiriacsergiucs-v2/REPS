@@ -113,7 +113,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // F-015: the scan reads codes only, so no microphone (no recording, RECORD_AUDIO blocked).
       [
         'expo-camera',
-        { cameraPermission: t('camera.permission.app'), microphonePermission: false, recordAudioAndroid: false },
+        { cameraPermission: t('food.scan.permission.camera'), microphonePermission: false, recordAudioAndroid: false },
+      ],
+      // F-135: photos for a product report, taken or chosen; the same camera question, no microphone.
+      [
+        'expo-image-picker',
+        {
+          cameraPermission: t('food.scan.permission.camera'),
+          photosPermission: t('food.scan.permission.photos'),
+          microphonePermission: false,
+        },
       ],
       // The Watercolor fonts (ADR-062), embedded in the app: fontWeight picks the face within each family.
       ['expo-font', watercolorFonts],

@@ -5,7 +5,7 @@ import { useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tFood } from '@reps/i18n/export-food';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
-import { Button, TextField } from '../../../ui-kit/index.ts';
+import { Button, Icon, TextField } from '../../../ui-kit/index.ts';
 import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@reps/domain-transfer/model';
 import type { SaveFile, TransferContext } from './shared.tsx';
 import './transfer.css';
@@ -41,7 +41,10 @@ export default function FoodExportSection({ ctx, save }: { ctx: TransferContext;
   const reason = !ctx.online ? t('export.needsOnline') : blocked;
   return (
     <section className="card export__food" aria-labelledby="export-food-title">
-      <h2 id="export-food-title">{tFood('exportFood.title')}</h2>
+      <h2 id="export-food-title" className="export__title">
+        <Icon name="bowl" />
+        {tFood('exportFood.title')}
+      </h2>
       <p>{tFood('exportFood.scope')}</p>
       <TextField label={tFood('exportFood.from')} type="date" value={from} onChange={setFrom} />
       <TextField label={tFood('exportFood.to')} type="date" value={to} onChange={setTo} />

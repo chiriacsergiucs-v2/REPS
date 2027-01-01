@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { LOCALE, pluralText, t } from '@reps/i18n';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { formatDayTotals, type FoodSeriesReads, type SeriesDay } from '../../domains/food/index.ts';
-import type { StrengthDay, StrengthSeriesReads } from '../../domains/strength/index.ts';
+import type { StrengthData, StrengthDay, StrengthSeriesReads, WorkoutSession } from '../../domains/strength/index.ts';
 import { readFailureText, ReadError, type Load } from '../../ui-kit/index.ts';
 
 const dayName = (date: CivilDate): string => {
@@ -98,4 +98,53 @@ export function StrengthDays({ reads, weekStart }: { reads: StrengthSeriesReads;
       })}
     />
   );
+}
+
+/** The week's sessions by name, sets, repetitions and minutes; the daily set counts while there is none to list. */
+export function StrengthSessions({
+  data,
+  weekStart,
+  fallback,
+}: {
+  data: Pick<StrengthData, 'listSessions'> | undefined;
+  weekStart: CivilDate;
+  fallback: ReactElement;
+}): ReactElement {
+  const [sessions, setSessions] = useState<{ key: CivilDate; value: WorkoutSession[] } | null>(null);
+  useEffect(() => {
+    let live = true;
+    void data?.listSessions(weekStart, addDays(weekStart, 6)).then((r) => {
+      if (live && r.ok) setSessions({ key: weekStart, value: r.value });
+    });
+    return () => {
+      live = false;
+    };
+  }, [data, weekStart]);
+  if (sessions?.key !== weekStart || sessions.value.length === 0) return fallback;
+  return (
+    <ul className="weekly__days">
+      {[...sessions.value]
+        .sort((a, b) => a.sessionDate.localeCompare(b.sessionDate))
+        .map((s) => (
+          <li key={s.id}>
+            <span>{sessionTitle(s.sessionDate, s.routineName)}</span>
+            <span>{sessionStats(s)}</span>
+          </li>
+        ))}
+    </ul>
+  );
+}
+
+const sessionTitle = (date: CivilDate, name: string | null | undefined): string =>
+  name ? t('weekly.session.title', { day: dayName(date), name }) : dayName(date);
+
+function sessionStats(s: WorkoutSession): string {
+  const reps = s.sets.reduce((sum, set) => sum + Number(set.reps), 0);
+  return [
+    pluralText(t('weekly.strength.sets', { count: number(s.sets.length) }), s.sets.length),
+    pluralText(t('weekly.session.reps', { count: number(reps) }), reps),
+    s.durationSeconds ? t('weekly.session.minutes', { count: number(Math.round(s.durationSeconds / 60)) }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }

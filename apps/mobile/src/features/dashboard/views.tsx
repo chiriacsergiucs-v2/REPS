@@ -3,12 +3,23 @@
 import { energyLeft } from '@reps/app-core/food-energy-left';
 import { consentData } from '@reps/domain-consent';
 import { foodData } from '@reps/domain-food';
-import { strengthData } from '@reps/domain-strength';
+import { strengthData, planProgress, type WorkoutDraft } from '@reps/domain-strength';
 import { formatPercent, t, type MessageKey } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import { FOOD_TODAY, WORKOUT_START } from '@reps/shared/dashboard-specs';
 import { MY_CLIENTS, PENDING_INVITATIONS } from '@reps/shared/dashboard-specs-trainer';
-import { AppText, Button, List, ListRow, ProgressRing, StatusBanner, TextButton, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  List,
+  ListRow,
+  ProgressRing,
+  StatusBanner,
+  TextButton,
+  useTheme,
+  HeroImage,
+  MacroBar,
+} from '@reps/ui-native';
 import type { AccountId } from '@reps/shared/ids';
 import { useRouter } from 'expo-router';
 import { useCallback, useContext, useRef, useState } from 'react';
@@ -84,6 +95,18 @@ function FoodToday() {
   );
 }
 
+function DraftProgress({ draft }: { draft: WorkoutDraft }) {
+  const progress = planProgress(draft);
+  if (!progress || progress.total === 0) return null;
+  return (
+    <MacroBar
+      label={t('active.progress')}
+      valueText={t('active.planProgress', { done: String(progress.done), total: String(progress.total) })}
+      fraction={progress.done / progress.total}
+    />
+  );
+}
+
 /** CMP-134: start or resume. An unconfirmed or unreadable draft is handled on the Workouts tab. */
 function WorkoutStart() {
   const theme = useTheme();
@@ -98,7 +121,10 @@ function WorkoutStart() {
       <Button variant="secondary" label={t('nav.workouts')} onPress={() => strengthRoutes.workouts()} />
     ) : (
       <View style={{ gap: theme.spacing.space2 }}>
+        <HeroImage art="antrenament-in-desfasurare" variant="banner" />
+        {draft.value.routine ? <AppText>{draft.value.routine.name}</AppText> : null}
         <AppText>{setsText(draft.value.sets.length)}</AppText>
+        <DraftProgress draft={draft.value} />
         <Button variant="secondary" label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
       </View>
     );

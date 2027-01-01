@@ -21,7 +21,7 @@ import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
 import { useToday } from '../use-today.ts';
 import { useWeekReads } from '../use-week-reads.ts';
-import { FoodDays, StrengthDays } from './week-days.tsx';
+import { FoodDays, StrengthDays, StrengthSessions } from './week-days.tsx';
 import { saveSummaryPicture } from './summary-picture.ts';
 import { FoodPart, foodLineText, StrengthPart, strengthLineTexts, weekLines, weekRangeText } from './week-parts.tsx';
 
@@ -130,7 +130,13 @@ export function WeeklySummary({
             }}
           />
           <StrengthPart
-            days={<StrengthDays reads={strengthDays} weekStart={weekStart} />}
+            days={
+              <StrengthSessions
+                data={data.strength}
+                weekStart={weekStart}
+                fallback={<StrengthDays reads={strengthDays} weekStart={weekStart} />}
+              />
+            }
             state={strengthState}
             onRetry={() => {
               setStrengthState({ status: 'loading' });

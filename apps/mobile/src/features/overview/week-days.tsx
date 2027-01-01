@@ -1,10 +1,11 @@
 // The single days of the shown week on SCR-063 (web: apps/web/src/app/routes/week-days.tsx): the daily totals and set
 // counts as the database returned them. The device recomputes no total; a day with nothing has no row.
 import { formatDayTotals, type FoodSeriesReads } from '@reps/domain-food';
-import type { StrengthSeriesReads } from '@reps/domain-strength';
+import { strengthData, type StrengthSeriesReads, type WorkoutSession } from '@reps/domain-strength';
 import { LOCALE, pluralText, t } from '@reps/i18n';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { AppText, useTheme } from '@reps/ui-native';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { readFailureText } from '../read-failure.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -78,4 +79,43 @@ export function StrengthDays({ reads, weekStart, accountId }: Props<StrengthSeri
       }))}
     />
   );
+}
+
+function sessionStats(s: WorkoutSession): string {
+  const reps = s.sets.reduce((sum, set) => sum + Number(set.reps), 0);
+  return [
+    pluralText(t('weekly.strength.sets', { count: number(s.sets.length) }), s.sets.length),
+    pluralText(t('weekly.session.reps', { count: number(reps) }), reps),
+    s.durationSeconds ? t('weekly.session.minutes', { count: number(Math.round(s.durationSeconds / 60)) }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/** The week's sessions by name, sets, repetitions and minutes; the daily set counts while there is none to list. */
+export function StrengthSessions({
+  weekStart,
+  accountId,
+  fallback,
+}: Omit<Props<unknown>, 'reads'> & { fallback: ReactNode }) {
+  const theme = useTheme();
+  const [load] = useLoad(() => strengthData.listSessions(weekStart, addDays(weekStart, 6)), {
+    key: `${accountId}|week-sessions|${weekStart}`,
+    onUnauthenticated: strengthRoutes.signIn,
+  });
+  if (load.status !== 'ready' || load.value.length === 0) return fallback;
+  return [...load.value]
+    .sort((a, b) => a.sessionDate.localeCompare(b.sessionDate))
+    .map((s) => (
+      <View key={s.id} accessible style={{ gap: theme.spacing.space1 }}>
+        <AppText>
+          {s.routineName
+            ? t('weekly.session.title', { day: dayName(s.sessionDate), name: s.routineName })
+            : dayName(s.sessionDate)}
+        </AppText>
+        <AppText variant="caption" color="muted">
+          {sessionStats(s)}
+        </AppText>
+      </View>
+    ));
 }

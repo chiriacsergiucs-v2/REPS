@@ -7,7 +7,15 @@ import { useCallback, useEffect, useState, type ReactElement, useRef } from 'rea
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
 import { exercisesText } from '@reps/app-core/strength';
-import { Button, LoadingState, StatusTag, ReadError, useRetryName } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  HeroImage,
+  LoadingState,
+  MacroBar,
+  StatusTag,
+  ReadError,
+  useRetryName,
+} from '../../../ui-kit/index.ts';
 import { planProgress, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength/model';
 import { Elapsed } from './Elapsed.tsx';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
@@ -164,6 +172,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
         </>
       ) : current ? (
         <>
+          <HeroImage art="antrenament-in-desfasurare" variant="banner" />
           <StatusTag tone="info" text={t('workouts.inProgress')} />
           {current.routine ? <p>{current.routine.name}</p> : null}
           <p>
@@ -178,6 +187,13 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
               .join(' · ')}
           </p>
           <Elapsed startedAt={current.startedAt} now={now} />
+          {progress && progress.total > 0 ? (
+            <MacroBar
+              label={t('active.progress')}
+              valueText={t('active.planProgress', { done: String(progress.done), total: String(progress.total) })}
+              fraction={progress.done / progress.total}
+            />
+          ) : null}
           <a className="btn btn--secondary" href={nav.href(nav.active)}>
             <span className="btn__label">{t('journal.resumeWorkout')}</span>
           </a>

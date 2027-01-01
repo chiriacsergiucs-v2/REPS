@@ -16,7 +16,7 @@ import { readFailureText } from '../read-failure.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { Part } from './Part.tsx';
-import { FoodDays, StrengthDays } from './week-days.tsx';
+import { FoodDays, StrengthDays, StrengthSessions } from './week-days.tsx';
 import { LoadingLine } from '../ui.tsx';
 
 const count = (n: number): string => new Intl.NumberFormat(LOCALE).format(n);
@@ -112,7 +112,11 @@ export function WeeklyScreen() {
             {strengthLines.map((line) => (
               <AppText key={line}>{line}</AppText>
             ))}
-            <StrengthDays reads={strengthSeriesReads} weekStart={weekStart} accountId={accountId} />
+            <StrengthSessions
+              weekStart={weekStart}
+              accountId={accountId}
+              fallback={<StrengthDays reads={strengthSeriesReads} weekStart={weekStart} accountId={accountId} />}
+            />
           </Part>
           {food.status === 'ready' && strength.status === 'ready' ? (
             <SavePicture key={weekStart} range={range} lines={[...foodLines.map((l) => l.text), ...strengthLines]} />

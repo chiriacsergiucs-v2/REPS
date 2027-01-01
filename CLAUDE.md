@@ -56,7 +56,7 @@ which CI stage.
 | Check             | Command                             | Runs in                                            |
 | ----------------- | ----------------------------------- | -------------------------------------------------- |
 | Install           | `pnpm install --frozen-lockfile`    | Local, S0                                          |
-| Static checks     | `node scripts/ci/static-checks.mjs` | Local, every one at once; S0 runs `--gate`         |
+| Static checks     | `node scripts/ci/static-checks.mjs` | Local runs `--gate`; the rest post-merge           |
 | Lint              | `pnpm lint`                         | Local, S0                                          |
 | Format check      | `pnpm format:check`                 | Local, S0                                          |
 | Format fix        | `pnpm format`                       | Local                                              |
@@ -73,7 +73,7 @@ which CI stage.
 | Workflows         | `pnpm check:workflows`              | S0                                                 |
 | Quarantine        | `pnpm check:quarantine`             | Post-merge                                         |
 | CI matchers       | `pnpm test:ci-matchers`             | S1                                                 |
-| Changed tests     | `pnpm test:changed`                 | Local; only the changed areas (D-737)              |
+| Changed tests     | `pnpm test:changed`                 | Local; changed and importing tests only (D-737)    |
 | Unit tests        | `pnpm test:unit`                    | S1                                                 |
 | UI tests          | `pnpm test:ui`                      | S2                                                 |
 | Full tests        | `pnpm test`                         | S1, S2                                             |
@@ -95,7 +95,7 @@ Before a pull request only the fast Local set runs; the rest runs in CI (D-723).
 
 ## Verify before done
 
-Run these before saying work is done: `node scripts/ci/static-checks.mjs` (every static check at once) and
+Run these before saying work is done: `node scripts/ci/static-checks.mjs --gate` (docs and id checks run in CI, owner decision 2027-01-01) and
 `pnpm test:changed` (never a full suite or `vitest related` locally, D-737); add `pnpm test:ci-matchers` when `.github/` or `scripts/ci/` changed.
 Local runs (owner decision 2027-01-01): run only the affected test files, once, on the final code; after a failure
 re-run only the failing file; no timing or baseline runs unless the owner asks; run the static checks once, before the
@@ -226,7 +226,7 @@ edited). Other rules in this file, the repository's skills and the mode words wi
 
 ## Session cost (user 2027-01-01: "Do the same optomisation across all attached tepos"; incident: furniture-builder run 9, about 115M cached tokens)
 
-- While fixing, run only the tests of the changed areas. The full suite and any browser run happen once, on the final
+- While fixing, run only the affected tests. The full suite and any browser run happen once, on the final
   code, in CI, or the `E2E` workflow for the browser suite.
 - No polling: never `sleep` and re-read a log. Run a long command in the background and wait for its notification.
 - In a long run, hand the test phase to a fresh session or subagent with a short brief (branch, changed files, checks).

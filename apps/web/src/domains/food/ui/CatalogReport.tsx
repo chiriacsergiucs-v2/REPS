@@ -175,6 +175,7 @@ export function CatalogReport({
                 : t(status.failure.key)}
           </p>
         ) : null}
+        <p className="food__meta">{tReport('food.scan.report.notice')}</p>
         <Button variant="secondary" busy={sending} onPress={() => void send()}>
           {status.kind === 'failed' ? t('action.retry') : tReport('food.scan.report.send')}
         </Button>

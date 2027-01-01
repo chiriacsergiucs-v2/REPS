@@ -12,7 +12,7 @@
   session), RV1-001.
 - Cognitive-load and friction notes count the decisions and fields per step; they are this stage's estimates.
 
-- **Revision 2027-01-01 (owner decision; change class C5; Task 1048, ADR-062):** a new account sees a skippable setup wizard
+- **Revision 2027-01-01 (owner decision; change class C5; Task 1048, ADR-063):** a new account sees a skippable setup wizard
   after sign-in. It replaces the statements that onboarding asks nothing.
 
 ## J-01 First launch

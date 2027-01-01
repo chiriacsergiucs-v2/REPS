@@ -2,7 +2,7 @@
 
 - Stage: RUN FLOW 04, second pass (04b), 2026-12-08. Data model: `data-model.md`; domains: `domains.md`; decisions:
   `adr/`, reconciled in `reconciliation.md`.
-- **Revision 2027-01-01 (Tasks 767 and 1048; change class C4, cites ADR-042, ADR-062, ADR-009, ADR-010 and ADR-012):** adds
+- **Revision 2027-01-01 (Tasks 767 and 1048; change class C4, cites ADR-042, ADR-063, ADR-009, ADR-010 and ADR-012):** adds
   C-ST-54 to C-ST-57 (routines, starter programs), C-FO-114 `listPlanTemplates`, C-BO-10 to C-BO-13 (body profile, preset
   rules); §3 lists the functions. `private.export_account` includes `strength_routines`.
 - **Revision 2026-12-30 (Tasks 497 to 499; change class C4, cites ADR-057, ADR-009, ADR-010 and ADR-012):** §2.8 adds C-DI-02 `publishProfile` (`discovery_publish_profile`), C-DI-03 `getOwnProfile` and C-DI-04 `getPublishedProfile` (view `discovery_published_profiles`); §3 lists them. Migration `20261231430000`. Additive (QG-10); no `anon` grant.

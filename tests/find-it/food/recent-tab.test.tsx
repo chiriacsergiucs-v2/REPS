@@ -48,7 +48,7 @@ describe.each(WIDTHS)('recent tab at %i px', (width) => {
       expect((screen.getByRole('textbox', { name: t('food.form.value') }) as HTMLInputElement).value).toBe('60'),
     );
     expect(((await screen.findByRole('radio', { name: 'Prânz' })) as HTMLInputElement).checked).toBe(true);
-    await user.click(screen.getByRole('button', { name: t('food.form.save') }));
+    await user.click(screen.getByRole('button', { name: t('food.form.saveTo', { meal: 'Prânz' }) }));
     await waitFor(() => expect(food.entries.size).toBe(2));
     expect(food.calls.find((c) => c.name === 'saveFoodEntry')?.payload).toMatchObject({
       route: 'copy',

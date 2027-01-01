@@ -135,7 +135,7 @@ describe.each(WIDTHS)('SCR-071 scan at %i px', (width) => {
     await user.click(await screen.findByRole('link', { name: t('food.scan.forMeal', { slot: 'Prânz' }) }));
     await user.type(await screen.findByRole('textbox', { name: t('food.form.portion') }), '150');
     expect(((await screen.findByRole('radio', { name: 'Prânz' })) as HTMLInputElement).checked).toBe(true);
-    await user.click(screen.getByRole('button', { name: t('food.form.save') }));
+    await user.click(screen.getByRole('button', { name: t('food.form.saveTo', { meal: 'Prânz' }) }));
     await waitFor(() => expect(food.entries.size).toBe(1));
     expect(food.calls.find((c) => c.name === 'saveFoodEntry')?.payload).toMatchObject({
       journalDate: '2026-12-05',

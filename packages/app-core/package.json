@@ -21,6 +21,7 @@
     "./food-fasting": "./src/food-fasting.ts",
     "./food-forms": "./src/food-forms.ts",
     "./food-micronutrients": "./src/food-micronutrients.ts",
+    "./food-picked": "./src/food-picked.ts",
     "./food-range": "./src/food-range.ts",
     "./food-reference": "./src/food-reference.ts",
     "./food-targets": "./src/food-targets.ts",

@@ -286,7 +286,7 @@ describe('meal and time on the entry form (Task 204)', () => {
     expect(await screen.findByRole('radio', { name: dinner.label })).toBeChecked();
     await fillLabel();
     await pickTime('07:45');
-    await press(t('food.form.save'));
+    await press(t('food.form.saveTo', { meal: dinner.label }));
     await waitFor(() => expect(food.saveFoodEntry).toHaveBeenCalled());
     expect(saved()).toMatchObject({ mealSlotId: dinner.id, eatenAt: '2026-12-10T05:45:00.000Z' });
   });

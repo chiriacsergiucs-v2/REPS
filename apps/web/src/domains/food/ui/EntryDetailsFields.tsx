@@ -14,6 +14,8 @@ export interface EntryDetailsFieldsProps {
   onChange(value: EntryDetailsDraft): void;
   readOnly: boolean;
   timeError: string | undefined;
+  /** The chosen meal's name, for the add button; null with none chosen. */
+  onMealLabel?(label: string | null): void;
 }
 
 const NONE = 'none';
@@ -21,7 +23,7 @@ const NONE = 'none';
 export function EntryDetailsFields(
   props: EntryDetailsFieldsProps & { mealSlots: FoodMealSlots; showTime: boolean },
 ): ReactElement {
-  const { mealSlots, accountId, online, value, onChange, readOnly, timeError, showTime } = props;
+  const { mealSlots, accountId, online, value, onChange, readOnly, timeError, showTime, onMealLabel } = props;
   const [slots, setSlots] = useState<MealSlot[] | null>(null);
   const [failed, setFailed] = useState<{ kind: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -37,6 +39,9 @@ export function EntryDetailsFields(
       live = false;
     };
   }, [mealSlots, accountId, attempt, online]);
+
+  const mealLabel = slots?.find((slot) => slot.id === value.mealSlotId)?.label ?? null;
+  useEffect(() => onMealLabel?.(mealLabel), [mealLabel, onMealLabel]);
 
   const gone = slots !== null && value.mealSlotId !== null && !slots.some((slot) => slot.id === value.mealSlotId);
   return (

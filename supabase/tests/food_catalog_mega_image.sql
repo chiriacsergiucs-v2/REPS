@@ -1,4 +1,4 @@
--- Store catalog, Mega Image (migration 20270101000200): the source value is allowed, a name-only row needs no barcode,
+-- Store catalog, Mega Image (migration 20270101190000): the source value is allowed, a name-only row needs no barcode,
 -- and an unknown source is refused. Synthetic rows only (FX-01).
 begin;
 \ir _helpers.psql

@@ -50535,7 +50535,7 @@
         ],
         "tests": []
       },
-      "evidence": "Design: docs/superpowers/specs/2027-01-01-store-catalog-import-design.md. Plan: docs/superpowers/plans/2027-01-01-mega-image-import.md. Unit: tests/ci/import-store-catalog.test.ts 12 passing; pnpm test:unit 239 files, 2440 tests passing; static-checks all ok; docs:check 13 of 13; plan:check ok. Not run: supabase/tests/food_catalog_mega_image.sql and migration 20270101000200 (need the local stack, CI S3). Not run: the staging workflow (manual, needs REPS_DB_URL). Photos not in this task.",
+      "evidence": "Design: docs/superpowers/specs/2027-01-01-store-catalog-import-design.md. Plan: docs/superpowers/plans/2027-01-01-mega-image-import.md. Unit: tests/ci/import-store-catalog.test.ts 12 passing; pnpm test:unit 239 files, 2440 tests passing; static-checks all ok; docs:check 13 of 13; plan:check ok. Not run: supabase/tests/food_catalog_mega_image.sql and migration 20270101190000 (need the local stack, CI S3). Not run: the staging workflow (manual, needs REPS_DB_URL). Photos not in this task.",
       "history": [
         {
           "date": "2027-01-01",

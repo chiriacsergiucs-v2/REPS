@@ -4,11 +4,11 @@
 // domain packages' own (`foodData`, `strengthData`), the same calls the web app makes, so authorization and totals are
 // decided exactly as there (the database decides, ADR-009).
 import { pendingKey, runWithPending } from '@reps/backend';
-import type { CommandError } from '@reps/backend';
+import type { CommandError, CommandName } from '@reps/backend';
 import type { Uuid } from '@reps/shared/ids';
 import { newOperationId } from './commands.ts';
 
-export type { CommandError };
+export type { CommandError, CommandName };
 export { pendingKey, runWithPending };
 
 /** A new device-generated UUID for a record (D-401). */

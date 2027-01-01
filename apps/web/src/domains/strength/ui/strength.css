@@ -517,7 +517,8 @@ section.strength__superset {
 .strength__cols > :first-child {
   flex: 0 0 var(--space-6);
 }
-.strength__state {
+.strength__state,
+.strength__state--saved {
   display: inline-flex;
   justify-content: center;
   width: var(--space-6);

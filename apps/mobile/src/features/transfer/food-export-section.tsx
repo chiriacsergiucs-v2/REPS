@@ -7,7 +7,7 @@
 import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@reps/domain-transfer';
 import { t, tFood } from '@reps/i18n';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
-import { AppText, Button } from '@reps/ui-native';
+import { AppText, Button, Card } from '@reps/ui-native';
 import { useState } from 'react';
 import { DateField } from '../DateField.tsx';
 import type { TransferContext } from './shared.tsx';
@@ -48,8 +48,7 @@ export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share:
   const today = civilDateAt(ctx.now(), ctx.zone);
   const reason = !ctx.online ? t('export.needsOnline') : blocked;
   return (
-    <>
-      <AppText accessibilityRole="header">{tFood('exportFood.title')}</AppText>
+    <Card title={tFood('exportFood.title')}>
       <AppText>{tFood('exportFood.scope')}</AppText>
       <DateField label={tFood('exportFood.from')} initial={today} value={from} onChange={change(setFrom)} />
       <DateField label={tFood('exportFood.to')} initial={from || today} value={to} onChange={change(setTo)} />
@@ -61,6 +60,6 @@ export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share:
         disabled={reason !== undefined || state === 'preparing'}
       />
       <ExportStatus state={state} none={tFood('exportFood.none')} />
-    </>
+    </Card>
   );
 }

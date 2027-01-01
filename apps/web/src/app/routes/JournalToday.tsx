@@ -9,12 +9,14 @@ import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { LOCALE, t } from '@reps/i18n';
 import { tS1 } from '@reps/i18n/screens-s1';
 import { type CivilDate } from '@reps/shared/time';
-import { ListRow } from '../../ui-kit/index.ts';
+import { IconListRow } from '../../ui-kit/index.ts';
 import { ClientHome } from '../dashboard/ClientHome.tsx';
 import { href, useRouter } from '../router.tsx';
 import { PATHS } from '../routes.ts';
 import { useServices } from '../services.tsx';
 import { useToday } from '../use-today.ts';
+import { TrainerAccess } from './TrainerAccess.tsx';
+import { WeightTile } from './WeightTile.tsx';
 
 /** "marți, 8 dec.": today's date under the title, not part of the h1 (RV3-022). */
 function dayLine(date: CivilDate): string {
@@ -47,29 +49,37 @@ export function JournalToday({ banner = null }: { banner?: ReactNode }): ReactEl
   }, []);
   if (checking) return null;
   return (
-    <div className="screen journal">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('journal.title')}
-      </h1>
-      <p>{dayLine(today)}</p>
+    <div className="screen">
+      <div className="journal__head">
+        <h1 tabIndex={-1} className="screen__title">
+          {t('journal.title')}
+        </h1>
+        <p>{dayLine(today)}</p>
+      </div>
       <ClientHome banner={banner} />
-      {__FEATURE_F_109__ ? (
-        <ul className="list">
-          <li>
-            <ListRow to={href(PATHS.today)} title={tS1('plan.today.title')} />
-          </li>
-        </ul>
-      ) : null}
-      {/* SCR-063 and SCR-065 compose food and strength, so both features are needed. */}
-      {__FEATURE_F_017__ && __FEATURE_F_018__ ? (
-        <ul className="list">
-          <li>
-            <ListRow to={href(PATHS.weekly)} title={t('weekly.title')} />
-          </li>
-          <li>
-            <ListRow to={href(PATHS.history)} title={t('charts.title')} />
-          </li>
-        </ul>
+      {__FEATURE_F_141__ ? <WeightTile /> : null}
+      {__FEATURE_F_020__ && __FEATURE_F_021__ ? <TrainerAccess /> : null}
+      {__FEATURE_F_109__ || (__FEATURE_F_017__ && __FEATURE_F_018__) ? (
+        <div className="card">
+          <ul className="list">
+            {__FEATURE_F_109__ ? (
+              <li>
+                <IconListRow icon="check" to={href(PATHS.today)} label={tS1('plan.today.title')} />
+              </li>
+            ) : null}
+            {/* SCR-063 and SCR-065 compose food and strength, so both features are needed. */}
+            {__FEATURE_F_017__ && __FEATURE_F_018__ ? (
+              <>
+                <li>
+                  <IconListRow icon="calendar" to={href(PATHS.weekly)} label={t('weekly.title')} />
+                </li>
+                <li>
+                  <IconListRow icon="history" to={href(PATHS.history)} label={t('charts.title')} />
+                </li>
+              </>
+            ) : null}
+          </ul>
+        </div>
       ) : null}
     </div>
   );

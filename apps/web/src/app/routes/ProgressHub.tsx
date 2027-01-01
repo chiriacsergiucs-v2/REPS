@@ -2,6 +2,7 @@
 // and fails on its own.
 import { useEffect, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
+import { HeroImage } from '../../ui-kit/index.ts';
 import { PresetDashboard } from '../dashboard/PresetDashboard.tsx';
 
 export function ProgressHub(): ReactElement {
@@ -10,6 +11,7 @@ export function ProgressHub(): ReactElement {
   }, []);
   return (
     <div className="screen">
+      <HeroImage art="progres" variant="banner" />
       <h1 tabIndex={-1} className="screen__title">
         {t('progressHub.title')}
       </h1>

@@ -33,6 +33,7 @@ export const roStrength = {
   'workouts.minutes': '{n} min',
   'workouts.exercises': '{n} exercițiu | {n} exerciții | {n} de exerciții',
   'active.planProgress': '{done} din {total}',
+  'active.progress': 'Progres sesiune',
   'active.table.set': 'Seria',
   'active.table.previous': 'Anterior',
   'active.table.previousValue': 'Anterior: {value}',

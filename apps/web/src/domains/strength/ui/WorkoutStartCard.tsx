@@ -176,6 +176,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
         </>
       ) : current ? (
         <>
+          <HeroImage art="antrenament-in-desfasurare" variant="banner" />
           <StatusTag tone="info" text={t('workouts.inProgress')} />
           <p className="strength__cue">{t('workouts.todaySession')}</p>
           {current.routine ? <h3 className="card__title">{current.routine.name}</h3> : null}

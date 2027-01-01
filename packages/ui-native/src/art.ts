@@ -29,6 +29,13 @@ import originalFWork from '../../tokens/art/original-f-work.jpg';
 import partajareCuAntrenorul from '../../tokens/art/partajare-cu-antrenorul.jpg';
 import progres from '../../tokens/art/progres.jpg';
 import sabloaneTrimise from '../../tokens/art/sabloane-trimise.jpg';
+import chestionarSaptamanal from '../../tokens/art/chestionar-saptamanal.jpg';
+import exportCsv from '../../tokens/art/export-csv.jpg';
+import importCsv from '../../tokens/art/import-csv.jpg';
+import invitaUnClient from '../../tokens/art/invita-un-client.jpg';
+import listaDeAzi from '../../tokens/art/lista-de-azi.jpg';
+import planuriDeAntrenament from '../../tokens/art/planuri-de-antrenament.jpg';
+import saptamana from '../../tokens/art/saptamana.jpg';
 
 export const ART = {
   activitate,
@@ -59,6 +66,13 @@ export const ART = {
   'partajare-cu-antrenorul': partajareCuAntrenorul,
   progres,
   'sabloane-trimise': sabloaneTrimise,
+  'chestionar-saptamanal': chestionarSaptamanal,
+  'export-csv': exportCsv,
+  'import-csv': importCsv,
+  'invita-un-client': invitaUnClient,
+  'lista-de-azi': listaDeAzi,
+  'planuri-de-antrenament': planuriDeAntrenament,
+  saptamana,
 } satisfies Record<string, ImageSourcePropType>;
 
 export type ArtName = keyof typeof ART;

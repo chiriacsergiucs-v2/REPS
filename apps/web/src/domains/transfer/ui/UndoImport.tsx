@@ -94,7 +94,7 @@ export function UndoImport({
 
   if (state.phase === 'done') {
     return (
-      <section ref={box} className="import__undo" aria-label={t('import.undo.action')}>
+      <section ref={box} className="card import__undo" aria-label={t('import.undo.action')}>
         {status}
         <ul>
           <li>{t('import.undo.removedCount', { n: String(state.result.removedCount) })}</li>
@@ -106,7 +106,7 @@ export function UndoImport({
 
   if (state.phase === 'idle' || state.phase === 'loading') {
     return (
-      <section ref={box} className="import__undo" aria-label={t('import.undo.action')}>
+      <section ref={box} className="card import__undo" aria-label={t('import.undo.action')}>
         {status}
         {state.phase === 'idle' && state.failed ? <p role="alert">{t(FAILED_TEXT[state.failed])}</p> : null}
         {state.phase === 'loading' ? <LoadingState rows={2} /> : null}
@@ -125,7 +125,7 @@ export function UndoImport({
   const { preview } = state;
   const sending = state.phase === 'sending';
   return (
-    <section ref={box} className="import__undo" aria-labelledby="import-undo-title">
+    <section ref={box} className="card import__undo" aria-labelledby="import-undo-title">
       {status}
       <h2 id="import-undo-title" tabIndex={-1}>
         {t('import.undo.title')}

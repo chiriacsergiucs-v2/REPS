@@ -335,7 +335,9 @@ insert into tap.exposed_function values
 -- today checklist (Task 446); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_add_plan_day_item(uuid,jsonb)'),                    -- C-FO-112 (Task 446)
-  ('public.food_set_plan_day_item_state(uuid,jsonb)');              -- C-FO-113 (Task 446)
+  ('public.food_set_plan_day_item_state(uuid,jsonb)'),              -- C-FO-113 (Task 446)
+  ('public.food_update_plan_day_item(uuid,jsonb)'),                 -- C-FO-115
+  ('public.food_delete_plan_day_item(uuid,jsonb)');                 -- C-FO-116
 -- trainer search, invitation accept, share links (Tasks 500, 504, 1024); one statement of its own.
 insert into tap.exposed_function values
   ('public.discovery_set_search_terms(uuid,text,text,integer)'),    -- C-DI-09 (Task 500)

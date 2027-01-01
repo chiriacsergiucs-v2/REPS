@@ -1,7 +1,7 @@
 // The edit and stop hooks of .claude/settings.json must never fail a session (owner request 2026-12-30).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'vitest';
@@ -35,4 +35,18 @@ test('stop-check passes without dependencies, on bad input and on the second sto
   assert.equal(run('stop-check.mjs', 'not json', root), 0);
   assert.equal(run('stop-check.mjs', {}, root), 0);
   assert.equal(run('stop-check.mjs', { stop_hook_active: true }, root), 0);
+});
+
+test('stop-check holds a Haiku worker that wrote through Bash, and leaves Explore alone', () => {
+  const root = bare();
+  // A formatter that always fails stands in for a badly formatted file.
+  mkdirSync(path.join(root, 'node_modules/.bin'), { recursive: true });
+  writeFileSync(path.join(root, 'node_modules/.bin/prettier'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  const transcript = path.join(root, 'node_modules/agent.jsonl');
+  const block = { type: 'tool_use', name: 'Bash' };
+  writeFileSync(transcript, JSON.stringify({ message: { model: 'claude-haiku-5-5', content: [block] } }));
+  const stop = (agent_type) =>
+    run('stop-check.mjs', { hook_event_name: 'SubagentStop', agent_type, agent_transcript_path: transcript }, root);
+  assert.equal(stop('typescript-pro'), 2);
+  assert.equal(stop('Explore'), 0);
 });

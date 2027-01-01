@@ -23,15 +23,15 @@ try {
 }
 if (input.stop_hook_active) process.exit(0);
 
-// As a SubagentStop hook it checks only the builder and any Haiku agent that edited a file: a worker's "done" is only
-// a claim. An unreadable transcript skips the check.
+// As a SubagentStop hook it checks only the builder and any Haiku agent that could have written a file (Edit, Write or
+// Bash; never Explore): a worker's "done" is only a claim. An unreadable transcript skips the check.
 const haikuWriter = (file) => {
   try {
     const messages = readFileSync(file, 'utf8')
       .split('\n')
       .filter(Boolean)
       .map((line) => JSON.parse(line).message ?? {});
-    const edited = (block) => block.type === 'tool_use' && ['Edit', 'Write'].includes(block.name);
+    const edited = (block) => block.type === 'tool_use' && ['Edit', 'Write', 'Bash'].includes(block.name);
     return (
       messages.some((m) => m.model?.startsWith('claude-haiku')) &&
       messages.some((m) => Array.isArray(m.content) && m.content.some(edited))
@@ -41,7 +41,9 @@ const haikuWriter = (file) => {
   }
 };
 const subagent = input.hook_event_name === 'SubagentStop';
-const worker = input.agent_type === 'builder' || (subagent && haikuWriter(input.agent_transcript_path));
+const worker =
+  input.agent_type === 'builder' ||
+  (subagent && input.agent_type !== 'Explore' && haikuWriter(input.agent_transcript_path));
 if (subagent && !worker) process.exit(0);
 
 const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();

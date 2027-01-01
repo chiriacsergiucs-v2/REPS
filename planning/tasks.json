@@ -50090,11 +50090,179 @@
         ],
         "tests": []
       },
-      "evidence": "Pull request 604: design doc and plan pushed; build started 2027-01-01.",
+      "evidence": "Pull request 604: design doc, plan and the build (2027-01-01). Local: unit and UI tests and the mobile jest suite pass; CI verify is read on the pull request. Not merged, deployed or seen on a device.",
       "history": [
         {
           "date": "2027-01-01",
           "note": "Owner request: the Stitch project \"Reps Fitness Tracker PWA\" replaces every existing design, with a dark theme for each (ADR-062)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1049,
+      "title": "Adaugă aliment: Favorite and Create tabs",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "The drawing has tabs Recente, Favorite and Create; the screen has Caută, Recente and Manual."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1050,
+      "title": "Adaugă aliment: quick suggestions list",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "The drawing lists quick suggestions under the add button."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1051,
+      "title": "Astăzi: session progress on the workout card",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "The drawing shows \"session 2 of 5\"; a draft has no planned exercise list, so the card shows the saved set count."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1052,
+      "title": "Astăzi: recent progress tiles and the trainer access line",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "The drawing shows body weight and weekly volume tiles and a line naming who can read the journal, with a manage link."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1053,
+      "title": "Antrenament: Anterior and Stare columns of the set table",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "The drawing has a table Seria, Anterior, Greutate, Rep., Stare; the screen has numbered set rows."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1054,
+      "title": "Antrenament: routine name in the header",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "The drawing names the routine; a draft carries none, so the header keeps the screen title."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1055,
+      "title": "Design-system artifact: redraw the component previews for Watercolor",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Tokens and README of the artifact follow ADR-062; the component previews still show the earlier look."
         }
       ],
       "was": [],

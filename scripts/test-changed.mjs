@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Local test run for a change (owner decision 2027-01-01, D-737): only the tests of the changed areas, never the whole
-// suite. `vitest related` follows imports through <App>, so one screen selects most UI files. CI covers the rest.
+// Local test run for a change (owner decision 2027-01-01, D-737): only the changed tests and the tests that import a
+// changed file directly. Whole domain folders made one index change run 140 files, and `vitest related` follows
+// imports through <App>. CI covers the rest.
 // Usage: pnpm test:changed [changed files]. Without files: the diff against origin/main plus untracked files.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -9,17 +10,6 @@ import { isMain } from './lib/is-main.mjs';
 
 const TEST = /\.test\.(?:tsx?|mjs)$/;
 const SOURCE = /\.(?:[cm]?[jt]sx?|css)$/;
-const AREA = [
-  /^apps\/web\/src\/domains\/([a-z]+)\//,
-  /^packages\/domain-([a-z]+)\//,
-  /^apps\/web\/src\/app\/(?:routes|screens)-([a-z]+)\./,
-  /^packages\/i18n\/src\/ro-([a-z]+)[-.]/,
-];
-
-export function areaOf(file) {
-  return AREA.map((re) => re.exec(file)?.[1]).find(Boolean);
-}
-
 /** The test files for `changed`, and the changed sources that no local test covers. */
 export function selectTests(changed, tests, read) {
   const picked = new Set(changed.filter((f) => tests.includes(f)));
@@ -32,9 +22,7 @@ export function selectTests(changed, tests, read) {
   );
   for (const file of changed) {
     if (!SOURCE.test(file) || TEST.test(file)) continue;
-    const area = areaOf(file);
-    const own = area && new RegExp(`^tests/(?:(?:find-it|ui|domains)/${area}/|(?:find-it|ui)/${area}[-.])`);
-    const hits = tests.filter((test) => own?.test(test) || imports.get(test).includes(file));
+    const hits = tests.filter((test) => imports.get(test).includes(file));
     if (hits.length === 0) left.push(file);
     hits.forEach((test) => picked.add(test));
   }

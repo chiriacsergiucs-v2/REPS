@@ -11,8 +11,8 @@ import {
 import { t } from '@reps/i18n';
 import { tReport } from '@reps/i18n/catalog-report';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, StatusBanner, TextField } from '@reps/ui-native';
-import { useEffect, useRef, useState } from 'react';
+import { AppText, Button, StatusBanner, TextButton, TextField } from '@reps/ui-native';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { pickPhotos, reencodePhoto, removePhotoCopy, type PickedPhoto } from '../../platform/photo.ts';
 import { baseCommandMessage } from './forms.ts';
@@ -56,7 +56,15 @@ export function CatalogReport({
 
   // The cache copies go when the report goes.
   const copies = useRef<string[]>([]);
-  useEffect(() => () => copies.current.forEach(removePhotoCopy), []);
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    const list = copies.current;
+    return () => {
+      gone.current = true;
+      list.forEach(removePhotoCopy);
+    };
+  }, []);
 
   const pick = async (from: 'camera' | 'library') => {
     const picked = await pickPhotos(from);
@@ -65,9 +73,12 @@ export function CatalogReport({
         t(picked.kind === 'denied' ? 'food.scan.cameraDenied' : 'food.catalogIssue.photos.unreadable'),
       );
     }
+    // A pick that answers after the report is gone leaves no copy behind.
+    if (gone.current) return picked.photos.forEach((photo) => removePhotoCopy(photo.uri));
     setPickProblem(null);
     if (picked.photos.length === 0) return;
     copies.current.push(...picked.photos.map((photo) => photo.uri));
+    if (from === 'library') photos.forEach((photo) => removePhotoCopy(photo.uri));
     // A photo taken is added; a new choice from the library replaces the choice, as the web's file field does.
     setPhotos((before) => (from === 'camera' ? [...before, ...picked.photos] : picked.photos));
     setStatus({ kind: 'idle' });
@@ -142,9 +153,20 @@ export function CatalogReport({
         onPress={() => void pick('library')}
       />
       {photos.map((photo, index) => (
-        <AppText key={photo.uri} color="muted">
-          {photo.name ?? tReport('food.scan.report.photoName', { position: String(index + 1) })}
-        </AppText>
+        <Fragment key={photo.uri}>
+          <AppText color="muted">
+            {photo.name ?? tReport('food.scan.report.photoName', { position: String(index + 1) })}
+          </AppText>
+          <TextButton
+            label={tReport('food.scan.report.removePhoto', { position: String(index + 1) })}
+            disabled={sending}
+            onPress={() => {
+              removePhotoCopy(photo.uri);
+              setPhotos((before) => before.filter((other) => other.uri !== photo.uri));
+              setStatus({ kind: 'idle' });
+            }}
+          />
+        </Fragment>
       ))}
       {pickProblem ? <StatusBanner tone="error" message={pickProblem} /> : null}
       {status.kind === 'invalid'

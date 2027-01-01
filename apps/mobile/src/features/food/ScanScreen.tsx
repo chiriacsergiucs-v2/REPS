@@ -47,6 +47,18 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
   const [state, setState] = useState<State>({ kind: 'scanning' });
   // The camera reports the same code many times: only the first report of a scan is looked up.
   const read = useRef(false);
+  // A lookup answers only the scan that started it: leaving the screen or starting over drops a late answer.
+  const round = useRef(0);
+  useEffect(() => {
+    if (!focused) return;
+    return () => {
+      round.current += 1;
+      read.current = false;
+      setState((now) => (now.kind === 'looking' || now.kind === 'fallback' ? { kind: 'scanning' } : now));
+    };
+  }, [focused]);
+  // Android still allows asking after one refusal, so the answer itself marks the camera as refused.
+  const [answered, setAnswered] = useState(false);
 
   // As on the web, opening the screen asks for the camera.
   const undecided = permission !== null && !permission.granted && permission.canAskAgain;
@@ -54,7 +66,7 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
   useEffect(() => {
     if (!undecided || asked.current) return;
     asked.current = true;
-    void requestPermission();
+    void requestPermission().finally(() => setAnswered(true));
   }, [undecided, requestPermission]);
 
   useAnnounce(state.kind === 'looking' ? t('food.scan.looking') : null, { everywhere: true });
@@ -73,6 +85,7 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
   const lookUp = async (value: string) => {
     if (read.current) return;
     read.current = true;
+    const mine = (round.current += 1);
     setState({ kind: 'looking' });
     // Codes compare in the 14-digit form, as the catalog lookup does.
     const ownLookup = FEATURE_F_028
@@ -84,6 +97,7 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
         }
       : undefined;
     const result = await resolveScannedCode<PersonalFood>(value, (code) => catalogReads.lookupGtin(code), ownLookup);
+    if (mine !== round.current) return;
     if (result.kind === 'own') return setState({ kind: 'own', food: result.food });
     if (result.kind === 'found') return setState({ kind: 'found', product: result.product });
     if (result.kind === 'failed') return setState({ kind: 'error', message: readFailureText(result.error) });
@@ -95,11 +109,12 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
   const label = () => foodRoutes.addLabel(day, mealSlotId ?? undefined);
   // The sheet closes before the screen changes; the scan starts over when the person comes back.
   const leave = (go: () => void) => {
+    round.current += 1;
     read.current = false;
     setState({ kind: 'scanning' });
     go();
   };
-  const refused = permission !== null && !permission.granted && !permission.canAskAgain;
+  const refused = permission !== null && !permission.granted && (answered || !permission.canAskAgain);
 
   return (
     <Screen scroll>
@@ -146,7 +161,7 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
       <Button variant="secondary" label={t('food.scan.fallback.searchName')} onPress={search} />
       <Button variant="secondary" label={t('food.scan.fallback.enterLabel')} onPress={label} />
       <ScanFallbackSheet
-        open={state.kind === 'fallback'}
+        open={focused && state.kind === 'fallback'}
         reason={state.kind === 'fallback' ? state.reason : 'not_found'}
         onSearchName={() => leave(search)}
         onEnterLabel={() => leave(label)}

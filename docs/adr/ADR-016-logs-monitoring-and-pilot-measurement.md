@@ -88,3 +88,10 @@ ADR-005, ADR-006, ADR-013, ADR-021.
   no matching event, so a gap is counted, not inferred; test T-043 injects the failure with a trigger.
 - **Sign-up and deletion events (D-430).** `account_created` and the new `account_deleted` are written by measurement
   triggers on `identity_profiles`, so identity references no other domain. Status and confidence unchanged.
+
+## Revision 2027-01-01 (owner decision, Question 901)
+
+One exception to "no third-party telemetry": the Android app reads barcodes with `expo-camera`, which uses Google ML
+Kit. ML Kit sends diagnostics and usage data to Google and documents no opt-out
+(https://developers.google.com/ml-kit/android-data-disclosure). The owner accepted this. It covers that data only; the
+rule holds for everything else. The declaration to users and the store is Task 1059.

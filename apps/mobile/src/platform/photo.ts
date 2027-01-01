@@ -25,7 +25,11 @@ const typeOf = (mime: string): string => (mime === 'image/heic' || mime === 'ima
 
 export async function pickPhotos(from: 'camera' | 'library'): Promise<PickResult> {
   try {
-    const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], exif: false, quality: 1 };
+    const options: ImagePicker.ImagePickerOptions = {
+      mediaTypes: ['images'],
+      exif: false,
+      quality: from === 'camera' ? 0.7 : 1,
+    };
     if (from === 'camera' && !(await ImagePicker.requestCameraPermissionsAsync()).granted) return { kind: 'denied' };
     const picked =
       from === 'camera'
@@ -53,14 +57,17 @@ export async function reencodePhoto(photo: {
   type: string;
 }): Promise<{ type: string; size: number; data: ArrayBuffer } | null> {
   const png = photo.type === 'image/png';
+  let copy: string | null = null;
   try {
     const image = await ImageManipulator.manipulate(photo.uri).renderAsync();
     const saved = await image.saveAsync({ format: png ? SaveFormat.PNG : SaveFormat.JPEG, compress: 0.92 });
+    copy = saved.uri;
     const data = await new File(saved.uri).arrayBuffer();
-    removePhotoCopy(saved.uri);
     return { type: png ? 'image/png' : 'image/jpeg', size: data.byteLength, data };
   } catch {
     logUnexpected({ source: 'food.report', code: 'photo_reencode_failed' });
     return null;
+  } finally {
+    if (copy) removePhotoCopy(copy);
   }
 }

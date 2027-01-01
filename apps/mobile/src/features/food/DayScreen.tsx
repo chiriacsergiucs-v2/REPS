@@ -258,7 +258,9 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
     ...(FEATURE_F_005 && FEATURE_F_014
       ? [{ label: t('food.catalog.search.open'), open: () => foodRoutes.search(shown) }]
       : []),
-    ...(FEATURE_F_015 && FEATURE_F_014 ? [{ label: t('food.scan.open'), open: () => foodRoutes.scan(shown) }] : []),
+    ...(FEATURE_F_015 && FEATURE_F_005 && FEATURE_F_014
+      ? [{ label: t('food.scan.open'), open: () => foodRoutes.scan(shown) }]
+      : []),
     { label: t('food.add.label'), open: () => foodRoutes.addLabel(shown) },
     { label: t('food.add.energyOnly'), open: () => foodRoutes.addEnergy(shown) },
   ];
@@ -314,7 +316,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
                   onPress={() => foodRoutes.search(shown, slot.id)}
                 />
               ) : null}
-              {FEATURE_F_015 && FEATURE_F_014 ? (
+              {FEATURE_F_015 && FEATURE_F_005 && FEATURE_F_014 ? (
                 <IconButton
                   icon="barcode"
                   variant="plain"

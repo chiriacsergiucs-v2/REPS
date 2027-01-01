@@ -9,6 +9,7 @@ export const roCatalogReport = {
   'food.scan.report.takePhoto': 'Fă o fotografie',
   'food.scan.report.choosePhotos': 'Alege fotografii',
   'food.scan.report.photoName': 'Fotografia {position}',
+  'food.scan.report.removePhoto': 'Șterge fotografia {position}',
   'food.scan.report.send': 'Trimite raportul',
   'food.scan.report.sent': 'Raportul a fost trimis. Mulțumim!',
   'food.scan.report.failed': 'Raportul nu a fost trimis. Ce ai scris rămâne; încearcă din nou.',

@@ -50295,6 +50295,90 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1057,
+      "title": "Scan barcodes in the phone food journal (F-015)",
+      "epic": 15,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [
+          901
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the phone app, when a code is scanned, then the found, own food, not found, unreadable, refused camera and error states behave as on the web."
+        ],
+        "tests": []
+      },
+      "evidence": "Branch ops_i_did_it_again/exciting-shannon-06wbzm (goals/native-scanner-2027-01-01.md); static checks, unit and mobile jest suites pass locally. Left: camera, permissions and photo upload on a real Android phone and iPhone.",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner request: scanner in the native apps, parity with the web scan flow."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1058,
+      "title": "Report a missing or wrong product from the phone scan (F-135)",
+      "epic": 190,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          1057
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the scan fallback, when a report with photos fails, then the input stays and a retry sends the same operation id."
+        ],
+        "tests": []
+      },
+      "evidence": "Branch ops_i_did_it_again/exciting-shannon-06wbzm (goals/native-scanner-2027-01-01.md); static checks, unit and mobile jest suites pass locally. Left: camera, permissions and photo upload on a real Android phone and iPhone.",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner answer: include the report in the scanner goal."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1059,
+      "title": "Declare the Android ML Kit data in the privacy notice and the Play Data safety form",
+      "epic": 15,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          901
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The privacy notice and the Play Data safety form name the data Google's disclosure page lists."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner accepted the ML Kit diagnostics (Question 901); they have to be declared before a store release."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

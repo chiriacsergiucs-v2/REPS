@@ -412,8 +412,8 @@ export function FoodEntryScreen({
             reason="wrong_choice"
             onEnterLabel={dropProduct}
             onSearchName={() => {
-              // The form stays underneath with what was typed.
-              setRejecting(false);
+              // The form stays underneath with what was typed, without the rejected product.
+              dropProduct();
               foodRoutes.search(dateOr(label.journalDate, today), details.mealSlotId ?? undefined);
             }}
             onCancel={() => setRejecting(false)}

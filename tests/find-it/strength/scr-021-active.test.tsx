@@ -17,6 +17,10 @@ import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { appPath, renderStrength, resetStrength, setOnline } from './strength-render.tsx';
 import { rowName } from '../../row-name.ts';
+import '../modules/strength.ts';
+import '../modules/food.ts';
+import '../modules/home.ts';
+import '../modules/identity.ts';
 
 afterEach(async () => {
   setOnline(true);

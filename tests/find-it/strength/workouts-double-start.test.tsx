@@ -5,6 +5,7 @@ import { afterEach, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import { fakeStrength } from '../fakes/strength.ts';
 import { appPath, renderStrength, resetStrength } from './strength-render.tsx';
+import '../modules/strength.ts';
 
 afterEach(resetStrength);
 

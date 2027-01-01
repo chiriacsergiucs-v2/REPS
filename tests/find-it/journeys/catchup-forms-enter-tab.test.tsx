@@ -9,9 +9,10 @@ import { tMealTargets } from '@reps/i18n/w6food';
 import type { Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { Instant } from '@reps/shared/time';
-import { foodBudget, foodMealSlots, foodMealTargets } from '../../../apps/web/src/domains/food/index.ts';
+import { foodBudget, foodMealSlots, foodMealTargets } from '@reps/domain-food';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { CLIENT, expectAccessible, renderApp } from '../setup.tsx';
+import '../modules/all.ts';
 
 const SLOT = '5107a000-0000-4000-8000-000000000001' as Uuid;
 const FAST = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';

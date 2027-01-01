@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import { fakeFood } from '../../find-it/fakes/food.ts';
 import { CLIENT, renderApp } from '../../find-it/setup.tsx';
+import '../../find-it/modules/all.ts';
 
 test('offline after midnight shows "not loaded", not yesterday\'s totals', async () => {
   const food = fakeFood();

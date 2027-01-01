@@ -14,9 +14,10 @@ import { tActivity } from '../../../packages/i18n/src/ro-activity.ts';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT, WIDTHS, type Width } from '../setup.tsx';
 import { renderStrength, resetStrength, ZONE } from './strength-render.tsx';
+import '../modules/strength.ts';
 
 const schedule = vi.hoisted(() => ({ readWeekSchedule: vi.fn() }));
-vi.mock('../../../apps/web/src/domains/strength/index.ts', async (original) => ({
+vi.mock('@reps/domain-strength', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   backendScheduleServer: schedule,
 }));

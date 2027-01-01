@@ -8,6 +8,7 @@ import { err } from '@reps/shared/result';
 import { fakeStrength } from '../fakes/strength.ts';
 import { renderStrength, resetStrength } from './strength-render.tsx';
 import { rowName } from '../../row-name.ts';
+import '../modules/strength.ts';
 
 afterEach(resetStrength);
 

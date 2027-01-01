@@ -30,6 +30,9 @@ import {
   trainerWorld,
   type Trainer,
 } from '../coaching/coaching-render.tsx';
+import '../modules/coaching.ts';
+import '../modules/consent.ts';
+import '../modules/coaching.ts';
 
 afterEach(async () => {
   await resetCoaching();

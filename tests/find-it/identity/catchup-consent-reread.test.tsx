@@ -8,6 +8,9 @@ import { readCache } from '../../../apps/web/src/platform/read-cache/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/identity.ts';
+import '../modules/food.ts';
+import '../modules/consent.ts';
 
 const nav = () => within(screen.getByRole('navigation', { name: t('nav.primary') }));
 const dayHeading = () => screen.findByRole('heading', { level: 1, name: t('food.day.title') });

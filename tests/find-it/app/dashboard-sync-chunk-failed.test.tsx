@@ -14,6 +14,8 @@ import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
+import '../modules/home.ts';
+import '../modules/strength.ts';
 
 vi.mock('../../../apps/web/src/app/dashboard/dashboard-sync.ts', () => {
   throw new Error('the chunk did not load');

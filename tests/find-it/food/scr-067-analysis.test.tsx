@@ -10,6 +10,7 @@ import { err, ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { NUTRIENT_LABEL } from '../../../apps/web/src/domains/food/ui/shared.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const reads = vi.hoisted(() => ({ getDailySeries: vi.fn(), getNutrientSeries: vi.fn() }));
 vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => ({

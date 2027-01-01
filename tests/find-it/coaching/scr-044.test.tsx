@@ -22,6 +22,8 @@ import {
 } from './coaching-render.tsx';
 import { sectionOf } from './coaching-render.tsx';
 import { rowName } from '../../row-name.ts';
+import '../modules/coaching.ts';
+import '../modules/home.ts';
 
 afterEach(resetCoaching);
 

@@ -10,14 +10,16 @@ import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { Instant } from '@reps/shared/time';
-import { foodLibrary, mealIdeasReads } from '../../../apps/web/src/domains/food/index.ts';
-import { newDraft } from '../../../apps/web/src/domains/strength/index.ts';
+import { foodLibrary, mealIdeasReads } from '@reps/domain-food';
+import { newDraft } from '@reps/domain-strength';
 import { tActivity } from '../../../packages/i18n/src/ro-activity.ts';
 import { href } from '../../../apps/web/src/app/router.tsx';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, ZONE } from '../strength/strength-render.tsx';
+import '../modules/all.ts';
+import '../modules/strength.ts';
 
 afterEach(async () => {
   vi.restoreAllMocks();

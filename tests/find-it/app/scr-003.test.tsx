@@ -4,6 +4,9 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
+import '../modules/identity.ts';
+import '../modules/strength.ts';
 
 describe.each(WIDTHS)('SCR-003 at %i px', (width) => {
   test('UIAC-SCR003-02 an invalid food date shows "Pagina nu există."', async () => {

@@ -4,6 +4,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { tCircle } from '@reps/i18n/circle';
 import { CLIENT, renderApp, WIDTHS } from './setup.tsx';
+import './modules/consent.ts';
 
 const C = vi.hoisted(() => {
   (globalThis as unknown as { __CARE_CIRCLE__: boolean }).__CARE_CIRCLE__ = true;

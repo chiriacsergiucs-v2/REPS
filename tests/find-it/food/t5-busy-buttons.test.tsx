@@ -9,6 +9,9 @@ import { fakeFood, OWNER } from '../fakes/food.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
+import '../modules/food.ts';
+import '../modules/strength.ts';
+import '../modules/home.ts';
 
 afterEach(async () => {
   vi.restoreAllMocks();

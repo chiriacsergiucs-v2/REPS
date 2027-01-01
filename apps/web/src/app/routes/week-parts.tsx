@@ -3,8 +3,8 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { formatCivilDate, LOCALE, pluralText, t } from '@reps/i18n';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { formatDayTotals, type WeekTotals } from '../../domains/food/index.ts';
-import type { WeekSummary } from '../../domains/strength/index.ts';
+import { formatDayTotals, type WeekTotals } from '@reps/domain-food';
+import type { WeekSummary } from '@reps/domain-strength';
 import {
   EmptyState,
   Icon,

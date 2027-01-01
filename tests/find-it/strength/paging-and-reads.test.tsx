@@ -12,6 +12,9 @@ import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength } from './strength-render.tsx';
+import '../modules/strength.ts';
+import '../modules/coaching.ts';
+import '../modules/transfer.ts';
 
 afterEach(async () => {
   await resetStrength();

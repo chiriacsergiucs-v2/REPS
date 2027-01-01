@@ -3,7 +3,7 @@
 // bound and audience line, and no comment control on a draft (SCR-021).
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { newDraft } from '../../../apps/web/src/domains/strength/index.ts';
+import { newDraft } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { err } from '@reps/shared/result';
@@ -14,6 +14,9 @@ import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, WIDTHS, type Width } from '../setup.tsx';
 import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
 import { clientRoute, renderTrainer, resetCoaching, trainerWorld } from './coaching-render.tsx';
+import '../modules/coaching.ts';
+import '../modules/strength.ts';
+import '../modules/strength-slots.ts';
 
 afterEach(async () => {
   await resetStrength();

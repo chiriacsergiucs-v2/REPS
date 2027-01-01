@@ -11,6 +11,7 @@ import type { Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { fakeFood, OWNER, type FakeFood } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const hold = vi.hoisted(() => ({
   meals: [] as unknown[],

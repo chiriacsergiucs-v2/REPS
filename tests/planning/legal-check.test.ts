@@ -49,7 +49,8 @@ const compliant = (): Record<string, string> => ({
   '.env.production':
     'VITE_CONTROLLER_NAME=Firm\nVITE_CONTROLLER_CUI=123\nVITE_CONTROLLER_REG_COM=J1\nVITE_CONTROLLER_CONTACT=addr',
   [FILES.consentGate]: 'export const CONSENT_PATH = 1;\nexport function HealthConsentProvider() {}',
-  [FILES.app]: "<HealthConsentProvider>\n{ to: href(PATHS.privacy), labelKey: 'legal.privacyLink' },",
+  [FILES.app]: '<HealthConsentProvider>',
+  [FILES.account]: "{ to: href(PATHS.privacy), labelKey: 'legal.privacyLink' },",
   [`${FILES.migrations}/1_a.sql`]:
     "create function private.op_begin(p uuid) returns jsonb as $$ begin\n if not private.has_health_consent(x) then return 'consent_required'; end if; end $$;",
   [FILES.routes]: "{ id: 'RT-34', pattern: PATHS.privacy, auth: 'any' },",
@@ -100,7 +101,7 @@ describe('legal:check probes', () => {
 
   it('reports a missing client consent gate and an unmounted one', () => {
     const files = without(compliant(), FILES.consentGate);
-    files[FILES.app] = "{ to: href(PATHS.privacy), labelKey: 'legal.privacyLink' },";
+    files[FILES.app] = '<main />';
     const found = probe(files).filter((x: { probe: string }) => x.probe === 'consent-gate-client');
     expect(found.map((f: { key: string; legal: number }) => [f.key, f.legal])).toEqual([
       ['provider', 3],

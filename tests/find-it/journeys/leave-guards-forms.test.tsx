@@ -13,13 +13,9 @@ import { tActivity } from '@reps/i18n/activity';
 import type { Recipe } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
-import {
-  foodMealSlots,
-  foodMealTargets,
-  foodPersonalFoods,
-  foodRecipes,
-} from '../../../apps/web/src/domains/food/index.ts';
+import { foodMealSlots, foodMealTargets, foodPersonalFoods, foodRecipes } from '@reps/domain-food';
 import { CLIENT, expectAccessible, renderApp } from '../setup.tsx';
+import '../modules/all.ts';
 
 afterEach(async () => {
   try {

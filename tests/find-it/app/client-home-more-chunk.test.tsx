@@ -22,6 +22,8 @@ import { fakeIdentity, type FakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
+import '../modules/home.ts';
+import '../modules/strength.ts';
 
 const gate = vi.hoisted(() => {
   let release: () => void = () => undefined;

@@ -14,6 +14,7 @@ import {
   renderTransfer,
   resetTransfer,
 } from './transfer-render.tsx';
+import '../modules/transfer.ts';
 
 afterEach(resetTransfer);
 

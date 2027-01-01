@@ -14,6 +14,8 @@ import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT } from '../setup.tsx';
 import { renderStrength, resetStrength } from './strength-render.tsx';
 import { rowName } from '../../row-name.ts';
+import '../modules/food.ts';
+import '../modules/strength.ts';
 
 vi.mock('../../../apps/web/src/domains/strength/index.ts', async (original) => ({
   ...(await original<Record<string, unknown>>()),

@@ -8,10 +8,11 @@ import { NO_TIME_COST, timeCostLimits, type TimeCostChoice } from '@reps/app-cor
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
 import { tPrep } from '@reps/i18n/food-prep';
-import { ShareLinkPanel, shareLinkData } from '../domains/discovery/index.ts';
+import { shareLinkData } from '@reps/domain-discovery';
+import { ShareLinkPanel } from '../domains/discovery/widgets.ts';
 import { DISCOVERY_PATHS } from './routes-discovery.ts';
 import { tRecipe } from '@reps/i18n/food-recipe';
-import { backendScheduleServer } from '../domains/strength/index.ts';
+import { backendScheduleServer } from '@reps/domain-strength';
 import { readTrainingWeek } from './training-aware-plan.ts';
 import { t } from '@reps/i18n';
 import { useEffect, useState, type ComponentProps, type ComponentType, type ReactElement } from 'react';

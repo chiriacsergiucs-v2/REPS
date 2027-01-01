@@ -35,6 +35,7 @@ export const FILES = {
   envFiles: ['.env', '.env.production', '.env.production.local'],
   consentGate: 'apps/web/src/app/HealthConsent.tsx',
   app: 'apps/web/src/app/App.tsx',
+  account: 'apps/web/src/app/screens-account.tsx',
   migrations: 'supabase/migrations',
   routes: 'apps/web/src/app/routes.ts',
   signIn: 'apps/web/src/domains/identity/ui/SignInScreen.tsx',
@@ -228,13 +229,13 @@ export const PROBES = [
           detail: `${FILES.signIn} no longer links the privacy notice (legal.privacyLink)`,
           file: FILES.signIn,
         });
-      if (!/href\(PATHS\.privacy\)[^}]*legal\.privacyLink/.test(read(FILES.app) ?? ''))
+      if (!/href\(PATHS\.privacy\)[^}]*legal\.privacyLink/.test(read(FILES.account) ?? ''))
         out.push({
           ...at,
           key: 'account',
           title: 'Privacy notice is not linked from the account screen',
-          detail: `${FILES.app} no longer lists the privacy notice among the account links`,
-          file: FILES.app,
+          detail: `${FILES.account} no longer lists the privacy notice among the account links`,
+          file: FILES.account,
         });
       return out;
     },

@@ -13,6 +13,7 @@ import { CircleScreen } from '../../apps/web/src/domains/consent/ui/CircleScreen
 import { FeedingEventScreen } from '../../apps/web/src/domains/consent/ui/FeedingEventScreen.tsx';
 import { COACHING_ROUTES } from '../../apps/web/src/app/routes-coaching.ts';
 import { axeViolations, CLIENT, renderApp, WIDTHS } from './setup.tsx';
+import './modules/consent.ts';
 
 const ME = 'me' as AccountId;
 const C = 'cc000000-0000-4000-8000-000000000001' as Uuid;

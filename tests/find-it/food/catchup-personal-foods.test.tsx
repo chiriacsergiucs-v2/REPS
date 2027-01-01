@@ -8,6 +8,7 @@ import type { PersonalFood, Serving } from '@reps/domain-food';
 import { err, ok } from '@reps/shared/result';
 import { foodPersonalFoods, foodServings } from '../../../apps/web/src/domains/food/index.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS, type Width } from '../setup.tsx';
+import '../modules/food.ts';
 
 const ROUTE = '/mancare/alimente-proprii';
 

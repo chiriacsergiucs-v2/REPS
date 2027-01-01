@@ -12,6 +12,7 @@ import type { Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/food.ts';
 
 const hold = vi.hoisted(() => ({ plans: [] as unknown[], savePlan: vi.fn(), unlockItem: vi.fn() }));
 const SLOT = 'bbbbbbbb-1111-4000-8000-000000000001';

@@ -14,6 +14,9 @@ import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
 import { resetCoaching } from './coaching-render.tsx';
 import { sectionOf } from './coaching-render.tsx';
 import { rowName } from '../../row-name.ts';
+import '../modules/coaching.ts';
+import '../modules/strength.ts';
+import '../modules/strength-slots.ts';
 
 afterEach(async () => {
   await resetStrength();

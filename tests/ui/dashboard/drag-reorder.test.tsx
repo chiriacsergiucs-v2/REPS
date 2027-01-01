@@ -9,6 +9,8 @@ import { closeDeviceStore } from '../../../apps/web/src/platform/device-store/in
 import { fakeIdentity } from '../../find-it/fakes/identity.ts';
 import { fakeStrength } from '../../find-it/fakes/strength.ts';
 import { renderStrength, resetStrength } from '../../find-it/strength/strength-render.tsx';
+import '../../find-it/modules/strength.ts';
+import '../../find-it/modules/home.ts';
 
 beforeEach(() => {
   Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: new IDBFactory() });

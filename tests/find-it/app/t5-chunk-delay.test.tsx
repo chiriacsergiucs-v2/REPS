@@ -13,6 +13,7 @@ import { fakeFood } from '../fakes/food.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { fakeTransfer } from '../fakes/transfer.ts';
+import { productionParts } from '../../../apps/web/src/app/production.tsx';
 
 // The chunk of the history screen arrives only when the test releases it.
 const chunk = vi.hoisted(() => {
@@ -55,7 +56,9 @@ describe('a route chunk that is still loading', () => {
       foodTrainer: reads.food,
       resendPending: async () => undefined,
     };
-    render(<App services={{ now: () => '2026-12-08T10:00:00.000Z' as Instant, data, account }} />);
+    render(
+      <App parts={productionParts} services={{ now: () => '2026-12-08T10:00:00.000Z' as Instant, data, account }} />,
+    );
     // The consent gate reads first; its answers are promises, not timers.
     await act(() => vi.advanceTimersByTimeAsync(0));
     const loading = () => screen.queryByText(t('state.loading'));

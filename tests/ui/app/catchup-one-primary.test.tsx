@@ -7,9 +7,10 @@ import { tWidgets } from '@reps/i18n/widgets';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
-import { foodMealSlots } from '../../../apps/web/src/domains/food/index.ts';
+import { foodMealSlots } from '@reps/domain-food';
 import { fakeFood } from '../../find-it/fakes/food.ts';
 import { CLIENT, renderApp } from '../../find-it/setup.tsx';
+import '../../find-it/modules/all.ts';
 
 afterEach(() => vi.restoreAllMocks());
 

@@ -10,6 +10,8 @@ import type { Instant } from '@reps/shared/time';
 import type { Session, SignInLinkData } from '../../../apps/web/src/domains/identity/index.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/identity.ts';
+import '../modules/home.ts';
 
 const stored: Session = {
   accountId: CLIENT.id,

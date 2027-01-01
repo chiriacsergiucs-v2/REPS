@@ -10,6 +10,7 @@ import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tPlan } from '@reps/i18n/food-plan';
 import type { CivilDate } from '@reps/shared/time';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/food.ts';
 
 const SLOT = 'bbbbbbbb-1111-4000-8000-000000000001';
 const hold = vi.hoisted(() => ({

@@ -25,7 +25,8 @@ import {
   WeekCalories,
 } from '../../../apps/web/src/app/dashboard/widgets-more.tsx';
 import { href, RouterProvider } from '../../../apps/web/src/app/router.tsx';
-import { defaultData, ServicesProvider, type AppData } from '../../../apps/web/src/app/services.tsx';
+import { defaultData } from '../../../apps/web/src/app/production-services.ts';
+import { ServicesProvider, type AppData } from '../../../apps/web/src/app/services.tsx';
 import { fakeCoaching, note } from '../fakes/coaching.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
@@ -33,6 +34,7 @@ import { fakeStrength } from '../fakes/strength.ts';
 import { ToastProvider, ToastRegion } from '../../../apps/web/src/ui-kit/index.ts';
 import { CLIENT } from '../setup.tsx';
 import { ZONE } from '../strength/strength-render.tsx';
+import '../modules/home.ts';
 
 const series = vi.hoisted(() => ({ getDailySeries: vi.fn(), getNutrientSeries: vi.fn() }));
 vi.mock('@reps/domain-food', async (original) => ({

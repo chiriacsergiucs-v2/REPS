@@ -10,8 +10,8 @@ import type {
   SentImport,
   ImportSummary,
   TransferData,
-} from '../../../apps/web/src/domains/transfer/index.ts';
-import type { Exercise, StrengthData } from '../../../apps/web/src/domains/strength/index.ts';
+} from '@reps/domain-transfer';
+import type { Exercise, StrengthData } from '@reps/domain-strength';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';

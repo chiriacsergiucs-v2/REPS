@@ -10,6 +10,7 @@ import { t } from '@reps/i18n';
 import type { Instant } from '@reps/shared/time';
 import { ALEX, fakeConsent, invitation } from '../fakes/consent.ts';
 import { expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/consent.ts';
 
 const TRAINER = { id: ALEX.id, email: ALEX.email };
 const EXPIRED_AT = '2026-12-07T09:00:00.000Z' as Instant;

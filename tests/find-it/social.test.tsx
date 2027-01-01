@@ -7,6 +7,7 @@ import type { SocialData } from '@reps/domain-social/data';
 import type { GroupDetail, SocialOverview } from '@reps/domain-social/model';
 import { err, ok } from '@reps/shared/result';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from './setup.tsx';
+import './modules/social.ts';
 
 const F = 'aa000000-0000-4000-8000-000000000001';
 const G = 'bb000000-0000-4000-8000-000000000002';

@@ -6,10 +6,14 @@ import { t } from '@reps/i18n';
 import { tMealTargets } from '@reps/i18n/w6food';
 import { tActivity } from '../../../packages/i18n/src/ro-activity.ts';
 import { ok } from '@reps/shared/result';
-import { foodMealSlots, foodMealTargets } from '../../../apps/web/src/domains/food/index.ts';
+import { foodMealSlots, foodMealTargets } from '@reps/domain-food';
 import type { ActivityServer } from '@reps/domain-strength/data';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, expectAccessible, renderApp } from '../setup.tsx';
+import '../modules/food.ts';
+import '../modules/home.ts';
+import '../modules/strength.ts';
+import '../modules/identity.ts';
 
 const SLOTS = [{ id: '5107a000-0000-4000-8000-000000000001', label: 'Mic dejun', position: 1, revision: 1 }] as never;
 const sent = { activity: 0 };

@@ -10,6 +10,7 @@ import type { ScheduleDay, ScheduleError, ScheduleOverride } from '@reps/domain-
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength } from './strength-render.tsx';
 import { fakeStrength } from '../fakes/strength.ts';
+import '../modules/strength.ts';
 
 const server = vi.hoisted(() => ({
   readWeekSchedule: vi.fn(),

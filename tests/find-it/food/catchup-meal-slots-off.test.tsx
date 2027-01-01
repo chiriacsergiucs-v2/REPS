@@ -6,6 +6,7 @@ import { tMeals } from '@reps/i18n/w1food';
 import { foodMealSlots } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 vi.hoisted(() => {
   vi.stubGlobal('__FEATURE_F_124__', false);

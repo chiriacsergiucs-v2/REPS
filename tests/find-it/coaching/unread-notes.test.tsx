@@ -11,6 +11,10 @@ import { fakeCoaching, note } from '../fakes/coaching.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS, type Width } from '../setup.tsx';
 import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
+import '../modules/coaching.ts';
+import '../modules/strength.ts';
+import '../modules/strength-slots.ts';
+import '../modules/home.ts';
 
 afterEach(async () => {
   await resetStrength();

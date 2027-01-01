@@ -8,6 +8,7 @@ import { t } from '@reps/i18n';
 import { err } from '@reps/shared/result';
 import { ALEX, fakeConsent, invitation } from '../fakes/consent.ts';
 import { expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/consent.ts';
 
 const TRAINER = { id: ALEX.id, email: ALEX.email };
 const OTHER = '0d0d0d0d-0000-4000-8000-0000000000b2' as typeof ALEX.id;

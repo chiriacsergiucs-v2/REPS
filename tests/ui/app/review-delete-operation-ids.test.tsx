@@ -7,10 +7,11 @@ import type { Instant } from '@reps/shared/time';
 import type { Session } from '../../../apps/web/src/domains/identity/index.ts';
 import { fakeIdentity } from '../../find-it/fakes/identity.ts';
 import { CLIENT, renderApp } from '../../find-it/setup.tsx';
+import '../../find-it/modules/all.ts';
 
 const hold = vi.hoisted(() => ({ deletePlans: vi.fn() }));
-vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
-  const food = await original<typeof import('../../../apps/web/src/domains/food/index.ts')>();
+vi.mock('@reps/domain-food', async (original) => {
+  const food = await original<typeof import('@reps/domain-food')>();
   return { ...food, foodPlans: { ...food.foodPlans, deletePlans: hold.deletePlans } };
 });
 

@@ -5,7 +5,7 @@ import { volumeTileTrend } from '@reps/app-core/today-tiles';
 import { formatDecimal } from '@reps/i18n';
 import { tS1 } from '@reps/i18n/screens-s1';
 import { addDays, mondayOf } from '@reps/shared/time';
-import { weekVolumes, type StrengthData } from '../../domains/strength/index.ts';
+import { weekVolumes, type StrengthData } from '@reps/domain-strength';
 import { StatTile, useLoad } from '../../ui-kit/index.ts';
 import { useServices } from '../services.tsx';
 import { useToday } from '../use-today.ts';

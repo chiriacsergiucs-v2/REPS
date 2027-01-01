@@ -9,6 +9,8 @@ import { connection, fakeConsent, invitation } from '../fakes/consent.ts';
 import { renderApp, WIDTHS } from '../setup.tsx';
 import { TRAINER } from './coaching-render.tsx';
 import { sectionOf } from './coaching-render.tsx';
+import '../modules/coaching.ts';
+import '../modules/consent.ts';
 
 const A = '0a0a0a0a-0000-4000-8000-00000000000a' as AccountId;
 const B = '0a0a0a0a-0000-4000-8000-00000000000b' as AccountId;

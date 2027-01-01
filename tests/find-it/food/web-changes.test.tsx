@@ -20,6 +20,7 @@ import {
 } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/food.ts';
 
 afterEach(() => {
   delete (navigator as { mediaDevices?: unknown }).mediaDevices;

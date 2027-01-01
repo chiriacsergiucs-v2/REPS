@@ -16,8 +16,8 @@ import {
   type FoodSeriesReads,
   type HistoryRange,
   type SeriesDay,
-} from '../../domains/food/index.ts';
-import { strengthSeriesReads, type StrengthDay, type StrengthSeriesReads } from '../../domains/strength/index.ts';
+} from '@reps/domain-food';
+import { strengthSeriesReads, type StrengthDay, type StrengthSeriesReads } from '@reps/domain-strength';
 import {
   ChoiceGroup,
   EmptyState,

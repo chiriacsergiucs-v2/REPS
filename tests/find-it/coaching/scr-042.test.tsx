@@ -20,6 +20,7 @@ import {
   trainerWorld,
 } from './coaching-render.tsx';
 import { must } from './coaching-render.tsx';
+import '../modules/coaching.ts';
 
 afterEach(async () => {
   setOnline(true);

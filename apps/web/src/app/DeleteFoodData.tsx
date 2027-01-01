@@ -8,9 +8,9 @@ import { newOperationId, type CommandError } from '@reps/backend';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { bodyProfileData } from '@reps/domain-body';
-import { bodyData } from '../domains/body/index.ts';
-import { foodGrocery, foodPlans } from '../domains/food/index.ts';
-import { deleteAllRoutines } from '../domains/strength/index.ts';
+import { bodyData } from '@reps/domain-body';
+import { foodGrocery, foodPlans } from '@reps/domain-food';
+import { deleteAllRoutines } from '@reps/domain-strength';
 import { Button, ConfirmDialog, useToast } from '../ui-kit/index.ts';
 import { useOnlineStatus } from './services.tsx';
 

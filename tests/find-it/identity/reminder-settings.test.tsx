@@ -8,6 +8,7 @@ import { err } from '@reps/shared/result';
 import type { NotificationPreference } from '@reps/domain-identity/model';
 import { fakeIdentity, type FakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS, type Width } from '../setup.tsx';
+import '../modules/identity.ts';
 
 const STORED: NotificationPreference = {
   kind: 'meal_reminder',

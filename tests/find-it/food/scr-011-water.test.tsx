@@ -8,6 +8,7 @@ import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate, IanaZone, Instant } from '@reps/shared/time';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const ROUTE = '/mancare/2026-12-08';
 const ml = (n: number) => new Intl.NumberFormat('ro-RO').format(n);

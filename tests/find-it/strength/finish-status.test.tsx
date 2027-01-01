@@ -12,6 +12,7 @@ import type { IanaZone, Instant } from '@reps/shared/time';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength } from './strength-render.tsx';
+import '../modules/strength.ts';
 
 afterEach(async () => {
   await resetStrength();

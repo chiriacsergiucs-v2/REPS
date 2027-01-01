@@ -7,6 +7,7 @@ import { t } from '@reps/i18n';
 import { tReport } from '@reps/i18n/catalog-report';
 import { ScanFallbackSheet } from '../../../apps/web/src/domains/food/ui/ScanFallbackSheet.tsx';
 import { CLIENT } from '../setup.tsx';
+import '../modules/food.ts';
 
 beforeEach(() => vi.stubGlobal('__FEATURE_F_135__', true));
 afterEach(() => vi.unstubAllGlobals());

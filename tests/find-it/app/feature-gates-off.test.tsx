@@ -12,6 +12,7 @@ import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 import { TRAINER } from '../coaching/coaching-render.tsx';
 import { resetStrength } from '../strength/strength-render.tsx';
+import '../modules/all.ts';
 
 afterEach(async () => {
   vi.unstubAllGlobals();

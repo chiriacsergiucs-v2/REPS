@@ -9,6 +9,7 @@ import type { Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { foodPersonalFoods, foodRecipes } from '../../../apps/web/src/domains/food/index.ts';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/food.ts';
 
 afterEach(() => vi.restoreAllMocks());
 

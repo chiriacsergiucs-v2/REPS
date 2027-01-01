@@ -154,16 +154,17 @@ function Results({
   attempt: number;
   recipeHref(id: Uuid): string;
 }): ReactElement {
+  const idle = query === '' && maxCookMinutes === undefined && maxCostLevel === undefined;
   const read = useCallback(async () => {
     void attempt;
-    return query === ''
+    return idle
       ? ok<LibraryRecipe[] | null>(null)
       : library.search({
           query,
           ...(maxCookMinutes === undefined ? {} : { maxCookMinutes }),
           ...(maxCostLevel === undefined ? {} : { maxCostLevel }),
         });
-  }, [library, query, maxCookMinutes, maxCostLevel, attempt]);
+  }, [library, idle, query, maxCookMinutes, maxCostLevel, attempt]);
   const [load, reload] = useLoad<LibraryRecipe[] | null, { readonly kind: string }>(read);
   const found = load.status === 'ready' ? load.value : null;
   const { shown, more } = useShowMore(found ?? []);
@@ -174,7 +175,7 @@ function Results({
     <>
       {load.status === 'loading' ? <LoadingState rows={3} /> : null}
       {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
-      {query === '' ? <p>{tRecipe('food.library.prompt')}</p> : null}
+      {idle ? <p>{tRecipe('food.library.prompt')}</p> : null}
       <p role="status">{found ? count(found.length) : ''}</p>
       {found && found.length === 0 ? <EmptyState text={tRecipe('food.library.empty')} /> : null}
       {found && found.length > 0 ? (

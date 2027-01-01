@@ -26,7 +26,7 @@ import type { FinishStatusParts } from './finish-status.tsx';
 import { inputText, Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
-const PAGE = 20;
+const PAGE = 10;
 
 // UIAC-SCR020-03: the import offer (F-023) is dismissed per account on this device; a display preference, no journal
 // data (screens.md SCR-020 state ownership).

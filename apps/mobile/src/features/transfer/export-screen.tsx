@@ -9,7 +9,7 @@ import { useRouter } from 'expo-router';
 import { exportHeaders } from '@reps/app-core/transfer';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
-import { AppText, BackControl, Button, Screen, Card } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, Card, HeroImage } from '@reps/ui-native';
 import { shareCsvFile } from '../../platform/files.ts';
 import { FoodExportSection } from './food-export-section.tsx';
 import { JournalExportSection } from './journal-export-section.tsx';
@@ -38,6 +38,7 @@ function ExportStep({ ctx }: { ctx: TransferContext }) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
+      <HeroImage art="export-csv" variant="banner" />
       <AppText accessibilityRole="header" variant="title">
         {t('export.title')}
       </AppText>

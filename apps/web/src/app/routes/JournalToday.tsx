@@ -72,7 +72,7 @@ export function JournalToday({ banner = null }: { banner?: ReactNode }): ReactEl
                   <IconListRow icon="calendar" to={href(PATHS.weekly)} label={t('weekly.title')} />
                 </li>
                 <li>
-                  <IconListRow icon="chart" to={href(PATHS.history)} label={t('charts.title')} />
+                  <IconListRow icon="history" to={href(PATHS.history)} label={t('charts.title')} />
                 </li>
               </>
             ) : null}

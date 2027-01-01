@@ -21,7 +21,7 @@ export function TrainerAccess() {
       {shared.map((c) => (
         <IconListRow
           key={c.relationshipId}
-          icon="lock"
+          icon="shield"
           label={tS5('overview.access', { trainer: c.trainerName ?? c.trainerEmail })}
           detail={tS5('overview.manage')}
           onClick={() => router.push(`/sharing/${c.relationshipId}`)}

@@ -13,12 +13,17 @@ export type ArtName =
   | 'antrenamente-primite'
   | 'cauta-un-produs'
   | 'ce-partajezi'
+  | 'chestionar-saptamanal'
   | 'cod-de-invitatie'
   | 'conexiuni'
   | 'detalii-intrare'
   | 'doar-energie'
+  | 'export-csv'
   | 'idei-de-mese'
+  | 'import-csv'
+  | 'invita-un-client'
   | 'istoric'
+  | 'lista-de-azi'
   | 'locuri-de-antrenament'
   | 'mese-salvate'
   | 'obiective'
@@ -28,8 +33,10 @@ export type ArtName =
   | 'original-f-today'
   | 'original-f-work'
   | 'partajare-cu-antrenorul'
+  | 'planuri-de-antrenament'
   | 'progres'
-  | 'sabloane-trimise';
+  | 'sabloane-trimise'
+  | 'saptamana';
 
 const URLS = import.meta.glob<string>('../../../../packages/tokens/art/*.jpg', {
   eager: true,
@@ -45,7 +52,7 @@ export interface HeroImageProps {
 
 export function HeroImage({ art, variant }: HeroImageProps): ReactElement {
   return (
-    <span className={`hero hero--${variant}`}>
+    <span className={'hero hero--' + variant}>
       <img className="hero__image" src={URLS[`../../../../packages/tokens/art/${art}.jpg`]} alt="" />
     </span>
   );

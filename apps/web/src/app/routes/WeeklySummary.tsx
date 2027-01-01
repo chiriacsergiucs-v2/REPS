@@ -15,7 +15,7 @@ import {
   type StrengthSeriesReads,
   type StrengthWeekReads,
 } from '../../domains/strength/index.ts';
-import { Button, EmptyState, ScreenTitle } from '../../ui-kit/index.ts';
+import { Button, EmptyState, ScreenTitle, HeroImage } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
@@ -102,6 +102,7 @@ export function WeeklySummary({
     <section className="weekly">
       <BackButton />
       <div className="card">
+        <HeroImage art="saptamana" variant="banner" />
         <ScreenTitle>{t('weekly.title')}</ScreenTitle>
         <p>{t('weekly.intro')}</p>
       </div>

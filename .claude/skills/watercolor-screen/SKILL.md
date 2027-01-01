@@ -43,6 +43,8 @@ into a domain.
 
 - `HeroImage({ art, variant: 'banner' | 'thumb' })`: decorative, hidden from screen readers.
 - `IconListRow({ icon, label, detail?, to?, onClick? })`: `to` is web only, a ready `href()`.
+- Title with a painting (web): `div.screen-header` around `div.screen-header__text` and `HeroImage`; add
+  `screen-header--stacked` and put the painting first for one above a centred title.
 - `ScreenTitle` (web), `Card`, `ChoiceGroup`, `ListRow`, `EmptyState` / `LoadingState` / `ReadError` (web),
   `RetryBlock` (mobile feature folder).
 - Icons: only the app's set (`packages/tokens/src/icons.ts`). Add a path there; no icon font.

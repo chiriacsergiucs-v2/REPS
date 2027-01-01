@@ -48,8 +48,12 @@ export function SharingOverviewScreen({ data, sharingHref }: SharingOverviewScre
 
   return (
     <div className="screen consent">
-      <HeroImage art="ce-partajezi" variant="thumb" />
-      <ScreenTitle>{tS5('overview.title')}</ScreenTitle>
+      <div className="screen-header">
+        <div className="screen-header__text">
+          <ScreenTitle>{tS5('overview.title')}</ScreenTitle>
+        </div>
+        <HeroImage art="ce-partajezi" variant="thumb" />
+      </div>
       <p className="consent__hint">{tS5('overview.intro')}</p>
       {grants.status === 'loading' ? <LoadingState rows={3} /> : null}
       {grants.status === 'error' ? <RetryBlock onRetry={reload} error={grants.error} /> : null}
@@ -72,7 +76,7 @@ export function SharingOverviewScreen({ data, sharingHref }: SharingOverviewScre
               {CATEGORIES.flatMap((category) => rows.filter((g) => g.category === category)).map((g) => (
                 <div key={g.category} className="consent__grant">
                   <dt className="consent__grant-name">
-                    <Icon name={g.category === 'workouts' ? 'dumbbell' : 'bowl'} /> {categoryName(g.category)}
+                    <Icon name={g.category === 'workouts' ? 'dumbbell' : 'utensils'} /> {categoryName(g.category)}
                   </dt>
                   <dd>
                     <span className="consent__grant-state">{stateName(g.state)}</span>

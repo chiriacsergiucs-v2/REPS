@@ -14,7 +14,7 @@ import {
   updateWizard,
 } from '@reps/domain-transfer';
 import { t } from '@reps/i18n';
-import { AppText, Button, ChoiceGroup, StatusBanner, Checkbox, Card } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, StatusBanner, Checkbox, Card, HeroImage } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { NoteField } from '../ui.tsx';
@@ -70,6 +70,7 @@ function FileStep({ ctx }: { ctx: TransferContext }) {
       <WizardDraftKeeper ctx={ctx} />
       <ResumePanel ctx={ctx} />
       <SentImportNotice ctx={ctx} />
+      <HeroImage art="import-csv" variant="banner" />
       <Button
         variant={file ? 'secondary' : 'primary'}
         label={t('import.chooseFile')}

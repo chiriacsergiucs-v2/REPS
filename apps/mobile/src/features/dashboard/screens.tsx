@@ -7,10 +7,11 @@ import { t } from '@reps/i18n';
 import { presetLayout } from '@reps/shared/dashboard-presets';
 import { tWidgets } from '@reps/i18n/widgets';
 import { AppText, BackControl, Screen, Card, HeroImage, IconListRow } from '@reps/ui-native';
+import { tS1 } from '@reps/i18n/screens-s1';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
-import { FEATURE_F_017, FEATURE_F_018 } from '../feature-constants.ts';
-import { HISTORY_HREF, WEEKLY_HREF } from '../routes.ts';
+import { FEATURE_F_017, FEATURE_F_018, FEATURE_F_109 } from '../feature-constants.ts';
+import { HISTORY_HREF, TODAY_HREF, WEEKLY_HREF } from '../routes.ts';
 import { TrainerAccess } from './TrainerAccess.tsx';
 import { useAccountGuard } from '../ui.tsx';
 import { DashboardHost } from './Host.tsx';
@@ -39,10 +40,15 @@ export function JournalScreen() {
         defaults={HOME_DEFAULT}
       />
       <TrainerAccess />
+      {FEATURE_F_109 ? (
+        <Card>
+          <IconListRow icon="check" label={tS1('plan.today.title')} onClick={() => router.push(TODAY_HREF)} />
+        </Card>
+      ) : null}
       {FEATURE_F_017 && FEATURE_F_018 ? (
         <Card>
           <IconListRow icon="calendar" label={t('weekly.title')} onClick={() => router.push(WEEKLY_HREF)} />
-          <IconListRow icon="chart" label={t('charts.title')} onClick={() => router.push(HISTORY_HREF)} />
+          <IconListRow icon="history" label={t('charts.title')} onClick={() => router.push(HISTORY_HREF)} />
         </Card>
       ) : null}
     </Screen>

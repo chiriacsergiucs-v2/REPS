@@ -6,7 +6,7 @@ import { LOCALE, formatCivilDate, pluralText, t } from '@reps/i18n';
 import { foodSeriesReads, foodWeekReads, formatDayTotals } from '@reps/domain-food';
 import { strengthSeriesReads, strengthWeekReads, weekStartOfDate } from '@reps/domain-strength';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, Button, Screen, Stepper, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Screen, Stepper, useTheme, HeroImage } from '@reps/ui-native';
 import { useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import { sharePicture } from '../../platform/picture.ts';
@@ -68,6 +68,7 @@ export function WeeklyScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
+      <HeroImage art="saptamana" variant="banner" />
       <AppText variant="title" accessibilityRole="header">
         {t('weekly.title')}
       </AppText>

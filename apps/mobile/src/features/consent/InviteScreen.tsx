@@ -18,6 +18,7 @@ import {
   useAnnounce,
   useSubmitErrors,
   Card,
+  HeroImage,
 } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -164,6 +165,7 @@ export function InviteScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
+      <HeroImage art="invita-un-client" variant="banner" />
       <AppText variant="title">{t('invite.title')}</AppText>
       {issued ? (
         <Card>

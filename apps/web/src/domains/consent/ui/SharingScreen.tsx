@@ -140,8 +140,12 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
 
   return (
     <div className="screen consent">
-      <HeroImage art="partajare-cu-antrenorul" variant="thumb" />
-      <ScreenTitle>{t('sharing.title', { trainer })}</ScreenTitle>
+      <div className="screen-header screen-header--stacked">
+        <HeroImage art="partajare-cu-antrenorul" variant="thumb" />
+        <div className="screen-header__text">
+          <ScreenTitle>{t('sharing.title', { trainer })}</ScreenTitle>
+        </div>
+      </div>
       <p className="consent__identity">{t('inv.identity', { trainer, email: c.trainerEmail })}</p>
       {stale ? (
         <p role="alert" className="consent__alert">
@@ -167,7 +171,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
               className="consent__grant"
             >
               <span className="consent__grant-name">
-                <Icon name={category === 'workouts' ? 'dumbbell' : 'bowl'} /> {categoryName(category)}
+                <Icon name={category === 'workouts' ? 'dumbbell' : 'utensils'} /> {categoryName(category)}
               </span>
               <span className="consent__grant-state">
                 {state === 'requested' ? t('sharing.requested') : stateName(confirmed)}

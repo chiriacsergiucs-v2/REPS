@@ -4,7 +4,7 @@
 // only, never as markup or formulas (T-117). The raw table scrolls inside its own labelled region (UIAC-SCR050-03).
 import { useId, useMemo, useState, type ChangeEvent, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { Checkbox, ChoiceGroup, Icon, LoadingState } from '../../../ui-kit/index.ts';
+import { Checkbox, ChoiceGroup, Icon, LoadingState, HeroImage } from '../../../ui-kit/index.ts';
 import {
   decodeCsvText,
   parseCsvText,
@@ -117,6 +117,7 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
     <WizardPage step={1}>
       <ResumePanel ctx={ctx} />
       <SentImportNotice ctx={ctx} />
+      <HeroImage art="import-csv" variant="banner" />
       <div className="card import__file">
         <label htmlFor={inputId} className="field__label">
           {t('import.chooseFile')}

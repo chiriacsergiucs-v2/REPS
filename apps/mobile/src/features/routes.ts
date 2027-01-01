@@ -170,6 +170,7 @@ export const measurementHref = (id: string | null): Href =>
 export const ADMIN_HREF = '/admin' as const satisfies Href;
 /** Task 897: the weekly summary (web RT-39) and the history (web RT-41). */
 export const WEEKLY_HREF = '/weekly' as const satisfies Href;
+export const TODAY_HREF = '/today' as const satisfies Href;
 export const HISTORY_HREF = '/history' as const satisfies Href;
 /** Task 898: notification delivery (web RT-70) and meal reminders (web RT-71). */
 export const NOTIFICATIONS_HREF = '/settings/notifications' as const satisfies Href;

@@ -14,7 +14,16 @@ import {
   type CoachingQuestionnaire,
   type Questionnaire,
 } from '../domains/coaching/index.ts';
-import { Button, Dialog, readFailureText, ReadError, TextField, useFocusWhenLost, useToast } from '../ui-kit/index.ts';
+import {
+  Button,
+  Dialog,
+  readFailureText,
+  ReadError,
+  TextField,
+  useFocusWhenLost,
+  useToast,
+  HeroImage,
+} from '../ui-kit/index.ts';
 import { useServices } from './services.tsx';
 
 type Due = { questionnaire: Questionnaire; dueDate: CivilDate; trainer: string };
@@ -214,6 +223,7 @@ function DueCard({
             </>
           }
         >
+          <HeroImage art="chestionar-saptamanal" variant="banner" />
           <p>{t('coaching.questionnaire.blankHint')}</p>
           {questionnaire.questions.map((question, i) => (
             <TextField

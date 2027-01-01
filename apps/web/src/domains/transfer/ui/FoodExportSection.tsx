@@ -42,7 +42,7 @@ export default function FoodExportSection({ ctx, save }: { ctx: TransferContext;
   return (
     <section className="card export__food" aria-labelledby="export-food-title">
       <h2 id="export-food-title" className="export__title">
-        <Icon name="bowl" />
+        <Icon name="utensils" />
         {tFood('exportFood.title')}
       </h2>
       <p>{tFood('exportFood.scope')}</p>

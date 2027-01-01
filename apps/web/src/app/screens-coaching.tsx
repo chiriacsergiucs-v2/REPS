@@ -99,7 +99,7 @@ function ConnectionsRoute(): ReactElement {
       receivedLinks={rowsOf([
         ...(__FEATURE_F_011__ ? [{ to: ASSIGNED_PATH, label: tS4('assigned.link'), icon: 'dumbbell' as const }] : []),
         ...(__FEATURE_F_044__ && __FEATURE_F_099__
-          ? [{ to: TEMPLATES_PATH, label: tS4('received.link'), icon: 'bowl' as const }]
+          ? [{ to: TEMPLATES_PATH, label: tS4('received.link'), icon: 'utensils' as const }]
           : []),
         ...(__CARE_CIRCLE__
           ? [{ to: '/conexiuni/cerc', label: tCircle('circle.title'), icon: 'people' as const }]

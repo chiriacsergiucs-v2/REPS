@@ -3,7 +3,7 @@
 // screen states those).
 import { useCallback, type ReactElement } from 'react';
 import { tS5 } from '@reps/i18n/screens-s5';
-import { sharedCategories } from '@reps/domain-consent/model';
+import { sharedCategories } from '@reps/domain-consent';
 import { IconListRow, useLoad } from '../../ui-kit/index.ts';
 import { href } from '../router.tsx';
 import { useServices } from '../services.tsx';
@@ -24,7 +24,7 @@ function Shares({ data }: { data: ReturnType<typeof useServices>['data']['consen
         {shared.map((c) => (
           <li key={c.relationshipId}>
             <IconListRow
-              icon="lock"
+              icon="shield"
               to={href(`/conexiuni/antrenor/${encodeURIComponent(c.relationshipId)}`)}
               label={tS5('overview.access', { trainer: c.trainerName ?? c.trainerEmail })}
               detail={tS5('overview.manage')}

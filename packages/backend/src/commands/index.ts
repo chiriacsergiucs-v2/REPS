@@ -86,6 +86,8 @@ export type CommandName =
   // day checklist (Task 447, C-FO-112, C-FO-113)
   | 'food_add_plan_day_item'
   | 'food_set_plan_day_item_state'
+  | 'food_update_plan_day_item'
+  | 'food_delete_plan_day_item'
   // food grocery list (Task 166, C-FO-90 to C-FO-92)
   | 'food_save_grocery_list'
   | 'food_check_grocery_item'

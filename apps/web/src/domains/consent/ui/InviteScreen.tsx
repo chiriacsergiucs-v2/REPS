@@ -12,6 +12,7 @@ import {
   useFocusRefusal,
   useFocusWhenLost,
   ScreenTitle,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
@@ -111,6 +112,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
 
   return (
     <div ref={screen} className="screen consent consent--form">
+      <HeroImage art="invita-un-client" variant="banner" />
       <ScreenTitle>{t('invite.title')}</ScreenTitle>
       {issued ? (
         <InviteLinkPanel

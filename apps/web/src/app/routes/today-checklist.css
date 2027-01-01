@@ -19,6 +19,7 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+.today-checklist__edit,
 .today-checklist__add {
   display: flex;
   flex-direction: column;

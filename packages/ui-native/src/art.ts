@@ -30,6 +30,13 @@ export const ART = {
   'partajare-cu-antrenorul': require('../../tokens/art/partajare-cu-antrenorul.jpg'),
   progres: require('../../tokens/art/progres.jpg'),
   'sabloane-trimise': require('../../tokens/art/sabloane-trimise.jpg'),
+  'chestionar-saptamanal': require('../../tokens/art/chestionar-saptamanal.jpg'),
+  'export-csv': require('../../tokens/art/export-csv.jpg'),
+  'import-csv': require('../../tokens/art/import-csv.jpg'),
+  'invita-un-client': require('../../tokens/art/invita-un-client.jpg'),
+  'lista-de-azi': require('../../tokens/art/lista-de-azi.jpg'),
+  'planuri-de-antrenament': require('../../tokens/art/planuri-de-antrenament.jpg'),
+  saptamana: require('../../tokens/art/saptamana.jpg'),
 } satisfies Record<string, ImageSourcePropType>;
 
 export type ArtName = keyof typeof ART;

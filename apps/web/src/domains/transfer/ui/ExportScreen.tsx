@@ -7,7 +7,7 @@ import { useRef, useState, type ReactElement } from 'react';
 import { exportHeaders } from '@reps/app-core/transfer';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
-import { Button, Icon, lazySection, useDocumentTitle, useFocusWhenLost } from '../../../ui-kit/index.ts';
+import { Button, Icon, lazySection, useDocumentTitle, useFocusWhenLost, HeroImage } from '../../../ui-kit/index.ts';
 import { formatExportCsv } from '@reps/domain-transfer/model';
 import type { SaveFile, TransferContext } from './shared.tsx';
 import './transfer.css';
@@ -49,6 +49,7 @@ export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext
 
   return (
     <section className="export">
+      <HeroImage art="export-csv" variant="banner" />
       <h1 tabIndex={-1} className="screen__title">
         {t('export.title')}
       </h1>

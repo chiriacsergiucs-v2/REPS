@@ -49,8 +49,12 @@ export function AssignedWorkoutsScreen({
   }
   return (
     <div className="screen coaching">
-      <HeroImage art="antrenamente-primite" variant="thumb" />
-      <ScreenTitle>{tS4('assigned.title')}</ScreenTitle>
+      <div className="screen-header">
+        <div className="screen-header__text">
+          <ScreenTitle>{tS4('assigned.title')}</ScreenTitle>
+        </div>
+        <HeroImage art="antrenamente-primite" variant="thumb" />
+      </div>
       {loaded.status === 'loading' ? <LoadingState rows={3} /> : null}
       {loaded.status === 'error' ? <ReadError text={readFailureText(loaded.error)} onRetry={reload} /> : null}
       {loaded.status === 'ready' && loaded.value.length === 0 ? (

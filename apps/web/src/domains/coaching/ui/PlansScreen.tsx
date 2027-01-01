@@ -32,6 +32,7 @@ import {
   useFocusAfterRemoval,
   useFocusWhenLost,
   useLoad,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import { usePlanCommand } from './plan-run.ts';
 import './coaching.css';
@@ -92,6 +93,7 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
 
   return (
     <div className="screen coaching">
+      <HeroImage art="planuri-de-antrenament" variant="banner" />
       <ScreenTitle>{tS4('plans.title')}</ScreenTitle>
       {plans.status === 'loading' ? <LoadingState rows={3} /> : null}
       {plans.status === 'error' ? <ReadError text={readFailureText(plans.error)} onRetry={reload} /> : null}

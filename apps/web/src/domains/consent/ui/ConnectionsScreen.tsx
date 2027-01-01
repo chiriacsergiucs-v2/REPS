@@ -89,8 +89,10 @@ export function ConnectionsScreen(props: ConnectionsScreenProps): ReactElement {
 
   return (
     <div className="screen consent">
-      <div className="card consent__head">
-        <ScreenTitle>{t('conn.title')}</ScreenTitle>
+      <div className="card screen-header">
+        <div className="screen-header__text">
+          <ScreenTitle>{t('conn.title')}</ScreenTitle>
+        </div>
         <HeroImage art="conexiuni" variant="thumb" />
       </div>
       <div className="consent__panes">

@@ -127,7 +127,6 @@
     ],
     "SubagentStop": [
       {
-        "matcher": "^builder$",
         "hooks": [
           {
             "type": "command",

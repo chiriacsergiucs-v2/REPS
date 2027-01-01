@@ -31,12 +31,14 @@ Owner instruction 2027-01-01. Repository-owned agents `.claude/agents/explore.md
 `builder.md` run on Haiku; `code-reviewer` (Sonnet) reviews. Try one agent, or lower effort, before delegating.
 
 - Delegate independent searches and small checkable changes. Keep one writer on coupled files.
+- `maker` picks the agent. For its Haiku work that is the best-matching specialist with `model: haiku` on the call;
+  review, security, test writing, translations and debugging keep their pins.
 - A brief has: **Goal**, **Files**, **Done when** (a command), **Out of scope**.
 - The orchestrator reruns "Done when" before it accepts the work; a status line is only a claim.
 - Failure ladder: one narrower brief with the error attached, then `typescript-pro` or `debugger` (Sonnet), then ask the
   owner.
-- `.claude/hooks/agent-gate.mjs` refuses a generic subagent without a model; `stop-check.mjs` checks the builder's changed
-  files and related unit tests before it may stop; UI tests belong in "Done when".
+- `.claude/hooks/agent-gate.mjs` refuses a generic subagent without a model; `stop-check.mjs` checks changed files and
+  related unit tests before the builder, or any Haiku subagent that edited a file, may stop; UI tests belong in "Done when".
 - After the first runs, confirm in the transcripts that workers ran on Haiku
   ([claude-code#100082](https://github.com/anthropics/claude-code/issues/100082)).
 

@@ -3,7 +3,7 @@
 // the stop once (exit 2) and shows the output; the second stop passes (`stop_hook_active`), so a
 // broken environment cannot loop the session. Skips when dependencies are not installed. When
 // TypeScript changed and those pass, it also runs the repository's `typecheck` script for at most 100
-// seconds; running out of time is not a failure. It is also the SubagentStop hook of the `builder` agent, and only
+// seconds; running out of time is not a failure. It is also the SubagentStop hook of Haiku workers, and only
 // there runs the related unit tests (at most 150 seconds; UI tests are too slow here); other tests stay in the Commands table: too slow here.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -22,6 +22,27 @@ try {
   process.exit(0);
 }
 if (input.stop_hook_active) process.exit(0);
+
+// As a SubagentStop hook it checks only the builder and any Haiku agent that edited a file: a worker's "done" is only
+// a claim. An unreadable transcript skips the check.
+const haikuWriter = (file) => {
+  try {
+    const messages = readFileSync(file, 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line).message ?? {});
+    const edited = (block) => block.type === 'tool_use' && ['Edit', 'Write'].includes(block.name);
+    return (
+      messages.some((m) => m.model?.startsWith('claude-haiku')) &&
+      messages.some((m) => Array.isArray(m.content) && m.content.some(edited))
+    );
+  } catch {
+    return false;
+  }
+};
+const subagent = input.hook_event_name === 'SubagentStop';
+const worker = input.agent_type === 'builder' || (subagent && haikuWriter(input.agent_transcript_path));
+if (subagent && !worker) process.exit(0);
 
 const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
 const bin = (name) => path.join(root, 'node_modules/.bin', name);
@@ -79,10 +100,8 @@ if (problems.length === 0 && typed && scripts.typecheck && existsSync(bin('tsc')
   if (result.status && ![124, 137].includes(result.status)) report('Type-check', result);
 }
 
-// The builder agent (Haiku) also has its related unit tests run: a worker's "done" is only a claim.
-const builder = input.agent_type === 'builder';
 const code = files.filter((file) => LINTED.test(file));
-if (problems.length === 0 && builder && code.length > 0 && existsSync(bin('vitest'))) {
+if (problems.length === 0 && worker && code.length > 0 && existsSync(bin('vitest'))) {
   const PATH = existsSync('/opt/node24/bin') ? `/opt/node24/bin:${process.env.PATH}` : process.env.PATH;
   const args = ['-k', '5', '150', bin('vitest'), 'related', '--run', '--project', 'unit', '--passWithNoTests', ...code];
   const result = spawnSync('timeout', args, { cwd: root, encoding: 'utf8', env: { ...process.env, PATH } });

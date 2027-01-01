@@ -30,6 +30,8 @@ const lineText = ({ targetSets, repsLow, repsHigh, restSeconds }: RoutineLine): 
     .filter(Boolean)
     .join(' · ');
 
+const cardId = ({ id }: Routine): string => `routine-${id}`;
+
 export function RoutinesScreen({ ctx, server }: { ctx: StrengthContext; server: RoutineServer }): ReactElement {
   const { accountId, sessionEnded } = ctx;
   const toast = useToast();
@@ -58,9 +60,7 @@ export function RoutinesScreen({ ctx, server }: { ctx: StrengthContext; server: 
     const done = await sendOnce(accountId, 'deleteRoutine', input, (o) => server.deleteRoutine(input, o));
     if (done.ok) {
       toast.show({ text: tRoutines('routines.deleted'), tone: 'info' });
-      watchRemoval(document.getElementById(`routine-${routine.id}`), () =>
-        document.querySelector<HTMLElement>('main h1'),
-      );
+      watchRemoval(document.getElementById(cardId(routine)), () => document.querySelector<HTMLElement>('main h1'));
       return load();
     }
     const { error } = done;
@@ -91,7 +91,7 @@ export function RoutinesScreen({ ctx, server }: { ctx: StrengthContext; server: 
       {Array.isArray(routines) && routines.length === 0 ? <EmptyState text={tRoutines('routines.empty')} /> : null}
       {Array.isArray(routines)
         ? routines.map((routine) => (
-            <section key={routine.id} id={`routine-${routine.id}`} className="strength__card">
+            <section key={routine.id} id={cardId(routine)} className="strength__card">
               <h2>{routine.name}</h2>
               <p>
                 {routine.weekday === null ? tRoutines('routines.noDay') : tRoutines(`routines.day.${routine.weekday}`)}

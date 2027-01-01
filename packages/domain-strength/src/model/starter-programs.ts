@@ -1,4 +1,4 @@
-// Setup wizard starter programs (docs/flow-02/wizard-starter-content.md §3 and §5, a draft not reviewed by a coach).
+// Setup wizard starter programs (not reviewed by a coach).
 // Pure data and selection. Exercises are named as in the catalog import data (scripts/ops/data).
 
 export type ProgramLevel = 'beginner' | 'intermediate' | 'advanced';
@@ -204,7 +204,7 @@ export function starterProgram(input: StarterProgramInput): StarterProgram | nul
   const { power } = dose;
   return {
     days,
-    sessions: DAY_SESSIONS[days]!.map((template) => ({
+    sessions: (DAY_SESSIONS[days] ?? []).map((template) => ({
       template,
       exercises: [
         ...(power ? POWER_BLOCK[input.place].map((name) => dosed(name, power)) : []),

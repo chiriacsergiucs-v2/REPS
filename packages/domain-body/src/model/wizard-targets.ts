@@ -1,5 +1,5 @@
-// Setup wizard preset rules: calories, macros, water and exclusions (docs/flow-02/wizard-starter-content.md §1-2, a
-// draft not reviewed by a professional; activity factors are the calculator's five, owner decision 2027-01-01). Pure:
+// Setup wizard preset rules: calories, macros, water and exclusions (not reviewed by a
+// professional; activity factors are the calculator's five, owner decision 2027-01-01). Pure:
 // nothing is stored or logged. The result is a proposal the user accepts, never a silent change.
 import { addDecimals, compareDecimals, divideRounded, multiplyDecimals, type Decimal } from '@reps/shared/decimal';
 import { basalMetabolicRate, type ActivityFactor, type BodySex } from './body-stats.ts';

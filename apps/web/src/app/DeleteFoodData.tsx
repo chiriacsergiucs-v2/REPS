@@ -1,5 +1,5 @@
 // The deletions of SCR-002 after a consent withdrawal (ADR-049, ADR-059; C-FO-96, C-FO-97, C-BO-04, C-BO-09): every meal plan,
-// the grocery list, and every body measurement and calorie target, each after its own question, permanent. The database allows them without consent; nothing else changes. Every
+// the grocery list, the body profile, and every body measurement and calorie target, each after its own question, permanent. The database allows them without consent; nothing else changes. Every
 // confirmed question is a new command: a reused id could replay an old answer and delete nothing.
 import { useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
@@ -21,14 +21,15 @@ type DeleteCommand =
   | 'food_delete_meal_plans'
   | 'food_delete_grocery_list'
   | 'body_delete_all_measurements'
-  | 'body_delete_all_calorie_targets';
+  | 'body_delete_all_calorie_targets'
+  | 'body_delete_all_profile';
 
 interface Deletion {
   command: DeleteCommand;
   send: Delete;
   /** A second command behind the same button and question. */
   also?: { command: DeleteCommand; send: Delete };
-  label: 'account.deletePlans' | 'account.deleteList' | 'account.deleteMeasurements';
+  label: 'account.deletePlans' | 'account.deleteList' | 'account.deleteMeasurements' | 'account.deleteProfile';
 }
 
 const DELETIONS: ReadonlyArray<Deletion> = [
@@ -63,6 +64,11 @@ const DELETIONS: ReadonlyArray<Deletion> = [
         } as const,
       ]
     : []),
+  {
+    command: 'body_delete_all_profile',
+    send: ((opts) => bodyData.deleteAllProfile(opts)) as Delete,
+    label: 'account.deleteProfile',
+  },
 ];
 
 export function DeleteFoodData({ accountId }: { accountId: AccountId }): ReactElement {

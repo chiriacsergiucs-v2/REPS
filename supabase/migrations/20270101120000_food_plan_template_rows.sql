@@ -2,7 +2,7 @@
 -- gain) and meal count (3, 4, 5) in food_plan_templates. Forward-only and additive (QG-10).
 --
 -- Each plan is one original day repeated on the 7 weekdays. The portions are a drafting choice, sized to about 1600,
--- 2100 and 2600 kcal a day; they are not reviewed by a dietitian (docs/flow-02/wizard-starter-content.md section 4).
+-- 2100 and 2600 kcal a day; they are not reviewed by a dietitian.
 --
 -- Nutrient values per 100 g (energy kcal, protein, fat, carbohydrate) come from USDA FoodData Central, SR Legacy,
 -- public domain (CC0 1.0): https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip,

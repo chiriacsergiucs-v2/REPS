@@ -34,13 +34,5 @@ export type Routine = {
 };
 
 export type RoutineField =
-  | 'name'
-  | 'weekday'
-  | 'lines'
-  | 'exerciseId'
-  | 'targetSets'
-  | 'repsLow'
-  | 'repsHigh'
-  | 'restSeconds'
-  | 'baseRevision';
+  'name' | 'weekday' | 'lines' | 'exerciseId' | 'targetSets' | 'repsLow' | 'repsHigh' | 'restSeconds' | 'baseRevision';
 export type RoutineError = Invalid<RoutineField> | NotFound | StaleRevision<Routine | null> | CommonCommandError;

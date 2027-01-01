@@ -57,6 +57,7 @@ import {
 import { checkClientVersion, resendPendingCommands, type Send } from '@reps/backend';
 import { readCache } from '../platform/read-cache/index.ts';
 import type { AccountId } from '@reps/shared/ids';
+import type { SetupClients } from './onboarding-presets.ts';
 import type { Result } from '@reps/shared/result';
 import type { IanaZone, Instant } from '@reps/shared/time';
 
@@ -70,6 +71,8 @@ export interface AppData {
   food: FoodData;
   consent: ConsentData;
   strength: StrengthData;
+  /** The setup wizard's own adapters; absent in production (loaded with the wizard), tests pass fakes. */
+  setup?: SetupClients;
   /** SCR-062 Activity (Task 88, ADR-030); absent in production (the route uses the backend adapter, keeping it out of the start chunk, D-481); tests may pass a fake. */
   activity?: ActivityServer;
   /** The import wizard's and the workout export's `data/` (F-023, F-060; G-071, G-038). */

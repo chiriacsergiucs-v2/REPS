@@ -6,7 +6,7 @@ import { ok, type Result } from '@reps/shared/result';
 import type { PreviousSet } from '../model/previous-set.ts';
 import { read, type ReadError } from './server.ts';
 
-/** A null routine asks for none: the latest set, never marked. No routine entity exists yet (Question 128). */
+/** A null routine asks for none: the latest set, never marked. */
 export async function readPreviousSet(
   exerciseId: Uuid,
   routineId: Uuid | null,
@@ -17,4 +17,18 @@ export async function readPreviousSet(
   });
   if (!found.ok) return found;
   return ok(found.value ? { ...found.value, loadValue: canonicalDecimal(found.value.loadValue) } : null);
+}
+
+export type PreviousSetValues = Pick<PreviousSet, 'loadValue' | 'loadUnit' | 'reps'>;
+
+/** Every set, in order, of the exercise's latest session of the routine, or of any session (the set table's column). */
+export async function readPreviousSets(
+  exerciseId: Uuid,
+  routineId: Uuid | null,
+): Promise<Result<PreviousSetValues[], ReadError>> {
+  const found = await read<(Omit<PreviousSetValues, 'loadValue'> & { loadValue: string })[]>('strength_previous_sets', {
+    p_exercise_id: exerciseId,
+    p_routine_id: routineId,
+  });
+  return found.ok ? ok(found.value.map((s) => ({ ...s, loadValue: canonicalDecimal(s.loadValue) }))) : found;
 }

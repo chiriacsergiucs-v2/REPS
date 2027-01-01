@@ -31,6 +31,7 @@ insert into tap.exposed_function values
   ('public.strength_daily_series(date,date)'),                      -- PF-051 (ledger P6-21)
   ('public.strength_list_exercise_sessions(uuid,integer)'),         -- C-ST-12 one exercise (Task 782)
   ('public.strength_previous_set(uuid,uuid)'),                      -- C-ST-48 (Task 200)
+  ('public.strength_previous_sets(uuid,uuid)'),                     -- 20270102200000, previous column of the set table
   ('public.strength_get_session(uuid)'),                            -- C-ST-13 (WP-042)
   ('public.strength_revise_session(uuid,uuid,integer,jsonb)'),      -- C-ST-09 (WP-042)
   ('public.strength_set_session_deleted(uuid,uuid,integer,boolean)'), -- C-ST-10 (WP-042)

@@ -12,11 +12,17 @@ import {
   type IanaZone,
   type Instant,
 } from '@reps/shared/time';
-import type { DraftSet, SetExtras, WorkoutDraft } from './types.ts';
+import type { DraftRoutine, DraftSet, PlannedLine, SetExtras, WorkoutDraft } from './types.ts';
 import type { ValidSet } from './set.ts';
 
 /** C-ST-04: a new draft; the session date is the device's local date at start (BR-045, D-334). */
-export function newDraft(input: { accountId: AccountId; sessionId: Uuid; now: Instant; zone: IanaZone }): WorkoutDraft {
+export function newDraft(input: {
+  accountId: AccountId;
+  sessionId: Uuid;
+  now: Instant;
+  zone: IanaZone;
+  routine?: DraftRoutine | undefined;
+}): WorkoutDraft {
   return {
     accountId: input.accountId,
     schemaVersion: 1,
@@ -28,6 +34,7 @@ export function newDraft(input: { accountId: AccountId; sessionId: Uuid; now: In
     finishOperationId: null,
     sets: [],
     restTimerRun: null,
+    ...(input.routine ? { routine: input.routine } : {}),
   };
 }
 
@@ -89,12 +96,61 @@ export function exerciseOrder(draft: WorkoutDraft): { exerciseId: Uuid; exercise
   return [...seen].map(([exerciseId, exerciseName]) => ({ exerciseId, exerciseName }));
 }
 
+export type ExercisePlan = {
+  exerciseId: Uuid;
+  exerciseName: string;
+  /** Null: not in the routine (or no routine). */
+  planned: { sets: number; repsLow: number; repsHigh: number; hold: boolean } | null;
+  /** Sets saved so far. */
+  saved: number;
+};
+
+/**
+ * The exercises of the workout: the routine's in its order (an exercise listed twice counts once, its sets added), then
+ * the others in order of their first set. Without a routine this is `exerciseOrder`.
+ */
+export function exercisePlan(draft: WorkoutDraft): ExercisePlan[] {
+  const rows = new Map<Uuid, ExercisePlan>();
+  for (const l of draft.routine?.lines ?? []) {
+    const known = rows.get(l.exerciseId)?.planned;
+    rows.set(l.exerciseId, {
+      exerciseId: l.exerciseId,
+      exerciseName: l.exerciseName,
+      planned: {
+        sets: (known?.sets ?? 0) + l.targetSets,
+        repsLow: known?.repsLow ?? l.repsLow,
+        repsHigh: known?.repsHigh ?? l.repsHigh,
+        hold: known?.hold ?? l.hold === true,
+      },
+      saved: 0,
+    });
+  }
+  for (const s of draft.sets) {
+    const row = rows.get(s.exerciseId) ?? {
+      exerciseId: s.exerciseId,
+      exerciseName: s.exerciseName,
+      planned: null,
+      saved: 0,
+    };
+    rows.set(s.exerciseId, { ...row, saved: row.saved + 1 });
+  }
+  return [...rows.values()];
+}
+
+/** "2 din 5": the planned exercises with all their sets saved; null for a workout with no routine. */
+export function planProgress(draft: WorkoutDraft): { done: number; total: number } | null {
+  if (!draft.routine) return null;
+  const planned = exercisePlan(draft).filter((e) => e.planned !== null);
+  return { done: planned.filter((e) => e.saved >= (e.planned?.sets ?? 0)).length, total: planned.length };
+}
+
 /** The payload of C-ST-08 (strength_finish_session): sets in order, nothing device-only. */
 export function finishPayload(draft: WorkoutDraft): Record<string, unknown> {
   return {
     id: draft.sessionId,
     sessionDate: draft.sessionDate,
     entryZone: draft.entryZone,
+    ...(draft.routine ? { routineId: draft.routine.id } : {}),
     sets: draft.sets.map((s) => ({
       id: s.id,
       exerciseId: s.exerciseId,
@@ -143,6 +199,18 @@ function parseSet(raw: unknown, index: number): DraftSet | null {
   };
 }
 
+const isPlannedLine = (raw: unknown): raw is PlannedLine =>
+  isRecord(raw) &&
+  isString(raw.exerciseId) &&
+  isString(raw.exerciseName) &&
+  isPositiveInt(raw.targetSets) &&
+  isPositiveInt(raw.repsLow) &&
+  isPositiveInt(raw.repsHigh) &&
+  (raw.hold === undefined || typeof raw.hold === 'boolean');
+
+const isDraftRoutine = (raw: unknown): raw is DraftRoutine =>
+  isRecord(raw) && isString(raw.id) && isString(raw.name) && Array.isArray(raw.lines) && raw.lines.every(isPlannedLine);
+
 /** F-019 validation: the stored record read back exactly, or null (unreadable, kept on the device). */
 export function parseDraft(raw: Record<string, unknown>): WorkoutDraft | null {
   const { accountId, schemaVersion, sessionId, sessionDate, entryZone, startedAt, status, finishOperationId } = raw;
@@ -176,7 +244,12 @@ export function parseDraft(raw: Record<string, unknown>): WorkoutDraft | null {
       durationSeconds: run.durationSeconds,
     };
   }
+  const { routine, finishedAt } = raw;
+  if (routine !== undefined && !isDraftRoutine(routine)) return null;
+  if (finishedAt !== undefined && !isString(finishedAt)) return null;
   return {
+    ...(routine === undefined ? {} : { routine }),
+    ...(finishedAt === undefined ? {} : { finishedAt: finishedAt as Instant }),
     accountId: accountId as AccountId,
     schemaVersion: 1,
     sessionId: sessionId as Uuid,

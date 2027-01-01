@@ -10362,7 +10362,7 @@
           "T-175"
         ]
       },
-      "evidence": "",
+      "evidence": "Dropped by owner decision; recorded by pull request https://github.com/chiriacsergiucs-v2/reps/pull/165.",
       "history": [
         {
           "date": "",
@@ -10420,7 +10420,7 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "Dropped by owner decision; recorded by pull request https://github.com/chiriacsergiucs-v2/reps/pull/170.",
       "history": [
         {
           "date": "",
@@ -10479,7 +10479,7 @@
           "T-198"
         ]
       },
-      "evidence": "",
+      "evidence": "Dropped by owner decision; recorded by pull request https://github.com/chiriacsergiucs-v2/reps/pull/179.",
       "history": [
         {
           "date": "",
@@ -50020,6 +50020,54 @@
         {
           "date": "2026-12-30",
           "note": "Created when the owner brought the feature into scope (C5)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1046,
+      "title": "Let a trainer block the sender of an inquiry",
+      "epic": 78,
+      "milestone": "v2",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Security audit of run 9: after declining, the same account can send another inquiry without limit, and a block needs an existing friendship."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1047,
+      "title": "Page the community feed and its comments before the feature is turned on",
+      "epic": 174,
+      "milestone": "v2",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Performance audit of run 9: the post list reads every post with its body, and comments are one unpaged read. Community is off today."
         }
       ],
       "was": [],

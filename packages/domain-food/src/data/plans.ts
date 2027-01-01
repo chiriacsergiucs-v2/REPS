@@ -4,7 +4,15 @@
 // one command each through `runCommand` (C-PL-01) and the owner's plans with their items under row-level security. The
 // caller holds the operation id and passes the same one on a retry, so the server answers the first result and writes
 // once (ADR-010). Imports only the backend door and the kernel, no other domain (EN-3).
-import { callFunction, query, readError, runCommand, type CommandError, type CommandName } from '@reps/backend';
+import {
+  callFunction,
+  query,
+  readError,
+  retryCommand,
+  runCommand,
+  type CommandError,
+  type CommandName,
+} from '@reps/backend';
 import type { EnergyUnit, FoodEntry } from '../model/types.ts';
 import type { Weekday } from '../model/targets.ts';
 import type { IanaZone } from '@reps/shared/time';
@@ -33,7 +41,7 @@ export type SwapCandidate = { id: Uuid; name: string };
 
 export interface FoodPlans {
   /** C-FO-84: the owner's own plans, oldest week first. */
-  listPlans(input: { accountId: AccountId }): Promise<Result<MealPlan[], ReadError>>;
+  listPlans(input: { accountId: AccountId; weekStart?: string }): Promise<Result<MealPlan[], ReadError>>;
   /** C-FO-81. */
   savePlan(input: MealPlanInput, opts: CommandOptions): Promise<Result<MealPlan, CommandError<MealPlanError>>>;
   /** C-FO-95: the energy of each item of the owner's plans, from the SQL view (ADR-052). */
@@ -100,8 +108,11 @@ async function command(
 }
 
 export const foodPlans: FoodPlans = {
-  async listPlans({ accountId }) {
-    const rows = await query<Stored>('food_meal_plans', COLUMNS, { client_id: accountId });
+  async listPlans({ accountId, weekStart }) {
+    const rows = await query<Stored>('food_meal_plans', COLUMNS, {
+      client_id: accountId,
+      ...(weekStart === undefined ? {} : { week_start: weekStart }),
+    });
     if (!rows.ok) return err(readError(rows.error));
     return ok(
       rows.value
@@ -120,7 +131,9 @@ export const foodPlans: FoodPlans = {
     if (!rows.ok) return err(readError(rows.error));
     return ok(rows.value.map((row) => ({ ...row, energyValue: canonical(row.energyValue) as Decimal | null })));
   },
-  deletePlans: (opts) => runCommand<{ removed: number }, MealPlanError>('food_delete_meal_plans', {}, opts),
+  // Never stored for the next launch: a late resend would delete plans made since (QG-15).
+  deletePlans: (opts) =>
+    retryCommand<{ removed: number }, MealPlanError>('food_delete_meal_plans', {}, opts.operationId),
   savePlan: (input, opts) => command(SAVE, { p_plan: input }, opts),
   activatePlan: (input, opts) => command(ACTIVATE, { p_input: input }, opts),
   swapItem: (input, opts) => command(SWAP, { p_input: input }, opts),

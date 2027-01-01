@@ -1,7 +1,8 @@
 // D-729 catch-up, Task 201: the previous set label on the native set row. F-057 is not selected (the flag is false in
 // every build), so the flag is turned on here to reach the row.
-import { t } from '@reps/i18n';
+import { shortDate, t } from '@reps/i18n';
 import { tPreviousSet } from '@reps/i18n/w4strength';
+import type { CivilDate } from '@reps/shared/time';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { EX, EX2, deferred, draft, draftSet, state, strength } from './catchup-strength-mocks.tsx';
 import { fakeIdentity, ok, err, renderInSession, session } from './harness.tsx';
@@ -39,7 +40,11 @@ const previous = (load: string) => ({
   fromOtherRoutine: false,
 });
 const unnamed = (load: string) =>
-  tPreviousSet('strength.previousSet.unnamed', { date: '1 dec.', set: `${load} kg × 8` });
+  tPreviousSet('strength.previousSet.unnamed', {
+    // The year shows once the session is from an earlier one.
+    date: shortDate('2026-12-01' as CivilDate, new Date().toLocaleDateString('sv-SE') as CivilDate),
+    set: `${load} kg × 8`,
+  });
 const anyLabel = () => screen.queryByText(/1 dec\./);
 const choose = async (exercise: string) =>
   fireEvent.press(

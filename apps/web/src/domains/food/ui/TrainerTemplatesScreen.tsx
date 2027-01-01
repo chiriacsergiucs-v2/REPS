@@ -24,6 +24,8 @@ import {
   ScreenTitle,
   TextField,
   useDiscardGuard,
+  useFocusAfterRemoval,
+  useFocusWhenLost,
   useLoad,
 } from '../../../ui-kit/index.ts';
 import { useTemplateCommand } from './template-run.ts';
@@ -49,6 +51,10 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
   const [dirty, setDirty] = useState(false);
   const [switching, setSwitching] = useState<FoodTemplate | null>(null);
   const command = useTemplateCommand(accountId);
+  // A closed form or a deleted row takes the focused control with it.
+  const newButton = useRef<HTMLButtonElement>(null);
+  const watchRemoval = useFocusAfterRemoval();
+  useFocusWhenLost(editing === null, () => newButton.current);
 
   const toggle = async (template: FoodTemplate, clientId: AccountId, send: boolean): Promise<void> => {
     const input = { templateId: template.id, clientId };
@@ -79,6 +85,10 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
     const template = removing;
     if (!template) return;
     setRemoving(null);
+    watchRemoval(
+      document.querySelector(`[data-row="${template.id}"]`),
+      () => newButton.current ?? document.querySelector<HTMLElement>('.screen__title'),
+    );
     const input = { templateId: template.id };
     const done = await command.run(
       'food_delete_trainer_template',
@@ -104,7 +114,7 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
       {own.status === 'ready' && own.value.length > 0 ? (
         <ul className="food__list">
           {own.value.map((template) => (
-            <li key={template.id} className="food__entry">
+            <li key={template.id} data-row={template.id} className="food__entry">
               <span className="food__entry-text">{template.name}</span>
               <span className="food__meta">
                 {t('food.personal.rowMeta', {
@@ -153,6 +163,7 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
       {editing === null ? (
         <Button
           variant="primary"
+          buttonRef={newButton}
           onPress={() => {
             command.setMessage(null);
             setEditing('new');
@@ -194,7 +205,7 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
         title={tS4('templates.deleteTitle')}
         body={tS4('templates.deleteBody')}
         confirmLabel={tS4('templates.delete')}
-        cancelLabel={tS4('templates.cancel')}
+        cancelLabel={t('action.cancel')}
         tone="danger"
         onConfirm={() => void remove()}
         onCancel={() => setRemoving(null)}

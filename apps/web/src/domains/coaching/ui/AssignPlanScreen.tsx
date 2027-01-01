@@ -3,7 +3,7 @@
 // journal access, and the database decides who may be assigned (ADR-009).
 import { useCallback, useState, type ReactElement } from 'react';
 import type { CoachingPlans, PlanAssignment } from '@reps/domain-coaching';
-import { formatCivilDate } from '@reps/i18n';
+import { formatCivilDate, t } from '@reps/i18n';
 import { tS4 } from '@reps/i18n/screens-s4';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate } from '@reps/shared/time';
@@ -18,6 +18,7 @@ import {
   readFailureText,
   ScreenTitle,
   TextField,
+  useFocusAfterRemoval,
   useLoad,
 } from '../../../ui-kit/index.ts';
 import { usePlanCommand } from './plan-run.ts';
@@ -43,6 +44,7 @@ export function AssignPlanScreen({ data, accountId, planId, clients }: AssignPla
   const [day, setDay] = useState('');
   const [removing, setRemoving] = useState<PlanAssignment | null>(null);
   const command = usePlanCommand(accountId);
+  const watchRemoval = useFocusAfterRemoval();
   const plan = plans.status === 'ready' ? plans.value.find((p) => p.id === planId) : undefined;
   const rowText = (a: PlanAssignment): string =>
     tS4('assign.row', {
@@ -72,6 +74,9 @@ export function AssignPlanScreen({ data, accountId, planId, clients }: AssignPla
     const assignment = removing;
     if (!assignment) return;
     setRemoving(null);
+    watchRemoval(document.querySelector(`[data-row="${assignment.id}"]`), () =>
+      document.getElementById('assigned-list'),
+    );
     const input = { assignmentId: assignment.id };
     const done = await command.run(
       'coaching_unassign_plan',
@@ -120,12 +125,14 @@ export function AssignPlanScreen({ data, accountId, planId, clients }: AssignPla
           )}
           <CommandMessage message={command.message} />
           <section className="coaching__section" aria-labelledby="assigned-list">
-            <h2 id="assigned-list">{tS4('assign.listTitle')}</h2>
+            <h2 id="assigned-list" tabIndex={-1}>
+              {tS4('assign.listTitle')}
+            </h2>
             {given.status === 'loading' ? <LoadingState rows={2} /> : null}
             {given.status === 'error' ? <ReadError text={readFailureText(given.error)} onRetry={reloadGiven} /> : null}
             {given.status === 'ready' && mine.length === 0 ? <EmptyState text={tS4('assign.listEmpty')} /> : null}
             {mine.map((a) => (
-              <div key={a.id} className="coaching__item">
+              <div key={a.id} data-row={a.id} className="coaching__item">
                 <p className="clients__name">{rowText(a)}</p>
                 <Button
                   variant="text"
@@ -144,7 +151,7 @@ export function AssignPlanScreen({ data, accountId, planId, clients }: AssignPla
         title={tS4('assign.removeTitle')}
         body={tS4('assign.removeBody')}
         confirmLabel={tS4('assign.remove')}
-        cancelLabel={tS4('plans.cancel')}
+        cancelLabel={t('action.cancel')}
         tone="danger"
         onConfirm={() => void remove()}
         onCancel={() => setRemoving(null)}

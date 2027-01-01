@@ -29,6 +29,8 @@ import {
   ScreenTitle,
   TextField,
   useDiscardGuard,
+  useFocusAfterRemoval,
+  useFocusWhenLost,
   useLoad,
 } from '../../../ui-kit/index.ts';
 import { usePlanCommand } from './plan-run.ts';
@@ -52,6 +54,10 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
   const [dirty, setDirty] = useState(false);
   const [switching, setSwitching] = useState<CoachingPlan | null>(null);
   const command = usePlanCommand(accountId);
+  // A closed form or a deleted row takes the focused control with it.
+  const newButton = useRef<HTMLButtonElement>(null);
+  const watchRemoval = useFocusAfterRemoval();
+  useFocusWhenLost(editing === null, () => newButton.current);
 
   /** Another row's form replaces the open one: typed input is dropped only on a yes. */
   const openAsking = (next: CoachingPlan): void => {
@@ -66,6 +72,10 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
     const plan = removing;
     if (!plan) return;
     setRemoving(null);
+    watchRemoval(
+      document.querySelector(`[data-row="${plan.id}"]`),
+      () => newButton.current ?? document.querySelector<HTMLElement>('.screen__title'),
+    );
     const done = await command.run(
       'coaching_delete_plan',
       plan.id,
@@ -89,7 +99,7 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
       {plans.status === 'ready' && plans.value.length > 0 ? (
         <ul className="clients__list">
           {plans.value.map((plan) => (
-            <li key={plan.id} className="coaching__section">
+            <li key={plan.id} data-row={plan.id} className="coaching__section">
               <h2 className="clients__name">{plan.name}</h2>
               <p className="coaching__meta">
                 {tS4('plans.summary', {
@@ -130,6 +140,7 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
       {editing === null ? (
         <Button
           variant="primary"
+          buttonRef={newButton}
           onPress={() => {
             command.setMessage(null);
             setEditing('new');
@@ -171,7 +182,7 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
         title={tS4('plans.deleteTitle')}
         body={tS4('plans.deleteBody')}
         confirmLabel={tS4('plans.delete')}
-        cancelLabel={tS4('plans.cancel')}
+        cancelLabel={t('action.cancel')}
         tone="danger"
         onConfirm={() => void remove()}
         onCancel={() => setRemoving(null)}
@@ -211,6 +222,12 @@ function PlanForm({ plan, data, accountId, onClose, onSaved, onDirty, onOutdated
   const changed = JSON.stringify(draft) !== JSON.stringify(initial);
   const discard = useDiscardGuard(changed);
   useEffect(() => onDirty(changed), [changed, onDirty]);
+  // "Scoate exercițiul" (and "Adaugă" at the limit) can remove itself: the row now in that place takes the focus.
+  const removedAt = useRef(PLAN_EXERCISES_MAX);
+  useFocusWhenLost(draft.exercises.length, () => {
+    const rows = form.current?.querySelectorAll('fieldset');
+    return rows?.[Math.min(removedAt.current, draft.exercises.length - 1)]?.querySelector('input');
+  });
 
   const error = (field: PlanProblem['field'], index?: number): { error?: string } => {
     const found = problems.find((p) => p.field === field && p.index === index);
@@ -299,6 +316,7 @@ function PlanForm({ plan, data, accountId, onClose, onSaved, onDirty, onOutdated
                   variant="text"
                   onPress={() => {
                     setProblems([]);
+                    removedAt.current = index;
                     setDraft((d) => ({ ...d, exercises: d.exercises.filter((_, i) => i !== index) }));
                   }}
                 >
@@ -311,7 +329,10 @@ function PlanForm({ plan, data, accountId, onClose, onSaved, onDirty, onOutdated
         {draft.exercises.length < PLAN_EXERCISES_MAX ? (
           <Button
             variant="secondary"
-            onPress={() => setDraft((d) => ({ ...d, exercises: [...d.exercises, EMPTY_PLAN_EXERCISE] }))}
+            onPress={() => {
+              removedAt.current = PLAN_EXERCISES_MAX;
+              setDraft((d) => ({ ...d, exercises: [...d.exercises, EMPTY_PLAN_EXERCISE] }));
+            }}
           >
             {tS4('plans.addExercise')}
           </Button>

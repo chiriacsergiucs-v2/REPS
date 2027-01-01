@@ -2,7 +2,7 @@
 // C-FO-92 `food_build_grocery_list`, C-FO-93 read): one command each through `runCommand` (C-PL-01) and the owner's one
 // list under row-level security. The caller holds the operation id and passes the same one on a retry, so the server
 // answers the first result and writes once (ADR-010). Imports only the backend door and the kernel (EN-3).
-import { query, readError, runCommand, type CommandError, type CommandName } from '@reps/backend';
+import { query, readError, retryCommand, runCommand, type CommandError, type CommandName } from '@reps/backend';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -56,7 +56,9 @@ async function command(name: CommandName, args: Record<string, unknown>, opts: C
 }
 
 export const foodGrocery: FoodGrocery = {
-  deleteList: (opts) => runCommand<{ removed: number }, GroceryError>('food_delete_grocery_list', {}, opts),
+  // Never stored for the next launch: a late resend would delete a list made since (QG-15).
+  deleteList: (opts) =>
+    retryCommand<{ removed: number }, GroceryError>('food_delete_grocery_list', {}, opts.operationId),
   async readList({ accountId }) {
     const rows = await query<Stored>('food_grocery_lists', COLUMNS, { client_id: accountId });
     if (!rows.ok) return err(readError(rows.error));

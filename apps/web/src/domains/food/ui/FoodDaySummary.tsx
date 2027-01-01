@@ -17,7 +17,7 @@ export interface FoodDaySummaryProps extends FoodContext {
 
 type Load =
   | { kind: 'loading' }
-  | { kind: 'ready'; day: FoodDay }
+  | { kind: 'ready'; day: FoodDay; date: string }
   | { kind: 'error'; error: { readonly kind: string } }
   | { kind: 'offline' };
 
@@ -30,11 +30,11 @@ export function FoodDaySummary(props: FoodDaySummaryProps): ReactElement {
     let live = true;
     void data.getFoodDay({ date: today, accountId }).then((day) => {
       if (!live) return;
-      if (day.ok) setLoad({ kind: 'ready', day: day.value });
+      if (day.ok) setLoad({ kind: 'ready', day: day.value, date: today });
       else
         setLoad((prev) =>
           day.error.kind === 'offline'
-            ? prev.kind === 'ready'
+            ? prev.kind === 'ready' && prev.date === today
               ? prev
               : { kind: 'offline' }
             : { kind: 'error', error: day.error },

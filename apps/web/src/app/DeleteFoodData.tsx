@@ -1,10 +1,10 @@
 // The deletions of SCR-002 after a consent withdrawal (ADR-049, ADR-059; C-FO-96, C-FO-97, C-BO-04, C-BO-09): every meal plan,
-// the grocery list, and every body measurement and calorie target, each after its own question, permanent. The database allows them without consent; nothing else changes. An
-// unconfirmed command is resent with its operation id on the next press (ADR-010).
+// the grocery list, and every body measurement and calorie target, each after its own question, permanent. The database allows them without consent; nothing else changes. Every
+// confirmed question is a new command: a reused id could replay an old answer and delete nothing.
 import { useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { baseCommandMessage } from '@reps/i18n/command-message';
-import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { newOperationId, type CommandError } from '@reps/backend';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { bodyData } from '../domains/body/index.ts';
@@ -77,9 +77,8 @@ export function DeleteFoodData({ accountId }: { accountId: AccountId }): ReactEl
     setFailure(null);
     if (!online) return setFailure('error.offlineWrite');
     setBusy(deletion.command);
-    const run = ({ command, send }: { command: DeleteCommand; send: Delete }) =>
-      runWithPending(pendingKey(accountId, command), {}, (operationId) => send({ operationId, accountId }));
-    // Both are always sent, each with its own pending operation id; either failure is reported.
+    const run = ({ send }: { send: Delete }) => send({ operationId: newOperationId(), accountId });
+    // Both are always sent, each with its own operation id; either failure is reported.
     const first = await run(deletion);
     const second = deletion.also ? await run(deletion.also) : null;
     const done = first.ok && second ? second : first;

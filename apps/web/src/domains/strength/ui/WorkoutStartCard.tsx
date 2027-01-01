@@ -20,7 +20,7 @@ type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
 export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElement {
   const { data, accountId, nav, now, zone, online } = ctx;
   const [draft, setDraft] = useState<DraftState>('loading');
-  const [sessions, setSessions] = useState<WorkoutSession[] | 'failed'>([]);
+  const [sessions, setSessions] = useState<WorkoutSession[] | 'failed' | 'loading'>('loading');
   const [conflict, setConflict] = useState<WorkoutDraft | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -54,8 +54,11 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
 
   // The newest session with an unread note: the newest session if it has one, else found in a list read (newest first as
   // C-ST-12), the whole history only when the newest sessions hold none. A failed read shows no link.
-  const newest = sessions === 'failed' ? undefined : sessions[0];
+  const loading = sessions === 'loading';
+  const newest = typeof sessions === 'string' ? undefined : sessions[0];
   useEffect(() => {
+    // The list that would name the newest session has not answered yet: searching now would read it twice.
+    if (loading) return;
     let live = true;
     const find = async () => {
       if (newest && unread.has(newest.id)) return newest;
@@ -71,7 +74,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
     return () => {
       live = false;
     };
-  }, [data, unread, newest]);
+  }, [data, unread, newest, loading]);
 
   const start = async () => {
     if (starting.current) return;
@@ -132,7 +135,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   };
 
   const reloadSessions = async () => {
-    setSessions([]); // a second failure is announced again
+    setSessions('loading'); // a second failure is announced again
     setSessions(await loadSessions());
   };
 

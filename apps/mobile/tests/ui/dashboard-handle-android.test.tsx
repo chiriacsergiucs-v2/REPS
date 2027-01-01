@@ -16,6 +16,8 @@ import { ACCOUNT_ID, fakeIdentity, ok, renderInSession, session } from './harnes
 let mockOnline = true;
 // The host reads the layout again when its screen comes back (L-76); there is no navigator here.
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ dispatch: jest.fn() }),
+  usePreventRemove: jest.fn(),
   useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
 }));
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));

@@ -7,6 +7,7 @@ export const roBody = {
   'body.measure.add': 'Adaugă o măsurătoare',
   'body.measure.edit': 'Modifică măsurătoarea',
   'body.measure.kind': 'Ce ai măsurat',
+  'body.measure.kindRequired': 'Alege ce ai măsurat.',
   'body.measure.value': 'Valoare ({unit})',
   'body.measure.date': 'Data',
   'body.measure.save': 'Salvează',

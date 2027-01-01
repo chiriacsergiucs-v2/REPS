@@ -52,8 +52,8 @@ const dashboard = new Set([
   'tests/ui/dashboard/dataset.ts',
   'tests/ui/dashboard/planning-views.test.tsx',
 ]);
-// The planning store, its scripts and their tests feed the dashboard data; S1 (unit) and S0 (docs:check runs
-// plan:check) always run, so a dashboard-only run still checks them.
+// The planning store, its scripts and their tests feed the dashboard data; S1 (unit) always runs, so a dashboard-only
+// run still checks them.
 const planning = [/^planning\/[^/]+\.(?:json|md)$/, /^scripts\/planning\/[^/]+\.mjs$/, /^tests\/planning\/[\w./-]+$/];
 
 // Since Task 704b a domain's model and data live in packages/domain-<d>/src (ADR-032); its screens stay in apps/web.

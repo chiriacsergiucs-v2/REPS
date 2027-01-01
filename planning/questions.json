@@ -4015,6 +4015,33 @@
       "answer": "",
       "was": [],
       "sources": []
+    },
+    {
+      "number": 898,
+      "title": "Trainer plans and food templates: a trainer with an accepted relationship can still assign a plan or send a template after the client stops sharing every category (scheduled messages are refused in that case, 2026-12-23). Should these two commands be refused too?",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 899,
+      "title": "Access copy: a client who withdrew health consent gets the template send records but not the template contents, matching what they can read in the app. Should the copy include the contents anyway?",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 900,
+      "title": "Light themes: the exercise ring and the macro bar draw the brand green at 1.33:1 on the page background (the value is also shown as text). Should they use the focus colour, as the strength screens do?",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
     }
   ]
 }

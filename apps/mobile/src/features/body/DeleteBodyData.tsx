@@ -1,12 +1,13 @@
 // Deleting every body measurement and calorie target after a consent withdrawal (web: app/DeleteFoodData.tsx; ADR-059, C-BO-04, C-BO-09), after its
 // own question, permanent. The database allows it without consent. The account route shows it, because identity does not
-// import body. An unconfirmed command is resent with its operation id on the next press (ADR-010).
+// import body. Every confirmed dialog sends new operation ids: a held id could replay an old receipt and delete nothing
+// that was added since.
 import { bodyData } from '@reps/domain-body';
 import { t, type MessageKey } from '@reps/i18n';
 import { baseCommandMessage } from '@reps/i18n/command-message';
 import { Button, ConfirmDialog, StatusBanner } from '@reps/ui-native';
 import { useState } from 'react';
-import { pendingKey, runWithPending } from '../../platform/journal.ts';
+import { newOperationId } from '../../platform/commands.ts';
 import { FEATURE_F_141 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
@@ -21,15 +22,9 @@ export function DeleteBodyData() {
 
   const remove = async (): Promise<void> => {
     if (!online) return setNote({ tone: 'error', key: 'error.offlineWrite' });
-    // Both are always sent, each with its own pending operation id; either failure is reported.
-    const measurements = await runWithPending(
-      pendingKey(accountId, 'body_delete_all_measurements'),
-      {},
-      (operationId) => bodyData.deleteAll({ operationId, accountId }),
-    );
-    const targets = await runWithPending(pendingKey(accountId, 'body_delete_all_calorie_targets'), {}, (operationId) =>
-      bodyData.deleteAllCalorieTargets({ operationId, accountId }),
-    );
+    // Both are always sent, each with its own new operation id; either failure is reported.
+    const measurements = await bodyData.deleteAll({ operationId: newOperationId(), accountId });
+    const targets = await bodyData.deleteAllCalorieTargets({ operationId: newOperationId(), accountId });
     const failed = !measurements.ok ? measurements : !targets.ok ? targets : null;
     setNote(
       failed === null

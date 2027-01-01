@@ -8,6 +8,11 @@ export type LazyRoute<P> = ((props: P) => ReactElement) & { preload: () => Promi
 
 const failed = new Set<() => void>();
 
+/** Registers another failed load to be forgotten with the chunks. */
+export function forgetOnRetry(forget: () => void): void {
+  failed.add(forget);
+}
+
 /** Forgets the chunks that failed to load, so the next render (the boundary's Retry, another screen) loads again. */
 export function retryFailedRoutes(): void {
   for (const forget of failed) forget();

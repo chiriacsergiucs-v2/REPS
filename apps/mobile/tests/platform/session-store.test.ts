@@ -83,6 +83,18 @@ describe('secureSessionStore', () => {
     expect(store.get('k')).toBeNull();
   });
 
+  it('overwrites the item with an empty one when the delete fails, so the next launch has no session', async () => {
+    const { store, native } = load();
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    native.deleteItemAsync.mockReturnValue(Promise.reject(new Error('native failure')));
+    store.remove('k');
+    await flush();
+    expect(native.setItem).toHaveBeenCalledWith('k', '', deviceOnly);
+    const next = load(); // a new run: only the keychain is left
+    next.native.getItem.mockReturnValue('');
+    expect(next.store.get('k')).toBeNull();
+  });
+
   it('shows the value again after a later set', async () => {
     const { store, native } = load();
     const deletion = pendingDelete();

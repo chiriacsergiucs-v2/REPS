@@ -10,7 +10,7 @@ export const roReminders = {
     'Aplicația funcționează la fel și fără notificări. Poți porni sau opri fiecare memento oricând.',
   'notifications.mealLink': 'Memento pentru mese',
   'reminders.title': 'Memento pentru mese',
-  'reminders.intro': 'Alege când vrei să fii amintit să notezi o masă. Mementoul nu conține nimic din jurnalul tău.',
+  'reminders.intro': 'Alege când să îți amintim să notezi o masă. Mementoul nu conține nimic din jurnalul tău.',
   'reminders.appWorks': 'Aplicația funcționează la fel și fără mementouri.',
   'reminders.field.time': 'Ora',
   'reminders.field.timeHint': 'Format 24 de ore, de exemplu 13:30.',

@@ -26,9 +26,10 @@ real person's data.
 In the provider's SQL console of the right project (the operator's own sign-in; never a key in a file or chat):
 
 ```sql
-select id from public.identity_profiles where email = '<address from the request>';
+select id from auth.users where lower(email) = lower('<address from the request>');
 ```
 
+The account is looked up in `auth.users`, which holds the address it signs in with.
 Copy the id; from here on, work with the id only.
 
 ## 3. Delete

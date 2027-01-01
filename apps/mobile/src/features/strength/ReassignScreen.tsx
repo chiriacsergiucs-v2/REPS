@@ -22,9 +22,11 @@ import {
   ErrorCaption,
   Screen,
   useAnnounce,
+  useTheme,
 } from '@reps/ui-native';
 import { router, usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { FlatList, View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
@@ -70,6 +72,7 @@ export function ReassignScreen({
   /** The trainer notes per session, from coaching through the route (strength imports no coaching). */
   sessionNoteCounts: (sessionIds: ReadonlyArray<Uuid>) => Promise<ReadonlyMap<string, number> | null>;
 }) {
+  const theme = useTheme();
   const { accountId, online, today } = useJournalContext();
   const [loaded, reload] = useLoad(() => readExercise(exerciseId), {
     key: accountId === null ? null : `${accountId}|reassign|${exerciseId}`,
@@ -285,38 +288,60 @@ export function ReassignScreen({
     setStage({ name: 'preview', preview, targetId, operationId: newOperationId() });
   };
 
-  return (
-    <Layout>
-      {source ? <AppText>{tReassign('strength.reassign.from', { name: source.name })}</AppText> : null}
-      {rows.length === 0 ? (
+  const from = source ? <AppText>{tReassign('strength.reassign.from', { name: source.name })}</AppText> : null;
+  if (rows.length === 0) {
+    return (
+      <Layout>
+        {from}
         <AppText color="muted">{tReassign('strength.reassign.noSets')}</AppText>
-      ) : (
-        <>
-          <AppText variant="caption" color="muted">
-            {tReassign('strength.reassign.pick')}
-          </AppText>
-          {rows.map(({ session, set }) => (
-            <Checkbox
-              key={set.id}
-              label={[formatCivilDate(session.sessionDate, 'short'), setSummary(set)].join(' · ')}
-              checked={chosen.has(set.id)}
-              onChange={(on) => toggle(set.id, on)}
-            />
-          ))}
-          <ChoiceGroup<Uuid>
-            legend={tReassign('strength.reassign.target')}
-            layout="stack"
-            value={targetId}
-            options={exercises.filter((e) => e.id !== exerciseId).map((e) => ({ value: e.id, label: e.name }))}
-            onChange={(v) => {
-              setProblem(null);
-              setTargetId(v);
-            }}
+      </Layout>
+    );
+  }
+  // A FlatList, so a long set history is drawn a window at a time. Header and footer are elements, not components.
+  return (
+    <Screen>
+      <FlatList
+        data={rows}
+        keyExtractor={({ set }) => set.id}
+        extraData={chosen}
+        contentContainerStyle={{ gap: theme.spacing.space4 }}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={
+          <View style={{ gap: theme.spacing.space4 }}>
+            <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
+            <AppText accessibilityRole="header" variant="title">
+              {tReassign('strength.reassign.title')}
+            </AppText>
+            {from}
+            <AppText variant="caption" color="muted">
+              {tReassign('strength.reassign.pick')}
+            </AppText>
+          </View>
+        }
+        renderItem={({ item: { session, set } }) => (
+          <Checkbox
+            label={[formatCivilDate(session.sessionDate, 'short'), setSummary(set)].join(' · ')}
+            checked={chosen.has(set.id)}
+            onChange={(on) => toggle(set.id, on)}
           />
-          {problem ? <ErrorCaption text={problem} /> : null}
-          <Button label={tReassign('strength.reassign.preview')} onPress={showPreview} />
-        </>
-      )}
-    </Layout>
+        )}
+        ListFooterComponent={
+          <View style={{ gap: theme.spacing.space4 }}>
+            <ChoiceGroup<Uuid>
+              legend={tReassign('strength.reassign.target')}
+              layout="stack"
+              value={targetId}
+              options={exercises.filter((e) => e.id !== exerciseId).map((e) => ({ value: e.id, label: e.name }))}
+              onChange={(v) => {
+                setProblem(null);
+                setTargetId(v);
+              }}
+            />
+            {problem ? <ErrorCaption text={problem} /> : null}
+            <Button label={tReassign('strength.reassign.preview')} onPress={showPreview} />
+          </View>
+        }
+      />
+    </Screen>
   );
 }

@@ -129,3 +129,10 @@ ADR-002, ADR-005. Realized through ADR-006 (commands carry the operation id and 
 - **Device store schema.** `DB_VERSION` goes from 4 to 5; the upgrade only creates `settings` and leaves the other stores
   unchanged. The native adapter uses the same store name in its AsyncStorage namespace.
 - Status and confidence unchanged.
+
+## Revision 2027-01-01 (audit run 9)
+
+- **A "delete all" is not stored.** `food_delete_meal_plans`, `food_delete_grocery_list`, `body_delete_all_measurements`
+  and `body_delete_all_calorie_targets` are sent without a pending record (C-PL-01 `retryCommand`), and one stored by an
+  older build is dropped instead of resent. A late resend would delete rows added after the person asked (QG-15). Each
+  confirmed question is a new operation id. This narrows D-427; status and confidence unchanged.

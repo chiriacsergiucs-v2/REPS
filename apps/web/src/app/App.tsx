@@ -434,7 +434,7 @@ function Outlet(): ReactElement | null {
   // screen is not mounted, so it starts no read; without consent the consent step opens. When the record cannot be read
   // the screen shows: the server decides every read and write (F-003).
   if (account && match && journal) {
-    if (consent.view.status === 'loading') screen = <></>;
+    if (consent.view.status === 'loading') screen = pending;
     else if (consent.view.status === 'none' || consent.view.status === 'withdrawn') screen = <ConsentRedirect />;
   }
   return (

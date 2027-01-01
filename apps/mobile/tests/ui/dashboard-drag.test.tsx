@@ -22,6 +22,8 @@ jest.mock('react-native-sortables', () => {
   return { __esModule: true, default: { Flex, Handle: View } };
 });
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ dispatch: jest.fn() }),
+  usePreventRemove: jest.fn(),
   useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
 }));
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => true, isOnline: () => true }));

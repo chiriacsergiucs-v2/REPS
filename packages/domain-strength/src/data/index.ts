@@ -23,8 +23,17 @@ export { readPreviousSet } from './previous-set.ts';
 
 let activityServer: Promise<ActivityServer> | null = null;
 /** The backend activity adapter, loaded on first use so it stays out of the start chunk (D-481, Task 88). */
-export function loadActivityServer(): Promise<ActivityServer> {
-  return (activityServer ??= import('./activity.ts').then((m) => m.backendActivityServer));
+export function loadActivityServer(onFailed?: (forget: () => void) => void): Promise<ActivityServer> {
+  return (activityServer ??= import('./activity.ts').then(
+    (m) => m.backendActivityServer,
+    (error: unknown) => {
+      // Kept until the caller forgets it: dropped at once, each replay of a render would load again.
+      onFailed?.(() => {
+        activityServer = null;
+      });
+      throw error;
+    },
+  ));
 }
 export { strengthTrainerReads, type StrengthTrainerReads } from './trainer.ts';
 

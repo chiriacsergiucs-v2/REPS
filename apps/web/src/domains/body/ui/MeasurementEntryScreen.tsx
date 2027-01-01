@@ -87,7 +87,7 @@ export function MeasurementEntryScreen(props: MeasurementEntryScreenProps): Reac
 
   const send = async (base: Measurement | null = current) => {
     setMessage(null);
-    if (kind === null) return setMessage(tBody('body.measure.kind'));
+    if (kind === null) return setMessage(tBody('body.measure.kindRequired'));
     const parsed = validateMeasurementValue(kind, value);
     if (!parsed.ok) return setMessage(tBody(measurementErrorKey(parsed.error)));
     const day = parseCivilDate(date);

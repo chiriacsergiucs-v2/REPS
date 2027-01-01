@@ -22,6 +22,8 @@ jest.mock('expo-router', () => {
   return {
     router: { back: jest.fn(), push: jest.fn(), replace: (to: unknown) => mockReplace(to) },
     useRouter: () => ({ push: jest.fn() }),
+    useNavigation: () => ({ dispatch: jest.fn() }),
+    usePreventRemove: jest.fn(),
     useFocusEffect: (effect: () => (() => void) | undefined) => useEffect(effect, [effect]),
   };
 });

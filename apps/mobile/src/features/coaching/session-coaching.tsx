@@ -171,7 +171,7 @@ function NoteCard({
   note: SessionNote;
   withAuthor: boolean;
   onShown?: (id: Uuid) => void;
-  action?: { label: string; onPress: () => void };
+  action?: { label: string; onPress: () => void; disabled?: boolean };
   actionRef?: Ref<ComponentRef<typeof View>>;
 }) {
   const theme = useTheme();
@@ -202,6 +202,7 @@ function NoteCard({
           label={action.label}
           accessibilityLabel={t('a11y.itemAction', { action: action.label, item: time })}
           variant="secondary"
+          disabled={action.disabled ?? false}
           onPress={action.onPress}
         />
       ) : null}
@@ -372,7 +373,8 @@ function ClientComments({
               label={t('action.edit')}
               accessibilityLabel={t('a11y.itemAction', { action: t('action.edit'), item: formatDateTime(c.createdAt) })}
               variant="secondary"
-              disabled={unknown}
+              // A held send keeps its operation id until it is answered: opening another comment would drop it.
+              disabled={unknown || send.status !== 'idle'}
               onPress={() =>
                 orAsk(() => {
                   reset();
@@ -536,7 +538,8 @@ function TrainerNotes({
           note={n}
           withAuthor={false}
           actionRef={openerRef(n.id)}
-          action={{ label: t('note.editAction'), onPress: () => edit(n) }}
+          // A held send keeps its operation id until it is answered: editing another note would drop it.
+          action={{ label: t('note.editAction'), onPress: () => edit(n), disabled: send.status !== 'idle' }}
         />
       ))}
       {denied ? <StatusBanner tone="error" message={t('note.deniedPublish')} /> : null}

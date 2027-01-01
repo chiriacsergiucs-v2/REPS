@@ -3,7 +3,7 @@
 -- only (FX-01). The sign-in by emailed code is proved against the auth API in tests/integration/sign-in.test.ts.
 begin;
 \ir _helpers.psql
-select plan(15);
+select plan(18);
 
 select tap.new_account('aaaaaaaa-1111-4111-8111-111111111111', 'new@example.test');
 select tap.new_account('bbbbbbbb-2222-4222-8222-222222222222', 'other@example.test');
@@ -65,6 +65,16 @@ select is(tap.rename('aaaaaaaa-1111-4111-8111-111111111111', null, 'Ana')->'valu
 select is(tap.as_role('anon', null,
     $$ select public.identity_update_display_name(gen_random_uuid(), 'x') $$)->>'sqlstate', '42501',
   'T-020 an anonymous call of identity_update_display_name is refused');
+
+-- The profile email follows the auth user's email.
+update auth.users set email = 'changed@example.test' where id = 'aaaaaaaa-1111-4111-8111-111111111111';
+select is((select email from public.identity_profiles where id = 'aaaaaaaa-1111-4111-8111-111111111111'),
+  'changed@example.test', 'a changed auth email is copied to the profile');
+select is((select email from public.identity_profiles where id = 'bbbbbbbb-2222-4222-8222-222222222222'),
+  'other@example.test', 'another profile keeps its email');
+update auth.users set email = null where id = 'aaaaaaaa-1111-4111-8111-111111111111';
+select is((select email from public.identity_profiles where id = 'aaaaaaaa-1111-4111-8111-111111111111'),
+  'changed@example.test', 'a removed auth email leaves the profile''s last one');
 
 select * from finish();
 rollback;

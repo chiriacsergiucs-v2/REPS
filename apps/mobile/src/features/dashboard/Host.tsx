@@ -40,6 +40,7 @@ import {
   useTheme,
 } from '@reps/ui-native';
 import { confirmDiscard } from '../confirm-discard.ts';
+import { LeaveScope, useConfirmLeave, useLeaveScope } from '../use-confirm-leave.ts';
 import { WidgetBoundary } from '../ErrorBoundary.tsx';
 import { WidgetContext } from '../widget-context.ts';
 import { useState, type ReactNode } from 'react';
@@ -141,6 +142,9 @@ export function DashboardHost({
     ...(defaults ? { defaults } : {}),
   });
   const { layout } = dashboard;
+  // One leave guard for the route: the layout draft and what a widget's own form reports.
+  const widgets = useLeaveScope();
+  useConfirmLeave(dashboard.dirty || widgets.dirty);
   const visible = layout.widgets.filter((w) => views[w.type]);
   const say = (text: string) => AccessibilityInfo.announceForAccessibility(text);
   const apply = (next: Result<DashboardLayout, EditError>, announce: string) => {
@@ -335,7 +339,7 @@ export function DashboardHost({
           }}
           {...(reduceMotion ? STILL : {})}
         >
-          {cards}
+          <LeaveScope value={widgets.hold}>{cards}</LeaveScope>
         </Sortable.Flex>
       </View>
       {dashboard.editing ? (

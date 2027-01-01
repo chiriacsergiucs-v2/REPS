@@ -64,8 +64,8 @@ which CI stage.
 | Docs check        | `pnpm docs:check`                                | Local, post-merge                                  |
 | Docs generate     | `pnpm docs:generate`                             | Local                                              |
 | Integrated draft  | `pnpm docs:integrated`                           | On demand; not tracked (D-725)                     |
-| Refs check        | `pnpm check:refs`                                | S0; run locally by Docs check                      |
-| Coverage          | `pnpm check:coverage`                            | S0; run locally by Docs check                      |
+| Refs check        | `pnpm check:refs`                                | Run by Docs check; post-merge                      |
+| Coverage          | `pnpm check:coverage`                            | Run by Docs check; post-merge                      |
 | Id collisions     | `pnpm check:ids`                                 | Post-merge                                         |
 | Licences          | `pnpm check:licences`                            | S0                                                 |
 | Audit             | `pnpm audit --audit-level high`                  | S0                                                 |
@@ -81,7 +81,7 @@ which CI stage.
 | SQL tests         | `pnpm test:sql`                                  | S3                                                 |
 | Integration tests | `pnpm test:integration`                          | S3; needs the local stack                          |
 | E2E smoke         | `pnpm test:e2e`                                  | S5, paused until the first prod release (G-124)    |
-| Planning check    | `pnpm plan:check`                                | Local, S0; run by Docs check                       |
+| Planning check    | `pnpm plan:check`                                | Local; run by Docs check; post-merge               |
 | Planning apply    | `pnpm plan:apply <file>`                         | Local                                              |
 | Legal check       | `pnpm legal:check`                               | Local, on demand                                   |
 | Tokens check      | `pnpm tokens:check`                              | Local, on demand; post-merge; mobile build         |

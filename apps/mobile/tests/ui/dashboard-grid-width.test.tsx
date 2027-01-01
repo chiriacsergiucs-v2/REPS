@@ -12,6 +12,8 @@ import { Dimensions, StyleSheet, Text } from 'react-native';
 import { ACCOUNT_ID, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ dispatch: jest.fn() }),
+  usePreventRemove: jest.fn(),
   useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
 }));
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => true, isOnline: () => true }));

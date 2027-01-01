@@ -251,11 +251,21 @@ describe('the catalog search screen (Task 251)', () => {
 });
 
 describe('meal and date through the search link (Task 904)', () => {
+  it('offers manual and energy-only logging from the day hub', async () => {
+    state.params = { date: DAY };
+    await open(<SearchRoute />);
+    await press(t('food.scan.fallback.enterLabel'));
+    expect(router.push).toHaveBeenCalledWith(
+      expect.objectContaining({ params: expect.objectContaining({ date: DAY }) }),
+    );
+    await press(t('food.add.energyOnly'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/food/energy', params: { date: DAY } });
+  });
   it('carries them from the meal block into the saved entry', async () => {
     const [breakfast] = SLOTS as [(typeof SLOTS)[number]];
     mockCatalog.searchCatalog = jest.fn(async () => ok([product()]));
     const view = await open(<FoodDayScreen date={DAY as never} onDate={jest.fn()} />);
-    await press(t('food.catalog.search.forMeal', { slot: breakfast.label }));
+    await press(tSlot('food.entry.slot.add', { slot: breakfast.label }));
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/food/search',
       params: { date: DAY, meal: breakfast.id },
@@ -275,7 +285,7 @@ describe('meal and date through the search link (Task 904)', () => {
 describe('verified products (Task 270)', () => {
   const checked = product({ id: 'e1', name: 'Lapte bun', verification: 'verified' });
   const unchecked = product({ id: 'e2', name: 'Lapte simplu' });
-  const verifiedOnly = () => screen.getByRole('checkbox', { name: t('food.catalog.verifiedOnly') });
+  const verifiedOnly = () => screen.getByRole('button', { name: t('food.catalog.verifiedOnly') });
 
   it('badges only the verified result and asks again with the filter', async () => {
     mockCatalog.searchCatalog = jest.fn(async () => ok([checked, unchecked]));
@@ -296,7 +306,7 @@ describe('verified products (Task 270)', () => {
       ]),
     );
     await searchScreen();
-    await fireEvent.press(await screen.findByRole('checkbox', { name: tFoodMarks('food.favourite.only') }));
+    await fireEvent.press(await screen.findByRole('button', { name: tFoodMarks('food.favourite.only') }));
     expect(await button(/^Lapte simplu/)).toBeTruthy();
     await fireEvent.press(verifiedOnly());
     expect(screen.queryByRole('button', { name: /^Lapte simplu/ })).toBeNull();

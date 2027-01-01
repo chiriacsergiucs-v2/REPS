@@ -121,7 +121,7 @@ describe('the favourite star in the catalog search (Task 259)', () => {
       ]),
     );
     await open(<CatalogSearchScreen date={null} mealSlotId={null} />);
-    await fireEvent.press(await screen.findByRole('checkbox', { name: tFoodMarks('food.favourite.only') }));
+    await fireEvent.press(await screen.findByRole('button', { name: tFoodMarks('food.favourite.only') }));
     await press(remove);
     expect(await screen.findByText(tFoodMarks('food.favourite.none'))).toBeTruthy();
     expect(screen.queryByRole('button', { name: /gone/ })).toBeNull();

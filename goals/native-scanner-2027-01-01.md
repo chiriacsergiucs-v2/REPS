@@ -118,3 +118,4 @@ Max loops: 5. Review-fix waves: 2.
 - 2027-01-01: built by goal-builder. Flags: code first, subsession, merge.
 - 2027-01-01: initial plan T1, T2. Owner: the B1 child session commits and pushes to the goal branch; the parent verifies, opens the PR, merges.
 - 2027-01-01: creation intent native-scanner/B1/attempt-1. Session session_011zkdKVbwjicn4EdZU6Y1Y3, state CREATED.
+- 2027-01-01: B1-Q1 (session state WAITING_FOR_PARENT, then RUNNING): owner answered "Accept telemetry": keep expo-camera; Android ML Kit diagnostics go to Google (https://developers.google.com/ml-kit/android-data-disclosure). Exception covers that data only. Parent records it in planning and the privacy docs at integration.

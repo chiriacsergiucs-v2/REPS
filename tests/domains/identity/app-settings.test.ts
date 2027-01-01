@@ -16,7 +16,7 @@ vi.mock('@reps/backend/backend', () => ({
 const { toAppSettings } = await import('@reps/domain-identity/data');
 
 const row = (key: string, value: string, revision = 1) => ({ key, value, revision });
-const FALLBACK = { mode: 'system', surface: 'outline', glassAllowed: true };
+const FALLBACK = { mode: 'system', surface: 'solid', glassAllowed: true };
 
 describe('toAppSettings', () => {
   test('maps the three rows to defaults and revisions', () => {

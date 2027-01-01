@@ -84,7 +84,7 @@ const withFirebaseAutoInitOff = (config: ExpoConfig): ExpoConfig =>
 type ThemedValue = string | Record<string, string>;
 
 /** A colour of one theme, from tokens.json. */
-function themeColour(name: string, theme: 'dark-glass' | 'dark-outline' | 'light-outline'): string {
+function themeColour(name: string, theme: 'dark-glass' | 'dark-solid' | 'light-solid'): string {
   const token = tokens.color.tokens.find((entry) => entry.name === name);
   const value = token?.value as ThemedValue | undefined;
   const colour = typeof value === 'string' ? value : value?.[theme];
@@ -111,15 +111,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ['expo-notifications', { enableRemoteNotifications: false }],
       // The Watercolor fonts (ADR-062), embedded in the app: fontWeight picks the face within each family.
       ['expo-font', watercolorFonts],
-      // The launch screen in the page colour of the default appearance (system, outline) with the mark, so the first frame
+      // The launch screen in the page colour of the default appearance (system, solid) with the mark, so the first frame
       // matches the app's first screen.
       [
         'expo-splash-screen',
         {
-          backgroundColor: themeColour('surface-100', 'light-outline'),
+          backgroundColor: themeColour('surface-100', 'light-solid'),
           image: './assets/splash-icon.png',
           imageWidth: 200,
-          dark: { backgroundColor: themeColour('surface-100', 'dark-outline'), image: './assets/splash-icon.png' },
+          dark: { backgroundColor: themeColour('surface-100', 'dark-solid'), image: './assets/splash-icon.png' },
         },
       ],
     ],

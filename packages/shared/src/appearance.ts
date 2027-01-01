@@ -26,8 +26,8 @@ export function shownSurface(wanted: Surface, glassOff: boolean): Surface {
 /** The admin defaults and limit (`identity_app_settings`). */
 export type AppDefaults = { mode: Mode; surface: Surface; glassAllowed: boolean };
 
-/** Used before any read: ADR-031 point 7 as amended by ADR-055 ("system and outline"). */
-export const FALLBACK_DEFAULTS: AppDefaults = { mode: 'system', surface: 'outline', glassAllowed: true };
+/** Used before any read: ADR-031 point 7 as amended by ADR-062 ("system and solid"). */
+export const FALLBACK_DEFAULTS: AppDefaults = { mode: 'system', surface: 'solid', glassAllowed: true };
 
 /**
  * The accent of a stored device-settings record (Task 229, F-124); `null` for a record with no known accent, so the

@@ -16,6 +16,7 @@ import { SCHEDULE_HREF } from '../routes.ts';
 import { cancelRestEndNotification } from '../../platform/rest-alerts.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { endsAccess } from '../use-foreground.ts';
+import { readFailureText } from '../read-failure.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { strengthRoutes } from '../routes.ts';
 import { queueDraftWrite } from './draft-writes.ts';
@@ -36,6 +37,7 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
   const [shown, setShown] = useState(PAGE);
   const [moreFailed, setMoreFailed] = useState(false);
+  const [refreshError, setRefreshError] = useState<{ kind: string } | null>(null);
   const [loadingMore, once] = useSingleFlight();
   // Task 782: the read asks for the shown page and one more session, which tells whether "more" shows.
   const readSize = useRef(PAGE + 1);
@@ -113,7 +115,10 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
     void strengthData.loadDraft(accountId).then((r) => live && setDraft(r.ok ? r.value : 'unreadable'));
     void strengthData.listSessions(null, null, readSize.current).then((r) => {
       if (!live) return;
-      if (r.ok) return setSessions(r.value);
+      if (r.ok) {
+        setRefreshError(null);
+        return setSessions(r.value);
+      }
       const keeps = background && !endsAccess(r.error);
       setSessions((prev) => (keeps && Array.isArray(prev) ? prev : 'failed'));
     });
@@ -150,12 +155,14 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
       readSize.current = before;
       return setMoreFailed(true);
     }
+    setRefreshError(null);
     setSessions(found.value);
     setShown(size - 1);
   };
 
   const readSessions = async () => {
     setSessions('loading');
+    setRefreshError(null);
     const found = await strengthData.listSessions(null, null, readSize.current);
     setSessions(found.ok ? found.value : 'failed');
   };
@@ -166,7 +173,10 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
       strengthData.listSessions(null, null, readSize.current),
     ]);
     setDraft(found.ok ? found.value : 'unreadable');
-    setSessions(list.ok ? list.value : 'failed');
+    setRefreshError(list.ok ? null : list.error);
+    if (list.ok) return setSessions(list.value);
+    // A failed pull keeps the shown history unless the access ended.
+    setSessions((prev) => (Array.isArray(prev) && !endsAccess(list.error) ? prev : 'failed'));
   };
 
   const start = async () => {
@@ -247,6 +257,9 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
       {sessions === 'loading' ? <LoadingLine /> : null}
       {sessions === 'failed' ? <RetryBlock text={t('error.generic')} onRetry={() => void readSessions()} /> : null}
       {Array.isArray(sessions) && sessions.length === 0 ? <AppText color="muted">{t('workouts.empty')}</AppText> : null}
+      {refreshError && Array.isArray(sessions) ? (
+        <StatusBanner tone="error" message={readFailureText(refreshError)} />
+      ) : null}
       <List>
         {Array.isArray(sessions)
           ? sessions

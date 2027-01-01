@@ -21,6 +21,7 @@ import {
   Button,
   ChoiceGroup,
   EmptyState,
+  focusFirstInvalid,
   LoadingState,
   ReadError,
   readFailureText,
@@ -100,10 +101,14 @@ function Day({
     reload();
   };
 
-  const add = async () => {
+  const add = async (form: HTMLFormElement) => {
     setMessage(null);
     const checked = validatePlanDayLabel(label);
-    if (!checked.ok) return setLabelError(refusal(checked.error));
+    if (!checked.ok) {
+      setLabelError(refusal(checked.error));
+      setTimeout(() => focusFirstInvalid(form), 0);
+      return;
+    }
     setLabelError(null);
     const input = { date, kind, label: checked.value };
     setAdding(true);
@@ -166,7 +171,7 @@ function Day({
         aria-labelledby="today-add"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!adding) void add();
+          if (!adding) void add(event.currentTarget);
         }}
       >
         <h2 id="today-add">{tS1('plan.add.title')}</h2>

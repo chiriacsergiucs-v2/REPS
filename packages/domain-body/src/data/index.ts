@@ -4,6 +4,7 @@ import {
   overwrites,
   queryAll,
   readError,
+  retryCommand,
   runCommand,
   type CommandError,
   type CommandName,
@@ -60,11 +61,12 @@ export const bodyData: BodyData = {
       { ...opts, overwrites: overwrites('body_measurement', entryId) },
     );
   },
+  // Neither delete is stored for the next launch: a late resend would delete rows added since (QG-15).
   deleteAll(opts) {
-    return runCommand<{ removed: number }, MeasurementError>(DELETE_ALL, {}, opts);
+    return retryCommand<{ removed: number }, MeasurementError>(DELETE_ALL, {}, opts.operationId);
   },
   deleteAllCalorieTargets(opts) {
-    return runCommand<{ removed: number }, MeasurementError>(DELETE_TARGETS, {}, opts);
+    return retryCommand<{ removed: number }, MeasurementError>(DELETE_TARGETS, {}, opts.operationId);
   },
   async listMeasurements({ accountId }) {
     const rows = await queryAll<Measurement>('body_measurement_entries', COLUMNS, 'id');

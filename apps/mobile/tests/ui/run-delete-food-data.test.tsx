@@ -1,10 +1,11 @@
 // Audit A1-4 (ADR-049; C-FO-96, C-FO-97): after a withdrawal the phone offers the two deletions, each after its own
-// question; an unanswered deletion is resent with its operation id; offline nothing is sent. Plus the search result line
+// question; each confirmed deletion is a new command; offline nothing is sent. Plus the search result line
 // of the food picker, read out when it changes.
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 import { t } from '@reps/i18n';
 import { mockPorts, open } from './run-mocks.ts';
+import { newOperationId } from '../../src/platform/commands.ts';
 import { state } from './catchup-food-mocks.ts';
 import { err, ok } from './harness.tsx';
 import { DeleteFoodData } from '../../src/features/food/DeleteFoodData.tsx';
@@ -29,18 +30,20 @@ describe('deleting the plans and the grocery list', () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
-  it('resends an unanswered deletion with the same operation id', async () => {
+  it('sends a new command for every confirmed dialog, also after an unanswered one', async () => {
     const send = jest
       .fn()
       .mockResolvedValueOnce(err({ kind: 'unconfirmed' }))
       .mockResolvedValue(ok({}));
     mockPorts.foodGrocery.deleteList = send;
+    let n = 0;
+    jest.mocked(newOperationId).mockImplementation(() => `op-${++n}` as never);
     await open(<DeleteFoodData />);
     await confirm(t('account.deleteList'));
     expect(await screen.findByText(t('state.unconfirmed'))).toBeTruthy();
     await confirm(t('account.deleteList'));
     expect(await screen.findByText(t('account.deleteList.done'))).toBeTruthy();
-    expect(send.mock.calls[1][0].operationId).toBe(send.mock.calls[0][0].operationId);
+    expect(send.mock.calls[1][0].operationId).not.toBe(send.mock.calls[0][0].operationId);
   });
 
   it('sends nothing while offline and says so', async () => {

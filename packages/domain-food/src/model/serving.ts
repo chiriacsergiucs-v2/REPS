@@ -3,8 +3,7 @@
 // the same exact decimal result as typing those grams (AC 1; `personalFoodPortion`). A serving is mass only: a food per
 // 100 mL has no serving here and nothing is converted from volume to weight (the task's Out, BR-004). The grams must be
 // above 0 and the name is required; nothing is repaired or clamped (QG-15, ADR-012). The server (`food_save_serving`)
-// checks the name and the grams the same way but not the basis: `mass_only` is enforced here only, and the server
-// accepts grams for a per 100 mL food (debt on Task 194; needs a forward migration). Pure: imports only the kernel and the food model (EN-4).
+// checks the name and the grams the same way and the basis (`mass_only`). Pure: imports only the kernel and the food model (EN-4).
 import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Invalid } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';

@@ -144,6 +144,7 @@ function RestTimerPanel(props: {
   const [min, setMin] = useState(seconds === null ? '' : String(Math.floor(seconds / 60)));
   const [sec, setSec] = useState(seconds === null ? '' : String(seconds % 60));
   const [error, setError] = useState<string | null>(null);
+  const [saving, once] = useSingleFlight();
 
   const save = async () => {
     if (accountId === null) return;
@@ -190,7 +191,7 @@ function RestTimerPanel(props: {
         onChangeText={(v) => (setSec(v), onInput())}
       />
       {error ? <StatusBanner tone="error" message={error} /> : null}
-      <Button label={t('action.save')} onPress={() => void save()} />
+      <Button label={t('action.save')} disabled={saving} onPress={() => once(save)} />
       <Button variant="secondary" label={t('action.close')} onPress={onClose} />
     </View>
   );

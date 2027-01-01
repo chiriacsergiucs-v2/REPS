@@ -4,11 +4,12 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { IanaZone } from '@reps/shared/time';
 
-const door = vi.hoisted(() => ({ query: vi.fn(), runCommand: vi.fn(), callFunction: vi.fn() }));
+const door = vi.hoisted(() => ({ query: vi.fn(), runCommand: vi.fn(), retryCommand: vi.fn(), callFunction: vi.fn() }));
 vi.mock('@reps/backend', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@reps/backend')>()),
   query: door.query,
   runCommand: door.runCommand,
+  retryCommand: door.retryCommand,
   callFunction: door.callFunction,
 }));
 
@@ -22,6 +23,7 @@ const row = { id: 'p', revision: '3', items: [] };
 beforeEach(() => {
   door.query.mockReset();
   door.runCommand.mockReset();
+  door.retryCommand.mockReset();
   door.callFunction.mockReset();
 });
 
@@ -46,10 +48,9 @@ describe('plan item commands', () => {
     const day = { planId: 'p' as Uuid, weekday: 2 as const, entryZone: 'Europe/Bucharest' as IanaZone };
     await foodPlanDiary.addDay(day, opts);
     await foodPlans.deletePlans(opts);
-    expect(door.runCommand.mock.calls).toEqual([
-      ['food_add_plan_day_to_diary', { p_input: day }, opts],
-      ['food_delete_meal_plans', {}, opts],
-    ]);
+    expect(door.runCommand.mock.calls).toEqual([['food_add_plan_day_to_diary', { p_input: day }, opts]]);
+    // Deleting is never stored for the next launch: a late resend would delete plans made since.
+    expect(door.retryCommand.mock.calls).toEqual([['food_delete_meal_plans', {}, opts.operationId]]);
   });
 });
 

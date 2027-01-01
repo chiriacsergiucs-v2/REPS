@@ -5,7 +5,7 @@ import { LOCALE, t } from '@reps/i18n';
 import { baseCommandMessage } from '@reps/i18n/command-message';
 
 /** "Textul poate avea cel mult 2.000 de caractere." (OPEN-401, Tasks 124 and 126). */
-export function tooLongText(max: number = TEXT_MAX_LENGTH): string {
+function tooLongText(max: number = TEXT_MAX_LENGTH): string {
   return t('coach.textTooLong', { max: new Intl.NumberFormat(LOCALE).format(max) });
 }
 

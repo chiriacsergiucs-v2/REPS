@@ -5,16 +5,17 @@
 // It shows only what the two views provide: the energy total and entry count per unit, and the session, set and rep
 // counts. Averages and macros against the target, adherence days, the weight trend and a training volume need data
 // the views do not give; they are recorded on the task, not drawn here.
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { addDays, type CivilDate, mondayOf, parseCivilDate } from '@reps/shared/time';
-import { foodWeekReads, type FoodWeekReads, type WeekTotals } from '../../domains/food/index.ts';
-import { strengthWeekReads, type StrengthWeekReads, type WeekSummary } from '../../domains/strength/index.ts';
-import { Button, EmptyState, type Load, ScreenTitle } from '../../ui-kit/index.ts';
+import { foodWeekReads, type FoodWeekReads } from '../../domains/food/index.ts';
+import { strengthWeekReads, type StrengthWeekReads } from '../../domains/strength/index.ts';
+import { Button, EmptyState, ScreenTitle } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
 import { useToday } from '../use-today.ts';
+import { useWeekReads } from '../use-week-reads.ts';
 import { saveSummaryPicture } from './summary-picture.ts';
 import { FoodPart, foodLineText, StrengthPart, strengthLineTexts, weekLines, weekRangeText } from './week-parts.tsx';
 
@@ -35,29 +36,19 @@ export function WeeklySummary({
   const asked = parseCivilDate(new URLSearchParams(search).get(WEEK_PARAM) ?? '');
   // Any day names its week; a missing, unreadable or future one shows this week.
   const weekStart = asked.ok && mondayOf(asked.value) <= thisWeek ? mondayOf(asked.value) : thisWeek;
-  const [foodState, setFoodState] = useState<Load<WeekTotals>>({ status: 'loading' });
-  const [strengthState, setStrengthState] = useState<Load<WeekSummary | null>>({ status: 'loading' });
   const [pictureNote, setPictureNote] = useState<string | null>(null);
   // One save at a time: a second press would be refused by the share sheet and download a file instead.
   const saving = useRef(false);
   const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let live = true;
-    void food.getWeekTotals(weekStart).then((r) => {
-      if (live) setFoodState(r.ok ? { status: 'ready', value: r.value } : { status: 'error', error: r.error });
-    });
-    void strength.getWeekSummary(weekStart).then((r) => {
-      if (live) setStrengthState(r.ok ? { status: 'ready', value: r.value } : { status: 'error', error: r.error });
-    });
-    return () => {
-      live = false;
-    };
-  }, [food, strength, weekStart, attempt]);
+  const { foodState, strengthState, setFoodState, setStrengthState, reset } = useWeekReads(
+    food,
+    strength,
+    weekStart,
+    attempt,
+  );
 
   const goTo = (week: CivilDate): void => {
-    setFoodState({ status: 'loading' });
-    setStrengthState({ status: 'loading' });
+    reset();
     navigate(`${path}?${WEEK_PARAM}=${week}`, { replace: true });
   };
   const noData =

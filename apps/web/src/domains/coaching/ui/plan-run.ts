@@ -10,7 +10,7 @@ import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import type { Message } from '../../../ui-kit/index.ts';
 
-export function planErrorText(error: CommandError<PlanError>): string {
+function planErrorText(error: CommandError<PlanError>): string {
   const base = baseCommandMessage(error, 'state.unconfirmed');
   if (base) return t(base);
   if (error.kind === 'not_found') return tS4('plans.gone');

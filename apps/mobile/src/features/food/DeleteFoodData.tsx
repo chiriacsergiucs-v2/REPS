@@ -1,7 +1,8 @@
 // The two deletions of SCR-002 after a consent withdrawal (web: app/DeleteFoodData.tsx; ADR-049; C-FO-96, C-FO-97):
 // every meal plan and the grocery list, each after its own question, permanent. The database allows them without
-// consent; nothing else changes. The account route shows it, because identity does not import food. An unconfirmed
-// command is resent with its operation id on the next press (ADR-010).
+// consent; nothing else changes. The account route shows it, because identity does not import food. Every confirmed
+// dialog is its own command with a new operation id: a held id could replay an old receipt and delete nothing that was
+// added since.
 import { foodGrocery, foodPlans } from '@reps/domain-food';
 import { t, type MessageKey } from '@reps/i18n';
 import { baseCommandMessage } from '@reps/i18n/command-message';
@@ -9,7 +10,7 @@ import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { Button, ConfirmDialog, StatusBanner } from '@reps/ui-native';
 import { useState } from 'react';
-import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { newOperationId, type CommandError } from '../../platform/commands.ts';
 import { FEATURE_F_109, FEATURE_F_118 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
@@ -47,9 +48,7 @@ export function DeleteFoodData() {
 
   const remove = async (deletion: Deletion): Promise<void> => {
     if (!online) return setNote({ tone: 'error', key: 'error.offlineWrite' });
-    const done = await runWithPending(pendingKey(accountId, deletion.command), {}, (operationId) =>
-      deletion.send({ operationId, accountId }),
-    );
+    const done = await deletion.send({ operationId: newOperationId(), accountId });
     setNote(
       done.ok
         ? { tone: 'info', key: `${deletion.label}.done` }

@@ -80,7 +80,7 @@ export function MeasurementEntryScreen({ entryId }: { entryId: Uuid | null }) {
   const send = async (base: Measurement | null = current) => {
     if (accountId === null) return;
     setMessage(null);
-    if (kind === null) return setMessage('body.measure.kind');
+    if (kind === null) return setMessage('body.measure.kindRequired');
     const parsed = validateMeasurementValue(kind, value);
     if (!parsed.ok) return setMessage(measurementErrorKey(parsed.error));
     const day = parseCivilDate(date);

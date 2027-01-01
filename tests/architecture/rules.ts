@@ -87,7 +87,6 @@ export const BACKEND_SDK = /^@supabase\//;
 const PACKAGES: Record<string, RegExp> = {
   package: /^$/,
   // The one external of the web platform: the FIT decoder of Task 275 (PT-527 names `fit-file-parser`, now 7.1.0; F-126).
-  // Needs the ADR-022 revision (stop condition 7.2 item 1) before merge: see the Task 275 report.
   // The library code reader of platform/camera (Task 253; owner answer to Question 782).
   platform: /^(?:fit-file-parser|barcode-detector|zxing-wasm)$/,
   'ui-kit': /^react(?:-dom)?$/,

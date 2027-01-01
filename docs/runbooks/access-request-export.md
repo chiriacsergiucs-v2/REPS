@@ -24,9 +24,11 @@ In `psql`, connected to the right project's database with the operator's own sig
 SQL console):
 
 ```sql
-select id from public.identity_profiles where email = '<address from the request>';
+select id from auth.users where lower(email) = lower('<address from the request>');
 \copy (select private.export_account('<account id>')) to 'reps-copy-<date>.json' with (format csv, quote e'\x01', delimiter e'\x02')
 ```
+
+The account is looked up in `auth.users`, which holds the address it signs in with.
 
 Keep the `with (…)` options: without them `\copy` doubles every backslash and the file is not valid JSON.
 
@@ -35,7 +37,10 @@ It holds every row of every public table that names the account as client, train
 author, goal author or acceptor of an invitation, the profile itself, and the account's admin grant and setting changes: journal, consent and coaching rows, notes and
 comments about the person's sessions written by a trainer, operation receipts and pilot events (ids only, BR-044).
 A block that another person placed on the account is left out too, so the copy does not tell the account about it
-(migration `20261231210100`, Legal 58). Invitation token and code hashes and receipt payload hashes are left out. `{"ok": false, "error": {"kind":
+(migration `20261231210100`, Legal 58). Invitation token and code hashes and receipt payload hashes are left out. It also holds the trainer's plans, plan
+versions and food templates that the account's own assignments and sends point at, as far as the account can read them:
+an accepted relationship and, for a food template, a current health consent (migration `20261231950600`).
+`{"ok": false, "error": {"kind":
 "not_found"}}` means no such account.
 
 The function reads only; it changes nothing (T-299).

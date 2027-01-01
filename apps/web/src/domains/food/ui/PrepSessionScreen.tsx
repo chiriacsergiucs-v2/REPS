@@ -32,7 +32,7 @@ export interface PrepSessionScreenProps extends FoodContext {
 export function PrepSessionScreen(props: PrepSessionScreenProps): ReactElement {
   const { plans, prep, accountId, today } = props;
   const read = useCallback(async () => {
-    const listed = await plans.listPlans({ accountId });
+    const listed = await plans.listPlans({ accountId, weekStart: weekStartOf(today) });
     if (!listed.ok) return listed;
     const plan = weekPlan(listed.value, weekStartOf(today));
     if (!plan) return ok<{ read: PrepRead | null }>({ read: null });

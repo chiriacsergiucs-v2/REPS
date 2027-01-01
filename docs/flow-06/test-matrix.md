@@ -60,7 +60,7 @@ still say what each checks.
 
 | Stage | Name | Trigger | Blocks merge | Notes |
 | --- | --- | --- | --- | --- |
-| S0 | static | Every pull request and push to `main` | Yes (part of `verify`, QG-01) | install (frozen), then lint, format check, typecheck, docs and id checks, dependency audit and licence check at once (`scripts/ci/static-checks.mjs`) |
+| S0 | static | Every pull request and push to `main` | Yes (part of `verify`, QG-01) | install (frozen), then lint, format check, typecheck, secret scan, dependency audit, licence and workflow checks at once (`scripts/ci/static-checks.mjs --gate`) |
 | S1 | unit | Same | Yes | Vitest node project: unit, invariant, calculation, architecture. On a trusted diff of source, test, SQL, repository script and documentation files only: the tests that import a changed file plus the tests that read files; otherwise all |
 | S2 | ui | Full verification or runtime change (QG-01) | Yes, except QG-01 exemption | Vitest jsdom project: component, find-it, theme, persistence with fake IndexedDB; narrowed to affected tests as S1 |
 | S3 | sql | Full verification or isolated product-domain change, and a changed path that reaches `supabase/`, the integration tests or their imports (QG-01, D-722) | Yes, except QG-01 exemption | Local backend in Docker; integration, security, contract, migration from empty, log scan |

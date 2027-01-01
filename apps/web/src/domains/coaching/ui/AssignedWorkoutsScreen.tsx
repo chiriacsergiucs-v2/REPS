@@ -3,14 +3,18 @@
 // database answers only assignments of an accepted relationship (ADR-009).
 import { useCallback, type ReactElement } from 'react';
 import type { AssignedWorkout, CoachingPlans, PlanExercise } from '@reps/domain-coaching';
-import { formatCivilDate, formatDecimal } from '@reps/i18n';
+import { formatCivilDate, formatDecimal, pluralText } from '@reps/i18n';
 import { tS4 } from '@reps/i18n/screens-s4';
 import type { AccountId } from '@reps/shared/ids';
 import { EmptyState, LoadingState, ReadError, readFailureText, ScreenTitle, useLoad } from '../../../ui-kit/index.ts';
 import './coaching.css';
 
 const exerciseText = (e: PlanExercise): string => {
-  const params = { name: e.name, sets: String(e.sets), reps: String(e.reps) };
+  const params = {
+    name: e.name,
+    sets: pluralText(tS4('assigned.sets', { n: String(e.sets) }), Number(e.sets)),
+    reps: pluralText(tS4('assigned.reps', { n: String(e.reps) }), Number(e.reps)),
+  };
   return e.loadKg
     ? tS4('assigned.exerciseLoad', { ...params, load: formatDecimal(e.loadKg) })
     : tS4('assigned.exercise', params);

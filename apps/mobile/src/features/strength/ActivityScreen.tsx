@@ -381,10 +381,10 @@ export function ActivityScreen() {
                       icon="pencil"
                       ref={openerRef(entry.id)}
                       variant="plain"
-
                       label={t('a11y.itemAction', { action: t('action.edit'), item: names[index] ?? '' })}
-                      disabled={saveState.kind === 'saving'}
-                      onPress={() => open(entry)}
+                      // Locked: an unconfirmed save keeps its form, so a Retry sends the same command.
+                      disabled={locked}
+                      onPress={() => (form?.dirty ? confirmDiscard(() => open(entry)) : open(entry))}
                     />
                     <IconButton
                       icon="trash"

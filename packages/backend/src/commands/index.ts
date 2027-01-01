@@ -385,6 +385,14 @@ export type ResendReport = {
 };
 export type ResendAnswer = { name: string; operationId: OperationId; result: Result<unknown, { kind: string }> };
 
+/** Never resent: an older build stored these, and a late one would delete rows added since (QG-15). */
+const NEVER_RESENT: ReadonlySet<string> = new Set([
+  'food_delete_meal_plans',
+  'food_delete_grocery_list',
+  'body_delete_all_measurements',
+  'body_delete_all_calorie_targets',
+]);
+
 /** True while the device's session is still the account's: the server takes the owner from the session. */
 const sessionIs = (accountId: AccountId): boolean => !backendConfigured() || storedSession()?.accountId === accountId;
 
@@ -398,7 +406,11 @@ export async function resendPendingCommands(
 ): Promise<Result<ResendReport, DeviceStoreError>> {
   const listed = await pendingCommands.list(accountId);
   if (!listed.ok) return listed;
-  const waiting = withoutRefused(accountId, listed.value);
+  for (const old of listed.value) if (NEVER_RESENT.has(old.name)) await pendingCommands.remove(old.operationId);
+  const waiting = withoutRefused(
+    accountId,
+    listed.value.filter((c) => !NEVER_RESENT.has(c.name)),
+  );
   const report: ResendReport = { resent: 0, answered: 0, stillPending: 0, answers: [] };
   for (const command of waiting) {
     // A newer save made while this resend runs removes the record it supersedes (P1-11): it is not sent.

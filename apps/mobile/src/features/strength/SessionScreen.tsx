@@ -45,6 +45,8 @@ import { FEATURE_F_050 } from '../feature-constants.ts';
 import { ConflictPanel } from '../ConflictPanel.tsx';
 import { LoadingLine } from '../ui.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
+import { confirmDiscard } from '../confirm-discard.ts';
+import { LeaveScope, useConfirmLeave, useLeaveScope } from '../use-confirm-leave.ts';
 
 type Edit = { sets: RevisedSet[]; sessionDate: CivilDate };
 const nameOf = (session: WorkoutSession, exerciseId: Uuid): string =>
@@ -73,15 +75,21 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
   const [conflict, setConflict] = useState<{ current: WorkoutSession; mine: Edit } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  if (accountId === null || key === null) return null;
-  const show = (session: WorkoutSession) => setOverride({ key, session, after: load });
   const current =
     override && override.key === key && override.after === load
       ? override.session
       : load.status === 'ready'
         ? load.value
         : null;
+  // One leave guard for the route: the set form, the day, a held conflict and what the coaching slot reports.
+  const slot = useLeaveScope();
+  const editDirty = editing !== null && JSON.stringify(editing.values) !== JSON.stringify(toForm(editing.set));
+  const dateDirty = dateDraft !== null && current !== null && dateDraft !== current.sessionDate;
+  const gone = deleted !== null && deleted.key === key;
+  useConfirmLeave(!gone && current !== null && (slot.dirty || editDirty || dateDirty || conflict !== null));
+
+  if (accountId === null || key === null) return null;
+  const show = (session: WorkoutSession) => setOverride({ key, session, after: load });
   const goBack = <Button variant="secondary" label={t('session.goToWorkouts')} onPress={strengthRoutes.afterFinish} />;
 
   if (deleted && deleted.key === key) {
@@ -282,19 +290,21 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
                     <IconButton
                       icon="pencil"
                       variant="plain"
-
                       label={named(t('active.editSet'), s)}
                       ref={openerRef(s.id)}
                       disabled={busy}
                       onPress={() => {
-                        setEditing({ set: s, values: toForm(s), problems: [] });
-                        AccessibilityInfo.announceForAccessibility(named(t('active.editSet'), s));
+                        const openForm = () => {
+                          setEditing({ set: s, values: toForm(s), problems: [] });
+                          AccessibilityInfo.announceForAccessibility(named(t('active.editSet'), s));
+                        };
+                        if (editDirty) confirmDiscard(openForm);
+                        else openForm();
                       }}
                     />
                     <IconButton
                       icon="trash"
                       variant="danger"
-
                       label={named(t('active.deleteSet'), s)}
                       disabled={busy}
                       onPress={() => confirmRemoveSet(s)}
@@ -325,7 +335,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
       {message ? <StatusBanner tone="error" message={message} /> : null}
 
       {/* Task 743 mount point: SessionCoaching in client mode, passed by the route file (notes and the client's comments). */}
-      {coaching}
+      <LeaveScope value={slot.hold}>{coaching}</LeaveScope>
 
       <Button variant="danger" label={t('session.delete')} disabled={busy} onPress={() => setConfirmDelete(true)} />
       <ConfirmDialog

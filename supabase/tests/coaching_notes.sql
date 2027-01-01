@@ -4,7 +4,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(46);
+select plan(50);
 
 create function tap.notes(p_sub uuid, p_session uuid) returns jsonb language sql as $$
   select tap.call(p_sub, format($q$ select coalesce(jsonb_agg(jsonb_build_object('body', body, 'author',
@@ -116,6 +116,16 @@ select is(tap.call(:c3, 'select public.coaching_unread_note_counts()') #>> '{val
   'C-CH-13 another client gets no row of C2''s notes');
 select ok(tap.as_role('anon', null, 'select public.coaching_unread_note_counts()') ->> 'sqlstate' = '42501',
   'C-CH-13 the anonymous role cannot call the read');
+
+-- C-CH-13: a note of a deleted session is not counted; restoring the session brings it back.
+select is(tap.call(:c2, format('select public.strength_set_session_deleted(gen_random_uuid(), %L::uuid, 2, true)',
+  tap.s('c2', 8))) #>> '{ok}', 'true', 'C-CH-13 the client deletes the noted session');
+select is(tap.call(:c2, 'select public.coaching_unread_note_counts()') #>> '{value}', '[]',
+  'C-CH-13 a note of a deleted session is not counted');
+select is(tap.call(:c2, format('select public.strength_set_session_deleted(gen_random_uuid(), %L::uuid, 3, false)',
+  tap.s('c2', 8))) #>> '{ok}', 'true', 'C-CH-13 the client restores the session');
+select is(tap.call(:c2, 'select public.coaching_unread_note_counts()') #>> '{value,0,unreadCount}', '1',
+  'C-CH-13 the note of a restored session is counted again');
 
 -- C-CH-04: the note's client records one display; anyone else is denied.
 -- G-134 (D-463, BR-044): a display write that fails leaves the note unread. Two refused writes (the author trainer and

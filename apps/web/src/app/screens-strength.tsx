@@ -38,6 +38,7 @@ import { parseUuid } from '@reps/shared/ids';
 import { civilDateAt, parseCivilMonth, deviceZone } from '@reps/shared/time';
 import { STRENGTH_BASE as BASE, useStrengthContext } from './context-strength.ts';
 import { WithBack } from './BackButton.tsx';
+import { forgetOnRetry } from './lazy-route.tsx';
 import { PresetDashboard } from './dashboard/PresetDashboard.tsx';
 import { NotFound } from './NotFound.tsx';
 import { SessionCoachingSlot } from './screens-coaching.tsx';
@@ -59,7 +60,7 @@ function Screen({ render }: { render: (ctx: StrengthContext) => ReactElement }):
 /** SCR-062 (Task 88): the activity server comes from the app data; production uses the backend one. */
 function ActivityRoute(): ReactElement | null {
   const { data } = useServices();
-  const server = data.activity ?? use(loadActivityServer());
+  const server = data.activity ?? use(loadActivityServer(forgetOnRetry));
   return <Screen render={(ctx) => <ActivityScreen ctx={ctx} server={server} />} />;
 }
 

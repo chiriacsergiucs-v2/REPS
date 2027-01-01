@@ -62,7 +62,7 @@ later features that only follow it do not count.
 | ADR-037 | `docs/adr-done/` | done (Task 232) |
 | ADR-038 | `docs/adr/` | pending (Proposed 2026-12-31; not built; Task 159, then 160) |
 | ADR-039 | `docs/adr-done/` | done (Tasks 177, 178; PR #521) |
-| ADR-040 | `docs/adr/` | pending (Proposed 2026-12-21; not built; Task 107, then 108 to 111 and 300) |
+| ADR-040 | `docs/adr/` | pending (partly built, Tasks 108 to 110 and 300; the delivery job is not built) |
 | ADR-041 | `docs/adr-done/` | done (Task 886; PR #498) |
 | ADR-042 | `docs/adr/` | pending (Proposed 2026-12-21; not built; Task 766, then 767, 339 and 337) |
 | ADR-043 | `docs/adr-done/` | done (Tasks 888, 142) |
@@ -81,11 +81,11 @@ later features that only follow it do not count.
 | ADR-056 | `docs/adr-done/` | done (Task 920; PR #511) |
 | ADR-057 | `docs/adr-done/` | done (Tasks 497, 498, 499; PR #578) |
 | ADR-058 | `docs/adr-done/` | done (owner, 2026-12-30; Tasks 361 to 365) |
-| ADR-059 | `docs/adr/` | pending (Tasks 350, 355 to 357) |
-| ADR-060 | `docs/adr/` | pending (Tasks 1032, 1033) |
+| ADR-059 | `docs/adr-done/` | done (Tasks 350, 355 to 357) |
+| ADR-060 | `docs/adr-done/` | done (Tasks 1032, 1033) |
 | ADR-061 | `docs/adr/` | pending (Proposed 2026-12-31; not built; Task 724, then 725) |
 
-Totals on 2026-12-30: 60 ADRs; 43 done, 0 in progress, 17 pending. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 were accepted by the owner on 2026-12-21. ADR-038 and ADR-039 were added on 2026-12-31 (Tasks 159 and 176, both Proposed). ADR-040 was added on 2026-12-21 (Task 107, Proposed). ADR-041 was added on 2026-12-21 (Proposed; owner decision required). ADR-042 was added on 2026-12-21 (Task 766, Proposed). ADR-043 was added on 2026-12-22 (Task 888, Proposed; owner decision required). A new ADR takes the number after ADR-061. ADR-057 was added on 2026-12-30 (Tasks 497 to 499, Accepted by the owner). ADR-044 was added on 2026-12-22 (Task 906, Accepted). ADR-045 (Task 99) and ADR-046 (Task 184) were added on 2026-12-23, both Proposed; owner decision required. ADR-043 was accepted by the owner on 2026-12-24. ADR-047 was added on 2026-12-24 (Accepted). ADR-048 to ADR-052 were added on 2026-12-24 (audit rows S29, N49, N50, N48, N51) and accepted by the owner on 2026-12-24.
+Totals on 2027-01-01: 61 ADRs; 45 done, 0 in progress, 16 pending. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 were accepted by the owner on 2026-12-21. ADR-038 and ADR-039 were added on 2026-12-31 (Tasks 159 and 176, both Proposed). ADR-040 was added on 2026-12-21 (Task 107, Proposed). ADR-041 was added on 2026-12-21 (Proposed; owner decision required). ADR-042 was added on 2026-12-21 (Task 766, Proposed). ADR-043 was added on 2026-12-22 (Task 888, Proposed; owner decision required). A new ADR takes the number after ADR-061. ADR-057 was added on 2026-12-30 (Tasks 497 to 499, Accepted by the owner). ADR-044 was added on 2026-12-22 (Task 906, Accepted). ADR-045 (Task 99) and ADR-046 (Task 184) were added on 2026-12-23, both Proposed; owner decision required. ADR-043 was accepted by the owner on 2026-12-24. ADR-047 was added on 2026-12-24 (Accepted). ADR-048 to ADR-052 were added on 2026-12-24 (audit rows S29, N49, N50, N48, N51) and accepted by the owner on 2026-12-24.
 
 ## Register
 
@@ -147,8 +147,8 @@ Totals on 2026-12-30: 60 ADRs; 43 done, 0 in progress, 17 pending. ADR-035 to AD
 | [ADR-056](../adr-done/ADR-056-design-lab-page.md) | Design lab as a separate page with shadcn/ui | Accepted (owner, 2026-12-26) | n/a (owner decision) | A second build into dist/design/, linked from the account screen; the app bundle does not change | 021, 032, 055 |
 | [ADR-057](../adr-done/ADR-057-discovery-domain-and-trainer-profile.md) | Discovery domain, its edges and the signed-in trainer profile | Accepted (owner, 2026-12-30) | n/a (owner decision) | Discovery gets a folder with no TypeScript edge; a published-only view for signed-in readers; one publish command | 009, 010, 022, 032, 034 |
 | [ADR-058](../adr-done/ADR-058-health-domain-and-cycle-data.md) | Health domain, cycle data and its authorization | Accepted (owner, 2026-12-30) | n/a (owner decision) | A `health` domain with its own consent; trainer reads shared parts through one definer function | 009, 022, 028, 044 |
-| [ADR-059](ADR-059-body-domain-and-measurements.md) | Body domain and body measurements | Accepted (owner, 2026-12-30) | n/a (owner decision) | One new owner-only body domain; table and functions prefix body_; health consent gates saves | 022, 025, 028, 032, 044 |
-| [ADR-060](ADR-060-trainer-food-templates.md) | Trainer food templates | Accepted (owner, 2026-12-30) | n/a (owner decision) | A template is one food, read by its trainer and the accepted clients it is sent to; a client's copy is a personal food; no journal access | 009, 010, 025, 044 |
+| [ADR-059](../adr-done/ADR-059-body-domain-and-measurements.md) | Body domain and body measurements | Accepted (owner, 2026-12-30) | n/a (owner decision) | One new owner-only body domain; table and functions prefix body_; health consent gates saves | 022, 025, 028, 032, 044 |
+| [ADR-060](../adr-done/ADR-060-trainer-food-templates.md) | Trainer food templates | Accepted (owner, 2026-12-30) | n/a (owner decision) | A template is one food, read by its trainer and the accepted clients it is sent to; a client's copy is a personal food; no journal access | 009, 010, 025, 044 |
 | [ADR-061](ADR-061-chat-transport-and-media-storage.md) | Chat transport, media storage and the EN-5 exception | Proposed (Task 724, 2026-12-31; owner acceptance required) | n/a | Writes by command and reads under row-level security; Supabase Realtime behind the one network door; private media storage; online only; limits and media origin open | 005, 006, 009, 010, 016, 021 |
 
 Totals at the end of the first pass (2026-12-08): 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. Since then the owner accepted all five (ADR-005, 008, 018, 020 on 2026-12-09; ADR-021 on 2026-12-15) and ADR-023..ADR-031 were added; current totals are in Lifecycle above. The

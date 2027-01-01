@@ -4,7 +4,8 @@
 // asynchronous: while one is in flight for a key, the value the caller last intended for it (null after a removal, or
 // a later `set`) is held in `latest`, reads answer from it, and a `set` is written only after the delete has settled.
 // Otherwise the pending native delete would erase the newer value (Task 706). A failed delete is logged by code only
-// (QG-05) and the key stays hidden for this run. Every write is bound to this device (`THIS_DEVICE_ONLY`), so an iOS
+// (QG-05) and the item is overwritten with '', which reads as no session, so the removed one does not come back at the
+// next launch. Every write is bound to this device (`THIS_DEVICE_ONLY`), so an iOS
 // backup restored on another device does not carry the session.
 import type { SessionStore } from '@reps/backend';
 import { logUnexpected } from '@reps/shared/logger';
@@ -34,11 +35,17 @@ function settle(key: string, deleted: boolean): void {
     latest.delete(key);
   } else if (deleted) {
     latest.delete(key);
+  } else {
+    try {
+      write(key, '');
+    } catch {
+      logUnexpected({ source: 'platform.session-store', code: 'secure_store_write_failed' });
+    }
   }
 }
 
 export const secureSessionStore: SessionStore = {
-  get: (key) => (latest.has(key) ? (latest.get(key) ?? null) : SecureStore.getItem(key)),
+  get: (key) => (latest.has(key) ? latest.get(key) : SecureStore.getItem(key)) || null,
   set: (key, value) => {
     if (deleting.has(key)) {
       latest.set(key, value);

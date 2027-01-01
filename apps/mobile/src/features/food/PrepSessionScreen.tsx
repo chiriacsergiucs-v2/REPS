@@ -17,7 +17,7 @@ import { useLoad } from '../useLoad.ts';
 import { decimalText } from './shared.ts';
 
 async function readWeek(accountId: AccountId, today: CivilDate) {
-  const listed = await foodPlans.listPlans({ accountId });
+  const listed = await foodPlans.listPlans({ accountId, weekStart: weekStartOf(today) });
   if (!listed.ok) return listed;
   const plan = weekPlan(listed.value, weekStartOf(today));
   if (!plan) return ok<{ read: PrepRead | null }>({ read: null });

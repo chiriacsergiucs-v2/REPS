@@ -20,6 +20,7 @@ import {
   Button,
   Dialog,
   EmptyState,
+  focusFirstInvalid,
   LoadingState,
   ReadError,
   readFailureText,
@@ -109,6 +110,9 @@ function Post({
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState<string | null>(null);
+  // A refused comment or report moves to its field, which reads the error out.
+  const commentBox = useRef<HTMLElement>(null);
+  const reasonBox = useRef<HTMLDivElement>(null);
   const saved = viewer?.savedPostIds.includes(postId) ?? false;
   const followed = viewer?.followedHandles.includes(authorHandle) ?? false;
   const reported = viewer?.reportedPostIds.includes(postId) ?? false;
@@ -137,7 +141,10 @@ function Post({
   const send = async () => {
     const checked = checkShortText(comment, COMMENT_MAX, true);
     setCommentError(checked.ok ? null : checkText(checked.error, COMMENT_MAX));
-    if (!checked.ok) return;
+    if (!checked.ok) {
+      setTimeout(() => focusFirstInvalid(commentBox.current), 0);
+      return;
+    }
     const input = { postId, body: checked.value };
     const result = await run('comment', 'discovery_comment_post', input, (operationId) =>
       data.comment(input, { operationId }),
@@ -148,7 +155,10 @@ function Post({
   const report = async () => {
     const checked = checkShortText(reason, REPORT_REASON_MAX, false);
     setReasonError(checked.ok ? null : checkText(checked.error, REPORT_REASON_MAX));
-    if (!checked.ok) return;
+    if (!checked.ok) {
+      setTimeout(() => focusFirstInvalid(reasonBox.current), 0);
+      return;
+    }
     setReporting(false);
     const input = { postId, reason: checked.value };
     const result = await run('report', 'discovery_report_post', input, (operationId) =>
@@ -220,7 +230,7 @@ function Post({
               {failure}
             </p>
           ) : null}
-          <section className="discovery__section">
+          <section ref={commentBox} className="discovery__section">
             <h2>{tCommunity('community.comments.title', { count: formatCount(comments.length) })}</h2>
             {comments.length === 0 ? <p>{tCommunity('community.comments.empty')}</p> : null}
             <ul className="discovery__list">
@@ -268,16 +278,18 @@ function Post({
           </>
         }
       >
-        <TextField
-          label={tCommunity('community.report.reason')}
-          value={reason}
-          onChange={(value) => {
-            setReason(value);
-            setReasonError(null);
-          }}
-          multiline
-          {...(reasonError ? { error: reasonError } : {})}
-        />
+        <div ref={reasonBox}>
+          <TextField
+            label={tCommunity('community.report.reason')}
+            value={reason}
+            onChange={(value) => {
+              setReason(value);
+              setReasonError(null);
+            }}
+            multiline
+            {...(reasonError ? { error: reasonError } : {})}
+          />
+        </div>
       </Dialog>
       {discard}
     </>

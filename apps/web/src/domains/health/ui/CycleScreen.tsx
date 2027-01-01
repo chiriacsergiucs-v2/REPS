@@ -16,6 +16,7 @@ import {
   ReadError,
   readFailureText,
   ScreenTitle,
+  useFocusAfterRemoval,
   useLoad,
 } from '../../../ui-kit/index.ts';
 import { CycleEntryForm } from './CycleEntryForm.tsx';
@@ -145,6 +146,7 @@ function Journal({
   const [form, setForm] = useState<{ date: CivilDate; key: number }>({ date: today, key: 0 });
   const [deleting, setDeleting] = useState<CycleEntry | null>(null);
   const [gone, setGone] = useState<CycleEntry | null>(null);
+  const watchRemoval = useFocusAfterRemoval();
 
   if (loaded.status === 'loading') return <LoadingState rows={3} />;
   if (loaded.status === 'error') return <ReadError text={readFailureText(loaded.error)} onRetry={reload} />;
@@ -165,6 +167,8 @@ function Journal({
   const remove = (entry: CycleEntry) => {
     setDeleting(null);
     setNotice('');
+    // The row leaves with its delete button: focus goes to a neighbour, else to the history heading.
+    watchRemoval(document.querySelector(`[data-row="${entry.id}"]`), () => document.getElementById('health-history'));
     const input = { entryId: entry.id, baseRevision: entry.revision };
     void run('delete', input, (opts) => data.deleteEntry(input, opts)).then((done) => {
       if (!done) return;
@@ -217,14 +221,16 @@ function Journal({
         />
       </section>
       <section aria-labelledby="health-history">
-        <h2 id="health-history">{tHealth('health.history.title')}</h2>
+        <h2 id="health-history" tabIndex={-1}>
+          {tHealth('health.history.title')}
+        </h2>
         {entries.length === 0 ? <EmptyState text={tHealth('health.history.empty')} /> : null}
         <ul className="health__list">
           {entries.map((entry) => {
             const date = formatCivilDate(entry.journalDate, 'long');
             const item = (action: string) => t('a11y.itemAction', { action, item: date });
             return (
-              <li key={entry.id} className="health__item">
+              <li key={entry.id} data-row={entry.id} className="health__item">
                 <h3>{date}</h3>
                 <p>{daySummary(entry)}</p>
                 {entry.note ? <p className="health__note">{entry.note}</p> : null}

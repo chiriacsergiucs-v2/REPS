@@ -11,6 +11,8 @@ import WorkoutsRoute from '../../app/(app)/(tabs)/strength.tsx';
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },
   useRouter: () => ({ push: jest.fn() }),
+  useNavigation: () => ({ dispatch: jest.fn() }),
+  usePreventRemove: jest.fn(),
   useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
   Redirect: () => null,
 }));

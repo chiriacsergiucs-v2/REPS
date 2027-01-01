@@ -11,6 +11,8 @@ import { ACCOUNT_ID, fakeIdentity, ok, renderInSession, session } from './harnes
 import { DashboardHost, type NativeViews } from '../../src/features/dashboard/Host.tsx';
 
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ dispatch: jest.fn() }),
+  usePreventRemove: jest.fn(),
   useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
 }));
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => true, isOnline: () => true }));

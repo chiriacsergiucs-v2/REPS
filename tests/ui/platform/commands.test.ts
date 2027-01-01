@@ -245,3 +245,20 @@ describe('T-244 pending commands survive a reload', () => {
     expect(server.records.size).toBe(1);
   });
 });
+
+describe('stored delete all (ADR-010 revision 2027-01-01)', () => {
+  test('one stored by an older build is removed without being sent (QG-15)', async () => {
+    const server = fakeServer();
+    await pendingCommands.put({
+      accountId: A,
+      operationId: newOperationId(),
+      name: 'food_delete_meal_plans',
+      input: {},
+      createdAt: now(),
+    });
+    const done = await resendPendingCommands(A, server.send);
+    expect(done.ok && done.value.resent).toBe(0);
+    expect(server.state.calls).toEqual([]);
+    expect(await pendingCommands.list(A)).toEqual({ ok: true, value: [] });
+  });
+});

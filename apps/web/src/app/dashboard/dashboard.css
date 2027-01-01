@@ -58,6 +58,45 @@
   margin-block: var(--space-2);
 }
 
+/* The move, configure and remove buttons show an icon only; their full name stays for assistive technology. */
+.widget__toolbar .btn {
+  width: var(--target);
+  padding: 0;
+}
+
+.dashboard__save {
+  position: sticky;
+  bottom: calc(var(--nav-height) + var(--nav-gap) + var(--safe-bottom) + var(--space-2));
+  z-index: 11;
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  box-shadow: var(--card-shadow);
+}
+@media (min-width: 1024px) {
+  .dashboard__save {
+    bottom: var(--space-4);
+  }
+}
+
+/* The day's three macros in three equal columns (the journal widget). */
+.widget ul.food__macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.widget ul.food__macros > li {
+  padding: var(--space-2) var(--space-1);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  text-wrap: balance;
+}
+.widget ul.food__macros .food__entry-text {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .dashboard__available {
   list-style: none;
   margin: 0;

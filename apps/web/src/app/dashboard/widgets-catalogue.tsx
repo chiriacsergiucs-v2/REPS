@@ -22,7 +22,7 @@ import type { Uuid } from '@reps/shared/ids';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { EnergyGoal, FastingSection, WaterSection } from '../../domains/food/index.ts';
 import { type Exercise, type WorkoutSession } from '../../domains/strength/index.ts';
-import { EmptyState, LineChart, MacroBar, type ChartPoint } from '../../ui-kit/index.ts';
+import { EmptyState, LineChart, ListRow, MacroBar, type ChartPoint } from '../../ui-kit/index.ts';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
@@ -30,9 +30,11 @@ import { useToday } from '../use-today.ts';
 import { Loaded } from './loaded.tsx';
 
 const link = (to: string, label: string): ReactNode => (
-  <a className="btn btn--secondary" href={to}>
-    <span className="btn__label">{label}</span>
-  </a>
+  <ul className="list">
+    <li>
+      <ListRow to={to} title={label} />
+    </li>
+  </ul>
 );
 
 /** F-093: the day's energy ring and the three macros against the person's own goal (BR-025 keeps a trainer's apart). */
@@ -50,7 +52,7 @@ export function GoalsSummary(): ReactElement | null {
             {macros.map(({ macro, ...bar }) => (
               <MacroBar key={macro} {...bar} />
             ))}
-            {link(ctx.nav.href(ctx.nav.goals()), tWidgets('widgets.goals.open'))}
+            {link(ctx.nav.href(ctx.nav.goals()), tWidgets(energy ? 'widgets.goals.open' : 'widgets.goals.set'))}
           </>
         );
       }}

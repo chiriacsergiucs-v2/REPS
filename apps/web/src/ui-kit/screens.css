@@ -13,10 +13,31 @@
   gap: var(--section-gap);
   min-width: 0;
 }
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  min-width: 0;
+}
 .history__range {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+.weekly__current::before {
+  content: ' · ';
+}
+/* The week's figures are rows, not a bulleted text. */
+.weekly__section ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.weekly__section li {
+  padding-block: var(--space-1);
+}
+.weekly__section li + li {
+  border-top: 1px solid var(--card-border);
 }
 .weekly__nav {
   display: grid;

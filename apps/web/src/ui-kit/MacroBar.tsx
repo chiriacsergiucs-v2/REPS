@@ -13,6 +13,8 @@ export interface MacroBarProps {
   /** Reached share of the target, 1 = the target. */
   fraction: number;
   tone?: BarTone;
+  /** False without a target: no bar is drawn, which would read as 0% reached. */
+  hasTarget?: boolean;
   state?: KitState;
   disabled?: boolean;
 }
@@ -27,6 +29,7 @@ export function MacroBar({
   valueText,
   fraction,
   tone = 'brand',
+  hasTarget = true,
   state = READY,
   disabled = false,
 }: MacroBarProps): ReactElement {
@@ -41,13 +44,13 @@ export function MacroBar({
         <span className="macro__label">{label}</span>
         {state.kind === 'ready' ? <span className="macro__value">{valueText}</span> : null}
       </div>
-      {state.kind === 'ready' ? (
+      {state.kind !== 'ready' ? (
+        <KitStateView state={state} rows={1} />
+      ) : hasTarget ? (
         <span className="macro__track" aria-hidden="true">
           <span className="macro__fill" style={style} />
         </span>
-      ) : (
-        <KitStateView state={state} rows={1} />
-      )}
+      ) : null}
     </div>
   );
 }

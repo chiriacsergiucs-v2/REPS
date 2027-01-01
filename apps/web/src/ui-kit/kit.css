@@ -122,7 +122,7 @@ button.stat {
   display: block;
   height: 10px;
   border-radius: var(--radius-pill);
-  background: var(--card-border);
+  background: color-mix(in srgb, var(--control-border) 40%, var(--surface-200));
   overflow: hidden;
 }
 .macro__fill {

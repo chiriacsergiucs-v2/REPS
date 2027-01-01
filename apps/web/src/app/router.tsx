@@ -1,5 +1,5 @@
 // A small history router (no dependency): the path is the URL path under the base (ADR-018), links are plain anchors
-// whose clicks are handled in-app, and "Înapoi" follows UI-D22 (back when the previous entry is the parent, otherwise
+// whose clicks are handled in-app, and "Înapoi" follows UI-D22 (back when there is an in-app previous entry, otherwise
 // replace with the parent; never push).
 import {
   createContext,
@@ -226,12 +226,16 @@ export function useRouter(): RouterValue {
   return value;
 }
 
-/** UI-D22: go back when the previous history entry is the parent route, otherwise replace with the parent. */
+/**
+ * UI-D22: "Înapoi" returns to where the person came from (any in-app previous entry); on a direct load there is none,
+ * so the entry is replaced with the parent route. Never pushes.
+ */
+export function goBack(parent: string, navigate: Navigate): void {
+  if ((window.history.state as HistoryState)?.repsPrev !== undefined) window.history.back();
+  else navigate(parent, { replace: true });
+}
+
 export function useBack(parent: string): () => void {
   const { navigate } = useRouter();
-  return useCallback(() => {
-    const state = window.history.state as HistoryState;
-    if (state?.repsPrev === parent || state?.repsPrevQuery === parent) window.history.back();
-    else navigate(parent, { replace: true });
-  }, [navigate, parent]);
+  return useCallback(() => goBack(parent, navigate), [navigate, parent]);
 }

@@ -1,6 +1,6 @@
 // The goal form shared by SCR-056 (the client's own goal) and SCR-045 (a trainer's goal for the client): energy above
 // zero in kcal or kJ, optional protein, carbohydrate and fat in grams, a start date (F-093; D-482, D-485). Nothing is
-// suggested, computed or prefilled; the amounts are the person's own.
+// suggested or computed; the amounts are the person's own. Only the unit starts on kcal (UI audit 2027-01-01).
 import { useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import type { CommandError } from '@reps/backend';
@@ -43,7 +43,7 @@ export function GoalForm({
 }: GoalFormProps): ReactElement {
   const [draft, setDraft] = useState<GoalDraft>({
     energy: '',
-    unit: null,
+    unit: 'kcal',
     proteinG: '',
     fatG: '',
     carbohydrateG: '',

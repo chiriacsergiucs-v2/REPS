@@ -219,7 +219,8 @@ describe('workout calendar', () => {
     expect(within(region).getByText(dayText('widgets.calendar.none', '2026-12-08'))).toBeTruthy();
     expect(within(region).getByText(dayText('widgets.calendar.future', '2026-12-09'))).toBeTruthy();
     expect(within(region).getByText(pluralText(tWidgets('widgets.calendar.week'), 1))).toBeTruthy();
-    expect(within(region).getAllByRole('listitem')).toHaveLength(7);
+    // The seven days; the link to the calendar below them is a row of its own.
+    expect(within(within(region).getAllByRole('list')[0] as HTMLElement).getAllByRole('listitem')).toHaveLength(7);
   });
   test('error, then retry', async () => {
     let read!: FakeStrength['listSessions'];
@@ -228,7 +229,8 @@ describe('workout calendar', () => {
       strength.listSessions = offline;
     });
     await failsThenRetries(view, title, () => (view.fakes.strength.listSessions = read));
-    expect(await within(await view.region()).findAllByRole('listitem')).toHaveLength(7);
+    const lists = await within(await view.region()).findAllByRole('list');
+    expect(within(lists[0] as HTMLElement).getAllByRole('listitem')).toHaveLength(7);
   });
 });
 

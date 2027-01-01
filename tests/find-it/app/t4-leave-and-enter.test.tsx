@@ -63,11 +63,17 @@ describe('the activity form', () => {
 });
 
 describe('Enter submits', () => {
-  test('the activity form saves on Enter and then leaves without asking', async () => {
+  test('the activity form saves from its footer submit button and then leaves without asking', async () => {
     const { user } = open('/antrenamente/activitate');
     await openActivity(user);
     await user.type(screen.getByLabelText(tActivity('activity.field.kind')), 'Mers');
-    await user.type(screen.getByLabelText(tActivity('activity.field.minutes')), '30{Enter}');
+    const minutes = screen.getByLabelText<HTMLInputElement>(tActivity('activity.field.minutes'));
+    await user.type(minutes, '30');
+    // The save button sits in the sheet footer and belongs to the form through `form=`. A browser clicks the form's
+    // first submit button on Enter; user-event only looks inside the <form>, so the button is pressed here.
+    const submit = [...(minutes.form?.elements ?? [])].find((el) => (el as HTMLButtonElement).type === 'submit');
+    expect(submit).toBe(screen.getByRole('button', { name: t('action.save') }));
+    await user.click(submit as HTMLElement);
     expect(await screen.findByText(tActivity('activity.saved'))).toBeTruthy();
     expect(sent.activity).toBe(1);
     await user.click(leave());

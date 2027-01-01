@@ -14,10 +14,28 @@
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
-  padding: var(--space-4);
+}
+.coaching__section,
+.coaching__prep {
+  padding: var(--card-padding);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+/* A client is a row of the clients' card: dividers, not a card of its own. */
+.clients__row {
+  padding-block: var(--space-2);
+}
+.clients__row + .clients__row {
+  border-top: 1px solid var(--card-border);
+}
+.clients__tag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 .coaching__item {
   display: flex;
@@ -31,8 +49,7 @@
 }
 .coaching__meta,
 .coaching__actions,
-.coaching__status,
-.clients__nav {
+.coaching__status {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -65,7 +82,6 @@
 .clients__list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;

@@ -5,7 +5,7 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import { fakeTransfer } from '../fakes/transfer.ts';
-import { WIDTHS } from '../setup.tsx';
+import { BOTH_WIDTHS } from '../setup.tsx';
 import { importLabel, renderTransfer, resetTransfer, setOnline, toPreview } from './transfer-render.tsx';
 
 afterEach(async () => {
@@ -29,7 +29,7 @@ const previewRows = (): HTMLElement[] => {
     .filter((item) => item.parentElement === list);
 };
 
-describe.each(WIDTHS)('SCR-053 parity with the phone at %i px', (width) => {
+describe.each(BOTH_WIDTHS)('SCR-053 parity with the phone at %i px', (width) => {
   test('T-194 the CSV gives "Gata: 2" and the canonical importWorkouts payload', async () => {
     const transfer = fakeTransfer();
     const squat = transfer.seedExercise('Genuflexiuni');

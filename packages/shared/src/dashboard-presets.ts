@@ -14,28 +14,19 @@ export const PRESETS: Readonly<Record<PresetId, readonly Slot[]>> = {
     ['workout_start', 'M'],
     ['exercise_progress', 'L'],
     ['trainer_note', 'S'],
-    ['goals_summary', 'M'],
     ['water_today', 'S'],
   ],
   training: [
     ['workout_start', 'M'],
-    ['estimated_1rm', 'S'],
-    ['trainer_note', 'S'],
-    ['workout_calendar', 'M'],
     ['exercise_progress', 'L'],
-    ['food_today', 'M'],
-    ['goals_summary', 'M'],
-    ['water_today', 'S'],
+    ['trainer_note', 'S'],
   ],
   progress: [
     ['workout_calendar', 'M'],
     ['exercise_progress', 'L'],
     ['estimated_1rm', 'S'],
-    ['water_today', 'S'],
-    ['food_today', 'M'],
-    ['goals_summary', 'M'],
+    // A fixed widget (`removable: false`): a layout without it is refused when the editor saves it.
     ['workout_start', 'M'],
-    ['trainer_note', 'S'],
   ],
 };
 

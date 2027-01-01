@@ -3,7 +3,7 @@
 // on its own, so the workout section stays usable when this one fails (SCR-010 Error state).
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { EmptyState, LoadingState, readFailureText, ReadError } from '../../../ui-kit/index.ts';
+import { EmptyState, ListRow, LoadingState, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import type { FoodDay } from '@reps/domain-food/data';
 import { AddFoodMenu, DayTotalsLines, type FoodDayScreenProps } from './FoodDayScreen.tsx';
 import { EnergyLeft } from './EnergyLeft.tsx';
@@ -62,9 +62,11 @@ export function FoodDaySummary(props: FoodDaySummaryProps): ReactElement {
         <MacroTotals {...props} date={today} reloadKey={attempt} totals={load.day.totals} />
       ) : null}
       <AddFoodMenu {...props} date={today} items={props.addItems} variant={props.addVariant} />
-      <a className="link link--standalone" href={nav.href(nav.day(today))}>
-        {t('journal.seeDay')}
-      </a>
+      <ul className="list">
+        <li>
+          <ListRow to={nav.href(nav.day(today))} title={t('journal.seeDay')} />
+        </li>
+      </ul>
     </>
   );
 }

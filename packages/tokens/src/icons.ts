@@ -31,6 +31,7 @@ export const ICON_PATHS = {
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6',
   pencil: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5',
+  barcode: 'M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14',
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

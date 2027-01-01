@@ -187,7 +187,7 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
             ) : null}
             {Array.isArray(sessions) && sessions.length === 0 ? <p>{t('calendar.noLogged')}</p> : null}
             {Array.isArray(sessions) ? (
-              <ul className="strength__list">
+              <ul className="list">
                 {sessions.map((s) => (
                   <li key={s.id}>
                     <ListRow

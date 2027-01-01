@@ -26,6 +26,7 @@ import {
   Button,
   EmptyState,
   LineChart,
+  ListRow,
   readFailureText,
   type ChartPoint,
   ReadError,
@@ -36,10 +37,12 @@ import { useStrengthContext } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
 import { Loaded } from './loaded.tsx';
 
-const linkButton = (to: string, label: string) => (
-  <a className="btn btn--secondary" href={to}>
-    <span className="btn__label">{label}</span>
-  </a>
+const linkRow = (to: string, label: string) => (
+  <ul className="list">
+    <li>
+      <ListRow to={to} title={label} />
+    </li>
+  </ul>
 );
 
 /** F-094 and F-095: the day's amounts against the targets (`getNutrientTargets`, then SCR-011's own progress lines). */
@@ -52,7 +55,7 @@ export function NutrientsVsTargets(): ReactElement | null {
         targets.length === 0 ? (
           <>
             <EmptyState text={tWidgets('widgets.nutrients.empty')} />
-            {linkButton(ctx.nav.href(ctx.nav.goals()), tWidgets('widgets.nutrients.set'))}
+            {linkRow(ctx.nav.href(ctx.nav.goals()), tWidgets('widgets.nutrients.set'))}
           </>
         ) : (
           <TargetProgress {...ctx} date={ctx.today} reloadKey={0} />
@@ -157,7 +160,7 @@ export function RepeatRecent(): ReactElement | null {
 export function QuickEnergy(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
-  return linkButton(ctx.nav.href(ctx.nav.energy(ctx.today)), tWidgets('widgets.energy.action'));
+  return linkRow(ctx.nav.href(ctx.nav.energy(ctx.today)), tWidgets('widgets.energy.action'));
 }
 
 /** For a fixed layout (ADR-053), which has no choice of its own: the most recently trained exercise. */
@@ -303,7 +306,7 @@ export function RecentTrainerNotes(): ReactElement | null {
                     {tWidgets('widgets.notes.item', { author: note.authorName ?? note.authorEmail, body: note.body })}
                   </p>
                 ) : null}
-                {linkButton(ctx.nav.href(ctx.nav.session(sessionId)), tWidgets('widgets.notes.open'))}
+                {linkRow(ctx.nav.href(ctx.nav.session(sessionId)), tWidgets('widgets.notes.open'))}
               </li>
             ))}
           </ul>

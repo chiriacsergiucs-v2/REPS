@@ -142,7 +142,7 @@ export function QuestionnairePanel(props: QuestionnairePanelProps): ReactElement
   };
 
   return (
-    <section aria-labelledby="questionnaire-heading">
+    <section className="card" aria-labelledby="questionnaire-heading">
       <h2 id="questionnaire-heading">{t('coaching.questionnaire.heading')}</h2>
       {!online ? (
         <p>{t('client.offline')}</p>
@@ -214,7 +214,6 @@ export function QuestionnairePanel(props: QuestionnairePanelProps): ReactElement
           />
           <ChoiceGroup
             legend={t('coaching.questionnaire.weekday')}
-            appearance="radios"
             value={editor.weekday}
             options={WEEKDAYS.map((value) => ({ value, label: weekdayName(Number(value)) }))}
             onChange={(weekday) => change({ weekday })}

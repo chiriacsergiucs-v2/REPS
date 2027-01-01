@@ -6,6 +6,8 @@
 export const roTransfer = {
   'workouts.importOffer': 'Ai antrenamentele într-o foaie de calcul? Importă-le (CSV)',
   'workouts.importDismiss': 'Nu acum',
+  /** proposed here: the action of the import offer. */
+  'workouts.import': 'Importă',
 
   'import.title': 'Import din foaie de calcul (CSV)',
   'import.step': 'Pasul {n} din 5',

@@ -1,9 +1,10 @@
 // SCR-020 Workouts (F-018, F-019; screens.md): start or continue the one workout draft, the unconfirmed-draft card, and
 // the history of confirmed sessions, newest first. A second start while a draft exists opens SCR-029 (D-315).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { t } from '@reps/i18n';
+import { t, type MessageKey } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
-import { civilDateAt } from '@reps/shared/time';
+import { compareDecimals } from '@reps/shared/decimal';
+import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import {
   Button,
   EmptyState,
@@ -13,13 +14,19 @@ import {
   useDocumentTitle,
   ReadError,
 } from '../../../ui-kit/index.ts';
-import { sessionExerciseNames, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength/model';
+import {
+  convertLoad,
+  sessionExerciseNames,
+  weekdayOfDate,
+  type WorkoutDraft,
+  type WorkoutSession,
+} from '@reps/domain-strength/model';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import type { FinishStatusParts } from './finish-status.tsx';
-import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
+import { inputText, Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
-const PAGE = 20;
+const PAGE = 10;
 
 // UIAC-SCR020-03: the import offer (F-023) is dismissed per account on this device; a display preference, no journal
 // data (screens.md SCR-020 state ownership).
@@ -43,6 +50,20 @@ function dismissImportOffer(accountId: string): void {
 export interface WorkoutsLink {
   to: string;
   title: string;
+}
+
+/** "Luni, 7 dec.": the weekday tells two rows of the same exercises apart. */
+const dayTitle = (date: CivilDate, today: CivilDate): string =>
+  `${t(`schedule.weekday.${weekdayOfDate(date)}` as MessageKey)}, ${shortDate(date, today)}`;
+
+/** The heaviest set of the session as stored, compared in kilograms (BR-015). */
+function topLoad(session: WorkoutSession): string | null {
+  const kg = (s: WorkoutSession['sets'][number]) => convertLoad(s.loadValue, s.loadUnit, 'kg');
+  const top = session.sets.reduce<WorkoutSession['sets'][number] | null>(
+    (best, s) => (best === null || compareDecimals(kg(s), kg(best)) > 0 ? s : best),
+    null,
+  );
+  return top ? t('workouts.topLoad', { load: `${inputText(top.loadValue)} ${top.loadUnit}` }) : null;
 }
 
 export function WorkoutsScreen({
@@ -192,27 +213,8 @@ export function WorkoutsScreen({
         </Button>
       ) : null}
       <Problem text={message} />
-      {nav.importPath && offerShown && Array.isArray(sessions) && sessions.length > 0 ? (
-        <section className="strength__card" aria-labelledby="import-offer">
-          <h2 id="import-offer">
-            <a className="link" href={nav.href(nav.importPath)}>
-              {t('workouts.importOffer')}
-            </a>
-          </h2>
-          <Button
-            variant="text"
-            onPress={() => {
-              dismissImportOffer(accountId);
-              setOfferShown(false);
-              historyRef.current?.focus();
-            }}
-          >
-            {t('workouts.importDismiss')}
-          </Button>
-        </section>
-      ) : null}
       <nav aria-label={t('workouts.links')}>
-        <ul className="strength__list">
+        <ul className="list">
           {[
             nav.calendar ? { to: nav.href(nav.calendar()), title: t('workouts.calendar') } : null,
             routines,
@@ -229,31 +231,55 @@ export function WorkoutsScreen({
           )}
         </ul>
       </nav>
-      <h2 ref={historyRef} tabIndex={-1}>
-        {t('workouts.history')}
-      </h2>
-      {sessions === 'loading' ? <LoadingState rows={3} /> : null}
-      {sessions === 'failed' ? <ReadError text={t('error.generic')} onRetry={() => void reloadHistory()} /> : null}
-      {Array.isArray(sessions) && sessions.length === 0 ? <EmptyState text={t('workouts.empty')} /> : null}
-      {Array.isArray(sessions) && sessions.length > 0 ? (
-        <ul className="strength__list">
-          {sessions.slice(0, shown).map((s) => (
-            <li key={s.id}>
-              <ListRow
-                to={nav.href(nav.session(s.id))}
-                title={shortDate(s.sessionDate, today)}
-                meta={[sessionExerciseNames(s.sets), setsText(s.sets.length)].join(' · ')}
-                trailing={unread.has(s.id) ? <StatusTag tone="info" text={t('note.new')} /> : undefined}
-              />
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {moreFailed ? <p role="alert">{t('error.generic')}</p> : null}
-      {Array.isArray(sessions) && sessions.length > shown ? (
-        <Button variant="secondary" onPress={() => void showMore()}>
-          {moreFailed ? t('action.retry') : t('workouts.loadMore')}
-        </Button>
+      <section className="card" aria-labelledby="workouts-history">
+        <h2 id="workouts-history" className="card__title" ref={historyRef} tabIndex={-1}>
+          {t('workouts.history')}
+        </h2>
+        {sessions === 'loading' ? <LoadingState rows={3} /> : null}
+        {sessions === 'failed' ? <ReadError text={t('error.generic')} onRetry={() => void reloadHistory()} /> : null}
+        {Array.isArray(sessions) && sessions.length === 0 ? <EmptyState text={t('workouts.empty')} /> : null}
+        {Array.isArray(sessions) && sessions.length > 0 ? (
+          <ul className="list">
+            {sessions.slice(0, shown).map((s) => (
+              <li key={s.id}>
+                <ListRow
+                  to={nav.href(nav.session(s.id))}
+                  title={dayTitle(s.sessionDate, today)}
+                  meta={[sessionExerciseNames(s.sets), setsText(s.sets.length), topLoad(s)].filter(Boolean).join(' · ')}
+                  trailing={unread.has(s.id) ? <StatusTag tone="info" text={t('note.new')} /> : undefined}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {moreFailed ? <p role="alert">{t('error.generic')}</p> : null}
+        {Array.isArray(sessions) && sessions.length > shown ? (
+          <div className="btn-group btn-group--stack">
+            <Button variant="secondary" onPress={() => void showMore()}>
+              {moreFailed ? t('action.retry') : t('workouts.loadMore')}
+            </Button>
+          </div>
+        ) : null}
+      </section>
+      {nav.importPath && offerShown && Array.isArray(sessions) && sessions.length > 0 ? (
+        <div className="strength__card">
+          <p>{t('workouts.importOffer')}</p>
+          <div className="btn-group">
+            <a className="btn btn--secondary" href={nav.href(nav.importPath)}>
+              <span className="btn__label">{t('workouts.import')}</span>
+            </a>
+            <Button
+              variant="text"
+              onPress={() => {
+                dismissImportOffer(accountId);
+                setOfferShown(false);
+                historyRef.current?.focus();
+              }}
+            >
+              {t('workouts.importDismiss')}
+            </Button>
+          </div>
+        </div>
       ) : null}
       {summary}
       <ResumeOrDiscardDialog

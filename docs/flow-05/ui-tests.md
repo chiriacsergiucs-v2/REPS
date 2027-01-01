@@ -31,8 +31,8 @@ There is no camera test: camera scanning (F-015) is blocked and has no screen.
    `now` fixes the clock (ADR-013 tests use 2026-12-07 and 2026-12-08 from the test vectors).
 2. Queries: `getByRole`, `getByLabelText`, `getByText` only. A lint rule rejects `container.querySelector` and test ids
    in `tests/find-it/**` (FLOW 01 ER §K).
-3. Each find-it file runs every UIAC of its screen at both widths through `describe.each([390, 1280])`, unless a UIAC
-   names one width.
+3. Each find-it file runs every UIAC of its screen once, through `describe.each(WIDTHS)` (390 px). `BOTH_WIDTHS` is
+   only for a screen whose code branches on the width (SCR-053), unless a UIAC names one width (D-737).
 4. Text assertions use the Romanian copy through `t(key)` from the real key table, so a copy change updates the test,
    and a deleted key fails typecheck (ADR-014). Assertions that a word is **absent** (e.g. UIAC-SCR041-02) use literal
    Romanian words.
@@ -149,7 +149,7 @@ Totals and the AC coverage check are in `stage-report.md` › Validation evidenc
 
 ## 7. Responsive checks
 
-- Every find-it test runs at 390 and 1280 px (§ 2 rule 3). Screens with **two panes** at 1280 px (SCR-010, SCR-022,
+- A find-it test runs at 390 px; it runs at 1280 px too only where code branches on the width (§ 2 rule 3, D-737). Screens with **two panes** at 1280 px (SCR-010, SCR-022,
   SCR-023, SCR-030, SCR-042, SCR-044) assert that both pane headings are present and that the navigation is the rail
   (`navigation` landmark contains 4 links and no bottom bar test id is needed: the rail and bar are the same DOM; the
   width class is asserted through `matchMedia`).

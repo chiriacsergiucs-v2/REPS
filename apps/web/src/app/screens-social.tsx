@@ -44,7 +44,6 @@ function Screen({ routeId, params }: { routeId: string; params: Record<string, s
         accountId={account.id}
         groupId={group.value}
         requestHref={href(SOCIAL_PATHS.request)}
-        backHref={href(SOCIAL_PATHS.friends)}
         onLeft={toFriends}
       />
     </WithBack>

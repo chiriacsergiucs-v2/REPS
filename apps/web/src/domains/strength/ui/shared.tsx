@@ -3,6 +3,7 @@
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
 import { pluralText, shortDate } from '@reps/i18n';
 import { newUuid, pendingKey, runWithPending } from '@reps/backend';
+import { Icon } from '../../../ui-kit/index.ts';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import type { CivilMonth, IanaZone, Instant } from '@reps/shared/time';
@@ -123,6 +124,31 @@ export function Problem({ text }: { text: string | null }): ReactElement | null 
       {text}
     </p>
   ) : null;
+}
+
+/** The edit and delete controls of a set row: one pattern on the active workout and on a confirmed session. */
+export function SetActions(props: {
+  /** Accessible names: the action and the set it acts on. */
+  editName: string;
+  deleteName: string;
+  onEdit: () => void;
+  onDelete: () => void;
+}): ReactElement {
+  return (
+    <span className="strength__set-actions">
+      <button type="button" className="btn btn--text btn--icon" aria-label={props.editName} onClick={props.onEdit}>
+        <Icon name="pencil" />
+      </button>
+      <button
+        type="button"
+        className="btn btn--danger btn--icon"
+        aria-label={props.deleteName}
+        onClick={props.onDelete}
+      >
+        <Icon name="trash" />
+      </button>
+    </span>
+  );
 }
 
 /**

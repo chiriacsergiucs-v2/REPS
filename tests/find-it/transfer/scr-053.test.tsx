@@ -9,7 +9,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import type { CivilDate } from '@reps/shared/time';
 import { fakeTransfer } from '../fakes/transfer.ts';
-import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
+import { expectHeadingOutline, BOTH_WIDTHS } from '../setup.tsx';
 import { importLabel, renderTransfer, resetTransfer, setOnline, toPreview } from './transfer-render.tsx';
 import { rowName } from '../../row-name.ts';
 
@@ -34,7 +34,7 @@ const rowOf = (cell: string): HTMLElement => {
   return found;
 };
 
-describe.each(WIDTHS)('SCR-053 at %i px', (width) => {
+describe.each(BOTH_WIDTHS)('SCR-053 at %i px', (width) => {
   test('UIAC-SCR053-01 TV-024 day-first shows the original "03/04/2026" and "3 apr. 2026"', async () => {
     const transfer = fakeTransfer();
     transfer.seedExercise('Genuflexiuni');

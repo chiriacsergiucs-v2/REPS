@@ -143,12 +143,13 @@ export function WaterSection(props: FoodContext & { date: CivilDate; embedded?: 
   const amounts = uniqueNames((day?.entries ?? []).map((entry) => mlText(entry.amountMl)));
 
   const Frame = props.embedded ? 'div' : 'section';
-  const Title = props.embedded ? 'h3' : 'h2';
   return (
     <Frame className="food__section" {...(props.embedded ? {} : { 'aria-labelledby': 'food-water-title' })}>
-      <Title id="food-water-title" className={props.embedded ? 'visually-hidden' : 'food__section-title'}>
-        {t('food.water.title')}
-      </Title>
+      {props.embedded ? null : (
+        <h2 id="food-water-title" className="food__section-title">
+          {t('food.water.title')}
+        </h2>
+      )}
       {day && day.entries.length > 0 ? (
         <p className="food__totals">{t('food.water.total', { ml: mlText(day.totalMl) })}</p>
       ) : null}

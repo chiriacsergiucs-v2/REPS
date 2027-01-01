@@ -189,7 +189,7 @@ describe('counts on screen: one, a few, twenty or more', () => {
     const { user } = renderApp({ route: '/mancare/retete', account: CLIENT });
     await user.type(await screen.findByRole('textbox', { name: tRecipe('food.library.search') }), 'supa');
     await user.click(screen.getByRole('button', { name: tRecipe('food.library.searchAction') }));
-    await screen.findByRole('link', { name: 'Supa 20' });
+    await screen.findByRole('link', { name: /Supa 20/ });
     const text = document.body.textContent ?? '';
     for (const words of ['1 porție ·', '2 porții ·', '20 de porții ·']) expect(text).toContain(words);
   });

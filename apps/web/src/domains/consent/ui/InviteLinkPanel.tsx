@@ -40,7 +40,7 @@ export function InviteLinkPanel({ token, code, appRoot, invitationPath }: Invite
   return (
     <div className="consent__panel">
       <TextField label={t('invite.link')} value={link} onChange={() => undefined} readOnly multiline />
-      <div className="consent__actions">
+      <div className="btn-group btn-group--stack">
         <Button variant="secondary" onPress={() => void onCopy(link)}>
           {t('invite.copyLink')}
         </Button>
@@ -51,9 +51,11 @@ export function InviteLinkPanel({ token, code, appRoot, invitationPath }: Invite
         ) : null}
       </div>
       <TextField label={t('invite.code')} value={shown} onChange={() => undefined} readOnly />
-      <Button variant="secondary" onPress={() => void onCopy(shown)}>
-        {t('invite.copyCode')}
-      </Button>
+      <div className="btn-group btn-group--stack">
+        <Button variant="secondary" onPress={() => void onCopy(shown)}>
+          {t('invite.copyCode')}
+        </Button>
+      </div>
       {copyFailed ? (
         <p className="field__error" role="alert">
           {t('invite.copyFailed')}

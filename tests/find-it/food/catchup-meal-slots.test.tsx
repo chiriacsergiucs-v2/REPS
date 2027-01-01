@@ -98,6 +98,8 @@ const goOffline = async () => {
 const revisions = (food: FakeFood) => food.calls.filter((c) => c.name === 'reviseFoodEntry');
 const field = (n: number) => screen.getByRole('textbox', { name: tMeals('food.meals.renameField', { n: String(n) }) });
 const row = () => screen.getByRole('link', { name: /Iaurt/ });
+/** Entries are grouped under their meal: the meal is the name of the group that holds the row. */
+const mealOf = () => row().closest('section.food__group')?.getAttribute('aria-label');
 const panelName = tSlot('food.entry.slot.moveName', { name: 'Iaurt' });
 const dayTotal = () =>
   screen.getByText(t('food.day.total', { kcal: '150', entries: pluralText(t('food.entries', { n: '1' }), 1) }));
@@ -125,7 +127,7 @@ describe.each(WIDTHS)('Task 231 meal names at %i px', (width) => {
         slots: [{ label: 'Gustare' }, { label: 'Prânz' }],
       });
       expect(screen.getByText('Gustare · Prânz')).toBeTruthy();
-      await waitFor(() => expect(row().textContent).toContain('Gustare'));
+      await waitFor(() => expect(mealOf()).toBe('Gustare'));
       expectHeadingOutline();
     },
   );
@@ -231,8 +233,8 @@ describe.each(WIDTHS)('Task 204 meal and time at %i px', (width) => {
       await fillLabel(user);
       fireEvent.change(timeField(), { target: { value: '13:20' } });
       await user.click(saveEntry(t('food.form.saveTo', { meal: 'Prânz' })));
-      const link = await screen.findByRole('link', { name: /13:20 · Prânz/ });
-      expect(link).toBeTruthy();
+      const link = await screen.findByRole('link', { name: /13:20/ });
+      expect(link.closest('section.food__group')?.getAttribute('aria-label')).toBe('Prânz');
       expect([...food.entries.values()][0]).toMatchObject({ mealSlotId: S2, eatenAt: '2026-12-08T11:20:00.000Z' });
     },
   );
@@ -302,7 +304,7 @@ describe.each(WIDTHS)('Task 204 meal and time at %i px', (width) => {
     return { food, entry };
   };
   const openPanel = async (user: ReturnType<typeof open>['user']) => {
-    await waitFor(() => expect(row().textContent).toContain('Mic dejun'));
+    await waitFor(() => expect(mealOf()).toBe('Mic dejun'));
     await user.click(screen.getByRole('button', { name: t('food.entry.menu', { name: 'Iaurt' }) }));
     await user.click(screen.getByRole('menuitem', { name: tSlot('food.entry.slot.move') }));
     return within(screen.getByRole('group', { name: panelName }));
@@ -316,7 +318,7 @@ describe.each(WIDTHS)('Task 204 meal and time at %i px', (width) => {
     await user.dblClick(panel.getByRole('button', { name: 'Prânz' }));
     expect(await screen.findByText(tSlot('food.meals.slotSaved'))).toBeTruthy();
     expect(revisions(food)).toHaveLength(1);
-    await waitFor(() => expect(row().textContent).toContain('Prânz'));
+    await waitFor(() => expect(mealOf()).toBe('Prânz'));
     expect(food.entries.get(entry.id)).toMatchObject({ mealSlotId: S2, energyValue: '150' });
     expect(dayTotal()).toBeTruthy();
   });
@@ -333,7 +335,7 @@ describe.each(WIDTHS)('Task 204 meal and time at %i px', (width) => {
   test('a long press opens the move buttons without following the link', async () => {
     const { food } = withEntry();
     open(width, food);
-    await waitFor(() => expect(row().textContent).toContain('Mic dejun'));
+    await waitFor(() => expect(mealOf()).toBe('Mic dejun'));
     const link = row();
     fireEvent.pointerDown(link, { clientX: 5, clientY: 5 });
     expect(await screen.findByRole('group', { name: panelName }, { timeout: 2000 })).toBeTruthy();

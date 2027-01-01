@@ -3,10 +3,10 @@
 // shell's: it ends the session on this device and drops the account and every screen holding server data (no journal
 // data stays in memory, ADR-011); the device draft is kept (F-001 E2).
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { t, type MessageKey } from '@reps/i18n';
+import { t } from '@reps/i18n';
 import { ConfirmDialog, ListRow, ReadError } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
-import { AccountPanel } from './AccountPanel.tsx';
+import { AccountPanel, type AccountLink } from './AccountPanel.tsx';
 import { AppearanceSection } from './AppearanceSection.tsx';
 import { ConsentSection, type ConsentSectionProps } from './ConsentSection.tsx';
 import { RestAlertSetting } from './RestAlertSetting.tsx';
@@ -16,7 +16,7 @@ export interface AccountScreenProps {
   identity: IdentityData;
   /** The session's address, shown until the profile answers. */
   sessionEmail: string;
-  links: ReadonlyArray<{ to: string; labelKey: MessageKey }>;
+  links: ReadonlyArray<AccountLink>;
   /** Ends the session (C-ID-04) and leaves the screen; owned by the shell, which holds the session state. */
   onSignOut(): Promise<void>;
   /**
@@ -26,6 +26,8 @@ export interface AccountScreenProps {
   draftOnDevice?: () => Promise<boolean>;
   /** The admin dashboard's path; the row shows only when the database says the account is an admin (Task 694). */
   adminHref?: string;
+  /** The design generator's path: a developer tool, so its row shows to admins only. */
+  designHref?: string;
   /** The accent colour section (Task 228, F-124); absent when the shell does not pass it. */
   accentSection?: ReactNode;
   /** The end-of-rest signal switch; passed only when the rest timer (F-048) is enabled. */
@@ -39,7 +41,7 @@ export interface AccountScreenProps {
 export function AccountScreen(props: AccountScreenProps): ReactElement {
   const { identity, sessionEmail, links, onSignOut, draftOnDevice, consent, adminHref, accentSection, restAlert } =
     props;
-  const { onSetup } = props;
+  const { onSetup, designHref } = props;
   const [admin, setAdmin] = useState(false);
   const [warn, setWarn] = useState(false);
   const [email, setEmail] = useState<string | null>(sessionEmail || null);
@@ -78,7 +80,9 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
     };
   }, [identity, adminHref]);
 
-  const rows = admin && adminHref ? [...links, { to: adminHref, labelKey: 'account.admin' as MessageKey }] : links;
+  const rows: AccountLink[] = [...links];
+  if (admin && adminHref) rows.push({ to: adminHref, labelKey: 'account.admin', group: 'about' });
+  if (admin && designHref) rows.push({ to: designHref, labelKey: 'account.design', group: 'about' });
 
   return (
     <div className="screen account">
@@ -89,6 +93,7 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
       <AccountPanel
         email={email}
         links={rows}
+        settings={restAlert ? <RestAlertSetting /> : null}
         onSignOut={() =>
           void (async () => {
             if (signingOut.current) return; // a double press signs out once
@@ -111,7 +116,6 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
         {onSetup ? <ListRow title={t('onboarding.again')} onPress={onSetup} /> : null}
         <AppearanceSection />
         {accentSection}
-        {restAlert ? <RestAlertSetting /> : null}
         {consent ? <ConsentSection identity={identity} {...consent} /> : null}
       </AccountPanel>
       <ConfirmDialog

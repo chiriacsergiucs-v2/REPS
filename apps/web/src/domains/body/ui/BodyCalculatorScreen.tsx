@@ -102,7 +102,6 @@ export function BodyCalculatorScreen(): ReactElement {
         />
         <ChoiceGroup<ActivityFactor>
           legend={tS1('calc.effort')}
-          appearance="radios"
           value={form.activityFactor}
           options={ACTIVITY_FACTORS.map((factor) => ({ value: factor, label: tS1(`calc.effort.${factor}`) }))}
           onChange={(activityFactor) => edit({ activityFactor })}

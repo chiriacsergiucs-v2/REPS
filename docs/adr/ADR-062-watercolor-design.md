@@ -51,6 +51,11 @@ Washes and blur may drop frames on a mid-range phone: not verified on a device.
 
 Reversible: tokens and CSS. The default-surface migration is forward-only; a later one can set another value.
 
+## Amendment (owner, 2027-01-01): the Stitch design system leads
+
+The Stitch design system "Reps" overrides the older design-system artifact for layout and look; the rules are in
+`docs/design-system/watercolor-rules.md`, and accessibility wins where a drawn value fails WCAG 2.1 AA.
+
 ## Verification
 
 Contrast tests for every design and mode; find-it tests for the three screens; screenshots against the drawings.

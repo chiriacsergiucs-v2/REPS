@@ -13,8 +13,8 @@ import type { StoryContent } from '@reps/domain-food/model';
 const WIDTH = 1080;
 const MIN_HEIGHT = 1920;
 const PAD = 72;
-const TITLE_PX = 64;
-const BODY_PX = 44;
+const TITLE_PX = 96;
+const BODY_PX = 64;
 const LINE_GAP = 1.5;
 
 /** The picture's title and lines as text, for the preview's accessible name. */

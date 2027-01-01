@@ -299,10 +299,10 @@ through slots (render props). This keeps `domains.md` EN-1/EN-3 green (strength 
 
 ## 6. Back behaviour
 
-**UI-D22 (FLOW 09 RV3-007):** the in-app "Înapoi" control calls `history.back()` when the previous history entry is
-the screen's in-app parent route, and otherwise navigates to the parent with `replace: true`. It never pushes a new
-entry, so "Înapoi" followed by the system Back never reopens the child (SCR-014 → SCR-011, SCR-044 → SCR-042, SCR-045
-→ SCR-042, SCR-022 → SCR-020). The parent of each child route is its path prefix in section 2.
+**UI-D22 (FLOW 09 RV3-007; amended by the owner, 2027-01-01, UI audit F08/A2):** the in-app "Înapoi" control calls
+`history.back()` when there is a previous in-app history entry, so it returns to where the person came from; on a direct
+load it navigates to the screen's parent route with `replace: true`. It never pushes a new entry. The parent of each
+child route is its path prefix in section 2.
 
 | Situation | System Back / in-app "Înapoi" | Rule |
 | --- | --- | --- |
@@ -430,6 +430,6 @@ Every route in section 3 appears in the map; dashed arrows are dialogs (section 
 | UI-D04 | A dialog pushes one history entry; system Back closes it | Back leaves the route under the dialog | Phone users expect Back to close a sheet; no data is lost by accident | 85% | Yes |
 | UI-D05 | Four destinations: Jurnal (today hub), Mâncare, Antrenamente, Conexiuni; account in the top bar | Five items with a separate "Clienți" tab; a Jurnal tab with an inner switch | Fits 390 px without truncation (97.5 px per item); J-01 needs both first actions on the landing screen; one layout for both roles | 85% | Yes |
 | UI-D06 | URL paths are Romanian ASCII words; labels keep diacritics | English paths | Readable shared links for a Romanian UI (ADR-014); ASCII avoids percent-encoding | 85% | Yes |
-| UI-D22 | "Înapoi" = `history.back()` when the previous entry is the parent, else replace-navigate to the parent (FLOW 09 RV3-007) | A link that pushes the parent | A pushed entry makes system Back reopen the child | 85% | Yes |
+| UI-D22 | "Înapoi" = `history.back()` when there is an in-app previous entry, else replace-navigate to the parent (owner, 2027-01-01) | A link that pushes the parent | A pushed entry makes system Back reopen the child | 85% | Yes |
 | UI-D24 | Keep the label "Conexiuni" for the fourth destination (FLOW 09 RV3-027(c)) | The prototype's "Antrenori" [B:874] | One tab serves both the client's trainers and the trainer's clients | 75% | Yes |
 | UI-D25 | The invitation secret is read from the fragment once, held in memory and tab session storage, and the URL is replaced with `/invitatie` (FLOW 09 RV3-001) | Token in the path; token in `next` | D-410 puts the token in the fragment so it never reaches the host or logs; `next` would copy it into a query | 90% | Yes |

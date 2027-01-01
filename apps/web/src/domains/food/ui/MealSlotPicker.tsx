@@ -108,7 +108,6 @@ export function MealSlotPicker(props: MealSlotPickerProps): ReactElement | null 
     <div>
       <ChoiceGroup
         legend={tSlot('food.meals.slot')}
-        appearance="radios"
         disabled={busy}
         value={value}
         options={[

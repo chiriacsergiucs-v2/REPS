@@ -47,7 +47,7 @@ const emptyDraft = (journalDate: CivilDate, entryZone: string): EnergyOnlyDraft 
   route: 'energy_only',
   foodName: '',
   labelEnergyValue: '',
-  energyUnit: null,
+  energyUnit: 'kcal',
   wholePortionConfirmed: false,
   journalDate,
   entryZone,
@@ -243,7 +243,11 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
             label={t('food.energy.confirm')}
             checked={draft.wholePortionConfirmed}
             onChange={(wholePortionConfirmed) => !locked && update({ wholePortionConfirmed })}
-            {...(draft.wholePortionConfirmed ? {} : { hint: t('food.energy.confirmHint') })}
+            {...(problems.wholePortionConfirmed
+              ? showAll
+                ? { error: t(problems.wholePortionConfirmed) }
+                : { hint: t('food.energy.confirmHint') }
+              : {})}
           />
         </div>
         <TextField
@@ -252,6 +256,7 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
           value={draft.journalDate}
           readOnly={locked}
           onChange={(journalDate) => update({ journalDate })}
+          {...(showAll && problems.journalDate ? { error: t(problems.journalDate) } : {})}
         />
         {props.DetailsSlot ? (
           <props.DetailsSlot
@@ -269,20 +274,24 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
           />
         ) : null}
         <SaveStatus state={cycle.state} />
+        {/* A blocked press announces the problem; the field shows it, so this copy is not drawn twice. */}
         {notice ? (
-          <p role="alert" className="field__error">
+          <p role="alert" className={first && notice === problems[first] ? 'visually-hidden' : 'field__error'}>
             {t(notice)}
           </p>
         ) : null}
-        <Button
-          variant={cycle.conflict ? 'secondary' : 'primary'}
-          busy={cycle.state.kind === 'saving'}
-          onPress={onSave}
-          onBlockedPress={onBlocked}
-          {...(blockedReason !== undefined ? { blockedReason } : {})}
-        >
-          {t(entry ? 'action.saveChanges' : 'food.form.save')}
-        </Button>
+        {/* With the field errors on show, the reason under the button would repeat one of them. */}
+        <div className={showAll && first ? 'food__submit food__submit--errors' : 'food__submit'}>
+          <Button
+            variant={cycle.conflict ? 'secondary' : 'primary'}
+            busy={cycle.state.kind === 'saving'}
+            onPress={onSave}
+            onBlockedPress={onBlocked}
+            {...(blockedReason !== undefined ? { blockedReason } : {})}
+          >
+            {t(entry ? 'action.saveChanges' : 'food.form.save')}
+          </Button>
+        </div>
         {entry ? null : (
           <a className="link link--standalone" href={nav.href(nav.add({ date: dateOr(draft.journalDate, today) }))}>
             {t('food.add.label')}

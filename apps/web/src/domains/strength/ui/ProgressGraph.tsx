@@ -58,6 +58,11 @@ export function ProgressGraph({
             fill="none"
             points={nums.map((n, i) => `${x(i)},${y(n)}`).join(' ')}
           />
+          {(span === 0 ? [hi] : [hi, lo]).map((n) => (
+            <text key={n} className="strength__progress-value" x={0} y={y(n) - 8}>
+              {formatDecimal(String(n) as Decimal)}
+            </text>
+          ))}
           {nums.map((n, i) => (
             <circle key={plotted[i]?.point.sessionId} className="strength__progress-dot" cx={x(i)} cy={y(n)} r={4} />
           ))}
@@ -75,22 +80,25 @@ export function ProgressGraph({
           />
         ))}
       </div>
-      <table className="strength__progress-table" aria-labelledby="exercise-progress-title">
-        <thead>
-          <tr>
-            <th scope="col">{t('exerciseHistory.progressDate')}</th>
-            <th scope="col">{t('exerciseHistory.progressLoad')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {points.map((p) => (
-            <tr key={p.sessionId}>
-              <td>{shortDate(p.sessionDate, today)}</td>
-              <td>{loadText(p)}</td>
+      <details>
+        <summary>{t('exerciseHistory.progressTable')}</summary>
+        <table className="strength__progress-table" aria-labelledby="exercise-progress-title">
+          <thead>
+            <tr>
+              <th scope="col">{t('exerciseHistory.progressDate')}</th>
+              <th scope="col">{t('exerciseHistory.progressLoad')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {points.map((p) => (
+              <tr key={p.sessionId}>
+                <td>{shortDate(p.sessionDate, today)}</td>
+                <td>{loadText(p)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </section>
   );
 }

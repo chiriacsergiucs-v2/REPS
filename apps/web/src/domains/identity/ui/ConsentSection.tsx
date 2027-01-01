@@ -66,7 +66,7 @@ export function ConsentSection({
   };
 
   return (
-    <section className="account__consent" aria-labelledby="account-consent-title">
+    <section className="card account__consent" aria-labelledby="account-consent-title">
       <h2 id="account-consent-title">{t('account.consent.title')}</h2>
       {status === null && !onRetry ? <p>{t('state.loading')}</p> : null}
       {status === null && onRetry ? <ReadError text={t('account.consent.loadFailed')} onRetry={onRetry} /> : null}

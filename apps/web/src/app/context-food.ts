@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import type { FoodContext, FoodNav } from '../domains/food/index.ts';
 import { deviceZone } from '@reps/shared/time';
 import { FOOD_PATHS } from './routes-food.ts';
-import { href, useRouter } from './router.tsx';
+import { href, useRouter, goBack } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { useToday } from './use-today.ts';
 
@@ -47,12 +47,8 @@ export function useFoodContext(): FoodContext | null {
       goals: () => FOOD_PATHS.goals,
       href,
       go: (path, options) => navigate(path, options),
-      // UI-D22: back when the previous entry is the parent, otherwise replace with the parent; never push.
-      back: (parent) => {
-        const state = window.history.state as { repsPrev?: string } | null;
-        if (state?.repsPrev === parent) window.history.back();
-        else navigate(parent, { replace: true });
-      },
+      // UI-D22, the one rule of the router.
+      back: (parent) => goBack(parent, navigate),
     }),
     [navigate],
   );

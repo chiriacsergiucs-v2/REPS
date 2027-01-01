@@ -4042,6 +4042,15 @@
       "answer": "",
       "was": [],
       "sources": []
+    },
+    {
+      "number": 901,
+      "title": "The Android barcode reader of expo-camera (Google ML Kit) sends diagnostics and usage data to Google with no documented opt-out. Keep it, strip the uploader, or use another library?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Accept telemetry (owner, 2027-01-01): keep expo-camera as it is. The exception covers the ML Kit diagnostics only (https://developers.google.com/ml-kit/android-data-disclosure).",
+      "was": [],
+      "sources": []
     }
   ]
 }

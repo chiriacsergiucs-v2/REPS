@@ -13,6 +13,7 @@ export const roW6Food = {
   'food.mealTargets.carbs': 'carbohidrați {amount} g',
   'food.mealTargets.fat': 'grăsimi {amount} g',
   'food.mealTargets.energy': 'Energie (kcal)',
+  'food.mealTargets.open': 'Schimbă ținta unei mese',
   'food.mealTargets.save': 'Salvează ținta mesei',
   'food.mealTargets.saved': 'Ținta mesei a fost salvată.',
   'food.mealTargets.invalid':

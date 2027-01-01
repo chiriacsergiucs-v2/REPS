@@ -38,7 +38,7 @@ export async function readGoalsSummary(
 export type GoalsSummaryView = {
   /** Null without an own goal for the day; `fraction` is null without entries in the goal's unit. */
   energy: { fraction: number | null; figure: string; caption: string } | null;
-  macros: { macro: MacroKey; label: string; valueText: string; fraction: number }[];
+  macros: { macro: MacroKey; label: string; valueText: string; fraction: number; hasTarget: boolean }[];
 };
 
 /** F-093: the day's energy and the three macros against the person's own goal. */
@@ -63,6 +63,7 @@ export function goalsSummaryView({ goals, totals, macros }: GoalsSummaryRead, da
         label: tWidgets(`widgets.macro.${macro}`),
         valueText: target ? `${eaten} / ${formatDecimal(target)} g` : eaten,
         fraction: target && total !== null ? Number(total) / Number(target) : 0,
+        hasTarget: Boolean(target),
       };
     }),
   };

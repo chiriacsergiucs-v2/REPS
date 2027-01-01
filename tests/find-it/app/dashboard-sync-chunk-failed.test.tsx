@@ -59,7 +59,6 @@ describe.each(WIDTHS)('SCR-010 with a failed dashboard-sync chunk at %i px', (wi
       t('journal.workout.heading'),
       tWidgets('widgets.progress.title'),
       tWidgets('widgets.note.title'),
-      tWidgets('widgets.goals.title'),
       tWidgets('widgets.water.title'),
     ]);
     expect(screen.queryByRole('alert')).toBeNull();

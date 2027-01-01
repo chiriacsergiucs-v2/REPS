@@ -19,7 +19,7 @@ import {
 } from '../../domains/food/index.ts';
 import { strengthSeriesReads, type StrengthDay, type StrengthSeriesReads } from '../../domains/strength/index.ts';
 import {
-  Chip,
+  ChoiceGroup,
   EmptyState,
   LineChart,
   LoadingState,
@@ -190,11 +190,12 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
       <BackButton />
       <ScreenTitle>{t('charts.title')}</ScreenTitle>
       <p>{t('charts.intro')}</p>
-      <div role="group" aria-label={t('charts.range')} className="history__range">
-        {HISTORY_RANGES.map((days) => (
-          <Chip key={days} text={t(RANGE_KEY[days])} selected={days === range} onPress={() => choose(days)} />
-        ))}
-      </div>
+      <ChoiceGroup
+        legend={t('charts.range')}
+        value={String(range)}
+        options={HISTORY_RANGES.map((days) => ({ value: String(days), label: t(RANGE_KEY[days]) }))}
+        onChange={(days) => choose(Number(days) as HistoryRange)}
+      />
       <p aria-live="polite">
         {t('charts.period', { from: formatCivilDate(from, 'short'), to: formatCivilDate(today, 'short') })}
       </p>

@@ -109,6 +109,7 @@ export function SignInScreen(props: SignInScreenProps): ReactElement {
       <h1 id={titleId} tabIndex={-1} className="screen__title">
         {t('auth.title')}
       </h1>
+      <p className="signin__context">{t('auth.product')}</p>
       <SignInForm
         step={step}
         email={email}

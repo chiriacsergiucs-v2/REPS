@@ -113,13 +113,14 @@ describe.each(WIDTHS)('SCR-072 personal foods at %i px', (width) => {
     await user.click(saveButton());
     for (const key of [
       'food.personal.name.required',
-      'food.personal.energyUnit.required',
       'food.personal.energyValue.required_non_negative',
       'food.personal.proteinPerBasis.non_negative',
       'food.personal.invalid',
     ] as const) {
       expect(screen.getByText(t(key))).toBeTruthy();
     }
+    // The unit starts on kcal, so an untouched form has no unit to ask for; the database still refuses a missing one.
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'kcal' }).checked).toBe(true);
     expect((screen.getByRole('textbox', { name: t('food.personal.energyValue') }) as HTMLInputElement).value).toBe(
       '-1',
     );

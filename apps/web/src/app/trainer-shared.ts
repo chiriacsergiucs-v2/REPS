@@ -1,7 +1,7 @@
 // Shared by the trainer views composed in src/app (SCR-042, SCR-044, SCR-045; WP-059, WP-036, WP-055..WP-057): the
 // coaching feature switches and the text helpers they share. Their `data/` implementations are `AppData` entries
 // (`coaching`, `strengthTrainer`, `foodTrainer`; G-054).
-import { connectionLabel } from '../domains/consent/index.ts';
+import { connectionLabel } from '@reps/domain-consent';
 import { shortDate } from '@reps/i18n';
 
 /** Which coaching parts are on; each is also bound to its feature constant (RV2-016, UIAC-SCR042-06). */

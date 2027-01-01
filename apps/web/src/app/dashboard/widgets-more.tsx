@@ -14,14 +14,10 @@ import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import type { Uuid } from '@reps/shared/ids';
 import { addDays } from '@reps/shared/time';
-import {
-  foodSeriesReads,
-  RepeatEntryDialog,
-  TargetProgress,
-  type FoodEntry,
-  type SeriesDay,
-} from '../../domains/food/index.ts';
-import { EPLEY_MODEL, PlatesDialog, type Equipment, type Exercise } from '../../domains/strength/index.ts';
+import { foodSeriesReads, type FoodEntry, type SeriesDay } from '@reps/domain-food';
+import { RepeatEntryDialog, TargetProgress } from '../../domains/food/widgets.ts';
+import { EPLEY_MODEL, type Equipment, type Exercise } from '@reps/domain-strength';
+import { PlatesDialog } from '../../domains/strength/widgets.ts';
 import {
   Button,
   EmptyState,

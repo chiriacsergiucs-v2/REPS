@@ -25,6 +25,7 @@ import {
   ScreenTitle,
 } from '../ui-kit/index.ts';
 import { href } from './router.tsx';
+import { clientPath } from './routes-coaching.ts';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { clientLabel, coachingSwitches, dayText } from './trainer-shared.ts';
 
@@ -32,8 +33,6 @@ import { clientLabel, coachingSwitches, dayText } from './trainer-shared.ts';
 const ClientCycle = __FEATURE_F_140__
   ? lazySection(() => import('./ClientCycle.tsx').then((m) => m.ClientCycle))
   : null;
-
-export const clientPath = (relationshipId: string): string => `/conexiuni/client/${encodeURIComponent(relationshipId)}`;
 
 type Conn =
   | { status: 'loading' }

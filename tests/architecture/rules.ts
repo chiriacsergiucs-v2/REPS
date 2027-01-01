@@ -136,7 +136,8 @@ export function areaOf(path: string): Area {
 
 /** A domain's public entry: the package root (`@reps/domain-<d>`) or the web composition (EN-3). */
 const isIndex = (path: string) =>
-  /^apps\/web\/src\/domains\/[^/]+\/index\.tsx?$/.test(path) || /^packages\/domain-[^/]+\/src\/index\.ts$/.test(path);
+  /^apps\/web\/src\/domains\/[^/]+\/(?:index\.tsx?|widgets\.ts)$/.test(path) ||
+  /^packages\/domain-[^/]+\/src\/index\.ts$/.test(path);
 const describe = (i: Import) => `${i.from} imports '${i.specifier}'`;
 
 export type Violation = { rule: string; detail: string };

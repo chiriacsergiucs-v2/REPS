@@ -3,11 +3,11 @@
 // the relationship id; its chooser lists the clients that share what it reads. A disabled feature has no view and no
 // spec, so its code stays out of the build (T-201).
 import type { ReactElement } from 'react';
-import { MyClientsWidget } from '../../domains/consent/index.ts';
+import { MyClientsWidget } from '../../domains/consent/widgets.ts';
 import { t } from '@reps/i18n';
 import { tWidgets, type WidgetsKey } from '@reps/i18n/widgets';
 import type { WidgetRegistry, WidgetSpec } from '@reps/shared/dashboard';
-import { clientPath } from '../ClientPage.tsx';
+import { clientPath } from '../routes-coaching.ts';
 import { href } from '../router.tsx';
 import { useServices } from '../services.tsx';
 import type { WidgetView, WidgetViews } from './DashboardGrid.tsx';

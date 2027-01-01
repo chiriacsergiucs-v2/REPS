@@ -15,6 +15,7 @@ import type { Instant } from '@reps/shared/time';
 import { foodMealSlots } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood, type FakeFood } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS, type Width } from '../setup.tsx';
+import '../modules/food.ts';
 
 const DAY = '/mancare/2026-12-08';
 const S1 = '5107a000-0000-4000-8000-000000000001';

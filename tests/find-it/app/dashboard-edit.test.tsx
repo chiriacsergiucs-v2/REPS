@@ -20,6 +20,8 @@ import { fakeIdentity, type FakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, setOnline } from '../strength/strength-render.tsx';
+import '../modules/home.ts';
+import '../modules/strength.ts';
 
 beforeEach(() => {
   Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: new IDBFactory() });

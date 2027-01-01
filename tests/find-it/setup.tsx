@@ -1,6 +1,9 @@
 // Find-it harness (docs/flow-05/ui-tests.md §2; ADR-017): renders the bare app (real router and shell) at a phone or
-// desktop width, in a light or dark system theme, with a fixed clock and an optional signed-in account. Domain `data/`
-// fakes join the services as each domain lands (no domain data interface exists yet). Queries are by role, label and
+// desktop width, in a light or dark system theme, with a fixed clock and an optional signed-in account. The harness
+// itself holds no domain screen: a test imports the modules of the domains it covers (`./modules/*.ts`), which add
+// their screens, `data/` fakes and session hooks, so a change in one domain selects no test of another (Task 1062).
+// `./modules/all.ts` is the whole app, for tests that cross domains. A screen, section or `data/` method the test
+// reaches without its module fails the test, so nothing is left out unnoticed. Queries are by role, label and
 // visible text only (ESLint refuses selectors in tests/find-it). Every find-it test ends with the automated
 // accessibility check of the rendered screen (layer A, ui-tests.md §3 rule 5 and §4 A-01; T-191 in jsdom).
 import { clearPendingStore } from '@reps/backend';
@@ -8,17 +11,14 @@ import { cleanup, render, screen, type RenderResult } from '@testing-library/rea
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, beforeAll, expect } from 'vitest';
-import { App, preloadRouteChunks } from '../../apps/web/src/app/App.tsx';
+import { App } from '../../apps/web/src/app/App.tsx';
+import type { AppParts } from '../../apps/web/src/app/parts.tsx';
 import { href } from '../../apps/web/src/app/router.tsx';
 import type { Account, AppData } from '../../apps/web/src/app/services.tsx';
 import type { AccountId } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
-import { fakeCoaching, fakeTrainerReads } from './fakes/coaching.ts';
-import { fakeConsent } from './fakes/consent.ts';
-import { fakeFood } from './fakes/food.ts';
 import { fakeIdentity } from './fakes/identity.ts';
-import { fakeStrength } from './fakes/strength.ts';
-import { fakeTransfer } from './fakes/transfer.ts';
+import { buildData, buildHooks, buildParts, missing } from './registry.tsx';
 import { AXE_EXTRA_RULES, AXE_TAGS, describeViolations } from './axe-rules.ts';
 
 export type Width = 390 | 1280;
@@ -58,11 +58,7 @@ function mediaMatches(query: string, width: number, theme: 'light' | 'dark'): bo
   });
 }
 
-/** The trainer reads default to an empty in-memory fake (nothing readable), unless a test passes its own. */
-function defaultTrainerReads(data: Partial<AppData> | undefined): Pick<AppData, 'strengthTrainer' | 'foodTrainer'> {
-  const reads = fakeTrainerReads({ readable: () => false, nutritionReadable: () => false });
-  return { strengthTrainer: data?.strengthTrainer ?? reads.strength, foodTrainer: data?.foodTrainer ?? reads.food };
-}
+type Screen = NonNullable<AppParts['AdminRoute']>;
 
 /** A rendered app whose accessibility check has not run yet (reset by `renderApp`). */
 let unchecked = false;
@@ -94,10 +90,10 @@ export async function expectAccessible(): Promise<void> {
   expect(await axeViolations()).toEqual([]);
 }
 
-// The route chunks load on demand in the app (G-092); here they are loaded once per file before the first test, so a
-// screen renders in the same pass as in the tests written before the split. tests/ui/app/shell.test.tsx covers a
-// route whose chunk is still loading.
-beforeAll(() => preloadRouteChunks());
+// The route chunks load on demand in the app (G-092); here those of the registered modules are loaded once per file
+// before the first test, so a screen renders in the same pass as in the tests written before the split.
+// tests/ui/app/shell.test.tsx covers a route whose chunk is still loading.
+beforeAll(() => Promise.all(Object.values(buildParts()).map((part) => (part as Screen | undefined)?.preload?.())));
 
 // Registered when a test file imports this harness, so it runs before the setup file's unmount (hooks run in stack
 // order); a file whose own afterEach unmounts calls `expectAccessible` first. A failed check still unmounts, so it
@@ -108,6 +104,10 @@ afterEach(async () => {
   } finally {
     cleanup();
   }
+  // A test that reached a domain its modules do not give renders less than the app does: add the module.
+  const reached = [...missing];
+  missing.clear();
+  expect(reached, 'reached without its module (tests/find-it/modules)').toEqual([]);
 });
 
 export function renderApp(options: RenderAppOptions = {}): RenderResult & { user: UserEvent } {
@@ -121,24 +121,11 @@ export function renderApp(options: RenderAppOptions = {}): RenderResult & { user
     theme = 'light',
     clock,
   } = options;
-  const strength = options.data?.strength ?? fakeStrength();
-  const data: AppData = {
+  const data = buildData({
+    ...options.data,
     identity: options.data?.identity ?? fakeIdentity(),
-    food: options.data?.food ?? fakeFood(),
-    consent: options.data?.consent ?? fakeConsent(),
-    strength,
-    // The default transfer fake reads the same strength state (SCR-055's session list and export, G-038).
-    transfer: options.data?.transfer ?? fakeTransfer(strength),
-    coaching: options.data?.coaching ?? fakeCoaching({ me: CLIENT.id, role: 'client' }),
-    ...defaultTrainerReads(options.data),
-    ...(options.data?.signInLink ? { signInLink: options.data.signInLink } : {}),
-    ...(options.data?.activity ? { activity: options.data.activity } : {}),
-    ...(options.data?.setup ? { setup: options.data.setup } : {}),
-    ...(options.data?.zone ? { zone: options.data.zone } : {}),
-    ...(options.data?.saveFile ? { saveFile: options.data.saveFile } : {}),
-    ...(options.data?.checkClientVersion ? { checkClientVersion: options.data.checkClientVersion } : {}),
     resendPending: options.data?.resendPending ?? (async () => undefined),
-  };
+  });
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
   window.matchMedia = (query: string) =>
     ({
@@ -159,9 +146,10 @@ export function renderApp(options: RenderAppOptions = {}): RenderResult & { user
   const services = {
     now: () => (clock ? clock() : now) as Instant,
     data,
+    hooks: buildHooks(),
     ...(account === 'restore' ? {} : { account }),
   };
-  const result = render(<App services={services} />);
+  const result = render(<App parts={buildParts()} services={services} />);
   return { ...result, user };
 }
 

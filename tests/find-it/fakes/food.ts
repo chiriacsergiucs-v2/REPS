@@ -3,7 +3,7 @@
 // (BR-019), revisions (BR-020), soft delete and undo (D-342), copy lineage cleared for a deleted source (BR-014) and
 // the atomic energy-only replacement (BR-013). `offline` answers as the device does with no connection (D-345);
 // `dropAcks` stores the write and answers `unconfirmed`, as a lost acknowledgement does (D-317).
-import type { FoodData } from '../../../apps/web/src/domains/food/index.ts';
+import type { FoodData } from '@reps/domain-food';
 import {
   addDecimals,
   computePortionEnergy,
@@ -16,7 +16,7 @@ import {
   type Fast,
   type NutrientTarget,
   type WaterEntry,
-} from '../../../apps/web/src/domains/food/index.ts';
+} from '@reps/domain-food';
 import { MACRO_KEYS, multiplyDecimals, perBasisField, type DayMacros } from '@reps/domain-food/model';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';

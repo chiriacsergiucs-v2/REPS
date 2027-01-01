@@ -14,6 +14,7 @@ import { ActivityFileScreen } from '../../../apps/web/src/domains/transfer/ui/Ac
 import { ActivitySourceScreen } from '../../../apps/web/src/domains/transfer/ui/ActivitySourceScreen.tsx';
 import type { ActivityContext } from '../../../apps/web/src/domains/transfer/ui/activity-context.ts';
 import { axeViolations, expectHeadingOutline } from '../setup.tsx';
+import '../modules/transfer.ts';
 
 afterEach(async () => {
   expect(await axeViolations()).toEqual([]);

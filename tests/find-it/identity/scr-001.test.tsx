@@ -8,6 +8,10 @@ import { href } from '../../../apps/web/src/app/router.tsx';
 import { t } from '@reps/i18n';
 import { fakeIdentity, GOOD_CODE } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/identity.ts';
+import '../modules/coaching.ts';
+import '../modules/consent.ts';
+import '../modules/home.ts';
 
 const EMAIL = 'nou@example.test';
 const appPath = () => `${window.location.pathname}${window.location.search}`;

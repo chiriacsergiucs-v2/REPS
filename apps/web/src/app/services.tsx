@@ -17,45 +17,13 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { forgetSearches } from '../ui-kit/index.ts';
-import {
-  coachingData,
-  coachingQuestionnaire,
-  type CoachingData,
-  type CoachingQuestionnaire,
-} from '@reps/domain-coaching';
-import { consentData, type ConsentData } from '@reps/domain-consent';
-import { clearHeldInvitation, dismissAccepted } from '../domains/consent/widgets.ts';
-import {
-  foodData,
-  foodReferenceReads,
-  foodTrainerReads,
-  type FoodData,
-  type FoodTrainerReads,
-} from '@reps/domain-food';
-import {
-  identityData,
-  signInLinkData,
-  type IdentityData,
-  type Session,
-  type SignInLinkData,
-} from '@reps/domain-identity';
-import {
-  strengthData,
-  type ActivityServer,
-  strengthTrainerReads,
-  type StrengthData,
-  type StrengthTrainerReads,
-} from '@reps/domain-strength';
-import {
-  clearImportSession,
-  importSessionGeneration,
-  keepResentImports,
-  restoreSentImport,
-  transferData,
-  type TransferData,
-} from '@reps/domain-transfer';
+import type { CoachingData, CoachingQuestionnaire } from '@reps/domain-coaching';
+import type { ConsentData } from '@reps/domain-consent';
+import type { FoodData, FoodTrainerReads } from '@reps/domain-food';
+import type { IdentityData, Session, SignInLinkData } from '@reps/domain-identity';
+import type { ActivityServer, StrengthData, StrengthTrainerReads } from '@reps/domain-strength';
+import type { TransferData } from '@reps/domain-transfer';
 import type { SaveFile } from '../domains/transfer/index.ts';
-import { checkClientVersion, resendPendingCommands, type Send } from '@reps/backend';
 import { readCache } from '../platform/read-cache/index.ts';
 import type { AccountId } from '@reps/shared/ids';
 import type { SetupClients } from './setup-clients.ts';
@@ -95,46 +63,36 @@ export interface AppData {
   resendPending: (accountId: AccountId) => Promise<unknown>;
 }
 
+/**
+ * What one domain does as the session changes. The provider calls each in the order given; production's are in
+ * production-services.ts, a find-it test gives those of the domains it covers.
+ */
+export interface SessionHooks {
+  /** The account became null after someone was signed in, however the session ended. */
+  sessionDropped?: () => void;
+  /** There is no account (each time it becomes null, and at a launch without one). */
+  noAccount?: () => void;
+  /** The device's session was restored at launch; `accountId` is null when there is none. */
+  restored?: (restored: { accountId: AccountId | null; readOk: boolean }, data: AppData, live: () => boolean) => void;
+  signedIn?: (accountId: AccountId, data: AppData) => void;
+  /** A sign-out starts: before anything else of it. */
+  signingOut?: () => void;
+  /** Before the session ends: what of the leaving account's must go from the device. */
+  beforeSignOut?: (accountId: AccountId, data: AppData) => Promise<void>;
+  /** The sign-out is done, in the same update as the caller's navigation. */
+  signedOut?: () => void;
+}
+
 export interface AppServices {
   /** The signed-in account, null when signed out; `undefined` restores the device's session at launch. */
   account?: Account | null;
   /** The clock; tests fix it (ADR-013). */
   now: () => Instant;
   data: AppData;
+  hooks?: ReadonlyArray<SessionHooks>;
 }
 
-/**
- * D-427 at launch: resends the account's pending commands. G-075: an import resent and answered shows its result on
- * SCR-054 (held in memory), and its same-device draft is done with.
- */
-export async function resendAndKeep(accountId: AccountId, send?: Send): Promise<unknown> {
-  const generation = importSessionGeneration();
-  const report = await resendPendingCommands(accountId, send);
-  // Signed out while the resend was in flight: the account that left keeps nothing in memory or on the device.
-  if (report.ok && generation === importSessionGeneration())
-    keepResentImports(transferData, accountId, report.value.answers);
-  return report;
-}
-
-export const defaultData: AppData = {
-  identity: identityData,
-  signInLink: signInLinkData,
-  food: foodData,
-  consent: consentData,
-  strength: strengthData,
-  transfer: transferData,
-  coaching: coachingData,
-  questionnaire: coachingQuestionnaire,
-  strengthTrainer: strengthTrainerReads,
-  foodTrainer: foodTrainerReads,
-  checkClientVersion: () => checkClientVersion(),
-  resendPending: (accountId) => resendAndKeep(accountId),
-};
-
-export const defaultServices: AppServices = {
-  now: () => new Date().toISOString() as Instant,
-  data: defaultData,
-};
+const NO_HOOKS: ReadonlyArray<SessionHooks> = [];
 
 /** The value screens read: the session state and the actions that change it. */
 export interface SessionServices {
@@ -163,8 +121,9 @@ const ServicesContext = createContext<SessionServices>({
   restoring: false,
   updateRequired: false,
   expired: false,
-  now: defaultServices.now,
-  data: defaultData,
+  now: () => new Date().toISOString() as Instant,
+  // Outside a provider there is no data: every screen that reads it sits inside one.
+  data: {} as AppData,
   signedIn: () => undefined,
   signOut: async () => undefined,
   sessionEnded: () => undefined,
@@ -174,6 +133,7 @@ const toAccount = (session: Session): Account => ({ id: session.accountId, email
 
 export function ServicesProvider({ value, children }: { value: AppServices; children: ReactNode }): ReactElement {
   const restore = value.account === undefined;
+  const hooks = value.hooks ?? NO_HOOKS;
   const [account, setAccount] = useState<Account | null>(value.account ?? null);
   const [restoring, setRestoring] = useState(restore);
   const [expired, setExpired] = useState(false);
@@ -185,17 +145,18 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
     accountRef.current = account;
     // The invitation secret and the connected note end with a signed-in session, however it ends (P2-03); a secret
     // captured while signed out stays held until sign-in.
-    if (__FEATURE_F_020__ && account === null && wasSignedIn.current) clearHeldInvitation();
+    if (account === null && wasSignedIn.current) for (const hook of hooks) hook.sessionDropped?.();
     wasSignedIn.current = account !== null;
     // G-028: the last-loaded copies end with the session (sign-out, or a session that ended elsewhere).
     if (account === null) {
       readCache.clear();
-      clearImportSession();
+      for (const hook of hooks) hook.noAccount?.();
       forgetSearches();
     }
-  }, [account]);
+  }, [account, hooks]);
   useEffect(() => () => readCache.clear(), []); // the copies never outlive the app that loaded them
-  const { identity, resendPending, checkClientVersion: checkVersion, transfer } = value.data;
+  const data = value.data;
+  const { identity, resendPending, checkClientVersion: checkVersion } = data;
 
   useEffect(() => {
     if (!restore) return;
@@ -205,17 +166,9 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
       const session = restored.ok ? restored.value : null;
       setAccount(session ? toAccount(session) : null);
       setRestoring(false);
-      // G-133 (D-472): import records of an account that is no longer signed in go; the signed-in account's kept result
-      // of a resent import is shown again until it has been seen.
-      void transfer.purgeImportRecordsExcept(session ? session.accountId : null);
-      if (!session) {
-        // Ended while the page was closed: the tab's connected note names the trainer (P2-03).
-        if (__FEATURE_F_020__ && restored.ok) dismissAccepted();
-        return;
-      }
-      void transfer.readSentImport(session.accountId).then((kept) => {
-        if (live && kept.ok && kept.value) restoreSentImport(kept.value);
-      });
+      const accountId = session ? session.accountId : null;
+      for (const hook of hooks) hook.restored?.({ accountId, readOk: restored.ok }, data, () => live);
+      if (!session) return;
       // C-PL-05: the version check comes first; an unsupported build sends no command, so nothing is resent.
       void (checkVersion ? checkVersion() : Promise.resolve(null)).then((checked) => {
         if (!live) return;
@@ -226,15 +179,14 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
     return () => {
       live = false;
     };
-  }, [restore, identity, resendPending, checkVersion, transfer]);
+  }, [restore, identity, resendPending, checkVersion, data, hooks]);
 
   const signedIn = useCallback(
     (session: Session) => {
       setExpired(false);
       accountRef.current = toAccount(session);
       setAccount(accountRef.current);
-      // G-133 (D-472): an account that expired earlier in this tab leaves no import records to the next one.
-      void transfer.purgeImportRecordsExcept(session.accountId);
+      for (const hook of hooks) hook.signedIn?.(session.accountId, data);
       // D-427, C-PL-05: the version check first; then what this account left pending goes out.
       void (checkVersion ? checkVersion() : Promise.resolve(null)).then((checked) => {
         if (checked?.ok && !checked.value.supported) setUpdateRequired(true);
@@ -242,7 +194,7 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
         else if (accountRef.current?.id === session.accountId) void resendPending(session.accountId);
       });
     },
-    [checkVersion, resendPending, transfer],
+    [checkVersion, resendPending, data, hooks],
   );
   useEffect(
     () =>
@@ -261,14 +213,10 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
   const signOut = useCallback(
     async (after?: () => void) => {
       leaving.current = true;
-      // Bump the import-session generation first: a resend still in flight must not keep its result after the discards.
-      clearImportSession();
-      // G-075: the import draft holds journal data and is removed at sign-out (unlike the workout draft, D-453).
+      for (const hook of hooks) hook.signingOut?.();
       const leaver = accountRef.current;
       if (leaver) {
-        await value.data.transfer.discardImportDraft(leaver.id);
-        await value.data.transfer.discardSentImport(leaver.id);
-        await foodReferenceReads.forgetProfile(leaver.id); // age and sex leave the device (Task 933)
+        for (const hook of hooks) await hook.beforeSignOut?.(leaver.id, data);
         if (__FEATURE_F_052__) {
           try {
             window.localStorage.removeItem(trainingPlaceKey(leaver.id));
@@ -283,9 +231,10 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
       setExpired(false);
       setUpdateRequired(false);
       setAccount(null);
+      for (const hook of hooks) hook.signedOut?.();
       after?.();
     },
-    [identity, value.data.transfer],
+    [identity, data, hooks],
   );
 
   const sessionEnded = useCallback(() => {

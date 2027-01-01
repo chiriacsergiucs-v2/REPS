@@ -7,13 +7,15 @@ import type { Instant } from '@reps/shared/time';
 import type { Session } from '../../../apps/web/src/domains/identity/index.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/identity.ts';
+import '../modules/delete-food-data.ts';
 
 const hold = vi.hoisted(() => ({
   deletePlans: vi.fn(async () => ({ ok: true, value: { removed: 2 } })),
   deleteList: vi.fn(async () => ({ ok: true, value: { removed: 1 } })),
 }));
-vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
-  const food = await original<typeof import('../../../apps/web/src/domains/food/index.ts')>();
+vi.mock('@reps/domain-food', async (original) => {
+  const food = await original<typeof import('@reps/domain-food')>();
   return {
     ...food,
     foodPlans: { ...food.foodPlans, deletePlans: hold.deletePlans },

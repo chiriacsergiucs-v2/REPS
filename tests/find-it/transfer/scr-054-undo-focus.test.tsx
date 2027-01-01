@@ -11,6 +11,7 @@ import { keepSentImport } from '../../../apps/web/src/domains/transfer/index.ts'
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, WIDTHS } from '../setup.tsx';
 import { renderTransfer, resetTransfer } from './transfer-render.tsx';
+import '../modules/transfer.ts';
 
 const undo = vi.hoisted(() => ({ previewUndo: vi.fn(), undoImport: vi.fn() }));
 vi.mock('../../../apps/web/src/domains/transfer/index.ts', async (original) => ({

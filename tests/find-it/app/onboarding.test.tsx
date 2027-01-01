@@ -9,6 +9,9 @@ import type { SetupClients } from '../../../apps/web/src/app/setup-clients.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { fakeIdentity, type FakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/onboarding.ts';
+import '../modules/identity.ts';
+import '../modules/home.ts';
 
 function identity(seen: boolean): FakeIdentity {
   const fake = fakeIdentity();

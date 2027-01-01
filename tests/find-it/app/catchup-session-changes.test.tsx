@@ -13,6 +13,7 @@ import { ALEX, connection, fakeConsent } from '../fakes/consent.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/all.ts';
 
 const stored: Session = { accountId: CLIENT.id, email: CLIENT.email, expiresAt: '2027-01-07T10:00:00.000Z' as Instant };
 const HELD = 'reps.invitation';

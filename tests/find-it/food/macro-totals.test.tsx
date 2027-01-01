@@ -8,6 +8,8 @@ import { formatPercent, t } from '@reps/i18n';
 import type { Decimal } from '@reps/shared/decimal';
 import { fakeFood, type FakeFood } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
+import '../modules/home.ts';
 
 const DAY = '2026-12-08'; // the find-it clock is 2026-12-08, so SCR-010 shows this day
 const grams = (carbohydrate: string | null, protein: string | null, fat: string | null) => ({

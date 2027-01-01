@@ -13,6 +13,7 @@ import { fakeFood } from '../../find-it/fakes/food.ts';
 import { fakeIdentity } from '../../find-it/fakes/identity.ts';
 import { fakeStrength } from '../../find-it/fakes/strength.ts';
 import { fakeTransfer } from '../../find-it/fakes/transfer.ts';
+import { productionParts } from '../../../apps/web/src/app/production.tsx';
 
 const CLIENT = { id: '0b6a1e1c-6d1f-4b8e-9a51-3f3c1a2b4c5d' as AccountId, email: 'ana@example.test' };
 
@@ -47,7 +48,12 @@ describe('a slow route chunk', () => {
       transfer: fakeTransfer(strength),
       resendPending: async () => undefined,
     } as unknown as AppData;
-    render(<App services={{ account: CLIENT, now: () => '2026-12-08T10:00:00.000Z' as Instant, data }} />);
+    render(
+      <App
+        parts={productionParts}
+        services={{ account: CLIENT, now: () => '2026-12-08T10:00:00.000Z' as Instant, data }}
+      />,
+    );
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(screen.queryByText(t('state.loading'))).toBeNull();
 

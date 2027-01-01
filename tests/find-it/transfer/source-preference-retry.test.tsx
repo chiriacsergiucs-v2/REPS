@@ -14,6 +14,7 @@ import type { StoredActivity } from '@reps/domain-transfer/model';
 import { ActivitySourceScreen } from '../../../apps/web/src/domains/transfer/ui/ActivitySourceScreen.tsx';
 import type { ActivityContext } from '../../../apps/web/src/domains/transfer/ui/activity-context.ts';
 import { axeViolations } from '../setup.tsx';
+import '../modules/transfer.ts';
 
 beforeEach(() => clearPendingStore());
 

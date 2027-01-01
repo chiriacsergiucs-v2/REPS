@@ -4,6 +4,7 @@ import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { tPlan } from '@reps/i18n/food-plan';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/food.ts';
 
 const hold = vi.hoisted(() => ({ plans: [] as unknown[], savePlan: vi.fn() }));
 vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {

@@ -8,6 +8,7 @@ import type { CatalogProduct, PersonalFood } from '@reps/domain-food';
 import { ok } from '@reps/shared/result';
 import { catalogReads, foodFavourites, foodPersonalFoods } from '../../../apps/web/src/domains/food/index.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 afterEach(() => {
   vi.unstubAllGlobals();

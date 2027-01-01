@@ -16,7 +16,7 @@ import {
   type FoodPlanDays,
   type PlanDayItem,
   type PlanDayKind,
-} from '../../domains/food/index.ts';
+} from '@reps/domain-food';
 import {
   Button,
   ChoiceGroup,

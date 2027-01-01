@@ -10,6 +10,7 @@ import { err, ok } from '@reps/shared/result';
 import { foodRecipes } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS, type Width } from '../setup.tsx';
+import '../modules/food.ts';
 
 afterEach(() => {
   vi.restoreAllMocks();

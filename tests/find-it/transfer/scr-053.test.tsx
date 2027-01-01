@@ -12,6 +12,7 @@ import { fakeTransfer } from '../fakes/transfer.ts';
 import { expectHeadingOutline, BOTH_WIDTHS } from '../setup.tsx';
 import { importLabel, renderTransfer, resetTransfer, setOnline, toPreview } from './transfer-render.tsx';
 import { rowName } from '../../row-name.ts';
+import '../modules/transfer.ts';
 
 afterEach(async () => {
   setOnline(true);

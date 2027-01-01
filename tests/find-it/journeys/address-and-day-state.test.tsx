@@ -7,6 +7,7 @@ import { err, ok } from '@reps/shared/result';
 import { href } from '../../../apps/web/src/app/router.tsx';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/all.ts';
 
 const reads = vi.hoisted(() => ({ getDailySeries: vi.fn(), getNutrientSeries: vi.fn() }));
 vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => ({

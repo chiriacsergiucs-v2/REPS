@@ -11,6 +11,7 @@ import type { CivilDate } from '@reps/shared/time';
 import { mealIdeasReads } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const DAY = '2026-12-08' as CivilDate;
 const ROUTE = `/mancare/idei?data=${DAY}`;

@@ -3,7 +3,7 @@
 // 390 and 1280 px with the in-memory fakes.
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { addSet, newDraft } from '../../../apps/web/src/domains/strength/index.ts';
+import { addSet, newDraft } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
@@ -16,6 +16,12 @@ import { fakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
 import { importLabel, renderTransfer, resetTransfer, toPreview } from '../transfer/transfer-render.tsx';
+import '../modules/identity.ts';
+import '../modules/strength.ts';
+import '../modules/transfer.ts';
+import '../modules/coaching.ts';
+import '../modules/client-food.ts';
+import '../modules/food.ts';
 
 afterEach(async () => {
   await resetCoaching();

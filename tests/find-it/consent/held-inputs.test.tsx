@@ -10,6 +10,7 @@ import { InvitationScreen } from '../../../apps/web/src/domains/consent/ui/Invit
 import { connection, fakeConsent, invitation, TOKEN } from '../fakes/consent.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/consent.ts';
 
 describe('SCR-032 already_connected start', () => {
   test('reads the preview, names the trainer, links the sharing screen and offers no Accept', async () => {

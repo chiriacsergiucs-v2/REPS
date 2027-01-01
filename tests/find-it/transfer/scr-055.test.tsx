@@ -9,6 +9,8 @@ import { fakeStrength } from '../fakes/strength.ts';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, setOnline } from '../strength/strength-render.tsx';
+import '../modules/transfer.ts';
+import '../modules/strength.ts';
 
 afterEach(async () => {
   setOnline(true);

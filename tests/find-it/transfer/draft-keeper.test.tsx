@@ -5,6 +5,7 @@ import { t } from '@reps/i18n';
 import { updateWizard } from '@reps/domain-transfer';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { chooseFile, chooseFormat, csvFile, renderTransfer, resetTransfer } from './transfer-render.tsx';
+import '../modules/transfer.ts';
 
 afterEach(resetTransfer);
 

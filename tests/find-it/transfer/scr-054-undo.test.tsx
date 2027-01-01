@@ -16,6 +16,7 @@ import type { TransferContext } from '../../../apps/web/src/domains/transfer/ind
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { renderTransfer, resetTransfer, setOnline } from './transfer-render.tsx';
+import '../modules/transfer.ts';
 
 const undo = vi.hoisted(() => ({ previewUndo: vi.fn(), undoImport: vi.fn() }));
 vi.mock('../../../apps/web/src/domains/transfer/index.ts', async (original) => ({

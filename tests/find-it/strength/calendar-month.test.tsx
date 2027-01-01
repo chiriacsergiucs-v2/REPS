@@ -9,6 +9,7 @@ import type { CalendarDay } from '../../../apps/web/src/domains/strength/index.t
 import { pluralText } from '../../../apps/web/src/domains/strength/ui/shared.tsx';
 import { fakeStrength } from '../fakes/strength.ts';
 import { renderStrength, resetStrength } from './strength-render.tsx';
+import '../modules/strength.ts';
 
 afterEach(resetStrength);
 

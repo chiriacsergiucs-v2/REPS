@@ -4,6 +4,9 @@ import { afterEach, describe, expect, test } from 'vitest';
 import type { Instant } from '@reps/shared/time';
 import { clientRoute, must, renderTrainer, resetCoaching, trainerWorld } from '../coaching/coaching-render.tsx';
 import { WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
+import '../modules/coaching.ts';
+import '../modules/client-food.ts';
 
 afterEach(resetCoaching);
 

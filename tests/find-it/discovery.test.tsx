@@ -10,6 +10,8 @@ import { err, ok } from '@reps/shared/result';
 import { ENABLED_FEATURES } from '../../apps/web/src/app/features.ts';
 import { recallSearch, rememberSearch } from '../../apps/web/src/ui-kit/index.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from './setup.tsx';
+import './modules/discovery.ts';
+import './modules/identity.ts';
 
 const P = 'bb000000-0000-4000-8000-000000000002';
 const EDITOR = '/cont/profil-antrenor';

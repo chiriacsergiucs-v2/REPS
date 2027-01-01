@@ -16,6 +16,8 @@ import './app/dashboard/dashboard.css';
 import './ui-kit/designs.css';
 import { App } from './app/App.tsx';
 import { FrameRefusal, isFramed } from './app/FrameGuard.tsx';
+import { productionParts } from './app/production.tsx';
+import { defaultServices } from './app/production-services.ts';
 import { registerServiceWorker } from './app/pwa/update.ts';
 import { applyAppearance } from './platform/appearance/index.ts';
 import { setupPlatform } from './platform/setup.ts';
@@ -29,6 +31,8 @@ applyAppearance();
 const container = document.getElementById('root');
 if (container) {
   const framed = isFramed(window);
-  createRoot(container).render(<StrictMode>{framed ? <FrameRefusal /> : <App />}</StrictMode>);
+  createRoot(container).render(
+    <StrictMode>{framed ? <FrameRefusal /> : <App parts={productionParts} services={defaultServices} />}</StrictMode>,
+  );
   if (!framed) registerServiceWorker();
 }

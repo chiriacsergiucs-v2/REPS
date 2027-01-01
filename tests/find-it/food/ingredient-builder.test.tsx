@@ -13,6 +13,7 @@ import { err, ok } from '@reps/shared/result';
 import { foodPersonalFoods, foodRecipes } from '../../../apps/web/src/domains/food/index.ts';
 import { VoiceInput } from '../../../apps/web/src/domains/food/ui/VoiceInput.tsx';
 import { axeViolations, CLIENT, renderApp } from '../setup.tsx';
+import '../modules/food.ts';
 
 afterEach(() => {
   vi.restoreAllMocks();

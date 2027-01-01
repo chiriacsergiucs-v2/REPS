@@ -12,6 +12,7 @@ import { newDraft, addSet } from '../../../apps/web/src/domains/strength/index.t
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT } from '../setup.tsx';
 import { renderStrength, resetStrength } from './strength-render.tsx';
+import '../modules/strength.ts';
 
 vi.mock('../../../apps/web/src/domains/strength/index.ts', async (original) => ({
   ...(await original<Record<string, unknown>>()),

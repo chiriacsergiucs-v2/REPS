@@ -5,6 +5,8 @@ import { t } from '@reps/i18n';
 import { RestAlertSetting } from '../../../apps/web/src/domains/identity/ui/RestAlertSetting.tsx';
 import { useRestEndSignal } from '../../../apps/web/src/domains/strength/ui/useRestEndSignal.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/strength.ts';
+import '../modules/identity.ts';
 
 const vibrate = vi.fn();
 const endRest = () => renderHook(() => useRestEndSignal(1_000, 1_000));

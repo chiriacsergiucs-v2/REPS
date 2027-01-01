@@ -11,6 +11,7 @@ import { err, ok } from '@reps/shared/result';
 import type { Instant } from '@reps/shared/time';
 import { fakeIdentity, type FakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/identity.ts';
 
 const stored = { accountId: CLIENT.id, email: CLIENT.email, expiresAt: '2027-01-07T10:00:00.000Z' as Instant };
 const root = document.documentElement;

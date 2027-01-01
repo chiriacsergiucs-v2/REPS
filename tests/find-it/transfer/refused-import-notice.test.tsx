@@ -6,6 +6,7 @@ import { clearImportSession, restoreSentImport } from '../../../apps/web/src/dom
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, WIDTHS } from '../setup.tsx';
 import { renderTransfer, resetTransfer } from './transfer-render.tsx';
+import '../modules/transfer.ts';
 
 afterEach(async () => {
   await resetTransfer();

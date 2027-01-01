@@ -8,6 +8,7 @@ import { fakeStrength } from '../fakes/strength.ts';
 import { WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, setOnline } from './strength-render.tsx';
 import { rowName } from '../../row-name.ts';
+import '../modules/strength.ts';
 
 afterEach(async () => {
   setOnline(true);

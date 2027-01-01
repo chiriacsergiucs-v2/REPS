@@ -10,7 +10,8 @@ import { tWidgets } from '../../../packages/i18n/src/ro-widgets.ts';
 import { Estimated1RM, RepeatRecent } from '../../../apps/web/src/app/dashboard/widgets-more.tsx';
 import { ClientLastSession } from '../../../apps/web/src/app/dashboard/widgets-trainer.tsx';
 import { RouterProvider } from '../../../apps/web/src/app/router.tsx';
-import { defaultData, ServicesProvider, type AppData } from '../../../apps/web/src/app/services.tsx';
+import { defaultData } from '../../../apps/web/src/app/production-services.ts';
+import { ServicesProvider, type AppData } from '../../../apps/web/src/app/services.tsx';
 import { ToastProvider } from '../../../apps/web/src/ui-kit/index.ts';
 import { TRAINER, trainerWorld } from '../coaching/coaching-render.tsx';
 import { fakeFood } from '../fakes/food.ts';
@@ -18,6 +19,8 @@ import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT } from '../setup.tsx';
 import { ZONE } from '../strength/strength-render.tsx';
+import '../modules/coaching.ts';
+import '../modules/home.ts';
 
 const NOW = '2026-12-08T10:00:00.000Z' as Instant;
 

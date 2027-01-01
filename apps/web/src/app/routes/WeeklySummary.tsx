@@ -8,13 +8,13 @@
 import { useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { addDays, type CivilDate, mondayOf, parseCivilDate } from '@reps/shared/time';
-import { foodSeriesReads, foodWeekReads, type FoodSeriesReads, type FoodWeekReads } from '../../domains/food/index.ts';
+import { foodSeriesReads, foodWeekReads, type FoodSeriesReads, type FoodWeekReads } from '@reps/domain-food';
 import {
   strengthSeriesReads,
   strengthWeekReads,
   type StrengthSeriesReads,
   type StrengthWeekReads,
-} from '../../domains/strength/index.ts';
+} from '@reps/domain-strength';
 import { Button, EmptyState, ScreenTitle, HeroImage } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { useRouter } from '../router.tsx';

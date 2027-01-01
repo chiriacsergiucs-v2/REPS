@@ -11,6 +11,7 @@ import { err, ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS, type Width } from '../setup.tsx';
+import '../modules/food.ts';
 
 const hold = vi.hoisted(() => ({ savePlan: vi.fn(), readWeekSchedule: vi.fn() }));
 const SLOTS = [
@@ -20,7 +21,7 @@ const SLOTS = [
 ] as const;
 const RECIPE = 'cccccccc-1111-4000-8000-000000000001';
 
-vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
+vi.mock('@reps/domain-food', async (original) => {
   const answer = (value: unknown) => async () => ({ ok: true, value });
   return {
     ...(await original<Record<string, unknown>>()),
@@ -44,7 +45,7 @@ vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
     },
   };
 });
-vi.mock('../../../apps/web/src/domains/strength/index.ts', async (original) => ({
+vi.mock('@reps/domain-strength', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   backendScheduleServer: { readWeekSchedule: hold.readWeekSchedule },
 }));

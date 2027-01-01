@@ -14,6 +14,7 @@ import { fakeCoaching, note } from '../fakes/coaching.ts';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { appPath, renderStrength, resetStrength, setOnline } from './strength-render.tsx';
+import '../modules/strength.ts';
 
 afterEach(async () => {
   setOnline(true);

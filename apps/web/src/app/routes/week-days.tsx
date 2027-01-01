@@ -4,8 +4,8 @@ import { weekDayName, weekSessionStats, weekSessionTitle } from '@reps/app-core/
 import { useEffect, useState, type ReactElement } from 'react';
 import { LOCALE, pluralText, t } from '@reps/i18n';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { formatDayTotals, type FoodSeriesReads, type SeriesDay } from '../../domains/food/index.ts';
-import type { StrengthData, StrengthDay, StrengthSeriesReads, WorkoutSession } from '../../domains/strength/index.ts';
+import { formatDayTotals, type FoodSeriesReads, type SeriesDay } from '@reps/domain-food';
+import type { StrengthData, StrengthDay, StrengthSeriesReads, WorkoutSession } from '@reps/domain-strength';
 import { readFailureText, ReadError, type Load } from '../../ui-kit/index.ts';
 
 const number = (n: number): string => new Intl.NumberFormat(LOCALE).format(n);

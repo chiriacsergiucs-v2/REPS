@@ -16,6 +16,8 @@ import { CLIENT, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
 
 import { vi } from 'vitest';
+import '../modules/home.ts';
+import '../modules/strength.ts';
 vi.mock('../../../apps/web/src/app/dashboard/client-home-more.tsx', () => {
   throw new Error('the chunk did not load');
 });

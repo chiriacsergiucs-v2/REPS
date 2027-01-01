@@ -20,6 +20,9 @@ import {
   mapColumns,
   resetTransfer,
 } from '../transfer/transfer-render.tsx';
+import '../modules/all.ts';
+import '../modules/strength.ts';
+import '../modules/coaching.ts';
 
 const series = vi.hoisted(() => ({ getDailySeries: vi.fn(), getNutrientSeries: vi.fn() }));
 vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => ({

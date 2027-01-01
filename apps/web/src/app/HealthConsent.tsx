@@ -15,7 +15,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { consentStatus, latestConsent, type HealthConsent } from '../domains/identity/index.ts';
+import { consentStatus, latestConsent, type HealthConsent } from '@reps/domain-identity';
 import { readCache } from '../platform/read-cache/index.ts';
 import { useRouter } from './router.tsx';
 import { PATHS } from './routes.ts';

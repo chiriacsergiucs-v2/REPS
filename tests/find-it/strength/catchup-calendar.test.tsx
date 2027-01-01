@@ -6,6 +6,7 @@ import { t } from '@reps/i18n';
 import { err } from '@reps/shared/result';
 import { fakeStrength } from '../fakes/strength.ts';
 import { renderStrength, resetStrength } from './strength-render.tsx';
+import '../modules/strength.ts';
 
 afterEach(async () => {
   await resetStrength();

@@ -2,12 +2,7 @@
 // as the SQL functions (revision checks, D-426 already_confirmed, D-347 delete_session_instead); the device draft
 // part is an in-memory draft port, and the real `createStrengthData` logic runs on top (finish, retry, prefill).
 import { exerciseRecords } from '@reps/domain-strength';
-import {
-  createStrengthData,
-  findSameName,
-  type StrengthData,
-  type StrengthServer,
-} from '../../../apps/web/src/domains/strength/index.ts';
+import { createStrengthData, findSameName, type StrengthData, type StrengthServer } from '@reps/domain-strength';
 import type {
   CalendarDay,
   Equipment,
@@ -17,8 +12,8 @@ import type {
   RestTimer,
   WorkoutDraft,
   WorkoutSession,
-} from '../../../apps/web/src/domains/strength/index.ts';
-import type { DraftPort } from '../../../apps/web/src/domains/strength/index.ts';
+} from '@reps/domain-strength';
+import type { DraftPort } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';

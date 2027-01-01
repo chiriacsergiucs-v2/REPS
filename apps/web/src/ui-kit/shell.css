@@ -410,3 +410,15 @@ main.screen {
   background: var(--brand-tint);
   color: var(--brand);
 }
+
+/* A small count or state pill. */
+.badge {
+  align-self: flex-start;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+  color: var(--ink);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+}

@@ -67,6 +67,7 @@ export type CommandName =
   | 'food_set_meal_target'
   // food personal foods (Task 141, C-FO-60)
   | 'food_save_personal_food'
+  | 'food_delete_personal_food'
   | 'food_save_serving'
   // food catalog issue report (Task 333, C-FO-48)
   | 'food_report_catalog_issue'

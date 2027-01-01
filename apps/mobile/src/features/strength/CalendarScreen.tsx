@@ -204,6 +204,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
             {sessions.status === 'ready'
               ? sessions.value.map((s) => (
                   <ListRow
+                    icon="dumbbell"
                     key={s.id}
                     title={s.routineName ?? sessionExerciseNames(s.sets)}
                     subtitle={[

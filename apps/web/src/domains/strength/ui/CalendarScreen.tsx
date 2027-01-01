@@ -199,6 +199,7 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
                 {sessions.map((s) => (
                   <li key={s.id}>
                     <ListRow
+                      icon="dumbbell"
                       to={nav.href(nav.session(s.id))}
                       title={s.routineName ?? sessionExerciseNames(s.sets)}
                       meta={[

@@ -547,7 +547,13 @@ section.strength__superset {
   font-weight: 700;
   white-space: nowrap;
 }
-/* Program de antrenament: a dot before the day's type, always beside its words. */
+/* Program de antrenament: the day's type as a badge with a dot, always in words. */
+.strength li[data-daytype] .row__meta {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+}
 .strength li[data-daytype] .row__meta::before {
   content: '';
   display: inline-block;

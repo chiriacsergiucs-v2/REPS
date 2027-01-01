@@ -8,67 +8,22 @@
       "licence": "MIT (LICENSE-everything-claude-code in .claude/agents/)",
       "path": "agents",
       "agents": [
-        "a11y-architect",
         "build-error-resolver",
         "code-reviewer",
         "database-reviewer",
-        "doc-updater",
         "planner",
         "pr-test-analyzer",
         "react-reviewer",
         "security-reviewer",
-        "silent-failure-hunter",
-        "tdd-guide"
+        "silent-failure-hunter"
       ],
       "omitted": {
         "e2e-runner": "browser E2E is paused (G-124); the agent installs a global npm tool, needs a Vercel AI Gateway key for its agent steps, and quarantines flaky tests with test.fixme/test.skip, which the repository forbids (operating-model §5, QG-20)",
         "typescript-reviewer": "overlaps code-reviewer; its commands name Jest and Next.js, this repository uses Vitest",
-        "all others": "language- and domain-specific agents that do not fit this stack; the practice register keeps the agent set small and curated (operating-model §8, row I)"
-      },
-      "repository rules win": {
-        "a11y-architect": "the one accessibility agent (accessibility-tester removed as duplicate, owner 2027-01-01); QG-16 wins where it differs (pointer targets 24 x 24 CSS px, SC 2.5.8, not 44 x 44; SC 2.4.11 is Focus Not Obscured, not focus appearance); it has Write and Edit, so it changes UI only inside a build or feature package"
-      }
-    },
-    {
-      "source": "https://github.com/VoltAgent/awesome-claude-code-subagents",
-      "path": "categories/04-quality-security",
-      "sha": "d58092e",
-      "licence": "MIT (LICENSE-voltagent in .claude/agents/)",
-      "agents": ["architect-reviewer", "debugger", "gdpr-ccpa-compliance", "performance-engineer"],
-      "omitted": {
-        "security-auditor": "overlaps security-reviewer",
-        "code-reviewer": "overlaps the vendored code-reviewer",
-        "all others": "do not fit this stack"
-      }
-    },
-    {
-      "source": "https://github.com/VoltAgent/awesome-claude-code-subagents",
-      "path": "categories/02-language-specialists",
-      "sha": "d58092e",
-      "licence": "MIT (LICENSE-voltagent in .claude/agents/)",
-      "agents": ["expo-react-native-expert", "typescript-pro"],
-      "omitted": {
-        "all others": "do not fit this stack"
-      }
-    },
-    {
-      "source": "https://github.com/VoltAgent/awesome-claude-code-subagents",
-      "path": "categories/07-specialized-domains",
-      "sha": "d58092e",
-      "licence": "MIT (LICENSE-voltagent in .claude/agents/)",
-      "agents": ["fitness-app-architect"],
-      "omitted": {
-        "all others": "do not fit this stack"
-      }
-    },
-    {
-      "source": "https://github.com/VoltAgent/awesome-claude-code-subagents",
-      "path": "categories/05-data-ai",
-      "sha": "d58092e",
-      "licence": "MIT (LICENSE-voltagent in .claude/agents/)",
-      "agents": ["postgres-pro"],
-      "omitted": {
-        "all others": "do not fit this stack"
+        "all others": "language- and domain-specific agents that do not fit this stack; the practice register keeps the agent set small and curated (operating-model §8, row I)",
+        "a11y-architect": "removed by the owner 2027-01-01: not in the ai-config skeleton and no skill calls it",
+        "doc-updater": "removed by the owner 2027-01-01: not in the ai-config skeleton and no skill calls it",
+        "tdd-guide": "removed by the owner 2027-01-01: not in the ai-config skeleton and no skill calls it"
       }
     },
     {
@@ -79,16 +34,6 @@
       "agents": ["ux-microcopy-reviewer"],
       "omitted": {
         "all others": "do not fit this stack"
-      }
-    },
-    {
-      "source": "https://github.com/msitarzewski/agency-agents",
-      "path": "engineering",
-      "sha": "dca2ec4",
-      "licence": "MIT (LICENSE-agency-agents in .claude/agents/)",
-      "agents": ["engineering-i18n-engineer"],
-      "omitted": {
-        "all others": "off-stack or overlap vendored agents and skills; files carry no tools or model front matter, so each would inherit every tool"
       }
     }
   ]

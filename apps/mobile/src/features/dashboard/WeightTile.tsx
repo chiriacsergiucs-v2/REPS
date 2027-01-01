@@ -1,6 +1,7 @@
-// The body-weight tile of the journal (web: routes/WeightTile.tsx): the weight saved in the body profile, without a trend
-// (only one value is stored). While reading, on a failed read or with none saved it draws nothing.
-import { bodyProfileData } from '@reps/domain-body';
+// The body-weight tile of the journal (web: routes/WeightTile.tsx): the newest saved weight, with the change against a
+// week ago once one is that old. While reading, on a failed read or with none saved it draws nothing.
+import { weightTileTrend } from '@reps/app-core/today-tiles';
+import { bodyProfileData, weightTrend } from '@reps/domain-body';
 import { formatDecimal } from '@reps/i18n';
 import { tS1 } from '@reps/i18n/screens-s1';
 import type { AccountId } from '@reps/shared/ids';
@@ -9,13 +10,17 @@ import { useCallback } from 'react';
 import { useLoad } from '../useLoad.ts';
 
 export function WeightTile({ accountId }: { accountId: AccountId }) {
-  const [profile] = useLoad(useCallback(() => bodyProfileData.getProfile({ accountId }), [accountId]));
-  if (profile.status !== 'ready' || !profile.value?.weightKg) return null;
+  const [weights] = useLoad(useCallback(() => bodyProfileData.listWeights({ accountId }), [accountId]));
+  if (weights.status !== 'ready') return null;
+  const shown = weightTrend(weights.value, new Date());
+  if (!shown) return null;
+  const trend = weightTileTrend(shown.latest.weightKg, shown.previous?.weightKg);
   return (
     <StatTile
       label={tS1('today.weight')}
-      value={formatDecimal(profile.value.weightKg)}
+      value={formatDecimal(shown.latest.weightKg)}
       unit={tS1('today.weight.unit')}
+      {...(trend ? { trend } : {})}
     />
   );
 }

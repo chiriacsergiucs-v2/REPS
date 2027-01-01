@@ -16,6 +16,7 @@ import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { ActivityFactor } from '../model/body-stats.ts';
 import type { Measurement, MeasurementError, MeasurementInput } from '../model/measurement.ts';
+import type { BodyWeight } from '../model/weight.ts';
 import type { BodyProfile, BodyProfileError, BodyProfileInput } from '../model/profile.ts';
 
 export type BodyCommandOptions = { operationId: OperationId; accountId: AccountId };
@@ -50,6 +51,8 @@ export interface BodyProfileData {
   ): Promise<Result<BodyProfile, CommandError<BodyProfileError>>>;
   /** The body profile of the signed-in account; null when there is none or no current health consent. */
   getProfile(input: { accountId: AccountId }): Promise<Result<BodyProfile | null, ReadError>>;
+  /** The dated weights of the signed-in account; empty without current health consent. */
+  listWeights(input: { accountId: AccountId }): Promise<Result<BodyWeight[], ReadError>>;
   /** Removes the body profile for good; also without consent. */
   deleteAllProfile(opts: BodyCommandOptions): BodyResult<{ removed: number }>;
 }
@@ -120,6 +123,19 @@ export const bodyProfileData: BodyProfileData = {
       // The stored scale may carry trailing zeros; the factor must read as one of the five.
       activityFactor: decimal(row.activityFactor) as ActivityFactor | null,
     });
+  },
+  async listWeights({ accountId }) {
+    const rows = await queryAll<BodyWeight & { clientId: AccountId }>(
+      'body_weights',
+      'id,clientId:client_id,weightKg:weight_kg::text,recordedAt:recorded_at',
+      'id',
+    );
+    if (!rows.ok) return err(readError(rows.error));
+    return ok(
+      rows.value
+        .filter((row) => row.clientId === accountId)
+        .map(({ weightKg, recordedAt }) => ({ weightKg: canonicalDecimal(weightKg), recordedAt })),
+    );
   },
   deleteAllProfile(opts) {
     return retryCommand<{ removed: number }, MeasurementError>(DELETE_PROFILE, {}, opts.operationId);

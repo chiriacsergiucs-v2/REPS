@@ -14,6 +14,7 @@ import { FEATURE_F_017, FEATURE_F_018, FEATURE_F_073, FEATURE_F_109, FEATURE_F_1
 import { HISTORY_HREF, TODAY_HREF, WEEKLY_HREF } from '../routes.ts';
 import { QuestionnairePrompt } from './QuestionnairePrompt.tsx';
 import { TrainerAccess } from './TrainerAccess.tsx';
+import { VolumeTile } from './VolumeTile.tsx';
 import { WeightTile } from './WeightTile.tsx';
 import { useAccountGuard } from '../ui.tsx';
 import { DashboardHost } from './Host.tsx';
@@ -41,6 +42,7 @@ export function JournalScreen() {
         // Daily Command Center (ADR-053).
         defaults={HOME_DEFAULT}
       />
+      {FEATURE_F_018 ? <VolumeTile accountId={guard.accountId} /> : null}
       {FEATURE_F_141 ? <WeightTile accountId={guard.accountId} /> : null}
       {FEATURE_F_073 ? <QuestionnairePrompt accountId={guard.accountId} /> : null}
       <TrainerAccess />

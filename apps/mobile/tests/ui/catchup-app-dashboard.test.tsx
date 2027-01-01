@@ -44,7 +44,7 @@ jest.mock('@reps/domain-consent', () => ({
   ...jest.requireActual('@reps/domain-consent'),
   consentData: new Proxy({}, { get: (_t, name: string) => (mockConsent as Record<string, unknown>)[name] }),
 }));
-const mockFood = { getFoodDay: jest.fn() };
+const mockFood = { getFoodDay: jest.fn(), getGoals: jest.fn(async () => ({ ok: true, value: [] })) };
 jest.mock('@reps/domain-food', () => ({
   ...jest.requireActual('@reps/domain-food'),
   foodData: new Proxy({}, { get: (_t, name: string) => (mockFood as Record<string, unknown>)[name] }),

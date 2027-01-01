@@ -1,7 +1,7 @@
 // Tasks 919 and 917 (planning/test-gaps.md): TopBar and NavBar (names, roles, states), the tab press and reselect of the
-// signed-in shell, hiding while the Android keyboard is open, and the Outline tab marker on the current tab.
+// signed-in shell, hiding while the Android keyboard is open, and the floating bar with no edge marker.
 import { t } from '@reps/i18n';
-import { themes, type ThemeId } from '@reps/tokens';
+import type { ThemeId } from '@reps/tokens';
 import { NavBar, ThemeProvider, TopBar, type NavItem } from '@reps/ui-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
@@ -91,19 +91,8 @@ describe('NavBar', () => {
     expect(remove).toHaveBeenCalledTimes(2);
   });
 
-  it.each([
-    ['dark-outline', themes['dark-outline'].colors.brand],
-    ['light-outline', themes['light-outline'].colors.focus],
-  ] as const)('on %s the marker shows on the current tab only', async (themeId, color) => {
+  it.each(['dark-outline', 'dark-solid'] as const)('on %s the bar floats, with no edge marker', async (themeId) => {
     await themed(<NavBar items={items()} />, themeId);
-    const marks = (name: string) => screen.getByRole('tab', { name }).queryAll((node) => flat(node).height === 4);
-    expect(marks('Jurnal')).toHaveLength(1);
-    expect(flat(marks('Jurnal')[0] as TestInstance).backgroundColor).toBe(color);
-    expect(marks('Mâncare')).toHaveLength(0);
-  });
-
-  it('a glass theme draws no edge marker', async () => {
-    await themed(<NavBar items={items()} />, 'dark-glass');
     expect(screen.getByRole('tab', { name: 'Jurnal' }).queryAll((node) => flat(node).height === 4)).toHaveLength(0);
   });
 });

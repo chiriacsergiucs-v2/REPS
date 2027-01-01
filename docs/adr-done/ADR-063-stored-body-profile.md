@@ -1,7 +1,7 @@
 # ADR-063 Stored body profile and screening flag
 
 - **Status:** Accepted (owner, 2027-01-01)
-- **Tasks:** 1048. **Relates to:** ADR-009 (authorization in the database), ADR-010 (operation ids), ADR-025 (additive
+- **Tasks:** 1056. **Relates to:** ADR-009 (authorization in the database), ADR-010 (operation ids), ADR-025 (additive
   owner-only tables), ADR-028 and ADR-044 (health consent), ADR-059 (body domain).
 
 ## Problem
@@ -31,6 +31,6 @@ Keeping the answers on the device only was not chosen (owner decision 4).
 
 ## Consequences
 
-- The privacy notice has a line for the profile. Legal 60 records what is not confirmed: purpose, notice wording, consent
+- The privacy notice has a line for the profile. Legal 61 records what is not confirmed: purpose, notice wording, consent
   scope, screening answers and the missing age check.
 - The stored age does not advance by itself; no screen edits the profile after the wizard.

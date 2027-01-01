@@ -217,7 +217,7 @@ describe.each(WIDTHS)('Task 204 meal and time at %i px', (width) => {
     await user.type(screen.getByRole('textbox', { name: t('food.form.portion') }), '150');
   };
   const timeField = () => screen.getByLabelText(tSlot('food.entry.time'));
-  const saveEntry = () => screen.getByRole('button', { name: t('food.form.save') });
+  const saveEntry = (name = t('food.form.save')) => screen.getByRole('button', { name });
 
   test.each(['light', 'dark'] as const)(
     'T-194 T-198 "add to a meal" chooses that meal; the entry shows its time and meal (%s)',
@@ -230,7 +230,7 @@ describe.each(WIDTHS)('Task 204 meal and time at %i px', (width) => {
       expect(((await chooseSlot()) as HTMLInputElement).checked).toBe(true);
       await fillLabel(user);
       fireEvent.change(timeField(), { target: { value: '13:20' } });
-      await user.click(saveEntry());
+      await user.click(saveEntry(t('food.form.saveTo', { meal: 'Prânz' })));
       const link = await screen.findByRole('link', { name: /13:20 · Prânz/ });
       expect(link).toBeTruthy();
       expect([...food.entries.values()][0]).toMatchObject({ mealSlotId: S2, eatenAt: '2026-12-08T11:20:00.000Z' });
@@ -246,6 +246,8 @@ describe.each(WIDTHS)('Task 204 meal and time at %i px', (width) => {
     fireEvent.change(timeField(), { target: { value: '03:30' } });
     await user.click(saveEntry());
     expect(await screen.findByText(tSlot('food.entry.time.skipped'))).toBeTruthy();
+    // The field is far above the button: it takes the focus, which also scrolls to it.
+    expect(document.activeElement).toBe(timeField());
     expect(food.calls.filter((c) => c.name === 'saveFoodEntry')).toHaveLength(0);
   });
 

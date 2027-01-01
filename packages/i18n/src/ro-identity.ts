@@ -66,10 +66,8 @@ export const roIdentity = {
   // Appearance (Task 694, ADR-031): per device, for everyone.
   'account.appearance.title': 'Aspect',
   'appearance.design': 'Temă',
-  'appearance.design.reps': 'Reps',
-  'appearance.design.quiet-luxury': 'Quiet Luxury',
-  'appearance.design.liquid-glass': 'Liquid Glass',
-  'appearance.design.dark-titanium': 'Dark Titanium',
+  'appearance.design.barbat': 'Bărbat',
+  'appearance.design.femeie': 'Femeie',
   'appearance.mode': 'Mod',
   'appearance.mode.system': 'Sistem',
   'appearance.mode.light': 'Luminos',
@@ -82,11 +80,12 @@ export const roIdentity = {
   'appearance.glassOff': 'Suprafața de sticlă este oprită de administrator.',
   // Accent colour (Task 228, F-124): the copy of the UI-173 drawing (SCR-097).
   'account.theme.accent': 'Culoare de accent',
-  'account.theme.accent.brand': 'Verde',
-  'account.theme.accent.accent': 'Roșu',
+  'account.theme.accent.brand': 'Albastru',
+  'account.theme.accent.accent': 'Indigo',
   'account.theme.accent.fresh': 'Turcoaz',
-  // Under a catalogue theme the three colours are not green, red and turquoise.
-  'account.theme.accent.numbered': 'Accent {n}',
+  'account.theme.accent.femeie.brand': 'Roz',
+  'account.theme.accent.femeie.accent': 'Violet',
+  'account.theme.accent.femeie.fresh': 'Verde',
   // Admin dashboard (Task 694, ADR-031): defaults and a limit for every device.
   'account.admin': 'Administrare',
   'account.design': 'Generator de design (previzualizare)',

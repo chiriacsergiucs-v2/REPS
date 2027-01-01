@@ -292,7 +292,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
     text does not mention whether the email exists.
   - UIAC-SCR001-03: Given `next=https://evil.example/`, When sign-in succeeds, Then the app opens `/jurnal`.
   - UIAC-SCR001-04: Given a new account, When sign-in succeeds, Then the setup wizard opens as a sheet; When it is
-    skipped or closed, Then it is recorded as seen and no preset or profile is written (J-01, Task 1048; revision
+    skipped or closed, Then it is recorded as seen and no preset or profile is written (J-01, Task 1056; revision
     2027-01-01, owner decision).
   - UIAC-SCR001-05: Given a signed-out visitor at 390 and 1280 px, When SCR-001 shows, Then the link "Am un cod de
     invitație" is found; When it is followed and sign-in succeeds, Then the heading "Cod de invitație" (SCR-031) is

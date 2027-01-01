@@ -724,6 +724,15 @@
     },
     {
       "number": 60,
+      "title": "Plus Jakarta Sans and Inter are bundled under the SIL Open Font License 1.1: whether the shipped licence and copyright notices are sufficient is not confirmed",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2027-01-01",
+      "note": "Owner decision 2027-01-01: OFL-1.1 allowed (ADR-062). A warning only; it blocks no work."
+    },
+    {
+      "number": 61,
       "title": "Setup wizard stores sex, age, height and weight and derives calorie targets (health data): purpose, notice wording, consent scope, health screening answers and the missing age check are not confirmed",
       "status": "open",
       "was": [],

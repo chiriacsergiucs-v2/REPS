@@ -1,7 +1,7 @@
 // Appearance on the phone (Task 721, ADR-031 point 7, ADR-032): the mode (system, light, dark) and the surface (outline,
 // glass, solid) the person chose on THIS device, the native counterpart of apps/web/src/platform/appearance. The choice is kept
 // in AsyncStorage under one key of the device-store namespace and never sent anywhere. A device with no choice uses the
-// defaults ("system and outline", ADR-031 point 7 as amended by ADR-055). The admin defaults (`identity_app_settings`, read by getAppSettings
+// defaults ("system and solid", ADR-031 point 7 as amended by ADR-062). The admin defaults (`identity_app_settings`, read by getAppSettings
 // after sign-in) are cached on the device like the web does and read at launch, so the first frame never waits for the
 // network; any error or offline read keeps the cache or the fallback. `glassAllowed: false` and a phone that asks for
 // reduced transparency (iOS; absent on Android) turn glass into solid (ADR-055). The result picks one of the six token themes
@@ -47,7 +47,7 @@ export function parseChoice(raw: string | null): AppearanceChoice {
     return {
       mode: isMode(record.mode) ? record.mode : null,
       surface: isSurface(record.surface) ? record.surface : null,
-      ...(design && design !== 'reps' ? { design } : {}),
+      ...(design && design !== 'barbat' ? { design } : {}),
     };
   } catch {
     return NO_CHOICE;
@@ -237,7 +237,7 @@ export function AppearanceProvider({
     <AppearanceContext.Provider value={value}>
       <ThemeProvider
         themeId={resolveThemeId(choice, effective, systemDark, reduced)}
-        design={choice.design ?? 'reps'}
+        design={choice.design ?? 'barbat'}
         blur={blur}
         accent={accent}
       >

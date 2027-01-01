@@ -4,6 +4,7 @@
 // to "not stated on label" (D-305). The four modes share one form: new, edit (C-FO-02), copy (C-FO-12, D-340) and
 // replace an energy-only entry (C-FO-05, BR-013).
 import { useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
+import { portionMacros } from '@reps/app-core/food-picked';
 import { t, type MessageKey } from '@reps/i18n';
 import {
   afterDialogClosed,
@@ -55,6 +56,7 @@ import {
   UNITS,
   BASES,
 } from './shared.ts';
+import { PickedFood } from './PickedFood.tsx';
 import { ProductFacts } from './ProductFacts.tsx';
 import { NutriScoreBadge } from './CatalogSearch.tsx';
 import { EnergyOnlyScreen } from './EnergyOnlyScreen.tsx';
@@ -190,6 +192,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   };
   // The catalog product the form is filled from: given by the route, or picked in the search tab.
   const [product, setProduct] = useState(props.product);
+  const [mealLabel, setMealLabel] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState(false);
   const [ownTab, setOwnTab] = useState<string>('manual');
   const tabs: ReadonlyArray<AddTab> =
@@ -407,6 +410,22 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       {mode.kind === 'replace' && source.kind === 'ready' ? (
         <p className="food__notice">{t('food.form.replaces', { date: shortDate(source.entry.journalDate, today) })}</p>
       ) : null}
+      {props.DetailsSlot && !sourceMissing ? (
+        <props.DetailsSlot
+          accountId={accountId}
+          online={online}
+          value={details}
+          onChange={(next) => {
+            if (locked) return;
+            setDirty(true);
+            setTimeError(undefined);
+            setDetails(next);
+          }}
+          readOnly={locked}
+          timeError={timeError}
+          onMealLabel={setMealLabel}
+        />
+      ) : null}
       {tabs.length > 0 ? (
         <ChoiceGroup
           legend={tFoodMarks('food.add.legend')}
@@ -516,6 +535,15 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
             }}
           />
         </div>
+      ) : null}
+      {!sourceMissing && tab === 'manual' && (product || portionMacros(draft).length > 0) ? (
+        <PickedFood
+          draft={draft}
+          measure={measure}
+          energy={preview}
+          locked={locked}
+          onPortion={(portionQuantity) => update({ portionQuantity })}
+        />
       ) : null}
       {!sourceMissing && tab === 'manual' ? (
         <form
@@ -667,21 +695,6 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
               onChange={(journalDate) => update({ journalDate })}
             />
           </div>
-          {props.DetailsSlot ? (
-            <props.DetailsSlot
-              accountId={accountId}
-              online={online}
-              value={details}
-              onChange={(next) => {
-                if (locked) return;
-                setDirty(true);
-                setTimeError(undefined);
-                setDetails(next);
-              }}
-              readOnly={locked}
-              timeError={timeError}
-            />
-          ) : null}
           <SaveStatus state={cycle.state} />
           {blockedNotice ? (
             <p role="alert" className="field__error">
@@ -699,7 +712,11 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
                 ? { blockedReason: t('state.unconfirmed') }
                 : {})}
           >
-            {t(mode.kind === 'edit' ? 'action.saveChanges' : 'food.form.save')}
+            {mode.kind === 'edit'
+              ? t('action.saveChanges')
+              : mealLabel
+                ? t('food.form.saveTo', { meal: mealLabel })
+                : t('food.form.save')}
           </Button>
         </form>
       ) : null}

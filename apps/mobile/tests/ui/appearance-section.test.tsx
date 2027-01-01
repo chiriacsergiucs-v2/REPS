@@ -20,15 +20,15 @@ describe('appearance section', () => {
         </AppearanceProvider>
       </SafeAreaProvider>,
     );
-  it('shows the defaults (system, outline) and applies a choice at once', async () => {
+  it('shows the defaults (system, solid) and applies a choice at once', async () => {
     await open();
     expect(screen.getByText('Aspect')).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Sistem' }).props.accessibilityState.selected).toBe(true);
-    expect(screen.getByRole('radio', { name: 'Contur' }).props.accessibilityState.selected).toBe(true);
-    await fireEvent.press(screen.getByRole('radio', { name: 'Întunecat' }));
-    await fireEvent.press(screen.getByRole('radio', { name: 'Solidă' }));
-    expect(screen.getByRole('radio', { name: 'Întunecat' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByRole('radio', { name: 'Solidă' }).props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Întunecat' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Contur' }));
+    expect(screen.getByRole('radio', { name: 'Întunecat' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByRole('radio', { name: 'Contur' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByText('Alegerea rămâne pe acest dispozitiv.')).toBeTruthy();
   });
   it('does not offer glass and says so when it is off', async () => {

@@ -34,3 +34,10 @@ export function validateDuration(minutes: string, seconds: string): Result<numbe
   const total = m * 60 + s;
   return total > 0 ? ok(total) : err({ kind: 'invalid', field: 'durationSeconds', code: 'not_positive' });
 }
+
+/** A workout's running time: "mm:ss" under an hour, then "h:mm:ss". */
+export function formatElapsed(seconds: number): string {
+  if (seconds < 3600) return formatCountdown(seconds);
+  const minutes = formatCountdown(seconds % 3600).padStart(5, '0');
+  return `${String(Math.floor(seconds / 3600))}:${minutes}`;
+}

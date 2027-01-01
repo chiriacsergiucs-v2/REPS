@@ -56,7 +56,7 @@ export function MacroTotals(
   const note = breakdown ? breakdownNote(breakdown) : null;
   return (
     <>
-      <ul className="food__list" aria-label={t('food.day.macros.section')}>
+      <ul className="food__list food__macros" aria-label={t('food.day.macros.section')}>
         {lines.map((line) => {
           const share = shares.find((s) => s.macro === line.macro);
           return (

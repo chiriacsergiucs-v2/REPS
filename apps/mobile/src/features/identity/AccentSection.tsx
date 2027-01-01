@@ -14,7 +14,7 @@ export function AccentSection() {
   const { choice, accent, setAccent } = useAppearance();
   const theme = useTheme();
   // The theme's brand is the chosen accent already, so each dot takes its colour from the untouched token theme.
-  const own = applyDesign(themes[theme.id], choice.design ?? 'reps').colors;
+  const own = applyDesign(themes[theme.id], choice.design ?? 'barbat').colors;
   return (
     <Section title={t('account.theme.accent')}>
       <View
@@ -22,16 +22,16 @@ export function AccentSection() {
         accessibilityLabel={t('account.theme.accent')}
         style={{ flexDirection: 'row', gap: theme.spacing.space4 }}
       >
-        {ACCENTS.map((value, index) => {
+        {ACCENTS.map((value) => {
           const selected = value === accent;
           return (
             <Pressable
               key={value}
               accessibilityRole="radio"
               accessibilityLabel={
-                (choice.design ?? 'reps') === 'reps'
-                  ? t(`account.theme.accent.${value}`)
-                  : t('account.theme.accent.numbered', { n: String(index + 1) })
+                choice.design === 'femeie'
+                  ? t(`account.theme.accent.femeie.${value}`)
+                  : t(`account.theme.accent.${value}`)
               }
               accessibilityHint={t('account.theme.accent')}
               accessibilityState={{ selected, checked: selected }}

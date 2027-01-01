@@ -1,5 +1,5 @@
 // Task 912 (design picker on SCR-002) and UI audit B3 (account order), web: a chosen theme sets data-theme, is applied
-// again at the next launch and "Reps" removes it; reduced transparency turns the materials off; the settings sections
+// again at the next launch and "Bărbat" removes it; reduced transparency turns the materials off; the settings sections
 // sit between the account links and the sign-out.
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -23,17 +23,17 @@ describe.each(WIDTHS)('SCR-002 theme at %i px', (width) => {
     renderApp({ route: '/cont', width, account: CLIENT, data: { identity: fakeIdentity({ stored }) } });
   const picker = () => screen.findByRole('radiogroup', { name: t('appearance.design') });
 
-  test('a chosen theme sets data-theme, is applied again at launch, and "Reps" removes it', async () => {
+  test('a chosen theme sets data-theme, is applied again at launch, and "Bărbat" removes it', async () => {
     const { user } = open();
     const group = await picker();
     expect(root.dataset.theme).toBeUndefined();
-    await user.click(within(group).getByRole('radio', { name: t('appearance.design.dark-titanium') }));
-    expect(root.dataset.theme).toBe('dark-titanium');
+    await user.click(within(group).getByRole('radio', { name: t('appearance.design.femeie') }));
+    expect(root.dataset.theme).toBe('femeie');
     // A reload keeps the device storage and starts with a bare root; `main.tsx` applies the appearance again.
     delete root.dataset.theme;
     applyAppearance();
-    expect(root.dataset.theme).toBe('dark-titanium');
-    await user.click(within(group).getByRole('radio', { name: t('appearance.design.reps') }));
+    expect(root.dataset.theme).toBe('femeie');
+    await user.click(within(group).getByRole('radio', { name: t('appearance.design.barbat') }));
     expect(root.dataset.theme).toBeUndefined();
     delete root.dataset.theme;
     applyAppearance();
@@ -42,9 +42,9 @@ describe.each(WIDTHS)('SCR-002 theme at %i px', (width) => {
 
   test('reduced transparency shows a chosen theme without glass', async () => {
     const { user } = open();
-    await user.click(within(await picker()).getByRole('radio', { name: t('appearance.design.liquid-glass') }));
+    await user.click(within(await picker()).getByRole('radio', { name: t('appearance.design.femeie') }));
     applyAppearance(root, readChoice(), readDefaults(), { systemDark: false, reducedTransparency: true });
-    expect(root.dataset.theme).toBe('liquid-glass');
+    expect(root.dataset.theme).toBe('femeie');
     expect(root.dataset.surface).toBe('solid');
   });
 

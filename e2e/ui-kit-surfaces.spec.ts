@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /** Replaces the body with a card, a banner, a dialog and a week strip with a logged and a goal day. */
 async function mountKit(page: Page): Promise<void> {
-  // The default surface is outline (ADR-055): glass is chosen on the device, as the account screen does.
+  // The default surface is solid (ADR-062): glass is chosen on the device, as the account screen does.
   await page.addInitScript(() => localStorage.setItem('reps-appearance', JSON.stringify({ surface: 'glass' })));
   await page.goto('');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

@@ -60,6 +60,7 @@ export function TextField({
         style={{
           minHeight: MIN_TARGET,
           color: theme.colors.ink,
+          fontFamily: 'Inter',
           fontSize: theme.text.body.fontSize,
           lineHeight: theme.text.body.lineHeight,
           paddingVertical: theme.spacing.space2,

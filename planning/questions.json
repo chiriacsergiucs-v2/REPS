@@ -3024,7 +3024,7 @@
       "title": "Phase 3 (the Expo app) needs the Android application id, the iOS bundle identifier, the Apple Developer Program and Google Play Console accounts with their owner, and the first store submission date. Which of these exist, who owns them, and when is submission wanted? None of them is assumed.",
       "kind": "decision",
       "status": "open",
-      "answer": null,
+      "answer": "Partial, owner 2027-01-01: the iOS bundle identifier is ro.reps.app and an Apple Developer Program membership exists (replaces the 2026-12-30 answer that no Apple account exists). Distribution is TestFlight against the staging backend. Still open: the Android application id, the Google Play Console account and the first store submission date.",
       "was": [],
       "sources": []
     },

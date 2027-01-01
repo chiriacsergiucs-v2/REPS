@@ -332,7 +332,7 @@ entry, so "Înapoi" followed by the system Back never reopens the child (SCR-014
 | Status banner | `CMP-004 StatusBanner` | Not moved | Disappears when the condition ends | No |
 
 One overlay can open after sign-in: the setup wizard sheet, on a new account only; it can be skipped or closed at every
-step (J-01, Task 1048; revision 2027-01-01, owner decision). There is no onboarding carousel or tour.
+step (J-01, Task 1056; revision 2027-01-01, owner decision). There is no onboarding carousel or tour.
 
 ## 8. Deep links
 

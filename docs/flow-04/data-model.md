@@ -1,7 +1,7 @@
 # FLOW 04 — Data model (second pass)
 
 - **Revision 2026-12-30 (Task 497; change class C4, cites ADR-057):** adds TrainerProfile (`discovery_trainer_profiles`) and the view `discovery_published_profiles` (`20261231430000`).
-- **Revision 2027-01-01 (Tasks 767 and 1048; change class C4, ADR-042, ADR-063):** adds `body_profiles`,
+- **Revision 2027-01-01 (Tasks 767 and 1056; change class C4, ADR-042, ADR-063):** adds `body_profiles`,
   `strength_routines` and `strength_routine_lines`; `food_plan_templates` gets its first 9 rows.
 - **Revision 2026-12-28 (stored catalog data shown; change class C4, cites ADR-025):** `strength_exercises.catalog_exercise_id uuid null` references `strength_exercise_catalog(id)` on delete set null, with a partial index; backfilled by exact unambiguous name, set when an exercise is picked and cleared by a rename (`20261231380000`, `20261231390000`). The image tables `food_images` and `strength_exercise_images` (`20261231340000`, `20261231350000`: `source`, `source_code`, `position`, `licence`, `attribution`, `source_url`, `bytes`) are shared read-only: every signed-in user reads, no client write.
 - Revision 2026-12-24: `Profile` gains `onboarding_seen_at timestamptz null` (Task 479); the device store gains `settings`, one record per account for the accent (Task 229, ADR-010).
@@ -538,7 +538,7 @@ is never imported again (unique index; BR-041, AC-F023-07); possible duplicates 
 confirmed them (AC-F023-08); the whole batch is one operation (F-023 Failure recovery). Lineage lives in transfer
 (rows point to sets) so that strength never references transfer (domain direction, D-417).
 
-### Entity: BodyProfile (`body_profiles`) — owner: body (ADR-063, Task 1048)
+### Entity: BodyProfile (`body_profiles`) — owner: body (ADR-063, Task 1056)
 
 One row per account (`account_id`, cascade with the account): `sex`, `age_years`, `height_cm`, `weight_kg`,
 `activity_factor` (1.2, 1.375, 1.55, 1.725 or 1.9), each nullable; `health_flag` (true when the screening was answered

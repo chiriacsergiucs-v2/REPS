@@ -1,0 +1,76 @@
+name: iOS build check
+# Compiles the iPhone app on a GitHub runner and opens it in a simulator, with no Apple or Expo account and no secret.
+# Manual, and on a pull request that changes this file. Nothing is signed (QG-12), so the result cannot be
+# installed on a phone (docs/runbooks/mobile-build.md). A simulator result is not a phone result (Task 747).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/ios-check.yml
+permissions:
+  contents: read
+concurrency:
+  group: ios-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    name: Build and open in a simulator
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      APP_ID: ro.reps.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: The public settings of the preview profile
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const eas = JSON.parse(fs.readFileSync("apps/mobile/eas.json", "utf8"));
+            const vars = Object.entries(eas.build.preview.env).map(([k, v]) => `${k}=${v}\n`);
+            fs.appendFileSync(process.env.GITHUB_ENV, vars.join(""));
+          '
+      - name: Generate the iOS project
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform ios --no-install
+      - name: Install the pods
+        working-directory: apps/mobile/ios
+        run: pod install
+      - name: Build the release app for the simulator
+        working-directory: apps/mobile/ios
+        run: |
+          xcodebuild -version
+          set -o pipefail
+          xcodebuild -workspace Reps.xcworkspace -scheme Reps -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO \
+            build | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: .*Reps|\*\* BUILD" || true
+          grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/xcodebuild.log"
+      - name: Open the app and check that it keeps running
+        run: |
+          xcrun simctl boot "iPhone 17"
+          xcrun simctl bootstatus "iPhone 17" -b
+          xcrun simctl install booted apps/mobile/ios/build/Build/Products/Release-iphonesimulator/Reps.app
+          pid=$(xcrun simctl launch booted "$APP_ID" | awk '{print $NF}')
+          sleep 20
+          xcrun simctl io booted screenshot "$RUNNER_TEMP/first-screen.png"
+          xcrun simctl spawn booted log show --last 2m --style compact --predicate 'process == "Reps"' > "$RUNNER_TEMP/app.log" || true
+          if ! kill -0 "$pid"; then
+            echo "::error::The app closed after launch; the reason is below (and in the ios-check artifact)."
+            grep -iE "reps:|javascript|exception|fatal|terminat|dyld" "$RUNNER_TEMP/app.log" | tail -40 || true
+            sleep 20 # the crash report is written a little later
+            find ~/Library/Logs/DiagnosticReports -name 'Reps*.ips' -exec cp {} "$RUNNER_TEMP/crash.ips" \;
+            head -c 12000 "$RUNNER_TEMP/crash.ips" || true
+            exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ios-check
+          path: |
+            ${{ runner.temp }}/first-screen.png
+            ${{ runner.temp }}/app.log
+            ${{ runner.temp }}/crash.ips
+            ${{ runner.temp }}/xcodebuild.log

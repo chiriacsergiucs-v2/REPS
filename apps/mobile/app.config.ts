@@ -1,7 +1,7 @@
 // app.json plus what comes from the design tokens (ADR-032, Task 705; follows reserv's apps/mobile/app.config.ts).
 //
 // PLACEHOLDERS for the owner (Question 170; never invented), all marked so a build cannot be mistaken for a real one:
-//  - `ios.bundleIdentifier` `[IOS_BUNDLE_ID]` and `android.package` `[ANDROID_APPLICATION_ID]` in app.json;
+//  - `android.package` `[ANDROID_APPLICATION_ID]` in app.json (`ios.bundleIdentifier` is the owner's, 2027-01-01);
 //  - EAS `owner` `[EXPO_OWNER]` and `extra.eas.projectId` `[EAS_PROJECT_ID]`: the keys are left out here on purpose, so
 //    `expo export` works without an Expo account; the owner adds them when the account exists (Task 711);
 //  - App Store Connect id `[ASC_APP_ID]` in eas.json.
@@ -12,6 +12,24 @@ import { parseWebRoot } from '@reps/shared/web-origin';
 import tokens from '@reps/tokens/tokens.json';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { AndroidConfig, withAndroidManifest } from 'expo/config-plugins';
+
+const FACES = [400, 500, 600, 700, 800] as const;
+const NAMES = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold' } as const;
+const family = (fontFamily: string, pkg: string, file: string) => ({
+  fontFamily,
+  fontDefinitions: FACES.map((weight) => ({
+    path: `./node_modules/@expo-google-fonts/${pkg}/${weight}${NAMES[weight]}/${file}_${weight}${NAMES[weight]}.ttf`,
+    weight,
+  })),
+});
+const families = [
+  family('Inter', 'inter', 'Inter'),
+  family('Plus Jakarta Sans', 'plus-jakarta-sans', 'PlusJakartaSans'),
+];
+const watercolorFonts = {
+  android: { fonts: families },
+  ios: { fonts: families.flatMap((f) => f.fontDefinitions.map((d) => d.path)) },
+};
 
 const CONTROLLER_SETTING = {
   name: 'EXPO_PUBLIC_CONTROLLER_NAME',
@@ -66,7 +84,7 @@ const withFirebaseAutoInitOff = (config: ExpoConfig): ExpoConfig =>
 type ThemedValue = string | Record<string, string>;
 
 /** A colour of one theme, from tokens.json. */
-function themeColour(name: string, theme: 'dark-glass' | 'dark-outline' | 'light-outline'): string {
+function themeColour(name: string, theme: 'dark-glass' | 'dark-solid' | 'light-solid'): string {
   const token = tokens.color.tokens.find((entry) => entry.name === name);
   const value = token?.value as ThemedValue | undefined;
   const colour = typeof value === 'string' ? value : value?.[theme];
@@ -91,15 +109,17 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // Local notifications only (Question 771): no push entitlement on iOS. Listed so the automatic plugin of the
       // package, which adds it by default, does not run.
       ['expo-notifications', { enableRemoteNotifications: false }],
-      // The launch screen in the page colour of the default appearance (system, outline) with the mark, so the first frame
+      // The Watercolor fonts (ADR-062), embedded in the app: fontWeight picks the face within each family.
+      ['expo-font', watercolorFonts],
+      // The launch screen in the page colour of the default appearance (system, solid) with the mark, so the first frame
       // matches the app's first screen.
       [
         'expo-splash-screen',
         {
-          backgroundColor: themeColour('surface-100', 'light-outline'),
+          backgroundColor: themeColour('surface-100', 'light-solid'),
           image: './assets/splash-icon.png',
           imageWidth: 200,
-          dark: { backgroundColor: themeColour('surface-100', 'dark-outline'), image: './assets/splash-icon.png' },
+          dark: { backgroundColor: themeColour('surface-100', 'dark-solid'), image: './assets/splash-icon.png' },
         },
       ],
     ],

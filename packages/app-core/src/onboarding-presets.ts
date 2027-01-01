@@ -4,7 +4,13 @@
 // the adapters stay out of the web start chunk (D-481). The pending-command runner and the dashboard registry are the
 // app's own, so both are passed in (ADR-041: backend types only here).
 import type { CommandError, pendingKey, runWithPending } from '@reps/backend';
-import { bodyData, type BodyData, type BodyProfileInput, type WizardGoal, type WizardTargets } from '@reps/domain-body';
+import {
+  bodyProfileData,
+  type BodyProfileData,
+  type BodyProfileInput,
+  type WizardGoal,
+  type WizardTargets,
+} from '@reps/domain-body';
 import {
   foodMealSlots,
   foodPlans,
@@ -14,7 +20,7 @@ import {
   type FoodPlans,
   type FoodPlanTemplates,
 } from '@reps/domain-food';
-import { healthData, type HealthData } from '@reps/domain-health';
+import type { HealthData } from '@reps/domain-health';
 import type { IdentityData, ReminderKind, Weekday } from '@reps/domain-identity';
 import {
   backendEquipmentTags,
@@ -40,7 +46,7 @@ import { civilDateAt, deviceZone, mondayOf, type IanaZone, type Instant } from '
 
 /** The adapters only the wizard uses; absent in production (the backend ones), faked by tests. */
 export type SetupClients = {
-  body: Pick<BodyData, 'saveProfile'>;
+  body: Pick<BodyProfileData, 'getProfile' | 'saveProfile'>;
   mealSlots: FoodMealSlots;
   planTemplates: FoodPlanTemplates;
   routines: Pick<RoutineServer, 'listRoutines' | 'saveRoutine'>;
@@ -49,11 +55,11 @@ export type SetupClients = {
   plans: Pick<FoodPlans, 'listPlans'>;
   catalog: typeof searchExerciseCatalog;
   equipment: Pick<StrengthData, 'equipment' | 'saveEquipment'>;
-  cycle: Pick<HealthData, 'giveConsent'>;
+  cycle?: Pick<HealthData, 'giveConsent'>;
 };
 
 export const backendSetupClients: SetupClients = {
-  body: bodyData,
+  body: bodyProfileData,
   mealSlots: foodMealSlots,
   planTemplates: foodPlanTemplates,
   routines: backendRoutineServer,
@@ -62,7 +68,6 @@ export const backendSetupClients: SetupClients = {
   plans: foodPlans,
   catalog: searchExerciseCatalog,
   equipment: strengthData,
-  cycle: healthData,
 };
 
 export type PresetId =
@@ -136,6 +141,8 @@ export type SetupContext = {
   now: Instant;
   /** The app's retry-safe command runner (one operation id per intent, ADR-010). */
   runner: { pendingKey: typeof pendingKey; runWithPending: typeof runWithPending };
+  /** The cycle consent command; absent in a build without F-140. */
+  cycle?: Pick<HealthData, 'giveConsent'> | undefined;
   /** The client-home widget types of this build, read only when the dashboard preset runs. */
   homeRegistry(): Promise<WidgetRegistry>;
 };
@@ -143,7 +150,7 @@ export type SetupContext = {
 /** `only` limits a retry to the parts that failed. */
 export async function applySetup(
   plan: SetupPlan,
-  { accountId, data, now, runner: { pendingKey, runWithPending }, homeRegistry }: SetupContext,
+  { accountId, data, now, runner: { pendingKey, runWithPending }, cycle: cycleClient, homeRegistry }: SetupContext,
   only?: readonly FailedId[],
 ): Promise<SetupOutcome> {
   const clients = data.setup ?? backendSetupClients;
@@ -172,13 +179,30 @@ export async function applySetup(
   };
 
   await attempt('profile', async () => {
-    await send(['profile'], plan.profile, (o) => clients.body.saveProfile(plan.profile, o));
+    const next = plan.profile;
+    let profile = next;
+    // A value left blank keeps the stored one; the screening answer is always the new one.
+    if (Object.values(next).includes(null)) {
+      const stored = value(await clients.body.getProfile({ accountId }));
+      if (stored)
+        profile = {
+          sex: next.sex ?? stored.sex,
+          ageYears: next.ageYears ?? stored.ageYears,
+          heightCm: next.heightCm ?? stored.heightCm,
+          weightKg: next.weightKg ?? stored.weightKg,
+          activityFactor: next.activityFactor ?? stored.activityFactor,
+          healthFlag: next.healthFlag,
+        };
+    }
+    await send(['profile'], profile, (o) => clients.body.saveProfile(profile, o));
   });
 
   const { calories, meals, workouts, places, water, reminders, dashboard, massUnit, cycle } = plan;
   if (cycle)
     await attempt('cycle', async () => {
-      await send(['cycle'], {}, (o) => clients.cycle.giveConsent(o));
+      const consent = clients.cycle ?? cycleClient;
+      if (!consent) throw new Error('no_cycle');
+      await send(['cycle'], {}, (o) => consent.giveConsent(o));
     });
 
   if (massUnit)
@@ -228,20 +252,19 @@ export async function applySetup(
       // The plan's meals are slot positions, so the slots come first.
       const labels = mealLabels(meals.perDay);
       let slots = value(await clients.mealSlots.listMealSlots({ accountId }));
-      const untouched = slots.length === 0;
-      if (untouched) slots = (await send(['slots', 'seed'], {}, (o) => clients.mealSlots.saveMealSlots({}, o))).slots;
-      if (untouched || slots.length < labels.length) {
+      // The command seeds its own names on first use. A retry may find that seed left by this run's failed rename.
+      const untouched = slots.length === 0 || (only !== undefined && slots.every((slot) => slot.revision === 1));
+      // Slots the account already has are never changed: a plan goes into them only when they are the same meals.
+      const same = slots.length === labels.length && slots.every((slot, index) => slot.label === labels[index]);
+      if (!untouched && !same) return void skipped.add('meals');
+      if (slots.length === 0)
+        slots = (await send(['slots', 'seed'], {}, (o) => clients.mealSlots.saveMealSlots({}, o))).slots;
+      if (untouched && !same) {
         const input = {
-          // A new account gets the chosen names; existing slots keep theirs and the missing ones are added.
-          slots: untouched
-            ? labels.map((label) => {
-                const id = slots.find((slot) => slot.label === label)?.id;
-                return id ? { id, label } : { label };
-              })
-            : [
-                ...slots.map(({ id, label }) => ({ id, label })),
-                ...labels.slice(slots.length).map((label) => ({ label })),
-              ],
+          slots: labels.map((label) => {
+            const id = slots.find((slot) => slot.label === label)?.id;
+            return id ? { id, label } : { label };
+          }),
           baseRevision: Math.max(...slots.map((slot) => slot.revision)),
         };
         await send(['slots'], input, (o) => clients.mealSlots.saveMealSlots(input, o));
@@ -312,6 +335,8 @@ export async function applySetup(
       }
 
       const week = value(await clients.schedule.readWeekSchedule(mondayOf(today)));
+      // A week the account already scheduled is its own; a retry only completes the days this run began.
+      if (week.days.length > 0 && only === undefined) return void skipped.add('workouts');
       for (const [index, plannedRoutineId] of routineIds.entries()) {
         const weekday = workouts.days[index];
         if (!weekday || week.days.some((day) => day.weekday === weekday)) continue;

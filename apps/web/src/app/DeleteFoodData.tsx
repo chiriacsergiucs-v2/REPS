@@ -7,6 +7,7 @@ import { baseCommandMessage } from '@reps/i18n/command-message';
 import { newOperationId, type CommandError } from '@reps/backend';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
+import { bodyProfileData } from '@reps/domain-body';
 import { bodyData } from '../domains/body/index.ts';
 import { foodGrocery, foodPlans } from '../domains/food/index.ts';
 import { deleteAllRoutines } from '../domains/strength/index.ts';
@@ -73,7 +74,7 @@ const DELETIONS: ReadonlyArray<Deletion> = [
     : []),
   {
     command: 'body_delete_all_profile',
-    send: ((opts) => bodyData.deleteAllProfile(opts)) as Delete,
+    send: ((opts) => bodyProfileData.deleteAllProfile(opts)) as Delete,
     label: 'account.deleteProfile',
   },
   {

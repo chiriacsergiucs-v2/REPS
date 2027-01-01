@@ -226,12 +226,12 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
               {...(problems.weight ? { error: t('onboarding.weight.error') } : {})}
             />
             <ChoiceGroup
-              legend={t('onboarding.activity')}
+              legend={t('onboarding.activityLevel')}
               appearance="radios"
               value={answers.activity}
               options={ACTIVITY_FACTORS.map((factor) => ({
                 value: factor,
-                label: t(`onboarding.activity.${ACTIVITY_KEYS[factor]}`),
+                label: t(`onboarding.activityLevel.${ACTIVITY_KEYS[factor]}`),
               }))}
               onChange={(activity) => set({ activity })}
             />
@@ -329,7 +329,7 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
               options={(['3', '4', '5'] as const).map((value) => ({ value, label: value }))}
               onChange={(meals) => set({ meals })}
             />
-            {offerCycle ? (
+            {__FEATURE_F_140__ && offerCycle ? (
               <fieldset className="onboarding__group">
                 <legend className="field__label">{t('onboarding.cycle')}</legend>
                 <p>{tHealth('health.consent.data')}</p>

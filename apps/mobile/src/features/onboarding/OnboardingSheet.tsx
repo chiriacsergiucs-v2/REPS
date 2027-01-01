@@ -25,8 +25,10 @@ import {
   type SetupOutcome,
   type SetupPlan,
 } from '@reps/app-core/onboarding-presets';
+import { healthData } from '@reps/domain-health';
 import { foodData } from '@reps/domain-food';
 import { strengthData } from '@reps/domain-strength';
+import { FEATURE_F_140 } from '../feature-constants.ts';
 import { t } from '@reps/i18n';
 import { tHealth } from '@reps/i18n/health';
 import {
@@ -96,6 +98,7 @@ export function OnboardingSheet({ onDone }: { onDone(): void }) {
         data: { food: foodData, identity, strength: strengthData },
         now: nowInstant(),
         runner: { pendingKey, runWithPending },
+        cycle: FEATURE_F_140 ? healthData : undefined,
         homeRegistry: async () => CLIENT_HOME_REGISTRY,
       },
       only,
@@ -263,12 +266,12 @@ export function OnboardingSheet({ onDone }: { onDone(): void }) {
               {...(problems.weight ? { errorText: t('onboarding.weight.error') } : {})}
             />
             <ChoiceGroup
-              legend={t('onboarding.activity')}
+              legend={t('onboarding.activityLevel')}
               layout="stack"
               value={answers.activity}
               options={ACTIVITY_FACTORS.map((factor) => ({
                 value: factor,
-                label: t(`onboarding.activity.${ACTIVITY_KEYS[factor]}`),
+                label: t(`onboarding.activityLevel.${ACTIVITY_KEYS[factor]}`),
               }))}
               onChange={(activity) => set({ activity })}
             />
@@ -366,7 +369,7 @@ export function OnboardingSheet({ onDone }: { onDone(): void }) {
               options={(['3', '4', '5'] as const).map((value) => ({ value, label: value }))}
               onChange={(meals) => set({ meals })}
             />
-            {offerCycle ? (
+            {FEATURE_F_140 && offerCycle ? (
               <View style={{ gap: theme.spacing.space2 }}>
                 <AppText weight="600">{t('onboarding.cycle')}</AppText>
                 <AppText>{tHealth('health.consent.data')}</AppText>

@@ -34,7 +34,7 @@ function setup(writes: string[]): SetupClients {
     return ok(value) as never;
   };
   return {
-    body: { saveProfile: done('saveProfile', {}) },
+    body: { getProfile: async () => ok(null), saveProfile: done('saveProfile', {}) },
     mealSlots: {
       listMealSlots: async () => ok([]),
       saveMealSlots: done('saveMealSlots', { slots: [], revision: 1 }),
@@ -89,7 +89,7 @@ describe('setup wizard', () => {
     await user.type(inDialog.getByRole('textbox', { name: t('onboarding.age') }), '30');
     await user.type(inDialog.getByRole('textbox', { name: t('onboarding.height') }), '180');
     await user.type(inDialog.getByRole('textbox', { name: t('onboarding.weight') }), '80');
-    await user.click(inDialog.getByRole('radio', { name: t('onboarding.activity.moderate') }));
+    await user.click(inDialog.getByRole('radio', { name: t('onboarding.activityLevel.moderate') }));
     for (let step = 2; step <= 5; step += 1) await user.click(press(dialog, 'onboarding.next'));
     for (const key of ['meals', 'workouts', 'water', 'reminders', 'waterReminder', 'dashboard'] as const)
       await user.click(box(dialog, `onboarding.preset.${key}`));
@@ -135,9 +135,11 @@ describe('setup wizard choices and retry', () => {
     const fake = identity(false);
     const writes: string[] = [];
     const clients = setup(writes);
-    const give = clients.cycle.giveConsent;
+    const cycle = clients.cycle;
+    if (!cycle) throw new Error('no cycle fake');
+    const give = cycle.giveConsent;
     let down = true;
-    clients.cycle.giveConsent = async (opts) => {
+    cycle.giveConsent = async (opts) => {
       if (!down) return give(opts);
       down = false;
       return err({ kind: 'denied' }) as never;

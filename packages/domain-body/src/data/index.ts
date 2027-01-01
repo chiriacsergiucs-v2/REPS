@@ -40,6 +40,9 @@ export interface BodyData {
   deleteAllCalorieTargets(opts: BodyCommandOptions): BodyResult<{ removed: number }>;
   /** C-BO-03: the live measurements of the signed-in account. */
   listMeasurements(input: { accountId: AccountId }): Promise<Result<Measurement[], ReadError>>;
+}
+
+export interface BodyProfileData {
   /** Replaces the signed-in account's body profile. */
   saveProfile(
     input: BodyProfileInput,
@@ -94,6 +97,9 @@ export const bodyData: BodyData = {
         .map((row) => ({ ...row, value: canonicalDecimal(row.value) })),
     );
   },
+};
+
+export const bodyProfileData: BodyProfileData = {
   saveProfile(input, opts) {
     return runCommand<BodyProfile, BodyProfileError>(
       SAVE_PROFILE,

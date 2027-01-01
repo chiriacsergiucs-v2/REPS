@@ -52,9 +52,6 @@ function fake(start: Measurement[]) {
     }),
     deleteAll: vi.fn(),
     deleteAllCalorieTargets: vi.fn(),
-    getProfile: vi.fn(),
-    saveProfile: vi.fn(),
-    deleteAllProfile: vi.fn(),
   } satisfies Record<keyof BodyData, unknown>;
   return body.data;
 }

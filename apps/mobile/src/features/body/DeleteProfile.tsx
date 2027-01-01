@@ -1,7 +1,7 @@
 // Deleting the body profile after a consent withdrawal (web: app/DeleteFoodData.tsx; ADR-063, ADR-028), after its own
 // question, permanent. The database allows it without consent. Every confirmed dialog is a new command: a reused id
 // could replay an old receipt and delete nothing.
-import { bodyData } from '@reps/domain-body';
+import { bodyProfileData } from '@reps/domain-body';
 import { t, type MessageKey } from '@reps/i18n';
 import { baseCommandMessage } from '@reps/i18n/command-message';
 import { Button, ConfirmDialog, StatusBanner } from '@reps/ui-native';
@@ -20,7 +20,7 @@ export function DeleteProfile() {
 
   const remove = async (): Promise<void> => {
     if (!online) return setNote({ tone: 'error', key: 'error.offlineWrite' });
-    const done = await bodyData.deleteAllProfile({ operationId: newOperationId(), accountId });
+    const done = await bodyProfileData.deleteAllProfile({ operationId: newOperationId(), accountId });
     setNote(
       done.ok
         ? { tone: 'info', key: 'account.deleteProfile.done' }

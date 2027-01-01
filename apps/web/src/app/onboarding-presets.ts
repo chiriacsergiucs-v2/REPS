@@ -7,6 +7,7 @@ import {
   type SetupPlan,
 } from '@reps/app-core/onboarding-presets';
 import { pendingKey, runWithPending } from '@reps/backend';
+import { healthData } from '@reps/domain-health';
 import type { AccountId } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
 import type { AppData } from './services.tsx';
@@ -24,4 +25,14 @@ export const applySetup = (
   plan: SetupPlan,
   context: { accountId: AccountId; data: AppData; now: Instant },
   only?: readonly FailedId[],
-): Promise<SetupOutcome> => apply(plan, { ...context, runner: { pendingKey, runWithPending }, homeRegistry }, only);
+): Promise<SetupOutcome> =>
+  apply(
+    plan,
+    {
+      ...context,
+      runner: { pendingKey, runWithPending },
+      cycle: __FEATURE_F_140__ ? healthData : undefined,
+      homeRegistry,
+    },
+    only,
+  );

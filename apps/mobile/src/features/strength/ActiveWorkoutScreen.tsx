@@ -61,6 +61,7 @@ import { ExerciseCatalog } from './ExerciseCatalog.tsx';
 import { queueDraftWrite } from './draft-writes.ts';
 import { finishEffect, isFrozen } from './finish-effect.ts';
 import { PreviousSetLabel } from './PreviousSetLabel.tsx';
+import { Elapsed } from './Elapsed.tsx';
 import { RestCountdown } from './RestCountdown.tsx';
 import { EMPTY, SetFields, toForm, type FormValues } from './SetFields.tsx';
 import { commandText, effortText, setSummary, shortDate } from './shared.ts';
@@ -236,6 +237,7 @@ export function ActiveWorkoutScreen() {
   const [settingsFailed, setSettingsFailed] = useState(false);
   const [settingsAttempt, setSettingsAttempt] = useState(0);
   const [resumed, setResumed] = useState(false);
+  const [othersOpen, setOthersOpen] = useState(true);
 
   useEffect(() => {
     if (accountId === null) return;
@@ -515,21 +517,119 @@ export function ActiveWorkoutScreen() {
   const exerciseOf = (id: Uuid, name: string): Exercise =>
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
 
+  // ADR-062: the exercise being logged comes first; the others wait below the logger and can be folded away.
+  const order = exerciseOrder(active);
+  const chosen = !readOnly && current ? current.id : null;
+  const shownFirst = order.filter((e) => chosen === null || e.exerciseId === chosen);
+  const others = chosen === null ? [] : order.filter((e) => e.exerciseId !== chosen);
+  const position = order.findIndex((e) => e.exerciseId === chosen) + 1;
+
+  const block = ({ exerciseId, exerciseName }: { exerciseId: Uuid; exerciseName: string }) => {
+    const exercise = exerciseOf(exerciseId, exerciseName);
+    const reminder = reminders.find((r) => r.exerciseId === exerciseId && r.deletedAt === null);
+    return (
+      <View key={exerciseId} style={{ gap: theme.spacing.space2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <AppText accessibilityRole="header" shrink>
+            {exercise.name}
+          </AppText>
+          {readOnly ? null : (
+            <MenuButton
+              label={t('exercise.menu', { exercise: exercise.name })}
+              closeLabel={t('action.close')}
+              items={[
+                { label: t('exercise.restTimer'), onPress: () => setPanel({ kind: 'timer', exercise }) },
+                { label: t('exercise.reminder'), onPress: () => setPanel({ kind: 'reminder', exercise }) },
+                { label: t('exercise.rename'), onPress: () => setPanel({ kind: 'rename', exercise }) },
+                { label: t('exerciseHistory.title'), onPress: () => strengthRoutes.exerciseHistory(exercise.id) },
+              ]}
+            />
+          )}
+        </View>
+        {reminder ? <AppText color="muted">{t('reminder.cue', { text: reminder.body })}</AppText> : null}
+        {reminder ? (
+          <AppText variant="caption" color="muted">
+            {t('reminder.private')}
+          </AppText>
+        ) : null}
+        <List>
+          {active.sets
+            .filter((s) => s.exerciseId === exerciseId)
+            .map((s, index) => (
+              <ListRow
+                key={s.id}
+                title={setSummary(s)}
+                {...(FEATURE_F_050 ? { subtitle: effortText(s) } : {})}
+                trailing={
+                  readOnly ? undefined : (
+                    <MenuButton
+                      label={t('a11y.itemOptions', {
+                        item: t('a11y.setItem', {
+                          n: String(index + 1),
+                          summary: setSummary(s),
+                          exercise: exercise.name,
+                        }),
+                      })}
+                      closeLabel={t('action.close')}
+                      items={[
+                        {
+                          label: t('active.editSet'),
+                          onPress: () => {
+                            setMessage(null);
+                            setPanel({ kind: 'edit', set: s, values: toForm(s), problems: [] });
+                          },
+                        },
+                        ...(FEATURE_F_050
+                          ? [
+                              {
+                                label: tRunD('strength.effort.title'),
+                                onPress: () => {
+                                  setMessage(null);
+                                  const text = s.effort === undefined ? '' : String(s.effort);
+                                  setPanel({ kind: 'effort', set: s, text, error: null });
+                                },
+                              },
+                            ]
+                          : []),
+                        { label: t('active.deleteSet'), tone: 'danger', onPress: () => void removeSet(s) },
+                      ]}
+                    />
+                  )
+                }
+              />
+            ))}
+        </List>
+        {readOnly ? null : (
+          <View style={{ gap: theme.spacing.space2 }}>
+            {current?.id !== exerciseId ? (
+              <TextButton
+                icon="plus"
+                label={t('active.addSet')}
+                accessibilityLabel={t('a11y.itemAction', { action: t('active.addSet'), item: exercise.name })}
+                onPress={() => void choose(exercise)}
+              />
+            ) : null}
+          </View>
+        )}
+      </View>
+    );
+  };
+
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{t('active.title')}</AppText>
+      <Elapsed startedAt={active.startedAt} now={now} />
+      <Button
+        variant={!readOnly && current ? 'secondary' : 'primary'}
+        label={frozen ? t('action.retry') : t('active.finish')}
+        disabled={busy || active.sets.length === 0}
+        onPress={() => void finish()}
+      />
       {frozen ? <StatusBanner message={t('workouts.unconfirmedCard')} /> : null}
       {frozen ? <AppText>{t('active.unconfirmedReadOnly')}</AppText> : null}
       {resumed ? <StatusBanner message={t('active.resumed')} /> : null}
 
-      {run ? (
-        <RestCountdown
-          run={run}
-          now={now}
-          onStop={readOnly ? undefined : () => void updateDraft((latest) => ({ ...latest, restTimerRun: null }))}
-        />
-      ) : null}
       {settingsFailed ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <StatusBanner tone="error" message={tAuditW3('active.settingsFailed')} />
@@ -544,96 +644,15 @@ export function ActiveWorkoutScreen() {
         </View>
       ) : null}
 
-      {exerciseOrder(active).map(({ exerciseId, exerciseName }) => {
-        const exercise = exerciseOf(exerciseId, exerciseName);
-        const reminder = reminders.find((r) => r.exerciseId === exerciseId && r.deletedAt === null);
-        return (
-          <View key={exerciseId} style={{ gap: theme.spacing.space2 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <AppText accessibilityRole="header" shrink>
-                {exercise.name}
-              </AppText>
-              {readOnly ? null : (
-                <MenuButton
-                  label={t('exercise.menu', { exercise: exercise.name })}
-                  closeLabel={t('action.close')}
-                  items={[
-                    { label: t('exercise.restTimer'), onPress: () => setPanel({ kind: 'timer', exercise }) },
-                    { label: t('exercise.reminder'), onPress: () => setPanel({ kind: 'reminder', exercise }) },
-                    { label: t('exercise.rename'), onPress: () => setPanel({ kind: 'rename', exercise }) },
-                    { label: t('exerciseHistory.title'), onPress: () => strengthRoutes.exerciseHistory(exercise.id) },
-                  ]}
-                />
-              )}
-            </View>
-            {reminder ? <AppText color="muted">{t('reminder.cue', { text: reminder.body })}</AppText> : null}
-            {reminder ? (
-              <AppText variant="caption" color="muted">
-                {t('reminder.private')}
-              </AppText>
-            ) : null}
-            <List>
-              {active.sets
-                .filter((s) => s.exerciseId === exerciseId)
-                .map((s, index) => (
-                  <ListRow
-                    key={s.id}
-                    title={setSummary(s)}
-                    {...(FEATURE_F_050 ? { subtitle: effortText(s) } : {})}
-                    trailing={
-                      readOnly ? undefined : (
-                        <MenuButton
-                          label={t('a11y.itemOptions', {
-                            item: t('a11y.setItem', {
-                              n: String(index + 1),
-                              summary: setSummary(s),
-                              exercise: exercise.name,
-                            }),
-                          })}
-                          closeLabel={t('action.close')}
-                          items={[
-                            {
-                              label: t('active.editSet'),
-                              onPress: () => {
-                                setMessage(null);
-                                setPanel({ kind: 'edit', set: s, values: toForm(s), problems: [] });
-                              },
-                            },
-                            ...(FEATURE_F_050
-                              ? [
-                                  {
-                                    label: tRunD('strength.effort.title'),
-                                    onPress: () => {
-                                      setMessage(null);
-                                      const text = s.effort === undefined ? '' : String(s.effort);
-                                      setPanel({ kind: 'effort', set: s, text, error: null });
-                                    },
-                                  },
-                                ]
-                              : []),
-                            { label: t('active.deleteSet'), tone: 'danger', onPress: () => void removeSet(s) },
-                          ]}
-                        />
-                      )
-                    }
-                  />
-                ))}
-            </List>
-            {readOnly ? null : (
-              <View style={{ gap: theme.spacing.space2 }}>
-                {current?.id !== exerciseId ? (
-                  <TextButton
-                    icon="plus"
-                    label={t('active.addSet')}
-                    accessibilityLabel={t('a11y.itemAction', { action: t('active.addSet'), item: exercise.name })}
-                    onPress={() => void choose(exercise)}
-                  />
-                ) : null}
-              </View>
-            )}
-          </View>
-        );
-      })}
+      {chosen === null ? null : (
+        <AppText color="muted" weight="700">
+          {t('active.position', {
+            n: String(position || order.length + 1),
+            total: String(position ? order.length : order.length + 1),
+          })}
+        </AppText>
+      )}
+      {shownFirst.map(block)}
 
       {undo && !readOnly ? (
         <ListRow
@@ -658,9 +677,44 @@ export function ActiveWorkoutScreen() {
             }}
             hint={prefillHint ?? undefined}
             onSubmit={() => void saveSet()}
+            steppers
           />
           <Button label={t('active.saveSet')} onPress={() => void saveSet()} />
           <Button variant="secondary" label={t('active.plates')} onPress={() => setPanel({ kind: 'plates' })} />
+        </View>
+      ) : null}
+
+      {run ? (
+        <RestCountdown
+          run={run}
+          now={now}
+          onStop={readOnly ? undefined : () => void updateDraft((latest) => ({ ...latest, restTimerRun: null }))}
+          onAdjust={
+            readOnly
+              ? undefined
+              : (seconds) =>
+                  void updateDraft((latest) =>
+                    latest.restTimerRun
+                      ? {
+                          ...latest,
+                          restTimerRun: {
+                            ...latest.restTimerRun,
+                            durationSeconds: Math.max(15, latest.restTimerRun.durationSeconds + seconds),
+                          },
+                        }
+                      : latest,
+                  )
+          }
+        />
+      ) : null}
+      {others.length > 0 ? (
+        <View style={{ gap: theme.spacing.space2 }}>
+          <TextButton
+            label={t('active.others', { n: String(others.length) })}
+            expanded={othersOpen}
+            onPress={() => setOthersOpen((open) => !open)}
+          />
+          {othersOpen ? others.map(block) : null}
         </View>
       ) : null}
 
@@ -804,12 +858,6 @@ export function ActiveWorkoutScreen() {
 
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {active.sets.length === 0 ? <AppText color="muted">{t('active.finishNeedsSet')}</AppText> : null}
-      <Button
-        variant={!readOnly && current ? 'secondary' : 'primary'}
-        label={frozen ? t('action.retry') : t('active.finish')}
-        disabled={busy || active.sets.length === 0}
-        onPress={() => void finish()}
-      />
       {readOnly ? null : <Button variant="danger" label={t('active.discard')} onPress={confirmDiscard} />}
     </Screen>
   );

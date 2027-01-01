@@ -1,11 +1,11 @@
 // The set form (load, unit, reps) of the native strength screens: "save set" and "edit set" in the active workout and the set
 // edit on a confirmed session. Same fields and messages as apps/web/src/domains/strength/ui/ActiveWorkoutScreen.tsx.
-import { toForm, type FormValues } from '@reps/app-core/strength';
+import { stepTyped, toForm, type FormValues } from '@reps/app-core/strength';
 import { t } from '@reps/i18n';
 import { LOAD_UNITS, type SetProblem } from '@reps/domain-strength';
-import { ChoiceGroup, TextField } from '@reps/ui-native';
-import { useRef, type ComponentRef } from 'react';
-import type { TextInput } from 'react-native';
+import { ChoiceGroup, IconButton, TextField, useTheme } from '@reps/ui-native';
+import { useRef, type ComponentRef, type ReactNode } from 'react';
+import { View, type TextInput } from 'react-native';
 import { setProblemText } from './shared.ts';
 
 export { toForm, type FormValues };
@@ -28,21 +28,47 @@ export function SetFields(props: {
   hint?: string | undefined;
   /** The keyboard's "done" key on the last field does what the button under the form does. */
   onSubmit?: (() => void) | undefined;
+  /** The logger's ± buttons (ADR-062); the edit forms have none. */
+  steppers?: boolean | undefined;
 }) {
-  const { values, problems, onChange, hint, onSubmit } = props;
+  const { values, problems, onChange, hint, onSubmit, steppers = false } = props;
+  const theme = useTheme();
   const reps = useRef<ComponentRef<typeof TextInput>>(null);
+  const stepped = (field: 'load' | 'reps', amount: number, input: ReactNode) => {
+    if (!steppers) return input;
+    const button = (direction: 1 | -1, label: 'less' | 'more') => (
+      <IconButton
+        icon={direction > 0 ? 'plus' : 'minus'}
+        label={t(`set.${field}.${label}`)}
+        onPress={() => onChange({ ...values, [field]: stepTyped(values[field], amount, direction) })}
+      />
+    );
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: theme.spacing.space2 }}>
+        {button(-1, 'less')}
+        <View style={{ flex: 1 }}>{input}</View>
+        {button(1, 'more')}
+      </View>
+    );
+  };
   return (
     <>
-      <TextField
-        label={t('set.load')}
-        value={values.load}
-        keyboardType="decimal-pad"
-        {...(hint ? { hint } : {})}
-        returnKeyType="next"
-        onSubmitEditing={() => reps.current?.focus()}
-        onChangeText={(load) => onChange({ ...values, load })}
-        {...problemText(problems, 'loadValue')}
-      />
+      {stepped(
+        'load',
+        2.5,
+        <>
+          <TextField
+            label={t('set.load')}
+            value={values.load}
+            keyboardType="decimal-pad"
+            {...(hint ? { hint } : {})}
+            returnKeyType="next"
+            onSubmitEditing={() => reps.current?.focus()}
+            onChangeText={(load) => onChange({ ...values, load })}
+            {...problemText(problems, 'loadValue')}
+          />
+        </>,
+      )}
       <ChoiceGroup
         legend={t('set.unit')}
         value={values.unit}
@@ -50,16 +76,22 @@ export function SetFields(props: {
         onChange={(unit) => onChange({ ...values, unit })}
         {...problemText(problems, 'loadUnit')}
       />
-      <TextField
-        ref={reps}
-        returnKeyType="done"
-        onSubmitEditing={onSubmit}
-        label={t('set.reps')}
-        value={values.reps}
-        keyboardType="number-pad"
-        onChangeText={(reps) => onChange({ ...values, reps })}
-        {...problemText(problems, 'reps')}
-      />
+      {stepped(
+        'reps',
+        1,
+        <>
+          <TextField
+            ref={reps}
+            returnKeyType="done"
+            onSubmitEditing={onSubmit}
+            label={t('set.reps')}
+            value={values.reps}
+            keyboardType="number-pad"
+            onChangeText={(reps) => onChange({ ...values, reps })}
+            {...problemText(problems, 'reps')}
+          />
+        </>,
+      )}
     </>
   );
 }

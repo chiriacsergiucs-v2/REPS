@@ -59,6 +59,7 @@ const roBase = {
   'action.close': 'Închide',
   'action.continue': 'Continuă',
   'action.retry': 'Încearcă din nou',
+  'action.showMore': 'Arată mai multe',
   'state.loading': 'Se încarcă…',
   'state.saving': 'Se salvează…',
   'state.unconfirmed': 'Neconfirmat încă',

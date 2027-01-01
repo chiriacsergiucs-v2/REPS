@@ -10,34 +10,25 @@
 .history {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--section-gap);
   min-width: 0;
 }
-.weekly__nav,
 .history__range {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.weekly__nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
 }
 .weekly__range {
   margin: 0;
   font-weight: 700;
 }
-.weekly__section,
-.history > section,
-.client__section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-  padding: var(--space-4);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-200);
-}
-
 .client {
-  gap: var(--space-6);
+  gap: var(--section-gap);
 }
 .client__head {
   display: flex;
@@ -56,15 +47,6 @@
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
-}
-/* The rows of a list inside a section lie on the section's own surface. */
-.client__section > .list {
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 @media (min-width: 1024px) {
   .client__panes,

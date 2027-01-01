@@ -27,7 +27,6 @@ import {
   useDocumentTitle,
   focusFirstInvalid,
   useFocusAfterRemoval,
-  BackControl,
   Icon,
 } from '../../../ui-kit/index.ts';
 import {
@@ -570,7 +569,6 @@ export function ActiveWorkoutScreen({
 
   return (
     <section className="strength">
-      <BackControl label={t('action.back')} onPress={() => nav.go(nav.workouts)} />
       <div className="strength__head">
         <h1 ref={heading} tabIndex={-1} className="screen__title">
           {t('active.title')}

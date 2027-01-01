@@ -4,8 +4,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-flow: row;
-  gap: var(--space-4);
-  max-width: 720px;
+  gap: var(--section-gap) var(--space-4);
 }
 
 /* A widget is a card (drawing UI-004: each block of the home screen is one); what it renders brings no card of its own. */
@@ -14,15 +13,21 @@
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
-  padding: var(--space-4);
+  padding: var(--card-padding);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   background: var(--surface-200);
+  box-shadow: var(--card-shadow);
   overflow-wrap: anywhere;
 }
 
 .widget--S {
   grid-column: span 1;
+  padding: var(--space-4);
+}
+/* A small widget with no small neighbour takes the whole row: no half-empty row. */
+.widget--S:not(.widget--S + .widget--S, :has(+ .widget--S)) {
+  grid-column: span 2;
 }
 
 .widget--M {
@@ -36,7 +41,9 @@
 
 /* On a phone half a row is too narrow for water, a sentence or an error: such a small widget takes the whole row. */
 @media (max-width: 479px) {
-  .widget--S:has(.food__section, .empty-state, .widget__error, .banner, p:not(.btn__reason)) {
+  .widget--S:has(.food__section, .empty-state, .widget__error, .banner, p:not(.btn__reason)),
+  .widget--S:has(.food__section, .empty-state, .widget__error, .banner, p:not(.btn__reason)) + .widget--S,
+  .widget--S:has(+ .widget--S :is(.food__section, .empty-state, .widget__error, .banner, p:not(.btn__reason))) {
     grid-column: span 2;
   }
 }

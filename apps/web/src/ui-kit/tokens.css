@@ -15,7 +15,16 @@
   --nav-gap: calc(var(--space-2) + var(--space-1));
   --rail-width: 240px;
   --content-width: 720px;
-  --content-width-wide: 960px;
+
+  /* Watercolor layout rules (docs/design-system/watercolor-rules.md): page gutter, space between sections, the one card
+     surface and the section heading. */
+  --gutter: 20px;
+  --section-gap: 32px;
+  --card-padding: var(--space-6);
+  --card-shadow: 0 16px 38px -14px var(--wash-1), 0 8px 24px -10px var(--wash-2);
+  --text-heading-size: 1.125rem;
+  --text-heading-line: 1.625rem;
+  --button-height: calc(var(--target) + var(--space-1));
 
   /* The room fixed bars take at the edges: the safe area under a notch or a home indicator, and the floating nav. */
   --safe-top: env(safe-area-inset-top, 0px);

@@ -22,14 +22,13 @@ export interface GroupScreenProps {
   data: SocialData;
   accountId: AccountId;
   groupId: Uuid;
-  backHref: string;
   /** Where a friend is added, offered to an owner who has none to invite. */
   requestHref: string;
   onLeft(): void;
 }
 
 export function GroupScreen(props: GroupScreenProps): ReactElement {
-  const { data, accountId, groupId, backHref, requestHref, onLeft } = props;
+  const { data, accountId, groupId, requestHref, onLeft } = props;
   const [group, reload] = useLoad(useCallback(() => data.getGroup({ groupId }), [data, groupId]));
   const [friends, reloadFriends] = useLoad(useCallback(() => data.overview(), [data]));
   const { run, busy, running, failure } = useSocialCommand(accountId, () => {
@@ -60,9 +59,6 @@ export function GroupScreen(props: GroupScreenProps): ReactElement {
         ) : (
           <ReadError text={readFailureText(group.error)} onRetry={reload} />
         )}
-        <a className="link link--standalone" href={backHref}>
-          {tSocial('social.back')}
-        </a>
       </div>
     );
   }
@@ -163,9 +159,6 @@ export function GroupScreen(props: GroupScreenProps): ReactElement {
       >
         {tSocial(owner ? 'social.group.delete' : 'social.group.leave')}
       </Button>
-      <a className="link link--standalone" href={backHref}>
-        {tSocial('social.back')}
-      </a>
       <ConfirmDialog
         open={removing !== null}
         title={tSocial(removing?.invited ? 'social.group.cancelInviteConfirm' : 'social.group.removeConfirm')}

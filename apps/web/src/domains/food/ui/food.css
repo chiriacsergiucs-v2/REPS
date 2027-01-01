@@ -372,7 +372,6 @@ p > .food__energy {
   min-width: 0;
 }
 .food__plan-day::first-letter {
-  text-transform: uppercase;
 }
 .food__plan-day {
   display: block;

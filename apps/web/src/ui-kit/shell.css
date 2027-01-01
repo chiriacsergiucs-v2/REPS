@@ -57,6 +57,11 @@
 .topbar__account {
   font-weight: 600;
 }
+.topbar__account[aria-current='page'] {
+  color: var(--focus);
+  font-weight: 700;
+  text-decoration: underline;
+}
 
 .nav {
   position: fixed;
@@ -144,16 +149,11 @@
 .shell__content {
   min-width: 0;
 }
+/* The notices end where the main column's content does (its width less its gutters). */
 .shell__content > .banner {
-  max-width: var(--content-width);
+  max-width: calc(var(--content-width) - var(--gutter) * 2);
   margin: var(--space-4) auto 0;
-  width: calc(100% - var(--space-4) * 2);
-}
-/* Tablet and phone: the notices end where the main column's content does (its width less its padding). */
-@media (max-width: 1023px) {
-  .shell__content > .banner {
-    max-width: calc(var(--content-width) - var(--space-4) * 2);
-  }
+  width: calc(100% - var(--gutter) * 2);
 }
 .banner--offline,
 .banner--expired,
@@ -185,7 +185,7 @@
 .main {
   max-width: var(--content-width);
   margin-inline: auto;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-6) var(--gutter);
 }
 .main:focus {
   outline: none;
@@ -204,6 +204,10 @@
 .screen > * {
   min-width: 0;
 }
+/* 32px between two sections (the stack's gap plus this), 16px elsewhere. */
+.screen > :is(section, .card, .list) + :is(section, .card, .list) {
+  margin-top: calc(var(--section-gap) - var(--space-4));
+}
 .screen > .link {
   align-self: flex-start;
 }
@@ -220,7 +224,7 @@
   align-self: center;
 }
 main.screen {
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-6) var(--gutter);
 }
 .screen__title {
   margin: 0;
@@ -235,9 +239,9 @@ main.screen {
 }
 .screen__subtitle {
   margin: 0;
-  font-size: var(--text-body-size);
-  line-height: var(--text-body-line);
-  font-weight: 700;
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
+  font-weight: 600;
 }
 .back {
   align-self: flex-start;
@@ -298,12 +302,7 @@ main.screen {
     text-align: start;
   }
   .shell--nav .main {
-    max-width: var(--content-width-wide);
-    margin-inline: 0;
-    padding: calc(var(--space-4) * 2);
-  }
-  .shell--nav .shell__content > .banner {
-    margin-inline: calc(var(--space-4) * 2);
+    padding-block: calc(var(--space-4) * 2);
   }
 }
 

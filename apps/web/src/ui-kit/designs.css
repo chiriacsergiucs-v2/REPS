@@ -27,20 +27,11 @@
   --wash-3: rgb(16 185 129 / 8%);
 }
 
-/* Solid: the soft wash inside the card and the halo around it, as drawn. */
-:root[data-surface='solid'] :is(.widget, .card) {
-  background: radial-gradient(
-    ellipse at 50% 42%,
-    var(--surface-200) 46%,
-    color-mix(in srgb, var(--wash-1) 25%, var(--surface-200))
-  );
-  box-shadow:
-    0 16px 38px -14px var(--wash-1),
-    0 8px 24px -10px var(--wash-2);
-}
-
 /* Contur: a quiet 1px line, no wash inside and no shadow. */
 :root[data-surface='outline'] :is(.widget, .card) {
   border-color: color-mix(in srgb, var(--control-border) 40%, transparent);
   box-shadow: none;
+}
+:root[data-surface='outline'] {
+  --card-shadow: none;
 }

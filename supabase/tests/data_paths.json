@@ -16,6 +16,7 @@
   },
   "other": [
     "body_profiles",
+    "body_weights",
     "strength_routines",
     "strength_routine_lines",
     "food_plan_days",

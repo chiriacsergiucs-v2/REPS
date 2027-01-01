@@ -7,6 +7,8 @@ import { href } from '../../../apps/web/src/app/router.tsx';
 import { t } from '@reps/i18n';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/identity.ts';
+import '../modules/delete-food-data.ts';
 
 describe.each(WIDTHS)('SCR-002 consent at %i px', (width) => {
   test('UIAC-SCR002-03 "Retrage acordul" confirms once, withdraws and shows the date', async () => {

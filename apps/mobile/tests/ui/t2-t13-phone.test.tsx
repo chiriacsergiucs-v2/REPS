@@ -56,7 +56,7 @@ beforeEach(() => {
 
 describe('the portion field of a new entry', () => {
   it('says the same-state help under the field, not as a placeholder', async () => {
-    await open(<FoodEntryScreen mode="label" date={null} />);
+    await open(<FoodEntryScreen mode="label" date={null} manual />);
     const field = await screen.findByLabelText(t('food.form.portion'));
     expect(screen.getByText(t('food.form.sameState'))).toBeTruthy();
     expect(field.props.accessibilityHint).toContain(t('food.form.sameState'));

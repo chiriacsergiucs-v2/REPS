@@ -11,8 +11,8 @@ import type {
   GrantVersion,
   InvitationSecret,
   PendingInvitation,
-} from '../../../apps/web/src/domains/consent/index.ts';
-import { normalizeCode } from '../../../apps/web/src/domains/consent/index.ts';
+} from '@reps/domain-consent';
+import { normalizeCode } from '@reps/domain-consent';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';

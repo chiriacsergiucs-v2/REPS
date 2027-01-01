@@ -12,14 +12,14 @@ import { logUnexpected } from '@reps/shared/logger';
 import { err, type Result } from '@reps/shared/result';
 import type { IanaZone, Instant } from '@reps/shared/time';
 import { finishPayload, newDraft, parseDraft, selectResumeSet } from '../model/index.ts';
-import type { DraftError, ResumePrefill, StrengthError, WorkoutDraft } from '../model/types.ts';
+import type { DraftError, DraftRoutine, ResumePrefill, StrengthError, WorkoutDraft } from '../model/types.ts';
 import type { ActivityServer } from './activity.ts';
 import { backendServer, type StrengthServer } from './server.ts';
 
 export type { CommandOptions, FinishAnswer, ReadError, ReassignAnswer, RevisedSet, StrengthServer } from './server.ts';
 export { backendEquipmentTags, backendServer, type EquipmentTagServer } from './server.ts';
 export type { ActivityServer } from './activity.ts';
-export { readPreviousSet } from './previous-set.ts';
+export { readPreviousSet, readPreviousSets, type PreviousSetValues } from './previous-set.ts';
 
 let activityServer: Promise<ActivityServer> | null = null;
 /** The backend activity adapter, loaded on first use so it stays out of the start chunk (D-481, Task 88). */
@@ -76,7 +76,13 @@ export interface StrengthData extends StrengthServer {
   /** C-ST-25 recoverDraft: the account's draft, null when none; an unreadable record is reported and kept. */
   loadDraft(accountId: AccountId): Promise<Result<WorkoutDraft | null, DraftError>>;
   /** C-ST-04: refuses while a draft exists (one draft per account, D-315). */
-  startDraft(input: { accountId: AccountId; now: Instant; zone: IanaZone }): Promise<Result<WorkoutDraft, DraftError>>;
+  startDraft(input: {
+    accountId: AccountId;
+    now: Instant;
+    zone: IanaZone;
+    /** The routine the workout follows (F-010); absent for a free workout. */
+    routine?: DraftRoutine | undefined;
+  }): Promise<Result<WorkoutDraft, DraftError>>;
   /** C-ST-05..C-ST-07: a full replace of the draft, durable before it resolves (T-082). */
   saveDraft(draft: WorkoutDraft): Promise<Result<WorkoutDraft, StorageUnavailable | FinishInFlight>>;
   /** Explicit discard; refused while a finish is in flight or unconfirmed (the session may already be saved). */
@@ -101,7 +107,7 @@ export function createStrengthData(
       const found = await drafts.get(accountId);
       return found.ok ? found : err(found.error);
     },
-    async startDraft({ accountId, now, zone }) {
+    async startDraft({ accountId, now, zone, routine }) {
       const found = await drafts.get(accountId);
       if (!found.ok) return err(found.error);
       if (found.value) return err({ kind: 'session_active', draft: found.value });
@@ -113,7 +119,7 @@ export function createStrengthData(
         logUnexpected({ source: 'strength.startDraft', code: 'id_unavailable' });
         return err({ kind: 'id_unavailable' });
       }
-      const draft = newDraft({ accountId, sessionId, now, zone });
+      const draft = newDraft({ accountId, sessionId, now, zone, routine });
       const stored = await drafts.put(draft);
       return stored.ok ? stored : err(stored.error);
     },
@@ -142,12 +148,13 @@ export function createStrengthData(
       const operationId = draft.finishOperationId ?? makeOperationId();
       // Stored as unconfirmed before it is sent: a relaunch while the answer is out opens a frozen draft, never one that
       // takes sets the send does not hold.
-      const sending: WorkoutDraft = { ...draft, status: 'unconfirmed', finishOperationId: operationId };
+      const finishedAt = draft.finishOperationId === null ? now : (draft.finishedAt ?? now);
+      const sending: WorkoutDraft = { ...draft, status: 'unconfirmed', finishOperationId: operationId, finishedAt };
       if (draft.finishOperationId === null) {
         const stored = await drafts.put(sending);
         if (!stored.ok) return { kind: 'storage_unavailable' };
       }
-      const elapsedMs = Math.max(0, Date.parse(now) - Date.parse(draft.startedAt));
+      const elapsedMs = Math.max(0, Date.parse(finishedAt) - Date.parse(draft.startedAt));
       const payload = { ...finishPayload(draft), elapsedMs };
       const answer = await server.finishSession(payload, { operationId, accountId: draft.accountId });
       if (answer.ok) {

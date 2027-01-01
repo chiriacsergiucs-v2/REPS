@@ -6,7 +6,16 @@ import type { AssignedWorkout, CoachingPlans, PlanExercise } from '@reps/domain-
 import { formatCivilDate, formatDecimal, pluralText } from '@reps/i18n';
 import { tS4 } from '@reps/i18n/screens-s4';
 import type { AccountId } from '@reps/shared/ids';
-import { EmptyState, LoadingState, ReadError, readFailureText, ScreenTitle, useLoad } from '../../../ui-kit/index.ts';
+import {
+  EmptyState,
+  HeroImage,
+  Icon,
+  LoadingState,
+  ReadError,
+  readFailureText,
+  ScreenTitle,
+  useLoad,
+} from '../../../ui-kit/index.ts';
 import './coaching.css';
 
 const exerciseText = (e: PlanExercise): string => {
@@ -40,7 +49,12 @@ export function AssignedWorkoutsScreen({
   }
   return (
     <div className="screen coaching">
-      <ScreenTitle>{tS4('assigned.title')}</ScreenTitle>
+      <div className="screen-header">
+        <div className="screen-header__text">
+          <ScreenTitle>{tS4('assigned.title')}</ScreenTitle>
+        </div>
+        <HeroImage art="antrenamente-primite" variant="thumb" />
+      </div>
       {loaded.status === 'loading' ? <LoadingState rows={3} /> : null}
       {loaded.status === 'error' ? <ReadError text={readFailureText(loaded.error)} onRetry={reload} /> : null}
       {loaded.status === 'ready' && loaded.value.length === 0 ? (
@@ -61,17 +75,22 @@ export function AssignedWorkoutsScreen({
           {[...workouts]
             .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
             .map((w) => (
-              <article key={w.id} className="coaching__section">
+              <article key={w.id} className="card coaching__composer">
                 <h3 className="clients__name">{w.name}</h3>
-                <p className="coaching__meta">{tS4('assigned.due', { date: formatCivilDate(w.dueDate) })}</p>
+                <p className="coaching__meta">
+                  <Icon name="calendar" />
+                  {tS4('assigned.due', { date: formatCivilDate(w.dueDate) })}
+                </p>
                 {w.dueDate !== w.originalDueDate ? (
                   <p className="coaching__meta">
+                    <Icon name="clock" />
                     {tS4('assigned.moved', { date: formatCivilDate(w.originalDueDate) })}
                   </p>
                 ) : null}
-                <ul>
+                <ul className="coaching__exercises">
                   {w.content.exercises.map((e, index) => (
                     <li key={index} className="clients__name">
+                      <Icon name="check" />
                       {exerciseText(e)}
                     </li>
                   ))}

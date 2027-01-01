@@ -36,6 +36,7 @@ function useLogPortion(
   ctx: FoodContext,
   onLogged?: () => void,
   onRefused?: () => void,
+  meal?: Uuid | null,
 ) {
   const { data, accountId, today, zone, online } = ctx;
   /** `field` marks a refusal of the typed amount; any other failure is not the field's. */
@@ -67,7 +68,7 @@ function useLogPortion(
     inFlight.current = true;
     setBusy(true);
     setError(null);
-    const input = checked.value;
+    const input = { ...checked.value, ...(meal ? { mealSlotId: meal } : {}) };
     const done = await runWithPending(pendingKey(accountId, 'food_save_entry', sourceId, today), input, (operationId) =>
       data.saveFoodEntry(input, { operationId, accountId }),
     );
@@ -86,11 +87,14 @@ export function LogAmount({
   sourceId,
   ctx,
   onLogged,
+  meal,
 }: {
   source: LogSource;
   sourceId: Uuid;
   ctx: FoodContext;
   onLogged?: () => void;
+  /** The meal the entry is logged to, when one was chosen. */
+  meal?: Uuid | null;
 }): ReactElement {
   const [amount, setAmount] = useState('');
   const [box, refused] = useFocusRefusal<HTMLFormElement>();
@@ -103,6 +107,7 @@ export function LogAmount({
       onLogged?.();
     },
     refused,
+    meal,
   );
   const fieldId = `log-${sourceId}`;
 

@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/all.ts';
 
 const CHILDREN: ReadonlyArray<readonly [route: string, parent: string]> = [
   ['/mancare/obiective', '/mancare/2026-12-08'],

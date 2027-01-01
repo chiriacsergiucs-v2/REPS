@@ -5,6 +5,7 @@ import { t } from '@reps/i18n';
 import { tPlan } from '@reps/i18n/food-plan';
 import { err, ok } from '@reps/shared/result';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/food.ts';
 
 const hold = vi.hoisted(() => ({ addDay: vi.fn(), energy: vi.fn() }));
 vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {

@@ -2,10 +2,12 @@
 // and the wording: `@reps/app-core`.
 import {
   loadPreviousSet,
+  loadPreviousSets,
   previousSetText,
   type FoundPreviousSet,
   type PreviousSetRoutine,
 } from '@reps/app-core/previous-set';
+import type { PreviousSetValues } from '@reps/domain-strength';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText } from '@reps/ui-native';
@@ -25,4 +27,21 @@ export function PreviousSetLabel({
   useEffect(() => loadPreviousSet(exerciseId, routineId, setFound), [exerciseId, routineId]);
   const text = previousSetText(found, { exerciseId, routine, today });
   return text === null ? null : <AppText color="muted">{text}</AppText>;
+}
+
+/** Reads every previous set of the exercise and hands it to the screen, which writes it into the set rows. */
+export function PreviousSetsRead({
+  exerciseId,
+  routineId,
+  onFound,
+}: {
+  exerciseId: Uuid;
+  routineId: Uuid | null;
+  onFound: (exerciseId: Uuid, sets: PreviousSetValues[]) => void;
+}) {
+  useEffect(
+    () => loadPreviousSets(exerciseId, routineId, (sets) => onFound(exerciseId, sets)),
+    [exerciseId, routineId, onFound],
+  );
+  return null;
 }

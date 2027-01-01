@@ -25,6 +25,7 @@ import { TrainerTemplatesScreen } from '../../apps/web/src/domains/food/ui/Train
 import { CycleScreen } from '../../apps/web/src/domains/health/ui/CycleScreen.tsx';
 import { ToastProvider } from '../../apps/web/src/ui-kit/index.ts';
 import { CLIENT, renderApp } from '../find-it/setup.tsx';
+import '../find-it/modules/all.ts';
 
 const app = vi.hoisted(() => ({ body: {} as Record<string, unknown>, planDays: {} as Record<string, unknown> }));
 vi.mock('../../apps/web/src/domains/body/index.ts', async (importOriginal) => ({

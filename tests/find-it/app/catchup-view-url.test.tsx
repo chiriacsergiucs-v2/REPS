@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
 import { ok } from '@reps/shared/result';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/all.ts';
 
 const reads = vi.hoisted(() => ({
   foodSeries: { getDailySeries: vi.fn(), getNutrientSeries: vi.fn() },
@@ -12,12 +13,12 @@ const reads = vi.hoisted(() => ({
   foodWeek: { getWeekTotals: vi.fn() },
   strengthWeek: { getWeekSummary: vi.fn() },
 }));
-vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => ({
+vi.mock('@reps/domain-food', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   foodSeriesReads: reads.foodSeries,
   foodWeekReads: reads.foodWeek,
 }));
-vi.mock('../../../apps/web/src/domains/strength/index.ts', async (original) => ({
+vi.mock('@reps/domain-strength', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   strengthSeriesReads: reads.strengthSeries,
   strengthWeekReads: reads.strengthWeek,

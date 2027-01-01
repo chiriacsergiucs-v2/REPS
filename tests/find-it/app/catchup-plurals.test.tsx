@@ -14,7 +14,7 @@ import type { Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { FoodPart, StrengthPart } from '../../../apps/web/src/app/routes/week-parts.tsx';
-import { catalogReads, foodFavourites, foodLibrary, foodRecipes } from '../../../apps/web/src/domains/food/index.ts';
+import { catalogReads, foodFavourites, foodLibrary, foodRecipes } from '@reps/domain-food';
 import { UndoImport } from '../../../apps/web/src/domains/transfer/ui/UndoImport.tsx';
 import { fakeFood } from '../fakes/food.ts';
 import { fakeStrength } from '../fakes/strength.ts';
@@ -30,6 +30,9 @@ import {
   renderTransfer,
   resetTransfer,
 } from '../transfer/transfer-render.tsx';
+import '../modules/all.ts';
+import '../modules/strength.ts';
+import '../modules/transfer.ts';
 
 const mocks = vi.hoisted(() => ({
   getDailySeries: vi.fn(),

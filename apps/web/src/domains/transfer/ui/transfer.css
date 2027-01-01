@@ -33,9 +33,21 @@
   border-radius: var(--radius-lg);
   background: var(--surface-200);
 }
+/* The file picker is the drawn drop area. */
 .import__file {
-  gap: var(--space-1);
+  gap: var(--space-2);
+  align-items: center;
+  border: 2px dashed var(--control-border);
+  text-align: center;
   overflow-wrap: anywhere;
+}
+.import__note {
+  color: var(--muted);
+}
+.export__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 .import__file-input {
   min-width: 0;

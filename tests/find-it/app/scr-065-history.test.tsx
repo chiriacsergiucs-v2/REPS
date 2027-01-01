@@ -10,16 +10,17 @@ import type { Decimal } from '@reps/shared/decimal';
 import { err, ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/history.ts';
 
 const reads = vi.hoisted(() => ({
   food: { getDailySeries: vi.fn(), getNutrientSeries: vi.fn() },
   strength: { getDailySeries: vi.fn() },
 }));
-vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => ({
+vi.mock('@reps/domain-food', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   foodSeriesReads: reads.food,
 }));
-vi.mock('../../../apps/web/src/domains/strength/index.ts', async (original) => ({
+vi.mock('@reps/domain-strength', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   strengthSeriesReads: reads.strength,
 }));

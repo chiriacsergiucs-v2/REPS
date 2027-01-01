@@ -7,7 +7,7 @@
 // element it names exists, and nothing it would run has run. The lint half is tests/security/raw-html-lint.test.ts.
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { addSet, newDraft } from '../../apps/web/src/domains/strength/index.ts';
+import { addSet, newDraft } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
@@ -36,6 +36,10 @@ import {
   renderTransfer,
   resetTransfer,
 } from '../find-it/transfer/transfer-render.tsx';
+import '../find-it/modules/all.ts';
+import '../find-it/modules/strength.ts';
+import '../find-it/modules/transfer.ts';
+import '../find-it/modules/coaching.ts';
 
 // No quote, comma or semicolon, so the same payload is also one CSV cell.
 const PAYLOAD = '<img src=x onerror=alert(1)><script>alert(2)</script>';
@@ -57,7 +61,12 @@ afterEach(async () => {
 /** The payload is literal page text, and nothing it names exists or ran. */
 async function expectText(payload: string): Promise<void> {
   await waitFor(() => expect(document.body.textContent).toContain(payload));
-  expect(document.body.querySelectorAll('img, script, iframe, object, embed')).toHaveLength(0);
+  // The decorative screen paintings are the only images: bundled from packages/tokens/art, never from page text.
+  expect(
+    [...document.body.querySelectorAll('img, script, iframe, object, embed')].filter(
+      (el) => !el.matches('img.hero__image[src*="packages/tokens/art/"]'),
+    ),
+  ).toHaveLength(0);
   expect(
     [...document.body.querySelectorAll('a')].filter((a) => /^javascript:/i.test(a.getAttribute('href') ?? '')),
   ).toHaveLength(0);

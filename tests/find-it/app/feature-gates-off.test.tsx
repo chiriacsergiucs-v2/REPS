@@ -12,6 +12,7 @@ import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 import { TRAINER } from '../coaching/coaching-render.tsx';
 import { resetStrength } from '../strength/strength-render.tsx';
+import '../modules/all.ts';
 
 afterEach(async () => {
   vi.unstubAllGlobals();
@@ -42,7 +43,8 @@ describe.each(WIDTHS)('T-201 gates at %i px', (width) => {
     expect(screen.queryByRole('heading', { name: tWidgets('trainerHome.title') })).toBeNull();
   });
 
-  test('F-031 is off in every build: the food day has no suggestions card and /mancare/rutine is not found', async () => {
+  test('with F-031 off: the food day has no suggestions card and /mancare/rutine is not found', async () => {
+    vi.stubGlobal('__FEATURE_F_031__', false);
     const food = fakeFood();
     const first = renderApp({ route: '/mancare/2026-12-08', width, account: CLIENT, data: { food } });
     expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();

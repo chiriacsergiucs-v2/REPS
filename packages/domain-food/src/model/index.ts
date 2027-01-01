@@ -93,6 +93,7 @@ export { addRepeatDate, REPEAT_MAX_DATES, type RepeatDateProblem } from './repea
 export { analyseNutrients, type AnalysisError, type NutrientTotal } from './analysis.ts';
 export {
   composeNutritionReport,
+  dailyMacroAverages,
   type NutritionReport,
   type NutritionReportResult,
   type ReportDay,
@@ -305,7 +306,9 @@ export {
   type PlanDayError,
   type PlanDayField,
   type PlanDayItem,
+  type PlanDayItemRef,
   type PlanDayItemState,
+  type PlanDayLabelChange,
   type PlanDayKind,
   type PlanDayNewItem,
   type PlanDayStateChange,

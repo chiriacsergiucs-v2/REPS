@@ -7,6 +7,7 @@ import { tSocial } from '@reps/i18n/social';
 import type { GroupDetail, SocialOverview } from '@reps/domain-social/model';
 import { err, ok } from '@reps/shared/result';
 import { CLIENT, renderApp } from './setup.tsx';
+import './modules/social.ts';
 
 const F1 = 'aa000000-0000-4000-8000-000000000001';
 const F2 = 'aa000000-0000-4000-8000-000000000002';

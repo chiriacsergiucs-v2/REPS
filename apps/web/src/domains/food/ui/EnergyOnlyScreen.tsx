@@ -13,6 +13,7 @@ import {
   SaveStatus,
   TextField,
   useToast,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import type { OperationId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
@@ -180,9 +181,12 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
   return (
     <div className="screen food food--form">
       <BackControl label={t('action.back')} onPress={back} />
-      <h1 tabIndex={-1} className="screen__title">
-        {t(title)}
-      </h1>
+      <div className="screen-header screen-header--stacked">
+        <HeroImage art="doar-energie" variant="thumb" />
+        <h1 tabIndex={-1} className="screen__title">
+          {t(title)}
+        </h1>
+      </div>
       {cycle.conflict ? (
         <ConflictPanel
           current={energyText(cycle.conflict.energyValue, cycle.conflict.energyUnit)}
@@ -293,7 +297,10 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
           </Button>
         </div>
         {entry ? null : (
-          <a className="link link--standalone" href={nav.href(nav.add({ date: dateOr(draft.journalDate, today) }))}>
+          <a
+            className="link link--standalone"
+            href={nav.href(`${nav.add({ date: dateOr(draft.journalDate, today) })}&fila=manual`)}
+          >
             {t('food.add.label')}
           </a>
         )}

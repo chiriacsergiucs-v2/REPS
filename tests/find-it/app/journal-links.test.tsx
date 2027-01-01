@@ -3,6 +3,9 @@ import { screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/home.ts';
+import '../modules/food.ts';
+import '../modules/strength.ts';
 
 describe('SCR-010 links', () => {
   test.each([

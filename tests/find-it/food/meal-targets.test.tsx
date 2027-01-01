@@ -11,6 +11,7 @@ import { err, ok } from '@reps/shared/result';
 import { foodMealSlots, foodMealTargets } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 afterEach(() => {
   vi.restoreAllMocks();

@@ -15,6 +15,9 @@ import { fakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { resetTransfer } from '../transfer/transfer-render.tsx';
 import { appPath, renderStrength, resetStrength, setOnline } from './strength-render.tsx';
+import '../modules/strength.ts';
+import '../modules/identity.ts';
+import '../modules/transfer.ts';
 
 afterEach(async () => {
   setOnline(true);

@@ -5,7 +5,16 @@ import { useCallback, type ReactElement, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
 import { tS5 } from '@reps/i18n/screens-s5';
 import { tWidgets } from '@reps/i18n/widgets';
-import { Card, EmptyState, ListRow, LoadingState, useLoad, ScreenTitle } from '../../../ui-kit/index.ts';
+import {
+  Card,
+  EmptyState,
+  HeroImage,
+  IconListRow,
+  LoadingState,
+  useLoad,
+  ScreenTitle,
+  type IconName,
+} from '../../../ui-kit/index.ts';
 import type { ConsentData } from '@reps/domain-consent/data';
 import { type Connection, sharedCategories } from '@reps/domain-consent/model';
 import { RetryBlock } from './parts.tsx';
@@ -43,12 +52,13 @@ export interface ConnectionsScreenProps {
 export interface ConnectionLink {
   to: string;
   label: string;
+  icon?: IconName;
 }
 
 const linkRows = (links: ReadonlyArray<ConnectionLink>): ReactElement[] =>
   links.map((link) => (
     <li key={link.to}>
-      <ListRow to={link.to} title={link.label} />
+      <IconListRow icon={link.icon ?? 'notebook'} to={link.to} label={link.label} />
     </li>
   ));
 
@@ -69,16 +79,22 @@ export function ConnectionsScreen(props: ConnectionsScreenProps): ReactElement {
   const showClients = clients.length > 0 || pendingCount > 0;
 
   const clientRow = (c: Connection): ReactElement => (
-    <ListRow
+    <IconListRow
+      icon="person"
       {...(hrefs.client ? { to: hrefs.client(c.relationshipId) } : {})}
-      title={c.clientLabel ?? nameOf(c.clientName, c.clientEmail)}
-      meta={[c.clientEmail, summary(c, 'trainer')].join(' · ')}
+      label={c.clientLabel ?? nameOf(c.clientName, c.clientEmail)}
+      detail={[c.clientEmail, summary(c, 'trainer')].join(' · ')}
     />
   );
 
   return (
     <div className="screen consent">
-      <ScreenTitle>{t('conn.title')}</ScreenTitle>
+      <div className="card screen-header">
+        <div className="screen-header__text">
+          <ScreenTitle>{t('conn.title')}</ScreenTitle>
+        </div>
+        <HeroImage art="conexiuni" variant="thumb" />
+      </div>
       <div className="consent__panes">
         <div className="consent__pane">
           <Card title={t('conn.myTrainers')}>
@@ -92,15 +108,16 @@ export function ConnectionsScreen(props: ConnectionsScreenProps): ReactElement {
             <ul className="list">
               {trainers.map((c) => (
                 <li key={c.relationshipId}>
-                  <ListRow
+                  <IconListRow
+                    icon="person"
                     to={hrefs.sharing(c.relationshipId)}
-                    title={nameOf(c.trainerName, c.trainerEmail)}
-                    meta={summary(c, 'client')}
+                    label={nameOf(c.trainerName, c.trainerEmail)}
+                    detail={summary(c, 'client')}
                   />
                 </li>
               ))}
               <li>
-                <ListRow to={hrefs.haveCode} title={t('conn.haveCode')} />
+                <IconListRow icon="plus" to={hrefs.haveCode} label={t('conn.haveCode')} />
               </li>
             </ul>
           </Card>
@@ -109,7 +126,7 @@ export function ConnectionsScreen(props: ConnectionsScreenProps): ReactElement {
               <ul className="list">
                 {trainers.length > 0 && hrefs.overview ? (
                   <li>
-                    <ListRow to={hrefs.overview} title={tS5('overview.open')} />
+                    <IconListRow icon="lock" to={hrefs.overview} label={tS5('overview.open')} />
                   </li>
                 ) : null}
                 {linkRows(receivedLinks)}
@@ -137,12 +154,16 @@ export function ConnectionsScreen(props: ConnectionsScreenProps): ReactElement {
               <ul className="list">
                 {showClients && hrefs.trainerHome ? (
                   <li>
-                    <ListRow to={hrefs.trainerHome} title={tWidgets('conn.trainerHome')} />
+                    <IconListRow icon="chart" to={hrefs.trainerHome} label={tWidgets('conn.trainerHome')} />
                   </li>
                 ) : null}
                 {pendingCount > 0 ? (
                   <li>
-                    <ListRow to={hrefs.pending} title={t('conn.pending', { n: String(pendingCount) })} />
+                    <IconListRow
+                      icon="clock"
+                      to={hrefs.pending}
+                      label={t('conn.pending', { n: String(pendingCount) })}
+                    />
                   </li>
                 ) : null}
                 {linkRows(trainerLinks)}

@@ -17,6 +17,7 @@ import {
   readFailureText,
   ScreenTitle,
   useLoad,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import { useTemplateCommand } from './template-run.ts';
 import { BASIS_KEY, energyText } from './shared.ts';
@@ -55,7 +56,10 @@ export function ReceivedTemplatesScreen(props: ReceivedTemplatesScreenProps): Re
 
   return (
     <div className="screen food">
-      <ScreenTitle>{tS4('received.title')}</ScreenTitle>
+      <div className="screen-header screen-header--stacked">
+        <HeroImage art="alimente-de-la-antrenor" variant="banner" />
+        <ScreenTitle>{tS4('received.title')}</ScreenTitle>
+      </div>
       {loaded.status === 'loading' ? <LoadingState rows={3} /> : null}
       {loaded.status === 'error' ? <ReadError text={readFailureText(loaded.error)} onRetry={reload} /> : null}
       {loaded.status === 'ready' && loaded.value.length === 0 ? (

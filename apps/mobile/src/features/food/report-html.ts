@@ -2,7 +2,14 @@
 // day table, nutrient list and note as the screen, black on white. Every value is escaped and the document names no
 // address. The two line texts are shared with the screen's preview.
 import { formatCivilDate, t } from '@reps/i18n';
-import { formatAmount, formatEnergy, NUTRIENT_UNIT, type MacroKey, type NutritionReport } from '@reps/domain-food';
+import {
+  dailyMacroAverages,
+  formatAmount,
+  formatEnergy,
+  NUTRIENT_UNIT,
+  type MacroKey,
+  type NutritionReport,
+} from '@reps/domain-food';
 import { rangeText } from './range.tsx';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, UNIT_KEY } from './shared.ts';
 
@@ -18,6 +25,11 @@ export function macroText(day: NutritionReport['days'][number], macro: MacroKey)
   if (!line || line.total === null) return t('food.report.unknown');
   const value = formatAmount(line.total);
   return line.entriesWithout > 0 ? t('food.report.incomplete', { value }) : value;
+}
+
+export function averageText(average: ReturnType<typeof dailyMacroAverages>, macro: MacroKey): string {
+  const value = average[macro];
+  return value === null ? t('food.report.unknown') : formatAmount(value);
 }
 
 export function nutrientText(n: NutritionReport['nutrients'][number]): string {
@@ -46,6 +58,8 @@ export function reportHtml(report: NutritionReport): string {
     const macros = MACRO_ORDER.map((macro) => tag('td', macroText(day, macro))).join('');
     return `<tr>${tag('th', formatCivilDate(day.journalDate, 'short'))}<td>${energy}</td>${macros}</tr>`;
   });
+  const averages = dailyMacroAverages(report.days);
+  const foot = MACRO_ORDER.map((macro) => tag('td', averageText(averages, macro))).join('');
   const nutrients =
     report.nutrients.length > 0
       ? `${tag('h2', t('food.report.nutrientsHeading'))}<ul>${report.nutrients
@@ -59,7 +73,7 @@ export function reportHtml(report: NutritionReport): string {
     tag('h1', t('food.report.title')),
     tag('p', rangeText(report.from, report.to)),
     `<table>${tag('caption', t('food.report.daysHeading'))}<thead><tr>${head.map((h) => tag('th', h)).join('')}</tr>`,
-    `</thead><tbody>${rows.join('')}</tbody></table>`,
+    `</thead><tbody>${rows.join('')}</tbody><tfoot><tr>${tag('th', t('food.report.average'))}<td></td>${foot}</tr></tfoot></table>`,
     nutrients,
     tag('p', t('food.report.note')),
     '</body></html>',

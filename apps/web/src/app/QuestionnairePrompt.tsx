@@ -13,8 +13,17 @@ import {
   latestDueDate,
   type CoachingQuestionnaire,
   type Questionnaire,
-} from '../domains/coaching/index.ts';
-import { Button, Dialog, readFailureText, ReadError, TextField, useFocusWhenLost, useToast } from '../ui-kit/index.ts';
+} from '@reps/domain-coaching';
+import {
+  Button,
+  Dialog,
+  readFailureText,
+  ReadError,
+  TextField,
+  useFocusWhenLost,
+  useToast,
+  HeroImage,
+} from '../ui-kit/index.ts';
 import { useServices } from './services.tsx';
 
 type Due = { questionnaire: Questionnaire; dueDate: CivilDate; trainer: string };
@@ -189,7 +198,7 @@ function DueCard({
   ) : null;
 
   return (
-    <section aria-label={t('coaching.questionnaire.heading')}>
+    <section className="card" aria-label={t('coaching.questionnaire.heading')}>
       <p>{t('coaching.questionnaire.due', { trainer })}</p>
       <Button variant="secondary" onPress={() => setOpen(true)}>
         {t('coaching.questionnaire.open')}
@@ -214,6 +223,7 @@ function DueCard({
             </>
           }
         >
+          <HeroImage art="chestionar-saptamanal" variant="banner" />
           <p>{t('coaching.questionnaire.blankHint')}</p>
           {questionnaire.questions.map((question, i) => (
             <TextField

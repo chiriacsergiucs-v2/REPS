@@ -5,6 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import { tPlan } from '@reps/i18n/food-plan';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/food.ts';
 
 describe('SCR-011 links', () => {
   test.each([

@@ -138,8 +138,10 @@ describe('ideas need a goal or a target feature', () => {
   });
 });
 
-describe('routine items (F-031, not selected)', () => {
+describe('routine items with F-031 off', () => {
+  afterEach(() => mockOff.clear());
   it('has no link and the route redirects', async () => {
+    mockOff.add('FEATURE_F_031');
     await links();
     expect(linkTo('food.routine.title')).toBeNull();
     await show(<RoutinesRoute />);

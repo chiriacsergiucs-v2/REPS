@@ -25,6 +25,7 @@ import { TargetsSection } from './TargetsSection.tsx';
 import { energyText } from './shared.ts';
 import { emptyGoalDraft, GoalFields, type GoalDraft } from './GoalFields.tsx';
 import { goalMessage } from '@reps/app-core/food';
+import { ScreenHeader } from './ScreenHeader.tsx';
 
 export function GoalsScreen() {
   const { accountId, online, today } = useJournalContext();
@@ -98,7 +99,7 @@ export function GoalsScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title">{t('food.goals.title')}</AppText>
+      <ScreenHeader title={t('food.goals.title')} art="obiective" />
       {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {goals && !own && !trainer ? <AppText color="muted">{t('food.goals.none')}</AppText> : null}
       {own ? (

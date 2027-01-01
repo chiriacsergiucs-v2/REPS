@@ -29,6 +29,8 @@ export const PLAN_DAY_LABEL_MAX = 2000;
 
 export type PlanDayNewItem = { date: CivilDate; kind: PlanDayKind; label: string };
 export type PlanDayStateChange = { itemId: Uuid; baseRevision: number; state: PlanDayItemState };
+export type PlanDayItemRef = { itemId: Uuid; baseRevision: number };
+export type PlanDayLabelChange = PlanDayItemRef & { label: string };
 
 /** The items in their saved order. */
 export const orderPlanDayItems = (items: ReadonlyArray<PlanDayItem>): PlanDayItem[] =>

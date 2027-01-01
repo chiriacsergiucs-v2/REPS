@@ -100,7 +100,10 @@ describe('Task 896: the printed report', () => {
       expect(preview.some((text) => text.includes(value))).toBe(true);
     // A macro line is "name: value" on the screen, a column head and a cell in the document.
     const macros = ['carbohydrate', 'protein', 'fat'].map((m) => `${t(`food.report.col.${m}` as MessageKey)}: `);
-    const values = preview.flatMap((text) => (macros.some((m) => text.startsWith(m)) ? text.split(': ') : [text]));
+    // The averages line joins the three macros with " · "; each is again "name: value".
+    const values = preview.flatMap((text) =>
+      macros.some((m) => text.startsWith(m)) ? text.split(' · ').flatMap((part) => part.split(': ')) : [text],
+    );
     expect(values).toContain('210,5');
     const printed = cells();
     for (const value of values) expect(printed).toContain(value);
@@ -122,8 +125,8 @@ describe('Task 896: the printed report', () => {
     await report();
     await print();
     expect(html()).not.toContain('<img');
-    // Title, column head, two energy lines, the unknown macro, the nutrient and the note.
-    expect(html().split(safe)).toHaveLength(keys.length + 2);
+    // Title, column head, two energy lines, the unknown macro and its average, the nutrient and the note.
+    expect(html().split(safe)).toHaveLength(keys.length + 3);
   });
 
   it.each([

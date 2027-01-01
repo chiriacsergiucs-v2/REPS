@@ -282,6 +282,7 @@ describe('meal and time on the entry form (Task 204)', () => {
 
   it('starts with the meal the add button named, and saves it with the picked time', async () => {
     state.params = { date: DAY, meal: dinner.id };
+    state.params = { ...state.params, tab: 'manual' };
     await open(<FoodLabelRoute />);
     expect(await screen.findByRole('radio', { name: dinner.label })).toBeChecked();
     await fillLabel();
@@ -291,7 +292,7 @@ describe('meal and time on the entry form (Task 204)', () => {
     expect(saved()).toMatchObject({ mealSlotId: dinner.id, eatenAt: '2026-12-10T05:45:00.000Z' });
   });
   it('sends no meal and no time when none was chosen, and Clear removes a chosen time', async () => {
-    await open(<FoodEntryScreen mode="label" date={DAY as never} />);
+    await open(<FoodEntryScreen mode="label" date={DAY as never} manual />);
     await fillLabel();
     await pickTime('07:45');
     await press(tSlot('food.entry.time.clear'));
@@ -301,7 +302,7 @@ describe('meal and time on the entry form (Task 204)', () => {
     expect(saved()).not.toHaveProperty('mealSlotId');
   });
   it('refuses a time the clock skipped that day and sends nothing', async () => {
-    await open(<FoodEntryScreen mode="label" date={'2027-03-28' as never} />);
+    await open(<FoodEntryScreen mode="label" date={'2027-03-28' as never} manual />);
     await fillLabel();
     await pickTime('03:30');
     await press(t('food.form.save'));

@@ -16,11 +16,12 @@ import {
   type FoodSeriesReads,
   type HistoryRange,
   type SeriesDay,
-} from '../../domains/food/index.ts';
-import { strengthSeriesReads, type StrengthDay, type StrengthSeriesReads } from '../../domains/strength/index.ts';
+} from '@reps/domain-food';
+import { strengthSeriesReads, type StrengthDay, type StrengthSeriesReads } from '@reps/domain-strength';
 import {
   ChoiceGroup,
   EmptyState,
+  HeroImage,
   LineChart,
   LoadingState,
   type ChartPoint,
@@ -60,7 +61,7 @@ function FoodPart(props: {
   if (state.status === 'loading') return <LoadingState rows={1} />;
   if (state.status === 'error') {
     return (
-      <section aria-label={heading}>
+      <section className="card" aria-label={heading}>
         <h2>{heading}</h2>
         <ReadError text={t('charts.loadFailed')} onRetry={onRetry} />
       </section>
@@ -71,7 +72,7 @@ function FoodPart(props: {
     days.some((d) => d.totals.lines.some((l) => l.unit === unit)),
   );
   return (
-    <section aria-label={heading}>
+    <section className="card" aria-label={heading}>
       <h2>{heading}</h2>
       {units.length === 0 ? (
         <EmptyState text={t('charts.food.empty')} />
@@ -118,7 +119,7 @@ function StrengthPart(props: {
   if (state.status === 'loading') return <LoadingState rows={1} />;
   if (state.status === 'error') {
     return (
-      <section aria-label={heading}>
+      <section className="card" aria-label={heading}>
         <h2>{heading}</h2>
         <ReadError text={t('charts.loadFailed')} onRetry={onRetry} />
       </section>
@@ -130,8 +131,15 @@ function StrengthPart(props: {
     value: d.setCount,
   }));
   return (
-    <section aria-label={heading}>
-      <h2>{heading}</h2>
+    <section className="card" aria-label={heading}>
+      <div className="card__header">
+        <h2>{heading}</h2>
+        {points.length > 0 ? (
+          <span className="history__total">
+            {t('charts.total', { count: String(points.reduce((sum, p) => sum + p.value, 0)) })}
+          </span>
+        ) : null}
+      </div>
       {points.length === 0 ? (
         <EmptyState text={t('charts.strength.empty')} />
       ) : (
@@ -188,8 +196,11 @@ export function History({ food = foodSeriesReads, strength = strengthSeriesReads
   return (
     <section className="history">
       <BackButton />
-      <ScreenTitle>{t('charts.title')}</ScreenTitle>
-      <p>{t('charts.intro')}</p>
+      <div className="card">
+        <HeroImage art="istoric" variant="banner" />
+        <ScreenTitle>{t('charts.title')}</ScreenTitle>
+        <p>{t('charts.intro')}</p>
+      </div>
       <ChoiceGroup
         legend={t('charts.range')}
         value={String(range)}

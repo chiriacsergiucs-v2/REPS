@@ -3,13 +3,22 @@
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
-import { newDraft } from '../../../apps/web/src/domains/strength/index.ts';
+import { newDraft } from '@reps/domain-strength';
 import type { Uuid } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
 import { fakeFood } from '../fakes/food.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, ZONE } from '../strength/strength-render.tsx';
+import '../modules/strength.ts';
+import '../modules/food.ts';
+import '../modules/strength.ts';
+import '../modules/history.ts';
+import '../modules/weekly.ts';
+import '../modules/progress.ts';
+import '../modules/identity.ts';
+import '../modules/coaching.ts';
+import '../modules/consent.ts';
 
 afterEach(resetStrength);
 
@@ -27,7 +36,7 @@ const ready = async () => {
 describe.each(WIDTHS)('at most one solid button at %i px', (width) => {
   test.each([
     ['/mancare', ['Adaugă mâncare']],
-    ['/mancare/adauga', ['Adaugă în jurnal']],
+    ['/mancare/adauga?fila=manual', ['Adaugă în jurnal']],
     ['/mancare/mese', ['Salvează']],
     ['/mancare/cauta', ['Caută']],
     ['/mancare/retete', ['Caută']],

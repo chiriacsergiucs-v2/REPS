@@ -8,7 +8,7 @@ import {
   NOT_BUILT_FEATURES,
   type FeatureId,
 } from '../../apps/web/src/app/features.ts';
-import { buildApp, scripts } from './build.ts';
+import { buildApp, scripts as allScripts, type Built } from './build.ts';
 
 // Code that exists today behind a feature constant, and a string only that code carries (navigation.md §1).
 const MARKERS: Partial<Record<FeatureId, string>> = {
@@ -33,6 +33,9 @@ const MARKERS: Partial<Record<FeatureId, string>> = {
   'F-140': '/cont/ciclu',
   'F-141': '/cont/masuratori',
 };
+
+// A painting's file name ("art/conexiuni.jpg") is not a feature's route: image paths are dropped before the markers.
+const scripts = (built: Built): string => allScripts(built).replace(/[^"'`(),=]*\.jpg/g, '');
 
 describe('T-201 disabled features are absent from the bundle', () => {
   test('T-201 this build enables exactly the FLOW 10 selection, and every disabled feature leaves no marker', async () => {

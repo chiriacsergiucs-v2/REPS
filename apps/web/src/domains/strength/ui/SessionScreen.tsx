@@ -4,7 +4,7 @@
 // notes and the client's comments arrive with WP-059 through the `coaching` slot: 390 px below the sets, 1280 px in a
 // right pane (G-057).
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { toRevised } from '@reps/app-core/strength';
+import { durationText, toRevised } from '@reps/app-core/strength';
 import { formatCivilDate, t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
@@ -20,6 +20,7 @@ import {
   useDocumentTitle,
   useFocusAfterRemoval,
   useFocusWhenLost,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import {
   sessionBlocks,
@@ -36,6 +37,7 @@ import {
   Problem,
   sendOnce,
   SetActions,
+  setsText,
   setSummary,
   type StrengthContext,
   type SupersetParts,
@@ -308,11 +310,18 @@ export function SessionScreen({
       />
     </li>
   );
+  const about = [current.routineName, durationText(current.durationSeconds)].filter(Boolean).join(' · ');
   return (
     <section className="strength">
-      <h1 ref={heading} tabIndex={-1} className="screen__title">
-        {t('session.title', { date: formatCivilDate(current.sessionDate) })}
-      </h1>
+      <div className="screen-header screen-header--stacked">
+        <HeroImage art="antrenament-incheiat" variant="thumb" />
+        <div className="screen-header__text">
+          <h1 ref={heading} tabIndex={-1} className="screen__title">
+            {t('session.title', { date: formatCivilDate(current.sessionDate) })}
+          </h1>
+          {about ? <p className="strength__cue">{about}</p> : null}
+        </div>
+      </div>
       <TextField
         label={t('active.date')}
         type="date"
@@ -350,15 +359,18 @@ export function SessionScreen({
                 className="strength__block"
               >
                 {block.kind === 'exercise' ? (
-                  <h2>
-                    {nav.exerciseHistory ? (
-                      <a className="link" href={nav.href(nav.exerciseHistory(block.exerciseId))}>
-                        {block.exerciseName}
-                      </a>
-                    ) : (
-                      block.exerciseName
-                    )}
-                  </h2>
+                  <div className="strength__block-head">
+                    <h2>
+                      {nav.exerciseHistory ? (
+                        <a className="link" href={nav.href(nav.exerciseHistory(block.exerciseId))}>
+                          {block.exerciseName}
+                        </a>
+                      ) : (
+                        block.exerciseName
+                      )}
+                    </h2>
+                    <span className="strength__badge">{setsText(block.sets.length)}</span>
+                  </div>
                 ) : null}
                 <ol className="strength__sets">{block.sets.map((s) => renderSet(s, setSummary(s)))}</ol>
               </section>

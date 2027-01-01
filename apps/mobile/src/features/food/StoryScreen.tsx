@@ -169,6 +169,8 @@ function Picture({ content }: { content: StoryContent }) {
   const title = tStory(content.kind === 'day' ? 'food.story.dayTitle' : 'food.story.mealTitle');
   const lines = content.items.map(storyLine);
   const text = [title, ...lines].join(', ');
+  // The picture is 4 by 5 unless its lines need more room.
+  const framed = lines.length * fontScale <= 11;
   // The failure belongs to the picture it was made from.
   const [failedText, setFailedText] = useState<string | null>(null);
 
@@ -184,6 +186,11 @@ function Picture({ content }: { content: StoryContent }) {
     <>
       {/* As wide as a phone at most, so the picture keeps its size on an unfolded iPhone Duo (Task 1056). The limit is on
           the parent: on the picture itself the height would follow the width before the limit. */}
+      {framed ? (
+        <AppText variant="caption" color="muted">
+          {tStory('food.story.format')}
+        </AppText>
+      ) : null}
       <View
         accessible
         accessibilityRole="image"
@@ -194,8 +201,8 @@ function Picture({ content }: { content: StoryContent }) {
           ref={picture}
           collapsable={false}
           style={{
-            // Story format, 9 by 16; it grows when the lines need more room, nothing is cut.
-            aspectRatio: lines.length * fontScale > 14 ? undefined : 9 / 16,
+            // The drawn format, 4 by 5; it grows when the lines need more room, nothing is cut.
+            aspectRatio: framed ? 4 / 5 : undefined,
             backgroundColor: theme.colors.surface100,
             padding: theme.spacing.space6,
             gap: theme.spacing.space4,

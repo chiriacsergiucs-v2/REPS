@@ -6,6 +6,7 @@ import { t } from '@reps/i18n';
 import { fakeStrength } from '../fakes/strength.ts';
 import { WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, setOnline } from './strength-render.tsx';
+import '../modules/strength.ts';
 
 afterEach(async () => {
   setOnline(true);

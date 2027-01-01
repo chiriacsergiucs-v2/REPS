@@ -2,7 +2,8 @@
 import type { ReactElement } from 'react';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { healthData, TrainerCycleSection } from '../domains/health/index.ts';
+import { healthData } from '@reps/domain-health';
+import { TrainerCycleSection } from '../domains/health/widgets.ts';
 
 export function ClientCycle(props: { clientId: AccountId; today: CivilDate; online: boolean }): ReactElement {
   return <TrainerCycleSection data={healthData} {...props} />;

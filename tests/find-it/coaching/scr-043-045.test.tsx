@@ -7,6 +7,8 @@ import type { Uuid } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
 import { WIDTHS } from '../setup.tsx';
 import { clientRoute, LABEL, renderTrainer, resetCoaching, revoke, trainerWorld } from './coaching-render.tsx';
+import '../modules/coaching.ts';
+import '../modules/client-food.ts';
 
 afterEach(resetCoaching);
 

@@ -6,6 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import { ALEX, connection, fakeConsent, seedHistory } from '../fakes/consent.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/consent.ts';
 
 function setup() {
   const consent = fakeConsent({ me: CLIENT.id });

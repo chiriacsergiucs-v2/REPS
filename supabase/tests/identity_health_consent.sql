@@ -183,6 +183,7 @@ create function tap.reads(p_of uuid) returns table (fn text, answer jsonb) langu
     ('strength_list_sessions/2', 'public.strength_list_sessions(null::date, null::date)'),
     ('strength_list_sessions/3', 'public.strength_list_sessions(null::date, null::date, 10)'),
     ('strength_previous_set', format('public.strength_previous_set(%L, null)', tap.jid(p_of, 'exercise'))),
+    ('strength_previous_sets', format('public.strength_previous_sets(%L, null)', tap.jid(p_of, 'exercise'))),
     ('strength_recent_records', 'public.strength_recent_records(3)'),
     ('strength_resume_set', format('public.strength_resume_set(%L)', tap.jid(p_of, 'exercise'))),
     ('transfer_import_candidates', 'public.transfer_import_candidates(''{jf-fp}'', ''{2026-12-07,2026-12-08}'')'),

@@ -4,7 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import type { ActivityServer } from '@reps/domain-strength/data';
 import type { ActivityEntry } from '@reps/domain-strength/model';
-import { newDraft } from '../../../apps/web/src/domains/strength/index.ts';
+import { newDraft } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import { tWidgets } from '../../../packages/i18n/src/ro-widgets.ts';
 import type { Uuid } from '@reps/shared/ids';
@@ -15,6 +15,8 @@ import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, ZONE } from '../strength/strength-render.tsx';
 import { rowName } from '../../row-name.ts';
+import '../modules/all.ts';
+import '../modules/strength.ts';
 
 afterEach(resetStrength);
 

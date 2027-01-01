@@ -17,6 +17,8 @@ import {
   orderPlanDayItems,
   type PlanDayError,
   type PlanDayItem,
+  type PlanDayItemRef,
+  type PlanDayLabelChange,
   type PlanDayNewItem,
   type PlanDayStateChange,
 } from '../model/plan-day.ts';
@@ -26,10 +28,15 @@ export interface FoodPlanDays {
   listDay(input: { accountId: AccountId; date: CivilDate }): Promise<Result<PlanDayItem[], ReadError>>;
   addItem(input: PlanDayNewItem, opts: CommandOptions): Promise<Result<PlanDayItem, CommandError<PlanDayError>>>;
   setState(input: PlanDayStateChange, opts: CommandOptions): Promise<Result<PlanDayItem, CommandError<PlanDayError>>>;
+  /** Hand-added items only: a planned meal follows its plan. */
+  updateItem(input: PlanDayLabelChange, opts: CommandOptions): Promise<Result<PlanDayItem, CommandError<PlanDayError>>>;
+  deleteItem(input: PlanDayItemRef, opts: CommandOptions): Promise<Result<{ id: string }, CommandError<PlanDayError>>>;
 }
 
 const ADD: CommandName = 'food_add_plan_day_item';
 const SET_STATE: CommandName = 'food_set_plan_day_item_state';
+const UPDATE: CommandName = 'food_update_plan_day_item';
+const DELETE: CommandName = 'food_delete_plan_day_item';
 const COLUMNS =
   'date:day,items:food_plan_day_items(id,position,kind,label,state,planId:plan_id,mealSlotId:meal_slot_id,revision)';
 
@@ -47,6 +54,20 @@ export const foodPlanDays: FoodPlanDays = {
   setState(input, opts) {
     return runCommand<PlanDayItem, PlanDayError>(
       SET_STATE,
+      { p_input: input },
+      { ...opts, overwrites: overwrites('food_plan_day_item', input.itemId) },
+    );
+  },
+  updateItem(input, opts) {
+    return runCommand<PlanDayItem, PlanDayError>(
+      UPDATE,
+      { p_input: input },
+      { ...opts, overwrites: overwrites('food_plan_day_item_label', input.itemId) },
+    );
+  },
+  deleteItem(input, opts) {
+    return runCommand<{ id: string }, PlanDayError>(
+      DELETE,
       { p_input: input },
       { ...opts, overwrites: overwrites('food_plan_day_item', input.itemId) },
     );

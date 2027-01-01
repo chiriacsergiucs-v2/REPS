@@ -34,6 +34,7 @@ import {
   Surface,
   TextButton,
   useTheme,
+  DOT_MARK,
 } from '@reps/ui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -176,9 +177,13 @@ export function ScheduleScreen() {
         onPrevious={() => setWeekStart(addDays(weekStart, -7))}
         onNext={() => setWeekStart(addDays(weekStart, 7))}
       />
-      {weekStart !== weekStartOfDate(today) ? (
+      {weekStart === weekStartOfDate(today) ? (
+        <AppText color="brand" weight="700" align="center">
+          {t('schedule.weekThis')}
+        </AppText>
+      ) : (
         <TextButton label={t('schedule.weekNow')} onPress={() => setWeekStart(weekStartOfDate(today))} />
-      ) : null}
+      )}
       <Section>
         {problem ? <ErrorCaption text={problem} /> : null}
         <AppText accessibilityLiveRegion="polite">{saving ? t('state.saving') : status}</AppText>
@@ -190,6 +195,18 @@ export function ScheduleScreen() {
           return (
             <Surface key={entry.date} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
               <AppText accessibilityRole="header">{[dayName, dateText].join(' ')}</AppText>
+              <View
+                style={{
+                  alignSelf: 'flex-start',
+                  borderRadius: theme.radius.pill,
+                  backgroundColor: theme.colors.surface200,
+                  paddingHorizontal: theme.spacing.space2,
+                }}
+              >
+                <AppText variant="caption" color={entry.day?.dayType === 'hard' ? 'brand' : 'muted'} weight="700">
+                  {[DOT_MARK, t(`schedule.dayType.${entry.day?.dayType ?? 'unset'}`)].join(' ')}
+                </AppText>
+              </View>
               <ChoiceGroup<DayType>
                 legend={t('schedule.dayType.legend', { day: inSentence(dayName) })}
                 value={entry.day?.dayType ?? null}

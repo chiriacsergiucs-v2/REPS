@@ -13,14 +13,17 @@ import { href } from '../../../apps/web/src/app/router.tsx';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT } from '../setup.tsx';
 import { renderStrength, resetStrength } from './strength-render.tsx';
+import '../modules/strength.ts';
 
 const server = vi.hoisted(() => ({
   locations: vi.fn(),
   createLocation: vi.fn(),
   setLocationEquipment: vi.fn(),
+  renameLocation: vi.fn(),
+  deleteLocation: vi.fn(),
   setExerciseEquipment: vi.fn(),
 }));
-vi.mock('../../../apps/web/src/domains/strength/index.ts', async (original) => ({
+vi.mock('@reps/domain-strength', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   backendEquipmentTags: server,
 }));

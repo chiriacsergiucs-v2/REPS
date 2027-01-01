@@ -21,6 +21,9 @@ select is(tap.prev(:c2, :ex, null) - 'sessionId',
   'a null routine answers the latest session''s highest-position set, unmarked');
 select is(tap.prev(:c2, :ex, :r1) ->> 'fromOtherRoutine', 'true', 'a session with no routine counts as another routine');
 
+-- The two routines the sessions follow: routine_id references the owner's routines.
+insert into public.strength_routines (id, client_id, set_by, name) values
+  (:r1, :c2, :c2, 'Rutina A'), ('20000000-0000-4000-8000-000000000002', :c2, :c2, 'Rutina B');
 update public.strength_sessions set routine_id = '20000000-0000-4000-8000-000000000001' where id = tap.s('c2', 7);
 update public.strength_sessions set routine_id = '20000000-0000-4000-8000-000000000002' where id = tap.s('c2', 8);
 select is(tap.prev(:c2, :ex, :r1) - 'sessionId',

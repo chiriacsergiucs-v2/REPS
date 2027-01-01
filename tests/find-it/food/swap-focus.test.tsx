@@ -11,6 +11,7 @@ import { foodPersonalFoods, foodRecipes } from '../../../apps/web/src/domains/fo
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp } from '../setup.tsx';
 import { resetStrength } from '../strength/strength-render.tsx';
+import '../modules/food.ts';
 
 afterEach(async () => {
   await resetStrength();

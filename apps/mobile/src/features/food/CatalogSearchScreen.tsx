@@ -4,7 +4,7 @@ import { tFoodMarks } from '@reps/i18n/food-marks';
 import { ok } from '@reps/shared/result';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, Button, Card, List, ListRow, ChoiceGroup, Screen } from '@reps/ui-native';
+import { BackControl, Button, Card, List, ListRow, ChoiceGroup, Screen } from '@reps/ui-native';
 import { View } from 'react-native';
 import { useCallback, useState } from 'react';
 import { FEATURE_F_008, FEATURE_F_015, FEATURE_F_101, FEATURE_F_102, FEATURE_F_099 } from '../feature-constants.ts';
@@ -16,6 +16,7 @@ import { PersonalPicker } from './PersonalPicker.tsx';
 import { shortDate } from './shared.ts';
 import { CatalogSearch } from './CatalogSearch.tsx';
 import { FoodEntryScreen } from './EntryScreen.tsx';
+import { ScreenHeader } from './ScreenHeader.tsx';
 
 export function CatalogSearchScreen({ date, mealSlotId }: { date: CivilDate | null; mealSlotId: Uuid | null }) {
   const { accountId, online, today } = useJournalContext();
@@ -40,9 +41,7 @@ export function CatalogSearchScreen({ date, mealSlotId }: { date: CivilDate | nu
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title" accessibilityRole="header">
-        {t('journal.addFood')}
-      </AppText>
+      <ScreenHeader title={t('journal.addFood')} art="cauta-un-produs" />
       <Card title={[shortDate(day, today), meal].filter(Boolean).join(' · ')}>
         {FEATURE_F_015 ? (
           <Button
@@ -73,7 +72,7 @@ export function CatalogSearchScreen({ date, mealSlotId }: { date: CivilDate | nu
       <List>
         <ListRow
           title={t('food.scan.fallback.enterLabel')}
-          onPress={() => foodRoutes.addLabel(day, mealSlotId ?? undefined)}
+          onPress={() => foodRoutes.enterLabel(day, mealSlotId ?? undefined)}
         />
         {!mealSlotId ? <ListRow title={t('food.add.energyOnly')} onPress={() => foodRoutes.addEnergy(day)} /> : null}
         {FEATURE_F_101 ? <ListRow title={tFoodMarks('food.compare.title')} onPress={foodRoutes.compare} /> : null}

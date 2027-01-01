@@ -5,6 +5,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { pluralText, t } from '@reps/i18n';
+import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tMeals } from '@reps/i18n/w1food';
 import { tSlot } from '@reps/i18n/w4food';
 import type { FoodEntry, MealSlot } from '@reps/domain-food';
@@ -14,6 +15,7 @@ import type { Instant } from '@reps/shared/time';
 import { foodMealSlots } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood, type FakeFood } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS, type Width } from '../setup.tsx';
+import '../modules/food.ts';
 
 const DAY = '/mancare/2026-12-08';
 const S1 = '5107a000-0000-4000-8000-000000000001';
@@ -229,6 +231,8 @@ describe.each(WIDTHS)('Task 204 meal and time at %i px', (width) => {
       const { user } = open(width, food, DAY, theme);
       await user.click(await screen.findByRole('link', { name: tSlot('food.entry.slot.add', { slot: 'Prânz' }) }));
       expect(window.location.search).toContain(`masa=${S2}`);
+      // The add screen opens on Recente; the label is written on Manual.
+      await user.click(await screen.findByRole('radio', { name: tFoodMarks('food.add.manual') }));
       expect(((await chooseSlot()) as HTMLInputElement).checked).toBe(true);
       await fillLabel(user);
       fireEvent.change(timeField(), { target: { value: '13:20' } });
@@ -242,7 +246,7 @@ describe.each(WIDTHS)('Task 204 meal and time at %i px', (width) => {
   test('a time the clock skipped is refused on the field and nothing is sent', async () => {
     mealServer();
     const food = foodWithDetails();
-    const { user } = open(width, food, '/mancare/adauga?data=2027-03-28');
+    const { user } = open(width, food, '/mancare/adauga?data=2027-03-28&fila=manual');
     await chooseSlot();
     await fillLabel(user);
     fireEvent.change(timeField(), { target: { value: '03:30' } });

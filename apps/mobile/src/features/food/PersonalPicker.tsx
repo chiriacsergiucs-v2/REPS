@@ -52,7 +52,7 @@ export function PersonalPicker({
           food={food}
           accountId={accountId}
           today={day}
-          mealSlotId={mealSlotId}
+          meal={mealSlotId}
           online={online}
           zone={zone}
         />

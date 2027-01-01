@@ -5,7 +5,15 @@ import { useEffect, useState, type ReactElement, useRef } from 'react';
 import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import type { CivilDate, CivilMonth } from '@reps/shared/time';
 import { civilDateAt } from '@reps/shared/time';
-import { DateStepper, EmptyState, ListRow, LoadingState, useDocumentTitle, ReadError } from '../../../ui-kit/index.ts';
+import {
+  DateStepper,
+  EmptyState,
+  HeroImage,
+  ListRow,
+  LoadingState,
+  useDocumentTitle,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import {
   lastDayOf,
   monthGrid,
@@ -13,6 +21,7 @@ import {
   type CalendarDay,
   type WorkoutSession,
 } from '@reps/domain-strength/model';
+import { exercisesText } from '@reps/app-core/strength';
 import { pluralText, setsText, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
@@ -40,9 +49,15 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
 
   return (
     <section className="strength">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('calendar.title')}
-      </h1>
+      <div className="screen-header strength__header-lead">
+        <HeroImage art="calendar" variant="thumb" />
+        <div className="screen-header__text">
+          <h1 tabIndex={-1} className="screen__title">
+            {t('calendar.title')}
+          </h1>
+          <p className="strength__cue">{t('calendar.subtitle')}</p>
+        </div>
+      </div>
       <DateStepper mode="month" value={month} onChange={go} />
       {/* The stepper stays mounted across months, so it keeps focus and announces; the month below starts fresh. */}
       <MonthBody key={month} ctx={ctx} month={month} />
@@ -121,60 +136,69 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
       ) : null}
       {days === 'truncated' ? <ReadError text={t('state.truncated')} /> : null}
       {Array.isArray(days) ? (
-        <table className="strength__calendar">
-          <thead>
-            <tr>
-              {WEEKDAYS.map((w) => (
-                <th key={w.long} scope="col" aria-label={w.long}>
-                  {w.short}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {monthGrid(month).map((week, i) => (
-              <tr key={i}>
-                {week.map((date, j) => {
-                  if (!date) return <td key={j} />;
-                  const n = counts.get(date) ?? 0;
-                  const label =
-                    n > 0
-                      ? pluralText(t('calendar.dayCount', { date: dayName(date), n: String(n) }), n)
-                      : dayName(date);
-                  const className = [
-                    'strength__day',
-                    n > 0 ? 'strength__day--marked' : '',
-                    date === today ? 'strength__day--today' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ');
-                  return (
-                    <td key={j}>
-                      <button
-                        type="button"
-                        className={className}
-                        aria-label={label}
-                        aria-pressed={chosen === date}
-                        aria-current={date === today ? 'date' : undefined}
-                        onClick={() => void open(date, n)}
-                      >
-                        {Number(date.slice(8))}
-                        {n > 0 ? <span aria-hidden="true" className="strength__dot" /> : null}
-                      </button>
-                    </td>
-                  );
-                })}
+        <div className="card">
+          <table className="strength__calendar">
+            <thead>
+              <tr>
+                {WEEKDAYS.map((w) => (
+                  <th key={w.long} scope="col" aria-label={w.long}>
+                    {w.short}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {monthGrid(month).map((week, i) => (
+                <tr key={i}>
+                  {week.map((date, j) => {
+                    if (!date) return <td key={j} />;
+                    const n = counts.get(date) ?? 0;
+                    const label =
+                      n > 0
+                        ? pluralText(t('calendar.dayCount', { date: dayName(date), n: String(n) }), n)
+                        : dayName(date);
+                    const className = [
+                      'strength__day',
+                      n > 0 ? 'strength__day--marked' : '',
+                      date === today ? 'strength__day--today' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ');
+                    return (
+                      <td key={j}>
+                        <button
+                          type="button"
+                          className={className}
+                          aria-label={label}
+                          aria-pressed={chosen === date}
+                          aria-current={date === today ? 'date' : undefined}
+                          onClick={() => void open(date, n)}
+                        >
+                          {Number(date.slice(8))}
+                          {n > 0 ? <span aria-hidden="true" className="strength__dot" /> : null}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : null}
       {Array.isArray(days) && !inMonth ? <EmptyState text={t('calendar.emptyMonth')} /> : null}
       {/* Mounted before a day is chosen, so the first choice is announced too. */}
       <section className="strength__chosen" aria-live="polite">
         {chosen ? (
           <>
-            <h2>{formatCivilDate(chosen, 'long')}</h2>
+            <h2>
+              {Array.isArray(sessions) && sessions.length > 0
+                ? pluralText(
+                    t('calendar.dayCount', { date: formatCivilDate(chosen, 'long'), n: String(sessions.length) }),
+                    sessions.length,
+                  )
+                : formatCivilDate(chosen, 'long')}
+            </h2>
             {sessions === 'loading' ? <LoadingState rows={1} /> : null}
             {sessions === 'failed' ? (
               <ReadError
@@ -191,9 +215,16 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
                 {sessions.map((s) => (
                   <li key={s.id}>
                     <ListRow
+                      icon="dumbbell"
                       to={nav.href(nav.session(s.id))}
-                      title={sessionExerciseNames(s.sets)}
-                      meta={setsText(s.sets.length)}
+                      title={s.routineName ?? sessionExerciseNames(s.sets)}
+                      meta={[
+                        s.routineName ? sessionExerciseNames(s.sets) : null,
+                        exercisesText(s.sets),
+                        setsText(s.sets.length),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     />
                   </li>
                 ))}

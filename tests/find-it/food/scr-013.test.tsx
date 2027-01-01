@@ -7,6 +7,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const appPath = () => `${window.location.pathname}${window.location.search}`;
 const saveButton = () => screen.getByRole('button', { name: t('food.form.save') });

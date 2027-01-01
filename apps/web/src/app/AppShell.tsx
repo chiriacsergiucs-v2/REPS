@@ -1,9 +1,9 @@
 // CMP-001 AppShell (navigation.md §1): skip link, top bar, status banner, primary navigation (signed in only),
 // the update prompt, the route outlet in <main id="main">, and the toast region. Focus moves to the screen's h1 after
 // a route change (the Reps design-system artifact).
-import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
-import { ToastProvider, ToastRegion } from '../ui-kit/index.ts';
+import { BackSlotContext, ToastProvider, ToastRegion } from '../ui-kit/index.ts';
 import { PrimaryNav } from './PrimaryNav.tsx';
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx';
 import { UpdateRequired } from './pwa/UpdateRequired.tsx';
@@ -30,6 +30,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const online = useOnlineStatus();
   const mainRef = useRef<HTMLElement>(null);
   const firstScreen = useRef(screen);
+  const [backSlot, setBackSlot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     if (screen === firstScreen.current) return;
@@ -68,14 +69,16 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
         >
           {t('shell.skip')}
         </a>
-        <TopBar signedIn={signedIn} />
+        <TopBar signedIn={signedIn} backSlot={setBackSlot} />
         {signedIn ? <PrimaryNav items={NAV_ITEMS} path={path} /> : null}
         <div className="shell__content">
           <StatusBanner status={online ? (expired ? 'expired' : null) : 'offline'} />
           <UpdatePrompt />
           {account ? <RefusedSaveNotice accountId={account.id} /> : null}
           <main id="main" ref={mainRef} tabIndex={-1} className="main">
-            {updateRequired ? <UpdateRequired /> : children}
+            <BackSlotContext.Provider value={backSlot}>
+              {updateRequired ? <UpdateRequired /> : children}
+            </BackSlotContext.Provider>
           </main>
         </div>
         <ToastRegion />

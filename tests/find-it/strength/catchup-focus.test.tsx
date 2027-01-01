@@ -15,6 +15,7 @@ import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT } from '../setup.tsx';
 import { renderStrength, resetStrength } from './strength-render.tsx';
 import { rowName } from '../../row-name.ts';
+import '../modules/strength.ts';
 
 afterEach(async () => {
   await resetStrength();
@@ -53,7 +54,9 @@ describe('SCR-021 focus', () => {
     const { user } = open(strength);
     await user.click((await screen.findAllByRole('button', { name: rowName('active.deleteSet') }))[0] as HTMLElement);
     await waitFor(() => expect(screen.queryByText('80 kg × 5')).toBeNull());
-    await focused(() => screen.getByRole('button', { name: rowName('active.editSet') }));
+    // The next row's first control: the effort button (F-050) comes before edit and delete.
+    await waitFor(() => expect(screen.getAllByRole('button', { name: rowName('active.deleteSet') })).toHaveLength(1));
+    await focused(() => screen.getAllByRole('button', { name: /^Efort/ })[0] as HTMLElement);
     await user.click(screen.getByRole('button', { name: rowName('active.deleteSet') }));
     await focused(() => screen.getByRole('heading', { level: 1, name: t('active.title') }));
   });

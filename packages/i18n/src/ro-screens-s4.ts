@@ -13,6 +13,7 @@ export const roScreensS4 = {
   'plans.assign': 'Atribuie',
   'plans.assignAccessible': 'Atribuie planul {plan}',
   'plans.summary': 'Exerciții: {count} · versiunea {version}',
+  'plans.updated': 'Actualizat: {datetime}',
   'plans.formNew': 'Plan nou',
   'plans.formEdit': 'Editează planul',
   'plans.versionHint': 'Ce ai atribuit deja rămâne neschimbat. Atribuirile noi primesc forma salvată acum.',

@@ -26,11 +26,14 @@ import {
   WeeklyTags,
 } from '../../../apps/web/src/app/dashboard/widgets-trainer.tsx';
 import { href, RouterProvider } from '../../../apps/web/src/app/router.tsx';
-import { defaultData, ServicesProvider, type AppData } from '../../../apps/web/src/app/services.tsx';
+import { defaultData } from '../../../apps/web/src/app/production-services.ts';
+import { ServicesProvider, type AppData } from '../../../apps/web/src/app/services.tsx';
 import { MyClientsWidget } from '../../../apps/web/src/domains/consent/index.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { connection, invitation } from '../fakes/consent.ts';
 import { ANA, LABEL, revoke, TRAINER, trainerWorld, type Trainer } from '../coaching/coaching-render.tsx';
+import '../modules/coaching.ts';
+import '../modules/consent.ts';
 
 const NOW = '2026-12-08T10:00:00.000Z' as Instant;
 

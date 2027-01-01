@@ -3,7 +3,7 @@ import { foodRecent } from '@reps/domain-food';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, List, ListRow } from '@reps/ui-native';
+import { AppText, Icon, useTheme, List, ListRow } from '@reps/ui-native';
 import { useCallback } from 'react';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes } from '../routes.ts';
@@ -12,7 +12,19 @@ import { useLoad } from '../useLoad.ts';
 import { energyText, entryName, portionText, shortDate } from './shared.ts';
 
 /** `date` and `meal` are those of the add screen, so the copy keeps them. */
-export function RecentEntries({ today, date, meal }: { today: CivilDate; date: CivilDate; meal: Uuid | null }) {
+export function RecentEntries({
+  today,
+  date,
+  meal,
+  quick = false,
+}: {
+  today: CivilDate;
+  date: CivilDate;
+  meal: Uuid | null;
+  /** The "Sugestii rapide" card: a plus beside each. */
+  quick?: boolean;
+}) {
+  const theme = useTheme();
   const read = useCallback(() => foodRecent.getRecentEntries(), []);
   const [load, reload] = useLoad(read);
   if (load.status === 'loading') return <LoadingLine />;
@@ -24,6 +36,7 @@ export function RecentEntries({ today, date, meal }: { today: CivilDate; date: C
         <ListRow
           key={entry.id}
           title={entryName(entry)}
+          trailing={quick ? <Icon name="plus" color={theme.colors.brand} /> : null}
           subtitle={[
             portionText(entry),
             energyText(entry.energyValue, entry.energyUnit),

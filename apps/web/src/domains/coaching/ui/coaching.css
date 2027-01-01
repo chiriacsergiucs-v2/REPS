@@ -79,6 +79,22 @@
   gap: var(--space-1);
   min-width: 0;
 }
+.coaching__cards {
+  gap: var(--space-4);
+}
+.coaching__exercises {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.coaching__exercises li {
+  display: flex;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+.coaching__exercises li + li {
+  border-top: 1px solid var(--card-border);
+}
 .clients__list {
   display: flex;
   flex-direction: column;

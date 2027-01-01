@@ -8,6 +8,7 @@ import { t } from '@reps/i18n';
 import type { Instant } from '@reps/shared/time';
 import { ALEX, CODE, TOKEN, afterSevenDays, fakeConsent, invitation } from '../fakes/consent.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/consent.ts';
 
 const TRAINER = { id: ALEX.id, email: ALEX.email };
 const NOW = '2026-12-08T10:00:00.000Z' as Instant; // the find-it clock (setup.tsx) and the fake's server clock

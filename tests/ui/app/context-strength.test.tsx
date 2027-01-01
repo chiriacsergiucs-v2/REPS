@@ -6,7 +6,8 @@ import { err, ok } from '@reps/shared/result';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { useStrengthContext } from '../../../apps/web/src/app/context-strength.ts';
 import { RouterProvider } from '../../../apps/web/src/app/router.tsx';
-import { defaultServices, ServicesProvider, type AppData } from '../../../apps/web/src/app/services.tsx';
+import { defaultServices } from '../../../apps/web/src/app/production-services.ts';
+import { ServicesProvider, type AppData } from '../../../apps/web/src/app/services.tsx';
 
 const id = (n: number) => `s${n}` as Uuid;
 

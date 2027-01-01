@@ -107,7 +107,7 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
 
   const day = date ?? today;
   const search = () => foodRoutes.search(day, mealSlotId ?? undefined);
-  const label = () => foodRoutes.addLabel(day, mealSlotId ?? undefined);
+  const label = () => foodRoutes.enterLabel(day, mealSlotId ?? undefined);
   // The sheet closes before the screen changes; the scan starts over when the person comes back.
   const leave = (go: () => void) => {
     round.current += 1;
@@ -159,7 +159,7 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
             accountId={accountId}
             online={online}
             today={day}
-            mealSlotId={mealSlotId}
+            meal={mealSlotId}
             zone={zone}
           />
           <Button variant="secondary" label={t('food.scan.again')} onPress={again} />

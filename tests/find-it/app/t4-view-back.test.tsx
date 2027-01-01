@@ -5,9 +5,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { ok } from '@reps/shared/result';
-import { foodRecent } from '../../../apps/web/src/domains/food/index.ts';
+import { foodRecent } from '@reps/domain-food';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/all.ts';
 
 beforeEach(() => {
   vi.spyOn(foodRecent, 'getRecentEntries').mockImplementation(async () => ok([]));
@@ -52,7 +53,7 @@ describe('scroll position', () => {
 });
 
 describe('the add screen tab in the address', () => {
-  const recent = () => screen.findByRole<HTMLInputElement>('radio', { name: tFoodMarks('food.add.recent') });
+  const recent = () => screen.findByRole<HTMLInputElement>('radio', { name: tFoodMarks('food.add.manual') });
 
   test('a pick writes the tab without a history entry, and a reload keeps it', async () => {
     const food = fakeFood();

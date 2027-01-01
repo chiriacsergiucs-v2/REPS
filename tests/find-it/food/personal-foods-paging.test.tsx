@@ -6,6 +6,7 @@ import type { PersonalFood } from '@reps/domain-food';
 import { ok } from '@reps/shared/result';
 import { foodPersonalFoods } from '../../../apps/web/src/domains/food/index.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 afterEach(() => {
   vi.unstubAllGlobals();

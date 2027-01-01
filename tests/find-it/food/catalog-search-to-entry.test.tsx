@@ -10,6 +10,7 @@ import { ok } from '@reps/shared/result';
 import { catalogReads, foodFavourites, foodMealSlots } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood, type FakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 afterEach(() => {
   vi.unstubAllGlobals();

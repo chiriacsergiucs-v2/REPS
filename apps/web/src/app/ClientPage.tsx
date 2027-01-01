@@ -7,8 +7,9 @@
 import { BackButton } from './BackButton.tsx';
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { PreparationNotePanel, QuestionnairePanel } from '../domains/coaching/index.ts';
-import { SharingSummary, sharedCategories, type Connection } from '../domains/consent/index.ts';
-import { sessionExerciseNames, type WorkoutSession } from '../domains/strength/index.ts';
+import { sharedCategories, type Connection } from '@reps/domain-consent';
+import { SharingSummary } from '../domains/consent/widgets.ts';
+import { sessionExerciseNames, type WorkoutSession } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';

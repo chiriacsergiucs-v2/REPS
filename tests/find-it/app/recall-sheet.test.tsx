@@ -15,16 +15,20 @@ import type { CivilDate } from '@reps/shared/time';
 import { href } from '../../../apps/web/src/app/router.tsx';
 import { fakeIdentity, type FakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/recall.ts';
+import '../modules/home.ts';
+import '../modules/identity.ts';
+import '../modules/weekly.ts';
 
 const reads = vi.hoisted(() => ({
   food: { getWeekTotals: vi.fn() },
   strength: { getWeekSummary: vi.fn() },
 }));
-vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => ({
+vi.mock('@reps/domain-food', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   foodWeekReads: reads.food,
 }));
-vi.mock('../../../apps/web/src/domains/strength/index.ts', async (original) => ({
+vi.mock('@reps/domain-strength', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   strengthWeekReads: reads.strength,
 }));

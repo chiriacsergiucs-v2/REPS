@@ -10,6 +10,7 @@ import { catalogParts } from '../../../apps/web/src/domains/strength/ui/catalog.
 import { ToastProvider } from '../../../apps/web/src/ui-kit/index.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT } from '../setup.tsx';
+import '../modules/strength.ts';
 
 vi.mock('@reps/domain-strength', async (original) => ({
   ...(await original<typeof import('@reps/domain-strength')>()),

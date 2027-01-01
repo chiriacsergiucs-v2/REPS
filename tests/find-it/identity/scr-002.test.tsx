@@ -7,12 +7,14 @@ import { describe, expect, test, vi } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
 import { t } from '@reps/i18n';
 import { readCache } from '../../../apps/web/src/platform/read-cache/index.ts';
-import { newDraft } from '../../../apps/web/src/domains/strength/index.ts';
+import { newDraft } from '@reps/domain-strength';
 import type { Uuid } from '@reps/shared/ids';
 import type { IanaZone, Instant } from '@reps/shared/time';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/identity.ts';
+import '../modules/consent.ts';
 
 const appPath = () => `${window.location.pathname}${window.location.search}`;
 const stored = { accountId: CLIENT.id, email: CLIENT.email, expiresAt: '2027-01-07T10:00:00.000Z' as Instant };

@@ -13,20 +13,16 @@ export const FEATURE_F_017: boolean = on('F-017');
 export const FEATURE_F_018: boolean = on('F-018');
 export const FEATURE_F_020: boolean = on('F-020');
 export const FEATURE_F_023: boolean = on('F-023');
-/** F-028 Manual code for a personal food is registered but not selected, as in every web build (Task 291). */
 export const FEATURE_F_028: boolean = on('F-028');
 export const FEATURE_F_030: boolean = on('F-030');
-/** F-031 Scheduled food suggestions is registered but not selected, so SCR-068 is closed, as in every web build. */
 export const FEATURE_F_031: boolean = on('F-031');
 export const FEATURE_F_036: boolean = on('F-036');
 export const FEATURE_F_038: boolean = on('F-038');
 export const FEATURE_F_039: boolean = on('F-039');
 export const FEATURE_F_040: boolean = on('F-040');
-/** F-050 Record perceived effort on a set is registered but not selected, as in every web build (Task 243). */
 export const FEATURE_F_050: boolean = on('F-050');
 export const FEATURE_F_052: boolean = on('F-052');
 export const FEATURE_F_054: boolean = on('F-054');
-/** F-057 Previous set reference by routine is registered but not selected, as in every web build (Task 201). */
 export const FEATURE_F_057: boolean = on('F-057');
 export const FEATURE_F_093: boolean = on('F-093');
 export const FEATURE_F_094: boolean = on('F-094');
@@ -60,3 +56,7 @@ export const FEATURE_F_135: boolean = on('F-135');
 export const FEATURE_F_137: boolean = on('F-137');
 export const FEATURE_F_140: boolean = on('F-140');
 export const FEATURE_F_141: boolean = on('F-141');
+export const FEATURE_F_011: boolean = on('F-011');
+export const FEATURE_F_021: boolean = on('F-021');
+export const FEATURE_F_064: boolean = on('F-064');
+export const FEATURE_F_073: boolean = on('F-073');

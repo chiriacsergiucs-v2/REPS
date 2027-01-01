@@ -6,6 +6,7 @@ import { href } from '../../../apps/web/src/app/router.tsx';
 import { t } from '@reps/i18n';
 import { ALEX, connection, fakeConsent, invitation } from '../fakes/consent.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/consent.ts';
 
 const TRAINER = { id: ALEX.id, email: ALEX.email };
 

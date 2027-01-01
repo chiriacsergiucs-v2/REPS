@@ -41,7 +41,10 @@ jest.mock('@reps/domain-identity', () => ({
 }));
 jest.mock('@reps/domain-strength', () => ({
   ...jest.requireActual('@reps/domain-strength'),
-  strengthData: { listSessions: async () => ({ ok: true, value: [] }) },
+  strengthData: {
+    listSessions: async () => ({ ok: true, value: [] }),
+    equipment: async () => ({ ok: true, value: null }),
+  },
 }));
 jest.mock('../../src/features/dashboard/views.tsx', () => {
   const { createElement } = jest.requireActual('react');

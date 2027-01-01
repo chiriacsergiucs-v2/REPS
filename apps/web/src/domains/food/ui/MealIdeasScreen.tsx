@@ -28,6 +28,7 @@ import {
   ReadError,
   useFocusRefusal,
   useShowMore,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import { energyText, type FoodContext } from './shared.ts';
 import './food.css';
@@ -125,9 +126,12 @@ export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('food.ideas.title')}
-      </h1>
+      <div className="screen-header screen-header--stacked">
+        <HeroImage art="idei-de-mese" variant="banner" />
+        <h1 tabIndex={-1} className="screen__title">
+          {t('food.ideas.title')}
+        </h1>
+      </div>
       <p>{t('food.ideas.intro')}</p>
       {load.kind !== 'noGoal' ? (
         <form
@@ -224,6 +228,18 @@ function Ideas({
                     idea.portions,
                   )}
                 />
+                {idea.cookMinutes !== null || idea.costLevel !== null ? (
+                  <p className="food__pills">
+                    {idea.cookMinutes !== null ? (
+                      <span className="badge">{t('food.ideas.minutes', { n: String(idea.cookMinutes) })}</span>
+                    ) : null}
+                    {idea.costLevel !== null ? (
+                      <span className="badge">
+                        {t('food.ideas.costBadge', { cost: t(`food.ideas.cost.${idea.costLevel}`).toLowerCase() })}
+                      </span>
+                    ) : null}
+                  </p>
+                ) : null}
               </li>
             ))}
           </ul>

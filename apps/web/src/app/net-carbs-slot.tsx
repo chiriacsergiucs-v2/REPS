@@ -3,7 +3,8 @@
 // a nutrient value), so a build without it carries no code for it (ADR-015). Not on the journal's summary (SCR-010): the
 // start bundle is at its gzip budget (D-481), so the toggle lives in the food route chunk.
 import type { ComponentProps, ReactElement } from 'react';
-import { foodSettings, NetCarbsSection } from '../domains/food/index.ts';
+import { foodSettings } from '@reps/domain-food';
+import { NetCarbsSection } from '../domains/food/index.ts';
 
 export function NetCarbsSlot(props: Omit<ComponentProps<typeof NetCarbsSection>, 'settings'>): ReactElement {
   return <NetCarbsSection {...props} settings={foodSettings} />;

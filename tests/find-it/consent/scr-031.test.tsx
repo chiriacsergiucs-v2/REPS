@@ -7,6 +7,8 @@ import { t } from '@reps/i18n';
 import { ALEX, CODE, fakeConsent, invitation } from '../fakes/consent.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 import { appPath, signIn } from './helpers.ts';
+import '../modules/consent.ts';
+import '../modules/identity.ts';
 
 const online = (value: boolean) => Object.defineProperty(navigator, 'onLine', { configurable: true, value });
 

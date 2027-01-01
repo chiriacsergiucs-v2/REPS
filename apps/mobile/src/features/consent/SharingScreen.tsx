@@ -15,6 +15,8 @@ import {
   Screen,
   StatusBanner,
   useTheme,
+  Card,
+  HeroImage,
 } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -25,7 +27,7 @@ import { useAccount } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
 import { categoryName, stateName } from './format.ts';
-import { LoadingLine, Section } from '../ui.tsx';
+import { LoadingLine } from '../ui.tsx';
 
 // `unconfirmed` keeps the state asked for, so that a reload that shows it applied clears the mark for good.
 type RowState = 'idle' | 'requested' | 'failed' | 'offline' | { unconfirmed: GrantState };
@@ -143,6 +145,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
     <Screen scroll>
       {back}
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
+      <HeroImage art="partajare-cu-antrenorul" variant="thumb" />
       <AppText variant="title">{t('sharing.title', { trainer })}</AppText>
       <AppText color="muted">{t('inv.identity', { trainer, email: c.trainerEmail })}</AppText>
       {stale ? <StatusBanner tone="error" message={t('sharing.stale')} /> : null}
@@ -155,7 +158,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
         const row = rows[category];
         const state = typeof row === 'string' ? row : 'unconfirmed';
         return (
-          <View key={category} style={{ gap: theme.spacing.space2 }}>
+          <Card key={category}>
             <View accessible style={{ gap: theme.spacing.space2 }}>
               <AppText>{categoryName(category)}</AppText>
               <AppText color="muted">{state === 'requested' ? t('sharing.requested') : stateName(confirmed)}</AppText>
@@ -171,13 +174,13 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
             {state === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
             {state === 'failed' ? <StatusBanner tone="error" message={t('sharing.failed')} /> : null}
             {state === 'offline' ? <StatusBanner tone="error" message={t('error.offlineWrite')} /> : null}
-          </View>
+          </Card>
         );
       })}
       <AppText variant="caption" color="muted">
         {t('sharing.endHint')}
       </AppText>
-      <Section title={t('sharing.history')}>
+      <Card title={t('sharing.history')}>
         {history.status === 'loading' ? <LoadingLine /> : null}
         {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}
         {history.status === 'ready' && history.value.length === 0 ? <AppText>{t('sharing.noHistory')}</AppText> : null}
@@ -192,7 +195,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
               </AppText>
             ))
           : null}
-      </Section>
+      </Card>
       <ConfirmDialog
         open={confirming !== null}
         title={confirming ? t(CONFIRM[confirming.category][confirming.to], { trainer }) : ''}

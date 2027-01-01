@@ -10,7 +10,7 @@ import type {
   Profile,
   RecallState,
   Session,
-} from '../../../apps/web/src/domains/identity/index.ts';
+} from '@reps/domain-identity';
 import type { Surface } from '@reps/shared/dashboard';
 import { err, ok } from '@reps/shared/result';
 import type { AccountId, Uuid } from '@reps/shared/ids';

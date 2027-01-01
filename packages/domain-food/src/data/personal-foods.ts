@@ -14,6 +14,7 @@ import type { EnergyUnit } from '../model/types.ts';
 import { canonical, type CommandOptions, type ReadError } from './index.ts';
 
 const SAVE: CommandName = 'food_save_personal_food';
+const DELETE: CommandName = 'food_delete_personal_food';
 
 /** The PersonalFood value of C-FO-60: decimals canonical, a macro that was not entered is absent, never 0 (BR-008). */
 export type PersonalFood = {
@@ -38,7 +39,7 @@ export type PersonalFoodInput = PersonalFoodValues & { foodId?: Uuid; baseRevisi
 
 /** C-FO-60 errors: a refusal names the field, a missing food is `not_found`, a stale base carries the current food. */
 export type PersonalFoodError =
-  | Invalid<PersonalFoodField | 'baseRevision' | 'entryZone'>
+  | Invalid<PersonalFoodField | 'baseRevision' | 'entryZone' | 'foodId'>
   | NotFound
   | StaleRevision<PersonalFood>
   | CommonCommandError;
@@ -51,6 +52,14 @@ export interface FoodPersonalFoods {
     input: PersonalFoodInput,
     opts: CommandOptions,
   ): Promise<Result<PersonalFood, CommandError<PersonalFoodError>>>;
+  /**
+   * Soft delete; a food a recipe or a meal plan names is `invalid` with code `in_use`. Only the id is answered: without
+   * a health consent the server sends no food values.
+   */
+  deletePersonalFood(
+    input: { foodId: Uuid; baseRevision: number },
+    opts: CommandOptions,
+  ): Promise<Result<{ id: Uuid }, CommandError<PersonalFoodError>>>;
 }
 
 type Stored = {
@@ -106,5 +115,8 @@ export const foodPersonalFoods: FoodPersonalFoods = {
   async savePersonalFood(input, opts) {
     const done = await runCommand<PersonalFood, PersonalFoodError>(SAVE, { p_food: input }, opts);
     return done.ok ? ok(toPersonalFood(done.value as unknown as Omit<Stored, 'deletedAt'>)) : done;
+  },
+  deletePersonalFood(input, opts) {
+    return runCommand<{ id: Uuid }, PersonalFoodError>(DELETE, { p_input: input }, opts);
   },
 };

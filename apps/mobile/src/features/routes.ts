@@ -91,6 +91,9 @@ export const foodRoutes = {
   setDay: (date: CivilDate) => router.setParams({ date }),
   addLabel: (date: CivilDate, meal?: string) =>
     router.push({ pathname: ROUTE_PATHS.foodLabel, params: { date, ...(meal ? { meal } : {}) } }),
+  /** "Scrie eticheta" after a search or a scan: the add screen on its Manual tab. */
+  enterLabel: (date: CivilDate, meal?: string) =>
+    router.push({ pathname: ROUTE_PATHS.foodLabel, params: { date, tab: 'manual', ...(meal ? { meal } : {}) } }),
   search: (date: CivilDate, meal?: string) =>
     router.push({ pathname: ROUTE_PATHS.foodSearch, params: { date, ...(meal ? { meal } : {}) } }),
   scan: (date: CivilDate, meal?: string) =>
@@ -174,12 +177,18 @@ export const measurementHref = (id: string | null): Href =>
 export const ADMIN_HREF = '/admin' as const satisfies Href;
 /** Task 897: the weekly summary (web RT-39) and the history (web RT-41). */
 export const WEEKLY_HREF = '/weekly' as const satisfies Href;
+export const TODAY_HREF = '/today' as const satisfies Href;
+export const SHARING_OVERVIEW_HREF = '/sharing-overview' as const satisfies Href;
+export const PLANS_HREF = '/plans' as const satisfies Href;
+export const ASSIGNED_HREF = '/assigned' as const satisfies Href;
+export const planAssignHref = (planId: string): Href => ({ pathname: '/plans/[planId]', params: { planId } });
 export const HISTORY_HREF = '/history' as const satisfies Href;
 /** Task 898: notification delivery (web RT-70) and meal reminders (web RT-71). */
 export const NOTIFICATIONS_HREF = '/settings/notifications' as const satisfies Href;
 export const REMINDERS_HREF = '/settings/reminders' as const satisfies Href;
 /** Task 899: the training schedule (web RT-72) and the reassign screen of one exercise (web RT-46). */
 export const ROUTINES_HREF = '/strength/routines' as const satisfies Href;
+export const PLACES_HREF = '/strength/places' as const satisfies Href;
 export const SCHEDULE_HREF = '/strength/schedule' as const satisfies Href;
 export const reassignHref = (exerciseId: string): Href => ({
   pathname: '/strength/reassign/[exerciseId]',

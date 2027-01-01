@@ -10,6 +10,7 @@ import { err, ok } from '@reps/shared/result';
 import { foodPlans, foodPrep, foodRecipes } from '../../../apps/web/src/domains/food/index.ts';
 import { signalEnd } from '../../../apps/web/src/platform/end-signal.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 vi.mock('../../../apps/web/src/platform/end-signal.ts', () => ({ prepareEndSound: vi.fn(), signalEnd: vi.fn() }));
 

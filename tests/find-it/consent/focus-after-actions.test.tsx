@@ -11,6 +11,7 @@ import { ALEX, connection, fakeConsent, invitation } from '../fakes/consent.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 import { resetStrength } from '../strength/strength-render.tsx';
+import '../modules/consent.ts';
 
 afterEach(resetStrength);
 

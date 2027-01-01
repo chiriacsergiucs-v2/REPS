@@ -12,6 +12,7 @@ import { err, ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { NUTRIENT_LABEL } from '../../../apps/web/src/domains/food/ui/shared.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const reads = vi.hoisted(() => ({ getDailySeries: vi.fn(), getNutrientSeries: vi.fn() }));
 vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => ({
@@ -109,7 +110,9 @@ describe.each(WIDTHS)('SCR-064 at %i px', (width) => {
       t('food.report.col.fat'),
     ]);
     const rows = within(table).getAllByRole('row').slice(1);
-    expect(rows).toHaveLength(2);
+    // Two days and the daily macro averages.
+    expect(rows).toHaveLength(3);
+    expect(within(rows[2] as HTMLElement).getByRole('rowheader').textContent).toBe(t('food.report.average'));
     const first = within(rows[0] as HTMLElement);
     expect(first.getByRole('rowheader').textContent).toBe(formatCivilDate(D1, 'dayMonth'));
     const cells = first.getAllByRole('cell');

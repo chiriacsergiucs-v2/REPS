@@ -7,6 +7,7 @@ import type { OperationId } from '@reps/shared/ids';
 import { err } from '@reps/shared/result';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp } from '../setup.tsx';
+import '../modules/food.ts';
 
 const ROUTE = '/mancare/2026-12-08';
 const start = () => screen.findByRole('button', { name: t('food.fasting.start') });

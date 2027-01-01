@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(18);
+select plan(21);
 
 create function tap.save_profile(p_sub uuid, p_patch jsonb default '{}', p_op uuid default gen_random_uuid())
 returns jsonb language sql as $$
@@ -34,6 +34,11 @@ select is(tap.seen(:t), '0', 'the linked trainer does not');
 select is(tap.as_role('authenticated', :c4, 'update public.body_profiles set health_flag = false returning 1')
   ->> 'sqlstate', '42501', 'no direct write');
 
+select is((select count(*) from public.body_weights where client_id = :c4::uuid), 1::bigint,
+  'one dated weight per changed weight');
+select is(tap.call(:t, 'select to_jsonb(count(*)) from public.body_weights') #>> '{}', '0',
+  'the linked trainer reads no weight');
+
 update public.identity_health_consents set withdrawn_at = now() where account_id = :c4::uuid;
 select is(tap.save_profile(:c4) #>> '{error,kind}', 'consent_required', 'no consent, no save');
 select is(tap.seen(:c4), '0', 'no consent, no read');
@@ -43,5 +48,7 @@ select is(tap.wipe(:c4) #>> '{value,removed}', '1', 'delete works after withdraw
 select is((select count(*) from public.platform_operations where actor_id = :c4::uuid
   and command = 'body_save_profile' and result ? 'value'), 0::bigint, 'no receipt keeps a value');
 
+select is((select count(*) from public.body_weights where client_id = :c4::uuid), 0::bigint,
+  'deleting the profile deletes the weights');
 select * from finish();
 rollback;

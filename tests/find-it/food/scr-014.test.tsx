@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 const appPath = () => `${window.location.pathname}${window.location.search}`;
 const nextTo = (term: string) => screen.getByText(term, { selector: 'dt' }).nextElementSibling?.textContent;

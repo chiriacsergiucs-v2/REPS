@@ -8,14 +8,20 @@
 import { useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { addDays, type CivilDate, mondayOf, parseCivilDate } from '@reps/shared/time';
-import { foodWeekReads, type FoodWeekReads } from '../../domains/food/index.ts';
-import { strengthWeekReads, type StrengthWeekReads } from '../../domains/strength/index.ts';
-import { Button, EmptyState, ScreenTitle } from '../../ui-kit/index.ts';
+import { foodSeriesReads, foodWeekReads, type FoodSeriesReads, type FoodWeekReads } from '@reps/domain-food';
+import {
+  strengthSeriesReads,
+  strengthWeekReads,
+  type StrengthSeriesReads,
+  type StrengthWeekReads,
+} from '@reps/domain-strength';
+import { Button, EmptyState, ScreenTitle, HeroImage } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
 import { useToday } from '../use-today.ts';
 import { useWeekReads } from '../use-week-reads.ts';
+import { FoodDays, StrengthDays, StrengthSessions } from './week-days.tsx';
 import { saveSummaryPicture } from './summary-picture.ts';
 import { FoodPart, foodLineText, StrengthPart, strengthLineTexts, weekLines, weekRangeText } from './week-parts.tsx';
 
@@ -24,11 +30,15 @@ const WEEK_PARAM = 'saptamana';
 export interface WeeklySummaryProps {
   food?: FoodWeekReads;
   strength?: StrengthWeekReads;
+  foodDays?: FoodSeriesReads;
+  strengthDays?: StrengthSeriesReads;
 }
 
 export function WeeklySummary({
   food = foodWeekReads,
   strength = strengthWeekReads,
+  foodDays = foodSeriesReads,
+  strengthDays = strengthSeriesReads,
 }: WeeklySummaryProps): ReactElement {
   const { now, data } = useServices();
   const thisWeek = mondayOf(useToday(now, data.zone));
@@ -91,8 +101,11 @@ export function WeeklySummary({
   return (
     <section className="weekly">
       <BackButton />
-      <ScreenTitle>{t('weekly.title')}</ScreenTitle>
-      <p>{t('weekly.intro')}</p>
+      <div className="card">
+        <HeroImage art="saptamana" variant="banner" />
+        <ScreenTitle>{t('weekly.title')}</ScreenTitle>
+        <p>{t('weekly.intro')}</p>
+      </div>
       <div role="group" aria-label={t('weekly.title')} className="weekly__nav">
         <Button variant="secondary" icon="chevron-left" onPress={() => goTo(addDays(weekStart, -7))}>
           {t('weekly.previous')}
@@ -109,6 +122,7 @@ export function WeeklySummary({
       {noData ? null : (
         <>
           <FoodPart
+            days={<FoodDays reads={foodDays} weekStart={weekStart} />}
             state={foodState}
             onRetry={() => {
               setFoodState({ status: 'loading' });
@@ -116,6 +130,13 @@ export function WeeklySummary({
             }}
           />
           <StrengthPart
+            days={
+              <StrengthSessions
+                data={data.strength}
+                weekStart={weekStart}
+                fallback={<StrengthDays reads={strengthDays} weekStart={weekStart} />}
+              />
+            }
             state={strengthState}
             onRetry={() => {
               setStrengthState({ status: 'loading' });

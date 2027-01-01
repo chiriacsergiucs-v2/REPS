@@ -5,6 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
 import { ALEX, connection, fakeConsent } from '../fakes/consent.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/consent.ts';
 
 describe.each(WIDTHS)('SCR-034 at %i px', (width) => {
   test('UIAC-SCR034-01 T-096 "Alex nu va mai vedea antrenamentele tale." with focus on "Anulează"; cancel sends nothing', async () => {

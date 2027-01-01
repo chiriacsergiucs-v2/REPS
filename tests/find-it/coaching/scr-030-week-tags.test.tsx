@@ -7,6 +7,8 @@ import type { AccountId } from '@reps/shared/ids';
 import { connection, fakeConsent } from '../fakes/consent.ts';
 import { renderApp, WIDTHS } from '../setup.tsx';
 import { sectionOf, TRAINER } from './coaching-render.tsx';
+import '../modules/coaching.ts';
+import '../modules/consent.ts';
 
 afterEach(() => {
   vi.unstubAllGlobals();

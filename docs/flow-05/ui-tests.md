@@ -25,7 +25,7 @@ There is no camera test: camera scanning (F-015) is blocked and has no screen.
 
 ## 2. Find-it harness rules
 
-1. `renderApp({ route, width, account, data, now })`: mounts the real `AppShell` and router; `width` sets
+1. `renderApp({ route, width, account, data, now })`: mounts the real `App` (shell and router) with the imported modules; `width` sets
    `window.innerWidth` and a `matchMedia` stub for 390 and 1280; `account` sets the signed-in account (there is no capability, RV3-009);
    `data` is an in-memory implementation of every domain `data/` interface (same TypeScript interface as production);
    `now` fixes the clock (ADR-013 tests use 2026-12-07 and 2026-12-08 from the test vectors).
@@ -39,6 +39,11 @@ There is no camera test: camera scanning (F-015) is blocked and has no screen.
 5. Every find-it test ends with the automated accessibility check of the rendered screen (layer A).
 6. Offline is simulated by the `data` fake returning a network error and `navigator.onLine = false`.
 7. Trainer denial is simulated by the fake returning `{ ok: false, error: { kind: 'denied' } }` after a grant change.
+8. The harness holds no domain screen (Task 1062). A test file imports the modules of the domains it renders from
+   `tests/find-it/modules/` (`food.ts`, `strength.ts`, ...), which add their screens, `data` fakes and session hooks;
+   `all.ts` is the whole app, for tests that cross domains. A screen or `data` method reached without its module fails
+   the test. `strength.ts` leaves out the dashboard widgets on SCR-020 and the coaching section on SCR-022;
+   `strength-slots.ts` gives both.
 
 ## 3. Per-screen plan
 

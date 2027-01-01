@@ -7,7 +7,7 @@ import { useRef, useState, type ReactElement } from 'react';
 import { exportHeaders } from '@reps/app-core/transfer';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
-import { Button, lazySection, useDocumentTitle, useFocusWhenLost } from '../../../ui-kit/index.ts';
+import { Button, Icon, lazySection, useDocumentTitle, useFocusWhenLost, HeroImage } from '../../../ui-kit/index.ts';
 import { formatExportCsv } from '@reps/domain-transfer/model';
 import type { SaveFile, TransferContext } from './shared.tsx';
 import './transfer.css';
@@ -49,11 +49,15 @@ export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext
 
   return (
     <section className="export">
+      <HeroImage art="export-csv" variant="banner" />
       <h1 tabIndex={-1} className="screen__title">
         {t('export.title')}
       </h1>
       <section className="card" aria-labelledby="export-workouts-title">
-        <h2 id="export-workouts-title">{t('export.workouts.title')}</h2>
+        <h2 id="export-workouts-title" className="export__title">
+          <Icon name="dumbbell" />
+          {t('export.workouts.title')}
+        </h2>
         <p>{t('export.scope')}</p>
         <p>{t('export.leaves')}</p>
         {state === 'none' ? null : (

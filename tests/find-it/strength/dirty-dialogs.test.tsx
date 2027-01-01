@@ -14,6 +14,8 @@ import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT } from '../setup.tsx';
 import { renderStrength, resetStrength } from './strength-render.tsx';
 import { rowName } from '../../row-name.ts';
+import '../modules/food.ts';
+import '../modules/strength.ts';
 
 vi.mock('../../../apps/web/src/domains/strength/index.ts', async (original) => ({
   ...(await original<Record<string, unknown>>()),
@@ -106,13 +108,16 @@ describe('dirty strength dialogs ask before closing', () => {
     await asksThenDiscards(user, t('active.editSet'), textbox(t('set.reps')));
   });
 
-  test('a new training place', async () => {
+  test('a typed training place is not lost by leaving the screen', async () => {
     const { user } = renderStrength({ route: '/antrenamente/locuri', strength: fakeStrength() });
-    const title = tPlaces('strength.location.add');
-    await user.click(await screen.findByRole('button', { name: title }));
-    const dialog = within(await screen.findByRole('dialog', { name: title }));
-    const field = dialog.getByRole<HTMLInputElement>('textbox');
+    const field = await screen.findByRole<HTMLInputElement>('textbox', { name: tPlaces('strength.location.name') });
     await user.type(field, 'Parc');
-    await asksThenDiscards(user, title, () => field);
+    await user.click(screen.getByRole('link', { name: t('nav.food') }));
+    await user.click(await screen.findByRole('button', { name: t('dialog.discard.keep') }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect(field.value).toBe('Parc');
+    await user.click(screen.getByRole('link', { name: t('nav.food') }));
+    await user.click(await screen.findByRole('button', { name: t('dialog.discard.confirm') }));
+    await waitFor(() => expect(screen.queryByRole('textbox', { name: tPlaces('strength.location.name') })).toBeNull());
   });
 });

@@ -15,6 +15,7 @@ import { fakeFood } from '../../find-it/fakes/food.ts';
 import { fakeIdentity } from '../../find-it/fakes/identity.ts';
 import { fakeStrength } from '../../find-it/fakes/strength.ts';
 import { fakeTransfer } from '../../find-it/fakes/transfer.ts';
+import { productionParts } from '../../../apps/web/src/app/production.tsx';
 
 // The coaching route chunk is held until the test releases it, so the test can look at the app while it suspends.
 const chunk = vi.hoisted(() => {
@@ -47,7 +48,12 @@ function data(): AppData {
 describe('G-092 focus after a route change to a chunk that is still loading', () => {
   test('focus moves to the new h1, not the hidden h1 of the previous screen', async () => {
     window.history.replaceState(null, '', href('/nu-exista'));
-    render(<App services={{ account: ACCOUNT, now: () => '2026-12-08T10:00:00.000Z' as Instant, data: data() }} />);
+    render(
+      <App
+        parts={productionParts}
+        services={{ account: ACCOUNT, now: () => '2026-12-08T10:00:00.000Z' as Instant, data: data() }}
+      />,
+    );
     expect(screen.getByRole('heading', { level: 1, name: t('notFound.title') })).toBeTruthy();
     // Awaited act: React retries the suspended render inside the act scope that started it.
     await act(async () => screen.getByRole('link', { name: t('nav.connections') }).click());

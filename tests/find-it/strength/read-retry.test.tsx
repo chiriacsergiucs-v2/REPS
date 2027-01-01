@@ -12,6 +12,7 @@ import { ToastProvider, ToastRegion } from '../../../apps/web/src/ui-kit/index.t
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT } from '../setup.tsx';
 import { renderStrength, resetStrength } from './strength-render.tsx';
+import '../modules/strength.ts';
 
 vi.mock('@reps/domain-strength', async (original) => ({
   ...(await original<typeof import('@reps/domain-strength')>()),

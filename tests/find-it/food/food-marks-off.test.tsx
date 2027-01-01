@@ -11,6 +11,7 @@ import { ok } from '@reps/shared/result';
 import { catalogReads, foodFavourites, foodMealSlots, foodRatings } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
+import '../modules/food.ts';
 
 vi.hoisted(() => {
   Object.assign(globalThis, { __FEATURE_F_008__: false, __FEATURE_F_104__: false });

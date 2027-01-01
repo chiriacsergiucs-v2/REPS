@@ -17,6 +17,7 @@ import { fakeConsent } from '../fakes/consent.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { axeViolations, CLIENT } from '../setup.tsx';
 import { clientRoute, renderTrainer, resetCoaching, trainerWorld } from './coaching-render.tsx';
+import '../modules/coaching.ts';
 
 const REL = 'aa000000-0000-4000-8000-000000000001' as Uuid;
 const NOW = '2026-12-08T10:00:00.000Z' as Instant;

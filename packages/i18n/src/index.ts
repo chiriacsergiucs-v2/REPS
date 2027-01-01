@@ -116,6 +116,15 @@ export function pluralText(text: string, count: number): string {
 export const shortDate = (date: CivilDate, today: CivilDate): string =>
   formatCivilDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'dayMonth' : 'short');
 
+/** The clock time of an instant, e.g. "08:30", in the given zone or the device's own. */
+export function formatTime(instant: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    hour: '2-digit',
+    minute: '2-digit',
+    ...(timeZone ? { timeZone } : {}),
+  }).format(new Date(instant));
+}
+
 /** A calendar month as Romanian text, e.g. "decembrie 2026". */
 export function formatMonth(month: CivilMonth): string {
   const [y, m] = month.split('-').map(Number) as [number, number];

@@ -10,6 +10,7 @@ import { addSet, newDraft } from '@reps/domain-strength/model';
 import { CLIENT, WIDTHS } from '../setup.tsx';
 import { fakeStrength } from '../fakes/strength.ts';
 import { renderStrength, resetStrength } from './strength-render.tsx';
+import '../modules/strength.ts';
 
 const START = Date.parse('2026-12-08T10:00:00.000Z');
 const vibrate = vi.fn(() => true);

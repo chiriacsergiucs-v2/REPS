@@ -2,6 +2,8 @@
 
 - **Status:** Accepted (owner request, 2026-12-25; choices: add the themes beside the current look, five-item navigation,
   one pull request)
+- **Amended 2027-01-01** (owner choice "Drawn 4 tabs"): the bottom bar has Astăzi, Alimentație, Antrenament and
+  Progres; Conexiuni is reached from the account screen behind the profile button. This replaces the five-item navigation.
 - **Task:** 912. **Relates to:** ADR-031 (device-only preference), ADR-033 (dashboard model).
 
 ## Context
@@ -26,6 +28,6 @@ and three layouts: Daily Command Center as the home page, Training First and Pro
 
 ## Consequences
 
-- Navigation has five destinations (UI-D05 revised: 78 px per item at 390 px).
+- Navigation has four destinations (amendment of 2027-01-01).
 - A stored home layout is unchanged; only accounts without one see the new default.
 - The database must have migration `20261231140000` before the new widget types can be saved.

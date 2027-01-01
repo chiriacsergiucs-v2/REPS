@@ -12,7 +12,7 @@
   session), RV1-001.
 - Cognitive-load and friction notes count the decisions and fields per step; they are this stage's estimates.
 
-- **Revision 2027-01-01 (owner decision; change class C5; Task 1056, ADR-063):** every account sees a skippable setup wizard
+- **Revision 2027-01-01 (owner decision; change class C5; Task 1057, ADR-063):** every account sees a skippable setup wizard
   once after sign-in, existing accounts included (owner, 2027-01-01), on the web and the phone app. It replaces the statements that onboarding asks nothing.
 
 ## J-01 First launch
@@ -20,7 +20,7 @@
 | Step | Individual path | Invited path | Features | Friction |
 | --- | --- | --- | --- | --- |
 | 1 | Opens the app | Opens the invitation link or enters the code | F-001, F-020 | Invited: one context switch from the messaging channel. |
-| 2 | Creates an account | Creates an account; returns to the invitation (AC-F001-04) | F-001 | Fields per OPEN-313. Then the skippable setup wizard (Task 1056): six steps; nothing is written before the last confirm. |
+| 2 | Creates an account | Creates an account; returns to the invitation (AC-F001-04) | F-001 | Fields per OPEN-313. Then the skippable setup wizard (Task 1057): six steps; nothing is written before the last confirm. |
 | 3 | Lands in an empty journal with two actions: "Add food" and "Start workout" | Sees the trainer's name and identifier, two unticked categories, Accept and Decline | F-017, F-018, F-020 | Invited: two decisions (accept; categories). Text states "Nothing is shared unless you tick it". |
 | 4 | — | Accepts; lands in the journal with a banner "Connected with <trainer> · Sharing: workouts" | F-002 | — |
 
@@ -144,7 +144,7 @@ flowchart TD
 
 V1 preferences, all optional and with defaults that need no input: load unit per set (default from prefill, else kg,
 D-310); rest timer per exercise (off, D-328); calendar week start Monday (D-334); plate inventory (remembered after first
-use). The one-time setup wizard (Task 1056) asks optional questions and can be skipped. Display preferences never rewrite stored values (BR-015).
+use). The one-time setup wizard (Task 1057) asks optional questions and can be skipped. Display preferences never rewrite stored values (BR-015).
 
 ## J-10 Discontinuation
 

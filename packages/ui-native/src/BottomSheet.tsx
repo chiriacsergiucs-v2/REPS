@@ -43,7 +43,13 @@ export function BottomSheet({
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
   const { titleRef, focusTitle } = useModalFocus(open);
-  const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+  const insets = useContext(SafeAreaInsetsContext);
+  const bottom = insets?.bottom ?? 0;
+  // The status bar of an iPhone Duo can stand on one side, so each side has its own inset.
+  const sides = {
+    paddingLeft: theme.spacing.space6 + (insets?.left ?? 0),
+    paddingRight: theme.spacing.space6 + (insets?.right ?? 0),
+  };
   return (
     <Modal
       visible={open}
@@ -77,7 +83,8 @@ export function BottomSheet({
               style={{ flexGrow: 0 }}
               contentContainerStyle={{
                 gap: theme.spacing.space4,
-                padding: theme.spacing.space6,
+                ...sides,
+                paddingTop: theme.spacing.space6,
                 // With a footer the bottom inset is the footer's.
                 paddingBottom: footer ? theme.spacing.space4 : theme.spacing.space6 + bottom,
               }}
@@ -100,7 +107,7 @@ export function BottomSheet({
               <View
                 style={{
                   gap: theme.spacing.space4,
-                  paddingHorizontal: theme.spacing.space6,
+                  ...sides,
                   paddingTop: theme.spacing.space2,
                   paddingBottom: theme.spacing.space6 + bottom,
                 }}

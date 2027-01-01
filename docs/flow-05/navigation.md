@@ -333,7 +333,7 @@ entry, so "Înapoi" followed by the system Back never reopens the child (SCR-014
 
 One overlay can open after sign-in: the setup wizard sheet, once per account (existing accounts included), on the web and
 the phone app; it can be skipped or closed at every
-step (J-01, Task 1056; revision 2027-01-01, owner decision). There is no onboarding carousel or tour.
+step (J-01, Task 1057; revision 2027-01-01, owner decision). There is no onboarding carousel or tour.
 
 ## 8. Deep links
 

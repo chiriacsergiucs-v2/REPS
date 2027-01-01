@@ -2,7 +2,7 @@
 
 - Stage: RUN FLOW 04, second pass (04b), 2026-12-08. Data model: `data-model.md`; domains: `domains.md`; decisions:
   `adr/`, reconciled in `reconciliation.md`.
-- **Revision 2027-01-01 (Tasks 767 and 1056; change class C4, cites ADR-042, ADR-063, ADR-009, ADR-010 and ADR-012):** adds
+- **Revision 2027-01-01 (Tasks 767 and 1057; change class C4, cites ADR-042, ADR-063, ADR-009, ADR-010 and ADR-012):** adds
   C-ST-54 to C-ST-57 (routines, starter programs), C-FO-114 `listPlanTemplates`, C-BO-10 to C-BO-13 (body profile, preset
   rules); §3 lists the functions. `private.export_account` includes `strength_routines`. Also: C-ID-19 and C-ID-20 gain the kinds `water_reminder` and
   `workout_reminder` (`20270101140000`); C-ST-19 takes a unit-only equipment (`20270101150000`); C-FO-104 takes
@@ -954,7 +954,7 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 `social_remove_friend`, `social_set_friend_visibility`, `social_block_friend`, `social_unblock`,
 `social_create_group`, `social_invite_to_group`, `social_join_group`, `social_leave_group`,
 `social_remove_group_member`, `body_save_measurement`, `body_set_measurement_deleted` (Task 355), `body_delete_all_measurements`,
-`body_save_profile`, `body_delete_all_profile`, `strength_save_routine`, `strength_delete_routine`, `strength_delete_all_routines` (Tasks 767, 1056).
+`body_save_profile`, `body_delete_all_profile`, `strength_save_routine`, `strength_delete_routine`, `strength_delete_all_routines` (Tasks 767, 1057).
 
 Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
 `strength_get_session` (C-ST-13, own), `strength_list_activities` (C-ST-33, own), `strength_previous_set` (C-ST-48, own), `food_daily_series` (C-FO-35, own, Task 131), `transfer_export_food` (C-TR-10, own, Task 96), `transfer_export_journal` (C-TR-18, own, Task 908), `transfer_list_imported_activities`, `transfer_list_activity_source_preferences` (Task 277), `strength_list_exercise_sessions` (C-ST-12, own, one exercise, Task 782), `strength_list_client_sessions` (C-ST-12, trainer; with `p_limit`, Task 782), `strength_client_previous_sessions` (C-CH-12 input, trainer, Task 782), `strength_get_client_session`

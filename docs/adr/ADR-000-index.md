@@ -85,7 +85,7 @@ later features that only follow it do not count.
 | ADR-060 | `docs/adr-done/` | done (Tasks 1032, 1033) |
 | ADR-061 | `docs/adr/` | pending (Proposed 2026-12-31; not built; Task 724, then 725) |
 | ADR-062 | `docs/adr/` | pending (Accepted 2027-01-01, owner; not built; Task 1048) |
-| ADR-063 | `docs/adr-done/` | done (Task 1056; PR #606) |
+| ADR-063 | `docs/adr-done/` | done (Task 1057; PR #606) |
 
 Totals on 2027-01-01: 63 ADRs; 46 done, 0 in progress, 17 pending. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 were accepted by the owner on 2026-12-21. ADR-038 and ADR-039 were added on 2026-12-31 (Tasks 159 and 176, both Proposed). ADR-040 was added on 2026-12-21 (Task 107, Proposed). ADR-041 was added on 2026-12-21 (Proposed; owner decision required). ADR-042 was added on 2026-12-21 (Task 766, Proposed). ADR-043 was added on 2026-12-22 (Task 888, Proposed; owner decision required). ADR-063 was added and ADR-042 accepted on 2027-01-01 (owner). A new ADR takes the number after ADR-063. ADR-057 was added on 2026-12-30 (Tasks 497 to 499, Accepted by the owner). ADR-044 was added on 2026-12-22 (Task 906, Accepted). ADR-045 (Task 99) and ADR-046 (Task 184) were added on 2026-12-23, both Proposed; owner decision required. ADR-043 was accepted by the owner on 2026-12-24. ADR-047 was added on 2026-12-24 (Accepted). ADR-048 to ADR-052 were added on 2026-12-24 (audit rows S29, N49, N50, N48, N51) and accepted by the owner on 2026-12-24. A new ADR takes the number after ADR-062.
 

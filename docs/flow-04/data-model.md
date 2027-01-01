@@ -1,7 +1,7 @@
 # FLOW 04 — Data model (second pass)
 
 - **Revision 2026-12-30 (Task 497; change class C4, cites ADR-057):** adds TrainerProfile (`discovery_trainer_profiles`) and the view `discovery_published_profiles` (`20261231430000`).
-- **Revision 2027-01-01 (Tasks 767 and 1056; change class C4, ADR-042, ADR-063):** adds `body_profiles`,
+- **Revision 2027-01-01 (Tasks 767 and 1057; change class C4, ADR-042, ADR-063):** adds `body_profiles`,
   `strength_routines` and `strength_routine_lines`; `food_plan_templates` gets its first 9 rows. Notification kinds gain `water_reminder` and `workout_reminder`,
   equipment may hold the unit alone, and every `onboarding_seen_at` is cleared once (`20270101140000`, `20270101150000`,
   `20270101170000`).
@@ -540,7 +540,7 @@ is never imported again (unique index; BR-041, AC-F023-07); possible duplicates 
 confirmed them (AC-F023-08); the whole batch is one operation (F-023 Failure recovery). Lineage lives in transfer
 (rows point to sets) so that strength never references transfer (domain direction, D-417).
 
-### Entity: BodyProfile (`body_profiles`) — owner: body (ADR-063, Task 1056)
+### Entity: BodyProfile (`body_profiles`) — owner: body (ADR-063, Task 1057)
 
 One row per account (`client_id`, cascade with the account): `sex`, `age_years`, `height_cm`, `weight_kg`,
 `activity_factor` (1.2, 1.375, 1.55, 1.725 or 1.9), each nullable (the save accepts height 50 to 250 cm, weight 20 to

@@ -33,6 +33,8 @@ export const roScreensS5 = {
   'overview.accessUntil': 'Acces până la {datetime}',
   'overview.change': 'Modifică sau retrage accesul pentru {trainer}',
   'overview.unnamed': 'Antrenor fără nume afișat',
+  'overview.access': '{trainer} are acces la jurnalul tău',
+  'overview.manage': 'Gestionează',
 } as const;
 
 export type ScreensS5Key = keyof typeof roScreensS5;

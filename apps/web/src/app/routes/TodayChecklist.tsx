@@ -53,8 +53,10 @@ export function TodayChecklist({ data = foodPlanDays }: { data?: FoodPlanDays })
   return (
     <div className="screen today-checklist">
       <BackButton parent={PATHS.journal} />
-      <ScreenTitle>{tS1('plan.today.title')}</ScreenTitle>
-      <p>{formatCivilDate(date, 'long')}</p>
+      <div className="card">
+        <ScreenTitle>{tS1('plan.today.title')}</ScreenTitle>
+        <p>{formatCivilDate(date, 'long')}</p>
+      </div>
       <Day key={account.id + '|' + date} data={data} accountId={account.id} date={date} />
     </div>
   );
@@ -135,39 +137,47 @@ function Day({
       {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {items && items.length === 0 ? <EmptyState text={tS1('plan.today.empty')} /> : null}
       {items && items.length > 0 ? (
-        <ul className="today-checklist__list" aria-label={tS1('plan.today.list')}>
-          {items.map((item, index) => (
-            <li key={item.id} className="today-checklist__item">
-              <span className="today-checklist__label">{item.label}</span>
-              <span className="today-checklist__status" role="status">
-                {tS1('plan.item.status', {
-                  kind: tS1(`plan.item.${item.kind}`),
-                  state: tS1(`plan.item.${item.state}`),
-                })}
-              </span>
-              <span className="today-checklist__actions">
-                {(['done', 'skipped'] as const).map((state) => (
-                  <Button
-                    key={state}
-                    variant={item.state === state ? 'primary' : 'secondary'}
-                    pressed={item.state === state}
-                    accessibleName={tS1('plan.item.action', {
-                      action: tS1(`plan.item.${state}`),
-                      item: names[index] ?? item.label,
-                    })}
-                    onPress={() => void mark(item, state)}
-                  >
-                    {tS1(`plan.item.${state}`)}
-                  </Button>
-                ))}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="card">
+          <p className="today-checklist__count">
+            {tS1('plan.today.progress', {
+              done: String(items.filter((i) => i.state === 'done').length),
+              total: String(items.length),
+            })}
+          </p>
+          <ul className="today-checklist__list" aria-label={tS1('plan.today.list')}>
+            {items.map((item, index) => (
+              <li key={item.id} className="today-checklist__item">
+                <span className="today-checklist__label">{item.label}</span>
+                <span className="today-checklist__status" role="status">
+                  {tS1('plan.item.status', {
+                    kind: tS1(`plan.item.${item.kind}`),
+                    state: tS1(`plan.item.${item.state}`),
+                  })}
+                </span>
+                <span className="today-checklist__actions">
+                  {(['done', 'skipped'] as const).map((state) => (
+                    <Button
+                      key={state}
+                      variant={item.state === state ? 'primary' : 'secondary'}
+                      pressed={item.state === state}
+                      accessibleName={tS1('plan.item.action', {
+                        action: tS1(`plan.item.${state}`),
+                        item: names[index] ?? item.label,
+                      })}
+                      onPress={() => void mark(item, state)}
+                    >
+                      {tS1(`plan.item.${state}`)}
+                    </Button>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
       <form
         noValidate
-        className="today-checklist__add"
+        className="card today-checklist__add"
         aria-labelledby="today-add"
         onSubmit={(event) => {
           event.preventDefault();

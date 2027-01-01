@@ -6,6 +6,7 @@ export const roScreensS1 = {
   'plan.today.title': 'Lista de azi',
   'plan.today.empty': 'Nu ai nimic în lista de azi.',
   'plan.today.list': 'Mese și antrenamente de azi',
+  'plan.today.progress': '{done} din {total} făcute',
   'plan.item.meal': 'Masă',
   'plan.item.workout': 'Antrenament',
   'plan.item.planned': 'Planificat',

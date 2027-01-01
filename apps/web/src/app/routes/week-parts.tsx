@@ -34,14 +34,23 @@ export const strengthLineTexts = (week: WeekSummary): [string, string, string] =
 function Section({ heading, children }: { heading: string; children: ReactNode }): ReactElement {
   const id = useId();
   return (
-    <section className="weekly__section" aria-labelledby={id}>
+    <section className="card weekly__section" aria-labelledby={id}>
       <h2 id={id}>{heading}</h2>
       {children}
     </section>
   );
 }
 
-export function FoodPart({ state, onRetry }: { state: Load<WeekTotals>; onRetry?: () => void }): ReactElement {
+export function FoodPart({
+  state,
+  onRetry,
+  days = null,
+}: {
+  state: Load<WeekTotals>;
+  onRetry?: () => void;
+  /** Rows of the single days, under the week's totals (SCR-063). */
+  days?: ReactNode;
+}): ReactElement {
   const heading = t('weekly.food.heading');
   if (state.status === 'loading') return <LoadingState rows={1} />;
   if (state.status === 'error') {
@@ -63,6 +72,7 @@ export function FoodPart({ state, onRetry }: { state: Load<WeekTotals>; onRetry?
           ))}
         </ul>
       )}
+      {days}
     </Section>
   );
 }
@@ -70,9 +80,12 @@ export function FoodPart({ state, onRetry }: { state: Load<WeekTotals>; onRetry?
 export function StrengthPart({
   state,
   onRetry,
+  days = null,
 }: {
   state: Load<WeekSummary | null>;
   onRetry?: () => void;
+  /** Rows of the single days, under the week's counts (SCR-063). */
+  days?: ReactNode;
 }): ReactElement {
   const heading = t('weekly.strength.heading');
   if (state.status === 'loading') return <LoadingState rows={1} />;
@@ -95,6 +108,7 @@ export function StrengthPart({
           ))}
         </ul>
       )}
+      {days}
     </Section>
   );
 }

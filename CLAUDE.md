@@ -216,3 +216,12 @@ edited). Other rules in this file, the repository's skills and the mode words wi
 - Hooks in `.claude/hooks/`: `guard.mjs` refuses `rm -rf` on kept files, force pushes, and edits to `.env` files or applied
   migrations; never work around it. `rtk.mjs` shortens the output of `git status`, `ls`, installs and similar commands; add
   `| cat` for the full output.
+
+## Session cost (user 2027-01-01: "Do the same optomisation across all attached tepos"; incident: furniture-builder run 9, about 115M cached tokens)
+
+- While fixing, run only the tests of the changed areas. The full suite and any browser run happen once, on the final
+  code, in CI, or the `E2E` workflow for the browser suite.
+- No polling: never `sleep` and re-read a log. Run a long command in the background and wait for its notification.
+- In a long run, hand the test phase to a fresh session or subagent with a short brief (branch, changed files, checks).
+- Audit the whole codebase once a month or when the user asks; other audit runs cover the files changed since the last
+  audit.

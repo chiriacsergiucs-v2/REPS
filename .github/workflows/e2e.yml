@@ -1,0 +1,37 @@
+name: E2E
+
+# The browser suite on demand, in four parallel parts (owner request 2027-01-01). `verify` in ci.yml is unchanged and
+# stays one job; browser E2E stays paused there (G-124).
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  e2e:
+    name: e2e ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Start the local stack (auth, REST, mail catcher)
+        env:
+          SUPABASE_EXCLUDE: studio,imgproxy,vector,logflare,realtime,storage-api,edge-runtime,supavisor
+        run: pnpm exec supabase start -x "$SUPABASE_EXCLUDE"
+      - name: Build against the local stack
+        run: node scripts/with-local-stack.mjs pnpm build
+      - name: Browser suite, one part
+        run: node scripts/with-local-stack.mjs pnpm test:e2e --shard=${{ matrix.shard }}/4
+      - name: Stop the local stack
+        if: always()
+        run: pnpm exec supabase stop --no-backup

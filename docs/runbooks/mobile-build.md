@@ -188,6 +188,14 @@ personal data. The app uses the real backend: use your own account and entries.
 | PH-8 | The rest timer alert fires with the screen locked (late is a pass; note the delay) | not run |
 | PH-9 | A workout export opens the share sheet with a `.csv` file | not run |
 
+## iOS build check from GitHub
+
+`.github/workflows/ios-check.yml` ("iOS build check") compiles the iPhone app with Xcode on a GitHub runner, opens it in a
+simulator, fails if it does not stay open and keeps the first screen, the app log and the build log as the `ios-check`
+artifact. Start it from Actions, Run workflow (it also runs on a pull request that changes the workflow file). It needs no
+Apple or Expo account and no secret, signs nothing, and uses the temporary id `app.reps.test` in the runner's copy of
+`app.json` only. It proves nothing about a real iPhone (Task 747).
+
 ## Placeholders the owner replaces (Task 711, Question 170)
 
 | Where | Placeholder |

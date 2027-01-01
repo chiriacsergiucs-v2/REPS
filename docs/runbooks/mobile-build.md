@@ -7,7 +7,7 @@ Question 173).
 ## What exists
 
 - Expo SDK 58 with Expo Router, the versions reserv pins (exact here, no `~`). React and React Native are pinned to
-  19.3.0 and 0.88.0 because React Native's renderer needs the exact React version; the web app keeps React 19.3.1.
+  19.3.0 and 0.88.1 because React Native's renderer needs the exact React version; the web app keeps React 19.3.1.
 - `app/_layout.tsx` calls `setupPlatform()` (`src/platform/setup.ts`) first and holds the splash until it resolves;
   `app/index.tsx` is the signed-out welcome screen and `app/sign-in.tsx` the e-mail code sign-in (Task 707). Signed
   out, only those two routes exist; signed in, the `app/(app)` routes (the tabs Jurnal, Mâncare, Antrenamente, Conexiuni and Cont, and the consent,

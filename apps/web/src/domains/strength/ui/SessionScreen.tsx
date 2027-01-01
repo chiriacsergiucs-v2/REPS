@@ -14,7 +14,6 @@ import {
   ConflictPanel,
   Dialog,
   EmptyState,
-  Icon,
   LoadingState,
   TextField,
   useToast,
@@ -36,6 +35,7 @@ import {
   inputText,
   Problem,
   sendOnce,
+  SetActions,
   setSummary,
   type StrengthContext,
   type SupersetParts,
@@ -293,31 +293,19 @@ export function SessionScreen({
       <span>{text}</span>
       {warmup ? <warmup.Marker set={s} /> : null}
       {effortView ? <effortView.Marker set={s} /> : null}
-      <span className="strength__set-actions">
-        <button
-          type="button"
-          className="btn btn--text btn--icon"
-          aria-label={named(t('active.editSet'), s)}
-          onClick={() => {
-            setMessage(null);
-            setEditing({
-              set: s,
-              values: { load: inputText(s.loadValue), unit: s.loadUnit, reps: String(s.reps) },
-              problems: [],
-            });
-          }}
-        >
-          <Icon name="pencil" />
-        </button>
-        <button
-          type="button"
-          className="btn btn--danger btn--icon"
-          aria-label={named(t('active.deleteSet'), s)}
-          onClick={() => removeSet(s)}
-        >
-          <Icon name="trash" />
-        </button>
-      </span>
+      <SetActions
+        editName={named(t('active.editSet'), s)}
+        deleteName={named(t('active.deleteSet'), s)}
+        onEdit={() => {
+          setMessage(null);
+          setEditing({
+            set: s,
+            values: { load: inputText(s.loadValue), unit: s.loadUnit, reps: String(s.reps) },
+            problems: [],
+          });
+        }}
+        onDelete={() => removeSet(s)}
+      />
     </li>
   );
   return (

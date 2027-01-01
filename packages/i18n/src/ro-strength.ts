@@ -48,12 +48,12 @@ export const roStrength = {
   'active.stateOffline': 'Fără conexiune',
   /** Task 246: the tag of a finish the server refused; the draft is kept and editable. */
   'active.stateDraftKept': 'Antrenament păstrat pe dispozitiv',
-  'active.plates': 'Discuri',
+  'active.plates': 'Calculator discuri',
   'active.prefillFrom': 'din {date}',
   'active.rejected': 'Antrenamentul nu a fost acceptat. Verifică seturile și încearcă din nou.',
   'active.repsInteger': 'Repetările trebuie să fie un număr întreg.',
   'active.repsMin': 'Repetările trebuie să fie cel puțin 1.',
-  'active.resumed': 'Antrenament în desfășurare — reluat',
+  'active.resumed': 'Antrenament reluat',
   'active.saveSet': 'Salvează setul',
   'active.setDeleted': 'Set șters',
   'active.setSavedAnnounce': 'Set {n} salvat: {summary}',
@@ -134,7 +134,7 @@ export const roStrength = {
   'plates.noPairs': 'Adaugă perechile de discuri pe care le ai.',
   'plates.notWritten': 'Rezultatul nu modifică setul. Salvează setul separat.',
   'plates.pairCount': 'Perechi',
-  'plates.pairMass': 'Greutatea discului',
+  'plates.pairMass': 'Disc',
   'plates.pairs': 'Perechi de discuri disponibile',
   'plates.removePair': 'Elimină perechea',
   'plates.result': '{plates} pe fiecare parte',
@@ -168,6 +168,9 @@ export const roStrength = {
   'exercise.reminder': 'Memento personal',
   'exercise.rename': 'Redenumește',
   'exercise.restTimer': 'Cronometru de pauză',
+  /** proposed here: the visible rest-timer control of an exercise, and the mark of an exercise already in the workout. */
+  'exercise.pause': 'Pauză',
+  'exercise.inWorkout': 'În antrenament',
   /** proposed here: an empty exercise name (F-007 E1). */
   'exercise.nameRequired': 'Scrie un nume.',
   /** proposed here: the per-exercise menu button label. */
@@ -208,6 +211,11 @@ export const roStrength = {
   'exerciseHistory.progressDate': 'Data',
   'exerciseHistory.progressLoad': 'Greutate',
   'exerciseHistory.estimate': 'Estimare modelată ({model} {version})',
+  /** proposed here: the estimate beside a set (its model is named once below the list) and the graph's table. */
+  'exerciseHistory.estimateShort': '1RM ≈',
+  'exerciseHistory.progressTable': 'Tabel cu valorile',
+  /** proposed here: the heaviest set of a session in the history row. */
+  'workouts.topLoad': 'max. {load}',
   'exerciseHistory.empty': 'Niciun set înregistrat pentru acest exercițiu',
   /** proposed here: a failed export read. */
   'export.failed': 'Exportul nu a reușit. Încearcă din nou.',

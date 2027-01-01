@@ -72,7 +72,7 @@ export function computePlateBreakdown(input: PlateInput): Result<PlateResult, Pl
   if (input.targetUnit !== equipment.unit) return invalid('unit', 'mixed_units'); // TV-031
   const target = units(input.target, true);
   if (target === null) return invalid('target', 'not_positive');
-  const bar = units(equipment.barMass, true);
+  const bar = equipment.barMass === null ? null : units(equipment.barMass, true);
   if (bar === null) return invalid('barMass', 'not_positive');
   let collars = 0n;
   if (equipment.collarsCounted) {

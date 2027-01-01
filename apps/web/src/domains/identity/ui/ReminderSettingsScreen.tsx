@@ -22,6 +22,7 @@ import {
 import type { IdentityData } from '@reps/domain-identity/data';
 import {
   NOTIFICATION_CHANNELS,
+  REMINDER_KINDS,
   preferenceProblemKey,
   validatePreference,
   WEEKDAYS,
@@ -29,6 +30,7 @@ import {
   type NotificationPreference,
   type PreferenceField,
   type PreferenceProblem,
+  type ReminderKind,
   type Weekday,
 } from '@reps/domain-identity/model';
 import './identity.css';
@@ -41,7 +43,6 @@ export interface ReminderSettingsScreenProps {
 }
 
 type Status = 'saved' | 'switchedOff' | 'stale' | 'failed' | null;
-const KIND = 'meal_reminder' as const;
 const FIELDS: ReadonlyArray<PreferenceField> = [
   'kind',
   'localTime',
@@ -62,7 +63,28 @@ const weekdayName = (day: Weekday): string =>
 const formKey = (time: string, days: ReadonlyArray<Weekday>, channel: NotificationChannel): string =>
   JSON.stringify([time, [...days].sort(), channel]);
 
-export function ReminderSettingsScreen({ identity, accountId, deviceZone }: ReminderSettingsScreenProps): ReactElement {
+export function ReminderSettingsScreen(props: ReminderSettingsScreenProps): ReactElement {
+  const [kind, setKind] = useState<ReminderKind>('meal_reminder');
+  const chooser = (
+    <ChoiceGroup<ReminderKind>
+      id="reminders-kind"
+      legend={tReminders('reminders.field.kind')}
+      value={kind}
+      options={REMINDER_KINDS.map((value) => ({ value, label: tReminders(`reminders.kind.${value}`) }))}
+      onChange={setKind}
+    />
+  );
+  // A new form per kind: nothing typed for one is saved as another.
+  return <ReminderForm key={kind} {...props} kind={kind} chooser={chooser} />;
+}
+
+function ReminderForm({
+  identity,
+  accountId,
+  deviceZone,
+  kind,
+  chooser,
+}: ReminderSettingsScreenProps & { kind: ReminderKind; chooser: ReactElement }): ReactElement {
   const [stored, setStored] = useState<NotificationPreference | null | undefined>(undefined);
   const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
   const [reads, setReads] = useState(0);
@@ -88,7 +110,7 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
       if (!live) return;
       if (!read.ok) return setFailed({ error: read.error });
       setFailed(null);
-      const row = read.value.find((p) => p.kind === KIND) ?? null;
+      const row = read.value.find((p) => p.kind === kind) ?? null;
       setStored(row);
       if (row) {
         setTime(row.localTime);
@@ -100,7 +122,7 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
     return () => {
       live = false;
     };
-  }, [identity, reads]);
+  }, [identity, kind, reads]);
 
   const send = async (raw: Parameters<typeof validatePreference>[0], done: Status) => {
     const valid = validatePreference(raw);
@@ -137,7 +159,7 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
 
   const save = () =>
     void send(
-      { kind: KIND, localTime: time, timeZone: stored?.timeZone ?? deviceZone, weekdays: days, channel, enabled: true },
+      { kind, localTime: time, timeZone: stored?.timeZone ?? deviceZone, weekdays: days, channel, enabled: true },
       'saved',
     );
   const switchOff = () => {
@@ -181,7 +203,8 @@ export function ReminderSettingsScreen({ identity, accountId, deviceZone }: Remi
   return (
     <div className="screen reminders">
       {heading}
-      <p>{tReminders('reminders.intro')}</p>
+      {chooser}
+      <p>{tReminders(kind === 'meal_reminder' ? 'reminders.intro' : `reminders.intro.${kind}`)}</p>
       <p>{tReminders('reminders.appWorks')}</p>
       <p role="status">{tReminders(stateKey)}</p>
       <ErrorSummary

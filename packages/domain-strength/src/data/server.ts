@@ -206,13 +206,13 @@ async function rows<T>(
 }
 
 type RawEquipment = Omit<Equipment, 'barMass' | 'collarMass' | 'platePairs'> & {
-  barMass: string;
+  barMass: string | null;
   collarMass: string | null;
   platePairs: { mass: string; pairs: number }[];
 };
 const toEquipment = (e: RawEquipment): Equipment => ({
   ...e,
-  barMass: canonical(e.barMass),
+  barMass: e.barMass === null ? null : canonical(e.barMass),
   collarMass: e.collarMass === null ? null : canonical(e.collarMass),
   platePairs: e.platePairs.map((p): PlatePair => ({ mass: canonical(p.mass), pairs: p.pairs })),
 });

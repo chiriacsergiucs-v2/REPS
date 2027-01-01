@@ -51,6 +51,8 @@ jest.mock('../../src/session/session.tsx', () => ({
 }));
 jest.mock('../../src/session/health-consent.tsx', () => ({
   HealthConsentProvider: ({ children }: { children: ReactNode }) => children,
+  // The setup wizard's gate sits in the layout and stays closed.
+  useHealthConsent: () => ({ view: { status: 'loading' } }),
 }));
 
 import RootLayout from '../../app/_layout.tsx';

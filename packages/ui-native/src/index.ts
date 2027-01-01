@@ -20,6 +20,8 @@ export { ProgressRing } from './ProgressRing.tsx';
 export { Stepper, type StepperProps } from './Stepper.tsx';
 export { BackControl, TextButton, type TextButtonProps } from './TextButton.tsx';
 export { ListRow, type ListRowProps } from './ListRow.tsx';
+export { IconListRow, type IconListRowProps } from './IconListRow.tsx';
+export { HeroImage, type ArtName, type HeroImageProps } from './HeroImage.tsx';
 export { Loading } from './Loading.tsx';
 export { CHECK_MARK, DOT_MARK } from './marks.ts';
 export { MenuButton, type MenuButtonProps, type MenuItem } from './MenuButton.tsx';

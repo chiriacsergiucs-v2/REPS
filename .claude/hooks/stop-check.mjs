@@ -4,8 +4,10 @@
 // broken environment cannot loop the session. Skips when dependencies are not installed. When
 // TypeScript changed and those pass, it also runs the repository's `typecheck` script for at most 100
 // seconds; running out of time is not a failure. Tests stay in the Commands table: too slow here.
+// A pass is remembered in the git folder: a turn that changed nothing since then checks nothing.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
@@ -33,6 +35,20 @@ const files = [...new Set(changed.split('\0'))]
   // `./` keeps a file whose name starts with a dash from being read as an option.
   .map((file) => `./${file}`);
 if (files.length === 0) process.exit(0);
+
+// Everything a verdict depends on: the commit, the changed files' bytes, and whether tools are there.
+const hash = createHash('sha256').update(git('rev-parse', 'HEAD') + changed);
+hash.update(['biome', 'prettier', 'eslint', 'oxlint', 'tsc'].map((name) => existsSync(bin(name))).join());
+for (const file of files) {
+  try {
+    hash.update(readFileSync(path.join(root, file)));
+  } catch {
+    hash.update('unreadable');
+  }
+}
+const state = hash.digest('hex');
+const marker = path.resolve(root, git('rev-parse', '--git-path', 'claude-stop-check').trim());
+if (existsSync(marker) && readFileSync(marker, 'utf8') === state) process.exit(0);
 
 const manifest = path.join(root, 'package.json');
 const scripts = existsSync(manifest) ? (JSON.parse(readFileSync(manifest, 'utf8')).scripts ?? {}) : {};
@@ -83,4 +99,10 @@ if (problems.length > 0) {
     `Changed files fail the fast checks. Fix them, or say why they cannot be fixed.\n\n${problems.join('\n\n')}\n`,
   );
   process.exit(2);
+}
+
+try {
+  writeFileSync(marker, state);
+} catch {
+  // Not a git repository, or read-only: the next turn checks again.
 }

@@ -31,7 +31,7 @@ import { strengthRoutes } from '../routes.ts';
 import { queueDraftWrite } from './draft-writes.ts';
 import { finishEffect } from './finish-effect.ts';
 import { setsText, shortDate } from './shared.ts';
-import { useStartWorkout } from './useStartWorkout.ts';
+import { useStartWorkout } from './useStartWorkout.tsx';
 import { LoadingLine } from '../ui.tsx';
 import { PullToRefresh } from '../PullToRefresh.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -54,7 +54,7 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [refocus, setRefocus] = useState(0);
-  const start = useStartWorkout(setMessage, () => setDraft(null));
+  const [start, resumeDialog] = useStartWorkout(setMessage, () => setDraft(null));
   const [todays, setTodays] = useState<Routine | null>(null);
   useEffect(() => {
     let live = true;
@@ -293,6 +293,7 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
         />
       ) : null}
       {summary}
+      {resumeDialog}
     </Screen>
   );
 }

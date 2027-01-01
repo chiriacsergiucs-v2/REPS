@@ -109,6 +109,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{t('calendar.title')}</AppText>
+      <AppText color="muted">{t('calendar.subtitle')}</AppText>
       <Stepper
         value={formatMonth(month)}
         previousLabel={t('date.prevMonth')}

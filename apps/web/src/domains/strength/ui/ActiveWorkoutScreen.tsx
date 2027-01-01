@@ -534,18 +534,18 @@ export function ActiveWorkoutScreen({
     return (
       <section key={exerciseId} className="strength__block" aria-labelledby={headId}>
         {chosen === exerciseId ? (
-          <HeroImage
-            art={document.documentElement.dataset.theme === 'femeie' ? 'original-f-work' : 'original-b-work'}
-            variant="banner"
-          />
-        ) : null}
-        {chosen === exerciseId ? (
-          <p className="strength__position">
-            {t('active.position', {
-              n: String(position || order.length + 1),
-              total: String(position ? order.length : order.length + 1),
-            })}
-          </p>
+          <div className="strength__hero">
+            <HeroImage
+              art={document.documentElement.dataset.theme === 'femeie' ? 'original-f-work' : 'original-b-work'}
+              variant="banner"
+            />
+            <p className="strength__position">
+              {t('active.position', {
+                n: String(position || order.length + 1),
+                total: String(position ? order.length : order.length + 1),
+              })}
+            </p>
+          </div>
         ) : null}
         <div className="strength__block-head">
           <h2 id={headId}>{exercise.name}</h2>

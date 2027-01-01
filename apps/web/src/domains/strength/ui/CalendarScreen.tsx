@@ -44,6 +44,7 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
       <h1 tabIndex={-1} className="screen__title">
         {t('calendar.title')}
       </h1>
+      <p className="strength__cue">{t('calendar.subtitle')}</p>
       <DateStepper mode="month" value={month} onChange={go} />
       {/* The stepper stays mounted across months, so it keeps focus and announces; the month below starts fresh. */}
       <MonthBody key={month} ctx={ctx} month={month} />

@@ -119,6 +119,13 @@ export const roStrength = {
   'session.notes': 'Notițele antrenorului',
 
   'calendar.title': 'Calendar',
+  'calendar.subtitle': 'Planifică și urmărește sesiunile tale',
+  'schedule.changeShort': 'Schimbă ziua',
+  'schedule.changeShortNamed': 'Schimbă ziua: {day}',
+  'schedule.weekThis': 'Săptămâna aceasta',
+  'schedule.override.thisWeek': 'Schimbat doar săptămâna aceasta',
+  'schedule.override.drop': 'Elimină',
+  'schedule.override.dropNamed': 'Elimină: {status}, {day}',
   'calendar.dayCount': '{date}: {n} antrenament | {date}: {n} antrenamente | {date}: {n} de antrenamente',
   'calendar.loadFailed': 'Luna nu s-a putut încărca. Încearcă din nou.',
   /** proposed here: the chosen day's sessions could not be read. */

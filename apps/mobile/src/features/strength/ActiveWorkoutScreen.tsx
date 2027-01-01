@@ -708,8 +708,12 @@ export function ActiveWorkoutScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
-      <AppText variant="title">{active.routine?.name ?? t('active.title')}</AppText>
-      {frozen ? null : <Elapsed startedAt={active.startedAt} now={now} />}
+      <View style={{ alignItems: 'center' }}>
+        <AppText variant="title" align="center">
+          {active.routine?.name ?? t('active.title')}
+        </AppText>
+        {frozen ? null : <Elapsed startedAt={active.startedAt} now={now} />}
+      </View>
       <Button
         variant={!readOnly && current ? 'secondary' : 'primary'}
         label={frozen ? t('action.retry') : t('active.finish')}
@@ -737,15 +741,26 @@ export function ActiveWorkoutScreen() {
       ) : null}
 
       {chosen === null ? null : (
-        <AppText color="muted" weight="700">
-          {t('active.position', {
-            n: String(position || order.length + 1),
-            total: String(position ? order.length : order.length + 1),
-          })}
-        </AppText>
-      )}
-      {chosen === null ? null : (
-        <HeroImage art={design === 'femeie' ? 'original-f-work' : 'original-b-work'} variant="banner" />
+        <View>
+          <HeroImage art={design === 'femeie' ? 'original-f-work' : 'original-b-work'} variant="banner" />
+          <View
+            style={{
+              position: 'absolute',
+              top: theme.spacing.space2,
+              left: theme.spacing.space2,
+              borderRadius: theme.radius.pill,
+              backgroundColor: theme.colors.surface200,
+              paddingHorizontal: theme.spacing.space2,
+            }}
+          >
+            <AppText variant="caption" weight="700">
+              {t('active.position', {
+                n: String(position || order.length + 1),
+                total: String(position ? order.length : order.length + 1),
+              })}
+            </AppText>
+          </View>
+        </View>
       )}
       {shownFirst.map(block)}
 

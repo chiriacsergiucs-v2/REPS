@@ -94,13 +94,56 @@ function TextDialog(props: {
   );
 }
 
+/** The drawn inline form: one field and its button, in its own card. */
+function AddForm(props: { label: string; button: string; onSave: (text: string) => Promise<string | null> }) {
+  const { label, button, onSave } = props;
+  const [text, setText] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [box, refused] = useFocusRefusal<HTMLFormElement>();
+  const refuse = (message: string) => {
+    setError(message);
+    refused();
+  };
+  const save = async () => {
+    if (busy) return;
+    if (text.trim() === '') return refuse(tPlaces('strength.location.required'));
+    setBusy(true);
+    const refusal = await onSave(text.trim());
+    setBusy(false);
+    if (refusal !== null) return refuse(refusal);
+    setText('');
+    setError(null);
+  };
+  return (
+    <form
+      ref={box}
+      className="strength__card"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+    >
+      <TextField
+        label={label}
+        value={text}
+        onChange={(next) => (setText(next), setError(null))}
+        {...(error ? { error } : {})}
+      />
+      <Button variant="primary" busy={busy} type="submit">
+        {button}
+      </Button>
+    </form>
+  );
+}
+
 export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: PlacesServer }): ReactElement {
   const { accountId, sessionEnded } = ctx;
   const toast = useToast();
   useDocumentTitle(tPlaces('strength.location.title'));
   const [places, setPlaces] = useState<StrengthLocation[] | 'loading' | 'failed'>('loading');
   const [chosenId, setChosenId] = useState(() => readChosenPlace(accountId));
-  const [dialog, setDialog] = useState<'place' | 'tag' | null>(null);
   const [busy, setBusy] = useState(false);
   const [renaming, setRenaming] = useState<StrengthLocation | null>(null);
   const [removing, setRemoving] = useState<StrengthLocation | null>(null);
@@ -312,23 +355,14 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
       ) : null}
       <Problem text={problem} />
       {Array.isArray(places) ? (
-        <div className="btn-group btn-group--stack">
-          <Button variant="primary" onPress={() => setDialog('place')}>
-            {tPlaces('strength.location.add')}
-          </Button>
-          {chosen ? (
-            <Button variant="secondary" onPress={() => setDialog('tag')}>
-              {tPlaces('strength.location.addTag')}
-            </Button>
-          ) : null}
-        </div>
+        <AddForm label={tPlaces('strength.location.name')} button={tPlaces('strength.location.add')} onSave={create} />
       ) : null}
-      {dialog === 'place' ? (
-        <TextDialog
-          title={tPlaces('strength.location.add')}
-          label={tPlaces('strength.location.name')}
-          onSave={create}
-          onClose={() => setDialog(null)}
+      {chosen ? (
+        <AddForm
+          key={chosen.id}
+          label={tPlaces('strength.location.tag')}
+          button={tPlaces('strength.location.addTag')}
+          onSave={(tag) => saveTags(chosen, [...chosen.equipmentTags, tag])}
         />
       ) : null}
       {renaming ? (
@@ -350,14 +384,6 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
         onConfirm={() => removing && void remove(removing)}
         onCancel={() => setRemoving(null)}
       />
-      {dialog === 'tag' && chosen ? (
-        <TextDialog
-          title={tPlaces('strength.location.addTag')}
-          label={tPlaces('strength.location.tag')}
-          onSave={(tag) => saveTags(chosen, [...chosen.equipmentTags, tag])}
-          onClose={() => setDialog(null)}
-        />
-      ) : null}
     </section>
   );
 }

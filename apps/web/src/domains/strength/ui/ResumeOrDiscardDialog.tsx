@@ -17,6 +17,7 @@ export function ResumeOrDiscardDialog(props: {
       title={t('resume.title')}
       open={open}
       onClose={onClose}
+      media={<HeroImage art="antrenament-in-desfasurare" variant="thumb" />}
       footer={
         <>
           <Button
@@ -32,7 +33,6 @@ export function ResumeOrDiscardDialog(props: {
         </>
       }
     >
-      <HeroImage art="antrenament-in-desfasurare" variant="thumb" />
       <p>{t('resume.body')}</p>
     </Dialog>
   );

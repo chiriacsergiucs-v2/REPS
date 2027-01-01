@@ -44,9 +44,11 @@ export interface HeroImageProps {
 }
 
 export function HeroImage({ art, variant }: HeroImageProps): ReactElement {
+  const src = URLS[`../../../../packages/tokens/art/${art}.jpg`];
+  const frame = `hero hero--${variant}`;
   return (
-    <span className={`hero hero--${variant}`}>
-      <img className="hero__image" src={URLS[`../../../../packages/tokens/art/${art}.jpg`]} alt="" />
+    <span className={frame}>
+      <img className="hero__image" src={src} alt="" />
     </span>
   );
 }

@@ -1,35 +1,62 @@
-// The bundled Watercolor paintings (ADR-062), by the slug of the screen they were drawn for. Metro needs each `require`
-// written out.
+// The bundled Watercolor paintings (ADR-062), by the slug of the screen they were drawn for. Metro needs each image
+// imported by name.
 import type { ImageSourcePropType } from 'react-native';
+import activitate from '../../tokens/art/activitate.jpg';
+import alimenteDeLaAntrenor from '../../tokens/art/alimente-de-la-antrenor.jpg';
+import alimenteProprii from '../../tokens/art/alimente-proprii.jpg';
+import analizaNutrientilor from '../../tokens/art/analiza-nutrientilor.jpg';
+import antrenamentInDesfasurare from '../../tokens/art/antrenament-in-desfasurare.jpg';
+import antrenamentIncheiat from '../../tokens/art/antrenament-incheiat.jpg';
+import antrenamente from '../../tokens/art/antrenamente.jpg';
+import antrenamentePrimite from '../../tokens/art/antrenamente-primite.jpg';
+import cautaUnProdus from '../../tokens/art/cauta-un-produs.jpg';
+import cePartajezi from '../../tokens/art/ce-partajezi.jpg';
+import codDeInvitatie from '../../tokens/art/cod-de-invitatie.jpg';
+import conexiuni from '../../tokens/art/conexiuni.jpg';
+import detaliiIntrare from '../../tokens/art/detalii-intrare.jpg';
+import doarEnergie from '../../tokens/art/doar-energie.jpg';
+import ideiDeMese from '../../tokens/art/idei-de-mese.jpg';
+import istoric from '../../tokens/art/istoric.jpg';
+import locuriDeAntrenament from '../../tokens/art/locuri-de-antrenament.jpg';
+import meseSalvate from '../../tokens/art/mese-salvate.jpg';
+import obiective from '../../tokens/art/obiective.jpg';
+import originalBFood from '../../tokens/art/original-b-food.jpg';
+import originalBToday from '../../tokens/art/original-b-today.jpg';
+import originalBWork from '../../tokens/art/original-b-work.jpg';
+import originalFToday from '../../tokens/art/original-f-today.jpg';
+import originalFWork from '../../tokens/art/original-f-work.jpg';
+import partajareCuAntrenorul from '../../tokens/art/partajare-cu-antrenorul.jpg';
+import progres from '../../tokens/art/progres.jpg';
+import sabloaneTrimise from '../../tokens/art/sabloane-trimise.jpg';
 
 export const ART = {
-  activitate: require('../../tokens/art/activitate.jpg'),
-  'alimente-de-la-antrenor': require('../../tokens/art/alimente-de-la-antrenor.jpg'),
-  'alimente-proprii': require('../../tokens/art/alimente-proprii.jpg'),
-  'analiza-nutrientilor': require('../../tokens/art/analiza-nutrientilor.jpg'),
-  'antrenament-in-desfasurare': require('../../tokens/art/antrenament-in-desfasurare.jpg'),
-  'antrenament-incheiat': require('../../tokens/art/antrenament-incheiat.jpg'),
-  antrenamente: require('../../tokens/art/antrenamente.jpg'),
-  'antrenamente-primite': require('../../tokens/art/antrenamente-primite.jpg'),
-  'cauta-un-produs': require('../../tokens/art/cauta-un-produs.jpg'),
-  'ce-partajezi': require('../../tokens/art/ce-partajezi.jpg'),
-  'cod-de-invitatie': require('../../tokens/art/cod-de-invitatie.jpg'),
-  conexiuni: require('../../tokens/art/conexiuni.jpg'),
-  'detalii-intrare': require('../../tokens/art/detalii-intrare.jpg'),
-  'doar-energie': require('../../tokens/art/doar-energie.jpg'),
-  'idei-de-mese': require('../../tokens/art/idei-de-mese.jpg'),
-  istoric: require('../../tokens/art/istoric.jpg'),
-  'locuri-de-antrenament': require('../../tokens/art/locuri-de-antrenament.jpg'),
-  'mese-salvate': require('../../tokens/art/mese-salvate.jpg'),
-  obiective: require('../../tokens/art/obiective.jpg'),
-  'original-b-food': require('../../tokens/art/original-b-food.jpg'),
-  'original-b-today': require('../../tokens/art/original-b-today.jpg'),
-  'original-b-work': require('../../tokens/art/original-b-work.jpg'),
-  'original-f-today': require('../../tokens/art/original-f-today.jpg'),
-  'original-f-work': require('../../tokens/art/original-f-work.jpg'),
-  'partajare-cu-antrenorul': require('../../tokens/art/partajare-cu-antrenorul.jpg'),
-  progres: require('../../tokens/art/progres.jpg'),
-  'sabloane-trimise': require('../../tokens/art/sabloane-trimise.jpg'),
+  activitate,
+  'alimente-de-la-antrenor': alimenteDeLaAntrenor,
+  'alimente-proprii': alimenteProprii,
+  'analiza-nutrientilor': analizaNutrientilor,
+  'antrenament-in-desfasurare': antrenamentInDesfasurare,
+  'antrenament-incheiat': antrenamentIncheiat,
+  antrenamente,
+  'antrenamente-primite': antrenamentePrimite,
+  'cauta-un-produs': cautaUnProdus,
+  'ce-partajezi': cePartajezi,
+  'cod-de-invitatie': codDeInvitatie,
+  conexiuni,
+  'detalii-intrare': detaliiIntrare,
+  'doar-energie': doarEnergie,
+  'idei-de-mese': ideiDeMese,
+  istoric,
+  'locuri-de-antrenament': locuriDeAntrenament,
+  'mese-salvate': meseSalvate,
+  obiective,
+  'original-b-food': originalBFood,
+  'original-b-today': originalBToday,
+  'original-b-work': originalBWork,
+  'original-f-today': originalFToday,
+  'original-f-work': originalFWork,
+  'partajare-cu-antrenorul': partajareCuAntrenorul,
+  progres,
+  'sabloane-trimise': sabloaneTrimise,
 } satisfies Record<string, ImageSourcePropType>;
 
 export type ArtName = keyof typeof ART;

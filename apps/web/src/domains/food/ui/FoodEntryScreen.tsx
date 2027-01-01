@@ -240,6 +240,7 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
   }
 
   const deleted = entry.deletedAt !== null;
+  const named = `${title} · ${energyText(entry.energyValue, entry.energyUnit)}`;
   return (
     <div ref={screen} className="screen food">
       {backButton}
@@ -348,7 +349,7 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
       <ConfirmDialog
         open={confirm}
         title={t('food.delete.title')}
-        body={`${title} · ${energyText(entry.energyValue, entry.energyUnit)}`}
+        body={named}
         confirmLabel={t('action.delete')}
         cancelLabel={t('action.cancel')}
         tone="danger"
